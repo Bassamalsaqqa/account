@@ -36,7 +36,11 @@ final class BootstrapController extends Controller
         /** @var User $user */
         $user = $request->attributes->get('mobile_user');
 
-        return CatalogSnapshot::withConsistentRead(function () use ($company, $user): JsonResponse {
+        $include = $request->query('include');
+        $includeCurrencyMinorUnits = is_string($include)
+            && in_array('currency_minor_units', array_map(trim(...), explode(',', $include)), true);
+
+        return CatalogSnapshot::withConsistentRead(function () use ($company, $user, $includeCurrencyMinorUnits): JsonResponse {
             // Determine configured company mobile settings
             /** @var CompanyMobileSetting|null $setting */
             $setting = CompanyMobileSetting::where('company_id', $company->id)->first();
@@ -130,7 +134,7 @@ final class BootstrapController extends Controller
                     status: 409
                 );
             }
-            $isGlobalActive = Currency::where('code', $baseCurrencyCode)->where('active', true)->exists();
+            $currency = Currency::where('code', $baseCurrencyCode)->where('active', true)->first();
             $isCompanyDisabled = CompanyCurrency::where('company_id', $company->id)
                 ->where('currency_code', $baseCurrencyCode)
                 ->where('enabled', false)
@@ -140,10 +144,20 @@ final class BootstrapController extends Controller
                 ->where('currency_code', $baseCurrencyCode)
                 ->where('enabled', true)
                 ->exists();
-            if (! $isGlobalActive || $isCompanyDisabled || ! $isCompanyEnabled) {
+            if ($currency === null || $isCompanyDisabled || ! $isCompanyEnabled) {
                 return MobileApiBoundary::buildErrorResponse(
                     code: 'BOOTSTRAP_CONFIG_UNSUPPORTED',
                     message: 'Company base currency is not an active global currency and enabled company currency.',
+                    status: 409
+                );
+            }
+
+            // Validate raw metadata before casting; never turn missing/invalid precision into zero.
+            $rawMinorUnits = $currency->getRawOriginal('minor_units');
+            if ($includeCurrencyMinorUnits && ! in_array($rawMinorUnits, [0, 1, 2, 3, 4, 5, 6, '0', '1', '2', '3', '4', '5', '6'], true)) {
+                return MobileApiBoundary::buildErrorResponse(
+                    code: 'BOOTSTRAP_CONFIG_UNSUPPORTED',
+                    message: 'Company currency precision is unsupported.',
                     status: 409
                 );
             }
@@ -211,6 +225,7 @@ final class BootstrapController extends Controller
                 ->all();
 
             $response = response()->json([
+                ...($includeCurrencyMinorUnits ? ['currency_minor_units' => $currency->minor_units] : []),
                 'company_id' => $company->public_id,
                 'company_name' => (string) $company->displayName(),
                 'base_currency' => $company->base_currency_code,

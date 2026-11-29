@@ -224,6 +224,16 @@
               "type": "string",
               "pattern": "^[0-7][0-9A-HJKMNP-TV-Z]{25}$"
             }
+          },
+          {
+            "name": "include",
+            "in": "query",
+            "required": false,
+            "description": "Optional comma-separated fields. The exact currency_minor_units token requests authoritative base-currency precision (integer 0..6). Unknown tokens and non-string values are ignored. Unsupported requested precision returns 409 BOOTSTRAP_CONFIG_UNSUPPORTED. Omitted by default; independent of merchant API activation.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "currency_minor_units"
           }
         ],
         "responses": {
