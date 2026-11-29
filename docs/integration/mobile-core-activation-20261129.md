@@ -246,4 +246,3 @@ feature allowlist. Physical-device/emulator validation remains unavailable.
 Do not claim deployment, live finalization, a live restore, or physical-device
 success from these local results. The shared-test-server shutdown's caller remains
 unknown; its failure evidence is retained and all affected cases have been rerun.
-
