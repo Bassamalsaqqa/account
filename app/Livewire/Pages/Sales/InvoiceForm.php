@@ -166,7 +166,7 @@ class InvoiceForm extends Component
      *     discount_amount?: string,
      *     tax_amount?: string,
      *     line_total?: string,
-     *     available_quantity?: string,
+     *     available_quantity?: ?string,
      * }>
      */
     public array $lines = [];
@@ -842,12 +842,19 @@ class InvoiceForm extends Component
             $this->cancelPreview();
         }
 
-        foreach ($this->lines as $idx => $line) {
+        $selections = [];
+        foreach ($this->lines as $index => $line) {
             if (! empty($line['product_id'])) {
-                $selected = app(SalesProductSelection::class)->select(
-                    (int) $line['product_id'], ! empty($line['product_unit_id']) ? (int) $line['product_unit_id'] : null, $this->exchange_rate, $this->warehouse_id);
-                $this->lines[$idx]['available_quantity'] = $selected['available_quantity'];
+                $selections[$index] = [
+                    'product_id' => (int) $line['product_id'],
+                    'product_unit_id' => ! empty($line['product_unit_id']) ? (int) $line['product_unit_id'] : null,
+                ];
             }
+        }
+
+        $availability = app(SalesProductSelection::class)->availableQuantities($selections, $this->exchange_rate, $this->warehouse_id);
+        foreach ($availability as $index => $quantity) {
+            $this->lines[$index]['available_quantity'] = $quantity;
         }
     }
 
