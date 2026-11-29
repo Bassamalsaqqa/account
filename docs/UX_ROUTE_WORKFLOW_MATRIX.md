@@ -1,6 +1,6 @@
 # UX Route, Role & Verification Matrix
 
-Current route-family, role-redaction, and verification reference for candidate `b1.3` (not deployed). Design rules and CSS token authority live in [`../DESIGN.md`](../DESIGN.md), [`UI_WORKFLOW_RULES.md`](UI_WORKFLOW_RULES.md), and [`../resources/css/app.css`](../resources/css/app.css).
+Current route-family, role-redaction, and verification reference for web `b1.3`. The responsive stabilization release is deployed; this document describes workflow boundaries, not comprehensive Owner acceptance. Design rules and CSS token authority live in [`../DESIGN.md`](../DESIGN.md), [`UI_WORKFLOW_RULES.md`](UI_WORKFLOW_RULES.md), and [`../resources/css/app.css`](../resources/css/app.css).
 
 ## 1. Roles, Access Boundaries & Server Redaction Map
 
@@ -40,4 +40,6 @@ Company roles are seeded idempotently in [`app/Services/Tenancy/CompanyRoleServi
 
 - **Testing & Build Gates:** Focused MariaDB PHPUnit suites, `vendor/bin/pint --test`, `vendor/bin/phpstan analyse --no-progress`, Node JS unit suites (`tests/Frontend/*`, `tests/JavaScript/*`), `npm run build` (no source maps), and `tools/release/qualify` govern acceptance for each slice.
 - **Open Rendered & Device Gates:** Full `320px`/`390px`/`820px`/`1024px`/`1440px` rendered sweeps across `ar` RTL / `en` LTR, native `200%` zoom, full restricted-role rendered matrix, remaining uncompleted route families, and physical Android device acceptance remain unverified until explicitly run (there is **no iOS app gate**).
-- **Explicit Hold Items:** Cold/warm navigation and selector performance qualification is active. Demand-mounted AI, client bundle splitting, and automated bug-report retention/pruning remain **ON HOLD**.
+- **Current Scope:** The Owner’s consolidated plan of 29 November 2026 authorizes measured demand-mounted AI, bounded bundle separation and a selective read-only navigation pilot. These are experiments pending implementation, comparison and qualification; no production change follows automatically. Automated bug-report retention/pruning remains **ON HOLD**.
+- **Acceptance Baseline:** Deployed web source `f64d5c9` passed full local qualification (477 files, 20 batches, 5,220 tests, 81,249 assertions). Live search still misses the input-to-visible target in retained timing windows. Physical iPhone Safari, native 200% zoom, live browser navigation/Web Vitals and Android code-9 physical acceptance remain open. Preserve the existing private APK and release/recovery evidence. The paired Android run used backend `90bf9bd`; the backend delta through deployed `f64d5c9` changes only the desktop disclosure CSS selector. This source equivalence check does not replace device acceptance.
+- **Phase Order:** Finish acceptance/baselines; measure and improve web work; review archetypes before global workflow/visual changes; optimize Android on accepted candidate lineage; diagnostics/DX last. Follow repository release and Owner approval gates.
