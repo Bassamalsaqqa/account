@@ -344,6 +344,21 @@ class HumanWorkflowRefinementTest extends Phase5ETestCase
         $editVendor = Livewire::test(VendorForm::class, ['publicId' => $this->vendor->public_id]);
         $this->assertSame($this->vendor->id, $editVendor->get('vendorId'));
         $editVendor->assertSee('showAdvanced: true', false);
+
+        foreach ([
+            [$createCustomer, 'customer-form-details', ['customer-default-currency-code', 'customer-preferred-locale']],
+            [$createVendor, 'vendor-form-details', ['vendorCurrency', 'vendorLocale']],
+        ] as [$form, $detailsId, $controlIds]) {
+            $document = new \DOMDocument;
+            @$document->loadHTML('<?xml encoding="UTF-8">'.$form->html());
+            $xpath = new \DOMXPath($document);
+            foreach ($controlIds as $controlId) {
+                $this->assertSame(1, $xpath->query("//select[@id='{$controlId}' and not(ancestor::*[@id='{$detailsId}])]")->length);
+            }
+        }
+        $this->assertSame($this->company->base_currency_code, $createCustomer->get('default_currency_code'));
+        $createVendor->assertSee($this->company->base_currency_code.' — '.__('purchasing.company_default'));
+
     }
 
     public function test_payment_blank_and_overpayment_never_retains_stale_or_cross_allocates(): void

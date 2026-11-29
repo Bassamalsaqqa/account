@@ -1,7 +1,7 @@
 @php
     $isSet = static fn ($v): bool => $v !== null && trim((string) $v) !== '';
     $hasAdvanced = $errors->hasAny([
-        'code', 'email', 'whatsapp', 'preferred_locale', 'default_currency_code', 'active', 'business_name_ar', 'business_name_en', 'tax_number',
+        'code', 'email', 'whatsapp', 'active', 'business_name_ar', 'business_name_en', 'tax_number',
         'address_ar', 'address_en', 'city_ar', 'city_en', 'postal_code', 'country_code', 'notes',
     ]) || (
         $isSet($business_name_ar) || $isSet($business_name_en) || $isSet($tax_number) ||
@@ -27,6 +27,24 @@
                 <x-purchasing.field name="name_en" :label="__('purchasing.vendor_name_en')" direction="ltr" />
                 <x-purchasing.field name="phone" :label="__('purchasing.phone')" type="tel" direction="ltr" :maxlength="64" />
             </div>
+            <div class="grid grid-cols-2 items-end gap-4 mt-4">
+                <div>
+                    <label for="vendorLocale" class="block text-sm font-semibold text-text-primary mb-1.5">{{ __('purchasing.preferred_locale') }}</label>
+                    <select id="vendorLocale" @error('preferred_locale') aria-invalid="true" aria-describedby="vendorLocale-error" @enderror wire:model="preferred_locale" class="w-full min-h-11 lg:min-h-9.5 px-3 border border-border-control bg-canvas rounded-control text-base lg:text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-hidden">
+                        <option value="">{{ __('purchasing.company_default') }} — {{ __('purchasing.language_' . $companyDefaultLocale) }}</option>
+                        @foreach ($locales as $language)<option value="{{ $language->locale }}">{{ __('purchasing.language_' . $language->locale) }}</option>@endforeach
+                    </select>
+                    @error('preferred_locale')<p id="vendorLocale-error" role="alert" class="text-xs text-danger">{{ $message }}</p>@enderror
+                </div>
+                <div>
+                    <label for="vendorCurrency" class="block text-sm font-semibold text-text-primary mb-1.5">{{ __('purchasing.default_currency') }}</label>
+                    <select id="vendorCurrency" @error('default_currency_code') aria-invalid="true" aria-describedby="vendorCurrency-error" @enderror wire:model="default_currency_code" class="w-full min-h-11 lg:min-h-9.5 px-3 border border-border-control bg-canvas rounded-control text-base lg:text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-hidden">
+                        <option value="">{{ $companyDefaultCurrencyCode }} — {{ __('purchasing.company_default') }}</option>
+                        @foreach ($currencies as $currency)<option value="{{ $currency->currency_code }}">{{ $currency->currency_code }}</option>@endforeach
+                    </select>
+                    @error('default_currency_code')<p id="vendorCurrency-error" role="alert" class="text-xs text-danger">{{ $message }}</p>@enderror
+                </div>
+            </div>
         </fieldset>
         <!-- Advanced Details Section -->
         @if(!$vendorId)
@@ -36,7 +54,18 @@
         @endif
 
         <div id="vendor-form-details" x-show="showAdvanced" @if(!$vendorId) x-cloak @endif class="space-y-4">
-                <div class="entry-grid grid sm:grid-cols-2 lg:grid-cols-3 gap-4">                <x-purchasing.field name="code" :label="__('purchasing.vendor_code')" direction="ltr" :maxlength="64" /></div>
+                <div class="entry-grid grid sm:grid-cols-2 lg:grid-cols-3 items-end gap-4">
+                    <x-purchasing.field name="code" :label="__('purchasing.vendor_code')" direction="ltr" :maxlength="64" />
+                    <div>
+                        <label for="vendor-active" class="inline-flex min-h-11 min-w-11 items-center gap-2 text-sm cursor-pointer">
+                            <x-checkbox id="vendor-active" wire:model="active"
+                                aria-invalid="{{ $errors->has('active') ? 'true' : 'false' }}"
+                                aria-describedby="{{ $errors->has('active') ? 'vendor-active-error' : '' }}" />
+                            <span>{{ __('purchasing.active') }}</span>
+                        </label>
+                        @error('active')<p id="vendor-active-error" role="alert" class="mt-1 text-xs text-danger">{{ $message }}</p>@enderror
+                    </div>
+                </div>
         <fieldset class="p-4 sm:p-5 bg-surface border border-border rounded-card">
             <legend class="px-2 text-sm font-bold">{{ __('purchasing.contact_section') }}</legend>
             <div class="grid sm:grid-cols-2 gap-4">
@@ -44,38 +73,6 @@
                 <x-purchasing.field name="email" :label="__('purchasing.email')" type="email" direction="ltr" />
             </div>
         </fieldset>
-        <fieldset class="p-4 sm:p-5 bg-surface border border-border rounded-card">
-            <legend class="px-2 text-sm font-bold">{{ __('purchasing.preferences_section') }}</legend>
-            <div class="grid sm:grid-cols-2 gap-4">
-                <div>
-                    <label for="vendorLocale" class="block text-sm font-semibold text-text-primary mb-1.5">{{ __('purchasing.preferred_locale') }}</label>
-                    <select id="vendorLocale" wire:model="preferred_locale" class="w-full min-h-11 lg:min-h-9.5 px-3 border border-border-control bg-canvas rounded-control text-base lg:text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-hidden">
-                        <option value="">{{ __('purchasing.company_default') }}</option>
-                        @foreach ($locales as $language)<option value="{{ $language->locale }}">{{ __('purchasing.language_' . $language->locale) }}</option>@endforeach
-                    </select>
-                    @error('preferred_locale')<p role="alert" class="text-xs text-danger">{{ $message }}</p>@enderror
-                </div>
-                <div>
-                    <label for="vendorCurrency" class="block text-sm font-semibold text-text-primary mb-1.5">{{ __('purchasing.default_currency') }}</label>
-                    <select id="vendorCurrency" wire:model="default_currency_code" class="w-full min-h-11 lg:min-h-9.5 px-3 border border-border-control bg-canvas rounded-control text-base lg:text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-hidden">
-                        <option value="">{{ __('purchasing.company_default') }}</option>
-                        @foreach ($currencies as $currency)<option value="{{ $currency->currency_code }}">{{ $currency->currency_code }}</option>@endforeach
-                    </select>
-                    @error('default_currency_code')<p role="alert" class="text-xs text-danger">{{ $message }}</p>@enderror
-                </div>
-            </div>
-            <label for="vendor-active" class="inline-flex min-h-11 min-w-11 items-center gap-2 text-sm mt-3 cursor-pointer">
-                <input id="vendor-active"
-                       type="checkbox"
-                       wire:model="active"
-                       aria-invalid="{{ $errors->has('active') ? 'true' : 'false' }}"
-                       @if ($errors->has('active')) aria-describedby="vendor-active-error" @endif
-                       class="size-5 rounded-control border-border text-primary accent-primary focus:ring-primary" />
-                <span>{{ __('purchasing.active') }}</span>
-            </label>
-            @error('active')<p id="vendor-active-error" role="alert" class="mt-1 text-xs text-danger">{{ $message }}</p>@enderror
-        </fieldset>
-
 
                 <fieldset class="p-4 sm:p-5 bg-surface border border-border rounded-card">
                     <legend class="px-2 text-sm font-bold">{{ __('purchasing.business_name_ar') }} / {{ __('purchasing.tax_number') }}</legend>

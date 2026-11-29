@@ -100,6 +100,8 @@ class VendorForm extends Component
             'currencies' => $company->currencies()->where('enabled', true)->get(),
             'locales' => $company->languages()->where('enabled', true)->get(),
             'canView' => auth()->user()->hasPermissionTo('vendors.view'),
+            'companyDefaultCurrencyCode' => $company->base_currency_code,
+            'companyDefaultLocale' => $company->default_locale,
         ]);
     }
 }

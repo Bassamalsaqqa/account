@@ -1,7 +1,7 @@
 @php
     $isSet = static fn ($v): bool => $v !== null && trim((string) $v) !== '';
     $hasAdvanced = $errors->hasAny([
-        'code', 'default_currency_code', 'preferred_locale', 'active', 'business_name', 'business_name_en', 'tax_number', 'whatsapp', 'email',
+        'code', 'active', 'business_name', 'business_name_en', 'tax_number', 'whatsapp', 'email',
         'address_line_1_ar', 'address_line_1_en', 'city_ar', 'city_en', 'credit_limit', 'notes',
     ]) || (
         $isSet($business_name) || $isSet($business_name_en) || $isSet($tax_number) ||
@@ -81,29 +81,7 @@
                 </div>
 
             </div>
-        </div>
-
-        <!-- Advanced Details Section -->
-        @if(!$isEditing)
-        <div class="pt-2">
-            <x-details-toggle model="showAdvanced" controls="customer-form-details" />
-        </div>
-        @endif
-
-        <div id="customer-form-details" x-show="showAdvanced" @if(!$isEditing) x-cloak @endif class="space-y-6 pt-4 border-t border-border">
-                <div class="entry-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                <!-- Code -->
-                <div>
-                    <label for="customer-code" class="block text-sm font-bold text-text-primary mb-1">
-                        {{ __('sales.code') }}
-                    </label>
-                    <input id="customer-code" @error('code') aria-invalid="true" aria-describedby="customer-code-error" @enderror type="text"
-                           wire:model="code"
-                           placeholder="CUST-001"
-                           class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-canvas text-base lg:text-sm font-mono text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden" />
-                    @error('code') <span id="customer-code-error" role="alert" class="text-danger text-xs mt-1 block">{{ $message }}</span> @enderror
-                </div>
-
+            <div class="grid grid-cols-2 items-end gap-4 mt-4">
                 <!-- Default Currency -->
                 <div>
                     <label for="customer-default-currency-code" class="block text-sm font-bold text-text-primary mb-1">
@@ -133,13 +111,38 @@
                     @error('preferred_locale') <span id="customer-preferred-locale-error" role="alert" class="text-danger text-xs mt-1 block">{{ $message }}</span> @enderror
                 </div>
 
-                <!-- Status -->
-                <div class="flex items-center gap-3 pt-2 md:col-span-2">
-                    <label for="customer-active" class="relative inline-flex items-center cursor-pointer">
-                        <input id="customer-active" type="checkbox" wire:model="active" class="sr-only peer">
-                        <div class="w-9 h-5 bg-slate-200 peer-focus:outline-hidden rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-colors peer-checked:bg-primary"></div>
-                        <span class="mr-3 ml-3 text-xs font-bold text-text-primary">{{ __('sales.active') }}</span>
+            </div>
+        </div>
+
+        <!-- Advanced Details Section -->
+        @if(!$isEditing)
+        <div class="pt-2">
+            <x-details-toggle model="showAdvanced" controls="customer-form-details" />
+        </div>
+        @endif
+
+        <div id="customer-form-details" x-show="showAdvanced" @if(!$isEditing) x-cloak @endif class="space-y-6 pt-4 border-t border-border">
+                <div class="entry-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- Code -->
+                <div>
+                    <label for="customer-code" class="block text-sm font-bold text-text-primary mb-1">
+                        {{ __('sales.code') }}
                     </label>
+                    <input id="customer-code" @error('code') aria-invalid="true" aria-describedby="customer-code-error" @enderror type="text"
+                           wire:model="code"
+                           placeholder="CUST-001"
+                           class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-canvas text-base lg:text-sm font-mono text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden" />
+                    @error('code') <span id="customer-code-error" role="alert" class="text-danger text-xs mt-1 block">{{ $message }}</span> @enderror
+                </div>
+
+                <div class="md:col-span-2">
+                    <label for="customer-active" class="inline-flex min-h-11 min-w-11 items-center gap-2 text-sm cursor-pointer">
+                        <x-checkbox id="customer-active" wire:model="active"
+                            aria-invalid="{{ $errors->has('active') ? 'true' : 'false' }}"
+                            aria-describedby="{{ $errors->has('active') ? 'customer-active-error' : '' }}" />
+                        <span>{{ __('sales.active') }}</span>
+                    </label>
+                    @error('active')<p id="customer-active-error" role="alert" class="text-xs text-danger mt-1">{{ $message }}</p>@enderror
                 </div>
 
                 </div>
