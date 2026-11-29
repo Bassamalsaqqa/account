@@ -68,4 +68,4 @@ These durable workflow decisions govern both Arabic and English interfaces:
 
 7. **Assistant State & Qualifications**:
    - Bounded read optimization is released.
-   - Demand-mounted AI, client bundle separation, enabled-state paired browser latency, and 100-line virtualized draft qualification remain deferred on HOLD.
+   - Under the Owner’s consolidated plan of 29 November 2026, demand-mounted AI and bounded client bundle separation are authorized measured experiments. They still require lifecycle/security verification and release approval. Enabled-state paired browser latency remains unaccepted. Repeated per-row Livewire islands failed a retained correctness probe; no quantity-fragment path or 100-line virtualization is released.
