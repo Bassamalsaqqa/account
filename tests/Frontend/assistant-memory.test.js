@@ -4,7 +4,7 @@ import fs from 'node:fs/promises';
 import vm from 'node:vm';
 
 const token='11111111-1111-4111-8111-111111111111';
-async function fixture(url, prior=null) {
+async function fixture(url, prior=null, navigationApi=true) {
     const stored=new Map(prior ? [['accounting-assistant-form',JSON.stringify(prior)]] : []);
     const events=new Map(), navigation=new Map(), lifecycle=new Map(), sent=[];
     const window={
@@ -12,6 +12,7 @@ async function fixture(url, prior=null) {
         navigation:{addEventListener:(name,fn)=>navigation.set(name,fn)},
         addEventListener:(name,fn)=>lifecycle.set(name,fn),
     };
+    if (!navigationApi) delete window.navigation;
     const document={querySelector:()=>({content:'synthetic-csrf'}),addEventListener:(name,fn)=>events.set(name,fn)};
     const sessionStorage={getItem:key=>stored.get(key),setItem:(key,value)=>stored.set(key,value),removeItem:key=>stored.delete(key)};
     const navigator={sendBeacon:(url,body)=>{sent.push({url,body});return true;}};
@@ -77,4 +78,59 @@ test('committed Livewire navigation discards without waiting for pagehide',async
     f.window.location=new URL('http://127.0.0.1/dashboard');
     f.events.get('livewire:navigated')();
     assert.equal(f.sent.length,1);assert.equal(f.stored.size,0);
+});
+
+test('without Navigation API external departure discards only after an uncanceled pagehide',async()=>{
+    for (const canceled of [false,true]) {
+        const f=await fixture('http://127.0.0.1/invoices/create?assistant='+token,null,false);
+        const link={href:'https://example.test/help',target:'',hasAttribute:()=>false};
+        const event={button:0,target:{closest:()=>link},defaultPrevented:false};
+        f.events.get('click')(event);
+        assert.equal(f.sent.length,0);
+        event.defaultPrevented=canceled;
+        f.lifecycle.get('pagehide')();
+        assert.equal(f.sent.length,canceled?0:1);
+    }
+});
+test('without Navigation API logout and company switch retain cancellation and departure behavior',async()=>{
+    for (const action of ['/logout','/company/switch']) for (const canceled of [false,true]) {
+        const f=await fixture('http://127.0.0.1/invoices/create?assistant='+token,null,false);
+        const event={target:{action,method:'post'},defaultPrevented:false};
+        f.events.get('submit')(event);
+        assert.equal(f.sent.length,0);
+        event.defaultPrevented=canceled;
+        f.lifecycle.get('pagehide')();
+        assert.equal(f.sent.length,canceled?0:1);
+    }
+});
+test('without Navigation API same-form reload, locale POST and new-tab links preserve memory',async()=>{
+    const url='http://127.0.0.1/invoices/create?assistant='+token;
+    const cases=[f=>f.events.get('click')({button:0,target:{closest:()=>({href:url,target:'',hasAttribute:()=>false})}}),
+        f=>f.events.get('click')({button:0,target:{closest:()=>({href:'https://example.test/',target:'_blank',hasAttribute:()=>false})}}),
+        f=>f.events.get('submit')({target:{action:'/locale',method:'post',querySelector:()=>({value:'ar'})}})];
+    for (const act of cases) {
+        const f=await fixture(url,null,false);act(f);f.lifecycle.get('pagehide')();
+        assert.equal(f.sent.length,0);assert.equal(f.stored.size,1);
+    }
+});
+
+test('fallback browser leave prompts never discard a form on the later reload',async()=>{
+    const f=await fixture('http://127.0.0.1/invoices/create?assistant='+token,null,false);
+    const link={href:'https://example.test/help',target:'',hasAttribute:()=>false};
+    f.events.get('click')({button:0,target:{closest:()=>link},defaultPrevented:false});
+    const prompt={defaultPrevented:false,returnValue:''};
+    f.lifecycle.get('beforeunload')(prompt);
+    prompt.defaultPrevented=true;prompt.returnValue='Unsaved changes';
+    // User cancels: no pagehide. A later reload has no link intent.
+    f.lifecycle.get('beforeunload')({defaultPrevented:false,returnValue:''});
+    f.lifecycle.get('pagehide')();
+    assert.equal(f.sent.length,0);assert.equal(f.stored.size,1);
+});
+test('fallback ambiguous accepted leave prompt conservatively uses the server TTL',async()=>{
+    const f=await fixture('http://127.0.0.1/invoices/create?assistant='+token,null,false);
+    f.events.get('submit')({target:{action:'/logout',method:'post'},defaultPrevented:false});
+    const prompt={defaultPrevented:false,returnValue:''};
+    f.lifecycle.get('beforeunload')(prompt);prompt.returnValue='Unsaved changes';
+    f.lifecycle.get('pagehide')();
+    assert.equal(f.sent.length,0);assert.equal(f.stored.size,1);
 });

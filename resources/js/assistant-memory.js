@@ -3,6 +3,7 @@ const key = 'accounting-assistant-form';
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 let active;
 let pendingNavigation;
+let pendingLeavePrompt;
 const load = () => {
     try {
         const value = JSON.parse(sessionStorage.getItem(key) || 'null');
@@ -26,6 +27,8 @@ const sameForm = (target) => {
     return url.origin === window.location.origin && url.pathname === active?.path && url.searchParams.get('assistant') === active?.token;
 };
 const start = () => {
+    pendingNavigation = null;
+    pendingLeavePrompt = null;
     active = load();
     if (active && !sameForm(window.location.href)) forget();
     const url = new URL(window.location.href);
@@ -43,11 +46,41 @@ window.navigation?.addEventListener('navigate', (event) => {
         && ['ar', 'en'].includes(event.formData?.get('locale'))) return;
     if (active && !sameForm(target)) pendingNavigation = event;
 });
+// Without the Navigation API, retain only the navigation event until pagehide.
+// This observes committed departure without discarding on a canceled click/submit.
+if (!window.navigation?.addEventListener) {
+    document.addEventListener('click', event => {
+        const link = event.target?.closest?.('a[href]');
+        if (!active || !link || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey
+            || link.hasAttribute('download') || (link.target && !['_self', '_top', '_parent'].includes(link.target))) return;
+        const target = new URL(link.href, window.location.href);
+        if (!['http:', 'https:'].includes(target.protocol)) return;
+        pendingLeavePrompt = null;
+        pendingNavigation = sameForm(target) ? null : event;
+    }, true);
+    document.addEventListener('submit', event => {
+        if (!active) return;
+        const form = event.target;
+        const target = new URL(event.submitter?.formAction || form.action || window.location.href, window.location.href);
+        const method = String(event.submitter?.formMethod || form.method || 'get').toLowerCase();
+        const locale = event.submitter?.name === 'locale' ? event.submitter.value : form.querySelector?.('[name="locale"]')?.value;
+        pendingLeavePrompt = null;
+        pendingNavigation = sameForm(target) || (target.origin === window.location.origin && target.pathname === '/locale'
+            && method === 'post' && ['ar', 'en'].includes(locale)) ? null : event;
+    }, true);
+    window.addEventListener('beforeunload', event => {
+        // A browser leave prompt cannot reveal its choice. Never let a canceled
+        // departure's intent discard this form during a later same-form reload.
+        if (pendingLeavePrompt?.defaultPrevented || pendingLeavePrompt?.returnValue) pendingNavigation = null;
+        pendingLeavePrompt = event;
+    });
+}
 window.addEventListener('pagehide', () => {
     const event = pendingNavigation;
     pendingNavigation = null;
     // An intent can be canceled by another listener or a browser leave prompt.
-    if (event && !event.defaultPrevented && !event.signal?.aborted) forget();
+    if (event && !event.defaultPrevented && !event.signal?.aborted
+        && !pendingLeavePrompt?.defaultPrevented && !pendingLeavePrompt?.returnValue) forget();
 });
 // Also covers committed Livewire navigation and browsers without the Navigation API.
 document.addEventListener('livewire:navigated', start);
