@@ -134,3 +134,22 @@ test('fallback ambiguous accepted leave prompt conservatively uses the server TT
     f.lifecycle.get('pagehide')();
     assert.equal(f.sent.length,0);assert.equal(f.stored.size,1);
 });
+
+test('fallback ordinary submit buttons use the form action, not the default formAction getter',async()=>{
+    for (const action of ['/logout','/company/switch']) {
+        const url='http://127.0.0.1/invoices/create?assistant='+token;
+        const f=await fixture(url,null,false);
+        f.events.get('submit')({target:{action,method:'post'},defaultPrevented:false,
+            submitter:{formAction:url,formMethod:'get',hasAttribute:()=>false}});
+        f.lifecycle.get('pagehide')();
+        assert.equal(f.sent.length,1);assert.equal(f.stored.size,0);
+    }
+});
+test('fallback explicit submitter action overrides remain effective',async()=>{
+    const url='http://127.0.0.1/invoices/create?assistant='+token;
+    const f=await fixture(url,null,false);
+    f.events.get('submit')({target:{action:url,method:'get'},defaultPrevented:false,
+        submitter:{formAction:'http://127.0.0.1/logout',formMethod:'post',hasAttribute:name=>['formaction','formmethod'].includes(name)}});
+    f.lifecycle.get('pagehide')();
+    assert.equal(f.sent.length,1);assert.equal(f.stored.size,0);
+});

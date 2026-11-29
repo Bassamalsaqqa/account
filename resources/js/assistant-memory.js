@@ -61,8 +61,9 @@ if (!window.navigation?.addEventListener) {
     document.addEventListener('submit', event => {
         if (!active) return;
         const form = event.target;
-        const target = new URL(event.submitter?.formAction || form.action || window.location.href, window.location.href);
-        const method = String(event.submitter?.formMethod || form.method || 'get').toLowerCase();
+        const action = event.submitter?.hasAttribute?.('formaction') ? event.submitter.formAction : form.action;
+        const target = new URL(action || window.location.href, window.location.href);
+        const method = String((event.submitter?.hasAttribute?.('formmethod') ? event.submitter.formMethod : form.method) || 'get').toLowerCase();
         const locale = event.submitter?.name === 'locale' ? event.submitter.value : form.querySelector?.('[name="locale"]')?.value;
         pendingLeavePrompt = null;
         pendingNavigation = sameForm(target) || (target.origin === window.location.origin && target.pathname === '/locale'

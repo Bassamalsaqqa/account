@@ -106,6 +106,7 @@ export function browserVoice(wire, options, runtime = globalThis, loadSpeech = (
         },
         suggest(text) {
             if (this.recording || this.sending) return;
+            cancelPendingLoad(this);
             speech?.cancelAutoSubmit.call(this);
             wire.$set('text', text, false);
             this.$refs?.description?.focus();

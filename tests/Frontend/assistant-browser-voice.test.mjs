@@ -607,3 +607,18 @@ test('a failed speech load preserves text, with explicit retry on the microphone
     assert.equal(loads, 2);
     assert.equal(calls.filter(call => call === 'recognition.start').length, 1);
 });
+
+test('accepting a suggestion during the first speech import cancels capture and autosend',async()=>{
+    let deliver;
+    const {ui,wire,calls,instances,advanceTimers}=fixture({autoSubmit:true,loadSpeech:()=>new Promise(resolve=>{deliver=resolve;})});
+    ui.init();
+    const pending=ui.start();assert.equal(ui.busy,true);
+    ui.suggest('sales this month');assert.equal(ui.busy,false);
+    deliver(await import('../../resources/js/assistant-browser-voice.js'));
+    await pending;await advanceTimers(10000);
+    assert.equal(instances.length,0);assert.equal(calls.includes('recognition.start'),false);
+    assert.equal(calls.includes('prepare'),false);assert.equal(wire.text,'sales this month');
+    wire.text='edited suggestion';await ui.send();
+    assert.equal(calls.filter(call=>call==='prepare').length,1);
+    assert.equal(wire.text,'edited suggestion');ui.destroy();
+});
