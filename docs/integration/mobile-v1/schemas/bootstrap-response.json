@@ -18,6 +18,12 @@
     "catalog_snapshot_version"
   ],
   "properties": {
+    "currency_minor_units": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 6,
+      "description": "Optional base currency precision from the active Currency record; emitted only for include=currency_minor_units."
+    },
     "company_id": {
       "type": "string",
       "pattern": "^[0-7][0-9A-HJKMNP-TV-Z]{25}$"

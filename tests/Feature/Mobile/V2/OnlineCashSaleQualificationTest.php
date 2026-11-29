@@ -321,6 +321,55 @@ final class OnlineCashSaleQualificationTest extends TestCase
         ];
     }
 
+    #[TestWith(['full', '58.000000'])]
+    #[TestWith(['partial', '20.000000'])]
+    #[TestWith(['unpaid', '0.000000'])]
+    public function test_minimum_online_core_gates_preserve_recovery_with_offline_disabled(string $mode, string $amount): void
+    {
+        config(['mobile.v2_offline_sales_enabled' => false]);
+        $settings = CompanyMobileSetting::updateOrCreate(['company_id' => $this->company->id], [
+            'walk_in_customer_id' => $this->customer->id,
+            'default_warehouse_id' => $this->warehouse->id,
+            'approved_cash_account_id' => $this->cashAccount->id,
+            'default_tax_rate_id' => $this->taxRate->id,
+            'offline_policy_enabled' => false,
+        ]);
+        $this->assertFalse($settings->fresh()->offline_policy_enabled);
+        $this->assertInstanceOf(NativeOnlineCashFinancialExecutionAdapter::class, app(FinancialExecutionAdapterInterface::class));
+        $eventId = (string) Str::uuid();
+        $payload = $this->validSalePayload(eventId: $eventId, amount: $amount, settlementMode: $mode);
+        $path = "/api/mobile/v2/companies/{$this->company->public_id}";
+        $post = $this->withHeader('Authorization', 'Bearer '.$this->rawToken)
+            ->postJson($path.'/sales/online-cash', $payload)->assertCreated();
+        $original = $post->json();
+
+        $this->withHeader('Authorization', 'Bearer '.$this->rawToken)
+            ->postJson($path.'/sales/online-cash', $payload)->assertOk()->assertExactJson($original);
+        $this->withHeader('Authorization', 'Bearer '.$this->rawToken)
+            ->withHeader('Accept', 'application/json')->get($path.'/offline-events/'.$eventId.'/status')->assertOk()
+            ->assertJsonPath('status', 'posted')
+            ->assertJsonPath('official_invoice.invoice_id', $original['invoice_id']);
+
+        // Containment blocks lookup too; restoring approved gates recovers the original event.
+        config(['mobile.merchant_api_enabled' => false]);
+        $this->withHeader('Authorization', 'Bearer '.$this->rawToken)
+            ->withHeader('Accept', 'application/json')->get($path.'/offline-events/'.$eventId.'/status')->assertForbidden();
+        config(['mobile.merchant_api_enabled' => true]);
+        $this->withHeader('Authorization', 'Bearer '.$this->rawToken)
+            ->postJson($path.'/sales/online-cash', $payload)->assertOk()->assertExactJson($original);
+        $this->assertSame(1, SalesInvoice::withoutGlobalScopes()->where('company_id', $this->company->id)->count());
+        $this->assertSame($mode === 'unpaid' ? 0 : 1, CustomerPayment::withoutGlobalScopes()->where('company_id', $this->company->id)->count());
+        $this->assertFalse(config('mobile.v2_offline_sales_enabled'));
+
+        app(CompanyContext::class)->setCompany($this->company, $this->owner);
+        $this->assertTrue(app(AccountingReconciliationService::class)->reconcile($this->company)->isHealthy);
+        $this->assertTrue(app(InventoryReconciliationService::class)->auditCompany($this->company)->isHealthy);
+        $this->assertTrue(app(SalesReconciliationService::class)->reconcile($this->company)->isHealthy);
+        $this->assertTrue(app(PayablesReconciliationService::class)->reconcile($this->company)->isHealthy);
+        $this->assertTrue(app(MoneyReconciliationService::class)->reconcile($this->company)->isHealthy);
+        $this->assertTrue(app(Phase7ReconciliationService::class)->reconcile($this->company)->isHealthy);
+    }
+
     /**
      * T-01: Prohibit public constructor and public issue() on NativeFinancialExecutionCapability.
      */
