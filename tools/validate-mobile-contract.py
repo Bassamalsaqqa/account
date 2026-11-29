@@ -723,6 +723,20 @@ def run_suite() -> int:
     print("  OK: Check 12a passed (strict Crockford ULID accepted for server entity public IDs)")
     passed_checks += 1
 
+    # Optional bootstrap precision must preserve legacy fixtures and reject guesses/types.
+    for precision in [0, 3, 6]:
+        extended_boot = dict(valid_boot, currency_minor_units=precision)
+        validator_hub.validate_instance(extended_boot, "bootstrap-response.json", "bootstrap-precision")
+        passed_checks += 1
+    for precision in [-1, 7, "2", None, True, 2.5]:
+        invalid_boot = dict(valid_boot, currency_minor_units=precision)
+        try:
+            validator_hub.validate_instance(invalid_boot, "bootstrap-response.json", "invalid-bootstrap-precision")
+            raise RuntimeError("Invalid optional bootstrap precision was accepted")
+        except JsonSchemaValidationError:
+            passed_checks += 1
+    print("  OK: Optional bootstrap precision accepts 0..6 integers and rejects invalid metadata")
+
     # 12b: Negative validation: UUID rejected for server entity company_id
     uuid_as_ulid = json.loads(json.dumps(valid_boot))
     uuid_as_ulid["company_id"] = "c1a2b3c4-d5e6-4f7a-8b9c-0d1e2f3a4b5c"  # UUID rejected for server company

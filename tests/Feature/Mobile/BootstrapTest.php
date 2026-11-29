@@ -182,6 +182,7 @@ final class BootstrapTest extends TestCase
         $data = $response->json();
         $this->assertSame($this->company->public_id, $data['company_id']);
         $this->assertSame('ILS', $data['base_currency']);
+        $this->assertArrayNotHasKey('currency_minor_units', $data);
         $this->assertSame($this->customer->public_id, $data['walk_in_customer_id']);
         $this->assertSame($this->warehouse->public_id, $data['default_warehouse']['id']);
         $this->assertSame('WH-MAIN', $data['default_warehouse']['code']);
@@ -199,6 +200,67 @@ final class BootstrapTest extends TestCase
         $this->assertCount(1, $data['taxes']);
         $this->assertSame($this->taxRate->public_id, $data['taxes'][0]['id']);
         $this->assertTrue($data['taxes'][0]['is_default']);
+    }
+
+    public function test_bootstrap_includes_requested_currency_precision_even_when_merchant_api_is_disabled(): void
+    {
+        config(['mobile.merchant_api_enabled' => false]);
+        // Read the configured currency metadata, rather than guessing from its code.
+        DB::table('currencies')->where('code', 'ILS')->update(['minor_units' => 3]);
+        $token = $this->issueToken();
+        $response = $this->withHeader('Authorization', "Bearer {$token}")
+            ->getJson("/api/mobile/v1/companies/{$this->company->public_id}/bootstrap?include=currency_minor_units");
+
+        $response->assertOk()->assertJsonPath('currency_minor_units', 3);
+        $validator = new Process([PHP_OS_FAMILY === 'Windows' ? 'python' : 'python3', base_path('tests/Support/Mobile/validate-response.py'), 'bootstrap-response']);
+        $validator->setInput($response->getContent())->run();
+        $this->assertTrue($validator->isSuccessful(), $validator->getErrorOutput());
+        $this->assertFalse(config('mobile.merchant_api_enabled'));
+    }
+
+    public function test_bootstrap_refuses_invalid_requested_currency_precision(): void
+    {
+        DB::table('currencies')->where('code', 'ILS')->update(['minor_units' => 7]);
+        $token = $this->issueToken();
+
+        $this->withHeader('Authorization', "Bearer {$token}")
+            ->getJson("/api/mobile/v1/companies/{$this->company->public_id}/bootstrap?include=currency_minor_units")
+            ->assertStatus(409)->assertJsonPath('error.code', 'BOOTSTRAP_CONFIG_UNSUPPORTED');
+    }
+
+    public function test_precision_opt_in_uses_exact_comma_separated_tokens_and_preserves_legacy_shape(): void
+    {
+        $token = $this->issueToken();
+        $path = "/api/mobile/v1/companies/{$this->company->public_id}/bootstrap";
+        foreach ([0, 6] as $precision) {
+            DB::table('currencies')->where('code', 'ILS')->update(['minor_units' => $precision]);
+            $this->withHeader('Authorization', "Bearer {$token}")
+                ->getJson($path.'?include=unknown,%20currency_minor_units%20')
+                ->assertOk()->assertJsonPath('currency_minor_units', $precision);
+        }
+
+        // Invalid metadata must not break clients that did not opt into the extension.
+        DB::table('currencies')->where('code', 'ILS')->update(['minor_units' => 7]);
+        foreach (['', '?include=unknown', '?include=not_currency_minor_units', '?include[]=currency_minor_units'] as $query) {
+            $response = $this->withHeader('Authorization', "Bearer {$token}")->getJson($path.$query);
+            $response->assertOk();
+            $this->assertArrayNotHasKey('currency_minor_units', $response->json());
+        }
+    }
+
+    public function test_requested_precision_preserves_company_and_permission_boundaries(): void
+    {
+        $token = $this->issueToken();
+        $otherCompany = Company::factory()->create(['status' => 'active']);
+        $this->withHeader('Authorization', "Bearer {$token}")
+            ->getJson("/api/mobile/v1/companies/{$otherCompany->public_id}/bootstrap?include=currency_minor_units")
+            ->assertForbidden();
+
+        setPermissionsTeamId($this->company->id);
+        $this->user->syncRoles([]);
+        $this->withHeader('Authorization', "Bearer {$token}")
+            ->getJson("/api/mobile/v1/companies/{$this->company->public_id}/bootstrap?include=currency_minor_units")
+            ->assertForbidden();
     }
 
     public function test_bootstrap_fails_truthfully_when_walkin_customer_is_missing_or_inactive(): void

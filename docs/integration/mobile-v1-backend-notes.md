@@ -160,3 +160,17 @@ For the upcoming Slice 3 offline sales intake and receipt retrieval (`/api/mobil
 - The tenant membership table is `company_user` (not `memberships`).
 - Mobile authentication uses a single unified guard; when `MOBILE_API_ENABLED=false`, endpoints return HTTP 404 (not 503).
 
+
+## Bootstrap currency precision opt-in (2026-11-29)
+
+`GET /api/mobile/v1/companies/{companyId}/bootstrap?include=currency_minor_units`
+adds the integer `currency_minor_units` (0..6) from the active global Currency
+record for this company's base currency. It uses the same consistent read as
+bootstrap configuration; no code-based defaults or merchant flag are required.
+The include query is a scalar comma-separated token list (whitespace trimmed).
+Unknown tokens and non-string query values are ignored. Without this exact token,
+the existing response shape and precision validation behavior remain unchanged.
+Unsupported requested precision returns 409 `BOOTSTRAP_CONFIG_UNSUPPORTED`.
+Existing company membership, token, and `sales.invoice.create` checks still apply.
+This extension does not change financial request serialization, canonical digests,
+Revision 3 contracts, merchant activation, or V2/offline availability.
