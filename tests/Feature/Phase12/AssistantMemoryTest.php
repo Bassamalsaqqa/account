@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Phase12;
 
 use App\Application\AI\AiFormState;
+use App\Application\AI\TransactionAssistant;
 use App\Models\CompanyUser;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -72,6 +73,22 @@ class AssistantMemoryTest extends TestCase
         $this->postJson(route('assistant.memory.discard'), ['token' => 'not-a-capability'])->assertUnprocessable();
         auth()->logout();
         $this->postJson(route('assistant.memory.discard'), ['token' => (string) Str::uuid()])->assertUnauthorized();
+        Http::assertNothingSent();
+    }
+
+    public function test_handoff_arrives_in_an_editable_form_without_mounting_the_panel(): void
+    {
+        $handoff = app(TransactionAssistant::class)->prepare(
+            $this->company, $this->owner, 'sell to "Ahmed": 5 "carton" "SOAP-3L" at 80 ILS',
+            'sales', (string) Str::uuid(), (string) Str::uuid(), session()->getId()
+        );
+
+        $response = $this->get(route('invoices.create', ['assistant' => $handoff['token']]))->assertOk();
+        $response->assertSee('wire:name="ai.assistant-entry"', false)
+            ->assertDontSee('wire:name="ai.assistant-launcher"', false)
+            ->assertSee($handoff['token']);
+        $this->get(route('invoices.create', ['assistant' => $handoff['token']]))->assertOk();
+        $this->assertDatabaseCount('sales_invoices', 0);
         Http::assertNothingSent();
     }
 

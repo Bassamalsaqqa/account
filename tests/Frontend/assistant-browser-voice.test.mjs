@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { browserVoice } from '../../resources/js/assistant-browser-voice.js';
+import { browserVoice } from '../../resources/js/assistant-composer.js';
 
-function fixture({ secure = true, supported = true, autoSubmit = false, quietMs = 1000, graceMs = 1250 } = {}) {
+function fixture({ secure = true, supported = true, autoSubmit = false, quietMs = 1000, graceMs = 1250, loadSpeech } = {}) {
     const instances = [], calls = [], intervals = new Map(), timeouts = new Map();
     let nextTimer = 0, currentTime = 0;
     class Speech {
@@ -70,7 +70,7 @@ function fixture({ secure = true, supported = true, autoSubmit = false, quietMs 
         currentTime = targetTime;
         await new Promise(resolve => setImmediate(resolve));
     };
-    const ui = browserVoice(wire, { locale: 'ar', maxSeconds: 60, autoSubmit, quietMs, graceMs }, runtime);
+    const ui = browserVoice(wire, { locale: 'ar', maxSeconds: 60, autoSubmit, quietMs, graceMs }, runtime, loadSpeech);
     return { ui, wire, calls, instances, intervals, timeouts, advanceTimers, doc, runtime };
 }
 
@@ -564,4 +564,46 @@ test('offline without an event still blocks dispatch and keeps the final transcr
     assert.equal(calls.includes('prepare'),false);
     assert.equal(wire.text,'sales this month');
     assert.equal(ui.error,'offline');
+});
+
+
+test('text send and suggestions work without loading speech', async () => {
+    let loads = 0;
+    const { ui, wire, calls } = fixture({ loadSpeech: () => { loads++; } });
+    ui.init();
+    ui.suggest('typed text');
+    await ui.send();
+    ui.destroy();
+    assert.equal(wire.text, 'typed text');
+    assert.equal(calls.filter(call => call === 'prepare').length, 1);
+    assert.equal(loads, 0);
+});
+
+test('a late speech import cannot start capture after the panel leaves', async () => {
+    let deliver;
+    const { ui, doc, calls } = fixture({ loadSpeech: () => new Promise(resolve => { deliver = resolve; }) });
+    ui.init();
+    const pending = ui.start();
+    assert.equal(ui.busy, true);
+    doc.trigger('livewire:navigating');
+    deliver(await import('../../resources/js/assistant-browser-voice.js'));
+    await pending;
+    assert.equal(ui.busy, false);
+    assert.deepEqual(calls, []);
+});
+
+test('a failed speech load preserves text, with explicit retry on the microphone', async () => {
+    let loads = 0;
+    const { ui, wire, calls } = fixture({ loadSpeech: async () => {
+        if (++loads === 1) throw new Error('asset load failed');
+        return import('../../resources/js/assistant-browser-voice.js');
+    } });
+    ui.suggest('keep this');
+    await ui.start();
+    assert.equal(ui.error, 'unavailable');
+    assert.equal(ui.busy, false);
+    assert.equal(wire.text, 'keep this');
+    await ui.start();
+    assert.equal(loads, 2);
+    assert.equal(calls.filter(call => call === 'recognition.start').length, 1);
 });

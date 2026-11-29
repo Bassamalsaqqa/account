@@ -1,5 +1,5 @@
 // Browser speech produces editable text only. Provider dispatch always requires Send or completed cancellable grace.
-export function browserVoice(wire, options, runtime = globalThis) {
+export function createSpeechRecognition(wire, options, runtime) {
     let recognition, timer, quietTimer, graceTimer, generation = 0, original = '', accepted = '', finished = false, autoSubmitCancelled = false;
     const Recognition = runtime.SpeechRecognition || runtime.webkitSpeechRecognition;
     const message = key => options.messages?.[key] || key;
@@ -33,34 +33,7 @@ export function browserVoice(wire, options, runtime = globalThis) {
         recognition = undefined;
     };
     return {
-        recording: false, busy: false, seconds: 0, error: '', interim: '',
-        transcriptReady: false,
-        sentText: '', sending: false,
-        grace: false,
-        init() {
-            this.leave = () => this.clear();
-            this.visibilityHandler = () => {
-                if (runtime.document?.visibilityState === 'hidden') this.clear();
-            };
-            this.offlineHandler = () => {
-                this.edit();
-                this.error = message('offline');
-            };
-            runtime.document?.addEventListener?.('livewire:navigating', this.leave);
-            runtime.addEventListener?.('pagehide', this.leave);
-            runtime.document?.addEventListener?.('visibilitychange', this.visibilityHandler);
-            runtime.addEventListener?.('offline', this.offlineHandler);
-        },
-        destroy() {
-            this.clear();
-            runtime.document?.removeEventListener?.('livewire:navigating', this.leave);
-            runtime.removeEventListener?.('pagehide', this.leave);
-            runtime.document?.removeEventListener?.('visibilitychange', this.visibilityHandler);
-            runtime.removeEventListener?.('offline', this.offlineHandler);
-        },
-        async start() {
-            if (this.recording || this.busy || this.sending) return;
-            this.error = '';
+        start() {
             clearAutoSubmit();
             this.grace = false;
             autoSubmitCancelled = false;
@@ -204,8 +177,6 @@ export function browserVoice(wire, options, runtime = globalThis) {
                 disconnect();
                 this.recording = this.busy = false;
             }
-            this.transcriptReady = Boolean(String(wire.text || '').trim());
-            this.$refs?.description?.focus?.();
         },
         cancelVoice() {
             ++generation;
@@ -217,49 +188,24 @@ export function browserVoice(wire, options, runtime = globalThis) {
             this.recording = this.busy = this.transcriptReady = false;
             this.interim = ''; accepted = '';
         },
-        clear() {
-            this.cancelVoice();
-            this.error = '';
-            this.sentText = '';
-            runtime.speechSynthesis?.cancel?.();
-        },
-        async send() {
-            const wasInGrace = this.grace;
+        cancelAutoSubmit() {
             clearAutoSubmit();
             this.grace = false;
             autoSubmitCancelled = true;
-            if (runtime.navigator?.onLine === false) {
-                this.edit();
-                this.error = message('offline');
-                return;
-            }
-            if (this.sending || this.busy || !String(wire.text || '').trim()) return;
+        },
+        beginSend(wasInGrace) {
             if (this.recording) {
-                if (!wasInGrace) return;
+                if (!wasInGrace) return false;
                 finished = true;
                 stopTimer();
                 disconnect();
                 this.recording = false;
             }
             ++generation;
-            this.sending = true;
-            this.sentText = String(wire.text).slice(0, 4000);
-            try { await wire.prepare(); }
-            finally { this.sending = false; this.transcriptReady = false; accepted = ''; }
+            return true;
         },
-        suggest(text) {
-            if (this.recording || this.sending) return;
-            clearAutoSubmit();
-            this.grace = false;
-            autoSubmitCancelled = true;
-            wire.$set('text', text, false);
-            this.$refs?.description?.focus();
+        finishSend() {
+            accepted = '';
         },
     };
-}
-
-if (typeof window !== 'undefined') {
-    const register = () => window.Alpine.data('accountingAssistant', (wire, options) => browserVoice(wire, options, window));
-    if (window.Alpine) register();
-    else document.addEventListener('alpine:init', register, { once: true });
 }

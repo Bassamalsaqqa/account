@@ -70,14 +70,15 @@ class MasterAiSwitchTest extends TestCase
             ->test(DeepSeekSetup::class)
             ->call('disableCompany', 'synthetic-configuration-only')
             ->assertRedirect(route('settings.index', ['section' => 'ai']));
-        $this->get(route('settings.index', ['section' => 'ai']))->assertDontSee('wire:name="ai.assistant-launcher"', false);
+        $this->get(route('settings.index', ['section' => 'ai']))->assertDontSee('wire:name="ai.assistant-entry"', false);
         // Verify redirect shim for bookmark compatibility
         $this->get(route('settings.ai'))->assertRedirect(route('settings.index', ['section' => 'ai']));
         Livewire::actingAs($this->owner)
             ->test(DeepSeekSetup::class)
             ->call('enableCompany', 'synthetic-configuration-only')
             ->assertRedirect(route('settings.index', ['section' => 'ai']));
-        $this->get(route('settings.index', ['section' => 'ai']))->assertSee('wire:name="ai.assistant-launcher"', false);
+        $this->get(route('settings.index', ['section' => 'ai']))->assertSee('wire:name="ai.assistant-entry"', false)
+            ->assertDontSee('wire:name="ai.assistant-launcher"', false);
         Http::assertNothingSent();
     }
 

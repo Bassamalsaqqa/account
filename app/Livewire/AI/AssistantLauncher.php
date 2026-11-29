@@ -31,6 +31,8 @@ use Livewire\Component;
 
 final class AssistantLauncher extends Component
 {
+    use BindsAssistantConversation;
+
     #[Locked]
     public string $context = 'auto';
 
@@ -39,15 +41,6 @@ final class AssistantLauncher extends Component
 
     #[Locked]
     public string $requestKey = '';
-
-    #[Locked]
-    public ?int $conversationCompanyId = null;
-
-    #[Locked]
-    public ?int $conversationActorId = null;
-
-    #[Locked]
-    public ?string $conversationSessionHash = null;
 
     #[Locked]
     public ?string $draftInputHash = null;
@@ -136,20 +129,20 @@ final class AssistantLauncher extends Component
     #[Locked]
     public ?string $recordPublicId = null;
 
-    public function mount(string $context = 'auto'): void
+    /** @param array{type: string, public_id: string}|null $originRecord */
+    public function mount(string $context = 'auto', ?array $originRecord = null, bool $openOnMount = false): void
     {
         abort_unless(in_array($context, ['auto', 'sales', 'purchase'], true), 422);
         $this->context = $context;
         $this->formKey = (string) Str::uuid();
         $this->requestKey = (string) Str::uuid();
-        if (auth()->check() && app(CompanyContext::class)->hasCompany()) {
-            $this->conversationCompanyId = (int) app(CompanyContext::class)->companyId();
-            $this->conversationActorId = (int) auth()->id();
-            $this->conversationSessionHash = hash('sha256', session()->getId());
-            $record = AssistantRecordContext::fromRoute();
+        if ($this->bindConversation()) {
+            // A nested mount occurs on the update route. Only the entry passes its
+            // locked, server-derived originating record into this mount.
+            $record = $openOnMount ? $originRecord : AssistantRecordContext::fromRoute();
             $this->recordType = $record['type'] ?? null;
             $this->recordPublicId = $record['public_id'] ?? null;
-            if ((request()->routeIs('settings.ai') || (request()->routeIs('settings.index') && request()->query('section') === 'ai')) && request()->boolean('open_assistant')) {
+            if ($openOnMount) {
                 try {
                     $this->showAssistant();
                 } catch (AssistantUnavailable|AuthorizationException) {
@@ -159,29 +152,21 @@ final class AssistantLauncher extends Component
         }
     }
 
+    public function hydrate(): void
+    {
+        $this->assertConversationContext();
+    }
+
     private function resolveCurrentRecord(): ?AssistantRecordContext
     {
         if ($this->recordType === null && $this->recordPublicId === null) {
             return null;
         }
-        $context = app(CompanyContext::class);
-        if ($this->recordType === null || $this->recordPublicId === null || ! auth()->check() || ! $context->hasCompany()
-            || $this->conversationCompanyId !== (int) $context->companyId()
-            || $this->conversationActorId !== (int) auth()->id()
-            || ! hash_equals($this->conversationSessionHash ?? '', hash('sha256', session()->getId()))) {
+        if ($this->recordType === null || $this->recordPublicId === null || ! $this->matchesConversationContext()) {
             throw new AssistantUnavailable('proposal_stale');
         }
 
         return AssistantRecordContext::resolve(app(CompanyContext::class)->company(), auth()->user(), $this->recordType, $this->recordPublicId);
-    }
-
-    private function assertConversationContext(): void
-    {
-        $context = app(CompanyContext::class);
-        abort_unless(auth()->check() && $context->hasCompany()
-            && $this->conversationCompanyId === (int) $context->companyId()
-            && $this->conversationActorId === (int) auth()->id()
-            && hash_equals($this->conversationSessionHash ?? '', hash('sha256', session()->getId())), 403);
     }
 
     #[On('ai:open-assistant')]
@@ -851,16 +836,16 @@ final class AssistantLauncher extends Component
         $questionsAvailable = $transactionsAvailable = false;
         $briefingAvailable = false;
         $recordLabel = null;
-        if ($context->hasCompany() && AiGovernance::isPresentationEligible($context->company())) {
+        if ($context->hasCompany()) {
             if (! $this->open) {
                 $available = app(AiGovernance::class)->canPresentLauncher($context->company(), auth()->user(), $this->context);
             } else {
                 $setupAvailable = app(DeepSeekQuickConnect::class)->isOwner($context->company(), auth()->user());
                 try {
+                    $policy = app(AiGovernance::class)->authorizeLauncher($context->company(), auth()->user(), $this->context);
                     $disclosure = DeepSeekDefaults::disclosure();
                     $recordContext = $this->resolveCurrentRecord();
                     $recordLabel = $recordContext?->name;
-                    $policy = app(AiGovernance::class)->authorizeLauncher($context->company(), auth()->user(), $this->context);
                     $available = true;
                     $privacy = $policy->settings['privacy'] ?? [];
                     $transactionsAvailable = app(AiGovernance::class)->allowedIntents($context->company(), auth()->user()) !== [];

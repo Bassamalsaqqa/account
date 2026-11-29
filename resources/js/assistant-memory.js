@@ -2,6 +2,7 @@
 const key = 'accounting-assistant-form';
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 let active;
+let pendingNavigation;
 const load = () => {
     try {
         const value = JSON.parse(sessionStorage.getItem(key) || 'null');
@@ -34,27 +35,21 @@ const start = () => {
         try { sessionStorage.setItem(key, JSON.stringify(active)); } catch { /* encrypted server TTL still applies */ }
     }
 };
-document.addEventListener('click', (event) => {
-    const link = event.target?.closest?.('a[href]');
-    if (!active || !link || event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey
-        || link.target === '_blank' || link.hasAttribute('download')) return;
-    if (!sameForm(link.href)) forget();
-});
-document.addEventListener('submit', (event) => {
-    if (!active || event.defaultPrevented) return;
-    const path = new URL(event.target.action || window.location.href, window.location.href).pathname;
-    if (['/company/switch', '/logout'].includes(path)) forget();
-});
-document.addEventListener('livewire:navigating', (event) => {
-    if (active && event.detail?.url && !sameForm(event.detail.url)) forget();
-});
 window.navigation?.addEventListener('navigate', (event) => {
+    pendingNavigation = null;
     const target = new URL(event.destination.url, window.location.href);
     // The same-origin locale POST redirects back to this form; it is not a new workspace.
     if (target.origin === window.location.origin && target.pathname === '/locale'
         && ['ar', 'en'].includes(event.formData?.get('locale'))) return;
-    if (active && !sameForm(event.destination.url)) forget();
+    if (active && !sameForm(target)) pendingNavigation = event;
 });
+window.addEventListener('pagehide', () => {
+    const event = pendingNavigation;
+    pendingNavigation = null;
+    // An intent can be canceled by another listener or a browser leave prompt.
+    if (event && !event.defaultPrevented && !event.signal?.aborted) forget();
+});
+// Also covers committed Livewire navigation and browsers without the Navigation API.
 document.addEventListener('livewire:navigated', start);
 start();
 // A closed/crashed/offline tab cannot guarantee beacon delivery; fixed encrypted-state TTL is the final boundary.

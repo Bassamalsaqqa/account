@@ -1,11 +1,6 @@
 <div class="ai-product" x-data @ai-open-assistant.window="$wire.showAssistant()">
     @if ($available)
-        <button id="ai-launcher-{{ $this->getId() }}" type="button" wire:click="showAssistant" wire:loading.attr="disabled" wire:target="showAssistant"
-            class="ai-launcher" aria-haspopup="dialog" aria-expanded="{{ $open ? 'true' : 'false' }}" aria-controls="ai-dialog-{{ $this->getId() }}">
-            <x-icon name="sparkles" aria-hidden="true" />
-            <span>{{ __('ai_product.launcher') }}</span>
-            <x-icon name="microphone" class="ai-launcher-mic" aria-hidden="true" />
-        </button>
+        @include('livewire.ai.partials.launcher-button')
         @if ($open)
             <section id="ai-dialog-{{ $this->getId() }}" role="dialog" aria-modal="true" aria-labelledby="assistant-title-{{ $this->getId() }}" class="ai-shell"
                 x-data="accountingAssistant($wire, @js(['locale' => app()->getLocale(), 'maxSeconds' => 60, 'autoSubmit' => (bool) config('ai_assistant.voice_auto_submit_enabled', false), 'quietMs' => (int) config('ai_assistant.voice_auto_submit_quiet_ms', 1000), 'graceMs' => (int) config('ai_assistant.voice_auto_submit_grace_ms', 1250), 'messages' => ['unsupported' => __('ai_product.voice_unsupported'), 'permission' => __('ai_product.voice_permission'), 'unavailable' => __('ai_product.voice_unavailable'), 'noSpeech' => __('ai_product.voice_no_speech'), 'offline' => __('ai_product.voice_offline')]]))"

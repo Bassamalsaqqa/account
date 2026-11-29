@@ -10,6 +10,7 @@ use App\Application\AI\AssistantTurnContext;
 use App\Application\AI\AssistantTurnService;
 use App\Application\AI\AssistantUnavailable;
 use App\Models\AssistantRequest;
+use App\Models\CompanyUser;
 use App\Models\Customer;
 use App\Models\PostingLine;
 use App\Models\SalesInvoice;
@@ -24,6 +25,8 @@ use Illuminate\Routing\Route;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
+use Illuminate\Testing\TestResponse;
+use Livewire\Mechanisms\HandleRequests\HandleRequests;
 use Tests\Support\AiV22\AccountingTurnFixtures;
 use Tests\TestCase;
 
@@ -173,18 +176,95 @@ final class AssistantRecordContextTest extends TestCase
         $route = new Route('GET', 'customers/{publicId}', []);
         $route->name('customers.show')->bind(\Illuminate\Http\Request::create('/customers/'.$this->customer->public_id));
         $this->assertSame(['type' => 'customer', 'public_id' => $this->customer->public_id], AssistantRecordContext::fromRoute($route));
-        $response = $this->withSession(['active_company_id' => $this->company->id])->get('/customers/'.$this->customer->public_id)->assertOk();
-        preg_match_all('/wire:snapshot="([^"]+)"/', $response->getContent(), $snapshots);
-        $found = false;
-        foreach ($snapshots[1] as $snapshot) {
-            $data = json_decode(html_entity_decode($snapshot, ENT_QUOTES, 'UTF-8'), true, 64, JSON_THROW_ON_ERROR);
-            if (($data['memo']['name'] ?? null) === 'ai.assistant-launcher') {
-                $found = true;
-                $this->assertSame('customer', $data['data']['recordType']);
-                $this->assertSame($this->customer->public_id, $data['data']['recordPublicId']);
-            }
-        }
-        $this->assertTrue($found, 'Actual customer route must bind the nested launcher.');
+        $entry = $this->recordEntry($this->customer);
+        $closed = json_decode($entry, true, flags: JSON_THROW_ON_ERROR);
+        $this->assertSame($this->customer->public_id, $closed['data']['record'][0]['public_id']);
+        $this->assertArrayNotHasKey('formKey', $closed['data']);
+        $freshName = 'Fresh authorized record';
+        $this->customer->update(['name_ar' => $freshName, 'name_en' => $freshName]);
+        Http::fake();
+
+        $response = $this->openRecordEntry($entry, '__dispatch', ['ai:open-assistant', []], repetitions: 2)->assertOk();
+        $html = $response->json('components.0.effects.html');
+        $this->assertStringContainsString($freshName, $html);
+        $child = json_decode($this->assistantSnapshot($html, 'ai.assistant-launcher'), true, flags: JSON_THROW_ON_ERROR);
+        $this->assertTrue($child['data']['open']);
+        $this->assertSame('customer', $child['data']['recordType']);
+        $this->assertSame($this->customer->public_id, $child['data']['recordPublicId']);
+        $this->assertSame($closed['memo']['path'], $child['memo']['path']);
+        Http::assertNothingSent();
+    }
+
+    public function test_demand_open_rechecks_deleted_record_and_revoked_policy(): void
+    {
+        Http::fake();
+        $customer = Customer::create(['company_id' => $this->company->id, 'code' => 'C-LATE', 'name_ar' => 'Late record', 'name_en' => 'Late record']);
+        $entry = $this->recordEntry($customer);
+        $customer->delete();
+        $deleted = $this->openRecordEntry($entry)->assertOk();
+        $this->assertStringNotContainsString('role="dialog"', $deleted->json('components.0.effects.html'));
+        $this->assertStringNotContainsString('Late record', $deleted->json('components.0.effects.html'));
+
+        $entry = $this->recordEntry($this->customer);
+        $this->aiPolicy->update(['enabled' => false]);
+        $revoked = $this->openRecordEntry($entry)->assertOk();
+        $this->assertStringNotContainsString('role="dialog"', $revoked->json('components.0.effects.html'));
+        $this->assertStringNotContainsString('class="ai-launcher"', $revoked->json('components.0.effects.html'));
+        Http::assertNothingSent();
+    }
+
+    public function test_entry_and_mounted_child_reject_a_new_session(): void
+    {
+        $entry = $this->recordEntry($this->customer);
+        $opened = $this->openRecordEntry($entry)->assertOk()->json('components.0.effects.html');
+        $child = $this->assistantSnapshot($opened, 'ai.assistant-launcher');
+        $this->withCookie(config('session.cookie'), Str::random(40));
+        $this->openRecordEntry($entry)->assertForbidden();
+        $this->openRecordEntry($child)->assertForbidden();
+    }
+
+    public function test_entry_rejects_changed_company_or_actor_in_the_same_session(): void
+    {
+        $entry = $this->recordEntry($this->customer);
+        app(CompanyContext::class)->clear();
+        $otherCompany = app(CreateCompanyAction::class)->execute($this->owner, ['name_ar' => 'شركة ثانية', 'base_currency_code' => 'ILS']);
+        $this->post(route('company.switch'), ['public_id' => $otherCompany->public_id])->assertRedirect();
+        $this->assertSame($otherCompany->id, session('active_company_id'));
+        $this->openRecordEntry($entry)->assertForbidden();
+
+        $this->post(route('company.switch'), ['public_id' => $this->company->public_id])->assertRedirect();
+        $otherActor = User::factory()->create();
+        CompanyUser::create(['company_id' => $this->company->id, 'user_id' => $otherActor->id, 'status' => 'active']);
+        $this->actingAs($otherActor);
+        $this->openRecordEntry($entry)->assertForbidden();
+    }
+
+    private function recordEntry(Customer $customer): string
+    {
+        $response = $this->withSession(['active_company_id' => $this->company->id])
+            ->withCookie(config('session.cookie'), session()->getId())
+            ->get('/customers/'.$customer->public_id)->assertOk();
+        $response->assertDontSee('wire:name="ai.assistant-launcher"', false);
+
+        return $this->assistantSnapshot($response->getContent(), 'ai.assistant-entry');
+    }
+
+    private function assistantSnapshot(string $html, string $name): string
+    {
+        $dom = new \DOMDocument;
+        @$dom->loadHTML($html);
+        $node = (new \DOMXPath($dom))->query('//*[@*[name()="wire:name"]="'.$name.'"]')->item(0);
+        $this->assertInstanceOf(\DOMElement::class, $node);
+
+        return $node->getAttribute('wire:snapshot');
+    }
+
+    /** @param list<mixed> $params */
+    private function openRecordEntry(string $snapshot, string $method = 'showAssistant', array $params = [], int $repetitions = 1): TestResponse
+    {
+        return $this->withCredentials()->postJson(app(HandleRequests::class)->getUpdateUri(), ['components' => [[
+            'snapshot' => $snapshot, 'updates' => [], 'calls' => array_fill(0, $repetitions, ['path' => '', 'method' => $method, 'params' => $params]),
+        ]]], ['X-Livewire' => 'true']);
     }
 
     public function test_record_foreign_company_and_revoked_membership_are_denied(): void
