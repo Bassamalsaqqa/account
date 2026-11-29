@@ -23,15 +23,15 @@ final class TradeResultPresenter
         ReportFilters $filters,
         array $totals,
         array $rows,
-        int $totalRecords,
+        ?int $totalRecords,
         array $meta = []
     ): ReportResult {
         $page = (int) $filters->page;
         $perPage = (int) $filters->perPage;
-        $lastPage = $perPage > 0 ? (int) ceil($totalRecords / $perPage) : 1;
+        $lastPage = $totalRecords !== null && $perPage > 0 ? (int) ceil($totalRecords / $perPage) : 1;
         $lastPage = max(1, $lastPage);
 
-        $pagination = [
+        $pagination = $totalRecords === null ? null : [
             'current_page' => $page,
             'per_page' => $perPage,
             'total' => $totalRecords,

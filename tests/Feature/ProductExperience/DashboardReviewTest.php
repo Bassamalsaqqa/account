@@ -4,20 +4,75 @@ declare(strict_types=1);
 
 namespace Tests\Feature\ProductExperience;
 
+use App\Actions\Purchasing\CreatePurchaseDraftAction;
+use App\Actions\Purchasing\PostPurchaseAction;
 use App\Actions\Sales\CreateSalesInvoiceDraftAction;
 use App\Actions\Sales\PostSalesInvoiceAction;
 use App\Application\Reporting\DTO\ReportPeriod;
 use App\Application\Reporting\Presentation\DashboardReports;
+use App\Application\Reporting\Presentation\ReportRegistry;
 use App\Livewire\Pages\Reporting\Dashboard;
 use App\Models\Customer;
 use App\Models\PostingLine;
 use Carbon\CarbonImmutable;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Role;
 use Tests\Feature\Phase8\Phase8TestCase;
 
 final class DashboardReviewTest extends Phase8TestCase
 {
+    public function test_home_totals_match_full_reports_without_fetching_discarded_rows_and_recheck_revocation(): void
+    {
+        $this->travelTo(CarbonImmutable::parse('2026-10-15 10:00:00', 'Asia/Hebron'));
+        $customer = Customer::create(['company_id' => $this->company->id, 'name_ar' => 'عميل',
+            'active' => true, 'created_by' => $this->owner->id]);
+        $sale = app(CreateSalesInvoiceDraftAction::class)->execute($this->company, $this->owner, [
+            'customer_id' => $customer->id, 'currency_code' => 'ILS', 'exchange_rate' => '1', 'issue_date' => '2026-10-10',
+            'lines' => [['item_description' => 'Service', 'quantity' => '1', 'unit_price' => '27.25']],
+        ]);
+        app(PostSalesInvoiceAction::class)->execute($sale, $this->owner);
+        $purchase = app(CreatePurchaseDraftAction::class)->execute($this->company, $this->owner, [
+            'vendor_id' => $this->vendor->id, 'warehouse_id' => $this->warehouse->id,
+            'purchase_date' => '2026-10-10', 'currency_code' => 'ILS', 'exchange_rate' => '1', 'document_locale' => 'ar',
+            'lines' => [['product_id' => $this->product->id, 'quantity' => '2', 'unit_cost' => '12.50']],
+        ]);
+        app(PostPurchaseAction::class)->execute($purchase, $this->owner);
+        $registry = app(ReportRegistry::class);
+        $filters = ['period' => ReportPeriod::fromPreset('this_month', $this->company)->toArray(), 'per_page' => 1];
+        $before = PostingLine::where('company_id', $this->company->id)->orderBy('id')->get()->toJson();
+        foreach (['sales.summary' => 'sales.invoice.view', 'purchases.summary' => 'purchasing.cost.view'] as $key => $permission) {
+            DB::enableQueryLog();
+            try {
+                DB::flushQueryLog();
+                $full = $registry->execute($this->company, $key, $filters);
+                $fullCount = count(DB::getQueryLog());
+                DB::flushQueryLog();
+                $totals = $registry->executeTotals($this->company, $key, $filters);
+                $totalsCount = count(DB::getQueryLog());
+            } finally {
+                DB::disableQueryLog();
+                DB::flushQueryLog();
+            }
+            $this->assertNotEmpty($full->rows);
+            $this->assertSame($full->totals, $totals->totals);
+            $this->assertSame($full->currency, $totals->currency);
+            $this->assertSame($full->filters, $totals->filters);
+            $this->assertSame([], $totals->rows);
+            $this->assertNull($totals->pagination);
+            $this->assertLessThan($fullCount, $totalsCount);
+            Role::where('company_id', $this->company->id)->where('name', 'Owner')->firstOrFail()->revokePermissionTo($permission);
+            try {
+                $registry->executeTotals($this->company, $key, $filters);
+                $this->fail('A previous totals read must not retain revoked source access.');
+            } catch (AuthorizationException) {
+                $this->assertTrue(true);
+            }
+        }
+        $this->assertSame($before, PostingLine::where('company_id', $this->company->id)->orderBy('id')->get()->toJson());
+    }
+
     public function test_date_inputs_are_visible_and_presets_keep_their_values_in_sync(): void
     {
         $this->travelTo(CarbonImmutable::parse('2026-10-15 10:00:00', 'Asia/Hebron'));

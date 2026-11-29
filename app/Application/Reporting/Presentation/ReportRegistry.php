@@ -4462,6 +4462,22 @@ final class ReportRegistry
     /** @param array<string, mixed> $filters */
     public function execute(Company $company, string $key, array $filters): ReportResult
     {
+        return $this->run($company, $key, $filters, false);
+    }
+
+    /** @param array<string, mixed> $filters */
+    public function executeTotals(Company $company, string $key, array $filters): ReportResult
+    {
+        if (! in_array($key, ['sales.summary', 'purchases.summary'], true)) {
+            throw new InvalidArgumentException('Totals projection is not supported for this report.');
+        }
+
+        return $this->run($company, $key, $filters, true);
+    }
+
+    /** @param array<string, mixed> $filters */
+    private function run(Company $company, string $key, array $filters, bool $totalsOnly): ReportResult
+    {
         if (! $this->allows($company, $key)) {
             throw new AuthorizationException('Report source access is required.');
         }
@@ -4478,7 +4494,7 @@ final class ReportRegistry
             }
         }
         $query = app($definition['query']);
-        $callback = [$query, 'execute'];
+        $callback = [$query, $totalsOnly ? 'executeTotals' : 'execute'];
         if (! is_callable($callback)) {
             throw new \LogicException('Invalid report query registration.');
         }

@@ -47,6 +47,20 @@ final class PurchaseSummaryReportQuery
      */
     public function execute(Company $company, ReportFilters|array $filters = [], ?User $actor = null): ReportResult
     {
+        return $this->read($company, $filters, $actor, false);
+    }
+
+    /** Same authorized totals without querying unused document rows or pagination.
+     * @param  ReportFilters|array<string, mixed>  $filters
+     */
+    public function executeTotals(Company $company, ReportFilters|array $filters = [], ?User $actor = null): ReportResult
+    {
+        return $this->read($company, $filters, $actor, true);
+    }
+
+    /** @param ReportFilters|array<string, mixed> $filters */
+    private function read(Company $company, ReportFilters|array $filters, ?User $actor, bool $totalsOnly): ReportResult
+    {
         $this->guard->authorize($company, $actor, [
             ReportPermissionCatalog::REPORTS_PURCHASES_VIEW,
             'purchasing.purchase.view',
@@ -123,6 +137,18 @@ final class PurchaseSummaryReportQuery
             'average_purchase_base' => $averagePurchaseBase,
             'currencies' => $currencyTotals,
         ];
+
+        if ($totalsOnly) {
+            return TradeResultPresenter::create(
+                reportType: self::REPORT_TYPE,
+                company: $company,
+                filters: $validatedFilters,
+                totals: $totals,
+                rows: [],
+                totalRecords: null,
+                meta: ['projection' => 'totals']
+            );
+        }
 
         $grouping = $validatedFilters->grouping;
         if ($grouping !== null) {

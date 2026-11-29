@@ -47,6 +47,20 @@ final class SalesSummaryReportQuery
      */
     public function execute(Company $company, ReportFilters|array $filters = [], ?User $actor = null): ReportResult
     {
+        return $this->read($company, $filters, $actor, false);
+    }
+
+    /** Same authorized totals without querying unused document rows or pagination.
+     * @param  ReportFilters|array<string, mixed>  $filters
+     */
+    public function executeTotals(Company $company, ReportFilters|array $filters = [], ?User $actor = null): ReportResult
+    {
+        return $this->read($company, $filters, $actor, true);
+    }
+
+    /** @param ReportFilters|array<string, mixed> $filters */
+    private function read(Company $company, ReportFilters|array $filters, ?User $actor, bool $totalsOnly): ReportResult
+    {
         $this->guard->authorize($company, $actor, [
             ReportPermissionCatalog::REPORTS_SALES_VIEW,
             'sales.invoice.view',
@@ -133,6 +147,18 @@ final class SalesSummaryReportQuery
         ];
 
         // 3. Paginated detail rows (by grouping or event rows)
+        if ($totalsOnly) {
+            return TradeResultPresenter::create(
+                reportType: self::REPORT_TYPE,
+                company: $company,
+                filters: $validatedFilters,
+                totals: $totals,
+                rows: [],
+                totalRecords: null,
+                meta: ['projection' => 'totals']
+            );
+        }
+
         $grouping = $validatedFilters->grouping;
         if ($grouping !== null) {
             $groupExpr = match ($grouping) {

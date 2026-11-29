@@ -36,7 +36,7 @@ final class DashboardReports
         foreach (['sales.summary' => 'commercial_net_sales_base', 'purchases.summary' => 'net_purchases_base'] as $key => $field) {
             $filters = ['period' => $period->toArray(), 'per_page' => 1];
             try {
-                $result = $registry->execute($company, $key, $filters);
+                $result = $registry->executeTotals($company, $key, $filters);
             } catch (AuthorizationException) {
                 continue;
             }
