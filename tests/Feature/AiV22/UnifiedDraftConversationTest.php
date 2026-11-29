@@ -245,7 +245,8 @@ final class UnifiedDraftConversationTest extends TestCase
         app(CompanyContext::class)->clear();
         $other = app(CreateCompanyAction::class)->execute($this->owner, ['name_ar' => 'ثانية', 'name_en' => 'Other', 'base_currency_code' => 'ILS']);
         app(CompanyContext::class)->setCompany($other, $this->owner);
-        $component->set('text', 'sell to Ahmed')->call('prepare')->assertForbidden();
+        // Assert the first request: a rejected hydration has no next snapshot.
+        $component->call('prepare')->assertForbidden();
         Http::assertNothingSent();
     }
 

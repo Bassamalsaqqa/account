@@ -482,9 +482,9 @@ final class DailyBriefingTest extends TestCase
         $this->actingAs($foreignOwner);
         $context->setCompany($foreignCompany, $foreignOwner);
 
-        $component->call('$refresh')
-            ->assertSet('isBriefing', false)
-            ->assertSet('turnReports', []);
+        // Hydration rejects the old actor/company snapshot before rendering it.
+        $component->call('$refresh')->assertForbidden();
+        Http::assertNothingSent();
     }
 
     public function test_session_regeneration_invalidates_briefing(): void
@@ -498,9 +498,9 @@ final class DailyBriefingTest extends TestCase
 
         session()->regenerate();
 
-        $component->call('$refresh')
-            ->assertSet('isBriefing', false)
-            ->assertSet('turnReports', []);
+        // The old session cannot hydrate or return its cached briefing.
+        $component->call('$refresh')->assertForbidden();
+        Http::assertNothingSent();
     }
 
     public function test_permission_revocation_after_retrieval_refuses_render(): void
