@@ -328,7 +328,7 @@ final class OnlineCashSaleQualificationTest extends TestCase
     {
         $this->travelTo(now('UTC')->setTime(23, 30));
         $this->company->update(['timezone' => 'Asia/Hebron']);
-        $this->token->update(['expires_at' => now()->addDay()]);
+        $this->token->update(['expires_at' => now()->addDays(3)]);
         $expectedDate = now('Asia/Hebron')->toDateString();
         $this->assertNotSame(now('UTC')->toDateString(), $expectedDate);
         $eventId = (string) Str::uuid();
@@ -342,7 +342,10 @@ final class OnlineCashSaleQualificationTest extends TestCase
             $payment = CustomerPayment::withoutGlobalScopes()->where('company_id', $this->company->id)->sole();
             $this->assertSame($expectedDate, $payment->payment_date->toDateString());
         }
+        $this->travel(1)->days();
+        $this->assertNotSame($expectedDate, now('Asia/Hebron')->toDateString());
         $this->postJson($url, $payload)->assertOk()->assertExactJson($response->json());
+        $this->assertSame($expectedDate, $invoice->fresh()->issue_date->toDateString());
         $this->assertSame(1, SalesInvoice::withoutGlobalScopes()->where('company_id', $this->company->id)->count());
         $this->assertSixReconciliations();
     }
