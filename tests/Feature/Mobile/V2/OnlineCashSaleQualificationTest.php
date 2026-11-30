@@ -324,6 +324,32 @@ final class OnlineCashSaleQualificationTest extends TestCase
     #[TestWith(['full', '58.000000'])]
     #[TestWith(['partial', '20.000000'])]
     #[TestWith(['unpaid', '0.000000'])]
+    public function test_online_sale_uses_company_business_date_across_utc_midnight(string $mode, string $amount): void
+    {
+        $this->travelTo(now('UTC')->setTime(23, 30));
+        $this->company->update(['timezone' => 'Asia/Hebron']);
+        $this->token->update(['expires_at' => now()->addDay()]);
+        $expectedDate = now('Asia/Hebron')->toDateString();
+        $this->assertNotSame(now('UTC')->toDateString(), $expectedDate);
+        $eventId = (string) Str::uuid();
+        $payload = $this->validSalePayload(eventId: $eventId, amount: $amount, settlementMode: $mode);
+        $url = "/api/mobile/v2/companies/{$this->company->public_id}/sales/online-cash";
+        $response = $this->withToken($this->rawToken)->postJson($url, $payload)->assertCreated();
+        $invoice = SalesInvoice::withoutGlobalScopes()->where('company_id', $this->company->id)->sole();
+        $this->assertSame($expectedDate, $invoice->issue_date->toDateString());
+        $this->assertSame($expectedDate, $invoice->due_date->toDateString());
+        if ($mode !== 'unpaid') {
+            $payment = CustomerPayment::withoutGlobalScopes()->where('company_id', $this->company->id)->sole();
+            $this->assertSame($expectedDate, $payment->payment_date->toDateString());
+        }
+        $this->postJson($url, $payload)->assertOk()->assertExactJson($response->json());
+        $this->assertSame(1, SalesInvoice::withoutGlobalScopes()->where('company_id', $this->company->id)->count());
+        $this->assertSixReconciliations();
+    }
+
+    #[TestWith(['full', '58.000000'])]
+    #[TestWith(['partial', '20.000000'])]
+    #[TestWith(['unpaid', '0.000000'])]
     public function test_minimum_online_core_gates_preserve_recovery_with_offline_disabled(string $mode, string $amount): void
     {
         config(['mobile.v2_offline_sales_enabled' => false]);
@@ -1340,6 +1366,9 @@ final class OnlineCashSaleQualificationTest extends TestCase
 
     public function test_offline_fefo_reserves_repeated_product_lines_and_rejects_expired_stock(): void
     {
+        $this->travelTo(now('UTC')->setTime(23, 30));
+        $this->company->update(['timezone' => 'Asia/Hebron']);
+        $this->token->update(['expires_at' => now()->addDay()]);
         $this->actingAs($this->owner);
         app(CompanyContext::class)->setCompany($this->company, $this->owner);
         $this->baseUnit = Unit::query()->where('company_id', $this->company->id)->where('code', 'kg')->firstOrFail();

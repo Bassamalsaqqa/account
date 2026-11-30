@@ -439,14 +439,16 @@ final class ExecuteImmediateOnlineCashSaleAction
         // 8. Execute all financial legs under closed composite-scope permit
         $this->openCompositePermit($capability, (int) $company->id, (int) $actor->id);
         try {
+            // Use one company-local business date for all legs of this event.
+            $businessDate = now($company->timezone ?: config('app.timezone'))->toDateString();
             // Leg 1: Create sales invoice draft
             $draftData = [
                 'customer_id' => (int) $customer->id,
                 'warehouse_id' => (int) $warehouse->id,
                 'currency_code' => $currency,
                 'exchange_rate' => '1.0000000000',
-                'issue_date' => now()->toDateString(),
-                'due_date' => now()->toDateString(),
+                'issue_date' => $businessDate,
+                'due_date' => $businessDate,
                 'document_locale' => $customer->preferred_locale ?? 'ar',
                 'lines' => $draftLines,
             ];
