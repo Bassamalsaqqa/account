@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'customer_tabs' => 'Customer details',
     'delete_draft' => 'Delete draft',
     'delete_draft_confirm' => 'Delete this draft and its items? This cannot be undone. Stock and payments will stay unchanged.',
     'delete_draft_blocked' => 'This draft is already linked to another record or has been confirmed. It cannot be deleted.',
