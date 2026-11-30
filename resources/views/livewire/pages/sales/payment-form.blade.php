@@ -24,9 +24,6 @@
             <h1 class="text-2xl font-bold tracking-tight text-text-primary">
                 {{ __('sales.new_payment') }}
             </h1>
-            <p class="text-xs text-text-secondary mt-1">
-                {{ __('sales.payment_details') }}
-            </p>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">

@@ -33,9 +33,9 @@
             <h1 class="text-2xl font-bold tracking-tight text-text-primary">
                 {{ $isEditing ? __('sales.edit_quotation') : __('sales.new_quotation') }}
             </h1>
-            <p class="text-xs text-text-secondary mt-1">
-                {{ $isEditing ? $quotation->quotation_number : __('sales.quotation_details') }}
-            </p>
+            @if ($isEditing)
+                <p class="text-xs text-text-secondary mt-1"><bdi dir="ltr">{{ $quotation->quotation_number }}</bdi></p>
+            @endif
         </div>
 
         <a href="{{ $isEditing ? route('quotations.show', $quotation->public_id) : route('quotations.index') }}"
