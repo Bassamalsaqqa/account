@@ -18,9 +18,9 @@
             <h1 class="text-2xl font-bold tracking-tight text-text-primary">
                 {{ $isEditing ? __('sales.edit_customer') : __('sales.new_customer') }}
             </h1>
-            <p class="text-xs text-text-secondary mt-1">
-                {{ $isEditing ? $customer->displayName() : __('sales.customer_details') }}
-            </p>
+            @if ($isEditing)
+                <p class="text-xs text-text-secondary mt-1">{{ $customer->displayName() }}</p>
+            @endif
         </div>
 
         <a href="{{ $isEditing ? route('customers.show', $customer->public_id) : route('customers.index') }}"
@@ -81,7 +81,7 @@
                 </div>
 
             </div>
-            <div class="grid grid-cols-2 items-end gap-4 mt-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 items-end gap-4 mt-4">
                 <!-- Default Currency -->
                 <div>
                     <label for="customer-default-currency-code" class="block text-sm font-bold text-text-primary mb-1">

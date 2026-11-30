@@ -357,7 +357,7 @@ class HumanWorkflowRefinementTest extends Phase5ETestCase
             }
         }
         $this->assertSame($this->company->base_currency_code, $createCustomer->get('default_currency_code'));
-        $createVendor->assertSee($this->company->base_currency_code.' — '.__('purchasing.company_default'));
+        $createVendor->assertSee($this->company->base_currency_code.' — '.__('purchasing.company_default_short'));
 
     }
 

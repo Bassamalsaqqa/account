@@ -176,6 +176,7 @@ return [
     'invalid_purchase_tax_account' => 'حساب ضريبة المدخلات غير صالح أو خارج التسلسل الهرمي المطلوب.',
     'back' => 'رجوع',
     'vendor_directory_hint' => 'بيانات الموردين ووسائل التواصل وتفضيلات الشراء.',
+    'company_default_short' => 'إعداد الشركة',
     'company_default' => 'استخدام إعداد الشركة الافتراضي',
     'language_ar' => 'العربية',
     'language_en' => 'الإنجليزية',

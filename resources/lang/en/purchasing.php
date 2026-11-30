@@ -176,6 +176,7 @@ return [
     'invalid_purchase_tax_account' => 'The purchase tax account is invalid or outside the required hierarchy.',
     'back' => 'Back',
     'vendor_directory_hint' => 'Supplier identity, contact details and purchasing preferences.',
+    'company_default_short' => 'Company default',
     'company_default' => 'Use company default',
     'language_ar' => 'Arabic',
     'language_en' => 'English',
