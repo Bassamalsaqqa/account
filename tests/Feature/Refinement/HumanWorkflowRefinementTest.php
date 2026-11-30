@@ -353,7 +353,7 @@ class HumanWorkflowRefinementTest extends Phase5ETestCase
             @$document->loadHTML('<?xml encoding="UTF-8">'.$form->html());
             $xpath = new \DOMXPath($document);
             foreach ($controlIds as $controlId) {
-                $this->assertSame(1, $xpath->query("//select[@id='{$controlId}' and not(ancestor::*[@id='{$detailsId}])]")->length);
+                $this->assertSame(1, $xpath->query("//select[@id='{$controlId}' and not(ancestor::*[@id='{$detailsId}'])]")->length);
             }
         }
         $this->assertSame($this->company->base_currency_code, $createCustomer->get('default_currency_code'));
