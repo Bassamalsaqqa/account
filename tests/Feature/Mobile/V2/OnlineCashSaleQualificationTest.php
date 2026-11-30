@@ -324,12 +324,15 @@ final class OnlineCashSaleQualificationTest extends TestCase
     #[TestWith(['full', '58.000000'])]
     #[TestWith(['partial', '20.000000'])]
     #[TestWith(['unpaid', '0.000000'])]
-    public function test_online_sale_uses_company_business_date_across_utc_midnight(string $mode, string $amount): void
+    #[TestWith(['full', '58.000000', 'America/Los_Angeles', 0])]
+    #[TestWith(['partial', '20.000000', 'America/Los_Angeles', 0])]
+    #[TestWith(['unpaid', '0.000000', 'America/Los_Angeles', 0])]
+    public function test_online_sale_uses_company_business_date_across_utc_midnight(string $mode, string $amount, string $timezone = 'Asia/Hebron', int $utcHour = 23): void
     {
-        $this->travelTo(now('UTC')->setTime(23, 30));
-        $this->company->update(['timezone' => 'Asia/Hebron']);
+        $this->travelTo(now('UTC')->setTime($utcHour, 30));
+        $this->company->update(['timezone' => $timezone]);
         $this->token->update(['expires_at' => now()->addDays(3)]);
-        $expectedDate = now('Asia/Hebron')->toDateString();
+        $expectedDate = now($timezone)->toDateString();
         $this->assertNotSame(now('UTC')->toDateString(), $expectedDate);
         $eventId = (string) Str::uuid();
         $payload = $this->validSalePayload(eventId: $eventId, amount: $amount, settlementMode: $mode);
@@ -343,7 +346,7 @@ final class OnlineCashSaleQualificationTest extends TestCase
             $this->assertSame($expectedDate, $payment->payment_date->toDateString());
         }
         $this->travel(1)->days();
-        $this->assertNotSame($expectedDate, now('Asia/Hebron')->toDateString());
+        $this->assertNotSame($expectedDate, now($timezone)->toDateString());
         $this->postJson($url, $payload)->assertOk()->assertExactJson($response->json());
         $this->assertSame($expectedDate, $invoice->fresh()->issue_date->toDateString());
         $this->assertSame(1, SalesInvoice::withoutGlobalScopes()->where('company_id', $this->company->id)->count());
