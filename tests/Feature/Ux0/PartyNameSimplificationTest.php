@@ -137,6 +137,21 @@ final class PartyNameSimplificationTest extends Phase5ETestCase
         }
     }
 
+    #[DataProvider('locales')]
+    public function test_blank_vendor_name_uses_primary_error_without_hiding_other_errors(string $locale): void
+    {
+        $this->setUiLocale($locale);
+        $primary = $locale === 'en' ? 'en' : 'ar';
+        $form = Livewire::test(VendorForm::class)
+            ->set('email', 'invalid-email')
+            ->call('save')
+            ->assertHasErrors(['name_'.$primary, 'email'])
+            ->assertSee(__('purchasing.at_least_one_name_required'));
+        $xpath = $this->xpath($form->html(false));
+        $this->assertSame(1, $xpath->query("//details[@id='vendor-name-translation' and not(@open)]")->length);
+        $this->assertSame(1, $xpath->query("//input[@id='vendor-name_{$primary}' and @aria-invalid='true']")->length);
+    }
+
     public function test_errors_inside_optional_translation_auto_expose_and_preserve_entered_values(): void
     {
         // In English UI, blank submission marks the visible primary name without requiring a translation.

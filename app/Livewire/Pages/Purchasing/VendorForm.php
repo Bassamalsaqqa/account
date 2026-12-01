@@ -96,9 +96,9 @@ class VendorForm extends Component
         } catch (ValidationException $exception) {
             $errors = $exception->errors();
             $primary = $this->resolvePartyNameState($this->name_ar, $this->name_en, $this->getErrorBag())['primary_locale'];
-            if ($primary === 'en' && trim((string) $this->name_ar) === '' && trim((string) $this->name_en) === '' && isset($errors['name_ar'])) {
+            if (trim((string) $this->name_ar) === '' && trim((string) $this->name_en) === '' && isset($errors['name_ar'])) {
                 unset($errors['name_ar']);
-                $errors['name_en'][] = __('purchasing.at_least_one_name_required');
+                $errors['name_'.$primary][] = __('purchasing.at_least_one_name_required');
                 throw ValidationException::withMessages($errors);
             }
             throw $exception;
