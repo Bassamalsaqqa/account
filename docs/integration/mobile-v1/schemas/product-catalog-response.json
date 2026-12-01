@@ -3,37 +3,14 @@
   "$id": "https://contracts.smalltrader.app/mobile/v1/product-catalog-response.json",
   "title": "ProductCatalogResponse",
   "type": "object",
-  "required": [
-    "company_id",
-    "catalog_snapshot_version",
-    "generated_at",
-    "next_cursor",
-    "has_more",
-    "products"
-  ],
   "properties": {
     "company_id": {
       "type": "string",
       "pattern": "^[0-7][0-9A-HJKMNP-TV-Z]{25}$"
     },
-    "catalog_snapshot_version": {
-      "type": "string",
-      "minLength": 1,
-      "maxLength": 64
-    },
     "generated_at": {
       "type": "string",
       "format": "date-time"
-    },
-    "next_cursor": {
-      "type": [
-        "string",
-        "null"
-      ],
-      "maxLength": 255
-    },
-    "has_more": {
-      "type": "boolean"
     },
     "products": {
       "type": "array",
@@ -242,5 +219,98 @@
       }
     }
   },
-  "additionalProperties": false
+  "oneOf": [
+    {
+      "type": "object",
+      "required": [
+        "company_id",
+        "catalog_snapshot_version",
+        "generated_at",
+        "next_cursor",
+        "has_more",
+        "products"
+      ],
+      "properties": {
+        "company_id": {
+          "type": "string"
+        },
+        "catalog_snapshot_version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "generated_at": {
+          "type": "string"
+        },
+        "next_cursor": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 255
+        },
+        "has_more": {
+          "type": "boolean"
+        },
+        "products": {
+          "type": "array"
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "required": [
+        "company_id",
+        "generated_at",
+        "lookup_context",
+        "products"
+      ],
+      "properties": {
+        "company_id": {
+          "type": "string"
+        },
+        "generated_at": {
+          "type": "string"
+        },
+        "lookup_context": {
+          "type": "object",
+          "required": [
+            "mode",
+            "schema_version",
+            "warehouse_id",
+            "requested_ids"
+          ],
+          "properties": {
+            "mode": {
+              "const": "exact_ids"
+            },
+            "schema_version": {
+              "const": "1"
+            },
+            "warehouse_id": {
+              "type": "string",
+              "pattern": "^[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+            },
+            "requested_ids": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 30,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "products": {
+          "type": "array",
+          "maxItems": 30
+        }
+      },
+      "additionalProperties": false
+    }
+  ]
 }

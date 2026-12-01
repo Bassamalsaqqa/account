@@ -12,7 +12,9 @@ use App\Models\ProductBarcode;
 use App\Models\ProductUnit;
 use App\Models\Unit;
 use App\Models\User;
+use App\Models\Warehouse;
 use App\Policies\ProductPolicy;
+use App\Policies\WarehousePolicy;
 use App\Services\Inventory\ProductCatalogService;
 use App\Services\Money\CurrencyMinorUnitsResolver;
 use App\Support\Mobile\CatalogSnapshot;
@@ -20,6 +22,7 @@ use App\Support\Mobile\WireResponse;
 use App\Support\Tenancy\CompanyContext;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -27,6 +30,26 @@ use Throwable;
 
 final class ProductController extends Controller
 {
+    private const string ULID_PATTERN = '/\A[0-7][0-9A-HJKMNP-TV-Z]{25}\z/';
+
+    private const int MAX_LOOKUP_IDS = 30;
+
+    private const int MAX_DECODED_IDS_BYTES = 809; // 30 * 26 + 29 commas
+
+    private const int MAX_RAW_IDS_BYTES = 867; // 30 * 26 + 29 * 3 (%2C)
+
+    private const int MAX_RAW_WAREHOUSE_BYTES = 78; // 26 * 3
+
+    private const int MAX_RAW_LOOKUP_QUERY_BYTES = 2048;
+
+    /** @var list<string> */
+    private const array LOOKUP_CONFLICTING_PARAMS = [
+        'limit',
+        'search',
+        'cursor',
+        'catalog_snapshot_version',
+    ];
+
     /**
      * GET /api/mobile/v1/companies/{companyId}/products
      */
@@ -44,6 +67,15 @@ final class ProductController extends Controller
                 message: 'Action is unauthorized. Missing required catalog permissions.',
                 status: 403
             );
+        }
+
+        // 1b. Opt-in exact-ID warehouse-scoped lookup mode (leaves legacy catalog requests untouched)
+        $lookupQuery = $this->resolveLookupQuery($request);
+        if ($lookupQuery instanceof JsonResponse) {
+            return $lookupQuery;
+        }
+        if ($lookupQuery !== null) {
+            return $this->executeExactIdLookup($company, $user, $lookupQuery);
         }
 
         // 2. Resolve bounded limit (absolute cap 30 per specification, OpenAPI 1..100)
@@ -185,236 +217,510 @@ final class ProductController extends Controller
                 $nextCursor = null;
             }
 
-            $productsPayload = [];
-            foreach ($records as $product) {
-                // 1. Price validation
-                if ($product->default_sale_price_base !== null) {
-                    try {
-                        $baseUnitPrice = (string) BigDecimal::of((string) $product->default_sale_price_base)
-                            ->toScale(6, RoundingMode::UNNECESSARY);
-                    } catch (Throwable) {
-                        throw new HttpResponseException(MobileApiBoundary::buildErrorResponse(
-                            code: 'CONTRACT_INCOMPATIBLE',
-                            message: 'Product unit price cannot be represented in exact 6 decimal scale without rounding.',
-                            status: 409
-                        ));
-                    }
-                } else {
-                    $baseUnitPrice = null;
-                }
+            $productsPayload = $this->projectProductDtos($records, $company);
 
-                // 2. Base unit validation (Finding 3)
-                $baseUnit = $product->baseUnit;
-                if ($baseUnit === null || (int) $baseUnit->company_id !== (int) $company->id || ! $baseUnit->active) {
-                    throw new HttpResponseException(MobileApiBoundary::buildErrorResponse(
-                        code: 'CONTRACT_INCOMPATIBLE',
-                        message: 'Product declared base unit is missing, inactive, or belongs to another company.',
-                        status: 409
-                    ));
-                }
-
-                // 3. ProductUnits validation (Finding 3: Canonical SalesDocumentRules::selectedUnit invariants)
-                $activeUnits = $product->productUnits->where('company_id', $company->id)->where('active', true);
-                if ($activeUnits->isEmpty()) {
-                    throw new HttpResponseException(MobileApiBoundary::buildErrorResponse(
-                        code: 'CONTRACT_INCOMPATIBLE',
-                        message: 'Product has no active product units.',
-                        status: 409
-                    ));
-                }
-
-                // Verify each active product unit has an active, same-company unit and valid conversion factor
-                foreach ($activeUnits as $pu) {
-                    if ($pu->unit === null || (int) $pu->unit->company_id !== (int) $company->id || ! $pu->unit->active) {
-                        throw new HttpResponseException(MobileApiBoundary::buildErrorResponse(
-                            code: 'CONTRACT_INCOMPATIBLE',
-                            message: 'Product unit references missing, inactive, or foreign unit.',
-                            status: 409
-                        ));
-                    }
-                    try {
-                        $conv = BigDecimal::of((string) $pu->conversion_to_base);
-                        if (! $conv->isPositive()) {
-                            throw new \InvalidArgumentException;
-                        }
-                        $conv->toScale(6, RoundingMode::UNNECESSARY);
-                    } catch (Throwable) {
-                        throw new HttpResponseException(MobileApiBoundary::buildErrorResponse(
-                            code: 'CONTRACT_INCOMPATIBLE',
-                            message: 'Unit conversion factor must be positive and representable in 6 decimal scale.',
-                            status: 409
-                        ));
-                    }
-                }
-
-                // Exactly one base unit invariant matching products.base_unit_id with conversion 1.000000
-                $baseRows = $activeUnits->where('is_base', true);
-                if ($baseRows->count() !== 1) {
-                    throw new HttpResponseException(MobileApiBoundary::buildErrorResponse(
-                        code: 'CONTRACT_INCOMPATIBLE',
-                        message: 'Product must have exactly one active base ProductUnit row.',
-                        status: 409
-                    ));
-                }
-                /** @var ProductUnit $basePu */
-                $basePu = $baseRows->first();
-                if ((int) $basePu->unit_id !== (int) $product->base_unit_id) {
-                    throw new HttpResponseException(MobileApiBoundary::buildErrorResponse(
-                        code: 'CONTRACT_INCOMPATIBLE',
-                        message: 'Base ProductUnit unit_id does not match product base_unit_id.',
-                        status: 409
-                    ));
-                }
-                if (! BigDecimal::of((string) $basePu->conversion_to_base)->isEqualTo(BigDecimal::one())) {
-                    throw new HttpResponseException(MobileApiBoundary::buildErrorResponse(
-                        code: 'CONTRACT_INCOMPATIBLE',
-                        message: 'Base ProductUnit must have conversion factor of exactly 1.000000.',
-                        status: 409
-                    ));
-                }
-
-                // Exactly one active default sales unit invariant
-                $defaultRows = $activeUnits->where('is_default_sale', true);
-                if ($defaultRows->count() !== 1) {
-                    throw new HttpResponseException(MobileApiBoundary::buildErrorResponse(
-                        code: 'CONTRACT_INCOMPATIBLE',
-                        message: 'Exactly one active default sales unit is required.',
-                        status: 409
-                    ));
-                }
-                /** @var ProductUnit $defaultPu */
-                $defaultPu = $defaultRows->first();
-
-                // Default unit payload calculation
-                try {
-                    if ($defaultPu->default_sale_price_base !== null) {
-                        $defaultSalePrice = (string) BigDecimal::of((string) $defaultPu->default_sale_price_base)
-                            ->toScale(6, RoundingMode::UNNECESSARY);
-                    } elseif ($product->default_sale_price_base !== null) {
-                        $defaultSalePrice = (string) BigDecimal::of((string) $product->default_sale_price_base)
-                            ->multipliedBy(BigDecimal::of((string) $defaultPu->conversion_to_base))
-                            ->toScale(6, RoundingMode::UNNECESSARY);
-                    } else {
-                        $defaultSalePrice = null;
-                    }
-                } catch (Throwable) {
-                    throw new HttpResponseException(MobileApiBoundary::buildErrorResponse(
-                        code: 'CONTRACT_INCOMPATIBLE',
-                        message: 'Default sales unit price cannot be represented without rounding.',
-                        status: 409
-                    ));
-                }
-
-                $defaultUnitPayload = [
-                    'unit_id' => $defaultPu->unit->public_id,
-                    'product_unit_id' => $defaultPu->unit->public_id,
-                    'conversion_to_base' => (string) BigDecimal::of((string) $defaultPu->conversion_to_base)->toScale(6, RoundingMode::UNNECESSARY),
-                    'sale_price' => $defaultSalePrice,
-                ];
-
-                // Build units payload
-                $unitsPayload = [];
-                foreach ($activeUnits as $pu) {
-                    try {
-                        if ($pu->default_sale_price_base !== null) {
-                            $puSalePrice = (string) BigDecimal::of((string) $pu->default_sale_price_base)->toScale(6, RoundingMode::UNNECESSARY);
-                        } elseif ($product->default_sale_price_base !== null) {
-                            $puSalePrice = (string) BigDecimal::of((string) $product->default_sale_price_base)
-                                ->multipliedBy(BigDecimal::of((string) $pu->conversion_to_base))
-                                ->toScale(6, RoundingMode::UNNECESSARY);
-                        } else {
-                            $puSalePrice = null;
-                        }
-                    } catch (Throwable) {
-                        throw new HttpResponseException(MobileApiBoundary::buildErrorResponse(
-                            code: 'CONTRACT_INCOMPATIBLE',
-                            message: 'Unit sale price cannot be represented without rounding.',
-                            status: 409
-                        ));
-                    }
-
-                    $unitsPayload[] = [
-                        'product_unit_id' => $pu->unit->public_id,
-                        'unit_id' => $pu->unit->public_id,
-                        'code' => (string) $pu->unit->code,
-                        'name' => (string) $pu->unit->displayName(),
-                        'conversion_to_base' => (string) BigDecimal::of((string) $pu->conversion_to_base)->toScale(6, RoundingMode::UNNECESSARY),
-                        'is_base' => (bool) $pu->is_base,
-                        'is_default_sale' => (bool) $pu->is_default_sale,
-                        'sale_price' => $puSalePrice,
-                    ];
-                }
-
-                // Inventory balances & barcode (strictly company-scoped)
-                $primaryBarcode = $product->primaryBarcode;
-                $barcode = ($primaryBarcode !== null && (int) $primaryBarcode->company_id === (int) $company->id)
-                    ? $primaryBarcode->barcode
-                    : $product->barcodes->firstWhere('company_id', $company->id)?->barcode;
-
-                $qty = BigDecimal::zero();
-                if ($product->track_stock) {
-                    foreach ($product->balances as $balance) {
-                        if ((int) $balance->company_id === (int) $company->id) {
-                            $qty = $qty->plus((string) $balance->quantity_base);
-                        }
-                    }
-                }
-                if ($qty->isNegative()) {
-                    $qty = BigDecimal::zero();
-                }
-                try {
-                    $availableQuantity = (string) $qty->toScale(6, RoundingMode::UNNECESSARY);
-                } catch (Throwable) {
-                    throw new HttpResponseException(MobileApiBoundary::buildErrorResponse(
-                        code: 'CONTRACT_INCOMPATIBLE',
-                        message: 'Available quantity cannot be represented without rounding.',
-                        status: 409
-                    ));
-                }
-
-                $productsPayload[] = [
-                    'id' => $product->public_id,
-                    'sku' => (string) $product->sku,
-                    'barcode' => $barcode !== null && trim((string) $barcode) !== '' ? trim((string) $barcode) : null,
-                    'name' => (string) $product->displayName(),
-                    'unit_price' => $baseUnitPrice,
-                    'tax_rate' => null,
-                    'tax_rate_id' => null,
-                    'is_tracked' => (bool) $product->track_stock,
-                    'available_quantity' => $availableQuantity,
-                    'base_unit' => [
-                        'id' => $baseUnit->public_id,
-                        'code' => (string) $baseUnit->code,
-                        'name' => (string) $baseUnit->displayName(),
-                    ],
-                    'default_unit' => $defaultUnitPayload,
-                    'units' => $unitsPayload,
-                ];
-            }
-
-            $response = response()->json([
+            return $this->buildValidatedProductResponse([
                 'company_id' => $company->public_id,
                 'catalog_snapshot_version' => CatalogSnapshot::computeVersion($company),
                 'generated_at' => now()->format('Y-m-d\TH:i:s\Z'),
                 'next_cursor' => $nextCursor,
                 'has_more' => $hasMore,
                 'products' => $productsPayload,
-            ], 200, [
-                'Content-Type' => 'application/json',
-                'Cache-Control' => 'no-store, no-cache, must-revalidate, private',
-                'Pragma' => 'no-cache',
             ]);
+        });
+    }
 
-            if (! WireResponse::accepts(json_decode((string) $response->getContent()), 'product-catalog-response')) {
+    /**
+     * Detect and validate opt-in exact-ID lookup query parameters from the raw QUERY_STRING.
+     *
+     * Returns null when neither `ids` nor `warehouse_id` is targeted so legacy catalog requests
+     * retain their exact historical parameter tolerance and response envelope.
+     *
+     * @return array{ids: list<string>, warehouse_id: string}|JsonResponse|null
+     */
+    private function resolveLookupQuery(Request $request): array|JsonResponse|null
+    {
+        $rawQueryString = $request->server->get('QUERY_STRING');
+        $queryParams = $request->query->all();
+        $hasQueryBagLookupKey = array_key_exists('ids', $queryParams) || array_key_exists('warehouse_id', $queryParams);
+
+        if (! is_string($rawQueryString) || $rawQueryString === '') {
+            if (! $hasQueryBagLookupKey) {
+                return null;
+            }
+
+            if (array_diff(array_keys($queryParams), ['ids', 'warehouse_id']) !== []) {
+                return $this->lookupValidationFailure('Unknown or conflicting query parameters are not allowed in exact-ID lookup mode.');
+            }
+
+            $rawIds = $queryParams['ids'] ?? null;
+            $rawWarehouseId = $queryParams['warehouse_id'] ?? null;
+            if (! is_string($rawIds) || ! is_string($rawWarehouseId)) {
+                return $this->lookupValidationFailure('Both ids and warehouse_id are required scalar strings in exact-ID lookup mode.');
+            }
+
+            return $this->validateLookupValues($rawIds, $rawWarehouseId);
+        }
+
+        $pairs = explode('&', $rawQueryString);
+        $targetsLookup = $hasQueryBagLookupKey;
+        if (! $targetsLookup) {
+            foreach ($pairs as $pair) {
+                if ($pair === '') {
+                    continue;
+                }
+                $eqPos = strpos($pair, '=');
+                $rawKey = $eqPos === false ? $pair : substr($pair, 0, $eqPos);
+                $decodedKey = urldecode($rawKey);
+                if (
+                    $decodedKey === 'ids'
+                    || str_starts_with($decodedKey, 'ids[')
+                    || $decodedKey === 'warehouse_id'
+                    || str_starts_with($decodedKey, 'warehouse_id[')
+                ) {
+                    $targetsLookup = true;
+                    break;
+                }
+            }
+        }
+
+        if (! $targetsLookup) {
+            return null;
+        }
+
+        if (strlen($rawQueryString) > self::MAX_RAW_LOOKUP_QUERY_BYTES) {
+            return $this->lookupValidationFailure('Lookup query string exceeds maximum allowed byte length.');
+        }
+
+        if (is_array($queryParams['ids'] ?? null) || is_array($queryParams['warehouse_id'] ?? null)) {
+            return $this->lookupValidationFailure('Lookup parameters must be scalar strings, not arrays.');
+        }
+
+        if (array_diff(array_keys($queryParams), ['ids', 'warehouse_id']) !== []) {
+            foreach (self::LOOKUP_CONFLICTING_PARAMS as $conflicting) {
+                if (array_key_exists($conflicting, $queryParams)) {
+                    return $this->lookupValidationFailure('Parameters limit, search, cursor, and catalog_snapshot_version cannot be combined with exact-ID lookup.');
+                }
+            }
+
+            return $this->lookupValidationFailure('Unknown query parameters are not allowed in exact-ID lookup mode.');
+        }
+
+        $seenRaw = [];
+        foreach ($pairs as $pair) {
+            if ($pair === '') {
+                return $this->lookupValidationFailure('Malformed empty query parameter in exact-ID lookup request.');
+            }
+
+            $eqPos = strpos($pair, '=');
+            $rawKey = $eqPos === false ? $pair : substr($pair, 0, $eqPos);
+            $rawVal = $eqPos === false ? '' : substr($pair, $eqPos + 1);
+            $decodedKey = urldecode($rawKey);
+
+            if (str_starts_with($decodedKey, 'ids[') || str_starts_with($decodedKey, 'warehouse_id[')) {
+                return $this->lookupValidationFailure('Lookup parameters must be scalar strings, not arrays.');
+            }
+
+            if ($decodedKey !== 'ids' && $decodedKey !== 'warehouse_id') {
+                if (in_array($decodedKey, self::LOOKUP_CONFLICTING_PARAMS, true)) {
+                    return $this->lookupValidationFailure('Parameters limit, search, cursor, and catalog_snapshot_version cannot be combined with exact-ID lookup.');
+                }
+
+                return $this->lookupValidationFailure('Unknown query parameters are not allowed in exact-ID lookup mode.');
+            }
+
+            if (array_key_exists($decodedKey, $seenRaw)) {
+                return $this->lookupValidationFailure("Duplicate query parameter '{$decodedKey}' is not allowed.");
+            }
+
+            if ($eqPos === false) {
+                return $this->lookupValidationFailure("Query parameter '{$decodedKey}' must include a non-empty value.");
+            }
+
+            $seenRaw[$decodedKey] = $rawVal;
+        }
+
+        if (! array_key_exists('ids', $seenRaw)) {
+            return $this->lookupValidationFailure('The ids parameter is required when warehouse_id is provided.');
+        }
+
+        if (! array_key_exists('warehouse_id', $seenRaw)) {
+            return $this->lookupValidationFailure('The warehouse_id parameter is required when ids is provided.');
+        }
+
+        return $this->validateLookupValues($seenRaw['ids'], $seenRaw['warehouse_id']);
+    }
+
+    /**
+     * Validate raw and decoded exact-ID lookup values.
+     *
+     * @return array{ids: list<string>, warehouse_id: string}|JsonResponse
+     */
+    private function validateLookupValues(string $rawIds, string $rawWarehouseId): array|JsonResponse
+    {
+        if (strlen($rawIds) < 26 || strlen($rawIds) > self::MAX_RAW_IDS_BYTES) {
+            return $this->lookupValidationFailure('The ids parameter must contain 1 to 30 canonical Crockford ULIDs within raw length bounds.');
+        }
+
+        if (strlen($rawWarehouseId) < 26 || strlen($rawWarehouseId) > self::MAX_RAW_WAREHOUSE_BYTES) {
+            return $this->lookupValidationFailure('The warehouse_id parameter must be a canonical Crockford ULID.');
+        }
+
+        $decodedIds = urldecode($rawIds);
+        $decodedWarehouseId = urldecode($rawWarehouseId);
+
+        if (strlen($decodedWarehouseId) !== 26 || preg_match(self::ULID_PATTERN, $decodedWarehouseId) !== 1) {
+            return $this->lookupValidationFailure('The warehouse_id must match canonical Crockford ULID format.');
+        }
+
+        if (strlen($decodedIds) < 26 || strlen($decodedIds) > self::MAX_DECODED_IDS_BYTES) {
+            return $this->lookupValidationFailure('The ids parameter must contain 1 to 30 comma-separated Crockford ULIDs.');
+        }
+
+        $parts = explode(',', $decodedIds);
+        if (count($parts) > self::MAX_LOOKUP_IDS) {
+            return $this->lookupValidationFailure('The ids parameter must contain between 1 and 30 items.');
+        }
+
+        foreach ($parts as $part) {
+            if (preg_match(self::ULID_PATTERN, $part) !== 1) {
+                return $this->lookupValidationFailure('Each id in ids must match canonical Crockford ULID format.');
+            }
+        }
+
+        if (count(array_unique($parts)) !== count($parts)) {
+            return $this->lookupValidationFailure('Duplicate product IDs are not allowed in ids.');
+        }
+
+        return [
+            'ids' => $parts,
+            'warehouse_id' => $decodedWarehouseId,
+        ];
+    }
+
+    private function lookupValidationFailure(string $message): JsonResponse
+    {
+        return MobileApiBoundary::buildErrorResponse(
+            code: 'VALIDATION_FAILED',
+            message: $message,
+            status: 422
+        );
+    }
+
+    /**
+     * Execute bounded exact-ID product lookup scoped to one active, non-transit company warehouse.
+     *
+     * @param  array{ids: list<string>, warehouse_id: string}  $lookupQuery
+     */
+    private function executeExactIdLookup(Company $company, User $user, array $lookupQuery): JsonResponse
+    {
+        return CatalogSnapshot::withConsistentRead(function () use ($company, $user, $lookupQuery): JsonResponse {
+            $warehouse = Warehouse::where('company_id', $company->id)
+                ->where('public_id', $lookupQuery['warehouse_id'])
+                ->where('active', true)
+                ->where('is_transit', false)
+                ->first();
+
+            if ($warehouse === null) {
+                return $this->lookupValidationFailure('The specified warehouse is invalid, inactive, or in-transit.');
+            }
+
+            if (! app(WarehousePolicy::class)->view($user, $warehouse)) {
+                return MobileApiBoundary::buildErrorResponse(
+                    code: 'FORBIDDEN',
+                    message: 'Action is unauthorized. Missing required warehouse read permissions.',
+                    status: 403
+                );
+            }
+
+            $records = Product::where('company_id', $company->id)
+                ->where('active', true)
+                ->whereIn('public_id', $lookupQuery['ids'])
+                ->select([
+                    'id',
+                    'public_id',
+                    'company_id',
+                    'sku',
+                    'name_ar',
+                    'name_en',
+                    'track_stock',
+                    'product_type',
+                    'default_sale_price_base',
+                    'base_unit_id',
+                    'updated_at',
+                ])
+                ->with([
+                    'baseUnit' => fn ($q) => $q->where('company_id', $company->id)->where('active', true),
+                    'primaryBarcode' => fn ($q) => $q->where('company_id', $company->id),
+                    'barcodes' => fn ($q) => $q->where('company_id', $company->id),
+                    'balances' => fn ($q) => $q->where('company_id', $company->id)->where('warehouse_id', $warehouse->id),
+                    'productUnits' => fn ($q) => $q->where('company_id', $company->id)
+                        ->where('active', true)
+                        ->with(['unit' => fn ($uq) => $uq->where('company_id', $company->id)->where('active', true)]),
+                ])
+                ->orderBy('public_id', 'asc')
+                ->limit(count($lookupQuery['ids']))
+                ->get();
+
+            $productsPayload = $this->projectProductDtos($records, $company, (int) $warehouse->id);
+
+            return $this->buildValidatedProductResponse([
+                'company_id' => $company->public_id,
+                'generated_at' => now()->format('Y-m-d\TH:i:s\Z'),
+                'lookup_context' => [
+                    'mode' => 'exact_ids',
+                    'schema_version' => '1',
+                    'warehouse_id' => $warehouse->public_id,
+                    'requested_ids' => $lookupQuery['ids'],
+                ],
+                'products' => $productsPayload,
+            ]);
+        });
+    }
+
+    /**
+     * Project company-scoped product models into Mobile V1 product DTOs without cost fields.
+     *
+     * @param  EloquentCollection<int, Product>  $records
+     * @return list<array<string, mixed>>
+     */
+    private function projectProductDtos(EloquentCollection $records, Company $company, ?int $scopedWarehouseId = null): array
+    {
+        $productsPayload = [];
+        foreach ($records as $product) {
+            // 1. Price validation
+            if ($product->default_sale_price_base !== null) {
+                try {
+                    $baseUnitPrice = (string) BigDecimal::of((string) $product->default_sale_price_base)
+                        ->toScale(6, RoundingMode::UNNECESSARY);
+                } catch (Throwable) {
+                    throw new HttpResponseException(MobileApiBoundary::buildErrorResponse(
+                        code: 'CONTRACT_INCOMPATIBLE',
+                        message: 'Product unit price cannot be represented in exact 6 decimal scale without rounding.',
+                        status: 409
+                    ));
+                }
+            } else {
+                $baseUnitPrice = null;
+            }
+
+            // 2. Base unit validation (Finding 3)
+            $baseUnit = $product->baseUnit;
+            if ($baseUnit === null || (int) $baseUnit->company_id !== (int) $company->id || ! $baseUnit->active) {
                 throw new HttpResponseException(MobileApiBoundary::buildErrorResponse(
                     code: 'CONTRACT_INCOMPATIBLE',
-                    message: 'Existing data cannot be represented by Mobile V1.',
+                    message: 'Product declared base unit is missing, inactive, or belongs to another company.',
                     status: 409
                 ));
             }
 
-            return $response;
-        });
+            // 3. ProductUnits validation (Finding 3: Canonical SalesDocumentRules::selectedUnit invariants)
+            $activeUnits = $product->productUnits->where('company_id', $company->id)->where('active', true);
+            if ($activeUnits->isEmpty()) {
+                throw new HttpResponseException(MobileApiBoundary::buildErrorResponse(
+                    code: 'CONTRACT_INCOMPATIBLE',
+                    message: 'Product has no active product units.',
+                    status: 409
+                ));
+            }
+
+            // Verify each active product unit has an active, same-company unit and valid conversion factor
+            foreach ($activeUnits as $pu) {
+                if ($pu->unit === null || (int) $pu->unit->company_id !== (int) $company->id || ! $pu->unit->active) {
+                    throw new HttpResponseException(MobileApiBoundary::buildErrorResponse(
+                        code: 'CONTRACT_INCOMPATIBLE',
+                        message: 'Product unit references missing, inactive, or foreign unit.',
+                        status: 409
+                    ));
+                }
+                try {
+                    $conv = BigDecimal::of((string) $pu->conversion_to_base);
+                    if (! $conv->isPositive()) {
+                        throw new \InvalidArgumentException;
+                    }
+                    $conv->toScale(6, RoundingMode::UNNECESSARY);
+                } catch (Throwable) {
+                    throw new HttpResponseException(MobileApiBoundary::buildErrorResponse(
+                        code: 'CONTRACT_INCOMPATIBLE',
+                        message: 'Unit conversion factor must be positive and representable in 6 decimal scale.',
+                        status: 409
+                    ));
+                }
+            }
+
+            // Exactly one base unit invariant matching products.base_unit_id with conversion 1.000000
+            $baseRows = $activeUnits->where('is_base', true);
+            if ($baseRows->count() !== 1) {
+                throw new HttpResponseException(MobileApiBoundary::buildErrorResponse(
+                    code: 'CONTRACT_INCOMPATIBLE',
+                    message: 'Product must have exactly one active base ProductUnit row.',
+                    status: 409
+                ));
+            }
+            /** @var ProductUnit $basePu */
+            $basePu = $baseRows->first();
+            if ((int) $basePu->unit_id !== (int) $product->base_unit_id) {
+                throw new HttpResponseException(MobileApiBoundary::buildErrorResponse(
+                    code: 'CONTRACT_INCOMPATIBLE',
+                    message: 'Base ProductUnit unit_id does not match product base_unit_id.',
+                    status: 409
+                ));
+            }
+            if (! BigDecimal::of((string) $basePu->conversion_to_base)->isEqualTo(BigDecimal::one())) {
+                throw new HttpResponseException(MobileApiBoundary::buildErrorResponse(
+                    code: 'CONTRACT_INCOMPATIBLE',
+                    message: 'Base ProductUnit must have conversion factor of exactly 1.000000.',
+                    status: 409
+                ));
+            }
+
+            // Exactly one active default sales unit invariant
+            $defaultRows = $activeUnits->where('is_default_sale', true);
+            if ($defaultRows->count() !== 1) {
+                throw new HttpResponseException(MobileApiBoundary::buildErrorResponse(
+                    code: 'CONTRACT_INCOMPATIBLE',
+                    message: 'Exactly one active default sales unit is required.',
+                    status: 409
+                ));
+            }
+            /** @var ProductUnit $defaultPu */
+            $defaultPu = $defaultRows->first();
+
+            // Default unit payload calculation
+            try {
+                if ($defaultPu->default_sale_price_base !== null) {
+                    $defaultSalePrice = (string) BigDecimal::of((string) $defaultPu->default_sale_price_base)
+                        ->toScale(6, RoundingMode::UNNECESSARY);
+                } elseif ($product->default_sale_price_base !== null) {
+                    $defaultSalePrice = (string) BigDecimal::of((string) $product->default_sale_price_base)
+                        ->multipliedBy(BigDecimal::of((string) $defaultPu->conversion_to_base))
+                        ->toScale(6, RoundingMode::UNNECESSARY);
+                } else {
+                    $defaultSalePrice = null;
+                }
+            } catch (Throwable) {
+                throw new HttpResponseException(MobileApiBoundary::buildErrorResponse(
+                    code: 'CONTRACT_INCOMPATIBLE',
+                    message: 'Default sales unit price cannot be represented without rounding.',
+                    status: 409
+                ));
+            }
+
+            $defaultUnitPayload = [
+                'unit_id' => $defaultPu->unit->public_id,
+                'product_unit_id' => $defaultPu->unit->public_id,
+                'conversion_to_base' => (string) BigDecimal::of((string) $defaultPu->conversion_to_base)->toScale(6, RoundingMode::UNNECESSARY),
+                'sale_price' => $defaultSalePrice,
+            ];
+
+            // Build units payload
+            $unitsPayload = [];
+            foreach ($activeUnits as $pu) {
+                try {
+                    if ($pu->default_sale_price_base !== null) {
+                        $puSalePrice = (string) BigDecimal::of((string) $pu->default_sale_price_base)->toScale(6, RoundingMode::UNNECESSARY);
+                    } elseif ($product->default_sale_price_base !== null) {
+                        $puSalePrice = (string) BigDecimal::of((string) $product->default_sale_price_base)
+                            ->multipliedBy(BigDecimal::of((string) $pu->conversion_to_base))
+                            ->toScale(6, RoundingMode::UNNECESSARY);
+                    } else {
+                        $puSalePrice = null;
+                    }
+                } catch (Throwable) {
+                    throw new HttpResponseException(MobileApiBoundary::buildErrorResponse(
+                        code: 'CONTRACT_INCOMPATIBLE',
+                        message: 'Unit sale price cannot be represented without rounding.',
+                        status: 409
+                    ));
+                }
+
+                $unitsPayload[] = [
+                    'product_unit_id' => $pu->unit->public_id,
+                    'unit_id' => $pu->unit->public_id,
+                    'code' => (string) $pu->unit->code,
+                    'name' => (string) $pu->unit->displayName(),
+                    'conversion_to_base' => (string) BigDecimal::of((string) $pu->conversion_to_base)->toScale(6, RoundingMode::UNNECESSARY),
+                    'is_base' => (bool) $pu->is_base,
+                    'is_default_sale' => (bool) $pu->is_default_sale,
+                    'sale_price' => $puSalePrice,
+                ];
+            }
+
+            // Inventory balances & barcode (strictly company-scoped)
+            $primaryBarcode = $product->primaryBarcode;
+            $barcode = ($primaryBarcode !== null && (int) $primaryBarcode->company_id === (int) $company->id)
+                ? $primaryBarcode->barcode
+                : $product->barcodes->firstWhere('company_id', $company->id)?->barcode;
+
+            $qty = BigDecimal::zero();
+            if ($product->track_stock) {
+                foreach ($product->balances as $balance) {
+                    if (
+                        (int) $balance->company_id === (int) $company->id
+                        && ($scopedWarehouseId === null || (int) $balance->warehouse_id === $scopedWarehouseId)
+                    ) {
+                        $qty = $qty->plus((string) $balance->quantity_base);
+                    }
+                }
+            }
+            if ($qty->isNegative()) {
+                $qty = BigDecimal::zero();
+            }
+            try {
+                $availableQuantity = (string) $qty->toScale(6, RoundingMode::UNNECESSARY);
+            } catch (Throwable) {
+                throw new HttpResponseException(MobileApiBoundary::buildErrorResponse(
+                    code: 'CONTRACT_INCOMPATIBLE',
+                    message: 'Available quantity cannot be represented without rounding.',
+                    status: 409
+                ));
+            }
+
+            $productsPayload[] = [
+                'id' => $product->public_id,
+                'sku' => (string) $product->sku,
+                'barcode' => $barcode !== null && trim((string) $barcode) !== '' ? trim((string) $barcode) : null,
+                'name' => (string) $product->displayName(),
+                'unit_price' => $baseUnitPrice,
+                'tax_rate' => null,
+                'tax_rate_id' => null,
+                'is_tracked' => (bool) $product->track_stock,
+                'available_quantity' => $availableQuantity,
+                'base_unit' => [
+                    'id' => $baseUnit->public_id,
+                    'code' => (string) $baseUnit->code,
+                    'name' => (string) $baseUnit->displayName(),
+                ],
+                'default_unit' => $defaultUnitPayload,
+                'units' => $unitsPayload,
+            ];
+        }
+
+        return $productsPayload;
+    }
+
+    /**
+     * Build JSON response and enforce authoritative product-catalog-response boundary schema.
+     *
+     * @param  array<string, mixed>  $payload
+     */
+    private function buildValidatedProductResponse(array $payload): JsonResponse
+    {
+        $response = response()->json($payload, 200, [
+            'Content-Type' => 'application/json',
+            'Cache-Control' => 'no-store, no-cache, must-revalidate, private',
+            'Pragma' => 'no-cache',
+        ]);
+
+        if (! WireResponse::accepts(json_decode((string) $response->getContent()), 'product-catalog-response')) {
+            throw new HttpResponseException(MobileApiBoundary::buildErrorResponse(
+                code: 'CONTRACT_INCOMPATIBLE',
+                message: 'Existing data cannot be represented by Mobile V1.',
+                status: 409
+            ));
+        }
+
+        return $response;
     }
 
     /**

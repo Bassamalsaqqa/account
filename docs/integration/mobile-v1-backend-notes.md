@@ -174,3 +174,32 @@ Unsupported requested precision returns 409 `BOOTSTRAP_CONFIG_UNSUPPORTED`.
 Existing company membership, token, and `sales.invoice.create` checks still apply.
 This extension does not change financial request serialization, canonical digests,
 Revision 3 contracts, merchant activation, or V2/offline availability.
+
+## Exact-ID warehouse-scoped product lookup opt-in (2026-12-01)
+
+`GET /api/mobile/v1/companies/{companyId}/products?ids=<ulid1,...>&warehouse_id=<ulid>`
+adds an opt-in exact-ID lookup mode for POS draft restoration:
+
+- **Mutual requirement & strict raw-query parsing**: `ids` (1–30 distinct canonical
+  Crockford ULIDs, raw value 26–867 bytes, decoded value 26–809 bytes) and
+  `warehouse_id` (canonical Crockford ULID) are both required together. When either
+  parameter is targeted (including array syntax `ids[]`/`warehouse_id[]` or raw
+  `QUERY_STRING` duplicate keys), malformed/duplicate/unknown parameters and conflicts
+  with `limit`, `search`, `cursor`, or `catalog_snapshot_version` return `422 VALIDATION_FAILED`.
+  When neither parameter is present, legacy catalog/search/pagination behavior remains
+  completely unchanged.
+- **Authorization & warehouse scoping**: Enforces `ProductPolicy::viewAny` and, inside
+  `CatalogSnapshot::withConsistentRead` (`REPEATABLE READ`), resolves the target warehouse
+  (`company_id`, `public_id`, `active = true`, `is_transit = false`) with uniform `422`
+  on missing/foreign/inactive/in-transit records (zero cross-tenant oracle) and verifies
+  `WarehousePolicy::view`.
+- **Bounded indexed read & distinct envelope**: Queries active company products with
+  indexed `whereIn('public_id', $ids)` and eager-loads `balances` strictly for the
+  requested `warehouse_id`. Skips `CatalogSnapshot::computeVersion` (no O(n) catalog scan)
+  and emits `{ company_id, generated_at, lookup_context: { mode: "exact_ids", schema_version: "1", warehouse_id, requested_ids }, products }`
+  without `catalog_snapshot_version`, `next_cursor`, or `has_more`.
+- **Boundary & contracts**: Guarded identically by `WireResponse::accepts(..., 'product-catalog-response')`
+  in both `ProductController::index` and `MobileApiBoundary` against the `oneOf` current V1
+  schema in `docs/integration/mobile-v1/schemas/product-catalog-response.json`. Frozen
+  `contracts/mobile-revision3/**` bytes and canonical economic profiles are untouched. See
+  [mobile-v1-product-lookup-decisions.md](mobile-v1-product-lookup-decisions.md).

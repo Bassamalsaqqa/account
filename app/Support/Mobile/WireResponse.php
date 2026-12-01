@@ -11,6 +11,7 @@ use stdClass;
  *
  * NOTE: This is NOT a complete or general-purpose JSON Schema Draft 2020-12 validator,
  * and makes NO claim of complete schema specification compliance.
+ * uniqueItems is supported for string arrays only; other unique item types fail closed.
  * Unsupported Draft 2020-12 keywords and mechanisms include:
  * - Dynamic scoping and anchors ($dynamicRef, $dynamicAnchor, $anchor, $vocabulary)
  * - Unevaluated annotations (unevaluatedProperties, unevaluatedItems)
@@ -25,8 +26,8 @@ use stdClass;
  * Within its operational boundary for Mobile V1 API responses, WireResponse
  * enforces explicit fail-closed checks on all keywords present in the frozen response schemas:
  * oneOf, anyOf, allOf, if/then/else, const, type, enum, minLength, maxLength,
- * pattern, format (date-time, email), minimum, maximum, minItems, maxItems, items,
- * required, and additionalProperties.
+ * pattern, format (date-time, email), minimum, maximum, minItems, maxItems,
+ * uniqueItems, items, required, and additionalProperties.
  */
 final class WireResponse
 {
@@ -113,6 +114,19 @@ final class WireResponse
         if (is_array($value)) {
             if (count($value) < ($schema['minItems'] ?? 0) || count($value) > ($schema['maxItems'] ?? PHP_INT_MAX)) {
                 return false;
+            }
+            if (($schema['uniqueItems'] ?? false) === true && count($value) > 1) {
+                $seenItems = [];
+                foreach ($value as $item) {
+                    if (! is_string($item)) {
+                        return false;
+                    }
+                    $encodedItem = 'string:'.$item;
+                    if (isset($seenItems[$encodedItem])) {
+                        return false;
+                    }
+                    $seenItems[$encodedItem] = true;
+                }
             }
             foreach ($value as $item) {
                 if (isset($schema['items']) && ! self::matches($item, $schema['items'])) {

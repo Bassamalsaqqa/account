@@ -317,11 +317,35 @@
               "type": "string",
               "maxLength": 100
             }
+          },
+          {
+            "name": "ids",
+            "in": "query",
+            "required": false,
+            "description": "Opt-in exact-ID lookup list of 1..30 distinct canonical Crockford ULIDs separated by commas. Requires warehouse_id and is mutually exclusive with limit, cursor, search, and catalog_snapshot_version.",
+            "schema": {
+              "type": "string",
+              "minLength": 26,
+              "maxLength": 809,
+              "pattern": "^[0-7][0-9A-HJKMNP-TV-Z]{25}(?:,[0-7][0-9A-HJKMNP-TV-Z]{25}){0,29}$"
+            }
+          },
+          {
+            "name": "warehouse_id",
+            "in": "query",
+            "required": false,
+            "description": "Required with ids in exact-ID lookup mode: canonical Crockford ULID of an active, non-transit company warehouse. Rejected when supplied alone without ids.",
+            "schema": {
+              "type": "string",
+              "minLength": 26,
+              "maxLength": 26,
+              "pattern": "^[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": "Product catalog page",
+            "description": "Product catalog page (legacy) or opt-in exact-ID warehouse-scoped lookup response",
             "content": {
               "application/json": {
                 "schema": {
@@ -341,7 +365,17 @@
             }
           },
           "403": {
-            "description": "Forbidden (tenant mismatch)",
+            "description": "Forbidden (tenant mismatch or missing product/warehouse read permission)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/error-response.json"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error (malformed/duplicate/conflicting/unknown lookup parameters or invalid/inactive/in-transit warehouse)",
             "content": {
               "application/json": {
                 "schema": {

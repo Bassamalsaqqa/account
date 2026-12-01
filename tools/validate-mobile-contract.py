@@ -337,6 +337,7 @@ def run_suite() -> int:
         ("golden-device-revoke.json", "response", "device-revoke-response.json"),
         ("golden-bootstrap.json", None, "bootstrap-response.json"),
         ("golden-product-catalog.json", None, "product-catalog-response.json"),
+        ("golden-product-lookup.json", None, "product-catalog-response.json"),
         ("golden-customer-directory.json", None, "customer-directory-response.json"),
         ("golden-sale-preview.json", "request", "sale-preview-request.json"),
         ("golden-sale-preview.json", "response", "sale-preview-response.json"),
@@ -848,6 +849,64 @@ def run_suite() -> int:
         revision_count += 1
     print(f"  OK: {revision_count} revision 2 positive/negative fixture validations")
     passed_checks += revision_count
+
+    # Product catalog oneOf / exact-ID lookup positive and negative boundary checks
+    product_schema_raw = (SCHEMAS_DIR / "product-catalog-response.json").read_text(encoding="utf-8")
+    for forbidden_kw in ('"$ref"', '"$defs"', '"not"'):
+        if forbidden_kw in product_schema_raw:
+            print(f"  FAIL: product-catalog-response.json must not contain {forbidden_kw} for WireResponse parity")
+            return 1
+    passed_checks += 1
+
+    products_op = openapi_spec["paths"]["/api/mobile/v1/companies/{companyId}/products"]["get"]
+    products_param_names = {p["name"] for p in products_op.get("parameters", []) if p.get("in") == "query"}
+    if not {"ids", "warehouse_id"}.issubset(products_param_names) or "422" not in products_op.get("responses", {}):
+        print("  FAIL: OpenAPI /products must document optional ids, warehouse_id, and 422 response")
+        return 1
+    passed_checks += 1
+
+    golden_catalog = json.loads((FIXTURES_DIR / "golden-product-catalog.json").read_text(encoding="utf-8"))
+    golden_lookup = json.loads((FIXTURES_DIR / "golden-product-lookup.json").read_text(encoding="utf-8"))
+
+    # Empty products[] in lookup mode (all requested IDs omitted) is valid
+    empty_lookup = copy.deepcopy(golden_lookup)
+    empty_lookup["products"] = []
+    validator_hub.validate_instance(empty_lookup, "product-catalog-response.json", "lookup-empty-products")
+    passed_checks += 1
+
+    # Hybrid / malformed lookup payloads must fail closed
+    thirty_one_ids = [
+        f"01JCV8X9M6A1B2C3D4E5F6{c1}{c2}00"
+        for c1 in "01234567"
+        for c2 in "0123"
+    ][:31]
+    invalid_lookup_cases = [
+        ("hybrid-legacy-plus-lookup-context", {**copy.deepcopy(golden_catalog), "lookup_context": copy.deepcopy(golden_lookup["lookup_context"])}),
+        ("hybrid-lookup-plus-snapshot-version", {**copy.deepcopy(golden_lookup), "catalog_snapshot_version": "snap-1"}),
+        ("hybrid-lookup-plus-next-cursor", {**copy.deepcopy(golden_lookup), "next_cursor": None}),
+        ("hybrid-lookup-plus-has-more", {**copy.deepcopy(golden_lookup), "has_more": False}),
+        ("lookup-missing-context", {k: v for k, v in golden_lookup.items() if k != "lookup_context"}),
+        ("lookup-wrong-mode", {**copy.deepcopy(golden_lookup), "lookup_context": {**copy.deepcopy(golden_lookup["lookup_context"]), "mode": "ids"}}),
+        ("lookup-int-schema-version", {**copy.deepcopy(golden_lookup), "lookup_context": {**copy.deepcopy(golden_lookup["lookup_context"]), "schema_version": 1}}),
+        ("lookup-wrong-schema-version", {**copy.deepcopy(golden_lookup), "lookup_context": {**copy.deepcopy(golden_lookup["lookup_context"]), "schema_version": "2"}}),
+        ("lookup-null-warehouse-id", {**copy.deepcopy(golden_lookup), "lookup_context": {**copy.deepcopy(golden_lookup["lookup_context"]), "warehouse_id": None}}),
+        ("lookup-empty-requested-ids", {**copy.deepcopy(golden_lookup), "lookup_context": {**copy.deepcopy(golden_lookup["lookup_context"]), "requested_ids": []}}),
+        ("lookup-duplicate-requested-ids", {**copy.deepcopy(golden_lookup), "lookup_context": {**copy.deepcopy(golden_lookup["lookup_context"]), "requested_ids": [golden_lookup["lookup_context"]["requested_ids"][0], golden_lookup["lookup_context"]["requested_ids"][0]]}}),
+        ("lookup-31-requested-ids", {**copy.deepcopy(golden_lookup), "lookup_context": {**copy.deepcopy(golden_lookup["lookup_context"]), "requested_ids": thirty_one_ids}}),
+        ("lookup-extra-root-prop", {**copy.deepcopy(golden_lookup), "unexpected": True}),
+        ("lookup-extra-context-prop", {**copy.deepcopy(golden_lookup), "lookup_context": {**copy.deepcopy(golden_lookup["lookup_context"]), "unexpected": True}}),
+        ("lookup-invalid-item-price", {**copy.deepcopy(golden_lookup), "products": [{**copy.deepcopy(golden_lookup["products"][0]), "unit_price": "-1.000000"}]}),
+    ]
+
+
+    for case_name, instance in invalid_lookup_cases:
+        try:
+            validator_hub.validate_instance(instance, "product-catalog-response.json", case_name)
+            print(f"  FAIL: Invalid lookup envelope '{case_name}' was accepted!")
+            return 1
+        except JsonSchemaValidationError:
+            passed_checks += 1
+    print(f"  OK: {len(invalid_lookup_cases)} lookup positive/negative oneOf envelope checks passed")
 
     print("\n  [Contract Isolation Notice] These validation checks verify contract schemas, OpenAPI invariants,")
     print("  exact decimal arithmetic, and JCS digests. Database row locks, tenant middlewares, and ledger")

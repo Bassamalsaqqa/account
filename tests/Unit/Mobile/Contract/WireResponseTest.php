@@ -112,4 +112,96 @@ final class WireResponseTest extends TestCase
         $fixture->customers[0]->code = '';
         $this->assertFalse(WireResponse::accepts($fixture, 'customer-directory-response'));
     }
+
+    public function test_product_catalog_oneof_accepts_lookup_and_rejects_hybrid_or_malformed_envelopes(): void
+    {
+        $legacy = json_decode((string) file_get_contents(base_path('docs/integration/mobile-v1/fixtures/golden-product-catalog.json')));
+        $lookup = json_decode((string) file_get_contents(base_path('docs/integration/mobile-v1/fixtures/golden-product-lookup.json')));
+
+        $this->assertTrue(WireResponse::accepts($legacy, 'product-catalog-response'));
+        $this->assertTrue(WireResponse::accepts($lookup, 'product-catalog-response'));
+
+        // Empty products array in lookup mode (all requested IDs omitted) is valid
+        $emptyLookup = json_decode((string) json_encode($lookup, JSON_THROW_ON_ERROR));
+        $emptyLookup->products = [];
+        $this->assertTrue(WireResponse::accepts($emptyLookup, 'product-catalog-response'));
+
+        // Hybrid legacy + lookup_context must be rejected
+        $hybridLegacy = json_decode((string) json_encode($legacy, JSON_THROW_ON_ERROR));
+        $hybridLegacy->lookup_context = json_decode((string) json_encode($lookup->lookup_context, JSON_THROW_ON_ERROR));
+        $this->assertFalse(WireResponse::accepts($hybridLegacy, 'product-catalog-response'));
+
+        // Hybrid lookup + catalog_snapshot_version / next_cursor / has_more must be rejected
+        foreach ([
+            'catalog_snapshot_version' => 'snap-1',
+            'next_cursor' => null,
+            'has_more' => false,
+        ] as $forbiddenKey => $forbiddenValue) {
+            $hybridLookup = json_decode((string) json_encode($lookup, JSON_THROW_ON_ERROR));
+            $hybridLookup->{$forbiddenKey} = $forbiddenValue;
+            $this->assertFalse(WireResponse::accepts($hybridLookup, 'product-catalog-response'));
+        }
+
+        // Lookup without lookup_context (and without legacy fields) must be rejected
+        $missingContext = json_decode((string) json_encode($lookup, JSON_THROW_ON_ERROR));
+        unset($missingContext->lookup_context);
+        $this->assertFalse(WireResponse::accepts($missingContext, 'product-catalog-response'));
+
+        // Lookup discriminator & bounds validation
+        $wrongMode = json_decode((string) json_encode($lookup, JSON_THROW_ON_ERROR));
+        $wrongMode->lookup_context->mode = 'ids';
+        $this->assertFalse(WireResponse::accepts($wrongMode, 'product-catalog-response'));
+
+        $intVersion = json_decode((string) json_encode($lookup, JSON_THROW_ON_ERROR));
+        $intVersion->lookup_context->schema_version = 1;
+        $this->assertFalse(WireResponse::accepts($intVersion, 'product-catalog-response'));
+
+        $wrongVersion = json_decode((string) json_encode($lookup, JSON_THROW_ON_ERROR));
+        $wrongVersion->lookup_context->schema_version = '2';
+        $this->assertFalse(WireResponse::accepts($wrongVersion, 'product-catalog-response'));
+
+        $nullWarehouse = json_decode((string) json_encode($lookup, JSON_THROW_ON_ERROR));
+        $nullWarehouse->lookup_context->warehouse_id = null;
+        $this->assertFalse(WireResponse::accepts($nullWarehouse, 'product-catalog-response'));
+
+        $emptyRequestedIds = json_decode((string) json_encode($lookup, JSON_THROW_ON_ERROR));
+        $emptyRequestedIds->lookup_context->requested_ids = [];
+        $this->assertFalse(WireResponse::accepts($emptyRequestedIds, 'product-catalog-response'));
+
+        $duplicateRequestedIds = json_decode((string) json_encode($lookup, JSON_THROW_ON_ERROR));
+        $duplicateRequestedIds->lookup_context->requested_ids = [
+            $lookup->lookup_context->requested_ids[0],
+            $lookup->lookup_context->requested_ids[0],
+        ];
+        $this->assertFalse(WireResponse::accepts($duplicateRequestedIds, 'product-catalog-response'));
+
+        $thirtyOneIds = [];
+        for ($i = 0; $i < 31; $i++) {
+            $thirtyOneIds[] = sprintf('01JCV8X9M6A1B2C3D4E5F6%02d00', $i);
+        }
+        $overMaxRequestedIds = json_decode((string) json_encode($lookup, JSON_THROW_ON_ERROR));
+        $overMaxRequestedIds->lookup_context->requested_ids = $thirtyOneIds;
+        $this->assertFalse(WireResponse::accepts($overMaxRequestedIds, 'product-catalog-response'));
+
+        $extraContextProp = json_decode((string) json_encode($lookup, JSON_THROW_ON_ERROR));
+        $extraContextProp->lookup_context->extra = 'unexpected';
+        $this->assertFalse(WireResponse::accepts($extraContextProp, 'product-catalog-response'));
+
+        $extraRootProp = json_decode((string) json_encode($lookup, JSON_THROW_ON_ERROR));
+        $extraRootProp->extra = 'unexpected';
+        $this->assertFalse(WireResponse::accepts($extraRootProp, 'product-catalog-response'));
+
+        // Root common product item validation still applies in lookup mode
+        $badItemPrice = json_decode((string) json_encode($lookup, JSON_THROW_ON_ERROR));
+        $badItemPrice->products[0]->unit_price = '-5.000000';
+        $this->assertFalse(WireResponse::accepts($badItemPrice, 'product-catalog-response'));
+
+        $badItemTax = json_decode((string) json_encode($lookup, JSON_THROW_ON_ERROR));
+        $badItemTax->products[0]->tax_rate = '16.000000';
+        $this->assertFalse(WireResponse::accepts($badItemTax, 'product-catalog-response'));
+
+        $overMaxProducts = json_decode((string) json_encode($lookup, JSON_THROW_ON_ERROR));
+        $overMaxProducts->products = array_fill(0, 31, $lookup->products[0]);
+        $this->assertFalse(WireResponse::accepts($overMaxProducts, 'product-catalog-response'));
+    }
 }
