@@ -68,6 +68,8 @@ return [
     'code' => 'Customer Code',
     'name_ar' => 'Name (Arabic)',
     'name_en' => 'Name (English)',
+    'add_english_name' => 'Add English name',
+    'add_arabic_name' => 'Add Arabic name',
     'at_least_one_name_required' => 'At least one name is required (Arabic or English)',
     'advanced_details' => 'Additional details',
     'hide_advanced_details' => 'Hide additional details',

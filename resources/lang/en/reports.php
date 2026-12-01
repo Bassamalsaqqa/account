@@ -57,6 +57,7 @@ return [
         'code_asc' => 'Code',
         'outstanding_desc' => 'Outstanding: highest first',
         'due_date_asc' => 'Earliest due date',
+        'overdue_desc' => 'Most overdue first',
         'issue_date_desc' => 'Latest issue date',
         'purchase_date_desc' => 'Latest purchase date',
         'price_desc' => 'Price: highest first',

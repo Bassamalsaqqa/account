@@ -98,9 +98,9 @@ final class FormAccessibilityTest extends TestCase
             ->set('business_name', 'Retained business / مؤسسة محفوظة')
             ->set('email', 'invalid-email')
             ->call('save')
-            ->assertHasErrors(['name_ar', 'email'])
+            ->assertHasErrors([$locale === 'en' ? 'name_en' : 'name_ar', 'email'])
             ->assertSet('business_name', 'Retained business / مؤسسة محفوظة');
-        $this->assertError($customer->html(), 'customer-name-ar');
+        $this->assertError($customer->html(), $locale === 'en' ? 'customer-name-en' : 'customer-name-ar');
         $this->assertError($customer->html(), 'customer-email');
 
         $product = Livewire::test(ProductForm::class)

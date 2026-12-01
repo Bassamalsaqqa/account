@@ -57,6 +57,7 @@ return [
         'code_asc' => 'الرمز',
         'outstanding_desc' => 'المتبقي: الأعلى أولاً',
         'due_date_asc' => 'الأقرب استحقاقاً',
+        'overdue_desc' => 'الأكثر تأخيراً أولاً',
         'issue_date_desc' => 'أحدث إصدار',
         'purchase_date_desc' => 'أحدث شراء',
         'price_desc' => 'السعر: الأعلى أولاً',

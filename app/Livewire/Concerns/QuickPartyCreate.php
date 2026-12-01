@@ -145,15 +145,11 @@ trait QuickPartyCreate
         }
         $this->validate($rules);
 
+        $primaryLocale = app()->getLocale() === 'en' ? 'en' : 'ar';
         $hasNameAr = $this->{$prefix.'name_ar'} !== '';
         $hasNameEn = $this->{$prefix.'name_en'} !== '';
         if (! $hasNameAr && ! $hasNameEn) {
-            $attribute = $kind === 'customer' ? __('workflow.customer_name_ar') : __('workflow.vendor_name_ar');
-            $values = $kind === 'customer' ? __('workflow.customer_name_en') : __('workflow.vendor_name_en');
-            $this->addError($prefix.'name_ar', __('validation.required_without', [
-                'attribute' => $attribute,
-                'values' => $values,
-            ]));
+            $this->addError($prefix.'name_'.$primaryLocale, __('workflow.at_least_one_name_required'));
 
             return;
         }
@@ -173,13 +169,13 @@ trait QuickPartyCreate
         } catch (ValidationException $exception) {
             foreach ($exception->errors() as $field => $messages) {
                 foreach ($messages as $message) {
-                    $this->addError(isset($rules[$prefix.$field]) ? $prefix.$field : $prefix.'name_ar', $message);
+                    $this->addError(isset($rules[$prefix.$field]) ? $prefix.$field : $prefix.'name_'.$primaryLocale, $message);
                 }
             }
 
             return;
         } catch (IdempotencyConflictException) {
-            $this->addError($prefix.'name_ar', __('workflow.token_payload_mismatch'));
+            $this->addError($prefix.'name_'.$primaryLocale, __('workflow.token_payload_mismatch'));
 
             return;
         }

@@ -85,7 +85,7 @@ body {
 }
 
 /* One focus indicator per control; do not stack outline and shadow rings. */
-input:focus,
+input:not([type='checkbox']):not([type='radio']):not([type='hidden']):focus,
 select:focus,
 textarea:focus {
     outline: 2px solid var(--color-primary);
@@ -94,7 +94,7 @@ textarea:focus {
     box-shadow: none;
 }
 
-input[aria-invalid='true']:focus,
+input:not([type='checkbox']):not([type='radio']):not([type='hidden'])[aria-invalid='true']:focus,
 select[aria-invalid='true']:focus,
 textarea[aria-invalid='true']:focus {
     outline-color: var(--color-danger);
@@ -103,10 +103,29 @@ textarea[aria-invalid='true']:focus {
 
 button:focus-visible,
 a:focus-visible,
-summary:focus-visible {
+summary:focus-visible,
+input[type='checkbox']:focus-visible,
+input[type='radio']:focus-visible {
     outline: 2px solid var(--color-primary);
     outline-offset: 2px;
     box-shadow: none;
+}
+
+input[type='checkbox'][aria-invalid='true']:focus-visible,
+input[type='radio'][aria-invalid='true']:focus-visible {
+    outline-color: var(--color-danger);
+}
+
+input[type='checkbox']:focus,
+input[type='radio']:focus {
+    box-shadow: none;
+}
+
+@media (forced-colors: active) {
+    [data-combobox-overlay] [role='option'][data-active='true'] {
+        outline: 2px solid Highlight;
+        outline-offset: -2px;
+    }
 }
 
 /* Shared operating UI; document and print layouts remain independent. */

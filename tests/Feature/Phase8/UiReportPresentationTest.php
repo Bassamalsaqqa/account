@@ -400,4 +400,18 @@ final class UiReportPresentationTest extends Phase8TestCase
             'timezone' => 'Invalid/NonExistentZone',
         ]]);
     }
+
+    public function test_overdue_sort_option_is_translated_in_both_locales(): void
+    {
+        foreach (['ar', 'en'] as $locale) {
+            app()->setLocale($locale);
+            $translated = __('reports.options.overdue_desc');
+            $this->assertNotSame('reports.options.overdue_desc', $translated);
+            $this->assertNotSame('', trim($translated));
+
+            $component = Livewire::test(ReportView::class, ['reportKey' => 'customers.overdue']);
+            $component->assertSee($translated);
+            $component->assertDontSee('reports.options.overdue_desc');
+        }
+    }
 }

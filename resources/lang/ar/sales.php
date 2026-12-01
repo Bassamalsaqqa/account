@@ -68,6 +68,8 @@ return [
     'code' => 'كود العميل',
     'name_ar' => 'الاسم بالعربية',
     'name_en' => 'الاسم بالإنجليزية',
+    'add_english_name' => 'إضافة الاسم بالإنجليزية',
+    'add_arabic_name' => 'إضافة الاسم بالعربية',
     'at_least_one_name_required' => 'أحد الاسمين مطلوب على الأقل (العربية أو الإنجليزية)',
     'advanced_details' => 'تفاصيل إضافية',
     'hide_advanced_details' => 'إخفاء التفاصيل الإضافية',

@@ -52,7 +52,8 @@
 .ai-user-turn { margin-inline-start: 32px; margin-block-end: 20px; padding: 12px 16px; background: var(--color-primary-50); color: var(--color-text-primary); border-radius: 12px; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.7; }
 .ai-composer { flex-shrink: 0; padding: 16px 20px max(16px, env(safe-area-inset-bottom)); border-top: 1px solid var(--color-border); background: var(--color-surface); }
 .ai-input-wrap { border: 1px solid var(--color-border-strong); border-radius: 12px; background: var(--color-canvas); padding: 8px; }
-.ai-input-wrap:focus-within { border-color: var(--color-primary); }
+.ai-input-wrap:has(> textarea:focus) { border-color: var(--color-primary); outline: 2px solid var(--color-primary); outline-offset: 0; }
+.ai-input-wrap:has(> textarea[aria-invalid='true']:focus) { border-color: var(--color-danger); outline-color: var(--color-danger); }
 .ai-input-wrap textarea { min-height: 68px; max-height: 160px; width: 100%; background: transparent; border: 0; resize: vertical; padding: 6px 8px; font-size: 16px; line-height: 1.7; caret-color: var(--color-primary); }
 .ai-input-wrap textarea:focus { outline: none; box-shadow: none; }
 .ai-send { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding-inline: 16px; border-radius: 9px; color: white; background: var(--color-primary); font-weight: 600; font-size: 14px; }

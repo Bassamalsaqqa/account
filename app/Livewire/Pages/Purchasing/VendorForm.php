@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Livewire\Pages\Purchasing;
 
+use App\Livewire\Concerns\HandlesBilingualPartyName;
 use App\Livewire\Pages\Purchasing\Concerns\AuthorizesPurchasingPages;
 use App\Models\Vendor;
 use App\Services\Purchasing\VendorCatalogService;
 use App\Support\Tenancy\CompanyContext;
 use Illuminate\Contracts\View\View;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
@@ -17,6 +19,7 @@ use Livewire\Component;
 class VendorForm extends Component
 {
     use AuthorizesPurchasingPages;
+    use HandlesBilingualPartyName;
 
     #[Locked]
     public ?int $vendorId = null;
@@ -77,6 +80,8 @@ class VendorForm extends Component
                 $this->{$field} = $vendor->{$field};
             }
         }
+
+        $this->initPinnedPrimaryNameLocale($this->name_ar, $this->name_en);
     }
 
     public function save(VendorCatalogService $service): mixed
@@ -86,7 +91,18 @@ class VendorForm extends Component
         foreach (self::FIELDS as $field) {
             $payload[$field] = $this->{$field};
         }
-        $vendor = $service->save($company, auth()->user(), $payload, $this->vendorId);
+        try {
+            $vendor = $service->save($company, auth()->user(), $payload, $this->vendorId);
+        } catch (ValidationException $exception) {
+            $errors = $exception->errors();
+            $primary = $this->resolvePartyNameState($this->name_ar, $this->name_en, $this->getErrorBag())['primary_locale'];
+            if ($primary === 'en' && trim((string) $this->name_ar) === '' && trim((string) $this->name_en) === '' && isset($errors['name_ar'])) {
+                unset($errors['name_ar']);
+                $errors['name_en'][] = __('purchasing.at_least_one_name_required');
+                throw ValidationException::withMessages($errors);
+            }
+            throw $exception;
+        }
         session()->flash('success', __($this->vendorId === null ? 'purchasing.created_successfully' : 'purchasing.updated_successfully'));
 
         return redirect()->route(auth()->user()->hasPermissionTo('vendors.view') ? 'vendors.show' : 'vendors.edit', $vendor->public_id);
@@ -102,6 +118,7 @@ class VendorForm extends Component
             'canView' => auth()->user()->hasPermissionTo('vendors.view'),
             'companyDefaultCurrencyCode' => $company->base_currency_code,
             'companyDefaultLocale' => $company->default_locale,
+            'partyNameState' => $this->resolvePartyNameState($this->name_ar, $this->name_en, $this->getErrorBag()),
         ]);
     }
 }

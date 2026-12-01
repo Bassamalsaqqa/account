@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Livewire\Pages\Customers;
 
+use App\Livewire\Concerns\HandlesBilingualPartyName;
 use App\Models\Customer;
 use App\Services\Sales\CustomerCatalogService;
 use App\Support\Tenancy\CompanyContext;
@@ -15,6 +16,8 @@ use Livewire\Component;
 #[Layout('layouts.app')]
 class CustomerForm extends Component
 {
+    use HandlesBilingualPartyName;
+
     public ?Customer $customer = null;
 
     public bool $isEditing = false;
@@ -92,6 +95,8 @@ class CustomerForm extends Component
             $this->default_currency_code = $company->base_currency_code;
             $this->preferred_locale = $company->default_locale ?? 'ar';
         }
+
+        $this->initPinnedPrimaryNameLocale($this->name_ar, $this->name_en);
     }
 
     public function save(CompanyContext $context): mixed
@@ -114,9 +119,10 @@ class CustomerForm extends Component
             $this->name_en = $trimmedEn === '' ? null : $trimmedEn;
         }
 
+        $primaryNameLocale = $this->resolvePartyNameState($this->name_ar, $this->name_en, $this->getErrorBag())['primary_locale'];
         $validated = $this->validate([
-            'name_ar' => ['nullable', 'string', 'max:255', 'required_without:name_en'],
-            'name_en' => ['nullable', 'string', 'max:255'],
+            'name_ar' => ['nullable', 'string', 'max:255', ...($primaryNameLocale === 'ar' ? ['required_without:name_en'] : [])],
+            'name_en' => ['nullable', 'string', 'max:255', ...($primaryNameLocale === 'en' ? ['required_without:name_ar'] : [])],
             'business_name' => ['nullable', 'string', 'max:255'],
             'business_name_en' => ['nullable', 'string', 'max:255'],
             'code' => [
@@ -140,6 +146,9 @@ class CustomerForm extends Component
             'credit_limit' => ['nullable', 'numeric', 'min:0'],
             'notes' => ['nullable', 'string'],
             'active' => ['boolean'],
+        ], [
+            'name_ar.required_without' => __('sales.at_least_one_name_required'),
+            'name_en.required_without' => __('sales.at_least_one_name_required'),
         ]);
 
         $payload = [
@@ -187,6 +196,7 @@ class CustomerForm extends Component
         return view('livewire.pages.customers.customer-form', [
             'currencies' => $currencies,
             'baseCurrency' => $company->base_currency_code,
+            'partyNameState' => $this->resolvePartyNameState($this->name_ar, $this->name_en, $this->getErrorBag()),
         ]);
     }
 }

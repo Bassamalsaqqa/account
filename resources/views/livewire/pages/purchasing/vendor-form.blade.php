@@ -8,6 +8,24 @@
         $isSet($address_ar) || $isSet($address_en) || $isSet($city_ar) ||
         $isSet($city_en) || $isSet($postal_code) || ($isSet($country_code) && $country_code !== 'PS') || $isSet($notes)
     );
+    $uiLocale = $partyNameState['ui_locale'];
+    $primaryNameLocale = $partyNameState['primary_locale'];
+    $secondaryNameLocale = $partyNameState['secondary_locale'];
+    $nameFields = [
+        'ar' => [
+            'name' => 'name_ar',
+            'label' => $primaryNameLocale === 'ar' && $uiLocale === 'ar' ? __('purchasing.name') : __('purchasing.vendor_name_ar'),
+            'direction' => 'rtl',
+        ],
+        'en' => [
+            'name' => 'name_en',
+            'label' => $primaryNameLocale === 'en' && $uiLocale === 'en' ? __('purchasing.name') : __('purchasing.vendor_name_en'),
+            'direction' => 'ltr',
+        ],
+    ];
+    $primaryNameField = $nameFields[$primaryNameLocale];
+    $secondaryNameField = $nameFields[$secondaryNameLocale];
+    $translationToggleLabel = $secondaryNameLocale === 'en' ? __('purchasing.add_english_name') : __('purchasing.add_arabic_name');
 @endphp
 
 <div data-entry-form class="max-w-7xl mx-auto space-y-5" x-data="{ showAdvanced: {{ ($vendorId || $hasAdvanced) ? 'true' : 'false' }} }">
@@ -21,12 +39,16 @@
           class="space-y-4">
         <fieldset class="p-4 sm:p-5 bg-surface border border-border rounded-card">
             <legend class="px-2 text-sm font-bold">{{ __('purchasing.identity_section') }}</legend>
-            <p class="text-xs text-text-secondary mb-3">{{ __('purchasing.at_least_one_name_required') }}</p>
-            <div class="entry-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                <x-purchasing.field name="name_ar" :label="__('purchasing.vendor_name_ar')" direction="rtl" />
-                <x-purchasing.field name="name_en" :label="__('purchasing.vendor_name_en')" direction="ltr" />
+            <div class="entry-grid grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <x-purchasing.field :name="$primaryNameField['name']" :label="$primaryNameField['label']" :direction="$primaryNameField['direction']" />
                 <x-purchasing.field name="phone" :label="__('purchasing.phone')" type="tel" direction="ltr" :maxlength="64" />
             </div>
+            <details id="vendor-name-translation" class="entry-options mt-3" @if ($partyNameState['show_translation']) open @endif>
+                <summary class="min-h-11 py-2.5 cursor-pointer text-sm font-semibold">{{ $translationToggleLabel }}</summary>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3">
+                    <x-purchasing.field :name="$secondaryNameField['name']" :label="$secondaryNameField['label']" :direction="$secondaryNameField['direction']" />
+                </div>
+            </details>
             <div class="grid grid-cols-1 sm:grid-cols-2 items-end gap-4 mt-4">
                 <div>
                     <label for="vendorLocale" class="block text-sm font-semibold text-text-primary mb-1.5">{{ __('purchasing.preferred_locale') }}</label>

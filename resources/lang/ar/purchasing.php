@@ -98,8 +98,11 @@ return [
     'purchase_settings' => 'إعدادات المشتريات',
 
     // Vendor fields
+    'name' => 'الاسم',
     'vendor_name_ar' => 'اسم المورد (عربي)',
     'vendor_name_en' => 'اسم المورد (إنجليزي)',
+    'add_english_name' => 'إضافة الاسم بالإنجليزية',
+    'add_arabic_name' => 'إضافة الاسم بالعربية',
     'at_least_one_name_required' => 'أحد الاسمين مطلوب على الأقل (العربية أو الإنجليزية)',
     'advanced_details' => 'تفاصيل إضافية',
     'hide_advanced_details' => 'إخفاء التفاصيل الإضافية',

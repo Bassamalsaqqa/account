@@ -171,6 +171,9 @@
                             x-model="query"
                             @input="handleInput()"
                             @keydown="handleKeydown($event)"
+                            @if($hasError) aria-invalid="true" aria-describedby="{{ $id }}-error" @endif
+                            :aria-invalid="hasError ? 'true' : null"
+                            :aria-describedby="hasError ? '{{ $id }}-error' : null"
                             :placeholder="placeholder"
                             :aria-label="ariaLabel || placeholder"
                             :aria-controls="listboxId"
@@ -180,7 +183,8 @@
                             autocomplete="off"
                             spellcheck="false"
                             dir="auto"
-                            class="w-full min-h-[44px] rounded-control border border-border-control bg-canvas px-3 py-2 text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden touch-manipulation ltr:pr-10 rtl:pl-10"
+                            :class="hasError ? 'border-danger' : 'border-border-control'"
+                            class="w-full min-h-[44px] rounded-control border {{ $hasError ? 'border-danger' : 'border-border-control' }} bg-canvas px-3 py-2 text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden touch-manipulation ltr:pr-10 rtl:pl-10"
                         />
                         <button
                             type="button"
@@ -245,6 +249,7 @@
                             :id="optionId(item)"
                             role="option"
                             :aria-selected="(String(item.id) === String(selectedId)).toString()"
+                            :data-active="activeIndex === index ? 'true' : null"
                             @pointerdown="if ($event.pointerType === 'mouse') $event.preventDefault(); markOverlayInteraction(550);"
                             @click="selectItem(item)"
                             @mouseenter="activeIndex = index; activeId = optionId(item)"

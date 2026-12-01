@@ -9,6 +9,28 @@
         $isSet($address_line_1_en) || $isSet($city_ar) || $isSet($city_en) ||
         $isSet($credit_limit) || $isSet($notes)
     );
+    $uiLocale = $partyNameState['ui_locale'];
+    $primaryNameLocale = $partyNameState['primary_locale'];
+    $secondaryNameLocale = $partyNameState['secondary_locale'];
+    $nameFields = [
+        'ar' => [
+            'property' => 'name_ar',
+            'id' => 'customer-name-ar',
+            'errorId' => 'customer-name-ar-error',
+            'label' => $primaryNameLocale === 'ar' && $uiLocale === 'ar' ? __('sales.name') : __('sales.name_ar'),
+            'dir' => 'rtl',
+        ],
+        'en' => [
+            'property' => 'name_en',
+            'id' => 'customer-name-en',
+            'errorId' => 'customer-name-en-error',
+            'label' => $primaryNameLocale === 'en' && $uiLocale === 'en' ? __('sales.name') : __('sales.name_en'),
+            'dir' => 'ltr',
+        ],
+    ];
+    $primaryNameField = $nameFields[$primaryNameLocale];
+    $secondaryNameField = $nameFields[$secondaryNameLocale];
+    $translationToggleLabel = $secondaryNameLocale === 'en' ? __('sales.add_english_name') : __('sales.add_arabic_name');
 @endphp
 
 <div data-entry-form class="max-w-7xl mx-auto space-y-6" x-data="{ showAdvanced: {{ ($isEditing || $hasAdvanced) ? 'true' : 'false' }} }">
@@ -40,33 +62,11 @@
                 <h2 class="text-sm font-bold text-text-primary">
                     {{ __('sales.customer_details') }}
                 </h2>
-                <p class="text-xs text-text-secondary mt-0.5">
-                    {{ __('sales.at_least_one_name_required') }}
-                </p>
             </div>
 
-            <div class="entry-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
-                <!-- Name AR -->
-                <div>
-                    <label for="customer-name-ar" class="block text-sm font-bold text-text-primary mb-1">
-                        {{ __('sales.name_ar') }}
-                    </label>
-                    <input id="customer-name-ar" @error('name_ar') aria-invalid="true" aria-describedby="customer-name-ar-error" @enderror type="text"
-                           wire:model="name_ar"
-                           class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-canvas text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden" />
-                    @error('name_ar') <span id="customer-name-ar-error" role="alert" class="text-danger text-xs mt-1 block">{{ $message }}</span> @enderror
-                </div>
-
-                <!-- Name EN -->
-                <div>
-                    <label for="customer-name-en" class="block text-sm font-bold text-text-primary mb-1">
-                        {{ __('sales.name_en') }}
-                    </label>
-                    <input id="customer-name-en" @error('name_en') aria-invalid="true" aria-describedby="customer-name-en-error" @enderror type="text"
-                           wire:model="name_en"
-                           class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-canvas text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden" />
-                    @error('name_en') <span id="customer-name-en-error" role="alert" class="text-danger text-xs mt-1 block">{{ $message }}</span> @enderror
-                </div>
+            <div class="entry-grid grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
+                <!-- Primary Name -->
+                @include('livewire.partials.party-name-input', ['field' => $primaryNameField])
 
                 <!-- Phone -->
                 <div>
@@ -79,8 +79,14 @@
                            class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-canvas text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden text-start" />
                     @error('phone') <span id="customer-phone-error" role="alert" class="text-danger text-xs mt-1 block">{{ $message }}</span> @enderror
                 </div>
-
             </div>
+
+            <details id="customer-name-translation" class="entry-options mt-3" @if ($partyNameState['show_translation']) open @endif>
+                <summary class="min-h-11 py-2.5 cursor-pointer text-sm font-semibold">{{ $translationToggleLabel }}</summary>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3">
+                    @include('livewire.partials.party-name-input', ['field' => $secondaryNameField])
+                </div>
+            </details>
             <div class="grid grid-cols-1 sm:grid-cols-2 items-end gap-4 mt-4">
                 <!-- Default Currency -->
                 <div>
