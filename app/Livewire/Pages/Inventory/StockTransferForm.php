@@ -100,6 +100,9 @@ class StockTransferForm extends Component
     public function updatedSourceWarehouseId(): void
     {
         $this->lot_id = null;
+        if ((int) $this->destination_warehouse_id === (int) $this->source_warehouse_id) {
+            $this->destination_warehouse_id = null;
+        }
     }
 
     public function save(CompanyContext $context, InventoryMovementService $movementService): void
@@ -127,8 +130,11 @@ class StockTransferForm extends Component
         /** @var Product $product */
         $product = Product::where('company_id', $company->id)->where('id', $validated['product_id'])->firstOrFail();
 
+        $this->errorMessage = null;
+        $this->successMessage = null;
+
         if ($product->track_expiry && empty($validated['lot_id'])) {
-            $this->errorMessage = __('inventory.lot_required_for_expiry_transfer');
+            $this->addError('lot_id', __('inventory.lot_required_for_expiry_transfer'));
 
             return;
         }
@@ -214,7 +220,7 @@ class StockTransferForm extends Component
                     $unitsList[] = $pu->unit;
                 }
             }
-            $availableUnits = collect($unitsList);
+            $availableUnits = collect($unitsList)->unique('id')->values();
 
             if ($selectedProduct->track_expiry && $this->source_warehouse_id) {
                 $availableLots = app(AvailableLotQuery::class)->get($company->id, $selectedProduct->id, $this->source_warehouse_id);

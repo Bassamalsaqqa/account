@@ -151,10 +151,13 @@ class StockAdjustmentForm extends Component
         /** @var Warehouse $warehouse */
         $warehouse = Warehouse::where('company_id', $company->id)->where('id', $validated['warehouse_id'])->firstOrFail();
 
+        $this->errorMessage = null;
+        $this->successMessage = null;
+
         // Lot requirements
         if ($product->track_expiry) {
             if ($validated['type'] !== StockMovement::TYPE_ADJUSTMENT_INCREASE && empty($validated['lot_id'])) {
-                $this->errorMessage = __('inventory.lot_required_for_expiry_decrease');
+                $this->addError('lot_id', __('inventory.lot_required_for_expiry_decrease'));
 
                 return;
             }

@@ -134,8 +134,11 @@ class OpeningStockForm extends Component
         /** @var Warehouse $warehouse */
         $warehouse = Warehouse::where('company_id', $company->id)->where('id', $validated['warehouse_id'])->firstOrFail();
 
+        $this->errorMessage = null;
+        $this->successMessage = null;
+
         if ($product->track_expiry && empty($validated['expiry_date'])) {
-            $this->errorMessage = __('inventory.expiry_date_required_for_expiry_tracked');
+            $this->addError('expiry_date', __('inventory.expiry_date_required_for_expiry_tracked'));
 
             return;
         }
@@ -212,7 +215,7 @@ class OpeningStockForm extends Component
                     $unitsList[] = $pu->unit;
                 }
             }
-            $availableUnits = collect($unitsList);
+            $availableUnits = collect($unitsList)->unique('id')->values();
         }
 
         return view('livewire.pages.inventory.opening-stock-form', [
