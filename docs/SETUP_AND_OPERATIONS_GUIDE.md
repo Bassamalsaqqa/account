@@ -57,6 +57,15 @@ php tests/Support/run-phase8-disposable.php -- tests/Feature/Phase1/CompanySetti
 php tests/Support/rehearse-disposable-migration-upgrade.php "$baseline_sha"
 ```
 
+### Offline performance evidence (optional developer tooling)
+
+Use `tools/performance/summarize.py` to summarize already-collected sanitized samples;
+see `tools/performance/README.md` for schema, privacy, p50/p95 and explicit insufficiency
+reporting. Python 3.10+ standard library only; no requests, DB work or runtime dependency.
+Run focused self-tests from `tools/performance/` with
+`python3 -B -m unittest -v test_summarize`. TEST-ONLY examples are synthetic.
+An issue-free descriptive report does not qualify performance or authorize release.
+
 ### Phase G Local Qualification Runner (`tools/release/qualify`)
 
 Executes disjoint batches against disposable MariaDB, checks clean Git state and lockfiles, and writes isolated JUnit/logs outside the repository:

@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "provenance": {},
+  "groups": [
+    {
+      "id": "test-only-cold",
+      "cache": "cold",
+      "metric": "wall_ms",
+      "boundary": "TEST-ONLY synthetic duration; no real clock or app",
+      "indices": [
+        0
+      ]
+    },
+    {
+      "id": "test-only-warm",
+      "cache": "warm",
+      "metric": "wall_ms",
+      "boundary": "TEST-ONLY synthetic duration; no real clock or app",
+      "indices": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": "test-only-absent",
+      "cache": "unknown",
+      "metric": "wall_ms",
+      "boundary": "TEST-ONLY planned absent series",
+      "indices": []
+    }
+  ]
+}
