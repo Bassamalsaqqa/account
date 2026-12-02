@@ -1,4 +1,4 @@
-<div class="max-w-4xl mx-auto space-y-6" x-data="{
+<div data-entry-form class="max-w-4xl mx-auto space-y-6 pb-28 md:pb-6" x-data="{
         saving: false, documentBusy: false, operationFailed: false,
         run(method, args = [], terminal = false) {
             if (this.saving || window.isDocumentBlocked($wire)) return;
@@ -31,9 +31,9 @@
     </div>
 
     <!-- Main Form -->
-    <div class="bg-surface rounded-card border border-border shadow-xs p-4 sm:p-6 space-y-6">
+    <form novalidate @submit.prevent="run('save', [false], true)" class="bg-surface rounded-card border border-border shadow-xs p-4 sm:p-6 space-y-6">
         <!-- Invoice & Date Selection -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pb-4 border-b border-border">
+        <div class="entry-grid grid grid-cols-1 md:grid-cols-3 gap-4 pb-4 border-b border-border">
             <div class="md:col-span-2">
                 <label for="sales-return-invoice" class="block text-sm font-semibold text-text-primary mb-1.5">
                     {{ __('sales.original_invoice') }} <span class="text-danger">*</span>
@@ -43,7 +43,7 @@
                         @disabled($draftPublicId !== null)
                         @error('sales_invoice_id') aria-invalid="true" aria-describedby="sales-return-invoice-error" @enderror
                         required
-                        class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-canvas text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden font-mono"
+                        class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-canvas text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden"
                         :disabled="{{ $draftPublicId !== null ? 'true' : 'false' }} || documentBusy || saving">
                     <option value="">-- {{ __('sales.original_invoice') }} --</option>
                     @foreach ($invoices as $inv)
@@ -157,7 +157,7 @@
                                                 @click="run('returnFullRemaining', [{{ $idx }}])"
                                                 :disabled="saving || window.isDocumentBlocked($wire)"
                                                 wire:loading.attr="disabled"
-                                                class="min-h-11 w-full sm:w-auto flex-1 rounded-control border border-primary px-3 py-2 text-sm text-primary font-semibold hover:bg-primary-50 transition-colors disabled:opacity-50 cursor-pointer">
+                                                class="min-h-11 lg:min-h-9.5 w-full sm:w-auto flex-1 rounded-control border border-primary px-3 py-2 text-sm text-primary font-semibold hover:bg-primary-50 transition-colors disabled:opacity-50 cursor-pointer">
                                             {{ __('refinement.return_remaining') }}
                                         </button>
                                     </div>
@@ -225,18 +225,29 @@
             </div>
         @endif
 
-        <div>
-            <label for="sales-return-notes" class="block text-sm font-semibold text-text-primary mb-1.5">
-                {{ __('sales.notes') }}
-            </label>
-            <textarea id="sales-return-notes"
-                      wire:model="notes"
-                      rows="2"
-                      @error('notes') aria-invalid="true" aria-describedby="sales-return-notes-error" @enderror
-                      class="w-full p-2.5 rounded-control border border-border-control bg-canvas text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden"
-                      :disabled="documentBusy || saving"></textarea>
-            @error('notes') <span id="sales-return-notes-error" role="alert" class="text-danger text-xs mt-1 block">{{ $message }}</span> @enderror
-        </div>
+        @php
+            $hasOptionalErrors = $errors->hasAny(['notes']);
+            $optionalDetailsOpen = $hasOptionalErrors || trim((string) ($notes ?? '')) !== '';
+        @endphp
+        <details id="sales-return-optional-details"
+                 class="entry-options"
+                 data-entry-disclosure
+                 data-auto-open="{{ $optionalDetailsOpen ? '1' : '0' }}"
+                 @if ($optionalDetailsOpen) open @endif>
+            <summary>{{ __('sales.notes') }} ({{ __('sales.optional') }})</summary>
+            <div class="pt-3">
+                <label for="sales-return-notes" class="block text-sm font-semibold text-text-primary mb-1.5">
+                    {{ __('sales.notes') }}
+                </label>
+                <textarea id="sales-return-notes"
+                          wire:model="notes"
+                          rows="2"
+                          @error('notes') aria-invalid="true" aria-describedby="sales-return-notes-error" @enderror
+                          class="w-full p-2.5 rounded-control border border-border-control bg-canvas text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden"
+                          :disabled="documentBusy || saving"></textarea>
+                @error('notes') <span id="sales-return-notes-error" role="alert" class="text-danger text-xs mt-1 block">{{ $message }}</span> @enderror
+            </div>
+        </details>
 
         <!-- Buttons -->
         <p wire:loading role="status" class="text-sm font-semibold text-primary">{{ __('refinement.working') }}</p>
@@ -258,5 +269,5 @@
                 </button>
             @endif
         </div>
-    </div>
+    </form>
 </div>
