@@ -3102,34 +3102,160 @@ final class OnlineCashSaleQualificationTest extends TestCase
         $response2->assertStatus(401);
     }
 
-    public function test_status_endpoint_rejects_actor_missing_view_permission(): void
+    /** @param list<string> $permissions */
+    private function setRecoveryStaffGrants(array $permissions): void
     {
-        $eventId = (string) Str::uuid();
-
-        // Revoke sales.invoice.view from staff actor and any roles in this company
         setPermissionsTeamId($this->company->id);
         app(PermissionRegistrar::class)->setPermissionsTeamId($this->company->id);
-        $this->staff->revokePermissionTo('sales.invoice.view');
-        $salesRole = Role::where('name', 'Sales')->where('company_id', $this->company->id)->first();
-        if ($salesRole !== null && $salesRole->hasPermissionTo('sales.invoice.view')) {
-            $salesRole->revokePermissionTo('sales.invoice.view');
-        }
-        $cashierRole = Role::where('name', 'Cashier')->where('company_id', $this->company->id)->first();
-        if ($cashierRole !== null && $cashierRole->hasPermissionTo('sales.invoice.view')) {
-            $cashierRole->revokePermissionTo('sales.invoice.view');
-        }
+        $this->staff->syncRoles([]);
+        $this->staff->syncPermissions($permissions);
         app(PermissionRegistrar::class)->forgetCachedPermissions();
+        $this->staff->unsetRelation('roles')->unsetRelation('permissions');
+        $this->assertFalse($this->staff->hasPermissionTo('sales.invoice.view'));
+        $this->assertFalse($this->staff->hasPermissionTo('money.receipt.view'));
+    }
 
-        $response = $this->withHeader('Authorization', 'Bearer '.$this->rawToken)
-            ->withHeader('Accept', 'application/json')
-            ->get("/api/mobile/v2/companies/{$this->company->public_id}/offline-events/{$eventId}/status");
+    #[TestWith(['full', '58.000000'])]
+    #[TestWith(['partial', '20.000000'])]
+    #[TestWith(['unpaid', '0.000000'])]
+    public function test_own_online_status_recovers_lost_ack_without_general_view_grants(string $mode, string $amount): void
+    {
+        $permissions = ['sales.invoice.create', 'sales.invoice.post'];
+        if ($mode !== 'unpaid') {
+            $permissions = array_merge($permissions, ['money.receipt.create', 'money.receipt.allocate']);
+        }
+        $this->setRecoveryStaffGrants($permissions);
+        $eventId = (string) Str::uuid();
+        $payload = $this->validSalePayload($eventId, amount: $amount, settlementMode: $mode);
+        $root = "/api/mobile/v2/companies/{$this->company->public_id}";
+        $commit = $this->withHeader('Authorization', 'Bearer '.$this->rawToken)
+            ->postJson($root.'/sales/online-cash', $payload)->assertCreated()->json();
+        $canonical = OnlineSaleIntentProfile::serialize(OnlineSaleIntentProfile::construct([
+            'actor_id' => (string) $this->staff->public_id,
+            'company_id' => (string) $this->company->public_id,
+            'currency_minor_units' => 2,
+        ], json_encode($payload, JSON_THROW_ON_ERROR)));
 
-        $response->assertStatus(403);
-        $response->assertJson([
-            'error' => [
-                'code' => 'FORBIDDEN',
-            ],
-        ]);
+        $status = $this->withHeader('Accept', 'application/json')->get($root."/offline-events/{$eventId}/status")
+            ->assertOk()->assertJsonPath('status', 'posted')
+            ->assertJsonPath('client_event_id', $eventId)
+            ->assertJsonPath('company_id', (string) $this->company->public_id)
+            ->assertJsonPath('payload_digest', 'sha256:'.hash('sha256', $canonical));
+        foreach (['invoice_id', 'invoice_number', 'payment_id', 'payment_receipt_number', 'grand_total', 'posted_at'] as $key) {
+            $this->assertSame($commit[$key], $status->json('official_invoice.'.$key));
+        }
+        $this->assertTrue(WireResponse::accepts(json_decode((string) $status->getContent()), 'sale-event-status-response'));
+        if ($mode === 'unpaid') {
+            $this->assertNull($status->json('official_invoice.payment_id'));
+            $this->assertDatabaseCount('customer_payments', 0);
+        }
+        $this->withHeader('Accept', 'application/json')->get("/api/mobile/v1/companies/{$this->company->public_id}/sales/invoices")->assertForbidden();
+        $this->withHeader('Accept', 'application/json')->get("/api/mobile/v1/companies/{$this->company->public_id}/sales/invoices/{$commit['invoice_id']}")->assertForbidden();
+
+        // Losing submission grants does not prevent recovery or restore write authority.
+        $this->setRecoveryStaffGrants([]);
+        $this->withHeader('Accept', 'application/json')->get($root."/offline-events/{$eventId}/status")->assertOk()->assertJsonPath('status', 'posted');
+        $newPayload = $this->validSalePayload((string) Str::uuid(), amount: $amount, settlementMode: $mode);
+        $this->postJson($root.'/sales/online-cash', $newPayload)->assertForbidden();
+        $payload['lines'][0]['unit_price'] = '51.000000';
+        $this->postJson($root.'/sales/online-cash', $payload)->assertForbidden();
+        $this->assertDatabaseCount('mobile_event_receipts', 1);
+        $this->assertDatabaseCount('sales_invoices', 1);
+    }
+
+    public function test_own_online_status_without_view_grants_keeps_unknown_and_rejected_proofs_distinct(): void
+    {
+        $this->setRecoveryStaffGrants(['sales.invoice.create', 'sales.invoice.post', 'money.receipt.create', 'money.receipt.allocate']);
+        $root = "/api/mobile/v2/companies/{$this->company->public_id}";
+        $missing = (string) Str::uuid();
+        $this->withHeader('Authorization', 'Bearer '.$this->rawToken)
+            ->withHeader('Accept', 'application/json')->get($root."/offline-events/{$missing}/status")->assertOk()
+            ->assertJsonPath('status', 'unknown')->assertJsonPath('payload_digest', null)
+            ->assertJsonPath('official_invoice', null)->assertJsonPath('conflict', null);
+        $payload = $this->validSalePayload((string) Str::uuid());
+        $payload['lines'][0]['quantity'] = '999999.000000';
+        $payload['payment']['amount'] = '57999942.000000';
+        $this->postJson($root.'/sales/online-cash', $payload)->assertConflict();
+        $eventId = $payload['client_event_id'];
+        $receipt = MobileEventReceipt::withoutGlobalScopes()->where('client_event_id', $eventId)->sole();
+        $proof = $this->withHeader('Accept', 'application/json')->get($root."/offline-events/{$eventId}/status")->assertOk()
+            ->assertJsonPath('status', 'parked_conflict')->assertJsonPath('official_invoice', null)
+            ->assertJsonPath('conflict.resolution_status', 'rejected')
+            ->assertJsonPath('payload_digest', 'sha256:'.$receipt->payload_digest);
+        $this->assertTrue(WireResponse::accepts(json_decode((string) $proof->getContent()), 'sale-event-status-response'));
+        $this->assertDatabaseCount('sales_invoices', 0);
+        $this->assertDatabaseCount('customer_payments', 0);
+    }
+
+    #[TestWith(['token_expired', 401])]
+    #[TestWith(['token_revoked', 401])]
+    #[TestWith(['device_revoked', 401])]
+    #[TestWith(['membership_inactive', 403])]
+    #[TestWith(['company_inactive', 403])]
+    public function test_own_online_recovery_still_requires_live_identity(string $revocation, int $expectedStatus): void
+    {
+        $eventId = (string) Str::uuid();
+        $root = "/api/mobile/v2/companies/{$this->company->public_id}";
+        $this->withHeader('Authorization', 'Bearer '.$this->rawToken)
+            ->postJson($root.'/sales/online-cash', $this->validSalePayload($eventId))->assertCreated();
+        $this->setRecoveryStaffGrants([]);
+        match ($revocation) {
+            'token_expired' => $this->token->update(['expires_at' => now()->subMinute()]),
+            'token_revoked' => $this->token->revoke(),
+            'device_revoked' => $this->device->update(['revoked_at' => now()]),
+            'membership_inactive' => DB::table('company_user')->where('company_id', $this->company->id)
+                ->where('user_id', $this->staff->id)->update(['status' => 'inactive']),
+            'company_inactive' => $this->company->update(['status' => 'inactive']),
+        };
+        $this->withHeader('Accept', 'application/json')->get($root."/offline-events/{$eventId}/status")->assertStatus($expectedStatus)
+            ->assertJsonMissingPath('official_invoice')->assertJsonMissingPath('payload_digest');
+        $this->assertDatabaseCount('mobile_event_receipts', 1);
+    }
+
+    #[TestWith(['actor'])]
+    #[TestWith(['device'])]
+    #[TestWith(['company'])]
+    public function test_own_online_recovery_never_discloses_foreign_event(string $scope): void
+    {
+        $eventId = (string) Str::uuid();
+        $root = "/api/mobile/v2/companies/{$this->company->public_id}";
+        $this->withHeader('Authorization', 'Bearer '.$this->rawToken)
+            ->postJson($root.'/sales/online-cash', $this->validSalePayload($eventId))->assertCreated();
+        $this->setRecoveryStaffGrants([]);
+        if ($scope === 'company') {
+            // A real other company with no staff membership; token remains company-bound.
+            $other = app(CreateCompanyAction::class)->execute($this->owner, [
+                'name_ar' => 'شركة أخرى', 'name_en' => 'Other company', 'base_currency_code' => 'ILS',
+            ]);
+            $root = "/api/mobile/v2/companies/{$other->public_id}";
+            auth()->forgetUser();
+            app(CompanyContext::class)->clearSessionless();
+        } else {
+            $actor = $scope === 'actor' ? $this->owner : $this->staff;
+            $device = MobileDevice::create([
+                'device_id' => (string) Str::uuid(), 'user_id' => $actor->id,
+                'device_name' => 'Other device', 'platform' => 'android', 'status' => 'active',
+            ]);
+            $raw = 'st_m_test_'.bin2hex(random_bytes(32));
+            MobileAccessToken::create([
+                'token_hash' => hash('sha256', $raw), 'device_id' => $device->device_id,
+                'user_id' => $actor->id, 'company_id' => $this->company->id,
+                'password_epoch' => $actor->fresh()->mobilePasswordEpoch(), 'expires_at' => now()->addDay(),
+            ]);
+            $this->withHeader('Authorization', 'Bearer '.$raw);
+        }
+        $this->withHeader('Accept', 'application/json')->get($root."/offline-events/{$eventId}/status")->assertForbidden()
+            ->assertJsonMissingPath('official_invoice')->assertJsonMissingPath('payload_digest');
+    }
+
+    public function test_offline_receipt_status_retains_general_view_authorization(): void
+    {
+        $lease = $this->issueOfflineLease();
+        $wire = $this->offlineSaleWire($lease);
+        $root = "/api/mobile/v2/companies/{$this->company->public_id}";
+        $this->postJson($root.'/offline-events', $wire)->assertOk();
+        $this->setRecoveryStaffGrants([]);
+        $this->withHeader('Accept', 'application/json')->get($root."/offline-events/{$wire['client_event_id']}/status")->assertForbidden();
     }
 
     public function test_status_endpoint_rejects_invalid_uuid_client_event_id(): void

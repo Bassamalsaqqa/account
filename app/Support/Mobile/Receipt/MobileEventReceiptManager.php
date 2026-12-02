@@ -834,21 +834,28 @@ final class MobileEventReceiptManager
                 // Enforce fresh role definition & permission concurrency locking on lookup path
                 $this->verifyAndLockFreshRolePermissions($companyId, $user);
 
-                // Check lookup authority through adapter (default deny denies lookup)
-                $this->getExecutor()->authorize($company, $user, $device, 'lookup', null);
-
                 /** @var MobileEventReceipt|null $receipt */
                 $receipt = MobileEventReceipt::withoutGlobalScopes()
                     ->where('company_id', $companyId)
                     ->where('client_event_id', $clientEventId)
                     ->first();
 
-                if ($receipt === null) {
-                    return null;
+                if ($receipt !== null && ((int) $receipt->actor_id !== (int) $user->id || $receipt->device_id !== $device->device_id)) {
+                    throw new MobileEventForeignScopeException('Event scope does not match authorized actor and device context.');
                 }
 
-                if ((int) $receipt->actor_id !== (int) $user->id || $receipt->device_id !== $device->device_id) {
-                    throw new MobileEventForeignScopeException('Event scope does not match authorized actor and device context.');
+                $executor = $this->getExecutor();
+                if ($executor instanceof NativeOnlineCashFinancialExecutionAdapter
+                    && ($receipt === null || ($receipt->event_version === 2 && $receipt->representation === 'v2_online_sale_intent'))) {
+                    // Online own-event recovery grants no general reads or submission authority.
+                    $executor->authorizeOwnOnlineEventLookup($company, $user, $device, $receipt);
+                } else {
+                    // Offline/legacy receipts and alternative adapters retain their existing gates.
+                    $executor->authorize($company, $user, $device, 'lookup', null);
+                }
+
+                if ($receipt === null) {
+                    return null;
                 }
 
                 return [

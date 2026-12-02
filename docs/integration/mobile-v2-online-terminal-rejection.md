@@ -61,6 +61,8 @@ Only explicit typed domain-check refusals (`OnlineSaleBusinessRejectionException
 
 All pre-admission validation errors, snapshot drift mismatches (`conversion_to_base`, `tax_rate`, `tax_inclusive`), auth/permission/scope/capability failures, DB/PDO/savepoint errors, and injected stage faults (`after_draft`, `after_posting`, `after_payment`, `after_composite_completion`) roll back the outer transaction completely, persist **zero** `mobile_event_receipts` row, and leave `/status` returning `status: "unknown"`.
 
-## 4. Deferred Item (`S4`)
+## 4. Own Online-Event Status Recovery (`S4`)
 
-`NativeOnlineCashFinancialExecutionAdapter::authorize()` for `lookup` still requires both `sales.invoice.view` and `money.receipt.view` because `GET /status` passes `$payload = null` (`$settlementMode = null`); status lookup privileges are deliberately not broadened without explicit owner authorization.
+Owner authorization on 2026-12-02 permits narrowly scoped own-event status recovery without general invoice/receipt view grants. The manager revalidates and locks the active company, membership, principal, device and token, then checks original receipt actor/device ownership. Only native `v2_online_sale_intent` version 2 receipts use the receipt-specific recovery gate. Missing events return the existing `unknown` proof with null digest, invoice and conflict; foreign actor/device receipts are denied without returning proof. Other-company events are never searched.
+
+The wire response is unchanged. Clients must verify exact event, company and local canonical payload digest before accepting posted or rejected proof; `unknown` or ambiguous responses remain unresolved. Full, partial and unpaid results project stored canonical values, including real null payment identifiers for unpaid invoices. No list/detail viewing or new submission permission is granted. Existing execute/replay authorization, feature gates, token/device revocation, membership checks, offline lease issuance and offline receipt lookup authorization remain enforced. No schema, posting or financial-history mutation changes are involved.
