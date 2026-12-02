@@ -7,6 +7,7 @@ namespace App\Support\Mobile\Receipt;
 use App\Actions\Sales\ExecuteImmediateOnlineCashSaleAction;
 use App\Application\Platform\SupportViewContext;
 use App\Application\Platform\TenantWriteAccess;
+use App\Domain\Inventory\Exceptions\InsufficientStockException;
 use App\Models\Company;
 use App\Models\MobileAccessToken;
 use App\Models\MobileDevice;
@@ -24,9 +25,11 @@ use App\Support\Mobile\Receipt\Exceptions\IllegalStateException;
 use App\Support\Mobile\Receipt\Exceptions\MobileEventAuthenticationException;
 use App\Support\Mobile\Receipt\Exceptions\MobileEventDuplicatePayloadException;
 use App\Support\Mobile\Receipt\Exceptions\MobileEventForeignScopeException;
+use App\Support\Mobile\Receipt\Exceptions\OnlineSaleBusinessRejectionException;
 use App\Support\Mobile\Receipt\Exceptions\SecurityException;
 use App\Support\Tenancy\CompanyContext;
 use Closure;
+use Illuminate\Database\Connection;
 use Illuminate\Database\DeadlockException;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
@@ -85,6 +88,19 @@ final class MobileEventReceiptManager
         'change_returned',
         'posted_at',
         'lines_count',
+        'conflict_code',
+        'conflict_reason',
+        'parked_at',
+        'resolution_status',
+    ];
+
+    /** @var list<string> */
+    private const array REJECTED_TERMINAL_RESULT_KEYS = [
+        'conflict_code',
+        'conflict_reason',
+        'parked_at',
+        'resolution_status',
+        'status',
     ];
 
     private const array FORBIDDEN_CREDENTIAL_SUBSTRINGS = [
@@ -327,16 +343,132 @@ final class MobileEventReceiptManager
                             'completed_payment_id' => null,
                         ];
 
-                        self::$currentInvocationScopeId = $invocationScopeId;
-                        try {
-                            $financialResult = $activeExecutor->execute($company, $user, $device, $decodedPayload, $suffix, $capability);
-                        } finally {
-                            if (self::$capabilityRegistry->offsetExists($capability)) {
-                                $capRec = self::$capabilityRegistry[$capability];
-                                $capRec['active'] = false;
-                                self::$capabilityRegistry[$capability] = $capRec;
+                        $supportsTerminalRejection = ($representation === 'v2_online_sale_intent' && $offlineSale === null);
+                        if ($supportsTerminalRejection) {
+                            $connection = DB::connection();
+                            $this->assertRootSavepointState($connection, 'Online cash sale rejection boundary requires root transaction depth 1 with savepoints.');
+                            if (! $connection->getQueryGrammar()->supportsSavepoints()) {
+                                throw new IllegalStateException('Online cash sale rejection boundary requires savepoint support.');
                             }
-                            self::$currentInvocationScopeId = null;
+
+                            $savepointName = 'mobile_v2_exec';
+                            try {
+                                $connection->unprepared($connection->getQueryGrammar()->compileSavepoint($savepointName));
+                            } catch (Throwable $savepointException) {
+                                throw new IllegalStateException('Failed to establish online sale execution savepoint.', 0, $savepointException);
+                            }
+
+                            $rejectedException = null;
+                            $financialResult = [];
+
+                            self::$currentInvocationScopeId = $invocationScopeId;
+                            try {
+                                try {
+                                    $financialResult = $activeExecutor->execute($company, $user, $device, $decodedPayload, $suffix, $capability);
+                                } finally {
+                                    if (self::$capabilityRegistry->offsetExists($capability)) {
+                                        $capRec = self::$capabilityRegistry[$capability];
+                                        $capRec['active'] = false;
+                                        self::$capabilityRegistry[$capability] = $capRec;
+                                    }
+                                    self::$currentInvocationScopeId = null;
+                                }
+
+                                try {
+                                    $connection->unprepared('RELEASE SAVEPOINT '.$savepointName);
+                                } catch (Throwable $releaseException) {
+                                    throw new IllegalStateException('Failed to release online sale execution savepoint.', 0, $releaseException);
+                                }
+                            } catch (Throwable $executionException) {
+                                $rejection = self::classifyTerminalRejection($executionException);
+                                if ($rejection === null) {
+                                    throw $executionException;
+                                }
+
+                                if (CompositeFinancialExecutionScope::isActive((int) $company->id, (int) $user->id)) {
+                                    throw new IllegalStateException('Composite financial execution permit remained active after failed execution.');
+                                }
+
+                                $this->assertRootSavepointState($connection, 'Root transaction state was lost before savepoint rollback.');
+
+                                try {
+                                    $connection->unprepared($connection->getQueryGrammar()->compileSavepointRollBack($savepointName));
+                                    $connection->unprepared('RELEASE SAVEPOINT '.$savepointName);
+                                } catch (Throwable $rollbackException) {
+                                    throw new IllegalStateException('Failed to roll back online sale execution savepoint.', 0, $rollbackException);
+                                }
+
+                                $this->assertRootSavepointState($connection, 'Root transaction state became invalid after savepoint rollback.');
+
+                                $rejectedException = $rejection;
+                            }
+
+                            if ($rejectedException !== null) {
+                                $terminalResult = $this->buildTerminalCanonicalResult(
+                                    [
+                                        'status' => 'rejected',
+                                        'conflict_code' => $rejectedException->conflictCode,
+                                        'conflict_reason' => $rejectedException->conflictReason,
+                                        'parked_at' => now('UTC')->toIso8601ZuluString(),
+                                        'resolution_status' => 'rejected',
+                                    ],
+                                    null,
+                                    null,
+                                    null,
+                                    null,
+                                    null
+                                );
+
+                                OnlineSaleWireResponseProjection::projectStatusWireDto(
+                                    $clientEventId,
+                                    (string) $company->public_id,
+                                    $payloadDigest,
+                                    $terminalResult
+                                );
+
+                                /** @var MobileEventReceipt $created */
+                                $created = MobileEventReceipt::create([
+                                    'company_id' => $companyId,
+                                    'client_event_id' => $clientEventId,
+                                    'actor_id' => $user->id,
+                                    'device_id' => $device->device_id,
+                                    'event_version' => $eventVersion,
+                                    'representation' => $representation,
+                                    'payload_digest' => $payloadDigest,
+                                    'original_canonical_bytes' => $canonicalBytes,
+                                    'sales_invoice_id' => null,
+                                    'sales_invoice_public_id' => null,
+                                    'customer_payment_id' => null,
+                                    'customer_payment_public_id' => null,
+                                    'command_receipt_id' => null,
+                                    'status' => 'rejected',
+                                    'terminal_canonical_result' => $terminalResult,
+                                ]);
+
+                                return [
+                                    'outcome' => 'rejected',
+                                    'status' => $created->status,
+                                    'sales_invoice_id' => null,
+                                    'sales_invoice_public_id' => null,
+                                    'customer_payment_id' => null,
+                                    'customer_payment_public_id' => null,
+                                    'command_receipt_id' => null,
+                                    'terminal_canonical_result' => $created->terminal_canonical_result,
+                                    'receipt_id' => $created->id,
+                                ];
+                            }
+                        } else {
+                            self::$currentInvocationScopeId = $invocationScopeId;
+                            try {
+                                $financialResult = $activeExecutor->execute($company, $user, $device, $decodedPayload, $suffix, $capability);
+                            } finally {
+                                if (self::$capabilityRegistry->offsetExists($capability)) {
+                                    $capRec = self::$capabilityRegistry[$capability];
+                                    $capRec['active'] = false;
+                                    self::$capabilityRegistry[$capability] = $capRec;
+                                }
+                                self::$currentInvocationScopeId = null;
+                            }
                         }
 
                         // 9. Financial execution validation: require capability consumption & closed composite completion
@@ -932,6 +1064,45 @@ final class MobileEventReceiptManager
             }
         }
 
+        if (($rawTerminal['status'] ?? null) === 'rejected') {
+            if ($invId !== null || $canonicalInvPublicId !== null || $payId !== null || $canonicalPayPublicId !== null || $cmdId !== null) {
+                throw new RuntimeException('Rejected terminal canonical result must not reference financial entities.');
+            }
+
+            $keys = array_keys($rawTerminal);
+            sort($keys);
+            if ($keys !== self::REJECTED_TERMINAL_RESULT_KEYS) {
+                throw new RuntimeException('Rejected terminal canonical result keys do not match allowlist.');
+            }
+
+            $conflictCode = $rawTerminal['conflict_code'] ?? null;
+            if (! is_string($conflictCode) || ! in_array($conflictCode, OnlineSaleBusinessRejectionException::ALLOWED_CODES, true)) {
+                throw new RuntimeException('Rejected terminal canonical result has invalid conflict_code.');
+            }
+
+            $conflictReason = $rawTerminal['conflict_reason'] ?? null;
+            if (! is_string($conflictReason) || trim($conflictReason) === '' || mb_strlen($conflictReason) > 255) {
+                throw new RuntimeException('Rejected terminal canonical result has invalid conflict_reason.');
+            }
+
+            if (($rawTerminal['resolution_status'] ?? null) !== 'rejected') {
+                throw new RuntimeException('Rejected terminal canonical result requires resolution_status=rejected.');
+            }
+
+            $parkedAt = $rawTerminal['parked_at'] ?? null;
+            if (! is_string($parkedAt) || preg_match('/\A\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})\z/', $parkedAt) !== 1 || strtotime($parkedAt) === false) {
+                throw new RuntimeException('Rejected terminal canonical result has invalid parked_at timestamp.');
+            }
+
+            return $rawTerminal;
+        }
+
+        foreach (['conflict_code', 'conflict_reason', 'parked_at', 'resolution_status'] as $rejectedOnlyKey) {
+            if (array_key_exists($rejectedOnlyKey, $rawTerminal)) {
+                throw new RuntimeException("Completed terminal canonical result cannot contain rejection key: {$rejectedOnlyKey}");
+            }
+        }
+
         // Validate public ID consistency with locked canonical entities
         if ($canonicalInvPublicId !== null) {
             if (isset($rawTerminal['sales_invoice_public_id']) && ! hash_equals($canonicalInvPublicId, (string) $rawTerminal['sales_invoice_public_id'])) {
@@ -986,6 +1157,26 @@ final class MobileEventReceiptManager
         }
 
         return $rawTerminal;
+    }
+
+    private function assertRootSavepointState(Connection $connection, string $message): void
+    {
+        if ($connection->transactionLevel() !== 1 || ! $connection->getPdo()->inTransaction()) {
+            throw new IllegalStateException($message);
+        }
+    }
+
+    private static function classifyTerminalRejection(Throwable $e): ?OnlineSaleBusinessRejectionException
+    {
+        if ($e instanceof OnlineSaleBusinessRejectionException) {
+            return $e;
+        }
+
+        if ($e instanceof InsufficientStockException) {
+            return OnlineSaleBusinessRejectionException::insufficientStock();
+        }
+
+        return null;
     }
 
     /**

@@ -181,6 +181,46 @@ final class OnlineSaleWireResponseProjection
             ];
         }
 
+        if (($canonicalResult['status'] ?? null) === 'rejected') {
+            if ($formattedDigest === null) {
+                throw new InvalidArgumentException('Rejected status projection requires payload_digest.');
+            }
+
+            $conflictCode = $canonicalResult['conflict_code'] ?? null;
+            if (! is_string($conflictCode) || preg_match('/\A[A-Z0-9_]{1,64}\z/', $conflictCode) !== 1) {
+                throw new InvalidArgumentException('Invalid rejected conflict_code.');
+            }
+
+            $conflictReason = $canonicalResult['conflict_reason'] ?? null;
+            if (! is_string($conflictReason) || trim($conflictReason) === '' || mb_strlen($conflictReason) > 255) {
+                throw new InvalidArgumentException('Invalid rejected conflict_reason.');
+            }
+
+            $parkedAt = $canonicalResult['parked_at'] ?? null;
+            if (! is_string($parkedAt) || preg_match(self::DATE_TIME_REGEX, $parkedAt) !== 1 || strtotime($parkedAt) === false) {
+                throw new InvalidArgumentException('Invalid rejected parked_at timestamp.');
+            }
+
+            if (($canonicalResult['resolution_status'] ?? null) !== 'rejected') {
+                throw new InvalidArgumentException('Invalid rejected resolution_status; expected rejected.');
+            }
+
+            return [
+                'client_event_id' => $clientEventId,
+                'company_id' => $companyPublicId,
+                'status' => 'parked_conflict',
+                'payload_digest' => $formattedDigest,
+                'official_invoice' => null,
+                'conflict' => [
+                    'conflict_code' => $conflictCode,
+                    'conflict_reason' => $conflictReason,
+                    'parked_at' => $parkedAt,
+                    'resolution_status' => 'rejected',
+                ],
+                'queried_at' => $nowIso,
+            ];
+        }
+
         $commitDto = self::projectCommitWireDto($clientEventId, $canonicalResult);
 
         return [
