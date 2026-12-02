@@ -252,4 +252,59 @@ final class OnlineSaleWireResponseProjectionTest extends TestCase
         $obj = json_decode((string) json_encode($statusDto));
         $this->assertTrue(WireResponse::accepts($obj, 'sale-event-status-response'));
     }
+
+    public function test_project_status_wire_dto_rejected_schema_parity(): void
+    {
+        $terminal = [
+            'status' => 'rejected',
+            'conflict_code' => 'INSUFFICIENT_STOCK',
+            'conflict_reason' => 'Insufficient stock available to fulfill one or more items.',
+            'parked_at' => '2026-12-02T10:30:00Z',
+            'resolution_status' => 'rejected',
+        ];
+
+        $digest = 'd442ce49a7609a9a42bb5165990d481d1c7c563cb8030403487099a9919728d9';
+        $statusDto = OnlineSaleWireResponseProjection::projectStatusWireDto(
+            self::VALID_UUID,
+            self::VALID_COMPANY_ULID,
+            $digest,
+            $terminal,
+            '2026-12-02T10:30:01Z'
+        );
+
+        $expectedKeys = [
+            'client_event_id',
+            'company_id',
+            'status',
+            'payload_digest',
+            'official_invoice',
+            'conflict',
+            'queried_at',
+        ];
+        $this->assertSame($expectedKeys, array_keys($statusDto));
+        $this->assertSame('parked_conflict', $statusDto['status']);
+        $this->assertSame('sha256:'.$digest, $statusDto['payload_digest']);
+        $this->assertNull($statusDto['official_invoice']);
+        $this->assertSame([
+            'conflict_code' => 'INSUFFICIENT_STOCK',
+            'conflict_reason' => 'Insufficient stock available to fulfill one or more items.',
+            'parked_at' => '2026-12-02T10:30:00Z',
+            'resolution_status' => 'rejected',
+        ], $statusDto['conflict']);
+
+        $obj = json_decode((string) json_encode($statusDto));
+        $this->assertTrue(WireResponse::accepts($obj, 'sale-event-status-response'));
+    }
+
+    public function test_project_commit_wire_dto_rejects_rejected_terminal_status(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        OnlineSaleWireResponseProjection::projectCommitWireDto(self::VALID_UUID, [
+            'status' => 'rejected',
+            'conflict_code' => 'INSUFFICIENT_STOCK',
+            'conflict_reason' => 'Insufficient stock available to fulfill one or more items.',
+            'parked_at' => '2026-12-02T10:30:00Z',
+            'resolution_status' => 'rejected',
+        ]);
+    }
 }

@@ -435,6 +435,7 @@ final class OnlineCashSaleQualificationTest extends TestCase
         $packagingId = DB::table('product_units')->where('product_id', $this->product->id)->sole()->id;
         $url = "/api/mobile/v2/companies/{$this->company->public_id}/sales/online-cash";
         $this->withHeader('Authorization', 'Bearer '.$this->rawToken);
+        $eventIds = [];
         foreach ([
             'warehouse_id' => $this->warehouse->id,
             'customer_id' => $this->customer->id,
@@ -443,15 +444,48 @@ final class OnlineCashSaleQualificationTest extends TestCase
             'lines.0.tax_rate_id' => $this->taxRate->id,
             'payment.cash_account_id' => $this->cashAccount->id,
         ] as $field => $internalId) {
-            $payload = $this->validSalePayload((string) Str::uuid());
+            $eventId = (string) Str::uuid();
+            $eventIds[] = $eventId;
+            $payload = $this->validSalePayload($eventId);
             data_set($payload, $field, sprintf('%026d', $internalId));
-            $this->postJson($url, $payload)->assertStatus($field === 'lines.0.product_id' ? 422 : 404);
+            $response = $this->postJson($url, $payload);
+            $response->assertStatus(409)
+                ->assertExactJson([
+                    'error' => [
+                        'code' => 'CONFLICT',
+                        'message' => 'Resource state conflict.',
+                    ],
+                ]);
+            $this->assertTrue(WireResponse::accepts(json_decode((string) $response->getContent()), 'error-response'));
+
+            $statusResponse = $this->withHeader('Accept', 'application/json')
+                ->get("/api/mobile/v2/companies/{$this->company->public_id}/offline-events/{$eventId}/status");
+            $statusResponse->assertOk()
+                ->assertJsonPath('status', 'parked_conflict')
+                ->assertJsonPath('official_invoice', null)
+                ->assertJsonPath('conflict.conflict_code', 'ENTITY_UNAVAILABLE')
+                ->assertJsonPath('conflict.resolution_status', 'rejected');
+            $this->assertTrue(WireResponse::accepts(json_decode((string) $statusResponse->getContent()), 'sale-event-status-response'));
         }
-        foreach (['sales_invoices', 'customer_payments', 'customer_payment_allocations', 'mobile_event_receipts'] as $table) {
+        foreach (['sales_invoices', 'customer_payments', 'customer_payment_allocations'] as $table) {
             $this->assertDatabaseCount($table, 0);
+        }
+        $this->assertDatabaseCount('mobile_event_receipts', count($eventIds));
+        foreach ($eventIds as $eventId) {
+            $this->assertDatabaseHas('mobile_event_receipts', [
+                'company_id' => $this->company->id,
+                'client_event_id' => $eventId,
+                'status' => 'rejected',
+                'sales_invoice_id' => null,
+                'sales_invoice_public_id' => null,
+                'customer_payment_id' => null,
+                'customer_payment_public_id' => null,
+                'command_receipt_id' => null,
+            ]);
         }
         $this->assertDatabaseMissing('stock_movements', ['source_type' => 'sales_invoice']);
         $this->assertDatabaseHas('inventory_balances', ['product_id' => $this->product->id, 'quantity_base' => '100.000000']);
+        $this->assertSixReconciliations();
     }
 
     #[TestWith(['full', '58.000000'])]

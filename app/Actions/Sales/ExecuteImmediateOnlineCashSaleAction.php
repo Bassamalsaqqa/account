@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Actions\Sales;
 
 use App\Domain\Inventory\Exceptions\InvalidInventoryMovementException;
+use App\Domain\Inventory\Exceptions\InvalidQuantityException;
+use App\Domain\Inventory\ValueObjects\Quantity;
 use App\Models\Company;
 use App\Models\Customer;
 use App\Models\InventoryBalance;
@@ -13,6 +15,7 @@ use App\Models\MoneyAccount;
 use App\Models\Product;
 use App\Models\ProductUnit;
 use App\Models\TaxRate;
+use App\Models\Unit;
 use App\Models\User;
 use App\Models\Warehouse;
 use App\Services\Money\CurrencyMinorUnitsResolver;
@@ -22,6 +25,7 @@ use App\Support\Mobile\Offline\OfflineSaleConflict;
 use App\Support\Mobile\Offline\OfflineSaleEvent;
 use App\Support\Mobile\Receipt\CompositeFinancialExecutionScope;
 use App\Support\Mobile\Receipt\Exceptions\IllegalStateException;
+use App\Support\Mobile\Receipt\Exceptions\OnlineSaleBusinessRejectionException;
 use App\Support\Mobile\Receipt\Exceptions\SecurityException;
 use App\Support\Mobile\Receipt\MobileEventReceiptManager;
 use App\Support\Mobile\Receipt\NativeFinancialExecutionCapability;
@@ -29,6 +33,7 @@ use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use Closure;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 use RuntimeException;
@@ -252,18 +257,40 @@ final class ExecuteImmediateOnlineCashSaleAction
         // deadlock cycles. Across distinct companies, strict company_id partitioning prevents any overlap.
         // This establishes bounded concurrency safety without speculative global DAG claims.
         $warehouseId = $payload['warehouse_id'] ?? null;
-        /** @var Warehouse $warehouse */
-        $warehouse = Warehouse::where('company_id', $company->id)->where('public_id', (string) $warehouseId)->lockForUpdate()->firstOrFail();
+        /** @var Warehouse|null $warehouse */
+        $warehouse = Warehouse::where('company_id', $company->id)->where('public_id', (string) $warehouseId)->lockForUpdate()->first();
+        if ($warehouse === null) {
+            if ($offlineSale === null) {
+                throw OnlineSaleBusinessRejectionException::entityUnavailable();
+            }
+
+            throw (new ModelNotFoundException)->setModel(Warehouse::class);
+        }
 
         if (! $warehouse->active || $warehouse->is_transit) {
+            if ($offlineSale === null) {
+                throw OnlineSaleBusinessRejectionException::inactiveEntity();
+            }
+
             throw new InvalidArgumentException("In-transit warehouse [{$warehouse->id}] cannot be used for cash sales.");
         }
 
         $customerId = $payload['customer_id'] ?? null;
-        /** @var Customer $customer */
-        $customer = Customer::where('company_id', $company->id)->where('public_id', (string) $customerId)->lockForUpdate()->firstOrFail();
+        /** @var Customer|null $customer */
+        $customer = Customer::where('company_id', $company->id)->where('public_id', (string) $customerId)->lockForUpdate()->first();
+        if ($customer === null) {
+            if ($offlineSale === null) {
+                throw OnlineSaleBusinessRejectionException::entityUnavailable();
+            }
+
+            throw (new ModelNotFoundException)->setModel(Customer::class);
+        }
 
         if (! $customer->active) {
+            if ($offlineSale === null) {
+                throw OnlineSaleBusinessRejectionException::inactiveEntity();
+            }
+
             throw new InvalidArgumentException("Cannot execute sale for inactive customer [{$customer->id}].");
         }
 
@@ -305,23 +332,67 @@ final class ExecuteImmediateOnlineCashSaleAction
             $prodLookup = (string) ($line['product_id'] ?? '');
             /** @var Product|null $product */
             $product = $lockedProducts->get($prodLookup);
-            if ($product === null || ! $product->active) {
+            if ($product === null) {
+                if ($offlineSale === null) {
+                    throw OnlineSaleBusinessRejectionException::entityUnavailable();
+                }
+
+                throw new InvalidArgumentException("Product [{$prodLookup}] not found or inactive.");
+            }
+            if (! $product->active) {
+                if ($offlineSale === null) {
+                    throw OnlineSaleBusinessRejectionException::inactiveEntity();
+                }
+
                 throw new InvalidArgumentException("Product [{$prodLookup}] not found or inactive.");
             }
 
             $unitLookup = $line['product_unit_id'] ?? null;
-            /** @var ProductUnit $unit */
+            /** @var ProductUnit|null $unit */
             $unit = ProductUnit::join('units', 'units.id', '=', 'product_units.unit_id')
                 ->where('product_units.company_id', $company->id)
                 ->where('units.company_id', $company->id)
                 ->where('product_units.product_id', $product->id)
                 ->where('units.public_id', (string) $unitLookup)
-                ->when($offlineSale !== null, fn ($query) => $query->where('units.active', true))
                 ->select('product_units.*')
                 ->lockForUpdate()
-                ->firstOrFail();
+                ->first();
+
+            if ($unit === null) {
+                if ($offlineSale === null) {
+                    throw OnlineSaleBusinessRejectionException::entityUnavailable();
+                }
+
+                throw (new ModelNotFoundException)->setModel(ProductUnit::class);
+            }
+
+            /** @var Unit|null $unitModel */
+            $unitModel = Unit::where('company_id', $company->id)
+                ->where('id', $unit->unit_id)
+                ->lockForUpdate()
+                ->first();
+
+            if ($unitModel === null) {
+                if ($offlineSale === null) {
+                    throw OnlineSaleBusinessRejectionException::entityUnavailable();
+                }
+
+                throw (new ModelNotFoundException)->setModel(ProductUnit::class);
+            }
+
+            if (! $unitModel->active) {
+                if ($offlineSale === null) {
+                    throw OnlineSaleBusinessRejectionException::inactiveEntity();
+                }
+
+                throw (new ModelNotFoundException)->setModel(ProductUnit::class);
+            }
 
             if (! $unit->active) {
+                if ($offlineSale === null) {
+                    throw OnlineSaleBusinessRejectionException::inactiveEntity();
+                }
+
                 throw new InvalidArgumentException("Product unit [{$unitLookup}] is inactive.");
             }
 
@@ -349,21 +420,66 @@ final class ExecuteImmediateOnlineCashSaleAction
                 if ($price === null || ! $price->isEqualTo($line['unit_price'])) {
                     throw new OfflineSaleConflict('STALE_PRICE', 'A saved unit price no longer matches the approved catalog.');
                 }
+            } else {
+                /** @var Unit|null $baseUnitModel */
+                $baseUnitModel = Unit::where('company_id', $company->id)
+                    ->where('id', $product->base_unit_id)
+                    ->lockForUpdate()
+                    ->first();
+
+                if ($baseUnitModel === null) {
+                    throw OnlineSaleBusinessRejectionException::entityUnavailable();
+                }
+
+                if (! $baseUnitModel->active) {
+                    throw OnlineSaleBusinessRejectionException::inactiveEntity();
+                }
+
+                $baseProductUnits = ProductUnit::where('company_id', $company->id)
+                    ->where('product_id', $product->id)
+                    ->where('is_base', true)
+                    ->lockForUpdate()
+                    ->get();
+                if ($baseProductUnits->count() !== 1 || ! $baseProductUnits->first()->active) {
+                    throw OnlineSaleBusinessRejectionException::unitConversionConflict();
+                }
+
+                $defaultSaleCount = ProductUnit::where('company_id', $company->id)
+                    ->where('product_id', $product->id)
+                    ->where('active', true)
+                    ->where('is_default_sale', true)
+                    ->lockForUpdate()
+                    ->count();
+                if ($defaultSaleCount !== 1) {
+                    throw OnlineSaleBusinessRejectionException::unitConversionConflict();
+                }
+
+                try {
+                    $qtyObj = Quantity::of($qtyStr);
+                    $qtyObj->validateUnitConstraints($unitModel);
+                    $baseQtyObj = $qtyObj->multiply((string) $unit->conversion_to_base);
+                    $baseQtyObj->validateUnitConstraints($baseUnitModel);
+                } catch (InvalidQuantityException) {
+                    throw OnlineSaleBusinessRejectionException::quantityInvalid();
+                }
             }
 
-            // Strict stock enforcement: no negative stock
+            // Strict stock enforcement: no negative stock (cumulative across repeated product/unit lines)
             if ($product->track_stock) {
                 $baseQty = $qty->multipliedBy($unit->conversion_to_base);
-                if ($offlineSale !== null) {
-                    $baseQty = ($requiredBaseByProduct[$product->id] ?? BigDecimal::zero())->plus($baseQty);
-                    $requiredBaseByProduct[$product->id] = $baseQty;
-                }
+                $baseQty = ($requiredBaseByProduct[$product->id] ?? BigDecimal::zero())->plus($baseQty);
+                $requiredBaseByProduct[$product->id] = $baseQty;
+
                 $availableBase = BigDecimal::of((string) InventoryBalance::where('company_id', $company->id)
                     ->where('warehouse_id', $warehouse->id)
                     ->where('product_id', $product->id)
                     ->sum('quantity_base'));
 
                 if ($availableBase->isLessThan($baseQty)) {
+                    if ($offlineSale === null) {
+                        throw OnlineSaleBusinessRejectionException::insufficientStock();
+                    }
+
                     throw new InvalidInventoryMovementException("Insufficient stock for product [{$product->id}] in warehouse [{$warehouse->id}]. Available: {$availableBase}, required: {$baseQty}.");
                 }
             }
@@ -375,10 +491,21 @@ final class ExecuteImmediateOnlineCashSaleAction
             $resolvedTaxId = null;
 
             if ($taxRateId !== null) {
-                /** @var TaxRate $taxRate */
-                $taxRate = TaxRate::where('company_id', $company->id)->where('public_id', (string) $taxRateId)->lockForUpdate()->firstOrFail();
+                /** @var TaxRate|null $taxRate */
+                $taxRate = TaxRate::where('company_id', $company->id)->where('public_id', (string) $taxRateId)->lockForUpdate()->first();
+                if ($taxRate === null) {
+                    if ($offlineSale === null) {
+                        throw OnlineSaleBusinessRejectionException::entityUnavailable();
+                    }
+
+                    throw (new ModelNotFoundException)->setModel(TaxRate::class);
+                }
 
                 if (! $taxRate->active) {
+                    if ($offlineSale === null) {
+                        throw OnlineSaleBusinessRejectionException::inactiveEntity();
+                    }
+
                     throw new InvalidArgumentException("Tax rate [{$taxRateId}] is inactive.");
                 }
 
@@ -418,9 +545,20 @@ final class ExecuteImmediateOnlineCashSaleAction
         $cashAccount = null;
         if ($settlementMode !== 'unpaid') {
             $cashAccountId = $paymentIntent['cash_account_id'] ?? null;
-            $cashAccount = MoneyAccount::where('company_id', $company->id)->where('public_id', (string) $cashAccountId)->lockForUpdate()->firstOrFail();
+            $cashAccount = MoneyAccount::where('company_id', $company->id)->where('public_id', (string) $cashAccountId)->lockForUpdate()->first();
+            if ($cashAccount === null) {
+                if ($offlineSale === null) {
+                    throw OnlineSaleBusinessRejectionException::entityUnavailable();
+                }
+
+                throw (new ModelNotFoundException)->setModel(MoneyAccount::class);
+            }
 
             if (! $cashAccount->is_active) {
+                if ($offlineSale === null) {
+                    throw OnlineSaleBusinessRejectionException::inactiveEntity();
+                }
+
                 throw new InvalidArgumentException("Cash account [{$cashAccount->id}] is inactive.");
             }
             if ($cashAccount->currency_code !== $currency) {
