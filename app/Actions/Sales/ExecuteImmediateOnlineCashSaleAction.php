@@ -253,9 +253,7 @@ final class ExecuteImmediateOnlineCashSaleAction
         // This establishes bounded concurrency safety without speculative global DAG claims.
         $warehouseId = $payload['warehouse_id'] ?? null;
         /** @var Warehouse $warehouse */
-        $warehouse = is_numeric($warehouseId)
-            ? Warehouse::where('company_id', $company->id)->where('id', (int) $warehouseId)->lockForUpdate()->firstOrFail()
-            : Warehouse::where('company_id', $company->id)->where('public_id', (string) $warehouseId)->lockForUpdate()->firstOrFail();
+        $warehouse = Warehouse::where('company_id', $company->id)->where('public_id', (string) $warehouseId)->lockForUpdate()->firstOrFail();
 
         if (! $warehouse->active || $warehouse->is_transit) {
             throw new InvalidArgumentException("In-transit warehouse [{$warehouse->id}] cannot be used for cash sales.");
@@ -263,9 +261,7 @@ final class ExecuteImmediateOnlineCashSaleAction
 
         $customerId = $payload['customer_id'] ?? null;
         /** @var Customer $customer */
-        $customer = is_numeric($customerId)
-            ? Customer::where('company_id', $company->id)->where('id', (int) $customerId)->lockForUpdate()->firstOrFail()
-            : Customer::where('company_id', $company->id)->where('public_id', (string) $customerId)->lockForUpdate()->firstOrFail();
+        $customer = Customer::where('company_id', $company->id)->where('public_id', (string) $customerId)->lockForUpdate()->firstOrFail();
 
         if (! $customer->active) {
             throw new InvalidArgumentException("Cannot execute sale for inactive customer [{$customer->id}].");
@@ -282,10 +278,12 @@ final class ExecuteImmediateOnlineCashSaleAction
             $productLookups[] = (string) ($line['product_id'] ?? '');
         }
 
-        $isNumericProducts = ctype_digit((string) $productLookups[0]);
-        $lockedProducts = $isNumericProducts
-            ? Product::where('company_id', $company->id)->whereIn('id', array_map('intval', $productLookups))->orderBy('id')->lockForUpdate()->get()->keyBy('id')
-            : Product::where('company_id', $company->id)->whereIn('public_id', $productLookups)->orderBy('id')->lockForUpdate()->get()->keyBy('public_id');
+        $lockedProducts = Product::where('company_id', $company->id)
+            ->whereIn('public_id', $productLookups)
+            ->orderBy('id')
+            ->lockForUpdate()
+            ->get()
+            ->keyBy('public_id');
 
         // Payment intent pre-validation
         $paymentIntent = (array) ($payload['payment'] ?? []);
@@ -313,17 +311,15 @@ final class ExecuteImmediateOnlineCashSaleAction
 
             $unitLookup = $line['product_unit_id'] ?? null;
             /** @var ProductUnit $unit */
-            $unit = is_numeric($unitLookup)
-                ? ProductUnit::where('company_id', $company->id)->where('product_id', $product->id)->where('id', (int) $unitLookup)->lockForUpdate()->firstOrFail()
-                : ProductUnit::join('units', 'units.id', '=', 'product_units.unit_id')
-                    ->where('product_units.company_id', $company->id)
-                    ->where('units.company_id', $company->id)
-                    ->where('product_units.product_id', $product->id)
-                    ->where('units.public_id', (string) $unitLookup)
-                    ->when($offlineSale !== null, fn ($query) => $query->where('units.active', true))
-                    ->select('product_units.*')
-                    ->lockForUpdate()
-                    ->firstOrFail();
+            $unit = ProductUnit::join('units', 'units.id', '=', 'product_units.unit_id')
+                ->where('product_units.company_id', $company->id)
+                ->where('units.company_id', $company->id)
+                ->where('product_units.product_id', $product->id)
+                ->where('units.public_id', (string) $unitLookup)
+                ->when($offlineSale !== null, fn ($query) => $query->where('units.active', true))
+                ->select('product_units.*')
+                ->lockForUpdate()
+                ->firstOrFail();
 
             if (! $unit->active) {
                 throw new InvalidArgumentException("Product unit [{$unitLookup}] is inactive.");
@@ -380,9 +376,7 @@ final class ExecuteImmediateOnlineCashSaleAction
 
             if ($taxRateId !== null) {
                 /** @var TaxRate $taxRate */
-                $taxRate = is_numeric($taxRateId)
-                    ? TaxRate::where('company_id', $company->id)->where('id', (int) $taxRateId)->lockForUpdate()->firstOrFail()
-                    : TaxRate::where('company_id', $company->id)->where('public_id', (string) $taxRateId)->lockForUpdate()->firstOrFail();
+                $taxRate = TaxRate::where('company_id', $company->id)->where('public_id', (string) $taxRateId)->lockForUpdate()->firstOrFail();
 
                 if (! $taxRate->active) {
                     throw new InvalidArgumentException("Tax rate [{$taxRateId}] is inactive.");
@@ -424,9 +418,7 @@ final class ExecuteImmediateOnlineCashSaleAction
         $cashAccount = null;
         if ($settlementMode !== 'unpaid') {
             $cashAccountId = $paymentIntent['cash_account_id'] ?? null;
-            $cashAccount = is_numeric($cashAccountId)
-                ? MoneyAccount::where('company_id', $company->id)->where('id', (int) $cashAccountId)->lockForUpdate()->firstOrFail()
-                : MoneyAccount::where('company_id', $company->id)->where('public_id', (string) $cashAccountId)->lockForUpdate()->firstOrFail();
+            $cashAccount = MoneyAccount::where('company_id', $company->id)->where('public_id', (string) $cashAccountId)->lockForUpdate()->firstOrFail();
 
             if (! $cashAccount->is_active) {
                 throw new InvalidArgumentException("Cash account [{$cashAccount->id}] is inactive.");
