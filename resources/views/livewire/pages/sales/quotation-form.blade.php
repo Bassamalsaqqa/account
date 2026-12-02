@@ -45,7 +45,7 @@
     </div>
 
     <!-- Main Form -->
-    <form @submit.prevent="handleSaveDraft()" class="bg-surface rounded-card border border-border shadow-xs p-3.5 sm:p-5 space-y-4">
+    <form novalidate @submit.prevent="handleSaveDraft()" class="bg-surface rounded-card border border-border shadow-xs p-3.5 sm:p-5 space-y-4">
         <!-- Document Meta Section -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
             <!-- Customer -->
@@ -144,6 +144,18 @@
                 @error('expiry_date') <span class="text-danger text-xs mt-1 block">{{ $message }}</span> @enderror
             </div>
 
+            <div class="col-span-1">
+                <label for="quotation-document-locale" class="block text-sm font-semibold text-text-primary mb-1.5">
+                    {{ __('sales.preferred_locale') }}
+                </label>
+                <select id="quotation-document-locale" wire:model="document_locale" @error('document_locale') aria-invalid="true" aria-describedby="quotation-document-locale-error" @enderror
+                        class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-canvas text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden" :disabled="documentBusy || saving">
+                    <option value="ar">{{ __('sales.language_ar') }}</option>
+                    <option value="en">{{ __('sales.language_en') }}</option>
+                </select>
+                @error('document_locale') <span id="quotation-document-locale-error" role="alert" class="mt-1 block text-xs text-danger">{{ $message }}</span> @enderror
+            </div>
+
             <!-- Include Product Images Toggle -->
             <div class="col-span-2 sm:col-span-1 flex items-end pb-1">
                 <label class="inline-flex min-h-11 lg:min-h-9.5 items-center gap-2 text-sm font-semibold text-text-primary cursor-pointer select-none">
@@ -205,43 +217,34 @@
 
         <!-- Totals & Notes Section -->
         @php
-            $hasOptionalErrors = $errors->hasAny(['terms', 'notes', 'document_locale']);
+            $hasOptionalErrors = $errors->hasAny(['terms', 'notes']);
             $optionalDetailsOpen = $hasOptionalErrors
                 || trim((string) ($notes ?? '')) !== ''
                 || ($isEditing && trim((string) ($terms ?? '')) !== '');
         @endphp
         <div class="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-6 items-start pt-4 border-t border-border">
-            <div class="md:col-span-7"
-                 x-data="{ open: @js($optionalDetailsOpen) }"
-                 x-effect="if (@js($hasOptionalErrors)) open = true">
-                <details id="quotation-optional-details" class="entry-options" @if ($optionalDetailsOpen) open @endif :open="open" @toggle="open = $el.open">
+            <div class="md:col-span-7">
+                <details id="quotation-optional-details" class="entry-options" data-entry-disclosure data-auto-open="{{ $optionalDetailsOpen ? '1' : '0' }}" @if ($optionalDetailsOpen) open @endif>
                     <summary>{{ __('workflow.more_options') }}</summary>
                     <div class="space-y-4 pt-3">
-                        <div>
-                            <label for="quotation-document-locale" class="block text-sm font-semibold text-text-primary mb-1.5">
-                                {{ __('sales.preferred_locale') }}
-                            </label>
-                            <select id="quotation-document-locale" wire:model="document_locale"
-                                    class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-canvas text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden" :disabled="documentBusy || saving">
-                                <option value="ar">{{ __('sales.language_ar') }}</option>
-                                <option value="en">{{ __('sales.language_en') }}</option>
-                            </select>
-                        </div>
+
                         <div>
                             <label for="quotation-terms" class="block text-sm font-semibold text-text-primary mb-1.5">
                                 {{ __('sales.terms') }}
                             </label>
-                            <textarea id="quotation-terms" wire:model="terms"
+                            <textarea id="quotation-terms" wire:model="terms" @error('terms') aria-invalid="true" aria-describedby="quotation-terms-error" @enderror
                                       rows="3"
                                       class="w-full p-2.5 rounded-control border border-border-control bg-canvas text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden" :disabled="documentBusy || saving"></textarea>
+                            @error('terms') <span id="quotation-terms-error" role="alert" class="mt-1 block text-xs text-danger">{{ $message }}</span> @enderror
                         </div>
                         <div>
                             <label for="quotation-notes" class="block text-sm font-semibold text-text-primary mb-1.5">
                                 {{ __('sales.notes') }}
                             </label>
-                            <textarea id="quotation-notes" wire:model="notes"
+                            <textarea id="quotation-notes" wire:model="notes" @error('notes') aria-invalid="true" aria-describedby="quotation-notes-error" @enderror
                                       rows="2"
                                       class="w-full p-2.5 rounded-control border border-border-control bg-canvas text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden" :disabled="documentBusy || saving"></textarea>
+                            @error('notes') <span id="quotation-notes-error" role="alert" class="mt-1 block text-xs text-danger">{{ $message }}</span> @enderror
                         </div>
                     </div>
                 </details>

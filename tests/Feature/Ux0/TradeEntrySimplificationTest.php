@@ -82,7 +82,7 @@ final class TradeEntrySimplificationTest extends Phase5ETestCase
     }
 
     #[DataProvider('locales')]
-    public function test_quotation_create_collapses_locale_terms_notes_and_description_while_preserving_image_toggle(string $locale): void
+    public function test_quotation_create_keeps_locale_visible_and_collapses_secondary_text(string $locale): void
     {
         $this->setUiLocale($locale);
 
@@ -99,7 +99,9 @@ final class TradeEntrySimplificationTest extends Phase5ETestCase
         $this->assertStringNotContainsString('Alt+N', $html);
 
         $this->assertSame(1, $xpath->query("//details[@id='quotation-optional-details' and not(@open)]")->length);
-        $this->assertSame(1, $xpath->query("//details[@id='quotation-optional-details']//select[@id='quotation-document-locale']")->length);
+        $this->assertSame(1, $xpath->query("//select[@id='quotation-document-locale' and not(ancestor::details)]")->length);
+        $this->assertSame(1, $xpath->query('//form[@novalidate]')->length);
+        $this->assertSame(0, $xpath->query("//details[contains(@class, 'entry-line-details')]//input[@required]")->length);
         $this->assertSame(1, $xpath->query("//details[@id='quotation-optional-details']//textarea[@id='quotation-terms']")->length);
         $this->assertSame(1, $xpath->query("//details[@id='quotation-optional-details']//textarea[@id='quotation-notes']")->length);
 

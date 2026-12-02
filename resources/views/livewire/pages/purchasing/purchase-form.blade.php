@@ -140,8 +140,8 @@
         </div>
 
         <div class="border-t border-border pt-3 space-y-3">
-            <div class="entry-grid grid grid-cols-3 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 items-end">
-                <div class="col-span-2 sm:col-span-1">
+            <div class="entry-grid grid grid-cols-12 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 items-end">
+                <div class="col-span-12 min-[360px]:col-span-7 sm:col-span-1">
                     <label for="purchase-warehouse" class="block text-sm font-semibold text-text-primary mb-1.5">
                         {{ __('purchasing.receiving_warehouse') }} <span class="text-danger">*</span>
                     </label>
@@ -154,7 +154,7 @@
                     @error('warehouse_id') <span id="purchase-warehouse-error" role="alert" class="text-danger text-xs mt-1 block">{{ $message }}</span> @enderror
                 </div>
 
-                <div class="col-span-1">
+                <div class="col-span-12 min-[360px]:col-span-5 sm:col-span-1">
                     <label for="purchase-currency" class="block text-sm font-semibold text-text-primary mb-1.5">
                         {{ __('purchasing.currency') }} <span class="text-danger">*</span>
                     </label>
@@ -167,7 +167,7 @@
                 </div>
 
                 @if ($currency_code !== $baseCurrencyCode)
-                <div class="col-span-3 sm:col-span-1">
+                <div class="col-span-12 sm:col-span-1">
                     <label for="purchase-rate" class="block text-sm font-semibold text-text-primary mb-1.5">
                         {{ __('purchasing.exchange_rate') }} <span class="text-danger">*</span>
                     </label>
@@ -176,7 +176,7 @@
                 </div>
                 @endif
 
-                <div class="{{ $currency_code !== $baseCurrencyCode ? 'col-span-3 sm:col-span-1 flex sm:justify-end' : 'col-span-3 sm:col-span-2 lg:col-span-2 flex sm:justify-end' }}">
+                <div class="{{ $currency_code !== $baseCurrencyCode ? 'col-span-12 sm:col-span-1 flex sm:justify-end' : 'col-span-3 sm:col-span-2 lg:col-span-2 flex sm:justify-end' }}">
                     <button type="button" wire:click="toggleMoreDetails" aria-expanded="{{ $isMoreDetailsOpen ? 'true' : 'false' }}" aria-controls="extendedDetailsDrawer" class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 min-h-11 lg:min-h-9.5 bg-surface-soft hover:bg-surface-soft/80 text-text-primary rounded-control font-semibold text-sm lg:text-xs border border-border-control transition-colors cursor-pointer">
                         <x-icon name="tune" class="w-3.5 h-3.5 text-text-secondary" />
                         <span>{{ $isMoreDetailsOpen ? __('purchasing.hide_more_details') : __('purchasing.more_details') }}</span>
@@ -212,18 +212,20 @@
                 <label for="purchase-locale" class="block text-xs font-semibold text-text-secondary mb-1">
                     {{ __('purchasing.document_language') }}
                 </label>
-                <select id="purchase-locale" wire:model="document_locale" class="w-full min-h-11 lg:min-h-9.5 px-2.5 border border-border-control bg-surface rounded-control text-base lg:text-sm" :disabled="documentBusy || saving">
+                <select id="purchase-locale" wire:model="document_locale" @error('document_locale') aria-invalid="true" aria-describedby="purchase-locale-error" @enderror class="w-full min-h-11 lg:min-h-9.5 px-2.5 border border-border-control bg-surface rounded-control text-base lg:text-sm" :disabled="documentBusy || saving">
                     @foreach($languages as $language)
                         <option value="{{ $language->locale }}">{{ __('purchasing.locale_'.$language->locale) }}</option>
                     @endforeach
                 </select>
+                @error('document_locale') <span id="purchase-locale-error" role="alert" class="mt-1 block text-xs text-danger">{{ $message }}</span> @enderror
             </div>
 
             <div class="sm:col-span-2 lg:col-span-3">
                 <label for="purchase-notes" class="block text-xs font-semibold text-text-secondary mb-1">
                     {{ __('purchasing.notes') }}
                 </label>
-                <textarea id="purchase-notes" wire:model="notes" rows="2" class="w-full border border-border-control bg-surface rounded-control p-2.5 text-base lg:text-sm" placeholder="{{ __('purchasing.notes') }}" :disabled="documentBusy || saving"></textarea>
+                <textarea id="purchase-notes" wire:model="notes" @error('notes') aria-invalid="true" aria-describedby="purchase-notes-error" @enderror rows="2" class="w-full border border-border-control bg-surface rounded-control p-2.5 text-base lg:text-sm" placeholder="{{ __('purchasing.notes') }}" :disabled="documentBusy || saving"></textarea>
+                @error('notes') <span id="purchase-notes-error" role="alert" class="mt-1 block text-xs text-danger">{{ $message }}</span> @enderror
             </div>
         </div>
         <!-- Quick Barcode Scanner & Product Search -->

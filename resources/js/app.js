@@ -11,6 +11,7 @@ import './mobile-shell';
 import './document-operations';
 import './document-row-mutations';
 import './document-row-focus';
+import './entry-disclosures';
 import './dialog-focus';
 import './tablist';
 import './numeric-select-on-focus';

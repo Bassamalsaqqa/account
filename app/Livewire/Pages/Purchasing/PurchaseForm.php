@@ -313,9 +313,6 @@ class PurchaseForm extends Component
             if ($this->discount_type !== 'none' || ($this->discount_scope === 'document' && ! BigDecimal::of((string) ($this->discount_value ?: '0'))->isZero())) {
                 $this->showDiscountControl = true;
             }
-            if (trim((string) ($this->vendor_invoice_number ?? '')) !== '' || trim((string) ($this->notes ?? '')) !== '') {
-                $this->showMoreDetails = true;
-            }
             foreach ($this->lines as $index => $line) {
                 $lots = $line['lots'] ?? [];
                 if (count($lots) > 1 || (! empty($lots[0]['lot_number'])) || (! empty($lots[0]['expiry_date'])) || (isset($lots[0]['quantity']) && (string) $lots[0]['quantity'] !== (string) $line['quantity'])) {
@@ -360,6 +357,9 @@ class PurchaseForm extends Component
                     $this->previousCurrencyCode = $this->currency_code;
                 }
             }
+        }
+        if (trim((string) ($this->vendor_invoice_number ?? '')) !== '' || trim((string) ($this->notes ?? '')) !== '') {
+            $this->showMoreDetails = true;
         }
         $this->settlement['payment_date'] = now($company->timezone)->format('Y-m-d');
         $this->settlement['due_date'] = now($company->timezone)->format('Y-m-d');

@@ -112,9 +112,9 @@
 
         </div>
         <div class="border-t border-border pt-3">
-            <div class="entry-grid grid grid-cols-3 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <div class="entry-grid grid grid-cols-12 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             <!-- Warehouse -->
-            <div class="col-span-2 sm:col-span-1">
+            <div class="col-span-12 min-[360px]:col-span-7 sm:col-span-1">
                 <label for="invoice-warehouse-id" class="block text-sm font-semibold text-text-primary mb-1.5">
                     {{ __('sales.warehouse') }}
                 </label>
@@ -129,7 +129,7 @@
             </div>
 
             <!-- Currency -->
-            <div class="col-span-1">
+            <div class="col-span-12 min-[360px]:col-span-5 sm:col-span-1">
                 <label for="invoice-currency-code" class="block text-sm font-semibold text-text-primary mb-1.5">
                     {{ __('sales.currency') }} <span class="text-danger">*</span>
                 </label>
@@ -142,7 +142,7 @@
             </div>
 
             <!-- Due Date -->
-            <div class="col-span-3 sm:col-span-1">
+            <div class="col-span-12 sm:col-span-1">
                 <label for="invoice-due-date" class="block text-sm font-semibold text-text-primary mb-1.5">
                     {{ __('sales.due_date') }}
                 </label>
@@ -154,7 +154,7 @@
 
             @if ($currency_code !== $baseCurrencyCode)
             <!-- Exchange Rate -->
-            <div class="col-span-3 sm:col-span-1">
+            <div class="col-span-12 sm:col-span-1">
                 <label for="invoice-exchange-rate" class="block text-sm font-semibold text-text-primary mb-1.5">
                     {{ __('sales.exchange_rate') }} <span class="text-danger">*</span>
                 </label>
@@ -224,27 +224,27 @@
                 || trim((string) ($notes ?? '')) !== '';
         @endphp
         <div class="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-6 items-start pt-4 border-t border-border">
-            <div class="md:col-span-7"
-                 x-data="{ open: @js($optionalDetailsOpen) }"
-                 x-effect="if (@js($hasOptionalErrors)) open = true">
-                <details id="invoice-optional-details" class="entry-options" @if ($optionalDetailsOpen) open @endif :open="open" @toggle="open = $el.open">
+            <div class="md:col-span-7">
+                <details id="invoice-optional-details" class="entry-options" data-entry-disclosure data-auto-open="{{ $optionalDetailsOpen ? '1' : '0' }}" @if ($optionalDetailsOpen) open @endif>
                     <summary>{{ __('sales.optional_details') }}</summary>
                     <div class="space-y-4 pt-3">
                         <div>
                             <label for="invoice-terms" class="block text-sm font-semibold text-text-primary mb-1.5">
                                 {{ __('sales.terms') }}
                             </label>
-                            <textarea id="invoice-terms" wire:model="terms"
+                            <textarea id="invoice-terms" wire:model="terms" @error('terms') aria-invalid="true" aria-describedby="invoice-terms-error" @enderror
                                       rows="3"
                                       class="w-full p-2.5 rounded-control border border-border-control bg-canvas text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden" :disabled="documentBusy || saving"></textarea>
+                            @error('terms') <span id="invoice-terms-error" role="alert" class="mt-1 block text-xs text-danger">{{ $message }}</span> @enderror
                         </div>
                         <div>
                             <label for="invoice-notes" class="block text-sm font-semibold text-text-primary mb-1.5">
                                 {{ __('sales.notes') }}
                             </label>
-                            <textarea id="invoice-notes" wire:model="notes"
+                            <textarea id="invoice-notes" wire:model="notes" @error('notes') aria-invalid="true" aria-describedby="invoice-notes-error" @enderror
                                       rows="2"
                                       class="w-full p-2.5 rounded-control border border-border-control bg-canvas text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden" :disabled="documentBusy || saving"></textarea>
+                            @error('notes') <span id="invoice-notes-error" role="alert" class="mt-1 block text-xs text-danger">{{ $message }}</span> @enderror
                         </div>
                     </div>
                 </details>

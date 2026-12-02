@@ -58,7 +58,7 @@
 </div>
 </div>
 
-        <div class="document-entry-field document-entry-field--full document-entry-field--sm-half min-w-0 flex items-center justify-between gap-2 sm:block"><span class="text-xs font-semibold text-text-secondary sm:block sm:mb-1">{{ __('sales.unit') }}</span>
+        <div class="document-entry-field document-entry-field--full document-entry-field--sm-half min-w-0 flex flex-wrap items-center justify-between gap-2 sm:block"><span class="text-xs font-semibold text-text-secondary sm:block sm:mb-1">{{ __('sales.unit') }}</span>
             @if ($selectedProduct && $selectedProduct->productUnits->isNotEmpty())
                 <select wire:key="inv-unit-{{ $line['row_key'] }}" id="invoice-line-{{ $line['row_key'] }}-product-unit-id" aria-label="{{ __('sales.unit') }} {{ $index + 1 }}" @error('lines.'.$index.'.product_unit_id') aria-invalid="true" aria-describedby="invoice-line-{{ $line['row_key'] }}-product-unit-id-error" @enderror wire:change="changeUnit('{{ $line['row_key'] }}', $event.target.value)"
                         class="w-auto min-w-28 sm:w-full min-h-11 lg:min-h-9.5 px-1.5 rounded-control border border-border-control bg-canvas text-base lg:text-sm" :disabled="documentBusy || saving">

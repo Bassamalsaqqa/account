@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Phase12;
 
+use App\Application\AI\AiFormState;
 use App\Application\AI\TransactionAssistant;
 use App\Livewire\AI\AssistantLauncher;
 use App\Livewire\Pages\Purchasing\PurchaseForm;
@@ -89,6 +90,28 @@ class UnsavedAssistantFormsTest extends TestCase
         $this->assertSame(0, DB::table('stock_movements')->count());
         $this->assertSame('25', AssistantRequest::firstOrFail()->approved_command['lines'][0]['unit_cost']);
         $this->assertSame($purchase->id, AssistantRequest::firstOrFail()->purchase_id);
+        Http::assertNothingSent();
+    }
+
+    public function test_purchase_handoff_reveals_populated_secondary_fields_without_saving(): void
+    {
+        $this->aiProduct->update(['product_type' => 'stock', 'track_stock' => true, 'track_expiry' => false]);
+        $this->aiCarton->update(['is_default_purchase' => true]);
+        app(VendorCatalogService::class)->save($this->company, $this->owner, ['name_en' => 'Supplier']);
+        $result = $this->handoff('buy from "Supplier": 2 "carton" "SOAP-3L" at 24 ILS', 'purchase');
+        $store = app(AiFormState::class);
+        $state = $store->read($this->company, $this->owner, $result['token'], session()->getId());
+        $data = $state['data'];
+        $data['resolved']['payload']['notes'] = 'Check supplier delivery';
+        $data['resolved']['payload']['vendor_invoice_number'] = 'SUPPLIER-42';
+        $store->replace($this->company, $this->owner, $result['token'], session()->getId(), $state['form_key'], $state['revision'], $data);
+
+        Livewire::withQueryParams(['assistant' => $result['token']])->test(PurchaseForm::class)
+            ->assertSet('notes', 'Check supplier delivery')
+            ->assertSet('vendor_invoice_number', 'SUPPLIER-42')
+            ->assertSet('showMoreDetails', true);
+        $this->assertSame(0, Purchase::count());
+        $this->assertSame(0, DB::table('stock_movements')->count());
         Http::assertNothingSent();
     }
 
