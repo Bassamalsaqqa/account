@@ -654,6 +654,7 @@
             @if($isSupportView)
                 @include('platform.support-banner')
             @endif
+            {{ $slot }}
             @php($assistantContext = request()->routeIs('invoices.create') ? 'sales' : (request()->routeIs('purchases.create') ? 'purchase' : 'auto'))
             @if (app(\App\Application\AI\AiGovernance::class)->canPresentLauncher($activeCompany, auth()->user(), $assistantContext))
                 @if ((request()->routeIs('settings.ai') || (request()->routeIs('settings.index') && request()->query('section') === 'ai')) && request()->boolean('open_assistant'))
@@ -662,7 +663,6 @@
                     <livewire:ai.assistant-entry :context="$assistantContext" />
                 @endif
             @endif
-            {{ $slot }}
         </main>
     </div>
 

@@ -1,4 +1,4 @@
-<div data-entry-form class="max-w-5xl mx-auto space-y-6 pb-28 md:pb-6"
+<div data-entry-form class="max-w-5xl mx-auto space-y-4 pb-28 md:pb-6"
      x-data="{
          saving: false, documentBusy: false, operationFailed: false,
          handleSaveDraft() {
@@ -45,9 +45,9 @@
     </div>
 
     <!-- Main Form -->
-    <form @submit.prevent="handleSaveDraft()" class="bg-surface rounded-card border border-border shadow-xs p-4 sm:p-6 space-y-6">
+    <form @submit.prevent="handleSaveDraft()" class="bg-surface rounded-card border border-border shadow-xs p-3.5 sm:p-5 space-y-4">
         <!-- Document Meta Section -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
             <!-- Customer -->
             <div class="md:col-span-2">
                 <div class="flex items-center justify-between mb-1.5">
@@ -100,21 +100,9 @@
         </div>
 
         <div class="border-t border-border pt-3">
-            <div class="entry-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-3">
-            <!-- Expiry Date -->
-            <div>
-                <label for="quotation-expiry-date" class="block text-sm font-semibold text-text-primary mb-1.5">
-                    {{ __('sales.valid_until') }}
-                </label>
-                <input id="quotation-expiry-date"
-                       type="date"
-                       wire:model="expiry_date"
-                       class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-canvas text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden"  :disabled="documentBusy || saving"/>
-                @error('expiry_date') <span class="text-danger text-xs mt-1 block">{{ $message }}</span> @enderror
-            </div>
-
+            <div class="entry-grid grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             <!-- Currency -->
-            <div>
+            <div class="col-span-1">
                 <label for="quotation-currency-code" class="block text-sm font-semibold text-text-primary mb-1.5">
                     {{ __('sales.currency') }} <span class="text-danger">*</span>
                 </label>
@@ -128,7 +116,7 @@
 
             @if ($currency_code !== $baseCurrencyCode)
             <!-- Exchange Rate -->
-            <div>
+            <div class="col-span-1">
                 <label for="quotation-exchange-rate" class="block text-sm font-semibold text-text-primary mb-1.5">
                     {{ __('sales.exchange_rate') }} <span class="text-danger">*</span>
                 </label>
@@ -144,20 +132,20 @@
             </div>
             @endif
 
-            <!-- Document Locale -->
-            <div>
-                <label for="quotation-document-locale" class="block text-sm font-semibold text-text-primary mb-1.5">
-                    {{ __('sales.preferred_locale') }}
+            <!-- Expiry Date -->
+            <div class="{{ $currency_code !== $baseCurrencyCode ? 'col-span-2 sm:col-span-1' : 'col-span-1' }}">
+                <label for="quotation-expiry-date" class="block text-sm font-semibold text-text-primary mb-1.5">
+                    {{ __('sales.valid_until') }}
                 </label>
-                <select id="quotation-document-locale" wire:model="document_locale"
-                        class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-canvas text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden" :disabled="documentBusy || saving">
-                    <option value="ar">{{ __('sales.language_ar') }}</option>
-                    <option value="en">{{ __('sales.language_en') }}</option>
-                </select>
+                <input id="quotation-expiry-date"
+                       type="date"
+                       wire:model="expiry_date"
+                       class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-canvas text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden"  :disabled="documentBusy || saving"/>
+                @error('expiry_date') <span class="text-danger text-xs mt-1 block">{{ $message }}</span> @enderror
             </div>
 
             <!-- Include Product Images Toggle -->
-            <div class="flex items-end pb-1">
+            <div class="col-span-2 sm:col-span-1 flex items-end pb-1">
                 <label class="inline-flex min-h-11 lg:min-h-9.5 items-center gap-2 text-sm font-semibold text-text-primary cursor-pointer select-none">
                     <input type="checkbox" wire:model="include_product_images" :disabled="documentBusy || saving" class="h-4 w-4 rounded border-border-control text-primary focus:ring-primary">
                     <span>{{ __('sales.include_product_images') }}</span>
@@ -208,7 +196,6 @@
                         @click="handleAddLine()"
                         class="min-h-11 lg:min-h-9.5 shrink-0 px-3 rounded-control bg-primary text-white text-sm font-bold hover:bg-primary-hover transition-colors inline-flex items-center gap-1.5 cursor-pointer">
                     <span>+ {{ __('sales.add_line') }}</span>
-                    <kbd class="px-1 py-0.5 text-xs font-mono rounded bg-surface/20 text-white leading-none">Alt+N</kbd>
                 </button>
             </div>
 
@@ -217,28 +204,51 @@
         </div>
 
         <!-- Totals & Notes Section -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-border">
-            <div class="space-y-4">
-                <div>
-                    <label for="quotation-terms" class="block text-sm font-semibold text-text-primary mb-1.5">
-                        {{ __('sales.terms') }}
-                    </label>
-                    <textarea id="quotation-terms" wire:model="terms"
-                              rows="3"
-                              class="w-full p-2.5 rounded-control border border-border-control bg-canvas text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden" :disabled="documentBusy || saving"></textarea>
-                </div>
-                <div>
-                    <label for="quotation-notes" class="block text-sm font-semibold text-text-primary mb-1.5">
-                        {{ __('sales.notes') }}
-                    </label>
-                    <textarea id="quotation-notes" wire:model="notes"
-                              rows="2"
-                              class="w-full p-2.5 rounded-control border border-border-control bg-canvas text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden" :disabled="documentBusy || saving"></textarea>
-                </div>
+        @php
+            $hasOptionalErrors = $errors->hasAny(['terms', 'notes', 'document_locale']);
+            $optionalDetailsOpen = $hasOptionalErrors
+                || trim((string) ($notes ?? '')) !== ''
+                || ($isEditing && trim((string) ($terms ?? '')) !== '');
+        @endphp
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-6 items-start pt-4 border-t border-border">
+            <div class="md:col-span-7"
+                 x-data="{ open: @js($optionalDetailsOpen) }"
+                 x-effect="if (@js($hasOptionalErrors)) open = true">
+                <details id="quotation-optional-details" class="entry-options" @if ($optionalDetailsOpen) open @endif :open="open" @toggle="open = $el.open">
+                    <summary>{{ __('workflow.more_options') }}</summary>
+                    <div class="space-y-4 pt-3">
+                        <div>
+                            <label for="quotation-document-locale" class="block text-sm font-semibold text-text-primary mb-1.5">
+                                {{ __('sales.preferred_locale') }}
+                            </label>
+                            <select id="quotation-document-locale" wire:model="document_locale"
+                                    class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-canvas text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden" :disabled="documentBusy || saving">
+                                <option value="ar">{{ __('sales.language_ar') }}</option>
+                                <option value="en">{{ __('sales.language_en') }}</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="quotation-terms" class="block text-sm font-semibold text-text-primary mb-1.5">
+                                {{ __('sales.terms') }}
+                            </label>
+                            <textarea id="quotation-terms" wire:model="terms"
+                                      rows="3"
+                                      class="w-full p-2.5 rounded-control border border-border-control bg-canvas text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden" :disabled="documentBusy || saving"></textarea>
+                        </div>
+                        <div>
+                            <label for="quotation-notes" class="block text-sm font-semibold text-text-primary mb-1.5">
+                                {{ __('sales.notes') }}
+                            </label>
+                            <textarea id="quotation-notes" wire:model="notes"
+                                      rows="2"
+                                      class="w-full p-2.5 rounded-control border border-border-control bg-canvas text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden" :disabled="documentBusy || saving"></textarea>
+                        </div>
+                    </div>
+                </details>
             </div>
 
             <!-- Preview Calculation Card -->
-            <div class="bg-surface-soft p-4 rounded-control border border-border space-y-2 text-xs">
+            <div class="md:col-span-5 bg-surface-soft p-4 rounded-control border border-border space-y-2 text-xs">
                 <!-- Global Document Discount Control -->
                 @if(($discount_scope ?? 'document') === 'document')
                     <div class="py-2 border-b border-border/50">
@@ -328,7 +338,7 @@
                     wire:loading.attr="disabled"
                     class="min-h-11 lg:min-h-9.5 px-5 rounded-control bg-primary text-white text-sm font-bold hover:bg-primary-hover transition-colors shadow-sm cursor-pointer inline-flex items-center justify-center gap-1.5">
                 <span>{{ __('sales.save_draft') }}</span>
-                <kbd class="px-1 py-0.5 text-xs font-mono rounded bg-surface/20 text-white leading-none">Ctrl+S</kbd>
+                <kbd class="hidden lg:inline px-1 py-0.5 text-xs font-mono rounded bg-surface/20 text-white leading-none">Ctrl+S</kbd>
             </button>
         </div>
 

@@ -9,6 +9,9 @@
             @php
                 $lineProduct = !empty($line['product_id']) ? $products->firstWhere('id', $line['product_id']) : null;
                 $lineProductLabel = $lineProduct ? $lineProduct->displayName() . ($lineProduct->sku ? ' (' . $lineProduct->sku . ')' : '') : '';
+                $descText = trim((string) ($line['item_description'] ?? ''));
+                $hasCustomDescription = ($lineProduct === null && $descText !== '') || ($lineProduct !== null && $descText !== '' && $descText !== trim((string) $lineProduct->displayName()));
+                $descAutoOpen = $errors->has("lines.{$index}.item_description") || $hasCustomDescription;
             @endphp
             <x-searchable-combobox
                 id="invoice-line-{{ $line['row_key'] }}-product-id"
@@ -25,11 +28,14 @@
                 :has-error="$errors->has('lines.'.$index.'.product_id')"
             />
             @error('lines.'.$index.'.product_id') <span id="invoice-line-{{ $line['row_key'] }}-product-id-error" role="alert" class="text-danger text-xs block">{{ $message }}</span> @enderror
-            <input wire:key="inv-desc-{{ $line['row_key'] }}" id="invoice-line-{{ $line['row_key'] }}-item-description" aria-label="{{ __('sales.description') }} {{ $index + 1 }}" @error('lines.'.$index.'.item_description') aria-invalid="true" aria-describedby="invoice-line-{{ $line['row_key'] }}-item-description-error" @enderror type="text"
-                   wire:model="lines.{{ $index }}.item_description"
-                   placeholder="{{ __('sales.description') }}..."
-                   required
-                   class="w-full h-11 lg:h-9 px-2 rounded-control border border-border bg-canvas text-sm text-text-primary"  :disabled="documentBusy || saving"/> @error('lines.'.$index.'.item_description') <span id="invoice-line-{{ $line['row_key'] }}-item-description-error" role="alert" class="text-danger text-xs block">{{ $message }}</span> @enderror
+            @include('livewire.partials.line-description-toggle', [
+                'rowKey' => $line['row_key'],
+                'index' => $index,
+                'inputId' => 'invoice-line-'.$line['row_key'].'-item-description',
+                'wireKey' => 'inv-desc',
+                'errorKey' => 'lines.'.$index.'.item_description',
+                'autoOpen' => $descAutoOpen,
+            ])
 
             @php
                 $hasLegacyDiscount = false;
@@ -52,10 +58,10 @@
 </div>
 </div>
 
-        <div class="document-entry-field min-w-0"><span class="block text-xs font-semibold text-text-secondary mb-1">{{ __('sales.unit') }}</span>
+        <div class="document-entry-field document-entry-field--full document-entry-field--sm-half min-w-0 flex items-center justify-between gap-2 sm:block"><span class="text-xs font-semibold text-text-secondary sm:block sm:mb-1">{{ __('sales.unit') }}</span>
             @if ($selectedProduct && $selectedProduct->productUnits->isNotEmpty())
                 <select wire:key="inv-unit-{{ $line['row_key'] }}" id="invoice-line-{{ $line['row_key'] }}-product-unit-id" aria-label="{{ __('sales.unit') }} {{ $index + 1 }}" @error('lines.'.$index.'.product_unit_id') aria-invalid="true" aria-describedby="invoice-line-{{ $line['row_key'] }}-product-unit-id-error" @enderror wire:change="changeUnit('{{ $line['row_key'] }}', $event.target.value)"
-                        class="w-full min-h-11 lg:min-h-9.5 px-1.5 rounded-control border border-border-control bg-canvas text-base lg:text-sm" :disabled="documentBusy || saving">
+                        class="w-auto min-w-28 sm:w-full min-h-11 lg:min-h-9.5 px-1.5 rounded-control border border-border-control bg-canvas text-base lg:text-sm" :disabled="documentBusy || saving">
                     @foreach ($selectedProduct->productUnits as $pu)
                          <option value="{{ $pu->id }}" @selected(($line['product_unit_id'] ?? null) == $pu->id)>
                             {{ $pu->unit?->name() ?? $pu->unit?->code ?? 'Unit' }}
@@ -63,11 +69,11 @@
                     @endforeach
                 </select> @error('lines.'.$index.'.product_unit_id') <span id="invoice-line-{{ $line['row_key'] }}-product-unit-id-error" role="alert" class="text-danger text-xs block">{{ $message }}</span> @enderror
             @else
-                <span class="text-text-muted text-xs block pt-1.5">-</span>
+                <span class="text-text-muted text-xs block sm:pt-1.5">-</span>
             @endif
         </div>
 
-        <div class="document-entry-field min-w-0"><span class="block text-xs font-semibold text-text-secondary mb-1">{{ __('sales.quantity') }}</span>
+        <div class="document-entry-field document-entry-field--full document-entry-field--sm-half min-w-0"><span class="block text-xs font-semibold text-text-secondary mb-1">{{ __('sales.quantity') }}</span>
             @php
                 $selectedProductUnit = $selectedProduct && !empty($line['product_unit_id']) ? $selectedProduct->productUnits->firstWhere('id', $line['product_unit_id']) : null;
                 $lineAllowsFraction = $selectedProductUnit?->unit?->allows_fraction ?? false;

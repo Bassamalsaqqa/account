@@ -1,4 +1,4 @@
-<div data-entry-form class="max-w-5xl mx-auto space-y-6 pb-44 md:pb-6"
+<div data-entry-form class="max-w-5xl mx-auto space-y-4 pb-44 md:pb-6"
      x-data="{
          saving: false, documentBusy: false, operationFailed: false,
          handleSaveDraft() {
@@ -61,8 +61,8 @@
     @include('livewire.ai.unsaved-notice')
 
     <!-- Main Form -->
-    <div class="bg-surface rounded-card border border-border shadow-xs p-4 sm:p-6 space-y-6">
-        <div class="entry-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+    <div class="bg-surface rounded-card border border-border shadow-xs p-3.5 sm:p-5 space-y-4">
+        <div class="entry-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
             <!-- Customer -->
             <div class="lg:col-span-2">
                 <div class="flex items-center justify-between mb-1">
@@ -112,9 +112,9 @@
 
         </div>
         <div class="border-t border-border pt-3">
-            <div class="entry-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-3">
+            <div class="entry-grid grid grid-cols-3 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             <!-- Warehouse -->
-            <div class="">
+            <div class="col-span-2 sm:col-span-1">
                 <label for="invoice-warehouse-id" class="block text-sm font-semibold text-text-primary mb-1.5">
                     {{ __('sales.warehouse') }}
                 </label>
@@ -128,19 +128,8 @@
                 @error('warehouse_id') <span id="invoice-warehouse-id-error" role="alert" class="text-danger text-xs mt-1 block">{{ $message }}</span> @enderror
             </div>
 
-            <!-- Due Date -->
-            <div>
-                <label for="invoice-due-date" class="block text-sm font-semibold text-text-primary mb-1.5">
-                    {{ __('sales.due_date') }}
-                </label>
-                <input id="invoice-due-date" @error('due_date') aria-invalid="true" aria-describedby="invoice-due-date-error" @enderror type="date"
-                       wire:model="due_date"
-                       class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-canvas text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden"  :disabled="documentBusy || saving"/>
-                @error('due_date') <span id="invoice-due-date-error" role="alert" class="text-danger text-xs mt-1 block">{{ $message }}</span> @enderror
-            </div>
-
             <!-- Currency -->
-            <div>
+            <div class="col-span-1">
                 <label for="invoice-currency-code" class="block text-sm font-semibold text-text-primary mb-1.5">
                     {{ __('sales.currency') }} <span class="text-danger">*</span>
                 </label>
@@ -152,9 +141,20 @@
                 </select>
             </div>
 
+            <!-- Due Date -->
+            <div class="col-span-3 sm:col-span-1">
+                <label for="invoice-due-date" class="block text-sm font-semibold text-text-primary mb-1.5">
+                    {{ __('sales.due_date') }}
+                </label>
+                <input id="invoice-due-date" @error('due_date') aria-invalid="true" aria-describedby="invoice-due-date-error" @enderror type="date"
+                       wire:model="due_date"
+                       class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-canvas text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden"  :disabled="documentBusy || saving"/>
+                @error('due_date') <span id="invoice-due-date-error" role="alert" class="text-danger text-xs mt-1 block">{{ $message }}</span> @enderror
+            </div>
+
             @if ($currency_code !== $baseCurrencyCode)
             <!-- Exchange Rate -->
-            <div>
+            <div class="col-span-3 sm:col-span-1">
                 <label for="invoice-exchange-rate" class="block text-sm font-semibold text-text-primary mb-1.5">
                     {{ __('sales.exchange_rate') }} <span class="text-danger">*</span>
                 </label>
@@ -209,7 +209,6 @@
                         @click="handleAddLine()"
                         class="min-h-11 lg:min-h-9.5 px-3 rounded-control bg-primary text-white text-sm font-bold hover:bg-primary-hover transition-colors inline-flex items-center gap-1.5 cursor-pointer">
                     <span>+ {{ __('sales.add_line') }}</span>
-                    <kbd class="px-1 py-0.5 text-xs font-mono rounded bg-surface/20 text-white leading-none">Alt+N</kbd>
                 </button>
             </div>
 
@@ -218,28 +217,41 @@
         </div>
 
         <!-- Totals & Notes Section -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-border">
-            <div class="space-y-4">
-                <div>
-                    <label for="invoice-terms" class="block text-sm font-semibold text-text-primary mb-1.5">
-                        {{ __('sales.terms') }}
-                    </label>
-                    <textarea id="invoice-terms" wire:model="terms"
-                              rows="3"
-                              class="w-full p-2.5 rounded-control border border-border-control bg-canvas text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden" :disabled="documentBusy || saving"></textarea>
-                </div>
-                <div>
-                    <label for="invoice-notes" class="block text-sm font-semibold text-text-primary mb-1.5">
-                        {{ __('sales.notes') }}
-                    </label>
-                    <textarea id="invoice-notes" wire:model="notes"
-                              rows="2"
-                              class="w-full p-2.5 rounded-control border border-border-control bg-canvas text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden" :disabled="documentBusy || saving"></textarea>
-                </div>
+        @php
+            $hasOptionalErrors = $errors->hasAny(['terms', 'notes']);
+            $optionalDetailsOpen = $hasOptionalErrors
+                || trim((string) ($terms ?? '')) !== ''
+                || trim((string) ($notes ?? '')) !== '';
+        @endphp
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-6 items-start pt-4 border-t border-border">
+            <div class="md:col-span-7"
+                 x-data="{ open: @js($optionalDetailsOpen) }"
+                 x-effect="if (@js($hasOptionalErrors)) open = true">
+                <details id="invoice-optional-details" class="entry-options" @if ($optionalDetailsOpen) open @endif :open="open" @toggle="open = $el.open">
+                    <summary>{{ __('sales.optional_details') }}</summary>
+                    <div class="space-y-4 pt-3">
+                        <div>
+                            <label for="invoice-terms" class="block text-sm font-semibold text-text-primary mb-1.5">
+                                {{ __('sales.terms') }}
+                            </label>
+                            <textarea id="invoice-terms" wire:model="terms"
+                                      rows="3"
+                                      class="w-full p-2.5 rounded-control border border-border-control bg-canvas text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden" :disabled="documentBusy || saving"></textarea>
+                        </div>
+                        <div>
+                            <label for="invoice-notes" class="block text-sm font-semibold text-text-primary mb-1.5">
+                                {{ __('sales.notes') }}
+                            </label>
+                            <textarea id="invoice-notes" wire:model="notes"
+                                      rows="2"
+                                      class="w-full p-2.5 rounded-control border border-border-control bg-canvas text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden" :disabled="documentBusy || saving"></textarea>
+                        </div>
+                    </div>
+                </details>
             </div>
 
             <!-- Preview Calculation Card -->
-            <div class="bg-surface-soft p-4 rounded-control border border-border space-y-2 text-xs">
+            <div class="md:col-span-5 bg-surface-soft p-4 rounded-control border border-border space-y-2 text-xs">
                 <!-- Global Document Discount Control -->
                 @if($canChangeDiscount && $discount_scope === 'document')
                     <div class="py-2 border-b border-border/50">
@@ -341,7 +353,7 @@
                         wire:loading.attr="disabled"
                         class="min-h-11 lg:min-h-9.5 px-4 rounded-control border border-primary text-primary hover:bg-primary-50 text-sm font-bold transition-colors cursor-pointer inline-flex items-center justify-center gap-1.5">
                     <span>{{ __('sales.save_draft') }}</span>
-                    <kbd class="px-1 py-0.5 text-xs font-mono rounded border border-primary/30 bg-primary-50/50 text-primary leading-none">Ctrl+S</kbd>
+                    <kbd class="hidden lg:inline px-1 py-0.5 text-xs font-mono rounded border border-primary/30 bg-primary-50/50 text-primary leading-none">Ctrl+S</kbd>
                 </button>
                 @if ($canPost)
                     <button id="invoice-post-button"

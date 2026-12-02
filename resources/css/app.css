@@ -244,7 +244,12 @@ input[type='radio']:focus {
 [data-entry-form] label:not(:has(input)) { font-size: 0.875rem; line-height: 1.5; }
 [data-entry-form] :is(input,select,textarea) { max-width: 100%; }
 .entry-options { border-block: 1px solid var(--color-border); padding-block: 0.5rem; }
-.entry-options > summary { min-height: 44px; padding-block: 0.625rem; cursor: pointer; color: var(--color-text-secondary); font-size: 0.875rem; font-weight: 600; }
+.entry-options > summary { min-height: 44px; padding-block: 0.625rem; cursor: pointer; color: var(--color-text-secondary); font-size: 0.875rem; font-weight: 600; border-radius: var(--radius-control); }
+.entry-options > summary:hover { color: var(--color-text-primary); }
+.entry-options > summary:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.entry-line-details > summary { cursor: pointer; color: var(--color-text-secondary); font-size: 0.75rem; font-weight: 600; border-radius: var(--radius-control); }
+.entry-line-details > summary:hover { color: var(--color-primary); }
+.entry-line-details > summary:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
 [data-entry-form] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), select) {
     min-height: 38px;
 }
@@ -297,16 +302,19 @@ input[type='radio']:focus {
 /* A single bound editor per line, shared by narrow and wide layouts. */
 .document-entry-row {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
-    padding: 12px 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 12px;
+    padding: 10px 0;
     border-bottom: 1px solid var(--color-border);
 }
-.document-entry-field:first-child { grid-column: 1 / -1; }
+.document-entry-field:first-child,
+.document-entry-field--full { grid-column: 1 / -1; }
 @media (min-width: 640px) {
-    .document-entry-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .document-entry-field--sm-half { grid-column: auto; }
 }
 @media (min-width: 1280px) {
     .document-entry-row { grid-template-columns: var(--entry-columns); gap: 8px; }
-    .document-entry-field:first-child { grid-column: auto; }
+    .document-entry-field:first-child,
+    .document-entry-field--full,
+    .document-entry-field--sm-half { grid-column: auto; }
 }
