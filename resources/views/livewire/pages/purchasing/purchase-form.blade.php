@@ -92,7 +92,8 @@
                 'document_locale',
                 'notes',
             ]);
-            $isMoreDetailsOpen = $showMoreDetails || $hasDrawerErrors;
+            $hasDrawerAiChanges = array_intersect(['vendor_invoice_number', 'due_date', 'document_locale', 'notes'], $aiChangedFields) !== [];
+            $isMoreDetailsOpen = $showMoreDetails || $hasDrawerErrors || $hasDrawerAiChanges;
         @endphp
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
@@ -176,7 +177,7 @@
                 </div>
                 @endif
 
-                <div class="{{ $currency_code !== $baseCurrencyCode ? 'col-span-12 sm:col-span-1 flex sm:justify-end' : 'col-span-3 sm:col-span-2 lg:col-span-2 flex sm:justify-end' }}">
+                <div class="{{ $currency_code !== $baseCurrencyCode ? 'col-span-12 sm:col-span-1 flex sm:justify-end' : 'col-span-12 sm:col-span-2 lg:col-span-2 flex sm:justify-end' }}">
                     <button type="button" wire:click="toggleMoreDetails" aria-expanded="{{ $isMoreDetailsOpen ? 'true' : 'false' }}" aria-controls="extendedDetailsDrawer" class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 min-h-11 lg:min-h-9.5 bg-surface-soft hover:bg-surface-soft/80 text-text-primary rounded-control font-semibold text-sm lg:text-xs border border-border-control transition-colors cursor-pointer">
                         <x-icon name="tune" class="w-3.5 h-3.5 text-text-secondary" />
                         <span>{{ $isMoreDetailsOpen ? __('purchasing.hide_more_details') : __('purchasing.more_details') }}</span>

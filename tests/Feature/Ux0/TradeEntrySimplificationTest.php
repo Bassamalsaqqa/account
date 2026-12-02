@@ -169,6 +169,8 @@ final class TradeEntrySimplificationTest extends Phase5ETestCase
         $purchaseCreateHtml = Livewire::test(PurchaseForm::class)->html(false);
         $this->assertStringNotContainsString(__('purchasing.draft_notice'), $purchaseCreateHtml);
         $this->assertMatchesRegularExpression('/id="extendedDetailsDrawer"[^>]*class="[^"]*\bhidden\b/', $purchaseCreateHtml);
+        $purchaseXpath = $this->xpath($purchaseCreateHtml);
+        $this->assertSame(1, $purchaseXpath->query("//button[@aria-controls='extendedDetailsDrawer']/parent::div[contains(concat(' ',normalize-space(@class),' '),' col-span-12 ')]")->length);
 
         $purchase = app(CreatePurchaseDraftAction::class)->execute($this->company, $this->owner, [
             'vendor_id' => $this->vendor->id,

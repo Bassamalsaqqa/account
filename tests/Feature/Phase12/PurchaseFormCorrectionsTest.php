@@ -403,7 +403,25 @@ class PurchaseFormCorrectionsTest extends TestCase
             ->assertSet('lines.0.quantity', '2')
             ->assertSet('lines.0.unit_cost', '24')
             ->assertSet('aiUnresolvedFields', ['vendor_invoice_number'])
-            ->set('notes', 'Supplier note from phone call')
+            ->assertSet('showMoreDetails', false);
+
+        Http::fake(['*' => Http::response($this->responsePayload([
+            'version' => 1,
+            'operations' => [[
+                'op' => 'set', 'line' => null, 'field' => 'notes', 'value' => 'Delivery Tuesday',
+                'product' => null, 'unit' => null, 'amount' => null, 'quote' => 'set notes to Delivery Tuesday',
+            ]],
+        ]))]);
+        $form->set('aiCorrectionText', 'set notes to Delivery Tuesday')->call('correctAiInput');
+        $notePrepared = $form->__get('effects')['returns'][0];
+        $form->call('applyPreparedAiInput', $notePrepared)
+            ->assertSet('notes', 'Delivery Tuesday')
+            ->assertSet('aiChangedFields', ['notes'])
+            ->assertSet('showMoreDetails', false);
+        $this->assertDoesNotMatchRegularExpression('/id="extendedDetailsDrawer"[^>]*class="[^"]*\bhidden\b/', $form->html(false));
+        $form->call('undoAiInput')->assertSet('notes', null);
+
+        $form->set('notes', 'Supplier note from phone call')
             ->set('aiCorrectionText', 'change cost to 30')
             ->call('correctAiInput')
             ->assertSet('lines.0.unit_cost', '24');
@@ -453,7 +471,7 @@ class PurchaseFormCorrectionsTest extends TestCase
         $this->assertSame('accepted', AssistantRequest::where('purpose', 'intent')->firstOrFail()->status);
         $this->assertSame(0, DB::table('posting_batches')->count());
         $this->assertSame(0, DB::table('stock_movements')->count());
-        Http::assertNothingSent();
+        Http::assertSentCount(1); // Only the explicitly faked notes correction uses a provider.
     }
 
     public function test_normal_purchase_form_save_without_ai_creates_draft_without_ai_records(): void
