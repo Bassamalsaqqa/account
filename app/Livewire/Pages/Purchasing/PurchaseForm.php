@@ -68,7 +68,9 @@ use Symfony\Component\HttpKernel\Exception\HttpException;
 class PurchaseForm extends Component
 {
     use AdjustsDocumentQuantity;
-    use AiUnsavedForm;
+    use AiUnsavedForm {
+        applyAiEditResult as private applyAiEditResultToForm;
+    }
     use AuthorizesPurchasingPages;
     use CameraBarcodeScan;
     use FindsEmptyDocumentLine;
@@ -494,6 +496,15 @@ class PurchaseForm extends Component
     {
         $this->resetErrorBag('discount_value');
         $this->recalculate();
+    }
+
+    /** @param array<string, mixed> $result */
+    protected function applyAiEditResult(array $result): void
+    {
+        $this->applyAiEditResultToForm($result);
+        if (array_intersect(['vendor_invoice_number', 'due_date', 'document_locale', 'notes'], $result['changed_fields']) !== []) {
+            $this->showMoreDetails = true;
+        }
     }
 
     public function toggleMoreDetails(): void

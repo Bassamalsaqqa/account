@@ -92,8 +92,7 @@
                 'document_locale',
                 'notes',
             ]);
-            $hasDrawerAiChanges = array_intersect(['vendor_invoice_number', 'due_date', 'document_locale', 'notes'], $aiChangedFields) !== [];
-            $isMoreDetailsOpen = $showMoreDetails || $hasDrawerErrors || $hasDrawerAiChanges;
+            $isMoreDetailsOpen = $showMoreDetails || $hasDrawerErrors;
         @endphp
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-start">

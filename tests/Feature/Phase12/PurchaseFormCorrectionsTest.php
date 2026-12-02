@@ -417,11 +417,16 @@ class PurchaseFormCorrectionsTest extends TestCase
         $form->call('applyPreparedAiInput', $notePrepared)
             ->assertSet('notes', 'Delivery Tuesday')
             ->assertSet('aiChangedFields', ['notes'])
-            ->assertSet('showMoreDetails', false);
+            ->assertSet('showMoreDetails', true);
         $this->assertDoesNotMatchRegularExpression('/id="extendedDetailsDrawer"[^>]*class="[^"]*\bhidden\b/', $form->html(false));
-        $form->call('undoAiInput')->assertSet('notes', null);
+        $form->call('toggleMoreDetails')->assertSet('showMoreDetails', false);
+        $this->assertMatchesRegularExpression('/id="extendedDetailsDrawer"[^>]*class="[^"]*\bhidden\b/', $form->html(false));
+        $form->call('toggleMoreDetails')->assertSet('showMoreDetails', true);
+        $form->call('undoAiInput')->assertSet('notes', null)->assertSet('showMoreDetails', true);
 
         $form->set('notes', 'Supplier note from phone call')
+            ->assertSet('aiChangedFields', [])
+            ->assertSet('showMoreDetails', true)
             ->set('aiCorrectionText', 'change cost to 30')
             ->call('correctAiInput')
             ->assertSet('lines.0.unit_cost', '24');
@@ -434,6 +439,7 @@ class PurchaseFormCorrectionsTest extends TestCase
             ->assertSet('lines.0.unit_cost', '30')
             ->assertSet('notes', 'Supplier note from phone call')
             ->assertSet('aiChangedFields', ['lines.0.unit_cost'])
+            ->assertSet('showMoreDetails', true)
             ->assertSet('aiCanUndo', true)
             ->assertSet('totals.total', '60.000000')
             ->call('undoAiInput')
