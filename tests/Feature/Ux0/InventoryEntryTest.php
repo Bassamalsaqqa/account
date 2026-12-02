@@ -116,6 +116,51 @@ final class InventoryEntryTest extends Phase5ETestCase
     }
 
     #[DataProvider('forms')]
+    public function test_invalid_retry_clears_previous_success_without_posting_again(string $component, string $prefix, string $locale): void
+    {
+        $this->locale($locale);
+        $form = Livewire::test($component)
+            ->set('product_id', $this->product->id)
+            ->set('quantity', '2')
+            ->set('movement_date', now()->toDateString());
+
+        if ($prefix === 'stock-transfer') {
+            Livewire::test(OpeningStockForm::class)
+                ->set('product_id', $this->product->id)
+                ->set('warehouse_id', $this->warehouse->id)
+                ->set('quantity', '10')
+                ->set('unit_cost_base', '5')
+                ->call('save')
+                ->assertHasNoErrors();
+            $destination = Warehouse::create([
+                'company_id' => $this->company->id,
+                'code' => 'RETRY-'.strtoupper($locale),
+                'name_ar' => 'مستودع وجهة',
+                'name_en' => 'Retry Destination',
+                'active' => true,
+                'is_default' => false,
+                'created_by' => $this->owner->id,
+            ]);
+            $form->set('source_warehouse_id', $this->warehouse->id)
+                ->set('destination_warehouse_id', $destination->id);
+        } else {
+            $form->set('warehouse_id', $this->warehouse->id)->set('unit_cost_base', '5');
+            if ($prefix === 'stock-adjustment') {
+                $form->set('type', StockMovement::TYPE_ADJUSTMENT_INCREASE)->set('reason', 'Count correction');
+            }
+        }
+
+        $form->call('save')->assertHasNoErrors();
+        $this->assertNotNull($form->get('successMessage'));
+        $afterSuccess = [StockMovement::count(), PostingBatch::count()];
+        $form->set('quantity', '')->call('save')
+            ->assertHasErrors(['quantity'])
+            ->assertSet('successMessage', null)
+            ->assertSet('errorMessage', null);
+        $this->assertSame($afterSuccess, [StockMovement::count(), PostingBatch::count()]);
+    }
+
+    #[DataProvider('forms')]
     public function test_tracked_stock_lot_fields_remain_visible_and_errors_linked(string $component, string $prefix, string $locale): void
     {
         $this->locale($locale);

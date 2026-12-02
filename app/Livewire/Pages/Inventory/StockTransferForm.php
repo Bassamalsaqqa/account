@@ -111,6 +111,9 @@ class StockTransferForm extends Component
         /** @var User $user */
         $user = auth()->user();
 
+        $this->errorMessage = null;
+        $this->successMessage = null;
+
         $validated = $this->validate([
             'source_warehouse_id' => ['required', 'integer', Rule::exists('warehouses', 'id')->where('company_id', $company->id)],
             'destination_warehouse_id' => [
@@ -129,9 +132,6 @@ class StockTransferForm extends Component
 
         /** @var Product $product */
         $product = Product::where('company_id', $company->id)->where('id', $validated['product_id'])->firstOrFail();
-
-        $this->errorMessage = null;
-        $this->successMessage = null;
 
         if ($product->track_expiry && empty($validated['lot_id'])) {
             $this->addError('lot_id', __('inventory.lot_required_for_expiry_transfer'));

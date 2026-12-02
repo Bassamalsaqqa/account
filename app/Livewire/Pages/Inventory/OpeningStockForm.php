@@ -117,6 +117,9 @@ class OpeningStockForm extends Component
         /** @var User $user */
         $user = auth()->user();
 
+        $this->errorMessage = null;
+        $this->successMessage = null;
+
         $validated = $this->validate([
             'product_id' => ['required', 'integer', Rule::exists('products', 'id')->where('company_id', $company->id)],
             'warehouse_id' => ['required', 'integer', Rule::exists('warehouses', 'id')->where('company_id', $company->id)],
@@ -133,9 +136,6 @@ class OpeningStockForm extends Component
         $product = Product::where('company_id', $company->id)->where('id', $validated['product_id'])->firstOrFail();
         /** @var Warehouse $warehouse */
         $warehouse = Warehouse::where('company_id', $company->id)->where('id', $validated['warehouse_id'])->firstOrFail();
-
-        $this->errorMessage = null;
-        $this->successMessage = null;
 
         if ($product->track_expiry && empty($validated['expiry_date'])) {
             $this->addError('expiry_date', __('inventory.expiry_date_required_for_expiry_tracked'));
