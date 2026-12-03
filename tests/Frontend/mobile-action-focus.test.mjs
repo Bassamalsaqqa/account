@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {focusScrollDelta, mobileActionFocus} from '../../resources/js/mobile-action-focus.js';
 
-function fixture({width = 390, barHeight = 125, keyboardHeight = 0, offsetTop = 0, modal = false, insideBar = false} = {}) {
+function fixture({width = 390, barHeight = 125, keyboardHeight = 0, offsetTop = 0, modal = false, insideBar = false, fieldHeight = 44, direction = 'ltr'} = {}) {
     const listeners = new Map();
     const frames = new Map();
     const properties = new Map();
@@ -17,7 +17,7 @@ function fixture({width = 390, barHeight = 125, keyboardHeight = 0, offsetTop = 
         matches: () => true,
         closest: () => modal,
         getClientRects: () => [1],
-        getBoundingClientRect: () => ({top: 761.3125 - scroll, bottom: 805.3125 - scroll, height: 44, left: 33, right: 357}),
+        getBoundingClientRect: () => ({top: 761.3125 - scroll, bottom: 761.3125 - scroll + fieldHeight, height: fieldHeight, left: 33, right: 357}),
     };
     const bar = {
         position: 'sticky',
@@ -34,6 +34,7 @@ function fixture({width = 390, barHeight = 125, keyboardHeight = 0, offsetTop = 
     const page = {
         ...listen('page'), activeElement: field,
         documentElement: {
+            dir: direction,
             style: {setProperty: (key, value) => properties.set(key, value), removeProperty: key => properties.delete(key)},
             classList: {remove: key => classes.delete(key), toggle: (key, value) => value ? classes.add(key) : classes.delete(key)},
         },
@@ -102,8 +103,35 @@ test('cramped keyboards move actions into flow so editing retains usable space',
 
 test('visible controls do not jump; tall controls do not oscillate between edges', () => {
     assert.equal(focusScrollDelta({top: 80, bottom: 124, height: 44}, 64, 600), 0);
-    assert.equal(focusScrollDelta({top: 50, bottom: 750, height: 700}, 64, 600), 0);
+    assert.equal(focusScrollDelta({top: 50, bottom: 750, height: 700}, 64, 600), -22);
+    assert.equal(focusScrollDelta({top: 72, bottom: 772, height: 700}, 64, 600), 0);
     assert.equal(focusScrollDelta({top: 50, bottom: 94, height: 44}, 64, 600), -22);
+});
+
+test('AR/EN tall Notes fields use flow fallback even when the slot exceeds 60px', () => {
+    for (const direction of ['rtl', 'ltr']) {
+        // Sticky slot: 350 - 64 - 72 - 125 = 89px; textarea needs 116px.
+        const f = fixture({keyboardHeight: 550, fieldHeight: 100, direction});
+        f.flush();
+        assert.equal(f.classes.has('mobile-actions-inline'), true);
+        assert.ok(f.field.getBoundingClientRect().top >= 72);
+        assert.ok(f.field.getBoundingClientRect().bottom <= 342);
+        const settled = f.scroll();
+        f.emit('viewport:resize');
+        f.flush();
+        assert.equal(f.scroll(), settled);
+    }
+});
+
+test('oversized textarea retains a stable visible entry edge when flow still cannot fit it', () => {
+    const f = fixture({keyboardHeight: 650, fieldHeight: 300});
+    f.flush();
+    assert.equal(f.classes.has('mobile-actions-inline'), true);
+    assert.equal(f.field.getBoundingClientRect().top, 72);
+    const settled = f.scroll();
+    f.emit('viewport:scroll');
+    f.flush();
+    assert.equal(f.scroll(), settled);
 });
 
 test('desktop and top-layer dialogs retain their own scroll behavior', () => {

@@ -1,7 +1,10 @@
 // Presentation only: measure the actual wrapped controls, never transaction data.
 // All coordinates are layout-viewport CSS pixels, including visualViewport offsets.
 export function focusScrollDelta(field, top, bottom, gap = 8) {
-    if (bottom - top < field.height + gap * 2) return 0;
+    if (bottom - top <= gap * 2) return 0;
+    // A tall textarea may never fit above the keyboard. Keep its entry edge
+    // visible instead of alternately chasing its top and bottom on resize.
+    if (bottom - top < field.height + gap * 2) return field.top - top - gap;
     if (field.bottom > bottom - gap) return field.bottom - bottom + gap;
     if (field.top < top + gap) return field.top - top - gap;
     return 0;
@@ -49,16 +52,18 @@ export function mobileActionFocus(browser = window, page = document) {
         const barHeight = Math.max(0, ...activeBars.map(bar => bar.getBoundingClientRect().height));
         const header = page.querySelector('.app-topbar');
         const top = Math.max(viewportTop, header?.getBoundingClientRect().bottom ?? 0);
-        const cramped = mobile && viewportBottom - top - navHeight - barHeight < 60;
+        const field = page.activeElement;
+        const editable = field?.matches('input, select, textarea, [contenteditable="true"]') &&
+            main?.contains(field) && !field.closest('dialog, [role="dialog"], [popover]') &&
+            field.getClientRects().length;
+        const requiredSpace = editable ? Math.max(60, field.getBoundingClientRect().height + 16) : 60;
+        const cramped = mobile && viewportBottom - top - navHeight - barHeight < requiredSpace;
         root.classList.toggle('mobile-actions-inline', cramped);
         const clearance = mobile ? inset + navHeight + (cramped ? 0 : barHeight) : 0;
         root.style.setProperty('--mobile-action-clearance', `${clearance}px`);
 
-        const field = page.activeElement;
         // Dialogs and top-layer pickers have their own bounded scrolling/focus rules.
-        if (!mobile || !field?.matches('input, select, textarea, [contenteditable="true"]') ||
-            !main?.contains(field) || field.closest('dialog, [role="dialog"], [popover]') ||
-            !field.getClientRects().length) return;
+        if (!mobile || !editable) return;
         const rect = field.getBoundingClientRect();
         let bottom = Math.min(viewportBottom, navRect?.top ?? viewportBottom);
         if (!cramped) for (const bar of activeBars) {
