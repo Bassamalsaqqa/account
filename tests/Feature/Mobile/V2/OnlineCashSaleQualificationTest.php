@@ -3212,40 +3212,90 @@ final class OnlineCashSaleQualificationTest extends TestCase
         $this->assertDatabaseCount('mobile_event_receipts', 1);
     }
 
-    #[TestWith(['actor'])]
-    #[TestWith(['device'])]
-    #[TestWith(['company'])]
-    public function test_own_online_recovery_never_discloses_foreign_event(string $scope): void
+    #[TestWith(['actor', 'full'])]
+    #[TestWith(['device', 'full'])]
+    #[TestWith(['actor', 'unpaid'])]
+    #[TestWith(['device', 'unpaid'])]
+    #[TestWith(['actor', 'rejected'])]
+    #[TestWith(['device', 'rejected'])]
+    public function test_own_online_recovery_foreign_receipt_is_identical_to_missing(string $scope, string $mode): void
+    {
+        $this->freezeTime();
+        $eventId = (string) Str::uuid();
+        $root = "/api/mobile/v2/companies/{$this->company->public_id}";
+        $statusUrl = $root."/offline-events/{$eventId}/status";
+        $actor = $scope === 'actor' ? User::factory()->create() : $this->staff;
+        if ($scope === 'actor') {
+            CompanyUser::create([
+                'company_id' => $this->company->id, 'user_id' => $actor->id,
+                'status' => 'active', 'is_owner' => false,
+            ]);
+        }
+        $device = MobileDevice::create([
+            'device_id' => (string) Str::uuid(), 'user_id' => $actor->id,
+            'device_name' => 'Other device', 'platform' => 'android', 'status' => 'active',
+        ]);
+        $raw = 'st_m_test_'.bin2hex(random_bytes(32));
+        MobileAccessToken::create([
+            'token_hash' => hash('sha256', $raw), 'device_id' => $device->device_id,
+            'user_id' => $actor->id, 'company_id' => $this->company->id,
+            'password_epoch' => $actor->fresh()->mobilePasswordEpoch(), 'expires_at' => now()->addDay(),
+        ]);
+        // Capture the same caller/event response before a receipt exists, including queried_at.
+        $missing = $this->withHeader('Authorization', 'Bearer '.$raw)
+            ->withHeader('Accept', 'application/json')->get($statusUrl)->assertOk()
+            ->assertJsonPath('status', 'unknown')->assertJsonPath('payload_digest', null)
+            ->assertJsonPath('official_invoice', null)->assertJsonPath('conflict', null)->json();
+
+        $payload = $this->validSalePayload($eventId, amount: $mode === 'unpaid' ? '0.000000' : '58.000000',
+            settlementMode: $mode === 'unpaid' ? 'unpaid' : 'full');
+        if ($mode === 'rejected') {
+            $payload['lines'][0]['quantity'] = '999999.000000';
+            $payload['payment']['amount'] = '57999942.000000';
+        }
+        $commit = $this->withHeader('Authorization', 'Bearer '.$this->rawToken)
+            ->postJson($root.'/sales/online-cash', $payload);
+        $commit->assertStatus($mode === 'rejected' ? 409 : 201);
+        $this->setRecoveryStaffGrants([]);
+        $receiptBefore = MobileEventReceipt::withoutGlobalScopes()->where('client_event_id', $eventId)->sole()->getAttributes();
+        $own = $this->withHeader('Accept', 'application/json')->get($statusUrl)->assertOk()
+            ->assertJsonPath('payload_digest', 'sha256:'.$receiptBefore['payload_digest'])
+            ->assertJsonPath('status', $mode === 'rejected' ? 'parked_conflict' : 'posted');
+        if ($mode === 'rejected') {
+            $own->assertJsonPath('official_invoice', null)->assertJsonPath('conflict.resolution_status', 'rejected');
+        } else {
+            $own->assertJsonPath('official_invoice.invoice_id', $commit->json('invoice_id'));
+            if ($mode === 'unpaid') {
+                $own->assertJsonPath('official_invoice.payment_id', null);
+            }
+        }
+        $foreign = $this->withHeader('Authorization', 'Bearer '.$raw)->get($statusUrl)->assertOk()
+            ->assertExactJson($missing);
+        $this->assertTrue(WireResponse::accepts(json_decode((string) $foreign->getContent()), 'sale-event-status-response'));
+        $this->assertSame($receiptBefore, MobileEventReceipt::withoutGlobalScopes()->where('client_event_id', $eventId)->sole()->getAttributes());
+        $this->assertDatabaseCount('mobile_event_receipts', 1);
+        $this->assertDatabaseCount('sales_invoices', $mode === 'rejected' ? 0 : 1);
+        $this->assertDatabaseCount('customer_payments', $mode === 'full' ? 1 : 0);
+        $this->assertSixReconciliations();
+    }
+
+    public function test_own_online_recovery_cross_company_membership_denial_is_not_normalized(): void
     {
         $eventId = (string) Str::uuid();
         $root = "/api/mobile/v2/companies/{$this->company->public_id}";
         $this->withHeader('Authorization', 'Bearer '.$this->rawToken)
             ->postJson($root.'/sales/online-cash', $this->validSalePayload($eventId))->assertCreated();
         $this->setRecoveryStaffGrants([]);
-        if ($scope === 'company') {
-            // A real other company with no staff membership; token remains company-bound.
-            $other = app(CreateCompanyAction::class)->execute($this->owner, [
-                'name_ar' => 'شركة أخرى', 'name_en' => 'Other company', 'base_currency_code' => 'ILS',
-            ]);
-            $root = "/api/mobile/v2/companies/{$other->public_id}";
-            auth()->forgetUser();
-            app(CompanyContext::class)->clearSessionless();
-        } else {
-            $actor = $scope === 'actor' ? $this->owner : $this->staff;
-            $device = MobileDevice::create([
-                'device_id' => (string) Str::uuid(), 'user_id' => $actor->id,
-                'device_name' => 'Other device', 'platform' => 'android', 'status' => 'active',
-            ]);
-            $raw = 'st_m_test_'.bin2hex(random_bytes(32));
-            MobileAccessToken::create([
-                'token_hash' => hash('sha256', $raw), 'device_id' => $device->device_id,
-                'user_id' => $actor->id, 'company_id' => $this->company->id,
-                'password_epoch' => $actor->fresh()->mobilePasswordEpoch(), 'expires_at' => now()->addDay(),
-            ]);
-            $this->withHeader('Authorization', 'Bearer '.$raw);
+        $other = app(CreateCompanyAction::class)->execute($this->owner, [
+            'name_ar' => 'شركة أخرى', 'name_en' => 'Other company', 'base_currency_code' => 'ILS',
+        ]);
+        auth()->forgetUser();
+        app(CompanyContext::class)->clearSessionless();
+        foreach ([$eventId, (string) Str::uuid()] as $id) {
+            $this->withHeader('Accept', 'application/json')
+                ->get("/api/mobile/v2/companies/{$other->public_id}/offline-events/{$id}/status")->assertForbidden()
+                ->assertJsonMissingPath('official_invoice')->assertJsonMissingPath('payload_digest');
         }
-        $this->withHeader('Accept', 'application/json')->get($root."/offline-events/{$eventId}/status")->assertForbidden()
-            ->assertJsonMissingPath('official_invoice')->assertJsonMissingPath('payload_digest');
     }
 
     public function test_offline_receipt_status_retains_general_view_authorization(): void
@@ -3256,6 +3306,61 @@ final class OnlineCashSaleQualificationTest extends TestCase
         $this->postJson($root.'/offline-events', $wire)->assertOk();
         $this->setRecoveryStaffGrants([]);
         $this->withHeader('Accept', 'application/json')->get($root."/offline-events/{$wire['client_event_id']}/status")->assertForbidden();
+    }
+
+    #[TestWith([1, 'v1_intent'])]
+    #[TestWith([2, 'v2_intent'])]
+    public function test_legacy_receipt_status_retains_general_view_authorization(int $version, string $representation): void
+    {
+        $eventId = (string) Str::uuid();
+        // Historical fixture only: legacy receipts cannot be newly admitted by the manager.
+        DB::table('mobile_event_receipts')->insert([
+            'company_id' => $this->company->id, 'client_event_id' => $eventId,
+            'actor_id' => $this->staff->id, 'device_id' => $this->device->device_id,
+            'event_version' => $version, 'representation' => $representation,
+            'payload_digest' => hash('sha256', '{}'), 'original_canonical_bytes' => '{}',
+            'status' => 'completed', 'terminal_canonical_result' => null,
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+        $this->setRecoveryStaffGrants([]);
+        $this->withHeader('Authorization', 'Bearer '.$this->rawToken)->withHeader('Accept', 'application/json')
+            ->get("/api/mobile/v2/companies/{$this->company->public_id}/offline-events/{$eventId}/status")
+            ->assertForbidden()->assertJsonMissingPath('payload_digest')->assertJsonMissingPath('official_invoice');
+    }
+
+    #[TestWith(['deny'])]
+    #[TestWith(['alternate'])]
+    public function test_alternative_lookup_authorizes_before_receipt_reads(string $adapter): void
+    {
+        $eventId = (string) Str::uuid();
+        $root = "/api/mobile/v2/companies/{$this->company->public_id}";
+        $this->withHeader('Authorization', 'Bearer '.$this->rawToken)
+            ->postJson($root.'/sales/online-cash', $this->validSalePayload($eventId))->assertCreated();
+        $this->setRecoveryStaffGrants([]);
+        $executor = $adapter === 'deny' ? new DenyFinancialExecutionAdapter : new class implements FinancialExecutionAdapterInterface
+        {
+            public function authorize(Company $company, User $actor, MobileDevice $device, string $operation, ?array $payload = null): void
+            {
+                app(NativeOnlineCashFinancialExecutionAdapter::class)->authorize($company, $actor, $device, $operation, $payload);
+            }
+
+            public function execute(Company $company, User $actor, MobileDevice $device, array $payload, string $idempotencySuffix, ?NativeFinancialExecutionCapability $capability = null): array
+            {
+                throw new RuntimeException('Lookup must never execute.');
+            }
+        };
+        $this->app->instance(FinancialExecutionAdapterInterface::class, $executor);
+        $receiptReads = [];
+        DB::listen(static function (QueryExecuted $query) use (&$receiptReads): void {
+            if (str_contains(strtolower($query->sql), 'mobile_event_receipts')) {
+                $receiptReads[] = $query->sql;
+            }
+        });
+        foreach ([$eventId, (string) Str::uuid()] as $id) {
+            $this->withHeader('Accept', 'application/json')->get($root."/offline-events/{$id}/status")
+                ->assertForbidden()->assertJsonMissingPath('payload_digest')->assertJsonMissingPath('official_invoice');
+        }
+        $this->assertSame([], $receiptReads);
     }
 
     public function test_status_endpoint_rejects_invalid_uuid_client_event_id(): void

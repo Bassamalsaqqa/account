@@ -834,24 +834,35 @@ final class MobileEventReceiptManager
                 // Enforce fresh role definition & permission concurrency locking on lookup path
                 $this->verifyAndLockFreshRolePermissions($companyId, $user);
 
-                /** @var MobileEventReceipt|null $receipt */
-                $receipt = MobileEventReceipt::withoutGlobalScopes()
+                $executor = $this->getExecutor();
+                $nativeOnlineLookup = $executor instanceof NativeOnlineCashFinancialExecutionAdapter;
+                if (! $nativeOnlineLookup) {
+                    // Alternative adapters must authorize before any receipt existence/scope read.
+                    $executor->authorize($company, $user, $device, 'lookup', null);
+                }
+
+                $query = MobileEventReceipt::withoutGlobalScopes()
                     ->where('company_id', $companyId)
-                    ->where('client_event_id', $clientEventId)
-                    ->first();
+                    ->where('client_event_id', $clientEventId);
+                if ($nativeOnlineLookup) {
+                    // Inaccessible events must be indistinguishable from missing events.
+                    $query->where('actor_id', $user->id)->where('device_id', $device->device_id);
+                }
+                /** @var MobileEventReceipt|null $receipt */
+                $receipt = $query->first();
 
                 if ($receipt !== null && ((int) $receipt->actor_id !== (int) $user->id || $receipt->device_id !== $device->device_id)) {
                     throw new MobileEventForeignScopeException('Event scope does not match authorized actor and device context.');
                 }
 
-                $executor = $this->getExecutor();
-                if ($executor instanceof NativeOnlineCashFinancialExecutionAdapter
-                    && ($receipt === null || ($receipt->event_version === 2 && $receipt->representation === 'v2_online_sale_intent'))) {
-                    // Online own-event recovery grants no general reads or submission authority.
-                    $executor->authorizeOwnOnlineEventLookup($company, $user, $device, $receipt);
-                } else {
-                    // Offline/legacy receipts and alternative adapters retain their existing gates.
-                    $executor->authorize($company, $user, $device, 'lookup', null);
+                if ($executor instanceof NativeOnlineCashFinancialExecutionAdapter) {
+                    if ($receipt === null || ($receipt->event_version === 2 && $receipt->representation === 'v2_online_sale_intent')) {
+                        // Online own-event recovery grants no general reads or submission authority.
+                        $executor->authorizeOwnOnlineEventLookup($company, $user, $device, $receipt);
+                    } else {
+                        // Own offline/legacy receipts retain their existing view gates.
+                        $executor->authorize($company, $user, $device, 'lookup', null);
+                    }
                 }
 
                 if ($receipt === null) {
