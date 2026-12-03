@@ -1,4 +1,5 @@
 @php
+    $softNavigationFromReadPage = request()->routeIs('dashboard', '*.index', 'reports.*', 'settings.*');
     $mobileActor = auth()->user();
     $mobileSales = $mobileActor->can('sales.invoice.view');
     $mobileMoney = $mobileActor->hasAnyPermission(['money.cash.view', 'money.bank.view', 'money.check.view', 'money.transfer.view']);
@@ -10,12 +11,12 @@
     $mobileCanScan = $mobileCanScan || $mobileInventoryScan;
     $mobileOnScanPage = request()->routeIs('invoices.create', 'invoices.edit', 'quotations.create', 'quotations.edit', 'purchases.create', 'purchases.edit', 'products.index', 'products.create', 'products.edit', 'inventory.opening-stock.create', 'inventory.adjustments.create', 'inventory.transfers.create');
 @endphp
-<nav class="mobile-bottom-nav lg:hidden" aria-label="{{ __('mobile_shell.navigation') }}" x-data="{ scanChoices: false }">
-    <a href="{{ route('dashboard') }}" @if(request()->routeIs('dashboard')) aria-current="page" @endif>
+<nav class="mobile-bottom-nav lg:hidden" aria-label="{{ __('mobile_shell.navigation') }}" x-data="{ scanChoices: false }" x-on:livewire:navigating.window="scanChoices = false">
+    <a href="{{ route('dashboard') }}" @if($softNavigationFromReadPage) wire:navigate @endif @if(request()->routeIs('dashboard')) aria-current="page" @endif>
         <x-icon name="dashboard" aria-hidden="true" /><span>{{ __('mobile_shell.home') }}</span>
     </a>
     @if($mobileSales)
-        <a href="{{ route('invoices.index') }}" @if(request()->routeIs('invoices.*', 'quotations.*')) aria-current="page" @endif>
+        <a href="{{ route('invoices.index') }}" @if($softNavigationFromReadPage) wire:navigate @endif @if(request()->routeIs('invoices.*', 'quotations.*')) aria-current="page" @endif>
             <x-icon name="receipt" aria-hidden="true" /><span>{{ __('mobile_shell.sales') }}</span>
         </a>
     @else
@@ -29,7 +30,7 @@
         <button type="button" @click="window.dispatchEvent(new CustomEvent('open-global-search'))"><x-icon name="search" aria-hidden="true" /><span>{{ __('mobile_shell.search') }}</span></button>
     @endif
     @if($mobileMoney)
-        <a href="{{ route('money.overview') }}" @if(request()->routeIs('money.*')) aria-current="page" @endif><x-icon name="bank" aria-hidden="true" /><span>{{ __('mobile_shell.money') }}</span></a>
+        <a href="{{ route('money.overview') }}" @if($softNavigationFromReadPage) wire:navigate @endif @if(request()->routeIs('money.*')) aria-current="page" @endif><x-icon name="bank" aria-hidden="true" /><span>{{ __('mobile_shell.money') }}</span></a>
     @else
         <a href="{{ route('profile') }}"><x-icon name="users" aria-hidden="true" /><span>{{ __('app.profile') }}</span></a>
     @endif
@@ -42,7 +43,7 @@
             @can('sales.invoice.create')<a href="{{ route('invoices.create') }}">{{ __('mobile_shell.invoice') }}<x-icon name="receipt" /></a>@endcan
             @can('sales.quote.create')<a href="{{ route('quotations.create') }}">{{ __('mobile_shell.quotation') }}<x-icon name="quote" /></a>@endcan
             @if($mobileActor->can('purchasing.purchase.create') && $mobileActor->can('purchasing.cost.view'))<a href="{{ route('purchases.create') }}">{{ __('mobile_shell.purchase') }}<x-icon name="cart" /></a>@endif
-            @if($mobileProducts)<a href="{{ route('products.index') }}">{{ __('mobile_shell.catalog') }}<x-icon name="box" /></a>@endif
+            @if($mobileProducts)<a href="{{ route('products.index') }}" @if($softNavigationFromReadPage) wire:navigate @endif>{{ __('mobile_shell.catalog') }}<x-icon name="box" /></a>@endif
         </div>
     </section>
 </nav>

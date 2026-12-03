@@ -1,3 +1,7 @@
+@php
+    // Keep document-form exits as full loads: pending operation queues retain their recovery boundary.
+    $softNavigationFromReadPage = request()->routeIs('dashboard', '*.index', 'reports.*', 'settings.*');
+@endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}">
 <head>
@@ -131,7 +135,7 @@
 
             <!-- Overview & Reports -->
             <div class="space-y-0.5">
-                <a href="{{ route('dashboard') }}" aria-current="{{ request()->routeIs('dashboard') ? 'page' : 'false' }}"
+                <a href="{{ route('dashboard') }}" @if($softNavigationFromReadPage) wire:navigate @endif aria-current="{{ request()->routeIs('dashboard') ? 'page' : 'false' }}"
                    :class="sidebarCollapsed ? 'lg:justify-center lg:px-0' : ''"
                    title="{{ __('app.nav_dashboard') }}" aria-label="{{ __('app.nav_dashboard') }}"
                    class="flex items-center justify-between min-h-11 px-3 rounded-control text-text-secondary hover:bg-surface-soft hover:text-text-primary font-semibold transition-colors
@@ -142,7 +146,7 @@
                     </div>
                 </a>
                 @if($sidebarCompany && app(\App\Application\Reporting\Presentation\ReportRegistry::class)->hasVisible($sidebarCompany))
-                    <a href="{{ route('reports.index') }}" aria-current="{{ request()->routeIs('reports.*') ? 'page' : 'false' }}"
+                    <a href="{{ route('reports.index') }}" @if($softNavigationFromReadPage) wire:navigate @endif aria-current="{{ request()->routeIs('reports.*') ? 'page' : 'false' }}"
                        :class="sidebarCollapsed ? 'lg:justify-center lg:px-0' : ''"
                        title="{{ __('reports.title') }}" aria-label="{{ __('reports.title') }}"
                        class="flex items-center justify-between min-h-11 px-3 rounded-control text-sm font-semibold text-text-secondary hover:bg-surface-soft transition-colors
@@ -169,7 +173,7 @@
                 </button>
                 <div id="sidebar-group-sales" x-show="isGroupOpen('sales', {{ $salesActive ? 'true' : 'false' }})"
                      class="space-y-0.5">
-                    <a href="{{ route('invoices.index') }}" aria-current="{{ request()->routeIs('invoices.*') ? 'page' : 'false' }}"
+                    <a href="{{ route('invoices.index') }}" @if($softNavigationFromReadPage) wire:navigate @endif aria-current="{{ request()->routeIs('invoices.*') ? 'page' : 'false' }}"
                        :class="sidebarCollapsed ? 'lg:justify-center lg:px-0' : ''"
                        title="{{ __('app.nav_sales_invoices') }}" aria-label="{{ __('app.nav_sales_invoices') }}"
                        class="flex items-center justify-between min-h-11 px-3 rounded-control text-text-secondary hover:bg-surface-soft hover:text-text-primary font-semibold transition-colors
@@ -179,7 +183,7 @@
                             <span :class="sidebarCollapsed ? 'lg:hidden' : ''">{{ __('app.nav_sales_invoices') }}</span>
                         </div>
                     </a>
-                    <a href="{{ route('quotations.index') }}" aria-current="{{ request()->routeIs('quotations.*') ? 'page' : 'false' }}"
+                    <a href="{{ route('quotations.index') }}" @if($softNavigationFromReadPage) wire:navigate @endif aria-current="{{ request()->routeIs('quotations.*') ? 'page' : 'false' }}"
                        :class="sidebarCollapsed ? 'lg:justify-center lg:px-0' : ''"
                        title="{{ __('app.nav_quotes') }}" aria-label="{{ __('app.nav_quotes') }}"
                        class="flex items-center justify-between min-h-11 px-3 rounded-control text-text-secondary hover:bg-surface-soft hover:text-text-primary font-semibold transition-colors
@@ -189,7 +193,7 @@
                             <span :class="sidebarCollapsed ? 'lg:hidden' : ''">{{ __('app.nav_quotes') }}</span>
                         </div>
                     </a>
-                    <a href="{{ route('returns.index') }}" aria-current="{{ request()->routeIs('returns.*') ? 'page' : 'false' }}"
+                    <a href="{{ route('returns.index') }}" @if($softNavigationFromReadPage) wire:navigate @endif aria-current="{{ request()->routeIs('returns.*') ? 'page' : 'false' }}"
                        :class="sidebarCollapsed ? 'lg:justify-center lg:px-0' : ''"
                        title="{{ __('app.nav_sales_returns') }}" aria-label="{{ __('app.nav_sales_returns') }}"
                        class="flex items-center justify-between min-h-11 px-3 rounded-control text-text-secondary hover:bg-surface-soft hover:text-text-primary font-semibold transition-colors
@@ -199,7 +203,7 @@
                             <span :class="sidebarCollapsed ? 'lg:hidden' : ''">{{ __('app.nav_sales_returns') }}</span>
                         </div>
                     </a>
-                    <a href="{{ route('payments.index') }}" aria-current="{{ request()->routeIs('payments.*') ? 'page' : 'false' }}"
+                    <a href="{{ route('payments.index') }}" @if($softNavigationFromReadPage) wire:navigate @endif aria-current="{{ request()->routeIs('payments.*') ? 'page' : 'false' }}"
                        :class="sidebarCollapsed ? 'lg:justify-center lg:px-0' : ''"
                        title="{{ __('app.nav_customer_payments') }}" aria-label="{{ __('app.nav_customer_payments') }}"
                        class="flex items-center justify-between min-h-11 px-3 rounded-control text-text-secondary hover:bg-surface-soft hover:text-text-primary font-semibold transition-colors
@@ -209,7 +213,7 @@
                             <span :class="sidebarCollapsed ? 'lg:hidden' : ''">{{ __('app.nav_customer_payments') }}</span>
                         </div>
                     </a>
-                    <a href="{{ route('customers.index') }}" aria-current="{{ request()->routeIs('customers.*') ? 'page' : 'false' }}"
+                    <a href="{{ route('customers.index') }}" @if($softNavigationFromReadPage) wire:navigate @endif aria-current="{{ request()->routeIs('customers.*') ? 'page' : 'false' }}"
                        :class="sidebarCollapsed ? 'lg:justify-center lg:px-0' : ''"
                        title="{{ __('app.nav_customers') }}" aria-label="{{ __('app.nav_customers') }}"
                        class="flex items-center justify-between min-h-11 px-3 rounded-control text-text-secondary hover:bg-surface-soft hover:text-text-primary font-semibold transition-colors
@@ -237,7 +241,7 @@
                 <div id="sidebar-group-purchasing" x-show="isGroupOpen('purchasing', {{ $purchasingActive ? 'true' : 'false' }})"
                      class="space-y-0.5">
                     @can('purchasing.purchase.view')
-                    <a href="{{ route('purchases.index') }}" aria-current="{{ request()->routeIs('purchases.*') ? 'page' : 'false' }}"
+                    <a href="{{ route('purchases.index') }}" @if($softNavigationFromReadPage) wire:navigate @endif aria-current="{{ request()->routeIs('purchases.*') ? 'page' : 'false' }}"
                        :class="sidebarCollapsed ? 'lg:justify-center lg:px-0' : ''"
                        title="{{ __('app.nav_purchase_invoices') }}" aria-label="{{ __('app.nav_purchase_invoices') }}"
                        class="flex items-center justify-between min-h-11 px-3 rounded-control text-text-secondary hover:bg-surface-soft hover:text-text-primary font-semibold transition-colors
@@ -247,7 +251,7 @@
                             <span :class="sidebarCollapsed ? 'lg:hidden' : ''">{{ __('app.nav_purchase_invoices') }}</span>
                         </div>
                     </a>
-                    <a href="{{ route('purchase-returns.index') }}" aria-current="{{ request()->routeIs('purchase-returns.*') ? 'page' : 'false' }}"
+                    <a href="{{ route('purchase-returns.index') }}" @if($softNavigationFromReadPage) wire:navigate @endif aria-current="{{ request()->routeIs('purchase-returns.*') ? 'page' : 'false' }}"
                        :class="sidebarCollapsed ? 'lg:justify-center lg:px-0' : ''"
                        title="{{ __('app.nav_purchase_returns') }}" aria-label="{{ __('app.nav_purchase_returns') }}"
                        class="flex items-center justify-between min-h-11 px-3 rounded-control text-text-secondary hover:bg-surface-soft hover:text-text-primary font-semibold transition-colors
@@ -264,7 +268,7 @@
                         auth()->user()->can('money.vendor_payment.reverse') ||
                         auth()->user()->can('vendors.statement.view')
                     ))
-                    <a href="{{ route('vendor-payments.index') }}" aria-current="{{ request()->routeIs('vendor-payments.*') ? 'page' : 'false' }}"
+                    <a href="{{ route('vendor-payments.index') }}" @if($softNavigationFromReadPage) wire:navigate @endif aria-current="{{ request()->routeIs('vendor-payments.*') ? 'page' : 'false' }}"
                        :class="sidebarCollapsed ? 'lg:justify-center lg:px-0' : ''"
                        title="{{ __('app.nav_vendor_payments') }}" aria-label="{{ __('app.nav_vendor_payments') }}"
                        class="flex items-center justify-between min-h-11 px-3 rounded-control text-text-secondary hover:bg-surface-soft hover:text-text-primary font-semibold transition-colors
@@ -276,7 +280,7 @@
                     </a>
                     @endif
                     @can('vendors.view')
-                    <a href="{{ route('vendors.index') }}" aria-current="{{ request()->routeIs('vendors.*') ? 'page' : 'false' }}"
+                    <a href="{{ route('vendors.index') }}" @if($softNavigationFromReadPage) wire:navigate @endif aria-current="{{ request()->routeIs('vendors.*') ? 'page' : 'false' }}"
                        :class="sidebarCollapsed ? 'lg:justify-center lg:px-0' : ''"
                        title="{{ __('app.nav_vendors') }}" aria-label="{{ __('app.nav_vendors') }}"
                        class="flex items-center justify-between min-h-11 px-3 rounded-control text-text-secondary hover:bg-surface-soft hover:text-text-primary font-semibold transition-colors
@@ -287,7 +291,7 @@
                         </div>
                     </a>
                     @endcan
-                    <a href="{{ route('products.index') }}" aria-current="{{ request()->routeIs('products.*') ? 'page' : 'false' }}"
+                    <a href="{{ route('products.index') }}" @if($softNavigationFromReadPage) wire:navigate @endif aria-current="{{ request()->routeIs('products.*') ? 'page' : 'false' }}"
                        :class="sidebarCollapsed ? 'lg:justify-center lg:px-0' : ''"
                        title="{{ __('app.nav_products') }}" aria-label="{{ __('app.nav_products') }}"
                        class="flex items-center justify-between min-h-11 px-3 rounded-control text-text-secondary hover:bg-surface-soft hover:text-text-primary font-semibold transition-colors
@@ -305,7 +309,7 @@
                     @if ($canCatalogsNav || $canLabelsNav || $canBrandsNav)
                         <div class="space-y-0.5" :class="sidebarCollapsed ? '' : 'ms-4 ps-2.5 border-s border-border'">
                             @if ($canCatalogsNav)
-                                <a href="{{ route('catalogs.index') }}" aria-current="{{ request()->routeIs('catalogs.*') ? 'page' : 'false' }}"
+                                <a href="{{ route('catalogs.index') }}" @if($softNavigationFromReadPage) wire:navigate @endif aria-current="{{ request()->routeIs('catalogs.*') ? 'page' : 'false' }}"
                                    :class="sidebarCollapsed ? 'lg:justify-center lg:px-0' : ''"
                                    title="{{ __('catalogs.catalogs') }}" aria-label="{{ __('catalogs.catalogs') }}"
                                    class="flex items-center justify-between min-h-11 px-3 rounded-control text-sm text-text-secondary hover:bg-surface-soft hover:text-text-primary font-semibold transition-colors
@@ -317,7 +321,7 @@
                                 </a>
                             @endif
                             @if ($canLabelsNav)
-                                <a href="{{ route('labels.index') }}" aria-current="{{ request()->routeIs('labels.*') ? 'page' : 'false' }}"
+                                <a href="{{ route('labels.index') }}" @if($softNavigationFromReadPage) wire:navigate @endif aria-current="{{ request()->routeIs('labels.*') ? 'page' : 'false' }}"
                                    :class="sidebarCollapsed ? 'lg:justify-center lg:px-0' : ''"
                                    title="{{ __('labels.title') }}" aria-label="{{ __('labels.title') }}"
                                    class="flex items-center justify-between min-h-11 px-3 rounded-control text-sm text-text-secondary hover:bg-surface-soft hover:text-text-primary font-semibold transition-colors
@@ -329,7 +333,7 @@
                                 </a>
                             @endif
                             @if ($canBrandsNav)
-                                <a href="{{ route('brands.index') }}" aria-current="{{ request()->routeIs('brands.*') ? 'page' : 'false' }}"
+                                <a href="{{ route('brands.index') }}" @if($softNavigationFromReadPage) wire:navigate @endif aria-current="{{ request()->routeIs('brands.*') ? 'page' : 'false' }}"
                                    :class="sidebarCollapsed ? 'lg:justify-center lg:px-0' : ''"
                                    title="{{ __('inventory.brands') }}" aria-label="{{ __('inventory.brands') }}"
                                    class="flex items-center justify-between min-h-11 px-3 rounded-control text-sm text-text-secondary hover:bg-surface-soft hover:text-text-primary font-semibold transition-colors
@@ -342,7 +346,7 @@
                             @endif
                         </div>
                     @endif
-                    <a href="{{ route('inventory.overview') }}" aria-current="{{ request()->routeIs('inventory.overview') ? 'page' : 'false' }}"
+                    <a href="{{ route('inventory.overview') }}" @if($softNavigationFromReadPage) wire:navigate @endif aria-current="{{ request()->routeIs('inventory.overview') ? 'page' : 'false' }}"
                        :class="sidebarCollapsed ? 'lg:justify-center lg:px-0' : ''"
                        title="{{ __('app.nav_inventory_overview') }}" aria-label="{{ __('app.nav_inventory_overview') }}"
                        class="flex items-center justify-between min-h-11 px-3 rounded-control text-text-secondary hover:bg-surface-soft hover:text-text-primary font-semibold transition-colors
@@ -352,7 +356,7 @@
                             <span :class="sidebarCollapsed ? 'lg:hidden' : ''">{{ __('app.nav_inventory_overview') }}</span>
                         </div>
                     </a>
-                    <a href="{{ route('inventory.expiry') }}" aria-current="{{ request()->routeIs('inventory.expiry') ? 'page' : 'false' }}"
+                    <a href="{{ route('inventory.expiry') }}" @if($softNavigationFromReadPage) wire:navigate @endif aria-current="{{ request()->routeIs('inventory.expiry') ? 'page' : 'false' }}"
                        :class="sidebarCollapsed ? 'lg:justify-center lg:px-0' : ''"
                        title="{{ __('app.nav_expiry_center') }}" aria-label="{{ __('app.nav_expiry_center') }}"
                        class="flex items-center justify-between min-h-11 px-3 rounded-control text-text-secondary hover:bg-surface-soft hover:text-text-primary font-semibold transition-colors
@@ -383,7 +387,7 @@
                     @php
                         $moneyOverviewActive = request()->routeIs('money.overview', 'money.cash', 'money.bank', 'money.accounts.*', 'money.transfers.*');
                     @endphp
-                    <a href="{{ route('money.overview') }}" aria-current="{{ request()->routeIs('money.overview', 'money.cash', 'money.bank') ? 'page' : 'false' }}"
+                    <a href="{{ route('money.overview') }}" @if($softNavigationFromReadPage) wire:navigate @endif aria-current="{{ request()->routeIs('money.overview', 'money.cash', 'money.bank') ? 'page' : 'false' }}"
                        :class="sidebarCollapsed ? 'lg:justify-center lg:px-0' : ''"
                        title="{{ __('app.nav_treasury_banks') }}" aria-label="{{ __('app.nav_treasury_banks') }}"
                        class="flex items-center justify-between min-h-11 px-3 rounded-control text-text-secondary hover:bg-surface-soft hover:text-text-primary font-semibold transition-colors
@@ -395,7 +399,7 @@
                     </a>
                     @endif
                     @can('money.check.view')
-                    <a href="{{ route('money.checks.index') }}" aria-current="{{ request()->routeIs('money.checks.*') ? 'page' : 'false' }}"
+                    <a href="{{ route('money.checks.index') }}" @if($softNavigationFromReadPage) wire:navigate @endif aria-current="{{ request()->routeIs('money.checks.*') ? 'page' : 'false' }}"
                        :class="sidebarCollapsed ? 'lg:justify-center lg:px-0' : ''"
                        title="{{ __('app.nav_checkbook') }}" aria-label="{{ __('app.nav_checkbook') }}"
                        class="flex items-center justify-between min-h-11 px-3 rounded-control text-text-secondary hover:bg-surface-soft hover:text-text-primary font-semibold transition-colors
@@ -407,7 +411,7 @@
                     </a>
                     @endcan
                     @can('money.expense.view')
-                    <a href="{{ route('expenses.index') }}" aria-current="{{ request()->routeIs('expenses.*') ? 'page' : 'false' }}"
+                    <a href="{{ route('expenses.index') }}" @if($softNavigationFromReadPage) wire:navigate @endif aria-current="{{ request()->routeIs('expenses.*') ? 'page' : 'false' }}"
                        :class="sidebarCollapsed ? 'lg:justify-center lg:px-0' : ''"
                        title="{{ __('app.nav_expenses') }}" aria-label="{{ __('app.nav_expenses') }}"
                        class="flex items-center justify-between min-h-11 px-3 rounded-control text-text-secondary hover:bg-surface-soft hover:text-text-primary font-semibold transition-colors
@@ -436,7 +440,7 @@
                 </button>
                 <div id="sidebar-group-hr" x-show="isGroupOpen('hr', {{ $hrActive ? 'true' : 'false' }})"
                      class="space-y-0.5">
-                    <a href="{{ route('employees.index') }}" aria-current="{{ request()->routeIs('employees.*') ? 'page' : 'false' }}"
+                    <a href="{{ route('employees.index') }}" @if($softNavigationFromReadPage) wire:navigate @endif aria-current="{{ request()->routeIs('employees.*') ? 'page' : 'false' }}"
                        :class="sidebarCollapsed ? 'lg:justify-center lg:px-0' : ''"
                        title="{{ __('app.nav_employees') }}" aria-label="{{ __('app.nav_employees') }}"
                        class="flex items-center justify-between min-h-11 px-3 rounded-control text-text-secondary hover:bg-surface-soft hover:text-text-primary font-semibold transition-colors
@@ -473,7 +477,7 @@
                             <span :class="sidebarCollapsed ? 'lg:hidden' : ''">{{ __('platform.title') }}</span>
                         </a>
                     @endif
-                    <a href="{{ route('settings.index') }}" aria-current="{{ request()->routeIs('settings.*') ? 'page' : 'false' }}"
+                    <a href="{{ route('settings.index') }}" @if($softNavigationFromReadPage) wire:navigate @endif aria-current="{{ request()->routeIs('settings.*') ? 'page' : 'false' }}"
                        :class="sidebarCollapsed ? 'lg:justify-center lg:px-0' : ''"
                        title="{{ __('app.nav_settings') }}" aria-label="{{ __('app.nav_settings') }}"
                        class="flex items-center justify-between min-h-11 px-3 rounded-control font-semibold transition-colors
@@ -530,7 +534,7 @@
                 <x-icon name="menu" class="w-4.5 h-4.5" />
             </button>
 
-            <a href="{{ route('dashboard') }}" class="min-w-0 truncate text-sm font-bold text-text-primary hover:text-primary">
+            <a href="{{ route('dashboard') }}" @if($softNavigationFromReadPage) wire:navigate @endif class="min-w-0 truncate text-sm font-bold text-text-primary hover:text-primary">
                 {{ $activeCompany?->displayName() ?? __('app.app_name') }}
             </a>
         </div>
