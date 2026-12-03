@@ -585,6 +585,50 @@ PHP;
         }
     }
 
+    public function test_readiness_requires_the_run_specific_http_response(): void
+    {
+        $listener = stream_socket_server('tcp://127.0.0.1:0', $error, $message);
+        $this->assertIsResource($listener);
+        $address = stream_socket_get_name($listener, false);
+        $this->assertIsString($address);
+        $port = (int) substr($address, strrpos($address, ':') + 1);
+        fclose($listener);
+        $root = dirname(__DIR__, 3);
+        $token = bin2hex(random_bytes(32));
+        $server = new Process(
+            [PHP_BINARY, '-S', "127.0.0.1:{$port}", $root.'/tests/Support/ReleaseUi/router.php'],
+            $root.'/public',
+            ['RELEASE_UI_READINESS_TOKEN' => $token]
+        );
+        $server->start();
+
+        try {
+            $ready = false;
+            for ($attempt = 0; $attempt < 50 && $server->isRunning(); $attempt++) {
+                if (ReleaseUiSession::hasReadinessProof($port, $token)) {
+                    $ready = true;
+                    break;
+                }
+                usleep(20000);
+            }
+            $this->assertTrue($ready, $server->getErrorOutput());
+            $this->assertFalse(ReleaseUiSession::hasReadinessProof($port, 'another-run'));
+            $this->assertFalse(ReleaseUiSession::hasReadinessProof($port, ''));
+            $this->assertSame(
+                file_get_contents($root.'/public/robots.txt'),
+                file_get_contents("http://127.0.0.1:{$port}/robots.txt")
+            );
+
+            // State publication in serve.php remains downstream of both proofs.
+            $source = file_get_contents($root.'/tests/Support/ReleaseUi/serve.php');
+            $this->assertIsString($source);
+            $this->assertLessThan(strpos($source, "'state.json'"), strpos($source, 'hasReadinessProof'));
+            $this->assertLessThan(strpos($source, "'state.json'"), strpos($source, 'verifyProcessIdentity'));
+        } finally {
+            $server->stop(1);
+        }
+    }
+
     public function test_integration_serve_starts_and_cleanup_stops_on_disposable_fixture(): void
     {
         // This test verifies the complete serve.php → cleanup.php lifecycle

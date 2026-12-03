@@ -10,6 +10,18 @@ final class ReleaseUiSession
 {
     public const string SCHEMA_REGEX = '/^accounting_p8_tmp_[a-f0-9]{12}$/D';
 
+    public static function hasReadinessProof(int $port, string $expected): bool
+    {
+        $context = stream_context_create(['http' => [
+            'timeout' => 0.5,
+            'follow_location' => 0,
+            'ignore_errors' => true,
+        ]]);
+        $body = @file_get_contents("http://127.0.0.1:{$port}/__release-ui-ready", false, $context);
+
+        return $expected !== '' && $body !== false && hash_equals($expected, $body);
+    }
+
     /**
      * Create a private unique state directory with 0700 permissions.
      */
