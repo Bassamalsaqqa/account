@@ -10,7 +10,10 @@ use App\Application\Reporting\Presentation\ReportRegistry;
 use App\Application\Reporting\Presentation\ReportSourceNavigation;
 use App\Models\CompanyUser;
 use App\Models\User;
+use App\Services\Money\MoneyActorGuard;
+use App\Services\Phase7\Phase7FinancialRead;
 use App\Support\Tenancy\CompanyContext;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
 use Tests\Feature\Phase8\TradeTestCase;
 
@@ -102,6 +105,91 @@ final class ReportNavigationPerformanceTest extends TradeTestCase
         foreach ($queries as $query) {
             $this->assertStringNotContainsString('sales_invoices', $query['query']);
         }
+    }
+
+    public function test_visible_check_ids_batches_fresh_money_actor_permissions_and_honors_revocation(): void
+    {
+        $incoming = $this->check('incoming');
+        $outgoing = $this->check('outgoing');
+        $this->activateUser($this->owner);
+
+        // Warm Spatie global permission definition lookup once outside the measured query budget.
+        $this->owner->hasPermissionTo('money.check.view');
+
+        DB::enableQueryLog();
+        DB::flushQueryLog();
+        try {
+            $ownerVisibleIds = app(Phase7FinancialRead::class)->visibleCheckIds((int) $this->company->id)->pluck('id')->all();
+            $queries = DB::getQueryLog();
+        } finally {
+            DB::disableQueryLog();
+            DB::flushQueryLog();
+        }
+
+        $this->assertContains($incoming->id, $ownerVisibleIds);
+        $this->assertLessThanOrEqual(5, count($queries), 'visibleCheckIds must batch money actor permission checks in one fresh read.');
+
+        $reader = $this->customActor(['money.check.view']);
+        $this->activateUser($reader);
+        $guard = app(MoneyActorGuard::class);
+        $this->assertSame([
+            'money.check.view' => true,
+            'purchasing.cost.view' => false,
+            'money.expense.view' => false,
+            'payroll.salary.view' => false,
+            'payroll.advance.manage' => false,
+        ], $guard->allowedPermissions((int) $this->company->id, [
+            'money.check.view',
+            'purchasing.cost.view',
+            'money.expense.view',
+            'payroll.salary.view',
+            'payroll.advance.manage',
+        ]));
+
+        // Live permission revocation is immediately honored without stale relation reuse.
+        $reader->roles->sole()->syncPermissions([]);
+        $this->assertSame([], app(Phase7FinancialRead::class)->visibleCheckIds((int) $this->company->id)->pluck('id')->all());
+
+        // Live membership and company suspension are immediately honored.
+        $reader->roles->sole()->syncPermissions(['money.check.view']);
+        $this->assertContains($incoming->id, app(Phase7FinancialRead::class)->visibleCheckIds((int) $this->company->id)->pluck('id')->all());
+        $this->assertNotContains($outgoing->id, app(Phase7FinancialRead::class)->visibleCheckIds((int) $this->company->id)->pluck('id')->all());
+
+        CompanyUser::where('company_id', $this->company->id)->where('user_id', $reader->id)->update(['status' => 'suspended']);
+        $this->assertSame([], app(Phase7FinancialRead::class)->visibleCheckIds((int) $this->company->id)->pluck('id')->all());
+
+        CompanyUser::where('company_id', $this->company->id)->where('user_id', $reader->id)->update(['status' => 'active']);
+        $this->company->update(['status' => 'suspended']);
+        $this->assertSame([], app(Phase7FinancialRead::class)->visibleCheckIds((int) $this->company->id)->pluck('id')->all());
+    }
+
+    public function test_batched_money_permissions_keep_tenant_actor_and_writer_authority(): void
+    {
+        $reader = $this->customActor(['money.check.view']);
+        $this->activateUser($reader);
+        $guard = app(MoneyActorGuard::class);
+        $permissions = ['money.check.view', 'money.check.outgoing.manage'];
+        $this->assertSame(['money.check.view' => true, 'money.check.outgoing.manage' => false], $guard->allowedPermissions((int) $this->company->id, $permissions));
+
+        $reader->givePermissionTo('purchasing.cost.view');
+        $this->assertTrue($guard->allowedPermissions((int) $this->company->id, ['purchasing.cost.view'])['purchasing.cost.view']);
+        $reader->revokePermissionTo('purchasing.cost.view');
+        $this->assertFalse($guard->allowedPermissions((int) $this->company->id, ['purchasing.cost.view'])['purchasing.cost.view']);
+
+        // A successful batch must not grant a later public writer call.
+        try {
+            $guard->authorize((int) $this->company->id, 'money.check.outgoing.manage');
+            $this->fail('A read batch must not authorize check issuance.');
+        } catch (AuthorizationException) {
+            $this->assertTrue(true);
+        }
+        app(CompanyContext::class)->clear();
+        $foreign = app(CreateCompanyAction::class)->execute(User::factory()->create(), ['name_ar' => 'Other money tenant', 'base_currency_code' => 'ILS', 'timezone' => 'UTC']);
+        $this->activateUser($reader);
+        $this->assertSame(['money.check.view' => false], $guard->allowedPermissions((int) $foreign->id, ['money.check.view']));
+
+        auth()->setUser(User::factory()->create());
+        $this->assertSame(['money.check.view' => false], $guard->allowedPermissions((int) $this->company->id, ['money.check.view']));
     }
 
     /** @param list<array<string,mixed>> $rows */

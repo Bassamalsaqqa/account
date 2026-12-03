@@ -592,7 +592,7 @@
             </x-slot:footer>
         </x-dialog-shell>
     @endif
-    <div class="sticky bottom-[calc(5rem+env(safe-area-inset-bottom))] z-20 flex flex-wrap items-center justify-end gap-2 rounded-control border border-border bg-surface p-3 shadow-sm md:hidden">
+    <div data-mobile-actions class="mobile-form-actions sticky z-20 flex flex-wrap items-center justify-end gap-2 rounded-control border border-border bg-surface p-3 shadow-sm md:hidden">
         <span wire:loading wire:target="save" role="status" class="text-xs text-primary">{{ __('refinement.working') }}</span>
         @if (! $isEditing)
             <button type="button" @click="run('save', [true], true)" :disabled="saving" wire:loading.attr="disabled" class="min-h-11 rounded-control border border-border bg-surface px-3 py-2 text-sm font-bold text-text-primary hover:bg-surface-soft disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-primary">

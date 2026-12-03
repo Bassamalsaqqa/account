@@ -123,10 +123,12 @@ PHP;
     $ephemeralKey = 'base64:'.base64_encode(random_bytes(32));
 
     // 7. Launch web server process via Symfony Process (Foreground Supervisor)
-    $serverScript = $root.'/vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php';
+    $serverScript = __DIR__.'/router.php';
+    $readinessToken = bin2hex(random_bytes(32));
 
     $serverEnv = [
         'APP_NAME' => 'SmallTraderAccounting',
+        'RELEASE_UI_READINESS_TOKEN' => $readinessToken,
         'APP_ENV' => 'local',
         'APP_KEY' => $ephemeralKey,
         'APP_DEBUG' => 'false',
@@ -160,20 +162,15 @@ PHP;
     $serverProcess->start();
 
     $serverPid = $serverProcess->getPid();
-    // Bug 1 fix: use basename(PHP_BINARY) instead of hardcoded 'php' for versioned binaries (php8.4 etc.)
-    if ($serverPid === null || ! ReleaseUiSession::verifyProcessIdentity($serverPid, [basename(PHP_BINARY), '-S', "127.0.0.1:{$port}"])) {
-        $serverProcess->stop(1);
-        $serverProcess = null; // Prevent double-stop in outer finally
-        throw new RuntimeException('Failed to verify started web server process identity.');
-    }
-
-    // Wait for port to be listening (up to 5 seconds)
+    // Give the child time to exec PHP before inspecting /proc, including when
+    // parent and child share a single CPU. Readiness alone never proves custody.
     $bound = false;
     for ($attempt = 0; $attempt < 10; $attempt++) {
+        if (! $serverProcess->isRunning()) {
+            break;
+        }
         usleep(500000);
-        $sock = @fsockopen('127.0.0.1', $port);
-        if (is_resource($sock)) {
-            fclose($sock);
+        if (ReleaseUiSession::hasReadinessProof($port, $readinessToken)) {
             $bound = true;
             break;
         }
@@ -183,6 +180,14 @@ PHP;
         $serverProcess->stop(1);
         $serverProcess = null; // Prevent double-stop in outer finally
         throw new RuntimeException("Server failed to bind on port {$port}.");
+    }
+
+    // Verify the exact owned process after readiness, before publishing state.
+    // Retain basename(PHP_BINARY) for versioned binaries such as php8.4.
+    if ($serverPid === null || ! ReleaseUiSession::verifyProcessIdentity($serverPid, [basename(PHP_BINARY), '-S', "127.0.0.1:{$port}"])) {
+        $serverProcess->stop(1);
+        $serverProcess = null;
+        throw new RuntimeException('Failed to verify started web server process identity.');
     }
 
     $ownerPid = posix_getpid();

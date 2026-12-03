@@ -304,6 +304,8 @@ final class ReturnsAndPaymentsDisclosureTest extends Phase5ETestCase
         $this->assertStringNotContainsString('sticky bottom-', $modalHtml);
         $this->assertSame(1, $modalXpath->query("//details[@id='sales-payment-{$modalId}-optional-details' and @data-auto-open='0' and not(@open)]")->length);
         $this->assertStringContainsString($invoice->invoice_number, $modalHtml);
+        $this->assertSame(1, $modalXpath->query('//section//p[@data-payment-party and not(ancestor::*[@hidden]) and not(ancestor::details)]')->length);
+        $this->assertStringContainsString($this->customer->displayName(), $modalXpath->query('//p[@data-payment-party]')->item(0)->textContent);
         $this->assertAccessibleEntryControls($modalHtml);
 
         // Blank customer error marks combobox with data-has-error and accessible alert link.
@@ -379,6 +381,8 @@ final class ReturnsAndPaymentsDisclosureTest extends Phase5ETestCase
         $this->assertStringNotContainsString('sticky bottom-', $modalHtml);
         $this->assertSame(1, $modalXpath->query("//details[@id='purchasing-payment-{$modalId}-optional-details' and @data-auto-open='0' and not(@open)]")->length);
         $this->assertStringContainsString($purchase->purchase_number, $modalHtml);
+        $this->assertSame(1, $modalXpath->query('//section//p[@data-payment-party and not(ancestor::*[@hidden]) and not(ancestor::details)]')->length);
+        $this->assertStringContainsString($this->vendor->displayName(), $modalXpath->query('//p[@data-payment-party]')->item(0)->textContent);
         $this->assertAccessibleEntryControls($modalHtml);
 
         // Blank vendor error marks combobox with data-has-error and accessible alert link.
@@ -456,11 +460,16 @@ final class ReturnsAndPaymentsDisclosureTest extends Phase5ETestCase
         // Receipt form without sales.invoice.view redacts source invoice link while still allowing receipt entry.
         $receiptCashier = $this->customActor(['money.receipt.create']);
         $this->activate($receiptCashier);
-        Livewire::actingAs($receiptCashier)
+        $cashierForm = Livewire::actingAs($receiptCashier)
             ->test(SalesPaymentForm::class, ['invoice_id' => $invoice->id])
             ->assertOk()
             ->assertSet('sourceInvoicePublicId', null)
             ->assertDontSee(route('invoices.show', $invoice->public_id));
+        $cashierForm->set('money_account_id', null);
+        $cashierXpath = $this->xpath($cashierForm->html(false));
+        $this->assertSame(1, $cashierXpath->query('//p[@data-payment-party and not(ancestor::*[@hidden])]')->length);
+        $this->assertStringContainsString($this->customer->displayName(), $cashierXpath->query('//p[@data-payment-party]')->item(0)->textContent);
+        $cashierForm->assertDontSee($invoice->invoice_number);
     }
 
     private function createPostedInvoice(): SalesInvoice
