@@ -130,6 +130,22 @@ final class ExpenseVendorSelectionTest extends Phase7TestCase
         $this->assertSame($before, $this->financialState());
     }
 
+    public function test_discard_attachment_acknowledges_reset_without_clearing_other_errors_or_posting(): void
+    {
+        Storage::fake('local');
+        $before = $this->financialState();
+        $form = $this->expenseForm()->set('attachment', UploadedFile::fake()->create('invalid.txt', 1, 'text/plain'))
+            ->set('amount', '')->call('save')->assertHasErrors(['attachment', 'amount']);
+        $form->call('discardAttachment')->assertReturned(true)->assertSet('attachment', null)
+            ->assertHasNoErrors(['attachment'])->assertHasErrors(['amount']);
+        $this->assertSame($before, $this->financialState());
+
+        DB::table('company_user')->where('company_id', $this->company->id)
+            ->where('user_id', $this->owner->id)->update(['status' => 'suspended']);
+        $form->call('discardAttachment')->assertForbidden();
+        $this->assertSame($before, $this->financialState());
+    }
+
     private function expenseForm(): Testable
     {
         return Livewire::test(ExpenseForm::class)

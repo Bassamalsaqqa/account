@@ -103,6 +103,15 @@ class ExpenseForm extends Component
         $this->resetValidation('attachment');
     }
 
+    public function discardAttachment(): bool
+    {
+        $this->authorizeMoney('money.expense.manage');
+        $this->attachment = null;
+        $this->resetValidation('attachment');
+
+        return true;
+    }
+
     public function updatedPaymentMethod(): void
     {
         if ($this->paymentMethod === 'check') {

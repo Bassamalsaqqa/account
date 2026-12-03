@@ -15,6 +15,7 @@
           x-on:livewire-upload-finish="uploading = false; uploadFailed = false"
           x-on:livewire-upload-error="uploading = false; uploadFailed = true; $refs.attachmentDetails.open = true"
           x-on:livewire-upload-cancel="uploading = false; uploadFailed = true; $refs.attachmentDetails.open = true"
+          x-on:submit.capture="if (uploading || uploadFailed || discardingUpload) { $event.preventDefault(); $event.stopImmediatePropagation(); }"
           wire:submit.prevent="save" novalidate class="rounded-card border border-border bg-surface p-4 sm:p-6 space-y-6">
         <x-form-attention />
         <!-- Classification -->
@@ -186,7 +187,7 @@
             <div class="space-y-4 pt-4">
                 <div>
                     <label for="expense-attachment" class="block text-sm font-semibold text-text-secondary mb-1">{{ __('expenses.attachment') }}</label>
-                    <input x-ref="expenseAttachment" aria-invalid="{{ $errors->has('attachment') ? 'true' : 'false' }}" aria-describedby="expense-attachment-hint{{ $errors->has('attachment') ? ' expense-attachment-error' : '' }}" id="expense-attachment" type="file" wire:model="attachment" accept=".pdf,.jpg,.jpeg,.png" class="w-full text-sm text-text-secondary file:mr-4 file:py-2 file:px-4 file:rounded-control file:border-0 file:text-sm file:font-semibold file:bg-primary-50 file:text-primary hover:file:bg-primary-100">
+                    <input x-bind:disabled="discardingUpload" x-ref="expenseAttachment" aria-invalid="{{ $errors->has('attachment') ? 'true' : 'false' }}" aria-describedby="expense-attachment-hint{{ $errors->has('attachment') ? ' expense-attachment-error' : '' }}" id="expense-attachment" type="file" wire:model="attachment" accept=".pdf,.jpg,.jpeg,.png" class="w-full text-sm text-text-secondary file:mr-4 file:py-2 file:px-4 file:rounded-control file:border-0 file:text-sm file:font-semibold file:bg-primary-50 file:text-primary hover:file:bg-primary-100">
                     <div x-cloak x-show="uploading" role="status" class="mt-2 text-sm text-text-secondary">
                         <span>{{ __('documents.uploading') }}</span>
                         <progress max="100" x-bind:value="uploadProgress" aria-label="{{ __('documents.uploading') }}" class="block w-full"></progress>
@@ -194,7 +195,7 @@
                     <div x-cloak x-show="uploadFailed" class="mt-2 space-y-2">
                         <p role="alert" class="text-sm text-danger">{{ __('expenses.upload_failed_choice') }}</p>
                         <button type="button" x-bind:disabled="discardingUpload"
-                                x-on:click="discardingUpload = true; try { await $wire.set('attachment', null); $refs.expenseAttachment.value = ''; uploadFailed = false; } finally { discardingUpload = false; }"
+                                x-on:click="discardingUpload = true; try { if (await $wire.discardAttachment() === true) { $refs.expenseAttachment.value = ''; uploadFailed = false; } } catch { uploadFailed = true; } finally { discardingUpload = false; }"
                                 class="min-h-11 inline-flex items-center rounded-control border border-border-control px-3 text-sm font-semibold text-text-secondary">
                             {{ __('expenses.continue_without_receipt') }}
                         </button>
