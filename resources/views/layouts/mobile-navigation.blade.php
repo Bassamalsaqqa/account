@@ -37,7 +37,7 @@
     <button type="button" @click="mobileMenuOpen = !mobileMenuOpen; $nextTick(() => $refs.navToggle?.focus())" :aria-expanded="mobileMenuOpen.toString()" aria-controls="app-sidebar"><x-icon name="menu" aria-hidden="true" /><span>{{ __('mobile_shell.menu') }}</span></button>
 
     <section x-cloak x-show="scanChoices" role="dialog" aria-modal="true" aria-labelledby="mobile-scan-destinations" x-trap.inert.noscroll.noreturn="scanChoices" @keydown.escape.stop.prevent="scanChoices = false; $nextTick(() => $refs.scanTrigger?.focus())" class="mobile-scan-choices" @click.self="scanChoices = false; $nextTick(() => $refs.scanTrigger?.focus())">
-        <div class="mobile-scan-choice-sheet" @click="if ($event.target.closest('a[href]')) scanChoices = false">
+        <div class="mobile-scan-choice-sheet" @click="if ($event.button === 0 && !$event.ctrlKey && !$event.metaKey && !$event.shiftKey && !$event.altKey && $event.target.closest('a[href]')) scanChoices = false">
             <div class="flex items-center justify-between gap-3"><h2 id="mobile-scan-destinations" class="text-lg font-bold">{{ __('mobile_shell.scan_choose') }}</h2><button x-ref="scanClose" type="button" @click="scanChoices = false; $nextTick(() => $refs.scanTrigger?.focus())" aria-label="{{ __('mobile_shell.close') }}" class="min-h-11 min-w-11"><x-icon name="close" /></button></div>
             <p class="text-sm text-text-secondary my-3">{{ __('mobile_shell.scan_help') }}</p>
             @can('sales.invoice.create')<a href="{{ route('invoices.create') }}">{{ __('mobile_shell.invoice') }}<x-icon name="receipt" /></a>@endcan
