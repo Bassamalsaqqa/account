@@ -6,7 +6,6 @@ namespace Tests\Feature\Phase7;
 
 use App\Actions\Expenses\PostExpenseAction;
 use App\Actions\Expenses\ReverseExpenseAction;
-use App\Exceptions\IdempotencyConflictException;
 use App\Livewire\Pages\Expenses\ExpenseDetail;
 use App\Livewire\Pages\Expenses\ExpenseForm;
 use App\Livewire\Pages\Expenses\ExpenseIndex;
@@ -164,13 +163,11 @@ final class Phase7Correction02Test extends Phase7TestCase
         $form = $this->form('check')->call('save')->assertHasNoErrors();
         $path = Expense::sole()->attachment_path;
         $before = $this->financialState();
-        $form->set('amount', '52.25');
-        try {
-            $form->instance()->save();
-            $this->fail('Changed intent must still conflict.');
-        } catch (IdempotencyConflictException $e) {
-            $this->assertStringContainsString('different business intent', $e->getMessage());
-        }
+        $form->set('amount', '52.25')
+            ->call('save')
+            ->assertHasErrors('payment')
+            ->assertSee(__('money.invalid_request'))
+            ->assertNoRedirect();
         $this->assertSame($before, $this->financialState());
         $this->assertSame([$path], Storage::disk('local')->allFiles('expenses/'.$this->company->id));
     }

@@ -6,6 +6,7 @@ namespace App\Livewire\Pages\Expenses;
 
 use App\Actions\Expenses\PostExpenseAction;
 use App\Actions\Money\IssueCheckAction;
+use App\Exceptions\IdempotencyConflictException;
 use App\Livewire\Pages\Money\Concerns\AuthorizesMoneyPages;
 use App\Models\Check;
 use App\Models\CompanyCurrency;
@@ -97,6 +98,20 @@ class ExpenseForm extends Component
         }
     }
 
+    public function updatedAttachment(): void
+    {
+        $this->resetValidation('attachment');
+    }
+
+    public function discardAttachment(): bool
+    {
+        $this->authorizeMoney('money.expense.manage');
+        $this->attachment = null;
+        $this->resetValidation('attachment');
+
+        return true;
+    }
+
     public function updatedPaymentMethod(): void
     {
         if ($this->paymentMethod === 'check') {
@@ -136,6 +151,19 @@ class ExpenseForm extends Component
             $this->authorizeMoney('money.check.outgoing.manage');
         }
 
+        $vendorRule = Rule::exists('vendors', 'id')->where('company_id', $this->pageCompanyId);
+        if ($this->vendorId !== null) {
+            $requests = $this->paymentMethod === 'check' ? Check::query() : Expense::query();
+            $recordedRequest = $requests->where('company_id', $this->pageCompanyId)
+                ->where('created_by', auth()->id())
+                ->where('idempotency_key', $this->requestKey)->exists();
+            // A new selection follows the create dropdown. Historical retries
+            // still reach the canonical payload comparison and original result.
+            if (! $recordedRequest) {
+                $vendorRule->where('status', 'active')->whereNull('deleted_at');
+            }
+        }
+
         $rules = [
             'categoryId' => ['required', 'integer', Rule::exists('expense_categories', 'id')->where('company_id', $this->pageCompanyId)],
             'classification' => 'required|in:operating,landed_cost',
@@ -145,6 +173,7 @@ class ExpenseForm extends Component
             'currencyCode' => 'required|string|size:3',
             'exchangeRate' => 'required|numeric|gt:0',
             'paymentMethod' => 'required|in:cash,bank,check',
+            'vendorId' => ['nullable', 'integer', $vendorRule],
             'payeeName' => 'nullable|string|max:255',
             'notes' => 'nullable|string|max:2000',
             'attachment' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:10240',
@@ -158,7 +187,7 @@ class ExpenseForm extends Component
             $rules['moneyAccountId'] = ['required', 'integer', Rule::exists('money_accounts', 'id')->where('company_id', $this->pageCompanyId)];
         }
 
-        $this->validate($rules);
+        $this->validate($rules, [], ['vendorId' => __('expenses.vendor')]);
         if ($this->classification === 'landed_cost') {
             $this->authorizeMoney('purchasing.cost.view');
             $this->authorizeMoney('purchasing.landed_cost.manage');
@@ -259,7 +288,7 @@ class ExpenseForm extends Component
 
             session()->flash('success', __('expenses.created_successfully'));
             $this->redirect(route('expenses.show', $expense->public_id), navigate: true);
-        } catch (\InvalidArgumentException|MathException|ModelNotFoundException $e) {
+        } catch (\InvalidArgumentException|MathException|ModelNotFoundException|IdempotencyConflictException $e) {
             $this->addError('payment', __('money.invalid_request'));
         } finally {
             // Delete only this attempt's upload, never a previously owned file.
