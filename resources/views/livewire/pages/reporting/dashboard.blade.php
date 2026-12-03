@@ -59,7 +59,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
             {{-- Activity Cards (Selected Period) --}}
             @foreach ($data['activity'] as $key => $metric)
-                <a href="{{ $metric['url'] }}"
+                <a href="{{ $metric['url'] }}" wire:navigate
                    class="home-total {{ $key === 'sales.summary' ? 'home-total-sales' : 'home-total-purchases' }} group focus:outline-hidden focus:ring-2 focus:ring-primary focus:ring-offset-2"
                    aria-label="{{ __('dashboard.'.($key === 'sales.summary' ? 'sales_total' : 'purchases_total')) }}: {{ $metric['display'] }} {{ $metric['currency'] }}">
                     <div class="flex items-center justify-between gap-2">
@@ -76,7 +76,7 @@
 
             {{-- Current Balances (As of today) --}}
             @foreach ($data['accounts'] as $account)
-                <a href="{{ $data['accounts_url'] }}" class="home-wallet home-wallet-{{ $account['type'] }} focus-visible:ring-2 focus-visible:ring-primary">
+                <a href="{{ $data['accounts_url'] }}" wire:navigate class="home-wallet home-wallet-{{ $account['type'] }} focus-visible:ring-2 focus-visible:ring-primary">
                     <div class="flex items-start justify-between gap-2">
                         <div class="space-y-1 min-w-0">
                             <span class="home-wallet-label truncate">{{ $account['name'] }}</span>
@@ -93,7 +93,7 @@
             @endforeach
 
             @if ($data['checks'] !== null)
-                <a href="{{ $data['checks']['url'] }}" class="home-wallet home-wallet-checks focus-visible:ring-2 focus-visible:ring-primary">
+                <a href="{{ $data['checks']['url'] }}" wire:navigate class="home-wallet home-wallet-checks focus-visible:ring-2 focus-visible:ring-primary">
                     <div class="flex items-start justify-between gap-2">
                         <div class="space-y-1 min-w-0">
                             <span class="home-wallet-label truncate">{{ __('dashboard.checks_held') }}</span>
@@ -116,7 +116,7 @@
 
         @if ($data['accounts_url'])
             <div class="flex justify-end pt-1">
-                <a href="{{ $data['accounts_url'] }}" class="app-button inline-flex items-center gap-1.5 px-3 py-1.5 rounded-control text-sm font-bold text-text-primary bg-surface hover:bg-surface-soft border border-border-control shadow-2xs transition">
+                <a href="{{ $data['accounts_url'] }}" wire:navigate class="app-button inline-flex items-center gap-1.5 px-3 py-1.5 rounded-control text-sm font-bold text-text-primary bg-surface hover:bg-surface-soft border border-border-control shadow-2xs transition">
                     <x-icon name="bank" class="size-4 text-text-secondary" aria-hidden="true" />
                     <span>{{ __('dashboard.all_accounts') }}</span>
                     <span class="rtl:rotate-180 text-text-muted">&rarr;</span>
@@ -129,37 +129,37 @@
     <section class="space-y-3 pt-2">
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
             @can('sales.invoice.view')
-            <a href="{{ route('invoices.index') }}" class="home-shortcut focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+            <a href="{{ route('invoices.index') }}" wire:navigate class="home-shortcut focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
                 <x-icon name="receipt" class="size-4.5" aria-hidden="true" />
                 <span>{{ __('app.nav_sales_invoices') }}</span>
             </a>
             @endcan
             @can('sales.quote.view')
-            <a href="{{ route('quotations.index') }}" class="home-shortcut focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+            <a href="{{ route('quotations.index') }}" wire:navigate class="home-shortcut focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
                 <x-icon name="quote" class="size-4.5" aria-hidden="true" />
                 <span>{{ __('app.nav_quotes') }}</span>
             </a>
             @endcan
             @can('purchasing.purchase.view')
-            <a href="{{ route('purchases.index') }}" class="home-shortcut focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+            <a href="{{ route('purchases.index') }}" wire:navigate class="home-shortcut focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
                 <x-icon name="cart" class="size-4.5" aria-hidden="true" />
                 <span>{{ __('app.nav_purchase_invoices') }}</span>
             </a>
             @endcan
             @can('money.expense.view')
-            <a href="{{ route('expenses.index') }}" class="home-shortcut focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+            <a href="{{ route('expenses.index') }}" wire:navigate class="home-shortcut focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
                 <x-icon name="money" class="size-4.5" aria-hidden="true" />
                 <span>{{ __('app.nav_expenses') }}</span>
             </a>
             @endcan
             @canany(['inventory.stock.view', 'inventory.product.manage'])
-            <a href="{{ route('inventory.expiry') }}" class="home-shortcut focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+            <a href="{{ route('inventory.expiry') }}" wire:navigate class="home-shortcut focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
                 <x-icon name="expiry" class="size-4.5" aria-hidden="true" />
                 <span>{{ __('app.nav_expiry_center') }}</span>
             </a>
             @endcanany
             @if(app(\App\Application\Reporting\Presentation\ReportRegistry::class)->hasVisible(app(\App\Support\Tenancy\CompanyContext::class)->company()))
-            <a href="{{ route('reports.index') }}" class="home-shortcut focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+            <a href="{{ route('reports.index') }}" wire:navigate class="home-shortcut focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
                 <x-icon name="chart" class="size-4.5" aria-hidden="true" />
                 <span>{{ __('reports.title') }}</span>
             </a>

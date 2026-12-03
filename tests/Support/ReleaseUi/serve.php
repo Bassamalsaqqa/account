@@ -123,10 +123,12 @@ PHP;
     $ephemeralKey = 'base64:'.base64_encode(random_bytes(32));
 
     // 7. Launch web server process via Symfony Process (Foreground Supervisor)
-    $serverScript = $root.'/vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php';
+    $serverScript = __DIR__.'/router.php';
+    $readinessToken = bin2hex(random_bytes(32));
 
     $serverEnv = [
         'APP_NAME' => 'SmallTraderAccounting',
+        'RELEASE_UI_READINESS_TOKEN' => $readinessToken,
         'APP_ENV' => 'local',
         'APP_KEY' => $ephemeralKey,
         'APP_DEBUG' => 'false',
@@ -168,9 +170,7 @@ PHP;
             break;
         }
         usleep(500000);
-        $sock = @fsockopen('127.0.0.1', $port);
-        if (is_resource($sock)) {
-            fclose($sock);
+        if (ReleaseUiSession::hasReadinessProof($port, $readinessToken)) {
             $bound = true;
             break;
         }
