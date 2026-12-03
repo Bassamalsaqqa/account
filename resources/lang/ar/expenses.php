@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'upload_failed_choice' => 'لم يتم إرفاق الإيصال. اختر ملفاً بديلاً أو تابع دون إيصال.',
+    'continue_without_receipt' => 'المتابعة دون إيصال',
     'title' => 'المصروفات',
     'expense' => 'مصروف',
     'expenses' => 'المصروفات',
