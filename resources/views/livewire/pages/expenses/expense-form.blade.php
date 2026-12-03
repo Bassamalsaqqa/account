@@ -1,4 +1,4 @@
-<div class="max-w-4xl mx-auto space-y-6">
+<div class="max-w-4xl mx-auto space-y-6" data-entry-form>
     <div class="flex items-center justify-between">
         <div>
             <h1 class="text-2xl font-bold">{{ __('expenses.create_expense') }}</h1>
@@ -9,18 +9,8 @@
         </a>
     </div>
 
-    @if($errors->any())
-        <div role="alert" class="rounded-control border border-danger/20 bg-danger-bg p-4 text-sm text-danger space-y-1">
-            <p class="font-semibold">{{ __('money.invalid_request') }}</p>
-            <ul class="list-disc list-inside">
-                @foreach($errors->all() as $err)
-                    <li>{{ $err }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
-
-    <form wire:submit.prevent="save" class="rounded-card border border-border bg-surface p-4 sm:p-6 space-y-6">
+    <form wire:submit.prevent="save" novalidate class="rounded-card border border-border bg-surface p-4 sm:p-6 space-y-6">
+        <x-form-attention />
         <!-- Classification -->
         <div class="border-b border-border pb-6">
             <p id="expense-classification-label" class="block text-sm font-bold text-text-primary mb-2">{{ __('expenses.classification') }}</p>
@@ -153,37 +143,57 @@
             @endif
         </div>
 
-        <!-- Optional Payee & Vendor -->
-        <div class="border-t border-border pt-6 grid gap-4 sm:grid-cols-2">
-            <div>
-                <label for="expense-vendor" class="block text-sm font-semibold text-text-secondary mb-1">{{ __('expenses.vendor') }}</label>
-                <select id="expense-vendor" wire:model="vendorId" class="w-full min-h-11 lg:min-h-9.5 rounded-control border border-border-control bg-canvas px-3 text-base lg:text-sm focus:border-primary focus:ring-primary">
-                    <option value="">{{ __('expenses.select_vendor') }}</option>
-                    @foreach($vendors as $ven)
-                        <option value="{{ $ven->id }}">{{ $ven->displayName() }}</option>
-                    @endforeach
-                </select>
+        @php
+            $optionalDetailsOpen = $errors->hasAny(['vendorId', 'payeeName', 'attachment', 'notes'])
+                || $vendorId !== null
+                || trim($payeeName) !== ''
+                || $attachment !== null
+                || trim($notes) !== '';
+        @endphp
+        <details id="expense-optional-details" class="entry-options"
+                 data-entry-disclosure data-auto-open="{{ $optionalDetailsOpen ? '1' : '0' }}"
+                 @if ($optionalDetailsOpen) open @endif>
+            <summary>{{ __('workflow.more_options') }}</summary>
+            <div class="grid gap-4 pt-3 sm:grid-cols-2">
+                <div>
+                    <label for="expense-vendor" class="block text-sm font-semibold text-text-secondary mb-1">{{ __('expenses.vendor') }}</label>
+                    <x-select-input id="expense-vendor" wire:model="vendorId" class="w-full"
+                        :aria-invalid="$errors->has('vendorId') ? 'true' : 'false'"
+                        :aria-describedby="$errors->has('vendorId') ? 'expense-vendor-error' : null">
+                        <option value="">{{ __('expenses.select_vendor') }}</option>
+                        @foreach($vendors as $ven)
+                            <option value="{{ $ven->id }}">{{ $ven->displayName() }}</option>
+                        @endforeach
+                    </x-select-input>
+                    @error('vendorId') <span role="alert" id="expense-vendor-error" class="text-xs text-danger">{{ $message }}</span> @enderror
+                </div>
+                <div>
+                    <label for="expense-payee-name" class="block text-sm font-semibold text-text-secondary mb-1">{{ __('expenses.payee_name') }}</label>
+                    <x-text-input id="expense-payee-name" type="text" wire:model="payeeName"
+                        placeholder="{{ __('expenses.payee_name') }}" class="w-full text-base lg:text-sm"
+                        :aria-invalid="$errors->has('payeeName') ? 'true' : 'false'"
+                        :aria-describedby="$errors->has('payeeName') ? 'expense-payee-name-error' : null" />
+                    @error('payeeName') <span role="alert" id="expense-payee-name-error" class="text-xs text-danger">{{ $message }}</span> @enderror
+                </div>
             </div>
-            <div>
-                <label for="expense-payee-name" class="block text-sm font-semibold text-text-secondary mb-1">{{ __('expenses.payee_name') }}</label>
-                <input id="expense-payee-name" type="text" wire:model="payeeName" placeholder="{{ __('expenses.payee_name') }}" class="w-full min-h-11 lg:min-h-9.5 rounded-control border border-border-control bg-canvas px-3 text-base lg:text-sm focus:border-primary focus:ring-primary">
-            </div>
-        </div>
 
-        <!-- Attachment & Notes -->
-        <div class="border-t border-border pt-6 space-y-4">
-            <div>
-                <label for="expense-attachment" class="block text-sm font-semibold text-text-secondary mb-1">{{ __('expenses.attachment') }}</label>
-                <input aria-invalid="{{ $errors->has('attachment') ? 'true' : 'false' }}" aria-describedby="expense-attachment-hint{{ $errors->has('attachment') ? ' expense-attachment-error' : '' }}" id="expense-attachment" type="file" wire:model="attachment" accept=".pdf,.jpg,.jpeg,.png" class="w-full text-sm text-text-secondary file:mr-4 file:py-2 file:px-4 file:rounded-control file:border-0 file:text-sm file:font-semibold file:bg-primary-50 file:text-primary hover:file:bg-primary-100">
-                <span id="expense-attachment-hint" class="block text-xs text-text-muted mt-1">{{ __('expenses.attachment_hint') }}</span>
-                @error('attachment') <span role="alert" id="expense-attachment-error" class="text-xs text-danger">{{ $message }}</span> @enderror
-            </div>
+            <div class="space-y-4 pt-4">
+                <div>
+                    <label for="expense-attachment" class="block text-sm font-semibold text-text-secondary mb-1">{{ __('expenses.attachment') }}</label>
+                    <input aria-invalid="{{ $errors->has('attachment') ? 'true' : 'false' }}" aria-describedby="expense-attachment-hint{{ $errors->has('attachment') ? ' expense-attachment-error' : '' }}" id="expense-attachment" type="file" wire:model="attachment" accept=".pdf,.jpg,.jpeg,.png" class="w-full text-sm text-text-secondary file:mr-4 file:py-2 file:px-4 file:rounded-control file:border-0 file:text-sm file:font-semibold file:bg-primary-50 file:text-primary hover:file:bg-primary-100">
+                    <span id="expense-attachment-hint" class="block text-xs text-text-muted mt-1">{{ __('expenses.attachment_hint') }}</span>
+                    @error('attachment') <span role="alert" id="expense-attachment-error" class="text-xs text-danger">{{ $message }}</span> @enderror
+                </div>
 
-            <div>
-                <label for="expense-notes" class="block text-sm font-semibold text-text-secondary mb-1">{{ __('expenses.notes') }}</label>
-                <textarea id="expense-notes" wire:model="notes" rows="3" class="w-full rounded-control border border-border-control bg-canvas px-3 py-2.5 text-base lg:text-sm focus:border-primary focus:ring-primary"></textarea>
+                <div>
+                    <label for="expense-notes" class="block text-sm font-semibold text-text-secondary mb-1">{{ __('expenses.notes') }}</label>
+                    <x-textarea-input id="expense-notes" wire:model="notes" rows="3" class="w-full"
+                        :aria-invalid="$errors->has('notes') ? 'true' : 'false'"
+                        :aria-describedby="$errors->has('notes') ? 'expense-notes-error' : null" />
+                    @error('notes') <span role="alert" id="expense-notes-error" class="text-xs text-danger">{{ $message }}</span> @enderror
+                </div>
             </div>
-        </div>
+        </details>
 
         <div class="flex flex-wrap justify-end gap-3 pt-4 border-t border-border">
             <a href="{{ route('expenses.index') }}" class="min-h-11 lg:min-h-9.5 inline-flex justify-center items-center rounded-control border border-border-control bg-surface px-4 text-sm font-semibold text-text-secondary hover:bg-surface-soft">
