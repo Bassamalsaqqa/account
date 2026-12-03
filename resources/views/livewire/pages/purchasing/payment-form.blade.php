@@ -194,8 +194,8 @@
             @endif
         </div>
 
-        @if ($sourceAllocation !== null)
-            <x-payment-source-summary :allocation="$sourceAllocation" :number="$sourcePurchaseNumber" :currency="$sourceAllocation['document_currency_code']" :unallocated="$unallocatedAmount" :payment-currency="$currency_code" />
+        @if ($sourceAllocation !== null || $sourcePurchaseId !== null)
+            <x-payment-source-summary :allocation="$sourceAllocation" :number="$sourcePurchaseNumber" :currency="$sourceAllocation['document_currency_code'] ?? $currency_code" :unallocated="$unallocatedAmount" :payment-currency="$currency_code" :party-label="__('purchasing.vendor')" :party-name="$vendorLabel" />
         @endif
         @if (! $simplePayment)
         <!-- Purchase Allocations Section -->

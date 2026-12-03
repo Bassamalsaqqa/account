@@ -193,8 +193,8 @@
             @endif
         </div>
 
-        @if ($sourceAllocation !== null)
-            <x-payment-source-summary :allocation="$sourceAllocation" :number="$sourceInvoiceNumber" :currency="$sourceAllocation['document_currency_code']" :unallocated="$unallocatedAmount" :payment-currency="$currency_code" />
+        @if ($sourceAllocation !== null || $sourceInvoiceId !== null)
+            <x-payment-source-summary :allocation="$sourceAllocation" :number="$sourceInvoiceNumber" :currency="$sourceAllocation['document_currency_code'] ?? $currency_code" :unallocated="$unallocatedAmount" :payment-currency="$currency_code" :party-label="__('sales.customer')" :party-name="$customerLabel" />
         @endif
         @if (! $simplePayment)
         <!-- Invoice Allocations Section -->
