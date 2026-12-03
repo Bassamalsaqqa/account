@@ -7,6 +7,7 @@ namespace App\Support\Mobile\Receipt;
 use App\Actions\Sales\ExecuteImmediateOnlineCashSaleAction;
 use App\Models\Company;
 use App\Models\MobileDevice;
+use App\Models\MobileEventReceipt;
 use App\Models\User;
 use App\Support\Mobile\Receipt\Exceptions\FinancialExecutionDeniedException;
 use App\Support\Mobile\Receipt\Exceptions\SecurityException;
@@ -41,36 +42,14 @@ final class NativeOnlineCashFinancialExecutionAdapter implements FinancialExecut
         string $operation,
         ?array $payload = null
     ): void {
-        // 1. Production feature gate enforcement: default OFF cash slice + merchant / V2 activation
-        if (! (bool) config('mobile.enabled', false)
-            || ! (bool) config('mobile.v2_enabled', false)
-            || ! (bool) config('mobile.v2_cash_slice_enabled', false)
-            || ! (bool) config('mobile.merchant_api_enabled', false)) {
-            throw new FinancialExecutionDeniedException(
-                'Financial authority is unresolved on Mobile V2. Mobile online cash sale execution is disabled.'
-            );
-        }
-
-        // 2. Bounded operation validation
+        // Bounded operation validation
         if (! in_array($operation, ['execute', 'replay', 'lookup'], true)) {
             throw new AuthorizationException("Unsupported operation [{$operation}].");
         }
 
-        // 3. Strict tenant membership verification
-        if (! $actor->belongsToCompany($company->id)) {
-            throw new AuthorizationException("Actor does not belong to company [{$company->id}].");
-        }
+        $this->authorizeIdentity($company, $actor, $device);
 
-        if ($company->status !== 'active') {
-            throw new AuthorizationException('Target company is inactive.');
-        }
-
-        // 4. Strict device ownership and revocation check
-        if ((int) $device->user_id !== (int) $actor->id || $device->isRevoked()) {
-            throw new AuthorizationException('Device has been revoked or does not match authenticated actor.');
-        }
-
-        // 5. Fresh role definition & permission verification
+        // Fresh role definition & permission verification
         setPermissionsTeamId($company->id);
         app(PermissionRegistrar::class)->setPermissionsTeamId($company->id);
         app(PermissionRegistrar::class)->forgetCachedPermissions();
@@ -106,6 +85,57 @@ final class NativeOnlineCashFinancialExecutionAdapter implements FinancialExecut
                     throw new AuthorizationException("Actor missing required permission [{$perm}] for {$operation}.");
                 }
             }
+        }
+    }
+
+    /**
+     * Own online-event status recovery only. The manager revalidates the token and
+     * locks active membership/identity before calling this receipt-specific gate.
+     * A missing event conveys no posting authority and yields only unknown status.
+     */
+    public function authorizeOwnOnlineEventLookup(
+        Company $company,
+        User $actor,
+        MobileDevice $device,
+        ?MobileEventReceipt $receipt
+    ): void {
+        $this->authorizeIdentity($company, $actor, $device);
+
+        if ($receipt !== null && (
+            (int) $receipt->company_id !== (int) $company->id
+            || (int) $receipt->actor_id !== (int) $actor->id
+            || $receipt->device_id !== $device->device_id
+            || $receipt->event_version !== 2
+            || $receipt->representation !== 'v2_online_sale_intent'
+        )) {
+            throw new AuthorizationException('Event does not match own online sale scope.');
+        }
+    }
+
+    private function authorizeIdentity(Company $company, User $actor, MobileDevice $device): void
+    {
+        // Production feature gate enforcement: default OFF cash slice + merchant / V2 activation
+        if (! (bool) config('mobile.enabled', false)
+            || ! (bool) config('mobile.v2_enabled', false)
+            || ! (bool) config('mobile.v2_cash_slice_enabled', false)
+            || ! (bool) config('mobile.merchant_api_enabled', false)) {
+            throw new FinancialExecutionDeniedException(
+                'Financial authority is unresolved on Mobile V2. Mobile online cash sale execution is disabled.'
+            );
+        }
+
+        // Strict tenant membership verification
+        if (! $actor->belongsToCompany($company->id)) {
+            throw new AuthorizationException("Actor does not belong to company [{$company->id}].");
+        }
+
+        if ($company->status !== 'active') {
+            throw new AuthorizationException('Target company is inactive.');
+        }
+
+        // Strict device ownership and revocation check
+        if ((int) $device->user_id !== (int) $actor->id || $device->isRevoked()) {
+            throw new AuthorizationException('Device has been revoked or does not match authenticated actor.');
         }
     }
 
