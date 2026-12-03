@@ -1,6 +1,6 @@
 @php
     // Keep document-form exits as full loads: pending operation queues retain their recovery boundary.
-    $softNavigationFromReadPage = request()->routeIs('dashboard', '*.index', 'reports.*', 'settings.*');
+    $softNavigationFromReadPage = request()->routeIs('dashboard', 'reports.index');
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}">

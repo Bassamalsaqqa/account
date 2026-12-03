@@ -1,5 +1,5 @@
 @php
-    $softNavigationFromReadPage = request()->routeIs('dashboard', '*.index', 'reports.*', 'settings.*');
+    $softNavigationFromReadPage = request()->routeIs('dashboard', 'reports.index');
     $mobileActor = auth()->user();
     $mobileSales = $mobileActor->can('sales.invoice.view');
     $mobileMoney = $mobileActor->hasAnyPermission(['money.cash.view', 'money.bank.view', 'money.check.view', 'money.transfer.view']);
