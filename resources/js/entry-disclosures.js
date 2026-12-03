@@ -1,8 +1,11 @@
 // Keep native disclosure state while Livewire replaces server-rendered attributes.
-// Server errors/populated fields can open a disclosure; ordinary commits retain a user's open state.
+// Newly populated sections and errors can open it; ordinary commits retain user intent.
 export function preserveEntryDisclosure({ el, toEl }) {
     if (el?.tagName !== 'DETAILS' || !el.hasAttribute('data-entry-disclosure') || !toEl) return;
-    if (el.open || toEl.getAttribute('data-auto-open') === '1') {
+    const hasErrors = Boolean(toEl.querySelector?.('[aria-invalid="true"], [role="alert"]'));
+    const newlyPopulated = toEl.getAttribute('data-auto-open') === '1'
+        && el.getAttribute('data-auto-open') !== '1';
+    if (el.open || hasErrors || newlyPopulated) {
         toEl.setAttribute('open', '');
     } else {
         toEl.removeAttribute('open');
