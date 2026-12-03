@@ -332,7 +332,7 @@
 
         <!-- Buttons -->
         <p wire:loading role="status" class="text-sm font-semibold text-primary">{{ __('refinement.working') }}</p>
-            <div class="{{ $isModal ? 'flex flex-wrap items-center justify-end gap-3 pt-3 border-t border-border bg-surface' : 'sticky bottom-[calc(5rem+env(safe-area-inset-bottom))] z-20 flex flex-wrap items-center justify-end gap-3 border-t border-border bg-surface p-3 shadow-sm md:static md:shadow-none' }}">
+            <div @if(! $isModal) data-mobile-actions @endif class="{{ $isModal ? 'flex flex-wrap items-center justify-end gap-3 pt-3 border-t border-border bg-surface' : 'mobile-form-actions sticky z-20 flex flex-wrap items-center justify-end gap-3 border-t border-border bg-surface p-3 shadow-sm md:static md:shadow-none' }}">
             @if ($isModal)
                 <button type="button" @click="$dispatch('dialog-close')" class="min-h-11 lg:min-h-9.5 rounded-control border border-border-control px-4 text-sm font-semibold text-text-secondary hover:bg-surface-soft transition-colors cursor-pointer">{{ __('workflow.close') }}</button>
             @else

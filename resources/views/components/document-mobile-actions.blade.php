@@ -1,5 +1,5 @@
 @props(['total', 'currency', 'currencyScale' => 2, 'valid' => true, 'canConfirm' => false, 'confirmLabel' => null])
-<div class="mobile-document-actions md:hidden fixed inset-x-0 z-30 border-t border-border-control bg-surface-soft px-3 py-2 shadow-lg" style="bottom: var(--mobile-nav-height, calc(4.5rem + env(safe-area-inset-bottom)));">
+<div data-mobile-actions class="mobile-document-actions md:hidden fixed inset-x-0 z-30 border-t border-border-control bg-surface-soft px-3 py-2 shadow-lg">
     <div class="mx-auto flex max-w-lg flex-wrap items-center justify-between gap-2">
         <div class="min-w-16 flex-1">
             <span class="block text-xs text-text-secondary">{{ __('mobile.grand_total') }}</span>

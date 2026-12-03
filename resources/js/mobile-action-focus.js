@@ -1,0 +1,98 @@
+// Presentation only: measure the actual wrapped controls, never transaction data.
+// All coordinates are layout-viewport CSS pixels, including visualViewport offsets.
+export function focusScrollDelta(field, top, bottom, gap = 8) {
+    if (bottom - top < field.height + gap * 2) return 0;
+    if (field.bottom > bottom - gap) return field.bottom - bottom + gap;
+    if (field.top < top + gap) return field.top - top - gap;
+    return 0;
+}
+
+export function mobileActionFocus(browser = window, page = document) {
+    const root = page.documentElement;
+    let frame = null;
+    let stopped = false;
+    const observed = new Set();
+    const schedule = () => {
+        if (!stopped && frame === null) frame = browser.requestAnimationFrame(update);
+    };
+    const observer = browser.ResizeObserver ? new browser.ResizeObserver(schedule) : null;
+    const main = page.querySelector('#app-main');
+    if (main) observer?.observe(main);
+    const mutations = browser.MutationObserver ? new browser.MutationObserver(schedule) : null;
+    if (main) mutations?.observe(main, {childList: true, subtree: true});
+
+    function update() {
+        frame = null;
+        const mobile = browser.innerWidth < 1024;
+        const viewport = browser.visualViewport;
+        const viewportTop = viewport?.offsetTop ?? 0;
+        const viewportBottom = viewportTop + (viewport?.height ?? browser.innerHeight);
+        const inset = mobile ? Math.max(0, browser.innerHeight - viewportBottom) : 0;
+        root.style.setProperty('--mobile-viewport-inset', `${inset}px`);
+        // Undo a previous cramped-viewport fallback before measuring real bar sizes.
+        root.classList.remove('mobile-actions-inline');
+        const bars = [...page.querySelectorAll('[data-mobile-actions]')];
+        for (const bar of observed) {
+            if (!bars.includes(bar)) { observer?.unobserve(bar); observed.delete(bar); }
+        }
+        for (const bar of bars) {
+            if (!observed.has(bar)) { observer?.observe(bar); observed.add(bar); }
+        }
+        const floating = element => {
+            const style = browser.getComputedStyle(element);
+            return element.getClientRects().length && ['sticky', 'fixed'].includes(style.position);
+        };
+        const activeBars = mobile ? bars.filter(floating) : [];
+        const nav = page.querySelector('.mobile-bottom-nav');
+        const navRect = mobile && nav?.getClientRects().length ? nav.getBoundingClientRect() : null;
+        const navHeight = navRect?.height ?? 0;
+        const barHeight = Math.max(0, ...activeBars.map(bar => bar.getBoundingClientRect().height));
+        const header = page.querySelector('.app-topbar');
+        const top = Math.max(viewportTop, header?.getBoundingClientRect().bottom ?? 0);
+        const cramped = mobile && viewportBottom - top - navHeight - barHeight < 60;
+        root.classList.toggle('mobile-actions-inline', cramped);
+        const clearance = mobile ? inset + navHeight + (cramped ? 0 : barHeight) : 0;
+        root.style.setProperty('--mobile-action-clearance', `${clearance}px`);
+
+        const field = page.activeElement;
+        // Dialogs and top-layer pickers have their own bounded scrolling/focus rules.
+        if (!mobile || !field?.matches('input, select, textarea, [contenteditable="true"]') ||
+            !main?.contains(field) || field.closest('dialog, [role="dialog"], [popover]') ||
+            !field.getClientRects().length) return;
+        const rect = field.getBoundingClientRect();
+        let bottom = Math.min(viewportBottom, navRect?.top ?? viewportBottom);
+        if (!cramped) for (const bar of activeBars) {
+            const bounds = bar.getBoundingClientRect();
+            if (!bar.contains(field) && bounds.right > rect.left && bounds.left < rect.right &&
+                bounds.bottom > top && bounds.top < bottom) bottom = bounds.top;
+        }
+        const delta = focusScrollDelta(rect, top, bottom);
+        // Instant correction also respects reduced motion and cannot race smooth scroll.
+        if (delta) browser.scrollBy({top: delta, left: 0, behavior: 'instant'});
+    }
+
+    // A native focus scroll or keyboard pan can finish after focusin.
+    page.addEventListener('focusin', schedule);
+    page.addEventListener('livewire:navigated', schedule);
+    browser.addEventListener('resize', schedule);
+    browser.visualViewport?.addEventListener('resize', schedule);
+    browser.visualViewport?.addEventListener('scroll', schedule);
+    schedule();
+    return {
+        schedule,
+        destroy() {
+            stopped = true;
+            if (frame !== null) browser.cancelAnimationFrame(frame);
+            observer?.disconnect();
+            mutations?.disconnect();
+            page.removeEventListener('focusin', schedule);
+            page.removeEventListener('livewire:navigated', schedule);
+            browser.removeEventListener('resize', schedule);
+            browser.visualViewport?.removeEventListener('resize', schedule);
+            browser.visualViewport?.removeEventListener('scroll', schedule);
+            root.classList.remove('mobile-actions-inline');
+            root.style.removeProperty('--mobile-viewport-inset');
+            root.style.removeProperty('--mobile-action-clearance');
+        },
+    };
+}
