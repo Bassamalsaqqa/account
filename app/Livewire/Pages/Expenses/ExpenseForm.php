@@ -6,6 +6,7 @@ namespace App\Livewire\Pages\Expenses;
 
 use App\Actions\Expenses\PostExpenseAction;
 use App\Actions\Money\IssueCheckAction;
+use App\Exceptions\IdempotencyConflictException;
 use App\Livewire\Pages\Money\Concerns\AuthorizesMoneyPages;
 use App\Models\Check;
 use App\Models\CompanyCurrency;
@@ -95,6 +96,11 @@ class ExpenseForm extends Component
         if ($firstCash !== null) {
             $this->moneyAccountId = $firstCash->id;
         }
+    }
+
+    public function updatedAttachment(): void
+    {
+        $this->resetValidation('attachment');
     }
 
     public function updatedPaymentMethod(): void
@@ -273,7 +279,7 @@ class ExpenseForm extends Component
 
             session()->flash('success', __('expenses.created_successfully'));
             $this->redirect(route('expenses.show', $expense->public_id), navigate: true);
-        } catch (\InvalidArgumentException|MathException|ModelNotFoundException $e) {
+        } catch (\InvalidArgumentException|MathException|ModelNotFoundException|IdempotencyConflictException $e) {
             $this->addError('payment', __('money.invalid_request'));
         } finally {
             // Delete only this attempt's upload, never a previously owned file.

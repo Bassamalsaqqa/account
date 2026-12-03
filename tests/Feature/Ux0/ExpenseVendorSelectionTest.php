@@ -14,7 +14,9 @@ use App\Services\Purchasing\VendorCatalogService;
 use App\Support\Tenancy\CompanyContext;
 use DOMDocument;
 use DOMXPath;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -96,6 +98,36 @@ final class ExpenseVendorSelectionTest extends Phase7TestCase
         $form->call('save')->assertHasNoErrors();
         $this->assertSame($before, $this->financialState());
         $this->assertSame($original, $expense->fresh()->getRawOriginal());
+    }
+
+    #[DataProvider('replayMethods')]
+    public function test_changed_recorded_request_after_vendor_archival_is_recoverable(string $locale, string $method): void
+    {
+        $this->useLocale($locale);
+        $form = $this->expenseForm()->set('vendorId', $this->vendor->id);
+        if ($method === 'check') {
+            $form->set('currencyCode', 'USD')->set('exchangeRate', '3.5000000000')
+                ->set('paymentMethod', 'check')->set('drawnMoneyAccountId', $this->usdBankAccount->id)
+                ->set('checkNumber', 'CHANGED-REPLAY')->set('dueDate', '2026-10-30');
+        }
+        $form->call('save')->assertHasNoErrors();
+        $before = $this->financialState();
+        $this->vendor->delete();
+        $form->set('amount', '76.50')->call('save')->assertHasErrors(['payment'])->assertHasNoErrors(['vendorId']);
+        $this->assertSame($before, $this->financialState());
+        $form->set('amount', '75.50')->call('save')->assertHasNoErrors();
+        $this->assertSame($before, $this->financialState());
+    }
+
+    public function test_replacement_upload_clears_only_its_stale_error_without_posting(): void
+    {
+        Storage::fake('local');
+        $before = $this->financialState();
+        $form = $this->expenseForm()->set('attachment', UploadedFile::fake()->create('invalid.txt', 1, 'text/plain'))
+            ->set('amount', '')->call('save')->assertHasErrors(['attachment', 'amount']);
+        $form->set('attachment', UploadedFile::fake()->create('receipt.png', 1, 'image/png'))
+            ->assertHasNoErrors(['attachment'])->assertHasErrors(['amount']);
+        $this->assertSame($before, $this->financialState());
     }
 
     private function expenseForm(): Testable

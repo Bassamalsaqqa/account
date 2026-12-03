@@ -9,7 +9,13 @@
         </a>
     </div>
 
-    <form wire:submit.prevent="save" novalidate class="rounded-card border border-border bg-surface p-4 sm:p-6 space-y-6">
+    <form x-data="{ uploading: false, uploadProgress: 0 }"
+          x-on:livewire-upload-start="uploading = true; uploadProgress = 0"
+          x-on:livewire-upload-progress="uploadProgress = $event.detail.progress"
+          x-on:livewire-upload-finish="uploading = false"
+          x-on:livewire-upload-error="uploading = false"
+          x-on:livewire-upload-cancel="uploading = false"
+          wire:submit.prevent="save" novalidate class="rounded-card border border-border bg-surface p-4 sm:p-6 space-y-6">
         <x-form-attention />
         <!-- Classification -->
         <div class="border-b border-border pb-6">
@@ -181,6 +187,10 @@
                 <div>
                     <label for="expense-attachment" class="block text-sm font-semibold text-text-secondary mb-1">{{ __('expenses.attachment') }}</label>
                     <input aria-invalid="{{ $errors->has('attachment') ? 'true' : 'false' }}" aria-describedby="expense-attachment-hint{{ $errors->has('attachment') ? ' expense-attachment-error' : '' }}" id="expense-attachment" type="file" wire:model="attachment" accept=".pdf,.jpg,.jpeg,.png" class="w-full text-sm text-text-secondary file:mr-4 file:py-2 file:px-4 file:rounded-control file:border-0 file:text-sm file:font-semibold file:bg-primary-50 file:text-primary hover:file:bg-primary-100">
+                    <div x-cloak x-show="uploading" role="status" class="mt-2 text-sm text-text-secondary">
+                        <span>{{ __('documents.uploading') }}</span>
+                        <progress max="100" x-bind:value="uploadProgress" aria-label="{{ __('documents.uploading') }}" class="block w-full"></progress>
+                    </div>
                     <span id="expense-attachment-hint" class="block text-xs text-text-muted mt-1">{{ __('expenses.attachment_hint') }}</span>
                     @error('attachment') <span role="alert" id="expense-attachment-error" class="text-xs text-danger">{{ $message }}</span> @enderror
                 </div>
@@ -199,7 +209,7 @@
             <a href="{{ route('expenses.index') }}" class="min-h-11 lg:min-h-9.5 inline-flex justify-center items-center rounded-control border border-border-control bg-surface px-4 text-sm font-semibold text-text-secondary hover:bg-surface-soft">
                 {{ __('expenses.cancel') }}
             </a>
-            <button type="submit" wire:loading.attr="disabled" class="min-h-11 lg:min-h-9.5 inline-flex justify-center items-center rounded-control bg-primary px-6 text-sm font-semibold text-white hover:bg-primary-hover focus:ring-2 focus:ring-primary focus:ring-offset-2 cursor-pointer">
+            <button type="submit" x-bind:disabled="uploading" wire:loading.attr="disabled" class="min-h-11 lg:min-h-9.5 inline-flex justify-center items-center rounded-control bg-primary px-6 text-sm font-semibold text-white hover:bg-primary-hover focus:ring-2 focus:ring-primary focus:ring-offset-2 cursor-pointer">
                 {{ __('expenses.save') }}
             </button>
         </div>
