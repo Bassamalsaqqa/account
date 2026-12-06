@@ -247,7 +247,7 @@ tbody tr:has(a[href]):hover,
 
 /* Row links are text navigation, with a full touch target rather than a second button shell. */
 @media (max-width: 1023px) {
-    .business-app #app-main .compact-mobile-row a.touch-action {
+    .business-app #app-main :is(.compact-mobile-row, .product-row-name) a.touch-action {
         min-width: 44px;
         padding-inline: 0;
         border: 0;
@@ -301,6 +301,14 @@ tbody tr:has(a[href]):hover,
     }
 
     .table-products .product-row-name { grid-area: 1 / 1; }
+    .business-app #app-main .product-row-name a.touch-action {
+        justify-content: flex-start;
+        max-width: 100%;
+        padding-block: 0;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
     .table-products .product-row-stock { grid-area: 1 / 2; text-align: end; }
     .table-products .product-row-stock-unit { display: block; }
     .table-products .product-row-toggle { grid-area: 1 / 3; }
