@@ -14,6 +14,7 @@ use App\Domain\Money\Queries\SettlementTargetsQuery;
 use App\Exceptions\IdempotencyConflictException;
 use App\Livewire\Pages\Money\CheckForm;
 use App\Models\Check;
+use App\Models\CompanyCurrency;
 use App\Models\Customer;
 use App\Models\CustomerPayment;
 use App\Models\CustomerPaymentAllocation;
@@ -42,6 +43,40 @@ use Spatie\Permission\PermissionRegistrar;
 
 final class CheckSameCurrencyAllocationTest extends Phase6TestCase
 {
+    public function test_noncanonical_currencies_and_incomplete_or_malformed_allocation_rows_fail_without_writes(): void
+    {
+        $invoice = $this->invoice('USD', '3.50', '100');
+        $before = [Check::count(), CustomerPayment::count(), CustomerPaymentAllocation::count(), PostingBatch::count(),
+            DB::table('document_sequences')->orderBy('id')->get()->toJson()];
+        $cases = [
+            ['usd', [$invoice->id => ['document' => '100', 'payment' => '50']]],
+            ['USD ', [$invoice->id => ['document' => '100', 'payment' => '50']]],
+            ['USD', ['0'.$invoice->id => ['document' => '50']]],
+            ['USD', ['9223372036854775808' => ['document' => '50']]],
+            ['USD', [$invoice->id => ['document' => '', 'payment' => '50']]],
+            ['USD', [$invoice->id => ['document' => '', 'payment' => ['invalid']]]],
+        ];
+
+        foreach ($cases as $index => [$currency, $allocations]) {
+            Livewire::test(CheckForm::class, ['direction' => 'incoming'])
+                ->set('partyId', $invoice->customer_id)
+                ->set('currency', $currency)
+                ->set('rate', '3.50')
+                ->set('number', 'INVALID-ROW-'.$index)
+                ->set('bankName', 'Bank')
+                ->set('date', '2026-10-02')
+                ->set('dueDate', '2026-10-03')
+                ->set('amount', '100')
+                ->set('allocations', $allocations)
+                ->call('save')
+                ->assertHasErrors('check')
+                ->assertNoRedirect();
+
+            $this->assertSame($before, [Check::count(), CustomerPayment::count(), CustomerPaymentAllocation::count(), PostingBatch::count(),
+                DB::table('document_sequences')->orderBy('id')->get()->toJson()]);
+        }
+    }
+
     public function test_aliased_target_ids_cannot_silently_discard_an_allocation(): void
     {
         $invoice = $this->invoice('USD', '3.50', '100');
@@ -495,10 +530,14 @@ final class CheckSameCurrencyAllocationTest extends Phase6TestCase
         $this->assertSame([$ilsInvoice->id], array_column($openTargets, 'id'));
 
         // 2. Exact replay with same requestKey after target is fully paid (and absent from open targets) returns same check/batch.
+        CompanyCurrency::where('company_id', $this->company->id)
+            ->where('currency_code', 'USD')->update(['enabled' => false]);
         $replay = $page->call('save');
         $replay->assertHasNoErrors()->assertRedirect(route('money.checks.show', $check->public_id));
         $this->assertSame(1, Check::count());
         $this->assertSame($batchesAfterFirstSave, PostingBatch::count());
+        CompanyCurrency::where('company_id', $this->company->id)
+            ->where('currency_code', 'USD')->update(['enabled' => true]);
 
         // 3. Altered intent with same requestKey fails closed with IdempotencyConflictException and no extra writes.
         try {

@@ -98,6 +98,13 @@ class CheckForm extends Component
     public function save(): mixed
     {
         $company = $this->authorizeForm();
+        // Keep recorded requests replayable after a currency is disabled; the canonical writer gates new checks.
+        $companyCurrencies = CompanyCurrency::where('company_id', $company->id)->pluck('currency_code')->all();
+        if (! in_array($this->currency, $companyCurrencies, true)) {
+            $this->addError('check', __('money.invalid_request'));
+
+            return null;
+        }
         if ($this->currency === app(CompanyContext::class)->company()->base_currency_code) {
             $this->rate = '1';
         }
@@ -148,9 +155,6 @@ class CheckForm extends Component
             }
 
             $documentLexeme = trim($rawDocument);
-            if ($documentLexeme === '') {
-                continue;
-            }
 
             $rawPayment = $row['payment'] ?? '';
             if (! is_string($rawPayment)) {
@@ -159,25 +163,26 @@ class CheckForm extends Component
                 return null;
             }
 
-            if (is_int($id)) {
-                $targetId = $id;
-            } elseif (ctype_digit($id)) {
-                $targetId = (int) $id;
-            } else {
+            if (! is_int($id) || $id <= 0 || array_key_exists($id, $nonEmptyRows)) {
                 $this->addError('check', __('money.invalid_request'));
 
                 return null;
             }
 
-            if ($targetId <= 0 || array_key_exists($targetId, $nonEmptyRows)) {
-                $this->addError('check', __('money.invalid_request'));
+            $paymentLexeme = trim($rawPayment);
+            if ($documentLexeme === '') {
+                if ($paymentLexeme !== '') {
+                    $this->addError('check', __('money.invalid_request'));
 
-                return null;
+                    return null;
+                }
+
+                continue;
             }
 
-            $nonEmptyRows[$targetId] = [
+            $nonEmptyRows[$id] = [
                 'document' => $documentLexeme,
-                'payment' => trim($rawPayment),
+                'payment' => $paymentLexeme,
             ];
         }
 
