@@ -1,0 +1,18 @@
+{
+  "label": "TEST-ONLY synthetic; no application exercised",
+  "samples": [
+    {
+      "status": 200,
+      "wall_ms": 900
+    },
+    {
+      "status": 200,
+      "wall_ms": 100
+    },
+    {
+      "ok": false,
+      "error": "TEST_ONLY_TIMEOUT",
+      "wall_ms": null
+    }
+  ]
+}
