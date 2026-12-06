@@ -35,12 +35,41 @@ use App\Services\Purchasing\PayablesReconciliationService;
 use App\Services\Purchasing\VendorCatalogService;
 use App\Services\Sales\SalesReconciliationService;
 use App\Support\Tenancy\CompanyContext;
+use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
 
 final class CheckSameCurrencyAllocationTest extends Phase6TestCase
 {
+    public function test_aliased_target_ids_cannot_silently_discard_an_allocation(): void
+    {
+        $invoice = $this->invoice('USD', '3.50', '100');
+        $before = [Check::count(), CustomerPayment::count(), CustomerPaymentAllocation::count(), PostingBatch::count(),
+            DB::table('document_sequences')->orderBy('id')->get()->toJson()];
+
+        Livewire::test(CheckForm::class, ['direction' => 'incoming'])
+            ->set('partyId', $invoice->customer_id)
+            ->set('currency', 'USD')
+            ->set('rate', '3.50')
+            ->set('number', 'ALIASED-TARGET-001')
+            ->set('bankName', 'Bank')
+            ->set('date', '2026-10-02')
+            ->set('dueDate', '2026-10-03')
+            ->set('amount', '100')
+            ->set('allocations', [
+                '0'.$invoice->id => ['document' => '40'],
+                $invoice->id => ['document' => '60'],
+            ])
+            ->call('save')
+            ->assertHasErrors('check')
+            ->assertNoRedirect();
+
+        $this->assertSame($before, [Check::count(), CustomerPayment::count(), CustomerPaymentAllocation::count(), PostingBatch::count(),
+            DB::table('document_sequences')->orderBy('id')->get()->toJson()]);
+        $this->assertSame('100.000000', (string) $invoice->fresh()->calculateOutstanding()->toScale(6));
+    }
+
     public function test_same_currency_incoming_check_document_only_succeeds_and_hides_redundant_payment_input(): void
     {
         $invoice = $this->invoice('USD', '3.50', '100');

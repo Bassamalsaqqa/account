@@ -169,7 +169,7 @@ class CheckForm extends Component
                 return null;
             }
 
-            if ($targetId <= 0) {
+            if ($targetId <= 0 || array_key_exists($targetId, $nonEmptyRows)) {
                 $this->addError('check', __('money.invalid_request'));
 
                 return null;
