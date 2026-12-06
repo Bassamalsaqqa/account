@@ -66,7 +66,7 @@ return [
     'amount' => 'Amount',
     'drawn_bank' => 'Drawn on bank account',
     'allocations' => 'Allocate to documents',
-    'allocation_help' => 'Enter the document amount and the payment amount used. Leave rows blank to keep an advance.',
+    'allocation_help' => 'Enter the amount to apply to each document. For different currencies, also enter its payment-currency amount. Leave rows blank to keep an advance.',
     'outstanding' => 'Outstanding',
     'apply_document' => 'Apply to document',
     'use_payment' => 'Use from payment',
