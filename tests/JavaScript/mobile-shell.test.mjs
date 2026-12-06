@@ -126,6 +126,41 @@ test('mobileShell: gracefully handles corrupted localStorage JSON or storage err
     assert.equal(shell.sidebarCollapsed, true);
 });
 
+test('mobileShell: closes mobile drawer on livewire:navigating and cleans up listener on destroy', () => {
+    let navigatingListener = null;
+    const fakeBrowser = {
+        innerWidth: 390,
+        innerHeight: 844,
+        localStorage: { getItem: () => null, setItem: () => {} },
+        addEventListener: () => {},
+        removeEventListener: () => {},
+        requestAnimationFrame: () => 0,
+        cancelAnimationFrame: () => {},
+    };
+    const fakeDoc = {
+        documentElement: {
+            setAttribute: () => {},
+            classList: { toggle: () => {}, remove: () => {} },
+            style: { setProperty: () => {}, removeProperty: () => {} },
+        },
+        querySelector: () => null,
+        querySelectorAll: () => [],
+        addEventListener: (ev, fn) => { if (ev === 'livewire:navigating') navigatingListener = fn; },
+        removeEventListener: (ev, fn) => { if (ev === 'livewire:navigating' && navigatingListener === fn) navigatingListener = null; },
+    };
+
+    const shell = mobileShell(fakeBrowser, fakeDoc);
+    shell.init();
+    shell.mobileMenuOpen = true;
+    assert.equal(typeof navigatingListener, 'function');
+
+    navigatingListener();
+    assert.equal(shell.mobileMenuOpen, false);
+
+    shell.destroy();
+    assert.equal(navigatingListener, null);
+});
+
 test('quickAddMenu: opens, closes with focus return, dismisses on escape and navigation, and cleans up listeners', () => {
     let navigatingListener = null;
     let popstateListener = null;

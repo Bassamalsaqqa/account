@@ -84,6 +84,13 @@ body {
     display: inline-block;
 }
 
+/* Shared native controls (including combobox inputs) need opaque readable hints.
+   Browser/Tailwind half-opacity inherited text falls below AA on our surfaces. */
+:is(input, textarea):enabled::placeholder {
+    color: var(--color-text-secondary);
+    opacity: 1;
+}
+
 /* One focus indicator per control; do not stack outline and shadow rings. */
 input:not([type='checkbox']):not([type='radio']):not([type='hidden']):focus,
 select:focus,

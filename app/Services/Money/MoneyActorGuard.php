@@ -15,6 +15,38 @@ final class MoneyActorGuard
 {
     public function authorize(int $companyId, string $permission): User
     {
+        $actor = $this->verifyActiveActor($companyId);
+        if (! $actor->hasPermissionTo($permission)) {
+            throw new AuthorizationException('Money permission is required.');
+        }
+
+        return $actor;
+    }
+
+    /**
+     * Evaluate multiple money/source permissions against one fresh company, membership, and team-permission read.
+     *
+     * @param  list<string>  $permissions
+     * @return array<string, bool>
+     */
+    public function allowedPermissions(int $companyId, array $permissions): array
+    {
+        $results = array_fill_keys($permissions, false);
+        try {
+            $actor = $this->verifyActiveActor($companyId);
+        } catch (AuthorizationException) {
+            return $results;
+        }
+
+        foreach ($results as $permission => $_) {
+            $results[$permission] = $actor->hasPermissionTo($permission);
+        }
+
+        return $results;
+    }
+
+    private function verifyActiveActor(int $companyId): User
+    {
         $context = app(CompanyContext::class);
         $actor = auth()->user();
         if (! $actor instanceof User || ! $context->hasCompany()
@@ -26,9 +58,6 @@ final class MoneyActorGuard
         }
         setPermissionsTeamId($companyId);
         $actor->unsetRelation('roles')->unsetRelation('permissions');
-        if (! $actor->hasPermissionTo($permission)) {
-            throw new AuthorizationException('Money permission is required.');
-        }
 
         return $actor;
     }

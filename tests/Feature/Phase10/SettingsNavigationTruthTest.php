@@ -53,6 +53,30 @@ class SettingsNavigationTruthTest extends TestCase
         $this->context->setCompany($this->company, $this->owner);
     }
 
+    public function test_editor_pages_keep_sidebar_and_mobile_departures_as_full_navigation(): void
+    {
+        foreach (['ar', 'en'] as $locale) {
+            $this->owner->update(['locale' => $locale]);
+            app()->setLocale($locale);
+            foreach (['settings.sequences', 'settings.purchases', 'catalogs.index', 'products.index'] as $route) {
+                $response = $this->actingAs($this->owner)->get(route($route));
+                $response->assertOk();
+                $document = new \DOMDocument;
+                $document->loadHTML($response->getContent(), LIBXML_NOERROR | LIBXML_NOWARNING);
+                $xpath = new \DOMXPath($document);
+                foreach (['//aside[@id="app-sidebar"]//a[@href]', '//nav[contains(@class, "mobile-bottom-nav")]//a[@href]'] as $query) {
+                    $links = $xpath->query($query);
+                    $this->assertNotFalse($links);
+                    $this->assertGreaterThan(0, $links->length, $route.' '.$locale);
+                    foreach ($links as $link) {
+                        $this->assertInstanceOf(\DOMElement::class, $link);
+                        $this->assertFalse($link->hasAttribute('wire:navigate'), $route.' '.$locale);
+                    }
+                }
+            }
+        }
+    }
+
     protected function createMemberWithPermissions(array $permissions, string $roleName = 'CustomRole'): User
     {
         $user = User::factory()->create([

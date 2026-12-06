@@ -1,7 +1,11 @@
+import { mobileActionFocus } from './mobile-action-focus.js';
+
 // Viewport geometry affects presentation only; transaction values stay on Livewire.
 export function mobileShell(browser = window, page = document) {
     let viewportChanged;
     let focusChanged;
+    let navigating;
+    let actionFocus;
     return {
         mobileMenuOpen: false,
         mobileLayout: browser.innerWidth < 1024,
@@ -21,6 +25,7 @@ export function mobileShell(browser = window, page = document) {
         },
         init() {
             page.documentElement.setAttribute?.('data-sidebar-collapsed', String(this.sidebarCollapsed));
+            actionFocus = mobileActionFocus(browser, page);
             viewportChanged = () => {
                 this.mobileLayout = browser.innerWidth < 1024;
                 const editing = page.activeElement?.matches('input, textarea, select, [contenteditable="true"]');
@@ -28,12 +33,17 @@ export function mobileShell(browser = window, page = document) {
                 const keyboard = this.mobileLayout && editing && viewport && browser.innerHeight - viewport.height > 150;
                 page.documentElement.classList.toggle('mobile-keyboard-open', Boolean(keyboard));
                 if (!this.mobileLayout) this.mobileMenuOpen = false;
+                actionFocus.schedule();
             };
             focusChanged = () => browser.requestAnimationFrame(viewportChanged);
+            navigating = () => {
+                this.mobileMenuOpen = false;
+            };
             browser.addEventListener('resize', viewportChanged);
             browser.visualViewport?.addEventListener('resize', viewportChanged);
             page.addEventListener('focusin', focusChanged);
             page.addEventListener('focusout', focusChanged);
+            page.addEventListener('livewire:navigating', navigating);
             viewportChanged();
         },
         destroy() {
@@ -41,7 +51,9 @@ export function mobileShell(browser = window, page = document) {
             browser.visualViewport?.removeEventListener('resize', viewportChanged);
             page.removeEventListener('focusin', focusChanged);
             page.removeEventListener('focusout', focusChanged);
+            page.removeEventListener('livewire:navigating', navigating);
             page.documentElement.classList.remove('mobile-keyboard-open');
+            actionFocus?.destroy();
         },
     };
 }

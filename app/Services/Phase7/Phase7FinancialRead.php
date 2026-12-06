@@ -48,11 +48,18 @@ final class Phase7FinancialRead
     /** Shared financial source filter, applied before pagination, aggregates and recent limits. */
     public function visibleCheckIds(int $companyId, bool $requireCheckRead = true): Builder
     {
-        $check = $this->allows($companyId, 'money.check.view');
-        $cost = $this->allows($companyId, 'purchasing.cost.view');
-        $expense = $this->allows($companyId, 'money.expense.view');
-        $advance = $this->advance($companyId);
-        $salary = $this->allows($companyId, 'payroll.salary.view');
+        $permissions = app(MoneyActorGuard::class)->allowedPermissions($companyId, [
+            'money.check.view',
+            'purchasing.cost.view',
+            'money.expense.view',
+            'payroll.salary.view',
+            'payroll.advance.manage',
+        ]);
+        $check = $permissions['money.check.view'];
+        $cost = $permissions['purchasing.cost.view'];
+        $expense = $permissions['money.expense.view'];
+        $salary = $permissions['payroll.salary.view'];
+        $advance = $salary || $permissions['payroll.advance.manage'];
 
         return DB::table('checks as visible_check')->where('visible_check.company_id', $companyId)
             ->when($requireCheckRead && ! $check, fn ($q) => $q->whereRaw('0=1'))
