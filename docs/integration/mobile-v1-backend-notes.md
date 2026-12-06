@@ -203,3 +203,8 @@ adds an opt-in exact-ID lookup mode for POS draft restoration:
   schema in `docs/integration/mobile-v1/schemas/product-catalog-response.json`. Frozen
   `contracts/mobile-revision3/**` bytes and canonical economic profiles are untouched. See
   [mobile-v1-product-lookup-decisions.md](mobile-v1-product-lookup-decisions.md).
+
+## Mobile V2 Online Cash Sale Terminal Rejection (2026-12-02)
+
+- Admitted `v2_online_sale_intent` requests that fail explicit stock, entity availability/active, or unit-constraint rules persist an immutable `'rejected'` `mobile_event_receipts` row (after `ROLLBACK TO SAVEPOINT mobile_v2_exec` keeping `DB::transactionLevel() === 1` and all financial FKs `NULL`), return the generic `409 CONFLICT` envelope on `POST`, and project `status: "parked_conflict"`, `official_invoice: null`, and `conflict.resolution_status: "rejected"` on `GET /api/mobile/v2/companies/{companyId}/offline-events/{clientEventId}/status` using the untouched `sale-event-status-response.json` schema.
+- See [mobile-v2-online-terminal-rejection.md](mobile-v2-online-terminal-rejection.md).

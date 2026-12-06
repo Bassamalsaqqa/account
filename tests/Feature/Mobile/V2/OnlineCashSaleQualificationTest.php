@@ -321,6 +321,173 @@ final class OnlineCashSaleQualificationTest extends TestCase
         ];
     }
 
+    public function test_digit_only_public_ids_post_the_requested_records_on_a_mixed_sale(): void
+    {
+        $this->actingAs($this->owner);
+        app(CompanyContext::class)->setCompany($this->company, $this->owner);
+        $otherCustomer = $this->customer->replicate(['code', 'public_id']);
+        $otherCustomer->name_en = 'Other customer';
+        $otherCustomer->save();
+
+        $otherProduct = $this->product->replicate(['public_id']);
+        $otherProduct->public_id = '01ARZ3NDEKTSV4RRFFQ69G5FAV';
+        $otherProduct->sku = 'SECOND-SKU';
+        $otherProduct->save();
+        $firstUnit = ProductUnit::where('product_id', $this->product->id)->sole();
+        $secondUnit = $firstUnit->replicate();
+        $secondUnit->product_id = $otherProduct->id;
+        $secondUnit->save();
+        app(PostOpeningStockAction::class)->execute(
+            company: $this->company,
+            product: $otherProduct,
+            warehouse: $this->warehouse,
+            quantity: Quantity::of('10'),
+            unitCostBase: '20.000000',
+            user: $this->owner,
+            idempotencyKey: 'second-opening',
+        );
+
+        // The numeric values of these public IDs include other rows' actual internal keys.
+        $this->customer->update(['public_id' => sprintf('%026d', $otherCustomer->id)]);
+        $this->product->update(['public_id' => sprintf('%026d', $otherProduct->id)]);
+        $this->baseUnit->update(['public_id' => sprintf('%026d', $secondUnit->id)]);
+        $this->warehouse->update(['public_id' => '00000000000000000000000901']);
+        $this->taxRate->update(['public_id' => '00000000000000000000000902']);
+        $this->cashAccount->update(['public_id' => '00000000000000000000000903']);
+        auth()->forgetUser();
+        app(CompanyContext::class)->clearSessionless();
+
+        $payload = $this->validSalePayload((string) Str::uuid(), '174.000000');
+        $payload['lines'][] = array_replace($payload['lines'][0], [
+            'product_id' => $otherProduct->public_id,
+            'quantity' => '2.000000',
+        ]);
+
+        $url = "/api/mobile/v2/companies/{$this->company->public_id}/sales/online-cash";
+        $result = $this->withHeader('Authorization', 'Bearer '.$this->rawToken)->postJson($url, $payload)
+            ->assertCreated()->assertJsonPath('grand_total', '174.000000')->assertJsonPath('amount_paid', '174.000000')->json();
+        $this->postJson($url, $payload)->assertOk()->assertExactJson($result);
+        $payload['customer_id'] = $otherCustomer->public_id;
+        $this->postJson($url, $payload)->assertConflict();
+
+        $invoice = SalesInvoice::withoutGlobalScopes()->sole();
+        $payment = CustomerPayment::withoutGlobalScopes()->sole();
+        $this->assertSame($invoice->public_id, $result['invoice_id']);
+        $this->assertSame($payment->public_id, $result['payment_id']);
+        $this->assertSame('posted', $invoice->status);
+        $this->assertSame($this->customer->id, $invoice->customer_id);
+        $this->assertSame($this->customer->id, $payment->customer_id);
+        $this->assertSame($this->warehouse->id, $invoice->warehouse_id);
+        $this->assertSame($this->cashAccount->id, $payment->money_account_id);
+        $this->assertNotNull($invoice->posting_batch_id);
+        $this->assertNotNull($payment->posting_batch_id);
+        $this->assertDatabaseHas('customer_payment_allocations', [
+            'sales_invoice_id' => $invoice->id, 'customer_payment_id' => $payment->id, 'allocated_amount' => '174.000000',
+        ]);
+        foreach ([[$this->product, $firstUnit, 1, '-1.000000'], [$otherProduct, $secondUnit, 2, '-2.000000']] as [$product, $unit, $lineNumber, $delta]) {
+            $this->assertDatabaseHas('sales_invoice_lines', [
+                'sales_invoice_id' => $invoice->id, 'line_number' => $lineNumber, 'product_id' => $product->id,
+                'product_unit_id' => $unit->id, 'tax_rate_id' => $this->taxRate->id,
+            ]);
+            $this->assertDatabaseHas('stock_movements', [
+                'source_type' => 'sales_invoice', 'source_id' => $invoice->id, 'warehouse_id' => $this->warehouse->id,
+                'product_id' => $product->id, 'quantity_delta_base' => $delta,
+            ]);
+        }
+        $this->assertDatabaseHas('mobile_event_receipts', [
+            'client_event_id' => $payload['client_event_id'], 'status' => 'completed',
+            'sales_invoice_id' => $invoice->id, 'customer_payment_id' => $payment->id,
+        ]);
+        $this->assertSixReconciliations();
+    }
+
+    public function test_offline_lease_posts_to_the_customer_identified_by_its_numeric_looking_ulid(): void
+    {
+        app(CompanyContext::class)->setCompany($this->company, $this->owner);
+        // An exponent is valid Crockford text and PHP also accepts it as a number.
+        $intendedCustomer = $this->customer->replicate(['code']);
+        $intendedCustomer->public_id = sprintf('%024dE0', $this->customer->id);
+        $intendedCustomer->name_en = 'Offline walk-in customer';
+        $intendedCustomer->save();
+        $this->customer = $intendedCustomer;
+        app(CompanyContext::class)->clearSessionless();
+
+        $lease = $this->issueOfflineLease();
+        $wire = $this->offlineSaleWire($lease);
+        $url = "/api/mobile/v2/companies/{$this->company->public_id}/offline-events";
+        $result = $this->postJson($url, $wire)->assertOk()->assertJsonPath('status', 'posted')
+            ->assertJsonPath('payload_digest', $wire['payload_digest'])->json();
+        $this->postJson($url, $wire)->assertOk()->assertExactJson($result);
+        $this->assertDatabaseHas('sales_invoices', [
+            'public_id' => $result['outcome']['invoice_id'], 'customer_id' => $intendedCustomer->id,
+        ]);
+        $this->assertDatabaseHas('customer_payments', [
+            'public_id' => $result['outcome']['payment_id'], 'customer_id' => $intendedCustomer->id,
+        ]);
+        $this->assertDatabaseHas('mobile_offline_sale_leases', [
+            'id' => $lease['lease_id'], 'posted_sales_count' => 1, 'posted_total_amount' => '58.000000',
+        ]);
+        $this->assertSixReconciliations();
+    }
+
+    public function test_absent_public_ids_matching_internal_keys_do_not_post(): void
+    {
+        $packagingId = DB::table('product_units')->where('product_id', $this->product->id)->sole()->id;
+        $url = "/api/mobile/v2/companies/{$this->company->public_id}/sales/online-cash";
+        $this->withHeader('Authorization', 'Bearer '.$this->rawToken);
+        $eventIds = [];
+        foreach ([
+            'warehouse_id' => $this->warehouse->id,
+            'customer_id' => $this->customer->id,
+            'lines.0.product_id' => $this->product->id,
+            'lines.0.product_unit_id' => $packagingId,
+            'lines.0.tax_rate_id' => $this->taxRate->id,
+            'payment.cash_account_id' => $this->cashAccount->id,
+        ] as $field => $internalId) {
+            $eventId = (string) Str::uuid();
+            $eventIds[] = $eventId;
+            $payload = $this->validSalePayload($eventId);
+            data_set($payload, $field, sprintf('%026d', $internalId));
+            $response = $this->postJson($url, $payload);
+            $response->assertStatus(409)
+                ->assertExactJson([
+                    'error' => [
+                        'code' => 'CONFLICT',
+                        'message' => 'Resource state conflict.',
+                    ],
+                ]);
+            $this->assertTrue(WireResponse::accepts(json_decode((string) $response->getContent()), 'error-response'));
+
+            $statusResponse = $this->withHeader('Accept', 'application/json')
+                ->get("/api/mobile/v2/companies/{$this->company->public_id}/offline-events/{$eventId}/status");
+            $statusResponse->assertOk()
+                ->assertJsonPath('status', 'parked_conflict')
+                ->assertJsonPath('official_invoice', null)
+                ->assertJsonPath('conflict.conflict_code', 'ENTITY_UNAVAILABLE')
+                ->assertJsonPath('conflict.resolution_status', 'rejected');
+            $this->assertTrue(WireResponse::accepts(json_decode((string) $statusResponse->getContent()), 'sale-event-status-response'));
+        }
+        foreach (['sales_invoices', 'customer_payments', 'customer_payment_allocations'] as $table) {
+            $this->assertDatabaseCount($table, 0);
+        }
+        $this->assertDatabaseCount('mobile_event_receipts', count($eventIds));
+        foreach ($eventIds as $eventId) {
+            $this->assertDatabaseHas('mobile_event_receipts', [
+                'company_id' => $this->company->id,
+                'client_event_id' => $eventId,
+                'status' => 'rejected',
+                'sales_invoice_id' => null,
+                'sales_invoice_public_id' => null,
+                'customer_payment_id' => null,
+                'customer_payment_public_id' => null,
+                'command_receipt_id' => null,
+            ]);
+        }
+        $this->assertDatabaseMissing('stock_movements', ['source_type' => 'sales_invoice']);
+        $this->assertDatabaseHas('inventory_balances', ['product_id' => $this->product->id, 'quantity_base' => '100.000000']);
+        $this->assertSixReconciliations();
+    }
+
     #[TestWith(['full', '58.000000'])]
     #[TestWith(['partial', '20.000000'])]
     #[TestWith(['unpaid', '0.000000'])]

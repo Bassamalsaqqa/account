@@ -133,6 +133,14 @@ final class OnlineCashSaleController extends Controller
             );
         }
 
+        if ($result['status'] === 'rejected') {
+            return MobileV2ApiBoundary::buildErrorResponse(
+                code: 'CONFLICT',
+                message: 'Resource state conflict.',
+                status: 409
+            );
+        }
+
         $httpStatus = $result['outcome'] === 'replay' ? 200 : 201;
 
         $projectedResponse = OnlineSaleWireResponseProjection::projectCommitWireDto(
