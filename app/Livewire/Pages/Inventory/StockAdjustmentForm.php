@@ -128,6 +128,9 @@ class StockAdjustmentForm extends Component
         $user = auth()->user();
         $canViewCost = $user->hasPermissionTo('inventory.cost.view');
 
+        $this->errorMessage = null;
+        $this->successMessage = null;
+
         $validated = $this->validate([
             'product_id' => ['required', 'integer', Rule::exists('products', 'id')->where('company_id', $company->id)],
             'warehouse_id' => ['required', 'integer', Rule::exists('warehouses', 'id')->where('company_id', $company->id)],
@@ -154,7 +157,7 @@ class StockAdjustmentForm extends Component
         // Lot requirements
         if ($product->track_expiry) {
             if ($validated['type'] !== StockMovement::TYPE_ADJUSTMENT_INCREASE && empty($validated['lot_id'])) {
-                $this->errorMessage = __('inventory.lot_required_for_expiry_decrease');
+                $this->addError('lot_id', __('inventory.lot_required_for_expiry_decrease'));
 
                 return;
             }

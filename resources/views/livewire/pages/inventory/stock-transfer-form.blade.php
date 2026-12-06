@@ -1,4 +1,4 @@
-<div class="space-y-6 max-w-3xl mx-auto pb-28 md:pb-6" x-data="{
+<div data-entry-form class="space-y-6 max-w-3xl mx-auto pb-28 md:pb-6" x-data="{
         saving: false, documentBusy: false, operationFailed: false,
         run(method, args = [], terminal = false) {
             if (this.saving || window.isDocumentBlocked($wire)) return;
@@ -12,10 +12,11 @@
     }" @document-operation-state.window="if ($event.detail.id === $wire.$id) documentBusy = $event.detail.busy">
     <x-draft-operation-feedback />
     <p x-cloak x-show="operationFailed" role="alert" class="text-sm text-danger">{{ __('camera.network_error') }}</p>
+    <x-form-attention />
     <!-- Header -->
     <div class="flex items-center gap-3">
-        <a href="{{ route('inventory.overview') }}"
-           class="min-h-11 inline-flex items-center justify-center gap-2 px-3 active:bg-surface-soft focus-visible:ring-2 focus-visible:ring-primary p-2 rounded-control border border-border bg-surface text-text-secondary hover:text-text-primary hover:bg-surface-soft transition-colors">
+        <a href="{{ route('inventory.overview') }}" aria-label="{{ __('inventory.inventory_overview') }}"
+           class="min-h-11 lg:min-h-9.5 inline-flex items-center justify-center gap-2 px-3 active:bg-surface-soft focus-visible:ring-2 focus-visible:ring-primary p-2 rounded-control border border-border bg-surface text-text-secondary hover:text-text-primary hover:bg-surface-soft transition-colors">
             <x-icon name="arrow-right" class="w-4 h-4 rtl:rotate-0 ltr:rotate-180" />
         </a>
         <div>
@@ -30,51 +31,46 @@
     <!-- Messages -->
     @if ($successMessage)
         <div class="p-3.5 rounded-control bg-success-bg border border-success/30 text-success text-xs font-semibold flex items-center justify-between">
-            <span>{{ $successMessage }}</span>
-            <button type="button" wire:click="$set('successMessage', null)" class="min-h-11 inline-flex items-center justify-center gap-2 px-3 active:bg-surface-soft focus-visible:ring-2 focus-visible:ring-primary text-success hover:opacity-75" wire:loading.attr="disabled" :disabled="documentBusy || saving">&times;</button>
+            <span role="status">{{ $successMessage }}</span>
+            <button type="button" wire:click="$set('successMessage', null)" aria-label="{{ __('inventory.close') }}" class="min-h-11 inline-flex items-center justify-center gap-2 px-3 active:bg-surface-soft focus-visible:ring-2 focus-visible:ring-primary text-success hover:opacity-75" wire:loading.attr="disabled" :disabled="documentBusy || saving">&times;</button>
         </div>
     @endif
     @if ($errorMessage)
         <div class="p-3.5 rounded-control bg-danger-bg border border-danger/30 text-danger text-xs font-semibold flex items-center justify-between">
-            <span>{{ $errorMessage }}</span>
-            <button type="button" wire:click="$set('errorMessage', null)" class="min-h-11 inline-flex items-center justify-center gap-2 px-3 active:bg-surface-soft focus-visible:ring-2 focus-visible:ring-primary text-danger hover:opacity-75" wire:loading.attr="disabled" :disabled="documentBusy || saving">&times;</button>
+            <span role="alert">{{ $errorMessage }}</span>
+            <button type="button" wire:click="$set('errorMessage', null)" aria-label="{{ __('inventory.close') }}" class="min-h-11 inline-flex items-center justify-center gap-2 px-3 active:bg-surface-soft focus-visible:ring-2 focus-visible:ring-primary text-danger hover:opacity-75" wire:loading.attr="disabled" :disabled="documentBusy || saving">&times;</button>
         </div>
     @endif
 
     <x-card padding="p-4 sm:p-6">
-        <form @submit.prevent="run('save', [], true)" class="space-y-4 text-sm">
+        <form novalidate @submit.prevent="run('save', [], true)" class="space-y-4 text-sm">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <!-- Source Warehouse -->
                 <div>
                     <label for="stock-transfer-source-warehouse" class="block text-sm font-semibold text-text-primary mb-1.5">{{ __('inventory.source_warehouse') }} <span class="text-danger">*</span></label>
-                    <select id="stock-transfer-source-warehouse" wire:model.live="source_warehouse_id" class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-canvas text-base lg:text-sm text-text-primary focus:outline-none focus:border-primary" :disabled="documentBusy || saving">
+                    <x-select-input id="stock-transfer-source-warehouse" wire:model.live="source_warehouse_id" class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-canvas text-base lg:text-sm text-text-primary focus:outline-none focus:border-primary" ::disabled="documentBusy || saving" :aria-invalid="$errors->has('source_warehouse_id') ? 'true' : 'false'" :aria-describedby="$errors->has('source_warehouse_id') ? 'stock-transfer-source-warehouse-error' : null">
                         <option value="">{{ __('inventory.select_source_warehouse') }}</option>
                         @foreach ($warehouses as $w)
                             <option value="{{ $w->id }}">{{ app()->getLocale() === 'en' ? ($w->name_en ?: $w->name_ar) : $w->name_ar }}</option>
                         @endforeach
-                    </select>
-                    @error('source_warehouse_id') <span class="text-danger text-xs">{{ $message }}</span> @enderror
+                    </x-select-input>
+                    @error('source_warehouse_id') <p id="stock-transfer-source-warehouse-error" role="alert" class="mt-1 text-danger text-xs">{{ $message }}</p> @enderror
                 </div>
 
                 <!-- Destination Warehouse -->
                 <div>
                     <label for="stock-transfer-destination-warehouse" class="block text-sm font-semibold text-text-primary mb-1.5">{{ __('inventory.destination_warehouse') }} <span class="text-danger">*</span></label>
-                    <select id="stock-transfer-destination-warehouse" wire:model.live="destination_warehouse_id" class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-canvas text-base lg:text-sm text-text-primary focus:outline-none focus:border-primary" :disabled="documentBusy || saving">
+                    <x-select-input id="stock-transfer-destination-warehouse" wire:model.live="destination_warehouse_id" class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-canvas text-base lg:text-sm text-text-primary focus:outline-none focus:border-primary" ::disabled="documentBusy || saving" :aria-invalid="$errors->has('destination_warehouse_id') ? 'true' : 'false'" :aria-describedby="$errors->has('destination_warehouse_id') ? 'stock-transfer-destination-warehouse-error' : null">
                         <option value="">{{ __('inventory.select_destination_warehouse') }}</option>
                         @foreach ($warehouses as $w)
                             @if ($w->id !== (int) $source_warehouse_id)
                                 <option value="{{ $w->id }}">{{ app()->getLocale() === 'en' ? ($w->name_en ?: $w->name_ar) : $w->name_ar }}</option>
                             @endif
                         @endforeach
-                    </select>
-                    @error('destination_warehouse_id') <span class="text-danger text-xs">{{ $message }}</span> @enderror
+                    </x-select-input>
+                    @error('destination_warehouse_id') <p id="stock-transfer-destination-warehouse-error" role="alert" class="mt-1 text-danger text-xs">{{ $message }}</p> @enderror
                 </div>
 
-                <div class="md:col-span-2 rounded-control border border-border bg-surface-soft p-3 space-y-2">
-                    <x-camera-scanner />
-                    <p class="text-xs text-text-secondary">{{ __('refinement.inventory_scan_hint') }}</p>
-                    @error('barcode') <p role="alert" class="text-sm text-danger">{{ $message }}</p> @enderror
-                </div>
                 <!-- Product -->
                 <div>
                     <label for="stock-transfer-product-id" class="block text-sm font-semibold text-text-primary mb-1.5">{{ __('inventory.product') }} <span class="text-danger">*</span></label>
@@ -87,27 +83,34 @@
                             'sublabel' => $p->sku,
                         ])->values()->all();
                     @endphp
-                    <x-searchable-combobox
-                        id="stock-transfer-product-id"
-                        type="product"
-                        context="inventory"
-                        wire-model="product_id"
-                        on-select="selectProduct"
-                        :selected-id="$product_id"
-                        :selected-label="$prodLabel"
-                        :options="$prodOptions"
-                        :placeholder="__('inventory.select_product')"
-                        :aria-label="__('inventory.product')"
-                        required
-                    />
-                    @error('product_id') <span class="text-danger text-xs">{{ $message }}</span> @enderror
+                    <div class="flex items-start gap-1">
+                        <div class="min-w-0 flex-1">
+                            <x-searchable-combobox
+                                id="stock-transfer-product-id"
+                                type="product"
+                                context="inventory"
+                                wire-model="product_id"
+                                on-select="selectProduct"
+                                :selected-id="$product_id"
+                                :selected-label="$prodLabel"
+                                :options="$prodOptions"
+                                :placeholder="__('inventory.select_product')"
+                                :aria-label="__('inventory.product')"
+                                :has-error="$errors->has('product_id')"
+                                required
+                            />
+                        </div>
+                        <x-camera-scanner :compact="true" button-class="min-h-11 min-w-11 lg:min-h-9.5 lg:min-w-9.5 inline-flex items-center justify-center rounded-control border border-border-control bg-surface text-primary hover:bg-surface-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer" />
+                    </div>
+                    @error('barcode') <p role="alert" class="mt-1 text-sm text-danger">{{ $message }}</p> @enderror
+                    @error('product_id') <p id="stock-transfer-product-id-error" role="alert" class="mt-1 text-danger text-xs">{{ $message }}</p> @enderror
                 </div>
 
                 <!-- Movement Date -->
                 <div>
                     <label for="stock-transfer-movement-date" class="block text-sm font-semibold text-text-primary mb-1.5">{{ __('inventory.movement_date') }} <span class="text-danger">*</span></label>
-                    <input id="stock-transfer-movement-date" type="date" wire:model="movement_date" dir="ltr" class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-canvas text-base lg:text-sm font-mono"  :disabled="documentBusy || saving"/>
-                    @error('movement_date') <span class="text-danger text-xs">{{ $message }}</span> @enderror
+                    <x-text-input id="stock-transfer-movement-date" type="date" wire:model="movement_date" dir="ltr" class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-canvas text-base lg:text-sm font-mono"  ::disabled="documentBusy || saving" :aria-invalid="$errors->has('movement_date') ? 'true' : 'false'" :aria-describedby="$errors->has('movement_date') ? 'stock-transfer-movement-date-error' : null" />
+                    @error('movement_date') <p id="stock-transfer-movement-date-error" role="alert" class="mt-1 text-danger text-xs">{{ $message }}</p> @enderror
                 </div>
 
                 @include('livewire.pages.inventory.partials.form-availability')
@@ -116,21 +119,22 @@
                 <div>
                     <label for="stock-transfer-quantity" class="block text-sm font-semibold text-text-primary mb-1.5">{{ __('inventory.quantity_delta') }} <span class="text-danger">*</span></label>
                     <div class="flex items-center gap-2" dir="ltr">
-                        <button type="button" @click="run('stepInventoryQuantity', ['down'])" :disabled="saving || window.isDocumentBlocked($wire)" wire:loading.attr="disabled" class="min-h-11 min-w-11 lg:min-h-9.5 lg:min-w-9.5 rounded-control border border-border-control bg-surface text-xl font-bold disabled:opacity-50" aria-label="{{ __('refinement.decrease_quantity') }}">-</button>
-                        <input id="stock-transfer-quantity" type="text" inputmode="decimal" wire:model="quantity" dir="ltr" placeholder="0" aria-label="{{ __('inventory.quantity') }}" class="min-h-11 lg:min-h-9.5 min-w-0 w-full px-3 rounded-control border border-border-control bg-canvas text-base lg:text-sm text-center font-mono tabular-nums"  :disabled="documentBusy || saving"/>
-                        <button type="button" @click="run('stepInventoryQuantity', ['up'])" :disabled="saving || window.isDocumentBlocked($wire)" wire:loading.attr="disabled" class="min-h-11 min-w-11 lg:min-h-9.5 lg:min-w-9.5 rounded-control border border-border-control bg-surface text-xl font-bold disabled:opacity-50" aria-label="{{ __('refinement.increase_quantity') }}">+</button>
+                        <button type="button" @click="run('stepInventoryQuantity', ['down'])" :disabled="saving || window.isDocumentBlocked($wire)" wire:loading.attr="disabled" class="min-h-11 min-w-11 lg:min-h-9.5 lg:min-w-9.5 rounded-control border border-border-control bg-danger-bg text-danger hover:opacity-90 active:bg-rose-200 text-xl font-bold disabled:opacity-50 cursor-pointer" aria-label="{{ __('refinement.decrease_quantity') }}">-</button>
+                        <x-text-input id="stock-transfer-quantity" type="text" inputmode="decimal" wire:model="quantity" dir="ltr" placeholder="0" aria-label="{{ __('inventory.quantity') }}" class="min-h-11 lg:min-h-9.5 min-w-0 w-full px-3 rounded-control border border-border-control bg-canvas text-base lg:text-sm text-center font-mono tabular-nums"  ::disabled="documentBusy || saving" :aria-invalid="$errors->has('quantity') ? 'true' : 'false'" :aria-describedby="$errors->has('quantity') ? 'stock-transfer-quantity-error' : null" />
+                        <button type="button" @click="run('stepInventoryQuantity', ['up'])" :disabled="saving || window.isDocumentBlocked($wire)" wire:loading.attr="disabled" class="min-h-11 min-w-11 lg:min-h-9.5 lg:min-w-9.5 rounded-control border border-border-control bg-success-bg text-success hover:opacity-90 active:bg-emerald-200 text-xl font-bold disabled:opacity-50 cursor-pointer" aria-label="{{ __('refinement.increase_quantity') }}">+</button>
                     </div>
-                    @error('quantity') <span class="text-danger text-xs">{{ $message }}</span> @enderror
+                    @error('quantity') <p id="stock-transfer-quantity-error" role="alert" class="mt-1 text-danger text-xs">{{ $message }}</p> @enderror
                 </div>
 
                 <!-- Unit -->
                 <div>
                     <label for="stock-transfer-unit-id" class="block text-sm font-semibold text-text-primary mb-1.5">{{ __('inventory.unit') }}</label>
-                    <select id="stock-transfer-unit-id" wire:model="unit_id" class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-canvas text-base lg:text-sm text-text-primary" :disabled="documentBusy || saving">
+                    <x-select-input id="stock-transfer-unit-id" wire:model="unit_id" class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-canvas text-base lg:text-sm text-text-primary" ::disabled="documentBusy || saving" :aria-invalid="$errors->has('unit_id') ? 'true' : 'false'" :aria-describedby="$errors->has('unit_id') ? 'stock-transfer-unit-id-error' : null">
                         @foreach ($availableUnits as $u)
                             <option value="{{ $u->id }}">{{ app()->getLocale() === 'en' ? ($u->name_en ?: $u->name_ar) : $u->name_ar }}</option>
                         @endforeach
-                    </select>
+                    </x-select-input>
+                    @error('unit_id') <p id="stock-transfer-unit-id-error" role="alert" class="mt-1 text-danger text-xs">{{ $message }}</p> @enderror
                 </div>
 
                 <!-- Lot Selection for Expiry Tracked -->
@@ -143,7 +147,8 @@
                 <!-- Reason (Optional) -->
                 <div class="md:col-span-2">
                     <label for="stock-transfer-reason" class="block text-sm font-semibold text-text-primary mb-1.5">{{ __('inventory.reason') }}</label>
-                    <textarea id="stock-transfer-reason" wire:model="reason" rows="2" placeholder="{{ __('inventory.transfer_reason_notes') }}" class="w-full p-2.5 rounded-control border border-border-control bg-canvas text-base lg:text-sm text-text-primary focus:outline-none focus:border-primary" :disabled="documentBusy || saving"></textarea>
+                    <x-textarea-input id="stock-transfer-reason" wire:model="reason" rows="2" placeholder="{{ __('inventory.transfer_reason_notes') }}" class="w-full p-2.5 rounded-control border border-border-control bg-canvas text-base lg:text-sm text-text-primary focus:outline-none focus:border-primary" ::disabled="documentBusy || saving" :aria-invalid="$errors->has('reason') ? 'true' : 'false'" :aria-describedby="$errors->has('reason') ? 'stock-transfer-reason-error' : null"></x-textarea-input>
+                    @error('reason') <p id="stock-transfer-reason-error" role="alert" class="mt-1 text-danger text-xs">{{ $message }}</p> @enderror
                 </div>
             </div>
 

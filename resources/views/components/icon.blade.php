@@ -29,6 +29,7 @@ $icons = [
     'sparkles' => '<path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3Z"/><path d="m20 2 .6 1.4L22 4l-1.4.6L20 6l-.6-1.4L18 4l1.4-.6L20 2Z"/>',
     'microphone' => '<rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/>',
     'arrow-up' => '<path d="M12 19V5m-6 6 6-6 6 6"/>',
+    'arrow-right' => '<path d="M5 12h14m-6-6 6 6-6 6"/>',
     'close' => '<path d="m6 6 12 12M18 6 6 18"/>',
     'stop' => '<rect x="5" y="5" width="14" height="14" rx="2"/>',
     'bell' => '<path d="M6 9a6 6 0 0 1 12 0v5l2 3H4l2-3V9ZM10 20h4"/>',
