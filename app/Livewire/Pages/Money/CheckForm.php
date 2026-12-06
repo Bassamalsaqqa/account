@@ -11,6 +11,8 @@ use App\Livewire\Pages\Money\Concerns\AuthorizesMoneyPages;
 use App\Models\Company;
 use App\Models\CompanyCurrency;
 use App\Models\Customer;
+use App\Models\Purchase;
+use App\Models\SalesInvoice;
 use App\Models\Vendor;
 use App\Services\Money\EligibleMoneyAccounts;
 use App\Support\Tenancy\CompanyContext;
@@ -55,7 +57,7 @@ class CheckForm extends Component
 
     public string $notes = '';
 
-    /** @var array<int, array{document?: string, payment?: string}> */
+    /** @var array<int|string, mixed> */
     public array $allocations = [];
 
     public function mount(string $direction): void
@@ -102,12 +104,9 @@ class CheckForm extends Component
         $this->validate(['partyId' => 'required|integer', 'date' => 'required|date_format:Y-m-d', 'dueDate' => 'required|date_format:Y-m-d',
             'number' => 'required|string|max:100', 'bankName' => 'required|string|max:200', 'drawer' => 'nullable|string|max:200',
             'amount' => 'required|string', 'rate' => 'required|string', 'notes' => 'nullable|string|max:2000']);
-        $allocations = [];
-        foreach ($this->allocations as $id => $row) {
-            if (trim($row['document'] ?? '') === '') {
-                continue;
-            }
-            $allocations[] = [$this->direction === 'incoming' ? 'sales_invoice_id' : 'purchase_id' => $id, 'allocated_amount' => $row['document'], 'payment_currency_amount' => $row['payment'] ?? ''];
+        $allocations = $this->resolveAllocations($company);
+        if ($allocations === null) {
+            return null;
         }
         $data = ['party_id' => $this->partyId, 'money_account_id' => $this->bankId, 'date' => $this->date, 'due_date' => $this->dueDate,
             'check_number' => $this->number, 'bank_name' => $this->bankName, 'drawer' => $this->drawer, 'currency_code' => $this->currency,
@@ -121,6 +120,98 @@ class CheckForm extends Component
         }
 
         return redirect()->route('money.checks.show', $check->public_id);
+    }
+
+    /**
+     * Resolve allocation inputs against authoritative same-company documents, deriving
+     * same-currency payment consumption from the document lexeme without trusting client currency metadata.
+     *
+     * @return list<array<string, int|string>>|null
+     */
+    private function resolveAllocations(Company $company): ?array
+    {
+        $documentKey = $this->direction === 'incoming' ? 'sales_invoice_id' : 'purchase_id';
+        $nonEmptyRows = [];
+
+        foreach ($this->allocations as $id => $row) {
+            if (! is_array($row)) {
+                $this->addError('check', __('money.invalid_request'));
+
+                return null;
+            }
+
+            $rawDocument = $row['document'] ?? '';
+            if (! is_string($rawDocument)) {
+                $this->addError('check', __('money.invalid_request'));
+
+                return null;
+            }
+
+            $documentLexeme = trim($rawDocument);
+            if ($documentLexeme === '') {
+                continue;
+            }
+
+            $rawPayment = $row['payment'] ?? '';
+            if (! is_string($rawPayment)) {
+                $this->addError('check', __('money.invalid_request'));
+
+                return null;
+            }
+
+            if (is_int($id)) {
+                $targetId = $id;
+            } elseif (ctype_digit($id)) {
+                $targetId = (int) $id;
+            } else {
+                $this->addError('check', __('money.invalid_request'));
+
+                return null;
+            }
+
+            if ($targetId <= 0) {
+                $this->addError('check', __('money.invalid_request'));
+
+                return null;
+            }
+
+            $nonEmptyRows[$targetId] = [
+                'document' => $documentLexeme,
+                'payment' => trim($rawPayment),
+            ];
+        }
+
+        if ($nonEmptyRows === []) {
+            return [];
+        }
+
+        // Query authoritative documents directly by company/id so fully paid or closed targets remain replayable.
+        $targetModel = $this->direction === 'incoming' ? SalesInvoice::class : Purchase::class;
+        $targetCurrencies = $targetModel::where('company_id', $company->id)
+            ->whereIn('id', array_keys($nonEmptyRows))
+            ->pluck('currency_code', 'id');
+
+        $allocations = [];
+        foreach ($nonEmptyRows as $targetId => $row) {
+            if (! $targetCurrencies->has($targetId)) {
+                $this->addError('check', __('money.invalid_request'));
+
+                return null;
+            }
+
+            $documentCurrency = (string) $targetCurrencies->get($targetId);
+            $paymentLexeme = $documentCurrency === $this->currency
+                ? $row['document']
+                : $row['payment'];
+
+            $allocations[] = [
+                $documentKey => $targetId,
+                'allocated_amount' => $row['document'],
+                'payment_currency_amount' => $paymentLexeme,
+            ];
+        }
+
+        return $allocations;
     }
 
     public function render(): View

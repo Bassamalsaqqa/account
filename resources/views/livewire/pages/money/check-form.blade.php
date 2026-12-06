@@ -47,20 +47,24 @@
 </label>@endif</div>
 <section class="space-y-3">
 <h2 class="font-bold">{{ __('money.allocations') }}</h2>
-<p class="text-xs text-text-secondary">{{ __('money.allocation_help') }}</p>@foreach($targets as $target)<div class="grid items-end gap-3 border-b border-border py-3 sm:grid-cols-3" wire:key="target-{{ $target['id'] }}">
+<p class="text-xs text-text-secondary">{{ __('money.allocation_help') }}</p>@foreach($targets as $target)
+@php($sameCurrency = $target['currency'] === $currency)
+<div class="grid items-end gap-3 border-b border-border py-3 {{ $sameCurrency ? 'sm:grid-cols-2' : 'sm:grid-cols-3' }}" wire:key="target-{{ $target['id'] }}-{{ $currency }}">
 <div>
 <bdi>{{ $target['number'] }}</bdi>
 <p class="text-xs">{{ __('money.outstanding') }}: <bdi dir="ltr" class="font-mono tabular-nums font-semibold">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($target['outstanding']) }} {{ $target['currency'] }}</bdi>
 </p>
 </div>
 <label class="text-sm space-y-1">
-<span>{{ __('money.apply_document') }} ({{ $target['currency'] }})</span>
+<span>{{ __('money.apply_document') }} (<bdi dir="ltr">{{ $target['currency'] }}</bdi>)</span>
 <input wire:model="allocations.{{ $target['id'] }}.document" inputmode="decimal" dir="ltr" class="w-full min-w-0 min-h-11 lg:min-h-9.5 rounded-control border border-border-control bg-canvas px-3 text-base lg:text-sm font-mono tabular-nums focus:border-primary focus:ring-primary">
 </label>
+@if (! $sameCurrency)
 <label class="text-sm space-y-1">
-<span>{{ __('money.use_payment') }} ({{ $currency }})</span>
+<span>{{ __('money.use_payment') }} (<bdi dir="ltr">{{ $currency }}</bdi>)</span>
 <input wire:model="allocations.{{ $target['id'] }}.payment" inputmode="decimal" dir="ltr" class="w-full min-w-0 min-h-11 lg:min-h-9.5 rounded-control border border-border-control bg-canvas px-3 text-base lg:text-sm font-mono tabular-nums focus:border-primary focus:ring-primary">
 </label>
+@endif
 </div>@endforeach</section>
 <label class="block min-w-0 text-sm space-y-1">
 <span>{{ __('money.notes') }}</span>
