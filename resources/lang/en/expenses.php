@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'upload_failed_choice' => 'The receipt was not attached. Choose a replacement or continue without a receipt.',
+    'continue_without_receipt' => 'Continue without a receipt',
     'title' => 'Expenses',
     'expense' => 'Expense',
     'expenses' => 'Expenses',
