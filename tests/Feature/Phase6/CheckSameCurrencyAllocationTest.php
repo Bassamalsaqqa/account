@@ -606,6 +606,45 @@ final class CheckSameCurrencyAllocationTest extends Phase6TestCase
         $this->assertAllSixReconciliationsHealthy();
     }
 
+    public function test_create_only_operator_sees_retry_guidance_without_a_link(): void
+    {
+        $invoice = $this->invoice('USD', '3.50', '100');
+        $operator = $this->customActor(['money.check.incoming.manage', 'money.receipt.create'], 'CreateOnlyCheckOperator');
+        $this->activate($operator);
+        $this->assertFalse($operator->hasPermissionTo('money.check.view'));
+
+        $field = 'allocations.'.$invoice->id.'.document';
+        $page = Livewire::test(CheckForm::class, ['direction' => 'incoming'])
+            ->set('partyId', $invoice->customer_id)
+            ->set('currency', 'USD')
+            ->set('rate', '3.50')
+            ->set('number', 'CREATE-ONLY-RETRY')
+            ->set('bankName', 'Palestine Bank')
+            ->set('date', '2026-10-02')
+            ->set('dueDate', '2026-10-03')
+            ->set('amount', '100')
+            ->set($field, '100')
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $check = Check::sole();
+        $this->assertSame($operator->id, $check->created_by);
+        $this->assertTrue($invoice->fresh()->calculateOutstanding()->isZero());
+        $requestKey = $page->get('requestKey');
+        $batches = PostingBatch::count();
+
+        $page->set($field, '90')->call('save')
+            ->assertHasErrors('checkRetryConflict')
+            ->assertSee(__('money.check_retry_verify_before_resubmitting'))
+            ->assertDontSee(__('money.view_recorded_check'))
+            ->assertDontSee($check->public_id)
+            ->assertSet('requestKey', $requestKey)
+            ->assertNoRedirect();
+
+        $this->assertSame(1, Check::count());
+        $this->assertSame($batches, PostingBatch::count());
+    }
+
     private function assertChangedIntentCanRecover(Testable $page, string $field, Check $check): void
     {
         $requestKey = $page->get('requestKey');
@@ -617,6 +656,7 @@ final class CheckSameCurrencyAllocationTest extends Phase6TestCase
             ->assertSee(__('money.check_retry_conflict'))
             ->assertSee(__('money.view_recorded_check'))
             ->assertSeeHtml('href="'.route('money.checks.show', $check->public_id).'"')
+            ->assertDontSee(__('money.check_retry_verify_before_resubmitting'))
             ->assertNoRedirect()
             ->assertSet('requestKey', $requestKey);
 

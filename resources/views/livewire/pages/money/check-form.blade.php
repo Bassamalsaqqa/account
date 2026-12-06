@@ -8,6 +8,8 @@
     @foreach($summaryErrors as $error)<p>{{ $error }}</p>@endforeach
     @if($recordedCheckUrl !== null)
         <a href="{{ $recordedCheckUrl }}" class="inline-flex min-h-11 items-center rounded-control underline focus-visible:ring-2 focus-visible:ring-primary">{{ __('money.view_recorded_check') }}</a>
+    @elseif($errors->has('checkRetryConflict'))
+        <p>{{ __('money.check_retry_verify_before_resubmitting') }}</p>
     @endif
 </div>
 @endif
