@@ -7,6 +7,7 @@ namespace App\Livewire\Pages\Money;
 use App\Actions\Money\IssueCheckAction;
 use App\Actions\Money\ReceiveCheckAction;
 use App\Domain\Money\Queries\SettlementTargetsQuery;
+use App\Exceptions\IdempotencyConflictException;
 use App\Livewire\Pages\Money\Concerns\AuthorizesMoneyPages;
 use App\Models\Company;
 use App\Models\CompanyCurrency;
@@ -84,12 +85,14 @@ class CheckForm extends Component
     public function updatedPartyId(): void
     {
         $this->authorizeForm();
+        $this->clearAllocationErrors();
         $this->allocations = [];
     }
 
     public function updatedCurrency(): void
     {
         $company = $this->authorizeForm();
+        $this->clearAllocationErrors();
         $this->bankId = null;
         $this->rate = $this->currency === $company->base_currency_code ? '1' : '';
         $this->allocations = [];
@@ -98,6 +101,7 @@ class CheckForm extends Component
     public function save(): mixed
     {
         $company = $this->authorizeForm();
+        $this->clearAllocationErrors();
         // Keep recorded requests replayable after a currency is disabled; the canonical writer gates new checks.
         $companyCurrencies = CompanyCurrency::where('company_id', $company->id)->pluck('currency_code')->all();
         if (! in_array($this->currency, $companyCurrencies, true)) {
@@ -120,7 +124,11 @@ class CheckForm extends Component
             'amount' => $this->amount, 'exchange_rate' => $this->rate, 'notes' => $this->notes, 'idempotency_key' => $this->requestKey, 'allocations' => $allocations];
         try {
             $check = $this->direction === 'incoming' ? app(ReceiveCheckAction::class)->execute($company, auth()->user(), $data) : app(IssueCheckAction::class)->execute($company, auth()->user(), $data);
-        } catch (\InvalidArgumentException|MathException $exception) {
+        } catch (IdempotencyConflictException) {
+            $this->addError('check', __('money.check_retry_conflict'));
+
+            return null;
+        } catch (\InvalidArgumentException|MathException) {
             $this->addError('check', __('money.invalid_request'));
 
             return null;
@@ -141,7 +149,7 @@ class CheckForm extends Component
         $nonEmptyRows = [];
 
         foreach ($this->allocations as $id => $row) {
-            if (! is_array($row)) {
+            if (! is_array($row) || array_diff(array_keys($row), ['document', 'payment']) !== []) {
                 $this->addError('check', __('money.invalid_request'));
 
                 return null;
@@ -170,13 +178,7 @@ class CheckForm extends Component
             }
 
             $paymentLexeme = trim($rawPayment);
-            if ($documentLexeme === '') {
-                if ($paymentLexeme !== '') {
-                    $this->addError('check', __('money.invalid_request'));
-
-                    return null;
-                }
-
+            if ($documentLexeme === '' && $paymentLexeme === '') {
                 continue;
             }
 
@@ -205,6 +207,16 @@ class CheckForm extends Component
             }
 
             $documentCurrency = (string) $targetCurrencies->get($targetId);
+            if ($row['document'] === '') {
+                $this->addAllocationInputError($company, $targetId, 'document');
+
+                return null;
+            }
+            if ($documentCurrency !== $this->currency && $row['payment'] === '') {
+                $this->addAllocationInputError($company, $targetId, 'payment');
+
+                return null;
+            }
             $paymentLexeme = $documentCurrency === $this->currency
                 ? $row['document']
                 : $row['payment'];
@@ -217,6 +229,29 @@ class CheckForm extends Component
         }
 
         return $allocations;
+    }
+
+    private function clearAllocationErrors(): void
+    {
+        foreach ($this->getErrorBag()->keys() as $key) {
+            if (str_starts_with($key, 'allocations.')) {
+                $this->resetValidation($key);
+            }
+        }
+    }
+
+    private function addAllocationInputError(Company $company, int $targetId, string $field): void
+    {
+        $targets = app(SettlementTargetsQuery::class)->forParty(
+            $company->id, (int) $this->partyId, $this->direction === 'incoming' ? 'customer' : 'vendor',
+        );
+        if (in_array($targetId, array_column($targets, 'id'), true)) {
+            $this->addError('allocations.'.$targetId.'.'.$field, __('money.allocation_'.$field.'_required'));
+
+            return;
+        }
+
+        $this->addError('check', __('money.invalid_request'));
     }
 
     public function render(): View

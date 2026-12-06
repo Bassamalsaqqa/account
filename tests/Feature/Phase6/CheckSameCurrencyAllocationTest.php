@@ -11,7 +11,6 @@ use App\Actions\Purchasing\PostPurchaseAction;
 use App\Actions\Sales\CreateSalesInvoiceDraftAction;
 use App\Actions\Sales\PostSalesInvoiceAction;
 use App\Domain\Money\Queries\SettlementTargetsQuery;
-use App\Exceptions\IdempotencyConflictException;
 use App\Livewire\Pages\Money\CheckForm;
 use App\Models\Check;
 use App\Models\CompanyCurrency;
@@ -37,6 +36,7 @@ use App\Services\Purchasing\VendorCatalogService;
 use App\Services\Sales\SalesReconciliationService;
 use App\Support\Tenancy\CompanyContext;
 use Illuminate\Support\Facades\DB;
+use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
@@ -49,15 +49,15 @@ final class CheckSameCurrencyAllocationTest extends Phase6TestCase
         $before = [Check::count(), CustomerPayment::count(), CustomerPaymentAllocation::count(), PostingBatch::count(),
             DB::table('document_sequences')->orderBy('id')->get()->toJson()];
         $cases = [
-            ['usd', [$invoice->id => ['document' => '100', 'payment' => '50']]],
-            ['USD ', [$invoice->id => ['document' => '100', 'payment' => '50']]],
-            ['USD', ['0'.$invoice->id => ['document' => '50']]],
-            ['USD', ['9223372036854775808' => ['document' => '50']]],
-            ['USD', [$invoice->id => ['document' => '', 'payment' => '50']]],
-            ['USD', [$invoice->id => ['document' => '', 'payment' => ['invalid']]]],
+            ['usd', [$invoice->id => ['document' => '100', 'payment' => '50']], 'check'],
+            ['USD ', [$invoice->id => ['document' => '100', 'payment' => '50']], 'check'],
+            ['USD', ['0'.$invoice->id => ['document' => '50']], 'check'],
+            ['USD', ['9223372036854775808' => ['document' => '50']], 'check'],
+            ['USD', [$invoice->id => ['document' => '', 'payment' => '50']], 'allocations.'.$invoice->id.'.document'],
+            ['USD', [$invoice->id => ['document' => '', 'payment' => ['invalid']]], 'check'],
         ];
 
-        foreach ($cases as $index => [$currency, $allocations]) {
+        foreach ($cases as $index => [$currency, $allocations, $errorKey]) {
             Livewire::test(CheckForm::class, ['direction' => 'incoming'])
                 ->set('partyId', $invoice->customer_id)
                 ->set('currency', $currency)
@@ -69,11 +69,56 @@ final class CheckSameCurrencyAllocationTest extends Phase6TestCase
                 ->set('amount', '100')
                 ->set('allocations', $allocations)
                 ->call('save')
-                ->assertHasErrors('check')
+                ->assertHasErrors($errorKey)
                 ->assertNoRedirect();
 
             $this->assertSame($before, [Check::count(), CustomerPayment::count(), CustomerPaymentAllocation::count(), PostingBatch::count(),
                 DB::table('document_sequences')->orderBy('id')->get()->toJson()]);
+        }
+    }
+
+    public function test_visible_missing_amount_errors_are_linked_to_the_correct_row_in_ar_and_en(): void
+    {
+        $usd = $this->invoice('USD', '3.50', '100');
+        $ils = $this->createPostedInvoiceForCustomer((int) $usd->customer_id, 'ILS', '1', '100');
+        $before = [Check::count(), CustomerPayment::count(), PostingBatch::count(),
+            DB::table('document_sequences')->orderBy('id')->get()->toJson()];
+
+        foreach (['ar', 'en'] as $locale) {
+            app()->setLocale($locale);
+            foreach (['document', 'payment'] as $missing) {
+                $row = ['document' => '50', 'payment' => '15'];
+                $key = 'allocations.'.$ils->id.'.'.$missing;
+                $page = Livewire::test(CheckForm::class, ['direction' => 'incoming'])
+                    ->set('partyId', $usd->customer_id)
+                    ->set('currency', 'USD')
+                    ->set('rate', '3.50')
+                    ->set('number', 'ROW-ERROR-'.$locale.'-'.$missing)
+                    ->set('bankName', 'Bank')
+                    ->set('amount', '100')
+                    ->set('allocations', [$usd->id => ['document' => '40'], $ils->id => $row])
+                    ->set($key, '')
+                    ->call('save')
+                    ->assertHasErrors($key)
+                    ->assertHasNoErrors('check')
+                    ->assertSet('allocations.'.$usd->id.'.document', '40')
+                    ->assertNoRedirect();
+
+                $html = new \DOMDocument;
+                @$html->loadHTML('<?xml encoding="UTF-8">'.$page->html());
+                $inputId = 'check-allocation-'.$ils->id.'-'.$missing;
+                $input = $html->getElementById($inputId);
+                $this->assertNotNull($input);
+                $this->assertSame('true', $input->getAttribute('aria-invalid'));
+                $this->assertSame($inputId.'-error', $input->getAttribute('aria-describedby'));
+                $error = $html->getElementById($inputId.'-error');
+                $this->assertNotNull($error);
+                $this->assertSame(__('money.allocation_'.$missing.'_required'), trim($error->textContent));
+                $this->assertSame($before, [Check::count(), CustomerPayment::count(), PostingBatch::count(),
+                    DB::table('document_sequences')->orderBy('id')->get()->toJson()]);
+
+                $page->set('currency', 'ILS')->assertHasNoErrors($key)->assertSet('allocations', []);
+            }
         }
     }
 
@@ -182,6 +227,8 @@ final class CheckSameCurrencyAllocationTest extends Phase6TestCase
         $this->assertSame(2, VendorPayment::sole()->allocation_version);
         $this->assertTrue($purchase->fresh()->calculateOutstanding()->isZero());
 
+        $this->assertChangedIntentCanRecover($page, 'allocations.'.$purchase->id.'.document', $check);
+
         app(CheckHistory::class)->validate($check->fresh());
         $this->assertAllSixReconciliationsHealthy();
     }
@@ -258,7 +305,7 @@ final class CheckSameCurrencyAllocationTest extends Phase6TestCase
                 $ilsInvoice->id => ['document' => '180'],
             ])
             ->call('save')
-            ->assertHasErrors('check');
+            ->assertHasErrors('allocations.'.$ilsInvoice->id.'.payment');
 
         $this->assertSame($beforeChecks, Check::count());
         $this->assertSame($beforeBatches, PostingBatch::count());
@@ -310,7 +357,7 @@ final class CheckSameCurrencyAllocationTest extends Phase6TestCase
                 $ilsPurchase->id => ['document' => '180'],
             ])
             ->call('save')
-            ->assertHasErrors('check');
+            ->assertHasErrors('allocations.'.$ilsPurchase->id.'.payment');
 
         $this->assertSame($beforeChecks, Check::count());
         $this->assertSame($beforeBatches, PostingBatch::count());
@@ -539,15 +586,7 @@ final class CheckSameCurrencyAllocationTest extends Phase6TestCase
         CompanyCurrency::where('company_id', $this->company->id)
             ->where('currency_code', 'USD')->update(['enabled' => true]);
 
-        // 3. Altered intent with same requestKey fails closed with IdempotencyConflictException and no extra writes.
-        try {
-            $page->set('allocations', [$usdInvoice->id => ['document' => '90']])->call('save');
-            $this->fail('Expected IdempotencyConflictException on altered replay intent.');
-        } catch (IdempotencyConflictException $e) {
-            $this->assertNotEmpty($e->getMessage());
-        }
-        $this->assertSame(1, Check::count());
-        $this->assertSame($batchesAfterFirstSave, PostingBatch::count());
+        $this->assertChangedIntentCanRecover($page, 'allocations.'.$usdInvoice->id.'.document', $check);
 
         // 4. Deposit + clear lifecycle on the created same-currency check completes cleanly and stays reconciled.
         app(TransitionCheckAction::class)->execute($check->fresh(), $this->owner, [
@@ -565,6 +604,24 @@ final class CheckSameCurrencyAllocationTest extends Phase6TestCase
         $this->assertSame('cleared', $check->fresh()->status);
         app(CheckHistory::class)->validate($check->fresh());
         $this->assertAllSixReconciliationsHealthy();
+    }
+
+    private function assertChangedIntentCanRecover(Testable $page, string $field, Check $check): void
+    {
+        $requestKey = $page->get('requestKey');
+        $before = [Check::count(), PostingBatch::count(), CustomerPaymentAllocation::count(), VendorPaymentAllocation::count(),
+            DB::table('document_sequences')->orderBy('id')->get()->toJson()];
+
+        $page->set($field, '90')->call('save')
+            ->assertHasErrors('check')
+            ->assertSee(__('money.check_retry_conflict'))
+            ->assertNoRedirect()
+            ->assertSet('requestKey', $requestKey);
+        $page->set($field, '100')->call('save')
+            ->assertHasNoErrors()
+            ->assertRedirect(route('money.checks.show', $check->public_id));
+        $this->assertSame($before, [Check::count(), PostingBatch::count(), CustomerPaymentAllocation::count(), VendorPaymentAllocation::count(),
+            DB::table('document_sequences')->orderBy('id')->get()->toJson()]);
     }
 
     private function createPostedInvoiceForCustomer(int $customerId, string $currency, string $rate, string $amount): SalesInvoice
