@@ -267,3 +267,61 @@ tbody tr:has(a[href]):hover,
         display: none;
     }
 }
+
+/* The catalog keeps one set of cells and actions across its table and card layouts. */
+@media (width < 64rem) {
+    .table-products,
+    .table-products tbody {
+        display: block;
+    }
+
+    .table-products thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    .table-products .product-catalog-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto auto;
+        align-items: start;
+        gap: 0.25rem 0.5rem;
+        padding: 0.625rem 0.75rem;
+        text-align: start;
+    }
+
+    .table-products .product-catalog-row td {
+        min-width: 0;
+        max-width: none;
+        padding: 0;
+        white-space: normal;
+    }
+
+    .table-products .product-row-name { grid-area: 1 / 1; }
+    .table-products .product-row-stock { grid-area: 1 / 2; text-align: end; }
+    .table-products .product-row-stock-unit { display: block; }
+    .table-products .product-row-toggle { grid-area: 1 / 3; }
+    .table-products .product-row-status { grid-area: 2 / 1 / 3 / -1; text-align: start; }
+
+    .table-products .product-row-detail {
+        grid-column: 1 / -1;
+        text-align: start;
+    }
+
+    .table-products .product-catalog-row:not([data-expanded="true"]) .product-row-detail {
+        display: none;
+    }
+
+    .table-products .product-row-detail-label {
+        display: block;
+        color: var(--color-text-secondary);
+        font-family: var(--font-sans);
+        font-weight: normal;
+    }
+
+    .table-products .table-actions { width: auto; background: transparent; }
+    .table-products .row-action-group { flex-wrap: wrap; }
+}

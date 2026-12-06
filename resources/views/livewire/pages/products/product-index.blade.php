@@ -97,30 +97,30 @@
             </div>
         @endif
 
-    <!-- Products Table / Cards -->
     <x-card padding="p-0">
-        <!-- Desktop Table View -->
-        <div class="hidden lg:block overflow-x-auto">
-            <table class="data-table table-products w-full text-xs text-right rtl:text-right ltr:text-left">
-                <thead class="bg-surface-soft border-b border-border text-text-secondary font-bold select-none">
-                    <tr>
-                        <th class="p-3.5">{{ __('inventory.product') }}</th>
-                        <th class="p-3.5">{{ __('inventory.category') }}</th>
-                        <th class="p-3.5">{{ __('inventory.base_unit') }}</th>
-                        <th class="p-3.5 text-center">{{ __('inventory.total_stock') }}</th>
+        <div class="overflow-x-auto">
+            <table role="table" class="data-table table-products w-full text-xs text-right rtl:text-right ltr:text-left">
+                <thead role="rowgroup" class="bg-surface-soft border-b border-border text-text-secondary font-bold select-none">
+                    <tr role="row">
+                        <th scope="col" role="columnheader" class="p-3.5">{{ __('inventory.product') }}</th>
+                        <th scope="col" role="columnheader" class="lg:hidden">{{ __('refinement_lists.show_details') }}</th>
+                        <th scope="col" role="columnheader" class="p-3.5">{{ __('inventory.category') }}</th>
+                        <th scope="col" role="columnheader" class="p-3.5">{{ __('inventory.base_unit') }}</th>
+                        <th scope="col" role="columnheader" class="p-3.5 text-center">{{ __('inventory.total_stock') }}</th>
                         @if ($canViewCost)
-                            <th class="p-3.5 text-center"><abbr title="{{ __('inventory.moving_average_cost') }}" class="no-underline">{{ __('inventory.average_cost_short') }}</abbr></th>
-                            <th class="p-3.5 text-center">{{ __('inventory.stock_value_short') }}</th>
+                            <th scope="col" role="columnheader" class="p-3.5 text-center"><abbr title="{{ __('inventory.moving_average_cost') }}" class="no-underline">{{ __('inventory.average_cost_short') }}</abbr></th>
+                            <th scope="col" role="columnheader" class="p-3.5 text-center">{{ __('inventory.stock_value_short') }}</th>
                         @endif
-                        <th class="p-3.5 text-center">{{ __('inventory.filter_status') }}</th>
-                        <th class="p-3.5 text-end">{{ __('refinement_lists.actions') }}</th>
+                        <th scope="col" role="columnheader" class="p-3.5 text-center">{{ __('inventory.filter_status') }}</th>
+                        <th scope="col" role="columnheader" class="p-3.5 text-end">{{ __('refinement_lists.actions') }}</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-border">
+                <tbody role="rowgroup" class="divide-y divide-border">
                     @forelse ($products as $product)
-                        <tr class="hover:bg-surface-soft/60 transition-colors">
+                        <tr role="row" wire:key="product-{{ $product->id }}" class="product-catalog-row hover:bg-surface-soft/60 transition-colors"
+                            x-data="{ expanded: false }" :data-expanded="expanded.toString()">
                             <!-- Product Name & Thumbnail -->
-                            <td class="table-primary p-3.5">
+                            <td role="cell" class="table-primary product-row-name p-3.5">
                                 <div class="flex items-center gap-3">
                                     <div class="w-10 h-10 rounded-control border border-border bg-surface-soft grid place-items-center shrink-0 overflow-hidden">
                                         @if ($product->primaryImage)
@@ -131,8 +131,8 @@
                                             <x-icon name="box" class="w-5 h-5 text-text-muted" />
                                         @endif
                                     </div>
-                                    <div class="min-w-0 flex items-center gap-2">
-                                        <a href="{{ route('products.show', $product->public_id) }}"
+                                    <div class="min-w-0 lg:flex lg:items-center lg:gap-2">
+                                        <a href="{{ route('products.show', $product->public_id) }}" data-row-link
                                            title="{{ $product->name() }}" class="touch-action min-w-0 font-bold text-text-primary hover:text-primary transition-colors truncate">
                                             {{ $product->name() }}
                                         </a>
@@ -141,29 +141,45 @@
                                                 <bdi dir="ltr" class="font-mono">{{ $product->sku }}</bdi>
                                             @endif
                                             @if ($product->name_ar && $product->name_en)
-                                                <span class="truncate">/ {{ app()->getLocale() === 'en' ? $product->name_ar : $product->name_en }}</span>
+                                                <span class="hidden truncate lg:inline">/ {{ app()->getLocale() === 'en' ? $product->name_ar : $product->name_en }}</span>
+                                            @endif
+                                            @if ($product->category)
+                                                <span class="truncate lg:hidden">{{ $product->category->name() }}</span>
                                             @endif
                                         </div>
                                     </div>
                                 </div>
                             </td>
 
+                            <td role="cell" class="product-row-toggle lg:hidden">
+                                <button type="button" @click.stop="expanded = !expanded"
+                                    :aria-expanded="expanded.toString()"
+                                    aria-controls="product-category-{{ $product->id }} product-unit-{{ $product->id }} product-actions-{{ $product->id }}@if ($canViewCost) product-cost-{{ $product->id }} product-valuation-{{ $product->id }}@endif"
+                                    :aria-label="expanded ? @js(__('refinement_lists.hide_details')) : @js(__('refinement_lists.show_details'))"
+                                    class="touch-action touch-manipulation inline-flex min-h-11 min-w-11 items-center justify-center rounded-control border border-border bg-surface text-text-secondary hover:bg-surface-soft focus-visible:outline-2 focus-visible:outline-focus-ring">
+                                    <x-icon name="chevron-down" class="size-4" ::class="expanded ? 'rotate-180' : ''" aria-hidden="true" />
+                                </button>
+                            </td>
+
                             <!-- Category -->
-                            <td class="p-3.5 text-text-secondary">
+                            <td role="cell" id="product-category-{{ $product->id }}" class="product-row-detail p-3.5 text-text-secondary">
+                                <span class="product-row-detail-label lg:hidden">{{ __('inventory.category') }}</span>
                                 {{ $product->category?->name() ?? '—' }}
                             </td>
 
                             <!-- Base Unit -->
-                            <td class="p-3.5 text-text-secondary">
+                            <td role="cell" id="product-unit-{{ $product->id }}" class="product-row-detail p-3.5 text-text-secondary">
+                                <span class="product-row-detail-label lg:hidden">{{ __('inventory.base_unit') }}</span>
                                 {{ $product->baseUnit?->name() ?? '—' }}
                             </td>
 
                             <!-- Stock -->
-                            <td class="p-3.5 text-center">
+                            <td role="cell" class="product-row-stock p-3.5 text-center">
                                 @if ($product->track_stock)
                                     <bdi dir="ltr" class="font-mono font-bold text-sm tabular-nums {{ $product->minimum_stock_base !== null && \Brick\Math\BigDecimal::of((string) $product->stock_quantity)->isLessThanOrEqualTo(\Brick\Math\BigDecimal::of((string) $product->minimum_stock_base)) ? 'text-danger' : 'text-text-primary' }}">
                                         {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayQuantity($product->stock_quantity) }}
                                     </bdi>
+                                    <span class="product-row-stock-unit hidden text-xs text-text-muted">{{ $product->baseUnit?->name() }}</span>
                                 @else
                                     <span class="text-text-muted">—</span>
                                 @endif
@@ -171,18 +187,20 @@
 
                             <!-- Cost & Valuation (Gated server-side) -->
                             @if ($canViewCost)
-                                <td class="p-3.5 text-center font-mono tabular-nums text-text-secondary">
+                                <td role="cell" id="product-cost-{{ $product->id }}" class="product-row-detail p-3.5 text-center font-mono tabular-nums text-text-secondary">
+                                    <span class="product-row-detail-label lg:hidden">{{ __('inventory.moving_average_cost') }}</span>
                                     <bdi dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($product->costState?->average_cost_base ?? '0.000000') }}</bdi>
                                     <span class="text-xs text-text-muted">{{ $company->base_currency_code }}</span>
                                 </td>
-                                <td class="p-3.5 text-center font-mono font-bold tabular-nums text-text-primary">
+                                <td role="cell" id="product-valuation-{{ $product->id }}" class="product-row-detail p-3.5 text-center font-mono font-bold tabular-nums text-text-primary">
+                                    <span class="product-row-detail-label lg:hidden">{{ __('inventory.inventory_value') }}</span>
                                     <bdi dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($product->costState?->inventory_value_base ?? '0.000000') }}</bdi>
                                     <span class="text-xs text-text-muted">{{ $company->base_currency_code }}</span>
                                 </td>
                             @endif
 
                             <!-- Status & Badges -->
-                            <td class="p-3.5 text-center">
+                            <td role="cell" class="product-row-status p-3.5 text-center">
                                 <div class="table-status">
                                     @if ($product->active)
                                         <x-badge variant="success">{{ __('inventory.active') }}</x-badge>
@@ -190,13 +208,13 @@
                                         <x-badge>{{ __('inventory.inactive') }}</x-badge>
                                     @endif
                                     @if ($product->track_expiry)
-                                        <x-badge variant="muted">{{ __('inventory.expiry_date') }}</x-badge>
+                                        <span class="hidden lg:inline-flex"><x-badge variant="muted">{{ __('inventory.expiry_date') }}</x-badge></span>
                                     @endif
                                 </div>
                             </td>
 
                             <!-- Actions -->
-                            <td class="table-actions p-3.5 text-end">
+                            <td role="cell" id="product-actions-{{ $product->id }}" class="product-row-detail table-actions p-3.5 text-end">
                                 <div class="row-action-group justify-end" role="group" aria-label="{{ __('refinement_lists.actions') }}">
                                     <x-row-action data-row-link :href="route('products.show', $product->public_id)" :label="__('inventory.product_details')" icon="eye" />
                                     @if ($product->active && $canPrintLabels)
@@ -209,8 +227,8 @@
                             </td>
                         </tr>
                     @empty
-                        <tr>
-                            <td colspan="{{ $canViewCost ? 8 : 6 }}" class="p-8 text-center text-text-muted">
+                        <tr role="row">
+                            <td role="cell" colspan="{{ $canViewCost ? 8 : 6 }}" class="p-8 text-center text-text-muted">
                                 <x-icon name="box" class="w-10 h-10 mx-auto mb-2 text-text-muted/40" />
                                 <p>{{ __('inventory.no_products_found') }}</p>
                             </td>
@@ -218,105 +236,6 @@
                     @endforelse
                 </tbody>
             </table>
-        </div>
-
-        <!-- Mobile Cards View -->
-        <div class="lg:hidden divide-y divide-border">
-            @forelse ($products as $product)
-                <x-compact-mobile-row wire:key="product-mobile-{{ $product->id }}">
-                    <x-slot:primary>
-                        <div class="flex items-center gap-2.5 min-w-0 flex-1">
-                            <div class="w-9 h-9 rounded-control border border-border bg-surface-soft grid place-items-center shrink-0 overflow-hidden">
-                                @if ($product->primaryImage)
-                                    <img loading="lazy" decoding="async" width="36" height="36" src="{{ asset('storage/' . $product->primaryImage->thumbnail_path) }}"
-                                         alt="{{ $product->name() }}"
-                                         class="w-full h-full object-cover" />
-                                @else
-                                    <x-icon name="box" class="w-4 h-4 text-text-muted" />
-                                @endif
-                            </div>
-                            <a href="{{ route('products.show', $product->public_id) }}" data-row-link
-                               title="{{ $product->name() }}" class="touch-action min-w-0 truncate font-bold text-text-primary text-sm hover:text-primary transition-colors">
-                                {{ $product->name() }}
-                            </a>
-                        </div>
-                        <span class="shrink-0">
-                            @if ($product->active)
-                                <x-badge variant="success">{{ __('inventory.active') }}</x-badge>
-                            @else
-                                <x-badge>{{ __('inventory.inactive') }}</x-badge>
-                            @endif
-                        </span>
-                    </x-slot:primary>
-
-                    <x-slot:subtitle>
-                        @if ($product->sku)<bdi dir="ltr" class="font-mono">{{ $product->sku }}</bdi>@endif
-                        @if ($product->sku && $product->category) &middot; @endif
-                        @if ($product->category){{ $product->category->name() }}@endif
-                    </x-slot:subtitle>
-
-                    <x-slot:trailing>
-                        @if ($product->track_stock)
-                            <bdi dir="ltr" class="font-mono font-bold text-sm tabular-nums {{ $product->minimum_stock_base !== null && \Brick\Math\BigDecimal::of((string) $product->stock_quantity)->isLessThanOrEqualTo(\Brick\Math\BigDecimal::of((string) $product->minimum_stock_base)) ? 'text-danger' : 'text-text-primary' }}">
-                                {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayQuantity($product->stock_quantity) }}
-                            </bdi>
-                            <span class="block text-xs text-text-muted">{{ $product->baseUnit?->name() ?? '' }}</span>
-                        @else
-                            <span class="text-xs text-text-muted">—</span>
-                        @endif
-                    </x-slot:trailing>
-
-                    <x-slot:details>
-                        <dl class="grid grid-cols-2 gap-2">
-                            <div>
-                                <dt class="text-text-secondary">{{ __('inventory.category') }}</dt>
-                                <dd class="font-semibold text-text-primary mt-0.5">{{ $product->category?->name() ?? '—' }}</dd>
-                            </div>
-                            <div>
-                                <dt class="text-text-secondary">{{ __('inventory.total_stock') }}</dt>
-                                <dd class="font-mono font-bold tabular-nums text-text-primary mt-0.5">
-                                    <bdi dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayQuantity($product->stock_quantity) }}</bdi>
-                                    {{ $product->baseUnit?->name() }}
-                                </dd>
-                            </div>
-                            @if ($canViewCost)
-                                <div>
-                                    <dt class="text-text-secondary">{{ __('inventory.moving_average_cost') }}</dt>
-                                    <dd class="mt-0.5">
-                                        <bdi dir="ltr" class="font-mono tabular-nums text-text-primary">
-                                            {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($product->costState?->average_cost_base ?? '0.000000') }}
-                                        </bdi>
-                                    </dd>
-                                </div>
-                                <div>
-                                    <dt class="text-text-secondary">{{ __('inventory.inventory_value') }}</dt>
-                                    <dd class="mt-0.5">
-                                        <bdi dir="ltr" class="font-mono font-bold tabular-nums text-text-primary">
-                                            {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($product->costState?->inventory_value_base ?? '0.000000') }}
-                                        </bdi>
-                                    </dd>
-                                </div>
-                            @endif
-                        </dl>
-                        <div class="flex justify-end">
-                            <div class="row-action-group justify-end" role="group" aria-label="{{ __('refinement_lists.actions') }}">
-                                <x-row-action data-row-link :href="route('products.show', $product->public_id)" :label="__('inventory.product_details')" icon="eye" />
-                                @if ($product->active && $canPrintLabels)
-                                    <x-row-action :href="route('labels.index', ['search' => mb_substr((string) ($product->sku ?: $product->name()), 0, 120)])" :label="__('refinement_lists.barcode_labels')" icon="barcode" />
-                                @endif
-                                @if ($canManageProduct)
-                                    <x-row-action :href="route('products.edit', $product->public_id)" :label="__('inventory.edit_product')" icon="edit" tone="primary" />
-                                @endif
-                            </div>
-                        </div>
-                    </x-slot:details>
-                </x-compact-mobile-row>
-            @empty
-                <div class="p-8 text-center text-text-muted">
-                    <x-icon name="box" class="w-10 h-10 mx-auto mb-2 text-text-muted/40" />
-                    <p>{{ __('inventory.no_products_found') }}</p>
-                </div>
-            @endforelse
         </div>
 
         @if ($products->count() > 0 || $products->currentPage() > 1)
