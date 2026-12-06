@@ -9,6 +9,7 @@ use App\Actions\Money\ReceiveCheckAction;
 use App\Domain\Money\Queries\SettlementTargetsQuery;
 use App\Exceptions\IdempotencyConflictException;
 use App\Livewire\Pages\Money\Concerns\AuthorizesMoneyPages;
+use App\Models\Check;
 use App\Models\Company;
 use App\Models\CompanyCurrency;
 use App\Models\Customer;
@@ -102,6 +103,7 @@ class CheckForm extends Component
     {
         $company = $this->authorizeForm();
         $this->clearAllocationErrors();
+        $this->resetValidation('checkRetryConflict');
         // Keep recorded requests replayable after a currency is disabled; the canonical writer gates new checks.
         $companyCurrencies = CompanyCurrency::where('company_id', $company->id)->pluck('currency_code')->all();
         if (! in_array($this->currency, $companyCurrencies, true)) {
@@ -125,7 +127,7 @@ class CheckForm extends Component
         try {
             $check = $this->direction === 'incoming' ? app(ReceiveCheckAction::class)->execute($company, auth()->user(), $data) : app(IssueCheckAction::class)->execute($company, auth()->user(), $data);
         } catch (IdempotencyConflictException) {
-            $this->addError('check', __('money.check_retry_conflict'));
+            $this->addError('checkRetryConflict', __('money.check_retry_conflict'));
 
             return null;
         } catch (\InvalidArgumentException|MathException) {
@@ -263,7 +265,24 @@ class CheckForm extends Component
 
         return view('livewire.pages.money.check-form', [
             'baseCurrency' => app(CompanyContext::class)->company()->base_currency_code, 'parties' => $parties, 'targets' => $targets,
+            'recordedCheckUrl' => $this->recordedCheckUrl(),
             'banks' => app(EligibleMoneyAccounts::class)->query($this->pageCompanyId, 'bank')->where('currency_code', $this->currency)->get(),
             'currencies' => CompanyCurrency::where('company_id', $this->pageCompanyId)->where('enabled', true)->pluck('currency_code')]);
+    }
+
+    private function recordedCheckUrl(): ?string
+    {
+        if (! $this->getErrorBag()->has('checkRetryConflict') || ! $this->canMoney('money.check.view')) {
+            return null;
+        }
+
+        $publicId = Check::where('company_id', $this->pageCompanyId)
+            ->where('created_by', auth()->id())
+            ->where('direction', $this->direction)
+            ->where('idempotency_key', $this->requestKey)
+            ->whereHas($this->direction === 'incoming' ? 'customerPayment' : 'vendorPayment')
+            ->value('public_id');
+
+        return is_string($publicId) ? route('money.checks.show', $publicId) : null;
     }
 }

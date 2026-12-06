@@ -613,10 +613,24 @@ final class CheckSameCurrencyAllocationTest extends Phase6TestCase
             DB::table('document_sequences')->orderBy('id')->get()->toJson()];
 
         $page->set($field, '90')->call('save')
-            ->assertHasErrors('check')
+            ->assertHasErrors('checkRetryConflict')
             ->assertSee(__('money.check_retry_conflict'))
+            ->assertSee(__('money.view_recorded_check'))
+            ->assertSeeHtml('href="'.route('money.checks.show', $check->public_id).'"')
             ->assertNoRedirect()
             ->assertSet('requestKey', $requestKey);
+
+        $permissions = ['money.check.view', 'money.check.'.$check->direction.'.manage'];
+        $permissions = array_merge($permissions, $check->direction === 'incoming'
+            ? ['money.receipt.create']
+            : ['money.vendor_payment.create', 'purchasing.cost.view']);
+        $this->activate($this->customActor($permissions, 'OtherCheckOperator'));
+        $page->call('save')
+            ->assertHasErrors('checkRetryConflict')
+            ->assertDontSee(__('money.view_recorded_check'))
+            ->assertNoRedirect();
+
+        $this->activate($this->owner);
         $page->set($field, '100')->call('save')
             ->assertHasNoErrors()
             ->assertRedirect(route('money.checks.show', $check->public_id));

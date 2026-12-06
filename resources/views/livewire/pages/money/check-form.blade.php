@@ -6,6 +6,9 @@
 @if($summaryErrors->isNotEmpty())
 <div role="alert" class="rounded-control border border-danger/20 bg-danger-bg p-3 text-sm text-danger">
     @foreach($summaryErrors as $error)<p>{{ $error }}</p>@endforeach
+    @if($recordedCheckUrl !== null)
+        <a href="{{ $recordedCheckUrl }}" class="inline-flex min-h-11 items-center rounded-control underline focus-visible:ring-2 focus-visible:ring-primary">{{ __('money.view_recorded_check') }}</a>
+    @endif
 </div>
 @endif
 <div class="grid gap-4 sm:grid-cols-2">
