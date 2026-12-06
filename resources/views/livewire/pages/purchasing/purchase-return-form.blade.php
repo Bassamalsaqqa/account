@@ -1,4 +1,4 @@
-<div class="max-w-4xl mx-auto space-y-6 pb-28 md:pb-6" x-data="{
+<div data-entry-form class="max-w-4xl mx-auto space-y-6 pb-28 md:pb-6" x-data="{
         saving: false, documentBusy: false, operationFailed: false,
         run(method, args = [], terminal = false) {
             if (this.saving || window.isDocumentBlocked($wire)) return;
@@ -25,6 +25,7 @@
         </a>
     </header>
 
+    <form novalidate @submit.prevent="run('saveDraft', [], true)" class="space-y-6">
     @error('save')
         <p role="alert" class="p-3 bg-danger-bg text-danger rounded-control text-sm">{{ $message }}</p>
     @enderror
@@ -37,7 +38,7 @@
         <dl class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
             <div>
                 <dt class="text-xs text-text-secondary">{{ __('purchasing.purchase_number') }}</dt>
-                <dd class="mt-1 font-semibold"><bdi>{{ $purchaseNumber !== '' ? $purchaseNumber : '—' }}</bdi></dd>
+                <dd class="mt-1 font-semibold"><bdi dir="ltr">{{ $purchaseNumber !== '' ? $purchaseNumber : '—' }}</bdi></dd>
             </div>
             <div>
                 <dt class="text-xs text-text-secondary">{{ __('purchasing.vendor') }}</dt>
@@ -45,7 +46,7 @@
             </div>
             <div>
                 <dt class="text-xs text-text-secondary">{{ __('purchasing.purchase_date') }}</dt>
-                <dd class="mt-1 font-semibold"><bdi>{{ $purchaseDate }}</bdi></dd>
+                <dd class="mt-1 font-semibold"><bdi dir="ltr">{{ $purchaseDate }}</bdi></dd>
             </div>
             <div>
                 <dt class="text-xs text-text-secondary">{{ __('purchasing.receiving_warehouse') }}</dt>
@@ -53,36 +54,47 @@
             </div>
             <div>
                 <dt class="text-xs text-text-secondary">{{ __('purchasing.currency') }}</dt>
-                <dd class="mt-1 font-semibold"><bdi>{{ $currencyCode }}</bdi></dd>
+                <dd class="mt-1 font-semibold"><bdi dir="ltr">{{ $currencyCode }}</bdi></dd>
             </div>
         </dl>
     </section>
 
+    @php
+        $hasOptionalErrors = $errors->hasAny(['notes']);
+        $optionalDetailsOpen = $hasOptionalErrors || trim((string) ($notes ?? '')) !== '';
+    @endphp
     <section class="bg-surface border border-border rounded-card p-4 space-y-4">
         <h2 class="text-base font-bold">{{ __('purchasing.return_details') }}</h2>
-        <div class="grid sm:grid-cols-2 gap-4">
+        <div class="entry-grid grid sm:grid-cols-2 gap-4">
             <div>
                 <label for="return_date" class="block text-sm font-semibold text-text-primary mb-1.5">
-                    {{ __('purchasing.return_date') }} *
+                    {{ __('purchasing.return_date') }} <span class="text-danger">*</span>
                 </label>
-                <input type="date" id="return_date" wire:model="return_date" min="{{ $purchaseDate }}" class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-canvas text-base lg:text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-hidden"  :disabled="documentBusy || saving"/>
-                @error('return_date') <p role="alert" class="text-danger text-xs mt-1">{{ $message }}</p> @enderror
+                <input type="date" id="return_date" wire:model="return_date" min="{{ $purchaseDate }}" @error('return_date') aria-invalid="true" aria-describedby="return_date-error" @enderror required class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-canvas text-base lg:text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-hidden" :disabled="documentBusy || saving"/>
+                @error('return_date') <p id="return_date-error" role="alert" class="text-danger text-xs mt-1">{{ $message }}</p> @enderror
             </div>
             <div>
                 <label for="reason" class="block text-sm font-semibold text-text-primary mb-1.5">
                     {{ __('purchasing.return_reason') }}
                 </label>
-                <input type="text" id="reason" wire:model="reason" placeholder="{{ __('purchasing.return_reason') }}" class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-canvas text-base lg:text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-hidden"  :disabled="documentBusy || saving"/>
-                @error('reason') <p role="alert" class="text-danger text-xs mt-1">{{ $message }}</p> @enderror
+                <input type="text" id="reason" wire:model="reason" @error('reason') aria-invalid="true" aria-describedby="reason-error" @enderror placeholder="{{ __('purchasing.return_reason') }}" class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-canvas text-base lg:text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-hidden" :disabled="documentBusy || saving"/>
+                @error('reason') <p id="reason-error" role="alert" class="text-danger text-xs mt-1">{{ $message }}</p> @enderror
             </div>
         </div>
-        <div>
-            <label for="notes" class="block text-sm font-semibold text-text-primary mb-1.5">
-                {{ __('purchasing.notes') }}
-            </label>
-            <textarea id="notes" wire:model="notes" rows="2" class="w-full p-2.5 rounded-control border border-border-control bg-canvas text-base lg:text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-hidden" :disabled="documentBusy || saving"></textarea>
-            @error('notes') <p role="alert" class="text-danger text-xs mt-1">{{ $message }}</p> @enderror
-        </div>
+        <details id="purchase-return-optional-details"
+                 class="entry-options"
+                 data-entry-disclosure
+                 data-auto-open="{{ $optionalDetailsOpen ? '1' : '0' }}"
+                 @if ($optionalDetailsOpen) open @endif>
+            <summary>{{ __('purchasing.notes') }} ({{ __('purchasing.optional') }})</summary>
+            <div class="pt-3">
+                <label for="notes" class="block text-sm font-semibold text-text-primary mb-1.5">
+                    {{ __('purchasing.notes') }}
+                </label>
+                <textarea id="notes" wire:model="notes" rows="2" @error('notes') aria-invalid="true" aria-describedby="notes-error" @enderror class="w-full p-2.5 rounded-control border border-border-control bg-canvas text-base lg:text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-hidden" :disabled="documentBusy || saving"></textarea>
+                @error('notes') <p id="notes-error" role="alert" class="text-danger text-xs mt-1">{{ $message }}</p> @enderror
+            </div>
+        </details>
     </section>
 
     <section class="space-y-4">
@@ -128,7 +140,7 @@
                                     :aria-label="__('refinement.return_quantity') . ' ' . ($idx + 1)"
                                 />
                             </div>
-                            <button type="button" @click="run('returnFullRemaining', [{{ $idx }}])" :disabled="saving || window.isDocumentBlocked($wire)" wire:loading.attr="disabled" class="min-h-11 w-full sm:w-auto flex-1 rounded-control border border-primary px-3 py-2 text-sm text-primary font-semibold hover:bg-primary-50 transition-colors disabled:opacity-50 cursor-pointer">{{ __('refinement.return_remaining') }}</button>
+                            <button type="button" @click="run('returnFullRemaining', [{{ $idx }}])" :disabled="saving || window.isDocumentBlocked($wire)" wire:loading.attr="disabled" class="min-h-11 lg:min-h-9.5 w-full sm:w-auto flex-1 rounded-control border border-primary px-3 py-2 text-sm text-primary font-semibold hover:bg-primary-50 transition-colors disabled:opacity-50 cursor-pointer">{{ __('refinement.return_remaining') }}</button>
                         </div>
                     </div>
                 </div>
@@ -146,25 +158,33 @@
                                 <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 items-center text-xs bg-surface p-2 rounded-control border border-border" wire:key="alloc-{{ $idx }}-{{ $aIdx }}">
                                     <div>
                                         <span class="text-text-secondary block text-xs">{{ __('purchasing.lot_number') }}</span>
-                                        <bdi class="font-semibold">{{ $alloc['lot_number'] ?? '—' }}</bdi>
+                                        <bdi dir="ltr" class="font-semibold">{{ $alloc['lot_number'] ?? '—' }}</bdi>
                                     </div>
                                     <div>
                                         <span class="text-text-secondary block text-xs">{{ __('purchasing.expiry_date') }}</span>
-                                        <bdi>{{ $alloc['expiry_date'] ?? __('purchasing.unknown_expiry') }}</bdi>
+                                        <bdi dir="ltr">{{ $alloc['expiry_date'] ?? __('purchasing.unknown_expiry') }}</bdi>
                                     </div>
                                     <div>
                                         <span class="text-text-secondary block text-xs">{{ __('purchasing.remaining_quantity') }}</span>
-                                        <bdi>{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::formatQuantity($alloc['remaining_quantity']) }}</bdi> {{ $line['unit_name'] }}
+                                        <bdi dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::formatQuantity($alloc['remaining_quantity']) }}</bdi> {{ $line['unit_name'] }}
                                     </div>
                                     <div>
                                         <span class="text-text-secondary block text-xs">{{ __('purchasing.available_quantity') }}</span>
-                                        <bdi>{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::formatQuantity($alloc['available_quantity']) }}</bdi> {{ $line['unit_name'] }}
+                                        <bdi dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::formatQuantity($alloc['available_quantity']) }}</bdi> {{ $line['unit_name'] }}
                                     </div>
                                     <div>
                                         <label for="alloc_qty_{{ $idx }}_{{ $aIdx }}" class="text-text-secondary block text-xs font-semibold mb-1">{{ __('purchasing.return_quantity') }}</label>
-                                        <input type="text" id="alloc_qty_{{ $idx }}_{{ $aIdx }}" wire:model="lines.{{ $idx }}.allocations.{{ $aIdx }}.quantity" placeholder="0" class="w-full min-h-11 lg:min-h-9.5 px-2 rounded-control border border-border-control bg-canvas text-base lg:text-sm font-mono tabular-nums text-end" dir="ltr" inputmode="decimal"  :disabled="documentBusy || saving"/>
+                                        <input type="text"
+                                               id="alloc_qty_{{ $idx }}_{{ $aIdx }}"
+                                               wire:model="lines.{{ $idx }}.allocations.{{ $aIdx }}.quantity"
+                                               @error("lines.{$idx}.allocations.{$aIdx}.quantity") aria-invalid="true" aria-describedby="alloc_qty_{{ $idx }}_{{ $aIdx }}-error" @enderror
+                                               placeholder="0"
+                                               class="w-full min-h-11 lg:min-h-9.5 px-2 rounded-control border border-border-control bg-canvas text-base lg:text-sm font-mono tabular-nums text-end"
+                                               dir="ltr"
+                                               inputmode="decimal"
+                                               :disabled="documentBusy || saving"/>
                                         @error("lines.{$idx}.allocations.{$aIdx}.quantity")
-                                            <p role="alert" class="text-danger text-xs mt-1">{{ $message }}</p>
+                                            <p id="alloc_qty_{{ $idx }}_{{ $aIdx }}-error" role="alert" class="text-danger text-xs mt-1">{{ $message }}</p>
                                         @enderror
                                     </div>
                                 </div>
@@ -237,4 +257,5 @@
         </button>
         <button type="button" data-mobile-confirm @click="run('saveAndConfirm', [], true)" :disabled="saving || window.isDocumentBlocked($wire)" wire:loading.attr="disabled" class="min-h-11 lg:min-h-9.5 inline-flex items-center justify-center rounded-control bg-primary px-5 text-sm font-bold text-white hover:bg-primary-hover focus-visible:ring-2 focus-visible:ring-primary transition-colors shadow-sm disabled:opacity-50 cursor-pointer">{{ __('purchasing.post_return') }}</button>
     </div>
+    </form>
 </div>
