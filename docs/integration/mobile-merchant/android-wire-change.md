@@ -2,6 +2,14 @@
 
 # Android Wire Change Specification: Sales Invoice Index Cursor Pagination
 
+## Current invoice amounts and returns (2026-12-02)
+
+The current `/sales/invoices` list and `/sales/invoices/{invoice}` detail responses include `returned`, `total_exact`, `paid_exact`, `returned_exact`, and `remaining_exact`. Detail `thermal_receipt` includes `returned_amount` and the same four exact fields. The corresponding schemas now describe these existing runtime fields, introduced by backend commits `078f4261` and `d74d0db7`; this documentation correction changes no route or financial behavior. The cursor specification below remains historical.
+
+All amounts are decimal **strings**. Exact fields preserve the stored/read-model value; display fields use the company's currency minor units with HALF_UP rounding. Current invoice, allocation and return storage uses six fractional places; this is not a universal precision limit on other economic contracts. Clients should prefer supplied exact fields, retain strict unknown-field checks, and support older servers that omit the newer fields. An absent legacy return value means unavailable, not a fabricated zero; explicit null is not a decimal string.
+
+`paid_exact` records actual applied payments and `returned_exact` records returns. Remaining is clamped at zero after payments and returns. Never infer cash paid from `total - remaining`: a fully returned unpaid invoice can have zero remaining, zero paid, and `payment_status: "PAID"`. Preserve the server payment status; `PAID` does not imply `PAID_CASH`. Drafts have zero paid/returned and remaining equal to total; void invoices have zero remaining. List, detail and thermal projections must agree, including when Android falls back to list data because detail is unavailable. Local tender/change remain separate from applied payments.
+
 ## 1. Overview & Context
 
 The Owner Full Android Invoice History feature requires actual keyset-based cursor pagination. Previously, `GET /api/mobile/v1/companies/{companyId}/sales/invoices` returned a bounded result set with `has_more: Boolean` but without a continuation cursor, preventing the Android client from retrieving subsequent pages beyond the initial limit.

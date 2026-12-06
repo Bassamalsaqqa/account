@@ -451,7 +451,7 @@ final class OnlineCashSaleTerminalRejectionTest extends TestCase
             ->assertJsonPath('payload_digest', 'sha256:'.$expectedDigestHex)
             ->assertJsonPath('conflict.resolution_status', 'rejected');
 
-        // 5. Foreign actor and foreign device receive 403 without digest oracle
+        // 5. Foreign status is unknown without proof; foreign submission remains forbidden
         $otherDeviceId = (string) Str::uuid();
         MobileDevice::create([
             'device_id' => $otherDeviceId,
@@ -482,9 +482,11 @@ final class OnlineCashSaleTerminalRejectionTest extends TestCase
         $this->withHeader('Authorization', 'Bearer '.$otherDeviceRawToken)
             ->withHeader('Accept', 'application/json')
             ->get($statusUrl)
-            ->assertStatus(403)
-            ->assertJsonPath('error.code', 'FORBIDDEN')
-            ->assertJsonMissingPath('payload_digest');
+            ->assertOk()
+            ->assertJsonPath('status', 'unknown')
+            ->assertJsonPath('payload_digest', null)
+            ->assertJsonPath('official_invoice', null)
+            ->assertJsonPath('conflict', null);
 
         $otherUser = User::factory()->create(['password' => Hash::make('OtherPass123!')]);
         CompanyUser::create([
@@ -519,9 +521,11 @@ final class OnlineCashSaleTerminalRejectionTest extends TestCase
         $this->withHeader('Authorization', 'Bearer '.$otherUserToken)
             ->withHeader('Accept', 'application/json')
             ->get($statusUrl)
-            ->assertStatus(403)
-            ->assertJsonPath('error.code', 'FORBIDDEN')
-            ->assertJsonMissingPath('payload_digest');
+            ->assertOk()
+            ->assertJsonPath('status', 'unknown')
+            ->assertJsonPath('payload_digest', null)
+            ->assertJsonPath('official_invoice', null)
+            ->assertJsonPath('conflict', null);
 
         // 6. Eloquent immutability holds for rejected receipts
         try {
@@ -537,7 +541,12 @@ final class OnlineCashSaleTerminalRejectionTest extends TestCase
             $this->assertStringContainsString('immutable', $e->getMessage());
         }
 
-        // 7. Revoked view permission fails closed on replay & status (S4 lookup asymmetry preserved)
+        // 7. Revoked view permission blocks replay; S4 still recovers original own rejection
+        $effectTables = ['stock_movements', 'posting_batches', 'posting_lines', 'document_sequences'];
+        $effectsBeforeRevocation = [];
+        foreach ($effectTables as $table) {
+            $effectsBeforeRevocation[$table] = DB::table($table)->orderBy('id')->get()->toArray();
+        }
         setPermissionsTeamId($this->company->id);
         app(PermissionRegistrar::class)->setPermissionsTeamId($this->company->id);
         $this->staff->removeRole('Sales');
@@ -550,8 +559,28 @@ final class OnlineCashSaleTerminalRejectionTest extends TestCase
         $this->withHeader('Authorization', 'Bearer '.$this->rawToken)
             ->withHeader('Accept', 'application/json')
             ->get($statusUrl)
-            ->assertStatus(403);
+            ->assertOk()
+            ->assertJsonPath('client_event_id', $eventId)
+            ->assertJsonPath('company_id', (string) $this->company->public_id)
+            ->assertJsonPath('payload_digest', 'sha256:'.$expectedDigestHex)
+            ->assertJsonPath('status', 'parked_conflict')
+            ->assertJsonPath('official_invoice', null)
+            ->assertJsonPath('conflict', $status->json('conflict'));
 
+        foreach ($effectTables as $table) {
+            $this->assertEquals($effectsBeforeRevocation[$table], DB::table($table)->orderBy('id')->get()->toArray(), $table);
+        }
+        $this->assertSame($expectedCanonicalBytes, $receipt->fresh()->original_canonical_bytes);
+        foreach (['sales_invoice_id', 'sales_invoice_public_id', 'customer_payment_id', 'customer_payment_public_id', 'command_receipt_id'] as $key) {
+            $this->assertNull($receipt->fresh()->getAttribute($key));
+        }
+        $this->assertDatabaseCount('mobile_event_receipts', 1);
+        $this->assertDatabaseCount('sales_invoices', 0);
+        $this->assertDatabaseCount('sales_invoice_lines', 0);
+        $this->assertDatabaseCount('customer_payments', 0);
+        $this->assertDatabaseCount('customer_payment_allocations', 0);
+        $this->assertDatabaseMissing('stock_movements', ['source_type' => 'sales_invoice']);
+        $this->assertDatabaseHas('inventory_balances', ['product_id' => $this->product->id, 'quantity_base' => '110.000000']);
         $this->assertSixReconciliations();
     }
 
