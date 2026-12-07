@@ -131,7 +131,7 @@
                                             <x-icon name="box" class="w-5 h-5 text-text-muted" />
                                         @endif
                                     </div>
-                                    <div class="min-w-0 lg:flex lg:items-center lg:gap-2">
+                                    <div class="min-w-0 flex-1">
                                         <a href="{{ route('products.show', $product->public_id) }}" data-row-link
                                            title="{{ $product->name() }}" class="touch-action min-w-0 font-bold text-text-primary hover:text-primary transition-colors truncate">
                                             {{ $product->name() }}
@@ -141,10 +141,10 @@
                                                 <bdi dir="ltr" class="font-mono">{{ $product->sku }}</bdi>
                                             @endif
                                             @if ($product->name_ar && $product->name_en)
-                                                <span class="hidden truncate lg:inline">/ {{ app()->getLocale() === 'en' ? $product->name_ar : $product->name_en }}</span>
+                                                <span class="hidden lg:inline">/ {{ app()->getLocale() === 'en' ? $product->name_ar : $product->name_en }}</span>
                                             @endif
                                             @if ($product->category)
-                                                <span class="truncate lg:hidden">{{ $product->category->name() }}</span>
+                                                <span class="lg:hidden">{{ $product->category->name() }}</span>
                                             @endif
                                         </div>
                                     </div>

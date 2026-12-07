@@ -162,16 +162,16 @@ class MerchantUxBoundedGapsRegressionTest extends Phase6TestCase
         ], $this->owner->id);
 
         $ownerProducts = Livewire::test(ProductIndex::class)->assertStatus(200)->html(false);
-        ['desktop' => $productDesktop, 'mobile' => $productMobile] = $this->extractDesktopAndMobileRowActionHrefs($ownerProducts);
-        $this->assertCount(2, $productDesktop);
-        $this->assertSame($productDesktop, $productMobile);
+        ['desktop' => $productRows, 'mobile' => $duplicateMobileRows] = $this->extractDesktopAndMobileRowActionHrefs($ownerProducts);
+        $this->assertCount(2, $productRows);
+        $this->assertSame([], $duplicateMobileRows);
 
-        $allProductDesktopHrefs = array_merge(...$productDesktop);
-        $this->assertContains(route('products.show', $this->product->public_id), $allProductDesktopHrefs);
-        $this->assertContains(route('labels.index', ['search' => 'ITM-01']), $allProductDesktopHrefs);
-        $this->assertContains(route('products.edit', $this->product->public_id), $allProductDesktopHrefs);
-        $this->assertContains(route('products.show', $inactiveProduct->public_id), $allProductDesktopHrefs);
-        $this->assertNotContains(route('labels.index', ['search' => 'ITM-INACT']), $allProductDesktopHrefs);
+        $allProductRowHrefs = array_merge(...$productRows);
+        $this->assertContains(route('products.show', $this->product->public_id), $allProductRowHrefs);
+        $this->assertContains(route('labels.index', ['search' => 'ITM-01']), $allProductRowHrefs);
+        $this->assertContains(route('products.edit', $this->product->public_id), $allProductRowHrefs);
+        $this->assertContains(route('products.show', $inactiveProduct->public_id), $allProductRowHrefs);
+        $this->assertNotContains(route('labels.index', ['search' => 'ITM-INACT']), $allProductRowHrefs);
 
         // Missing barcode_labels.print suppresses barcode label links even with stock.view.
         $noBarcodePrintActor = $this->customActor(['inventory.stock.view']);
