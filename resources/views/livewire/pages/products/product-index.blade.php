@@ -168,7 +168,7 @@
                             </td>
 
                             <!-- Base Unit -->
-                            <td role="cell" id="product-unit-{{ $product->id }}" class="product-row-detail p-3.5 text-text-secondary">
+                            <td role="cell" id="product-unit-{{ $product->id }}" class="product-row-detail product-row-unit p-3.5 text-text-secondary">
                                 <span class="product-row-detail-label lg:hidden">{{ __('inventory.base_unit') }}</span>
                                 {{ $product->baseUnit?->name() ?? '—' }}
                             </td>

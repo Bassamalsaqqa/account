@@ -281,6 +281,15 @@ tbody tr:has(a[href]):hover,
     flex-wrap: wrap;
 }
 
+@media (width >= 64rem) {
+    .table-products .product-row-name { min-width: 15rem; }
+    .table-products .product-row-unit {
+        max-width: 10rem;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+}
+
 @media (width < 64rem) {
     .table-products,
     .table-products tbody {
@@ -344,4 +353,18 @@ tbody tr:has(a[href]):hover,
 
     .table-products .table-actions { width: auto; background: transparent; }
     .table-products .row-action-group { flex-wrap: wrap; }
+}
+
+@media (width < 24rem) {
+    .table-products .product-catalog-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+    }
+
+    .table-products .product-row-name { grid-area: 1 / 1 / 2 / 3; }
+    .table-products .product-catalog-row .product-row-stock {
+        grid-area: 2 / 2 / 3 / -1;
+        justify-self: end;
+        max-width: 7rem;
+    }
+    .table-products .product-row-status { grid-area: 2 / 1; }
 }
