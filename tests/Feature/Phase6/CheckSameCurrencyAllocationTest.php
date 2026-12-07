@@ -38,6 +38,7 @@ use App\Support\Tenancy\CompanyContext;
 use Illuminate\Support\Facades\DB;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
 
@@ -606,16 +607,28 @@ final class CheckSameCurrencyAllocationTest extends Phase6TestCase
         $this->assertAllSixReconciliationsHealthy();
     }
 
-    public function test_create_only_operator_sees_retry_guidance_without_a_link(): void
+    public static function checkDirections(): array
     {
-        $invoice = $this->invoice('USD', '3.50', '100');
-        $operator = $this->customActor(['money.check.incoming.manage', 'money.receipt.create'], 'CreateOnlyCheckOperator');
+        return ['incoming' => ['incoming'], 'outgoing' => ['outgoing']];
+    }
+
+    #[DataProvider('checkDirections')]
+    public function test_create_only_operator_sees_success_and_retry_guidance_without_a_detail_link(string $direction): void
+    {
+        $incoming = $direction === 'incoming';
+        $target = $incoming
+            ? $this->invoice('USD', '3.50', '100')
+            : $this->createAndPostPurchase(['currency_code' => 'USD', 'exchange_rate' => '3.50']);
+        $permissions = array_merge(['money.check.'.$direction.'.manage'], $incoming
+            ? ['money.receipt.create']
+            : ['money.vendor_payment.create', 'purchasing.cost.view']);
+        $operator = $this->customActor($permissions, 'CreateOnlyCheckOperator');
         $this->activate($operator);
         $this->assertFalse($operator->hasPermissionTo('money.check.view'));
 
-        $field = 'allocations.'.$invoice->id.'.document';
-        $page = Livewire::test(CheckForm::class, ['direction' => 'incoming'])
-            ->set('partyId', $invoice->customer_id)
+        $field = 'allocations.'.$target->id.'.document';
+        $page = Livewire::test(CheckForm::class, ['direction' => $direction])
+            ->set('partyId', $incoming ? $target->customer_id : $target->vendor_id)
             ->set('currency', 'USD')
             ->set('rate', '3.50')
             ->set('number', 'CREATE-ONLY-RETRY')
@@ -623,15 +636,32 @@ final class CheckSameCurrencyAllocationTest extends Phase6TestCase
             ->set('date', '2026-10-02')
             ->set('dueDate', '2026-10-03')
             ->set('amount', '100')
-            ->set($field, '100')
+            ->set($field, '100');
+        if (! $incoming) {
+            $page->set('bankId', $this->usdBankAccount->id);
+        }
+        $requestKey = $page->get('requestKey');
+        $newCheckUrl = route('money.checks.create', ['direction' => $direction]);
+        $page
             ->call('save')
-            ->assertHasNoErrors();
+            ->assertHasNoErrors()
+            ->assertNoRedirect()
+            ->assertSee(__('money.check_recorded'))
+            ->assertSeeHtml('href="'.$newCheckUrl.'"')
+            ->assertDontSeeHtml('wire:submit="save"')
+            ->assertSet('requestKey', $requestKey);
 
         $check = Check::sole();
         $this->assertSame($operator->id, $check->created_by);
-        $this->assertTrue($invoice->fresh()->calculateOutstanding()->isZero());
-        $requestKey = $page->get('requestKey');
+        $this->assertTrue($target->fresh()->calculateOutstanding()->isZero());
         $batches = PostingBatch::count();
+        $page->assertDontSee($check->public_id)
+            ->call('save')
+            ->assertHasNoErrors()
+            ->assertNoRedirect()
+            ->assertSee(__('money.check_recorded'))
+            ->assertDontSee($check->public_id)
+            ->assertSet('requestKey', $requestKey);
 
         $page->set($field, '90')->call('save')
             ->assertHasErrors('checkRetryConflict')
@@ -643,6 +673,8 @@ final class CheckSameCurrencyAllocationTest extends Phase6TestCase
 
         $this->assertSame(1, Check::count());
         $this->assertSame($batches, PostingBatch::count());
+        $this->get(route('money.checks.show', $check->public_id))->assertForbidden();
+        $this->get($newCheckUrl)->assertOk()->assertSee('wire:submit="save"', false);
     }
 
     private function assertChangedIntentCanRecover(Testable $page, string $field, Check $check): void

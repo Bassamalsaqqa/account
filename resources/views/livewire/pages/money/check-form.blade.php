@@ -1,6 +1,15 @@
 <div class="min-w-0 space-y-6">
 @include('livewire.pages.money.nav')
 <h1 class="text-2xl font-bold">{{ __('money.'.($direction === 'incoming' ? 'receive_check' : 'issue_check')) }}</h1>
+@if($checkRecorded)
+    <x-card>
+        <p role="status" class="font-semibold text-success">{{ __('money.check_recorded') }}</p>
+        <a href="{{ route('money.checks.create', ['direction' => $direction]) }}"
+            class="touch-action mt-3 inline-flex min-h-11 items-center gap-2 rounded-control border border-border-control bg-surface text-text-primary hover:bg-surface-soft">
+            {{ __('money.record_another_check') }}
+        </a>
+    </x-card>
+@else
 <form wire:submit="save" class="rounded-card border border-border bg-surface p-4 sm:p-6 space-y-5">
 @php($summaryErrors = collect($errors->getMessages())->reject(fn ($messages, $key) => str_starts_with($key, 'allocations.'))->flatten())
 @if($summaryErrors->isNotEmpty())
@@ -90,4 +99,5 @@
 <button type="submit" wire:loading.attr="disabled" class="min-h-11 lg:min-h-9.5 inline-flex justify-center items-center rounded-control bg-primary px-5 text-sm font-semibold text-white hover:bg-primary-hover focus:ring-2 focus:ring-primary focus:ring-offset-2 cursor-pointer">{{ __('money.'.($direction === 'incoming' ? 'receive_check' : 'issue_check')) }}</button>
 </div>
 </form>
+@endif
 </div>

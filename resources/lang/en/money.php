@@ -94,6 +94,8 @@ return [
     'check_retry_conflict' => 'This submission conflicts with a recorded check.',
     'check_retry_verify_before_resubmitting' => 'Ask someone who can view checks to verify the recorded check before submitting a new one.',
     'view_recorded_check' => 'View recorded check',
+    'check_recorded' => 'Check recorded.',
+    'record_another_check' => 'Record another check',
     'invalid_request' => 'Review the dates, accounts, amounts and exchange rates. Amounts must be positive and use the currency precision; settlement must follow the recorded activity.',
     'current_balance' => 'Current balance',
     'daily_summary' => 'Daily summary',

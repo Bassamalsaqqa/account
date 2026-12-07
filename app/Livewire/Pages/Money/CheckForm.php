@@ -37,6 +37,9 @@ class CheckForm extends Component
     #[Locked]
     public string $requestKey;
 
+    #[Locked]
+    public bool $checkRecorded = false;
+
     public ?int $partyId = null;
 
     public ?int $bankId = null;
@@ -102,6 +105,7 @@ class CheckForm extends Component
     public function save(): mixed
     {
         $company = $this->authorizeForm();
+        $this->checkRecorded = false;
         $this->clearAllocationErrors();
         $this->resetValidation('checkRetryConflict');
         // Keep recorded requests replayable after a currency is disabled; the canonical writer gates new checks.
@@ -136,7 +140,13 @@ class CheckForm extends Component
             return null;
         }
 
-        return redirect()->route('money.checks.show', $check->public_id);
+        if ($this->canMoney('money.check.view')) {
+            return redirect()->route('money.checks.show', $check->public_id);
+        }
+
+        $this->checkRecorded = true;
+
+        return null;
     }
 
     /**
@@ -259,6 +269,10 @@ class CheckForm extends Component
     public function render(): View
     {
         $this->authorizeForm();
+        if ($this->checkRecorded) {
+            return view('livewire.pages.money.check-form');
+        }
+
         $parties = $this->direction === 'incoming' ? Customer::where('company_id', $this->pageCompanyId)->where('status', 'active')->orderBy('name_ar')->get()
             : Vendor::withTrashed()->where('company_id', $this->pageCompanyId)->orderBy('name_ar')->get();
         $targets = $this->partyId === null ? [] : app(SettlementTargetsQuery::class)->forParty($this->pageCompanyId, $this->partyId, $this->direction === 'incoming' ? 'customer' : 'vendor');
