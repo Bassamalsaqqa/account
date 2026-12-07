@@ -11,6 +11,7 @@ use App\Services\Purchasing\PurchasePayableAsOf;
 use Brick\Math\BigDecimal;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
+use InvalidArgumentException;
 
 final class TradeAgingCalculator
 {
@@ -32,6 +33,19 @@ final class TradeAgingCalculator
     {
         $cutoff = Carbon::parse($cutoffDate, $timezone)->startOfDay();
         $receivablePosition = app(ReceivablePositionAsOf::class);
+        $positions = [];
+        if ($invoices->isNotEmpty()) {
+            $companyId = (int) $invoices->first()->company_id;
+            foreach ($invoices as $inv) {
+                if ((int) $inv->company_id !== $companyId) {
+                    throw new InvalidArgumentException('Historical receivable batch must belong to one company.');
+                }
+            }
+
+            foreach ($invoices->chunk(500) as $chunk) {
+                $positions += $receivablePosition->forInvoices($chunk, $cutoffDate);
+            }
+        }
 
         $unspecified = BigDecimal::zero();
         $current = BigDecimal::zero();
@@ -42,7 +56,11 @@ final class TradeAgingCalculator
         $total = BigDecimal::zero();
 
         foreach ($invoices as $inv) {
-            $outstanding = $receivablePosition->outstanding($inv, $cutoffDate);
+            $invoiceId = (int) $inv->id;
+            if (! array_key_exists($invoiceId, $positions)) {
+                throw new InvalidArgumentException("Missing receivable position for invoice [{$invoiceId}].");
+            }
+            $outstanding = $positions[$invoiceId];
             if ($outstanding->isLessThanOrEqualTo(0)) {
                 continue;
             }
