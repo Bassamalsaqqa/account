@@ -81,6 +81,7 @@ class ProductCatalogService
     public function updateProduct(Product $product, array $data, int $actorId): Product
     {
         return app(TenantWriteAccess::class)->transaction((int) $product->company_id, function () use ($product, $data, $actorId): Product {
+            Company::where('id', $product->company_id)->lockForUpdate()->firstOrFail();
             /** @var Product $lockedProduct */
             $lockedProduct = Product::where('id', $product->id)->lockForUpdate()->firstOrFail();
 

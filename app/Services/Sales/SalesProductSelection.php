@@ -25,13 +25,14 @@ final class SalesProductSelection
         $company = app(CompanyContext::class)->company();
 
         return DB::transaction(function () use ($company, $productId, $unitId, $exchangeRate, $warehouseId): array {
-            $product = Product::where('company_id', $company->id)->findOrFail($productId);
+            $product = Product::where('company_id', $company->id)->lockForUpdate()->findOrFail($productId);
             $rules = app(SalesDocumentRules::class);
             $unit = $rules->selectedUnit($product, $unitId, Quantity::of('1'));
+            $freshProduct = $unit->product instanceof Product ? $unit->product : $product;
             $rate = $this->positiveRate($exchangeRate);
-            $price = $rules->suggestedPrice($product, $unit, $rate) ?? BigDecimal::zero()->toScale(2);
+            $price = $rules->suggestedPrice($freshProduct, $unit, $rate) ?? BigDecimal::zero()->toScale(2);
             $available = null;
-            if ($product->track_stock) {
+            if ($freshProduct->track_stock) {
                 $query = InventoryBalance::where('company_id', $company->id)->where('product_id', $productId);
                 if ($warehouseId !== null) {
                     $query->where('warehouse_id', $warehouseId);
@@ -39,7 +40,7 @@ final class SalesProductSelection
                 $available = $this->formatAvailability((string) $query->sum('quantity_base'), $unit);
             }
 
-            return ['product_id' => $productId, 'product_unit_id' => (int) $unit->id, 'item_description' => $product->displayName(), 'unit_price' => (string) $price, 'available_quantity' => $available];
+            return ['product_id' => $productId, 'product_unit_id' => (int) $unit->id, 'item_description' => $freshProduct->displayName(), 'unit_price' => (string) $price, 'available_quantity' => $available];
         });
     }
 
