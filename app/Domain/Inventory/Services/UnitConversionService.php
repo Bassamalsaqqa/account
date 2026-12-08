@@ -13,6 +13,7 @@ use App\Models\StockMovement;
 use App\Models\Unit;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
+use InvalidArgumentException;
 
 final class UnitConversionService
 {
@@ -96,14 +97,119 @@ final class UnitConversionService
             throw new InvalidUnitConversionException("ProductUnit [{$productUnit->id}] references non-existent product [{$productUnit->product_id}].");
         }
 
-        // 1. Company tenant isolation between Product and ProductUnit
+        $unit = $productUnit->unit ?? Unit::find($productUnit->unit_id);
+        $this->assertProductUnitCoherence($productUnit, $product, $unit instanceof Unit ? $unit : null);
+
+        // Validate and fetch healthy base ProductUnit
+        $this->getHealthyBaseUnit($product);
+    }
+
+    /**
+     * Validate and retrieve the healthy base ProductUnit for a product under locks.
+     */
+    public function getHealthyBaseUnit(Product $product): ProductUnit
+    {
+        return $this->getHealthyBaseUnitForProduct($product);
+    }
+
+    /**
+     * Freshly lock and validate the product, default sales unit, base unit invariants,
+     * and selected sales unit in one cohesive operation, enforcing base quantity constraints.
+     */
+    public function resolveSelectedSalesUnitToBase(
+        int $companyId,
+        int $productId,
+        ?int $selectedId,
+        Quantity $quantity,
+    ): ProductUnit {
+        /** @var Product|null $product */
+        $product = Product::where('company_id', $companyId)
+            ->whereKey($productId)
+            ->lockForUpdate()
+            ->first();
+        if ($product === null) {
+            throw new InvalidUnitConversionException("Product [{$productId}] does not exist in company [{$companyId}].");
+        }
+        if (! $product->active) {
+            throw new InvalidArgumentException('Inactive products cannot be used in a new sales document.');
+        }
+
+        $defaults = ProductUnit::where('company_id', $product->company_id)
+            ->where('product_id', $product->id)
+            ->where('active', true)
+            ->where('is_default_sale', true)
+            ->with('unit')
+            ->lockForUpdate()
+            ->get();
+        if ($defaults->count() !== 1) {
+            throw new InvalidArgumentException('Exactly one active default sales unit is required.');
+        }
+
+        /** @var ProductUnit $default */
+        $default = $defaults->first();
+        $defaultLoadedUnit = $default->getRelation('unit');
+        $defaultUnit = $this->assertProductUnitCoherence(
+            $default,
+            $product,
+            $defaultLoadedUnit instanceof Unit ? $defaultLoadedUnit : null
+        );
+
+        if ($selectedId === null || $selectedId === (int) $default->id) {
+            $selected = $default;
+            $selectedUnit = $defaultUnit;
+        } else {
+            /** @var ProductUnit $selected */
+            $selected = ProductUnit::where('company_id', $product->company_id)
+                ->where('product_id', $product->id)
+                ->with('unit')
+                ->whereKey($selectedId)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if (! $selected->active) {
+                throw new InvalidUnitConversionException("Product unit [{$selected->id}] is inactive.");
+            }
+
+            $selectedLoadedUnit = $selected->getRelation('unit');
+            $selectedUnit = $this->assertProductUnitCoherence(
+                $selected,
+                $product,
+                $selectedLoadedUnit instanceof Unit ? $selectedLoadedUnit : null
+            );
+        }
+
+        $quantity->validateUnitConstraints($selectedUnit);
+
+        $conversion = BigDecimal::of((string) $selected->conversion_to_base);
+        if ($conversion->isLessThanOrEqualTo(0)) {
+            throw InvalidUnitConversionException::zeroOrNegative((string) $conversion);
+        }
+        if ($selected->is_base && ! $conversion->isEqualTo(BigDecimal::one())) {
+            throw new InvalidUnitConversionException("Base product unit must have conversion factor of exactly 1.000000. Given [{$conversion}].");
+        }
+
+        // Reuse only units freshly queried in this invocation to avoid duplicate DB lookups.
+        $baseRow = $this->getHealthyBaseUnitForProduct($product, [
+            (int) $defaultUnit->id => $defaultUnit,
+            (int) $selectedUnit->id => $selectedUnit,
+        ]);
+        /** @var Unit $declaredBaseUnit */
+        $declaredBaseUnit = $baseRow->getRelation('unit');
+
+        $baseQuantity = $quantity->multiply($conversion);
+        $baseQuantity->validateUnitConstraints($declaredBaseUnit);
+
+        $selected->setRelation('product', $product);
+
+        return $selected;
+    }
+
+    private function assertProductUnitCoherence(ProductUnit $productUnit, Product $product, ?Unit $unit): Unit
+    {
         if ((int) $product->company_id !== (int) $productUnit->company_id) {
             throw new InvalidUnitConversionException("ProductUnit company [{$productUnit->company_id}] does not match Product company [{$product->company_id}].");
         }
 
-        // 2. Unit referenced by ProductUnit must exist, belong to same company, and be active
-        /** @var Unit|null $unit */
-        $unit = $productUnit->unit ?? Unit::find($productUnit->unit_id);
         if ($unit === null) {
             throw new InvalidUnitConversionException("ProductUnit [{$productUnit->id}] references non-existent unit [{$productUnit->unit_id}].");
         }
@@ -114,10 +220,6 @@ final class UnitConversionService
             throw new InvalidUnitConversionException("Unit [{$unit->id}] is inactive.");
         }
 
-        // 3 & 4. Validate and fetch healthy base ProductUnit
-        $baseRow = $this->getHealthyBaseUnit($product);
-
-        // 5. ProductUnit base flag vs product base_unit_id coherence
         $isDeclaredBase = (int) $product->base_unit_id === (int) $productUnit->unit_id;
         if ($isDeclaredBase && ! $productUnit->is_base) {
             throw new InvalidUnitConversionException("Product [{$product->id}] declared base unit [{$productUnit->unit_id}] must have is_base=true.");
@@ -125,16 +227,22 @@ final class UnitConversionService
         if (! $isDeclaredBase && $productUnit->is_base) {
             throw new InvalidUnitConversionException("ProductUnit [{$productUnit->id}] has is_base=true but unit [{$productUnit->unit_id}] does not match declared product base unit [{$product->base_unit_id}].");
         }
+
+        return $unit;
     }
 
     /**
-     * Validate and retrieve the healthy base ProductUnit for a product under locks.
+     * @param  array<int, Unit>  $freshUnitsById
      */
-    public function getHealthyBaseUnit(Product $product): ProductUnit
+    private function getHealthyBaseUnitForProduct(Product $product, array $freshUnitsById = []): ProductUnit
     {
         // 1. Product declared base unit must exist, belong to same company, and be active
+        $declaredBaseId = (int) $product->base_unit_id;
+        $candidateUnit = $freshUnitsById[$declaredBaseId] ?? null;
         /** @var Unit|null $declaredBaseUnit */
-        $declaredBaseUnit = Unit::where('company_id', $product->company_id)->where('id', $product->base_unit_id)->first();
+        $declaredBaseUnit = ($candidateUnit instanceof Unit && (int) $candidateUnit->company_id === (int) $product->company_id)
+            ? $candidateUnit
+            : Unit::where('company_id', $product->company_id)->where('id', $declaredBaseId)->first();
         if ($declaredBaseUnit === null) {
             throw new InvalidUnitConversionException("Product [{$product->id}] declared base unit [{$product->base_unit_id}] does not exist in company [{$product->company_id}].");
         }
@@ -159,7 +267,7 @@ final class UnitConversionService
 
         /** @var ProductUnit $baseRow */
         $baseRow = $baseRows->first();
-        if ((int) $baseRow->unit_id !== (int) $product->base_unit_id) {
+        if ((int) $baseRow->unit_id !== $declaredBaseId) {
             throw new InvalidUnitConversionException("Base ProductUnit unit_id [{$baseRow->unit_id}] does not match product base_unit_id [{$product->base_unit_id}].");
         }
         if (! $baseRow->active) {
@@ -169,6 +277,8 @@ final class UnitConversionService
         if (! $baseConv->isEqualTo(BigDecimal::one())) {
             throw new InvalidUnitConversionException("Base ProductUnit must have conversion factor of exactly 1.000000. Given [{$baseConv}].");
         }
+
+        $baseRow->setRelation('unit', $declaredBaseUnit);
 
         return $baseRow;
     }
