@@ -254,6 +254,8 @@ return [
     'statement_type_payment' => 'سند قبض',
     'statement_type_payment_reversal' => 'عكس سند قبض',
     'statement_type_currency_allocation' => 'تخصيص عملة',
+    'statement_type_opening_balance' => 'رصيد افتتاحي',
+    'statement_type_reversal' => 'عكس قيد',
     'document_language' => 'لغة المستند',
     'number' => 'رقم المستند',
     'language_ar' => 'العربية',
