@@ -254,6 +254,8 @@ return [
     'statement_type_payment' => 'Receipt',
     'statement_type_payment_reversal' => 'Receipt reversal',
     'statement_type_currency_allocation' => 'Currency allocation',
+    'statement_type_opening_balance' => 'Opening balance',
+    'statement_type_reversal' => 'Reversal',
     'document_language' => 'Document language',
     'number' => 'Document number',
     'language_ar' => 'Arabic',
