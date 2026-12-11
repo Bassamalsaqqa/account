@@ -23,6 +23,7 @@ use App\Models\Warehouse;
 use App\Support\Tenancy\CompanyContext;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -205,6 +206,41 @@ class QuotationLifecycleTest extends TestCase
         $secondInvoice = $convertAction->execute($quotation, $this->user);
         $this->assertSame($invoice->id, $secondInvoice->id);
         $this->assertSame(1, SalesInvoice::where('quotation_id', $quotation->id)->count());
+    }
+
+    public function test_accepted_quotation_with_missing_product_unit_cannot_be_converted(): void
+    {
+        $quotation = app(CreateQuotationAction::class)->execute($this->companyA, $this->user, [
+            'customer_id' => $this->customerA->id,
+            'currency_code' => 'ILS',
+            'exchange_rate' => '1.0000000000',
+            'issue_date' => Carbon::now()->toDateString(),
+            'lines' => [[
+                'product_id' => $this->product->id,
+                'product_unit_id' => $this->productUnit->id,
+                'item_description' => 'Legacy quotation item',
+                'quantity' => '1',
+                'unit_price' => '100.00',
+            ]],
+        ]);
+
+        Livewire::test(QuotationDetail::class, ['publicId' => $quotation->public_id])
+            ->call('markAsSent')
+            ->call('markAsAccepted');
+
+        $line = $quotation->lines()->sole();
+        DB::table('quotation_lines')->where('id', $line->id)->update(['product_unit_id' => null]);
+
+        Livewire::test(QuotationDetail::class, ['publicId' => $quotation->public_id])
+            ->call('convertToInvoice')
+            ->assertHasErrors(['conversion'])
+            ->assertSee(__('sales.quotation_missing_unit_for_conversion'));
+
+        $quotation->refresh();
+        $this->assertSame(Quotation::STATUS_ACCEPTED, $quotation->status);
+        $this->assertNull($quotation->converted_to_invoice_id);
+        $this->assertNull($line->fresh()->product_unit_id);
+        $this->assertDatabaseMissing('sales_invoices', ['quotation_id' => $quotation->id]);
     }
 
     public function test_tenant_isolation_on_quotation(): void

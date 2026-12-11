@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Sales;
 
+use App\Domain\Inventory\Exceptions\InvalidUnitConversionException;
 use App\Domain\Inventory\Services\UnitConversionService;
 use App\Domain\Inventory\ValueObjects\Quantity;
 use App\Models\Company;
@@ -56,16 +57,16 @@ final class SalesDocumentRules
         if (! $product->active) {
             throw new InvalidArgumentException('Inactive products cannot be used in a new sales document.');
         }
-        $defaults = ProductUnit::where('company_id', $product->company_id)->where('product_id', $product->id)->where('active', true)->where('is_default_sale', true)->lockForUpdate()->get();
-        if ($defaults->count() !== 1) {
-            throw new InvalidArgumentException('Exactly one active default sales unit is required.');
+        if (! $product->exists || (int) $product->id <= 0 || (int) $product->company_id <= 0) {
+            throw new InvalidUnitConversionException('A persisted product with company scope is required.');
         }
-        app(UnitConversionService::class)->validateProductBaseInvariants($defaults->first());
-        $selected = $selectedId === null ? $defaults->first() : ProductUnit::where('company_id', $product->company_id)->where('product_id', $product->id)->whereKey($selectedId)->lockForUpdate()->firstOrFail();
-        $baseQuantity = app(UnitConversionService::class)->toBase($quantity, $selected);
-        $baseQuantity->validateUnitConstraints($product->baseUnit);
 
-        return $selected;
+        return app(UnitConversionService::class)->resolveSelectedSalesUnitToBase(
+            (int) $product->company_id,
+            (int) $product->id,
+            $selectedId,
+            $quantity,
+        );
     }
 
     /** Write precision for sales documents created before currency precision was persisted. */

@@ -12,12 +12,18 @@ use App\Domain\Inventory\Exceptions\InvalidUnitConversionException;
 use App\Domain\Inventory\Services\UnitConversionService;
 use App\Models\Company;
 use App\Models\CompanyInventorySettings;
+use App\Models\GoodsReceiptNoteLine;
 use App\Models\InventoryBalance;
 use App\Models\InventoryCostState;
 use App\Models\InventoryLot;
 use App\Models\Product;
 use App\Models\ProductBarcode;
 use App\Models\ProductUnit;
+use App\Models\PurchaseLine;
+use App\Models\PurchaseReturnLine;
+use App\Models\QuotationLine;
+use App\Models\SalesInvoiceLine;
+use App\Models\SalesReturnLine;
 use App\Models\StockMovement;
 use App\Models\Unit;
 use App\Models\Warehouse;
@@ -81,18 +87,34 @@ class ProductCatalogService
     public function updateProduct(Product $product, array $data, int $actorId): Product
     {
         return app(TenantWriteAccess::class)->transaction((int) $product->company_id, function () use ($product, $data, $actorId): Product {
+            Company::where('id', $product->company_id)->lockForUpdate()->firstOrFail();
             /** @var Product $lockedProduct */
             $lockedProduct = Product::where('id', $product->id)->lockForUpdate()->firstOrFail();
 
             $data = $this->normalizeNames($data, $lockedProduct);
 
+            // Lock the base rows first for a replacement. The caller may already have
+            // a repeatable-read snapshot older than these catalog locks.
+            $replacingBase = isset($data['base_unit_id']) && (int) $data['base_unit_id'] !== (int) $lockedProduct->base_unit_id;
+            $baseUnits = $replacingBase
+                ? ProductUnit::where('company_id', $lockedProduct->company_id)
+                    ->where('product_id', $lockedProduct->id)
+                    ->where('is_base', true)
+                    ->lockForUpdate()
+                    ->get()
+                : null;
+
             $hasMovements = StockMovement::where('company_id', $lockedProduct->company_id)
                 ->where('product_id', $lockedProduct->id)
-                ->exists();
+                ->lockForUpdate()
+                ->first(['id']) !== null;
 
             // Track expiry cannot be disabled if lots exist (even if no movements yet)
             if ($lockedProduct->track_expiry && isset($data['track_expiry']) && ! (bool) $data['track_expiry']) {
-                $hasLots = InventoryLot::where('company_id', $lockedProduct->company_id)->where('product_id', $lockedProduct->id)->exists();
+                $hasLots = InventoryLot::where('company_id', $lockedProduct->company_id)
+                    ->where('product_id', $lockedProduct->id)
+                    ->lockForUpdate()
+                    ->first(['id']) !== null;
                 if ($hasLots) {
                     throw new InvalidArgumentException(__('inventory.cannot_disable_expiry_tracking_with_history'));
                 }
@@ -113,7 +135,7 @@ class ProductCatalogService
             }
 
             // Section 7: Base unit change allowed only for healthy pristine Product
-            if (isset($data['base_unit_id']) && (int) $data['base_unit_id'] !== (int) $lockedProduct->base_unit_id) {
+            if ($baseUnits !== null) {
                 $newBaseUnitId = (int) $data['base_unit_id'];
 
                 if ($hasMovements) {
@@ -124,11 +146,12 @@ class ProductCatalogService
                 }
 
                 // Check for alternate ProductUnit configuration
-                $hasAlternateUnits = ProductUnit::where('company_id', $lockedProduct->company_id)
+                $alternateUnit = ProductUnit::where('company_id', $lockedProduct->company_id)
                     ->where('product_id', $lockedProduct->id)
                     ->where('is_base', false)
-                    ->exists();
-                if ($hasAlternateUnits) {
+                    ->lockForUpdate()
+                    ->first(['id']);
+                if ($alternateUnit !== null) {
                     throw new HistoricalConversionLockedException("Cannot change base unit: product [{$lockedProduct->id}] has alternate unit configurations. Alternate units must be removed first.");
                 }
 
@@ -136,7 +159,8 @@ class ProductCatalogService
                 $hasUnitBarcodes = ProductBarcode::where('company_id', $lockedProduct->company_id)
                     ->where('product_id', $lockedProduct->id)
                     ->whereNotNull('unit_id')
-                    ->exists();
+                    ->lockForUpdate()
+                    ->first(['id']) !== null;
                 if ($hasUnitBarcodes) {
                     throw new HistoricalConversionLockedException("Cannot change base unit: product [{$lockedProduct->id}] has unit-linked barcodes.");
                 }
@@ -144,15 +168,18 @@ class ProductCatalogService
                 // Check for lot / balance / cost history dependency
                 $hasLots = InventoryLot::where('company_id', $lockedProduct->company_id)
                     ->where('product_id', $lockedProduct->id)
-                    ->exists();
+                    ->lockForUpdate()
+                    ->first(['id']) !== null;
                 $hasBalances = InventoryBalance::where('company_id', $lockedProduct->company_id)
                     ->where('product_id', $lockedProduct->id)
                     ->where('quantity_base', '!=', '0.000000')
-                    ->exists();
+                    ->lockForUpdate()
+                    ->first(['id']) !== null;
                 $hasCostHistory = InventoryCostState::where('company_id', $lockedProduct->company_id)
                     ->where('product_id', $lockedProduct->id)
                     ->where('quantity_base', '!=', '0.000000')
-                    ->exists();
+                    ->lockForUpdate()
+                    ->first(['id']) !== null;
 
                 if ($hasLots || $hasBalances || $hasCostHistory) {
                     throw new HistoricalConversionLockedException("Cannot change base unit: product [{$lockedProduct->id}] has inventory lots or active balance/cost history.");
@@ -162,16 +189,11 @@ class ProductCatalogService
                 /** @var Unit|null $currentDeclaredUnit */
                 $currentDeclaredUnit = Unit::where('company_id', $lockedProduct->company_id)
                     ->where('id', $lockedProduct->base_unit_id)
+                    ->lockForUpdate()
                     ->first();
                 if ($currentDeclaredUnit === null || ! $currentDeclaredUnit->active) {
                     throw new InvalidUnitConversionException("Cannot change base unit: product [{$lockedProduct->id}] has invalid or inactive current declared base unit [{$lockedProduct->base_unit_id}].");
                 }
-
-                $baseUnits = ProductUnit::where('company_id', $lockedProduct->company_id)
-                    ->where('product_id', $lockedProduct->id)
-                    ->where('is_base', true)
-                    ->lockForUpdate()
-                    ->get();
 
                 if ($baseUnits->count() !== 1) {
                     throw new InvalidUnitConversionException("Cannot change base unit: product [{$lockedProduct->id}] has invalid base unit configuration (expected exactly 1 base ProductUnit, found {$baseUnits->count()}).");
@@ -195,15 +217,14 @@ class ProductCatalogService
                 /** @var Unit|null $targetUnit */
                 $targetUnit = Unit::where('company_id', $lockedProduct->company_id)
                     ->where('id', $newBaseUnitId)
+                    ->lockForUpdate()
                     ->first();
                 if ($targetUnit === null || ! $targetUnit->active) {
                     throw new InvalidUnitConversionException("Target base unit [{$newBaseUnitId}] does not exist or is inactive in company [{$lockedProduct->company_id}].");
                 }
 
-                // Pristine product: safely replace sole base row under locks
-                ProductUnit::where('company_id', $lockedProduct->company_id)
-                    ->where('product_id', $lockedProduct->id)
-                    ->delete();
+                $this->assertProductUnitNotReferencedByDocuments($currentBase);
+                $currentBase->delete();
 
                 ProductUnit::create([
                     'company_id' => $lockedProduct->company_id,
@@ -439,17 +460,13 @@ class ProductCatalogService
                 throw InvalidUnitConversionException::zeroOrNegative((string) $convBd);
             }
 
-            // Lock all ProductUnits for this product
-            ProductUnit::where('company_id', $lockedProduct->company_id)
+            // Use the locked rows even when the caller has an older transaction snapshot.
+            $lockedUnits = ProductUnit::where('company_id', $lockedProduct->company_id)
                 ->where('product_id', $lockedProduct->id)
                 ->lockForUpdate()
                 ->get();
 
-            /** @var ProductUnit|null $existingUnit */
-            $existingUnit = ProductUnit::where('company_id', $lockedProduct->company_id)
-                ->where('product_id', $lockedProduct->id)
-                ->where('unit_id', $unitId)
-                ->first();
+            $existingUnit = $lockedUnits->firstWhere('unit_id', $unitId);
 
             if ($existingUnit !== null) {
                 $existingConv = BigDecimal::of((string) $existingUnit->conversion_to_base);
@@ -631,7 +648,8 @@ class ProductCatalogService
             $hasLinkedBarcodes = ProductBarcode::where('company_id', $lockedProduct->company_id)
                 ->where('product_id', $lockedProduct->id)
                 ->where('unit_id', $targetUnit->unit_id)
-                ->exists();
+                ->lockForUpdate()
+                ->first(['id']) !== null;
 
             if ($hasLinkedBarcodes) {
                 throw new InvalidArgumentException(__('inventory.cannot_remove_unit_with_barcodes'));
@@ -640,18 +658,21 @@ class ProductCatalogService
             $hasMovements = StockMovement::where('company_id', $lockedProduct->company_id)
                 ->where('product_id', $lockedProduct->id)
                 ->where('unit_id', $targetUnit->unit_id)
-                ->exists();
+                ->lockForUpdate()
+                ->first(['id']) !== null;
 
             if ($hasMovements) {
                 throw new HistoricalConversionLockedException(__('inventory.cannot_remove_unit_with_movement_history'));
             }
+
+            $this->assertProductUnitNotReferencedByDocuments($targetUnit);
 
             // When removable alternate is default sale and/or purchase, promote the existing healthy base ProductUnit
             $promoteSale = (bool) $targetUnit->is_default_sale;
             $promotePurchase = (bool) $targetUnit->is_default_purchase;
 
             if ($promoteSale || $promotePurchase) {
-                $baseUnit = $this->conversionService->getHealthyBaseUnit($lockedProduct);
+                $baseUnit = $this->conversionService->getHealthyBaseUnitWithLockedDeclaredUnit($lockedProduct);
 
                 $updates = [];
                 if ($promoteSale) {
@@ -673,6 +694,7 @@ class ProductCatalogService
     public function addBarcode(Product $product, string $barcode, ?int $unitId, bool $isPrimary): ProductBarcode
     {
         return app(TenantWriteAccess::class)->transaction((int) $product->company_id, function () use ($product, $barcode, $unitId, $isPrimary): ProductBarcode {
+            Company::where('id', $product->company_id)->lockForUpdate()->firstOrFail();
             /** @var Product $lockedProduct */
             $lockedProduct = Product::where('id', $product->id)->lockForUpdate()->firstOrFail();
 
@@ -680,6 +702,7 @@ class ProductCatalogService
                 $pu = ProductUnit::where('company_id', $lockedProduct->company_id)
                     ->where('product_id', $lockedProduct->id)
                     ->where('unit_id', $unitId)
+                    ->lockForUpdate()
                     ->first();
 
                 if ($pu === null) {
@@ -718,5 +741,28 @@ class ProductCatalogService
                 ->where('product_id', $lockedProduct->id)
                 ->delete();
         });
+    }
+
+    private function assertProductUnitNotReferencedByDocuments(ProductUnit $unit): void
+    {
+        $sources = [
+            SalesInvoiceLine::class,
+            SalesReturnLine::class,
+            QuotationLine::class,
+            PurchaseLine::class,
+            PurchaseReturnLine::class,
+            GoodsReceiptNoteLine::class,
+        ];
+
+        // A caller may already have a repeatable-read snapshot older than the product lock.
+        foreach ($sources as $lineModel) {
+            $reference = $lineModel::where('company_id', $unit->company_id)
+                ->where('product_unit_id', $unit->id)
+                ->lockForUpdate()
+                ->first(['id']);
+            if ($reference !== null) {
+                throw new HistoricalConversionLockedException(__('inventory.cannot_remove_unit_referenced_by_document'));
+            }
+        }
     }
 }

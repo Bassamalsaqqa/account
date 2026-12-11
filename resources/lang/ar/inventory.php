@@ -198,6 +198,7 @@ return [
     'no_movements_recorded' => 'لا توجد حركات مسجلة لهذا الصنف.',
 
     // Invariant errors
+    'cannot_remove_unit_referenced_by_document' => 'ترتبط هذه الوحدة بمستند موجود. احتفظ بها واستخدم وحدة أخرى للمستندات الجديدة.',
     'cannot_remove_unit_with_movement_history' => 'لا يمكن حذف وحدة قياس لها حركات مخزنية مسجلة',
     'cannot_disable_expiry_tracking_with_history' => 'لا يمكن إلغاء تتبع الصلاحية لوجود دفعات مسجلة مسبقاً',
     'cannot_disable_stock_tracking_with_movements' => 'لا يمكن إلغاء تتبع المخزون لصنف له حركات مخزنية سابقة',

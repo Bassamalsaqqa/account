@@ -21,6 +21,7 @@ use Brick\Math\RoundingMode;
 use Carbon\Carbon;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use InvalidArgumentException;
 
 class ConvertQuotationToInvoiceAction
@@ -69,6 +70,15 @@ class ConvertQuotationToInvoiceAction
 
             if (! $lockedQuote->isAccepted()) {
                 throw new InvalidArgumentException('Only accepted quotations may be converted.');
+            }
+
+            $quoteLines = $lockedQuote->lines()->lockForUpdate()->get();
+            foreach ($quoteLines as $line) {
+                if ($line->product_id !== null && $line->product_unit_id === null) {
+                    throw ValidationException::withMessages([
+                        'conversion' => __('sales.quotation_missing_unit_for_conversion'),
+                    ]);
+                }
             }
 
             /** @var Customer $customer */
@@ -136,7 +146,6 @@ class ConvertQuotationToInvoiceAction
             ]);
 
             // Copy lines
-            $quoteLines = $lockedQuote->lines;
             foreach ($quoteLines as $qLine) {
                 SalesInvoiceLine::create([
                     'public_id' => (string) Str::ulid(),
