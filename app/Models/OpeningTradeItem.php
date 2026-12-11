@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
@@ -110,7 +111,7 @@ class OpeningTradeItem extends Model
     }
 
     /**
-     * @param  \Illuminate\Database\Query\Builder  $query
+     * @param  QueryBuilder  $query
      * @return OpeningTradeItemBuilder<static>
      */
     public function newEloquentBuilder($query): OpeningTradeItemBuilder
@@ -375,19 +376,28 @@ class OpeningTradeItem extends Model
         }
 
         $revBatch = $this->reversalPostingBatch;
+        if (! $this->isValidReversalBatch($revBatch)) {
+            return false;
+        }
+
+        return $this->isValidReversedOriginalBatch($this->postingBatch, $revBatch);
+    }
+
+    private function isValidReversalBatch(?PostingBatch $revBatch): bool
+    {
         if ($revBatch === null) {
             return false;
         }
 
-        if ($revBatch->status !== 'posted'
-            || $revBatch->source_type !== 'reversal'
-            || (int) $revBatch->source_id !== (int) $this->posting_batch_id
-            || (int) $revBatch->company_id !== (int) $this->company_id
-            || (int) $revBatch->reversal_of_id !== (int) $this->posting_batch_id) {
-            return false;
-        }
+        return $revBatch->status === 'posted'
+            && $revBatch->source_type === 'reversal'
+            && (int) $revBatch->source_id === (int) $this->posting_batch_id
+            && (int) $revBatch->company_id === (int) $this->company_id
+            && (int) $revBatch->reversal_of_id === (int) $this->posting_batch_id;
+    }
 
-        $origBatch = $this->postingBatch;
+    private function isValidReversedOriginalBatch(?PostingBatch $origBatch, PostingBatch $revBatch): bool
+    {
         if ($origBatch === null) {
             return false;
         }
@@ -475,6 +485,167 @@ class OpeningTradeItem extends Model
         }
 
         $prefix = $this->isCustomerSide() ? 'customer' : 'vendor';
+        $rows = self::canonicalAllocationsQuery($prefix, $this->company_id, $asOfDate)
+            ->where('a.opening_trade_item_id', $this->id);
+
+        $allocated = BigDecimal::zero();
+        foreach ($rows->get(['a.allocated_amount']) as $row) {
+            $allocated = $allocated->plus($row->allocated_amount);
+        }
+        $remaining = BigDecimal::of($this->amount_currency)->minus($allocated);
+
+        return $remaining->isPositive() ? $remaining : BigDecimal::zero();
+    }
+
+    /**
+     * Calculate outstanding balances in document currency for a single-company, single-side batch.
+     *
+     * @param  iterable<mixed>  $items
+     * @return array<int, BigDecimal>
+     */
+    public static function calculateOutstandingBatch(iterable $items, ?string $asOfDate = null): array
+    {
+        $collected = [];
+        foreach ($items as $item) {
+            if (! $item instanceof self) {
+                throw new InvalidArgumentException('Opening trade batch requires OpeningTradeItem instances.');
+            }
+            if (! $item->exists || $item->getKey() === null) {
+                throw new InvalidArgumentException('Opening trade batch requires persisted OpeningTradeItem instances.');
+            }
+            $collected[] = $item;
+        }
+
+        if ($collected === []) {
+            return [];
+        }
+
+        $companyId = (int) $collected[0]->company_id;
+        $side = $collected[0]->side;
+        if (! in_array($side, [self::SIDE_CUSTOMER, self::SIDE_VENDOR], true)) {
+            throw new InvalidArgumentException("Invalid opening trade item side [{$side}].");
+        }
+
+        $itemsById = [];
+        foreach ($collected as $item) {
+            if ((int) $item->company_id !== $companyId) {
+                throw new InvalidArgumentException('Opening trade batch must belong to one company.');
+            }
+            if ($item->side !== $side) {
+                throw new InvalidArgumentException('Opening trade batch must belong to one side.');
+            }
+            $itemsById[(int) $item->getKey()] ??= $item;
+        }
+
+        $missingBatchIds = [];
+        foreach ($itemsById as $item) {
+            if ($asOfDate !== null && $item->opening_date->toDateString() > $asOfDate) {
+                continue;
+            }
+            if (! $item->isReversed() || $item->reversal_posting_batch_id === null || $item->posting_batch_id === null) {
+                continue;
+            }
+            if (! $item->relationLoaded('reversalPostingBatch')) {
+                $missingBatchIds[(int) $item->reversal_posting_batch_id] = true;
+            }
+            if (! $item->relationLoaded('postingBatch')) {
+                $missingBatchIds[(int) $item->posting_batch_id] = true;
+            }
+        }
+
+        /** @var array<int, PostingBatch> $batchesById */
+        $batchesById = [];
+        if ($missingBatchIds !== []) {
+            foreach (array_chunk(array_keys($missingBatchIds), 500) as $batchIdChunk) {
+                $fetched = PostingBatch::withoutGlobalScopes()
+                    ->where('company_id', $companyId)
+                    ->whereIn('id', $batchIdChunk)
+                    ->get();
+                foreach ($fetched as $batch) {
+                    $batchesById[(int) $batch->id] = $batch;
+                }
+            }
+        }
+
+        $prefix = $side === self::SIDE_CUSTOMER ? 'customer' : 'vendor';
+        $positions = [];
+
+        foreach (array_chunk($itemsById, 500) as $chunk) {
+            $activeItems = [];
+            $queryIds = [];
+
+            foreach ($chunk as $item) {
+                $id = (int) $item->getKey();
+                $revBatch = null;
+                $origBatch = null;
+                if ($item->isReversed() && $item->reversal_posting_batch_id !== null && $item->posting_batch_id !== null) {
+                    $loadedRev = $item->relationLoaded('reversalPostingBatch')
+                        ? $item->getRelation('reversalPostingBatch')
+                        : ($batchesById[(int) $item->reversal_posting_batch_id] ?? null);
+                    $revBatch = $loadedRev instanceof PostingBatch ? $loadedRev : null;
+
+                    $loadedOrig = $item->relationLoaded('postingBatch')
+                        ? $item->getRelation('postingBatch')
+                        : ($batchesById[(int) $item->posting_batch_id] ?? null);
+                    $origBatch = $loadedOrig instanceof PostingBatch ? $loadedOrig : null;
+                }
+
+                if ($item->isZeroBeforeAllocations($asOfDate, $origBatch, $revBatch)) {
+                    $positions[$id] = BigDecimal::zero();
+
+                    continue;
+                }
+
+                $activeItems[] = $item;
+                $queryIds[$id] = true;
+            }
+
+            if ($queryIds === []) {
+                continue;
+            }
+
+            /** @var array<int, BigDecimal> $allocatedById */
+            $allocatedById = [];
+            $rows = self::canonicalAllocationsQuery($prefix, $companyId, $asOfDate)
+                ->whereIn('a.opening_trade_item_id', array_keys($queryIds))
+                ->get(['a.opening_trade_item_id', 'a.allocated_amount']);
+            foreach ($rows as $row) {
+                $itemId = (int) $row->opening_trade_item_id;
+                $allocatedById[$itemId] = ($allocatedById[$itemId] ?? BigDecimal::zero())->plus($row->allocated_amount);
+            }
+            unset($rows);
+
+            foreach ($activeItems as $item) {
+                $id = (int) $item->getKey();
+                $remaining = BigDecimal::of($item->amount_currency)->minus($allocatedById[$id] ?? BigDecimal::zero());
+                $positions[$id] = $remaining->isPositive() ? $remaining : BigDecimal::zero();
+            }
+        }
+
+        return $positions;
+    }
+
+    private function isZeroBeforeAllocations(?string $asOfDate, ?PostingBatch $origBatch, ?PostingBatch $revBatch): bool
+    {
+        if ($asOfDate !== null && $this->opening_date->toDateString() > $asOfDate) {
+            return true;
+        }
+
+        if ($this->isReversed() && $this->reversal_posting_batch_id !== null && $this->posting_batch_id !== null
+            && $revBatch !== null
+            && $this->isValidReversalBatch($revBatch)
+            && $this->isValidReversedOriginalBatch($origBatch, $revBatch)) {
+            $revDate = $revBatch->posting_date->toDateString();
+            if ($asOfDate === null || $revDate <= $asOfDate) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static function canonicalAllocationsQuery(string $prefix, int $companyId, ?string $asOfDate): QueryBuilder
+    {
         $rows = DB::table($prefix.'_payment_allocations as a')
             ->join($prefix.'_payments as p', 'p.id', '=', 'a.'.$prefix.'_payment_id')
             ->join('posting_batches as pb', 'pb.id', '=', 'p.posting_batch_id')
@@ -482,9 +653,9 @@ class OpeningTradeItem extends Model
             ->leftJoin($prefix.'_payment_application_events as e', 'e.id', '=', 'a.application_event_id')
             ->leftJoin('posting_batches as eb', 'eb.id', '=', 'e.posting_batch_id')
             ->leftJoin('posting_batches as er', 'er.id', '=', 'e.reversal_posting_batch_id')
-            ->where('a.company_id', $this->company_id)
-            ->where('p.company_id', $this->company_id)
-            ->where('a.opening_trade_item_id', $this->id);
+            ->where('a.company_id', $companyId)
+            ->where('p.company_id', $companyId);
+
         if ($asOfDate === null) {
             $rows->where('p.is_reversed', false)
                 ->where(fn ($q) => $q->whereNull('a.application_event_id')
@@ -499,12 +670,7 @@ class OpeningTradeItem extends Model
                         ->where(fn ($notRev) => $notRev->whereNull('er.id')->whereNull('e.reversed_at'))
                         ->orWhereRaw('COALESCE(er.posting_date, pr.posting_date) > ?', [$asOfDate]))));
         }
-        $allocated = BigDecimal::zero();
-        foreach ($rows->get(['a.allocated_amount']) as $row) {
-            $allocated = $allocated->plus($row->allocated_amount);
-        }
-        $remaining = BigDecimal::of($this->amount_currency)->minus($allocated);
 
-        return $remaining->isPositive() ? $remaining : BigDecimal::zero();
+        return $rows;
     }
 }

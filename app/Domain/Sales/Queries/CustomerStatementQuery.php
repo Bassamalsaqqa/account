@@ -365,7 +365,9 @@ class CustomerStatementQuery
             ->where('opening_date', '<=', $todayDate)
             ->get();
 
-        return $this->computeCurrencyAging($currency, $today, $companyTz, $invoices, $openingItems, $invoicePositions);
+        $openingItemPositions = $this->batchOpeningItemPositions($openingItems, $todayDate);
+
+        return $this->computeCurrencyAging($currency, $today, $companyTz, $invoices, $openingItems, $invoicePositions, $openingItemPositions);
     }
 
     /**
@@ -408,6 +410,7 @@ class CustomerStatementQuery
         $agingOpeningItems = $openingItems->filter(
             static fn (OpeningTradeItem $item): bool => $item->opening_date->toDateString() <= $todayDate
         );
+        $openingItemPositions = $this->batchOpeningItemPositions($agingOpeningItems, $todayDate);
 
         $agingByCurrency = [];
         foreach ($currencies as $currency) {
@@ -417,7 +420,8 @@ class CustomerStatementQuery
                 $companyTz,
                 $agingInvoices->where('currency_code', $currency),
                 $agingOpeningItems->where('currency_code', $currency),
-                $invoicePositions
+                $invoicePositions,
+                $openingItemPositions
             );
         }
 
@@ -460,9 +464,33 @@ class CustomerStatementQuery
     }
 
     /**
+     * @param  Collection<int, OpeningTradeItem>  $openingItems
+     * @return array<int, BigDecimal>
+     */
+    private function batchOpeningItemPositions(Collection $openingItems, string $asOfDate): array
+    {
+        if ($openingItems->isEmpty()) {
+            return [];
+        }
+
+        $companyId = (int) $openingItems->first()->company_id;
+        foreach ($openingItems as $item) {
+            if ((int) $item->company_id !== $companyId) {
+                throw new InvalidArgumentException('Opening trade batch must belong to one company.');
+            }
+            if ($item->side !== OpeningTradeItem::SIDE_CUSTOMER) {
+                throw new InvalidArgumentException('Customer statement opening trade batch must belong to customer side.');
+            }
+        }
+
+        return OpeningTradeItem::calculateOutstandingBatch($openingItems, $asOfDate);
+    }
+
+    /**
      * @param  Collection<int|string, SalesInvoice>  $invoices
      * @param  Collection<int, OpeningTradeItem>  $openingItems
      * @param  array<int, BigDecimal>  $invoicePositions
+     * @param  array<int, BigDecimal>|null  $openingItemPositions
      * @return array{
      *     unspecified: string,
      *     current: string,
@@ -480,6 +508,7 @@ class CustomerStatementQuery
         Collection $invoices,
         Collection $openingItems,
         array $invoicePositions,
+        ?array $openingItemPositions = null,
     ): array {
         $todayDate = $today->toDateString();
         $minorUnits = in_array($currency, ['JOD', 'KWD', 'BHD', 'OMR'], true) ? 3 : 2;
@@ -505,7 +534,15 @@ class CustomerStatementQuery
         }
 
         foreach ($openingItems as $item) {
-            $outstanding = $item->calculateOutstanding($todayDate);
+            if ($openingItemPositions !== null) {
+                $openingItemId = (int) $item->id;
+                if (! array_key_exists($openingItemId, $openingItemPositions)) {
+                    throw new InvalidArgumentException("Missing opening trade position for item [{$openingItemId}].");
+                }
+                $outstanding = $openingItemPositions[$openingItemId];
+            } else {
+                $outstanding = $item->calculateOutstanding($todayDate);
+            }
             if ($outstanding->isLessThanOrEqualTo(0)) {
                 continue;
             }
