@@ -6,6 +6,7 @@ namespace App\Domain\Sales\Queries;
 
 use App\Domain\Money\Queries\CrossCurrencySettlementQuery;
 use App\Exceptions\NoActiveCompanyException;
+use App\Models\Company;
 use App\Models\Customer;
 use App\Models\CustomerPayment;
 use App\Models\OpeningTradeItem;
@@ -21,6 +22,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use InvalidArgumentException;
+use ReflectionMethod;
 
 class CustomerStatementQuery
 {
@@ -48,6 +50,7 @@ class CustomerStatementQuery
      *             balance: string,
      *         }>,
      *         aging: array{
+     *             unspecified: string,
      *             current: string,
      *             days_1_30: string,
      *             days_31_60: string,
@@ -91,11 +94,13 @@ class CustomerStatementQuery
 
         $returns = $this->documentsAtCutoff(SalesReturn::query()
             ->where('company_id', $companyId)
-            ->where('customer_id', $customer->id), $toDate);
+            ->where('customer_id', $customer->id)
+            ->with(['salesInvoice' => fn ($q) => $q->where('company_id', $companyId)->select(['id', 'company_id', 'invoice_number'])]), $toDate);
 
         $payments = CustomerPayment::query()
             ->where('company_id', $companyId)
             ->where('customer_id', $customer->id)
+            ->with('reversalPostingBatch')
             ->get();
 
         $openingItems = OpeningTradeItem::query()
@@ -108,6 +113,7 @@ class CustomerStatementQuery
             ->get();
 
         // Group by currency
+        /** @var array<string, true> $currencies */
         $currencies = [];
 
         // Build raw ledger rows
@@ -243,6 +249,15 @@ class CustomerStatementQuery
             return strcmp((string) $a['created_at'], (string) $b['created_at']);
         });
 
+        $precomputedAging = $this->precomputeDefaultAging(
+            $customer,
+            (int) $companyId,
+            array_keys($currencies),
+            $invoices,
+            $openingItems,
+            $toDate
+        );
+
         $resultCurrencies = [];
 
         foreach (array_keys($currencies) as $curr) {
@@ -292,7 +307,7 @@ class CustomerStatementQuery
             }
 
             // Calculate aging for invoices in this currency
-            $aging = $this->calculateAging($customer, $curr, $toDate);
+            $aging = $precomputedAging[$curr] ?? $this->calculateAging($customer, $curr, $toDate);
 
             $resultCurrencies[$curr] = [
                 'currency' => $curr,
@@ -314,9 +329,10 @@ class CustomerStatementQuery
     }
 
     /**
-     * Aging breakdown by due date: current, 1-30, 31-60, 61-90, 90+
+     * Aging breakdown by due date: unspecified, current, 1-30, 31-60, 61-90, 90+
      *
      * @return array{
+     *     unspecified: string,
      *     current: string,
      *     days_1_30: string,
      *     days_31_60: string,
@@ -327,99 +343,223 @@ class CustomerStatementQuery
      */
     protected function calculateAging(Customer $customer, string $currency, ?string $asOfDate = null): array
     {
-        $companyTz = $customer->company->timezone ?? config('app.timezone', 'UTC');
+        $companyTz = $this->resolveCompanyTimezone($customer, (int) $customer->company_id);
         $today = $asOfDate === null ? Carbon::now($companyTz)->startOfDay() : Carbon::parse($asOfDate, $companyTz)->startOfDay();
-        $minorUnits = in_array($currency, ['JOD', 'KWD', 'BHD', 'OMR'], true) ? 3 : 2;
+        $todayDate = $today->toDateString();
 
         $invoices = $this->documentsAtCutoff(SalesInvoice::query()
             ->where('company_id', $customer->company_id)
             ->where('customer_id', $customer->id)
             ->where('currency_code', $currency)
-            ->where('issue_date', '<=', $today->toDateString()), $asOfDate);
+            ->where('issue_date', '<=', $todayDate), $asOfDate);
 
-        $unspecified = BigDecimal::zero();
-        $current = BigDecimal::zero();
-        $days1_30 = BigDecimal::zero();
-        $days31_60 = BigDecimal::zero();
-        $days61_90 = BigDecimal::zero();
-        $days90Plus = BigDecimal::zero();
-
-        foreach ($invoices as $inv) {
-            $outstanding = app(ReceivablePositionAsOf::class)->outstanding($inv, $today->toDateString());
-            if ($outstanding->isLessThanOrEqualTo(0)) {
-                continue;
-            }
-
-            if ($inv->due_date === null) {
-                $unspecified = $unspecified->plus($outstanding);
-
-                continue;
-            }
-            $dueDate = Carbon::parse($inv->due_date, $companyTz)->startOfDay();
-            $diffDays = $dueDate->diffInDays($today, false); // positive if overdue
-
-            if ($diffDays <= 0) {
-                // Not yet due
-                $current = $current->plus($outstanding);
-            } elseif ($diffDays <= 30) {
-                $days1_30 = $days1_30->plus($outstanding);
-            } elseif ($diffDays <= 60) {
-                $days31_60 = $days31_60->plus($outstanding);
-            } elseif ($diffDays <= 90) {
-                $days61_90 = $days61_90->plus($outstanding);
-            } else {
-                $days90Plus = $days90Plus->plus($outstanding);
-            }
-        }
+        $invoicePositions = $this->batchInvoicePositions($invoices, $todayDate);
 
         $openingItems = OpeningTradeItem::query()
             ->where('company_id', $customer->company_id)
             ->where('customer_id', $customer->id)
             ->where('side', OpeningTradeItem::SIDE_CUSTOMER)
             ->whereNotNull('posting_batch_id')
-            ->with('reversalPostingBatch')
+            ->with(['postingBatch', 'reversalPostingBatch'])
             ->where('currency_code', $currency)
-            ->where('opening_date', '<=', $today->toDateString())
+            ->where('opening_date', '<=', $todayDate)
             ->get();
 
-        foreach ($openingItems as $item) {
-            $outstanding = $item->calculateOutstanding($today->toDateString());
-            if ($outstanding->isLessThanOrEqualTo(0)) {
-                continue;
-            }
+        return $this->computeCurrencyAging($currency, $today, $companyTz, $invoices, $openingItems, $invoicePositions);
+    }
 
-            if ($item->due_date === null) {
-                $unspecified = $unspecified->plus($outstanding);
+    /**
+     * Precompute per-currency aging in one batched pass when calculateAging() is not overridden.
+     *
+     * @param  list<string>  $currencies
+     * @param  Collection<int|string, SalesInvoice>  $invoices
+     * @param  Collection<int, OpeningTradeItem>  $openingItems
+     * @return array<string, array{
+     *     unspecified: string,
+     *     current: string,
+     *     days_1_30: string,
+     *     days_31_60: string,
+     *     days_61_90: string,
+     *     days_90_plus: string,
+     *     total: string,
+     * }>
+     */
+    private function precomputeDefaultAging(
+        Customer $customer,
+        int $companyId,
+        array $currencies,
+        Collection $invoices,
+        Collection $openingItems,
+        ?string $toDate,
+    ): array {
+        if ($currencies === [] || (new ReflectionMethod($this, 'calculateAging'))->getDeclaringClass()->getName() !== self::class) {
+            return [];
+        }
 
-                continue;
-            }
-            $dueDate = Carbon::parse($item->due_date, $companyTz)->startOfDay();
-            $diffDays = $dueDate->diffInDays($today, false); // positive if overdue
+        $companyTz = $this->resolveCompanyTimezone($customer, $companyId);
+        $today = $toDate === null ? Carbon::now($companyTz)->startOfDay() : Carbon::parse($toDate, $companyTz)->startOfDay();
+        $todayDate = $today->toDateString();
 
-            if ($diffDays <= 0) {
-                $current = $current->plus($outstanding);
-            } elseif ($diffDays <= 30) {
-                $days1_30 = $days1_30->plus($outstanding);
-            } elseif ($diffDays <= 60) {
-                $days31_60 = $days31_60->plus($outstanding);
-            } elseif ($diffDays <= 90) {
-                $days61_90 = $days61_90->plus($outstanding);
-            } else {
-                $days90Plus = $days90Plus->plus($outstanding);
+        $agingInvoices = $invoices->filter(
+            static fn (SalesInvoice $inv): bool => $inv->issue_date->format('Y-m-d') <= $todayDate
+        );
+        $invoicePositions = $this->batchInvoicePositions($agingInvoices, $todayDate);
+
+        $agingOpeningItems = $openingItems->filter(
+            static fn (OpeningTradeItem $item): bool => $item->opening_date->toDateString() <= $todayDate
+        );
+
+        $agingByCurrency = [];
+        foreach ($currencies as $currency) {
+            $agingByCurrency[$currency] = $this->computeCurrencyAging(
+                $currency,
+                $today,
+                $companyTz,
+                $agingInvoices->where('currency_code', $currency),
+                $agingOpeningItems->where('currency_code', $currency),
+                $invoicePositions
+            );
+        }
+
+        return $agingByCurrency;
+    }
+
+    private function resolveCompanyTimezone(Customer $customer, int $companyId): string
+    {
+        $timezone = $customer->relationLoaded('company')
+            ? $customer->company?->timezone
+            : Company::query()->whereKey($companyId)->value('timezone');
+
+        return $timezone ?: config('app.timezone', 'UTC');
+    }
+
+    /**
+     * @param  Collection<int|string, SalesInvoice>  $invoices
+     * @return array<int, BigDecimal>
+     */
+    private function batchInvoicePositions(Collection $invoices, string $asOfDate): array
+    {
+        if ($invoices->isEmpty()) {
+            return [];
+        }
+
+        $companyId = (int) $invoices->first()->company_id;
+        foreach ($invoices as $invoice) {
+            if ((int) $invoice->company_id !== $companyId) {
+                throw new InvalidArgumentException('Historical receivable batch must belong to one company.');
             }
         }
 
-        $total = $unspecified->plus($current)->plus($days1_30)->plus($days31_60)->plus($days61_90)->plus($days90Plus);
+        $positions = [];
+        $receivablePosition = app(ReceivablePositionAsOf::class);
+        foreach ($invoices->chunk(500) as $chunk) {
+            $positions += $receivablePosition->forInvoices($chunk, $asOfDate);
+        }
+
+        return $positions;
+    }
+
+    /**
+     * @param  Collection<int|string, SalesInvoice>  $invoices
+     * @param  Collection<int, OpeningTradeItem>  $openingItems
+     * @param  array<int, BigDecimal>  $invoicePositions
+     * @return array{
+     *     unspecified: string,
+     *     current: string,
+     *     days_1_30: string,
+     *     days_31_60: string,
+     *     days_61_90: string,
+     *     days_90_plus: string,
+     *     total: string,
+     * }
+     */
+    private function computeCurrencyAging(
+        string $currency,
+        Carbon $today,
+        string $companyTz,
+        Collection $invoices,
+        Collection $openingItems,
+        array $invoicePositions,
+    ): array {
+        $todayDate = $today->toDateString();
+        $minorUnits = in_array($currency, ['JOD', 'KWD', 'BHD', 'OMR'], true) ? 3 : 2;
+        $buckets = [
+            'unspecified' => BigDecimal::zero(),
+            'current' => BigDecimal::zero(),
+            'days_1_30' => BigDecimal::zero(),
+            'days_31_60' => BigDecimal::zero(),
+            'days_61_90' => BigDecimal::zero(),
+            'days_90_plus' => BigDecimal::zero(),
+        ];
+
+        foreach ($invoices as $inv) {
+            $invoiceId = (int) $inv->id;
+            if (! array_key_exists($invoiceId, $invoicePositions)) {
+                throw new InvalidArgumentException("Missing receivable position for invoice [{$invoiceId}].");
+            }
+            $outstanding = $invoicePositions[$invoiceId];
+            if ($outstanding->isLessThanOrEqualTo(0)) {
+                continue;
+            }
+            $this->accumulateAgingBucket($buckets, $outstanding, $inv->due_date, $today, $companyTz);
+        }
+
+        foreach ($openingItems as $item) {
+            $outstanding = $item->calculateOutstanding($todayDate);
+            if ($outstanding->isLessThanOrEqualTo(0)) {
+                continue;
+            }
+            $this->accumulateAgingBucket($buckets, $outstanding, $item->due_date, $today, $companyTz);
+        }
+
+        $total = $buckets['unspecified']
+            ->plus($buckets['current'])
+            ->plus($buckets['days_1_30'])
+            ->plus($buckets['days_31_60'])
+            ->plus($buckets['days_61_90'])
+            ->plus($buckets['days_90_plus']);
 
         return [
-            'unspecified' => (string) $unspecified->toScale($minorUnits),
-            'current' => (string) $current->toScale($minorUnits),
-            'days_1_30' => (string) $days1_30->toScale($minorUnits),
-            'days_31_60' => (string) $days31_60->toScale($minorUnits),
-            'days_61_90' => (string) $days61_90->toScale($minorUnits),
-            'days_90_plus' => (string) $days90Plus->toScale($minorUnits),
+            'unspecified' => (string) $buckets['unspecified']->toScale($minorUnits),
+            'current' => (string) $buckets['current']->toScale($minorUnits),
+            'days_1_30' => (string) $buckets['days_1_30']->toScale($minorUnits),
+            'days_31_60' => (string) $buckets['days_31_60']->toScale($minorUnits),
+            'days_61_90' => (string) $buckets['days_61_90']->toScale($minorUnits),
+            'days_90_plus' => (string) $buckets['days_90_plus']->toScale($minorUnits),
             'total' => (string) $total->toScale($minorUnits),
         ];
+    }
+
+    /**
+     * @param  array{
+     *     unspecified: BigDecimal,
+     *     current: BigDecimal,
+     *     days_1_30: BigDecimal,
+     *     days_31_60: BigDecimal,
+     *     days_61_90: BigDecimal,
+     *     days_90_plus: BigDecimal,
+     * }  $buckets
+     */
+    private function accumulateAgingBucket(array &$buckets, BigDecimal $outstanding, mixed $dueDateValue, Carbon $today, string $companyTz): void
+    {
+        if ($dueDateValue === null) {
+            $buckets['unspecified'] = $buckets['unspecified']->plus($outstanding);
+
+            return;
+        }
+
+        $dueDate = Carbon::parse($dueDateValue, $companyTz)->startOfDay();
+        $diffDays = $dueDate->diffInDays($today, false); // positive if overdue
+
+        $bucket = match (true) {
+            $diffDays <= 0 => 'current',
+            $diffDays <= 30 => 'days_1_30',
+            $diffDays <= 60 => 'days_31_60',
+            $diffDays <= 90 => 'days_61_90',
+            default => 'days_90_plus',
+        };
+
+        $buckets[$bucket] = $buckets[$bucket]->plus($outstanding);
     }
 
     /**
