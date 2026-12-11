@@ -56,6 +56,9 @@ final class DraftInvoiceIntegrity
             if (! $quantity->toBigDecimal()->isPositive() || (int) $line->company_id !== (int) $invoice->company_id) {
                 throw new InvalidArgumentException('Invalid draft line company or quantity.');
             }
+            if ($line->product_id !== null && $line->product_unit_id === null) {
+                throw new InvalidArgumentException(__('sales.draft_select_unit_to_continue'));
+            }
             $baseQuantity = $quantity->toBigDecimal()->multipliedBy($line->unit_conversion_ratio)->toScale(6);
             if (! $baseQuantity->isEqualTo(BigDecimal::of($line->quantity_base))) {
                 throw new InvalidArgumentException('Draft base quantity does not match its conversion.');

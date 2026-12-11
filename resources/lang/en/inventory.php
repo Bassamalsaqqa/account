@@ -198,6 +198,7 @@ return [
     'no_movements_recorded' => 'No movements recorded for this product.',
 
     // Invariant errors
+    'cannot_remove_unit_referenced_by_document' => 'An existing document references this unit. Keep it and use another unit for new documents.',
     'cannot_remove_unit_with_movement_history' => 'Cannot delete a unit of measure that has recorded stock movements',
     'cannot_disable_expiry_tracking_with_history' => 'Cannot disable expiry tracking because lots already exist for this product',
     'cannot_disable_stock_tracking_with_movements' => 'Cannot disable stock tracking for a product with existing stock movements',

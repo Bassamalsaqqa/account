@@ -113,6 +113,14 @@ final class UnitConversionService
     }
 
     /**
+     * Validate the base configuration using current reads for both unit rows.
+     */
+    public function getHealthyBaseUnitWithLockedDeclaredUnit(Product $product): ProductUnit
+    {
+        return $this->getHealthyBaseUnitForProduct($product, lockDeclaredUnit: true);
+    }
+
+    /**
      * Freshly lock and validate the product, default sales unit, base unit invariants,
      * and selected sales unit in one cohesive operation, enforcing base quantity constraints.
      */
@@ -234,7 +242,7 @@ final class UnitConversionService
     /**
      * @param  array<int, Unit>  $freshUnitsById
      */
-    private function getHealthyBaseUnitForProduct(Product $product, array $freshUnitsById = []): ProductUnit
+    private function getHealthyBaseUnitForProduct(Product $product, array $freshUnitsById = [], bool $lockDeclaredUnit = false): ProductUnit
     {
         // 1. Product declared base unit must exist, belong to same company, and be active
         $declaredBaseId = (int) $product->base_unit_id;
@@ -242,7 +250,10 @@ final class UnitConversionService
         /** @var Unit|null $declaredBaseUnit */
         $declaredBaseUnit = ($candidateUnit instanceof Unit && (int) $candidateUnit->company_id === (int) $product->company_id)
             ? $candidateUnit
-            : Unit::where('company_id', $product->company_id)->where('id', $declaredBaseId)->first();
+            : Unit::where('company_id', $product->company_id)
+                ->where('id', $declaredBaseId)
+                ->lock($lockDeclaredUnit ? true : null)
+                ->first();
         if ($declaredBaseUnit === null) {
             throw new InvalidUnitConversionException("Product [{$product->id}] declared base unit [{$product->base_unit_id}] does not exist in company [{$product->company_id}].");
         }
@@ -289,8 +300,12 @@ final class UnitConversionService
      */
     public function assertCanMutateConversion(Product $product, int $unitId): void
     {
-        $hasMovements = StockMovement::where('product_id', $product->id)->exists();
-        if ($hasMovements) {
+        $movement = StockMovement::where('company_id', $product->company_id)
+            ->where('product_id', $product->id)
+            ->lockForUpdate()
+            ->first(['id']);
+
+        if ($movement !== null) {
             throw HistoricalConversionLockedException::cannotMutateConversion($product->id, $unitId);
         }
     }

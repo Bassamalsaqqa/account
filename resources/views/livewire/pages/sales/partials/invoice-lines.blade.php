@@ -62,6 +62,9 @@
             @if ($selectedProduct && $selectedProduct->productUnits->isNotEmpty())
                 <select wire:key="inv-unit-{{ $line['row_key'] }}" id="invoice-line-{{ $line['row_key'] }}-product-unit-id" aria-label="{{ __('sales.unit') }} {{ $index + 1 }}" @error('lines.'.$index.'.product_unit_id') aria-invalid="true" aria-describedby="invoice-line-{{ $line['row_key'] }}-product-unit-id-error" @enderror wire:change="changeUnit('{{ $line['row_key'] }}', $event.target.value)"
                         class="w-auto min-w-28 sm:w-full min-h-11 lg:min-h-9.5 px-1.5 rounded-control border border-border-control bg-canvas text-base lg:text-sm" :disabled="documentBusy || saving">
+                    @if (empty($line['product_unit_id']))
+                        <option value="" disabled selected>{{ __('inventory.select_unit') }}</option>
+                    @endif
                     @foreach ($selectedProduct->productUnits as $pu)
                          <option value="{{ $pu->id }}" @selected(($line['product_unit_id'] ?? null) == $pu->id)>
                             {{ $pu->unit?->name() ?? $pu->unit?->code ?? 'Unit' }}

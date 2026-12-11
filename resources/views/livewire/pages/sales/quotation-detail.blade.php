@@ -97,6 +97,8 @@
             </div>
         </div>
 
+        <x-form-attention />
+
         <!-- Document Metadata Slots -->
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 pt-4 border-t border-border text-xs">
             <div class="p-3 rounded-xl bg-surface-soft border border-border/70">

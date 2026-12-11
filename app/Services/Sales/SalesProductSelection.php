@@ -78,10 +78,11 @@ final class SalesProductSelection
             if ($product === null || $unit === null) {
                 // Let the canonical selector report invalid or inconsistent catalog data.
                 [$product, $unit] = DB::transaction(function () use ($companyId, $line): array {
-                    $product = Product::where('company_id', $companyId)->findOrFail($line['product_id']);
-                    $unit = app(SalesDocumentRules::class)->selectedUnit($product, $line['product_unit_id'], Quantity::of('1'));
+                    $lockedProduct = Product::where('company_id', $companyId)->lockForUpdate()->findOrFail($line['product_id']);
+                    $unit = app(SalesDocumentRules::class)->selectedUnit($lockedProduct, $line['product_unit_id'], Quantity::of('1'));
+                    $freshProduct = $unit->product instanceof Product ? $unit->product : $lockedProduct;
 
-                    return [$product, $unit];
+                    return [$freshProduct, $unit];
                 });
             }
 

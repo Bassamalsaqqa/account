@@ -832,6 +832,7 @@ class InvoiceForm extends Component
             return;
         }
         $selected = app(SalesProductSelection::class)->select($productId, $productUnitId, $this->exchange_rate, $this->warehouse_id);
+        $this->resetErrorBag("lines.{$index}.product_unit_id");
         $this->lines[$index] = $this->preserveLineRowKey($index, array_merge($this->lines[$index], $selected));
         $this->recalculate();
     }
@@ -1111,6 +1112,11 @@ class InvoiceForm extends Component
         }
 
         foreach ($this->lines as $idx => $line) {
+            if (isset($line['id']) && ! empty($line['product_id']) && empty($line['product_unit_id'])) {
+                $this->addError("lines.{$idx}.product_unit_id", __('sales.draft_select_unit_to_continue'));
+
+                return null;
+            }
             if (BigDecimal::of($line['quantity'])->isZero()) {
                 $this->addError("lines.{$idx}.quantity", __('commands.code_validation_failed'));
 

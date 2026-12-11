@@ -110,6 +110,8 @@ return [
     'status_rejected' => 'Rejected',
     'status_expired' => 'Expired',
     'status_converted' => 'Converted to Invoice',
+    'quotation_missing_unit_for_conversion' => 'A product unit is missing from this accepted quotation. Create a replacement quotation with the correct unit and have it accepted before converting.',
+    'draft_select_unit_to_continue' => 'Select a unit for the affected product line and save the draft before continuing.',
     'convert_to_invoice' => 'Convert to Sales Invoice',
     'mark_as_sent' => 'Mark as Sent',
     'mark_as_accepted' => 'Mark as Accepted',

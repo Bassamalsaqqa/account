@@ -110,6 +110,8 @@ return [
     'status_rejected' => 'مرفوض',
     'status_expired' => 'منتهي الصلاحية',
     'status_converted' => 'تم تحويله لفاتورة',
+    'quotation_missing_unit_for_conversion' => 'وحدة أحد المنتجات مفقودة في عرض السعر المقبول. أنشئ عرض سعر بديلًا بالوحدة الصحيحة واحصل على موافقة العميل عليه قبل تحويله.',
+    'draft_select_unit_to_continue' => 'اختر وحدة لسطر المنتج المتأثر واحفظ المسودة قبل المتابعة.',
     'convert_to_invoice' => 'تحويل إلى فاتورة مبيعات',
     'mark_as_sent' => 'تحديد كـ مُرسل',
     'mark_as_accepted' => 'تحديد كـ مقبول',
