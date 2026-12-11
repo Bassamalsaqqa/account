@@ -7,10 +7,14 @@ namespace App\Livewire\Pages\Money;
 use App\Actions\Money\IssueCheckAction;
 use App\Actions\Money\ReceiveCheckAction;
 use App\Domain\Money\Queries\SettlementTargetsQuery;
+use App\Exceptions\IdempotencyConflictException;
 use App\Livewire\Pages\Money\Concerns\AuthorizesMoneyPages;
+use App\Models\Check;
 use App\Models\Company;
 use App\Models\CompanyCurrency;
 use App\Models\Customer;
+use App\Models\Purchase;
+use App\Models\SalesInvoice;
 use App\Models\Vendor;
 use App\Services\Money\EligibleMoneyAccounts;
 use App\Support\Tenancy\CompanyContext;
@@ -32,6 +36,9 @@ class CheckForm extends Component
 
     #[Locked]
     public string $requestKey;
+
+    #[Locked]
+    public bool $checkRecorded = false;
 
     public ?int $partyId = null;
 
@@ -55,7 +62,7 @@ class CheckForm extends Component
 
     public string $notes = '';
 
-    /** @var array<int, array{document?: string, payment?: string}> */
+    /** @var array<int|string, mixed> */
     public array $allocations = [];
 
     public function mount(string $direction): void
@@ -82,12 +89,14 @@ class CheckForm extends Component
     public function updatedPartyId(): void
     {
         $this->authorizeForm();
+        $this->clearAllocationErrors();
         $this->allocations = [];
     }
 
     public function updatedCurrency(): void
     {
         $company = $this->authorizeForm();
+        $this->clearAllocationErrors();
         $this->bankId = null;
         $this->rate = $this->currency === $company->base_currency_code ? '1' : '';
         $this->allocations = [];
@@ -96,43 +105,198 @@ class CheckForm extends Component
     public function save(): mixed
     {
         $company = $this->authorizeForm();
+        $this->checkRecorded = false;
+        $this->clearAllocationErrors();
+        $this->resetValidation('checkRetryConflict');
+        // Keep recorded requests replayable after a currency is disabled; the canonical writer gates new checks.
+        $companyCurrencies = CompanyCurrency::where('company_id', $company->id)->pluck('currency_code')->all();
+        if (! in_array($this->currency, $companyCurrencies, true)) {
+            $this->addError('check', __('money.invalid_request'));
+
+            return null;
+        }
         if ($this->currency === app(CompanyContext::class)->company()->base_currency_code) {
             $this->rate = '1';
         }
         $this->validate(['partyId' => 'required|integer', 'date' => 'required|date_format:Y-m-d', 'dueDate' => 'required|date_format:Y-m-d',
             'number' => 'required|string|max:100', 'bankName' => 'required|string|max:200', 'drawer' => 'nullable|string|max:200',
             'amount' => 'required|string', 'rate' => 'required|string', 'notes' => 'nullable|string|max:2000']);
-        $allocations = [];
-        foreach ($this->allocations as $id => $row) {
-            if (trim($row['document'] ?? '') === '') {
-                continue;
-            }
-            $allocations[] = [$this->direction === 'incoming' ? 'sales_invoice_id' : 'purchase_id' => $id, 'allocated_amount' => $row['document'], 'payment_currency_amount' => $row['payment'] ?? ''];
+        $allocations = $this->resolveAllocations($company);
+        if ($allocations === null) {
+            return null;
         }
         $data = ['party_id' => $this->partyId, 'money_account_id' => $this->bankId, 'date' => $this->date, 'due_date' => $this->dueDate,
             'check_number' => $this->number, 'bank_name' => $this->bankName, 'drawer' => $this->drawer, 'currency_code' => $this->currency,
             'amount' => $this->amount, 'exchange_rate' => $this->rate, 'notes' => $this->notes, 'idempotency_key' => $this->requestKey, 'allocations' => $allocations];
         try {
             $check = $this->direction === 'incoming' ? app(ReceiveCheckAction::class)->execute($company, auth()->user(), $data) : app(IssueCheckAction::class)->execute($company, auth()->user(), $data);
-        } catch (\InvalidArgumentException|MathException $exception) {
+        } catch (IdempotencyConflictException) {
+            $this->addError('checkRetryConflict', __('money.check_retry_conflict'));
+
+            return null;
+        } catch (\InvalidArgumentException|MathException) {
             $this->addError('check', __('money.invalid_request'));
 
             return null;
         }
 
-        return redirect()->route('money.checks.show', $check->public_id);
+        if ($this->canMoney('money.check.view')) {
+            return redirect()->route('money.checks.show', $check->public_id);
+        }
+
+        $this->checkRecorded = true;
+
+        return null;
+    }
+
+    /**
+     * Resolve allocation inputs against authoritative same-company documents, deriving
+     * same-currency payment consumption from the document lexeme without trusting client currency metadata.
+     *
+     * @return list<array<string, int|string>>|null
+     */
+    private function resolveAllocations(Company $company): ?array
+    {
+        $documentKey = $this->direction === 'incoming' ? 'sales_invoice_id' : 'purchase_id';
+        $nonEmptyRows = [];
+
+        foreach ($this->allocations as $id => $row) {
+            if (! is_array($row) || array_diff(array_keys($row), ['document', 'payment']) !== []) {
+                $this->addError('check', __('money.invalid_request'));
+
+                return null;
+            }
+
+            $rawDocument = $row['document'] ?? '';
+            if (! is_string($rawDocument)) {
+                $this->addError('check', __('money.invalid_request'));
+
+                return null;
+            }
+
+            $documentLexeme = trim($rawDocument);
+
+            $rawPayment = $row['payment'] ?? '';
+            if (! is_string($rawPayment)) {
+                $this->addError('check', __('money.invalid_request'));
+
+                return null;
+            }
+
+            if (! is_int($id) || $id <= 0 || array_key_exists($id, $nonEmptyRows)) {
+                $this->addError('check', __('money.invalid_request'));
+
+                return null;
+            }
+
+            $paymentLexeme = trim($rawPayment);
+            if ($documentLexeme === '' && $paymentLexeme === '') {
+                continue;
+            }
+
+            $nonEmptyRows[$id] = [
+                'document' => $documentLexeme,
+                'payment' => $paymentLexeme,
+            ];
+        }
+
+        if ($nonEmptyRows === []) {
+            return [];
+        }
+
+        // Query authoritative documents directly by company/id so fully paid or closed targets remain replayable.
+        $targetModel = $this->direction === 'incoming' ? SalesInvoice::class : Purchase::class;
+        $targetCurrencies = $targetModel::where('company_id', $company->id)
+            ->whereIn('id', array_keys($nonEmptyRows))
+            ->pluck('currency_code', 'id');
+
+        $allocations = [];
+        foreach ($nonEmptyRows as $targetId => $row) {
+            if (! $targetCurrencies->has($targetId)) {
+                $this->addError('check', __('money.invalid_request'));
+
+                return null;
+            }
+
+            $documentCurrency = (string) $targetCurrencies->get($targetId);
+            if ($row['document'] === '') {
+                $this->addAllocationInputError($company, $targetId, 'document');
+
+                return null;
+            }
+            if ($documentCurrency !== $this->currency && $row['payment'] === '') {
+                $this->addAllocationInputError($company, $targetId, 'payment');
+
+                return null;
+            }
+            $paymentLexeme = $documentCurrency === $this->currency
+                ? $row['document']
+                : $row['payment'];
+
+            $allocations[] = [
+                $documentKey => $targetId,
+                'allocated_amount' => $row['document'],
+                'payment_currency_amount' => $paymentLexeme,
+            ];
+        }
+
+        return $allocations;
+    }
+
+    private function clearAllocationErrors(): void
+    {
+        foreach ($this->getErrorBag()->keys() as $key) {
+            if (str_starts_with($key, 'allocations.')) {
+                $this->resetValidation($key);
+            }
+        }
+    }
+
+    private function addAllocationInputError(Company $company, int $targetId, string $field): void
+    {
+        $targets = app(SettlementTargetsQuery::class)->forParty(
+            $company->id, (int) $this->partyId, $this->direction === 'incoming' ? 'customer' : 'vendor',
+        );
+        if (in_array($targetId, array_column($targets, 'id'), true)) {
+            $this->addError('allocations.'.$targetId.'.'.$field, __('money.allocation_'.$field.'_required'));
+
+            return;
+        }
+
+        $this->addError('check', __('money.invalid_request'));
     }
 
     public function render(): View
     {
         $this->authorizeForm();
+        if ($this->checkRecorded) {
+            return view('livewire.pages.money.check-form');
+        }
+
         $parties = $this->direction === 'incoming' ? Customer::where('company_id', $this->pageCompanyId)->where('status', 'active')->orderBy('name_ar')->get()
             : Vendor::withTrashed()->where('company_id', $this->pageCompanyId)->orderBy('name_ar')->get();
         $targets = $this->partyId === null ? [] : app(SettlementTargetsQuery::class)->forParty($this->pageCompanyId, $this->partyId, $this->direction === 'incoming' ? 'customer' : 'vendor');
 
         return view('livewire.pages.money.check-form', [
             'baseCurrency' => app(CompanyContext::class)->company()->base_currency_code, 'parties' => $parties, 'targets' => $targets,
+            'recordedCheckUrl' => $this->recordedCheckUrl(),
             'banks' => app(EligibleMoneyAccounts::class)->query($this->pageCompanyId, 'bank')->where('currency_code', $this->currency)->get(),
             'currencies' => CompanyCurrency::where('company_id', $this->pageCompanyId)->where('enabled', true)->pluck('currency_code')]);
+    }
+
+    private function recordedCheckUrl(): ?string
+    {
+        if (! $this->getErrorBag()->has('checkRetryConflict') || ! $this->canMoney('money.check.view')) {
+            return null;
+        }
+
+        $publicId = Check::where('company_id', $this->pageCompanyId)
+            ->where('created_by', auth()->id())
+            ->where('direction', $this->direction)
+            ->where('idempotency_key', $this->requestKey)
+            ->whereHas($this->direction === 'incoming' ? 'customerPayment' : 'vendorPayment')
+            ->value('public_id');
+
+        return is_string($publicId) ? route('money.checks.show', $publicId) : null;
     }
 }
