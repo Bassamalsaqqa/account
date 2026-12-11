@@ -31,17 +31,43 @@ final class SalesProductSelection
             $freshProduct = $unit->product instanceof Product ? $unit->product : $product;
             $rate = $this->positiveRate($exchangeRate);
             $price = $rules->suggestedPrice($freshProduct, $unit, $rate) ?? BigDecimal::zero()->toScale(2);
-            $available = null;
-            if ($freshProduct->track_stock) {
-                $query = InventoryBalance::where('company_id', $company->id)->where('product_id', $productId);
-                if ($warehouseId !== null) {
-                    $query->where('warehouse_id', $warehouseId);
-                }
-                $available = $this->formatAvailability((string) $query->sum('quantity_base'), $unit);
-            }
+            $available = $this->selectionAvailability($freshProduct, $unit, $warehouseId);
 
             return ['product_id' => $productId, 'product_unit_id' => (int) $unit->id, 'item_description' => $freshProduct->displayName(), 'unit_price' => (string) $price, 'available_quantity' => $available];
         });
+    }
+
+    /** @return array{product_unit_id: int, available_quantity: ?string} */
+    public function restoreDraftUnit(int $productId, int $unitId, mixed $quantity, ?int $warehouseId): array
+    {
+        $companyId = app(CompanyContext::class)->companyId();
+        $rules = app(SalesDocumentRules::class);
+        $quantity = $rules->quantity($quantity);
+
+        return DB::transaction(function () use ($companyId, $rules, $productId, $unitId, $quantity, $warehouseId): array {
+            $product = Product::where('company_id', $companyId)->lockForUpdate()->findOrFail($productId);
+            $unit = $rules->selectedUnit($product, $unitId, $quantity);
+            $freshProduct = $unit->product instanceof Product ? $unit->product : $product;
+
+            return [
+                'product_unit_id' => (int) $unit->id,
+                'available_quantity' => $this->selectionAvailability($freshProduct, $unit, $warehouseId),
+            ];
+        });
+    }
+
+    private function selectionAvailability(Product $product, ProductUnit $unit, ?int $warehouseId): ?string
+    {
+        if (! $product->track_stock) {
+            return null;
+        }
+
+        $query = InventoryBalance::where('company_id', $product->company_id)->where('product_id', $product->id);
+        if ($warehouseId !== null) {
+            $query->where('warehouse_id', $warehouseId);
+        }
+
+        return $this->formatAvailability((string) $query->sum('quantity_base'), $unit);
     }
 
     /**

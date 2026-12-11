@@ -20,12 +20,14 @@ use App\Domain\Inventory\Exceptions\HistoricalConversionLockedException;
 use App\Domain\Inventory\Exceptions\InvalidInventoryMovementException;
 use App\Domain\Inventory\ValueObjects\Quantity;
 use App\Livewire\Pages\Sales\InvoiceForm;
+use App\Models\CommandReceipt;
 use App\Models\Company;
 use App\Models\CompanyUser;
 use App\Models\Customer;
 use App\Models\CustomerPayment;
 use App\Models\GoodsReceiptNote;
 use App\Models\GoodsReceiptNoteLine;
+use App\Models\LedgerAccount;
 use App\Models\MoneyAccount;
 use App\Models\PostingBatch;
 use App\Models\Product;
@@ -34,6 +36,7 @@ use App\Models\PurchaseReturn;
 use App\Models\PurchaseReturnLine;
 use App\Models\SalesInvoice;
 use App\Models\StockMovement;
+use App\Models\TaxRate;
 use App\Models\Unit;
 use App\Models\User;
 use App\Models\Vendor;
@@ -774,14 +777,55 @@ final class SalesUnitCatalogConcurrencyTest extends TestCase
 
     public function test_unpreviewed_draft_with_null_product_unit_id_fails_closed_on_preview_and_post(): void
     {
-        $nonStock = $this->createNonStockProduct('NS-NULL-UNIT-01', 'Null Unit Draft Item', '20.000000');
-        $basePu = ProductUnit::where('company_id', $this->company->id)
-            ->where('product_id', $nonStock->id)
-            ->where('is_base', true)
-            ->firstOrFail();
+        [$product, $basePu, $cartonPu] = $this->createStockProductWithCarton('LEGACY-UNIT-01', '100', '20.000000');
+        app(CompanyContext::class)->clear();
+        $foreignCompany = app(CreateCompanyAction::class)->execute($this->owner, [
+            'name_ar' => 'شركة أخرى',
+            'name_en' => 'Other company',
+            'base_currency_code' => 'ILS',
+        ]);
+        app(CompanyContext::class)->setCompany($foreignCompany, $this->owner);
+        $foreignPiece = Unit::where('company_id', $foreignCompany->id)->where('code', 'piece')->sole();
+        $foreignProduct = app(ProductCatalogService::class)->createProduct($foreignCompany, [
+            'name_ar' => 'منتج آخر',
+            'sku' => 'FOREIGN-UNIT-01',
+            'product_type' => Product::TYPE_SERVICE,
+            'track_stock' => false,
+            'track_expiry' => false,
+            'base_unit_id' => $foreignPiece->id,
+        ], $this->owner->id);
+        $foreignUnit = $foreignProduct->productUnits()->where('is_base', true)->sole();
+        app(CompanyContext::class)->setCompany($this->company, $this->owner);
 
-        // Create an unpreviewed draft and simulate a legacy pre-fix ON DELETE SET NULL line.
-        $draft = $this->createDraftInvoice($nonStock, $basePu, '2', '20.00');
+        $taxAccount = LedgerAccount::create([
+            'company_id' => $this->company->id,
+            'code' => '2199',
+            'name_ar' => 'ضريبة المبيعات',
+            'account_type' => 'liability',
+            'normal_balance' => 'credit',
+            'active' => true,
+            'is_control' => false,
+        ]);
+        $tax = TaxRate::create([
+            'company_id' => $this->company->id,
+            'code' => 'LEGACY20',
+            'name_ar' => 'ضريبة',
+            'rate' => '20.000000',
+            'calculation' => TaxRate::CALC_INCLUSIVE,
+            'active' => true,
+            'sales_tax_account_id' => $taxAccount->id,
+        ]);
+        $payload = $this->draftInvoicePayload($product, $basePu, '2', '17.35');
+        $payload['discount_scope'] = 'line';
+        $payload['lines'][0] = array_replace($payload['lines'][0], [
+            'item_description' => 'Negotiated order description',
+            'discount_type' => 'fixed',
+            'discount_value' => '4.70',
+            'tax_rate_id' => $tax->id,
+        ]);
+        $draft = app(SalesInvoiceCommands::class)->create($this->company, $this->owner, $payload, (string) Str::uuid());
+
+        // Simulate a legacy pre-fix ON DELETE SET NULL line.
         $line = $draft->lines()->sole();
         DB::table('sales_invoice_lines')
             ->where('id', $line->id)
@@ -811,19 +855,118 @@ final class SalesUnitCatalogConcurrencyTest extends TestCase
         $this->assertSame($batchesBefore, PostingBatch::where('company_id', $this->company->id)->count());
         $this->assertSame($movementsBefore, StockMovement::where('company_id', $this->company->id)->count());
 
+        $catalogPayload = $payload;
+        $catalogPayload['lines'][0]['unit_price'] = '20.00';
+        $commands = app(SalesInvoiceCommands::class);
+        $catalogDraft = $commands->create($this->company, $this->owner, $catalogPayload, (string) Str::uuid());
+        DB::table('sales_invoice_lines')
+            ->where('sales_invoice_id', $catalogDraft->id)
+            ->update(['product_unit_id' => null]);
+
+        $this->seller->givePermissionTo('sales.invoice.change_discount');
+        $this->assertTrue($this->seller->hasPermissionTo('sales.invoice.change_discount'));
+        $this->assertFalse($this->seller->hasPermissionTo('sales.invoice.change_price'));
+        $this->actingAs($this->seller);
+        app(CompanyContext::class)->setCompany($this->company, $this->seller);
+
+        $catalogEditor = Livewire::test(InvoiceForm::class, ['publicId' => $catalogDraft->public_id]);
+        $catalogEditor->call('changeUnit', $catalogEditor->get('lines.0.row_key'), $basePu->id)
+            ->assertHasNoErrors()
+            ->assertSet('lines.0.product_unit_id', $basePu->id)
+            ->assertSet('lines.0.unit_price', '20.000000')
+            ->call('saveDraft')
+            ->assertHasNoErrors()
+            ->assertRedirect(route('invoices.show', $catalogDraft->public_id));
+        $catalogLine = $catalogDraft->lines()->sole();
+        $this->assertSame($basePu->id, $catalogLine->product_unit_id);
+        $this->assertSame('20.000000', $catalogLine->unit_price);
+
+        $legacyLineBefore = $line->fresh()->getRawOriginal();
+        $receiptsBefore = CommandReceipt::where('company_id', $this->company->id)->count();
+        $sellerEditor = Livewire::test(InvoiceForm::class, ['publicId' => $draft->public_id]);
+        $sellerEditor->call('changeUnit', $sellerEditor->get('lines.0.row_key'), $basePu->id)
+            ->assertHasNoErrors()
+            ->assertSet('lines.0.product_unit_id', $basePu->id)
+            ->assertSet('lines.0.unit_price', '17.350000')
+            ->call('saveDraft')
+            ->assertForbidden();
+
+        // The web error page is generic, so check the canonical update's exact denial.
+        try {
+            $commands->update($freshDraft, $this->seller, $payload, (string) Str::uuid());
+            $this->fail('Expected the retained negotiated price to require price-change permission.');
+        } catch (AuthorizationException $e) {
+            $this->assertSame('Manual price permission is required when there is no matching suggested price.', $e->getMessage());
+        }
+
+        $this->assertSame($freshDraft->getRawOriginal(), $draft->fresh()->getRawOriginal());
+        $this->assertSame($legacyLineBefore, $draft->lines()->sole()->getRawOriginal());
+        $this->assertSame($receiptsBefore, CommandReceipt::where('company_id', $this->company->id)->count());
+        $this->assertSame($batchesBefore, PostingBatch::where('company_id', $this->company->id)->count());
+        $this->assertSame($movementsBefore, StockMovement::where('company_id', $this->company->id)->count());
+
+        $this->actingAs($this->owner);
+        app(CompanyContext::class)->setCompany($this->company, $this->owner);
         $editor = Livewire::test(InvoiceForm::class, ['publicId' => $draft->public_id])
             ->assertSet('lines.0.product_unit_id', null)
+            ->assertSee(__('sales.draft_unit_recovery_hint'))
             ->call('saveDraft')
             ->assertHasErrors(['lines.0.product_unit_id']);
+        $rowKey = $editor->get('lines.0.row_key');
 
-        $editor->call('changeUnit', $editor->get('lines.0.row_key'), $basePu->id)
-            ->assertSet('lines.0.product_unit_id', $basePu->id)
+        $editor->call('selectProduct', $rowKey, $product->id)
+            ->assertSet('lines.0.product_unit_id', null);
+        $beforeSelection = $editor->get('lines.0');
+        foreach ([0, $foreignUnit->id] as $invalidUnitId) {
+            $editor->call('changeUnit', $rowKey, $invalidUnitId)
+                ->assertHasErrors(['lines.0.product_unit_id'])
+                ->assertSet('lines.0', $beforeSelection);
+        }
+
+        $editor->set('lines.0.quantity', '2.5')
+            ->call('changeUnit', $rowKey, $basePu->id)
+            ->assertHasErrors(['lines.0.product_unit_id'])
+            ->assertSee(__('sales.draft_unit_quantity_mismatch'))
+            ->assertSet('lines.0.product_unit_id', null)
+            ->assertSet('lines.0.quantity', '2.5');
+
+        $editor->set('lines.0.quantity', '2.000000')
+            ->call('changeUnit', $rowKey, $cartonPu->id)
+            ->assertHasNoErrors()
+            ->assertSet('lines.0.product_unit_id', $cartonPu->id)
+            ->assertSet('lines.0.unit_price', '17.350000')
+            ->assertSet('lines.0.item_description', 'Negotiated order description')
+            ->assertSet('lines.0.discount_value', $line->discount_value)
+            ->assertSet('lines.0.tax_rate_id', $tax->id)
             ->call('saveDraft')
             ->assertHasNoErrors()
             ->assertRedirect(route('invoices.show', $draft->public_id));
 
-        $this->assertSame($basePu->id, $draft->fresh()->lines()->sole()->product_unit_id);
-        $this->assertNotEmpty(app(SalesInvoiceCommands::class)->preview($draft->fresh(), $this->owner)['confirmation_token']);
+        $saved = $draft->fresh();
+        $savedLine = $saved->lines()->sole();
+        $this->assertSame(SalesInvoice::STATUS_DRAFT, $saved->status);
+        $this->assertSame($cartonPu->id, $savedLine->product_unit_id);
+        $this->assertSame('24.000000', $savedLine->quantity_base);
+        $this->assertSame($line->unit_price, $savedLine->unit_price);
+        $this->assertSame($line->item_description, $savedLine->item_description);
+        $this->assertSame($line->tax_rate_snapshot, $savedLine->tax_rate_snapshot);
+        $this->assertSame($line->discount_value, $savedLine->discount_value);
+
+        $preview = $commands->preview($saved, $this->owner);
+        $this->assertSame('30.000000', $preview['totals']['grand_total_currency']);
+        $this->assertSame('5.000000', $preview['totals']['tax_total_currency']);
+        $this->assertNotEmpty($preview['confirmation_token']);
+        $posted = $commands->execute($saved, $this->owner, $preview['confirmation_token'], (string) Str::uuid());
+        $this->assertSame(SalesInvoice::STATUS_POSTED, $posted->status);
+        $this->assertSame('30.000000', $posted->grand_total_currency);
+        $this->assertNotNull($posted->posting_batch_id);
+        $this->assertAllSixReconciliationsPass();
+
+        Livewire::test(InvoiceForm::class)
+            ->call('selectProduct', 0, $product->id)
+            ->assertSet('lines.0.unit_price', '20.00')
+            ->call('changeUnit', 0, $cartonPu->id)
+            ->assertSet('lines.0.unit_price', '240.00');
     }
 
     public function test_base_replacement_detects_draft_reference_committed_after_outer_snapshot(): void

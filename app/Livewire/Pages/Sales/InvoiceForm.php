@@ -193,6 +193,10 @@ class InvoiceForm extends Component
     #[Locked]
     public array $persistedLineDiscounts = [];
 
+    /** @var array<int, int> Saved line ID to product ID for lines originally missing a unit. */
+    #[Locked]
+    public array $draftLinesMissingUnit = [];
+
     public string $discount_type = 'none';
 
     public mixed $discount_value = '0';
@@ -300,6 +304,10 @@ class InvoiceForm extends Component
             $this->lines = [];
             $this->persistedLineDiscounts = [];
             foreach ($this->invoice->lines as $line) {
+                if ($line->product_id !== null && $line->product_unit_id === null) {
+                    $this->draftLinesMissingUnit[$line->id] = (int) $line->product_id;
+                }
+
                 $discountType = $line->discount_type ?? 'none';
                 if ($discountType === 'percentage') {
                     $discountType = 'percent';
@@ -795,6 +803,14 @@ class InvoiceForm extends Component
             return true;
         }
 
+        if ($this->needsDraftUnitRecovery($this->lines[$index]) && (int) $this->lines[$index]['product_id'] === $productId) {
+            if ($productUnitId !== null) {
+                $this->changeUnit($lineRef, $productUnitId);
+            }
+
+            return ! empty($this->lines[$index]['product_unit_id']);
+        }
+
         $product = Product::where('company_id', $this->pageCompanyId)
             ->where('id', $productId)
             ->where('active', true)
@@ -818,23 +834,55 @@ class InvoiceForm extends Component
 
     public function changeUnit(int|string $lineRef, int $productUnitId): void
     {
-        if ($this->showPreview) {
-            $this->cancelPreview();
-        }
+        $context = app(CompanyContext::class);
+        $user = auth()->user();
+        abort_unless($user && $context->hasCompany() && $context->companyId() === $this->pageCompanyId, 403);
+        abort_unless($user->hasPermissionTo($this->isEditing ? 'sales.invoice.edit_draft' : 'sales.invoice.create'), 403);
 
         $index = $this->resolveLineIndex($lineRef);
         if ($index === null) {
             return;
         }
 
-        $productId = $this->lines[$index]['product_id'] ?? null;
+        $line = $this->lines[$index];
+        $productId = $line['product_id'] ?? null;
         if ($productId === null) {
             return;
         }
-        $selected = app(SalesProductSelection::class)->select($productId, $productUnitId, $this->exchange_rate, $this->warehouse_id);
-        $this->resetErrorBag("lines.{$index}.product_unit_id");
-        $this->lines[$index] = $this->preserveLineRowKey($index, array_merge($this->lines[$index], $selected));
+
+        $selection = app(SalesProductSelection::class);
+        $unitField = "lines.{$index}.product_unit_id";
+        $this->resetErrorBag($unitField);
+        if ($this->needsDraftUnitRecovery($line)) {
+            try {
+                $selected = $selection->restoreDraftUnit($productId, $productUnitId, $line['quantity'], $this->warehouse_id);
+            } catch (\InvalidArgumentException|ModelNotFoundException|InvalidUnitConversionException|InvalidQuantityException|MathException $exception) {
+                $this->addError($unitField, $exception instanceof InvalidQuantityException
+                    ? __('sales.draft_unit_quantity_mismatch')
+                    : __('sales.draft_unit_invalid'));
+                $this->dispatch('invoice-draft-unit-rejected', rowKey: $this->lineRowKey($index));
+
+                return;
+            }
+        } else {
+            $selected = $selection->select($productId, $productUnitId, $this->exchange_rate, $this->warehouse_id);
+        }
+
+        if ($this->showPreview) {
+            $this->cancelPreview();
+        }
+
+        $this->lines[$index] = $this->preserveLineRowKey($index, array_merge($line, $selected));
         $this->recalculate();
+    }
+
+    /** @param array<string, mixed> $line */
+    protected function needsDraftUnitRecovery(array $line): bool
+    {
+        $savedProductId = $this->draftLinesMissingUnit[$line['id'] ?? 0] ?? null;
+
+        return $savedProductId !== null && $savedProductId === (int) ($line['product_id'] ?? 0)
+            && empty($line['product_unit_id']);
     }
 
     public function updatedWarehouseId(): void
@@ -1696,6 +1744,7 @@ class InvoiceForm extends Component
             'currencies' => $currencies,
             'warehouses' => $warehouses,
             'products' => $products,
+            'draftLinesNeedingUnit' => array_filter($this->lines, $this->needsDraftUnitRecovery(...)),
             'productMatchCount' => $matchingProducts->count(),
             'taxes' => $taxes,
             'canChangePrice' => $canChangePrice,

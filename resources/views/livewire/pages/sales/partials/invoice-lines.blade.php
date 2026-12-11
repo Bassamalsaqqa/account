@@ -2,6 +2,13 @@
 @foreach ($lines as $index => $line)
     @php
         $selectedProduct = !empty($line['product_id']) ? $products->firstWhere('id', $line['product_id']) : null;
+        $unitInputId = 'invoice-line-'.$line['row_key'].'-product-unit-id';
+        $unitErrorKey = 'lines.'.$index.'.product_unit_id';
+        $needsUnitRecovery = isset($draftLinesNeedingUnit[$index]);
+        $unitDescriptions = $errors->has($unitErrorKey) ? [$unitInputId.'-error'] : [];
+        if ($needsUnitRecovery) {
+            $unitDescriptions[] = $unitInputId.'-hint';
+        }
     @endphp
     <article wire:key="inv-line-{{ $line['row_key'] }}" data-document-row="{{ $line['row_key'] }}" class="document-entry-row">
         <div class="document-entry-field min-w-0"><span class="block text-xs font-semibold text-text-secondary mb-1">{{ __('sales.product') }}</span>
@@ -60,7 +67,10 @@
 
         <div class="document-entry-field document-entry-field--full document-entry-field--sm-half min-w-0 flex flex-wrap items-center justify-between gap-2 sm:block"><span class="text-xs font-semibold text-text-secondary sm:block sm:mb-1">{{ __('sales.unit') }}</span>
             @if ($selectedProduct && $selectedProduct->productUnits->isNotEmpty())
-                <select wire:key="inv-unit-{{ $line['row_key'] }}" id="invoice-line-{{ $line['row_key'] }}-product-unit-id" aria-label="{{ __('sales.unit') }} {{ $index + 1 }}" @error('lines.'.$index.'.product_unit_id') aria-invalid="true" aria-describedby="invoice-line-{{ $line['row_key'] }}-product-unit-id-error" @enderror wire:change="changeUnit('{{ $line['row_key'] }}', $event.target.value)"
+                <select wire:key="inv-unit-{{ $line['row_key'] }}" id="{{ $unitInputId }}" aria-label="{{ __('sales.unit') }} {{ $index + 1 }}" @error($unitErrorKey) aria-invalid="true" @enderror @if($unitDescriptions) aria-describedby="{{ implode(' ', $unitDescriptions) }}" @endif wire:change="changeUnit('{{ $line['row_key'] }}', $event.target.value)"
+                        @if ($needsUnitRecovery)
+                            x-on:invoice-draft-unit-rejected.window="if ($event.detail.rowKey === @js($line['row_key'])) $el.value = ''"
+                        @endif
                         class="w-auto min-w-28 sm:w-full min-h-11 lg:min-h-9.5 px-1.5 rounded-control border border-border-control bg-canvas text-base lg:text-sm" :disabled="documentBusy || saving">
                     @if (empty($line['product_unit_id']))
                         <option value="" disabled selected>{{ __('inventory.select_unit') }}</option>
@@ -70,7 +80,13 @@
                             {{ $pu->unit?->name() ?? $pu->unit?->code ?? 'Unit' }}
                         </option>
                     @endforeach
-                </select> @error('lines.'.$index.'.product_unit_id') <span id="invoice-line-{{ $line['row_key'] }}-product-unit-id-error" role="alert" class="text-danger text-xs block">{{ $message }}</span> @enderror
+                </select>
+                @if ($needsUnitRecovery)
+                    <p id="{{ $unitInputId }}-hint" class="basis-full mt-1 text-xs text-text-secondary">{{ __('sales.draft_unit_recovery_hint') }}</p>
+                @endif
+                @error($unitErrorKey)
+                    <span id="{{ $unitInputId }}-error" role="alert" class="basis-full text-danger text-xs block">{{ $message }}</span>
+                @enderror
             @else
                 <span class="text-text-muted text-xs block sm:pt-1.5">-</span>
             @endif
