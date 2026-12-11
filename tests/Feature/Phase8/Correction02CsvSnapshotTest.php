@@ -682,4 +682,44 @@ class Correction02CsvSnapshotTest extends Phase8TestCase
             $disposable->drop();
         }
     }
+
+    public function test_csv_route_returns_a_localized_error_for_a_database_statement_timeout(): void
+    {
+        $this->activateUser($this->owner);
+        config(['app.debug' => false]);
+        app()->instance(SalesSummaryReportQuery::class, new class
+        {
+            public function execute(): never
+            {
+                DB::select('SET STATEMENT max_statement_time = 0.05 FOR SELECT SLEEP(3)');
+
+                throw new \LogicException('MariaDB did not interrupt the statement.');
+            }
+        });
+
+        $this->withSession(['locale' => 'ar'])->getJson(route('reports.export', ['reportKey' => 'sales.summary']))
+            ->assertUnprocessable()
+            ->assertExactJson(['message' => __('company_data_export.execution_timeout', [], 'ar')])
+            ->assertHeaderMissing('Content-Disposition');
+    }
+
+    public function test_csv_route_preserves_unrelated_database_errors(): void
+    {
+        $this->activateUser($this->owner);
+        config(['app.debug' => false]);
+        app()->instance(SalesSummaryReportQuery::class, new class
+        {
+            public function execute(): never
+            {
+                DB::select('SELECT max_statement_time');
+
+                throw new \LogicException('MariaDB did not reject the unknown column.');
+            }
+        });
+
+        $this->getJson(route('reports.export', ['reportKey' => 'sales.summary']))
+            ->assertInternalServerError()
+            ->assertJsonMissingPath('exception')
+            ->assertDontSee('max_statement_time');
+    }
 }

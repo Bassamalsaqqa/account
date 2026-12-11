@@ -22,6 +22,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use InvalidArgumentException;
+use PDOException;
 use Spatie\Permission\PermissionRegistrar;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -179,6 +180,15 @@ final class ReportCsvController
             if ($e instanceof AuthorizationException) {
                 abort(403, $e->getMessage());
             }
+            if ($e instanceof PDOException) {
+                // MariaDB ER_STATEMENT_TIMEOUT and MySQL ER_QUERY_TIMEOUT.
+                if (in_array($e->errorInfo[1] ?? null, [1969, 3024], true)
+                    && in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true)) {
+                    abort(422, __('company_data_export.execution_timeout'));
+                }
+
+                throw $e;
+            }
             if ($e instanceof \RuntimeException && (
                 str_contains($e->getMessage(), 'Export exceeded maximum') ||
                 str_contains($e->getMessage(), 'Export execution time limit') ||
@@ -186,10 +196,6 @@ final class ReportCsvController
             )) {
                 abort(422, $e->getMessage());
             }
-            if (str_contains($e->getMessage(), 'max_statement_time') || str_contains($e->getMessage(), 'Query execution was interrupted')) {
-                abort(422, 'Export execution time limit exceeded.');
-            }
-
             throw $e;
         } finally {
             $budgetState->active = false;
