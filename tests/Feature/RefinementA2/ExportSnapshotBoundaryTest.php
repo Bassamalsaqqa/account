@@ -54,7 +54,7 @@ final class ExportSnapshotBoundaryTest extends TestCase
                 DB::select('SELECT SLEEP(3)');
                 $this->fail('MariaDB failed to enforce the export SQL deadline.');
             } catch (QueryException $exception) {
-                $this->assertStringContainsString('max_statement_time', $exception->getMessage());
+                $this->assertSame(1969, $exception->errorInfo[1]);
                 $this->assertLessThan(2.5, microtime(true) - $start);
             } finally {
                 $snapshot->restore();
