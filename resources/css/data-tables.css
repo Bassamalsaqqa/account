@@ -247,7 +247,7 @@ tbody tr:has(a[href]):hover,
 
 /* Row links are text navigation, with a full touch target rather than a second button shell. */
 @media (max-width: 1023px) {
-    .business-app #app-main .compact-mobile-row a.touch-action {
+    .business-app #app-main :is(.compact-mobile-row, .product-row-name) a.touch-action {
         min-width: 44px;
         padding-inline: 0;
         border: 0;
@@ -266,4 +266,105 @@ tbody tr:has(a[href]):hover,
     .business-app #app-main .data-table.data-table--responsive button[data-row-details-toggle] {
         display: none;
     }
+}
+
+/* The catalog keeps one set of cells and actions across its table and card layouts. */
+.table-products .product-row-name,
+.table-products .product-row-name a,
+.table-products .product-row-name .table-cell-secondary {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.table-products .product-row-name .table-cell-secondary {
+    display: flex;
+    flex-wrap: wrap;
+}
+
+@media (width >= 64rem) {
+    .table-products .product-row-name { min-width: 15rem; }
+    .table-products .product-row-unit {
+        max-width: 10rem;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+}
+
+@media (width < 64rem) {
+    .table-products,
+    .table-products tbody {
+        display: block;
+    }
+
+    .table-products thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    .table-products .product-catalog-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) fit-content(7rem) auto;
+        align-items: start;
+        gap: 0.25rem 0.5rem;
+        padding: 0.625rem 0.75rem;
+        text-align: start;
+    }
+
+    .table-products .product-catalog-row td {
+        min-width: 0;
+        max-width: none;
+        padding: 0;
+        white-space: normal;
+    }
+
+    .table-products .product-row-name { grid-area: 1 / 1; }
+    .business-app #app-main .product-row-name a.touch-action {
+        justify-content: flex-start;
+        max-width: 100%;
+        padding-block: 0;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    .table-products .product-row-stock { grid-area: 1 / 2; text-align: end; overflow-wrap: anywhere; }
+    .table-products .product-row-stock-unit { display: block; }
+    .table-products .product-row-toggle { grid-area: 1 / 3; }
+    .table-products .product-row-status { grid-area: 2 / 1 / 3 / -1; text-align: start; }
+
+    .table-products .product-row-detail {
+        grid-column: 1 / -1;
+        text-align: start;
+    }
+
+    .table-products .product-catalog-row:not([data-expanded="true"]) .product-row-detail {
+        display: none;
+    }
+
+    .table-products .product-row-detail-label {
+        display: block;
+        color: var(--color-text-secondary);
+        font-family: var(--font-sans);
+        font-weight: normal;
+    }
+
+    .table-products .table-actions { width: auto; background: transparent; }
+    .table-products .row-action-group { flex-wrap: wrap; }
+}
+
+@media (width < 24rem) {
+    .table-products .product-catalog-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+    }
+
+    .table-products .product-row-name { grid-area: 1 / 1 / 2 / 3; }
+    .table-products .product-catalog-row .product-row-stock {
+        grid-area: 2 / 2 / 3 / -1;
+        justify-self: end;
+        max-width: 7rem;
+    }
+    .table-products .product-row-status { grid-area: 2 / 1; }
 }
