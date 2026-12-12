@@ -534,6 +534,7 @@ final class NativeEconomicWritesQualificationTest extends TestCase
         $this->assertSame('45.50', $json1['amount']);
         $this->assertSame('ILS', $json1['currency']);
         $this->assertSame($this->expenseCategory->public_id, $json1['expense_category_id']);
+        $this->assertSame('Utilities & Water', $json1['category_name_en']);
 
         // 2. Exact Replay: HTTP 200 OK
         $res2 = $this->withHeaders($this->authHeaders($key))->postJson($url, $payload);
@@ -551,6 +552,7 @@ final class NativeEconomicWritesQualificationTest extends TestCase
             ->assertJsonPath('expenses.0.status', 'posted')
             ->assertJsonPath('expenses.0.title', $payload['description'])
             ->assertJsonPath('expenses.0.category_name', $this->expenseCategory->name_ar)
+            ->assertJsonPath('expenses.0.category_name_en', 'Utilities & Water')
             ->assertJsonPath('expenses.0.amount', '45.500000')
             ->assertJsonPath('expenses.0.amount_ils', '45.50')
             ->assertJsonPath('expenses.0.currency', 'ILS');
