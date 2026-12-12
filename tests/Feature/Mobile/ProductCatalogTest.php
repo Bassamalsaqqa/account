@@ -357,8 +357,6 @@ final class ProductCatalogTest extends TestCase
         $v1 = $first->json('catalog_snapshot_version');
         $this->assertSame(64, strlen($v1));
 
-        // Sleep 1 second to ensure updated_at changes timestamp
-        sleep(1);
         CompanyScope::executeWithoutScope(fn () => $product->update(['name_ar' => 'اسم معدل']));
 
         $second = $this->withHeader('Authorization', "Bearer {$token}")
@@ -838,7 +836,8 @@ final class ProductCatalogTest extends TestCase
         $v0 = $this->withHeader('Authorization', "Bearer {$token}")
             ->getJson("/api/mobile/v1/companies/{$this->company->public_id}/products")->assertOk()->json('catalog_snapshot_version');
 
-        // Mutate restricted cost on product_units (purchase price)
+        // Cross the timestamp boundary even when both requests finish in one second.
+        $this->travel(2)->seconds();
         CompanyScope::executeWithoutScope(function () use ($product): void {
             ProductUnit::where('product_id', $product->id)->update([
                 'default_purchase_price_base' => '35.000000',
@@ -849,6 +848,17 @@ final class ProductCatalogTest extends TestCase
             ->getJson("/api/mobile/v1/companies/{$this->company->public_id}/products")->assertOk()->json('catalog_snapshot_version');
 
         $this->assertSame($v0, $v1, 'Restricted purchase cost must NOT affect public catalog snapshot version!');
+
+        $this->travel(2)->seconds();
+        CompanyScope::executeWithoutScope(fn () => $product->update(['default_purchase_cost_base' => '45.000000']));
+        $v2 = $this->withHeader('Authorization', "Bearer {$token}")
+            ->getJson("/api/mobile/v1/companies/{$this->company->public_id}/products")->assertOk()->json('catalog_snapshot_version');
+        $this->assertSame($v0, $v2, 'Product cost alone must not invalidate the public catalog.');
+
+        CompanyScope::executeWithoutScope(fn () => $product->update(['default_sale_price_base' => '51.000000']));
+        $v3 = $this->withHeader('Authorization', "Bearer {$token}")
+            ->getJson("/api/mobile/v1/companies/{$this->company->public_id}/products")->assertOk()->json('catalog_snapshot_version');
+        $this->assertNotSame($v2, $v3, 'A selling price change must invalidate the public catalog.');
     }
 
     public function test_foreign_barcode_and_balances_scoped_at_query_source_do_not_leak_or_affect_search_or_snapshot(): void
