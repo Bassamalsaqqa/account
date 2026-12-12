@@ -65,6 +65,8 @@ final class CatalogSnapshot
         $hasProducts = false;
         $ctx = hash_init('sha256');
 
+        // Product and product-unit timestamps also change on private cost edits.
+        // Only their public catalog fields belong in this version.
         // 1. Keyset bounded chunks of active products in company
         $lastId = 0;
         do {
@@ -84,7 +86,6 @@ final class CatalogSnapshot
                     'p.base_unit_id',
                     'p.default_sale_price_base',
                     'p.track_stock',
-                    'p.updated_at',
                 ])
                 ->orderBy('p.id', 'asc')
                 ->limit(self::CHUNK_SIZE)
@@ -105,7 +106,6 @@ final class CatalogSnapshot
                     (int) $row->base_unit_id,
                     $row->default_sale_price_base !== null ? (string) $row->default_sale_price_base : null,
                     (bool) $row->track_stock,
-                    (string) $row->updated_at,
                 ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)."\n");
             }
         } while ($rows->count() === self::CHUNK_SIZE);
@@ -138,7 +138,6 @@ final class CatalogSnapshot
                     'pu.is_default_sale',
                     'pu.default_sale_price_base',
                     'pu.active',
-                    'pu.updated_at',
                 ])
                 ->orderBy('pu.id', 'asc')
                 ->limit(self::CHUNK_SIZE)
@@ -158,7 +157,6 @@ final class CatalogSnapshot
                     (bool) $row->is_default_sale,
                     $row->default_sale_price_base !== null ? (string) $row->default_sale_price_base : null,
                     (bool) $row->active,
-                    (string) $row->updated_at,
                 ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)."\n");
             }
         } while ($rows->count() === self::CHUNK_SIZE);
