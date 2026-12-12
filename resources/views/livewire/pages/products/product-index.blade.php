@@ -37,7 +37,7 @@
     </x-page-heading>
 
     <!-- Filters & Search Toolbar -->
-    <x-refinement-filters :active-count="(int) filled($categoryFilter) + (int) filled($brandFilter) + (int) ($statusFilter !== 'all') + (int) $lowStockOnly + (int) $expiryOnly + (int) filled($cameraBarcode)">
+    <x-refinement-filters :active-count="(int) filled($categoryFilter) + (int) filled($brandFilter) + (int) $lowStockOnly + (int) $expiryOnly">
         <x-slot:search>
             <div class="flex min-w-0 items-center rounded-control border border-border bg-surface focus-within:border-primary focus-within:ring-1 focus-within:ring-primary">
                 <input id="products-search" aria-label="{{ __('inventory.search_products_placeholder') }}" type="text"
@@ -57,7 +57,7 @@
                         class="min-h-11 w-full h-11 px-3 rounded-control border border-border bg-surface text-sm text-text-primary focus:outline-none focus:border-primary focus:ring-2 focus:ring-focus-ring">
                     <option value="">{{ __('inventory.filter_category') }}</option>
                     @foreach ($categories as $cat)
-                        <option value="{{ $cat->id }}">{{ $cat->name_ar }}</option>
+                        <option value="{{ $cat->id }}">{{ $cat->name() }}</option>
                     @endforeach
                 </select>
         <select id="products-brand-filter" wire:model.live="brandFilter"
@@ -66,16 +66,9 @@
                     <option value="">{{ __('inventory.filter_brand') }}</option>
                     @foreach ($brands as $b)
                         <option value="{{ $b->id }}">
-                            {{ $b->name_ar }}@if(! $b->active) ({{ __('inventory.inactive') }})@endif
+                            {{ $b->name() }}@if(! $b->active) ({{ __('inventory.inactive') }})@endif
                         </option>
                     @endforeach
-                </select>
-        <select id="products-status-filter" wire:model.live="statusFilter"
-                        aria-label="{{ __('inventory.filter_status') }}"
-                        class="min-h-11 w-full h-11 px-3 rounded-control border border-border bg-surface text-sm text-text-primary focus:outline-none focus:border-primary focus:ring-2 focus:ring-focus-ring">
-                    <option value="all">{{ __('inventory.filter_all_status') }}</option>
-                    <option value="active">{{ __('inventory.filter_active_only') }}</option>
-                    <option value="inactive">{{ __('inventory.filter_inactive_only') }}</option>
                 </select>
         <label for="products-low-stock-only" class="min-h-11 flex items-center gap-1.5 cursor-pointer text-sm text-text-secondary select-none">
                     <input id="products-low-stock-only" type="checkbox" wire:model.live="lowStockOnly" class="rounded border-border text-primary focus:ring-primary w-4 h-4" />

@@ -107,8 +107,10 @@ final class ArabicSearchNormalizer
         ?\Closure $extraClause = null
     ): void {
         $rawLike = '%'.self::escapeLike($term).'%';
-        $useArabicFold = $arabicFoldCols !== [] && self::shouldApplyFolding($term);
-        $foldedLike = $useArabicFold ? '%'.self::escapeLike(self::fold($term)).'%' : $rawLike;
+        $folded = $arabicFoldCols !== [] ? self::fold($term) : '';
+        // A search containing only marks must not turn into a match-all LIKE.
+        $useArabicFold = trim($folded) !== '' && ($folded !== $term || self::containsArabic($term));
+        $foldedLike = $useArabicFold ? '%'.self::escapeLike($folded).'%' : $rawLike;
         $foldedSqlCols = $useArabicFold
             ? array_map(static fn (string $col): string => self::sqlFoldColumn($col), $arabicFoldCols)
             : [];

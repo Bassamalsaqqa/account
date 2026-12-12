@@ -10,6 +10,7 @@ use App\Support\Tenancy\CompanyContext;
 use Illuminate\Contracts\View\View;
 use InvalidArgumentException;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Renderless;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 
@@ -65,6 +66,7 @@ final class Dashboard extends Component
         $this->resetErrorBag();
     }
 
+    #[Renderless]
     public function openAssistant(): void
     {
         $this->dispatch('ai:open-assistant');
