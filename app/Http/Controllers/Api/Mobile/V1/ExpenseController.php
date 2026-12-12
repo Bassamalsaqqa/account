@@ -75,7 +75,10 @@ final class ExpenseController extends Controller
                 'expense_number' => (string) ($e->expense_number ?? $e->public_id),
                 'date' => $e->expense_date->format('Y-m-d'),
                 'title' => $title,
+                'status' => $e->status,
                 'category_name' => $catName,
+                // Keep the original display field for older clients and expose the stored decimal for totals.
+                'amount' => (string) $amount,
                 'amount_ils' => (string) $amount->toScale(2, RoundingMode::HALF_UP),
                 'paid_from' => $paidFrom,
                 'currency' => (string) $e->currency_code,

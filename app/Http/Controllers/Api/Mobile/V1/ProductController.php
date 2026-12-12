@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\Mobile\V1;
 
+use App\Application\Platform\TenantWriteAccess;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\MobileApiBoundary;
 use App\Models\Company;
@@ -18,6 +19,7 @@ use App\Policies\WarehousePolicy;
 use App\Services\Inventory\ProductCatalogService;
 use App\Services\Money\CurrencyMinorUnitsResolver;
 use App\Support\Mobile\CatalogSnapshot;
+use App\Support\Mobile\Receipt\NativeWriteContextResolver;
 use App\Support\Mobile\WireResponse;
 use App\Support\Tenancy\CompanyContext;
 use Brick\Math\BigDecimal;
@@ -933,6 +935,49 @@ final class ProductController extends Controller
         ]);
     }
 
+    /** A price edit must never resubmit translated names, a barcode or a cost from the phone. */
+    private function changeSalePrice(Company $company, Product $product, User $user, mixed $change, ProductCatalogService $catalog): JsonResponse
+    {
+        if (! is_array($change) || ! is_string($change['unit_id'] ?? null)
+            || ! preg_match(self::ULID_PATTERN, $change['unit_id']) || ! array_key_exists('previous', $change)) {
+            return MobileApiBoundary::buildErrorResponse(code: 'VALIDATION_FAILED', message: 'Select the product unit again.', status: 422);
+        }
+
+        $scale = app(CurrencyMinorUnitsResolver::class)->resolveForCompany($company, (string) $company->base_currency_code);
+        try {
+            $price = BigDecimal::of(NativeWriteContextResolver::validateDecimalString($change['price'] ?? null, 'price', $scale));
+            $previous = $change['previous'] === null ? null : BigDecimal::of(NativeWriteContextResolver::validateDecimalString($change['previous'], 'previous', 6, false, true));
+        } catch (\InvalidArgumentException) {
+            return MobileApiBoundary::buildErrorResponse(code: 'VALIDATION_FAILED', message: 'Check the sale price.', status: 422);
+        }
+
+        app(CompanyContext::class)->setCompany($company, $user);
+
+        return app(TenantWriteAccess::class)->transaction((int) $company->id, function () use ($company, $product, $user, $change, $price, $previous, $catalog): JsonResponse {
+            Company::whereKey($company->id)->lockForUpdate()->firstOrFail();
+            $current = Product::where('company_id', $company->id)->lockForUpdate()->findOrFail($product->id);
+            $units = ProductUnit::where('company_id', $company->id)->where('product_id', $current->id)
+                ->where('is_default_sale', true)->where('active', true)->lockForUpdate()->get();
+            $unit = $units->first();
+            $stored = $current->default_sale_price_base;
+            $unchanged = $stored === null ? $previous === null : $previous?->isEqualTo($stored);
+            $alreadyApplied = $stored !== null && $price->isEqualTo($stored);
+            if (! $current->active || $units->count() !== 1 || ! $unit || ! $unit->is_base
+                || (int) $unit->unit_id !== (int) $current->base_unit_id || $unit->default_sale_price_base !== null
+                || ! BigDecimal::of((string) $unit->conversion_to_base)->isEqualTo(1)
+                || ! Unit::where('company_id', $company->id)->whereKey($unit->unit_id)->where('active', true)
+                    ->where('public_id', $change['unit_id'])->lockForUpdate()->first(['id'])
+                || (! $unchanged && ! $alreadyApplied)) {
+                return MobileApiBoundary::buildErrorResponse(code: 'CATALOG_CHANGED', message: 'Refresh the product or edit its unit price on the web.', status: 409);
+            }
+            if (! $alreadyApplied) {
+                $catalog->updateProduct($current, ['default_sale_price_base' => (string) $price->toScale(6)], (int) $user->id);
+            }
+
+            return response()->json(['id' => $current->public_id, 'sale_price' => (string) $price->toScale(6)], 200, ['Cache-Control' => 'no-store']);
+        });
+    }
+
     /**
      * PUT /api/mobile/v1/companies/{companyId}/products/{productId}
      */
@@ -982,6 +1027,10 @@ final class ProductController extends Controller
         }
 
         $payload = $request->json()->all();
+
+        if (array_key_exists('sale_price_change', $payload)) {
+            return $this->changeSalePrice($company, $product, $user, $payload['sale_price_change'], $catalogService);
+        }
 
         if (isset($payload['price_ils'])) {
             $payload['default_sale_price_base'] = (string) BigDecimal::of((string) $payload['price_ils'])->toScale(6);
