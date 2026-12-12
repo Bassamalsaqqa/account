@@ -450,7 +450,20 @@ final class OpeningTradeStatementBatchingTest extends Phase8TestCase
         }
 
         // Exact large-precision verification: 999999999999.123456 - 2 * 333333333333.041152 = 333333333333.041152
-        $largeBatched = OpeningTradeItem::calculateOutstandingBatch([$openLargePrec, $openZero, $openNegative, $openLargePrec], '2026-10-31');
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+        try {
+            $largeBatched = OpeningTradeItem::calculateOutstandingBatch([$openLargePrec, $openZero, $openNegative, $openLargePrec], '2026-10-31');
+            $queries = DB::getQueryLog();
+        } finally {
+            DB::disableQueryLog();
+            DB::flushQueryLog();
+        }
+        // Two allocations against one item must cross the database boundary as one exact sum.
+        $this->assertCount(1, $queries);
+        $totals = DB::select($queries[0]['query'], $queries[0]['bindings']);
+        $this->assertCount(1, $totals);
+        $this->assertSame('666666666666.082304', $totals[0]->allocated_amount);
         $this->assertCount(3, $largeBatched);
         $this->assertSame('333333333333.041152', (string) $largeBatched[(int) $openLargePrec->id]->toScale(6));
         $this->assertTrue($largeBatched[(int) $openZero->id]->isZero());

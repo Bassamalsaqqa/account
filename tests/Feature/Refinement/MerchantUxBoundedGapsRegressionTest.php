@@ -167,10 +167,14 @@ class MerchantUxBoundedGapsRegressionTest extends Phase6TestCase
         $this->assertSame([], $duplicateMobileRows);
 
         $allProductRowHrefs = array_merge(...$productRows);
-        $this->assertContains(route('products.show', $this->product->public_id), $allProductRowHrefs);
+        // The product name is the single shared details link, including on collapsed mobile rows.
+        foreach ([$this->product, $inactiveProduct] as $product) {
+            $href = 'href="'.route('products.show', $product->public_id).'"';
+            $this->assertSame(1, substr_count($ownerProducts, $href));
+            $this->assertStringContainsString($href.' data-row-link', $ownerProducts);
+        }
         $this->assertContains(route('labels.index', ['search' => 'ITM-01']), $allProductRowHrefs);
         $this->assertContains(route('products.edit', $this->product->public_id), $allProductRowHrefs);
-        $this->assertContains(route('products.show', $inactiveProduct->public_id), $allProductRowHrefs);
         $this->assertNotContains(route('labels.index', ['search' => 'ITM-INACT']), $allProductRowHrefs);
 
         // Missing barcode_labels.print suppresses barcode label links even with stock.view.

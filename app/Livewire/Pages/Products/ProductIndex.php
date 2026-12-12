@@ -10,6 +10,7 @@ use App\Models\Brand;
 use App\Models\Product;
 use App\Models\ProductCategory;
 use App\Models\User;
+use App\Services\Search\ArabicSearchNormalizer;
 use App\Support\Tenancy\CompanyContext;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
@@ -139,7 +140,7 @@ class ProductIndex extends Component
             && $user->hasAnyPermission(['inventory.stock.view', 'inventory.product.manage']);
 
         $query = Product::where('company_id', $company->id)
-            ->with(['category', 'brand', 'baseUnit', 'primaryImage']);
+            ->with(['category', 'baseUnit', 'primaryImage']);
 
         if ($canViewCost) {
             $query->with('costState');
@@ -164,15 +165,18 @@ class ProductIndex extends Component
             });
         } elseif (trim($this->search) !== '') {
             $term = trim($this->search);
-            $query->where(function (Builder $q) use ($term, $company) {
-                $q->where('name_ar', 'like', "%{$term}%")
-                    ->orWhere('name_en', 'like', "%{$term}%")
-                    ->orWhere('sku', 'like', "%{$term}%")
-                    ->orWhereHas('barcodes', function (Builder $bQ) use ($term, $company) {
-                        $bQ->where('company_id', $company->id)
-                            ->where('barcode', 'like', "%{$term}%");
+            $barcode = '%'.ArabicSearchNormalizer::escapeLike($term).'%';
+            ArabicSearchNormalizer::applySearchTerms(
+                $query,
+                $term,
+                ['name_ar', 'name_en', 'sku'],
+                ['name_ar'],
+                static function (Builder $q) use ($barcode, $company): void {
+                    $q->orWhereHas('barcodes', static function (Builder $codes) use ($barcode, $company): void {
+                        $codes->where('company_id', $company->id)->where('barcode', 'like', $barcode);
                     });
-            });
+                },
+            );
         }
 
         // Category filter
@@ -216,7 +220,6 @@ class ProductIndex extends Component
 
         $categories = ProductCategory::where('company_id', $company->id)->where('active', true)->orderBy('sort_order')->get();
         $brands = Brand::where('company_id', $company->id)
-            ->withCount('products')
             ->orderBy('name_ar')
             ->get();
 

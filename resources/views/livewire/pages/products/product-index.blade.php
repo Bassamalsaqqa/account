@@ -37,7 +37,7 @@
     </x-page-heading>
 
     <!-- Filters & Search Toolbar -->
-    <x-refinement-filters :active-count="(int) filled($categoryFilter) + (int) filled($brandFilter) + (int) ($statusFilter !== 'all') + (int) $lowStockOnly + (int) $expiryOnly + (int) filled($cameraBarcode)">
+    <x-refinement-filters :active-count="(int) filled($categoryFilter) + (int) filled($brandFilter) + (int) $lowStockOnly + (int) $expiryOnly">
         <x-slot:search>
             <div class="flex min-w-0 items-center rounded-control border border-border bg-surface focus-within:border-primary focus-within:ring-1 focus-within:ring-primary">
                 <input id="products-search" aria-label="{{ __('inventory.search_products_placeholder') }}" type="text"
@@ -57,7 +57,7 @@
                         class="min-h-11 w-full h-11 px-3 rounded-control border border-border bg-surface text-sm text-text-primary focus:outline-none focus:border-primary focus:ring-2 focus:ring-focus-ring">
                     <option value="">{{ __('inventory.filter_category') }}</option>
                     @foreach ($categories as $cat)
-                        <option value="{{ $cat->id }}">{{ $cat->name_ar }}</option>
+                        <option value="{{ $cat->id }}">{{ $cat->name() }}</option>
                     @endforeach
                 </select>
         <select id="products-brand-filter" wire:model.live="brandFilter"
@@ -66,16 +66,9 @@
                     <option value="">{{ __('inventory.filter_brand') }}</option>
                     @foreach ($brands as $b)
                         <option value="{{ $b->id }}">
-                            {{ $b->name_ar }}@if(! $b->active) ({{ __('inventory.inactive') }})@endif
+                            {{ $b->name() }}@if(! $b->active) ({{ __('inventory.inactive') }})@endif
                         </option>
                     @endforeach
-                </select>
-        <select id="products-status-filter" wire:model.live="statusFilter"
-                        aria-label="{{ __('inventory.filter_status') }}"
-                        class="min-h-11 w-full h-11 px-3 rounded-control border border-border bg-surface text-sm text-text-primary focus:outline-none focus:border-primary focus:ring-2 focus:ring-focus-ring">
-                    <option value="all">{{ __('inventory.filter_all_status') }}</option>
-                    <option value="active">{{ __('inventory.filter_active_only') }}</option>
-                    <option value="inactive">{{ __('inventory.filter_inactive_only') }}</option>
                 </select>
         <label for="products-low-stock-only" class="min-h-11 flex items-center gap-1.5 cursor-pointer text-sm text-text-secondary select-none">
                     <input id="products-low-stock-only" type="checkbox" wire:model.live="lowStockOnly" class="rounded border-border text-primary focus:ring-primary w-4 h-4" />
@@ -97,6 +90,7 @@
             </div>
         @endif
 
+    @php($hasRowActions = $canManageProduct || $canPrintLabels)
     <x-card padding="p-0">
         <div class="overflow-x-auto">
             <table role="table" class="data-table table-products w-full text-xs text-right rtl:text-right ltr:text-left">
@@ -112,7 +106,9 @@
                             <th scope="col" role="columnheader" class="p-3.5 text-center">{{ __('inventory.stock_value_short') }}</th>
                         @endif
                         <th scope="col" role="columnheader" class="p-3.5 text-center">{{ __('inventory.filter_status') }}</th>
-                        <th scope="col" role="columnheader" class="p-3.5 text-end">{{ __('refinement_lists.actions') }}</th>
+                        @if ($hasRowActions)
+                            <th scope="col" role="columnheader" class="p-3.5 text-end">{{ __('refinement_lists.actions') }}</th>
+                        @endif
                     </tr>
                 </thead>
                 <tbody role="rowgroup" class="divide-y divide-border">
@@ -154,7 +150,7 @@
                             <td role="cell" class="product-row-toggle lg:hidden">
                                 <button type="button" @click.stop="expanded = !expanded"
                                     :aria-expanded="expanded.toString()"
-                                    aria-controls="product-category-{{ $product->id }} product-unit-{{ $product->id }} product-actions-{{ $product->id }}@if ($canViewCost) product-cost-{{ $product->id }} product-valuation-{{ $product->id }}@endif"
+                                    aria-controls="product-category-{{ $product->id }} product-unit-{{ $product->id }}@if ($hasRowActions) product-actions-{{ $product->id }}@endif @if ($canViewCost) product-cost-{{ $product->id }} product-valuation-{{ $product->id }}@endif"
                                     :aria-label="expanded ? @js(__('refinement_lists.hide_details')) : @js(__('refinement_lists.show_details'))"
                                     class="touch-action touch-manipulation inline-flex min-h-11 min-w-11 items-center justify-center rounded-control border border-border bg-surface text-text-secondary hover:bg-surface-soft focus-visible:outline-2 focus-visible:outline-focus-ring">
                                     <x-icon name="chevron-down" class="size-4" ::class="expanded ? 'rotate-180' : ''" aria-hidden="true" />
@@ -213,22 +209,22 @@
                                 </div>
                             </td>
 
-                            <!-- Actions -->
-                            <td role="cell" id="product-actions-{{ $product->id }}" class="product-row-detail table-actions p-3.5 text-end">
-                                <div class="row-action-group justify-end" role="group" aria-label="{{ __('refinement_lists.actions') }}">
-                                    <x-row-action data-row-link :href="route('products.show', $product->public_id)" :label="__('inventory.product_details')" icon="eye" />
-                                    @if ($product->active && $canPrintLabels)
-                                        <x-row-action :href="route('labels.index', ['search' => mb_substr((string) ($product->sku ?: $product->name()), 0, 120)])" :label="__('refinement_lists.barcode_labels')" icon="barcode" />
-                                    @endif
-                                    @if ($canManageProduct)
-                                        <x-row-action :href="route('products.edit', $product->public_id)" :label="__('inventory.edit_product')" icon="edit" tone="primary" />
-                                    @endif
-                                </div>
-                            </td>
+                            @if ($hasRowActions)
+                                <td role="cell" id="product-actions-{{ $product->id }}" class="product-row-detail table-actions p-3.5 text-end">
+                                    <div class="row-action-group justify-end" role="group" aria-label="{{ __('refinement_lists.actions') }}">
+                                        @if ($product->active && $canPrintLabels)
+                                            <x-row-action :href="route('labels.index', ['search' => mb_substr((string) ($product->sku ?: $product->name()), 0, 120)])" :label="__('refinement_lists.barcode_labels')" icon="barcode" />
+                                        @endif
+                                        @if ($canManageProduct)
+                                            <x-row-action :href="route('products.edit', $product->public_id)" :label="__('inventory.edit_product')" icon="edit" tone="primary" />
+                                        @endif
+                                    </div>
+                                </td>
+                            @endif
                         </tr>
                     @empty
                         <tr role="row">
-                            <td role="cell" colspan="{{ $canViewCost ? 8 : 6 }}" class="p-8 text-center text-text-muted">
+                            <td role="cell" colspan="{{ 6 + (int) $hasRowActions + ($canViewCost ? 2 : 0) }}" class="p-8 text-center text-text-muted">
                                 <x-icon name="box" class="w-10 h-10 mx-auto mb-2 text-text-muted/40" />
                                 <p>{{ __('inventory.no_products_found') }}</p>
                             </td>

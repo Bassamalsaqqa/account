@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Mobile\V1;
 
 use App\Actions\Company\CreateCompanyAction;
+use App\Actions\Expenses\ReverseExpenseAction;
 use App\Actions\Purchasing\RecordStagedPurchaseBillAction;
 use App\Actions\Sales\CreateSalesInvoiceDraftAction;
 use App\Actions\Sales\PostSalesInvoiceAction;
@@ -16,6 +17,7 @@ use App\Models\Currency;
 use App\Models\Customer;
 use App\Models\CustomerPayment;
 use App\Models\CustomerPaymentAllocation;
+use App\Models\Expense;
 use App\Models\ExpenseCategory;
 use App\Models\GoodsReceiptNote;
 use App\Models\LedgerAccount;
@@ -491,6 +493,24 @@ final class NativeEconomicWritesQualificationTest extends TestCase
         $conflictRes->assertJsonPath('error.code', 'IDEMPOTENCY_KEY_CONFLICT');
     }
 
+    public function test_price_only_update_preserves_catalog_fields_and_rejects_stale_unit_and_price(): void
+    {
+        $this->user->givePermissionTo('inventory.product.manage');
+        $url = "/api/mobile/v1/companies/{$this->company->public_id}/products/{$this->product->public_id}";
+        $change = ['unit_id' => $this->product->baseUnit->public_id, 'previous' => '50.000000', 'price' => '45.25'];
+        $send = fn (array $input) => $this->withHeaders($this->authHeaders('price-edit'))->putJson($url, ['sale_price_change' => $input]);
+        $send($change)->assertOk()->assertJsonPath('sale_price', '45.250000');
+        $send($change)->assertOk();
+        $send(['price' => '46.50'] + $change)->assertStatus(409);
+        $send(['unit_id' => (string) Str::ulid(), 'previous' => '45.25', 'price' => '37.00'] + $change)->assertStatus(409);
+        $send(['price' => '45.555'] + $change)->assertStatus(422);
+        $this->product->refresh();
+        $this->assertSame('45.250000', $this->product->default_sale_price_base);
+        $this->assertSame('30.000000', $this->product->default_purchase_cost_base);
+        $this->assertSame('سلعة تجريبية قابلة للجرد', $this->product->name_ar);
+        $this->assertSame('Inventory Tracked Item', $this->product->name_en);
+    }
+
     public function test_expense_lifecycle_replay_and_validations(): void
     {
         $key = 'exp-test-'.(string) Str::uuid();
@@ -514,12 +534,28 @@ final class NativeEconomicWritesQualificationTest extends TestCase
         $this->assertSame('45.50', $json1['amount']);
         $this->assertSame('ILS', $json1['currency']);
         $this->assertSame($this->expenseCategory->public_id, $json1['expense_category_id']);
+        $this->assertSame('Utilities & Water', $json1['category_name_en']);
 
         // 2. Exact Replay: HTTP 200 OK
         $res2 = $this->withHeaders($this->authHeaders($key))->postJson($url, $payload);
         $res2->assertStatus(200);
         $res2->assertHeader('X-Idempotent-Replay', 'true');
         $this->assertSame($json1, $res2->json());
+
+        $this->withHeaders($this->authHeaders('read-categories'))->getJson($url.'/categories')
+            ->assertOk()->assertJsonPath('company_id', $this->company->public_id)
+            ->assertJsonFragment(['id' => $this->expenseCategory->public_id, 'name_en' => 'Utilities & Water']);
+        $this->withHeaders($this->authHeaders('read-expenses'))->getJson($url)
+            ->assertOk()->assertJsonPath('company_id', $this->company->public_id)
+            ->assertJsonCount(1, 'expenses')
+            ->assertJsonPath('expenses.0.id', $json1['id'])
+            ->assertJsonPath('expenses.0.status', 'posted')
+            ->assertJsonPath('expenses.0.title', $payload['description'])
+            ->assertJsonPath('expenses.0.category_name', $this->expenseCategory->name_ar)
+            ->assertJsonPath('expenses.0.category_name_en', 'Utilities & Water')
+            ->assertJsonPath('expenses.0.amount', '45.500000')
+            ->assertJsonPath('expenses.0.amount_ils', '45.50')
+            ->assertJsonPath('expenses.0.currency', 'ILS');
 
         // 3. Status GET
         $statusUrl = "/api/mobile/v1/companies/{$this->company->public_id}/receipts/{$key}/status";
@@ -547,6 +583,14 @@ final class NativeEconomicWritesQualificationTest extends TestCase
             'description' => '   ',
         ]);
         $noDescRes->assertStatus(422);
+
+        $this->rebindContext();
+        $expense = Expense::where('company_id', $this->company->id)->where('public_id', $json1['id'])->sole();
+        app(ReverseExpenseAction::class)->execute($expense, $this->user, 'Duplicate', now()->toDateString());
+        $this->withHeaders($this->authHeaders('read-reversal'))->getJson($url)
+            ->assertOk()->assertJsonCount(1, 'expenses')
+            ->assertJsonPath('expenses.0.id', $json1['id'])
+            ->assertJsonPath('expenses.0.status', 'reversed');
     }
 
     public function test_inventory_adjust_lifecycle_replay_and_bounds(): void

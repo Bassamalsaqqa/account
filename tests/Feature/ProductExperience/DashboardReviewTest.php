@@ -23,6 +23,13 @@ use Tests\Feature\Phase8\Phase8TestCase;
 
 final class DashboardReviewTest extends Phase8TestCase
 {
+    public function test_opening_the_assistant_dispatches_without_replacing_the_dashboard(): void
+    {
+        $page = Livewire::test(Dashboard::class);
+        $page->call('openAssistant')->assertDispatched('ai:open-assistant');
+        $this->assertArrayNotHasKey('html', $page->effects);
+    }
+
     public function test_home_totals_match_full_reports_without_fetching_discarded_rows_and_recheck_revocation(): void
     {
         $this->travelTo(CarbonImmutable::parse('2026-10-15 10:00:00', 'Asia/Hebron'));

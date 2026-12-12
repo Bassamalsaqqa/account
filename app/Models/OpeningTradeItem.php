@@ -604,16 +604,12 @@ class OpeningTradeItem extends Model
                 continue;
             }
 
-            /** @var array<int, BigDecimal> $allocatedById */
-            $allocatedById = [];
-            $rows = self::canonicalAllocationsQuery($prefix, $companyId, $asOfDate)
+            // SUM over DECIMAL(20,6) stays exact and returns at most one row per item.
+            $allocatedById = self::canonicalAllocationsQuery($prefix, $companyId, $asOfDate)
                 ->whereIn('a.opening_trade_item_id', array_keys($queryIds))
-                ->get(['a.opening_trade_item_id', 'a.allocated_amount']);
-            foreach ($rows as $row) {
-                $itemId = (int) $row->opening_trade_item_id;
-                $allocatedById[$itemId] = ($allocatedById[$itemId] ?? BigDecimal::zero())->plus($row->allocated_amount);
-            }
-            unset($rows);
+                ->selectRaw('a.opening_trade_item_id, SUM(a.allocated_amount) AS allocated_amount')
+                ->groupBy('a.opening_trade_item_id')
+                ->pluck('allocated_amount', 'opening_trade_item_id');
 
             foreach ($activeItems as $item) {
                 $id = (int) $item->getKey();

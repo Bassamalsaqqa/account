@@ -10,6 +10,7 @@ use App\Livewire\Pages\Products\ProductForm;
 use App\Livewire\Pages\Products\ProductIndex;
 use App\Models\Brand;
 use App\Models\Product;
+use App\Models\ProductCategory;
 use App\Models\User;
 use App\Services\Inventory\ProductCatalogService;
 use App\Support\Tenancy\CompanyContext;
@@ -257,6 +258,28 @@ class BrandManagementTest extends Phase5ETestCase
 
                 return $found && (int) $found->products_count === 1;
             });
+    }
+
+    public function test_product_directory_matches_arabic_names_and_literal_codes_with_localized_filters(): void
+    {
+        $category = ProductCategory::create(['company_id' => $this->company->id, 'name_ar' => 'مشروبات', 'name_en' => 'Beverages']);
+        $brand = Brand::create(['company_id' => $this->company->id, 'name_ar' => 'الزيتونة', 'name_en' => 'Olive Tree', 'active' => true]);
+        $this->product->update(['name_ar' => 'قَهْـوَة', 'category_id' => $category->id, 'brand_id' => $brand->id]);
+
+        app()->setLocale('en');
+        Livewire::test(ProductIndex::class)
+            ->assertSee('Beverages')->assertSee('Olive Tree')
+            ->assertDontSeeHtml('id="products-status-filter"')
+            ->set('search', 'قهوه')
+            ->assertViewHas('products', fn ($products) => $products->pluck('id')->all() === [$this->product->id])
+            ->set('statusFilter', 'inactive')->assertViewHas('products', fn ($products) => $products->isEmpty())
+            ->set('statusFilter', 'active')->set('search', 'ITM_01')
+            ->assertViewHas('products', fn ($products) => $products->isEmpty())
+            ->set('search', '%')->assertViewHas('products', fn ($products) => $products->isEmpty())
+            ->set('search', 'ITM-01')->assertViewHas('products', fn ($products) => $products->count() === 1);
+
+        app()->setLocale('ar');
+        Livewire::test(ProductIndex::class)->assertSee('مشروبات')->assertSee('الزيتونة');
     }
 
     public function test_product_index_filters_by_brand_and_includes_inactive_brands(): void
