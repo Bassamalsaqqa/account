@@ -1,16 +1,15 @@
 <div class="document-entry-lines mt-4" style="--entry-columns: {{ $taxes->isNotEmpty() ? 'minmax(0, 2.4fr) minmax(64px, 1fr) minmax(160px, 1.5fr) minmax(80px, 1.2fr) minmax(80px, 1.2fr) minmax(64px, 1fr) 44px' : 'minmax(0, 2.4fr) minmax(64px, 1fr) minmax(160px, 1.5fr) minmax(80px, 1.2fr) minmax(64px, 1fr) 44px' }}">
 @foreach ($lines as $index => $line)
     @php
-        $selectedProduct = !empty($line['product_id']) ? $products->firstWhere('id', $line['product_id']) : null;
+        $selectedProduct = !empty($line['product_id']) ? $selectedProducts->get($line['product_id']) : null;
     @endphp
     <article wire:key="quote-line-{{ $line['row_key'] }}" data-document-row="{{ $line['row_key'] }}" class="document-entry-row">
         <div class="document-entry-field min-w-0"><span class="block text-xs font-semibold text-text-secondary mb-1">{{ __('sales.product') }}</span>
 <div class="entry-product-fields">
             @php
-                $lineProduct = !empty($line['product_id']) ? $products->firstWhere('id', $line['product_id']) : null;
-                $lineProductLabel = $lineProduct ? $lineProduct->displayName() . ($lineProduct->sku ? ' (' . $lineProduct->sku . ')' : '') : '';
+                $productLabel = $selectedProduct ? $selectedProduct->displayName() . ($selectedProduct->sku ? ' (' . $selectedProduct->sku . ')' : '') : '';
                 $descText = trim((string) ($line['item_description'] ?? ''));
-                $hasCustomDescription = ($lineProduct === null && $descText !== '') || ($lineProduct !== null && $descText !== '' && $descText !== trim((string) $lineProduct->displayName()));
+                $hasCustomDescription = ($selectedProduct === null && $descText !== '') || ($selectedProduct !== null && $descText !== '' && $descText !== trim((string) $selectedProduct->displayName()));
                 $descAutoOpen = $errors->has("lines.{$index}.item_description") || $hasCustomDescription;
             @endphp
             <x-searchable-combobox
@@ -19,7 +18,7 @@
                 context="quotation"
                 :row-key="$line['row_key']"
                 :selected-id="$line['product_id'] ?? null"
-                :selected-label="$lineProductLabel"
+                :selected-label="$productLabel"
                 on-select="selectProduct"
                 :extra-args="[$line['row_key']]"
                 compact

@@ -72,7 +72,6 @@
 
                 </div>
                 @php
-                    $selectedCustomer = $customer_id ? $customers->firstWhere('id', $customer_id) : null;
                     $customerLabel = $selectedCustomer ? $selectedCustomer->displayName() . ' (' . ($selectedCustomer->default_currency_code ?? $baseCurrencyCode) . ')' : '';
                 @endphp
                 <div class="party-picker flex gap-2 items-center">

@@ -820,7 +820,6 @@ final class SearchableComboboxAccuracyTest extends TestCase
         // Simulate opening purchase form with product #55 selected on line 0
         $form = Livewire::test(PurchaseForm::class);
         $form->set('lines.0.product_id', $product55->id);
-        $form->assertViewHas('products', fn ($products) => $products->contains('id', $product55->id));
         $form->assertViewHas('selectedProducts', fn ($selected) => $selected->has($product55->id));
         $form->assertSee($product55->displayName());
     }

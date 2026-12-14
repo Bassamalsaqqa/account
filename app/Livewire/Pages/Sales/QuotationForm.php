@@ -34,7 +34,6 @@ use App\Models\TaxRate;
 use App\Services\Money\CurrencyMinorUnitsResolver;
 use App\Services\Sales\SalesActorGuard;
 use App\Services\Sales\SalesProductSelection;
-use App\Services\Search\ArabicSearchNormalizer;
 use App\Support\Tenancy\CompanyContext;
 use Brick\Math\BigDecimal;
 use Brick\Math\Exception\MathException;
@@ -111,10 +110,6 @@ class QuotationForm extends Component
     public bool $isEditing = false;
 
     public ?int $customer_id = null;
-
-    public string $customerSearch = '';
-
-    public string $productSearch = '';
 
     public string $barcodeSearch = '';
 
@@ -962,51 +957,17 @@ class QuotationForm extends Component
         $user = auth()->user();
         $company = $context->company();
 
-        $cTerm = mb_substr(trim($this->customerSearch), 0, 100);
-        if ($cTerm !== '') {
-            $customersQuery = Customer::where('company_id', $company->id)->where('status', 'active');
-            ArabicSearchNormalizer::applySearchTerms(
-                $customersQuery,
-                $cTerm,
-                ['name_ar', 'name_en', 'business_name_ar', 'business_name_en', 'code', 'phone'],
-                ['name_ar', 'business_name_ar']
-            );
-            $matchingCustomers = $customersQuery->orderByRaw('COALESCE(NULLIF(name_ar, ""), name_en) ASC')->limit(50)->get();
-        } else {
-            $matchingCustomers = collect();
-        }
-        if ($this->customer_id) {
-            $selectedCustomer = Customer::where('company_id', $company->id)
-                ->where('id', $this->customer_id)
-                ->where('status', 'active')
-                ->first();
-            $customers = $selectedCustomer !== null ? $matchingCustomers->push($selectedCustomer)->unique('id') : $matchingCustomers;
-        } else {
-            $customers = $matchingCustomers;
-        }
-
+        $selectedCustomer = $this->customer_id
+            ? Customer::where('company_id', $company->id)->where('status', 'active')->find($this->customer_id)
+            : null;
         $currencies = $company->currencies()->where('enabled', true)->get();
 
-        $term = mb_substr(trim($this->productSearch), 0, 160);
         $selectedProductIds = collect($this->lines)->pluck('product_id')->filter()->unique()->values()->all();
         $selectedProducts = $selectedProductIds !== []
-            ? Product::with(['productUnits.unit', 'baseUnit'])->where('company_id', $company->id)
-                ->whereIn('id', $selectedProductIds)->get()
+            ? Product::with('productUnits.unit')->where('company_id', $company->id)
+                ->whereIn('id', $selectedProductIds)->get()->keyBy('id')
             : collect();
         abort_unless($selectedProducts->count() === count($selectedProductIds), 404);
-        $matchingProducts = collect();
-        if ($term !== '') {
-            $productsQuery = Product::where('company_id', $company->id)->where('active', true);
-            ArabicSearchNormalizer::applySearchTerms(
-                $productsQuery,
-                $term,
-                ['name_ar', 'name_en', 'sku'],
-                ['name_ar'],
-                fn ($q) => $q->orWhereHas('barcodes', fn ($barcodes) => $barcodes->where('company_id', $company->id)->where('barcode', $term))
-            );
-            $matchingProducts = $productsQuery->with(['productUnits.unit', 'baseUnit'])->orderByRaw('COALESCE(name_ar, name_en) ASC')->orderBy('id')->limit(50)->get();
-        }
-        $products = $matchingProducts->merge($selectedProducts)->unique('id');
         $lastCustomerPrices = $this->customer_id !== null && count($selectedProductIds) <= 100
             && app(ReportingGuard::class)->allows($company, ['reports.sales.view', 'sales.invoice.view'], $user)
             ? app(CustomerLastPriceQuery::class)->execute($company, $user, $this->customer_id, array_map('intval', $selectedProductIds)) : [];
@@ -1014,10 +975,9 @@ class QuotationForm extends Component
         $taxes = TaxRate::where('company_id', $company->id)->where('active', true)->get();
 
         return view('livewire.pages.sales.quotation-form', [
-            'customers' => $customers,
+            'selectedCustomer' => $selectedCustomer,
             'currencies' => $currencies,
-            'products' => $products,
-            'productMatchCount' => $matchingProducts->count(),
+            'selectedProducts' => $selectedProducts,
             'taxes' => $taxes,
             'canManageCustomers' => $user->hasPermissionTo('customers.manage'),
             'lastCustomerPrices' => $lastCustomerPrices,

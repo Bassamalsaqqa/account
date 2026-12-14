@@ -693,3 +693,62 @@ test('scopechange invalidates pending selection and prevents stale rollback acro
     assert.equal(comp.failed, false);
     assert.equal(comp.syncing, false);
 });
+
+test('one typed quick-add match takes Enter without an arrow, never IME confirmation or stale input', async () => {
+    const picker = createComponent({ type: 'product', onSelect: 'quickAddProduct', resetAfterSelect: true });
+    const calls = [];
+    picker.$wire = {
+        searchSelector: async () => ({ items: [{ id: '7', label: 'صابون', meta: {} }], has_more: false }),
+        quickAddProduct: async id => { calls.push(String(id)); return true; },
+    };
+    picker.query = 'صابون';
+    await picker.performSearch();
+    assert.equal(picker.activeId, picker.optionId(picker.items[0]));
+    const enter = { key: 'Enter', preventDefault() {} };
+    picker.handleKeydown({ ...enter, isComposing: true });
+    picker.handleKeydown({ ...enter, keyCode: 229 });
+    picker.query = 'Soap';
+    picker.handleInput();
+    picker.handleKeydown(enter);
+    assert.deepEqual(calls, []);
+    await picker.performSearch();
+    picker.handleKeydown(enter);
+    assert.deepEqual(calls, ['7']);
+});
+
+test('browse, paged results, ambiguous matches and ordinary selectors require explicit selection', async () => {
+    for (const [query, count, more, action] of [
+        ['', 1, false, 'quickAddProduct'], ['a', 1, true, 'quickAddProduct'],
+        ['a', 2, false, 'quickAddProduct'], ['a', 1, false, 'selectProduct'],
+    ]) {
+        const picker = createComponent({ type: 'product', onSelect: action });
+        picker.$wire = { searchSelector: async () => ({
+            items: Array.from({ length: count }, (_, i) => ({ id: String(i), label: 'Item ' + i })), has_more: more,
+        }) };
+        picker.query = query;
+        await picker.performSearch();
+        assert.equal(picker.activeIndex, -1);
+        assert.equal(picker.activeId, null);
+        picker.closeOverlay();
+    }
+});
+
+test('pasting a code replaces pending typing with one immediate lookup', async () => {
+    const picker = createComponent({ type: 'product' });
+    const terms = [];
+    picker.$wire = {
+        searchSelector: async (_, term) => {
+            terms.push(term);
+            return { items: [{ id: '7', label: term }] };
+        },
+    };
+    picker.query = 'P';
+    picker.handleInput({ inputType: 'insertText' });
+    assert.deepEqual(terms, []);
+    picker.query = 'PRD-OIL-01';
+    await picker.handleInput({ inputType: 'insertFromPaste' });
+    assert.deepEqual(terms, ['PRD-OIL-01']);
+    assert.equal(picker.items[0].label, picker.query);
+    assert.equal(picker.pendingDebounce, false);
+    picker.closeOverlay();
+});

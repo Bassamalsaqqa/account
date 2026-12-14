@@ -47,7 +47,6 @@ use App\Services\Purchasing\PurchaseDocumentRules;
 use App\Services\Purchasing\PurchaseDraftBuilder;
 use App\Services\Purchasing\PurchaseFormConfirmation;
 use App\Services\Purchasing\PurchaseProductSelection;
-use App\Services\Search\ArabicSearchNormalizer;
 use App\Support\Tenancy\CompanyContext;
 use Brick\Math\BigDecimal;
 use Brick\Math\Exception\MathException;
@@ -154,10 +153,6 @@ class PurchaseForm extends Component
     public bool $receivingStock = false;
 
     public string $barcodeSearch = '';
-
-    public string $vendorSearch = '';
-
-    public string $productSearch = '';
 
     /** @var list<array<string, mixed>> */
     public array $lines = [];
@@ -446,7 +441,7 @@ class PurchaseForm extends Component
     public function updated(?string $property = null): void
     {
         $this->focusFormErrors = false;
-        if ($this->showPreview && ! in_array($property, ['showPreview', 'confirmationToken', 'executeKey', 'previewDigest', 'previewData', 'previewError', 'productSearch'], true)) {
+        if ($this->showPreview && ! in_array($property, ['showPreview', 'confirmationToken', 'executeKey', 'previewDigest', 'previewData', 'previewError'], true)) {
             $this->cancelPreview();
         }
 
@@ -1981,7 +1976,6 @@ class PurchaseForm extends Component
     {
         $company = $this->authorizeFormReadOnly();
         $this->ensureLineIdentities();
-        $term = mb_substr(trim($this->productSearch), 0, 160);
         $unitOptions = [];
         $expiryLines = [];
         $selectedProductIds = collect($this->lines)->pluck('product_id')->filter()->unique()->values()->all();
@@ -2030,29 +2024,9 @@ class PurchaseForm extends Component
             }
         }
 
-        $vTerm = mb_substr(trim($this->vendorSearch), 0, 100);
-        if ($vTerm !== '') {
-            $vendorsQuery = Vendor::where('company_id', $company->id)->where('status', 'active');
-            ArabicSearchNormalizer::applySearchTerms(
-                $vendorsQuery,
-                $vTerm,
-                ['name_ar', 'name_en', 'business_name_ar', 'business_name_en', 'code', 'phone'],
-                ['name_ar', 'business_name_ar']
-            );
-            $matchingVendors = $vendorsQuery->orderByRaw('COALESCE(NULLIF(name_ar, ""), name_en) ASC')->limit(50)->get();
-        } else {
-            $matchingVendors = collect();
-        }
-        if ($this->vendor_id) {
-            $selectedVendor = Vendor::where('company_id', $company->id)
-                ->where('id', $this->vendor_id)
-                ->where('status', 'active')
-                ->first();
-            $vendors = $selectedVendor !== null ? $matchingVendors->push($selectedVendor)->unique('id') : $matchingVendors;
-        } else {
-            $vendors = $matchingVendors;
-        }
-
+        $selectedVendor = $this->vendor_id
+            ? Vendor::where('company_id', $company->id)->where('status', 'active')->find($this->vendor_id)
+            : null;
         $user = auth()->user();
         $canPost = $user && $user->hasPermissionTo('purchasing.purchase.post');
         $canPay = $canPost && $user->hasPermissionTo('money.vendor_payment.create');
@@ -2065,28 +2039,13 @@ class PurchaseForm extends Component
             )->get()
             : collect();
 
-        $matchingProducts = collect();
-        if ($term !== '') {
-            $products = Product::where('company_id', $company->id)->where('active', true)->where('product_type', Product::TYPE_STOCK)->where('track_stock', true);
-            ArabicSearchNormalizer::applySearchTerms(
-                $products,
-                $term,
-                ['name_ar', 'name_en', 'sku'],
-                ['name_ar'],
-                fn ($q) => $q->orWhereHas('barcodes', fn ($b) => $b->where('company_id', $company->id)->where('barcode', $term))
-            );
-            $matchingProducts = $products->orderByRaw('COALESCE(name_ar, name_en) ASC')->orderBy('id')->limit(50)->get(['id', 'name_ar', 'name_en', 'sku']);
-        }
-        $allProducts = $matchingProducts->merge($selectedProducts->values())->unique('id');
-
         $selectedAccount = $settlementAccounts->firstWhere('id', $this->settlement['money_account_id'] ?? null);
         $settlementBalance = $canPay ? $this->settlementBalance($selectedAccount?->currency_code, $company->base_currency_code) : null;
 
         return view('livewire.pages.purchasing.purchase-form', [
             'baseCurrencyCode' => $company->base_currency_code,
-            'products' => $allProducts,
             'selectedProducts' => $selectedProducts,
-            'vendors' => $vendors,
+            'selectedVendor' => $selectedVendor,
             'warehouses' => Warehouse::where('company_id', $company->id)->where('active', true)->get(),
             'currencies' => $company->currencies()->where('enabled', true)->get(),
             'languages' => $company->languages()->where('enabled', true)->get(),

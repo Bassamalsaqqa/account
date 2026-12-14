@@ -89,7 +89,7 @@
             :aria-invalid="hasError ? 'true' : null"
             :aria-describedby="hasError ? '{{ $id }}-error' : null"
             x-model="query"
-            @input="handleInput()"
+            @input="handleInput($event)"
             @focus="handleFocus()"
             @click="handleTriggerClick()"
             @keydown="handleKeydown($event)"
@@ -169,7 +169,7 @@
                             x-ref="sheetInput"
                             type="text"
                             x-model="query"
-                            @input="handleInput()"
+                            @input="handleInput($event)"
                             @keydown="handleKeydown($event)"
                             @if($hasError) aria-invalid="true" aria-describedby="{{ $id }}-error" @endif
                             :aria-invalid="hasError ? 'true' : null"

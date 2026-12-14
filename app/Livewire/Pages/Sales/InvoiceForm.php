@@ -41,7 +41,6 @@ use App\Services\Money\EligibleMoneyAccounts;
 use App\Services\Sales\ImmediateSettlementPreview;
 use App\Services\Sales\SalesActorGuard;
 use App\Services\Sales\SalesProductSelection;
-use App\Services\Search\ArabicSearchNormalizer;
 use App\Support\InvoiceConfirmation;
 use App\Support\Tenancy\CompanyContext;
 use Brick\Math\BigDecimal;
@@ -121,6 +120,7 @@ class InvoiceForm extends Component
 
     public ?SalesInvoice $invoice = null;
 
+    #[Locked]
     public bool $isEditing = false;
 
     public ?int $customer_id = null;
@@ -142,10 +142,6 @@ class InvoiceForm extends Component
     public string $document_locale = 'ar';
 
     public string $barcodeSearch = '';
-
-    public string $customerSearch = '';
-
-    public string $productSearch = '';
 
     #[Locked]
     public int $pageCompanyId;
@@ -408,7 +404,7 @@ class InvoiceForm extends Component
 
     public function updated(?string $property = null): void
     {
-        if ($this->showPreview && ! in_array($property, ['showPreview', 'confirmationToken', 'executeKey', 'previewDigest', 'previewData', 'previewError', 'productSearch'], true)) {
+        if ($this->showPreview && ! in_array($property, ['showPreview', 'confirmationToken', 'executeKey', 'previewDigest', 'previewData', 'previewError'], true)) {
             $this->cancelPreview();
         }
 
@@ -1683,55 +1679,21 @@ class InvoiceForm extends Component
                 ($this->settlement['payment_method'] ?? null) === 'bank_transfer' ? 'bank' : 'cash'
             )->get()
             : collect();
-        $cTerm = mb_substr(trim($this->customerSearch), 0, 100);
-        if ($cTerm !== '') {
-            $customersQuery = Customer::where('company_id', $company->id)->where('status', 'active');
-            ArabicSearchNormalizer::applySearchTerms(
-                $customersQuery,
-                $cTerm,
-                ['name_ar', 'name_en', 'business_name_ar', 'business_name_en', 'code', 'phone'],
-                ['name_ar', 'business_name_ar']
-            );
-            $matchingCustomers = $customersQuery->orderByRaw('COALESCE(NULLIF(name_ar, ""), name_en) ASC')->limit(50)->get();
-        } else {
-            $matchingCustomers = collect();
-        }
-        if ($this->customer_id) {
-            $selectedCustomer = Customer::where('company_id', $company->id)
-                ->where('id', $this->customer_id)
-                ->where('status', 'active')
-                ->first();
-            $customers = $selectedCustomer !== null ? $matchingCustomers->push($selectedCustomer)->unique('id') : $matchingCustomers;
-        } else {
-            $customers = $matchingCustomers;
-        }
+        $selectedCustomer = $this->customer_id
+            ? Customer::where('company_id', $company->id)->where('status', 'active')->find($this->customer_id)
+            : null;
         $currencies = $company->currencies()->where('enabled', true)->get();
         $warehouses = Warehouse::where('company_id', $company->id)->where('active', true)->get();
-        $term = mb_substr(trim($this->productSearch), 0, 160);
         $selectedProductIds = collect($this->lines)->pluck('product_id')->filter()->unique()->values()->all();
         $selectedProducts = $selectedProductIds !== []
-            ? Product::with(['productUnits.unit', 'baseUnit'])->where('company_id', $company->id)
-                ->whereIn('id', $selectedProductIds)->get()
+            ? Product::with('productUnits.unit')->where('company_id', $company->id)
+                ->whereIn('id', $selectedProductIds)->get()->keyBy('id')
             : collect();
         abort_unless($selectedProducts->count() === count($selectedProductIds), 404);
-        $matchingProducts = collect();
-        if ($term !== '') {
-            $productsQuery = Product::where('company_id', $company->id)->where('active', true);
-            ArabicSearchNormalizer::applySearchTerms(
-                $productsQuery,
-                $term,
-                ['name_ar', 'name_en', 'sku'],
-                ['name_ar'],
-                fn ($q) => $q->orWhereHas('barcodes', fn ($barcodes) => $barcodes->where('company_id', $company->id)->where('barcode', $term))
-            );
-            $matchingProducts = $productsQuery->orderByRaw('COALESCE(name_ar, name_en) ASC')->orderBy('id')->limit(50)->get();
-        }
-        $products = $matchingProducts->merge($selectedProducts)->unique('id');
         $lastCustomerPrices = $this->customer_id !== null && count($selectedProductIds) <= 100
             && app(ReportingGuard::class)->allows($company, ['reports.sales.view', 'sales.invoice.view'], $user)
             ? app(CustomerLastPriceQuery::class)->execute($company, $user, $this->customer_id, array_map('intval', $selectedProductIds)) : [];
         $taxes = TaxRate::where('company_id', $company->id)->where('active', true)->get();
-        $selectedCustomer = $customers->firstWhere('id', $this->customer_id);
         $creditLimitWarning = false;
         if ($selectedCustomer !== null && preg_match('/\A\d+(\.\d+)?\z/', $this->exchange_rate)) {
             $projectedBase = BigDecimal::of($this->previewGrandTotal)->multipliedBy($this->exchange_rate);
@@ -1740,12 +1702,11 @@ class InvoiceForm extends Component
 
         return view('livewire.pages.sales.invoice-form', [
             'baseCurrencyCode' => $company->base_currency_code,
-            'customers' => $customers,
+            'selectedCustomer' => $selectedCustomer,
             'currencies' => $currencies,
             'warehouses' => $warehouses,
-            'products' => $products,
+            'selectedProducts' => $selectedProducts,
             'draftLinesNeedingUnit' => array_filter($this->lines, $this->needsDraftUnitRecovery(...)),
-            'productMatchCount' => $matchingProducts->count(),
             'taxes' => $taxes,
             'canChangePrice' => $canChangePrice,
             'canChangeDiscount' => $canChangeDiscount,

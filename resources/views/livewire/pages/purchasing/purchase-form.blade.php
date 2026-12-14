@@ -104,7 +104,6 @@
                     </label>
                 </div>
                 @php
-                    $selectedVendor = $vendor_id ? $vendors->firstWhere('id', $vendor_id) : null;
                     $vendorLabel = $selectedVendor ? $selectedVendor->displayName() : '';
                 @endphp
                 <div class="party-picker flex gap-2 items-center">
@@ -270,7 +269,7 @@
         <p data-row-mutation-status data-retry-label="{{ __('workflow.retry_after_line_update') }}" data-busy-label="{{ __('workflow.updating_lines') }}" role="status" class="min-h-5 text-xs text-text-secondary"></p>
         @foreach($lines as $index => $line)
             @php
-                $lineProd = !empty($line['product_id']) ? ($selectedProducts->get($line['product_id']) ?? $products->firstWhere('id', $line['product_id'])) : null;
+                $lineProd = !empty($line['product_id']) ? $selectedProducts->get($line['product_id']) : null;
                 $lineProdLabel = $lineProd ? $lineProd->displayName() . ($lineProd->sku ? ' (' . $lineProd->sku . ')' : '') : ($line['item_description'] ?? '');
                 $selectedUnit = collect($unitOptions[$index] ?? [])->firstWhere('id', $line['product_unit_id'] ?? null);
                 $lineAllowsFraction = $selectedUnit?->unit?->allows_fraction ?? false;

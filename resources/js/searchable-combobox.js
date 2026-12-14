@@ -836,7 +836,7 @@ export function searchableCombobox(config) {
             }
         },
 
-        handleInput() {
+        handleInput(event) {
             if (this.isBlocked()) return;
 
             this.inputVersion++;
@@ -859,13 +859,11 @@ export function searchableCombobox(config) {
             }
             this.nextCursor = null;
 
-            debounceTimer = setTimeout(() => {
-                if (currentGen !== generation || capturedInputVersion !== this.inputVersion) {
-                    return;
-                }
-                this.pendingDebounce = false;
-                this.performSearch(currentGen, capturedQuery, capturedInputVersion);
-            }, 150);
+            const search = () => this.performSearch(currentGen, capturedQuery, capturedInputVersion);
+            if (event?.inputType === 'insertFromPaste' && !event.isComposing) {
+                return search();
+            }
+            debounceTimer = setTimeout(search, 150);
         },
 
         handleFocus() {
@@ -972,8 +970,11 @@ export function searchableCombobox(config) {
                     this.selectedLabel = response.selected_item.label;
                     this.lastSyncedSelectedLabel = response.selected_item.label;
                 }
-                this.activeIndex = -1;
-                this.activeId = null;
+                // Highlight a single quick-add match. Only an explicit Enter or tap adds it.
+                const onlyMatch = this.onSelect === 'quickAddProduct' && searchQuery.trim() !== ''
+                    && this.items.length === 1 && !this.hasMore;
+                this.activeIndex = onlyMatch ? 0 : -1;
+                this.updateActiveId();
                 if (!this.open) {
                     this.openOverlay();
                 } else {
@@ -1123,7 +1124,7 @@ export function searchableCombobox(config) {
         },
 
         handleKeydown(e) {
-            if (this.isBlocked()) return;
+            if (e.isComposing || e.keyCode === 229 || this.isBlocked()) return;
 
             switch (e.key) {
                 case 'ArrowDown':

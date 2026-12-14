@@ -12,8 +12,6 @@ use App\Livewire\Pages\Purchasing\PurchaseForm;
 use App\Livewire\Pages\Sales\InvoiceForm;
 use App\Livewire\Pages\Sales\PaymentForm;
 use App\Livewire\Pages\Sales\QuotationForm;
-use App\Models\Company;
-use App\Models\CompanyUser;
 use App\Models\User;
 use App\Services\Search\SearchableSelectorService;
 use App\Support\Tenancy\CompanyContext;
@@ -100,13 +98,14 @@ trait HandlesSearchableSelectors
 
         /** @var User $actor */
         $actor = auth()->user();
-        $company = Company::find($companyId);
-        $membership = CompanyUser::where('company_id', $companyId)
-            ->where('user_id', (int) $actor->id)
-            ->first();
-        setPermissionsTeamId($companyId);
-        $actor->unsetRelation('roles')->unsetRelation('permissions');
-        abort_unless($company !== null && $company->status === 'active' && $membership?->status === 'active', 403);
+        // The selector service rechecks active company, membership and scoped permissions.
+        $company = $context->company();
+        if ($this instanceof InvoiceForm) {
+            // Renderless calls do not pass through the editor's render-time permission check.
+            setPermissionsTeamId($companyId);
+            $actor->unsetRelation('roles')->unsetRelation('permissions');
+            abort_unless($actor->hasPermissionTo($this->quickPartyFormPermission()), 403);
+        }
 
         $clientGeneration = (int) ($options['generation'] ?? 0);
         $limit = isset($options['limit']) ? (int) $options['limit'] : SearchableSelectorService::DEFAULT_LIMIT;
