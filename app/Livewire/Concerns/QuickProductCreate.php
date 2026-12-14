@@ -113,7 +113,6 @@ trait QuickProductCreate
             throw $exception;
         }
         if ($selected) {
-            $this->productSearch = '';
             $this->closeQuickProductModal();
             $this->dispatch('quick-product-created');
         }

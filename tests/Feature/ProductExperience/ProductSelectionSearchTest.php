@@ -7,6 +7,7 @@ namespace Tests\Feature\ProductExperience;
 use App\Actions\Company\CreateCompanyAction;
 use App\Livewire\Pages\Purchasing\PurchaseForm;
 use App\Livewire\Pages\Sales\InvoiceForm;
+use App\Livewire\Pages\Sales\QuotationForm;
 use App\Models\Product;
 use App\Models\ProductBarcode;
 use App\Models\ProductUnit;
@@ -37,12 +38,13 @@ class ProductSelectionSearchTest extends TestCase
     public function test_sales_and_purchase_search_names_sku_and_exact_barcode_without_writes(): void
     {
         $before = $this->economicCounts();
-        foreach ([InvoiceForm::class, PurchaseForm::class] as $component) {
+        foreach ([InvoiceForm::class, QuotationForm::class, PurchaseForm::class] as $component) {
             $form = Livewire::test($component);
             foreach (['صابون', 'Palestinian', 'SOAP-LOOK', 'LOOKUP-123'] as $term) {
-                $form->set('productSearch', $term)->assertViewHas('products', fn ($products) => $products->modelKeys() === [$this->soap->id]);
+                $form->call('searchSelector', 'product', $term)
+                    ->assertReturned(fn ($result) => array_column($result['items'], 'id') === [(string) $this->soap->id]);
             }
-            $form->set('productSearch', 'does-not-exist')->assertViewHas('products', fn ($products) => $products->isEmpty());
+            $form->call('searchSelector', 'product', 'does-not-exist')->assertReturned(fn ($result) => $result['items'] === []);
         }
         $this->assertSame($before, $this->economicCounts());
     }
@@ -72,11 +74,11 @@ class ProductSelectionSearchTest extends TestCase
             $form = Livewire::test($component)->call('selectProduct', 0, $this->soap->id)
                 ->set('lines.0.quantity', '3')->set('lines.0.'.$amountField, '7.50');
             $unitId = $form->get('lines.0.product_unit_id');
-            $form->set('productSearch', 'different-product')->assertSet('lines.0.product_id', $this->soap->id)
+            $form->call('searchSelector', 'product', 'different-product')->refresh()->assertSet('lines.0.product_id', $this->soap->id)
                 ->assertSet('lines.0.product_unit_id', $unitId)->assertSet('lines.0.quantity', '3')
                 ->assertSet('lines.0.'.$amountField, '7.50');
             if ($component === InvoiceForm::class) {
-                $form->assertViewHas('products', fn ($products) => $products->firstWhere('id', $this->soap->id)?->productUnits->isNotEmpty() === true);
+                $form->assertViewHas('selectedProducts', fn ($products) => $products->firstWhere('id', $this->soap->id)?->productUnits->isNotEmpty() === true);
             } else {
                 $form->assertViewHas('unitOptions', fn ($units) => $units[0]->contains('id', $unitId));
             }
@@ -89,12 +91,13 @@ class ProductSelectionSearchTest extends TestCase
         for ($index = 1; $index <= 55; $index++) {
             $this->product('BULK-'.$index, sprintf('صنف %03d', $index), 'Item '.$index);
         }
-        foreach ([InvoiceForm::class, PurchaseForm::class] as $component) {
-            Livewire::test($component)->assertViewHas('products', fn ($products) => $products->isEmpty());
-            Livewire::test($component)->set('productSearch', 'صنف')->assertViewHas('products', fn ($products) => $products->count() === 50);
+        foreach ([InvoiceForm::class, QuotationForm::class, PurchaseForm::class] as $component) {
+            Livewire::test($component)->assertViewHas('selectedProducts', fn ($products) => $products->isEmpty());
+            Livewire::test($component)->call('searchSelector', 'product', 'صنف', null, ['limit' => 100])
+                ->assertReturned(fn ($result) => count($result['items']) === 50 && $result['has_more']);
         }
         Livewire::test(InvoiceForm::class)->call('selectProduct', 0, $this->soap->id)
-            ->assertViewHas('products', fn ($products) => $products->contains('id', $this->soap->id));
+            ->assertViewHas('selectedProducts', fn ($products) => $products->contains('id', $this->soap->id));
     }
 
     public function test_foreign_and_inactive_products_are_not_search_results(): void
@@ -110,10 +113,10 @@ class ProductSelectionSearchTest extends TestCase
             'track_stock' => true, 'active' => true, 'created_by' => $this->owner->id]);
         app(CompanyContext::class)->setCompany($this->company, $this->owner);
         session(['active_company_id' => $this->company->id]);
-        foreach ([InvoiceForm::class, PurchaseForm::class] as $component) {
+        foreach ([InvoiceForm::class, QuotationForm::class, PurchaseForm::class] as $component) {
             foreach (['FOREIGN-SECRET', 'INACTIVE'] as $term) {
-                Livewire::test($component)->set('productSearch', $term)
-                    ->assertViewHas('products', fn ($products) => $products->isEmpty());
+                Livewire::test($component)->call('searchSelector', 'product', $term)
+                    ->assertReturned(fn ($result) => $result['items'] === []);
             }
         }
     }
@@ -123,8 +126,8 @@ class ProductSelectionSearchTest extends TestCase
         $sales = Livewire::test(InvoiceForm::class);
         $purchase = Livewire::test(PurchaseForm::class);
         $this->owner->syncRoles('Viewer');
-        $sales->set('productSearch', 'soap')->assertForbidden();
-        $purchase->set('productSearch', 'soap')->assertForbidden();
+        $sales->call('searchSelector', 'product', 'soap')->assertForbidden();
+        $purchase->call('searchSelector', 'product', 'soap')->assertForbidden();
     }
 
     public function test_company_switch_prevents_stale_sales_form_search(): void
@@ -134,25 +137,27 @@ class ProductSelectionSearchTest extends TestCase
         $other = app(CreateCompanyAction::class)->execute($this->owner, ['name_ar' => 'شركة أخرى', 'base_currency_code' => 'ILS']);
         app(CompanyContext::class)->setCompany($other, $this->owner);
         session(['active_company_id' => $other->id]);
-        $sales->set('productSearch', 'soap')->assertForbidden();
+        $sales->call('searchSelector', 'product', 'soap')->assertForbidden();
     }
 
-    public function test_repeated_purchase_lines_load_product_units_once_without_economic_changes(): void
+    public function test_repeated_trade_lines_load_product_units_once_without_economic_changes(): void
     {
-        $form = Livewire::test(PurchaseForm::class)->call('selectProduct', 0, $this->soap->id);
-        $instance = $form->instance();
         $before = $this->economicCounts();
-        DB::enableQueryLog();
-        DB::flushQueryLog();
-        $instance->render();
-        $single = $this->productReads();
-        $instance->lines = array_fill(0, 12, $instance->lines[0]);
-        DB::flushQueryLog();
-        $instance->render();
-        $twelve = $this->productReads();
-        DB::disableQueryLog();
-        $this->assertSame($single, $twelve, 'Product/unit reads must not grow with repeated lines.');
-        $this->assertSame(3, $twelve);
+        foreach ([InvoiceForm::class, QuotationForm::class, PurchaseForm::class] as $component) {
+            $form = Livewire::test($component)->call('selectProduct', 0, $this->soap->id);
+            $instance = $form->instance();
+            DB::enableQueryLog();
+            DB::flushQueryLog();
+            app()->call([$instance, 'render']);
+            $single = $this->productReads();
+            $instance->lines = array_fill(0, 12, $instance->lines[0]);
+            DB::flushQueryLog();
+            app()->call([$instance, 'render']);
+            $twelve = $this->productReads();
+            DB::disableQueryLog();
+            $this->assertSame($single, $twelve, 'Product/unit reads must not grow with repeated lines.');
+            $this->assertSame(3, $twelve);
+        }
         $this->assertSame($before, $this->economicCounts());
     }
 

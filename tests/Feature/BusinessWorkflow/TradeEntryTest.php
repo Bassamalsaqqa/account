@@ -778,13 +778,10 @@ class TradeEntryTest extends TestCase
         }
 
         $form = Livewire::test(QuotationForm::class);
-        $customersInView = $form->viewData('customers');
-        $this->assertLessThanOrEqual(50, $customersInView->count());
-
-        // When searching, filters matching customers
-        $form->set('customerSearch', 'CUST-EXT-45');
-        $customersFiltered = $form->viewData('customers');
-        $this->assertSame(1, $customersFiltered->count());
-        $this->assertSame('CUST-EXT-45', $customersFiltered->first()->code);
+        $form->assertViewHas('selectedCustomer', null)
+            ->call('searchSelector', 'customer', '', null, ['limit' => 100])
+            ->assertReturned(fn ($result) => count($result['items']) === 50 && $result['has_more'])
+            ->call('searchSelector', 'customer', 'CUST-EXT-45')
+            ->assertReturned(fn ($result) => array_column(array_column($result['items'], 'meta'), 'code') === ['CUST-EXT-45']);
     }
 }
