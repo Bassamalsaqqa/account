@@ -194,6 +194,7 @@ export function searchableCombobox(config) {
         selectedLabel: config.label || '',
         items: Array.isArray(config.options) ? config.options : [],
         activeIndex: -1,
+        automaticHighlight: false,
         activeId: null,
         pendingDebounce: false,
         searching: false,
@@ -973,6 +974,7 @@ export function searchableCombobox(config) {
                 // Highlight a single quick-add match. Only an explicit Enter or tap adds it.
                 const onlyMatch = this.onSelect === 'quickAddProduct' && searchQuery.trim() !== ''
                     && this.items.length === 1 && !this.hasMore;
+                this.automaticHighlight = onlyMatch;
                 this.activeIndex = onlyMatch ? 0 : -1;
                 this.updateActiveId();
                 if (!this.open) {
@@ -1132,9 +1134,7 @@ export function searchableCombobox(config) {
                     if (!this.open) {
                         this.handleFocus();
                     } else if (this.items.length) {
-                        this.activeIndex = (this.activeIndex + 1) % this.items.length;
-                        this.updateActiveId();
-                        this.scrollToActive();
+                        this.highlightFromKeyboard((this.activeIndex + 1) % this.items.length);
                     }
                     break;
                 case 'ArrowUp':
@@ -1142,25 +1142,19 @@ export function searchableCombobox(config) {
                     if (!this.open) {
                         this.handleFocus();
                     } else if (this.items.length) {
-                        this.activeIndex = this.activeIndex <= 0 ? this.items.length - 1 : this.activeIndex - 1;
-                        this.updateActiveId();
-                        this.scrollToActive();
+                        this.highlightFromKeyboard(this.activeIndex <= 0 ? this.items.length - 1 : this.activeIndex - 1);
                     }
                     break;
                 case 'Home':
                     if (this.open && this.items.length) {
                         e.preventDefault();
-                        this.activeIndex = 0;
-                        this.updateActiveId();
-                        this.scrollToActive();
+                        this.highlightFromKeyboard(0);
                     }
                     break;
                 case 'End':
                     if (this.open && this.items.length) {
                         e.preventDefault();
-                        this.activeIndex = this.items.length - 1;
-                        this.updateActiveId();
-                        this.scrollToActive();
+                        this.highlightFromKeyboard(this.items.length - 1);
                     }
                     break;
                 case 'Enter':
@@ -1181,7 +1175,7 @@ export function searchableCombobox(config) {
                     break;
                 case 'Tab':
                     if (this.open && this.overlayMode !== 'sheet') {
-                        if (this.activeIndex >= 0 && this.items[this.activeIndex]) {
+                        if (!this.automaticHighlight && this.activeIndex >= 0 && this.items[this.activeIndex]) {
                             this.selectItem(this.items[this.activeIndex]);
                         } else {
                             this.closeOverlay({ restoreFocus: false });
@@ -1189,6 +1183,13 @@ export function searchableCombobox(config) {
                     }
                     break;
             }
+        },
+
+        highlightFromKeyboard(index) {
+            this.automaticHighlight = false;
+            this.activeIndex = index;
+            this.updateActiveId();
+            this.scrollToActive();
         },
 
         updateActiveId() {
