@@ -184,7 +184,7 @@
                             spellcheck="false"
                             dir="auto"
                             :class="hasError ? 'border-danger' : 'border-border-control'"
-                            class="w-full min-h-[44px] rounded-control border {{ $hasError ? 'border-danger' : 'border-border-control' }} bg-canvas px-3 py-2 text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden touch-manipulation ltr:pr-10 rtl:pl-10"
+                            class="w-full min-h-[44px] rounded-control border {{ $hasError ? 'border-danger' : 'border-border-control' }} bg-canvas px-3 py-2 text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden touch-manipulation ltr:pr-11 rtl:pl-11"
                         />
                         <button
                             type="button"
@@ -192,7 +192,7 @@
                             x-cloak
                             @click.stop="clear()"
                             aria-label="{{ __('search.clear_search') }}"
-                            class="absolute inset-y-0 ltr:right-0 rtl:left-0 min-h-[44px] min-w-[40px] flex items-center justify-center text-text-muted hover:text-danger cursor-pointer touch-manipulation"
+                            class="absolute inset-y-0 ltr:right-0 rtl:left-0 min-h-[44px] min-w-[44px] flex items-center justify-center text-text-muted hover:text-danger cursor-pointer touch-manipulation"
                         >
                             <span class="text-base font-bold leading-none">&times;</span>
                         </button>

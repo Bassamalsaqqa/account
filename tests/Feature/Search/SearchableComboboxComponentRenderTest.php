@@ -217,4 +217,46 @@ final class SearchableComboboxComponentRenderTest extends TestCase
             $this->assertNotContains('min-w-[36px]', $btnClasses);
         }
     }
+
+    public function test_combobox_mobile_sheet_clear_button_uses_44x44_target_and_matching_input_padding(): void
+    {
+        $html = Blade::render(
+            '<x-searchable-combobox
+                id="sheet-clear-size-check"
+                type="product"
+                context="sales"
+                aria-label="المنتج"
+            />'
+        );
+
+        $dom = new \DOMDocument;
+        libxml_use_internal_errors(true);
+        $dom->loadHTML('<?xml encoding="utf-8" ?>'.$html);
+        libxml_clear_errors();
+
+        $xpath = new \DOMXPath($dom);
+        $sheetInput = $xpath->query('//input[@x-ref="sheetInput"]')->item(0);
+        $this->assertInstanceOf(\DOMElement::class, $sheetInput);
+        $sheetInputClasses = preg_split('/\s+/', trim($sheetInput->getAttribute('class'))) ?: [];
+        $this->assertContains('min-h-[44px]', $sheetInputClasses);
+        $this->assertContains('ltr:pr-11', $sheetInputClasses);
+        $this->assertContains('rtl:pl-11', $sheetInputClasses);
+        $this->assertNotContains('ltr:pr-10', $sheetInputClasses);
+        $this->assertNotContains('rtl:pl-10', $sheetInputClasses);
+
+        $buttons = $xpath->query('//button[contains(@aria-label, "'.__('search.clear_search').'")]');
+        $this->assertNotFalse($buttons);
+        $this->assertSame(2, $buttons->length);
+
+        $sheetBtn = $buttons->item(1);
+        $this->assertInstanceOf(\DOMElement::class, $sheetBtn);
+        $this->assertSame($sheetInput->parentNode, $sheetBtn->parentNode);
+        $btnClasses = preg_split('/\s+/', trim($sheetBtn->getAttribute('class'))) ?: [];
+        $this->assertContains('min-h-[44px]', $btnClasses);
+        $this->assertContains('min-w-[44px]', $btnClasses);
+        $this->assertContains('ltr:right-0', $btnClasses);
+        $this->assertContains('rtl:left-0', $btnClasses);
+        $this->assertNotContains('min-w-[40px]', $btnClasses);
+        $this->assertStringContainsString('@click.stop="clear()"', $html);
+    }
 }
