@@ -613,7 +613,7 @@ class PaymentForm extends Component
         try {
             $payment = $postAction->execute($company, $user, $payload);
         } catch (IdempotencyConflictException) {
-            $this->addError('amount', __('commands.conflict_error'));
+            $this->addError('amount', __('money.payment_retry_conflict'));
 
             return null;
         } catch (\InvalidArgumentException|RoundingNecessaryException) {

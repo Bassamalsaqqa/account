@@ -6,6 +6,7 @@ namespace App\Livewire\Pages\Purchasing;
 
 use App\Actions\Purchasing\PostVendorPaymentAction;
 use App\Domain\Sales\Formatters\SalesMoneyFormatter;
+use App\Exceptions\IdempotencyConflictException;
 use App\Livewire\Concerns\HandlesSearchableSelectors;
 use App\Livewire\Pages\Purchasing\Concerns\AuthorizesPurchasingPages;
 use App\Models\Company;
@@ -642,6 +643,10 @@ class PaymentForm extends Component
 
         try {
             $payment = $postAction->execute($company, $user, $payload);
+        } catch (IdempotencyConflictException) {
+            $this->addError('amount', __('money.payment_retry_conflict'));
+
+            return null;
         } catch (\InvalidArgumentException $e) {
             $message = __('purchasing.payment_request_invalid');
             if (preg_match('/Payment amount precision exceeds (\d+) decimals\./', $e->getMessage(), $m)) {

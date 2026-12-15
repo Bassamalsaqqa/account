@@ -204,6 +204,30 @@ class DetailPaymentModalTest extends Phase5ETestCase
             ->assertDontSeeHtml('id="modal-vendor-payment-title"');
     }
 
+    public function test_edited_vendor_retry_preserves_the_recorded_payment_and_key(): void
+    {
+        $this->activate($this->owner);
+        $purchase = $this->createAndPostPurchase([
+            'currency_code' => 'ILS',
+            'lines' => [
+                ['product_id' => $this->product->id, 'quantity' => '10', 'unit_cost' => '10.00'],
+            ],
+        ]);
+        $form = Livewire::test(VendorPaymentForm::class, ['purchase_id' => $purchase->id, 'isModal' => true]);
+        $key = $form->get('idempotency_key');
+        $form->set('amount', '40.00')->call('save')->assertHasNoErrors();
+
+        $form->set('amount', '35.00')->call('save')
+            ->assertHasErrors('amount')
+            ->assertSee(__('money.payment_retry_conflict'))
+            ->assertSet('idempotency_key', $key)
+            ->assertNotDispatched('close-payment-modal')
+            ->assertNotDispatched('vendor-payment-recorded');
+        $payment = VendorPayment::where('company_id', $this->company->id)->sole();
+        $this->assertSame($key, $payment->idempotency_key);
+        $this->assertTrue(BigDecimal::of($payment->amount)->isEqualTo('40.00'));
+    }
+
     public function test_requesting_the_dialog_cannot_grant_payment_or_cost_access(): void
     {
         $invoice = $this->createAndPostInvoice();
