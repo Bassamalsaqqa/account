@@ -361,3 +361,56 @@ test('quickAddProduct triggers structural busy lock, blocks row editors/actions/
         if (priorWindow === undefined) delete globalThis.window; else globalThis.window = priorWindow;
     }
 });
+
+test('inline combobox clear button decouples x-show from :disabled so row-mutation locks clear on morph while preserving busy/disabled guards', async () => {
+    const fs = await import('node:fs');
+    const path = await import('node:path');
+    const bladePath = path.resolve('resources/views/components/searchable-combobox.blade.php');
+    const blade = fs.readFileSync(bladePath, 'utf8');
+
+    const inlineWrapperMatch = blade.match(
+        /<span\s+x-show="isSelected && !pendingDebounce && !searching && !syncing"\s+x-cloak[^>]*>\s*<button([\s\S]*?)<\/button>\s*<\/span>/
+    );
+    assert.ok(inlineWrapperMatch, 'Inline clear button must be wrapped in its own x-show/x-cloak container');
+    const buttonMarkup = inlineWrapperMatch[1];
+    assert.equal(/\bx-show\b/.test(buttonMarkup), false, 'Clear button must not carry x-show directly');
+    assert.match(buttonMarkup, /:disabled="disabled \|\| \(typeof saving !== 'undefined' && saving\) \|\| \(typeof documentBusy !== 'undefined' && documentBusy\)"/);
+
+    // Simulate Livewire/Alpine morph patchAttributes behavior when lockRowEditors locks a hidden clear button
+    // before quickAddProduct reveals it on the same row_key.
+    const patchAttributes = (from, to) => {
+        if (from._x_isShown && !to._x_isShown) return;
+        if (!from._x_isShown && to._x_isShown) return;
+        from.disabled = Boolean(to.disabled);
+    };
+
+    const wrapper = { _x_isShown: false, disabled: false };
+    const clearBtn = { tagName: 'BUTTON', readOnly: false, disabled: false, isConnected: true, _x_isShown: undefined };
+    const status = { textContent: '', dataset: { busyLabel: 'Updating items…' } };
+    const row = { setAttribute() {}, removeAttribute() {} };
+    const root = {
+        getAttribute: () => 'comp-1',
+        dispatchEvent: () => {},
+        dataset: {},
+        querySelector: () => status,
+        querySelectorAll: selector => selector === '[data-document-row]' ? [row] : [clearBtn],
+    };
+
+    // 1. quickAddProduct locks row button before morph
+    const release = lockRowEditors(root);
+    assert.equal(clearBtn.disabled, true);
+
+    // 2. Morph transitions wrapper visibility (false -> true); wrapper skips patchAttributes,
+    //    while child clearBtn (_x_isShown === undefined) patches cleanly to server/Alpine state.
+    patchAttributes(wrapper, { _x_isShown: true });
+    patchAttributes(clearBtn, { _x_isShown: undefined, disabled: false });
+    release(true);
+    assert.equal(clearBtn.disabled, false);
+
+    // 3. Intentional disabled/saving/documentBusy remains disabled across morph
+    const releaseBusy = lockRowEditors(root);
+    assert.equal(clearBtn.disabled, true);
+    patchAttributes(clearBtn, { _x_isShown: undefined, disabled: true });
+    releaseBusy(true);
+    assert.equal(clearBtn.disabled, true);
+});

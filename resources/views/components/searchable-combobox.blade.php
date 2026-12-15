@@ -100,25 +100,25 @@
             autocomplete="off"
             spellcheck="false"
             :class="hasError ? 'border-danger' : 'border-border-control'"
-            class="w-full rounded-control border {{ $hasError ? 'border-danger' : 'border-border-control' }} bg-canvas px-3 text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden transition-colors touch-manipulation {{ $compact ? 'min-h-[44px] lg:min-h-8 lg:h-8 py-1' : 'min-h-[44px] lg:min-h-9.5 lg:h-9.5 py-1.5' }} ltr:pr-8 rtl:pl-8"
+            class="w-full rounded-control border {{ $hasError ? 'border-danger' : 'border-border-control' }} bg-canvas px-3 text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden transition-colors touch-manipulation {{ $compact ? 'min-h-[44px] lg:min-h-8 lg:h-8 py-1' : 'min-h-[44px] lg:min-h-9.5 lg:h-9.5 py-1.5' }} ltr:pr-13 rtl:pl-13 lg:ltr:pr-8 lg:rtl:pl-8"
             dir="auto"
         />
 
         <div class="absolute inset-y-0 ltr:right-0 rtl:left-0 flex items-center ltr:pr-2 rtl:pl-2 gap-1 pointer-events-auto">
             <span x-show="pendingDebounce || searching || syncing" x-cloak class="inline-block w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin text-primary" aria-hidden="true"></span>
 
-            <button
-                type="button"
-                x-show="isSelected && !pendingDebounce && !searching && !syncing"
-                x-cloak
-                @click.stop="clear()"
-                title="{{ __('search.clear_search') }}"
-                aria-label="{{ __('search.clear_search') }}"
-                :disabled="disabled || (typeof saving !== 'undefined' && saving) || (typeof documentBusy !== 'undefined' && documentBusy)"
-                class="min-h-[44px] min-w-[36px] lg:min-h-7 lg:min-w-7 flex items-center justify-center text-text-muted hover:text-danger rounded-control transition-colors cursor-pointer touch-manipulation"
-            >
-                <span class="text-base font-bold leading-none">&times;</span>
-            </button>
+            <span x-show="isSelected && !pendingDebounce && !searching && !syncing" x-cloak class="inline-flex">
+                <button
+                    type="button"
+                    @click.stop="clear()"
+                    title="{{ __('search.clear_search') }}"
+                    aria-label="{{ __('search.clear_search') }}"
+                    :disabled="disabled || (typeof saving !== 'undefined' && saving) || (typeof documentBusy !== 'undefined' && documentBusy)"
+                    class="min-h-[44px] min-w-[44px] lg:min-h-7 lg:min-w-7 flex items-center justify-center text-text-muted hover:text-danger rounded-control transition-colors cursor-pointer touch-manipulation"
+                >
+                    <span class="text-base font-bold leading-none">&times;</span>
+                </button>
+            </span>
         </div>
     </div>
 
@@ -184,7 +184,7 @@
                             spellcheck="false"
                             dir="auto"
                             :class="hasError ? 'border-danger' : 'border-border-control'"
-                            class="w-full min-h-[44px] rounded-control border {{ $hasError ? 'border-danger' : 'border-border-control' }} bg-canvas px-3 py-2 text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden touch-manipulation ltr:pr-10 rtl:pl-10"
+                            class="w-full min-h-[44px] rounded-control border {{ $hasError ? 'border-danger' : 'border-border-control' }} bg-canvas px-3 py-2 text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden touch-manipulation ltr:pr-11 rtl:pl-11"
                         />
                         <button
                             type="button"
@@ -192,7 +192,7 @@
                             x-cloak
                             @click.stop="clear()"
                             aria-label="{{ __('search.clear_search') }}"
-                            class="absolute inset-y-0 ltr:right-0 rtl:left-0 min-h-[44px] min-w-[40px] flex items-center justify-center text-text-muted hover:text-danger cursor-pointer touch-manipulation"
+                            class="absolute inset-y-0 ltr:right-0 rtl:left-0 min-h-[44px] min-w-[44px] flex items-center justify-center text-text-muted hover:text-danger cursor-pointer touch-manipulation"
                         >
                             <span class="text-base font-bold leading-none">&times;</span>
                         </button>
