@@ -133,13 +133,5 @@
         @endif
     </div>
 
-    @if($payingInvoiceId)
-        <x-dialog-shell
-            :title="__('sales.new_payment')"
-            title-id="modal-payment-title"
-            max-width="max-w-2xl"
-            close-action="closePaymentModal" save-target="save">
-            <livewire:pages.sales.payment-form :invoice_id="$payingInvoiceId" :is-modal="true" :key="'modal-payment-'.$payingInvoiceId" />
-        </x-dialog-shell>
-    @endif
+    @include('livewire.pages.sales.partials.payment-modal')
 </div>

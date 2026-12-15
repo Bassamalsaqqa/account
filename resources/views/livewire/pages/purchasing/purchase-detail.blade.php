@@ -55,7 +55,11 @@
                     </button>
                 @endif
                 @if($canPayVendor)
-                    <a href="{{ route('vendor-payments.create', ['purchase_id' => $purchase->id]) }}" class="app-button touch-action px-3.5 py-1.5 rounded-control bg-success text-white border-success text-sm font-bold shadow-xs hover:opacity-95">
+                    <a id="purchase-detail-pay-button"
+                       href="{{ route('vendor-payments.create', ['purchase_id' => $purchase->id]) }}"
+                       data-dialog-fallback="payment-summary"
+                       @click="if (!$event.metaKey && !$event.ctrlKey && !$event.shiftKey && !$event.altKey) { $event.preventDefault(); $wire.$set('showPaymentModal', true) }"
+                       class="app-button touch-action px-3.5 py-1.5 rounded-control bg-success text-white border-success text-sm font-bold shadow-xs hover:opacity-95">
                         + {{ __('purchasing.pay_vendor') }}
                     </a>
                 @endif
@@ -124,7 +128,7 @@
 
         @if($payablePosition && $withCost)
             <div class="pt-4 border-t border-border">
-                <x-document-summary-cards
+                <x-document-summary-cards id="payment-summary" tabindex="-1" aria-live="polite" aria-atomic="true"
                     :total="$document['grand_total_currency'] ?? (string) $payablePosition->purchase->grand_total"
                     :paid="(string) $payablePosition->activeAllocatedAmount"
                     :remaining="(string) $payablePosition->outstanding"
@@ -281,5 +285,8 @@
     @if($document['notes'])<section class="bg-surface border border-border rounded-card p-4"><h2 class="font-bold text-sm">{{ __('purchasing.notes') }}</h2><p class="text-sm mt-2 whitespace-pre-wrap">{{ $document['notes'] }}</p></section>@endif
     @if($correctionOpen)
         <x-correction-preview :correction-mode="$correctionMode" :correction-preview="$correctionPreview" />
+    @endif
+    @if ($showPaymentModal && $canPayVendor)
+        @include('livewire.pages.purchasing.partials.payment-modal', ['payingPurchaseId' => $purchase->id])
     @endif
 </div>

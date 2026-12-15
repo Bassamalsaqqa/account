@@ -52,7 +52,7 @@ class InvoiceIndex extends Component
 
     public function openPaymentModal(int $invoiceId): void
     {
-        abort_unless(auth()->user()?->can('money.receipt.create'), 403);
+        abort_unless(auth()->user()?->can('money.receipt.create') && auth()->user()->can('money.receipt.allocate'), 403);
         SalesInvoice::where('company_id', app(CompanyContext::class)->companyId())
             ->where('status', SalesInvoice::STATUS_POSTED)->findOrFail($invoiceId);
         $this->payingInvoiceId = $invoiceId;
