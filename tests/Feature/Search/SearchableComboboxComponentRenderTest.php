@@ -174,4 +174,47 @@ final class SearchableComboboxComponentRenderTest extends TestCase
         );
         $this->assertTrue($parent->hasAttribute('x-cloak'));
     }
+
+    public function test_combobox_inline_clear_button_uses_44x44_mobile_target_and_preserves_desktop_sizing(): void
+    {
+        foreach ([false, true] as $compact) {
+            $html = Blade::render(
+                '<x-searchable-combobox
+                    id="clear-size-check"
+                    type="product"
+                    context="sales"
+                    :compact="$compact"
+                    aria-label="المنتج"
+                />',
+                ['compact' => $compact]
+            );
+
+            $dom = new \DOMDocument;
+            libxml_use_internal_errors(true);
+            $dom->loadHTML('<?xml encoding="utf-8" ?>'.$html);
+            libxml_clear_errors();
+
+            $xpath = new \DOMXPath($dom);
+            $input = $xpath->query('//input[@role="combobox"]')->item(0);
+            $this->assertInstanceOf(\DOMElement::class, $input);
+            $inputClasses = preg_split('/\s+/', trim($input->getAttribute('class'))) ?: [];
+            $this->assertContains('ltr:pr-13', $inputClasses);
+            $this->assertContains('rtl:pl-13', $inputClasses);
+            $this->assertContains('lg:ltr:pr-8', $inputClasses);
+            $this->assertContains('lg:rtl:pl-8', $inputClasses);
+
+            $buttons = $xpath->query('//button[contains(@aria-label, "'.__('search.clear_search').'")]');
+            $this->assertNotFalse($buttons);
+            $this->assertSame(2, $buttons->length);
+
+            $inlineBtn = $buttons->item(0);
+            $this->assertInstanceOf(\DOMElement::class, $inlineBtn);
+            $btnClasses = preg_split('/\s+/', trim($inlineBtn->getAttribute('class'))) ?: [];
+            $this->assertContains('min-h-[44px]', $btnClasses);
+            $this->assertContains('min-w-[44px]', $btnClasses);
+            $this->assertContains('lg:min-h-7', $btnClasses);
+            $this->assertContains('lg:min-w-7', $btnClasses);
+            $this->assertNotContains('min-w-[36px]', $btnClasses);
+        }
+    }
 }

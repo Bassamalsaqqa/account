@@ -100,7 +100,7 @@
             autocomplete="off"
             spellcheck="false"
             :class="hasError ? 'border-danger' : 'border-border-control'"
-            class="w-full rounded-control border {{ $hasError ? 'border-danger' : 'border-border-control' }} bg-canvas px-3 text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden transition-colors touch-manipulation {{ $compact ? 'min-h-[44px] lg:min-h-8 lg:h-8 py-1' : 'min-h-[44px] lg:min-h-9.5 lg:h-9.5 py-1.5' }} ltr:pr-8 rtl:pl-8"
+            class="w-full rounded-control border {{ $hasError ? 'border-danger' : 'border-border-control' }} bg-canvas px-3 text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden transition-colors touch-manipulation {{ $compact ? 'min-h-[44px] lg:min-h-8 lg:h-8 py-1' : 'min-h-[44px] lg:min-h-9.5 lg:h-9.5 py-1.5' }} ltr:pr-13 rtl:pl-13 lg:ltr:pr-8 lg:rtl:pl-8"
             dir="auto"
         />
 
@@ -114,7 +114,7 @@
                     title="{{ __('search.clear_search') }}"
                     aria-label="{{ __('search.clear_search') }}"
                     :disabled="disabled || (typeof saving !== 'undefined' && saving) || (typeof documentBusy !== 'undefined' && documentBusy)"
-                    class="min-h-[44px] min-w-[36px] lg:min-h-7 lg:min-w-7 flex items-center justify-center text-text-muted hover:text-danger rounded-control transition-colors cursor-pointer touch-manipulation"
+                    class="min-h-[44px] min-w-[44px] lg:min-h-7 lg:min-w-7 flex items-center justify-center text-text-muted hover:text-danger rounded-control transition-colors cursor-pointer touch-manipulation"
                 >
                     <span class="text-base font-bold leading-none">&times;</span>
                 </button>
