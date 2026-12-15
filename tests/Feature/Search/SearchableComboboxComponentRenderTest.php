@@ -131,4 +131,47 @@ final class SearchableComboboxComponentRenderTest extends TestCase
         $this->assertStringContainsString('dir="auto"', $html);
         $this->assertStringContainsString('<bdi dir="ltr"', $html);
     }
+
+    public function test_combobox_clear_button_separates_x_show_wrapper_from_disabled_binding(): void
+    {
+        $html = Blade::render(
+            '<x-searchable-combobox
+                id="line-clear-morph-check"
+                type="product"
+                context="sales"
+                on-select="selectProduct"
+                :extra-args="[\'rk-1\']"
+                aria-label="المنتج 1"
+            />'
+        );
+
+        $dom = new \DOMDocument;
+        libxml_use_internal_errors(true);
+        $dom->loadHTML('<?xml encoding="utf-8" ?>'.$html);
+        libxml_clear_errors();
+
+        $xpath = new \DOMXPath($dom);
+        $buttons = $xpath->query('//button[contains(@aria-label, "'.__('search.clear_search').'")]');
+        $this->assertNotFalse($buttons);
+        $this->assertSame(2, $buttons->length);
+
+        // Inline trigger clear button (first occurrence, outside <template x-teleport>)
+        $inlineBtn = $buttons->item(0);
+        $this->assertInstanceOf(\DOMElement::class, $inlineBtn);
+        $this->assertFalse($inlineBtn->hasAttribute('x-show'), 'Inline clear button must not carry x-show directly so morph patchAttributes clears temporary row locks.');
+        $this->assertFalse($inlineBtn->hasAttribute('disabled'));
+        $this->assertSame(
+            'disabled || (typeof saving !== \'undefined\' && saving) || (typeof documentBusy !== \'undefined\' && documentBusy)',
+            $inlineBtn->getAttribute(':disabled')
+        );
+
+        $parent = $inlineBtn->parentNode;
+        $this->assertInstanceOf(\DOMElement::class, $parent);
+        $this->assertSame('span', $parent->tagName);
+        $this->assertSame(
+            'isSelected && !pendingDebounce && !searching && !syncing',
+            $parent->getAttribute('x-show')
+        );
+        $this->assertTrue($parent->hasAttribute('x-cloak'));
+    }
 }

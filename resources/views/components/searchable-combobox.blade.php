@@ -107,18 +107,18 @@
         <div class="absolute inset-y-0 ltr:right-0 rtl:left-0 flex items-center ltr:pr-2 rtl:pl-2 gap-1 pointer-events-auto">
             <span x-show="pendingDebounce || searching || syncing" x-cloak class="inline-block w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin text-primary" aria-hidden="true"></span>
 
-            <button
-                type="button"
-                x-show="isSelected && !pendingDebounce && !searching && !syncing"
-                x-cloak
-                @click.stop="clear()"
-                title="{{ __('search.clear_search') }}"
-                aria-label="{{ __('search.clear_search') }}"
-                :disabled="disabled || (typeof saving !== 'undefined' && saving) || (typeof documentBusy !== 'undefined' && documentBusy)"
-                class="min-h-[44px] min-w-[36px] lg:min-h-7 lg:min-w-7 flex items-center justify-center text-text-muted hover:text-danger rounded-control transition-colors cursor-pointer touch-manipulation"
-            >
-                <span class="text-base font-bold leading-none">&times;</span>
-            </button>
+            <span x-show="isSelected && !pendingDebounce && !searching && !syncing" x-cloak class="inline-flex">
+                <button
+                    type="button"
+                    @click.stop="clear()"
+                    title="{{ __('search.clear_search') }}"
+                    aria-label="{{ __('search.clear_search') }}"
+                    :disabled="disabled || (typeof saving !== 'undefined' && saving) || (typeof documentBusy !== 'undefined' && documentBusy)"
+                    class="min-h-[44px] min-w-[36px] lg:min-h-7 lg:min-w-7 flex items-center justify-center text-text-muted hover:text-danger rounded-control transition-colors cursor-pointer touch-manipulation"
+                >
+                    <span class="text-base font-bold leading-none">&times;</span>
+                </button>
+            </span>
         </div>
     </div>
 
