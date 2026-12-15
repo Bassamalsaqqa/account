@@ -8,7 +8,7 @@
         @if(auth()->user()->hasRole('Owner') && $inv->quotation_id === null)
             <x-row-action :label="__('sales.delete_draft')" :short-label="__('workflow.delete')" icon="trash" tone="danger" wire:click="deleteDraft('{{ $inv->public_id }}')" wire:confirm="{{ __('sales.delete_draft_confirm') }}" wire:loading.attr="disabled" />
         @endif
-    @elseif($inv->isPosted() && auth()->user()->can('money.receipt.create') && \App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive($summaries[$inv->id]['outstanding']))
+    @elseif($inv->isPosted() && auth()->user()->can('money.receipt.create') && auth()->user()->can('money.receipt.allocate') && \App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive($summaries[$inv->id]['outstanding']))
         <x-row-action :href="route('payments.create', ['invoice_id' => $inv->id])" wire:click.prevent="openPaymentModal({{ $inv->id }})" :label="__('mobile.record_payment')" icon="money" tone="primary" />
     @endif
     <x-correction-shortcuts family="sales_invoice" :public-id="$inv->public_id" :status="$inv->status" />

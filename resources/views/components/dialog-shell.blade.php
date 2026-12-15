@@ -21,7 +21,7 @@
         init() {
             this.returnTarget = window.captureDialogReturnTarget?.(this.$el);
             this.$nextTick(() => {
-                const target = this.$refs.firstInput || this.$el.querySelector('input:not([type=hidden]):not([disabled]), select:not([disabled]), textarea:not([disabled]), [autofocus]');
+                const target = this.$refs.firstInput || [...this.$el.querySelectorAll('input:not([type=hidden]):not([disabled]), select:not([disabled]), textarea:not([disabled]), [autofocus]')].find(el => el.getClientRects().length && !el.closest('details:not([open])'));
                 target?.focus();
             });
             if (typeof Livewire !== 'undefined' && this.saveTarget) {
@@ -41,7 +41,7 @@
             }
         },
         dismiss() {
-            if (this.isSaving) return;
+            if (this.isSaving || this.$el.querySelector('[data-entry-form][aria-busy=true]')) return;
             if (typeof saving !== 'undefined' && saving) return;
             @if($saveTarget)
                 if (window.isDocumentBusy && window.isDocumentBusy($wire)) return;

@@ -6,6 +6,7 @@ namespace App\Livewire\Pages\Sales;
 
 use App\Actions\Sales\PostCustomerPaymentAction;
 use App\Domain\Sales\Formatters\SalesMoneyFormatter;
+use App\Exceptions\IdempotencyConflictException;
 use App\Livewire\Concerns\HandlesSearchableSelectors;
 use App\Models\Company;
 use App\Models\CompanyCurrency;
@@ -19,6 +20,7 @@ use App\Services\Sales\ReceiptPreview;
 use App\Services\Sales\SalesInvoiceFinancialSummaryBatch;
 use App\Support\Tenancy\CompanyContext;
 use Brick\Math\BigDecimal;
+use Brick\Math\Exception\RoundingNecessaryException;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
@@ -129,8 +131,8 @@ class PaymentForm extends Component
         }
 
         if ($invoice_id !== null) {
-            $inv = SalesInvoice::where('company_id', $company->id)->find($invoice_id);
-            if ($inv !== null) {
+            $inv = SalesInvoice::where('company_id', $company->id)->where('status', SalesInvoice::STATUS_POSTED)->find($invoice_id);
+            if ($inv !== null && ($due = $inv->calculateOutstanding())->isPositive()) {
                 $this->sourceInvoiceId = (int) $inv->id;
                 if ($user->hasPermissionTo('sales.invoice.view')) {
                     $this->sourceInvoicePublicId = $inv->public_id;
@@ -148,26 +150,13 @@ class PaymentForm extends Component
                     $this->currency_code = $accWithCurr->currency_code;
                     $this->payment_method = $accWithCurr->account_type === 'bank' ? 'bank_transfer' : 'cash';
                 }
-                $this->amount = SalesMoneyFormatter::formatMoneyInput($inv->calculateOutstanding());
+                $this->amount = SalesMoneyFormatter::formatMoneyInput($due);
             }
         }
 
         // A foreign settlement needs today's explicit rate, not the invoice's historical rate.
         $this->exchange_rate = $this->currency_code === $company->base_currency_code ? '1.0000000000' : '';
         $this->loadOpenInvoices();
-
-        if ($this->sourceInvoiceId !== null) {
-            foreach ($this->allocations as $idx => $alloc) {
-                if ($alloc['sales_invoice_id'] === $this->sourceInvoiceId && $alloc['document_currency_code'] === $this->currency_code) {
-                    $due = BigDecimal::of($alloc['outstanding']);
-                    $currentAmount = BigDecimal::of($this->amount ?: '0');
-                    $allocAmount = $currentAmount->isGreaterThan($due) ? $due : $currentAmount;
-                    $this->allocations[$idx]['allocated_amount'] = (string) $allocAmount;
-                    break;
-                }
-            }
-            $this->recalculateAllocations();
-        }
     }
 
     public function updatedCustomerId(): void
@@ -182,7 +171,12 @@ class PaymentForm extends Component
     {
         if ($this->money_account_id !== null) {
             $account = app(EligibleMoneyAccounts::class)->query((int) app(CompanyContext::class)->companyId())->find($this->money_account_id);
-            if ($account !== null) {
+            if ($account === null) {
+                $this->money_account_id = null;
+            } else {
+                if ($this->currency_code !== $account->currency_code) {
+                    $this->amount = '';
+                }
                 $this->currency_code = $account->currency_code;
                 $this->payment_method = $account->account_type === 'bank' ? 'bank_transfer' : 'cash';
                 $company = app(CompanyContext::class)->company();
@@ -451,6 +445,9 @@ class PaymentForm extends Component
                     return;
                 }
             }
+            $this->addError('amount', __('money.source_balance_unavailable'));
+
+            return;
         }
 
         $documents = $this->quickBalanceDocuments()->get();
@@ -613,7 +610,18 @@ class PaymentForm extends Component
             abort(403, 'Unauthorized to allocate receipts.');
         }
 
-        $payment = $postAction->execute($company, $user, $payload);
+        try {
+            $payment = $postAction->execute($company, $user, $payload);
+        } catch (IdempotencyConflictException) {
+            $this->addError('amount', __('commands.conflict_error'));
+
+            return null;
+        } catch (\InvalidArgumentException|RoundingNecessaryException) {
+            $this->addError('amount', __('money.invalid_request'));
+
+            return null;
+        }
+
         session()->flash('success', __('sales.posted_successfully'));
 
         if ($this->isModal) {

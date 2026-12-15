@@ -13,7 +13,7 @@
                 .catch(() => { this.operationFailed = true; })
                 .finally(() => { if (terminal) this.saving = false; });
         }
-    }" @document-operation-state.window="if ($event.detail.id === $wire.$id) documentBusy = $event.detail.busy">
+    }" :aria-busy="saving || documentBusy" @document-operation-state.window="if ($event.detail.id === $wire.$id) documentBusy = $event.detail.busy">
     <x-draft-operation-feedback />
     <p x-cloak x-show="operationFailed" role="alert" class="text-sm text-danger">{{ __('camera.network_error') }}</p>
     <x-form-attention />

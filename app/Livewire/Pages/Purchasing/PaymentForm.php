@@ -136,31 +136,28 @@ class PaymentForm extends Component
                 ->where('status', Purchase::STATUS_POSTED)
                 ->find($purchase_id);
 
-            if ($purchase !== null) {
+            if ($purchase !== null && ($position = $purchase->payablePosition())->hasOutstanding()) {
                 $this->sourcePurchaseId = (int) $purchase->id;
                 if (auth()->user()->hasPermissionTo('purchasing.purchase.view')) {
                     $this->sourcePurchasePublicId = $purchase->public_id;
                     $this->sourcePurchaseNumber = $purchase->purchase_number ?? __('purchasing.purchase_draft');
                 }
-                $position = $purchase->payablePosition();
-                if ($position->hasOutstanding()) {
-                    $this->vendor_id = $purchase->vendor_id;
-                    $matchingAccount = $this->eligibleMoneyAccounts()
-                        ->where('currency_code', $purchase->currency_code)
-                        ->first();
+                $this->vendor_id = $purchase->vendor_id;
+                $matchingAccount = $this->eligibleMoneyAccounts()
+                    ->where('currency_code', $purchase->currency_code)
+                    ->first();
 
-                    $this->money_account_id = $matchingAccount?->id;
-                    $this->currency_code = $purchase->currency_code;
-                    if ($matchingAccount !== null) {
-                        $this->money_account_id = $matchingAccount->id;
-                        $this->currency_code = $matchingAccount->currency_code;
-                        $this->payment_method = $matchingAccount->account_type === MoneyAccount::TYPE_BANK ? 'bank_transfer' : 'cash';
-                        if ($this->currency_code === $company->base_currency_code) {
-                            $this->exchange_rate = '1.0000000000';
-                        }
+                $this->money_account_id = $matchingAccount?->id;
+                $this->currency_code = $purchase->currency_code;
+                if ($matchingAccount !== null) {
+                    $this->money_account_id = $matchingAccount->id;
+                    $this->currency_code = $matchingAccount->currency_code;
+                    $this->payment_method = $matchingAccount->account_type === MoneyAccount::TYPE_BANK ? 'bank_transfer' : 'cash';
+                    if ($this->currency_code === $company->base_currency_code) {
+                        $this->exchange_rate = '1.0000000000';
                     }
-                    $this->amount = SalesMoneyFormatter::formatMoneyInput($position->outstanding);
                 }
+                $this->amount = SalesMoneyFormatter::formatMoneyInput($position->outstanding);
             }
         }
 
@@ -203,6 +200,9 @@ class PaymentForm extends Component
             if ($account === null) {
                 $this->money_account_id = null;
             } else {
+                if ($this->currency_code !== $account->currency_code) {
+                    $this->amount = '';
+                }
                 $this->currency_code = $account->currency_code;
                 $this->payment_method = $account->account_type === MoneyAccount::TYPE_BANK ? 'bank_transfer' : 'cash';
                 $company = app(CompanyContext::class)->company();
@@ -468,6 +468,9 @@ class PaymentForm extends Component
                     return;
                 }
             }
+            $this->addError('amount', __('money.source_balance_unavailable'));
+
+            return;
         }
 
         $total = BigDecimal::zero();

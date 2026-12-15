@@ -82,6 +82,7 @@ return [
     'cancel' => 'Cancel check',
     'clear_confirm' => 'Confirm bank settlement of this check?',
     'return_confirm' => 'Undo the check settlement and restore the customer/vendor position?',
+    'source_balance_unavailable' => 'Full balance requires an open document and an account in its currency.',
     'payment_amount_required' => 'Enter the payment currency amount to use.',
     'document_amount' => 'Apply to document',
     'payment_consumed' => 'Use from payment',

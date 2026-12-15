@@ -7,11 +7,13 @@ namespace App\Livewire\Pages\Sales;
 use App\Actions\Sales\DeleteSalesInvoiceDraftAction;
 use App\Actions\Sales\VoidSalesInvoiceAction;
 use App\Application\Commands\SalesInvoiceCommands;
+use App\Domain\Sales\Formatters\SalesMoneyFormatter;
 use App\Exceptions\NoActiveCompanyException;
 use App\Livewire\Concerns\CorrectsTradeDocument;
 use App\Models\PublicShare;
 use App\Models\SalesInvoice;
 use App\Services\Sales\PublicShareService;
+use App\Services\Sales\SalesActorGuard;
 use App\Support\InvoiceConfirmation;
 use App\Support\Tenancy\CompanyContext;
 use Carbon\Carbon;
@@ -20,6 +22,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
+use Livewire\Attributes\On;
 use Livewire\Component;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
@@ -75,6 +78,14 @@ class InvoiceDetail extends Component
         if ($this->showPreview && ! in_array($property, ['showPreview', 'confirmationToken', 'executeKey', 'previewData', 'previewError'], true)) {
             $this->cancelPreview();
         }
+    }
+
+    public bool $showPaymentModal = false;
+
+    #[On('close-payment-modal')]
+    public function closePaymentModal(): void
+    {
+        $this->showPaymentModal = false;
     }
 
     public function mount(string $publicId, CompanyContext $context): void
@@ -275,16 +286,21 @@ class InvoiceDetail extends Component
     public function render(): View
     {
         $user = auth()->user();
+        if ($this->showPaymentModal) {
+            app(SalesActorGuard::class)->authorizeReadOnly((int) $this->invoice->company_id, $user, 'sales.invoice.view');
+        }
         $canPost = $user->hasPermissionTo('sales.invoice.post') && $this->invoice->isDraft();
         $canEditDraft = $user->hasPermissionTo('sales.invoice.edit_draft') && $this->invoice->isDraft();
         $canVoid = $user->hasPermissionTo('sales.invoice.void') && $this->invoice->isPosted();
         $canShare = $user->hasPermissionTo('sales.document.share') && $this->invoice->isPosted();
         $canViewCost = $user->hasPermissionTo('inventory.cost.view');
         $canReturn = $user->hasPermissionTo('sales.return.create') && $this->invoice->isPosted();
-        $canPay = $user->hasPermissionTo('money.receipt.create') && $this->invoice->isPosted();
+        $canPay = $this->invoice->isPosted() && $user->hasPermissionTo('money.receipt.create') && $user->hasPermissionTo('money.receipt.allocate');
 
         $summary = $this->invoice->calculateFinancialSummary();
         $outstanding = $summary['outstanding'];
+        $canPay = $canPay && SalesMoneyFormatter::isPositive($outstanding);
+        $this->showPaymentModal = $this->showPaymentModal && $canPay;
         $paymentStatus = $summary['payment_status'];
         $paidTotal = $summary['paid'];
         $returnedTotal = $summary['returned'];

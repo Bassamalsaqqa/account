@@ -20,7 +20,11 @@ export function restoreDialogReturnTarget(saved, doc = document, frame = request
     // Alpine trap teardown and Livewire's morph finish before this bounded return.
     frame(() => frame(() => {
         if (doc.location.href !== saved.href || (saved.root && !saved.root.isConnected)) return;
-        const trigger = saved.id ? doc.getElementById(saved.id) : saved.trigger;
+        let trigger = saved.id ? doc.getElementById(saved.id) : saved.trigger;
+        // Settling a document removes its Pay action. Return to its updated balance.
+        if (!trigger && saved.trigger.dataset?.dialogFallback) {
+            trigger = doc.getElementById(saved.trigger.dataset.dialogFallback);
+        }
         if (!trigger?.isConnected || (saved.root && !saved.root.contains(trigger)) ||
             trigger.disabled || trigger.getAttribute('aria-disabled') === 'true' ||
             trigger.closest('[inert]') || !trigger.getClientRects().length) return;
@@ -33,7 +37,7 @@ if (typeof window !== 'undefined') {
     window.captureDialogReturnTarget = captureDialogReturnTarget;
     window.restoreDialogReturnTarget = restoreDialogReturnTarget;
     document.addEventListener('click', event => {
-        const trigger = event.target.closest('button[wire\\:click], a[wire\\:click]');
+        const trigger = event.target.closest('button[wire\\:click], a[wire\\:click], a[data-dialog-fallback], a[wire\\:click\\.prevent]');
         if (trigger) rememberDialogTrigger(trigger);
     }, true);
     document.addEventListener('livewire:navigating', () => {

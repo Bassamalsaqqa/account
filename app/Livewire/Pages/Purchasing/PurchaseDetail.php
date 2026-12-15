@@ -26,6 +26,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
+use Livewire\Attributes\On;
 use Livewire\Component;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
@@ -122,6 +123,14 @@ class PurchaseDetail extends Component
         }
     }
 
+    public bool $showPaymentModal = false;
+
+    #[On('close-payment-modal')]
+    public function closePaymentModal(): void
+    {
+        $this->showPaymentModal = false;
+    }
+
     public function mount(string $publicId, CompanyContext $context): void
     {
         $this->pageCompanyId = $context->companyId();
@@ -149,6 +158,9 @@ class PurchaseDetail extends Component
             }
         }
         $payablePosition = ($this->canReadVendorFinancials() && $purchase->isPosted()) ? $purchase->payablePosition() : null;
+
+        $canPayVendor = $payablePosition !== null && $payablePosition->hasOutstanding() && auth()->user()->hasPermissionTo('money.vendor_payment.create');
+        $this->showPaymentModal = $this->showPaymentModal && $canPayVendor;
 
         $canReadLanded = $withCost && auth()->user()->hasPermissionTo('money.expense.view');
         $canManageLanded = $canReadLanded && $purchase->isDraft() && auth()->user()->hasPermissionTo('purchasing.landed_cost.manage');
@@ -187,7 +199,7 @@ class PurchaseDetail extends Component
             'withCost' => $withCost,
             'purchase' => $purchase,
             'payablePosition' => $payablePosition,
-            'canPayVendor' => $payablePosition !== null && $payablePosition->hasOutstanding() && auth()->user()->hasPermissionTo('money.vendor_payment.create'),
+            'canPayVendor' => $canPayVendor,
             'canEdit' => $purchase->isDraft() && auth()->user()->hasPermissionTo('purchasing.purchase.edit_draft'),
             'canPost' => $purchase->isDraft() && auth()->user()->hasPermissionTo('purchasing.purchase.post'),
             'canCreateReturn' => $purchase->isPosted() && $withCost && auth()->user()->hasPermissionTo('purchasing.return.manage'),

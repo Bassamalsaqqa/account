@@ -71,8 +71,11 @@
                 @endif
                 @error('deleteDraft') <p role="alert" class="text-sm text-danger">{{ $message }}</p> @enderror
 
-                @if ($canPay && \App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive($outstanding))
-                    <a href="{{ route('payments.create', ['customer_id' => $invoice->customer_id, 'invoice_id' => $invoice->id]) }}"
+                @if ($canPay)
+                    <a id="invoice-detail-pay-button"
+                       href="{{ route('payments.create', ['customer_id' => $invoice->customer_id, 'invoice_id' => $invoice->id]) }}"
+                       data-dialog-fallback="payment-summary"
+                       @click="if (!$event.metaKey && !$event.ctrlKey && !$event.shiftKey && !$event.altKey) { $event.preventDefault(); $wire.$set('showPaymentModal', true) }"
                        class="app-button touch-action px-3.5 py-1.5 rounded-control bg-success text-white border-success text-sm font-bold hover:opacity-95 transition-opacity shadow-xs">
                         + {{ __('sales.new_payment') }}
                     </a>
@@ -126,7 +129,7 @@
 
         @if ($invoice->isPosted())
             <div class="pt-4 border-t border-border">
-                <x-document-summary-cards
+                <x-document-summary-cards id="payment-summary" tabindex="-1" aria-live="polite" aria-atomic="true"
                     :total="$invoice->grand_total_currency"
                     :paid="$paidAmount"
                     :remaining="$outstanding"
@@ -397,6 +400,10 @@
 
     <!-- Share Modal -->
 
+
+    @if ($showPaymentModal && $canPay)
+        @include('livewire.pages.sales.partials.payment-modal', ['payingInvoiceId' => $invoice->id])
+    @endif
 
     @if($invoice->isPosted() && collect(['sales.document.share', 'sales.invoice.view'])->every(fn ($permission) => auth()->user()->can($permission)))
         <livewire:financial-share-manager subject-type="sales_invoice" :subject-id="$invoice->id" :key="'financial-share-'.$invoice->public_id" />

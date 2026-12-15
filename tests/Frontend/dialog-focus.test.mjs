@@ -59,3 +59,12 @@ test('opener captured before loading survives disabled-button blur and initial t
         assert.equal(saved.id, 'preview');
     }
 });
+
+test('settlement returns focus to the document balance when Pay disappears', () => {
+    const f = fixture();
+    f.trigger.dataset = {dialogFallback: 'payment-summary'};
+    f.doc.getElementById = id => id === 'payment-summary' ? f.replacement : null;
+    restoreDialogReturnTarget(f.saved, f.doc, f.frame);
+    f.flush();
+    assert.equal(f.doc.activeElement, f.replacement);
+});
