@@ -8,8 +8,8 @@ use App\Actions\Sales\DeleteSalesInvoiceDraftAction;
 use App\Actions\Sales\VoidSalesInvoiceAction;
 use App\Application\Commands\SalesInvoiceCommands;
 use App\Domain\Sales\Formatters\SalesMoneyFormatter;
-use App\Exceptions\NoActiveCompanyException;
 use App\Livewire\Concerns\CorrectsTradeDocument;
+use App\Livewire\Concerns\ResolvesSalesInvoiceErrors;
 use App\Models\PublicShare;
 use App\Models\SalesInvoice;
 use App\Services\Sales\PublicShareService;
@@ -17,19 +17,18 @@ use App\Services\Sales\SalesActorGuard;
 use App\Support\InvoiceConfirmation;
 use App\Support\Tenancy\CompanyContext;
 use Carbon\Carbon;
-use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Component;
-use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
-use Symfony\Component\HttpKernel\Exception\HttpException;
 
 #[Layout('layouts.app')]
 class InvoiceDetail extends Component
 {
+    use ResolvesSalesInvoiceErrors;
+
     public SalesInvoice $invoice;
 
     use CorrectsTradeDocument;
@@ -135,11 +134,9 @@ class InvoiceDetail extends Component
 
             $this->showPreview = true;
         } catch (\Throwable $e) {
-            if ($e instanceof AuthorizationException || $e instanceof NoActiveCompanyException || ($e instanceof HttpException && $e->getStatusCode() === 403)) {
-                throw $e;
-            }
+            $message = $this->resolveUserErrorMessage($e);
             $this->showPreview = false;
-            $this->previewError = $this->resolveUserErrorMessage($e);
+            $this->previewError = $message;
         }
     }
 
@@ -167,11 +164,9 @@ class InvoiceDetail extends Component
             $this->cancelPreview();
             session()->flash('success', __('sales.posted_successfully'));
         } catch (\Throwable $e) {
-            if ($e instanceof AuthorizationException || $e instanceof NoActiveCompanyException || ($e instanceof HttpException && $e->getStatusCode() === 403)) {
-                throw $e;
-            }
+            $message = $this->resolveUserErrorMessage($e);
             $this->cancelPreview();
-            $this->previewError = $this->resolveUserErrorMessage($e);
+            $this->previewError = $message;
         }
     }
 
@@ -246,41 +241,6 @@ class InvoiceDetail extends Component
         }
         $this->shareUrl = null;
         session()->flash('success', __('sales.share_revoked'));
-    }
-
-    protected function resolveUserErrorMessage(\Throwable $e): string
-    {
-        if ($e instanceof AuthorizationException
-            || $e instanceof NoActiveCompanyException
-            || ($e instanceof HttpException && $e->getStatusCode() === 403)) {
-            throw $e;
-        }
-
-        if ($e instanceof \InvalidArgumentException) {
-            $msg = strtolower($e->getMessage());
-            if (str_contains($msg, 'token') || str_contains($msg, 'expired') || str_contains($msg, 'stale')) {
-                return __('commands.preview_expired');
-            }
-            if (str_contains($msg, 'warehouse')) {
-                return __('commands.code_warehouse_inactive');
-            }
-            if (str_contains($msg, 'customer')) {
-                return __('commands.code_customer_inactive');
-            }
-            if (str_contains($msg, 'stock') || str_contains($msg, 'insufficient')) {
-                return __('commands.code_insufficient_stock');
-            }
-
-            return __('commands.code_validation_failed');
-        }
-
-        if ($e instanceof ConflictHttpException
-            || $e->getCode() === 409
-            || ($e instanceof HttpException && $e->getStatusCode() === 409)) {
-            return __('commands.conflict_error');
-        }
-
-        return __('commands.generic_error');
     }
 
     public function render(): View
