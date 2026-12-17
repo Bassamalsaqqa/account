@@ -219,7 +219,10 @@ class EmployeeAdvanceForm extends Component
     {
         $this->authorizeMoney('payroll.advance.manage');
         if ($this->checkRecorded) {
-            return view('livewire.pages.money.check-recorded', ['createRoute' => 'payroll.advances.create']);
+            return view('livewire.pages.money.check-recorded', [
+                'createRoute' => 'payroll.advances.create',
+                'createLabel' => __('payroll.create_advance'),
+            ]);
         }
 
         $employees = Employee::where('company_id', $this->pageCompanyId)->when(! $this->canMoney('payroll.salary.view'), fn ($q) => $q->select(app(PayrollReadService::class)->identityColumns()))

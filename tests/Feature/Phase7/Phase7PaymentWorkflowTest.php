@@ -128,7 +128,14 @@ final class Phase7PaymentWorkflowTest extends Phase7TestCase
             return;
         }
         Livewire::test(CheckDetail::class, ['publicId' => $check->public_id])->assertForbidden();
+        [$route, $label] = match ($component) {
+            ExpenseForm::class => ['expenses.create', 'expenses.create_expense'],
+            EmployeeAdvanceForm::class => ['payroll.advances.create', 'payroll.create_advance'],
+            SalaryPaymentForm::class => ['payroll.salary-payments.create', 'payroll.create_salary_payment'],
+        };
         $form->assertNoRedirect()->assertSee(__('money.check_recorded', [], $locale))
+            ->assertSeeHtml('href="'.route($route).'"')->assertSee(__($label, [], $locale))
+            ->assertDontSee(__('money.record_another_check', [], $locale))
             ->assertDontSee($check->public_id)->assertDontSee('QA-ISSUE')->assertDontSeeHtml('wire:submit');
         $form->call('save')->assertNoRedirect()->assertHasNoErrors();
         $this->assertSame(1, Check::count());

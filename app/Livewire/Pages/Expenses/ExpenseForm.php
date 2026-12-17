@@ -315,7 +315,10 @@ class ExpenseForm extends Component
     {
         $this->authorizeMoney('money.expense.manage');
         if ($this->checkRecorded) {
-            return view('livewire.pages.money.check-recorded', ['createRoute' => 'expenses.create']);
+            return view('livewire.pages.money.check-recorded', [
+                'createRoute' => 'expenses.create',
+                'createLabel' => __('expenses.create_expense'),
+            ]);
         }
 
         $categories = ExpenseCategory::where('company_id', $this->pageCompanyId)

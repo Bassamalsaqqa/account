@@ -249,7 +249,10 @@ class SalaryPaymentForm extends Component
     {
         $this->authorizeMoney('payroll.salary.pay');
         if ($this->checkRecorded) {
-            return view('livewire.pages.money.check-recorded', ['createRoute' => 'payroll.salary-payments.create']);
+            return view('livewire.pages.money.check-recorded', [
+                'createRoute' => 'payroll.salary-payments.create',
+                'createLabel' => __('payroll.create_salary_payment'),
+            ]);
         }
 
         $companyId = $this->pageCompanyId;
