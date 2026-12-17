@@ -3,6 +3,7 @@
             role="dialog"
             aria-modal="true"
             aria-labelledby="problem-reporter-title"
+            data-context-proof="{{ \App\Support\Diagnostics\ReporterContext::proof(request()) }}"
             data-endpoint="{{ route('diagnostics.bug-reports.store') }}"
             data-included-with="{{ __('diagnostics.included_with_diagnostics') }}"
             data-included-without="{{ __('diagnostics.included_without_diagnostics') }}"
@@ -17,7 +18,7 @@
             <div class="flex items-start justify-between gap-3 pb-3 border-b border-border">
                 <div class="min-w-0">
                     <h2 id="problem-reporter-title" class="text-base font-bold text-text-primary">
-                        {{ __('diagnostics.modal_title') }}
+                        {{ __('diagnostics.help_title') }}
                     </h2>
                     <p class="mt-0.5 text-xs text-text-secondary">
                         {{ __('diagnostics.modal_subtitle') }}
@@ -30,6 +31,23 @@
                     <x-icon name="close" class="w-4 h-4" />
                 </button>
             </div>
+
+            <details class="rounded-control border border-border px-3 text-sm">
+                <summary data-pr-help class="min-h-11 cursor-pointer py-3 font-semibold focus-visible:outline-2 focus-visible:outline-primary">{{ __('diagnostics.quick_help') }}</summary>
+                <dl class="space-y-3 pb-3">
+                    @foreach (__('diagnostics.faq') as $item)
+                        <div>
+                            <dt class="font-semibold">{{ $item['question'] }}</dt>
+                            <dd class="leading-relaxed text-text-secondary">{{ $item['answer'] }}</dd>
+                        </div>
+                    @endforeach
+                </dl>
+                <p class="border-t border-border py-2 text-text-secondary">
+                    <x-release-version /><br>
+                    {{ __('diagnostics.request_reference') }}
+                    <bdi dir="ltr" class="break-all font-mono select-all">{{ \App\Support\Diagnostics\RequestId::forRequest(request()) }}</bdi>
+                </p>
+            </details>
 
             <div role="note" class="rounded-control border border-warning/25 bg-warning-bg px-3.5 py-2.5 text-xs font-medium leading-relaxed text-warning">
                 {{ __('diagnostics.privacy_warning') }}
@@ -74,7 +92,6 @@
                     <label class="flex items-start gap-2.5 cursor-pointer min-h-11 py-1">
                         <input type="checkbox"
                                data-pr-include
-                               checked
                                class="mt-1 h-4 w-4 rounded border-border-strong text-primary focus:ring-primary shrink-0">
                         <span class="min-w-0">
                             <span class="block text-sm font-semibold text-text-primary">{{ __('diagnostics.include_diagnostics_label') }}</span>
@@ -83,7 +100,7 @@
                     </label>
                     <div class="pt-2 border-t border-border/70 text-xs text-text-secondary space-y-1">
                         <p class="font-semibold text-text-primary">{{ __('diagnostics.whats_included_heading') }}</p>
-                        <p data-pr-included-text class="leading-relaxed">{{ __('diagnostics.included_with_diagnostics') }}</p>
+                        <p data-pr-included-text class="leading-relaxed">{{ __('diagnostics.included_without_diagnostics') }}</p>
                         <p data-pr-meta-preview class="font-mono text-xs text-text-muted break-all" dir="ltr"></p>
                     </div>
                 </div>
