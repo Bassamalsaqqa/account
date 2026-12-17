@@ -241,6 +241,13 @@ input[type='radio']:focus {
     :is(.business-app #app-main, .platform-admin #platform-main) button:not(.assistant-icon-button) { min-height: 36px; }
 }
 .entry-grid { align-items: start; }
+/* Leave space for native payment option text and four-digit years at high text zoom. */
+@media (max-width: 400px) {
+    .business-app #app-main:has(#purchase-settlement-mode-unpaid) {
+        padding-inline: min(1rem, 16px);
+    }
+}
+
 .entry-grid > *, [data-entry-form] .grid > * { min-width: 0; }
 .party-picker,
 .product-picker {
