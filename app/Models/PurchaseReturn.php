@@ -342,6 +342,23 @@ class PurchaseReturn extends Model
         return $this->status === self::STATUS_DRAFT;
     }
 
+    /**
+     * Return issues and their compensations are serialized by company. A later
+     * void must not change the residuals used by an earlier posting.
+     */
+    public static function activeAtMovement(int $companyId, int $movementId): \Closure
+    {
+        return static fn ($query) => $query->where('company_id', $companyId)
+            ->where(fn ($state) => $state->where('status', self::STATUS_POSTED)
+                ->orWhere(fn ($void) => $void->where('status', self::STATUS_VOID)
+                    ->whereExists(fn ($movement) => $movement->selectRaw('1')->from('stock_movements')
+                        ->where('company_id', $companyId)
+                        ->where('source_type', 'purchase_return_void')
+                        ->whereColumn('source_id', 'purchase_returns.id')
+                        ->where('movement_type', StockMovement::TYPE_PURCHASE)
+                        ->where('id', '>', $movementId))));
+    }
+
     public function isPosted(): bool
     {
         return $this->status === self::STATUS_POSTED;

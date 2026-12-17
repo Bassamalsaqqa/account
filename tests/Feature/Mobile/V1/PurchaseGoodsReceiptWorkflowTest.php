@@ -11,11 +11,14 @@ use App\Actions\Purchasing\EnsureCompanyInTransitWarehouseAction;
 use App\Actions\Purchasing\PostPurchaseReturnAction;
 use App\Actions\Purchasing\RecordPurchaseGoodsReceiptAction;
 use App\Actions\Purchasing\UpdatePurchaseReturnDraftAction;
+use App\Actions\Purchasing\VoidPurchaseAction;
+use App\Actions\Purchasing\VoidPurchaseReturnAction;
 use App\Actions\Sales\CreateSalesInvoiceDraftAction;
 use App\Domain\Inventory\Exceptions\InvalidInventoryMovementException;
 use App\Domain\Inventory\ValueObjects\Quantity;
 use App\Domain\Purchasing\DTO\GoodsReceiptLineCommand;
 use App\Domain\Purchasing\DTO\RecordGoodsReceiptCommand;
+use App\Domain\Purchasing\Exceptions\PurchasingReversalBlockedException;
 use App\Models\Company;
 use App\Models\CompanyPurchaseSetting;
 use App\Models\Currency;
@@ -24,6 +27,7 @@ use App\Models\GoodsReceiptNote;
 use App\Models\InventoryBalance;
 use App\Models\MobileAccessToken;
 use App\Models\MobileDevice;
+use App\Models\PostingBatch;
 use App\Models\Product;
 use App\Models\ProductUnit;
 use App\Models\Purchase;
@@ -227,6 +231,18 @@ final class PurchaseGoodsReceiptWorkflowTest extends TestCase
         ]);
     }
 
+    public function test_staged_draft_rejects_partial_pieces_before_persistence(): void
+    {
+        $purchase = $this->purchase('PIECES');
+        try {
+            $this->draft($purchase, '0.5');
+            self::fail('A whole piece cannot be split.');
+        } catch (PurchaseReturnValidationException $e) {
+            self::assertSame('return_origin.unit', $e->translationKey);
+        }
+        self::assertSame(0, PurchaseReturn::where('purchase_id', $purchase->id)->count());
+    }
+
     public function test_stale_direct_draft_cannot_spend_another_purchases_transit(): void
     {
         $a = $this->purchase('A');
@@ -284,6 +300,9 @@ final class PurchaseGoodsReceiptWorkflowTest extends TestCase
         $sources = app(StagedReturnAvailability::class);
         $limit = $sources->forSource($a, $grn->public_id)['lines'][$a->lines->sole()->id]['quantity'];
         self::assertTrue(BigDecimal::of($limit)->isEqualTo('1'));
+        app(VoidPurchaseReturnAction::class)->execute($posted, $this->user, 'Restore the physical receipt');
+        self::assertSame('10.000000', $this->getStock($this->warehouse, $this->product));
+        self::assertSame('10.000000', $this->getStock($a->warehouse, $this->product));
     }
 
     public function test_web_draft_is_bound_to_one_receipt_without_moving_stock(): void
@@ -1234,5 +1253,217 @@ final class PurchaseGoodsReceiptWorkflowTest extends TestCase
         $response->assertStatus(422);
         $this->bindContext();
         $this->assertFalse(Purchase::where('vendor_invoice_number', 'NO-INVENTED-COST')->exists());
+    }
+
+    private function stagedBill(string $key, string $cost = '15.00'): Purchase
+    {
+        $line = ['product_id' => $this->product->public_id, 'quantity' => '100', 'unit_cost_ils' => $cost];
+        if ($this->product->track_expiry) {
+            $line['lots'] = [['lot_number' => 'VOID-LOT', 'expiry_date' => now()->addYear()->toDateString(), 'quantity' => '100']];
+        }
+        $postResponse = $this->withHeaders($this->authHeaders($key))
+            ->postJson("/api/mobile/v1/companies/{$this->company->public_id}/purchases", [
+                'supplier_id' => $this->vendor->public_id,
+                'bill_number' => $key,
+                'lines' => [$line],
+            ]);
+        $postResponse->assertStatus(201);
+        $purchasePublicId = $postResponse->json('id');
+        $this->bindContext();
+        $purchase = Purchase::where('public_id', $purchasePublicId)->firstOrFail();
+
+        return $purchase;
+    }
+
+    private function receiveBill(Purchase $purchase): string
+    {
+        $purchasePublicId = $purchase->public_id;
+        $line = $purchase->lines()->firstOrFail();
+        $item = ['purchase_line_id' => $line->public_id, 'quantity' => '60'];
+        if ($this->product->track_expiry) {
+            $item['lot_number'] = 'VOID-LOT';
+        }
+        $grnResponse = $this->withHeaders($this->authHeaders('grn-recon-fixture'))
+            ->postJson("/api/mobile/v1/companies/{$this->company->public_id}/purchases/{$purchasePublicId}/grn", [
+                'destination_warehouse_id' => $this->warehouse->public_id,
+                'lines' => [$item],
+            ]);
+        $grnResponse->assertStatus(201);
+
+        return $grnResponse->json('id');
+    }
+
+    private function physicalReturn(string $cost = '15.00'): PurchaseReturn
+    {
+        $purchase = $this->stagedBill('original', $cost);
+        $purchasePublicId = $purchase->public_id;
+        $line = $purchase->lines()->firstOrFail();
+        $grnPublicId = $this->receiveBill($purchase);
+        $returnResponse = $this->withHeaders($this->authHeaders('return-recon-fixture'))
+            ->postJson("/api/mobile/v1/companies/{$this->company->public_id}/purchases/returns", [
+                'purchase_id' => $purchasePublicId,
+                'warehouse_id' => $this->warehouse->public_id,
+                'goods_receipt_note_id' => $grnPublicId,
+                'reason' => 'Damaged upon delivery return to vendor',
+                'lines' => [
+                    ['purchase_line_id' => $line->public_id, 'quantity' => '10'],
+                ],
+            ]);
+        $returnResponse->assertStatus(201);
+
+        $this->bindContext();
+
+        return PurchaseReturn::where('public_id', $returnResponse->json('id'))->firstOrFail();
+    }
+
+    public function test_void_restores_physical_stock_once_with_unrelated_transit_and_reconciles(): void
+    {
+        $return = $this->physicalReturn();
+        $transit = $this->stagedBill('unrelated')->warehouse;
+        $this->assertSame('140.000000', $this->getStock($transit, $this->product));
+        $action = app(VoidPurchaseReturnAction::class);
+        $void = $action->execute($return, $this->user, 'Correction');
+        $this->assertTrue($void->isVoid());
+        $count = StockMovement::count();
+        $this->assertSame($void->void_posting_batch_id, $action->execute($return, $this->user, 'Correction')->void_posting_batch_id);
+        $this->assertSame($count, StockMovement::count());
+        $this->assertSame('60.000000', $this->getStock($this->warehouse, $this->product));
+        $this->assertSame('140.000000', $this->getStock($transit, $this->product));
+
+        // Service 1: Accounting
+        $accountingReport = app(AccountingReconciliationService::class)->reconcile($this->company);
+        $this->assertTrue($accountingReport->isHealthy, 'Accounting reconciliation reported unhealthy');
+        $this->assertEmpty($accountingReport->violations, 'Accounting reconciliation found violations');
+
+        // Service 2: Inventory
+        $inventoryReport = app(InventoryReconciliationService::class)->auditCompany($this->company);
+        $this->assertTrue($inventoryReport->isHealthy, 'Inventory reconciliation reported unhealthy');
+        $this->assertEmpty($inventoryReport->discrepancies, 'Inventory audit found discrepancies');
+
+        // Service 3: Sales
+        $salesReport = app(SalesReconciliationService::class)->reconcile($this->company);
+        $this->assertTrue($salesReport->isHealthy, 'Sales reconciliation reported unhealthy');
+        $this->assertEmpty($salesReport->violations, 'Sales reconciliation found violations');
+
+        // Service 4: Payables
+        $payablesReport = app(PayablesReconciliationService::class)->reconcile($this->company);
+        $this->assertTrue($payablesReport->isHealthy, 'Payables reconciliation reported unhealthy');
+        $this->assertEmpty($payablesReport->violations, 'Payables reconciliation found violations');
+
+        // Service 5: Money
+        $moneyReport = app(MoneyReconciliationService::class)->reconcile($this->company);
+        $this->assertTrue($moneyReport->isHealthy, 'Money reconciliation reported unhealthy');
+        $this->assertEmpty($moneyReport->violations, 'Money reconciliation found violations');
+
+        // Service 6: Phase 7 Comprehensive Integrity
+        $phase7Report = app(Phase7ReconciliationService::class)->reconcile($this->company);
+        $this->assertTrue($phase7Report->isHealthy, 'Phase 7 reconciliation reported unhealthy');
+        $this->assertEmpty($phase7Report->violations, 'Phase 7 reconciliation found violations');
+    }
+
+    public function test_changed_average_cannot_shift_value_to_physical_stock_on_void(): void
+    {
+        $return = $this->physicalReturn();
+        $transit = $this->stagedBill('other-cost', '30.00')->warehouse;
+        $this->bindContext();
+        $count = StockMovement::count();
+        try {
+            app(VoidPurchaseReturnAction::class)->execute($return, $this->user, 'Correction');
+            $this->fail('Expected valuation blocker');
+        } catch (PurchasingReversalBlockedException $e) {
+            $this->assertSame('physical_return_valuation', $e->blockers[0]['code']);
+        }
+        $this->assertTrue($return->refresh()->isPosted());
+        $this->assertNull($return->void_posting_batch_id);
+        $this->assertSame($count, StockMovement::count());
+        $this->assertSame('50.000000', $this->getStock($this->warehouse, $this->product));
+        $this->assertSame('140.000000', $this->getStock($transit, $this->product));
+    }
+
+    public function test_posted_receipt_blocks_parent_void_after_clear_preview_despite_pooled_transit(): void
+    {
+        $purchase = $this->stagedBill('original');
+        $this->stagedBill('unrelated');
+        $action = app(VoidPurchaseAction::class);
+        $this->assertSame([], $action->inspectBlockers($purchase));
+        $this->receiveBill($purchase);
+        $this->bindContext();
+        $this->assertContains('posted_goods_receipts', array_column($action->inspectBlockers($purchase), 'code'));
+        $count = StockMovement::count();
+        try {
+            $action->execute($purchase, $this->user, 'Correction');
+            $this->fail('Expected posted GRN blocker');
+        } catch (PurchasingReversalBlockedException $e) {
+            $this->assertContains('posted_goods_receipts', array_column($e->blockers, 'code'));
+        }
+        $this->assertTrue($purchase->refresh()->isPosted());
+        $this->assertSame($count, StockMovement::count());
+    }
+
+    public function test_physical_void_restores_zero_cost_lot_and_historical_unit(): void
+    {
+        $this->bindContext();
+        $this->product->update(['track_expiry' => true]);
+        $return = $this->physicalReturn('0.00');
+        $issue = StockMovement::where('source_type', 'purchase_return')->where('source_id', $return->id)->sole();
+        $this->assertNotNull($issue->lot_id);
+        $void = app(VoidPurchaseReturnAction::class)->execute($return, $this->user, 'Correction');
+        $this->assertTrue($void->isVoid());
+        $this->assertNull($void->void_posting_batch_id);
+        $restored = StockMovement::where('idempotency_key', 'purchase_return_void_transfer_'.$return->id.':in')->sole();
+        $this->assertSame($issue->lot_id, $restored->lot_id);
+        $this->assertSame($issue->unit_id, $restored->unit_id);
+        $this->assertSame('0.000000', $restored->value_delta_base);
+        $this->assertSame('10.000000', $restored->quantity_delta_base);
+        $this->assertSame($this->warehouse->id, $restored->warehouse_id);
+        $this->assertTrue(app(InventoryReconciliationService::class)->auditCompany($this->company)->isHealthy);
+    }
+
+    public function test_physical_void_rechecks_missing_origin_after_preview(): void
+    {
+        $return = $this->physicalReturn();
+        $action = app(VoidPurchaseReturnAction::class);
+        $this->assertSame([], $action->inspectBlockers($return));
+        DB::table('purchase_returns')->where('id', $return->id)->update([
+            'origin_warehouse_id' => null, 'origin_goods_receipt_note_id' => null,
+        ]);
+        $count = StockMovement::count();
+        try {
+            $action->execute($return, $this->user, 'Correction');
+            $this->fail('Expected missing origin blocker');
+        } catch (PurchasingReversalBlockedException $e) {
+            $this->assertSame('physical_return_provenance', $e->blockers[0]['code']);
+        }
+        $this->assertTrue($return->refresh()->isPosted());
+        $this->assertSame($count, StockMovement::count());
+    }
+
+    public function test_physical_void_rolls_back_stock_and_accounting_on_late_failure_then_retries(): void
+    {
+        $return = $this->physicalReturn();
+        $action = app(VoidPurchaseReturnAction::class);
+        $before = StockMovement::count();
+        $batches = PostingBatch::count();
+        $fail = true;
+        PurchaseReturn::updated(function (PurchaseReturn $saved) use (&$fail, $before, $batches): void {
+            if ($fail && $saved->isVoid()) {
+                $this->assertSame($before + 3, StockMovement::count());
+                $this->assertSame($batches + 1, PostingBatch::count());
+                $fail = false;
+                throw new Exception('Injected failure after reversal');
+            }
+        });
+        try {
+            $action->execute($return, $this->user, 'Correction');
+            $this->fail('Expected late failure');
+        } catch (Exception $e) {
+            $this->assertSame('Injected failure after reversal', $e->getMessage());
+        }
+        $this->assertSame($before, StockMovement::count());
+        $this->assertSame($batches, PostingBatch::count());
+        $this->assertSame('50.000000', $this->getStock($this->warehouse, $this->product));
+        $this->assertTrue($return->refresh()->isPosted());
+        $this->assertTrue($action->execute($return, $this->user, 'Correction')->isVoid());
+        $this->assertSame('60.000000', $this->getStock($this->warehouse, $this->product));
     }
 }
