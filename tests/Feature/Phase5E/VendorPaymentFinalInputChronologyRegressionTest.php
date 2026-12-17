@@ -62,14 +62,16 @@ final class VendorPaymentFinalInputChronologyRegressionTest extends Phase5ETestC
             ->assertSet('allocations.0.preview_fx', null);
     }
 
-    public function test_account_switch_discards_stale_foreign_fx_without_changing_amount(): void
+    public function test_account_switch_discards_stale_fx_and_preserves_amount_only_within_currency(): void
     {
-        $page = Livewire::test(PaymentForm::class)->set('amount', '12.34')->set('exchange_rate', '3.60');
+        $page = Livewire::test(PaymentForm::class)->assertSet('currency_code', 'ILS');
         foreach ([$this->usdCashAccount, $this->jodCashAccount, $this->usdBankAccount] as $account) {
-            $page->set('money_account_id', $account->id)->assertSet('exchange_rate', '')->assertSet('amount', '12.34')
-                ->set('exchange_rate', '4.50');
+            $page->set('amount', '12.34')->set('exchange_rate', '4.50')
+                ->set('money_account_id', $account->id)->assertSet('exchange_rate', '')->assertSet('amount', '');
         }
-        $page->set('money_account_id', $this->ilsCashAccount->id)->assertSet('exchange_rate', '1.0000000000')->assertSet('amount', '12.34');
+        $page->set('amount', '12.34')->set('exchange_rate', '3.60')
+            ->set('money_account_id', $this->usdCashAccount->id)->assertSet('exchange_rate', '')->assertSet('amount', '12.34')
+            ->set('money_account_id', $this->ilsCashAccount->id)->assertSet('exchange_rate', '1.0000000000')->assertSet('amount', '');
     }
 
     public function test_blank_foreign_fx_cannot_post_or_consume_a_number_and_preview_waits_for_rate(): void

@@ -73,12 +73,12 @@ final class VendorPaymentCorrection04RegressionTest extends Phase5ETestCase
         $this->assertFalse(app(PayablesReconciliationService::class)->reconcile($this->company)->isHealthy);
     }
 
-    public function test_form_minimum_tracks_selected_currency_catalog_without_changing_entered_amount(): void
+    public function test_form_minimum_tracks_currency_and_only_currency_changes_clear_the_amount(): void
     {
-        $page = Livewire::test(PaymentForm::class)->set('amount', '1.23');
+        $page = Livewire::test(PaymentForm::class)->assertSet('currency_code', 'ILS');
         foreach ([[$this->ilsCashAccount, '0.01'], [$this->usdCashAccount, '0.01'], [$this->jodCashAccount, '0.001']] as [$account, $minimum]) {
-            $page->set('money_account_id', (string) $account->id)
-                ->assertSet('currency_code', $account->currency_code)->assertSet('amount', '1.23')
+            $page->set('amount', '1.23')->set('money_account_id', (string) $account->id)
+                ->assertSet('currency_code', $account->currency_code)->assertSet('amount', $account->currency_code === 'ILS' ? '1.23' : '')
                 ->assertViewHas('paymentAmountMinimum', $minimum);
             $document = new \DOMDocument;
             @$document->loadHTML($page->html(false));

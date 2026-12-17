@@ -145,7 +145,7 @@ class VendorPaymentUiTest extends Phase5ETestCase
             ->assertSet('unallocatedAmount', '0.00');
     }
 
-    public function test_vendor_payments_create_account_change_reloads_purchases_without_clearing_amount(): void
+    public function test_vendor_payments_currency_change_reloads_purchases_and_clears_amount(): void
     {
         $this->activate($this->owner);
 
@@ -161,7 +161,7 @@ class VendorPaymentUiTest extends Phase5ETestCase
             ->set('amount', '50.00')
             ->set('money_account_id', $this->usdCashAccount->id)
             ->assertSet('currency_code', 'USD')
-            ->assertSet('amount', '50.00')
+            ->assertSet('amount', '')
             ->assertSee($purchaseUsd->purchase_number);
     }
 
