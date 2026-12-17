@@ -518,6 +518,87 @@ final class NativeEconomicWritesQualificationTest extends TestCase
         $save($account);
     }
 
+    public function test_legacy_android_recovery_requires_original_evidence_and_never_posts(): void
+    {
+        $url = "/api/mobile/v1/companies/{$this->company->public_id}/purchases";
+        $lines = [['product_id' => $this->product->public_id, 'quantity' => '1.000000', 'unit_cost_ils' => '100.000000']];
+        $counts = static fn () => array_map(static fn ($table) => DB::table($table)->count(), [
+            'purchases', 'purchase_lines', 'posting_batches', 'posting_lines', 'stock_movements', 'vendor_payments', 'vendor_payment_allocations',
+        ]);
+        foreach (['0.000000', '25.000000'] as $paid) {
+            $key = 'purch-'.Str::uuid();
+            $payload = ['supplier_id' => $this->vendor->public_id, 'paid_now' => $paid, 'lines' => $lines];
+            if ($paid !== '0.000000') {
+                $payload['account_id'] = $this->cashAccount->public_id;
+            }
+            $receipt = $this->withHeaders($this->authHeaders($key))->postJson($url, $payload)->assertCreated()->json();
+            // Android ec26974f sent six-place strings and omitted bill_number.
+            // Server 643ad891 hashed the ordered lines but excluded account_id even for cash.
+            $legacy = ['actor_id' => $this->user->id, 'device_id' => $this->device->device_id,
+                'supplier_id' => $this->vendor->public_id, 'bill_number' => null, 'paid_now' => $paid, 'lines' => $lines];
+            $bill = DB::table('purchases')->where('public_id', $receipt['id']);
+            $digest = hash('sha256', json_encode($legacy, JSON_THROW_ON_ERROR));
+            if ($paid === '0.000000') {
+                $this->assertSame($digest, $bill->value('request_hash'));
+            } else {
+                $this->assertNotSame($digest, $bill->value('request_hash'));
+                $this->postJson($url.'/recovery', ['idempotency_key' => $key, 'lines' => $lines])->assertOk()->assertExactJson(['status' => 'inconclusive']);
+            }
+            $bill->update(['request_hash' => $digest]);
+            $body = ['idempotency_key' => $key, 'lines' => $lines];
+            $this->withHeaders($this->authHeaders('later-'.Str::uuid()))
+                ->postJson("/api/mobile/v1/companies/{$this->company->public_id}/suppliers/{$this->vendor->public_id}/payments", [
+                    'amount' => '5', 'allocations' => [['bill_id' => $receipt['id'], 'document_currency_amount' => '5', 'payment_currency_amount' => '5']],
+                ])->assertCreated();
+            $this->flushHeaders();
+            $before = $counts();
+            $unknown = ['status' => 'inconclusive'];
+            $lookup = $url.'/recovery';
+            $this->withHeaders(['Authorization' => 'Bearer '.$this->rawToken])->postJson($lookup, $body)->assertOk()->assertExactJson($receipt);
+            $otherDevice = MobileDevice::create([
+                'device_id' => (string) Str::uuid(), 'device_name' => 'Replacement', 'user_id' => $this->user->id,
+            ]);
+            $token = DB::table('mobile_access_tokens')->where('token_hash', hash('sha256', $this->rawToken));
+            $token->update(['device_id' => $otherDevice->device_id]);
+            $this->postJson($lookup, $body)->assertExactJson($unknown);
+            $token->update(['device_id' => $this->device->device_id]);
+            $bill->update(['created_by' => User::factory()->create()->id]);
+            $this->postJson($lookup, $body)->assertExactJson($unknown);
+            $bill->update(['created_by' => $this->user->id]);
+            $this->postJson($lookup, $body)->assertExactJson($receipt);
+            $changed = $body;
+            $changed['lines'][0]['quantity'] = '1';
+            $this->postJson($lookup, $changed)->assertExactJson($unknown);
+            $this->postJson($lookup, ['lines' => $lines])->assertExactJson($unknown);
+            $this->postJson($lookup, ['idempotency_key' => strtoupper($key), 'lines' => $lines])->assertExactJson($unknown);
+            $this->postJson(str_replace($this->company->public_id, (string) Str::ulid(), $lookup), $body)->assertStatus(403);
+            foreach (['device_id' => (string) Str::uuid(), 'actor_id' => $this->user->id + 1] as $field => $other) {
+                $bill->update(['request_hash' => hash('sha256', json_encode(array_replace($legacy, [$field => $other]), JSON_THROW_ON_ERROR))]);
+                $this->postJson($lookup, $body)->assertExactJson($unknown);
+            }
+            $bill->update(['request_hash' => $digest]);
+            if ($paid !== '0.000000') {
+                $payment = DB::table('vendor_payments')->where('idempotency_key', $key.'-pay');
+                $allocation = DB::table('vendor_payment_allocations')->where('vendor_payment_id', $payment->value('id'));
+                $allocation->update(['allocated_amount' => '24.000000']);
+                $this->postJson($lookup, $body)->assertExactJson($unknown);
+                $allocation->update(['allocated_amount' => $paid]);
+                $payment->update(['idempotency_key' => 'later-payment']);
+                $this->postJson($lookup, $body)->assertExactJson($unknown);
+            }
+            $bill->update(['response_snapshot' => null]);
+            $this->postJson($lookup, $body)->assertExactJson($unknown);
+            $this->assertSame($before, $counts());
+        }
+        $this->rebindContext();
+        $this->user->syncRoles([]);
+        $this->user->syncPermissions(['purchasing.purchase.view']);
+        $this->postJson($lookup, $body)->assertForbidden();
+        $this->rebindContext();
+        $this->user->syncPermissions(['purchasing.cost.view']);
+        $this->postJson($lookup, $body)->assertForbidden();
+    }
+
     public function test_purchase_http_reads_actual_partial_payment_and_exact_currency(): void
     {
         $this->rebindContext();

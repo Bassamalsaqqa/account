@@ -100,21 +100,12 @@ final class RecordStagedPurchaseBillAction
                 : 'BILL-'.substr(sha1($idempotencyKey), 0, 10);
 
             // 3. Request Hash & Idempotency Replay
-            $normalizedPayload = [
-                'actor_id' => (int) $lockedActor->id,
-                'device_id' => (string) $lockedDevice->device_id,
-                'supplier_id' => (string) $vendor->public_id,
-                'bill_number' => $billNumber,
-                'paid_now' => $paidNow,
-                'lines' => $linesInput,
-            ];
             $settles = $paidNow !== null && BigDecimal::of($paidNow)->isPositive();
-            $legacyPayload = $normalizedPayload;
-            if ($settles) {
-                // Null means automatic selection. A retry must not depend on today's default.
-                $normalizedPayload['cash_account_id'] = $explicitAccountId;
-            }
-            $requestHash = hash('sha256', json_encode($normalizedPayload, JSON_THROW_ON_ERROR));
+            $digest = static fn (bool $bindAccount): string => StagedPurchaseRequestHash::digest(
+                (int) $lockedActor->id, (string) $lockedDevice->device_id, (string) $vendor->public_id,
+                $billNumber, $paidNow, $linesInput, $bindAccount, $explicitAccountId,
+            );
+            $requestHash = $digest($settles);
 
             /** @var Purchase|null $existing */
             $existing = Purchase::where('company_id', $lockedCompany->id)
@@ -129,7 +120,7 @@ final class RecordStagedPurchaseBillAction
                 }
 
                 $matches = hash_equals((string) $existing->request_hash, $requestHash);
-                if (! $matches && $settles && hash_equals((string) $existing->request_hash, hash('sha256', json_encode($legacyPayload, JSON_THROW_ON_ERROR)))) {
+                if (! $matches && $settles && hash_equals((string) $existing->request_hash, $digest(false))) {
                     $matches = $this->matchesOriginalSettlement($existing, $explicitAccountId, (string) $paidNow);
                 }
 

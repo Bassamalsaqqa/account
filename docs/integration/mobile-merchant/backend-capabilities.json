@@ -1018,6 +1018,19 @@
       "response_schema_ref": "docs/integration/mobile-merchant/schemas/purchase-create-response.json"
     },
     {
+      "id": "purchases.recovery",
+      "domain": "purchasing",
+      "status": "implemented",
+      "method": "POST",
+      "path": "/api/mobile/v1/companies/{companyId}/purchases/recovery",
+      "route_name": "mobile.v1.purchases.recovery",
+      "action_class": "App\\Http\\Controllers\\Api\\Mobile\\V1\\LegacyPurchaseRecoveryController::__invoke",
+      "permissions_required": ["purchasing.purchase.view", "purchasing.cost.view"],
+      "tested_in": "Tests\\Feature\\Mobile\\V1\\NativeEconomicWritesQualificationTest",
+      "request_schema_ref": "docs/integration/mobile-merchant/schemas/purchase-recovery-request.json",
+      "response_schema_ref": "docs/integration/mobile-merchant/schemas/purchase-recovery-response.json"
+    },
+    {
       "id": "purchases.grn",
       "domain": "purchasing",
       "status": "implemented",
