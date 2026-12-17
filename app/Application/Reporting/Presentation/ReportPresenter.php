@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Application\Reporting\Presentation;
 
 use App\Application\Reporting\DTO\ReportResult;
+use App\Application\Reporting\Queries\VendorStatementReportQuery;
 use App\Domain\Sales\Formatters\SalesMoneyFormatter;
 use App\Support\Tenancy\CompanyContext;
 
@@ -88,7 +89,9 @@ final class ReportPresenter
             if ($result->rows !== [] && ! array_filter($result->rows, fn (array $row): bool => $this->isColumnPresentInRow($row, $key))) {
                 continue;
             }
-            $label = __('reports.columns.'.$key);
+            $label = $result->reportType === VendorStatementReportQuery::REPORT_TYPE && in_array($key, ['debit', 'credit'], true)
+                ? __('purchasing.statement_'.$key)
+                : __('reports.columns.'.$key);
             if ($this->baseAmount($key) || ($result->reportType === 'profit' && $key === 'amount')) {
                 $label .= ' ('.($result->currency['base_currency_code'] ?? $result->currency['base_currency'] ?? '').')';
             }
@@ -131,19 +134,22 @@ final class ReportPresenter
 
     /** @param array<string, mixed> $totals
      *  @return list<array{label:string,value:string,currency:string}> */
-    public function totals(array $totals, string $baseCurrency, string $context = ''): array
+    public function totals(array $totals, string $baseCurrency, string $context = '', string $reportType = ''): array
     {
         $out = [];
         foreach ($totals as $key => $value) {
             if (is_array($value)) {
                 $nestedContext = preg_match('/^[A-Z]{3}$/D', (string) $key) ? (string) $key : ($context !== '' && preg_match('/^[A-Z]{3}$/D', $context) ? $context : (string) $key);
-                array_push($out, ...$this->totals($value, $baseCurrency, $nestedContext));
+                array_push($out, ...$this->totals($value, $baseCurrency, $nestedContext, $reportType));
             } elseif ((is_string($value) || is_int($value)) && preg_match('/^-?\d+(?:\.\d+)?$/D', (string) $value)) {
                 $isCurrencyKey = (bool) preg_match('/^[A-Z]{3}$/D', (string) $key);
                 $isContextCurrency = (bool) preg_match('/^[A-Z]{3}$/D', $context);
 
                 $metricKey = $isCurrencyKey ? $context : (string) $key;
                 $label = $metricKey !== '' ? __('reports.totals.'.$metricKey) : __('reports.summary');
+                if ($reportType === VendorStatementReportQuery::REPORT_TYPE && in_array($metricKey, ['total_debits', 'total_credits'], true)) {
+                    $label = __('purchasing_documents.'.$metricKey);
+                }
                 if ($metricKey === 'count' && $isContextCurrency) {
                     $label = __('reports.totals.currency_record_count', ['currency' => $context]);
                 }

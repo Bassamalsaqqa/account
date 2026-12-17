@@ -174,7 +174,7 @@ final class ReportView extends Component
                 $result = $registry->execute($company, $this->reportKey, $this->filters);
                 $sourceLinks = app(ReportSourceNavigation::class)->forRows($company, $this->reportKey, $result);
                 $columns = app(ReportPresenter::class)->columns($definition['columns'], $result);
-                $totals = app(ReportPresenter::class)->totals($result->totals, (string) $company->base_currency_code);
+                $totals = app(ReportPresenter::class)->totals($result->totals, (string) $company->base_currency_code, reportType: $result->reportType);
             } catch (InvalidArgumentException|ReportingException|ModelNotFoundException $exception) {
                 $this->addError('filters', __('reports.error'));
             }

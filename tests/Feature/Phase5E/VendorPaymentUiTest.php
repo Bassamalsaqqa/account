@@ -12,6 +12,7 @@ use App\Livewire\Pages\Purchasing\PaymentIndex;
 use App\Livewire\Pages\Purchasing\PurchaseDetail;
 use App\Livewire\Pages\Purchasing\PurchaseIndex;
 use App\Livewire\Pages\Purchasing\VendorDetail;
+use App\Livewire\Pages\Reporting\ReportView;
 use App\Models\MoneyAccount;
 use Livewire\Livewire;
 
@@ -395,6 +396,34 @@ class VendorPaymentUiTest extends Phase5ETestCase
         app()->setLocale('en');
         Livewire::test(PaymentForm::class, ['purchase_id' => $purchase->id])
             ->assertSet('document_locale', 'en');
+    }
+
+    public function test_supplier_report_and_csv_label_payable_movements_in_both_languages(): void
+    {
+        $purchase = $this->createAndPostPurchase();
+        app(PostVendorPaymentAction::class)->execute($this->company, $this->owner, [
+            'vendor_id' => $this->vendor->id, 'money_account_id' => $this->ilsCashAccount->id,
+            'payment_date' => '2026-10-02', 'payment_method' => 'cash', 'amount' => '31.29',
+            'exchange_rate' => '1', 'idempotency_key' => 'supplier-report-partial',
+            'allocations' => [['purchase_id' => $purchase->id, 'allocated_amount' => '31.29']],
+        ]);
+        $filters = ['vendor_id' => $this->vendor->id, 'from' => '2026-10-01', 'to' => '2026-10-02'];
+
+        foreach (['en', 'ar'] as $locale) {
+            $this->withSession(['locale' => $locale]);
+            app()->setLocale($locale);
+            $labels = [__('purchasing.statement_debit'), __('purchasing.statement_credit')];
+            Livewire::withQueryParams(['filters' => $filters])->test(ReportView::class, ['reportKey' => 'vendors.statement'])
+                ->assertSeeInOrder($labels)
+                ->assertSee(__('purchasing_documents.total_debits'))->assertSee(__('purchasing_documents.total_credits'));
+
+            $csv = $this->get(route('reports.export', ['reportKey' => 'vendors.statement', 'filters' => $filters]))
+                ->assertOk()->streamedContent();
+            $rows = array_map(static fn (string $line) => str_getcsv($line, escape: ''), explode("\n", trim($csv)));
+            $this->assertSame($labels, array_slice($rows[0], -3, 2));
+            $this->assertSame(['0.00', '100.00', '100.00'], array_slice($rows[1], -3));
+            $this->assertSame(['31.29', '0.00', '68.71'], array_slice($rows[2], -3));
+        }
     }
 
     public function test_statement_activity_uses_ui_locale_and_translated_labels(): void

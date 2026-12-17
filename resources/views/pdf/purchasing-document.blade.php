@@ -384,7 +384,7 @@
                         <td><strong>{{ $line['item_description'] }}</strong></td>
                         <td class="number" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($line['allocated_amount']) }} {{ $principalCurr }}</td>
                         <td class="number" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($line['payment_currency_amount']) }} {{ $paymentCurr }}</td>
-                        <td class="number" dir="ltr">{{ $line['settlement_base_value'] }} {{ $baseCurr }}</td>
+                        <td class="number" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($line['settlement_base_value'], $baseCurr) }} {{ $baseCurr }}</td>
                     </tr>
                 @empty
                     <tr>
@@ -450,7 +450,7 @@
                                     @endif
                                 </td>
                                 <td class="number" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($app['payment_currency_amount']) }} {{ $appPayCurr }}</td>
-                                <td class="number" dir="ltr">{{ $app['settlement_base_value'] }} {{ $appBaseCurr }}</td>
+                                <td class="number" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($app['settlement_base_value'], $appBaseCurr) }} {{ $appBaseCurr }}</td>
                             </tr>
                         @endforeach
                     </tbody>
