@@ -41,6 +41,7 @@ return [
     'realized_fx' => 'فرق الصرف المحقق (+ ربح / − خسارة)',
     'posted' => 'مسجل',
     'reversed' => 'معكوس',
+    'required_reason' => 'السبب (مطلوب)',
     'reason' => 'السبب (اختياري)',
     'reverse_transfer' => 'عكس التحويل',
     'reverse_transfer_confirm' => 'عكس هذا التحويل وإعادة حركة الحسابين؟',
