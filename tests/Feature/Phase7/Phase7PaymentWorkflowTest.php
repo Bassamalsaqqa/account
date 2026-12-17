@@ -7,20 +7,70 @@ namespace Tests\Feature\Phase7;
 use App\Actions\Payroll\PostSalaryEntryAction;
 use App\Livewire\Pages\Expenses\ExpenseForm;
 use App\Livewire\Pages\Money\CheckDetail;
+use App\Livewire\Pages\Payroll\EmployeeAdvanceForm;
 use App\Livewire\Pages\Payroll\EmployeeDetail;
 use App\Livewire\Pages\Payroll\SalaryPaymentForm;
 use App\Models\Check;
 use App\Models\Expense;
 use App\Models\PostingLine;
 use App\Models\SalaryPayment;
+use App\Models\User;
 use App\Services\Phase7\Phase7History;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Spatie\Permission\Models\Role;
 
 final class Phase7PaymentWorkflowTest extends Phase7TestCase
 {
+    private function paymentOperator(): User
+    {
+        $user = User::factory()->create();
+        $this->company->users()->attach($user->id, ['status' => 'active', 'is_owner' => false]);
+        $role = Role::create(['company_id' => $this->company->id, 'name' => 'Payment operator', 'guard_name' => 'web']);
+        $role->givePermissionTo(['money.expense.manage', 'employees.view', 'payroll.salary.view', 'payroll.salary.pay', 'payroll.advance.manage']);
+        $user->assignRole($role);
+
+        return $user;
+    }
+
+    public static function locales(): array
+    {
+        return [['ar'], ['en']];
+    }
+
+    #[DataProvider('locales')]
+    public function test_payment_options_follow_outgoing_check_authority(string $locale): void
+    {
+        app()->setLocale($locale);
+        $operator = $this->paymentOperator();
+        foreach ([ExpenseForm::class, EmployeeAdvanceForm::class, SalaryPaymentForm::class] as $component) {
+            $params = $component === ExpenseForm::class ? [] : ['employee' => $this->employee->public_id];
+            $this->actingAs($this->owner);
+            Livewire::test($component, $params)->assertSeeHtml('value="check"');
+            $this->actingAs($operator);
+            Livewire::test($component, $params)->assertSeeHtml('value="cash"')->assertSeeHtml('value="bank"')
+                ->assertDontSeeHtml('value="check"')->set('paymentMethod', 'check')->assertForbidden();
+        }
+        $this->assertSame(0, Check::count());
+    }
+
+    #[DataProvider('locales')]
+    public function test_deactivated_category_preserves_expense_for_correction(string $locale): void
+    {
+        app()->setLocale($locale);
+        $before = PostingLine::count();
+        $form = Livewire::test(ExpenseForm::class)->set('categoryId', $this->operatingCategory->id)
+            ->set('description', 'Utility bill')->set('expenseDate', '2026-10-02')->set('amount', '12.50')
+            ->set('currencyCode', 'ILS')->set('paymentMethod', 'cash')->set('moneyAccountId', $this->cashAccount->id);
+        $this->operatingCategory->update(['active' => false]);
+        $form->call('save')->assertHasErrors('categoryId')->assertHasNoErrors('payment')
+            ->assertSee(__('expenses.category_unavailable', [], $locale))->assertSet('description', 'Utility bill')->assertSet('amount', '12.50');
+        $this->assertSame(0, Expense::count());
+        $this->assertSame($before, PostingLine::count());
+    }
+
     public static function methods(): array
     {
         return [['cash'], ['bank'], ['check']];
@@ -48,8 +98,21 @@ final class Phase7PaymentWorkflowTest extends Phase7TestCase
         Livewire::test(EmployeeDetail::class, ['publicId' => $this->employee->public_id])->set('tab', 'statement')->assertDontSee('money.reverse')->assertDontSee('expenses.reverse');
         if ($method === 'check') {
             $check = Check::sole();
+            $url = route('money.checks.show', $check->public_id);
+            foreach (['en', 'ar'] as $locale) {
+                app()->setLocale($locale);
+                Livewire::test(EmployeeDetail::class, ['publicId' => $this->employee->public_id])->set('tab', 'statement')
+                    ->assertSeeHtml('href="'.$url.'"')->assertSee('UI-SALARY')->assertSee(__('money.issued', [], $locale))
+                    ->assertDontSee(__('payroll.reverse_payment'));
+            }
+            $this->actingAs($this->paymentOperator());
+            Livewire::test(EmployeeDetail::class, ['publicId' => $this->employee->public_id])->set('tab', 'statement')
+                ->assertSee($payment->payment_number)->assertDontSee($check->public_id)->assertDontSee('UI-SALARY');
+            $this->actingAs($this->owner);
             Livewire::test(CheckDetail::class, ['publicId' => $check->public_id])->set('eventDate', '2026-10-03')->set('notes', 'Cancel salary check')->call('recordTransition', 'cancel')->assertHasNoErrors();
             $this->assertSame('cancelled', $check->fresh()->status);
+            Livewire::test(EmployeeDetail::class, ['publicId' => $this->employee->public_id])->set('tab', 'statement')
+                ->assertSeeHtml('href="'.$url.'"')->assertSee(__('money.cancelled'));
         } else {
             Livewire::test(EmployeeDetail::class, ['publicId' => $this->employee->public_id])->set('reversalReason', 'Correct salary payment')->set('reversalDate', '2026-10-03')->call('openReversalReview', 'salary_payment', $payment->id)->call('confirmReversalReview')->assertHasNoErrors();
         }

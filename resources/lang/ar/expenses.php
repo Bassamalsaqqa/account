@@ -13,6 +13,7 @@ return [
     'expense_number' => 'رقم المصروف',
     'expense_date' => 'تاريخ المصروف',
     'category' => 'التصنيف',
+    'category_unavailable' => 'لم يعد هذا التصنيف متاحًا. اختر تصنيفًا نشطًا.',
     'select_category' => 'اختر التصنيف',
     'classification' => 'نوع المصروف',
     'operating' => 'تشغيلي',

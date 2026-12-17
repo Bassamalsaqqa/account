@@ -240,6 +240,11 @@ final class PayrollReadService
 
         $advances = $advancesQuery->get();
         $entries = $entriesQuery->get();
+        $canViewChecks = app(Phase7FinancialRead::class)->allows($companyId, 'money.check.view');
+        if ($canViewChecks) {
+            $paymentsQuery->with(['check' => fn ($query) => $query->where('company_id', $companyId)
+                ->where('direction', 'outgoing')->select(['id', 'public_id', 'check_number', 'status'])]);
+        }
         $payments = $paymentsQuery->get();
 
         /** @var list<array<string, mixed>> $events */
@@ -275,7 +280,13 @@ final class PayrollReadService
         }
 
         foreach ($payments as $pay) {
+            $check = $canViewChecks && $pay->payment_method === SalaryPayment::METHOD_CHECK ? $pay->check : null;
             $events[] = [
+                ...($check ? ['check' => [
+                    'public_id' => $check->public_id,
+                    'number' => $check->check_number,
+                    'status' => $check->status,
+                ]] : []),
                 'date' => Carbon::parse($pay->payment_date)->toDateString(),
                 'type' => 'salary_payment',
                 'number' => $pay->payment_number,

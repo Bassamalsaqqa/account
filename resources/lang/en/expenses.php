@@ -13,6 +13,7 @@ return [
     'expense_number' => 'Expense #',
     'expense_date' => 'Expense Date',
     'category' => 'Category',
+    'category_unavailable' => 'This category is no longer available. Select an active category.',
     'select_category' => 'Select Category',
     'classification' => 'Classification',
     'operating' => 'Operating',
