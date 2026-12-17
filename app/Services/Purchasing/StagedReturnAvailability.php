@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace App\Services\Purchasing;
 
+use App\Domain\Inventory\Exceptions\InvalidQuantityException;
+use App\Domain\Inventory\ValueObjects\Quantity;
 use App\Models\GoodsReceiptNote;
 use App\Models\GoodsReceiptNoteLine;
 use App\Models\InventoryBalance;
 use App\Models\InventoryLotBalance;
 use App\Models\Purchase;
+use App\Models\PurchaseLine;
 use App\Models\PurchaseReturn;
 use App\Models\Warehouse;
 use App\Support\Tenancy\CompanyContext;
@@ -39,7 +42,7 @@ final class StagedReturnAvailability
             ->where('is_transit', $receipt === null)
             ->find($receipt->warehouse_id ?? $purchase->warehouse_id) ?? throw $this->unavailable();
 
-        $lines = $purchase->lines()->where('company_id', $tenant)->with('lots')->get();
+        $lines = $purchase->lines()->where('company_id', $tenant)->with(['lots', 'productUnit.unit', 'product.baseUnit'])->get();
         $stock = InventoryBalance::where('company_id', $tenant)->where('warehouse_id', $warehouse->id)
             ->whereIn('product_id', $lines->pluck('product_id'))->pluck('quantity_base', 'product_id');
         $lotStock = InventoryLotBalance::where('company_id', $tenant)->where('warehouse_id', $warehouse->id)
@@ -64,6 +67,10 @@ final class StagedReturnAvailability
         $limits = [];
         foreach ($lines as $line) {
             $ratio = BigDecimal::of($line->unit_conversion_ratio);
+            $unit = $line->productUnit->unit;
+            $baseUnit = $line->product->baseUnit;
+            $scale = $unit->allows_fraction ? min(6, (int) $unit->decimal_places) : 0;
+            $baseScale = $baseUnit->allows_fraction ? min(6, (int) $baseUnit->decimal_places) : 0;
             $in = $received->get($line->id, collect())->pluck('received', 'lot_key');
             $out = $returned->get($line->id, collect())->pluck('returned', 'lot_key');
             $available = BigDecimal::of($stock->get($line->product_id, '0'));
@@ -79,13 +86,13 @@ final class StagedReturnAvailability
                 $amount = BigDecimal::of($in->get($id, '0'));
                 $entitled = ($receipt ? $amount : $ordered->minus($amount))->minus($out->get($id, '0'));
                 $balance = $lot ? $lotStock->get($id, '0') : $available;
-                $limit = $this->documentUnits(BigDecimal::min($entitled, $available, $balance), $ratio);
+                $limit = $this->documentUnits(BigDecimal::min($entitled, $available, $balance), $ratio, $scale, $baseScale);
                 if ($lot !== null) {
                     $lots[$lot->id] = (string) $limit;
                 }
                 $total = $total->plus($limit);
             }
-            $limits[$line->id] = ['quantity' => (string) BigDecimal::min($total, $this->documentUnits($available, $ratio)), 'lots' => $lots, 'stock_base' => (string) $available];
+            $limits[$line->id] = ['quantity' => (string) BigDecimal::min($total, $this->documentUnits($available, $ratio, $scale, $baseScale)), 'lots' => $lots, 'stock_base' => (string) $available];
         }
 
         return [
@@ -94,17 +101,30 @@ final class StagedReturnAvailability
         ];
     }
 
-    private function documentUnits(BigDecimal $base, BigDecimal $ratio): BigDecimal
+    private function documentUnits(BigDecimal $base, BigDecimal $ratio, int $scale, int $baseScale): BigDecimal
     {
         if (! $base->isPositive() || ! $ratio->isPositive()) {
             return BigDecimal::zero();
         }
 
-        // At six decimal places, a ratio p/q requires a multiple of q millionths.
-        $step = $ratio->toBigRational()->simplified()->getDenominator();
-        $units = $base->dividedBy($ratio, 6, RoundingMode::DOWN)->getUnscaledValue();
+        // In the smallest permitted units, a ratio p/q requires a multiple of q steps.
+        $step = $ratio->withPointMovedRight($baseScale - $scale)->toBigRational()->simplified()->getDenominator();
+        $units = $base->dividedBy($ratio, $scale, RoundingMode::DOWN)->getUnscaledValue();
 
-        return BigDecimal::ofUnscaledValue($units->quotient($step)->multipliedBy($step), 6);
+        return BigDecimal::ofUnscaledValue($units->quotient($step)->multipliedBy($step), $scale);
+    }
+
+    public static function baseQuantity(PurchaseLine $line, Quantity $quantity): BigDecimal
+    {
+        try {
+            $quantity->validateUnitConstraints($line->productUnit->unit);
+            $base = Quantity::of($quantity->toBigDecimal()->multipliedBy($line->unit_conversion_ratio));
+            $base->validateUnitConstraints($line->product->baseUnit);
+
+            return $base->toBigDecimal()->toScale(6);
+        } catch (InvalidQuantityException) {
+            throw new PurchaseReturnValidationException('return_origin.unit', 'Return quantity does not fit the purchase or base unit.');
+        }
     }
 
     public function bindDraft(Purchase $purchase, PurchaseReturn $draft, string $source): void

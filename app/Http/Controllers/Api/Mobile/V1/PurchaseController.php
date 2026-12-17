@@ -16,17 +16,16 @@ use App\Http\Controllers\Controller;
 use App\Http\Middleware\MobileApiBoundary;
 use App\Models\Company;
 use App\Models\CompanyPurchaseSetting;
-use App\Models\GoodsReceiptNoteLine;
 use App\Models\MobileAccessToken;
 use App\Models\MobileDevice;
 use App\Models\Purchase;
 use App\Models\PurchaseLine;
 use App\Models\PurchaseReturn;
-use App\Models\PurchaseReturnAllocation;
 use App\Models\PurchaseReturnLine;
 use App\Models\User;
 use App\Models\Warehouse;
 use App\Services\Purchasing\PurchasePayableAsOf;
+use App\Services\Purchasing\PurchaseReceiptTotals;
 use App\Support\Tenancy\CompanyContext;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
@@ -109,36 +108,19 @@ final class PurchaseController extends Controller
             $records = $records->slice(0, $limit);
         }
 
-        $receivedByLine = GoodsReceiptNoteLine::where('company_id', $company->id)
-            ->whereIn('purchase_line_id', $records->flatMap(fn ($p) => $p->lines->pluck('id')))
-            ->selectRaw('purchase_line_id, SUM(quantity_base) AS received')
-            ->groupBy('purchase_line_id')->pluck('received', 'purchase_line_id');
+        $totals = new PurchaseReceiptTotals($company->id, $records->flatMap(fn ($p) => $p->lines->pluck('id')));
         $companyTimezone = (string) ($company->timezone ?: 'UTC');
         $businessDate = Carbon::now($companyTimezone);
         $positions = app(PurchasePayableAsOf::class)->components($records->filter(fn ($p) => $p->isPosted() && $p->purchase_date->format('Y-m-d') <= $businessDate->toDateString()), $businessDate);
-        $bills = $records->map(function (Purchase $p) use ($positions, $receivedByLine): array {
+        $bills = $records->map(function (Purchase $p) use ($positions, $totals): array {
             $grandTotal = BigDecimal::of((string) $p->grand_total_currency);
             $paid = ($positions[(int) $p->id]['paid'] ?? BigDecimal::zero());
             $remaining = ($positions[(int) $p->id]['outstanding'] ?? BigDecimal::zero());
 
             if ($p->is_staged) {
-                $allReceived = true;
-                if ($p->lines->isEmpty()) {
-                    $allReceived = false;
-                } else {
-                    foreach ($p->lines as $line) {
-                        $totRec = $receivedByLine->get($line->id, '0');
-                        $lineRem = BigDecimal::of((string) $line->quantity_base)
-                            ->minus(BigDecimal::of((string) $totRec));
-                        if ($lineRem->isPositive()) {
-                            $allReceived = false;
-                            break;
-                        }
-                    }
-                }
-                $isReceived = $allReceived;
+                $isReceived = $p->lines->isNotEmpty() && $p->lines->every(fn ($line) => $totals->remaining($line)->isZero());
             } else {
-                $isReceived = $p->lines->contains(fn ($l) => $l->stock_movement_id !== null);
+                $isReceived = $p->lines->isNotEmpty() && $p->lines->every(fn ($l) => $l->stock_movement_id !== null);
             }
 
             $itemsSummary = $p->lines->map(function ($l) {
@@ -236,87 +218,45 @@ final class PurchaseController extends Controller
         $businessDate = Carbon::now($companyTimezone);
         $position = $purchase->isPosted() && $purchase->purchase_date->format('Y-m-d') <= $businessDate->toDateString() ? app(PurchasePayableAsOf::class)->components([$purchase], $businessDate)[(int) $purchase->id] : [];
         $grandTotal = BigDecimal::of((string) $purchase->grand_total_currency);
-        $allComplete = true;
+        $allComplete = $purchase->lines->isNotEmpty();
         $anyReceived = false;
+        $totals = new PurchaseReceiptTotals($company->id, $purchase->lines->pluck('id'));
 
-        $receivedByLine = GoodsReceiptNoteLine::where('company_id', $company->id)
-            ->whereIn('purchase_line_id', $purchase->lines->pluck('id'))
-            ->selectRaw('purchase_line_id, SUM(quantity_base) AS received')
-            ->groupBy('purchase_line_id')->pluck('received', 'purchase_line_id');
-        $returnedByLine = PurchaseReturnAllocation::query()
-            ->join('purchase_return_lines as line', 'line.id', '=', 'purchase_return_allocations.purchase_return_line_id')
-            ->where('purchase_return_allocations.company_id', $company->id)
-            ->whereIn('line.purchase_line_id', $purchase->lines->pluck('id'))
-            ->whereHas('purchaseReturn', fn ($q) => $q->where('warehouse_id', $purchase->warehouse_id)
-                ->where('status', PurchaseReturn::STATUS_POSTED)
-                ->where(fn ($wq) => $wq->whereNull('origin_warehouse_id')->orWhere('origin_warehouse_id', $purchase->warehouse_id)))
-            ->selectRaw('line.purchase_line_id, SUM(purchase_return_allocations.quantity_base) AS returned')
-            ->groupBy('line.purchase_line_id')->pluck('returned', 'line.purchase_line_id');
-
-        $linesPayload = $purchase->lines->map(function (PurchaseLine $line) use ($purchase, $receivedByLine, $returnedByLine, &$allComplete, &$anyReceived): array {
-            $qty = BigDecimal::of((string) $line->quantity_base);
+        $linesPayload = $purchase->lines->map(function (PurchaseLine $line) use ($purchase, $totals, &$allComplete, &$anyReceived): array {
+            $qty = BigDecimal::of((string) $line->quantity);
             $cost = BigDecimal::of((string) $line->unit_cost);
-            $unitName = $line->productUnit?->unit?->displayName() ?? 'وحدة';
+            $unitName = (app()->getLocale() === 'en' ? $line->unit_name_en : $line->unit_name_ar)
+                ?? $line->unit_name_ar ?? $line->productUnit?->unit?->displayName() ?? 'وحدة';
 
             if ($purchase->is_staged) {
-                $totRec = $receivedByLine->get($line->id, '0');
-                $prevReceivedBd = BigDecimal::of((string) $totRec);
-
-                $preReturnedRaw = $returnedByLine->get($line->id, '0');
-                $preReturnedBd = BigDecimal::of((string) $preReturnedRaw);
-
-                $remBd = $qty->minus($prevReceivedBd)->minus($preReturnedBd);
-                if ($remBd->isNegative()) {
-                    $remBd = BigDecimal::zero();
-                }
-
-                if ($prevReceivedBd->isPositive()) {
-                    $anyReceived = true;
-                }
-                if ($remBd->isPositive()) {
-                    $allComplete = false;
-                }
-
-                $isReceived = $remBd->isZero();
-
-                return [
-                    'id' => (string) $line->public_id,
-                    'product_id' => $line->product ? (string) $line->product->public_id : null,
-                    'product_name' => $line->product_name_ar ?? ($line->product ? (string) $line->product->displayName() : (string) $line->item_description),
-                    'ordered_quantity' => (string) $qty->toScale(6, RoundingMode::HALF_UP),
-                    'previously_received_quantity' => (string) $prevReceivedBd->toScale(6, RoundingMode::HALF_UP),
-                    'remaining_quantity' => (string) $remBd->toScale(6, RoundingMode::HALF_UP),
-                    'is_received' => $isReceived,
-                    'unit_cost_exact' => (string) $cost->stripTrailingZeros(),
-                    'unit_cost_ils' => (string) $cost->toScale(2, RoundingMode::HALF_UP),
-                    'total_cost_ils' => (string) $qty->multipliedBy($cost)->toScale(2, RoundingMode::HALF_UP),
-                    'unit_name' => (string) $unitName,
-                ];
+                // The unit cost and the receiving input refer to the historic document unit.
+                $prevReceivedBd = $totals->receivedUnits($line->id);
+                $remBd = BigDecimal::max('0', $qty->minus($prevReceivedBd)->minus($totals->returnedUnits($line->id)));
+                $isReceived = $totals->remaining($line)->isZero();
             } else {
                 $isReceived = $line->stock_movement_id !== null;
-                $anyReceived = true;
-
-                return [
-                    'id' => (string) $line->public_id,
-                    'product_id' => $line->product ? (string) $line->product->public_id : null,
-                    'product_name' => $line->product_name_ar ?? ($line->product ? (string) $line->product->displayName() : (string) $line->item_description),
-                    'ordered_quantity' => (string) $qty->toScale(6, RoundingMode::HALF_UP),
-                    'previously_received_quantity' => (string) $qty->toScale(6, RoundingMode::HALF_UP),
-                    'remaining_quantity' => '0.000000',
-                    'is_received' => true,
-                    'unit_cost_exact' => (string) $cost->stripTrailingZeros(),
-                    'unit_cost_ils' => (string) $cost->toScale(2, RoundingMode::HALF_UP),
-                    'total_cost_ils' => (string) $qty->multipliedBy($cost)->toScale(2, RoundingMode::HALF_UP),
-                    'unit_name' => (string) $unitName,
-                ];
+                $prevReceivedBd = $isReceived ? $qty : BigDecimal::zero();
+                $remBd = $qty->minus($prevReceivedBd);
             }
+            $anyReceived = $anyReceived || $prevReceivedBd->isPositive();
+            $allComplete = $allComplete && $isReceived;
+
+            return [
+                'id' => (string) $line->public_id,
+                'product_id' => $line->product ? (string) $line->product->public_id : null,
+                'product_name' => $line->product_name_ar ?? ($line->product ? (string) $line->product->displayName() : (string) $line->item_description),
+                'ordered_quantity' => (string) $qty->toScale(6, RoundingMode::HALF_UP),
+                'previously_received_quantity' => (string) $prevReceivedBd->toScale(6, RoundingMode::HALF_UP),
+                'remaining_quantity' => (string) $remBd->toScale(6, RoundingMode::HALF_UP),
+                'is_received' => $isReceived,
+                'unit_cost_exact' => (string) $cost->stripTrailingZeros(),
+                'unit_cost_ils' => (string) $cost->toScale(2, RoundingMode::HALF_UP),
+                'total_cost_ils' => (string) $qty->multipliedBy($cost)->toScale(2, RoundingMode::HALF_UP),
+                'unit_name' => (string) $unitName,
+            ];
         })->values()->all();
 
-        if ($purchase->is_staged) {
-            $receivingStatus = $allComplete ? 'received' : ($anyReceived ? 'partial' : 'pending');
-        } else {
-            $receivingStatus = 'received';
-        }
+        $receivingStatus = $allComplete ? 'received' : ($anyReceived ? 'partial' : 'pending');
 
         return response()->json([
             'id' => (string) $purchase->public_id,
@@ -512,6 +452,9 @@ final class PurchaseController extends Controller
 
         // Resolve Destination Warehouse
         $destWhPublicId = $request->input('destination_warehouse_id');
+        if ($destWhPublicId !== null && ! is_string($destWhPublicId)) {
+            return MobileApiBoundary::buildErrorResponse(code: 'VALIDATION_FAILED', message: 'Invalid destination warehouse.', status: 422);
+        }
         if (is_string($destWhPublicId) && trim($destWhPublicId) !== '') {
             $destWarehouse = Warehouse::where('company_id', $company->id)
                 ->where('public_id', trim($destWhPublicId))
@@ -585,10 +528,13 @@ final class PurchaseController extends Controller
             }
 
             $rawQty = $l['quantity'] ?? null;
-            if ($rawQty === null || ! is_numeric((string) $rawQty)) {
+            if ((! is_string($rawQty) && ! is_int($rawQty))
+                || preg_match('/\A[0-9]{1,12}(?:\.[0-9]{1,6})?\z/', (string) $rawQty) !== 1
+                || (isset($l['lot_number']) && ! is_string($l['lot_number']))
+                || (isset($l['expiry_date']) && ! is_string($l['expiry_date']))) {
                 return MobileApiBoundary::buildErrorResponse(
                     code: 'VALIDATION_FAILED',
-                    message: "Line [{$linePublicId}] requires a valid numeric quantity.",
+                    message: "Line [{$linePublicId}] requires an exact decimal quantity and valid lot fields.",
                     status: 422
                 );
             }
@@ -606,15 +552,16 @@ final class PurchaseController extends Controller
                 purchaseLineId: (int) $purchaseLine->id,
                 purchaseLinePublicId: (string) $purchaseLine->public_id,
                 quantity: $qtyBd,
-                lotNumber: isset($l['lot_number']) && is_string($l['lot_number']) ? trim($l['lot_number']) : null,
-                expiryDate: isset($l['expiry_date']) && is_string($l['expiry_date']) ? trim($l['expiry_date']) : null
+                lotNumber: isset($l['lot_number']) ? trim($l['lot_number']) : null,
+                expiryDate: isset($l['expiry_date']) ? trim($l['expiry_date']) : null
             );
         }
 
         $receiptDate = $request->input('receipt_date');
-        $resolvedDate = is_string($receiptDate) && preg_match('/\A\d{4}-\d{2}-\d{2}\z/', $receiptDate) === 1
-            ? $receiptDate
-            : now()->format('Y-m-d');
+        if ($receiptDate !== null && ! is_string($receiptDate)) {
+            return MobileApiBoundary::buildErrorResponse(code: 'VALIDATION_FAILED', message: 'Invalid receipt date.', status: 422);
+        }
+        $resolvedDate = $receiptDate ?? now()->format('Y-m-d');
 
         $notes = $request->input('notes');
 
@@ -690,10 +637,11 @@ final class PurchaseController extends Controller
         /** @var User $user */
         $user = $request->attributes->get('mobile_user');
 
-        if (! $user->hasPermissionTo('purchasing.return.view') && ! $user->hasPermissionTo('purchasing.purchase.view')) {
+        if (! $user->hasPermissionTo('purchasing.cost.view')
+            || (! $user->hasPermissionTo('purchasing.return.view') && ! $user->hasPermissionTo('purchasing.purchase.view'))) {
             return MobileApiBoundary::buildErrorResponse(
                 code: 'FORBIDDEN',
-                message: 'Action is unauthorized. Missing required purchasing.return.view permission.',
+                message: 'Action is unauthorized.',
                 status: 403
             );
         }
@@ -720,6 +668,11 @@ final class PurchaseController extends Controller
             );
         }
 
+        if (! $purchase->isPosted() || $purchase->status === Purchase::STATUS_VOID) {
+            return MobileApiBoundary::buildErrorResponse(code: 'VALIDATION_FAILED', message: 'Returns require a posted purchase.', status: 422);
+        }
+
+        // This commercial preview spans all origins. Posting resolves and locks physical stock.
         $previewLines = [];
         $totalReturnCost = BigDecimal::zero();
         $seen = [];
@@ -733,6 +686,11 @@ final class PurchaseController extends Controller
                 }
                 $seen[$origLine->id] = true;
                 $quantity = BigDecimal::of($lineData['quantity']);
+
+                $base = $quantity->multipliedBy($origLine->unit_conversion_ratio);
+                if (! $base->isPositive() || $base->strippedOfTrailingZeros()->getScale() > 6) {
+                    throw new \InvalidArgumentException('Return quantity cannot be represented exactly in base units.');
+                }
 
                 $priorLines = PurchaseReturnLine::where('company_id', $purchase->company_id)
                     ->where('purchase_line_id', $origLine->id)

@@ -142,7 +142,9 @@ final class UpdatePurchaseReturnDraftAction
                     }
 
                     $ratio = BigDecimal::of((string) $pLine->unit_conversion_ratio);
-                    $qtyBase = $qty->toBigDecimal()->multipliedBy($ratio)->toScale(6);
+                    $qtyBase = $purchase->is_staged
+                        ? StagedReturnAvailability::baseQuantity($pLine, $qty)
+                        : $qty->toBigDecimal()->multipliedBy($ratio)->toScale(6);
 
                     /** @var PurchaseReturnLine $retLine */
                     $retLine = PurchaseReturnLine::create([
@@ -205,7 +207,9 @@ final class UpdatePurchaseReturnDraftAction
                                 throw new InvalidArgumentException('Original stock movement ID does not match lot receipt movement.');
                             }
 
-                            $allocQtyBase = $allocQty->toBigDecimal()->multipliedBy($ratio)->toScale(6);
+                            $allocQtyBase = $purchase->is_staged
+                                ? StagedReturnAvailability::baseQuantity($pLine, $allocQty)
+                                : $allocQty->toBigDecimal()->multipliedBy($ratio)->toScale(6);
 
                             PurchaseReturnAllocation::create([
                                 'company_id' => $lockedReturn->company_id,
