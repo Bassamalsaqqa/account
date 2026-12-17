@@ -9,7 +9,11 @@
   "properties": {
     "supplier_id": { "type": "string", "pattern": "^[0-7][0-9A-HJKMNP-TV-Z]{25}$" },
     "bill_number": { "type": ["string", "null"] },
-    "paid_now": { "type": ["string", "null"], "pattern": "^\\d+(\\.\\d{1,4})?$" },
+    "paid_now": {
+      "description": "Android sends six fractional places. Keep the original string on retry. Although 25.00 and 25.000000 are both valid, their request hashes differ.",
+      "type": ["string", "null"],
+      "pattern": "^\\d+(\\.\\d{1,6})?$"
+    },
     "account_id": { "type": ["string", "null"], "pattern": "^[0-7][0-9A-HJKMNP-TV-Z]{25}$" },
     "lines": {
       "type": "array",

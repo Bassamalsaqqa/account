@@ -9,7 +9,7 @@ Run the clean-source qualification runner for the accepted commit; its PHPUnit i
 1. Obtain Owner authorization and exact accepted release identity (pin deployed SHA, replacement SHA, build digest, and rollback artifact externally). Stage replacement `public/build` privately.
 2. Establish a coherent off-host recovery point (SQL + code/build + public media + private files + config + separate `APP_KEY`/`APP_PREVIOUS_KEYS` custody) with completeness manifest and ciphertext SHA-256. Local archives do not prove off-host recovery.
 3. Using the **currently deployed code**, enter maintenance (`artisan down --render="errors.503" --retry=60`) or preserve existing maintenance/bypass ownership, and verify unauthenticated 503 response. Stop on failure.
-4. Capture schema + full business-row fingerprints (not row counts alone), config, public/private file fingerprints, and `.htaccess` custody.
+4. Hold all writers including scheduled jobs, in-flight requests and bypass sessions before taking the baseline. Capture schema + full business-row fingerprints (not row counts alone), config, public/private file fingerprints, and `.htaccess` custody.
 5. Check out the exact accepted revision and stage its matching `public/build` and generated `bootstrap/cache/release.json`. Supply `RELEASE_EXPECTED_CODE` to deployment; verify the cached version/SHA/asset digest and visible version. Refuse symlinked public roots.
 
 ## 2. Deployment Preparation (`bin/deploy.sh`)
@@ -32,9 +32,18 @@ Defaults skip migrations and bootstraps; pass `--run-migrations`, `--run-purchas
 - Verify live HTTPS delivery of Vite manifest CSS/JS and `/manifest.webmanifest` (`Content-Type: application/manifest+json`, served from public root, not `/build/`).
 - **Additive schema rollback safety:** Retain forward purchase/sales-discount columns and data during code rollback. Null invoice/quotation precision snapshots preserve pre-feature currency rules (`3` decimals JOD/KWD/BHD/OMR, `2` others); never deploy qualification intermediates `c9c1ad7` or `74cd44ed`.
 
+### Mobile V1 compatibility before reopening
+
+- Android `19f04eb` and `257313f` omit the idempotency header on product PUT. Deployed `4430e39d` already returned 422 `MISSING_IDEMPOTENCY_KEY` for this path. For authorized **keyed** flat updates, the old server could apply changes. The candidate accepts matching display echoes as no-ops and returns 409 `CATALOG_CHANGED` for changed supported fields.
+- Route edits to the web until a compatible client can refresh exact originals and submit a stable key per operation with either `catalog_edit` (unit ID and previous/value pairs for changed fields) or `sale_price_change` (unit ID, previous and price). On conflict refresh and review again. Never add a key to force a flat edit, infer originals from rounded values or bypass permissions.
+
 ## 4. Explicit Reopening Gate
 
-Hold maintenance and roll back on any failure or unexplained fingerprint mismatch. Only after all gates pass and the Owner authorizes reopening:
+On failure hold or restore maintenance and stop all writers. **Rollback to `4430e39d` is permitted only before reopening with proven unchanged economic history.** Compare full pre-change fingerprints including purchase hashes, payments, catalog rows and command receipts. Only then restore matching code/build and release metadata against the retained database and repeat verification.
+
+New paid purchase hashes bind the explicit cash account or automatic selection (null). The old code computes only the unbound hash and can reject a genuine retry. It also ignores `product_update` receipts and can reapply a flat write. If service has reopened, any write was accepted or the evidence is incomplete, keep writes held and roll forward a compatible fix. Preserve the accepted database, original keys, payloads and receipts. Verify replay on an isolated copy and repeat all six reconciliations and release checks. Never replace accepted history with an older database or reopen automatically.
+
+Only after all gates pass and the Owner authorizes reopening, run
 
 ```bash
 /opt/alt/php84/usr/bin/php artisan up
