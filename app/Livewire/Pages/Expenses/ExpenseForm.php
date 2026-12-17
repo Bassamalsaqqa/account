@@ -33,6 +33,9 @@ class ExpenseForm extends Component
     use AuthorizesMoneyPages, WithFileUploads;
 
     #[Locked]
+    public bool $checkRecorded = false;
+
+    #[Locked]
     public string $requestKey;
 
     public ?int $categoryId = null;
@@ -144,6 +147,10 @@ class ExpenseForm extends Component
     public function save(): void
     {
         $this->authorizeMoney('money.expense.manage');
+        if ($this->checkRecorded) {
+            return;
+        }
+
         if ($this->currencyCode === app(CompanyContext::class)->company()->base_currency_code) {
             $this->exchangeRate = '1';
         }
@@ -254,6 +261,12 @@ class ExpenseForm extends Component
                 $expense = Expense::where('company_id', $company->id)->where('check_id', $check->id)->sole();
                 $attachmentOwned = $attachmentPath !== null && $expense->attachment_path === $attachmentPath;
 
+                if (! $this->canMoney('money.check.view')) {
+                    $this->checkRecorded = true;
+
+                    return;
+                }
+
                 session()->flash('success', __('expenses.created_successfully'));
                 $this->redirect(route('money.checks.show', $check->public_id), navigate: true);
 
@@ -301,6 +314,9 @@ class ExpenseForm extends Component
     public function render(): View
     {
         $this->authorizeMoney('money.expense.manage');
+        if ($this->checkRecorded) {
+            return view('livewire.pages.money.check-recorded', ['createRoute' => 'expenses.create']);
+        }
 
         $categories = ExpenseCategory::where('company_id', $this->pageCompanyId)
             ->where('active', true)

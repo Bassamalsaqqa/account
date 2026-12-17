@@ -12,6 +12,7 @@ use App\Livewire\Pages\Payroll\EmployeeDetail;
 use App\Livewire\Pages\Payroll\SalaryPaymentForm;
 use App\Models\Check;
 use App\Models\Expense;
+use App\Models\PostingBatch;
 use App\Models\PostingLine;
 use App\Models\SalaryPayment;
 use App\Models\User;
@@ -69,6 +70,59 @@ final class Phase7PaymentWorkflowTest extends Phase7TestCase
             ->assertSee(__('expenses.category_unavailable', [], $locale))->assertSet('description', 'Utility bill')->assertSet('amount', '12.50');
         $this->assertSame(0, Expense::count());
         $this->assertSame($before, PostingLine::count());
+    }
+
+    public static function checkRoles(): iterable
+    {
+        foreach ([ExpenseForm::class, EmployeeAdvanceForm::class, SalaryPaymentForm::class] as $component) {
+            foreach (['en', 'ar'] as $locale) {
+                foreach ([false, true] as $view) {
+                    yield [$component, $locale, $view];
+                }
+            }
+        }
+    }
+
+    #[DataProvider('checkRoles')]
+    public function test_check_completion_respects_view_permission(string $component, string $locale, bool $view): void
+    {
+        app()->setLocale($locale);
+        $operator = $this->paymentOperator();
+        $role = $operator->roles()->sole();
+        $role->givePermissionTo('money.check.outgoing.manage');
+        if ($view) {
+            $role->givePermissionTo('money.check.view');
+        }
+        if ($component === SalaryPaymentForm::class) {
+            $entry = app(PostSalaryEntryAction::class)->execute($this->company, $this->owner, ['employee_id' => $this->employee->id, 'period_start' => '2026-10-01', 'period_end' => '2026-10-31', 'recognition_date' => '2026-10-01', 'currency_code' => 'USD', 'exchange_rate' => '3.5', 'base_salary' => '100', 'idempotency_key' => 'ui-salary']);
+        }
+        $before = PostingBatch::count();
+        $this->actingAs($operator);
+        $form = Livewire::test($component, $component === ExpenseForm::class ? [] : ['employee' => $this->employee->public_id])
+            ->set('currencyCode', 'USD')->set('exchangeRate', '3.5')->set('paymentMethod', 'check')
+            ->set('checkNumber', 'QA-ISSUE')->set('bankName', 'QA Bank')->set('dueDate', '2026-10-03')->set('drawnMoneyAccountId', $this->usdBankAccount->id);
+        if ($component === ExpenseForm::class) {
+            $form->set('categoryId', $this->operatingCategory->id)->set('description', 'Utilities')->set('payeeName', 'Provider')->set('expenseDate', '2026-10-02')->set('amount', '50');
+        } elseif ($component === EmployeeAdvanceForm::class) {
+            $form->set('advanceDate', '2026-10-02')->set('amount', '50');
+        } else {
+            $form->set('paymentDate', '2026-10-02')->set('entryAllocations.'.$entry->id, '50');
+        }
+        $form->call('save')->assertHasNoErrors();
+        $check = Check::sole();
+        $this->assertSame($before + 1, PostingBatch::count());
+        $url = route('money.checks.show', $check->public_id);
+        if ($view) {
+            $form->assertRedirect($url);
+
+            return;
+        }
+        Livewire::test(CheckDetail::class, ['publicId' => $check->public_id])->assertForbidden();
+        $form->assertNoRedirect()->assertSee(__('money.check_recorded', [], $locale))
+            ->assertDontSee($check->public_id)->assertDontSee('QA-ISSUE')->assertDontSeeHtml('wire:submit');
+        $form->call('save')->assertNoRedirect()->assertHasNoErrors();
+        $this->assertSame(1, Check::count());
+        $this->assertSame($before + 1, PostingBatch::count());
     }
 
     public static function methods(): array

@@ -29,6 +29,9 @@ class EmployeeAdvanceForm extends Component
     use AuthorizesMoneyPages;
 
     #[Locked]
+    public bool $checkRecorded = false;
+
+    #[Locked]
     public string $requestKey;
 
     #[Url(as: 'employee')]
@@ -128,6 +131,10 @@ class EmployeeAdvanceForm extends Component
     public function save(): void
     {
         $this->authorizeMoney('payroll.advance.manage');
+        if ($this->checkRecorded) {
+            return;
+        }
+
         if ($this->currencyCode === app(CompanyContext::class)->company()->base_currency_code) {
             $this->exchangeRate = '1';
         }
@@ -175,6 +182,12 @@ class EmployeeAdvanceForm extends Component
                     'idempotency_key' => $this->requestKey,
                 ]);
 
+                if (! $this->canMoney('money.check.view')) {
+                    $this->checkRecorded = true;
+
+                    return;
+                }
+
                 session()->flash('success', __('payroll.advance_check_success'));
                 $this->redirect(route('money.checks.show', $check->public_id), navigate: true);
 
@@ -204,6 +217,9 @@ class EmployeeAdvanceForm extends Component
     public function render(): View
     {
         $this->authorizeMoney('payroll.advance.manage');
+        if ($this->checkRecorded) {
+            return view('livewire.pages.money.check-recorded', ['createRoute' => 'payroll.advances.create']);
+        }
 
         $employees = Employee::where('company_id', $this->pageCompanyId)->when(! $this->canMoney('payroll.salary.view'), fn ($q) => $q->select(app(PayrollReadService::class)->identityColumns()))
             ->where('active', true)
