@@ -534,6 +534,10 @@ final class PlatformSubscriptionHttpTest extends TestCase
                     ->assertSee('receipt-[1]')->assertSee('receipts_page=2&page=1')->assertSee('page=2&receipts_page=1');
                 $this->assertSame(1, substr_count($recovered->getContent(), 'name="per_page"'));
             }
+            foreach (['0', '999999999999999999999999999'] as $invalid) {
+                $this->get($this->showEndpoint()."?page=$invalid&receipts_page=$invalid")->assertOk()
+                    ->assertSee('receipts_page=1&page=2')->assertSee('page=1&receipts_page=2');
+            }
             $this->get($this->showEndpoint().'?per_page=100&receipts_page=2')->assertOk()
                 ->assertViewHas('payments', fn ($rows) => $rows->currentPage() === 1 && $rows->count() === 51)
                 ->assertSee('receipt-[1]')->assertSee('receipt-[51]');

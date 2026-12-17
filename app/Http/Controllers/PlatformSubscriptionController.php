@@ -111,7 +111,7 @@ final class PlatformSubscriptionController extends Controller
         $page = min($requested, max(1, intdiv($total + $size - 1, $size)));
 
         // Keep links on the other list from carrying a stale page forward.
-        if ($requested !== $page) {
+        if ($request->query->has($pageName)) {
             $request->query->set($pageName, $page);
         }
 
