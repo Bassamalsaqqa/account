@@ -9,7 +9,7 @@
                 <span role="status" title="{{ __('camera.totals_unavailable') }}" class="text-xs text-text-secondary">{{ __('mobile.total_unavailable_short') }}</span>
             @endif
         </div>
-        <div class="flex shrink-0 gap-2">
+        <div class="flex max-w-full shrink-0 gap-2 wrap-anywhere">
             <button type="button" data-row-mutation-action @click="handleSaveDraft()" :disabled="saving || window.isDocumentBlocked($wire)" wire:loading.attr="disabled" @class(['min-h-11 rounded-control border px-2 text-sm font-semibold focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50', 'border-border-control bg-surface text-text-primary hover:bg-canvas' => $canConfirm, 'border-primary bg-primary text-white hover:bg-primary-hover' => ! $canConfirm])>{{ __('mobile.save_draft') }}</button>
             @if ($canConfirm)
                 <button type="button" data-row-mutation-action data-mobile-confirm @click="if (!saving && !window.isDocumentBlocked($wire) && ![...document.querySelectorAll('[role=dialog]')].some(el => el.getClientRects().length > 0)) { saving = true; window.enqueueDocumentOperation($wire, 'saveAndConfirm').catch(() => { operationFailed = true; }).finally(() => saving = false); }" :disabled="saving || window.isDocumentBlocked($wire)" wire:loading.attr="disabled" class="min-h-11 rounded-control bg-primary px-2 text-sm font-semibold text-white hover:bg-primary-hover focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50">{{ $confirmLabel }}</button>
