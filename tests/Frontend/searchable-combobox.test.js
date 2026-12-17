@@ -775,3 +775,52 @@ test('desktop Tab and Shift+Tab leave the automatic quick-add highlight without 
         assert.deepEqual(added, ['7']);
     }
 });
+
+test('quick-add resumes only the latest focused search after a row clears, without adding', async () => {
+    const root = new EventTarget();
+    root.dataset = { rowMutationBusy: 'true' };
+    const picker = createComponent({ type: 'product', onSelect: 'quickAddProduct' });
+    const input = picker.$refs.searchInput;
+    input.ownerDocument = { activeElement: input };
+    const calls = [];
+    picker.$wire = {
+        $el: root,
+        searchSelector: async (_, query) => { calls.push(query); return { items: [{ id: 1, label: 'Oil' }] }; },
+        quickAddProduct: () => assert.fail('selection requires an explicit action'),
+    };
+    picker.items = [{ id: 2, label: 'Old' }];
+    for (const query of ['PRD', 'PRD-OIL']) {
+        picker.query = query;
+        picker.handleInput({ target: input });
+    }
+    assert.deepEqual(picker.items, []);
+    assert.deepEqual(calls, []);
+    delete root.dataset.rowMutationBusy;
+    root.dispatchEvent(new Event('document-row-mutation-settled'));
+    await new Promise(resolve => setTimeout(resolve, 200));
+    assert.deepEqual(calls, ['PRD-OIL']);
+    assert.equal(picker.open, true);
+    assert.equal(picker.selectedId, null);
+    picker.destroy();
+});
+
+test('a deferred quick-add search cannot reopen after blur, scope change or teardown', () => {
+    for (const cancel of ['blur', 'company', 'destroy']) {
+        const root = new EventTarget();
+        root.dataset = { rowMutationBusy: 'true' };
+        const picker = createComponent({ type: 'product', onSelect: 'quickAddProduct' });
+        picker.$wire = { $el: root };
+        const input = picker.$refs.searchInput;
+        input.ownerDocument = { activeElement: input };
+        picker.query = 'Oil';
+        picker.handleInput({ target: input });
+        if (cancel === 'blur') input.ownerDocument.activeElement = null;
+        if (cancel === 'company') picker.setCompany(2);
+        if (cancel === 'destroy') picker.destroy();
+        delete root.dataset.rowMutationBusy;
+        root.dispatchEvent(new Event('document-row-mutation-settled'));
+        assert.equal(picker.open, false);
+        assert.equal(picker.pendingDebounce, false);
+        if (cancel !== 'destroy') picker.destroy();
+    }
+});

@@ -167,6 +167,7 @@ export function searchableCombobox(config) {
     let generation = 0;
     let selectionToken = 0;
     let debounceTimer = null;
+    let deferredSearch = null;
 
     const initialSelectedId = (config.value !== undefined && config.value !== '' && config.value !== null)
         ? String(config.value)
@@ -741,6 +742,8 @@ export function searchableCombobox(config) {
         },
 
         invalidateIntent() {
+            deferredSearch?.abort();
+            deferredSearch = null;
             const nextGen = ++generation;
             if (debounceTimer) {
                 clearTimeout(debounceTimer);
@@ -838,6 +841,25 @@ export function searchableCombobox(config) {
         },
 
         handleInput(event) {
+            const root = this.$wire?.$el;
+            if (this.onSelect === 'quickAddProduct' && root?.dataset?.rowMutationBusy === 'true') {
+                // The quick-add input stays editable while a line clears. Resume only
+                // the current search after the morph, never a selection or mutation.
+                this.invalidateIntent();
+                this.items = [];
+                this.activeIndex = -1;
+                this.activeId = null;
+                const input = event?.target;
+                const query = this.query;
+                if (!input || !query.trim() || this.syncing) return;
+                deferredSearch = new AbortController();
+                root.addEventListener('document-row-mutation-settled', () => {
+                    if (input.ownerDocument.activeElement === input && this.query === query && !this.isBlocked()) {
+                        this.handleInput();
+                    }
+                }, { once: true, signal: deferredSearch.signal });
+                return;
+            }
             if (this.isBlocked()) return;
 
             this.inputVersion++;
