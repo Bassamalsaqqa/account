@@ -25,6 +25,26 @@ use Spatie\Permission\Models\Role;
 
 final class UiReportPresentationTest extends Phase8TestCase
 {
+    public function test_return_and_money_headings_preserve_currency_context_in_both_languages(): void
+    {
+        $presenter = app(ReportPresenter::class);
+        foreach ([
+            'en' => ['Return events', 'Net returns in base currency', 'Total in document currency', 'Records (USD)', 'Balance in account currency'],
+            'ar' => ['عدد حركات المرتجعات', 'صافي المرتجعات بالعملة الأساسية', 'الإجمالي بعملة المستند', 'عدد السجلات (USD)', 'الرصيد بعملة الحساب'],
+        ] as $locale => $headings) {
+            app()->setLocale($locale);
+            $returns = $presenter->totals([
+                'return_count' => 2,
+                'total_returns_base' => '36.00',
+                'currencies' => ['USD' => ['total_currency' => '10.00', 'count' => 2]],
+            ], 'ILS');
+            $money = $presenter->totals(['currency_balances' => ['JOD' => '5.00']], 'ILS');
+            $totals = array_merge($returns, $money);
+            $this->assertSame($headings, array_column($totals, 'label'));
+            $this->assertSame(['', 'ILS', 'USD', '', 'JOD'], array_column($totals, 'currency'));
+        }
+    }
+
     public function test_collapsed_report_amount_keeps_row_currency_context(): void
     {
         foreach (['ar', 'en'] as $locale) {
