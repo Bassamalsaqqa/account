@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\Mobile\V1;
 
-use App\Application\Platform\TenantWriteAccess;
+use App\Domain\Inventory\Exceptions\IdempotencyConflictException;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\MobileApiBoundary;
 use App\Models\Company;
@@ -19,11 +19,13 @@ use App\Policies\WarehousePolicy;
 use App\Services\Inventory\ProductCatalogService;
 use App\Services\Money\CurrencyMinorUnitsResolver;
 use App\Support\Mobile\CatalogSnapshot;
+use App\Support\Mobile\Receipt\NativeCommandReceiptManager;
 use App\Support\Mobile\Receipt\NativeWriteContextResolver;
 use App\Support\Mobile\WireResponse;
 use App\Support\Tenancy\CompanyContext;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\JsonResponse;
@@ -182,7 +184,6 @@ final class ProductController extends Controller
                 ])
                 ->with([
                     'baseUnit' => fn ($q) => $q->where('company_id', $company->id)->where('active', true),
-                    'primaryBarcode' => fn ($q) => $q->where('company_id', $company->id),
                     'barcodes' => fn ($q) => $q->where('company_id', $company->id),
                     'balances' => fn ($q) => $q->where('company_id', $company->id)->whereHas('warehouse', fn ($wq) => $wq->where('is_transit', false)->where('active', true)),
                     'productUnits' => fn ($q) => $q->where('company_id', $company->id)
@@ -453,7 +454,6 @@ final class ProductController extends Controller
                 ])
                 ->with([
                     'baseUnit' => fn ($q) => $q->where('company_id', $company->id)->where('active', true),
-                    'primaryBarcode' => fn ($q) => $q->where('company_id', $company->id),
                     'barcodes' => fn ($q) => $q->where('company_id', $company->id),
                     'balances' => fn ($q) => $q->where('company_id', $company->id)->where('warehouse_id', $warehouse->id),
                     'productUnits' => fn ($q) => $q->where('company_id', $company->id)
@@ -649,11 +649,6 @@ final class ProductController extends Controller
             }
 
             // Inventory balances & barcode (strictly company-scoped)
-            $primaryBarcode = $product->primaryBarcode;
-            $barcode = ($primaryBarcode !== null && (int) $primaryBarcode->company_id === (int) $company->id)
-                ? $primaryBarcode->barcode
-                : $product->barcodes->firstWhere('company_id', $company->id)?->barcode;
-
             $qty = BigDecimal::zero();
             if ($product->track_stock) {
                 foreach ($product->balances as $balance) {
@@ -681,7 +676,7 @@ final class ProductController extends Controller
             $productsPayload[] = [
                 'id' => $product->public_id,
                 'sku' => (string) $product->sku,
-                'barcode' => $barcode !== null && trim((string) $barcode) !== '' ? trim((string) $barcode) : null,
+                'barcode' => $this->saleBarcode($product, $defaultPu),
                 'name' => (string) $product->displayName(),
                 'unit_price' => $baseUnitPrice,
                 'tax_rate' => null,
@@ -725,6 +720,23 @@ final class ProductController extends Controller
         return $response;
     }
 
+    private function saleBarcode(Product $product, ProductUnit $sale): ?string
+    {
+        // A null unit identifies the product only. It does not prove which package was scanned.
+        $matching = $product->barcodes->filter(fn (ProductBarcode $row) => $row->company_id === $product->company_id
+            && $row->unit_id !== null && $row->unit_id === $sale->unit_id
+            && trim($row->barcode) !== '' && trim($row->barcode) === $row->barcode)->sortBy('id');
+
+        return ($matching->firstWhere('is_primary', true) ?? $matching->first())?->barcode;
+    }
+
+    private function supportsSalePriceChange(Product $product, ProductUnit $sale): bool
+    {
+        return $product->active && $sale->active && $sale->is_default_sale && $sale->is_base
+            && $sale->unit_id === $product->base_unit_id && $sale->default_sale_price_base === null
+            && BigDecimal::of((string) $sale->conversion_to_base)->isEqualTo(1);
+    }
+
     /**
      * GET /api/mobile/v1/companies/{companyId}/products/{productId}
      */
@@ -757,7 +769,13 @@ final class ProductController extends Controller
 
         $product = Product::where('company_id', $company->id)
             ->where('public_id', $productId)
-            ->with(['baseUnit', 'primaryBarcode', 'costState', 'productUnits.unit'])
+            ->with([
+                'baseUnit' => fn ($q) => $q->where('company_id', $company->id),
+                'productUnits' => fn ($q) => $q->where('company_id', $company->id),
+                'productUnits.unit' => fn ($q) => $q->where('company_id', $company->id),
+                'costState' => fn ($q) => $q->where('company_id', $company->id)->select(['id', 'product_id', 'quantity_base']),
+                'barcodes' => fn ($q) => $q->where('company_id', $company->id),
+            ])
             ->first();
 
         if ($product === null) {
@@ -800,13 +818,32 @@ final class ProductController extends Controller
             ];
         })->values()->all();
 
+        $defaults = $product->productUnits->filter(fn (ProductUnit $pu) => $pu->company_id === $company->id
+            && $pu->active && $pu->is_default_sale);
+        $sale = $defaults->count() === 1 ? $defaults->first() : null;
+        if (! $product->active || ! $product->baseUnit?->active || $product->baseUnit->company_id !== $company->id
+            || ! $sale?->unit?->active || $sale->unit->company_id !== $company->id) {
+            $sale = null;
+        }
+
+        $canEdit = $user->hasPermissionTo('inventory.product.manage') && $product->active && $product->baseUnit?->active
+            && $product->productUnits->contains(fn (ProductUnit $unit) => $unit->active && $unit->is_base
+                && $unit->unit_id === $product->base_unit_id && BigDecimal::of((string) $unit->conversion_to_base)->isEqualTo(1));
+
         return response()->json([
             'id' => (string) $product->public_id,
             'sku' => (string) $product->sku,
             'name' => (string) $product->displayName(),
             'name_ar' => $product->name_ar,
             'name_en' => $product->name_en,
-            'barcode' => $product->primaryBarcode !== null ? (string) $product->primaryBarcode->barcode : '',
+            'sale_unit_id' => $sale?->unit?->public_id,
+            'sale_barcode' => $sale ? $this->saleBarcode($product, $sale) : null,
+            'can_edit_sale_price' => $canEdit && $sale && $this->supportsSalePriceChange($product, $sale),
+            'can_edit_names' => $canEdit,
+            'can_edit_cost' => $canViewCost && $canEdit,
+            'can_edit_barcode' => $canEdit
+                && $this->editableBarcode($product, $product->barcodes),
+            'barcode' => $product->barcodes->firstWhere('is_primary', true)->barcode ?? '',
             'currency' => (string) $company->base_currency_code,
             'currency_minor_units' => $cmu,
             'sale_price' => $salePrice,
@@ -935,10 +972,98 @@ final class ProductController extends Controller
         ]);
     }
 
+    /** @param array<string,mixed> $edit */
+    private function editCatalog(Company $company, Product $product, User $user, array $edit, ProductCatalogService $catalog): JsonResponse
+    {
+        $invalid = fn () => MobileApiBoundary::buildErrorResponse(code: 'VALIDATION_FAILED', message: 'Check the product details.', status: 422);
+        $conflict = fn () => MobileApiBoundary::buildErrorResponse(code: 'CATALOG_CHANGED', message: 'Refresh the product or edit it on the web.', status: 409);
+        $cost = array_key_exists('cost', $edit);
+        $barcode = array_key_exists('barcode', $edit);
+        if (array_diff_key($edit, array_flip(['name_ar', 'name_en', 'unit_id', 'cost', 'barcode']))
+            || count($edit) < 2
+            || ! is_string($edit['unit_id'] ?? null) || ! preg_match(self::ULID_PATTERN, $edit['unit_id'])) {
+            return $invalid();
+        }
+        if ($cost && ! app(ProductPolicy::class)->viewCost($user)) {
+            return MobileApiBoundary::buildErrorResponse(code: 'FORBIDDEN', message: 'Cost editing is restricted.', status: 403);
+        }
+        foreach (['name_ar', 'name_en', 'cost', 'barcode'] as $field) {
+            if (array_key_exists($field, $edit) && (! is_array($edit[$field]) || count($edit[$field]) !== 2 || ! array_key_exists('previous', $edit[$field])
+                || ! is_string($edit[$field]['value'] ?? null) || ($edit[$field]['previous'] !== null && ! is_string($edit[$field]['previous'])))) {
+                return $invalid();
+            }
+        }
+        try {
+            $data = [];
+            $prior = $edit['cost']['previous'] ?? null;
+            if ($cost) {
+                $decimal = static fn (mixed $value, int $scale) => BigDecimal::of(NativeWriteContextResolver::validateDecimalString($value, 'cost', $scale, false, true));
+                $value = $decimal($edit['cost']['value'], 2);
+                if ($value->isNegative()) {
+                    return $invalid();
+                }
+                $prior = $prior === null ? null : $decimal($prior, 6);
+                $data['default_purchase_cost_base'] = (string) $value->toScale(6);
+            }
+            $code = $barcode ? trim($edit['barcode']['value']) : null;
+            if ($code !== null && ($code === '' || mb_strlen($code) > 128)) {
+                return $invalid();
+            }
+
+            $current = Product::where('company_id', $company->id)->lockForUpdate()->findOrFail($product->id);
+            foreach (['name_ar', 'name_en'] as $field) {
+                if (isset($edit[$field])) {
+                    if ($current->getAttribute($field) !== $edit[$field]['previous']) {
+                        return $conflict();
+                    }
+                    $data[$field] = $edit[$field]['value'];
+                }
+            }
+            $stored = $current->default_purchase_cost_base;
+            if ($cost && ($stored === null ? $prior !== null : ! $prior?->isEqualTo($stored))) {
+                return $conflict();
+            }
+            if (! $current->active || ! Unit::where('company_id', $company->id)->whereKey($current->base_unit_id)
+                ->where('active', true)->where('public_id', $edit['unit_id'])->lockForUpdate()->first()
+                || ! $current->productUnits()->where('company_id', $company->id)->where('unit_id', $current->base_unit_id)
+                    ->where('active', true)->where('is_base', true)->where('conversion_to_base', 1)->lockForUpdate()->first()) {
+                return $conflict();
+            }
+            if ($code !== null) {
+                $rows = $current->barcodes()->where('company_id', $company->id)->lockForUpdate()->get();
+                $primary = $rows->firstWhere('is_primary', true);
+                if (! $this->editableBarcode($current, $rows) || $primary?->barcode !== $edit['barcode']['previous']) {
+                    return $conflict();
+                }
+                if ($primary?->barcode !== $code) {
+                    if ($primary !== null) {
+                        $catalog->removeBarcode($current, $primary->id);
+                    }
+                    $catalog->addBarcode($current, $code, $current->base_unit_id, true);
+                }
+            }
+            $updated = $catalog->updateProduct($current, $data, (int) $user->id);
+
+            return response()->json(['id' => $updated->public_id, 'catalog_saved' => true] + ($code === null ? [] : ['barcode' => $code]), 200, ['Cache-Control' => 'no-store']);
+        } catch (Throwable) {
+            return $invalid();
+        }
+    }
+
+    /** @param EloquentCollection<int,ProductBarcode> $rows */
+    private function editableBarcode(Product $product, EloquentCollection $rows): bool
+    {
+        $primary = $rows->where('is_primary', true);
+        $row = $primary->first();
+
+        return $rows->isEmpty() || ($primary->count() === 1 && $row !== null
+            && $row->unit_id === $product->base_unit_id && strtoupper((string) $row->type) === 'CODE128');
+    }
+
     /** A price edit must never resubmit translated names, a barcode or a cost from the phone. */
     private function changeSalePrice(Company $company, Product $product, User $user, mixed $change, ProductCatalogService $catalog): JsonResponse
     {
-        if (! is_array($change) || ! is_string($change['unit_id'] ?? null)
+        if (! is_array($change) || count($change) !== 3 || ! is_string($change['unit_id'] ?? null)
             || ! preg_match(self::ULID_PATTERN, $change['unit_id']) || ! array_key_exists('previous', $change)) {
             return MobileApiBoundary::buildErrorResponse(code: 'VALIDATION_FAILED', message: 'Select the product unit again.', status: 422);
         }
@@ -953,29 +1078,24 @@ final class ProductController extends Controller
 
         app(CompanyContext::class)->setCompany($company, $user);
 
-        return app(TenantWriteAccess::class)->transaction((int) $company->id, function () use ($company, $product, $user, $change, $price, $previous, $catalog): JsonResponse {
-            Company::whereKey($company->id)->lockForUpdate()->firstOrFail();
-            $current = Product::where('company_id', $company->id)->lockForUpdate()->findOrFail($product->id);
-            $units = ProductUnit::where('company_id', $company->id)->where('product_id', $current->id)
-                ->where('is_default_sale', true)->where('active', true)->lockForUpdate()->get();
-            $unit = $units->first();
-            $stored = $current->default_sale_price_base;
-            $unchanged = $stored === null ? $previous === null : $previous?->isEqualTo($stored);
-            $alreadyApplied = $stored !== null && $price->isEqualTo($stored);
-            if (! $current->active || $units->count() !== 1 || ! $unit || ! $unit->is_base
-                || (int) $unit->unit_id !== (int) $current->base_unit_id || $unit->default_sale_price_base !== null
-                || ! BigDecimal::of((string) $unit->conversion_to_base)->isEqualTo(1)
-                || ! Unit::where('company_id', $company->id)->whereKey($unit->unit_id)->where('active', true)
-                    ->where('public_id', $change['unit_id'])->lockForUpdate()->first(['id'])
-                || (! $unchanged && ! $alreadyApplied)) {
-                return MobileApiBoundary::buildErrorResponse(code: 'CATALOG_CHANGED', message: 'Refresh the product or edit its unit price on the web.', status: 409);
-            }
-            if (! $alreadyApplied) {
-                $catalog->updateProduct($current, ['default_sale_price_base' => (string) $price->toScale(6)], (int) $user->id);
-            }
+        $current = Product::where('company_id', $company->id)->lockForUpdate()->findOrFail($product->id);
+        $units = ProductUnit::where('company_id', $company->id)->where('product_id', $current->id)
+            ->where('is_default_sale', true)->where('active', true)->lockForUpdate()->get();
+        $unit = $units->first();
+        $stored = $current->default_sale_price_base;
+        $unchanged = $stored === null ? $previous === null : $previous?->isEqualTo($stored);
+        $alreadyApplied = $stored !== null && $price->isEqualTo($stored);
+        if ($units->count() !== 1 || ! $unit || ! $this->supportsSalePriceChange($current, $unit)
+            || ! Unit::where('company_id', $company->id)->whereKey($unit->unit_id)->where('active', true)
+                ->where('public_id', $change['unit_id'])->lockForUpdate()->first(['id'])
+            || ! $unchanged) {
+            return MobileApiBoundary::buildErrorResponse(code: 'CATALOG_CHANGED', message: 'Refresh the product or edit its unit price on the web.', status: 409);
+        }
+        if (! $alreadyApplied) {
+            $catalog->updateProduct($current, ['default_sale_price_base' => (string) $price->toScale(6)], (int) $user->id);
+        }
 
-            return response()->json(['id' => $current->public_id, 'sale_price' => (string) $price->toScale(6)], 200, ['Cache-Control' => 'no-store']);
-        });
+        return response()->json(['id' => $current->public_id, 'sale_price' => (string) $price->toScale(6)], 200, ['Cache-Control' => 'no-store']);
     }
 
     /**
@@ -1026,41 +1146,85 @@ final class ProductController extends Controller
             );
         }
 
-        $payload = $request->json()->all();
-
-        if (array_key_exists('sale_price_change', $payload)) {
-            return $this->changeSalePrice($company, $product, $user, $payload['sale_price_change'], $catalogService);
+        // Preserve exact originals before Laravel's string normalization.
+        $payload = json_decode($request->getContent(), true);
+        if (! is_array($payload) || $payload === [] || strlen($idempotencyKey) > 128) {
+            return $this->invalidEdit();
         }
-
-        if (isset($payload['price_ils'])) {
-            $payload['default_sale_price_base'] = (string) BigDecimal::of((string) $payload['price_ils'])->toScale(6);
-        }
-        if (isset($payload['cost_ils'])) {
-            $payload['default_purchase_cost_base'] = (string) BigDecimal::of((string) $payload['cost_ils'])->toScale(6);
-        }
-        if (isset($payload['min_stock_threshold'])) {
-            $payload['minimum_stock_base'] = (string) BigDecimal::of((string) $payload['min_stock_threshold'])->toScale(6);
+        $permissions = ['inventory.product.manage'];
+        if (array_key_exists('cost_ils', $payload) || array_key_exists('default_purchase_cost_base', $payload)
+            || (is_array($payload['catalog_edit'] ?? null) && array_key_exists('cost', $payload['catalog_edit']))) {
+            $permissions[] = 'inventory.cost.view';
         }
 
         try {
-            app(CompanyContext::class)->setCompany($company, $user);
-            $updated = $catalogService->updateProduct($product, $payload, (int) $user->id);
-        } catch (Throwable $e) {
-            return MobileApiBoundary::buildErrorResponse(
-                code: 'VALIDATION_FAILED',
-                message: 'Failed to update product: '.$e->getMessage(),
-                status: 422
+            $result = app(NativeCommandReceiptManager::class)->execute(
+                (int) $company->id, $user, $request->attributes->get('mobile_token'), $request->attributes->get('mobile_device'),
+                'product_update', $idempotencyKey, ['product_id' => $productId, 'command' => $payload], $permissions,
+                function (Company $company, User $user) use ($product, $payload, $catalogService): array {
+                    app(CompanyContext::class)->setCompany($company, $user);
+                    $response = match (true) {
+                        array_key_exists('catalog_edit', $payload) => count($payload) === 1 && is_array($payload['catalog_edit'])
+                            ? $this->editCatalog($company, $product, $user, $payload['catalog_edit'], $catalogService)
+                            : $this->invalidEdit(),
+                        array_key_exists('sale_price_change', $payload) => count($payload) === 1
+                            ? $this->changeSalePrice($company, $product, $user, $payload['sale_price_change'], $catalogService)
+                            : $this->invalidEdit(),
+                        default => $this->legacyEcho($company, $product, $payload),
+                    };
+                    if (! $response->isSuccessful()) {
+                        throw new HttpResponseException($response);
+                    }
+
+                    return ['snapshot' => $response->getData(true), 'status' => 200, 'entity_type' => 'product',
+                        'entity_id' => $product->id, 'entity_public_id' => $product->public_id];
+                }
             );
+        } catch (HttpResponseException $e) {
+            /** @var JsonResponse $error */
+            $error = $e->getResponse();
+
+            return $error;
+        } catch (IdempotencyConflictException) {
+            return MobileApiBoundary::buildErrorResponse(code: 'IDEMPOTENCY_KEY_CONFLICT', message: 'This key was already used.', status: 409);
+        } catch (AuthorizationException) {
+            return MobileApiBoundary::buildErrorResponse(code: 'FORBIDDEN', message: 'Product editing is restricted.', status: 403);
         }
 
-        return response()->json([
-            'id' => (string) $updated->public_id,
-            'name' => (string) $updated->displayName(),
-            'sku' => $updated->sku,
-            'price_ils' => $updated->default_sale_price_base !== null ? (string) BigDecimal::of((string) $updated->default_sale_price_base)->toScale(2, RoundingMode::HALF_UP) : null,
-        ], 200, [
-            'Content-Type' => 'application/json',
-        ]);
+        return response()->json($result['snapshot'], 200, ['Cache-Control' => 'no-store', 'Idempotency-Key' => $idempotencyKey]);
+    }
+
+    private function invalidEdit(): JsonResponse
+    {
+        return MobileApiBoundary::buildErrorResponse(code: 'VALIDATION_FAILED', message: 'Invalid product edit.', status: 422);
+    }
+
+    /** @param array<string,mixed> $payload */
+    private function legacyEcho(Company $company, Product $product, array $payload): JsonResponse
+    {
+        // Flat clients send display fields without originals. Never persist
+        // translated fallbacks or rounded amounts.
+        if (array_diff_key($payload, array_flip(['name_ar', 'name_en', 'barcode', 'price_ils', 'cost_ils']))) {
+            return $this->invalidEdit();
+        }
+        $current = Product::where('company_id', $company->id)->lockForUpdate()->findOrFail($product->id);
+        $rows = $current->barcodes()->where('company_id', $company->id)->lockForUpdate()->get();
+        $display = $rows->firstWhere('is_primary', true) ?? $rows->first();
+        $rounded = static fn (?string $value) => $value === null ? null : (string) BigDecimal::of($value)->toScale(2, RoundingMode::HALF_UP);
+        $price = $rounded($current->getRawOriginal('default_sale_price_base'));
+        foreach ($payload as $field => $value) {
+            $matches = match ($field) {
+                'barcode' => $value === ($display->barcode ?? '') || ($display === null && $value === $current->sku),
+                'price_ils' => $value === $price,
+                'cost_ils' => $value === $rounded($current->getRawOriginal('default_purchase_cost_base')),
+                default => $value === ($current->getAttribute($field) ?? ''),
+            };
+            if (! $matches || ! is_string($value) || ! $current->active) {
+                return MobileApiBoundary::buildErrorResponse(code: 'CATALOG_CHANGED', message: 'Refresh and use the updated app or web editor.', status: 409);
+            }
+        }
+
+        return response()->json(['id' => $current->public_id, 'name' => $current->displayName(), 'sku' => $current->sku, 'price_ils' => $price]);
     }
 
     /**

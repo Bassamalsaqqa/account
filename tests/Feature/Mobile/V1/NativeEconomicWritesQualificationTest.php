@@ -662,6 +662,166 @@ final class NativeEconomicWritesQualificationTest extends TestCase
         $conflictRes->assertJsonPath('error.code', 'IDEMPOTENCY_KEY_CONFLICT');
     }
 
+    public function test_mobile_barcode_identifies_only_the_active_sale_package(): void
+    {
+        $this->user->givePermissionTo('inventory.product.manage');
+        $catalog = app(ProductCatalogService::class);
+        $list = "/api/mobile/v1/companies/{$this->company->public_id}/products";
+        $detail = $list.'/'.$this->product->public_id;
+        $lookup = $list."?ids={$this->product->public_id}&warehouse_id={$this->warehouse->public_id}";
+        $piece = $this->product->baseUnit;
+        $check = function (Unit $unit, ?string $code, string $primary, bool $editable) use ($list, $lookup, $detail): void {
+            foreach ([$list.'?search=SKU-QUAL-001', $lookup] as $url) {
+                $this->withHeaders($this->authHeaders('catalog'))->getJson($url)->assertOk()
+                    ->assertJsonPath('products.0.default_unit.unit_id', $unit->public_id)
+                    ->assertJsonPath('products.0.barcode', $code)
+                    ->assertJsonMissingPath('products.0.sale_barcode')->assertJsonMissingPath('products.0.sale_unit_id')
+                    ->assertJsonMissingPath('products.0.can_edit_sale_price')->assertJsonMissingPath('products.0.cost_ils');
+            }
+            $this->withHeaders($this->authHeaders('detail'))->getJson($detail)->assertOk()
+                ->assertJsonPath('barcode', $primary)->assertJsonPath('sale_barcode', $code)
+                ->assertJsonPath('sale_unit_id', $unit->public_id)->assertJsonPath('can_edit_sale_price', $editable);
+            app(CompanyContext::class)->setCompany($this->company, $this->user);
+        };
+
+        $catalog->addBarcode($this->product, '000', null, true);
+        $check($piece, null, '000', true);
+        $catalog->addBarcode($this->product, '001', $piece->id, true);
+        $check($piece, '001', '001', true);
+        $case = Unit::create(['company_id' => $this->company->id, 'code' => 'CS12', 'name_ar' => 'صندوق', 'name_en' => 'Case', 'active' => true]);
+        $catalog->addOrUpdateAlternateUnit($this->product, $case->id, '12', true, false);
+        $check($case, null, '001', false);
+        $catalog->addBarcode($this->product, '012', $case->id, false);
+        $check($case, '012', '001', false);
+        $catalog->addBarcode($this->product, '024', $case->id, true);
+        $check($case, '024', '024', false);
+    }
+
+    public function test_price_edit_hint_requires_permission_and_no_unit_override_even_without_cost_access(): void
+    {
+        $this->user->syncRoles([]);
+        $this->user->syncPermissions(['inventory.stock.view']);
+        $url = "/api/mobile/v1/companies/{$this->company->public_id}/products/{$this->product->public_id}";
+        $base = $this->product->productUnits()->where('is_base', true)->firstOrFail();
+        $change = ['unit_id' => $this->product->baseUnit->public_id, 'previous' => '50.000000', 'price' => '45.25'];
+        $detail = fn () => $this->withHeaders($this->authHeaders('detail'))->getJson($url)->assertOk()
+            ->assertJsonPath('purchase_cost', null)->assertJsonPath('cost_ils', null)->assertJsonPath('can_edit_cost', false);
+        $detail()->assertJsonPath('can_edit_sale_price', false);
+        app(CompanyContext::class)->setCompany($this->company, $this->user);
+        setPermissionsTeamId($this->company->id);
+        $this->user->givePermissionTo('inventory.product.manage');
+        $detail()->assertJsonPath('can_edit_sale_price', true);
+        app(CompanyContext::class)->setCompany($this->company, $this->user);
+        $base->update(['default_sale_price_base' => '0.000000']);
+        $detail()->assertJsonPath('can_edit_sale_price', false)->assertJsonPath('can_edit_names', true);
+        $this->withHeaders($this->authHeaders('override'))->putJson($url, ['sale_price_change' => $change])->assertConflict();
+        app(CompanyContext::class)->setCompany($this->company, $this->user);
+        $base->update(['default_sale_price_base' => null, 'active' => false]);
+        $detail()->assertJsonPath('can_edit_sale_price', false)->assertJsonPath('sale_unit_id', null)->assertJsonPath('sale_barcode', null);
+    }
+
+    public function test_guarded_catalog_edit(): void
+    {
+        $this->user->givePermissionTo('inventory.product.manage');
+        $url = "/api/mobile/v1/companies/{$this->company->public_id}/products/{$this->product->public_id}";
+        $edit = ['unit_id' => $this->product->baseUnit->public_id];
+        $send = fn (array $changes) => $this->withHeaders($this->authHeaders((string) Str::uuid()))->putJson($url, ['catalog_edit' => $changes + $edit]);
+        $this->product->update(['default_purchase_cost_base' => '30.123456', 'default_sale_price_base' => '50.123456']);
+        $this->withHeaders($this->authHeaders('detail'))->getJson($url)->assertOk()->assertJsonPath('can_edit_names', true)->assertJsonPath('can_edit_cost', true)->assertJsonPath('cost_ils', '30.123456')->assertJsonPath('can_edit_barcode', true);
+        $add = ['barcode' => ['previous' => null, 'value' => '00123']];
+        $name = ['name_ar' => ['previous' => $this->product->name_ar, 'value' => 'سكر']];
+        $send($name)->assertOk()->assertJsonMissingPath('barcode');
+        $send($name)->assertStatus(409);
+        $send($add)->assertOk()->assertJsonPath('barcode', '00123')->assertJsonMissingPath('cost_ils');
+        app(CompanyContext::class)->setCompany($this->company, $this->user);
+        $this->assertSame('30.123456', $this->product->refresh()->default_purchase_cost_base);
+        $this->assertSame($this->product->base_unit_id, $this->product->primaryBarcode->unit_id);
+        $send(['unit_id' => (string) Str::ulid()] + $add)->assertStatus(409);
+        $send($add)->assertStatus(409);
+        $send(['barcode' => ['previous' => '00123', 'value' => ' ']])->assertStatus(422);
+        $replace = ['barcode' => ['previous' => '00123', 'value' => '00456']];
+        $send($replace + ['cost' => ['previous' => null, 'value' => '0.00']])->assertStatus(409);
+        $send($replace + ['cost' => ['previous' => '30.123455', 'value' => '0.00']])->assertStatus(409);
+        app(CompanyContext::class)->setCompany($this->company, $this->user);
+        $this->assertSame('00123', $this->product->refresh()->primaryBarcode->barcode);
+        $this->product->update(['default_purchase_cost_base' => null]);
+        $send(['cost' => ['previous' => '0', 'value' => '1']])->assertStatus(409);
+        $send(['cost' => ['value' => '1']])->assertStatus(422);
+        $send($replace + ['cost' => ['previous' => null, 'value' => '0.00']])->assertOk();
+        app(CompanyContext::class)->setCompany($this->company, $this->user);
+        $this->assertSame('0.000000', $this->product->refresh()->default_purchase_cost_base);
+        $this->assertSame('50.123456', $this->product->default_sale_price_base);
+        $this->assertSame('00456', $this->product->primaryBarcode->barcode);
+        $this->assertFalse($this->product->barcodes()->where('barcode', '00123')->exists());
+        app(ProductCatalogService::class)->addBarcode($this->product, 'secondary', null, false);
+        $send(['barcode' => ['previous' => '00456', 'value' => 'secondary'], 'name_ar' => ['previous' => 'سكر', 'value' => 'فشل']])->assertStatus(422);
+        app(CompanyContext::class)->setCompany($this->company, $this->user);
+        $this->assertSame('00456', $this->product->refresh()->primaryBarcode->barcode);
+        $this->assertSame('سكر', $this->product->name_ar);
+        $list = "/api/mobile/v1/companies/{$this->company->public_id}/products";
+        $this->withHeaders($this->authHeaders('search'))->getJson($list.'?search=00456')->assertOk()
+            ->assertJsonPath('products.0.barcode', '00456')->assertJsonMissingPath('products.0.cost_ils');
+        $this->withHeaders($this->authHeaders('old'))->getJson($list.'?search=00123')->assertOk()->assertJsonCount(0, 'products');
+        $this->withHeaders($this->authHeaders('blank'))->putJson($url, ['barcode' => ''])->assertStatus(409);
+        $this->withHeaders($this->authHeaders('legacy'))->putJson($url, ['barcode' => '00456', 'name_ar' => 'سكر'])->assertOk();
+        app(CompanyContext::class)->setCompany($this->company, $this->user);
+        app(ProductCatalogService::class)->removeBarcode($this->product, $this->product->primaryBarcode->id);
+        $send($add)->assertStatus(409);
+        $this->withHeaders($this->authHeaders('fallback'))->getJson($url)->assertOk()->assertJsonPath('can_edit_barcode', false);
+
+        setPermissionsTeamId($this->company->id);
+        $this->user->syncRoles([]);
+        $this->user->revokePermissionTo('inventory.cost.view');
+        $this->withHeaders($this->authHeaders('hidden'))->getJson($url)->assertOk()->assertJsonPath('can_edit_cost', false)->assertJsonPath('cost_ils', null);
+        $send(['cost' => ['previous' => '0', 'value' => '1']])->assertForbidden();
+        $send(['name_ar' => ['previous' => 'سكر', 'value' => 'سكر أبيض']])->assertOk();
+    }
+
+    public function test_catalog_receipt_and_legacy_echoes(): void
+    {
+        $this->user->givePermissionTo('inventory.product.manage');
+        $this->product->update(['name_ar' => '  منتج  ', 'name_en' => null, 'default_purchase_cost_base' => '30.123456']);
+        $url = "/api/mobile/v1/companies/{$this->company->public_id}/products/{$this->product->public_id}";
+        $put = fn (string $key, array $body) => $this->withHeaders($this->authHeaders($key))->putJson($url, $body);
+        $flat = ['name_ar' => $this->product->name_ar, 'name_en' => '', 'barcode' => '', 'price_ils' => '50.00', 'cost_ils' => '30.12'];
+        $this->withToken($this->rawToken)->putJson($url, $flat)->assertUnprocessable()
+            ->assertJsonPath('error.code', 'MISSING_IDEMPOTENCY_KEY');
+        $put(str_repeat('x', 129), $flat)->assertUnprocessable();
+        $put('flat', $flat)->assertOk()->assertHeader('Idempotency-Key', 'flat');
+        $put('flat-cost', ['cost_ils' => '31.00'] + $flat)->assertConflict();
+        $put('flat-name', ['name_ar' => 'stale'] + $flat)->assertConflict();
+        foreach (['company_id', 'active', 'base_unit_id', 'default_sale_price_base', 'default_purchase_cost_base'] as $field) {
+            $put($field, [$field => 1] + $flat)->assertStatus(422);
+        }
+        $this->rebindContext();
+        $edit = ['unit_id' => $this->product->baseUnit->public_id, 'name_en' => ['previous' => null, 'value' => 'Sugar'],
+            'cost' => ['previous' => '30.123456', 'value' => '31.00']];
+        $put('stale', ['catalog_edit' => ['name_en' => ['previous' => '', 'value' => 'Sugar']] + $edit])->assertConflict();
+        $body = ['catalog_edit' => $edit];
+        NativeCommandReceiptManager::$failBeforeReceiptInsertForTesting = true;
+        try {
+            $put('save', $body)->assertStatus(500);
+        } finally {
+            NativeCommandReceiptManager::$failBeforeReceiptInsertForTesting = false;
+        }
+        $this->rebindContext();
+        $this->assertNull($this->product->refresh()->name_en);
+        $this->assertSame('30.123456', $this->product->default_purchase_cost_base);
+        $first = $put('save', $body)->assertOk()->assertExactJson(['id' => $this->product->public_id, 'catalog_saved' => true]);
+        $put('new', ['catalog_edit' => ['unit_id' => $edit['unit_id'], 'name_en' => ['previous' => 'Sugar', 'value' => 'Salt']]])->assertOk();
+        $put('save', $body)->assertOk()->assertExactJson($first->json());
+        $put('save', ['catalog_edit' => ['cost' => ['previous' => '31', 'value' => '32']] + $edit])->assertConflict()->assertJsonPath('error.code', 'IDEMPOTENCY_KEY_CONFLICT');
+        $this->rebindContext();
+        $this->assertSame('Salt', $this->product->refresh()->name_en);
+        $this->assertSame('  منتج  ', $this->product->name_ar);
+        $this->user->syncRoles([]);
+        $this->user->revokePermissionTo('inventory.cost.view');
+        $put('save', $body)->assertForbidden();
+        $this->rebindContext();
+        $this->user->revokePermissionTo('inventory.product.manage');
+        $put('flat', ['name_ar' => 'x'])->assertForbidden();
+    }
+
     public function test_price_only_update_preserves_catalog_fields_and_rejects_stale_unit_and_price(): void
     {
         $this->user->givePermissionTo('inventory.product.manage');
@@ -670,9 +830,10 @@ final class NativeEconomicWritesQualificationTest extends TestCase
         $send = fn (array $input) => $this->withHeaders($this->authHeaders('price-edit'))->putJson($url, ['sale_price_change' => $input]);
         $send($change)->assertOk()->assertJsonPath('sale_price', '45.250000');
         $send($change)->assertOk();
-        $send(['price' => '46.50'] + $change)->assertStatus(409);
-        $send(['unit_id' => (string) Str::ulid(), 'previous' => '45.25', 'price' => '37.00'] + $change)->assertStatus(409);
-        $send(['price' => '45.555'] + $change)->assertStatus(422);
+        $send(['price' => '46.50'] + $change)->assertStatus(409)->assertJsonPath('error.code', 'IDEMPOTENCY_KEY_CONFLICT');
+        $this->withHeaders($this->authHeaders('wrong-unit'))->putJson($url, ['sale_price_change' => ['unit_id' => (string) Str::ulid(), 'previous' => '45.25', 'price' => '37.00']])->assertConflict();
+        $this->withHeaders($this->authHeaders('stale-price'))->putJson($url, ['sale_price_change' => $change])->assertConflict();
+        $this->withHeaders($this->authHeaders('invalid-price'))->putJson($url, ['sale_price_change' => ['price' => '45.555'] + $change])->assertStatus(422);
         $this->product->refresh();
         $this->assertSame('45.250000', $this->product->default_sale_price_base);
         $this->assertSame('30.000000', $this->product->default_purchase_cost_base);

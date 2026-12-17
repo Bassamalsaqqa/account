@@ -287,7 +287,7 @@ class ProductCatalogService
             'name_en.required_without' => __('inventory.product_name_required'),
         ])->validate();
 
-        return array_replace($data, $names);
+        return array_replace($data, $product === null ? $names : array_intersect_key($names, $data));
     }
 
     /**
