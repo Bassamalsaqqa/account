@@ -44,6 +44,7 @@
           "previously_received_quantity": { "type": "string" },
           "remaining_quantity": { "type": "string" },
           "is_received": { "type": "boolean" },
+          "unit_cost_exact": { "type": "string", "pattern": "^[0-9]+([.][0-9]+)?$", "description": "Stored unit cost in the purchase currency before display rounding." },
           "unit_cost_ils": { "type": "string" },
           "total_cost_ils": { "type": "string" },
           "unit_name": { "type": "string" }

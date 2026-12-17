@@ -183,6 +183,49 @@ final class PurchaseReturnIdempotencyAndProvenanceTest extends TestCase
         setPermissionsTeamId($this->company->id);
     }
 
+    public function test_purchase_detail_preserves_exact_unit_cost_and_requires_cost_access(): void
+    {
+        $this->bindContext();
+        $draft = app(CreatePurchaseDraftAction::class)->execute($this->company, $this->user, [
+            'vendor_id' => $this->vendor->id,
+            'warehouse_id' => $this->warehouse->id,
+            'purchase_date' => today()->toDateString(),
+            'currency_code' => 'ILS',
+            'exchange_rate' => '1',
+            'lines' => [['product_id' => $this->product->id, 'quantity' => '100', 'unit_cost' => '1.005']],
+        ]);
+        $purchase = app(PostPurchaseAction::class)->execute($draft, $this->user);
+        $this->assertFalse((bool) $purchase->is_staged);
+
+        $url = "/api/mobile/v1/companies/{$this->company->public_id}/purchases";
+        $staged = $this->withHeaders($this->authHeaders('exact-cost-staged'))
+            ->postJson($url, [
+                'supplier_id' => $this->vendor->public_id,
+                'bill_number' => 'EXACT-COST',
+                'lines' => [['product_id' => $this->product->public_id, 'quantity' => '100', 'unit_cost_ils' => '1.005']],
+            ])->assertCreated();
+
+        foreach ([$purchase->public_id, $staged->json('id')] as $id) {
+            $this->withHeaders($this->authHeaders('exact-cost-detail'))
+                ->getJson("{$url}/{$id}")
+                ->assertOk()
+                ->assertJsonPath('currency', 'ILS')
+                ->assertJsonPath('lines.0.unit_cost_exact', '1.005')
+                ->assertJsonPath('lines.0.unit_cost_ils', '1.01')
+                ->assertJsonPath('lines.0.total_cost_ils', '100.50');
+        }
+
+        $this->bindContext();
+        $this->user->syncRoles([]);
+        $this->user->givePermissionTo('purchasing.purchase.view');
+        $this->assertFalse($this->user->hasPermissionTo('purchasing.cost.view'));
+        $this->withHeaders($this->authHeaders('exact-cost-denied'))
+            ->getJson("{$url}/{$purchase->public_id}")
+            ->assertForbidden()
+            ->assertJsonMissingPath('lines')
+            ->assertDontSee('1.005');
+    }
+
     public function test_exact_replay_returns_200_with_idempotent_header_and_does_not_duplicate_purchase_return(): void
     {
         // 1. Create staged purchase bill for 100 units
