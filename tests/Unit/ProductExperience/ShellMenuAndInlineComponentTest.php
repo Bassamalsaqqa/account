@@ -55,6 +55,9 @@ final class ShellMenuAndInlineComponentTest extends TestCase
         $html = Blade::render('<x-inline-panel tag="fieldset" legend="Settlement" tone="neutral"><span>Form</span></x-inline-panel>');
 
         $this->assertStringContainsString('<fieldset', $html);
+        $this->assertStringContainsString('min-w-0', $html);
+        $this->assertStringContainsString('wrap-anywhere', $html);
+        $this->assertStringContainsString('<legend class="max-w-full', $html);
         $this->assertStringContainsString('</fieldset>', $html);
         $this->assertStringContainsString('<legend', $html);
         $this->assertStringContainsString('Settlement', $html);

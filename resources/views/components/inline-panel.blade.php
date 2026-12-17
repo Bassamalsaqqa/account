@@ -17,11 +17,14 @@ $toneClasses = match ($tone) {
 };
 $tag = in_array($tag, ['div', 'fieldset', 'section'], true) ? $tag : 'div';
 $classes = "app-inline-panel rounded-card border shadow-panel {$toneClasses} {$padding} space-y-4";
+if ($tag === 'fieldset') {
+    $classes .= ' min-w-0 max-w-full wrap-anywhere';
+}
 @endphp
 
 <{{ $tag }} {{ $attributes->merge(['class' => $classes]) }}>
     @if ($tag === 'fieldset' && $legend)
-        <legend class="px-2 text-base font-bold text-text-primary">
+        <legend class="max-w-full px-2 text-base font-bold text-text-primary">
             {{ $legend }}
         </legend>
     @endif
