@@ -91,6 +91,8 @@ class SalaryEntryForm extends Component
                 }
             }
         }
+
+        $this->updatedCurrencyCode();
     }
 
     public function updatedEmployeeId(): void
@@ -105,7 +107,7 @@ class SalaryEntryForm extends Component
                 $this->loadedSalaryDefaults = true;
             }
         }
-        $this->advanceAllocations = [];
+        $this->updatedCurrencyCode();
     }
 
     public function updatedCurrencyCode(): void

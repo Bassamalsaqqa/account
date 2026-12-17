@@ -90,7 +90,7 @@ class SalaryPaymentForm extends Component
             }
         }
 
-        $this->updatedPaymentMethod();
+        $this->updatedCurrencyCode();
     }
 
     public function updatedEmployeeId(): void
@@ -102,8 +102,7 @@ class SalaryPaymentForm extends Component
         if ($emp !== null && $this->canMoney('payroll.salary.view') && $emp->salary_currency_code) {
             $this->currencyCode = $emp->salary_currency_code;
         }
-        $this->entryAllocations = [];
-        $this->updatedPaymentMethod();
+        $this->updatedCurrencyCode();
     }
 
     public function updatedPaymentMethod(): void

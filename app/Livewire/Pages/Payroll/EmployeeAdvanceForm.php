@@ -85,7 +85,7 @@ class EmployeeAdvanceForm extends Component
             }
         }
 
-        $this->updatedPaymentMethod();
+        $this->updatedCurrencyCode();
     }
 
     public function updatedPaymentMethod(): void
@@ -106,14 +106,23 @@ class EmployeeAdvanceForm extends Component
 
     public function updatedCurrencyCode(): void
     {
+        $this->resetExchangeRate();
+        $this->updatedPaymentMethod();
+    }
+
+    public function updatedEmployeeId(): void
+    {
+        $this->resetExchangeRate();
+    }
+
+    private function resetExchangeRate(): void
+    {
         $company = app(CompanyContext::class)->company();
         if ($this->currencyCode === $company->base_currency_code) {
             $this->exchangeRate = '1';
         } else {
             $this->exchangeRate = '';
         }
-
-        $this->updatedPaymentMethod();
     }
 
     public function save(): void

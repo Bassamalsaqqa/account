@@ -24,7 +24,7 @@
         <div class="grid gap-4 sm:grid-cols-2">
             <div>
                 <label class="block text-sm font-semibold text-text-secondary mb-1">{{ __('payroll.employee') }} *</label>
-                <select wire:model="employeeId" class="w-full min-h-11 lg:min-h-9.5 rounded-control border border-border-control bg-canvas px-3 text-base lg:text-sm focus:border-primary focus:ring-primary" required>
+                <select wire:model.live="employeeId" class="w-full min-h-11 lg:min-h-9.5 rounded-control border border-border-control bg-canvas px-3 text-base lg:text-sm focus:border-primary focus:ring-primary" required>
                     <option value="">{{ __('payroll.select_employee') }}</option>
                     @foreach($employees as $emp)
                         <option value="{{ $emp->id }}">{{ $emp->name }} ({{ $emp->code }})</option>
