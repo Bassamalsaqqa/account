@@ -108,8 +108,18 @@ final class Phase7PaymentWorkflowTest extends Phase7TestCase
         } else {
             $form->set('paymentDate', '2026-10-02')->set('entryAllocations.'.$entry->id, '50');
         }
+        if ($component !== ExpenseForm::class) {
+            $form->set('exchangeRate', '3.51234567891')->call('save')->assertHasErrors('exchangeRate')
+                ->assertSee(__('payroll.rate_precision', ['scale' => 10], $locale));
+            $this->assertSame(0, Check::count());
+            $this->assertSame($before, PostingBatch::count());
+            $form->set('exchangeRate', '.5123456789');
+        }
         $form->call('save')->assertHasNoErrors();
         $check = Check::sole();
+        if ($component !== ExpenseForm::class) {
+            $this->assertSame('0.5123456789', $check->exchange_rate);
+        }
         $this->assertSame($before + 1, PostingBatch::count());
         $url = route('money.checks.show', $check->public_id);
         if ($view) {

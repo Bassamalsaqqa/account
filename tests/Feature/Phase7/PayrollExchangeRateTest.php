@@ -43,17 +43,71 @@ final class PayrollExchangeRateTest extends Phase7TestCase
         }
     }
 
-    public function test_explicit_rates_post_advance_salary_and_full_settlement(): void
+    #[DataProvider('forms')]
+    public function test_localized_rate_errors_and_exact_input_without_posting(string $component): void
     {
+        $before = PostingLine::count();
+        foreach (['en', 'ar'] as $locale) {
+            app()->setLocale($locale);
+            $form = Livewire::test($component)->set('currencyCode', 'USD');
+            $fields = match ($component) {
+                EmployeeAdvanceForm::class => ['employee-advance-employee', 'employee-advance-exchange-rate'],
+                SalaryEntryForm::class => ['salary-entry-exchange-rate'],
+                SalaryPaymentForm::class => ['salary-payment-exchange-rate'],
+            };
+            foreach ($fields as $id) {
+                $form->assertSeeHtml('for="'.$id.'"')->assertSeeHtml('id="'.$id.'"')
+                    ->assertDontSeeHtml('aria-describedby="'.$id.'-error"');
+            }
+
+            $required = __('validation.required', ['attribute' => __('validation.attributes.exchange_rate')]);
+            $form->call('save')->assertHasErrors(['employeeId', 'exchangeRate' => 'required'])->assertSee($required);
+            foreach ($fields as $id) {
+                $form->assertSeeHtml('aria-describedby="'.$id.'-error"')
+                    ->assertSeeHtml('id="'.$id.'-error" role="alert"');
+                $this->assertMatchesRegularExpression('/id="'.$id.'"[^>]*aria-invalid="true"/', $form->html());
+            }
+
+            foreach ([
+                ['0', 'rate_positive'], ['-1', 'rate_positive'], ['bad', 'rate_positive'],
+                ['1.12345678901', 'rate_precision'], ['10000000000', 'rate_max'],
+            ] as [$rate, $key]) {
+                $message = __('payroll.'.$key, ['scale' => 10, 'max' => '9999999999.9999999999']);
+                $this->assertNotSame('payroll.'.$key, $message);
+                $form->set('exchangeRate', $rate)->call('save')->assertHasErrors('exchangeRate')->assertSee($message);
+            }
+            foreach (['1', '.5', '0.0000000001', '1.12345678910', '9999999999.9999999999'] as $rate) {
+                $form->set('exchangeRate', $rate)->call('save')->assertHasErrors('employeeId')
+                    ->assertHasNoErrors('exchangeRate')->assertSet('exchangeRate', $rate)
+                    ->assertDontSeeHtml('aria-describedby="'.end($fields).'-error"');
+            }
+        }
+        $this->assertSame($before, PostingLine::count());
+        $this->assertSame(0, EmployeeAdvance::count() + SalaryEntry::count() + SalaryPayment::count());
+    }
+
+    public static function advanceRates(): array
+    {
+        return [
+            ['en', '1', '1.0000000000', '10.000000'],
+            ['ar', '.5123456789', '0.5123456789', '5.123457'],
+        ];
+    }
+
+    #[DataProvider('advanceRates')]
+    public function test_explicit_rates_post_advance_salary_and_full_settlement(string $locale, string $rate, string $stored, string $base): void
+    {
+        app()->setLocale($locale);
         $params = ['employee' => $this->employee->public_id];
         $before = PostingLine::count();
         $advanceForm = Livewire::test(EmployeeAdvanceForm::class, $params)->set('amount', '10');
         $advanceForm->call('save')->assertHasErrors(['exchangeRate' => 'required']);
         $this->assertSame($before, PostingLine::count());
         $this->assertSame(0, EmployeeAdvance::count());
-        $advanceForm->set('exchangeRate', '1')->call('save')->assertHasNoErrors();
+        $advanceForm->set('exchangeRate', $rate)->call('save')->assertHasNoErrors();
         $advance = EmployeeAdvance::sole();
-        $this->assertSame('10.000000', $advance->base_amount);
+        $this->assertSame($stored, $advance->exchange_rate);
+        $this->assertSame($base, $advance->base_amount);
 
         $before = PostingLine::count();
         $entryForm = Livewire::test(SalaryEntryForm::class, $params)->set('baseSalary', '100')

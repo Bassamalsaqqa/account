@@ -9,6 +9,7 @@ use App\Domain\Sales\Formatters\SalesMoneyFormatter;
 use App\Livewire\Pages\Money\Concerns\AuthorizesMoneyPages;
 use App\Models\CompanyCurrency;
 use App\Models\Employee;
+use App\Rules\PayrollExchangeRate;
 use App\Services\Payroll\PayrollReadService;
 use App\Support\Tenancy\CompanyContext;
 use Brick\Math\BigDecimal;
@@ -134,14 +135,14 @@ class SalaryEntryForm extends Component
             'periodStart' => 'required|date_format:Y-m-d',
             'periodEnd' => 'required|date_format:Y-m-d|after_or_equal:periodStart',
             'currencyCode' => 'required|string|size:3',
-            'exchangeRate' => 'required|numeric|gt:0',
+            'exchangeRate' => ['required', new PayrollExchangeRate],
             'baseSalary' => 'required|numeric|gte:0',
             'bonus' => 'nullable|numeric|gte:0',
             'deduction' => 'nullable|numeric|gte:0',
             'notes' => 'nullable|string|max:2000',
             'advanceAllocations' => 'array',
             'advanceAllocations.*' => 'nullable|numeric|gte:0',
-        ]);
+        ], attributes: ['exchangeRate' => __('validation.attributes.exchange_rate')]);
 
         $advancesPayload = [];
         foreach ($this->advanceAllocations as $advId => $allocatedAmt) {

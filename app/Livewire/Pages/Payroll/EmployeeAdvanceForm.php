@@ -9,6 +9,7 @@ use App\Actions\Payroll\PostEmployeeAdvanceAction;
 use App\Livewire\Pages\Money\Concerns\AuthorizesMoneyPages;
 use App\Models\CompanyCurrency;
 use App\Models\Employee;
+use App\Rules\PayrollExchangeRate;
 use App\Services\Payroll\PayrollReadService;
 use App\Services\Phase7\Phase7SettlementAccounts;
 use App\Support\Tenancy\CompanyContext;
@@ -147,7 +148,7 @@ class EmployeeAdvanceForm extends Component
             'advanceDate' => 'required|date_format:Y-m-d',
             'amount' => 'required|numeric|gt:0',
             'currencyCode' => 'required|string|size:3',
-            'exchangeRate' => 'required|numeric|gt:0',
+            'exchangeRate' => ['required', new PayrollExchangeRate],
             'paymentMethod' => 'required|in:cash,bank,check',
             'notes' => 'nullable|string|max:2000',
         ];
@@ -160,7 +161,7 @@ class EmployeeAdvanceForm extends Component
             $rules['moneyAccountId'] = ['required', 'integer', Rule::exists('money_accounts', 'id')->where('company_id', $this->pageCompanyId)];
         }
 
-        $this->validate($rules);
+        $this->validate($rules, attributes: ['exchangeRate' => __('validation.attributes.exchange_rate')]);
 
         $company = app(CompanyContext::class)->company();
         $user = auth()->user();
