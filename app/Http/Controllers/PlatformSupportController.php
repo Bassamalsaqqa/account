@@ -28,15 +28,8 @@ final class PlatformSupportController extends Controller
     public function locale(Request $request): RedirectResponse
     {
         abort_unless($request->session()->has(SupportViewSession::KEY), 403);
-        try {
-            app(SupportViewSession::class)->resolve($request);
-        } catch (\Throwable) {
-            app(SupportViewSession::class)->end($request, 'authorization_expired');
-
-            return redirect()->route('platform.index')->with('platform_success', __('support.expired'));
-        }
         $data = $request->validate(['locale' => ['required', 'in:ar,en']]);
-        $request->session()->put('locale', $data['locale']);
+        $request->session()->put(SupportViewSession::KEY.'.locale', $data['locale']);
 
         return redirect()->route('dashboard');
     }

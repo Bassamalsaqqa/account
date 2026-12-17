@@ -21,6 +21,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Livewire\Mechanisms\HandleRequests\HandleRequests;
 use Mockery\MockInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 final class PlatformSupportViewTest extends TestCase
@@ -223,6 +224,61 @@ final class PlatformSupportViewTest extends TestCase
         $this->assertDatabaseHas('platform_audit_events', ['company_id' => $this->company->id, 'actor_user_id' => $this->operator->id, 'event_key' => 'impersonation.action']);
         $this->assertSame(0, DB::table('company_user')->where('company_id', $this->company->id)->where('user_id', $this->operator->id)->count());
         $this->assertFalse(app(SupportViewContext::class)->active());
+        $this->assertSame($this->operator->id, auth()->id());
+    }
+
+    /** @return iterable<string, array{string, string, string}> */
+    public static function supportExits(): iterable
+    {
+        foreach (['ar' => 'en', 'en' => 'ar'] as $operator => $temporary) {
+            foreach (['exit', 'revoked', 'locale', 'json', 'livewire'] as $path) {
+                yield "$operator $path" => [$operator, $temporary, $path];
+            }
+        }
+    }
+
+    #[DataProvider('supportExits')]
+    public function test_support_language_is_scoped_to_active_support(string $operator, string $temporary, string $path): void
+    {
+        $this->operator->update(['locale' => $operator]);
+        $this->actingAs($this->operator);
+        $ownerLocale = $this->owner->fresh()->locale;
+        if ($path === 'exit' || $path === 'json') {
+            $this->withSession(['locale' => $operator]);
+        } else {
+            session()->forget('locale');
+        }
+        $this->start();
+        $this->post(route('platform.support.locale'), ['locale' => $temporary])->assertRedirect(route('dashboard'));
+        $this->get('/dashboard')->assertOk()->assertSee('lang="'.$temporary.'"', false);
+        if ($path === 'exit') {
+            app()->setLocale($operator);
+            $this->post('/company/switch', ['public_id' => $this->company->public_id])
+                ->assertForbidden()->assertSee('lang="'.$temporary.'"', false)
+                ->assertSee(__('support.read_only', [], $temporary));
+        }
+        $message = __('support.expired', [], $operator);
+        if ($path === 'exit') {
+            $this->post(route('platform.support.end'))->assertRedirect(route('platform.index'))->assertSessionMissing('platform_success');
+            $this->get(route('platform.index'))->assertOk()->assertSee('lang="'.$operator.'"', false);
+        } elseif ($path === 'revoked') {
+            $this->grant->forceFill(['active' => false])->save();
+            $this->get('/dashboard')->assertRedirect(route('platform.index'))->assertSessionHas('platform_success', $message);
+            $this->get(route('platform.index'))->assertForbidden()->assertSee('lang="'.$operator.'"', false)->assertSee($message);
+        } else {
+            $this->travel(16)->minutes();
+            match ($path) {
+                'locale' => $this->post(route('platform.support.locale'), ['locale' => $temporary])
+                    ->assertRedirect(route('platform.index'))->assertSessionHas('platform_success', $message),
+                'json' => $this->getJson('/dashboard')->assertForbidden()->assertExactJson(['message' => $message]),
+                'livewire' => $this->post(app(HandleRequests::class)->getUpdateUri(), [], ['X-Livewire' => 'true'])
+                    ->assertForbidden()->assertExactJson(['message' => $message]),
+            };
+        }
+        $this->assertFalse(session()->has(SupportViewSession::KEY));
+        $this->assertSame(in_array($path, ['exit', 'json'], true) ? $operator : null, session('locale'));
+        $this->assertSame($operator, $this->operator->fresh()->locale);
+        $this->assertSame($ownerLocale, $this->owner->fresh()->locale);
         $this->assertSame($this->operator->id, auth()->id());
     }
 

@@ -22,7 +22,7 @@ final class ApplySupportView
         if (! $request->hasSession() || ! $request->session()->has(SupportViewSession::KEY)) {
             return $next($request);
         }
-        if ($request->routeIs('platform.support.end', 'platform.support.locale', 'password.confirm', 'password.confirm.store', 'password.confirmation')) {
+        if ($request->routeIs('platform.support.end', 'password.confirm', 'password.confirm.store', 'password.confirmation')) {
             return $next($request);
         }
         $session = app(SupportViewSession::class);
@@ -31,11 +31,18 @@ final class ApplySupportView
         } catch (\Throwable) {
             $session->end($request, 'authorization_expired');
 
-            return ($request->expectsJson() || str_ends_with((string) $request->route()?->getName(), 'livewire.update')) ? response()->json(['message' => __('support.expired')], 403) : redirect()->route('platform.index')->with('platform_success', __('support.expired'));
+            $message = __('support.expired', [], SetLocale::preferredLocale($request));
+
+            return ($request->expectsJson() || str_ends_with((string) $request->route()?->getName(), 'livewire.update')) ? response()->json(['message' => $message], 403) : redirect()->route('platform.index')->with('platform_success', $message);
+        }
+        if ($request->routeIs('platform.support.locale')) {
+            return $next($request);
         }
         // Full tenant workflows remain inside the selected company; platform authority is never inherited.
         if ($request->routeIs('platform.*', 'profile', 'api.v1.sessions.*', 'companies.*', 'company.switch', 'locale.switch', 'logout')
             || $request->is('user/*', 'two-factor-challenge', 'confirm-password', 'reset-password/*', 'forgot-password')) {
+            app()->setLocale(SetLocale::effectiveLocale($request, $resolved['company'], $resolved['details']['locale'] ?? null));
+
             return response()->view('platform.support-denied', [], 403)->header('Cache-Control', 'no-store');
         }
         $operator = Auth::user();
