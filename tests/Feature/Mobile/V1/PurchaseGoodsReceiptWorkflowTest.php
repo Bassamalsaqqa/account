@@ -6,8 +6,11 @@ namespace Tests\Feature\Mobile\V1;
 
 use App\Actions\Company\CreateCompanyAction;
 use App\Actions\Inventory\AdjustStockAction;
+use App\Actions\Purchasing\CreatePurchaseReturnDraftAction;
 use App\Actions\Purchasing\EnsureCompanyInTransitWarehouseAction;
+use App\Actions\Purchasing\PostPurchaseReturnAction;
 use App\Actions\Purchasing\RecordPurchaseGoodsReceiptAction;
+use App\Actions\Purchasing\UpdatePurchaseReturnDraftAction;
 use App\Actions\Sales\CreateSalesInvoiceDraftAction;
 use App\Domain\Inventory\Exceptions\InvalidInventoryMovementException;
 use App\Domain\Inventory\ValueObjects\Quantity;
@@ -24,6 +27,7 @@ use App\Models\MobileDevice;
 use App\Models\Product;
 use App\Models\ProductUnit;
 use App\Models\Purchase;
+use App\Models\PurchaseReturn;
 use App\Models\StockMovement;
 use App\Models\Unit;
 use App\Models\User;
@@ -36,6 +40,8 @@ use App\Services\Inventory\ProductCatalogService;
 use App\Services\Money\MoneyReconciliationService;
 use App\Services\Purchasing\GoodsReceiptScope;
 use App\Services\Purchasing\PayablesReconciliationService;
+use App\Services\Purchasing\PurchaseReturnValidationException;
+use App\Services\Purchasing\StagedReturnAvailability;
 use App\Services\Purchasing\VendorCatalogService;
 use App\Services\Sales\SalesReconciliationService;
 use App\Support\Tenancy\CompanyContext;
@@ -187,6 +193,135 @@ final class PurchaseGoodsReceiptWorkflowTest extends TestCase
             ->value('quantity_base');
 
         return (string) ($bal ?? '0.000000');
+    }
+
+    private function purchase(string $bill): Purchase
+    {
+        $id = $this->withHeaders($this->authHeaders('purchase-staged-'.$bill))
+            ->postJson("/api/mobile/v1/companies/{$this->company->public_id}/purchases", [
+                'supplier_id' => $this->vendor->public_id, 'bill_number' => $bill,
+                'lines' => [['product_id' => $this->product->public_id, 'quantity' => '10', 'unit_cost_ils' => '10.00']],
+            ])->assertCreated()->json('id');
+        $this->bindContext();
+
+        return Purchase::where('public_id', $id)->firstOrFail();
+    }
+
+    private function receive(Purchase $purchase, string $qty): GoodsReceiptNote
+    {
+        $id = $this->withHeaders($this->authHeaders('receive-staged-'.$qty))
+            ->postJson("/api/mobile/v1/companies/{$this->company->public_id}/purchases/{$purchase->public_id}/grn", [
+                'destination_warehouse_id' => $this->warehouse->public_id,
+                'lines' => [['purchase_line_id' => $purchase->lines->first()->public_id, 'quantity' => $qty]],
+            ])->assertCreated()->json('id');
+        $this->bindContext();
+
+        return GoodsReceiptNote::where('public_id', $id)->firstOrFail();
+    }
+
+    private function draft(Purchase $purchase, string $qty): PurchaseReturn
+    {
+        return app(CreatePurchaseReturnDraftAction::class)->execute($this->company, $this->user, [
+            'purchase_id' => $purchase->id, 'reason' => 'Return to supplier',
+            'lines' => [['purchase_line_id' => $purchase->lines->first()->id, 'quantity' => $qty]],
+        ]);
+    }
+
+    public function test_stale_direct_draft_cannot_spend_another_purchases_transit(): void
+    {
+        $a = $this->purchase('A');
+        $this->purchase('B');
+        $this->receive($a, '4');
+        $draft = $this->draft($a, '2');
+        $this->receive($a, '6');
+        $count = StockMovement::count();
+        try {
+            app(PostPurchaseReturnAction::class)->execute($draft, $this->user);
+            self::fail('Pooled transit consumed');
+        } catch (InvalidArgumentException $e) {
+            self::assertStringContainsString('transit', $e->getMessage());
+        }
+        self::assertSame($count, StockMovement::count());
+        self::assertSame('draft', $draft->fresh()->status);
+        self::assertSame('10.000000', $this->getStock($a->warehouse, $this->product));
+    }
+
+    public function test_post_uses_persisted_origin_once_and_rolls_back_after_transfer(): void
+    {
+        $a = $this->purchase('A');
+        $this->purchase('B');
+        $grn = $this->receive($a, '4');
+        $this->receive($a, '6');
+        $draft = app(CreatePurchaseReturnDraftAction::class)->execute($this->company, $this->user, [
+            'purchase_id' => $a->id, 'return_source' => $grn->public_id,
+            'lines' => [['purchase_line_id' => $a->lines->sole()->id, 'quantity' => '3']],
+        ]);
+        $count = StockMovement::count();
+        $action = app(PostPurchaseReturnAction::class);
+        $fail = true;
+        StockMovement::creating(function (StockMovement $movement) use (&$fail, $count) {
+            if ($fail && $movement->movement_type === StockMovement::TYPE_PURCHASE_RETURN) {
+                self::assertSame($count + 2, StockMovement::count());
+                throw new Exception('after transfer');
+            }
+        });
+        try {
+            $action->execute($draft, $this->user);
+            self::fail('Expected rollback');
+        } catch (Exception $e) {
+            self::assertSame('after transfer', $e->getMessage());
+        }
+        $fail = false;
+        self::assertSame($count, StockMovement::count());
+        self::assertSame('draft', $draft->fresh()->status);
+        self::assertSame('10.000000', $this->getStock($this->warehouse, $this->product));
+        $posted = $action->execute($draft, $this->user);
+        self::assertSame('posted', $posted->status);
+        self::assertSame($posted->id, $action->execute($draft, $this->user)->id);
+        self::assertSame($count + 3, StockMovement::count());
+        self::assertSame('7.000000', $this->getStock($this->warehouse, $this->product));
+        self::assertSame('10.000000', $this->getStock($a->warehouse, $this->product));
+        $sources = app(StagedReturnAvailability::class);
+        $limit = $sources->forSource($a, $grn->public_id)['lines'][$a->lines->sole()->id]['quantity'];
+        self::assertTrue(BigDecimal::of($limit)->isEqualTo('1'));
+    }
+
+    public function test_web_draft_is_bound_to_one_receipt_without_moving_stock(): void
+    {
+        $purchase = $this->purchase('SOURCE-A');
+        $this->purchase('SOURCE-B');
+        $line = $purchase->lines()->sole();
+        $sources = app(StagedReturnAvailability::class);
+        $first = $this->receive($purchase, '4');
+        $this->assertTrue(BigDecimal::of($sources->forSource($purchase, 'transit')['lines'][$line->id]['quantity'])->isEqualTo('6'));
+        $second = $this->receive($purchase, '6');
+        $this->assertTrue(BigDecimal::of($sources->forSource($purchase, 'transit')['lines'][$line->id]['quantity'])->isZero());
+        $before = StockMovement::count();
+        $data = ['purchase_id' => $purchase->id, 'return_source' => $first->public_id,
+            'lines' => [['purchase_line_id' => $line->id, 'quantity' => '4']]];
+        $draft = app(CreatePurchaseReturnDraftAction::class)->execute($this->company, $this->user, $data);
+        $this->assertSame($first->id, $draft->origin_goods_receipt_note_id);
+        $this->assertSame($purchase->warehouse_id, $draft->warehouse_id);
+        $this->assertSame($this->warehouse->id, $draft->origin_warehouse_id);
+        $data['lines'][0]['quantity'] = '6';
+        foreach (['transit', $first->public_id, (string) Str::ulid()] as $source) {
+            $data['return_source'] = $source;
+            try {
+                app(UpdatePurchaseReturnDraftAction::class)->execute($draft, $this->user, $data);
+                $this->fail('An unavailable receipt or an excessive quantity must be rejected.');
+            } catch (PurchaseReturnValidationException $e) {
+                $this->assertSame('return_origin.unavailable', $e->translationKey);
+            }
+            $this->assertSame($first->id, $draft->fresh()->origin_goods_receipt_note_id);
+            $this->assertSame('4.000000', $draft->lines()->sole()->quantity);
+        }
+        $data['return_source'] = $second->public_id;
+        $draft = app(UpdatePurchaseReturnDraftAction::class)->execute($draft, $this->user, $data);
+        $this->assertSame($second->id, $draft->origin_goods_receipt_note_id);
+        $this->assertSame('6.000000', $draft->lines()->sole()->quantity);
+        $this->assertSame($before, StockMovement::count());
+        $this->assertSame('10.000000', $this->getStock($purchase->warehouse, $this->product));
+        $this->assertSame('10.000000', $this->getStock($this->warehouse, $this->product));
     }
 
     public function test_can_post_staged_purchase_bill_and_receive_goods_partially_and_fully(): void

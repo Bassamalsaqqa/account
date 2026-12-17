@@ -7,6 +7,7 @@ namespace App\Actions\Purchasing;
 use App\Application\Platform\TenantWriteAccess;
 use App\Domain\Inventory\DTO\StockMovementCommand;
 use App\Domain\Inventory\DTO\StockMovementLineCommand;
+use App\Domain\Inventory\DTO\StockTransferCommand;
 use App\Domain\Inventory\Exceptions\InvalidInventoryMovementException;
 use App\Domain\Inventory\ValueObjects\Quantity;
 use App\Models\Company;
@@ -23,6 +24,8 @@ use App\Models\Warehouse;
 use App\Services\Audit\AuditService;
 use App\Services\Inventory\InventoryMovementService;
 use App\Services\Posting\AccountingPostingService;
+use App\Services\Purchasing\GoodsReceiptCapability;
+use App\Services\Purchasing\GoodsReceiptScope;
 use App\Services\Purchasing\HistoricalPurchaseReceiptValue;
 use App\Services\Purchasing\PurchaseIdentitySnapshot;
 use App\Services\Purchasing\PurchasePostingCommandBuilder;
@@ -31,6 +34,7 @@ use App\Services\Purchasing\PurchaseReturnIssueCapability;
 use App\Services\Purchasing\PurchaseReturnPostingCommandBuilder;
 use App\Services\Purchasing\PurchaseReturnPostingScope;
 use App\Services\Purchasing\PurchaseReturnValidationException;
+use App\Services\Purchasing\StagedReturnOrigin;
 use App\Services\Sales\DocumentSequenceService;
 use App\Services\Sales\SalesActorGuard;
 use Brick\Math\BigDecimal;
@@ -39,6 +43,13 @@ use InvalidArgumentException;
 final class PostPurchaseReturnAction
 {
     private function __clone() {}
+
+    private ?GoodsReceiptScope $activeGoodsReceiptScope = null;
+
+    public function ownsGoodsReceiptScope(GoodsReceiptScope $scope): bool
+    {
+        return $this->activeGoodsReceiptScope === $scope;
+    }
 
     private ?PurchaseReturnPostingScope $activePostingScope = null;
 
@@ -133,6 +144,8 @@ final class PostPurchaseReturnAction
             // Pure read-only verification of complete persisted draft economics, provenance and limits
             app(PurchaseReturnAmounts::class)->validateDraftIntegrity($lockedReturn, $purchase);
 
+            $origin = StagedReturnOrigin::resolve($purchase, $lockedReturn, $warehouse);
+
             // Refresh mutable party/company snapshots inside the outer transaction before effects
             $identity = app(PurchaseIdentitySnapshot::class);
             $lockedReturn->vendor_snapshot = $identity->vendor($vendor);
@@ -147,7 +160,11 @@ final class PostPurchaseReturnAction
                     $this,
                     $lockedReturn,
                     $actor,
-                    function (PurchaseReturnIssueCapability $capability) use ($company, $lockedReturn, $actor, $builder, $scope): PurchaseReturn {
+                    function (PurchaseReturnIssueCapability $capability) use ($company, $lockedReturn, $actor, $builder, $scope, $origin, $purchase, $warehouse): PurchaseReturn {
+                        if ($origin !== null) {
+                            $this->transferToTransit($origin, $purchase, $lockedReturn, $warehouse, $actor);
+                        }
+
                         $number = app(DocumentSequenceService::class)->generateNextNumber(
                             (int) $company->id,
                             DocumentSequence::TYPE_PURCHASE_RETURN,
@@ -267,5 +284,31 @@ final class PostPurchaseReturnAction
                 $this->activePostingScope = null;
             }
         }, attempts: 3);
+    }
+
+    private function transferToTransit(StagedReturnOrigin $origin, Purchase $purchase, PurchaseReturn $return, Warehouse $transit, User $actor): void
+    {
+        $scope = app(GoodsReceiptScope::class);
+        $this->activeGoodsReceiptScope = $scope;
+        try {
+            $scope->withinReturnTransfer(
+                $this, $purchase, $origin->warehouse, $transit, $actor,
+                static fn (GoodsReceiptCapability $cap) => app(InventoryMovementService::class)->transfer(new StockTransferCommand(
+                    companyId: (int) $purchase->company_id,
+                    sourceWarehouseId: (int) $origin->warehouse->id,
+                    destinationWarehouseId: (int) $transit->id,
+                    movementDate: $return->return_date->format('Y-m-d'),
+                    lines: $origin->lines,
+                    idempotencyKey: 'purchase_return_'.$return->id.'_to_transit',
+                    createdBy: (int) $actor->id,
+                    sourceType: 'goods_receipt',
+                    sourceId: (int) $return->origin_goods_receipt_note_id,
+                    reason: 'Physical stock return transfer to transit',
+                    capability: $cap,
+                ))
+            );
+        } finally {
+            $this->activeGoodsReceiptScope = null;
+        }
     }
 }

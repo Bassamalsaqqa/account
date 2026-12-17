@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Purchasing;
 
+use App\Models\GoodsReceiptNote;
 use App\Models\PurchaseReturn;
 use App\Models\PurchaseReturnAllocation;
 use App\Models\PurchaseReturnLine;
@@ -44,6 +45,15 @@ final class PurchaseReturnReadModel
         }
 
         $data['warehouse_name'] = $return->warehouse->displayName();
+        if ($return->origin_goods_receipt_note_id !== null) {
+            $receipt = GoodsReceiptNote::where('company_id', $return->company_id)
+                ->where('purchase_id', $return->purchase_id)
+                ->where('warehouse_id', $return->origin_warehouse_id)
+                ->where('status', GoodsReceiptNote::STATUS_POSTED)
+                ->with('warehouse')->findOrFail($return->origin_goods_receipt_note_id);
+            $data['origin_receipt'] = $receipt->grn_number;
+            $data['origin_warehouse'] = $receipt->warehouse->displayName();
+        }
         $data['purchase_number'] = $return->purchase->purchase_number ?? '';
         $data['purchase_public_id'] = $return->purchase->public_id;
         $data['purchase_date'] = $return->purchase->purchase_date->format('Y-m-d');

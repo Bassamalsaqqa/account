@@ -22,6 +22,7 @@ use App\Services\Purchasing\PurchaseDocumentRules;
 use App\Services\Purchasing\PurchaseIdentitySnapshot;
 use App\Services\Purchasing\PurchasePostingCommandBuilder;
 use App\Services\Purchasing\PurchaseReturnAmounts;
+use App\Services\Purchasing\StagedReturnAvailability;
 use App\Services\Sales\SalesActorGuard;
 use App\Support\Tenancy\CompanyContext;
 use Brick\Math\BigDecimal;
@@ -33,6 +34,7 @@ final class UpdatePurchaseReturnDraftAction
 {
     /**
      * @param  array{
+     *     return_source?: string,
      *     return_date?: ?string,
      *     reason?: ?string,
      *     notes?: ?string,
@@ -241,6 +243,10 @@ final class UpdatePurchaseReturnDraftAction
                 }
 
                 app(PurchaseReturnAmounts::class)->refresh($lockedReturn);
+            }
+
+            if (array_key_exists('return_source', $data)) {
+                app(StagedReturnAvailability::class)->bindDraft($purchase, $lockedReturn, $data['return_source']);
             }
 
             app(AuditService::class)->log(
