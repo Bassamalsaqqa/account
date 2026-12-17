@@ -16,6 +16,7 @@ use App\Models\ProductUnit;
 use App\Models\Purchase;
 use App\Models\User;
 use App\Models\Vendor;
+use App\Models\VendorPayment;
 use App\Services\Purchasing\StagedPurchaseFreezeCapability;
 use App\Support\Mobile\NativeAdmissionGuard;
 use App\Support\Tenancy\CompanyContext;
@@ -107,6 +108,12 @@ final class RecordStagedPurchaseBillAction
                 'paid_now' => $paidNow,
                 'lines' => $linesInput,
             ];
+            $settles = $paidNow !== null && BigDecimal::of($paidNow)->isPositive();
+            $legacyPayload = $normalizedPayload;
+            if ($settles) {
+                // Null means automatic selection. A retry must not depend on today's default.
+                $normalizedPayload['cash_account_id'] = $explicitAccountId;
+            }
             $requestHash = hash('sha256', json_encode($normalizedPayload, JSON_THROW_ON_ERROR));
 
             /** @var Purchase|null $existing */
@@ -121,7 +128,12 @@ final class RecordStagedPurchaseBillAction
                     throw new AuthorizationException('Idempotency key replay across different actors is forbidden.');
                 }
 
-                if (hash_equals((string) $existing->request_hash, $requestHash)) {
+                $matches = hash_equals((string) $existing->request_hash, $requestHash);
+                if (! $matches && $settles && hash_equals((string) $existing->request_hash, hash('sha256', json_encode($legacyPayload, JSON_THROW_ON_ERROR)))) {
+                    $matches = $this->matchesOriginalSettlement($existing, $explicitAccountId, (string) $paidNow);
+                }
+
+                if ($matches) {
                     return [
                         'is_replay' => true,
                         'snapshot' => $existing->response_snapshot ?? [
@@ -229,7 +241,7 @@ final class RecordStagedPurchaseBillAction
             $postedPurchase = $postPurchaseAction->execute($draft, $lockedActor);
 
             // 7. Atomic Settlement (No Lost Payment)
-            if ($paidNow !== null && BigDecimal::of((string) $paidNow)->isPositive()) {
+            if ($settles) {
                 /** @var MoneyAccount|null $lockedCashAccount */
                 $lockedCashAccount = null;
 
@@ -318,5 +330,28 @@ final class RecordStagedPurchaseBillAction
                 'snapshot' => $snapshot,
             ];
         });
+    }
+
+    private function matchesOriginalSettlement(Purchase $purchase, ?string $accountId, string $amount): bool
+    {
+        // Later applications of vendor credit cannot establish the original cash settlement.
+        return VendorPayment::where('company_id', $purchase->company_id)
+            ->where('vendor_id', $purchase->vendor_id)
+            ->where('created_by', $purchase->created_by)
+            ->where('idempotency_key', $purchase->idempotency_key.'-pay')
+            ->where('payment_method', 'cash')
+            ->where('currency_code', $purchase->currency_code)
+            ->where('amount', $amount)
+            ->whereHas('moneyAccount', fn ($account) => $account
+                ->where('company_id', $purchase->company_id)
+                ->where('account_type', MoneyAccount::TYPE_CASH)
+                ->when($accountId !== null, fn ($query) => $query->where('public_id', $accountId)))
+            ->whereHas('allocations', fn ($allocation) => $allocation
+                ->where('company_id', $purchase->company_id)
+                ->whereNull('application_event_id')
+                ->where('purchase_id', $purchase->id)
+                ->where('allocated_amount', $amount)
+                ->where('payment_currency_amount', $amount))
+            ->exists();
     }
 }

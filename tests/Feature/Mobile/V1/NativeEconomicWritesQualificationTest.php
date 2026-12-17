@@ -7,9 +7,11 @@ namespace Tests\Feature\Mobile\V1;
 use App\Actions\Company\CreateCompanyAction;
 use App\Actions\Expenses\ReverseExpenseAction;
 use App\Actions\Purchasing\RecordStagedPurchaseBillAction;
+use App\Actions\Sales\CreateMoneyAccountAction;
 use App\Actions\Sales\CreateSalesInvoiceDraftAction;
 use App\Actions\Sales\PostSalesInvoiceAction;
 use App\Domain\Accounting\Exceptions\ImmutableRecordException;
+use App\Domain\Inventory\Exceptions\IdempotencyConflictException;
 use App\Models\Company;
 use App\Models\CompanyCurrency;
 use App\Models\CompanyMobileSetting;
@@ -30,6 +32,7 @@ use App\Models\Purchase;
 use App\Models\Unit;
 use App\Models\User;
 use App\Models\Vendor;
+use App\Models\VendorPayment;
 use App\Models\Warehouse;
 use App\Services\Accounting\AccountingReconciliationService;
 use App\Services\Accounting\Phase7ReconciliationService;
@@ -45,8 +48,10 @@ use App\Support\Mobile\Receipt\NativeCommandReceiptManager;
 use App\Support\Tenancy\CompanyContext;
 use Brick\Math\BigDecimal;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Spatie\Permission\PermissionRegistrar;
 use Tests\TestCase;
 
@@ -428,6 +433,89 @@ final class NativeEconomicWritesQualificationTest extends TestCase
         $this->assertSame('-20.000000', $allocation->realized_fx_gain_loss_base);
         $this->assertSame('330.000000', $allocation->payment_currency_amount);
         $this->assertTrue($invoice->fresh()->calculateOutstanding()->isZero());
+    }
+
+    public static function purchaseAccounts(): array
+    {
+        return [['25', true], ['25', false], ['0', true], [null, false]];
+    }
+
+    #[DataProvider('purchaseAccounts')]
+    public function test_purchase_retry_preserves_the_original_cash_account_for_new_and_legacy_hashes(?string $paid, bool $automatic): void
+    {
+        $this->rebindContext();
+        $other = app(CreateMoneyAccountAction::class)->execute($this->company, $this->user, [
+            'account_type' => MoneyAccount::TYPE_CASH, 'currency_code' => 'ILS', 'name_ar' => 'الصندوق الثاني',
+        ]);
+        $lines = [['product_id' => $this->product->public_id, 'quantity' => '1', 'unit_cost_ils' => '100']];
+        $token = MobileAccessToken::where('token_hash', hash('sha256', $this->rawToken))->firstOrFail();
+        $save = fn (?string $account) => app(RecordStagedPurchaseBillAction::class)->execute(
+            $this->company, $this->user, $this->vendor->public_id, 'CASH-1', $lines, 'cash-retry',
+            $paid, $account, $token, $this->device
+        );
+        $account = $automatic ? null : $this->cashAccount->public_id;
+        $original = $save($account);
+        $this->assertFalse($original['is_replay']);
+        $purchase = Purchase::where('company_id', $this->company->id)->sole();
+        $legacy = hash('sha256', json_encode([
+            'actor_id' => (int) $this->user->id,
+            'device_id' => (string) $this->device->device_id,
+            'supplier_id' => $this->vendor->public_id,
+            'bill_number' => 'CASH-1',
+            'paid_now' => $paid,
+            'lines' => $lines,
+        ], JSON_THROW_ON_ERROR));
+        CompanyMobileSetting::where('company_id', $this->company->id)->update(['approved_cash_account_id' => $other->id]);
+        if ($paid === null || $paid === '0') {
+            $this->assertSame($legacy, $purchase->request_hash);
+            $this->assertTrue($save($other->public_id)['is_replay']);
+            $this->assertFalse(VendorPayment::where('company_id', $this->company->id)->exists());
+
+            return;
+        }
+        $this->assertNotSame($legacy, $purchase->request_hash);
+        try {
+            $save($automatic ? $this->cashAccount->public_id : null);
+            $this->fail('Switching between automatic and explicit selection must conflict.');
+        } catch (IdempotencyConflictException) {
+            $this->assertSame($original['snapshot'], $save($account)['snapshot']);
+        }
+
+        foreach ([$purchase->request_hash, $legacy] as $hash) {
+            if ($hash === $legacy) {
+                // Simulate a pre-upgrade record in the isolated test database.
+                Purchase::whereKey($purchase->id)->toBase()->update(['request_hash' => $legacy]);
+            }
+            $retry = $save($account);
+            $this->assertTrue($retry['is_replay']);
+            $this->assertEquals($original['snapshot'], $retry['snapshot']);
+            try {
+                $save($other->public_id);
+                $this->fail('A different cash account must conflict.');
+            } catch (IdempotencyConflictException) {
+                $this->assertSame($hash, $purchase->refresh()->request_hash);
+            }
+            $this->assertSame(1, Purchase::where('company_id', $this->company->id)->count());
+            $payment = VendorPayment::where('company_id', $this->company->id)->sole();
+            $this->assertSame('cash-retry-pay', $payment->idempotency_key);
+            $this->assertSame($this->cashAccount->id, $payment->money_account_id);
+            $this->assertSame($purchase->id, $payment->allocations()->sole()->purchase_id);
+        }
+
+        // Model incomplete historical evidence only inside this rolled-back fixture.
+        if ($automatic) {
+            $payment->allocations()->toBase()->delete();
+        } else {
+            $event = DB::table('vendor_payment_application_events')->insertGetId([
+                'public_id' => (string) Str::ulid(), 'company_id' => $this->company->id,
+                'vendor_payment_id' => $payment->id, 'application_date' => today(),
+                'idempotency_key' => 'later', 'request_hash' => hash('sha256', 'later'),
+                'applied_by' => $this->user->id,
+            ]);
+            $payment->allocations()->toBase()->update(['application_event_id' => $event]);
+        }
+        $this->expectException(IdempotencyConflictException::class);
+        $save($account);
     }
 
     public function test_purchase_http_reads_actual_partial_payment_and_exact_currency(): void
