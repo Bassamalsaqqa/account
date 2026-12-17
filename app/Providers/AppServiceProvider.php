@@ -31,12 +31,14 @@ use App\Support\Mobile\Receipt\NativeOnlineCashFinancialExecutionAdapter;
 use App\Support\Tenancy\CompanyContext;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Events\TransactionCommitting;
+use Illuminate\Routing\Events\RouteMatched;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Livewire\Livewire;
+use Livewire\Mechanisms\FrontendAssets\FrontendAssets;
 use Spatie\Permission\Models\Role;
 
 class AppServiceProvider extends ServiceProvider
@@ -76,6 +78,13 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Livewire registers both source map routes even in production.
+        Event::listen(RouteMatched::class, static function (RouteMatched $event): void {
+            if (in_array($event->route->getActionName(), [FrontendAssets::class.'@maps', FrontendAssets::class.'@cspMaps'], true)) {
+                abort_if(app()->environment('production'), 404);
+            }
+        });
+
         Event::listen(TransactionCommitting::class,
             static fn ($event) => app(TenantWriteAccess::class)->committing($event));
         RateLimiter::for('platform', static fn ($request) => Limit::perMinute(30)->by('platform:'.$request->user()->id));

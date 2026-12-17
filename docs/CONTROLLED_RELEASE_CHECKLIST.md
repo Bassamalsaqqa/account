@@ -28,6 +28,7 @@ Defaults skip migrations and bootstraps; pass `--run-migrations`, `--run-purchas
 - Run all six read-only domain reconciliations across every company (`0 failed`, inspect findings):
   - `php artisan reconciliation:run --force` (or individual CLIs: `accounting:reconcile`, `inventory:reconcile`, `sales:reconcile`, `payables:reconcile`, `money:reconcile`, `phase7:reconcile`).
 - Verify authenticated AR/EN dashboard, Settings, reports, Sales/Purchasing creation, API/feature flags, and fresh logs via authorized bypass (no live financial writes or billable AI calls).
+- After warming caches, verify the effective environment is `production` and debug is off. With an authorized maintenance bypass, read the rendered Livewire script URL and runtime update URL (`data-update-uri`). Require GET and HEAD to return 200 for the script and 404 for both sibling files `livewire.min.js.map` and `livewire.csp.min.js.map`. POST a harmless component refresh to the update URL with the session, CSRF token and snapshot. Require 200 with a valid component snapshot and refreshed HTML.
 - Verify live HTTPS delivery of Vite manifest CSS/JS and `/manifest.webmanifest` (`Content-Type: application/manifest+json`, served from public root, not `/build/`).
 - **Additive schema rollback safety:** Retain forward purchase/sales-discount columns and data during code rollback. Null invoice/quotation precision snapshots preserve pre-feature currency rules (`3` decimals JOD/KWD/BHD/OMR, `2` others); never deploy qualification intermediates `c9c1ad7` or `74cd44ed`.
 
@@ -38,5 +39,7 @@ Hold maintenance and roll back on any failure or unexplained fingerprint mismatc
 ```bash
 /opt/alt/php84/usr/bin/php artisan up
 ```
+
+After reopening, repeat GET and HEAD publicly without bypass or cache-busting queries on both canonical map URLs. Require 404 for each. Previously cached 200 responses may persist until expiry. If applicable, obtain authorization to invalidate intermediary copies and retest the same URLs.
 
 Then confirm public login, authorized AR/EN sessions, HTTPS assets, logs, and the approved effective feature flags. Preserve existing AI and mobile V1 settings; keep subscription enforcement and mobile V2/offline sales OFF unless separately authorized. See [Hostinger Deployment Guide](HOSTINGER_DEPLOYMENT_GUIDE.md), [Backup & Restore Runbook](PHASE_10_BACKUP_RESTORE_RUNBOOK.md), [Setup & Operations Guide](SETUP_AND_OPERATIONS_GUIDE.md), and [ADR-0005](adr/0005-purchasing-vendors-and-ap.md).
