@@ -5,7 +5,7 @@
         $isSameCurrency = $paymentCurrency === $currency_code;
     @endphp
 
-    <x-inline-panel tag="fieldset" aria-describedby="settlement-help" :legend="__('purchase_settlement.title')">
+    <x-inline-panel tag="fieldset" padding="p-4 max-[400px]:px-1 sm:p-5" aria-describedby="settlement-help" :legend="__('purchase_settlement.title')">
         <p id="settlement-help" class="text-sm text-text-secondary">{{ __('purchase_settlement.help') }}</p>
 
         <div class="space-y-2">
@@ -39,7 +39,7 @@
                     <select id="purchase-settlement-payment_method"
                             wire:model.live="settlement.payment_method"
                             @error('settlement.payment_method') aria-invalid="true" aria-describedby="purchase-settlement-payment_method-error" @enderror
-                            class="min-h-11 lg:min-h-9.5 w-full rounded-control border border-border-control bg-canvas px-3 text-base lg:text-sm focus:ring-2 focus:ring-primary"
+                            class="min-h-11 lg:min-h-9.5 w-full rounded-control border border-border-control bg-canvas px-3 max-[400px]:px-1 text-base lg:text-sm focus:ring-2 focus:ring-primary"
                             :disabled="documentBusy || saving">
                         <option value="cash">{{ __('purchase_settlement.cash') }}</option>
                         <option value="bank_transfer">{{ __('purchase_settlement.bank_transfer') }}</option>
@@ -57,7 +57,7 @@
                     <select id="purchase-settlement-money_account_id"
                             wire:model.live="settlement.money_account_id"
                             @error('settlement.money_account_id') aria-invalid="true" aria-describedby="purchase-settlement-money_account_id-error" @enderror
-                            class="min-h-11 lg:min-h-9.5 w-full rounded-control border border-border-control bg-canvas px-3 text-base lg:text-sm focus:ring-2 focus:ring-primary"
+                            class="min-h-11 lg:min-h-9.5 w-full rounded-control border border-border-control bg-canvas px-3 max-[400px]:px-1 text-base lg:text-sm focus:ring-2 focus:ring-primary"
                             :disabled="documentBusy || saving">
                         <option value="">{{ __('purchase_settlement.choose') }}</option>
                         @foreach ($settlementAccounts as $account)
@@ -77,7 +77,7 @@
                            type="date"
                            wire:model="settlement.payment_date"
                            @error('settlement.payment_date') aria-invalid="true" aria-describedby="purchase-settlement-payment_date-error" @enderror
-                           class="min-h-11 lg:min-h-9.5 w-full rounded-control border border-border-control bg-canvas px-3 text-base lg:text-sm focus:ring-2 focus:ring-primary"
+                           class="min-h-11 lg:min-h-9.5 w-full rounded-control border border-border-control bg-canvas px-3 max-[400px]:px-1 text-base lg:text-sm focus:ring-2 focus:ring-primary"
                            :disabled="documentBusy || saving" />
                     @error('settlement.payment_date') <p id="purchase-settlement-payment_date-error" class="mt-1 text-sm text-danger">{{ $message }}</p> @enderror
                 </div>
@@ -194,7 +194,7 @@
                                type="date"
                                wire:model="settlement.due_date"
                                @error('settlement.due_date') aria-invalid="true" aria-describedby="purchase-settlement-due_date-error" @enderror
-                               class="min-h-11 lg:min-h-9.5 w-full rounded-control border border-border-control bg-canvas px-3 text-base lg:text-sm focus:ring-2 focus:ring-primary"
+                               class="min-h-11 lg:min-h-9.5 w-full rounded-control border border-border-control bg-canvas px-3 max-[400px]:px-1 text-base lg:text-sm focus:ring-2 focus:ring-primary"
                                :disabled="documentBusy || saving" />
                         @error('settlement.due_date') <p id="purchase-settlement-due_date-error" class="mt-1 text-sm text-danger">{{ $message }}</p> @enderror
                     </div>
