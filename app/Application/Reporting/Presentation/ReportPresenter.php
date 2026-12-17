@@ -144,6 +144,9 @@ final class ReportPresenter
 
                 $metricKey = $isCurrencyKey ? $context : (string) $key;
                 $label = $metricKey !== '' ? __('reports.totals.'.$metricKey) : __('reports.summary');
+                if ($metricKey === 'count' && $isContextCurrency) {
+                    $label = __('reports.totals.currency_record_count', ['currency' => $context]);
+                }
                 if ($label === 'reports.totals.'.$metricKey) {
                     $label = __('reports.summary');
                 }
