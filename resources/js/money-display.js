@@ -12,3 +12,11 @@ export function displayMoney(value) {
 }
 
 if (typeof window !== 'undefined') window.accountingDisplayMoney = displayMoney;
+
+// A confirmation must show every significant digit of the submitted amount.
+export function exactMoney(value) {
+    const text = String(value ?? '').trim();
+    return /^-?\d+\.\d{2}\d*[1-9]\d*$/.test(text) ? text.replace(/0+$/, '') : displayMoney(text);
+}
+
+if (typeof window !== 'undefined') window.accountingExactMoney = exactMoney;

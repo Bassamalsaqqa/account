@@ -13,6 +13,8 @@ use App\Support\TablePageSize;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -64,17 +66,9 @@ final class PlatformSubscriptionController extends Controller
         $companyEnforcement = (bool) ($subscription->enforcement_enabled ?? false);
         $effectiveEnforcement = $globalEnforcement && $companyEnforcement;
 
-        $charges = DB::table('platform_subscription_charges')
-            ->where('company_id', $company->id)
-            ->orderByDesc('id')
-            ->paginate(TablePageSize::fromRequest());
-
-        $payments = DB::table('platform_subscription_payments')
-            ->where('company_id', $company->id)
-            ->whereIn('charge_id', $charges->pluck('id'))
-            ->orderByDesc('id')
-            ->paginate(TablePageSize::fromRequest(), ['*'], 'receipts_page')->withQueryString();
-        $paymentsByCharge = $payments->getCollection()->groupBy('charge_id');
+        $charges = $this->billingPage($request, 'platform_subscription_charges', $company->id, 'page');
+        $payments = $this->billingPage($request, 'platform_subscription_payments', $company->id, 'receipts_page');
+        $payments->withQueryString();
         $paidByCharge = DB::table('platform_subscription_payments')
             ->where('company_id', $company->id)->whereIn('charge_id', $charges->pluck('id'))
             ->selectRaw('charge_id, SUM(amount) AS paid')->groupBy('charge_id')->pluck('paid', 'charge_id');
@@ -101,11 +95,27 @@ final class PlatformSubscriptionController extends Controller
             'effectiveEnforcement',
             'charges',
             'payments',
-            'paymentsByCharge',
             'outstandingCharges',
             'requestKey',
             'reminderDays'
         ));
+    }
+
+    /** @return LengthAwarePaginator<int, \stdClass> */
+    private function billingPage(Request $request, string $table, int $companyId, string $pageName): LengthAwarePaginator
+    {
+        $query = DB::table($table)->where('company_id', $companyId);
+        $total = $query->count();
+        $size = TablePageSize::fromRequest();
+        $requested = Paginator::resolveCurrentPage($pageName);
+        $page = min($requested, max(1, intdiv($total + $size - 1, $size)));
+
+        // Keep links on the other list from carrying a stale page forward.
+        if ($requested !== $page) {
+            $request->query->set($pageName, $page);
+        }
+
+        return $query->orderByDesc('id')->paginate($size, ['*'], $pageName, $page, $total);
     }
 
     public function update(Request $request, string $publicId, string $operation, ManageSubscription $manageSubscription): RedirectResponse

@@ -11,6 +11,12 @@
 
 @section('content')
 @php
+    use App\Domain\Sales\Formatters\SalesMoneyFormatter;
+
+    $exactMoney = static function (string $value): string {
+        $decimal = \Brick\Math\BigDecimal::of($value)->strippedOfTrailingZeros();
+        return SalesMoneyFormatter::format($decimal, scale: max(2, $decimal->getScale()));
+    };
     $submittedOperation = old('form_company_public_id') === $company->public_id ? old('form_operation') : null;
     $oldFor = static function (string $operation, string $key, mixed $fallback = null) use ($submittedOperation): mixed {
         $value = $submittedOperation === $operation ? old($key, $fallback) : $fallback;
@@ -118,7 +124,7 @@
                 <div class="min-w-0">
                     <dt class="text-xs font-bold text-text-muted uppercase tracking-wider mb-1">{{ __('subscriptions.fee') }}</dt>
                     <dd class="font-mono font-bold text-text-primary text-base" dir="ltr">
-                        {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($subscription->fee) }} <span class="text-xs font-normal text-text-muted">{{ $subscription->currency }}</span>
+                        {{ $exactMoney($subscription->fee) }} <span class="text-xs font-normal text-text-muted">{{ $subscription->currency }}</span>
                     </dd>
                 </div>
                 <div class="min-w-0">
@@ -216,7 +222,7 @@
                                    name="fee"
                                    type="text"
                                    dir="ltr"
-                                   value="{{ $oldFor('configure', 'fee', $subscription->fee ?? '') }}"
+                                   value="{{ $oldFor('configure', 'fee', SalesMoneyFormatter::formatMoneyInput($subscription->fee ?? null)) }}"
                                    pattern="^\d{1,14}(\.\d{1,6})?$"
                                    class="min-h-11 w-full rounded-control border border-border-strong bg-surface px-3.5 text-sm font-mono text-text-primary focus:border-primary focus:ring-primary/20"
                                    required>
@@ -401,7 +407,7 @@
                         <p class="font-bold text-sm text-text-primary">{{ __('subscriptions.review_title') }}</p>
                         <div class="grid grid-cols-2 gap-2 text-xs">
                             <div><span class="text-text-muted">{{ __('subscriptions.plan') }}:</span> <strong x-text="summary.plan"></strong></div>
-                            <div><span class="text-text-muted">{{ __('subscriptions.fee') }}:</span> <strong dir="ltr" x-text="window.accountingDisplayMoney(summary.fee) + ' ' + summary.currency"></strong></div>
+                            <div><span class="text-text-muted">{{ __('subscriptions.fee') }}:</span> <strong dir="ltr" x-text="window.accountingExactMoney(summary.fee) + ' ' + summary.currency"></strong></div>
                             <div><span class="text-text-muted">{{ __('subscriptions.grace_days') }}:</span> <strong x-text="summary.grace_days"></strong></div>
                             <div><span class="text-text-muted">{{ __('subscriptions.reminder_days') }}:</span> <strong dir="ltr" x-text="summary.reminder_days"></strong></div>
                             <div><span class="text-text-muted">{{ __('subscriptions.starts_on') }}:</span> <strong dir="ltr" x-text="summary.starts_on"></strong></div>
@@ -516,7 +522,7 @@
                                 {{ app()->getLocale() === 'ar'
                                     ? ' سيُنشأ رسم جديد غير قابل للتعديل بمبلغ '
                                     : ' A new immutable charge will be created for ' }}
-                                <strong dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($subscription->fee) }} {{ $subscription->currency }}</strong>.
+                                <strong dir="ltr">{{ $exactMoney($subscription->fee) }} {{ $subscription->currency }}</strong>.
                             </p>
                         </div>
 
@@ -552,18 +558,17 @@
                 charges: {
                     @foreach($charges as $c)
                         '{{ $c->id }}': {
-                            amount: '{{ $c->amount }}',
                             currency: '{{ $c->currency }}',
-                            outstanding: '{{ $c->outstanding }}',
+                            outstanding: '{{ SalesMoneyFormatter::formatMoneyInput($c->outstanding) }}',
                             starts_on: '{{ $c->starts_on }}',
                             ends_before: '{{ $c->ends_before }}'
                         },
                     @endforeach
                 },
-                amount: @js($oldFor('payment', 'amount', $outstandingCharges[0]->outstanding ?? '')),
+                amount: @js($oldFor('payment', 'amount', SalesMoneyFormatter::formatMoneyInput($outstandingCharges[0]->outstanding ?? null))),
                 currency: @js($oldFor('payment', 'currency', $outstandingCharges[0]->currency ?? $subscription->currency)),
-                updateCharge() {
-                    const c = this.charges[this.selectedChargeId];
+                updateCharge(id) {
+                    const c = this.charges[id];
                     if (c) {
                         this.currency = c.currency;
                         this.amount = c.outstanding;
@@ -608,12 +613,12 @@
                                    @if($errors->has('charge_id') && $submittedOperation === 'payment') aria-invalid="true" aria-describedby="pay_charge_id-error" @endif
                                         name="charge_id"
                                         x-model="selectedChargeId"
-                                        @change="updateCharge()"
+                                        @change="updateCharge($event.target.value)"
                                         class="min-h-11 w-full rounded-control border border-border-strong bg-surface px-3.5 text-sm text-text-primary focus:border-primary focus:ring-primary/20"
                                         required>
                                     @foreach($outstandingCharges as $oc)
                                         <option value="{{ $oc->id }}">
-                                            #{{ $oc->id }} ({{ $oc->starts_on }} → {{ $oc->ends_before }}) — {{ __('subscriptions.outstanding_amount') }}: {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($oc->outstanding) }} {{ $oc->currency }}
+                                            #{{ $oc->id }} ({{ $oc->starts_on }} → {{ $oc->ends_before }}) — {{ __('subscriptions.outstanding_amount') }}: {{ $exactMoney($oc->outstanding) }} {{ $oc->currency }}
                                         </option>
                                     @endforeach
                                 </select>
@@ -706,7 +711,7 @@
                                 {{ app()->getLocale() === 'ar'
                                     ? 'تسجيل دفعة مستلمة بمبلغ '
                                     : 'Recording a received payment of ' }}
-                                <strong dir="ltr" x-text="window.accountingDisplayMoney(amount) + ' ' + currency"></strong>
+                                <strong dir="ltr" x-text="window.accountingExactMoney(amount) + ' ' + currency"></strong>
                                 {{ app()->getLocale() === 'ar'
                                     ? ' للرسم رقم '
                                     : ' for Charge #' }}
@@ -739,7 +744,7 @@
     @endif
 
     <!-- Immutable Charges & Receipts History -->
-    <div class="space-y-4">
+    <div id="charges" class="space-y-4">
         <div>
             <h2 class="text-base sm:text-lg font-bold text-text-primary">{{ __('subscriptions.charges_heading') }}</h2>
             <p class="text-xs sm:text-sm text-text-muted mt-0.5">{{ __('subscriptions.charges_desc') }}</p>
@@ -792,13 +797,13 @@
                                         {{ $charge->starts_on }} → {{ $charge->ends_before }}
                                     </td>
                                     <td class="px-4 py-3.5 font-mono font-bold text-text-primary" dir="ltr">
-                                        {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($charge->amount) }} <span class="text-xs text-text-muted">{{ $charge->currency }}</span>
+                                        {{ $exactMoney($charge->amount) }} <span class="text-xs text-text-muted">{{ $charge->currency }}</span>
                                     </td>
                                     <td class="px-4 py-3.5 font-mono text-success font-semibold" dir="ltr">
-                                        {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($charge->paid) }} <span class="text-xs text-text-muted">{{ $charge->currency }}</span>
+                                        {{ $exactMoney($charge->paid) }} <span class="text-xs text-text-muted">{{ $charge->currency }}</span>
                                     </td>
                                     <td class="px-4 py-3.5 font-mono font-bold {{ $charge->is_settled ? 'text-text-muted' : 'text-danger' }}" dir="ltr">
-                                        {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($charge->outstanding) }} <span class="text-xs text-text-muted">{{ $charge->currency }}</span>
+                                        {{ $exactMoney($charge->outstanding) }} <span class="text-xs text-text-muted">{{ $charge->currency }}</span>
                                     </td>
                                     <td class="px-4 py-3.5">
                                         <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold {{ $charge->is_settled ? 'bg-success-bg text-success' : 'bg-danger-bg text-danger' }}">
@@ -807,53 +812,40 @@
                                     </td>
                                 </tr>
 
-                                @php $chargePayments = $paymentsByCharge->get($charge->id, collect()); @endphp
-                                @if($chargePayments->isNotEmpty())
-                                    <tr class="bg-surface-soft/40">
-                                        <td colspan="7" class="px-6 py-3">
-                                            <div class="space-y-1.5">
-                                                <span class="text-xs font-bold text-text-muted uppercase tracking-wider block">
-                                                    {{ __('subscriptions.payments_heading') }} (#{{ $charge->id }})
-                                                </span>
-                                                <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                                                    @foreach($chargePayments as $payment)
-                                                        <div class="bg-surface border border-border/80 rounded-control p-2.5 text-xs shadow-2xs">
-                                                            <div class="flex items-center justify-between gap-2">
-                                                                <span class="font-mono font-bold text-text-primary" dir="ltr">
-                                                                    {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($payment->amount) }} {{ $payment->currency }}
-                                                                </span>
-                                                                <span class="font-mono text-text-muted text-xs" dir="ltr">
-                                                                    {{ $payment->received_on }}
-                                                                </span>
-                                                            </div>
-                                                            @if($payment->reference)
-                                                                <p class="text-xs text-text-secondary mt-1 truncate" dir="auto">
-                                                                    <span class="text-text-muted">{{ __('subscriptions.reference') }}:</span> {{ $payment->reference }}
-                                                                </p>
-                                                            @endif
-                                                            @if($payment->notes)
-                                                                <p class="text-xs text-text-muted mt-0.5 truncate" dir="auto">
-                                                                    {{ $payment->notes }}
-                                                                </p>
-                                                            @endif
-                                                        </div>
-                                                    @endforeach
-                                                </div>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                @endif
                             @endforeach
                         </tbody>
                     </table>
                 </div>
 
                 <div class="p-4 border-t border-border">
-                    <x-table-pagination :paginator="$charges" :livewire="false" />
-                    <x-table-pagination :paginator="$payments" :livewire="false" />
+                    <x-table-pagination :paginator="$charges->fragment('charges')" :livewire="false" />
                 </div>
             @endif
         </div>
     </div>
+
+    @if($payments->total())
+        <section id="receipts" aria-labelledby="receipts-heading" class="space-y-4">
+            <h2 id="receipts-heading" class="text-base sm:text-lg font-bold text-text-primary">{{ __('subscriptions.payments_heading') }}</h2>
+            <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                @foreach($payments as $payment)
+                    <div class="min-w-0 bg-surface border border-border rounded-control p-3 text-sm">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <strong class="font-mono" dir="ltr">{{ $exactMoney($payment->amount) }} {{ $payment->currency }}</strong>
+                            <span class="font-mono text-text-muted" dir="ltr">{{ $payment->received_on }}</span>
+                        </div>
+                        <p>{{ __('subscriptions.charge_id') }} <bdi dir="ltr">{{ $payment->charge_id }}</bdi></p>
+                        @if($payment->reference)
+                            <p class="text-text-secondary break-words">{{ __('subscriptions.reference') }}: <bdi>{{ $payment->reference }}</bdi></p>
+                        @endif
+                        @if($payment->notes)
+                            <p class="text-text-muted break-words" dir="auto">{{ $payment->notes }}</p>
+                        @endif
+                    </div>
+                @endforeach
+            </div>
+            {{ $payments->fragment('receipts')->links('platform.pagination', ['label' => __('subscriptions.payments_heading')]) }}
+        </section>
+    @endif
 </div>
 @endsection
