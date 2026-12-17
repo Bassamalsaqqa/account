@@ -1323,6 +1323,10 @@ final class ReportRegistry
                     'key' => 'reason',
                     'type' => 'text',
                 ],
+                8 => [
+                    'key' => 'event_type',
+                    'type' => 'text',
+                ],
             ],
             'permissions' => [
                 0 => 'reports.purchases.view',

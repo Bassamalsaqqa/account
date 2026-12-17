@@ -51,6 +51,9 @@ final class ReportPresenter
     public function value(array $row, string $key): ?string
     {
         $value = $row[$key] ?? null;
+        if ($key === 'event_type' && isset($row['return_id']) && in_array($value, ['purchase_return', 'inverse_purchase_return'], true)) {
+            return __('reports.purchase_return_events.'.$value);
+        }
         if ($value === null && in_array($key, ['name', 'product_name', 'customer_name', 'vendor_name', 'category_name', 'unit_name'], true)) {
             $preferred = app()->getLocale() === 'ar' ? 'ar' : 'en';
             $fallback = $preferred === 'ar' ? 'en' : 'ar';

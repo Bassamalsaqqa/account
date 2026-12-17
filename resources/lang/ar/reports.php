@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'purchase_return_events' => [
+        'purchase_return' => 'مرتجع مشتريات',
+        'inverse_purchase_return' => 'إلغاء مرتجع مشتريات',
+    ],
     'date_range_error' => 'اختر تاريخ البداية والنهاية، على أن تكون النهاية بعد البداية أو في نفس اليوم.',
     'loading' => 'جارٍ التحميل…',
     'search' => 'ابحث عن خيار',

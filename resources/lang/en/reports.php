@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'purchase_return_events' => [
+        'purchase_return' => 'Purchase return',
+        'inverse_purchase_return' => 'Purchase return voided',
+    ],
     'date_range_error' => 'Choose a start and end date, with the end on or after the start.',
     'loading' => 'Loading…',
     'search' => 'Find a filter option',

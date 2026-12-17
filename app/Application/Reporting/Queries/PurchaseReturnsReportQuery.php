@@ -8,6 +8,7 @@ use App\Application\Reporting\DTO\ReportFilters;
 use App\Application\Reporting\DTO\ReportResult;
 use App\Application\Reporting\Security\ReportingGuard;
 use App\Application\Reporting\Security\ReportPermissionCatalog;
+use App\Application\Reporting\Support\TradeEventActivity;
 use App\Application\Reporting\Support\TradeFilterValidator;
 use App\Application\Reporting\Support\TradeProvenance;
 use App\Application\Reporting\Support\TradeResultPresenter;
@@ -53,32 +54,17 @@ final class PurchaseReturnsReportQuery
             self::SUPPORTED_FILTERS
         );
 
-        $startDate = $validatedFilters->period->startDate;
-        $endDate = $validatedFilters->period->endDate;
-
-        $query = DB::table('purchase_returns as pr')
+        $query = TradeEventActivity::purchaseDocumentActivityQuery($company, $validatedFilters)
+            ->join('purchase_returns as pr', 'pr.id', '=', 'events.document_id')
             ->join('purchases as p', 'p.id', '=', 'pr.purchase_id')
-            ->join('vendors as v', 'v.id', '=', 'pr.vendor_id')
             ->where('pr.company_id', $company->id)
-            ->where('pr.status', 'posted')
-            ->whereBetween('pr.return_date', [$startDate, $endDate]);
-
-        if ($validatedFilters->vendorId !== null) {
-            $query->where('pr.vendor_id', $validatedFilters->vendorId);
-        }
-
-        if ($validatedFilters->warehouseId !== null) {
-            $query->where('pr.warehouse_id', $validatedFilters->warehouseId);
-        }
-
-        if ($validatedFilters->currencyCode !== null) {
-            $query->where('pr.currency_code', $validatedFilters->currencyCode);
-        }
+            ->where('p.company_id', $company->id)
+            ->whereIn('events.event_type', ['purchase_return', 'inverse_purchase_return']);
 
         $totalsRow = (clone $query)
             ->selectRaw('
                 COUNT(*) as return_count,
-                COALESCE(SUM(pr.grand_total_base), 0) as total_returns_base
+                COALESCE(SUM(events.returns_base), 0) as total_returns_base
             ')->first();
 
         $returnCount = (int) ($totalsRow->return_count ?? 0);
@@ -86,11 +72,11 @@ final class PurchaseReturnsReportQuery
 
         $currencyRows = (clone $query)
             ->selectRaw('
-                pr.currency_code,
-                COALESCE(SUM(pr.grand_total_currency), 0) as total_currency,
+                events.currency_code,
+                COALESCE(SUM(events.returns_currency), 0) as total_currency,
                 COUNT(*) as count
             ')
-            ->groupBy('pr.currency_code')
+            ->groupBy('events.currency_code')
             ->get();
 
         $currencies = [];
@@ -110,20 +96,22 @@ final class PurchaseReturnsReportQuery
 
         $pagedRows = (clone $query)
             ->select([
-                'pr.id as return_id',
-                'pr.return_number',
+                'events.document_id as return_id',
+                'events.document_number as return_number',
                 'p.purchase_number',
-                'pr.vendor_id',
-                DB::raw("COALESCE(NULLIF(JSON_UNQUOTE(JSON_EXTRACT(pr.vendor_snapshot, '$.name_ar')), ''), JSON_UNQUOTE(JSON_EXTRACT(pr.vendor_snapshot, '$.name_en'))) as vendor_name_ar"),
-                DB::raw("COALESCE(NULLIF(JSON_UNQUOTE(JSON_EXTRACT(pr.vendor_snapshot, '$.name_en')), ''), JSON_UNQUOTE(JSON_EXTRACT(pr.vendor_snapshot, '$.name_ar'))) as vendor_name_en"),
-                'pr.return_date as business_date',
-                'pr.currency_code',
-                'pr.grand_total_currency',
-                'pr.grand_total_base',
-                'pr.reason',
+                'events.event_type',
+                'events.vendor_id',
+                'events.vendor_name_ar',
+                'events.vendor_name_en',
+                'events.business_date',
+                'events.currency_code',
+                'events.returns_currency as grand_total_currency',
+                'events.returns_base as grand_total_base',
+                DB::raw("CASE WHEN events.event_type = 'inverse_purchase_return' THEN pr.void_reason ELSE pr.reason END as reason"),
             ])
-            ->orderBy('pr.return_date', 'desc')
-            ->orderBy('pr.id', 'desc')
+            ->orderByDesc('events.business_date')
+            ->orderBy('events.event_type')
+            ->orderByDesc('events.document_id')
             ->forPage($validatedFilters->page, $validatedFilters->perPage)
             ->get();
 
@@ -133,6 +121,7 @@ final class PurchaseReturnsReportQuery
                 'return_id' => (int) $row->return_id,
                 'return_number' => (string) $row->return_number,
                 'purchase_number' => (string) $row->purchase_number,
+                'event_type' => (string) $row->event_type,
                 'vendor_id' => (int) $row->vendor_id,
                 'vendor_name_ar' => (string) $row->vendor_name_ar,
                 'vendor_name_en' => (string) ($row->vendor_name_en ?? ''),
