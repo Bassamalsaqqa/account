@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Support\Tenancy\CompanyContext;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\DB;
+use Livewire\Mechanisms\HandleRequests\HandleRequests;
 use Tests\Support\DisposableMariaDbSchema;
 
 require dirname(__DIR__, 3).'/vendor/autoload.php';
@@ -37,6 +38,14 @@ foreach (['ready', 'attempting', 'release'] as $barrier) {
 $app = require dirname(__DIR__, 3).'/bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();
 request()->headers->set('X-Livewire', 'true');
+// Recreate the parent Livewire::test mount route for persistent middleware checks.
+$mountPath = $payload['snapshot']['memo']['path'] ?? '';
+if (! is_string($mountPath) || ! preg_match('#^livewire-unit-test-endpoint/[a-zA-Z0-9]{20}$#D', $mountPath)) {
+    throw new RuntimeException('Unexpected Livewire test mount path.');
+}
+app('router')->get($mountPath, static fn () => abort(404));
+// Livewire emits redirect effects only on its registered update route.
+request()->setRouteResolver(static fn () => app(HandleRequests::class)->getUpdateRoute());
 DisposableMariaDbSchema::assertPrimarySchema(DB::connection()->getDatabaseName());
 $actor = User::findOrFail($payload['actor_id']);
 $company = Company::findOrFail($payload['company_id']);

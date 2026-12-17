@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Refinement;
 
 use App\Actions\Sales\CreateSalesInvoiceDraftAction;
+use App\Actions\Sales\PostSalesInvoiceAction;
 use App\Livewire\Pages\Expenses\ExpenseForm;
 use App\Livewire\Pages\Money\TransferForm;
 use App\Livewire\Pages\Payroll\EmployeeForm;
@@ -65,6 +66,9 @@ class FormDefaultsTest extends Phase5ETestCase
             'issue_date' => now()->toDateString(),
             'lines' => [['item_description' => 'Service', 'quantity' => '1', 'unit_price' => '10']],
         ]);
+        Livewire::test(SalesPaymentForm::class, ['invoice_id' => $invoice->id])
+            ->assertSet('sourceInvoiceId', null)->assertSet('currency_code', 'ILS');
+        $invoice = app(PostSalesInvoiceAction::class)->execute($invoice, $this->owner);
         Livewire::test(SalesPaymentForm::class, ['invoice_id' => $invoice->id])
             ->assertSet('currency_code', 'USD')->assertSet('money_account_id', $this->usdCashAccount->id)
             ->assertSet('exchange_rate', '')->assertSee('wire:model.blur="exchange_rate"', false);
