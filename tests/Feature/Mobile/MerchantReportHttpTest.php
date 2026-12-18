@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Mobile;
 
+use App\Actions\Accounting\PostOpeningBalancesAction;
 use App\Actions\Company\CreateCompanyAction;
 use App\Actions\Expenses\PostExpenseAction;
 use App\Actions\Money\PostMoneyTransferAction;
@@ -271,6 +272,36 @@ final class MerchantReportHttpTest extends TestCase
 
         // Expected cash: opening 0.00 + 150.00 + 50.00 - 30.00 - 20.00 = 150.00
         $response->assertJsonPath('expected_cash', '150.00');
+
+        app(CompanyContext::class)->setCompany($this->company, $this->owner);
+        $this->actingAs($this->owner);
+        app(PostExpenseAction::class)->execute($this->company, $this->owner, [
+            'idempotency_key' => 'freight-key',
+            'expense_date' => $today,
+            'classification' => 'landed_cost',
+            'category_id' => $category->id,
+            'description' => 'Freight',
+            'currency_code' => 'ILS',
+            'payment_method' => 'cash',
+            'money_account_id' => $this->cashAccount->id,
+            'amount' => '30.000000',
+            'exchange_rate' => '1.0000000000',
+        ]);
+
+        $this->withHeaders($this->authHeader())
+            ->getJson("/api/mobile/v1/companies/{$this->company->public_id}/reports/shift-summary")
+            ->assertOk()
+            ->assertJsonPath('expected_cash', '120.00')
+            ->assertJsonPath('cash_disbursements', '30.00')
+            ->assertJsonPath('operating_expenses', '50.00');
+
+        $this->withHeaders($this->authHeader() + ['Idempotency-Key' => 'freight-close'])
+            ->postJson("/api/mobile/v1/companies/{$this->company->public_id}/reports/shift-close", [
+                'counted_cash' => '120.00',
+            ])
+            ->assertOk()
+            ->assertJsonPath('expected_cash', '120.00')
+            ->assertJsonPath('variance', '0.00');
     }
 
     public function test_shift_close_persists_immutable_audited_count_observation(): void
@@ -464,17 +495,7 @@ final class MerchantReportHttpTest extends TestCase
         app(CompanyContext::class)->setCompany($this->company, $this->owner);
         $this->actingAs($this->owner);
 
-        Currency::updateOrCreate(['code' => 'USD'], ['name' => 'US Dollar', 'symbol' => '$', 'minor_units' => 2, 'active' => true]);
-        CompanyCurrency::firstOrCreate(
-            ['company_id' => $this->company->id, 'currency_code' => 'USD'],
-            ['enabled' => true, 'is_base' => false]
-        );
-        $usdAccount = app(CreateMoneyAccountAction::class)->execute($this->company, $this->owner, [
-            'account_type' => MoneyAccount::TYPE_CASH,
-            'currency_code' => 'USD',
-            'name_ar' => 'صندوق الدولار',
-            'name_en' => 'USD Cash Box',
-        ]);
+        $usdAccount = $this->createUsdCashAccount();
 
         $this->withHeaders(array_merge($this->authHeader(), ['Idempotency-Key' => 'key-foreign-curr']))
             ->postJson("/api/mobile/v1/companies/{$this->company->public_id}/reports/shift-close", [
@@ -670,6 +691,74 @@ final class MerchantReportHttpTest extends TestCase
         $this->assertTrue($deleteRejected, 'Expected ImmutableRecordException on delete.');
     }
 
+    private function createUsdCashAccount(): MoneyAccount
+    {
+        Currency::updateOrCreate(['code' => 'USD'], ['name' => 'US Dollar', 'symbol' => '$', 'minor_units' => 2, 'active' => true]);
+        CompanyCurrency::firstOrCreate(
+            ['company_id' => $this->company->id, 'currency_code' => 'USD'],
+            ['enabled' => true, 'is_base' => false]
+        );
+
+        return app(CreateMoneyAccountAction::class)->execute($this->company, $this->owner, [
+            'account_type' => MoneyAccount::TYPE_CASH,
+            'currency_code' => 'USD',
+            'name_ar' => 'صندوق الدولار',
+            'name_en' => 'USD Cash Box',
+        ]);
+    }
+
+    public function test_treasury_preserves_legacy_base_only_opening_without_inventing_native_balance(): void
+    {
+        $usd = $this->createUsdCashAccount();
+        app(PostOpeningBalancesAction::class)->execute($this->company, now(), [
+            ['account_id' => $usd->ledger_account_id, 'amount' => '350'],
+        ], postedBy: $this->owner);
+
+        $response = $this->withHeaders($this->authHeader())
+            ->getJson("/api/mobile/v1/companies/{$this->company->public_id}/reports/treasury")
+            ->assertOk();
+        $row = collect($response->json('cash_accounts'))->firstWhere('public_id', $usd->public_id);
+        $this->assertSame('350.000000', $row['balance_base']);
+        $this->assertArrayHasKey('balance_currency', $row);
+        $this->assertNull($row['balance_currency']);
+        $this->assertFalse($row['currency_balance_available']);
+    }
+
+    public function test_treasury_returns_empty_lists_for_no_accounts(): void
+    {
+        CompanyMobileSetting::where('company_id', $this->company->id)->update(['approved_cash_account_id' => null]);
+        MoneyAccount::where('company_id', $this->company->id)->forceDelete();
+
+        $this->withHeaders($this->authHeader())
+            ->getJson("/api/mobile/v1/companies/{$this->company->public_id}/reports/treasury")
+            ->assertOk()
+            ->assertJsonPath('cash_accounts', [])
+            ->assertJsonPath('bank_accounts', []);
+    }
+
+    public function test_treasury_rejects_failed_cash_read(): void
+    {
+        $this->assertUnavailableTreasury($this->cashAccount);
+    }
+
+    public function test_treasury_does_not_return_partial_cash_results_when_bank_read_fails(): void
+    {
+        $this->assertUnavailableTreasury($this->bankAccount);
+    }
+
+    private function assertUnavailableTreasury(MoneyAccount $account): void
+    {
+        $account->ledgerAccount()->update(['normal_balance' => 'credit']);
+
+        $this->withHeaders($this->authHeader())
+            ->getJson("/api/mobile/v1/companies/{$this->company->public_id}/reports/treasury")
+            ->assertStatus(503)
+            ->assertJsonPath('error.code', 'LEDGER_UNAVAILABLE')
+            ->assertJsonMissingPath('cash_accounts')
+            ->assertJsonMissingPath('bank_accounts')
+            ->assertDontSee('provenance');
+    }
+
     public function test_shift_reports_include_canonical_cash_transfers_in_expected_balance(): void
     {
         app(CompanyContext::class)->setCompany($this->company, $this->owner);
@@ -687,6 +776,14 @@ final class MerchantReportHttpTest extends TestCase
             'idempotency_key' => 'transfer-test-'.Str::random(12),
             'notes' => 'Transfer from bank to cashier drawer',
         ]);
+
+        $treasury = $this->withHeaders($this->authHeader())
+            ->getJson("/api/mobile/v1/companies/{$this->company->public_id}/reports/treasury")
+            ->assertOk();
+        $cash = collect($treasury->json('cash_accounts'))->firstWhere('public_id', $this->cashAccount->public_id);
+        $bank = collect($treasury->json('bank_accounts'))->firstWhere('public_id', $this->bankAccount->public_id);
+        $this->assertSame('250.000000', $cash['balance_currency']);
+        $this->assertSame('-250.000000', $bank['balance_currency']);
 
         // 1. Shift summary expected_cash reflects the cash transfer
         $summaryResp = $this->withHeaders($this->authHeader())
