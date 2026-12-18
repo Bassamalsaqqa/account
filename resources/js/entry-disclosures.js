@@ -23,3 +23,25 @@ if (typeof document !== 'undefined') {
     registerEntryDisclosures();
     document.addEventListener('livewire:init', registerEntryDisclosures, { once: true });
 }
+
+// Only on entry. Livewire validation, dialogs and restored history own their focus.
+export function focusCreateField(page, browser) {
+    const form = page.querySelector('form[data-entry-start]');
+    if (!form || page.activeElement !== page.body || browser.location.hash
+        || !browser.matchMedia('(min-width: 1024px) and (hover: hover) and (pointer: fine)').matches
+        || browser.performance.getEntriesByType('navigation')[0]?.type === 'back_forward'
+        || page.querySelector('dialog[open], [aria-invalid="true"]')
+        || [...page.querySelectorAll('[aria-modal="true"]')].some(el => el.getClientRects().length)) return;
+
+    const selectors = {
+        party: 'input[role="combobox"]',
+        amount: 'input[id$="-amount"]',
+        name: 'input:not([type]), input[type="text"]',
+    };
+    const input = form.querySelector(selectors[form.dataset.entryStart]);
+    if (input && !input.disabled && !input.readOnly && input.getClientRects().length) input.focus();
+}
+
+if (typeof document !== 'undefined') {
+    document.addEventListener('livewire:navigated', () => focusCreateField(document, window));
+}

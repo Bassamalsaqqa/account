@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { preserveEntryDisclosure } from '../../resources/js/entry-disclosures.js';
+import { focusCreateField, preserveEntryDisclosure } from '../../resources/js/entry-disclosures.js';
 
 function disclosure({ open = false, auto = '0', marked = true, errors = false } = {}) {
     const attrs = new Map([['data-auto-open', auto]]);
@@ -53,4 +53,26 @@ test('unmarked details and other component markup remain untouched', () => {
     preserveEntryDisclosure({ el: disclosure({ open: true, marked: false }), toEl });
     preserveEntryDisclosure({ el: { tagName: 'DIV' }, toEl });
     assert.equal(toEl.open, false);
+});
+
+test('entry focus follows payment context and yields to mobile, dialogs, errors and navigation', () => {
+    const focused = [];
+    const form = { dataset: {}, querySelector: selector => ({
+        getClientRects: () => [{}], focus: () => focused.push(selector),
+    }) };
+    const body = {};
+    const page = { body, activeElement: body, querySelectorAll: () => [{ getClientRects: () => [] }], querySelector: selector => selector.startsWith('form') ? form : null };
+    const browser = { location: {}, matchMedia: () => ({ matches: true }), performance: { getEntriesByType: () => [] } };
+    for (const value of ['party', 'amount', 'name']) {
+        form.dataset.entryStart = value;
+        focusCreateField(page, browser);
+    }
+    assert.deepEqual(focused, ['input[role="combobox"]', 'input[id$="-amount"]', 'input:not([type]), input[type="text"]']);
+    focusCreateField(page, { ...browser, matchMedia: () => ({ matches: false }) });
+    focusCreateField({ ...page, activeElement: {} }, browser);
+    focusCreateField({ ...page, querySelectorAll: () => [{ getClientRects: () => [{}] }] }, browser);
+    focusCreateField({ ...page, querySelector: () => form }, browser);
+    focusCreateField(page, { ...browser, location: { hash: '#errors' } });
+    focusCreateField(page, { ...browser, performance: { getEntriesByType: () => [{ type: 'back_forward' }] } });
+    assert.equal(focused.length, 3);
 });
