@@ -6,8 +6,14 @@ namespace Tests\Feature\CompanyDataExport;
 
 use App\Actions\Payroll\PostSalaryEntryAction;
 use App\Actions\Payroll\ReverseSalaryEntryAction;
+use App\Actions\Purchasing\ApplyVendorPaymentCreditAction;
+use App\Actions\Purchasing\PostVendorPaymentAction;
+use App\Actions\Purchasing\ReverseVendorPaymentAction;
+use App\Actions\Sales\ApplyCustomerPaymentCreditAction;
 use App\Actions\Sales\CreateSalesInvoiceDraftAction;
+use App\Actions\Sales\PostCustomerPaymentAction;
 use App\Actions\Sales\PostSalesInvoiceAction;
+use App\Actions\Sales\ReverseCustomerPaymentAction;
 use App\Application\CompanyDataExport\Security\ExportGuard;
 use App\Application\CompanyDataExport\Services\CompanyDataExportService;
 use App\Application\CompanyDataExport\Support\ExportDelivery;
@@ -16,10 +22,12 @@ use App\Models\AuditEvent;
 use App\Models\Company;
 use App\Models\CompanyUser;
 use App\Models\Customer;
+use App\Models\CustomerPaymentAllocation;
 use App\Models\Product;
 use App\Models\ProductBarcode;
 use App\Models\SalesInvoice;
 use App\Models\User;
+use App\Models\VendorPaymentAllocation;
 use App\Services\Accounting\AccountingReconciliationService;
 use App\Services\Accounting\Phase7ReconciliationService;
 use App\Services\Inventory\InventoryReconciliationService;
@@ -28,6 +36,7 @@ use App\Services\Purchasing\PayablesReconciliationService;
 use App\Services\Sales\SalesReconciliationService;
 use App\Support\Tenancy\CompanyContext;
 use App\Support\Tenancy\CompanyScope;
+use Brick\Math\BigDecimal;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -57,6 +66,80 @@ class CompanyDataExportTest extends Phase8TestCase
             auth()->guard()->getName() => (int) $this->owner->id,
             'active_company_id' => (int) $this->company->id,
         ]);
+    }
+
+    public function test_archive_active_allocations_after_replacement(): void
+    {
+        foreach (['customer', 'vendor'] as $domain) {
+            $vendor = $domain === 'vendor';
+            $document = $vendor ? $this->createAndPostPurchase(['currency_code' => 'USD', 'exchange_rate' => '3.50']) : $this->invoice();
+            foreach (['60', '40'] as $i => $amount) {
+                $payment = app($vendor ? PostVendorPaymentAction::class : PostCustomerPaymentAction::class)->execute($this->company, $this->owner, [
+                    $domain.'_id' => $vendor ? $this->vendor->id : $document->customer_id,
+                    'money_account_id' => $this->usdCashAccount->id, 'payment_method' => 'cash',
+                    'payment_date' => '2026-10-02', 'amount' => $amount, 'exchange_rate' => '3.50',
+                    'idempotency_key' => $domain.'-advance-'.$i,
+                ]);
+                $event = app($vendor ? ApplyVendorPaymentCreditAction::class : ApplyCustomerPaymentCreditAction::class)->execute($payment, $this->owner, [
+                    'application_date' => '2026-10-03', 'idempotency_key' => $domain.'-apply-'.$i,
+                    'allocations' => [[($vendor ? 'purchase_id' : 'sales_invoice_id') => $document->id, 'allocated_amount' => $amount]],
+                ]);
+                $this->assertNull($event->posting_batch_id);
+                if ($i === 0) {
+                    app($vendor ? ReverseVendorPaymentAction::class : ReverseCustomerPaymentAction::class)->execute($payment, $this->owner, 'Replacement');
+                    $this->assertNotNull($event->refresh()->reversed_at);
+                    $this->assertNull($event->reversal_posting_batch_id);
+                }
+            }
+        }
+
+        $response = $this->withSession(['auth.password_confirmed_at' => time()])->postJson(route('settings.company-data.download'))->assertOk();
+        $path = tempnam(sys_get_temp_dir(), 'allocations');
+        $this->assertNotFalse($path);
+        file_put_contents($path, $response->streamedContent());
+        $zip = new ZipArchive;
+        $this->assertTrue($zip->open($path));
+        try {
+            foreach (['customer' => CustomerPaymentAllocation::class, 'vendor' => VendorPaymentAllocation::class] as $domain => $model) {
+                $payments = array_column($this->archiveRows($zip, $domain.'_payments.csv'), 'Is Reversed', 'ID');
+                $rows = $this->archiveRows($zip, $domain.'_payment_allocations.csv');
+                $this->assertCount(2, $rows);
+                $this->assertSame(['1', '0'], array_values($payments));
+                $total = $active = BigDecimal::zero();
+                foreach ($rows as $row) {
+                    $total = $total->plus($row['Allocated Amount']);
+                    if ($payments[$row[ucfirst($domain).' Payment ID']] === '0') {
+                        $active = $active->plus($row['Allocated Amount']);
+                    }
+                }
+                $this->assertTrue($total->isEqualTo('100'));
+                $this->assertTrue($active->isEqualTo('40'));
+                $this->assertTrue($active->isEqualTo($model::query()->active()->sum('allocated_amount')));
+            }
+        } finally {
+            $zip->close();
+            unlink($path);
+        }
+    }
+
+    /** @return list<array<string, string>> */
+    private function archiveRows(ZipArchive $zip, string $name): array
+    {
+        $stream = $zip->getStream($name);
+        $this->assertIsResource($stream);
+        try {
+            $this->assertSame("\xEF\xBB\xBF", fread($stream, 3));
+            $header = fgetcsv($stream, escape: '');
+            $this->assertIsArray($header);
+            $rows = [];
+            while (($row = fgetcsv($stream, escape: '')) !== false) {
+                $rows[] = array_combine($header, $row);
+            }
+
+            return $rows;
+        } finally {
+            fclose($stream);
+        }
     }
 
     public function test_owner_can_successfully_download_complete_company_data_export_zip(): void
