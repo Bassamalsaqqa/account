@@ -199,6 +199,7 @@ final class ReturnsAndPaymentsDisclosureTest extends Phase5ETestCase
         $notesErrorHtml = $this->renderViewWithFieldError('livewire.pages.purchasing.purchase-return-form', [
             'mode' => 'create',
             'purchaseId' => $purchase->id,
+            'staged' => false,
             'purchasePublicId' => $purchase->public_id,
             'returnPublicId' => null,
             'purchaseNumber' => $purchase->purchase_number ?? '',
