@@ -22,6 +22,13 @@ final class AssistantDeterministicClassifier
             return null;
         }
 
+        // Only whole questions are aliases. Preserve qualifiers and draft instructions.
+        $clean = match (preg_replace('/[؟?]$/u', '', $clean)) {
+            'قديش بعنا اليوم' => 'مبيعات اليوم',
+            'شو إلنا عند الزباين', 'شو النا عند الزباين' => 'أرصدة الزبائن',
+            'قديش علينا للموردين' => 'أرصدة الموردين',
+            default => $clean,
+        };
         $arNorm = $this->normalizeArabic($clean);
         $enNorm = strtolower($clean);
 

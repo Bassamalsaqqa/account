@@ -171,6 +171,33 @@ class AccountingTurnAcceptanceTest extends TestCase
         Http::assertSentCount(1);
     }
 
+    public function test_colloquial_summary_questions_need_no_external_request(): void
+    {
+        Http::preventStrayRequests();
+        Http::fake();
+        foreach ([
+            'قديش بعنا اليوم؟' => 'sales.summary',
+            'شو إلنا عند الزباين؟' => 'customers.balances',
+        ] as $question => $key) {
+            $result = app(AssistantTurnService::class)->run(
+                $this->company, $this->owner, $question, (string) Str::uuid(), 'summary-'.$key
+            );
+            $this->assertSame('answer', $result['status'], $question);
+            $this->assertSame($key, $result['reports'][0]['report_key']);
+            $this->assertSame(0, $result['model_calls']);
+        }
+        // Supplier balances are deliberately absent from this company's allowlist.
+        try {
+            app(AssistantTurnService::class)->run(
+                $this->company, $this->owner, 'قديش علينا للموردين؟', (string) Str::uuid(), 'summary-denied'
+            );
+            $this->fail('An unapproved supplier report must be denied.');
+        } catch (AssistantUnavailable $e) {
+            $this->assertSame('question_disabled', $e->reason);
+        }
+        Http::assertNothingSent();
+    }
+
     public function test_question_three_low_stock_items(): void
     {
         $mock = $this->mockDeepSeekResponse([

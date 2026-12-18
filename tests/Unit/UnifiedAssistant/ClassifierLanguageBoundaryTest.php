@@ -20,6 +20,23 @@ class ClassifierLanguageBoundaryTest extends TestCase
         $this->classifier = new AssistantDeterministicClassifier;
     }
 
+    public function test_colloquial_questions_reuse_scoped_report_plans(): void
+    {
+        foreach ([
+            'قديش بعنا اليوم؟' => 'sales.summary',
+            'شو إلنا عند الزباين؟' => 'customers.balances',
+            'قديش علينا للموردين؟' => 'vendors.balances',
+        ] as $text => $key) {
+            $result = $this->classifier->classify($text);
+            $this->assertSame('plan', $result['kind'] ?? null, $text);
+            $this->assertSame($key, $result['plan']->reportKey);
+            if ($key === 'sales.summary') {
+                $this->assertSame(ReportPeriod::PRESET_TODAY, $result['plan']->filters['preset']);
+            }
+        }
+        $this->assertNull($this->classifier->classify('شو إلنا عند الزباين في نابلس؟'));
+    }
+
     /**
      * Valid Arabic queries must support both taa marbuta (ة) and haa (ه) normalization
      * across customer balances, vendor balances, item expiry, and historical period presets.
