@@ -401,6 +401,63 @@ final class ReportRegistryContractTest extends TradeTestCase
         }
     }
 
+    public function test_grouped_identity_in_table_and_csv(): void
+    {
+        $this->seedComprehensiveHistory();
+        $cases = [
+            ['expenses.summary', 'currency', 'currency_code'],
+            ['expenses.by-currency', 'category', 'category_name'],
+            ['expenses.fuel', 'period', 'period'],
+            ['expenses.by-category', 'trend', 'period'],
+            ['expenses.trend', 'type', 'category_name'],
+            ['expenses.by-period', 'fuel', 'category_name'],
+            ['sales.gross-profit', 'by_product', 'product_name'],
+        ];
+        foreach (['sales.summary', 'purchases.summary'] as $key) {
+            foreach (['daily', 'weekly', 'monthly'] as $grouping) {
+                $cases[] = [$key, $grouping, 'period_key'];
+            }
+        }
+
+        foreach ($cases as [$key, $grouping, $identity]) {
+            $this->assertGroupedIdentity($key, $grouping, $identity);
+        }
+    }
+
+    private function assertGroupedIdentity(string $key, string $grouping, string $identity): void
+    {
+        $filters = ['grouping' => $grouping];
+        $params = ['reportKey' => $key, 'filters' => $filters];
+        foreach (['en', 'ar'] as $locale) {
+            $this->withSession(['locale' => $locale]);
+            app()->setLocale($locale);
+            $result = app(ReportRegistry::class)->execute($this->company, $key, $filters);
+            $this->assertNotEmpty($result->rows);
+            $row = $result->rows[0];
+            $value = $identity === 'product_name' ? $row['product_name_'.$locale] : $row[$identity];
+            $this->assertNotEmpty($value);
+            $label = __('reports.columns.'.$identity);
+            $this->assertNotSame('reports.columns.'.$identity, $label);
+
+            $csv = $this->get(route('reports.export', $params))->assertOk()->streamedContent();
+            [$header, $first] = explode("\n", substr($csv, 3));
+            $this->assertSame($label, str_getcsv(trim($header), ',', '"', '')[0]);
+            $cells = str_getcsv(trim($first), ',', '"', '');
+            $this->assertSame($value, $cells[0]);
+            if ($identity === 'product_name') {
+                $this->assertSame($row['product_sku'], $cells[1]);
+                $this->assertSame($row['revenue_base'], $cells[2]);
+            } elseif ($identity === 'period_key') {
+                $this->assertSame($row['tax_base'], end($cells));
+            } else {
+                $this->assertSame($row['total_amount'] ?? $row['total_base'], $cells[$identity === 'category_name' ? 2 : 1]);
+            }
+
+            $this->get(route('reports.show', $params))->assertOk()
+                ->assertSeeInOrder(['<thead', e($label), '<tbody', e($value)], false);
+        }
+    }
+
     public function test_canonical_receipt_csv_exports_every_page_without_loss_or_duplication(): void
     {
         Carbon::setTestNow('2026-10-20 12:00:00');

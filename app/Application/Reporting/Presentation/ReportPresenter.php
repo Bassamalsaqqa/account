@@ -81,6 +81,7 @@ final class ReportPresenter
     public function columns(array $columns, ReportResult $result): array
     {
         $company = app(CompanyContext::class)->company();
+        $columns = $this->groupedColumns($columns, $result);
         $columns = app(ReportPresentationPolicy::class)->columns($company, $columns, $result->reportType);
         $out = [];
         foreach ($columns as $column) {
@@ -99,6 +100,42 @@ final class ReportPresenter
         }
 
         return $out;
+    }
+
+    /** Select the validated grouping's schema even when there are no rows.
+     * @param list<array{key:string,type:string}> $columns
+     * @return list<array{key:string,type:string}> */
+    private function groupedColumns(array $columns, ReportResult $result): array
+    {
+        $grouping = $result->filters['grouping'] ?? null;
+        if ($grouping === null) {
+            return $columns;
+        }
+
+        if ($result->reportType === 'expenses.summary') {
+            $key = match ($grouping) {
+                'currency' => 'expenses.by-currency',
+                'trend', 'period' => 'expenses.by-period',
+                default => 'expenses.by-category',
+            };
+
+            return app(ReportRegistry::class)->definition($key)['columns'];
+        }
+
+        // Preserve each report's measures, including summary tax and by-period counts.
+        $identity = match ($result->reportType) {
+            'sales.summary', 'purchases.summary' => ['period_key'],
+            'sales.gross_profit' => $grouping === 'by_product' ? ['product_name', 'product_sku'] : [],
+            default => [],
+        };
+        if ($identity === []) {
+            return $columns;
+        }
+
+        return [
+            ...array_map(static fn (string $key): array => ['key' => $key, 'type' => 'text'], $identity),
+            ...array_filter($columns, static fn (array $column): bool => $column['type'] === 'decimal'),
+        ];
     }
 
     /** @param array<string, mixed> $row */
