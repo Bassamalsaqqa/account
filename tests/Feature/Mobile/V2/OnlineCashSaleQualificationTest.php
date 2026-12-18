@@ -321,6 +321,51 @@ final class OnlineCashSaleQualificationTest extends TestCase
         ];
     }
 
+    private function createWalkInCustomer(): Customer
+    {
+        $this->actingAs($this->owner);
+        app(CompanyContext::class)->setCompany($this->company, $this->owner);
+        $other = $this->customer->replicate(['code', 'public_id']);
+        $other->name_en = 'Walk-in';
+        $other->save();
+        auth()->forgetUser();
+        app(CompanyContext::class)->clearSessionless();
+
+        return $other;
+    }
+
+    public function test_partial_sale_rechecks_walk_in_designation_without_invalidating_an_earlier_receipt(): void
+    {
+        $other = $this->createWalkInCustomer();
+        $settings = CompanyMobileSetting::updateOrCreate(['company_id' => $this->company->id], [
+            'walk_in_customer_id' => $other->id,
+            'default_warehouse_id' => $this->warehouse->id,
+            'approved_cash_account_id' => $this->cashAccount->id,
+        ]);
+        $path = "/api/mobile/v2/companies/{$this->company->public_id}";
+        $url = $path.'/sales/online-cash';
+        $this->withHeader('Authorization', 'Bearer '.$this->rawToken);
+        $payload = $this->validSalePayload((string) Str::uuid(), amount: '20.000000', settlementMode: 'partial');
+        $original = $this->postJson($url, $payload)->assertCreated()->json();
+
+        $settings->update(['walk_in_customer_id' => $this->customer->id]);
+        $this->postJson($url, $payload)->assertOk()->assertExactJson($original);
+        $event = (string) Str::uuid();
+        $payload['client_event_id'] = $event;
+        $this->postJson($url, $payload)->assertConflict();
+        $this->withHeader('Accept', 'application/json')->get($path.'/offline-events/'.$event.'/status')
+            ->assertOk()->assertJsonPath('conflict.conflict_code', 'ENTITY_UNAVAILABLE')
+            ->assertJsonPath('conflict.resolution_status', 'rejected')->assertJsonPath('official_invoice', null);
+
+        $settings->update(['walk_in_customer_id' => $other->id]);
+        $this->postJson($url, $payload)->assertConflict();
+        foreach (['sales_invoices', 'customer_payments', 'customer_payment_allocations'] as $table) {
+            $this->assertDatabaseCount($table, 1);
+        }
+        $this->assertDatabaseHas('inventory_balances', ['product_id' => $this->product->id, 'quantity_base' => '99.000000']);
+        $this->assertSixReconciliations();
+    }
+
     public function test_digit_only_public_ids_post_the_requested_records_on_a_mixed_sale(): void
     {
         $this->actingAs($this->owner);
@@ -526,8 +571,9 @@ final class OnlineCashSaleQualificationTest extends TestCase
     public function test_minimum_online_core_gates_preserve_recovery_with_offline_disabled(string $mode, string $amount): void
     {
         config(['mobile.v2_offline_sales_enabled' => false]);
+        $walkIn = $mode === 'partial' ? $this->createWalkInCustomer() : $this->customer;
         $settings = CompanyMobileSetting::updateOrCreate(['company_id' => $this->company->id], [
-            'walk_in_customer_id' => $this->customer->id,
+            'walk_in_customer_id' => $walkIn->id,
             'default_warehouse_id' => $this->warehouse->id,
             'approved_cash_account_id' => $this->cashAccount->id,
             'default_tax_rate_id' => $this->taxRate->id,

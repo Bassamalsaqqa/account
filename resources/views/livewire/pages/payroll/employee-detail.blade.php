@@ -416,6 +416,12 @@
                                         <span class="inline-flex px-2 py-0.5 rounded text-sm font-semibold {{ $evt['status'] === 'posted' ? 'bg-success-bg text-success' : 'bg-danger-bg text-danger' }}">
                                             {{ __('expenses.'.$evt['status']) }}
                                         </span>
+                                        @if(isset($evt['check']))
+                                            <a href="{{ route('money.checks.show', $evt['check']['public_id']) }}" class="touch-action inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline">
+                                                {{ __('payroll.check') }} <bdi dir="ltr" class="tabular-nums">{{ $evt['check']['number'] }}</bdi>
+                                                · {{ __('money.'.$evt['check']['status']) }}
+                                            </a>
+                                        @endif
                                         @if($evt['type']==='salary_payment' && $evt['status']==='posted' && $canReverseSalary && $evt['method']!=='check')
                                             <button wire:click="openReversalReview('salary_payment', {{ $evt['id'] }})" wire:loading.attr="disabled" class="text-danger">{{ __('payroll.reverse_payment') }}</button>
                                         @endif

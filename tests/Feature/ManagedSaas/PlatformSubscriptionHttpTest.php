@@ -459,6 +459,91 @@ final class PlatformSubscriptionHttpTest extends TestCase
         $this->assertDatabaseCount('platform_billing_requests', 0);
     }
 
+    public function test_exact_subscription_defaults_and_failed_input_in_both_locales(): void
+    {
+        $this->post($this->actionEndpoint('configure'), $this->configPayload(['fee' => '100.25']))->assertRedirect();
+        $charge = DB::table('platform_subscription_charges')->first();
+        $payment = [
+            'request_key' => (string) Str::uuid(), 'expected_revision' => 1, 'charge_id' => $charge->id,
+            'amount' => '40.10', 'currency' => 'ILS', 'received_on' => '2026-01-10',
+        ];
+        $this->post($this->actionEndpoint('payment'), $payment)->assertRedirect();
+        foreach (['en', 'ar'] as $locale) {
+            $this->withSession(['locale' => $locale])->get($this->showEndpoint())->assertOk()
+                ->assertSee('value="100.25"', false)
+                ->assertSee("amount: '60.15'", false)
+                ->assertSee("outstanding: '60.15'", false);
+        }
+        DB::table('platform_subscription_charges')->insert([
+            'company_id' => $this->company->id, 'subscription_revision' => 3, 'plan' => 'Later period',
+            'amount' => '20.000001', 'currency' => 'ILS', 'starts_on' => '2026-02-01', 'ends_before' => '2026-03-01', 'created_at' => now(),
+        ]);
+        $this->get($this->showEndpoint())->assertOk()
+            ->assertSee("amount: '20.000001'", false)
+            ->assertSee("outstanding: '60.15'", false)
+            ->assertSee('updateCharge($event.target.value)', false);
+
+        $payment['amount'] = '060.160000';
+        $payment['expected_revision'] = 2;
+        $payment['request_key'] = (string) Str::uuid();
+        $this->post($this->actionEndpoint('payment'), $payment)->assertSessionHasErrors('amount');
+        $this->get($this->showEndpoint())->assertSee("amount: '060.160000'", false);
+    }
+
+    public function test_sub_cent_defaults_remain_exact(): void
+    {
+        $this->post($this->actionEndpoint('configure'), $this->configPayload(['fee' => '100.250001']))->assertRedirect();
+        $this->get($this->showEndpoint())->assertOk()
+            ->assertSee('value="100.250001"', false)
+            ->assertSee("amount: '100.250001'", false)
+            ->assertSee("outstanding: '100.250001'", false)
+            ->assertSee('100.250001 ILS');
+    }
+
+    public function test_receipts_and_charges_have_independent_links_and_one_size_selector(): void
+    {
+        $this->post($this->actionEndpoint('configure'), $this->configPayload())->assertRedirect();
+        $oldest = DB::table('platform_subscription_charges')->first();
+        for ($i = 1; $i <= 51; $i++) {
+            DB::table('platform_subscription_payments')->insert([
+                'company_id' => $this->company->id, 'charge_id' => $oldest->id,
+                'amount' => '1', 'currency' => 'ILS', 'received_on' => '2026-01-10',
+                'reference' => "receipt-[$i]", 'operator_user_id' => $this->operatorUser->id, 'created_at' => now(),
+            ]);
+            if ($i > 1) {
+                DB::table('platform_subscription_charges')->insert([
+                    'company_id' => $this->company->id, 'subscription_revision' => $i, 'plan' => 'Later period',
+                    'amount' => '10', 'currency' => 'ILS', 'starts_on' => '2026-01-01', 'ends_before' => '2026-02-01', 'created_at' => now(),
+                ]);
+            }
+        }
+        foreach (['en', 'ar'] as $locale) {
+            $response = $this->withSession(['locale' => $locale])->get($this->showEndpoint())->assertOk();
+            $this->assertSame(1, substr_count($response->getContent(), 'name="per_page"'));
+            $response->assertSee('receipt-[51]')->assertDontSee('receipt-[1]')
+                ->assertSee(__('subscriptions.payments_heading', [], $locale))
+                ->assertViewHas('payments', fn ($rows) => $rows->count() === 50 && $rows->total() === 51);
+            $this->get($this->showEndpoint().'?page=2&receipts_page=2')->assertOk()
+                ->assertSee('receipt-[1]')->assertDontSee('receipt-[51]')
+                ->assertSee("amount: '99.00'", false)
+                ->assertSee('receipts_page=2&page=1')->assertSee('page=2&receipts_page=1');
+            foreach (['page=3&receipts_page=3', 'page=2&receipts_page=3', 'page=3&receipts_page=2'] as $query) {
+                $recovered = $this->get($this->showEndpoint().'?'.$query)->assertOk()
+                    ->assertViewHas('charges', fn ($rows) => $rows->currentPage() === 2 && $rows->count() === 1)
+                    ->assertViewHas('payments', fn ($rows) => $rows->currentPage() === 2 && $rows->count() === 1)
+                    ->assertSee('receipt-[1]')->assertSee('receipts_page=2&page=1')->assertSee('page=2&receipts_page=1');
+                $this->assertSame(1, substr_count($recovered->getContent(), 'name="per_page"'));
+            }
+            foreach (['0', '999999999999999999999999999'] as $invalid) {
+                $this->get($this->showEndpoint()."?page=$invalid&receipts_page=$invalid")->assertOk()
+                    ->assertSee('receipts_page=1&page=2')->assertSee('page=1&receipts_page=2');
+            }
+            $this->get($this->showEndpoint().'?per_page=100&receipts_page=2')->assertOk()
+                ->assertViewHas('payments', fn ($rows) => $rows->currentPage() === 1 && $rows->count() === 51)
+                ->assertSee('receipt-[1]')->assertSee('receipt-[51]');
+        }
+    }
+
     public function test_unpopulated_commercial_schema_rollback_succeeds(): void
     {
         $migration = require database_path('migrations/2026_10_29_100000_create_platform_subscription_records.php');

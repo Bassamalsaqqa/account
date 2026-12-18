@@ -61,7 +61,7 @@
     @include('livewire.ai.unsaved-notice')
 
     <!-- Main Form -->
-    <div class="bg-surface rounded-card border border-border shadow-xs p-3.5 sm:p-5 space-y-4">
+    <div class="bg-surface rounded-card border border-border shadow-xs p-3.5 max-sm:px-[min(0.875rem,14px)] sm:p-5 space-y-4">
         <div class="entry-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
             <!-- Customer -->
             <div class="lg:col-span-2">
@@ -74,7 +74,7 @@
                 @php
                     $customerLabel = $selectedCustomer ? $selectedCustomer->displayName() . ' (' . ($selectedCustomer->default_currency_code ?? $baseCurrencyCode) . ')' : '';
                 @endphp
-                <div class="party-picker flex gap-2 items-center">
+                <div class="party-picker">
                     <x-searchable-combobox
                         id="invoice-customer-id"
                         type="customer"
@@ -88,7 +88,7 @@
                         required
                     />
                     @if ($canManageCustomers)
-                        <button type="button" wire:click="openQuickCustomerModal" class="party-create-button shrink-0 min-h-11 lg:min-h-9.5" aria-haspopup="dialog" wire:loading.attr="disabled" wire:target="openQuickCustomerModal" :disabled="documentBusy || saving">
+                        <button type="button" wire:click="openQuickCustomerModal" class="party-create-button" aria-haspopup="dialog" wire:loading.attr="disabled" wire:target="openQuickCustomerModal" :disabled="documentBusy || saving">
                             + {{ __('workflow.quick_customer') }}
                         </button>
                     @endif
@@ -173,8 +173,8 @@
         @include('livewire.partials.barcode-entry', ['prefix' => 'invoice'])
         <div>
             <label for="invoice-product-search" class="block text-sm font-bold text-text-primary mb-1">{{ __('sales.search_products') }}</label>
-            <div class="flex gap-2 items-center">
-                <div class="flex-1 min-w-0">
+            <div class="product-picker">
+                <div>
                     <x-searchable-combobox
                         id="invoice-product-search"
                         type="product"

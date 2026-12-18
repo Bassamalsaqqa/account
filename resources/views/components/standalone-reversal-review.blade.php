@@ -22,10 +22,21 @@
                 <x-text-input id="review-date" type="date" wire:model="reversalDate" required />
                 @error('reversalDate')<span x-init="$nextTick(() => document.getElementById('review-date')?.focus())"></span><p role="alert" class="text-sm text-danger">{{ $message }}</p>@enderror
             @endif
-            <label class="block text-sm space-y-1" for="review-reason">{{ __('money.reason') }}</label>
-            <x-text-input id="review-reason" maxlength="{{ in_array($this->reversalReview['kind'], ['customer','vendor']) ? 255 : 500 }}" wire:model="{{ $this->reversalReview['kind'] === 'transfer' ? 'reason' : 'reversalReason' }}" />
-            @foreach(['reason','reversalReason','reversal','transfer'] as $field)
-                @error($field)<span x-init="$nextTick(() => document.getElementById('review-reason')?.focus())"></span><p role="alert" class="text-sm text-danger">{{ $message }}</p>@enderror
+            @php
+                $kind = $this->reversalReview['kind'];
+                $reasonRequired = in_array($kind, ['customer', 'expense', 'advance', 'salary', 'salary_payment'], true);
+                $reasonField = $kind === 'transfer' ? 'reason' : 'reversalReason';
+            @endphp
+            <label class="block text-sm space-y-1" for="review-reason">{{ __($reasonRequired ? 'money.required_reason' : 'money.reason') }}</label>
+            <x-text-input id="review-reason" :required="$reasonRequired" :minlength="$kind === 'customer' ? 3 : null"
+                          :maxlength="in_array($kind, ['customer', 'vendor'], true) ? 255 : 500" wire:model="{{ $reasonField }}"
+                          :aria-invalid="$errors->has($reasonField) ? 'true' : null"
+                          :aria-describedby="$errors->has($reasonField) ? 'review-reason-error' : null" />
+            @foreach([$reasonField, 'reversal', 'transfer'] as $field)
+                @error($field)
+                    <p @if($field === $reasonField) id="review-reason-error" @endif role="alert" class="text-sm text-danger"
+                       x-init="$nextTick(() => document.getElementById('review-reason')?.focus())">{{ $message }}</p>
+                @enderror
             @endforeach
             <x-primary-button type="submit" wire:loading.attr="disabled" wire:target="confirmReversalReview" class="min-h-11">{{ __('standalone.confirm') }}</x-primary-button>
         </form>

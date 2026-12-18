@@ -145,7 +145,7 @@ final class PurchaseReturnPostedIntegrityValidator
                 ->where('company_id', $return->company_id)
                 ->where('purchase_line_id', $originalLine->id)
                 ->where('purchase_return_id', '!=', $return->id)
-                ->whereHas('purchaseReturn', fn ($q) => $q->where('status', PurchaseReturn::STATUS_POSTED))
+                ->whereHas('purchaseReturn', PurchaseReturn::activeAtMovement($return->company_id, (int) $firstMovementId))
                 ->where('stock_movement_id', '<', (int) $firstMovementId)
                 ->get();
 

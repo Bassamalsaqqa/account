@@ -65,14 +65,10 @@ Before releasing the successor to `d413972`, capture and verify a fresh coherent
 Defaults skip migrations and bootstraps; pass `--run-migrations`, `--run-purchasing-bootstrap`, `--run-documents-bootstrap`, or `--run-bootstrap` only for explicitly reviewed releases. `bin/deploy.sh` preserves live `.htaccess` byte-for-byte (requiring `x-httpd-alt-php84` and `application/manifest+json` for `.webmanifest`), atomically swaps `public_html/account/build`, and leaves maintenance held until `/opt/alt/php84/usr/bin/php artisan up`.
 
 ### Rollback
-**NEVER restore an old SQL dump over subsequent live accounting activity or run `migrate:fresh` / `migrate:rollback`.** Retain forward migrations (or author an audited compensating migration):
 
-```bash
-/opt/alt/php84/usr/bin/php artisan down --render="errors.503" --retry=60
-git checkout <known-good-commit-or-tag>
-/opt/alt/php84/usr/bin/php $(which composer) install --no-dev --prefer-dist --optimize-autoloader --no-interaction
-# Restore that revision’s qualified build and release.json when required by its reviewed deploy procedure.
-RELEASE_EXPECTED_CODE=<known-good-full-SHA> PHP_BIN=/opt/alt/php84/usr/bin/php ./bin/deploy.sh
-# Complete release checklist, then under Owner authorization:
-/opt/alt/php84/usr/bin/php artisan up
-```
+Before changing code, hold maintenance, stop all writers and follow the [explicit reopening gate](CONTROLLED_RELEASE_CHECKLIST.md#4-explicit-reopening-gate). The deployment script checks release identity only for this decision. A matching SHA cannot prove unchanged business history. Do not reuse an operator script that checks fingerprints only after restoring old code.
+
+- If service has reopened, a business write was accepted, fingerprints differ or evidence is incomplete, keep writes held and roll forward a compatible fix. Preserve the accepted database, keys and receipts. Rehearse replay on an isolated copy.
+- Only before reopening, with verified unchanged economic history and authorized rollback, restore the pinned source, matching production dependencies, complete build and release metadata. Retain forward migrations. Never restore an older SQL dump over accepted activity or run `migrate:fresh` or `migrate:rollback`.
+
+Repeat the held deployment checks, full fingerprint comparison and all six reconciliations. Reopen only through the checklist with explicit Owner authorization.

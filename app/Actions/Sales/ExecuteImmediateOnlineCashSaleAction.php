@@ -8,6 +8,7 @@ use App\Domain\Inventory\Exceptions\InvalidInventoryMovementException;
 use App\Domain\Inventory\Exceptions\InvalidQuantityException;
 use App\Domain\Inventory\ValueObjects\Quantity;
 use App\Models\Company;
+use App\Models\CompanyMobileSetting;
 use App\Models\Customer;
 use App\Models\InventoryBalance;
 use App\Models\MobileDevice;
@@ -275,10 +276,14 @@ final class ExecuteImmediateOnlineCashSaleAction
             throw new InvalidArgumentException("In-transit warehouse [{$warehouse->id}] cannot be used for cash sales.");
         }
 
+        // A walk-in designation can change after bootstrap. Completed events replay before this action.
+        $walkInId = $settlementMode === 'partial'
+            ? CompanyMobileSetting::where('company_id', $company->id)->lockForUpdate()->value('walk_in_customer_id')
+            : null;
         $customerId = $payload['customer_id'] ?? null;
         /** @var Customer|null $customer */
         $customer = Customer::where('company_id', $company->id)->where('public_id', (string) $customerId)->lockForUpdate()->first();
-        if ($customer === null) {
+        if ($customer === null || ($walkInId !== null && (int) $walkInId === (int) $customer->id)) {
             if ($offlineSale === null) {
                 throw OnlineSaleBusinessRejectionException::entityUnavailable();
             }

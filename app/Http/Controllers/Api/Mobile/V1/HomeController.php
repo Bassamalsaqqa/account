@@ -13,6 +13,7 @@ use App\Models\Company;
 use App\Models\CompanyMobileSetting;
 use App\Models\Customer;
 use App\Models\CustomerPayment;
+use App\Models\InventoryBalance;
 use App\Models\MoneyAccount;
 use App\Models\Product;
 use App\Models\SalesInvoice;
@@ -139,13 +140,19 @@ final class HomeController extends Controller
         // 3. Low stock products count (null if unauthorized)
         $lowStockCount = null;
         if ($user->hasPermissionTo('inventory.stock.view')) {
-            $lowStockCount = Product::where('company_id', $company->id)
+            $physicalStock = InventoryBalance::where('company_id', $company->id)
+                ->whereHas('warehouse', fn ($warehouse) => $warehouse->where('company_id', $company->id)
+                    ->where('active', true)->where('is_transit', false))
+                ->groupBy('product_id')
+                ->selectRaw('product_id, SUM(quantity_base) AS on_hand');
+
+            $lowStockCount = Product::where('products.company_id', $company->id)
+                ->leftJoinSub($physicalStock, 'stock', 'stock.product_id', '=', 'products.id')
                 ->where('active', true)
                 ->where('product_type', Product::TYPE_STOCK)
+                ->where('track_stock', true)
                 ->whereNotNull('minimum_stock_base')
-                ->whereHas('costState', function ($q): void {
-                    $q->whereColumn('quantity_base', '<=', 'products.minimum_stock_base');
-                })
+                ->whereRaw('COALESCE(stock.on_hand, 0) <= products.minimum_stock_base')
                 ->count();
         }
 

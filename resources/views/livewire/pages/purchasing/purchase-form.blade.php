@@ -84,7 +84,7 @@
     @endif
 
     <!-- 1. Primary Header & Vendor / Core Controls -->
-    <section class="bg-surface border border-border rounded-card p-3.5 sm:p-5 space-y-4">
+    <section class="bg-surface border border-border rounded-card p-3.5 max-sm:px-[min(0.875rem,14px)] sm:p-5 space-y-4">
         @php
             $hasDrawerErrors = $errors->hasAny([
                 'vendor_invoice_number',
@@ -106,7 +106,7 @@
                 @php
                     $vendorLabel = $selectedVendor ? $selectedVendor->displayName() : '';
                 @endphp
-                <div class="party-picker flex gap-2 items-center">
+                <div class="party-picker">
                     <x-searchable-combobox
                         id="purchase-vendor"
                         type="vendor"
@@ -120,7 +120,7 @@
                         required
                     />
                     @if ($canManageVendors)
-                        <button type="button" wire:click="openQuickVendorModal" class="party-create-button shrink-0 min-h-11 lg:min-h-9.5 px-3 bg-surface-blue hover:bg-surface-blue/80 text-primary border border-primary/20 rounded-control font-semibold text-sm flex items-center gap-1 transition-colors cursor-pointer" aria-haspopup="dialog" wire:loading.attr="disabled" wire:target="openQuickVendorModal" :disabled="documentBusy || saving">
+                        <button type="button" wire:click="openQuickVendorModal" class="party-create-button" aria-haspopup="dialog" wire:loading.attr="disabled" wire:target="openQuickVendorModal" :disabled="documentBusy || saving">
                             + {{ __('workflow.quick_vendor') }}
                         </button>
                     @endif
@@ -232,8 +232,8 @@
             @include('livewire.partials.barcode-entry', ['prefix' => 'purchase'])
             <div>
                 <label for="purchase-product-search" class="block text-sm font-semibold text-text-primary mb-1.5">{{ __('purchasing.search_products') }}</label>
-                <div class="flex gap-2 items-center">
-                    <div class="flex-1 min-w-0">
+                <div class="product-picker">
+                    <div>
                         <x-searchable-combobox
                             id="purchase-product-search"
                             type="product"
@@ -286,7 +286,7 @@
                 $hasRowOptionErrors = $errors->hasAny(["lines.{$index}.item_description", "lines.{$index}.tax_rate_id", "lines.{$index}.lots.*"]);
                 $isRowOptionsOpen = ($expandedRowOptions[$index] ?? false) || $hasRowOptionErrors;
             @endphp
-            <article data-document-row="{{ $line['row_key'] }}" wire:key="purchase-line-{{ $line['row_key'] }}" class="bg-surface border border-border rounded-card p-3 sm:p-4 space-y-3">
+            <article data-document-row="{{ $line['row_key'] }}" wire:key="purchase-line-{{ $line['row_key'] }}" class="bg-surface border border-border rounded-card p-3 max-sm:px-[min(0.75rem,12px)] sm:p-4 space-y-3">
                 <div class="flex justify-between items-center gap-2">
                     <div class="flex items-center gap-2">
                         <span class="text-xs font-mono text-text-muted font-bold">#<bdi>{{ $index + 1 }}</bdi></span>

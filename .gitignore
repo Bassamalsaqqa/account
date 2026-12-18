@@ -25,3 +25,10 @@ Homestead.yaml
 Thumbs.db
 /.release-b1-local/
 /.playwright-mcp/
+
+# Local browser runs and temporary agent output
+/test-results/
+/playwright-report/
+/screenshots/
+/.agent-tmp/
+/*.log

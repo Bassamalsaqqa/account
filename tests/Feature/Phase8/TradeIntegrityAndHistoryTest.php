@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Phase8;
 
+use App\Actions\Purchasing\VoidPurchaseReturnAction;
 use App\Actions\Sales\VoidSalesInvoiceAction;
 use App\Application\Reporting\Exceptions\InvalidReportFilterException;
 use App\Application\Reporting\Exceptions\ReportingException;
@@ -118,6 +119,53 @@ final class TradeIntegrityAndHistoryTest extends TradeTestCase
         }
     }
 
+    public function test_purchase_return_register_tracks_each_business_date_and_signed_amount(): void
+    {
+        $return = $this->createAndPostReturn($this->createAndPostPurchase());
+        Carbon::setTestNow('2026-11-04 12:00:00');
+        app(VoidPurchaseReturnAction::class)->execute($return, $this->owner, 'Cancelled', '2026-11-03');
+        $filters = ['vendor_id' => $this->vendor->id, 'warehouse_id' => $this->warehouse->id, 'currency_code' => 'ILS'];
+        $query = app(PurchaseReturnsReportQuery::class);
+        foreach ([
+            ['2026-10-01', '2026-10-31', '2026-10-02', '10.000000', 'purchase_return', 'Defective goods'],
+            ['2026-11-01', '2026-11-30', '2026-11-03', '-10.000000', 'inverse_purchase_return', 'Cancelled'],
+        ] as [$from, $to, $date, $amount, $event, $reason]) {
+            $period = $filters + compact('from', 'to');
+            $summary = app(PurchaseSummaryReportQuery::class)->execute($this->company, $period, $this->owner);
+            $this->assertSame($amount, $summary->totals['returns_base']);
+            $report = $query->execute($this->company, $period, $this->owner);
+            $this->assertSame($amount, $report->totals['total_returns_base']);
+            $this->assertSame($amount, $report->totals['currencies']['ILS']['total_currency']);
+            $this->assertCount(1, $report->rows);
+            $row = $report->rows[0];
+            $this->assertSame($date, $row['business_date']);
+            $this->assertSame($event, $row['event_type']);
+            $this->assertSame($reason, $row['reason']);
+            $this->assertSame($amount, $row['grand_total_currency']);
+            $this->assertSame($amount, $row['grand_total_base']);
+        }
+
+        $both = $filters + ['from' => '2026-10-01', 'to' => '2026-11-30', 'per_page' => 1];
+        foreach ([1 => 'inverse_purchase_return', 2 => 'purchase_return'] as $page => $event) {
+            $report = $query->execute($this->company, $both + compact('page'), $this->owner);
+            $this->assertSame(2, $report->pagination['total']);
+            $this->assertSame(2, $report->totals['return_count']);
+            $this->assertSame('0.000000', $report->totals['total_returns_base']);
+            $this->assertSame('0.000000', $report->totals['currencies']['ILS']['total_currency']);
+            $this->assertSame($event, $report->rows[0]['event_type']);
+        }
+
+        $this->company->languages()->updateOrCreate(['locale' => 'en'], ['enabled' => true]);
+        foreach (['en' => 'Purchase return voided', 'ar' => 'إلغاء مرتجع مشتريات'] as $locale => $label) {
+            $csv = $this->withSession(['locale' => $locale])
+                ->get(route('reports.export', ['reportKey' => 'purchases.returns', 'filters' => $both]))
+                ->assertOk()->streamedContent();
+            $this->assertStringContainsString($label, $csv);
+            $this->assertStringContainsString('-10.000000', $csv);
+            $this->assertStringNotContainsString('inverse_purchase_return', $csv);
+        }
+    }
+
     public function test_legitimate_zero_gl_purchase_return_remains_operational_history(): void
     {
         $free = $this->product->replicate(['public_id', 'sku']);
@@ -136,6 +184,12 @@ final class TradeIntegrityAndHistoryTest extends TradeTestCase
         $this->assertSame((int) $return->id, $report->rows[0]['return_id']);
         $summary = app(PurchaseSummaryReportQuery::class)->execute($this->company, [], $this->owner);
         $this->assertSame(2, $summary->pagination['total']);
+
+        $void = app(VoidPurchaseReturnAction::class)->execute($return, $this->owner, 'Cancelled', '2026-10-02');
+        $this->assertNull($void->void_posting_batch_id);
+        $report = app(PurchaseReturnsReportQuery::class)->execute($this->company, [], $this->owner);
+        $this->assertSame(['inverse_purchase_return', 'purchase_return'], array_column($report->rows, 'event_type'));
+        $this->assertSame(['0.000000', '0.000000'], array_column($report->rows, 'grand_total_base'));
     }
 
     public static function malformedFilters(): array

@@ -496,11 +496,11 @@
                     data-report-problem-trigger
                     @click="if (mobileMenuOpen) { mobileMenuOpen = false; }"
                     :class="sidebarCollapsed ? 'lg:justify-center lg:px-0 lg:w-9' : ''"
-                    title="{{ __('diagnostics.report_problem') }}"
-                    aria-label="{{ __('diagnostics.report_problem') }}"
+                    title="{{ __('diagnostics.help_title') }}"
+                    aria-label="{{ __('diagnostics.help_title') }}"
                     class="inline-flex min-h-11 items-center gap-2 rounded-control px-2 text-xs font-semibold text-text-secondary hover:bg-surface hover:text-text-primary transition-colors cursor-pointer min-w-0">
                 <x-icon name="help" class="w-4 h-4 shrink-0" />
-                <span class="truncate" :class="sidebarCollapsed ? 'lg:hidden' : ''">{{ __('diagnostics.report_problem') }}</span>
+                <span class="truncate" :class="sidebarCollapsed ? 'lg:hidden' : ''">{{ __('diagnostics.help_title') }}</span>
             </button>
             <button @click="toggleSidebarCollapse"
                     type="button"
@@ -635,7 +635,7 @@
                     <button type="button"
                             data-report-problem-trigger
                             class="w-full text-start px-4 py-2 hover:bg-surface-soft text-text-secondary hover:text-text-primary cursor-pointer">
-                        {{ __('diagnostics.report_problem') }}
+                        {{ __('diagnostics.help_title') }}
                     </button>
                     <div class="border-t border-border my-1"></div>
                     <form method="POST" action="{{ route('logout') }}">

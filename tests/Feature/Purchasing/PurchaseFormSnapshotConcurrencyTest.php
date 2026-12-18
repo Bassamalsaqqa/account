@@ -75,9 +75,10 @@ final class PurchaseFormSnapshotConcurrencyTest extends TestCase
         mkdir($directory, 0700);
         $environment = array_replace($this->fixture->environment(), [
             'APP_KEY' => (string) config('app.key'),
-            'PHASE8_TEST_DB_HOST' => '127.0.0.1', 'PHASE8_TEST_DB_PORT' => '3342',
-            'PHASE8_TEST_DB_USERNAME' => 'test_runner', 'PHASE8_TEST_DB_PASSWORD' => '',
         ]);
+        foreach (DisposableMariaDbSchema::testSettings() as $key => $value) {
+            $environment['PHASE8_TEST_DB_'.$key] = $value;
+        }
         $processes = [];
         $locked = false;
         try {

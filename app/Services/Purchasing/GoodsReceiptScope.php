@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace App\Services\Purchasing;
 
-use App\Actions\Purchasing\ExecutePhysicalPurchaseReturnAction;
+use App\Actions\Purchasing\PostPurchaseReturnAction;
 use App\Actions\Purchasing\RecordPurchaseGoodsReceiptAction;
+use App\Actions\Purchasing\VoidPurchaseReturnAction;
 use App\Models\Purchase;
 use App\Models\User;
 use App\Models\Warehouse;
@@ -142,7 +143,7 @@ final class GoodsReceiptScope
     }
 
     /**
-     * Scope for returning physically received goods back to transit before canonical return posting.
+     * Canonical posting moves physical goods to transit. Void reverses that direction.
      *
      * @template T
      *
@@ -150,10 +151,10 @@ final class GoodsReceiptScope
      * @return T
      */
     public function withinReturnTransfer(
-        ExecutePhysicalPurchaseReturnAction $owner,
+        PostPurchaseReturnAction|VoidPurchaseReturnAction $owner,
         Purchase $purchase,
-        Warehouse $sourcePhysicalWarehouse,
-        Warehouse $destTransitWarehouse,
+        Warehouse $sourceWarehouse,
+        Warehouse $destinationWarehouse,
         User $actor,
         Closure $callback
     ): mixed {
@@ -183,8 +184,8 @@ final class GoodsReceiptScope
         $this->transaction = $transaction;
         $this->companyId = (int) $purchase->company_id;
         $this->purchaseId = (int) $purchase->id;
-        $this->sourceWarehouseId = (int) $sourcePhysicalWarehouse->id;
-        $this->destinationWarehouseId = (int) $destTransitWarehouse->id;
+        $this->sourceWarehouseId = (int) $sourceWarehouse->id;
+        $this->destinationWarehouseId = (int) $destinationWarehouse->id;
         $this->actorId = (int) $actor->id;
         $this->allocatedNumber = null;
         $this->transferAsserted = false;

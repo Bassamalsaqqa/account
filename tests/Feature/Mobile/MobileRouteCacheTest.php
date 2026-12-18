@@ -9,6 +9,9 @@ use Tests\TestCase;
 
 final class MobileRouteCacheTest extends TestCase
 {
+    // Includes the legacy purchase recovery endpoint.
+    private const V1_ROUTE_COUNT = 55;
+
     private ?string $tempRouteCache = null;
 
     public function test_cached_settings_read_retains_master_gate_and_authentication(): void
@@ -18,6 +21,24 @@ final class MobileRouteCacheTest extends TestCase
         $this->assertSame(401, $enabled['status']);
         $disabled = $this->runWorker(mobileEnabled: false, cached: true, method: 'GET', uri: $uri);
         $this->assertSame(404, $disabled['status']);
+    }
+
+    public function test_purchase_recovery_requires_authentication_with_and_without_route_cache(): void
+    {
+        foreach ([false, true] as $cached) {
+            $response = $this->runWorker(
+                mobileEnabled: true,
+                cached: $cached,
+                method: 'POST',
+                uri: '/api/mobile/v1/companies/01M3WMTQQZE7P30Z3KC93N7YJ9/purchases/recovery',
+                body: '{}',
+                merchantEnabled: true
+            );
+
+            $this->assertSame($cached, $response['routes_are_cached']);
+            $this->assertSame(401, $response['status']);
+            $this->assertSame('UNAUTHENTICATED', $response['body']['error']['code']);
+        }
     }
 
     protected function tearDown(): void
@@ -43,7 +64,8 @@ final class MobileRouteCacheTest extends TestCase
         string $method,
         string $uri,
         array $headers = [],
-        string $body = ''
+        string $body = '',
+        bool $merchantEnabled = false
     ): array {
         $cacheFile = '';
         if ($cached) {
@@ -58,6 +80,7 @@ final class MobileRouteCacheTest extends TestCase
                     'APP_ROUTES_CACHE' => $cacheFile,
                     'MOBILE_API_ENABLED' => $mobileEnabled ? 'true' : 'false',
                     'APP_ENV' => 'testing',
+                    'MOBILE_MERCHANT_API_ENABLED' => $merchantEnabled ? 'true' : 'false',
                     'CACHE_STORE' => 'array',
                     'CACHE_DRIVER' => 'array',
                     'APP_KEY' => 'base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=',
@@ -90,6 +113,7 @@ final class MobileRouteCacheTest extends TestCase
                 [
                     'APP_ROUTES_CACHE' => $cacheFile,
                     'APP_ENV' => 'testing',
+                    'MOBILE_MERCHANT_API_ENABLED' => $merchantEnabled ? 'true' : 'false',
                     'CACHE_STORE' => 'array',
                     'CACHE_DRIVER' => 'array',
                     'APP_KEY' => 'base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=',
@@ -155,8 +179,7 @@ final class MobileRouteCacheTest extends TestCase
         );
 
         $this->assertFalse($valRes['routes_are_cached']);
-        // 49 baseline V1 routes + receipts/status query route + 4 settlement-targets/outstanding routes.
-        $this->assertSame(54, $valRes['v1_count']);
+        $this->assertSame(self::V1_ROUTE_COUNT, $valRes['v1_count']);
         $this->assertSame(0, $valRes['v2_count']);
         $this->assertSame([], $valRes['v2_routes']);
         $this->assertSame(422, $valRes['status']);
@@ -198,8 +221,7 @@ final class MobileRouteCacheTest extends TestCase
         );
 
         $this->assertTrue($valRes['routes_are_cached']);
-        // 49 baseline V1 routes + receipts/status query route + 4 settlement-targets/outstanding routes.
-        $this->assertSame(54, $valRes['v1_count']);
+        $this->assertSame(self::V1_ROUTE_COUNT, $valRes['v1_count']);
         $this->assertSame(0, $valRes['v2_count']);
         $this->assertSame([], $valRes['v2_routes']);
         $this->assertSame(422, $valRes['status']);

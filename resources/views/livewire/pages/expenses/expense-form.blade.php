@@ -98,7 +98,7 @@
         <div class="border-t border-border pt-6 space-y-4">
             <h2 id="expense-payment-method-label" class="font-bold text-sm text-text-primary">{{ __('expenses.payment_method') }}</h2>
             <div role="radiogroup" aria-labelledby="expense-payment-method-label" class="grid gap-3 sm:grid-cols-3">
-                @foreach(['cash', 'bank', 'check'] as $method)
+                @foreach($paymentMethods as $method)
                     <label class="flex items-center gap-2 p-3 rounded-control border cursor-pointer {{ $paymentMethod === $method ? 'border-primary bg-primary-50' : 'border-border' }}">
                         <input type="radio" name="expense-payment-method" wire:model.live="paymentMethod" value="{{ $method }}" class="text-primary focus:ring-primary">
                         <span class="text-sm font-semibold">{{ __('expenses.'.$method) }}</span>

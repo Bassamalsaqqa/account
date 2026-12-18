@@ -68,6 +68,38 @@ final class AuthLogoutAndRevokeTest extends TestCase
         return $raw;
     }
 
+    public function test_logout_preserves_installation_ownership(): void
+    {
+        $login = function (User $user, string $deviceId) {
+            $challenge = $this->postJson('/api/mobile/v1/auth/challenge', [
+                'device_id' => $deviceId,
+                'app_version' => '1.0.0',
+                'platform' => 'android',
+            ])->assertOk()->json();
+
+            return $this->postJson('/api/mobile/v1/auth/login', [
+                'challenge_id' => $challenge['challenge_id'],
+                'nonce' => $challenge['nonce'],
+                'device_id' => $deviceId,
+                'device_name' => 'Tablet',
+                'email' => $user->email,
+                'password' => 'password123',
+            ]);
+        };
+
+        $id = (string) Str::uuid();
+        $token = $login($this->admin, $id)->assertOk()->json('token');
+        $this->postJson('/api/mobile/v1/auth/logout', ['device_id' => $id], [
+            'Authorization' => 'Bearer '.$token,
+        ])->assertOk();
+
+        $login($this->cashier, $id)->assertUnauthorized()->assertJsonPath('error.code', 'INVALID_CREDENTIALS');
+        $this->assertSame($this->admin->id, MobileDevice::where('device_id', $id)->sole()->user_id);
+        $this->assertSame(0, MobileAccessToken::where('device_id', $id)->whereNull('revoked_at')->count());
+        $login($this->admin, $id)->assertOk();
+        $login($this->cashier, (string) Str::uuid())->assertOk();
+    }
+
     public function test_logout_revokes_token(): void
     {
         $deviceId = (string) Str::uuid();

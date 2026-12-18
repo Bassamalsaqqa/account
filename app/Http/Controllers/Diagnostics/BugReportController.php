@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Diagnostics;
 
 use App\Application\Diagnostics\SubmitBugReport;
 use App\Http\Controllers\Controller;
+use App\Support\Diagnostics\ReporterContext;
 use App\Support\Diagnostics\RequestId;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -62,6 +63,13 @@ final class BugReportController extends Controller
                 'message' => __('diagnostics.invalid_payload'),
                 'errors' => ['payload' => [__('diagnostics.invalid_payload')]],
             ], 422, $headers);
+        }
+
+        if (! hash_equals(ReporterContext::proof($request), (string) $request->header(ReporterContext::HEADER))) {
+            return response()->json([
+                'message' => __('diagnostics.error_context'),
+                'reopen' => true,
+            ], 409, $headers);
         }
 
         try {

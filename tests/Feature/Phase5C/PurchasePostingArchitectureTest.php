@@ -59,6 +59,7 @@ class PurchasePostingArchitectureTest extends TestCase
         $sqlReaders = [
             app_path('Services/Purchasing/PurchasePayableAsOf.php'),
             app_path('Services/Purchasing/PurchasingDocumentBuilder.php'),
+            app_path('Services/Purchasing/StagedReturnAvailability.php'),
         ];
         $violations = [];
         foreach ($files as $file) {

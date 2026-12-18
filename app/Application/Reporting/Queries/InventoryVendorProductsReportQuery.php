@@ -10,8 +10,10 @@ use App\Application\Reporting\Security\ReportingGuard;
 use App\Application\Reporting\Support\InventoryReportHelper;
 use App\Application\Reporting\Support\MoneyReportHelper;
 use App\Application\Reporting\Support\OperationalReportRead as Read;
+use App\Application\Reporting\Support\PostedPurchaseLines;
 use App\Models\Company;
 use App\Models\User;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Facades\DB;
 
@@ -20,7 +22,7 @@ final class InventoryVendorProductsReportQuery
     public function __construct(private ReportingGuard $guard) {}
 
     /** @param ReportFilters|array<string,mixed> $filters */
-    public function execute(Company $company, ReportFilters|array $filters = [], ?User $actor = null): ReportResult
+    public function execute(Company $company, ReportFilters|array $filters = [], ?User $actor = null, ?PostedPurchaseLines $snapshot = null): ReportResult
     {
         $company = $this->guard->company($company, $actor);
         $user = $this->guard->authorize($company, $actor, ['reports.inventory.view', 'inventory.stock.view', 'purchasing.purchase.view']);
@@ -28,18 +30,13 @@ final class InventoryVendorProductsReportQuery
         InventoryReportHelper::validateFilters($company, $f);
 
         $cost = $this->guard->allows($company, ['purchasing.cost.view', 'reports.cost.view'], $actor);
-        $q = DB::table('purchase_lines as pl')->join('purchases as p', 'p.id', '=', 'pl.purchase_id')
-            ->join('products as product', 'product.id', '=', 'pl.product_id')->join('posting_batches as b', 'b.id', '=', 'p.posting_batch_id')
-            ->where('pl.company_id', $company->id)->where('p.company_id', $company->id)->where('product.company_id', $company->id)
-            ->where('b.company_id', $company->id)->where('b.source_type', 'purchase')->whereColumn('b.source_id', 'p.id')
-            ->whereIn('b.status', ['posted', 'reversed'])->where('p.status', 'posted')->whereNotNull('p.purchase_number')
-            ->whereNotNull('p.posted_at')->whereNotNull('p.posted_by')->whereBetween('p.purchase_date', [$f->period->startDate, $f->period->endDate]);
-        foreach (['p.vendor_id' => $f->vendorId, 'pl.product_id' => $f->productId, 'product.category_id' => $f->categoryId,
-            'p.warehouse_id' => $f->warehouseId, 'p.currency_code' => $f->currencyCode] as $key => $value) {
-            if ($value !== null) {
-                $q->where($key, $value);
-            }
-        }
+
+        return PostedPurchaseLines::read($company, $f,
+            fn (Builder $lines): ReportResult => $this->report($lines, $company, $f, $cost), $snapshot);
+    }
+
+    private function report(Builder $q, Company $company, ReportFilters $f, bool $cost): ReportResult
+    {
         $aggregate = (clone $q)->groupBy('p.vendor_id', 'pl.product_id')->selectRaw('p.vendor_id,pl.product_id,
             COUNT(DISTINCT p.id) AS purchase_count,SUM(pl.quantity_base) AS total_quantity_base,MAX(p.purchase_date) AS last_purchase_date')
             ->selectRaw($cost ? 'SUM(pl.line_total_base) AS total_spend_base' : 'NULL AS total_spend_base');

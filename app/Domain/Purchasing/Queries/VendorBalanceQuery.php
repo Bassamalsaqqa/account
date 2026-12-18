@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Purchasing\Queries;
 
 use App\Domain\Money\Queries\CrossCurrencySettlementQuery;
+use App\Models\OpeningTradeItem;
 use App\Models\Purchase;
 use App\Models\PurchaseReturn;
 use App\Models\VendorPayment;
@@ -15,7 +16,7 @@ final class VendorBalanceQuery
 {
     /**
      * Vendor AP per vendor and currency independently:
-     * Posted Purchases - Posted Returns - active Payments.
+     * Posted openings + posted purchases - Posted Returns - active Payments.
      * Positive = payable, zero = settled, negative = credit/advance.
      * Never aggregate different currencies together.
      *
@@ -82,6 +83,23 @@ final class VendorBalanceQuery
             $entry = $result[$id][$currency] ?? $this->emptyEntry();
             $entry['paid'] = (string) BigDecimal::of((string) $row->getAttribute('total'))->toScale(6);
             $entry['balance'] = (string) BigDecimal::of($entry['balance'])->minus($entry['paid'])->toScale(6);
+            $result[$id][$currency] = $entry;
+        }
+
+        // Payments already reduce the balance in full. Add opening principal, never remaining debt or turnover.
+        $openings = OpeningTradeItem::where('company_id', $companyId)
+            ->where('side', OpeningTradeItem::SIDE_VENDOR)
+            ->whereIn('vendor_id', $vendorIds)
+            ->where('status', OpeningTradeItem::STATUS_POSTED)
+            ->whereNotNull('posting_batch_id')
+            ->selectRaw('vendor_id, currency_code, SUM(amount_currency) AS total')
+            ->groupBy('vendor_id', 'currency_code')->get();
+
+        foreach ($openings as $row) {
+            $id = (int) $row->getAttribute('vendor_id');
+            $currency = (string) $row->getAttribute('currency_code');
+            $entry = $result[$id][$currency] ?? $this->emptyEntry();
+            $entry['balance'] = (string) BigDecimal::of($entry['balance'])->plus((string) $row->getAttribute('total'))->toScale(6);
             $result[$id][$currency] = $entry;
         }
 

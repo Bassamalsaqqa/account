@@ -18,7 +18,10 @@ use App\Actions\Sales\ReverseCustomerPaymentAction;
 use App\Application\Reporting\Queries\CustomerReceivablesAgingReportQuery;
 use App\Domain\Accounting\Exceptions\ActiveSettlementBlockedException;
 use App\Domain\Accounting\Exceptions\ImmutableRecordException;
+use App\Domain\Purchasing\Queries\VendorBalanceQuery;
 use App\Domain\Purchasing\Queries\VendorStatementQuery;
+use App\Domain\Sales\Queries\CustomerBalanceQuery;
+use App\Domain\Sales\Queries\CustomerCreditLimitQuery;
 use App\Domain\Sales\Queries\CustomerStatementQuery;
 use App\Models\Customer;
 use App\Models\CustomerPayment;
@@ -131,6 +134,42 @@ final class OpeningTradeSettlementTest extends TradeTestCase
         $this->assertTrue($report->isHealthy, json_encode($report));
     }
 
+    public function test_credit_warning_follows_opening_receivable_payment_and_reversals(): void
+    {
+        $this->customer->update(['credit_limit' => '90.00']);
+        $credit = app(CustomerCreditLimitQuery::class);
+        $item = app(PostOpeningTradeItemAction::class)->execute(
+            company: $this->company, side: OpeningTradeItem::SIDE_CUSTOMER, partyId: $this->customer->id,
+            openingDate: '2026-01-01', amount: '100.00', currencyCode: 'ILS',
+            actor: $this->owner, idempotencyKey: 'credit-limit-opening',
+        );
+        $this->assertTrue($credit->exceeds($this->customer, BigDecimal::zero()));
+
+        $payment = app(PostCustomerPaymentAction::class)->execute($this->company, $this->owner, [
+            'customer_id' => $this->customer->id,
+            'money_account_id' => $this->ilsCashAccount->id,
+            'payment_date' => '2026-01-10',
+            'payment_method' => CustomerPayment::METHOD_CASH,
+            'currency_code' => 'ILS',
+            'exchange_rate' => '1.0000000000',
+            'amount' => '20.00',
+            'idempotency_key' => 'credit-limit-payment',
+            'allocations' => [[
+                'kind' => 'opening_trade_item',
+                'opening_trade_item_id' => $item->id,
+                'allocated_amount' => '20.00',
+            ]],
+        ]);
+        $this->assertFalse($credit->exceeds($this->customer, BigDecimal::of('10.00')));
+        $this->assertTrue($credit->exceeds($this->customer, BigDecimal::of('10.01')));
+
+        app(ReverseCustomerPaymentAction::class)->execute($payment->fresh(), $this->owner, 'Reverse receipt', '2026-01-15');
+        $this->assertTrue($credit->exceeds($this->customer, BigDecimal::zero()));
+        app(ReverseOpeningTradeItemAction::class)->execute($item->fresh(), $this->owner, 'Correct opening', '2026-01-16');
+        $this->assertFalse($credit->exceeds($this->customer, BigDecimal::zero()));
+        $this->assertAllSixReconciliations();
+    }
+
     public function test_customer_payment_can_allocate_to_opening_trade_item(): void
     {
         $openingAction = app(PostOpeningTradeItemAction::class);
@@ -180,6 +219,8 @@ final class OpeningTradeSettlementTest extends TradeTestCase
 
         // Check outstanding after payment
         $this->assertTrue(BigDecimal::of('600.00')->isEqualTo($item->calculateOutstanding()));
+        $balance = app(CustomerBalanceQuery::class)->execute([$this->customer->id])[$this->customer->id]['ILS'];
+        $this->assertSame('600.000000', $balance['outstanding']);
 
         // Check GL entries: Dr Cash 400 / Cr AR 400
         $batch = PostingBatch::with('lines.account')->findOrFail($payment->posting_batch_id);
@@ -240,6 +281,8 @@ final class OpeningTradeSettlementTest extends TradeTestCase
 
         // Check outstanding after payment
         $this->assertTrue(BigDecimal::of('300.00')->isEqualTo($item->calculateOutstanding()));
+        $balance = app(VendorBalanceQuery::class)->execute([$this->testVendor->id])[$this->testVendor->id]['ILS'];
+        $this->assertSame('300.000000', $balance['balance']);
 
         // Check GL entries: Dr AP 500 / Cr Cash 500
         $batch = PostingBatch::with('lines.account')->findOrFail($payment->posting_batch_id);
@@ -749,6 +792,47 @@ final class OpeningTradeSettlementTest extends TradeTestCase
             $this->assertTrue($reversed->calculateOutstanding('2026-02-01')->isEqualTo('100'));
             $this->assertAllSixReconciliations();
         }
+    }
+
+    #[DataProvider('collisionSides')]
+    public function test_current_balances_include_openings_and_reclassify_only_allocated_credit(string $side): void
+    {
+        $customer = $side === 'customer';
+        $party = $customer ? $this->customer : $this->testVendor;
+        $balances = app($customer ? CustomerBalanceQuery::class : VendorBalanceQuery::class);
+        $statement = app($customer ? CustomerStatementQuery::class : VendorStatementQuery::class);
+        $assertPosition = function (string $currency, string $expected) use ($balances, $statement, $party, $customer): void {
+            $row = $balances->execute([$party->id])[$party->id][$currency] ?? [];
+            $closing = $statement->execute($party)['currencies'][$currency]['closing_balance'];
+            $this->assertSame($expected, (string) BigDecimal::of($closing)->toScale(6));
+            $this->assertSame($expected, $row[$customer ? 'outstanding' : 'balance'] ?? null);
+            $this->assertSame('0.000000', $row[$customer ? 'invoiced' : 'purchased']);
+        };
+        $item = app(PostOpeningTradeItemAction::class)->execute(
+            company: $this->company, side: $side, partyId: $party->id,
+            openingDate: '2026-01-01', amount: '100.25', currencyCode: 'USD',
+            exchangeRate: '3.5', actor: $this->owner, idempotencyKey: 'balance-opening-'.$side,
+        );
+        $assertPosition('USD', '100.250000');
+        $payment = app($customer ? PostCustomerPaymentAction::class : PostVendorPaymentAction::class)
+            ->execute($this->company, $this->owner, [
+                $side.'_id' => $party->id, 'money_account_id' => $this->ilsCashAccount->id,
+                'payment_date' => '2026-01-02', 'payment_method' => 'cash',
+                'currency_code' => 'ILS', 'exchange_rate' => '1', 'amount' => '180.00',
+                'idempotency_key' => 'balance-payment-'.$side,
+                'allocations' => [[
+                    'kind' => 'opening_trade_item', 'opening_trade_item_id' => $item->id,
+                    'allocated_amount' => '50.00', 'payment_currency_amount' => '175.00',
+                ]],
+            ]);
+        $assertPosition('USD', '50.250000');
+        $assertPosition('ILS', '-5.000000');
+        app($customer ? ReverseCustomerPaymentAction::class : ReverseVendorPaymentAction::class)
+            ->execute($payment, $this->owner, 'Reverse payment', '2026-01-03');
+        $assertPosition('USD', '100.250000');
+        $this->assertArrayNotHasKey('ILS', $balances->execute([$party->id])[$party->id]);
+        app(ReverseOpeningTradeItemAction::class)->execute($item->fresh(), $this->owner, 'Correct opening', '2026-01-04');
+        $this->assertSame([], $balances->execute([$party->id]));
     }
 
     public static function collisionSides(): array

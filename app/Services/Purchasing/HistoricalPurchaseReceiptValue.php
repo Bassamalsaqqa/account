@@ -92,7 +92,7 @@ final class HistoricalPurchaseReceiptValue
         if ($beforeMovementId !== null) {
             $query->whereNotNull('stock_movement_id')
                 ->where('stock_movement_id', '<', $beforeMovementId)
-                ->whereHas('purchaseReturn', fn ($q) => $q->where('status', PurchaseReturn::STATUS_POSTED));
+                ->whereHas('purchaseReturn', PurchaseReturn::activeAtMovement($companyId, $beforeMovementId));
         } else {
             $query->whereHas('purchaseReturn', fn ($q) => $q->where('status', PurchaseReturn::STATUS_POSTED));
         }

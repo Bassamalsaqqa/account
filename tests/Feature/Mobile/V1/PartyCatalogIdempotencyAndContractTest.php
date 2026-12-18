@@ -1559,6 +1559,7 @@ final class PartyCatalogIdempotencyAndContractTest extends TestCase
             ->getJson("/api/mobile/v1/companies/{$this->company->public_id}/customers/{$customer->public_id}");
         $detailResp->assertStatus(200);
         $this->assertSame('123.46', $detailResp->json('credit_limit'));
+        $this->assertSame('0.00', $detailResp->json('balance'));
         $this->assertSame('123.456789', $detailResp->json('credit_limit_exact'));
         $this->assertSame('123.456789', $detailResp->json('credit_limit_exact6'));
 

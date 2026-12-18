@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Read-only bearer POST for legacy Android purchase.bill. No query parameters or Idempotency-Key header needed. Send the original key and embed the retained canonical lines array unchanged, preserving row order, field order and six-place strings. Array-only recovery reconstructs an omitted bill_number and exactly six places for paid_now (including 0.000000 for credit) from historical evidence. A different original spelling such as 25.00, a supplied bill number or insufficient proof yields inconclusive. Never guess missing fields or resubmit as a new purchase.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["idempotency_key", "lines"],
+  "properties": {
+    "idempotency_key": {"type": "string", "pattern": "^purch-"},
+    "lines": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["product_id", "quantity", "unit_cost_ils"],
+        "properties": {
+          "product_id": {"type": "string"},
+          "quantity": {"type": "string"},
+          "unit_cost_ils": {"type": "string"}
+        }
+      }
+    }
+  }
+}

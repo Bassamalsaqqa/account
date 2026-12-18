@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace App\Actions\Purchasing;
 
-use App\Domain\Inventory\DTO\StockTransferCommand;
-use App\Domain\Inventory\DTO\StockTransferLineCommand;
-use App\Domain\Inventory\ValueObjects\Quantity;
 use App\Models\Company;
 use App\Models\GoodsReceiptNote;
 use App\Models\GoodsReceiptNoteLine;
@@ -18,33 +15,17 @@ use App\Models\PurchaseReturn;
 use App\Models\PurchaseReturnLine;
 use App\Models\User;
 use App\Models\Warehouse;
-use App\Services\Inventory\InventoryMovementService;
-use App\Services\Purchasing\GoodsReceiptCapability;
-use App\Services\Purchasing\GoodsReceiptScope;
 use App\Support\Mobile\Receipt\NativeCommandReceiptManager;
 use App\Support\Tenancy\CompanyContext;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use InvalidArgumentException;
-use LogicException;
 
 /**
- * Canonical action for executing physical purchase returns coordinating stock back to transit.
+ * Resolve mobile return selection and submit the persisted draft for canonical posting.
  */
 final class ExecutePhysicalPurchaseReturnAction
 {
-    private function __clone() {}
-
-    private ?GoodsReceiptScope $activeGoodsReceiptScope = null;
-
-    /**
-     * Runtime ownership proof; there is deliberately no public activation setter.
-     */
-    public function ownsGoodsReceiptScope(GoodsReceiptScope $scope): bool
-    {
-        return $this->activeGoodsReceiptScope === $scope;
-    }
-
     /**
      * @param  array<array-key, mixed>  $lines
      * @return array{outcome: string, status: int, snapshot: array<string, mixed>, receipt: NativeCommandReceipt}
@@ -61,10 +42,6 @@ final class ExecutePhysicalPurchaseReturnAction
         ?MobileDevice $device = null,
         ?string $reason = null
     ): array {
-        if ($this->activeGoodsReceiptScope !== null) {
-            throw new LogicException('Canonical purchase return orchestration cannot be reentered.');
-        }
-
         $normalizedLines = PurchaseReturnInput::normalize($lines);
 
         // Sort lines by purchase_line_id / product_id for order invariance
@@ -88,7 +65,7 @@ final class ExecutePhysicalPurchaseReturnAction
         return app(NativeCommandReceiptManager::class)->execute(
             (int) $company->id, $actor, $token, $device, 'purchase_return', $idempotencyKey, $canonicalPayload,
             ['purchasing.return.post', 'purchasing.return.manage', 'purchasing.cost.view'],
-            function (Company $lockedCompany, User $lockedActor) use ($purchase, $reqWarehouse, $specifiedGrnPublicId, $normalizedLines, $reason, $idempotencyKey): array {
+            function (Company $lockedCompany, User $lockedActor) use ($purchase, $reqWarehouse, $specifiedGrnPublicId, $normalizedLines, $reason): array {
                 app(CompanyContext::class)->setCompany($lockedCompany, $lockedActor);
                 /** @var Purchase $lockedPurchase */
                 $lockedPurchase = Purchase::where('company_id', $lockedCompany->id)
@@ -137,7 +114,6 @@ final class ExecutePhysicalPurchaseReturnAction
                 }
 
                 $draftLines = [];
-                $transferBackPlan = [];
                 /** @var Warehouse|null $resolvedOriginWarehouse */
                 $resolvedOriginWarehouse = null;
                 /** @var GoodsReceiptNote|null $resolvedOriginGrn */
@@ -253,58 +229,11 @@ final class ExecutePhysicalPurchaseReturnAction
                                 'quantity' => (string) $qty,
                             ]];
                         }
-                        $transferBackPlan[] = new StockTransferLineCommand(
-                            productId: (int) $origLine->product_id,
-                            quantity: Quantity::of($qtyBase),
-                            unitId: (int) $origLine->product->base_unit_id,
-                            lotId: $grnLine->lot_id
-                        );
                     }
                 }
 
                 $originWarehouseId = $resolvedOriginWarehouse?->id;
                 $originGrnId = $resolvedOriginGrn?->id;
-
-                if (! empty($transferBackPlan) && $resolvedOriginWarehouse !== null) {
-                    $transitWh = $lockedPurchase->warehouse;
-                    if ($transitWh === null || ! $transitWh->is_transit) {
-                        throw new InvalidArgumentException('Staged purchase receiving warehouse is not an active in-transit warehouse.');
-                    }
-
-                    $sourcePhysicalWh = $resolvedOriginWarehouse;
-
-                    $returnScope = app(GoodsReceiptScope::class);
-                    $this->activeGoodsReceiptScope = $returnScope;
-
-                    try {
-                        $returnScope->withinReturnTransfer(
-                            $this,
-                            $lockedPurchase,
-                            $sourcePhysicalWh,
-                            $transitWh,
-                            $lockedActor,
-                            function (GoodsReceiptCapability $cap) use ($lockedCompany, $sourcePhysicalWh, $transitWh, $transferBackPlan, $idempotencyKey, $lockedActor, $originGrnId, $lockedPurchase): void {
-                                $realSourceId = $originGrnId ?? (int) $lockedPurchase->id;
-                                $cmd = new StockTransferCommand(
-                                    companyId: (int) $lockedCompany->id,
-                                    sourceWarehouseId: (int) $sourcePhysicalWh->id,
-                                    destinationWarehouseId: (int) $transitWh->id,
-                                    movementDate: now()->format('Y-m-d'),
-                                    lines: $transferBackPlan,
-                                    idempotencyKey: 'return_transfer_'.hash('sha256', trim($idempotencyKey)),
-                                    createdBy: (int) $lockedActor->id,
-                                    sourceType: 'goods_receipt',
-                                    sourceId: $realSourceId,
-                                    reason: 'Physical stock return transfer to transit',
-                                    capability: $cap
-                                );
-                                app(InventoryMovementService::class)->transfer($cmd);
-                            }
-                        );
-                    } finally {
-                        $this->activeGoodsReceiptScope = null;
-                    }
-                }
 
                 $draftData = [
                     'purchase_id' => (int) $lockedPurchase->id,

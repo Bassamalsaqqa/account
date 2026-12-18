@@ -9,6 +9,7 @@ use App\Actions\Payroll\PostSalaryPaymentAction;
 use App\Livewire\Pages\Money\Concerns\AuthorizesMoneyPages;
 use App\Models\CompanyCurrency;
 use App\Models\Employee;
+use App\Rules\PayrollExchangeRate;
 use App\Services\Payroll\PayrollReadService;
 use App\Services\Phase7\Phase7SettlementAccounts;
 use App\Support\Tenancy\CompanyContext;
@@ -28,6 +29,9 @@ use Livewire\Component;
 class SalaryPaymentForm extends Component
 {
     use AuthorizesMoneyPages;
+
+    #[Locked]
+    public bool $checkRecorded = false;
 
     #[Locked]
     public string $requestKey;
@@ -90,7 +94,7 @@ class SalaryPaymentForm extends Component
             }
         }
 
-        $this->updatedPaymentMethod();
+        $this->updatedCurrencyCode();
     }
 
     public function updatedEmployeeId(): void
@@ -102,8 +106,7 @@ class SalaryPaymentForm extends Component
         if ($emp !== null && $this->canMoney('payroll.salary.view') && $emp->salary_currency_code) {
             $this->currencyCode = $emp->salary_currency_code;
         }
-        $this->entryAllocations = [];
-        $this->updatedPaymentMethod();
+        $this->updatedCurrencyCode();
     }
 
     public function updatedPaymentMethod(): void
@@ -137,6 +140,10 @@ class SalaryPaymentForm extends Component
     public function save(): void
     {
         $this->authorizeMoney('payroll.salary.pay');
+        if ($this->checkRecorded) {
+            return;
+        }
+
         if ($this->currencyCode === app(CompanyContext::class)->company()->base_currency_code) {
             $this->exchangeRate = '1';
         }
@@ -148,7 +155,7 @@ class SalaryPaymentForm extends Component
             'employeeId' => ['required', 'integer', Rule::exists('employees', 'id')->where('company_id', $this->pageCompanyId)],
             'paymentDate' => 'required|date_format:Y-m-d',
             'currencyCode' => 'required|string|size:3',
-            'exchangeRate' => 'required|numeric|gt:0',
+            'exchangeRate' => ['required', new PayrollExchangeRate],
             'paymentMethod' => 'required|in:cash,bank,check',
             'notes' => 'nullable|string|max:2000',
             'entryAllocations' => 'array',
@@ -163,7 +170,7 @@ class SalaryPaymentForm extends Component
             $rules['moneyAccountId'] = ['required', 'integer', Rule::exists('money_accounts', 'id')->where('company_id', $this->pageCompanyId)];
         }
 
-        $this->validate($rules);
+        $this->validate($rules, attributes: ['exchangeRate' => __('validation.attributes.exchange_rate')]);
 
         $allocations = [];
         $totalAmount = BigDecimal::zero();
@@ -205,6 +212,12 @@ class SalaryPaymentForm extends Component
                     'idempotency_key' => $this->requestKey,
                 ]);
 
+                if (! $this->canMoney('money.check.view')) {
+                    $this->checkRecorded = true;
+
+                    return;
+                }
+
                 session()->flash('success', __('payroll.payment_check_success'));
                 $this->redirect(route('money.checks.show', $check->public_id), navigate: true);
 
@@ -235,6 +248,12 @@ class SalaryPaymentForm extends Component
     public function render(): View
     {
         $this->authorizeMoney('payroll.salary.pay');
+        if ($this->checkRecorded) {
+            return view('livewire.pages.money.check-recorded', [
+                'createRoute' => 'payroll.salary-payments.create',
+                'createLabel' => __('payroll.create_salary_payment'),
+            ]);
+        }
 
         $companyId = $this->pageCompanyId;
 

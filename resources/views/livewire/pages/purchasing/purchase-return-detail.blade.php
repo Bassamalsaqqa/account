@@ -84,6 +84,10 @@
             <div>
                 <span class="text-text-muted block text-xs">{{ __('purchasing.receiving_warehouse') }}</span>
                 <span class="font-bold text-text-primary">{{ $document['warehouse_name'] ?? '—' }}</span>
+                @isset($document['origin_receipt'])
+                    <span class="block text-xs text-text-muted">{{ __('return_origin.physical') }}</span>
+                    <span class="font-bold text-text-primary"><bdi>{{ $document['origin_warehouse'] }}</bdi> · <bdi dir="ltr">{{ $document['origin_receipt'] }}</bdi></span>
+                @endisset
             </div>
             <div>
                 <span class="text-text-muted block text-xs">{{ __('purchasing.currency') }}</span>

@@ -16,6 +16,7 @@ use App\Services\Inventory\ProductCatalogService;
 use App\Services\Purchasing\VendorCatalogService;
 use App\Support\Tenancy\CompanyContext;
 use Brick\Math\BigDecimal;
+use Dom\HTMLDocument;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Features\SupportLifecycleHooks\DirectlyCallingLifecycleHooksNotAllowedException;
 use Livewire\Livewire;
@@ -206,11 +207,15 @@ final class PurchaseFormLifecycleBindingTest extends TestCase
 
         $html = $test->html();
 
-        // 3-mode card radio group matching sales layout
-        $this->assertStringContainsString('grid gap-2 sm:grid-cols-3', $html);
-        $this->assertStringContainsString('id="purchase-settlement-mode-unpaid"', $html);
-        $this->assertStringContainsString('id="purchase-settlement-mode-full"', $html);
-        $this->assertStringContainsString('id="purchase-settlement-mode-partial"', $html);
+        $document = HTMLDocument::createFromString($html, LIBXML_NOERROR);
+        $grid = $document->querySelector('#purchase-settlement-mode-unpaid')?->closest('.grid');
+        $this->assertNotNull($grid);
+        foreach (['grid-cols-1', 'gap-2', 'sm:grid-cols-3'] as $class) {
+            $this->assertTrue($grid->classList->contains($class), "Missing settlement grid class {$class}");
+        }
+        foreach (['unpaid', 'full', 'partial'] as $mode) {
+            $this->assertNotNull($grid->querySelector("label[for='purchase-settlement-mode-{$mode}'] > input#purchase-settlement-mode-{$mode}[type=radio]"));
+        }
         $this->assertStringContainsString('rounded-control border border-border bg-surface px-3 py-2 text-sm', $html);
     }
 

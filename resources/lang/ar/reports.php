@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'purchase_return_events' => [
+        'purchase_return' => 'مرتجع مشتريات',
+        'inverse_purchase_return' => 'إلغاء مرتجع مشتريات',
+    ],
     'date_range_error' => 'اختر تاريخ البداية والنهاية، على أن تكون النهاية بعد البداية أو في نفس اليوم.',
     'loading' => 'جارٍ التحميل…',
     'search' => 'ابحث عن خيار',
@@ -483,6 +487,11 @@ return [
         'net_profit' => 'صافي الربح',
         'total_quantity' => 'إجمالي الكمية الأساسية',
         'total_valuation' => 'تقييم المخزون',
+        'return_count' => 'عدد حركات المرتجعات',
+        'total_returns_base' => 'صافي المرتجعات بالعملة الأساسية',
+        'total_currency' => 'الإجمالي بعملة المستند',
+        'currency_balances' => 'الرصيد بعملة الحساب',
+        'currency_record_count' => 'عدد السجلات (:currency)',
         'total_base_balance' => 'رصيد الحسابات الأساسي',
         'accounts_count' => 'الحسابات',
         'ordinary_operating_expense_base' => 'المصروفات التشغيلية',

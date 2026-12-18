@@ -102,6 +102,7 @@ final class ExpenseEntryViewTest extends TestCase
         view()->share('errors', $bag);
         try {
             $html = view('livewire.pages.expenses.expense-form', array_replace([
+                'paymentMethods' => ['cash', 'bank', 'check'],
                 'classification' => 'operating', 'canLandedCost' => false,
                 'categories' => collect(), 'currencies' => collect(), 'accounts' => collect(), 'vendors' => collect(),
                 'currencyCode' => 'ILS', 'baseCurrency' => 'ILS', 'paymentMethod' => 'cash',

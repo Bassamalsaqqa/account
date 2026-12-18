@@ -33,6 +33,9 @@ class ExpenseForm extends Component
     use AuthorizesMoneyPages, WithFileUploads;
 
     #[Locked]
+    public bool $checkRecorded = false;
+
+    #[Locked]
     public string $requestKey;
 
     public ?int $categoryId = null;
@@ -144,6 +147,10 @@ class ExpenseForm extends Component
     public function save(): void
     {
         $this->authorizeMoney('money.expense.manage');
+        if ($this->checkRecorded) {
+            return;
+        }
+
         if ($this->currencyCode === app(CompanyContext::class)->company()->base_currency_code) {
             $this->exchangeRate = '1';
         }
@@ -152,20 +159,19 @@ class ExpenseForm extends Component
         }
 
         $vendorRule = Rule::exists('vendors', 'id')->where('company_id', $this->pageCompanyId);
-        if ($this->vendorId !== null) {
-            $requests = $this->paymentMethod === 'check' ? Check::query() : Expense::query();
-            $recordedRequest = $requests->where('company_id', $this->pageCompanyId)
-                ->where('created_by', auth()->id())
-                ->where('idempotency_key', $this->requestKey)->exists();
-            // A new selection follows the create dropdown. Historical retries
-            // still reach the canonical payload comparison and original result.
-            if (! $recordedRequest) {
-                $vendorRule->where('status', 'active')->whereNull('deleted_at');
-            }
+        $categoryRule = Rule::exists('expense_categories', 'id')->where('company_id', $this->pageCompanyId);
+        $requests = $this->paymentMethod === 'check' ? Check::query() : Expense::query();
+        $recordedRequest = $requests->where('company_id', $this->pageCompanyId)
+            ->where('created_by', auth()->id())
+            ->where('idempotency_key', $this->requestKey)->exists();
+        // Historical retries must reach canonical payload comparison even after archival.
+        if (! $recordedRequest) {
+            $vendorRule->where('status', 'active')->whereNull('deleted_at');
+            $categoryRule->where('active', true)->whereNull('deleted_at');
         }
 
         $rules = [
-            'categoryId' => ['required', 'integer', Rule::exists('expense_categories', 'id')->where('company_id', $this->pageCompanyId)],
+            'categoryId' => ['required', 'integer', $categoryRule],
             'classification' => 'required|in:operating,landed_cost',
             'description' => 'required|string|max:500',
             'expenseDate' => 'required|date_format:Y-m-d',
@@ -187,7 +193,7 @@ class ExpenseForm extends Component
             $rules['moneyAccountId'] = ['required', 'integer', Rule::exists('money_accounts', 'id')->where('company_id', $this->pageCompanyId)];
         }
 
-        $this->validate($rules, [], ['vendorId' => __('expenses.vendor')]);
+        $this->validate($rules, ['categoryId.exists' => __('expenses.category_unavailable')], ['vendorId' => __('expenses.vendor')]);
         if ($this->classification === 'landed_cost') {
             $this->authorizeMoney('purchasing.cost.view');
             $this->authorizeMoney('purchasing.landed_cost.manage');
@@ -255,6 +261,12 @@ class ExpenseForm extends Component
                 $expense = Expense::where('company_id', $company->id)->where('check_id', $check->id)->sole();
                 $attachmentOwned = $attachmentPath !== null && $expense->attachment_path === $attachmentPath;
 
+                if (! $this->canMoney('money.check.view')) {
+                    $this->checkRecorded = true;
+
+                    return;
+                }
+
                 session()->flash('success', __('expenses.created_successfully'));
                 $this->redirect(route('money.checks.show', $check->public_id), navigate: true);
 
@@ -302,6 +314,12 @@ class ExpenseForm extends Component
     public function render(): View
     {
         $this->authorizeMoney('money.expense.manage');
+        if ($this->checkRecorded) {
+            return view('livewire.pages.money.check-recorded', [
+                'createRoute' => 'expenses.create',
+                'createLabel' => __('expenses.create_expense'),
+            ]);
+        }
 
         $categories = ExpenseCategory::where('company_id', $this->pageCompanyId)
             ->where('active', true)
@@ -328,6 +346,7 @@ class ExpenseForm extends Component
 
         return view('livewire.pages.expenses.expense-form', [
             'baseCurrency' => app(CompanyContext::class)->company()->base_currency_code,
+            'paymentMethods' => $this->outgoingPaymentMethods(),
             'categories' => $categories,
             'currencies' => $currencies,
             'vendors' => $vendors,

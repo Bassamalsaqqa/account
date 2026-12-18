@@ -5,12 +5,12 @@
         $isSameCurrency = $paymentCurrency === $currency_code;
     @endphp
 
-    <x-inline-panel tag="fieldset" aria-describedby="settlement-help" :legend="__('purchase_settlement.title')">
+    <x-inline-panel tag="fieldset" padding="p-4 max-[400px]:px-1 sm:p-5" aria-describedby="settlement-help" :legend="__('purchase_settlement.title')">
         <p id="settlement-help" class="text-sm text-text-secondary">{{ __('purchase_settlement.help') }}</p>
 
         <div class="space-y-2">
             <span class="block text-xs font-bold text-text-secondary">{{ __('purchase_settlement.mode') }}</span>
-            <div class="grid gap-2 sm:grid-cols-3">
+            <div class="grid grid-cols-1 gap-2 sm:grid-cols-3">
                 @foreach (['unpaid', 'full', 'partial'] as $mode)
                     <label for="purchase-settlement-mode-{{ $mode }}" class="flex min-h-11 cursor-pointer items-center gap-2 rounded-control border border-border bg-surface px-3 py-2 text-sm focus-within:ring-2 focus-within:ring-primary">
                         <input id="purchase-settlement-mode-{{ $mode }}"
@@ -31,7 +31,7 @@
             @if ($errors->has('settlement.*'))
                 <div role="alert" tabindex="-1" class="text-sm text-danger" x-data x-init="$el.focus()">{{ __('purchase_settlement.correct_fields') }}</div>
             @endif
-            <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 <div>
                     <label for="purchase-settlement-payment_method" class="mb-1 block text-sm font-semibold">
                         {{ __('purchase_settlement.payment_method') }} <span class="text-danger">*</span>
@@ -39,7 +39,7 @@
                     <select id="purchase-settlement-payment_method"
                             wire:model.live="settlement.payment_method"
                             @error('settlement.payment_method') aria-invalid="true" aria-describedby="purchase-settlement-payment_method-error" @enderror
-                            class="min-h-11 lg:min-h-9.5 w-full rounded-control border border-border-control bg-canvas px-3 text-base lg:text-sm focus:ring-2 focus:ring-primary"
+                            class="min-h-11 lg:min-h-9.5 w-full rounded-control border border-border-control bg-canvas px-3 max-[400px]:px-1 text-base lg:text-sm focus:ring-2 focus:ring-primary"
                             :disabled="documentBusy || saving">
                         <option value="cash">{{ __('purchase_settlement.cash') }}</option>
                         <option value="bank_transfer">{{ __('purchase_settlement.bank_transfer') }}</option>
@@ -57,7 +57,7 @@
                     <select id="purchase-settlement-money_account_id"
                             wire:model.live="settlement.money_account_id"
                             @error('settlement.money_account_id') aria-invalid="true" aria-describedby="purchase-settlement-money_account_id-error" @enderror
-                            class="min-h-11 lg:min-h-9.5 w-full rounded-control border border-border-control bg-canvas px-3 text-base lg:text-sm focus:ring-2 focus:ring-primary"
+                            class="min-h-11 lg:min-h-9.5 w-full rounded-control border border-border-control bg-canvas px-3 max-[400px]:px-1 text-base lg:text-sm focus:ring-2 focus:ring-primary"
                             :disabled="documentBusy || saving">
                         <option value="">{{ __('purchase_settlement.choose') }}</option>
                         @foreach ($settlementAccounts as $account)
@@ -77,7 +77,7 @@
                            type="date"
                            wire:model="settlement.payment_date"
                            @error('settlement.payment_date') aria-invalid="true" aria-describedby="purchase-settlement-payment_date-error" @enderror
-                           class="min-h-11 lg:min-h-9.5 w-full rounded-control border border-border-control bg-canvas px-3 text-base lg:text-sm focus:ring-2 focus:ring-primary"
+                           class="min-h-11 lg:min-h-9.5 w-full rounded-control border border-border-control bg-canvas px-3 max-[400px]:px-1 text-base lg:text-sm focus:ring-2 focus:ring-primary"
                            :disabled="documentBusy || saving" />
                     @error('settlement.payment_date') <p id="purchase-settlement-payment_date-error" class="mt-1 text-sm text-danger">{{ $message }}</p> @enderror
                 </div>
@@ -194,7 +194,7 @@
                                type="date"
                                wire:model="settlement.due_date"
                                @error('settlement.due_date') aria-invalid="true" aria-describedby="purchase-settlement-due_date-error" @enderror
-                               class="min-h-11 lg:min-h-9.5 w-full rounded-control border border-border-control bg-canvas px-3 text-base lg:text-sm focus:ring-2 focus:ring-primary"
+                               class="min-h-11 lg:min-h-9.5 w-full rounded-control border border-border-control bg-canvas px-3 max-[400px]:px-1 text-base lg:text-sm focus:ring-2 focus:ring-primary"
                                :disabled="documentBusy || saving" />
                         @error('settlement.due_date') <p id="purchase-settlement-due_date-error" class="mt-1 text-sm text-danger">{{ $message }}</p> @enderror
                     </div>
@@ -212,14 +212,14 @@
         @endif
         <p wire:loading.delay wire:target="settlement" role="status" class="text-xs text-text-secondary">{{ __('purchasing.updating_totals') }}</p>
         <dl class="space-y-1 text-sm">
-            <div class="flex justify-between gap-3">
+            <div class="flex flex-wrap justify-between gap-x-3 gap-y-1">
                 <dt>{{ __('purchase_settlement.outstanding_purchase_amount') }}</dt>
-                <dd class="font-mono tabular-nums"><bdi>{{ $settlementBalance['remaining'] ?? '—' }} {{ $currency_code }}</bdi></dd>
+                <dd class="font-mono tabular-nums"><bdi dir="ltr">{{ $settlementBalance['remaining'] ?? '—' }} {{ $currency_code }}</bdi></dd>
             </div>
             @if (isset($settlementBalance['credit']))
-                <div class="flex justify-between gap-3">
+                <div class="flex flex-wrap justify-between gap-x-3 gap-y-1">
                     <dt>{{ __('purchase_settlement.unallocated_payment_amount') }}</dt>
-                    <dd class="font-mono tabular-nums"><bdi>{{ $settlementBalance['credit'] }} {{ $paymentCurrency }}</bdi></dd>
+                    <dd class="font-mono tabular-nums"><bdi dir="ltr">{{ $settlementBalance['credit'] }} {{ $paymentCurrency }}</bdi></dd>
                 </div>
             @endif
         </dl>

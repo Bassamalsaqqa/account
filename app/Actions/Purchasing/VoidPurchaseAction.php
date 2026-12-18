@@ -12,6 +12,7 @@ use App\Domain\Inventory\ValueObjects\Quantity;
 use App\Domain\Purchasing\Exceptions\PurchasingReversalBlockedException;
 use App\Exceptions\NoActiveCompanyException;
 use App\Models\Company;
+use App\Models\GoodsReceiptNote;
 use App\Models\InventoryBalance;
 use App\Models\InventoryCostState;
 use App\Models\InventoryLotBalance;
@@ -73,6 +74,21 @@ final class VoidPurchaseAction
     {
         $companyId = (int) $purchase->company_id;
         $blockers = [];
+
+        // Pooled transit balances cannot prove that this bill was never received.
+        $receipts = GoodsReceiptNote::where('company_id', $companyId)
+            ->where('purchase_id', $purchase->id)
+            ->where('status', GoodsReceiptNote::STATUS_POSTED)
+            ->lockForUpdate()->pluck('id');
+        if ($receipts->isNotEmpty()) {
+            $blockers[] = [
+                'code' => 'posted_goods_receipts',
+                'message' => 'Posted goods receipts prevent voiding this purchase.',
+                'translation_key' => 'purchasing.void_blocked_posted_goods_receipts',
+                'translation_params' => ['count' => $receipts->count()],
+                'details' => ['receipt_ids' => $receipts->all()],
+            ];
+        }
 
         // 1. Active vendor payment allocations
         $activePayments = VendorPaymentAllocation::query()

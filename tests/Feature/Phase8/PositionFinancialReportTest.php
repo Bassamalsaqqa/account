@@ -38,6 +38,33 @@ use Spatie\Permission\Models\Role;
 
 class PositionFinancialReportTest extends PositionTestCase
 {
+    public function test_money_balances_share_one_summary_across_totals_and_pagination(): void
+    {
+        $this->receipt('30.12', '2026-10-01');
+        $payment = $this->vendorPayment('11.11');
+        app(ReverseVendorPaymentAction::class)->execute($payment, $this->owner, 'Correction', '2026-10-06');
+        $query = app(MoneyBalanceReportQuery::class);
+        $filters = $this->filters(['per_page' => 1]);
+        $before = $query->execute($this->company, ['to' => '2026-10-05'] + $filters, $this->owner);
+        $this->assertSame('19.010000', $before->totals['total_base_balance']);
+
+        DB::enableQueryLog();
+        try {
+            $after = $query->execute($this->company, $filters, $this->owner);
+            $reads = array_filter(DB::getQueryLog(), static fn (array $entry): bool => str_contains($entry['query'], 'account_balances'));
+        } finally {
+            DB::disableQueryLog();
+            DB::flushQueryLog();
+        }
+
+        $this->assertSame('30.120000', $after->totals['total_base_balance']);
+        $this->assertSame('30.120000', $after->totals['currency_balances']['ILS']);
+        $this->assertCount(1, $after->rows);
+        $this->assertGreaterThan(1, $after->pagination['total']);
+        $this->assertSame($after->pagination['total'], $after->totals['accounts_count']);
+        $this->assertCount(2, $reads);
+    }
+
     private function filters(array $extra = []): array
     {
         return ['from' => '2026-10-01', 'to' => '2026-10-10', ...$extra];

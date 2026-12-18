@@ -1,9 +1,17 @@
+@php
+    $showHelp = auth()->check() && request()->routeIs('companies.select', 'companies.setup');
+@endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+
+    @if ($showHelp)
+        <meta name="app-request-id" content="{{ \App\Support\Diagnostics\RequestId::forRequest(request()) }}">
+        <meta name="app-route-name" content="{{ request()->route()->getName() }}">
+    @endif
 
     <title>{{ config('app.name', 'التاجر الصغير') }} — {{ __('app.app_subtitle') }}</title>
 
@@ -67,6 +75,16 @@
             {{ $slot }}
         </div>
     </div>
+
+    @if ($showHelp)
+        <div class="text-center">
+            <x-secondary-button data-report-problem-trigger aria-haspopup="dialog">
+                <x-icon name="help" class="size-4" />
+                {{ __('diagnostics.help_title') }}
+            </x-secondary-button>
+        </div>
+        <x-problem-reporter />
+    @endif
 
     <!-- Footer Copyright / Version -->
     <div class="text-center text-xs text-text-muted py-2 font-mono">

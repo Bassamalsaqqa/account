@@ -2,7 +2,8 @@
 
 namespace App\Http\Middleware;
 
-use App\Models\User;
+use App\Application\Platform\SupportViewContext;
+use App\Models\Company;
 use App\Support\Tenancy\CompanyContext;
 use Closure;
 use Illuminate\Http\Request;
@@ -14,39 +15,33 @@ class SetLocale
         protected CompanyContext $context
     ) {}
 
+    public static function preferredLocale(Request $request): string
+    {
+        $locale = $request->session()->get('locale') ?: $request->user()?->locale ?: config('app.locale', 'ar');
+
+        return in_array($locale, ['ar', 'en'], true) ? $locale : 'ar';
+    }
+
+    public static function effectiveLocale(Request $request, ?Company $company, mixed $supportLocale): string
+    {
+        $locale = in_array($supportLocale, ['ar', 'en'], true) ? $supportLocale : self::preferredLocale($request);
+        if ($locale === 'en' && $company !== null && ! $company->isLanguageEnabled('en')) {
+            return $company->default_locale ?: 'ar';
+        }
+
+        return $locale;
+    }
+
     /**
-     * Handle an incoming request.
-     *
      * @param  Closure(Request): (Response)  $next
      */
     public function handle(Request $request, Closure $next): Response
     {
-        $preferredLocale = session('locale');
-
-        if (! $preferredLocale && auth()->check()) {
-            /** @var User $user */
-            $user = auth()->user();
-            $preferredLocale = $user->locale;
-        }
-
-        if (! $preferredLocale) {
-            $preferredLocale = config('app.locale', 'ar');
-        }
-
-        if (! in_array($preferredLocale, ['ar', 'en'], true)) {
-            $preferredLocale = 'ar';
-        }
-
-        $effectiveLocale = $preferredLocale;
-
-        if ($this->context->hasCompany()) {
-            $company = $this->context->company();
-
-            if ($effectiveLocale === 'en' && ! $company->isLanguageEnabled('en')) {
-                $effectiveLocale = $company->default_locale ?: 'ar';
-            }
-        }
-
+        $effectiveLocale = self::effectiveLocale(
+            $request,
+            $this->context->hasCompany() ? $this->context->company() : null,
+            app(SupportViewContext::class)->details()['locale'] ?? null,
+        );
         app()->setLocale($effectiveLocale);
 
         return $next($request);

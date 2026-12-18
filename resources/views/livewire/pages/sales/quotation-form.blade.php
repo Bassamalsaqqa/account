@@ -45,7 +45,7 @@
     </div>
 
     <!-- Main Form -->
-    <form novalidate @submit.prevent="handleSaveDraft()" class="bg-surface rounded-card border border-border shadow-xs p-3.5 sm:p-5 space-y-4">
+    <form novalidate @submit.prevent="handleSaveDraft()" class="bg-surface rounded-card border border-border shadow-xs p-3.5 max-sm:px-[min(0.875rem,14px)] sm:p-5 space-y-4">
         <!-- Document Meta Section -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
             <!-- Customer -->
@@ -59,7 +59,7 @@
                 @php
                     $customerLabel = $selectedCustomer ? $selectedCustomer->displayName() . ($selectedCustomer->default_currency_code ? ' (' . $selectedCustomer->default_currency_code . ')' : '') : '';
                 @endphp
-                <div class="party-picker flex gap-2 items-center">
+                <div class="party-picker">
                     <x-searchable-combobox
                         id="quotation-customer-id"
                         type="customer"
@@ -75,7 +75,7 @@
                     @if ($canManageCustomers)
                         <button type="button"
                                 wire:click="openQuickCustomerModal"
-                                class="party-create-button shrink-0 min-h-11 lg:min-h-9.5" wire:loading.attr="disabled" wire:target="openQuickCustomerModal" :disabled="documentBusy || saving">
+                                class="party-create-button" wire:loading.attr="disabled" wire:target="openQuickCustomerModal" :disabled="documentBusy || saving">
                             + {{ __('workflow.quick_customer') }}
                         </button>
                     @endif
@@ -173,8 +173,8 @@
             <label for="quotation-product-search" class="block text-sm font-semibold text-text-primary mb-1.5">
                 {{ __('workflow.search_products') }}
             </label>
-            <div class="flex items-center gap-2">
-                <div class="flex-1 min-w-0">
+            <div class="product-picker">
+                <div>
                     <x-searchable-combobox
                         id="quotation-product-search"
                         type="product"

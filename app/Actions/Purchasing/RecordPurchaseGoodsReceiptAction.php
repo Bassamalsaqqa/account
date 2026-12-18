@@ -8,7 +8,6 @@ use App\Application\Platform\TenantWriteAccess;
 use App\Domain\Inventory\DTO\StockTransferCommand;
 use App\Domain\Inventory\DTO\StockTransferLineCommand;
 use App\Domain\Inventory\Exceptions\IdempotencyConflictException;
-use App\Domain\Inventory\Services\UnitConversionService;
 use App\Domain\Inventory\ValueObjects\Quantity;
 use App\Domain\Purchasing\DTO\RecordGoodsReceiptCommand;
 use App\Domain\Purchasing\Exceptions\OverReceiptLimitException;
@@ -16,24 +15,21 @@ use App\Models\Company;
 use App\Models\DocumentSequence;
 use App\Models\GoodsReceiptNote;
 use App\Models\GoodsReceiptNoteLine;
-use App\Models\InventoryLot;
 use App\Models\MobileAccessToken;
 use App\Models\MobileDevice;
 use App\Models\Purchase;
 use App\Models\PurchaseLine;
-use App\Models\PurchaseReturn;
-use App\Models\PurchaseReturnAllocation;
 use App\Models\User;
 use App\Models\Warehouse;
 use App\Services\Inventory\InventoryMovementService;
 use App\Services\Purchasing\GoodsReceiptCapability;
 use App\Services\Purchasing\GoodsReceiptScope;
+use App\Services\Purchasing\PurchaseDocumentRules;
+use App\Services\Purchasing\PurchaseReceiptTotals;
 use App\Services\Sales\DocumentSequenceService;
 use App\Support\Mobile\NativeAdmissionGuard;
 use App\Support\Tenancy\CompanyContext;
 use Brick\Math\BigDecimal;
-use Brick\Math\RoundingMode;
-use Carbon\Carbon;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
@@ -108,15 +104,7 @@ final class RecordPurchaseGoodsReceiptAction
                 throw new InvalidArgumentException('Cannot create a Goods Receipt Note for a direct-receipt purchase bill.');
             }
 
-            // 3. Strict canonical date validation
-            if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $command->receiptDate) !== 1) {
-                throw new InvalidArgumentException("Receipt date [{$command->receiptDate}] must be in canonical YYYY-MM-DD format.");
-            }
-            try {
-                Carbon::createFromFormat('!Y-m-d', $command->receiptDate);
-            } catch (\Throwable) {
-                throw new InvalidArgumentException("Receipt date [{$command->receiptDate}] is not a valid calendar date.");
-            }
+            app(PurchaseDocumentRules::class)->date($command->receiptDate);
 
             // 4. Request Hash & Strict Scoped Replay Lookup
             $normalizedPayload = [
@@ -152,10 +140,14 @@ final class RecordPurchaseGoodsReceiptAction
                 throw new IdempotencyConflictException("Idempotency key [{$command->idempotencyKey}] was previously committed with different receipt parameters.");
             }
 
+            if ($command->receiptDate < $lockedPurchase->purchase_date->toDateString()) {
+                throw new InvalidArgumentException('Receipt date cannot precede the purchase date.');
+            }
+
             // 5. Lock Purchase Lines in ID order
             $purchaseLines = PurchaseLine::where('company_id', $lockedCompany->id)
                 ->where('purchase_id', $lockedPurchase->id)
-                ->with(['lots', 'product', 'productUnit'])
+                ->with(['lots.inventoryLot', 'product.baseUnit', 'productUnit.unit'])
                 ->orderBy('id')
                 ->lockForUpdate()
                 ->get()
@@ -191,7 +183,8 @@ final class RecordPurchaseGoodsReceiptAction
             }
 
             // 7. Aggregate requested base quantities per line and validate over-receipt
-            $unitConversionService = app(UnitConversionService::class);
+            $totals = new PurchaseReceiptTotals($lockedCompany->id, $purchaseLines->keys());
+            $requestedByLot = [];
             $requestedBasePerLine = [];
             $parsedLines = [];
 
@@ -202,13 +195,14 @@ final class RecordPurchaseGoodsReceiptAction
                     throw new InvalidArgumentException("Purchase line [{$lineCmd->purchaseLineId}] does not belong to purchase bill [{$lockedPurchase->id}].");
                 }
 
-                $quantityObj = Quantity::of((string) $lineCmd->quantity);
-                if (! $quantityObj->isPositive()) {
-                    throw new InvalidArgumentException("Receipt quantity for line [{$purchaseLine->public_id}] must be strictly positive.");
+                $quantityObj = Quantity::of($lineCmd->quantity);
+                $quantityObj->validateUnitConstraints($purchaseLine->productUnit->unit);
+                $ratio = BigDecimal::of($purchaseLine->unit_conversion_ratio);
+                $quantityBase = $lineCmd->quantity->multipliedBy($ratio)->toScale(6);
+                if (! $quantityBase->isPositive() || $quantityBase->isGreaterThan('999999999999.999999')
+                    || $lineCmd->quantity->isGreaterThan('999999999999.999999')) {
+                    throw new InvalidArgumentException('Receipt quantities must fit DECIMAL(18,6) and be positive.');
                 }
-
-                $quantityBaseObj = $unitConversionService->toBase($quantityObj, $purchaseLine->productUnit);
-                $quantityBase = $quantityBaseObj->toBigDecimal();
 
                 $lineId = (int) $purchaseLine->id;
                 if (! isset($requestedBasePerLine[$lineId])) {
@@ -216,48 +210,34 @@ final class RecordPurchaseGoodsReceiptAction
                 }
                 $requestedBasePerLine[$lineId] = $requestedBasePerLine[$lineId]->plus($quantityBase);
 
-                // Lot and expiry resolution per entry
                 $lotId = null;
-                if ($purchaseLine->product->track_expiry) {
-                    if ($lineCmd->expiryDate !== null && trim($lineCmd->expiryDate) !== '') {
-                        $expCandidate = trim($lineCmd->expiryDate);
-                        if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $expCandidate) !== 1) {
-                            throw new InvalidArgumentException("Expiry date [{$expCandidate}] must be in canonical YYYY-MM-DD format.");
-                        }
+                $number = trim((string) $lineCmd->lotNumber);
+                $expiry = trim((string) $lineCmd->expiryDate);
+                if ($purchaseLine->lots->isNotEmpty() || $purchaseLine->product->track_expiry || $number !== '' || $expiry !== '') {
+                    $matches = $purchaseLine->lots->filter(fn ($lot) => ($number === '' || $number === $lot->lot_number)
+                        && ($expiry === '' || $expiry === $lot->expiry_date?->toDateString()));
+                    if ($matches->count() !== 1) {
+                        throw new InvalidArgumentException('Identify exactly one original purchase lot.');
                     }
-
-                    $matchedLotId = null;
-                    if ($lineCmd->lotNumber !== null && trim($lineCmd->lotNumber) !== '') {
-                        $needle = trim($lineCmd->lotNumber);
-                        $matched = $purchaseLine->lots->first(fn ($l) => $l->lot_number === $needle);
-                        $matchedLotId = $matched?->created_inventory_lot_id;
+                    $lot = $matches->first();
+                    $inventory = $lot->inventoryLot;
+                    if (! $inventory || $lot->company_id !== $lockedCompany->id || $inventory->company_id !== $lockedCompany->id
+                        || $inventory->product_id !== $purchaseLine->product_id || $inventory->source_type !== 'purchase'
+                        || (int) $inventory->source_id !== $lockedPurchase->id || (int) $inventory->source_line_id !== $lineId
+                        || $inventory->lot_number !== $lot->lot_number || $inventory->expiry_date?->toDateString() !== $lot->expiry_date?->toDateString()) {
+                        throw new InvalidArgumentException('Original purchase lot provenance does not match.');
                     }
-
-                    if ($matchedLotId === null) {
-                        $matched = $purchaseLine->lots->first();
-                        $matchedLotId = $matched?->created_inventory_lot_id;
+                    $lotId = $inventory->id;
+                    $requestedByLot[$lotId] = ($requestedByLot[$lotId] ?? BigDecimal::zero())->plus($quantityBase);
+                    $available = BigDecimal::of($lot->quantity_base)->minus($totals->consumed($lineId, $lotId));
+                    if ($requestedByLot[$lotId]->isGreaterThan($available)) {
+                        throw OverReceiptLimitException::forLine($purchaseLine->public_id, (string) $requestedByLot[$lotId], (string) $available);
                     }
-
-                    if ($matchedLotId === null) {
-                        /** @var InventoryLot|null $invLot */
-                        $invLot = InventoryLot::where('company_id', $lockedCompany->id)
-                            ->where('product_id', $purchaseLine->product_id)
-                            ->where('source_type', 'purchase')
-                            ->where('source_id', $lockedPurchase->id)
-                            ->first();
-                        $matchedLotId = $invLot?->id;
-                    }
-
-                    if ($matchedLotId === null) {
-                        throw new InvalidArgumentException("Lot number/identity is required for expiry-tracked product [{$purchaseLine->product_id}].");
-                    }
-                    $lotId = (int) $matchedLotId;
                 }
 
                 $parsedLines[] = [
                     'lineCmd' => $lineCmd,
                     'purchaseLine' => $purchaseLine,
-                    'quantityObj' => $quantityObj,
                     'quantityBase' => $quantityBase,
                     'lotId' => $lotId,
                 ];
@@ -267,25 +247,9 @@ final class RecordPurchaseGoodsReceiptAction
             $lineRemainingMap = [];
             foreach ($purchaseLines as $pl) {
                 $orderedBase = BigDecimal::of((string) $pl->quantity_base);
-                $previouslyReceivedRaw = GoodsReceiptNoteLine::where('company_id', $lockedCompany->id)
-                    ->where('purchase_line_id', $pl->id)
-                    ->whereHas('goodsReceiptNote', fn ($q) => $q->where('status', GoodsReceiptNote::STATUS_POSTED))
-                    ->sum('quantity_base');
-                $prevReceivedBase = BigDecimal::of((string) $previouslyReceivedRaw);
-
-                $preReceiptReturnedRaw = PurchaseReturnAllocation::where('company_id', $lockedCompany->id)
-                    ->whereHas('purchaseReturnLine', fn ($q) => $q->where('purchase_line_id', $pl->id))
-                    ->whereHas('purchaseReturn', fn ($q) => $q->where('warehouse_id', $sourceWarehouse->id)
-                        ->where('status', PurchaseReturn::STATUS_POSTED)
-                        ->where(fn ($wq) => $wq->whereNull('origin_warehouse_id')->orWhere('origin_warehouse_id', $sourceWarehouse->id))
-                    )
-                    ->sum('quantity_base');
-                $preReceiptReturnedBase = BigDecimal::of((string) $preReceiptReturnedRaw);
-
-                $remainingBase = $orderedBase->minus($prevReceivedBase)->minus($preReceiptReturnedBase);
-                if ($remainingBase->isNegative()) {
-                    $remainingBase = BigDecimal::zero();
-                }
+                $prevReceivedBase = $totals->received($pl->id);
+                $preReceiptReturnedBase = $totals->returned($pl->id);
+                $remainingBase = $totals->remaining($pl);
 
                 $lineRemainingMap[$pl->id] = [
                     'orderedBase' => $orderedBase,
@@ -299,8 +263,8 @@ final class RecordPurchaseGoodsReceiptAction
                     if ($totalRequestedForLine->isGreaterThan($remainingBase)) {
                         throw OverReceiptLimitException::forLine(
                             $pl->public_id,
-                            (string) $totalRequestedForLine->toScale(6, RoundingMode::HALF_UP),
-                            (string) $remainingBase->toScale(6, RoundingMode::HALF_UP)
+                            (string) $totalRequestedForLine->toScale(6),
+                            (string) $remainingBase->toScale(6)
                         );
                     }
                 }
@@ -364,7 +328,6 @@ final class RecordPurchaseGoodsReceiptAction
                             $lineCmd = $item['lineCmd'];
                             /** @var PurchaseLine $purchaseLine */
                             $purchaseLine = $item['purchaseLine'];
-                            $quantityObj = $item['quantityObj'];
                             $quantityBase = $item['quantityBase'];
                             $lotId = $item['lotId'];
 
@@ -376,8 +339,8 @@ final class RecordPurchaseGoodsReceiptAction
                                 'product_id' => $purchaseLine->product_id,
                                 'product_unit_id' => $purchaseLine->product_unit_id,
                                 'lot_id' => $lotId,
-                                'quantity' => (string) $lineCmd->quantity->toScale(6, RoundingMode::HALF_UP),
-                                'quantity_base' => (string) $quantityBase->toScale(6, RoundingMode::HALF_UP),
+                                'quantity' => (string) $lineCmd->quantity->toScale(6),
+                                'quantity_base' => (string) $quantityBase->toScale(6),
                                 'transfer_out_movement_id' => null,
                                 'transfer_in_movement_id' => null,
                             ]);
@@ -388,10 +351,11 @@ final class RecordPurchaseGoodsReceiptAction
                                 'quantityBase' => $quantityBase,
                             ];
 
+                            // Transfer the exact base amount so the current pack ratio cannot be applied again.
                             $stockTransferLines[] = new StockTransferLineCommand(
                                 productId: (int) $purchaseLine->product_id,
-                                quantity: $quantityObj,
-                                unitId: (int) $purchaseLine->productUnit->unit_id,
+                                quantity: Quantity::of($quantityBase),
+                                unitId: (int) $purchaseLine->product->base_unit_id,
                                 lotId: $lotId,
                                 sourceLineId: (int) $grnLine->id
                             );
@@ -427,6 +391,11 @@ final class RecordPurchaseGoodsReceiptAction
                             $outMov = $movements[$idx * 2];
                             $inMov = $movements[$idx * 2 + 1];
 
+                            if (! $quantityBase->isEqualTo($inMov->quantity_delta_base)
+                                || ! $quantityBase->negated()->isEqualTo($outMov->quantity_delta_base)) {
+                                throw new LogicException('Transfer quantities do not match the original purchase conversion.');
+                            }
+
                             $grnLine->transfer_out_movement_id = $outMov->id;
                             $grnLine->transfer_in_movement_id = $inMov->id;
                             $grnLine->save();
@@ -442,12 +411,12 @@ final class RecordPurchaseGoodsReceiptAction
                                 'line_id' => (string) $purchaseLine->public_id,
                                 'product_id' => (string) $purchaseLine->product->public_id,
                                 'product_name' => (string) ($purchaseLine->product_name_ar ?? $purchaseLine->product->displayName()),
-                                'ordered_quantity' => (string) $remData['orderedBase']->toScale(6, RoundingMode::HALF_UP),
-                                'previously_received_quantity' => (string) $remData['prevReceivedBase']->toScale(6, RoundingMode::HALF_UP),
-                                'received_now' => (string) $quantityBase->toScale(6, RoundingMode::HALF_UP),
-                                'remaining_quantity' => (string) $newRemaining->toScale(6, RoundingMode::HALF_UP),
+                                'ordered_quantity' => (string) $remData['orderedBase']->toScale(6),
+                                'previously_received_quantity' => (string) $remData['prevReceivedBase']->toScale(6),
+                                'received_now' => (string) $quantityBase->toScale(6),
+                                'remaining_quantity' => (string) $newRemaining->toScale(6),
                                 'is_line_complete' => $newRemaining->isZero(),
-                                'unit_name' => (string) ($purchaseLine->productUnit?->unit?->displayName() ?? 'وحدة'),
+                                'unit_name' => (string) ($purchaseLine->product->baseUnit?->displayName() ?? 'وحدة'),
                             ];
                         }
 

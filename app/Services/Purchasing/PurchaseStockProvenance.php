@@ -15,6 +15,28 @@ use InvalidArgumentException;
 /** Read-only validation shared by completion, retries and inventory history replay. */
 final class PurchaseStockProvenance
 {
+    /** @var array<int, int>|null Account ID to owning company for one read batch. */
+    private ?array $taxAccounts = null;
+
+    /** @param list<int> $ids */
+    public static function forReadBatch(int $companyId, array $ids): self
+    {
+        $batch = new self;
+        $batch->taxAccounts = $ids === [] ? [] : LedgerAccount::withoutGlobalScopes()
+            ->where('company_id', $companyId)->whereKey($ids)->pluck('company_id', 'id')->all();
+
+        return $batch;
+    }
+
+    private function ownsTaxAccount(PurchaseLine $line): bool
+    {
+        if ($this->taxAccounts !== null) {
+            return ($this->taxAccounts[$line->purchase_tax_account_id] ?? null) === (int) $line->company_id;
+        }
+
+        return LedgerAccount::withoutGlobalScopes()->where('company_id', $line->company_id)->whereKey($line->purchase_tax_account_id)->exists();
+    }
+
     /**
      * @param  array<int, InventoryLot>|null  $batchedLots
      */
@@ -43,7 +65,7 @@ final class PurchaseStockProvenance
         }
         $value = app(PurchaseAcquisitionValue::class)->line($line, $line->purchase_tax_account_id);
         if ($line->purchase_tax_account_id !== null && ($line->tax_rate_snapshot === null
-            || ! LedgerAccount::withoutGlobalScopes()->where('company_id', $line->company_id)->whereKey($line->purchase_tax_account_id)->exists())) {
+            || ! $this->ownsTaxAccount($line))) {
             $this->fail();
         }
         $unitCost = app(PurchaseAcquisitionValue::class)->unitCost($line, $value);

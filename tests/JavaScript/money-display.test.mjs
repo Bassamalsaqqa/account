@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { displayMoney } from '../../resources/js/money-display.js';
+import { displayMoney, exactMoney } from '../../resources/js/money-display.js';
 
 test('billing previews use two decimals with exact rounding and no floating point conversion', () => {
     for (const [input, expected] of [
@@ -17,4 +17,13 @@ test('incomplete or malformed billing input is preserved for server validation',
     for (const input of ['', '-', '1.', '1e3', 'invalid', '1,234']) {
         assert.equal(displayMoney(input), input);
     }
+});
+
+test('subscription reviews preserve sub-cent precision and pad exact cents', () => {
+    assert.equal(exactMoney('100.250000'), '100.25');
+    assert.equal(exactMoney('40.1'), '40.10');
+    assert.equal(exactMoney('100.250001'), '100.250001');
+    assert.equal(exactMoney('999.995000'), '999.995');
+    assert.equal(exactMoney('0.000001'), '0.000001');
+    assert.equal(exactMoney('invalid'), 'invalid');
 });

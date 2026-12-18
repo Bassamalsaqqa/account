@@ -35,6 +35,22 @@ class StandaloneReceiptReviewTest extends TestCase
         $this->assertFalse($payment->fresh()->is_reversed);
     }
 
+    public function test_required_reason_matches_validation_in_both_languages(): void
+    {
+        $payment = $this->receipt();
+        foreach (['ar', 'en'] as $locale) {
+            app()->setLocale($locale);
+            Livewire::test(PaymentDetail::class, ['publicId' => $payment->public_id])
+                ->call('openReversalReview')->assertSee(__('money.required_reason'))
+                ->assertDontSee(__('money.reason'))->assertSeeHtml('minlength="3"')
+                ->call('confirmReversalReview')->assertHasErrors(['reversalReason' => 'required'])
+                ->assertSee(__('validation.required', ['attribute' => __('validation.attributes.reversalReason')]))
+                ->assertSeeHtml('aria-describedby="review-reason-error"')
+                ->set('reversalReason', 'ab')->call('confirmReversalReview')->assertHasErrors(['reversalReason' => 'min']);
+        }
+        $this->assertFalse($payment->fresh()->is_reversed);
+    }
+
     public function test_locale_change_preserves_economic_review(): void
     {
         $payment = $this->receipt();

@@ -7,9 +7,11 @@ namespace Tests\Feature\Mobile\V1;
 use App\Actions\Company\CreateCompanyAction;
 use App\Actions\Expenses\ReverseExpenseAction;
 use App\Actions\Purchasing\RecordStagedPurchaseBillAction;
+use App\Actions\Sales\CreateMoneyAccountAction;
 use App\Actions\Sales\CreateSalesInvoiceDraftAction;
 use App\Actions\Sales\PostSalesInvoiceAction;
 use App\Domain\Accounting\Exceptions\ImmutableRecordException;
+use App\Domain\Inventory\Exceptions\IdempotencyConflictException;
 use App\Models\Company;
 use App\Models\CompanyCurrency;
 use App\Models\CompanyMobileSetting;
@@ -30,6 +32,7 @@ use App\Models\Purchase;
 use App\Models\Unit;
 use App\Models\User;
 use App\Models\Vendor;
+use App\Models\VendorPayment;
 use App\Models\Warehouse;
 use App\Services\Accounting\AccountingReconciliationService;
 use App\Services\Accounting\Phase7ReconciliationService;
@@ -45,8 +48,10 @@ use App\Support\Mobile\Receipt\NativeCommandReceiptManager;
 use App\Support\Tenancy\CompanyContext;
 use Brick\Math\BigDecimal;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Spatie\Permission\PermissionRegistrar;
 use Tests\TestCase;
 
@@ -430,6 +435,197 @@ final class NativeEconomicWritesQualificationTest extends TestCase
         $this->assertTrue($invoice->fresh()->calculateOutstanding()->isZero());
     }
 
+    public static function purchaseAccounts(): array
+    {
+        return [['25', true], ['25', false], ['0', true], [null, false]];
+    }
+
+    #[DataProvider('purchaseAccounts')]
+    public function test_purchase_retry_preserves_the_original_cash_account_for_new_and_legacy_hashes(?string $paid, bool $automatic): void
+    {
+        $this->rebindContext();
+        $other = app(CreateMoneyAccountAction::class)->execute($this->company, $this->user, [
+            'account_type' => MoneyAccount::TYPE_CASH, 'currency_code' => 'ILS', 'name_ar' => 'الصندوق الثاني',
+        ]);
+        $lines = [['product_id' => $this->product->public_id, 'quantity' => '1', 'unit_cost_ils' => '100']];
+        $token = MobileAccessToken::where('token_hash', hash('sha256', $this->rawToken))->firstOrFail();
+        $save = fn (?string $account) => app(RecordStagedPurchaseBillAction::class)->execute(
+            $this->company, $this->user, $this->vendor->public_id, 'CASH-1', $lines, 'cash-retry',
+            $paid, $account, $token, $this->device
+        );
+        $account = $automatic ? null : $this->cashAccount->public_id;
+        $original = $save($account);
+        $this->assertFalse($original['is_replay']);
+        $purchase = Purchase::where('company_id', $this->company->id)->sole();
+        $legacy = hash('sha256', json_encode([
+            'actor_id' => (int) $this->user->id,
+            'device_id' => (string) $this->device->device_id,
+            'supplier_id' => $this->vendor->public_id,
+            'bill_number' => 'CASH-1',
+            'paid_now' => $paid,
+            'lines' => $lines,
+        ], JSON_THROW_ON_ERROR));
+        CompanyMobileSetting::where('company_id', $this->company->id)->update(['approved_cash_account_id' => $other->id]);
+        if ($paid === null || $paid === '0') {
+            $this->assertSame($legacy, $purchase->request_hash);
+            $this->assertTrue($save($other->public_id)['is_replay']);
+            $this->assertFalse(VendorPayment::where('company_id', $this->company->id)->exists());
+
+            return;
+        }
+        $this->assertNotSame($legacy, $purchase->request_hash);
+        try {
+            $save($automatic ? $this->cashAccount->public_id : null);
+            $this->fail('Switching between automatic and explicit selection must conflict.');
+        } catch (IdempotencyConflictException) {
+            $this->assertSame($original['snapshot'], $save($account)['snapshot']);
+        }
+
+        foreach ([$purchase->request_hash, $legacy] as $hash) {
+            if ($hash === $legacy) {
+                // Simulate a pre-upgrade record in the isolated test database.
+                Purchase::whereKey($purchase->id)->toBase()->update(['request_hash' => $legacy]);
+            }
+            $retry = $save($account);
+            $this->assertTrue($retry['is_replay']);
+            $this->assertEquals($original['snapshot'], $retry['snapshot']);
+            try {
+                $save($other->public_id);
+                $this->fail('A different cash account must conflict.');
+            } catch (IdempotencyConflictException) {
+                $this->assertSame($hash, $purchase->refresh()->request_hash);
+            }
+            $this->assertSame(1, Purchase::where('company_id', $this->company->id)->count());
+            $payment = VendorPayment::where('company_id', $this->company->id)->sole();
+            $this->assertSame('cash-retry-pay', $payment->idempotency_key);
+            $this->assertSame($this->cashAccount->id, $payment->money_account_id);
+            $this->assertSame($purchase->id, $payment->allocations()->sole()->purchase_id);
+        }
+
+        // Model incomplete historical evidence only inside this rolled-back fixture.
+        if ($automatic) {
+            $payment->allocations()->toBase()->delete();
+        } else {
+            $event = DB::table('vendor_payment_application_events')->insertGetId([
+                'public_id' => (string) Str::ulid(), 'company_id' => $this->company->id,
+                'vendor_payment_id' => $payment->id, 'application_date' => today(),
+                'idempotency_key' => 'later', 'request_hash' => hash('sha256', 'later'),
+                'applied_by' => $this->user->id,
+            ]);
+            $payment->allocations()->toBase()->update(['application_event_id' => $event]);
+        }
+        $this->expectException(IdempotencyConflictException::class);
+        $save($account);
+    }
+
+    public static function recoveryFormats(): array
+    {
+        return [
+            'Android explicit' => ['25.000000', true, true],
+            'automatic' => ['25.000000', false, true],
+            'pre-binding' => ['25.000000', true, false],
+            'unpaid' => ['0.000000', false, false],
+        ];
+    }
+
+    #[DataProvider('recoveryFormats')]
+    public function test_legacy_android_recovery_requires_original_evidence_and_never_posts(string $paid, bool $explicit, bool $bound): void
+    {
+        $this->rebindContext();
+        $alternateCash = app(CreateMoneyAccountAction::class)->execute($this->company, $this->user, [
+            'account_type' => MoneyAccount::TYPE_CASH, 'currency_code' => 'ILS', 'name_ar' => 'الصندوق الثاني',
+        ]);
+        $url = "/api/mobile/v1/companies/{$this->company->public_id}/purchases";
+        $lines = [['product_id' => $this->product->public_id, 'quantity' => '1.000000', 'unit_cost_ils' => '100.000000'],
+            ['product_id' => $this->product->public_id, 'quantity' => '2.000000', 'unit_cost_ils' => '7.000000']];
+        $fingerprint = static fn () => hash('sha256', serialize(array_map(static fn ($table) => DB::table($table)->orderBy('id')->get()->all(), [
+            'purchases', 'purchase_lines', 'posting_batches', 'posting_lines', 'stock_movements', 'vendor_payments', 'vendor_payment_allocations',
+        ])));
+        $key = 'purch-'.Str::uuid();
+        $payload = ['supplier_id' => $this->vendor->public_id, 'paid_now' => $paid, 'lines' => $lines];
+        if ($explicit) {
+            $payload['account_id'] = $this->cashAccount->public_id;
+        }
+        $receipt = $this->withHeaders($this->authHeaders($key))->postJson($url, $payload)->assertCreated()->json();
+        // Android 19f04eb and 257313f sent six-place strings and omitted bill_number.
+        // Server 643ad891 hashed the ordered lines but excluded account_id even for cash.
+        $hashPayload = ['actor_id' => $this->user->id, 'device_id' => $this->device->device_id,
+            'supplier_id' => $this->vendor->public_id, 'bill_number' => null, 'paid_now' => $paid, 'lines' => $lines];
+        $bill = DB::table('purchases')->where('public_id', $receipt['id']);
+        if ($bound) {
+            $hashPayload['cash_account_id'] = $payload['account_id'] ?? null;
+        }
+        $digest = hash('sha256', json_encode($hashPayload, JSON_THROW_ON_ERROR));
+        if (! $bound && $explicit) {
+            $bill->update(['request_hash' => $digest]);
+        }
+        $this->assertSame($digest, $bill->value('request_hash'));
+        DB::table('company_mobile_settings')->where('company_id', $this->company->id)->update(['approved_cash_account_id' => $alternateCash->id]);
+        $body = ['idempotency_key' => $key, 'lines' => $lines];
+        $this->withHeaders($this->authHeaders('later-'.Str::uuid()))
+            ->postJson("/api/mobile/v1/companies/{$this->company->public_id}/suppliers/{$this->vendor->public_id}/payments", [
+                'amount' => '5', 'allocations' => [['bill_id' => $receipt['id'], 'document_currency_amount' => '5', 'payment_currency_amount' => '5']],
+            ])->assertCreated();
+        $this->flushHeaders();
+        $before = $fingerprint();
+        $unknown = ['status' => 'inconclusive'];
+        $lookup = $url.'/recovery';
+        $this->withHeaders(['Authorization' => 'Bearer '.$this->rawToken])->postJson($lookup, $body)->assertOk()->assertExactJson($receipt);
+        $this->assertSame($before, $fingerprint());
+        $this->postJson($lookup, array_replace($body, ['lines' => array_reverse($lines)]))->assertExactJson($unknown);
+        $otherDevice = MobileDevice::create([
+            'device_id' => (string) Str::uuid(), 'device_name' => 'Replacement', 'user_id' => $this->user->id,
+        ]);
+        $token = DB::table('mobile_access_tokens')->where('token_hash', hash('sha256', $this->rawToken));
+        $token->update(['device_id' => $otherDevice->device_id]);
+        $this->postJson($lookup, $body)->assertExactJson($unknown);
+        $token->update(['device_id' => $this->device->device_id]);
+        $bill->update(['created_by' => User::factory()->create()->id]);
+        $this->postJson($lookup, $body)->assertExactJson($unknown);
+        $bill->update(['created_by' => $this->user->id]);
+        $this->postJson($lookup, $body)->assertExactJson($receipt);
+        $changed = $body;
+        $changed['lines'][0]['quantity'] = '1';
+        $this->postJson($lookup, $changed)->assertExactJson($unknown);
+        $this->postJson($lookup, ['lines' => $lines])->assertExactJson($unknown);
+        $this->postJson($lookup, ['idempotency_key' => strtoupper($key), 'lines' => $lines])->assertExactJson($unknown);
+        $this->postJson(str_replace($this->company->public_id, (string) Str::ulid(), $lookup), $body)->assertStatus(403);
+        foreach (['device_id' => (string) Str::uuid(), 'actor_id' => $this->user->id + 1, 'cash_account_id' => $alternateCash->public_id] as $field => $other) {
+            $bill->update(['request_hash' => hash('sha256', json_encode(array_replace($hashPayload, [$field => $other]), JSON_THROW_ON_ERROR))]);
+            $this->postJson($lookup, $body)->assertExactJson($unknown);
+        }
+        $bill->update(['request_hash' => $digest]);
+        if ($paid !== '0.000000') {
+            $paymentId = DB::table('vendor_payments')->where('idempotency_key', $key.'-pay')->sole()->id;
+            $payment = DB::table('vendor_payments')->where('id', $paymentId);
+            $allocation = DB::table('vendor_payment_allocations')->where('vendor_payment_id', $paymentId);
+            $payment->update(['money_account_id' => $alternateCash->id]);
+            $this->postJson($lookup, $body)->assertExactJson($unknown);
+            $payment->update(['money_account_id' => $this->cashAccount->id]);
+            $allocation->update(['allocated_amount' => '24.000000']);
+            $this->postJson($lookup, $body)->assertExactJson($unknown);
+            $allocation->update(['allocated_amount' => $paid]);
+            $payment->update(['idempotency_key' => 'later-payment']);
+            $this->postJson($lookup, $body)->assertExactJson($unknown);
+            $payment->update(['idempotency_key' => $key.'-pay']);
+            $this->assertSame($before, $fingerprint());
+            $initial = (array) $allocation->sole();
+            $allocation->delete();
+            $this->postJson($lookup, $body)->assertExactJson($unknown);
+            $allocation->insert($initial);
+        }
+        $this->assertSame($before, $fingerprint());
+        $bill->update(['response_snapshot' => null]);
+        $this->postJson($lookup, $body)->assertExactJson($unknown);
+        $this->rebindContext();
+        $this->user->syncRoles([]);
+        $this->user->syncPermissions(['purchasing.purchase.view']);
+        $this->postJson($lookup, $body)->assertForbidden();
+        $this->rebindContext();
+        $this->user->syncPermissions(['purchasing.cost.view']);
+        $this->postJson($lookup, $body)->assertForbidden();
+    }
+
     public function test_purchase_http_reads_actual_partial_payment_and_exact_currency(): void
     {
         $this->rebindContext();
@@ -493,6 +689,166 @@ final class NativeEconomicWritesQualificationTest extends TestCase
         $conflictRes->assertJsonPath('error.code', 'IDEMPOTENCY_KEY_CONFLICT');
     }
 
+    public function test_mobile_barcode_identifies_only_the_active_sale_package(): void
+    {
+        $this->user->givePermissionTo('inventory.product.manage');
+        $catalog = app(ProductCatalogService::class);
+        $list = "/api/mobile/v1/companies/{$this->company->public_id}/products";
+        $detail = $list.'/'.$this->product->public_id;
+        $lookup = $list."?ids={$this->product->public_id}&warehouse_id={$this->warehouse->public_id}";
+        $piece = $this->product->baseUnit;
+        $check = function (Unit $unit, ?string $code, string $primary, bool $editable) use ($list, $lookup, $detail): void {
+            foreach ([$list.'?search=SKU-QUAL-001', $lookup] as $url) {
+                $this->withHeaders($this->authHeaders('catalog'))->getJson($url)->assertOk()
+                    ->assertJsonPath('products.0.default_unit.unit_id', $unit->public_id)
+                    ->assertJsonPath('products.0.barcode', $code)
+                    ->assertJsonMissingPath('products.0.sale_barcode')->assertJsonMissingPath('products.0.sale_unit_id')
+                    ->assertJsonMissingPath('products.0.can_edit_sale_price')->assertJsonMissingPath('products.0.cost_ils');
+            }
+            $this->withHeaders($this->authHeaders('detail'))->getJson($detail)->assertOk()
+                ->assertJsonPath('barcode', $primary)->assertJsonPath('sale_barcode', $code)
+                ->assertJsonPath('sale_unit_id', $unit->public_id)->assertJsonPath('can_edit_sale_price', $editable);
+            app(CompanyContext::class)->setCompany($this->company, $this->user);
+        };
+
+        $catalog->addBarcode($this->product, '000', null, true);
+        $check($piece, null, '000', true);
+        $catalog->addBarcode($this->product, '001', $piece->id, true);
+        $check($piece, '001', '001', true);
+        $case = Unit::create(['company_id' => $this->company->id, 'code' => 'CS12', 'name_ar' => 'صندوق', 'name_en' => 'Case', 'active' => true]);
+        $catalog->addOrUpdateAlternateUnit($this->product, $case->id, '12', true, false);
+        $check($case, null, '001', false);
+        $catalog->addBarcode($this->product, '012', $case->id, false);
+        $check($case, '012', '001', false);
+        $catalog->addBarcode($this->product, '024', $case->id, true);
+        $check($case, '024', '024', false);
+    }
+
+    public function test_price_edit_hint_requires_permission_and_no_unit_override_even_without_cost_access(): void
+    {
+        $this->user->syncRoles([]);
+        $this->user->syncPermissions(['inventory.stock.view']);
+        $url = "/api/mobile/v1/companies/{$this->company->public_id}/products/{$this->product->public_id}";
+        $base = $this->product->productUnits()->where('is_base', true)->firstOrFail();
+        $change = ['unit_id' => $this->product->baseUnit->public_id, 'previous' => '50.000000', 'price' => '45.25'];
+        $detail = fn () => $this->withHeaders($this->authHeaders('detail'))->getJson($url)->assertOk()
+            ->assertJsonPath('purchase_cost', null)->assertJsonPath('cost_ils', null)->assertJsonPath('can_edit_cost', false);
+        $detail()->assertJsonPath('can_edit_sale_price', false);
+        app(CompanyContext::class)->setCompany($this->company, $this->user);
+        setPermissionsTeamId($this->company->id);
+        $this->user->givePermissionTo('inventory.product.manage');
+        $detail()->assertJsonPath('can_edit_sale_price', true);
+        app(CompanyContext::class)->setCompany($this->company, $this->user);
+        $base->update(['default_sale_price_base' => '0.000000']);
+        $detail()->assertJsonPath('can_edit_sale_price', false)->assertJsonPath('can_edit_names', true);
+        $this->withHeaders($this->authHeaders('override'))->putJson($url, ['sale_price_change' => $change])->assertConflict();
+        app(CompanyContext::class)->setCompany($this->company, $this->user);
+        $base->update(['default_sale_price_base' => null, 'active' => false]);
+        $detail()->assertJsonPath('can_edit_sale_price', false)->assertJsonPath('sale_unit_id', null)->assertJsonPath('sale_barcode', null);
+    }
+
+    public function test_guarded_catalog_edit(): void
+    {
+        $this->user->givePermissionTo('inventory.product.manage');
+        $url = "/api/mobile/v1/companies/{$this->company->public_id}/products/{$this->product->public_id}";
+        $edit = ['unit_id' => $this->product->baseUnit->public_id];
+        $send = fn (array $changes) => $this->withHeaders($this->authHeaders((string) Str::uuid()))->putJson($url, ['catalog_edit' => $changes + $edit]);
+        $this->product->update(['default_purchase_cost_base' => '30.123456', 'default_sale_price_base' => '50.123456']);
+        $this->withHeaders($this->authHeaders('detail'))->getJson($url)->assertOk()->assertJsonPath('can_edit_names', true)->assertJsonPath('can_edit_cost', true)->assertJsonPath('cost_ils', '30.123456')->assertJsonPath('can_edit_barcode', true);
+        $add = ['barcode' => ['previous' => null, 'value' => '00123']];
+        $name = ['name_ar' => ['previous' => $this->product->name_ar, 'value' => 'سكر']];
+        $send($name)->assertOk()->assertJsonMissingPath('barcode');
+        $send($name)->assertStatus(409);
+        $send($add)->assertOk()->assertJsonPath('barcode', '00123')->assertJsonMissingPath('cost_ils');
+        app(CompanyContext::class)->setCompany($this->company, $this->user);
+        $this->assertSame('30.123456', $this->product->refresh()->default_purchase_cost_base);
+        $this->assertSame($this->product->base_unit_id, $this->product->primaryBarcode->unit_id);
+        $send(['unit_id' => (string) Str::ulid()] + $add)->assertStatus(409);
+        $send($add)->assertStatus(409);
+        $send(['barcode' => ['previous' => '00123', 'value' => ' ']])->assertStatus(422);
+        $replace = ['barcode' => ['previous' => '00123', 'value' => '00456']];
+        $send($replace + ['cost' => ['previous' => null, 'value' => '0.00']])->assertStatus(409);
+        $send($replace + ['cost' => ['previous' => '30.123455', 'value' => '0.00']])->assertStatus(409);
+        app(CompanyContext::class)->setCompany($this->company, $this->user);
+        $this->assertSame('00123', $this->product->refresh()->primaryBarcode->barcode);
+        $this->product->update(['default_purchase_cost_base' => null]);
+        $send(['cost' => ['previous' => '0', 'value' => '1']])->assertStatus(409);
+        $send(['cost' => ['value' => '1']])->assertStatus(422);
+        $send($replace + ['cost' => ['previous' => null, 'value' => '0.00']])->assertOk();
+        app(CompanyContext::class)->setCompany($this->company, $this->user);
+        $this->assertSame('0.000000', $this->product->refresh()->default_purchase_cost_base);
+        $this->assertSame('50.123456', $this->product->default_sale_price_base);
+        $this->assertSame('00456', $this->product->primaryBarcode->barcode);
+        $this->assertFalse($this->product->barcodes()->where('barcode', '00123')->exists());
+        app(ProductCatalogService::class)->addBarcode($this->product, 'secondary', null, false);
+        $send(['barcode' => ['previous' => '00456', 'value' => 'secondary'], 'name_ar' => ['previous' => 'سكر', 'value' => 'فشل']])->assertStatus(422);
+        app(CompanyContext::class)->setCompany($this->company, $this->user);
+        $this->assertSame('00456', $this->product->refresh()->primaryBarcode->barcode);
+        $this->assertSame('سكر', $this->product->name_ar);
+        $list = "/api/mobile/v1/companies/{$this->company->public_id}/products";
+        $this->withHeaders($this->authHeaders('search'))->getJson($list.'?search=00456')->assertOk()
+            ->assertJsonPath('products.0.barcode', '00456')->assertJsonMissingPath('products.0.cost_ils');
+        $this->withHeaders($this->authHeaders('old'))->getJson($list.'?search=00123')->assertOk()->assertJsonCount(0, 'products');
+        $this->withHeaders($this->authHeaders('blank'))->putJson($url, ['barcode' => ''])->assertStatus(409);
+        $this->withHeaders($this->authHeaders('legacy'))->putJson($url, ['barcode' => '00456', 'name_ar' => 'سكر'])->assertOk();
+        app(CompanyContext::class)->setCompany($this->company, $this->user);
+        app(ProductCatalogService::class)->removeBarcode($this->product, $this->product->primaryBarcode->id);
+        $send($add)->assertStatus(409);
+        $this->withHeaders($this->authHeaders('fallback'))->getJson($url)->assertOk()->assertJsonPath('can_edit_barcode', false);
+
+        setPermissionsTeamId($this->company->id);
+        $this->user->syncRoles([]);
+        $this->user->revokePermissionTo('inventory.cost.view');
+        $this->withHeaders($this->authHeaders('hidden'))->getJson($url)->assertOk()->assertJsonPath('can_edit_cost', false)->assertJsonPath('cost_ils', null);
+        $send(['cost' => ['previous' => '0', 'value' => '1']])->assertForbidden();
+        $send(['name_ar' => ['previous' => 'سكر', 'value' => 'سكر أبيض']])->assertOk();
+    }
+
+    public function test_catalog_receipt_and_legacy_echoes(): void
+    {
+        $this->user->givePermissionTo('inventory.product.manage');
+        $this->product->update(['name_ar' => '  منتج  ', 'name_en' => null, 'default_purchase_cost_base' => '30.123456']);
+        $url = "/api/mobile/v1/companies/{$this->company->public_id}/products/{$this->product->public_id}";
+        $put = fn (string $key, array $body) => $this->withHeaders($this->authHeaders($key))->putJson($url, $body);
+        $flat = ['name_ar' => $this->product->name_ar, 'name_en' => '', 'barcode' => '', 'price_ils' => '50.00', 'cost_ils' => '30.12'];
+        $this->withToken($this->rawToken)->putJson($url, $flat)->assertUnprocessable()
+            ->assertJsonPath('error.code', 'MISSING_IDEMPOTENCY_KEY');
+        $put(str_repeat('x', 129), $flat)->assertUnprocessable();
+        $put('flat', $flat)->assertOk()->assertHeader('Idempotency-Key', 'flat');
+        $put('flat-cost', ['cost_ils' => '31.00'] + $flat)->assertConflict();
+        $put('flat-name', ['name_ar' => 'stale'] + $flat)->assertConflict();
+        foreach (['company_id', 'active', 'base_unit_id', 'default_sale_price_base', 'default_purchase_cost_base'] as $field) {
+            $put($field, [$field => 1] + $flat)->assertStatus(422);
+        }
+        $this->rebindContext();
+        $edit = ['unit_id' => $this->product->baseUnit->public_id, 'name_en' => ['previous' => null, 'value' => 'Sugar'],
+            'cost' => ['previous' => '30.123456', 'value' => '31.00']];
+        $put('stale', ['catalog_edit' => ['name_en' => ['previous' => '', 'value' => 'Sugar']] + $edit])->assertConflict();
+        $body = ['catalog_edit' => $edit];
+        NativeCommandReceiptManager::$failBeforeReceiptInsertForTesting = true;
+        try {
+            $put('save', $body)->assertStatus(500);
+        } finally {
+            NativeCommandReceiptManager::$failBeforeReceiptInsertForTesting = false;
+        }
+        $this->rebindContext();
+        $this->assertNull($this->product->refresh()->name_en);
+        $this->assertSame('30.123456', $this->product->default_purchase_cost_base);
+        $first = $put('save', $body)->assertOk()->assertExactJson(['id' => $this->product->public_id, 'catalog_saved' => true]);
+        $put('new', ['catalog_edit' => ['unit_id' => $edit['unit_id'], 'name_en' => ['previous' => 'Sugar', 'value' => 'Salt']]])->assertOk();
+        $put('save', $body)->assertOk()->assertExactJson($first->json());
+        $put('save', ['catalog_edit' => ['cost' => ['previous' => '31', 'value' => '32']] + $edit])->assertConflict()->assertJsonPath('error.code', 'IDEMPOTENCY_KEY_CONFLICT');
+        $this->rebindContext();
+        $this->assertSame('Salt', $this->product->refresh()->name_en);
+        $this->assertSame('  منتج  ', $this->product->name_ar);
+        $this->user->syncRoles([]);
+        $this->user->revokePermissionTo('inventory.cost.view');
+        $put('save', $body)->assertForbidden();
+        $this->rebindContext();
+        $this->user->revokePermissionTo('inventory.product.manage');
+        $put('flat', ['name_ar' => 'x'])->assertForbidden();
+    }
+
     public function test_price_only_update_preserves_catalog_fields_and_rejects_stale_unit_and_price(): void
     {
         $this->user->givePermissionTo('inventory.product.manage');
@@ -501,9 +857,10 @@ final class NativeEconomicWritesQualificationTest extends TestCase
         $send = fn (array $input) => $this->withHeaders($this->authHeaders('price-edit'))->putJson($url, ['sale_price_change' => $input]);
         $send($change)->assertOk()->assertJsonPath('sale_price', '45.250000');
         $send($change)->assertOk();
-        $send(['price' => '46.50'] + $change)->assertStatus(409);
-        $send(['unit_id' => (string) Str::ulid(), 'previous' => '45.25', 'price' => '37.00'] + $change)->assertStatus(409);
-        $send(['price' => '45.555'] + $change)->assertStatus(422);
+        $send(['price' => '46.50'] + $change)->assertStatus(409)->assertJsonPath('error.code', 'IDEMPOTENCY_KEY_CONFLICT');
+        $this->withHeaders($this->authHeaders('wrong-unit'))->putJson($url, ['sale_price_change' => ['unit_id' => (string) Str::ulid(), 'previous' => '45.25', 'price' => '37.00']])->assertConflict();
+        $this->withHeaders($this->authHeaders('stale-price'))->putJson($url, ['sale_price_change' => $change])->assertConflict();
+        $this->withHeaders($this->authHeaders('invalid-price'))->putJson($url, ['sale_price_change' => ['price' => '45.555'] + $change])->assertStatus(422);
         $this->product->refresh();
         $this->assertSame('45.250000', $this->product->default_sale_price_base);
         $this->assertSame('30.000000', $this->product->default_purchase_cost_base);

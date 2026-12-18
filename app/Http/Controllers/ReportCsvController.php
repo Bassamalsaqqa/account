@@ -14,6 +14,7 @@ use App\Application\Reporting\Presentation\ReportRegistry;
 use App\Application\Reporting\Security\ReportingGuard;
 use App\Application\Reporting\Support\CsvReportDelivery;
 use App\Application\Reporting\Support\CsvReportWriter;
+use App\Application\Reporting\Support\PostedPurchaseLines;
 use App\Models\Company;
 use App\Models\CompanyUser;
 use App\Support\Tenancy\CompanyContext;
@@ -105,6 +106,7 @@ final class ReportCsvController
         }
 
         $ownsTransaction = false;
+        $snapshot = null;
         $modifiedSessionTimeout = false;
         $spoolClosed = false;
         $previousStatementTimeout = null;
@@ -146,8 +148,12 @@ final class ReportCsvController
                     // numeric format is safe SQL and independent of locale.
                     $connection->getPdo()->exec('SET SESSION max_statement_time = '.sprintf('%.6F', $remaining));
                 });
-                DB::statement('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY');
-                DB::beginTransaction();
+                if ($registry->usesPostedPurchaseLines($reportKey)) {
+                    $snapshot = PostedPurchaseLines::beginCsvSnapshot();
+                } else {
+                    DB::statement('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY');
+                    DB::beginTransaction();
+                }
                 $ownsTransaction = true;
             } elseif (! app()->environment('testing')) {
                 abort(500, 'Cannot export CSV inside an active transaction.');
@@ -159,13 +165,13 @@ final class ReportCsvController
 
             $firstInput = $frozenInput;
             $firstInput['page'] = 1;
-            $first = $registry->execute($company, $reportKey, $firstInput);
+            $first = $registry->executeForCsv($company, $reportKey, $firstInput, $snapshot);
             $columns = $presenter->columns($definition['columns'], $first);
 
-            app(CsvReportWriter::class)->write($spool, function (int $page) use ($company, $reportKey, $frozenInput, $registry, $presenter, $columns): ReportResult {
+            app(CsvReportWriter::class)->write($spool, function (int $page) use ($company, $reportKey, $frozenInput, $registry, $presenter, $columns, $snapshot): ReportResult {
                 $pageInput = $frozenInput;
                 $pageInput['page'] = $page;
-                $result = $registry->execute($company, $reportKey, $pageInput);
+                $result = $registry->executeForCsv($company, $reportKey, $pageInput, $snapshot);
                 $rows = array_map(fn (array $row): array => $presenter->exportRow($row, $columns), $result->rows);
 
                 return new ReportResult($result->reportType, $result->filters, [], $rows, $result->currency, $result->pagination);

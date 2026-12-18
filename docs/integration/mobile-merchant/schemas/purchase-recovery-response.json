@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "HTTP 200 with the original frozen creation receipt proves commitment. Fetch purchase detail by id for current state. On inconclusive, errors or unsupported servers retain the uncertain command and never automatically repost.",
+  "oneOf": [
+    {"$ref": "purchase-create-response.json"},
+    {
+      "type": "object", "additionalProperties": false,
+      "required": ["status"], "properties": {"status": {"const": "inconclusive"}}
+    }
+  ]
+}

@@ -1,5 +1,19 @@
 <div data-entry-form class="max-w-4xl mx-auto space-y-6 pb-28 md:pb-6" x-data="{
         saving: false, documentBusy: false, operationFailed: false,
+        async changeSource(select) {
+            const source = select.value;
+            select.value = $wire.returnSource;
+            if (this.saving || window.isDocumentBusy($wire) || window.isDocumentBlocked($wire)) return;
+            this.saving = true;
+            this.operationFailed = false;
+            try {
+                await $wire.selectSource(source);
+            } catch {
+                this.operationFailed = true;
+            } finally {
+                this.saving = false;
+            }
+        },
         run(method, args = [], terminal = false) {
             if (this.saving || window.isDocumentBlocked($wire)) return;
             if (terminal &amp;&amp; [...document.querySelectorAll('[role=dialog]')].some(el => el.getClientRects().length > 0)) return;
@@ -49,8 +63,8 @@
                 <dd class="mt-1 font-semibold"><bdi dir="ltr">{{ $purchaseDate }}</bdi></dd>
             </div>
             <div>
-                <dt class="text-xs text-text-secondary">{{ __('purchasing.receiving_warehouse') }}</dt>
-                <dd class="mt-1 font-semibold"><bdi>{{ $warehouseName }}</bdi></dd>
+                <dt class="text-xs text-text-secondary">{{ __($staged ? 'staged_return.warehouse' : 'purchasing.receiving_warehouse') }}</dt>
+                <dd class="mt-1 font-semibold"><bdi>{{ $warehouseName ?: '—' }}</bdi></dd>
             </div>
             <div>
                 <dt class="text-xs text-text-secondary">{{ __('purchasing.currency') }}</dt>
@@ -65,12 +79,30 @@
     @endphp
     <section class="bg-surface border border-border rounded-card p-4 space-y-4">
         <h2 class="text-base font-bold">{{ __('purchasing.return_details') }}</h2>
+        @if($staged)
+            <div>
+                <label for="return-source" class="block text-sm font-semibold mb-1.5">{{ __('staged_return.source') }}</label>
+                <x-select-input id="return-source" class="w-full" required
+                    :disabled="! $sourceOptions" x-bind:disabled="documentBusy || saving || window.isDocumentBlocked($wire) || $el.options.length === 1"
+                    x-on:change="changeSource($event.target)"
+                    x-bind:value="$wire.returnSource"
+                    aria-describedby="return-source-help return-source-error"
+                    :aria-invalid="$errors->has('return_source') ? 'true' : 'false'">
+                    <option value="" disabled @selected(! $sourceReady)>{{ __('staged_return.choose') }}</option>
+                    @foreach($sourceOptions as $value => $label)
+                        <option value="{{ $value }}" @selected($sourceReady && $returnSource === $value)>{{ $label }}</option>
+                    @endforeach
+                </x-select-input>
+                <p id="return-source-help" class="mt-1 text-sm text-text-secondary">{{ __('staged_return.help') }}</p>
+                <p id="return-source-error" role="alert" class="text-sm text-danger">{{ $errors->first('return_source') ?: (! $sourceOptions ? __('staged_return.unavailable') : '') }}</p>
+            </div>
+        @endif
         <div class="entry-grid grid sm:grid-cols-2 gap-4">
             <div>
                 <label for="return_date" class="block text-sm font-semibold text-text-primary mb-1.5">
                     {{ __('purchasing.return_date') }} <span class="text-danger">*</span>
                 </label>
-                <input type="date" id="return_date" wire:model="return_date" min="{{ $purchaseDate }}" @error('return_date') aria-invalid="true" aria-describedby="return_date-error" @enderror required class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-canvas text-base lg:text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-hidden" :disabled="documentBusy || saving"/>
+                <input type="date" id="return_date" wire:model="return_date" min="{{ $receiptDate ?? $purchaseDate }}" @error('return_date') aria-invalid="true" aria-describedby="return_date-error" @enderror required class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-canvas text-base lg:text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-hidden" :disabled="documentBusy || saving"/>
                 @error('return_date') <p id="return_date-error" role="alert" class="text-danger text-xs mt-1">{{ $message }}</p> @enderror
             </div>
             <div>
@@ -100,14 +132,14 @@
     <section class="space-y-4">
         <h2 class="text-base font-bold">{{ __('purchasing.purchase_lines') }}</h2>
         @foreach($lines as $idx => $line)
-            <article class="bg-surface border border-border rounded-card p-4 space-y-3" wire:key="return-line-{{ $line['purchase_line_id'] }}">
+            <article class="bg-surface border border-border rounded-card p-4 space-y-3" wire:key="return-line-{{ $returnSource }}-{{ $line['purchase_line_id'] }}">
                 <div class="flex flex-wrap justify-between items-start gap-2">
                     <div>
                         <h3 class="font-bold text-sm">{{ $line['item_description'] }}</h3>
                         <p class="text-xs text-text-secondary"><bdi>{{ $line['product_sku'] }}</bdi></p>
                     </div>
                     <div class="text-xs text-text-secondary text-end">
-                        <span>{{ __('purchasing.remaining_quantity') }}: <bdi dir="ltr" class="font-mono font-bold tabular-nums text-text-primary">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::formatQuantity($line['remaining_quantity']) }}</bdi> {{ $line['unit_name'] }}</span>
+                        <span>{{ __($staged ? 'staged_return.available' : 'purchasing.remaining_quantity') }}: <bdi dir="ltr" class="font-mono font-bold tabular-nums text-text-primary">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::formatQuantity($line['remaining_quantity']) }}</bdi> {{ $line['unit_name'] }}</span>
                     </div>
                 </div>
 
@@ -122,7 +154,7 @@
                             <dd class="font-mono tabular-nums font-semibold mt-1 text-text-primary"><bdi dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::formatQuantity($line['prior_returned_quantity']) }}</bdi> {{ $line['unit_name'] }}</dd>
                         </div>
                         <div class="min-w-0">
-                            <dt class="text-text-secondary">{{ __('purchasing.remaining_quantity') }}</dt>
+                            <dt class="text-text-secondary">{{ __($staged ? 'staged_return.available' : 'purchasing.remaining_quantity') }}</dt>
                             <dd class="font-mono tabular-nums font-bold mt-1 text-primary"><bdi dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::formatQuantity($line['remaining_quantity']) }}</bdi> {{ $line['unit_name'] }}</dd>
                         </div>
                     </dl>
@@ -132,6 +164,7 @@
                             <div dir="ltr" class="shrink-0">
                                 <x-touch-quantity-stepper
                                     :index="$idx"
+                                    :disabled="$staged && ! $sourceReady"
                                     field="return_quantity"
                                     :step="$line['quantity_step'] ?? '1'"
                                     :allows-fraction="($line['quantity_step'] ?? '1') !== '1'"
@@ -140,7 +173,7 @@
                                     :aria-label="__('refinement.return_quantity') . ' ' . ($idx + 1)"
                                 />
                             </div>
-                            <button type="button" @click="run('returnFullRemaining', [{{ $idx }}])" :disabled="saving || window.isDocumentBlocked($wire)" wire:loading.attr="disabled" class="min-h-11 lg:min-h-9.5 w-full sm:w-auto flex-1 rounded-control border border-primary px-3 py-2 text-sm text-primary font-semibold hover:bg-primary-50 transition-colors disabled:opacity-50 cursor-pointer">{{ __('refinement.return_remaining') }}</button>
+                            <button type="button" @click="run('returnFullRemaining', [{{ $idx }}])" :disabled="saving || window.isDocumentBlocked($wire) || ($wire.staged && !$wire.sourceReady)" wire:loading.attr="disabled" class="min-h-11 lg:min-h-9.5 w-full sm:w-auto flex-1 rounded-control border border-primary px-3 py-2 text-sm text-primary font-semibold hover:bg-primary-50 transition-colors disabled:opacity-50 cursor-pointer">{{ __('refinement.return_remaining') }}</button>
                         </div>
                     </div>
                 </div>
@@ -169,20 +202,24 @@
                                         <bdi dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::formatQuantity($alloc['remaining_quantity']) }}</bdi> {{ $line['unit_name'] }}
                                     </div>
                                     <div>
-                                        <span class="text-text-secondary block text-xs">{{ __('purchasing.available_quantity') }}</span>
+                                        <span class="text-text-secondary block text-xs">{{ __($staged ? 'staged_return.available' : 'purchasing.available_quantity') }}</span>
                                         <bdi dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::formatQuantity($alloc['available_quantity']) }}</bdi> {{ $line['unit_name'] }}
                                     </div>
                                     <div>
                                         <label for="alloc_qty_{{ $idx }}_{{ $aIdx }}" class="text-text-secondary block text-xs font-semibold mb-1">{{ __('purchasing.return_quantity') }}</label>
                                         <input type="text"
                                                id="alloc_qty_{{ $idx }}_{{ $aIdx }}"
-                                               wire:model="lines.{{ $idx }}.allocations.{{ $aIdx }}.quantity"
+                                               @if($staged)
+                                                   wire:model.live.change="lines.{{ $idx }}.allocations.{{ $aIdx }}.quantity"
+                                               @else
+                                                   wire:model="lines.{{ $idx }}.allocations.{{ $aIdx }}.quantity"
+                                               @endif
                                                @error("lines.{$idx}.allocations.{$aIdx}.quantity") aria-invalid="true" aria-describedby="alloc_qty_{{ $idx }}_{{ $aIdx }}-error" @enderror
                                                placeholder="0"
                                                class="w-full min-h-11 lg:min-h-9.5 px-2 rounded-control border border-border-control bg-canvas text-base lg:text-sm font-mono tabular-nums text-end"
                                                dir="ltr"
                                                inputmode="decimal"
-                                               :disabled="documentBusy || saving"/>
+                                               :disabled="documentBusy || saving || ($wire.staged && !$wire.sourceReady)"/>
                                         @error("lines.{$idx}.allocations.{$aIdx}.quantity")
                                             <p id="alloc_qty_{{ $idx }}_{{ $aIdx }}-error" role="alert" class="text-danger text-xs mt-1">{{ $message }}</p>
                                         @enderror
@@ -252,10 +289,10 @@
         <a href="{{ $mode === 'create' ? route('purchases.show', $purchasePublicId) : route('purchase-returns.show', $returnPublicId) }}" class="min-h-11 lg:min-h-9.5 inline-flex items-center justify-center gap-2 active:bg-surface-soft focus-visible:ring-2 focus-visible:ring-primary px-4 rounded-control border border-border-control text-sm font-semibold text-text-secondary hover:bg-surface-soft transition-colors">
             {{ __('purchasing.cancel') }}
         </a>
-        <button type="button" @click="run('saveDraft', [], true)" :disabled="saving || window.isDocumentBlocked($wire)" wire:loading.attr="disabled" class="min-h-11 lg:min-h-9.5 inline-flex items-center justify-center gap-2 active:bg-surface-soft focus-visible:ring-2 focus-visible:ring-primary px-4 rounded-control border border-primary text-primary hover:bg-primary-50 text-sm font-bold transition-colors disabled:opacity-50 cursor-pointer">
+        <button type="button" @click="run('saveDraft', [], true)" :disabled="saving || window.isDocumentBlocked($wire) || ($wire.staged && !$wire.sourceReady)" wire:loading.attr="disabled" class="min-h-11 lg:min-h-9.5 inline-flex items-center justify-center gap-2 active:bg-surface-soft focus-visible:ring-2 focus-visible:ring-primary px-4 rounded-control border border-primary text-primary hover:bg-primary-50 text-sm font-bold transition-colors disabled:opacity-50 cursor-pointer">
             {{ __('purchasing.save_draft') }}
         </button>
-        <button type="button" data-mobile-confirm @click="run('saveAndConfirm', [], true)" :disabled="saving || window.isDocumentBlocked($wire)" wire:loading.attr="disabled" class="min-h-11 lg:min-h-9.5 inline-flex items-center justify-center rounded-control bg-primary px-5 text-sm font-bold text-white hover:bg-primary-hover focus-visible:ring-2 focus-visible:ring-primary transition-colors shadow-sm disabled:opacity-50 cursor-pointer">{{ __('purchasing.post_return') }}</button>
+        <button type="button" data-mobile-confirm @click="run('saveAndConfirm', [], true)" :disabled="saving || window.isDocumentBlocked($wire) || ($wire.staged && !$wire.sourceReady)" wire:loading.attr="disabled" class="min-h-11 lg:min-h-9.5 inline-flex items-center justify-center rounded-control bg-primary px-5 text-sm font-bold text-white hover:bg-primary-hover focus-visible:ring-2 focus-visible:ring-primary transition-colors shadow-sm disabled:opacity-50 cursor-pointer">{{ __('purchasing.post_return') }}</button>
     </div>
     </form>
 </div>

@@ -194,6 +194,7 @@ return [
     */
 
     'attributes' => [
+        'reversalReason' => 'سبب العكس',
         // App / Auth
         'name' => 'الاسم',
         'email' => 'البريد الإلكتروني',

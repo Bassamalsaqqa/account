@@ -27,16 +27,19 @@ class PurchasingDocumentsTest extends Phase5ETestCase
             'lines' => [['product_id' => $this->product->id, 'quantity' => '10', 'unit_cost' => '10']]]);
         $payment = app(PostVendorPaymentAction::class)->execute($this->company, $this->owner, [
             'vendor_id' => $this->vendor->id, 'money_account_id' => $this->ilsCashAccount->id, 'payment_date' => '2026-10-03',
-            'payment_method' => 'cash', 'amount' => '330', 'exchange_rate' => '1', 'idempotency_key' => 'p9-b-cross-currency',
-            'allocations' => [['purchase_id' => $purchase->id, 'allocated_amount' => '100', 'payment_currency_amount' => '330']]]);
+            'payment_method' => 'cash', 'amount' => '330.47', 'exchange_rate' => '1', 'idempotency_key' => 'p9-b-cross-currency',
+            'allocations' => [['purchase_id' => $purchase->id, 'allocated_amount' => '100', 'payment_currency_amount' => '330.47']]]);
         $dto = app(PurchasingDocumentBuilder::class)->build($payment, 'en');
         $this->assertSame('USD', $dto['lines'][0]['currency_code']);
         $this->assertSame('100.000000', $dto['lines'][0]['allocated_amount']);
         $this->assertSame('ILS', $dto['lines'][0]['payment_currency_code']);
-        $this->assertSame('330.000000', $dto['lines'][0]['payment_currency_amount']);
-        $this->assertSame('330.000000', $dto['lines'][0]['settlement_base_value']);
+        $this->assertSame('330.470000', $dto['lines'][0]['payment_currency_amount']);
+        $this->assertSame('330.470000', $dto['lines'][0]['settlement_base_value']);
         $before = $this->economicSnapshot();
-        $this->get(route('pdf.vendor-payment', $payment->public_id).'?format=print&locale=en')->assertOk()->assertSee('USD')->assertSee('ILS');
+        foreach (['ar', 'en'] as $locale) {
+            $this->get(route('pdf.vendor-payment', $payment->public_id).'?format=print&locale='.$locale)
+                ->assertOk()->assertSee('100.00 USD')->assertSee('330.47 ILS')->assertDontSee('330.470000 ILS');
+        }
         $this->get(route('pdf.purchase', $purchase->public_id).'?download=1&locale=en')->assertOk()->assertHeader('Content-Type', 'application/pdf')->assertHeader('X-Robots-Tag', 'noindex, nofollow');
         $jod = $this->createAndPostPurchase(['currency_code' => 'JOD', 'exchange_rate' => '5',
             'lines' => [['product_id' => $this->product->id, 'quantity' => '1', 'unit_cost' => '12.345']]]);
@@ -308,6 +311,13 @@ class PurchasingDocumentsTest extends Phase5ETestCase
         $this->assertSame('2026-10-04', $dtoAfter['applications'][0]['application_date']);
         $this->assertSame('posted', $dtoAfter['applications'][0]['status']);
         $this->assertSame('50.000000', $dtoAfter['applications'][0]['allocated_amount']);
+
+        foreach (['en', 'ar'] as $locale) {
+            $print = $this->get(route('pdf.vendor-payment', $payment->public_id).'?format=print&locale='.$locale)
+                ->assertOk()->assertDontSee('100.000000 ILS')->assertDontSee('50.000000 ILS');
+            $this->assertSame(3, substr_count($print->getContent(), '100.00 ILS'));
+            $this->assertGreaterThanOrEqual(2, substr_count($print->getContent(), '50.00 ILS'));
+        }
 
         // 5. Reversal of payment
         $reverseAction->execute($payment->fresh(), $this->owner, 'Reversal test for PDF document');

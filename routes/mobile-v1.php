@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\Mobile\V1\DeviceController;
 use App\Http\Controllers\Api\Mobile\V1\ExpenseController;
 use App\Http\Controllers\Api\Mobile\V1\HomeController;
 use App\Http\Controllers\Api\Mobile\V1\InventoryController;
+use App\Http\Controllers\Api\Mobile\V1\LegacyPurchaseRecoveryController;
 use App\Http\Controllers\Api\Mobile\V1\ProductController;
 use App\Http\Controllers\Api\Mobile\V1\PurchaseController;
 use App\Http\Controllers\Api\Mobile\V1\ReceiptStatusController;
@@ -107,6 +108,7 @@ Route::prefix('companies/{companyId}')
         Route::get('/purchases', [PurchaseController::class, 'index'])->middleware('mobile.auth:purchasing.purchase.view')->name('mobile.v1.purchases.index');
         Route::get('/purchases/{purchaseId}', [PurchaseController::class, 'show'])->middleware('mobile.auth:purchasing.purchase.view')->name('mobile.v1.purchases.show');
         Route::post('/purchases', [PurchaseController::class, 'store'])->middleware('mobile.auth:purchasing.purchase.post')->name('mobile.v1.purchases.store');
+        Route::post('/purchases/recovery', LegacyPurchaseRecoveryController::class)->middleware('mobile.auth:purchasing.purchase.view')->name('mobile.v1.purchases.recovery');
         Route::post('/purchases/{purchaseId}/grn', [PurchaseController::class, 'receiveGoods'])->middleware('mobile.auth:inventory.stock.transfer')->name('mobile.v1.purchases.grn');
         Route::post('/purchases/returns/preview', [PurchaseController::class, 'previewReturn'])->middleware('mobile.auth:purchasing.purchase.view')->name('mobile.v1.purchases.returns.preview');
         Route::post('/purchases/returns', [PurchaseController::class, 'storeReturn'])->middleware('mobile.auth:purchasing.return.post')->name('mobile.v1.purchases.returns.store');

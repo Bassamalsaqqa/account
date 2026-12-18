@@ -41,6 +41,7 @@ return [
     'realized_fx' => 'Realized exchange difference (+ gain / − loss)',
     'posted' => 'Posted',
     'reversed' => 'Reversed',
+    'required_reason' => 'Reason (required)',
     'reason' => 'Reason (optional)',
     'reverse_transfer' => 'Reverse transfer',
     'reverse_transfer_confirm' => 'Reverse this transfer and restore both account movements?',

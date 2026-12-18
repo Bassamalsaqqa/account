@@ -94,7 +94,7 @@
         <div class="border-t border-border pt-6 space-y-4">
             <h2 class="font-bold text-sm text-text-primary">{{ __('payroll.payment_method') }}</h2>
             <div class="grid gap-3 sm:grid-cols-3">
-                @foreach(['cash', 'bank', 'check'] as $method)
+                @foreach($this->outgoingPaymentMethods() as $method)
                     <label for="salary-payment-method-{{ $method }}" class="flex min-h-11 items-center gap-2 p-3 rounded-control border cursor-pointer {{ $paymentMethod === $method ? 'border-primary bg-primary-50' : 'border-border' }}">
                         <input id="salary-payment-method-{{ $method }}" type="radio" wire:model.live="paymentMethod" value="{{ $method }}" class="text-primary focus:ring-primary">
                         <span class="text-sm font-semibold">{{ __('payroll.'.$method) }}</span>

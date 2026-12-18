@@ -241,10 +241,37 @@ input[type='radio']:focus {
     :is(.business-app #app-main, .platform-admin #platform-main) button:not(.assistant-icon-button) { min-height: 36px; }
 }
 .entry-grid { align-items: start; }
+/* Leave space for native payment option text and four-digit years at high text zoom. */
+@media (max-width: 400px) {
+    .business-app #app-main:has(#purchase-settlement-mode-unpaid) {
+        padding-inline: min(1rem, 16px);
+    }
+}
+
 .entry-grid > *, [data-entry-form] .grid > * { min-width: 0; }
-.party-picker { display: flex; align-items: stretch; gap: 0.5rem; min-width: 0; }
-.party-picker > select { flex: 1; min-width: 0; width: 0; }
-.party-create-button { flex: none; min-height: 44px; padding: 0.5rem 0.75rem; border: 1px solid var(--color-border); border-radius: var(--radius-control); background: var(--color-surface); color: var(--color-primary); font-size: 0.8125rem; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.party-picker,
+.product-picker {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+}
+
+.party-picker > div,
+.product-picker > div {
+    flex: 1 1 7rem;
+    min-width: 0;
+}
+
+.party-picker > button,
+.product-picker > button {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.party-create-button { flex: none; min-height: 44px; padding: 0.5rem 0.75rem; border: 1px solid var(--color-border); border-radius: var(--radius-control); background: var(--color-surface); color: var(--color-primary); font-size: 0.8125rem; font-weight: 600; cursor: pointer; }
 .party-create-button:hover { background: var(--color-surface-soft); }
 .party-create-button:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
 .party-create-button:disabled { opacity: 0.5; cursor: wait; }

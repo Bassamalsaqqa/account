@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'purchase_return_events' => [
+        'purchase_return' => 'Purchase return',
+        'inverse_purchase_return' => 'Purchase return voided',
+    ],
     'date_range_error' => 'Choose a start and end date, with the end on or after the start.',
     'loading' => 'Loading…',
     'search' => 'Find a filter option',
@@ -483,6 +487,11 @@ return [
         'net_profit' => 'Net profit',
         'total_quantity' => 'Total base quantity',
         'total_valuation' => 'Inventory valuation',
+        'return_count' => 'Return events',
+        'total_returns_base' => 'Net returns in base currency',
+        'total_currency' => 'Total in document currency',
+        'currency_balances' => 'Balance in account currency',
+        'currency_record_count' => 'Records (:currency)',
         'total_base_balance' => 'Base account balance',
         'accounts_count' => 'Accounts',
         'ordinary_operating_expense_base' => 'Operating expenses',

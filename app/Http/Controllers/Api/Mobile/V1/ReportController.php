@@ -24,6 +24,7 @@ use App\Services\Money\CurrencyMinorUnitsResolver;
 use App\Support\Tenancy\CompanyContext;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -103,7 +104,7 @@ final class ReportController extends Controller
             ? $this->calculateCashDisbursements($company, $baseCurrency, $today, $approvedCashAccount)
             : BigDecimal::zero();
 
-        // 5. Today's operating cash expenses
+        // V1 operating_expenses covers all drawer expenses, including cash freight, for shift reconciliation.
         $expenses = $approvedCashAccount !== null
             ? $this->calculateCashExpenses($company, $baseCurrency, $today, $approvedCashAccount)
             : BigDecimal::zero();
@@ -527,15 +528,18 @@ final class ReportController extends Controller
             );
         }
 
-        $cashAccounts = [];
-        $bankAccounts = [];
-
         try {
             app(CompanyContext::class)->setCompany($company, $user);
             $cashAccounts = $moneyBalanceQuery->forReport($company, 'cash');
             $bankAccounts = $moneyBalanceQuery->forReport($company, 'bank');
+        } catch (AuthorizationException $e) {
+            return MobileApiBoundary::renderException($e);
         } catch (Throwable) {
-            // Keep empty on error
+            return MobileApiBoundary::buildErrorResponse(
+                code: 'LEDGER_UNAVAILABLE',
+                message: 'Treasury balances are unavailable.',
+                status: 503
+            );
         }
 
         return response()->json([

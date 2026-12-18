@@ -1,9 +1,38 @@
 <?php
 
 return [
+    'help_title' => 'Help and reporting',
+    'quick_help' => 'Troubleshooting FAQ',
+    'request_reference' => 'Request reference',
+    'faq' => [
+        'login' => [
+            'question' => 'How do I sign in?',
+            'answer' => 'Check your email address and keyboard language. If your company is missing, ask your administrator to check your access.',
+        ],
+        'sales' => [
+            'question' => 'Did my sale go through?',
+            'answer' => 'If the connection dropped after confirmation, do not repeat the sale. Check the invoice list or ask your administrator to verify it first.',
+        ],
+        'debts' => [
+            'question' => 'Why is the debt different?',
+            'answer' => 'Check the customer or supplier statement for the correct dates, currency, payments and returns.',
+        ],
+        'sync' => [
+            'question' => 'What if sync stops?',
+            'answer' => 'Reconnect and keep the screen open. Do not clear app data or re-enter pending transactions.',
+        ],
+        'receipts' => [
+            'question' => 'How can I get another receipt?',
+            'answer' => 'Open the original transaction. Print it if available. Do not record another payment.',
+        ],
+        'recovery' => [
+            'question' => 'How do I recover access?',
+            'answer' => 'For a forgotten password, use the reset link if shown. If you lost your authenticator, use a saved recovery code or contact your administrator.',
+        ],
+    ],
     'report_problem' => 'Report a problem',
     'modal_title' => 'Report a problem',
-    'modal_subtitle' => 'Your current screen and unsaved form entries stay intact.',
+    'modal_subtitle' => 'Nothing is sent until you select Send report. Reports are linked to your account and active company, if any.',
     'privacy_warning' => 'Do not include passwords, customer or vendor names, amounts, invoice details, or private secrets.',
     'category_label' => 'Problem area (optional)',
     'categories' => [
@@ -22,7 +51,7 @@ return [
     'include_diagnostics_help' => 'Helps trace server errors without sending your form inputs or business data.',
     'whats_included_heading' => 'What will be sent:',
     'included_with_diagnostics' => 'Your description, selected area, current screen identifier, request reference (and any failed request reference on this page), release version, and screen size category.',
-    'included_without_diagnostics' => 'Only your description and selected area. Screen and request references will not be attached.',
+    'included_without_diagnostics' => 'Your description and selected area without technical details or request references.',
     'submit' => 'Send report',
     'submitting' => 'Sending...',
     'cancel' => 'Cancel',
@@ -35,6 +64,7 @@ return [
     'reference_label' => 'Reference number',
     'error_generic' => 'Could not send the report right now. Your text was kept so you can retry.',
     'error_rate_limited' => 'Too many reports sent recently. Please wait a few minutes and try again.',
+    'error_context' => 'We could not verify the account and company for this draft. Copy your note, refresh the page, check your company and reopen Help.',
     'error_session' => 'Your session expired. Refreshing or signing in again may be required, or copy your note first.',
     'error_note_short' => 'Please write at least 5 characters describing the problem.',
     'payload_too_large' => 'The report payload exceeds the allowed size limit.',

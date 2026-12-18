@@ -44,6 +44,12 @@ trait AuthorizesMoneyPages
         }
     }
 
+    /** @return list<string> */
+    protected function outgoingPaymentMethods(): array
+    {
+        return $this->canMoney('money.check.outgoing.manage') ? ['cash', 'bank', 'check'] : ['cash', 'bank'];
+    }
+
     protected function authorizeCheckDirection(string $direction, bool $manage = false): Company
     {
         if (! in_array($direction, ['incoming', 'outgoing'], true)) {

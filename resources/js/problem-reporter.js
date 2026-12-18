@@ -4,7 +4,7 @@ const REQ_ID_RE = /^req_[0-9a-f]{32}$/;
 let draftState = {
     category: 'other',
     note: '',
-    includeDiagnostics: true,
+    includeDiagnostics: false,
     idempotencyKey: null,
 };
 
@@ -91,7 +91,7 @@ export function resetProblemReporterState() {
     draftState = {
         category: 'other',
         note: '',
-        includeDiagnostics: true,
+        includeDiagnostics: false,
         idempotencyKey: null,
     };
 }
@@ -221,12 +221,12 @@ function ensureDialog() {
     });
 
     dialog.addEventListener('close', () => {
-        const fallback = document.querySelector('[data-report-problem-trigger]:not([inert])')
-            || document.getElementById('app-main')
-            || document.getElementById('platform-main');
-        const target = lastTrigger && lastTrigger.isConnected && !lastTrigger.closest('[inert]') && lastTrigger.getClientRects().length > 0
-            ? lastTrigger
-            : fallback;
+        const target = [
+            lastTrigger,
+            document.querySelector('button[aria-controls="app-sidebar"]'),
+            document.getElementById('app-main'),
+            document.getElementById('platform-main'),
+        ].find((el) => el?.isConnected && !el.closest('[inert]') && el.getClientRects().length > 0);
         target?.focus?.();
     });
 
@@ -246,7 +246,7 @@ function ensureDialog() {
         draftState.idempotencyKey = createIdempotencyKey();
         categoryEl.value = draftState.category;
         noteEl.value = '';
-        toggleEl.checked = true;
+        toggleEl.checked = draftState.includeDiagnostics;
         successEl.hidden = true;
         form.hidden = false;
         clearError();
@@ -296,6 +296,7 @@ function ensureDialog() {
                     'Content-Type': 'application/json',
                     'Accept': 'application/json',
                     'X-CSRF-TOKEN': csrf,
+                    'X-Reporter-Context': dialog.dataset.contextProof || '',
                     'X-Requested-With': 'XMLHttpRequest',
                 },
                 body: JSON.stringify(payload),
@@ -311,6 +312,10 @@ function ensureDialog() {
             }
 
             const data = await res.json().catch(() => null);
+            if (res.status === 409 && data?.reopen === true) {
+                showError(data.message);
+                return;
+            }
             if (!res.ok || !data || typeof data.public_ref !== 'string') {
                 const reqRef = res.headers?.get?.('X-Request-Id');
                 const baseMsg = data?.errors?.note?.[0] || data?.message || dialog.dataset.genericError;
@@ -358,6 +363,6 @@ export function openProblemReporter(triggerEl = null) {
     if (!dialog.open) {
         dialog.showModal();
     }
-    const focusTarget = dialog.querySelector('[data-pr-note]');
+    const focusTarget = dialog.querySelector('[data-pr-help]');
     focusTarget?.focus();
 }

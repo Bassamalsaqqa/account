@@ -82,9 +82,9 @@ final class OperationalReportRead
     /** @param array<string,mixed> $totals @param callable(object):array<string,mixed> $map
      * @param  array<string,mixed>  $meta
      */
-    public static function result(string $type, Company $company, ReportFilters $f, Builder $query, array $totals, callable $map, array $meta = []): ReportResult
+    public static function result(string $type, Company $company, ReportFilters $f, Builder $query, array $totals, callable $map, array $meta = [], ?int $totalRecords = null): ReportResult
     {
-        $count = (clone $query)->reorder()->count();
+        $count = $totalRecords ?? (clone $query)->reorder()->count();
         $rows = [];
         foreach ((clone $query)->forPage($f->page, $f->perPage)->get() as $row) {
             $rows[] = $map($row);

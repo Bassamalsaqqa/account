@@ -23,14 +23,17 @@
     <form wire:submit.prevent="save" class="rounded-card border border-border bg-surface p-4 sm:p-6 space-y-6">
         <div class="grid gap-4 sm:grid-cols-2">
             <div>
-                <label class="block text-sm font-semibold text-text-secondary mb-1">{{ __('payroll.employee') }} *</label>
-                <select wire:model="employeeId" class="w-full min-h-11 lg:min-h-9.5 rounded-control border border-border-control bg-canvas px-3 text-base lg:text-sm focus:border-primary focus:ring-primary" required>
+                <label for="employee-advance-employee" class="block text-sm font-semibold text-text-secondary mb-1">{{ __('payroll.employee') }} *</label>
+                <select id="employee-advance-employee" wire:model.live="employeeId"
+                        aria-invalid="{{ $errors->has('employeeId') ? 'true' : 'false' }}"
+                        @if ($errors->has('employeeId')) aria-describedby="employee-advance-employee-error" @endif
+                        class="w-full min-h-11 lg:min-h-9.5 rounded-control border border-border-control bg-canvas px-3 text-base lg:text-sm focus:border-primary focus:ring-primary" required>
                     <option value="">{{ __('payroll.select_employee') }}</option>
                     @foreach($employees as $emp)
                         <option value="{{ $emp->id }}">{{ $emp->name }} ({{ $emp->code }})</option>
                     @endforeach
                 </select>
-                @error('employeeId') <span class="text-xs text-danger">{{ $message }}</span> @enderror
+                @error('employeeId') <span id="employee-advance-employee-error" role="alert" class="text-xs text-danger">{{ $message }}</span> @enderror
             </div>
             <div>
                 <label class="block text-sm font-semibold text-text-secondary mb-1">{{ __('payroll.advance_date') }} *</label>
@@ -56,9 +59,12 @@
             </div>
             @if ($currencyCode !== $baseCurrency)
 <div>
-                <label class="block text-sm font-semibold text-text-secondary mb-1">{{ __('payroll.rate') }} *</label>
-                <input type="text" inputmode="decimal" dir="ltr" wire:model="exchangeRate" placeholder="1.0000000000" class="w-full min-h-11 lg:min-h-9.5 rounded-control border border-border-control bg-canvas px-3 text-base lg:text-sm font-mono tabular-nums focus:border-primary focus:ring-primary" required>
-                @error('exchangeRate') <span class="text-xs text-danger">{{ $message }}</span> @enderror
+                <label for="employee-advance-exchange-rate" class="block text-sm font-semibold text-text-secondary mb-1">{{ __('payroll.rate') }} *</label>
+                <input id="employee-advance-exchange-rate" type="text" inputmode="decimal" dir="ltr" wire:model="exchangeRate"
+                        aria-invalid="{{ $errors->has('exchangeRate') ? 'true' : 'false' }}"
+                        @if ($errors->has('exchangeRate')) aria-describedby="employee-advance-exchange-rate-error" @endif
+                        placeholder="1.0000000000" class="w-full min-h-11 lg:min-h-9.5 rounded-control border border-border-control bg-canvas px-3 text-base lg:text-sm font-mono tabular-nums focus:border-primary focus:ring-primary" required>
+                @error('exchangeRate') <span id="employee-advance-exchange-rate-error" role="alert" class="text-xs text-danger">{{ $message }}</span> @enderror
             </div>
             @endif
         </div>
@@ -67,7 +73,7 @@
         <div class="border-t border-border pt-6 space-y-4">
             <h2 class="font-bold text-sm text-text-primary">{{ __('payroll.payment_method') }}</h2>
             <div class="grid gap-3 sm:grid-cols-3">
-                @foreach(['cash', 'bank', 'check'] as $method)
+                @foreach($this->outgoingPaymentMethods() as $method)
                     <label class="flex items-center gap-2 p-3 rounded-control border cursor-pointer {{ $paymentMethod === $method ? 'border-primary bg-primary-50' : 'border-border' }}">
                         <input type="radio" wire:model.live="paymentMethod" value="{{ $method }}" class="text-primary focus:ring-primary">
                         <span class="text-sm font-semibold">{{ __('payroll.'.$method) }}</span>

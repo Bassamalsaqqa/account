@@ -14,6 +14,7 @@ use App\Models\PlatformOperatorGrant;
 use App\Models\User;
 use App\Services\Operations\DTO\ReconciliationRunResult;
 use App\Services\Operations\ReconciliationAlertService;
+use App\Support\Diagnostics\ReporterContext;
 use App\Support\Diagnostics\RequestId;
 use App\Support\Tenancy\CompanyContext;
 use Illuminate\Contracts\Encryption\Encrypter;
@@ -71,6 +72,79 @@ final class BugReportIntakeSecurityTest extends TestCase
         ], $overrides);
     }
 
+    private function withRenderedProof(string $route = 'companies.select'): self
+    {
+        $html = (string) $this->get(route($route))->assertOk()->getContent();
+        $this->assertSame(1, preg_match('/data-context-proof="([a-f0-9]{64})"/', $html, $matches));
+
+        return $this->withHeader(ReporterContext::HEADER, $matches[1]);
+    }
+
+    public function test_stale_page_cannot_submit_or_replay_after_authorized_switch(): void
+    {
+        $other = app(CreateCompanyAction::class)->execute($this->owner, [
+            'name_ar' => 'شركة أخرى', 'base_currency_code' => 'ILS',
+        ]);
+        $url = route('diagnostics.bug-reports.store');
+        $payload = $this->validPayload();
+        $this->actingAs($this->owner)->withSession(['active_company_id' => $this->company->id]);
+        $this->postJson($url, $payload)->assertConflict()->assertJsonPath('reopen', true);
+        $this->withRenderedProof('dashboard');
+        $this->postJson($url, $payload)->assertCreated();
+        $this->post(route('company.switch'), ['public_id' => $other->public_id])->assertRedirect();
+        $this->assertSame($other->id, session('active_company_id'));
+
+        $this->postJson($url, $payload)->assertConflict()->assertJsonMissingPath('public_ref')
+            ->assertExactJson(['message' => __('diagnostics.error_context'), 'reopen' => true]);
+        $draft = $this->validPayload(['include_diagnostics' => false]);
+        unset($draft['screen']);
+        $this->postJson($url, $draft)->assertConflict()->assertJsonPath('reopen', true);
+        $this->assertSame(1, BugReport::count());
+        $this->withRenderedProof('dashboard')->postJson($url, $draft)->assertCreated();
+        $this->assertSame($other->id, BugReport::latest('id')->firstOrFail()->company_id);
+    }
+
+    public function test_no_company_proof_is_bound_to_actor_and_expires_on_selection(): void
+    {
+        $user = User::factory()->create();
+        $url = route('diagnostics.bug-reports.store');
+        $this->actingAs(User::factory()->create())->withRenderedProof();
+        $this->actingAs($user)->postJson($url, $this->validPayload())->assertConflict();
+        $this->withRenderedProof();
+        $company = app(CreateCompanyAction::class)->execute($user, [
+            'name_ar' => 'شركة جديدة', 'base_currency_code' => 'ILS',
+        ]);
+        $this->post(route('company.switch'), ['public_id' => $company->public_id])->assertRedirect();
+        $this->postJson($url, $this->validPayload())->assertConflict()->assertJsonPath('reopen', true);
+        $this->assertSame(0, BugReport::count());
+    }
+
+    public function test_help_is_available_before_selection_and_in_the_merchant_shell_without_submitting(): void
+    {
+        $this->withoutVite();
+        $this->get(route('login'))->assertOk()
+            ->assertDontSee('data-report-problem-trigger', false)
+            ->assertDontSee('id="problem-reporter-template"', false);
+
+        $user = User::factory()->create();
+        foreach (['companies.setup' => $user, 'companies.select' => $this->owner, 'dashboard' => $this->owner] as $route => $actor) {
+            $locale = $route === 'companies.setup' ? 'en' : 'ar';
+            $response = $this->actingAs($actor)->withSession(['locale' => $locale])->get(route($route))->assertOk();
+            $this->assertSame($locale, app()->getLocale());
+            $response->assertSee('data-report-problem-trigger', false)
+                ->assertSee('id="problem-reporter-template"', false)
+                ->assertSee('name="app-route-name" content="'.$route.'"', false)
+                ->assertSee((string) $response->headers->get(RequestId::HEADER))
+                ->assertSee(__('diagnostics.help_title'))
+                ->assertSee(__('diagnostics.included_without_diagnostics'));
+            $this->assertDoesNotMatchRegularExpression('/data-pr-include\s+checked/', (string) $response->getContent());
+            foreach (['login', 'sales', 'debts', 'sync', 'receipts', 'recovery'] as $topic) {
+                $response->assertSee(__('diagnostics.faq.'.$topic.'.answer'));
+            }
+        }
+        $this->assertDatabaseCount('bug_reports', 0);
+    }
+
     public function test_guest_intake_is_denied_and_no_guest_route_exists(): void
     {
         $this->postJson(route('diagnostics.bug-reports.store'), $this->validPayload())
@@ -113,6 +187,7 @@ final class BugReportIntakeSecurityTest extends TestCase
         // 1. User with zero companies
         $zeroCompanyUser = User::factory()->create();
         $resZero = $this->actingAs($zeroCompanyUser)
+            ->withRenderedProof()
             ->postJson(route('diagnostics.bug-reports.store'), $this->validPayload([
                 'screen' => ['route_name' => 'companies.setup'],
             ]));
@@ -134,6 +209,7 @@ final class BugReportIntakeSecurityTest extends TestCase
         session()->forget('active_company_id');
 
         $resMulti = $this->actingAs($multiUser)
+            ->withRenderedProof()
             ->postJson(route('diagnostics.bug-reports.store'), $this->validPayload([
                 'screen' => ['route_name' => 'companies.select'],
             ]));
@@ -146,6 +222,7 @@ final class BugReportIntakeSecurityTest extends TestCase
         $grant->forceFill(['user_id' => $operator->id, 'active' => true, 'permissions' => ['company.read'], 'revision' => 1])->save();
 
         $resOp = $this->actingAs($operator)
+            ->withRenderedProof()
             ->postJson(route('diagnostics.bug-reports.store'), $this->validPayload([
                 'screen' => ['route_name' => 'platform.index'],
             ]));
@@ -167,6 +244,7 @@ final class BugReportIntakeSecurityTest extends TestCase
             'current_password' => 'password',
         ])->assertRedirect(route('dashboard'));
 
+        $this->withRenderedProof('dashboard');
         $response = $this->postJson(route('diagnostics.bug-reports.store'), $this->validPayload([
             'screen' => ['route_name' => 'invoices.create'],
         ]));
@@ -227,7 +305,7 @@ final class BugReportIntakeSecurityTest extends TestCase
 
     public function test_intake_enforces_size_schema_depth_and_enum_bounds(): void
     {
-        $this->actingAs($this->owner);
+        $this->actingAs($this->owner)->withRenderedProof();
 
         // Oversized body > 16 KiB -> 413
         $huge = $this->validPayload(['note' => str_repeat('a', 17000)]);
@@ -278,7 +356,7 @@ final class BugReportIntakeSecurityTest extends TestCase
 
     public function test_include_diagnostics_false_omits_optional_context_and_client_routes_never_grant_tenant_scope(): void
     {
-        $this->actingAs($this->owner);
+        $this->actingAs($this->owner)->withRenderedProof();
 
         $res = $this->postJson(route('diagnostics.bug-reports.store'), [
             'idempotency_key' => (string) Str::uuid(),
@@ -306,7 +384,7 @@ final class BugReportIntakeSecurityTest extends TestCase
 
     public function test_idempotency_returns_same_ref_on_replay_and_409_on_changed_payload(): void
     {
-        $this->actingAs($this->owner);
+        $this->actingAs($this->owner)->withRenderedProof();
         $key = (string) Str::uuid();
         $payload = $this->validPayload(['idempotency_key' => $key]);
 
@@ -330,7 +408,7 @@ final class BugReportIntakeSecurityTest extends TestCase
         RateLimiter::clear('bug_report:ip:127.0.0.1');
         RateLimiter::clear('bug_report:actor:'.$user->id);
 
-        $this->actingAs($user);
+        $this->actingAs($user)->withRenderedProof();
 
         for ($i = 0; $i < 10; $i++) {
             $this->postJson(route('diagnostics.bug-reports.store'), $this->validPayload([
@@ -389,7 +467,7 @@ final class BugReportIntakeSecurityTest extends TestCase
 
     public function test_reporter_canary_secrets_never_appear_in_stored_payloads_or_response(): void
     {
-        $this->actingAs($this->owner);
+        $this->actingAs($this->owner)->withRenderedProof();
 
         $response = $this->postJson(route('diagnostics.bug-reports.store'), $this->validPayload([
             'screen' => [

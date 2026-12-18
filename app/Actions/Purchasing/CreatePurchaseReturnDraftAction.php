@@ -23,6 +23,7 @@ use App\Services\Purchasing\PurchaseDocumentRules;
 use App\Services\Purchasing\PurchaseIdentitySnapshot;
 use App\Services\Purchasing\PurchasePostingCommandBuilder;
 use App\Services\Purchasing\PurchaseReturnAmounts;
+use App\Services\Purchasing\StagedReturnAvailability;
 use App\Services\Sales\SalesActorGuard;
 use App\Support\Tenancy\CompanyContext;
 use Brick\Math\BigDecimal;
@@ -35,6 +36,7 @@ final class CreatePurchaseReturnDraftAction
     /**
      * @param  array{
      *     purchase_id: int,
+     *     return_source?: string,
      *     return_date?: ?string,
      *     reason?: ?string,
      *     notes?: ?string,
@@ -156,7 +158,9 @@ final class CreatePurchaseReturnDraftAction
                 }
 
                 $ratio = BigDecimal::of((string) $pLine->unit_conversion_ratio);
-                $qtyBase = $qty->toBigDecimal()->multipliedBy($ratio)->toScale(6);
+                $qtyBase = $purchase->is_staged
+                    ? StagedReturnAvailability::baseQuantity($pLine, $qty)
+                    : $qty->toBigDecimal()->multipliedBy($ratio)->toScale(6);
 
                 /** @var PurchaseReturnLine $retLine */
                 $retLine = PurchaseReturnLine::create([
@@ -219,7 +223,9 @@ final class CreatePurchaseReturnDraftAction
                             throw new InvalidArgumentException('Original stock movement ID does not match lot receipt movement.');
                         }
 
-                        $allocQtyBase = $allocQty->toBigDecimal()->multipliedBy($ratio)->toScale(6);
+                        $allocQtyBase = $purchase->is_staged
+                            ? StagedReturnAvailability::baseQuantity($pLine, $allocQty)
+                            : $allocQty->toBigDecimal()->multipliedBy($ratio)->toScale(6);
 
                         PurchaseReturnAllocation::create([
                             'company_id' => $company->id,
@@ -257,6 +263,10 @@ final class CreatePurchaseReturnDraftAction
             }
 
             app(PurchaseReturnAmounts::class)->refresh($return);
+
+            if (array_key_exists('return_source', $data)) {
+                app(StagedReturnAvailability::class)->bindDraft($purchase, $return, $data['return_source']);
+            }
 
             app(AuditService::class)->log(
                 (int) $company->id,

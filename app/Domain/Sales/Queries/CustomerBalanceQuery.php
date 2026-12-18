@@ -6,6 +6,7 @@ namespace App\Domain\Sales\Queries;
 
 use App\Domain\Money\Queries\CrossCurrencySettlementQuery;
 use App\Models\CustomerPayment;
+use App\Models\OpeningTradeItem;
 use App\Models\SalesInvoice;
 use App\Models\SalesReturn;
 use App\Support\Tenancy\CompanyContext;
@@ -49,6 +50,23 @@ final class CustomerBalanceQuery
                 $balance['outstanding'] = (string) BigDecimal::of($balance['outstanding'])->plus($amount);
                 $result[$id][$currency] = $balance;
             }
+        }
+
+        // Payments already reduce the balance in full. Add opening principal, never remaining debt or turnover.
+        $openings = OpeningTradeItem::where('company_id', $companyId)
+            ->where('side', OpeningTradeItem::SIDE_CUSTOMER)
+            ->whereIn('customer_id', $customerIds)
+            ->where('status', OpeningTradeItem::STATUS_POSTED)
+            ->whereNotNull('posting_batch_id')
+            ->selectRaw('customer_id, currency_code, SUM(amount_currency) AS total')
+            ->groupBy('customer_id', 'currency_code')->get();
+
+        foreach ($openings as $row) {
+            $id = (int) $row->getAttribute('customer_id');
+            $currency = (string) $row->getAttribute('currency_code');
+            $entry = $result[$id][$currency] ?? ['invoiced' => '0.000000', 'outstanding' => '0.000000'];
+            $entry['outstanding'] = (string) BigDecimal::of($entry['outstanding'])->plus((string) $row->getAttribute('total'))->toScale(6);
+            $result[$id][$currency] = $entry;
         }
 
         foreach (app(CrossCurrencySettlementQuery::class)->legs((int) $companyId, $customerIds, 'customer', true) as $leg) {
