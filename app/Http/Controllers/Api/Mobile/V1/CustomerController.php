@@ -277,6 +277,9 @@ final class CustomerController extends Controller
             if (isset($custBalances[$baseCurr])) {
                 $out = BigDecimal::of($custBalances[$baseCurr]['outstanding']);
                 $balance = (string) $out->toScale($cmu, RoundingMode::HALF_UP);
+            } elseif ($custBalances === []) {
+                // A successful read with no trade history establishes zero for a first sale.
+                $balance = (string) BigDecimal::zero()->toScale($cmu);
             }
         } catch (Throwable) {
             // Balance remains null when error/unauthorized - never invent zero
