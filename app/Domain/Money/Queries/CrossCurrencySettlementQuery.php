@@ -25,19 +25,27 @@ final class CrossCurrencySettlementQuery
         $partyKey = $domain.'_id';
         $paymentKey = $domain.'_payment_id';
         $query = DB::table($domain.'_payment_allocations as a')->join($domain.'_payments as p', 'p.id', '=', 'a.'.$paymentKey)
-            ->join($documentTable.' as d', 'd.id', '=', 'a.'.$documentKey)
+            ->leftJoin('opening_trade_items as o', 'o.id', '=', 'a.opening_trade_item_id')
+            ->leftJoin($documentTable.' as d', 'd.id', '=', 'a.'.$documentKey)
             ->leftJoin($domain.'_payment_application_events as e', 'e.id', '=', 'a.application_event_id')
             ->leftJoin('posting_batches as pr', 'pr.id', '=', 'p.reversal_posting_batch_id')
             ->leftJoin('posting_batches as er', 'er.id', '=', 'e.reversal_posting_batch_id')
-            ->where('a.company_id', $companyId)->where('p.company_id', $companyId)->where('d.company_id', $companyId)
-            ->whereColumn('d.'.$partyKey, 'p.'.$partyKey)->whereIn('p.'.$partyKey, $partyIds)
-            ->whereNotNull('p.posting_batch_id')->whereColumn('d.currency_code', '!=', 'p.currency_code')
+            ->where('a.company_id', $companyId)->where('p.company_id', $companyId)
+            ->whereIn('p.'.$partyKey, $partyIds)->whereNotNull('p.posting_batch_id')
+            ->where(fn ($targets) => $targets
+                ->where(fn ($q) => $q->whereNull('a.opening_trade_item_id')
+                    ->where('d.company_id', $companyId)->whereColumn('d.'.$partyKey, 'p.'.$partyKey)
+                    ->whereColumn('d.currency_code', '!=', 'p.currency_code'))
+                ->orWhere(fn ($q) => $q->whereNull('a.'.$documentKey)
+                    ->where('o.company_id', $companyId)->where('o.side', $domain)
+                    ->whereColumn('o.'.$partyKey, 'p.'.$partyKey)->whereNotNull('o.posting_batch_id')
+                    ->whereColumn('o.currency_code', '!=', 'p.currency_code')))
             ->where(fn ($q) => $q->whereNull('a.application_event_id')->orWhere(fn ($q) => $q->where('e.company_id', $companyId)->whereColumn('e.'.$paymentKey, 'p.id')->whereNotNull('e.applied_at')));
         if ($activeOnly) {
             $query->where('p.is_reversed', false)->where(fn ($q) => $q->whereNull('a.application_event_id')->orWhereNull('e.reversed_at'));
         }
         $rows = $query->orderBy('a.id')->get(['a.id', 'a.allocated_amount', 'a.payment_currency_amount', 'p.'.$partyKey.' as party_id',
-            'p.currency_code as payment_currency', 'd.currency_code as document_currency', 'p.payment_number', 'p.payment_date', 'p.created_at', 'p.is_reversed',
+            'p.currency_code as payment_currency', DB::raw('COALESCE(d.currency_code, o.currency_code) as document_currency'), 'p.payment_number', 'p.payment_date', 'p.created_at', 'p.is_reversed',
             'e.application_date', 'e.reversed_at as event_reversed_at', 'pr.posting_date as payment_reversal_date', 'er.posting_date as event_reversal_date']);
         $legs = [];
         foreach ($rows as $row) {
