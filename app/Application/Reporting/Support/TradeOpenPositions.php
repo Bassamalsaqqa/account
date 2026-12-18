@@ -138,7 +138,10 @@ final class TradeOpenPositions
             $openingQuery->whereNotNull('due_date')->where('due_date', '<', $cutoff);
         }
 
-        $openingItems = $openingQuery->orderBy($party.'_id')->orderBy('currency_code')->orderBy('id')->get();
+        // Opening debt belongs to the party and has no warehouse attribution.
+        $openingItems = $filters->warehouseId === null
+            ? $openingQuery->orderBy($party.'_id')->orderBy('currency_code')->orderBy('id')->get()
+            : [];
         foreach ($openingItems as $item) {
             $value = $item->calculateOutstanding($cutoff);
             if (! $value->isPositive()) {

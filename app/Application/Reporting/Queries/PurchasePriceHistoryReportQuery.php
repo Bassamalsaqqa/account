@@ -8,13 +8,14 @@ use App\Application\Reporting\DTO\ReportFilters;
 use App\Application\Reporting\DTO\ReportResult;
 use App\Application\Reporting\Security\ReportingGuard;
 use App\Application\Reporting\Security\ReportPermissionCatalog;
+use App\Application\Reporting\Support\PostedPurchaseLines;
 use App\Application\Reporting\Support\TradeFilterValidator;
-use App\Application\Reporting\Support\TradeProvenance;
 use App\Application\Reporting\Support\TradeResultPresenter;
 use App\Models\Company;
 use App\Models\User;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
 final class PurchasePriceHistoryReportQuery
@@ -53,8 +54,6 @@ final class PurchasePriceHistoryReportQuery
         ]);
         $company = $this->guard->company($company, $actor);
 
-        TradeProvenance::purchases($company);
-
         $validatedFilters = TradeFilterValidator::validate(
             $company,
             $filters,
@@ -62,13 +61,13 @@ final class PurchasePriceHistoryReportQuery
             allowedSorts: self::ALLOWED_SORTS
         );
 
-        $query = DB::table('purchase_lines as pl')
-            ->join('purchases as p', 'p.id', '=', 'pl.purchase_id')
-            ->join('vendors as v', 'v.id', '=', 'p.vendor_id')
-            ->where('pl.company_id', $company->id)
-            ->where('p.company_id', $company->id)
-            ->where('p.status', 'posted')->whereNotNull('p.posting_batch_id')
-            ->whereBetween('p.purchase_date', [$validatedFilters->period->startDate, $validatedFilters->period->endDate])
+        return PostedPurchaseLines::read($company, $validatedFilters,
+            fn (Builder $lines): ReportResult => $this->report($lines, $company, $validatedFilters));
+    }
+
+    private function report(Builder $query, Company $company, ReportFilters $validatedFilters): ReportResult
+    {
+        $query
             ->select([
                 'pl.id as line_id',
                 'p.id as purchase_id',
@@ -96,18 +95,6 @@ final class PurchasePriceHistoryReportQuery
                 DB::raw('COALESCE(pl.landed_cost_allocated_base, 0.000000) as landed_cost_allocated_base'),
                 'pl.inventory_unit_cost_base',
             ]);
-
-        if ($validatedFilters->vendorId !== null) {
-            $query->where('p.vendor_id', $validatedFilters->vendorId);
-        }
-
-        if ($validatedFilters->productId !== null) {
-            $query->where('pl.product_id', $validatedFilters->productId);
-        }
-
-        if ($validatedFilters->currencyCode !== null) {
-            $query->where('p.currency_code', $validatedFilters->currencyCode);
-        }
 
         $totalCount = (clone $query)->count();
 
