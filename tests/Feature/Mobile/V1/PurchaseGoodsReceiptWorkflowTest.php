@@ -231,6 +231,18 @@ final class PurchaseGoodsReceiptWorkflowTest extends TestCase
         ]);
     }
 
+    public function test_home_low_stock_excludes_unreceived_purchase_quantity(): void
+    {
+        $this->product->update(['minimum_stock_base' => '5']);
+        $this->receive($this->purchase('HOME-LOW'), '4');
+        $transit = Warehouse::where('company_id', $this->company->id)->where('is_transit', true)->firstOrFail();
+        $this->assertSame('4.000000', $this->getStock($this->warehouse, $this->product));
+        $this->assertSame('6.000000', $this->getStock($transit, $this->product));
+
+        $this->withToken($this->token)->getJson("/api/mobile/v1/companies/{$this->company->public_id}/home")
+            ->assertOk()->assertJsonPath('low_stock_count', 1);
+    }
+
     public function test_staged_draft_rejects_partial_pieces_before_persistence(): void
     {
         $purchase = $this->purchase('PIECES');

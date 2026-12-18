@@ -178,6 +178,54 @@ final class ProductLookupTest extends TestCase
         $validator->setInput($json)->mustRun();
     }
 
+    public function test_home_low_stock_counts_exact_physical_totals_and_respects_permission(): void
+    {
+        config(['mobile.merchant_api_enabled' => true]);
+        $this->user->syncRoles([]);
+        $this->user->givePermissionTo('inventory.stock.view');
+        $product = $this->createProductWithBaseUnit('BOUNDARY');
+        $product->update(['minimum_stock_base' => '1.375000']);
+        foreach ([
+            [$this->warehouseMain, '1.000000'],
+            [$this->warehouseBranch, '0.375000'],
+            [$this->warehouseInactive, '5.000000'],
+        ] as [$warehouse, $quantity]) {
+            InventoryBalance::create([
+                'company_id' => $this->company->id,
+                'product_id' => $product->id,
+                'warehouse_id' => $warehouse->id,
+                'quantity_base' => $quantity,
+            ]);
+        }
+
+        $url = "/api/mobile/v1/companies/{$this->company->public_id}/home";
+        $token = $this->issueToken();
+        $this->withToken($token)->getJson($url)->assertOk()->assertJsonPath('low_stock_count', 1);
+
+        $product->update(['minimum_stock_base' => '1.374999']);
+        $this->withToken($token)->getJson($url)->assertOk()->assertJsonPath('low_stock_count', 0);
+
+        $this->createProductWithBaseUnit('NO-MINIMUM');
+        $this->createProductWithBaseUnit('INACTIVE', active: false)->update(['minimum_stock_base' => '1']);
+        $this->createProductWithBaseUnit('UNTRACKED', trackStock: false)->update(['minimum_stock_base' => '1']);
+        $this->createProductWithBaseUnit('MISSING')->update(['minimum_stock_base' => '0']);
+        CompanyScope::executeWithoutScope(function (): void {
+            $other = Company::factory()->create();
+            $unit = Unit::create(['company_id' => $other->id, 'code' => 'PCS', 'name_ar' => 'حبة']);
+            Product::create([
+                'company_id' => $other->id, 'base_unit_id' => $unit->id, 'sku' => 'FOREIGN',
+                'name_ar' => 'منتج', 'product_type' => Product::TYPE_STOCK, 'track_stock' => true,
+                'active' => true, 'minimum_stock_base' => '1', 'created_by' => $this->user->id,
+            ]);
+        });
+        $this->withToken($token)->getJson($url)->assertOk()->assertJsonPath('low_stock_count', 1);
+
+        setPermissionsTeamId($this->company->id);
+        $this->user->revokePermissionTo('inventory.stock.view');
+        $this->withToken($token)->getJson($url)->assertOk()
+            ->assertJsonStructure(['low_stock_count'])->assertJsonPath('low_stock_count', null);
+    }
+
     public function test_product_detail_matches_catalog_physical_stock_after_partial_receipt(): void
     {
         config(['mobile.merchant_api_enabled' => true]);
