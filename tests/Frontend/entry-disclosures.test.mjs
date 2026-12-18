@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { focusCreateField, preserveEntryDisclosure } from '../../resources/js/entry-disclosures.js';
+import { focusCreateField, preserveEntryDisclosure, restoreEntryButton } from '../../resources/js/entry-disclosures.js';
 
 function disclosure({ open = false, auto = '0', marked = true, errors = false } = {}) {
     const attrs = new Map([['data-auto-open', auto]]);
@@ -93,4 +93,30 @@ test('desktop entry skips hidden or unavailable controls and suppresses only the
     }, { location: {}, matchMedia: () => ({ matches: true }), performance: { getEntriesByType: () => [] } });
     assert.deepEqual(focused, ['1']);
     assert.equal(target.dataset.entryFocusing, undefined);
+});
+
+test('temporary disable restores a payment button unless focus or user intent changed', () => {
+    let resume;
+    class MutationObserver {
+        constructor(callback) { resume = callback; }
+        observe() {}
+        disconnect() { resume = null; }
+    }
+    const page = new EventTarget();
+    page.defaultView = { MutationObserver };
+    page.activeElement = page.body = {};
+    let restored = 0;
+    const button = {
+        tagName: 'BUTTON', isConnected: true, ownerDocument: page, closest: () => true,
+        getClientRects: () => [{}], focus: () => restored++,
+    };
+    for (const event of [null, 'pointerdown', 'keydown', 'focusin', 'livewire:navigating']) {
+        button.disabled = true;
+        restoreEntryButton({ target: button });
+        if (event) page.dispatchEvent(new Event(event));
+        button.disabled = false;
+        resume?.();
+        assert.equal(restored, 1);
+        assert.equal(resume, null);
+    }
 });

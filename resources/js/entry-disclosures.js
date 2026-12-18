@@ -57,3 +57,34 @@ export function focusCreateField(page, browser) {
 if (typeof document !== 'undefined') {
     document.addEventListener('livewire:navigated', () => focusCreateField(document, window));
 }
+
+// A blur update can temporarily disable the button Tab just moved to.
+// Restore only that button, and only if the user has not moved on.
+export function restoreEntryButton(event) {
+    const button = event.target;
+    if (event.relatedTarget || button.tagName !== 'BUTTON' || !button.disabled
+        || !button.closest('form[data-entry-start]')) return;
+    const page = button.ownerDocument;
+    const controller = new AbortController();
+    const stop = () => {
+        controller.abort();
+        observer.disconnect();
+        clearTimeout(timeout);
+    };
+    const observer = new page.defaultView.MutationObserver(() => {
+        if (button.disabled) return;
+        stop();
+        if (page.activeElement === page.body && button.isConnected && button.getClientRects().length) {
+            button.focus({ preventScroll: true });
+        }
+    });
+    const timeout = setTimeout(stop, 3000);
+    for (const name of ['pointerdown', 'keydown', 'focusin', 'livewire:navigating']) {
+        page.addEventListener(name, stop, { capture: true, signal: controller.signal });
+    }
+    observer.observe(button, { attributes: true, attributeFilter: ['disabled'] });
+}
+
+if (typeof document !== 'undefined') {
+    document.addEventListener('focusout', restoreEntryButton, true);
+}
