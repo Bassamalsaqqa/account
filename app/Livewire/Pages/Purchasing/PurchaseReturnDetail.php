@@ -71,11 +71,16 @@ class PurchaseReturnDetail extends Component
         }
         $canManage = auth()->user()->hasPermissionTo('purchasing.return.manage');
 
+        $canEdit = $return->isDraft() && $withCost && $canManage;
+        $needsTransfer = $canEdit && $return->origin_goods_receipt_note_id !== null
+            && ! auth()->user()->hasPermissionTo('inventory.stock.transfer');
+
         return view('livewire.pages.purchasing.purchase-return-detail', [
             'document' => app(PurchaseReturnReadModel::class)->detail($return, $withCost),
             'withCost' => $withCost,
-            'canEdit' => $return->isDraft() && $withCost && $canManage,
-            'canPost' => $return->isDraft() && $withCost && $canManage,
+            'canEdit' => $canEdit,
+            'needsTransfer' => $needsTransfer,
+            'canPost' => $canEdit && ! $needsTransfer,
         ]);
     }
 

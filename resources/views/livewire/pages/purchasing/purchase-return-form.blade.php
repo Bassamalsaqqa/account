@@ -94,6 +94,9 @@
                     @endforeach
                 </x-select-input>
                 <p id="return-source-help" class="mt-1 text-sm text-text-secondary">{{ __('staged_return.help') }}</p>
+                @if($needsTransfer)
+                    <p role="status" class="mt-1 text-sm font-semibold">{{ __('staged_return.handoff') }}</p>
+                @endif
                 <p id="return-source-error" role="alert" class="text-sm text-danger">{{ $errors->first('return_source') ?: (! $sourceOptions ? __('staged_return.unavailable') : '') }}</p>
             </div>
         @endif
@@ -292,7 +295,9 @@
         <button type="button" @click="run('saveDraft', [], true)" :disabled="saving || window.isDocumentBlocked($wire) || ($wire.staged && !$wire.sourceReady)" wire:loading.attr="disabled" class="min-h-11 lg:min-h-9.5 inline-flex items-center justify-center gap-2 active:bg-surface-soft focus-visible:ring-2 focus-visible:ring-primary px-4 rounded-control border border-primary text-primary hover:bg-primary-50 text-sm font-bold transition-colors disabled:opacity-50 cursor-pointer">
             {{ __('purchasing.save_draft') }}
         </button>
-        <button type="button" data-mobile-confirm @click="run('saveAndConfirm', [], true)" :disabled="saving || window.isDocumentBlocked($wire) || ($wire.staged && !$wire.sourceReady)" wire:loading.attr="disabled" class="min-h-11 lg:min-h-9.5 inline-flex items-center justify-center rounded-control bg-primary px-5 text-sm font-bold text-white hover:bg-primary-hover focus-visible:ring-2 focus-visible:ring-primary transition-colors shadow-sm disabled:opacity-50 cursor-pointer">{{ __('purchasing.post_return') }}</button>
+        @unless($needsTransfer)
+            <button type="button" data-mobile-confirm @click="run('saveAndConfirm', [], true)" :disabled="saving || window.isDocumentBlocked($wire) || ($wire.staged && !$wire.sourceReady)" wire:loading.attr="disabled" class="min-h-11 lg:min-h-9.5 inline-flex items-center justify-center rounded-control bg-primary px-5 text-sm font-bold text-white hover:bg-primary-hover focus-visible:ring-2 focus-visible:ring-primary transition-colors shadow-sm disabled:opacity-50 cursor-pointer">{{ __('purchasing.post_return') }}</button>
+        @endunless
     </div>
     </form>
 </div>

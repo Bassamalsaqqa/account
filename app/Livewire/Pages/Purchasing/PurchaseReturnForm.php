@@ -500,7 +500,15 @@ class PurchaseReturnForm extends Component
             $this->authorizePurchasing('purchasing.cost.view');
         }
 
-        return view('livewire.pages.purchasing.purchase-return-form');
+        return view('livewire.pages.purchasing.purchase-return-form', [
+            'needsTransfer' => $this->needsTransferPermission(),
+        ]);
+    }
+
+    private function needsTransferPermission(): bool
+    {
+        return $this->staged && $this->sourceReady && $this->returnSource !== 'transit'
+            && ! auth()->user()->hasPermissionTo('inventory.stock.transfer');
     }
 
     /**
@@ -1054,6 +1062,12 @@ class PurchaseReturnForm extends Component
         $this->authorizePurchasing('purchasing.cost.view');
 
         $this->resetErrorBag();
+
+        if ($confirm && $this->needsTransferPermission()) {
+            $this->addError('save', __('staged_return.handoff'));
+
+            return;
+        }
 
         if (trim($this->return_date) === '') {
             $this->addError('return_date', __('purchasing.return_date_required'));
