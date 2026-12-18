@@ -52,7 +52,8 @@
     </div>
 
     <!-- Form Card -->
-    <form wire:submit="save"
+    <form @unless($isEditing) data-entry-start="name" @endunless
+          wire:submit="save"
           novalidate
           class="bg-surface rounded-card border border-border shadow-xs p-4 sm:p-6 space-y-6">
 

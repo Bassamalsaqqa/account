@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'handoff' => 'You can save a draft. Ask someone with stock transfer permission to post this return.',
     'source' => 'Return source',
     'transit' => 'In transit',
     'warehouse' => 'Return warehouse',

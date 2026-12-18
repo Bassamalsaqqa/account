@@ -48,6 +48,7 @@ export function installNumericSelectOnFocus(root = typeof document !== 'undefine
     let suppressMouseUpFor = null;
     let reselectPointerUpFor = null;
     let typedSinceFocus = false;
+    let interaction = 0;
 
     const activeEl = () => root.activeElement ?? null;
 
@@ -58,6 +59,7 @@ export function installNumericSelectOnFocus(root = typeof document !== 'undefine
     };
 
     const recordPointerDown = (event) => {
+        interaction++;
         const target = event?.target;
         if (!isSelectableNumericInput(target)) {
             if (!pointerDown || pointerDown.target !== target) pointerDown = null;
@@ -119,7 +121,9 @@ export function installNumericSelectOnFocus(root = typeof document !== 'undefine
         reselectPointerUpFor = null;
         pointerDown = null;
         if (!guardTarget || target !== guardTarget || typedSinceFocus) return;
+        const initialInteraction = interaction;
         const reselectIfPending = () => {
+            if (initialInteraction !== interaction) return;
             if (typedSinceFocus || activeEl() !== guardTarget || !isSelectableNumericInput(guardTarget)) return;
             selectInputValue(guardTarget);
         };
@@ -138,6 +142,7 @@ export function installNumericSelectOnFocus(root = typeof document !== 'undefine
     };
 
     const onFocusOut = () => {
+        interaction++;
         typedSinceFocus = false;
         resetPointerGuards();
     };
@@ -153,6 +158,7 @@ export function installNumericSelectOnFocus(root = typeof document !== 'undefine
         ['focusin', onFocusIn, true],
         ['focusout', onFocusOut, true],
         ['keydown', markUserEdited, true],
+        ['compositionstart', markUserEdited, true],
         ['beforeinput', markUserEdited, true],
         ['input', markUserEdited, true],
     ];
@@ -162,6 +168,7 @@ export function installNumericSelectOnFocus(root = typeof document !== 'undefine
     }
 
     return () => {
+        interaction++;
         for (const [type, handler, capture] of listeners) {
             root.removeEventListener(type, handler, capture);
         }

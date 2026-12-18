@@ -43,7 +43,8 @@
     @endif
 
     <!-- Main Form -->
-    <form novalidate @submit.prevent="run('save', [], true)" class="{{ $isModal ? 'space-y-5' : 'bg-surface rounded-card border border-border shadow-xs p-4 sm:p-6 space-y-6' }}">
+    <form @unless($isModal) data-entry-start="{{ $customer_id ? 'amount' : 'party' }}" @endunless
+          novalidate @submit.prevent="run('save', [], true)" class="{{ $isModal ? 'space-y-5' : 'bg-surface rounded-card border border-border shadow-xs p-4 sm:p-6 space-y-6' }}">
 
         <!-- Payment Details Header -->
         <div class="entry-grid grid grid-cols-1 {{ $sourceInvoiceId !== null ? 'md:grid-cols-2' : 'md:grid-cols-3' }} gap-4 pb-4 border-b border-border">

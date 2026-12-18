@@ -34,7 +34,8 @@
         @if ($canView)<a href="{{ route('vendors.index') }}" class="min-h-11 lg:min-h-9.5 inline-flex items-center px-3 rounded-control border border-border-control bg-surface text-sm font-semibold text-text-secondary hover:bg-surface-soft hover:text-text-primary transition-colors">{{ __('purchasing.back') }}</a>@endif
     </header>
     @if (session()->has('success'))<p role="status" class="p-3 rounded-control bg-success-bg text-success text-sm">{{ session('success') }}</p>@endif
-    <form wire:submit="save"
+    <form @unless($vendorId) data-entry-start="name" @endunless
+          wire:submit="save"
           novalidate
           class="space-y-4">
         <fieldset class="p-4 sm:p-5 bg-surface border border-border rounded-card">

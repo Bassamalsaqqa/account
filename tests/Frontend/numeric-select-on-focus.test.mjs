@@ -224,3 +224,24 @@ test('touch pointerup re-selects unless user starts typing before frame runs', (
     stop();
     assert.equal(doc.listenerCount('focusin'), 0);
 });
+
+for (const next of ['compositionstart', 'pointerdown', 'focusout']) {
+    test(`pending select-all yields to ${next} before the next paint`, () => {
+        const doc = createFakeDocument();
+        const input = createFakeInput({ inputMode: 'decimal' });
+        const pending = [];
+        installNumericSelectOnFocus(doc, {
+            scheduleFrame: fn => pending.push(fn),
+            scheduleMicrotask: fn => pending.push(fn),
+        });
+        doc.emit('pointerdown', createEvent(input));
+        doc.activeElement = input;
+        doc.emit('focusin', createEvent(input));
+        doc.emit('pointerup', createEvent(input));
+        doc.emit(next, createEvent(input));
+        if (next === 'focusout') doc.emit('focusin', createEvent(input));
+        input.selectionRange = [2, 2];
+        pending.forEach(fn => fn());
+        assert.deepEqual(input.selectionRange, [2, 2]);
+    });
+}

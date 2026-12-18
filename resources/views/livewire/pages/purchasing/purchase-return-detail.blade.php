@@ -43,6 +43,9 @@
                     <x-row-action wire:click="deleteReturnDraft" wire:confirm="{{ __('sales.delete_draft_confirm') }}" wire:loading.attr="disabled" :label="__('corrections.delete')" icon="trash" tone="danger" />
                 @endif
 
+                @if($needsTransfer)
+                    <p role="status" class="text-sm font-semibold">{{ __('staged_return.handoff') }}</p>
+                @endif
                 @if($canPost)
                     <button type="button" wire:click="post" wire:confirm="{{ __('purchasing.post_return_confirmation') }}" wire:loading.attr="disabled" wire:target="post"
                             class="px-3.5 py-1.5 rounded-control bg-primary text-white text-sm font-bold hover:bg-primary-hover transition-colors shadow-xs cursor-pointer">

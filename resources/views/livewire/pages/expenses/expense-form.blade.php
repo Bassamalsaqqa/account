@@ -9,7 +9,8 @@
         </a>
     </div>
 
-    <form x-data="{ uploading: false, uploadProgress: 0, uploadFailed: false, discardingUpload: false }"
+    <form data-entry-start="amount"
+          x-data="{ uploading: false, uploadProgress: 0, uploadFailed: false, discardingUpload: false }"
           x-on:livewire-upload-start="uploading = true; uploadProgress = 0; uploadFailed = false"
           x-on:livewire-upload-progress="uploadProgress = $event.detail.progress"
           x-on:livewire-upload-finish="uploading = false; uploadFailed = false"

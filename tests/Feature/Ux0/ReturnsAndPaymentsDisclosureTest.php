@@ -200,6 +200,7 @@ final class ReturnsAndPaymentsDisclosureTest extends Phase5ETestCase
             'mode' => 'create',
             'purchaseId' => $purchase->id,
             'staged' => false,
+            'needsTransfer' => false,
             'purchasePublicId' => $purchase->public_id,
             'returnPublicId' => null,
             'purchaseNumber' => $purchase->purchase_number ?? '',
