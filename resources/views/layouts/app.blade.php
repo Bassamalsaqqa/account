@@ -653,7 +653,14 @@
     <!-- Main Content Wrapper -->
     <div class="app-content-shell min-h-screen pt-[64px]">
         <a href="#app-main" class="app-skip-link">{{ __('app.skip_content') }}</a>
-        <main id="app-main" tabindex="-1" class="max-w-[1440px] mx-auto p-4 sm:p-6 lg:p-8">
+        <main id="app-main" tabindex="-1"
+              @if(request()->routeIs('invoices.create', 'purchases.create', 'quotations.create', 'products.create',
+                  'inventory.adjustments.create', 'inventory.opening-stock.create', 'inventory.transfers.create',
+                  'accounting.opening-balances.trade', 'employees.create', 'payroll.advances.create',
+                  'payroll.salary-entries.create', 'payroll.salary-payments.create', 'money.transfers.create'))
+                  data-entry-start="first"
+              @endif
+              class="max-w-[1440px] mx-auto p-4 sm:p-6 lg:p-8">
             @include('platform.subscriptions.tenant-notice')
             @if($isSupportView)
                 @include('platform.support-banner')

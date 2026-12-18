@@ -61,7 +61,7 @@ test('entry focus follows payment context and yields to mobile, dialogs, errors 
         getClientRects: () => [{}], focus: () => focused.push(selector),
     }) };
     const body = {};
-    const page = { body, activeElement: body, querySelectorAll: () => [{ getClientRects: () => [] }], querySelector: selector => selector.startsWith('form') ? form : null };
+    const page = { body, activeElement: body, querySelectorAll: () => [{ getClientRects: () => [] }], querySelector: selector => selector === '[data-entry-start]' ? form : null };
     const browser = { location: {}, matchMedia: () => ({ matches: true }), performance: { getEntriesByType: () => [] } };
     for (const value of ['party', 'amount', 'name']) {
         form.dataset.entryStart = value;
@@ -75,4 +75,22 @@ test('entry focus follows payment context and yields to mobile, dialogs, errors 
     focusCreateField(page, { ...browser, location: { hash: '#errors' } });
     focusCreateField(page, { ...browser, performance: { getEntriesByType: () => [{ type: 'back_forward' }] } });
     assert.equal(focused.length, 3);
+});
+
+test('desktop entry skips hidden or unavailable controls and suppresses only the automatic browse', () => {
+    const body = {};
+    const focused = [];
+    const target = {
+        matches: () => false, getClientRects: () => [{}], dataset: {}, getAttribute: () => 'combobox',
+        focus() { focused.push(this.dataset.entryFocusing); },
+    };
+    const root = { dataset: { entryStart: 'first' }, querySelectorAll: () => [
+        { matches: () => true }, { matches: () => false, getClientRects: () => [] }, target,
+    ] };
+    focusCreateField({
+        body, activeElement: body, querySelectorAll: () => [],
+        querySelector: s => s === '[data-entry-start]' ? root : null,
+    }, { location: {}, matchMedia: () => ({ matches: true }), performance: { getEntriesByType: () => [] } });
+    assert.deepEqual(focused, ['1']);
+    assert.equal(target.dataset.entryFocusing, undefined);
 });

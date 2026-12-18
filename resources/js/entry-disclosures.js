@@ -26,7 +26,7 @@ if (typeof document !== 'undefined') {
 
 // Only on entry. Livewire validation, dialogs and restored history own their focus.
 export function focusCreateField(page, browser) {
-    const form = page.querySelector('form[data-entry-start]');
+    const form = page.querySelector('[data-entry-start]');
     if (!form || page.activeElement !== page.body || browser.location.hash
         || !browser.matchMedia('(min-width: 1024px) and (hover: hover) and (pointer: fine)').matches
         || browser.performance.getEntriesByType('navigation')[0]?.type === 'back_forward'
@@ -38,8 +38,20 @@ export function focusCreateField(page, browser) {
         amount: 'input[id$="-amount"]',
         name: 'input:not([type]), input[type="text"]',
     };
-    const input = form.querySelector(selectors[form.dataset.entryStart]);
-    if (input && !input.disabled && !input.readOnly && input.getClientRects().length) input.focus();
+    const input = form.dataset.entryStart === 'first'
+        ? [...form.querySelectorAll('input:not([type]), input[type="text"], input[type="search"], select')]
+            .find(el => !el.matches(':disabled, [readonly]') && el.getClientRects().length)
+        : form.querySelector(selectors[form.dataset.entryStart]);
+    if (!input || input.disabled || input.readOnly || !input.getClientRects().length) return;
+
+    // Initial focus must not start a remote search. Click, typing and ArrowDown still browse.
+    if (input.getAttribute?.('role') !== 'combobox') return input.focus();
+    input.dataset.entryFocusing = '1';
+    try {
+        input.focus();
+    } finally {
+        delete input.dataset.entryFocusing;
+    }
 }
 
 if (typeof document !== 'undefined') {

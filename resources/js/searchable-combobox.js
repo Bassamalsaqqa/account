@@ -890,6 +890,7 @@ export function searchableCombobox(config) {
         },
 
         handleFocus() {
+            if (this.$refs?.searchInput?.dataset?.entryFocusing === '1') return;
             if (this.restoringFocus || this.isBlocked()) return;
             if (!this.open) {
                 this.openOverlay();
