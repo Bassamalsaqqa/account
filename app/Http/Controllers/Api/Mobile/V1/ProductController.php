@@ -25,6 +25,7 @@ use App\Support\Mobile\WireResponse;
 use App\Support\Tenancy\CompanyContext;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
+use Closure;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Http\Exceptions\HttpResponseException;
@@ -185,7 +186,7 @@ final class ProductController extends Controller
                 ->with([
                     'baseUnit' => fn ($q) => $q->where('company_id', $company->id)->where('active', true),
                     'barcodes' => fn ($q) => $q->where('company_id', $company->id),
-                    'balances' => fn ($q) => $q->where('company_id', $company->id)->whereHas('warehouse', fn ($wq) => $wq->where('is_transit', false)->where('active', true)),
+                    'balances' => $this->physicalBalances($company),
                     'productUnits' => fn ($q) => $q->where('company_id', $company->id)
                         ->where('active', true)
                         ->with(['unit' => fn ($uq) => $uq->where('company_id', $company->id)->where('active', true)]),
@@ -648,30 +649,7 @@ final class ProductController extends Controller
                 ];
             }
 
-            // Inventory balances & barcode (strictly company-scoped)
-            $qty = BigDecimal::zero();
-            if ($product->track_stock) {
-                foreach ($product->balances as $balance) {
-                    if (
-                        (int) $balance->company_id === (int) $company->id
-                        && ($scopedWarehouseId === null || (int) $balance->warehouse_id === $scopedWarehouseId)
-                    ) {
-                        $qty = $qty->plus((string) $balance->quantity_base);
-                    }
-                }
-            }
-            if ($qty->isNegative()) {
-                $qty = BigDecimal::zero();
-            }
-            try {
-                $availableQuantity = (string) $qty->toScale(6, RoundingMode::UNNECESSARY);
-            } catch (Throwable) {
-                throw new HttpResponseException(MobileApiBoundary::buildErrorResponse(
-                    code: 'CONTRACT_INCOMPATIBLE',
-                    message: 'Available quantity cannot be represented without rounding.',
-                    status: 409
-                ));
-            }
+            $availableQuantity = $this->availableQuantity($product, $company, $scopedWarehouseId);
 
             $productsPayload[] = [
                 'id' => $product->public_id,
@@ -737,6 +715,40 @@ final class ProductController extends Controller
             && BigDecimal::of((string) $sale->conversion_to_base)->isEqualTo(1);
     }
 
+    private function physicalBalances(Company $company): Closure
+    {
+        return fn ($query) => $query->where('company_id', $company->id)
+            ->whereHas('warehouse', fn ($warehouse) => $warehouse->where('company_id', $company->id)
+                ->where('is_transit', false)->where('active', true));
+    }
+
+    private function availableQuantity(Product $product, Company $company, ?int $scopedWarehouseId = null): string
+    {
+        $qty = BigDecimal::zero();
+        if ($product->track_stock) {
+            foreach ($product->balances as $balance) {
+                if (
+                    (int) $balance->company_id === (int) $company->id
+                    && ($scopedWarehouseId === null || (int) $balance->warehouse_id === $scopedWarehouseId)
+                ) {
+                    $qty = $qty->plus((string) $balance->quantity_base);
+                }
+            }
+        }
+        if ($qty->isNegative()) {
+            $qty = BigDecimal::zero();
+        }
+        try {
+            return (string) $qty->toScale(6, RoundingMode::UNNECESSARY);
+        } catch (Throwable) {
+            throw new HttpResponseException(MobileApiBoundary::buildErrorResponse(
+                code: 'CONTRACT_INCOMPATIBLE',
+                message: 'Available quantity cannot be represented without rounding.',
+                status: 409
+            ));
+        }
+    }
+
     /**
      * GET /api/mobile/v1/companies/{companyId}/products/{productId}
      */
@@ -773,7 +785,7 @@ final class ProductController extends Controller
                 'baseUnit' => fn ($q) => $q->where('company_id', $company->id),
                 'productUnits' => fn ($q) => $q->where('company_id', $company->id),
                 'productUnits.unit' => fn ($q) => $q->where('company_id', $company->id),
-                'costState' => fn ($q) => $q->where('company_id', $company->id)->select(['id', 'product_id', 'quantity_base']),
+                'balances' => $this->physicalBalances($company),
                 'barcodes' => fn ($q) => $q->where('company_id', $company->id),
             ])
             ->first();
@@ -798,7 +810,7 @@ final class ProductController extends Controller
             ? (string) BigDecimal::of((string) $product->default_purchase_cost_base)->toScale(6, RoundingMode::UNNECESSARY)
             : null;
 
-        $stock = (string) BigDecimal::of((string) $product->totalStockBase())->toScale(6, RoundingMode::UNNECESSARY);
+        $stock = $this->availableQuantity($product, $company);
         $minStock = $product->minimum_stock_base !== null
             ? (string) BigDecimal::of((string) $product->minimum_stock_base)->toScale(6, RoundingMode::UNNECESSARY)
             : null;

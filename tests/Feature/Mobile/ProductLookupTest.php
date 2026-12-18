@@ -178,6 +178,33 @@ final class ProductLookupTest extends TestCase
         $validator->setInput($json)->mustRun();
     }
 
+    public function test_product_detail_matches_catalog_physical_stock_after_partial_receipt(): void
+    {
+        config(['mobile.merchant_api_enabled' => true]);
+        $product = $this->createProductWithBaseUnit('SKU-PARTIAL');
+        foreach ([
+            [$this->warehouseMain, '1.000000'],
+            [$this->warehouseBranch, '0.375000'],
+            [$this->warehouseTransit, '0.625000'],
+            [$this->warehouseInactive, '5.000000'],
+        ] as [$warehouse, $quantity]) {
+            InventoryBalance::create([
+                'company_id' => $this->company->id,
+                'product_id' => $product->id,
+                'warehouse_id' => $warehouse->id,
+                'quantity_base' => $quantity,
+            ]);
+        }
+
+        $token = $this->issueToken();
+        $url = "/api/mobile/v1/companies/{$this->company->public_id}/products";
+        $this->withToken($token)->getJson($url)->assertOk()
+            ->assertJsonPath('products.0.available_quantity', '1.375000');
+        $this->withToken($token)->getJson("{$url}/{$product->public_id}")->assertOk()
+            ->assertJsonPath('available_quantity', '1.375000')
+            ->assertJsonPath('stock_count', '1.375000');
+    }
+
     public function test_legacy_requests_remain_unchanged_and_tolerate_unknown_params(): void
     {
         $product = $this->createProductWithBaseUnit('SKU-LEGACY-01', '25.000000');
