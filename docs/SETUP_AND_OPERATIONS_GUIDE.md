@@ -5,7 +5,7 @@ Single authoritative procedure for fresh installation, CLI provisioning, disposa
 ## 1. System Requirements
 
 - **PHP:** `^8.4` with extensions `bcmath`, `curl`, `fileinfo`, `gd`, `intl`, `mbstring`, `openssl`, `pdo_mysql`, `tokenizer`, `xml`, `zip`.
-- **Database:** MariaDB `10.4+` or MySQL `8.0+` (authoritative for decimal arithmetic, locking, and constraints).
+- **Database:** MariaDB `10.4+` or MySQL `8.0+` (authoritative for decimal arithmetic, locking, and constraints). These are compatibility floors. Use a maintained release for production. The December 2026 deployment and restore used [MariaDB 12.3.4](https://mariadb.org/mariadb-server-12-3-11-8-11-4-and-10-11-q4-2026-maintenance-releases/).
 - **Tooling:** Composer `2.x`; Node.js `^20.19.0 || >=22.12.0` (Vite 7 asset build only; zero Node runtime daemons, Redis, Docker, or Supervisor).
 
 ## 2. Fresh Local Setup
@@ -101,8 +101,10 @@ SHOW GLOBAL VARIABLES LIKE 'explicit_defaults_for_timestamp';
 ## 4. Operations, Reconciliation & Release Links
 
 - **Six-Domain Reconciliations:** Run `php artisan reconciliation:run --force` or individual domain CLIs (`accounting:reconcile`, `inventory:reconcile --all`, `sales:reconcile`, `payables:reconcile` [alias `purchasing:reconcile`], `money:reconcile`, `phase7:reconcile` [alias `accounting:reconcile-phase7`]). See [Reconciliation Operations Guide](RECONCILIATION_OPERATIONAL_GUIDE.md).
-- **Backup & recovery:** The 2026-12-04 production snapshot passed a kernel-isolated restore with 101 assertions and all six reconciliations for both companies. The refreshed 2026-12-06 pre-release archive passed off-host verification. Historical compatibility and independent key-loss recovery remain unverified (`bin/recovery-preflight.php` is inspection-only). See [Backup & Restore Runbook](PHASE_10_BACKUP_RESTORE_RUNBOOK.md).
-- **Production deployment:** Web release `b1.3` was deployed from `main` at `d413972c96601b0ab7ed1fd31521f738ba18177d` on 2026-12-06. Retain exact operator release pins externally. Follow [Hostinger Deployment Guide](HOSTINGER_DEPLOYMENT_GUIDE.md) and [Controlled Release Checklist](CONTROLLED_RELEASE_CHECKLIST.md) (`bin/deploy.sh` keeps maintenance held; permissions `0755`/`0644`, never `777`; no source maps; private data/keys never stored in Git).
+- **Backup & recovery:** The 2026-12-18 pre-change backup passed an isolated restore with 373 assertions. All six reconciliations passed for both companies after reopening. Historical compatibility and independent key-loss recovery remain unverified (`bin/recovery-preflight.php` is inspection-only). See [Backup & Restore Runbook](PHASE_10_BACKUP_RESTORE_RUNBOOK.md).
+- **Production deployment:** Web release `b1.3` was deployed from `main` at `19336923a6518bf8d9fa264167f4d1d572b74d5a` on 2026-12-18. Retain exact operator release pins externally. Follow [Hostinger Deployment Guide](HOSTINGER_DEPLOYMENT_GUIDE.md) and [Controlled Release Checklist](CONTROLLED_RELEASE_CHECKLIST.md) (`bin/deploy.sh` keeps maintenance held; permissions `0755`/`0644`, never `777`; no source maps; private data/keys never stored in Git).
+
+**Diagnostic retention.** Keep automatic pruning of support reports off until the owner approves a retention period and legal holds. For a dry run, group resolved cases by status and age, count rows and sum the byte lengths of optional diagnostic context without exporting notes or identifiers. Exclude open cases, duplicate chains, disputes, holds and audit evidence. After approval and a verified restore, process eligible optional context in bounded batches, recheck status under lock and record counts. Preserve support history, idempotency references and every accounting record. The hourly `ai-assistant:prune` command handles assistant data separately.
 
 | Private Out-of-Band Artifact | Destination / Purpose |
 |---|---|

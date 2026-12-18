@@ -39,7 +39,7 @@ Defaults skip migrations and bootstraps; pass `--run-migrations`, `--run-purchas
 
 ## 4. Explicit Reopening Gate
 
-On failure hold or restore maintenance and stop all writers. **Rollback to `4430e39d` is permitted only before reopening with proven unchanged economic history.** Compare full pre-change fingerprints including purchase hashes, payments, catalog rows and command receipts. Only then restore matching code/build and release metadata against the retained database and repeat verification.
+On failure hold or restore maintenance and stop all writers. **The prior release has reopened. The old rollback window to `4430e39d` has expired.** For a future release, consider only its independently verified immediate predecessor, with explicit approval before reopening and proven unchanged economic history. Compare full pre-change fingerprints including purchase hashes, payments, catalog rows and command receipts. Only then restore matching code/build and release metadata against the retained database and repeat verification.
 
 New paid purchase hashes bind the explicit cash account or automatic selection (null). The old code computes only the unbound hash and can reject a genuine retry. It also ignores `product_update` receipts and can reapply a flat write. If service has reopened, any write was accepted or the evidence is incomplete, keep writes held and roll forward a compatible fix. Preserve the accepted database, original keys, payloads and receipts. Verify replay on an isolated copy and repeat all six reconciliations and release checks. Never replace accepted history with an older database or reopen automatically.
 

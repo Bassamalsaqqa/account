@@ -2,14 +2,16 @@
 
 **Status:** Source tooling (`bin/recovery-preflight.php`, `tests/Deployment/recovery-preflight.php`: `46` tests / `113` assertions) is **inspection-only** (`exit 2`, `bootstrap_authorized=false`). The 2026-12-04 off-host snapshot (`5c6a671`) passed a kernel-isolated MariaDB/Laravel restore with 101 assertions. The restore verified row and file fingerprints, protected-record decryption, login and all six reconciliations for both companies.
 
-The refreshed 2026-12-06 pre-release archive also captured `5c6a671`. Off-host verification checked ciphertext decryption, component hashes, safe archive members, SQL completeness and separate key custody. The retained comparison found unchanged schema, business rows and public/build/private files, with operational changes in cache and sessions. No second MariaDB/Laravel restore was run for the refreshed archive. The later 2026-12-06 deployment of `d413972` requires a fresh coherent capture and isolated restore before its successor is deployed. Exact identities and private evidence remain in operator custody.
+The refreshed 2026-12-06 pre-release archive also captured `5c6a671`. Off-host verification checked ciphertext decryption, component hashes, safe archive members, SQL completeness and separate key custody. The retained comparison found unchanged schema, business rows and public/build/private files, with operational changes in cache and sessions. No second MariaDB/Laravel restore was run for the refreshed archive.
+
+**Latest verified drill (2026-12-18).** The encrypted pre-release point at `a19c6535` passed off-host verification and an isolated MariaDB 12.3.4 restore with 373 assertions. All 116 table fingerprints matched during replacement. Both companies passed all six reconciliations after `19336923` reopened. Capture a fresh point before the next change. Never restore this older snapshot over accepted writes.
 
 ## 1. Two Independent Proofs Required
 
 | Lane | Required Proof | Current Status |
 |---|---|---|
 | **Historical compatibility** | Restore pre-Phase-9 baseline (`96c310f30a07e97ab8e04d5afbf0b2bb805f4317`: `80` tables / `61` migrations) and migrate forward to `83` / `63` | **NOT VERIFIED** |
-| **Current snapshot recovery** | Restore coherent SQL, code/build, storage and configuration from off-host custody; verify decryption, login, fingerprints and six reconciliations | **Restore verified for 2026-12-04 snapshot.** Refreshed 2026-12-06 archive verified off-host. Independent key-loss recovery remains unverified. |
+| **Current snapshot recovery** | Restore coherent SQL, code/build, storage and configuration from off-host custody and verify with the matching application. | Passed for the 18 December pre-change point. Independent key-loss recovery remains unverified. |
 
 For releases outside the inspector's legacy baseline list, operators MUST supply explicit external release pins at runtime (`--mode=current --expected-code=<40hex> --expected-build-sha256=<64hex> --expected-tables=<int> --expected-migrations=<int> --manifest-sha256=<64hex>`). Archives/manifests never self-select trusted identity, so release commits never require self-referential SHA allowlists.
 
