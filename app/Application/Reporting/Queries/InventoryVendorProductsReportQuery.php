@@ -22,7 +22,7 @@ final class InventoryVendorProductsReportQuery
     public function __construct(private ReportingGuard $guard) {}
 
     /** @param ReportFilters|array<string,mixed> $filters */
-    public function execute(Company $company, ReportFilters|array $filters = [], ?User $actor = null): ReportResult
+    public function execute(Company $company, ReportFilters|array $filters = [], ?User $actor = null, ?PostedPurchaseLines $snapshot = null): ReportResult
     {
         $company = $this->guard->company($company, $actor);
         $user = $this->guard->authorize($company, $actor, ['reports.inventory.view', 'inventory.stock.view', 'purchasing.purchase.view']);
@@ -32,7 +32,7 @@ final class InventoryVendorProductsReportQuery
         $cost = $this->guard->allows($company, ['purchasing.cost.view', 'reports.cost.view'], $actor);
 
         return PostedPurchaseLines::read($company, $f,
-            fn (Builder $lines): ReportResult => $this->report($lines, $company, $f, $cost));
+            fn (Builder $lines): ReportResult => $this->report($lines, $company, $f, $cost), $snapshot);
     }
 
     private function report(Builder $q, Company $company, ReportFilters $f, bool $cost): ReportResult

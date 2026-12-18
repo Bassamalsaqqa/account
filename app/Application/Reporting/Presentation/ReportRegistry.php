@@ -5,7 +5,11 @@ declare(strict_types=1);
 namespace App\Application\Reporting\Presentation;
 
 use App\Application\Reporting\DTO\ReportResult;
+use App\Application\Reporting\Queries\InventoryVendorProductsReportQuery;
+use App\Application\Reporting\Queries\PurchasePriceHistoryReportQuery;
+use App\Application\Reporting\Queries\VendorProductPriceHistoryReportQuery;
 use App\Application\Reporting\Security\ReportingGuard;
+use App\Application\Reporting\Support\PostedPurchaseLines;
 use App\Exceptions\NoActiveCompanyException;
 use App\Models\Company;
 use App\Services\Phase7\Phase7FinancialRead;
@@ -4464,9 +4468,9 @@ final class ReportRegistry
     }
 
     /** @param array<string, mixed> $filters */
-    public function execute(Company $company, string $key, array $filters): ReportResult
+    public function execute(Company $company, string $key, array $filters, ?PostedPurchaseLines $snapshot = null): ReportResult
     {
-        return $this->run($company, $key, $filters, false);
+        return $this->run($company, $key, $filters, false, $snapshot);
     }
 
     /** @param array<string, mixed> $filters */
@@ -4480,7 +4484,7 @@ final class ReportRegistry
     }
 
     /** @param array<string, mixed> $filters */
-    private function run(Company $company, string $key, array $filters, bool $totalsOnly): ReportResult
+    private function run(Company $company, string $key, array $filters, bool $totalsOnly, ?PostedPurchaseLines $snapshot = null): ReportResult
     {
         if (! $this->allows($company, $key)) {
             throw new AuthorizationException('Report source access is required.');
@@ -4502,7 +4506,11 @@ final class ReportRegistry
         if (! is_callable($callback)) {
             throw new \LogicException('Invalid report query registration.');
         }
-        $result = $callback($company, $filters);
+        $result = $query instanceof PurchasePriceHistoryReportQuery
+            || $query instanceof VendorProductPriceHistoryReportQuery
+            || $query instanceof InventoryVendorProductsReportQuery
+            ? $query->execute($company, $filters, snapshot: $snapshot)
+            : $callback($company, $filters);
         if (! $result instanceof ReportResult) {
             throw new \LogicException('Invalid report result.');
         }

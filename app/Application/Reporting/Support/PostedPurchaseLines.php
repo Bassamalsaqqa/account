@@ -21,12 +21,44 @@ use InvalidArgumentException;
 
 final class PostedPurchaseLines
 {
+    /** @var array<string, mixed>|null */
+    private ?array $validated = null;
+
+    private function __construct(private ?\PDO $pdo) {}
+
+    private function __clone() {}
+
+    public static function beginCsvSnapshot(): self
+    {
+        if (DB::transactionLevel() !== 0) {
+            throw new \LogicException('CSV requires its own transaction.');
+        }
+
+        DB::statement('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY');
+        $snapshot = new self(DB::connection()->getPdo());
+        DB::beginTransaction();
+        try {
+            // A later transaction can reuse the same PDO and transaction depth.
+            $expire = static function () use ($snapshot): void {
+                $snapshot->pdo = null;
+                $snapshot->validated = null;
+            };
+            DB::afterCommit($expire);
+            DB::afterRollBack($expire);
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            throw $e;
+        }
+
+        return $snapshot;
+    }
+
     /** @param callable(Builder): ReportResult $report */
-    public static function read(Company $company, ReportFilters $f, callable $report): ReportResult
+    public static function read(Company $company, ReportFilters $f, callable $report, ?self $snapshot = null): ReportResult
     {
         // Keep validation, totals and pages on one snapshot. CSV already owns one.
         if (DB::transactionLevel() > 0) {
-            return $report(self::query($company, $f));
+            return $report(self::query($company, $f, $snapshot));
         }
 
         DB::statement('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY');
@@ -34,7 +66,7 @@ final class PostedPurchaseLines
         return DB::transaction(fn () => $report(self::query($company, $f)));
     }
 
-    private static function query(Company $company, ReportFilters $f): Builder
+    private static function query(Company $company, ReportFilters $f, ?self $snapshot = null): Builder
     {
         $q = DB::table('purchase_lines as pl')->join('purchases as p', 'p.id', '=', 'pl.purchase_id')
             ->leftJoin('products as product', 'product.id', '=', 'pl.product_id')
@@ -62,6 +94,24 @@ final class PostedPurchaseLines
                 ->whereNotNull('p.posted_at')->whereNotNull('p.posted_by')
                 ->where(fn (Builder $batch) => $batch->whereNotNull('b.id')->orWhereNull('p.posting_batch_id'));
         };
+        $scope = $f->toArray();
+        unset($scope['page']);
+        $scope['company_id'] = $company->id;
+        if ($snapshot !== null && ($snapshot->pdo !== DB::connection()->getPdo() || DB::transactionLevel() !== 1)) {
+            throw new ReportingException('CSV snapshot changed.');
+        }
+        if ($snapshot?->validated !== $scope) {
+            self::validateHistory($q, $valid, $company);
+            if ($snapshot !== null) {
+                $snapshot->validated = $scope;
+            }
+        }
+
+        return $q->where($valid);
+    }
+
+    private static function validateHistory(Builder $q, \Closure $valid, Company $company): void
+    {
         if ((clone $q)->whereNot($valid)->exists()) {
             throw new ReportingException('Incoherent canonical purchase history.');
         }
@@ -76,8 +126,6 @@ final class PostedPurchaseLines
                     throw new ReportingException('Incoherent canonical purchase history.', previous: $e);
                 }
             }, 'p.id', 'id');
-
-        return $q->where($valid);
     }
 
     /** @param list<int> $ids */

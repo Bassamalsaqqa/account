@@ -45,7 +45,7 @@ final class PurchasePriceHistoryReportQuery
     /**
      * @param  ReportFilters|array<string, mixed>  $filters
      */
-    public function execute(Company $company, ReportFilters|array $filters = [], ?User $actor = null): ReportResult
+    public function execute(Company $company, ReportFilters|array $filters = [], ?User $actor = null, ?PostedPurchaseLines $snapshot = null): ReportResult
     {
         $this->guard->authorize($company, $actor, [
             ReportPermissionCatalog::REPORTS_PURCHASES_VIEW,
@@ -62,7 +62,7 @@ final class PurchasePriceHistoryReportQuery
         );
 
         return PostedPurchaseLines::read($company, $validatedFilters,
-            fn (Builder $lines): ReportResult => $this->report($lines, $company, $validatedFilters));
+            fn (Builder $lines): ReportResult => $this->report($lines, $company, $validatedFilters), $snapshot);
     }
 
     private function report(Builder $query, Company $company, ReportFilters $validatedFilters): ReportResult
