@@ -21,6 +21,7 @@ use App\Domain\Accounting\Exceptions\ImmutableRecordException;
 use App\Domain\Purchasing\Queries\VendorBalanceQuery;
 use App\Domain\Purchasing\Queries\VendorStatementQuery;
 use App\Domain\Sales\Queries\CustomerBalanceQuery;
+use App\Domain\Sales\Queries\CustomerCreditLimitQuery;
 use App\Domain\Sales\Queries\CustomerStatementQuery;
 use App\Models\Customer;
 use App\Models\CustomerPayment;
@@ -131,6 +132,42 @@ final class OpeningTradeSettlementTest extends TradeTestCase
         }
         $report = app(InventoryReconciliationService::class)->auditCompany($this->company);
         $this->assertTrue($report->isHealthy, json_encode($report));
+    }
+
+    public function test_credit_warning_follows_opening_receivable_payment_and_reversals(): void
+    {
+        $this->customer->update(['credit_limit' => '90.00']);
+        $credit = app(CustomerCreditLimitQuery::class);
+        $item = app(PostOpeningTradeItemAction::class)->execute(
+            company: $this->company, side: OpeningTradeItem::SIDE_CUSTOMER, partyId: $this->customer->id,
+            openingDate: '2026-01-01', amount: '100.00', currencyCode: 'ILS',
+            actor: $this->owner, idempotencyKey: 'credit-limit-opening',
+        );
+        $this->assertTrue($credit->exceeds($this->customer, BigDecimal::zero()));
+
+        $payment = app(PostCustomerPaymentAction::class)->execute($this->company, $this->owner, [
+            'customer_id' => $this->customer->id,
+            'money_account_id' => $this->ilsCashAccount->id,
+            'payment_date' => '2026-01-10',
+            'payment_method' => CustomerPayment::METHOD_CASH,
+            'currency_code' => 'ILS',
+            'exchange_rate' => '1.0000000000',
+            'amount' => '20.00',
+            'idempotency_key' => 'credit-limit-payment',
+            'allocations' => [[
+                'kind' => 'opening_trade_item',
+                'opening_trade_item_id' => $item->id,
+                'allocated_amount' => '20.00',
+            ]],
+        ]);
+        $this->assertFalse($credit->exceeds($this->customer, BigDecimal::of('10.00')));
+        $this->assertTrue($credit->exceeds($this->customer, BigDecimal::of('10.01')));
+
+        app(ReverseCustomerPaymentAction::class)->execute($payment->fresh(), $this->owner, 'Reverse receipt', '2026-01-15');
+        $this->assertTrue($credit->exceeds($this->customer, BigDecimal::zero()));
+        app(ReverseOpeningTradeItemAction::class)->execute($item->fresh(), $this->owner, 'Correct opening', '2026-01-16');
+        $this->assertFalse($credit->exceeds($this->customer, BigDecimal::zero()));
+        $this->assertAllSixReconciliations();
     }
 
     public function test_customer_payment_can_allocate_to_opening_trade_item(): void

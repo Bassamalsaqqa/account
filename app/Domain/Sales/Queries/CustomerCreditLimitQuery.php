@@ -8,6 +8,7 @@ use App\Models\Customer;
 use App\Models\CustomerPayment;
 use App\Models\CustomerPaymentApplicationEvent;
 use App\Models\LedgerAccount;
+use App\Models\OpeningTradeItem;
 use App\Models\SalesInvoice;
 use App\Models\SalesReturn;
 use App\Support\Tenancy\CompanyContext;
@@ -28,6 +29,9 @@ final class CustomerCreditLimitQuery
             return false;
         }
         $batchIds = SalesInvoice::where('company_id', $companyId)->where('customer_id', $customer->id)->where('status', SalesInvoice::STATUS_POSTED)->pluck('posting_batch_id')
+            ->merge(OpeningTradeItem::where('company_id', $companyId)
+                ->where('side', OpeningTradeItem::SIDE_CUSTOMER)->where('customer_id', $customer->id)
+                ->where('status', OpeningTradeItem::STATUS_POSTED)->pluck('posting_batch_id'))
             ->merge(SalesReturn::where('company_id', $companyId)->where('customer_id', $customer->id)->where('status', SalesReturn::STATUS_POSTED)->pluck('posting_batch_id'))
             ->merge(CustomerPayment::where('company_id', $companyId)->where('customer_id', $customer->id)->where('is_reversed', false)->pluck('posting_batch_id'))->filter();
         $applications = CustomerPaymentApplicationEvent::where('company_id', $companyId)->whereNull('reversed_at')
