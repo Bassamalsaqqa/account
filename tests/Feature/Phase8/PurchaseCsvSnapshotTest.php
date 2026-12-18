@@ -62,8 +62,8 @@ final class PurchaseCsvSnapshotTest extends TradeTestCase
         $registry = app(ReportRegistry::class);
         $snapshot = PostedPurchaseLines::beginCsvSnapshot();
         try {
-            $registry->execute($this->company, $key, [], $snapshot);
-            $registry->execute($this->company, $key, ['vendor_id' => $this->vendor->id], $snapshot);
+            $registry->executeForCsv($this->company, $key, [], $snapshot);
+            $registry->executeForCsv($this->company, $key, ['vendor_id' => $this->vendor->id], $snapshot);
             $this->assertSame([6, 6], [$scans, $batches]);
         } finally {
             DB::rollBack();
@@ -77,6 +77,6 @@ final class PurchaseCsvSnapshotTest extends TradeTestCase
 
         $this->expectException(ReportingException::class);
         $this->expectExceptionMessage('CSV snapshot changed.');
-        DB::transaction(fn () => $registry->execute($this->company, $key, ['vendor_id' => $this->vendor->id], $snapshot));
+        DB::transaction(fn () => $registry->executeForCsv($this->company, $key, ['vendor_id' => $this->vendor->id], $snapshot));
     }
 }

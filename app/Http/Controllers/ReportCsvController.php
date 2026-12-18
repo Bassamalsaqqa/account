@@ -105,6 +105,7 @@ final class ReportCsvController
             throw new \RuntimeException('Unable to create temporary export spool.');
         }
 
+        $ownsTransaction = false;
         $snapshot = null;
         $modifiedSessionTimeout = false;
         $spoolClosed = false;
@@ -147,7 +148,13 @@ final class ReportCsvController
                     // numeric format is safe SQL and independent of locale.
                     $connection->getPdo()->exec('SET SESSION max_statement_time = '.sprintf('%.6F', $remaining));
                 });
-                $snapshot = PostedPurchaseLines::beginCsvSnapshot();
+                if ($registry->usesPostedPurchaseLines($reportKey)) {
+                    $snapshot = PostedPurchaseLines::beginCsvSnapshot();
+                } else {
+                    DB::statement('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY');
+                    DB::beginTransaction();
+                }
+                $ownsTransaction = true;
             } elseif (! app()->environment('testing')) {
                 abort(500, 'Cannot export CSV inside an active transaction.');
             }
@@ -158,13 +165,13 @@ final class ReportCsvController
 
             $firstInput = $frozenInput;
             $firstInput['page'] = 1;
-            $first = $registry->execute($company, $reportKey, $firstInput, $snapshot);
+            $first = $registry->executeForCsv($company, $reportKey, $firstInput, $snapshot);
             $columns = $presenter->columns($definition['columns'], $first);
 
             app(CsvReportWriter::class)->write($spool, function (int $page) use ($company, $reportKey, $frozenInput, $registry, $presenter, $columns, $snapshot): ReportResult {
                 $pageInput = $frozenInput;
                 $pageInput['page'] = $page;
-                $result = $registry->execute($company, $reportKey, $pageInput, $snapshot);
+                $result = $registry->executeForCsv($company, $reportKey, $pageInput, $snapshot);
                 $rows = array_map(fn (array $row): array => $presenter->exportRow($row, $columns), $result->rows);
 
                 return new ReportResult($result->reportType, $result->filters, [], $rows, $result->currency, $result->pagination);
@@ -199,7 +206,7 @@ final class ReportCsvController
         } finally {
             $budgetState->active = false;
             $cleanupFailed = false;
-            if ($snapshot !== null) {
+            if ($ownsTransaction) {
                 try {
                     DB::rollBack();
                 } catch (\Throwable $e) {

@@ -4467,8 +4467,23 @@ final class ReportRegistry
         return true;
     }
 
+    public function usesPostedPurchaseLines(string $key): bool
+    {
+        return in_array($this->definition($key)['query'], [
+            PurchasePriceHistoryReportQuery::class,
+            VendorProductPriceHistoryReportQuery::class,
+            InventoryVendorProductsReportQuery::class,
+        ], true);
+    }
+
     /** @param array<string, mixed> $filters */
-    public function execute(Company $company, string $key, array $filters, ?PostedPurchaseLines $snapshot = null): ReportResult
+    public function execute(Company $company, string $key, array $filters): ReportResult
+    {
+        return $this->run($company, $key, $filters, false);
+    }
+
+    /** @param array<string, mixed> $filters */
+    public function executeForCsv(Company $company, string $key, array $filters, ?PostedPurchaseLines $snapshot): ReportResult
     {
         return $this->run($company, $key, $filters, false, $snapshot);
     }
@@ -4506,9 +4521,7 @@ final class ReportRegistry
         if (! is_callable($callback)) {
             throw new \LogicException('Invalid report query registration.');
         }
-        $result = $query instanceof PurchasePriceHistoryReportQuery
-            || $query instanceof VendorProductPriceHistoryReportQuery
-            || $query instanceof InventoryVendorProductsReportQuery
+        $result = $snapshot !== null && $this->usesPostedPurchaseLines($key)
             ? $query->execute($company, $filters, snapshot: $snapshot)
             : $callback($company, $filters);
         if (! $result instanceof ReportResult) {
