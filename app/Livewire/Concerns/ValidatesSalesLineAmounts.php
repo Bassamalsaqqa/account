@@ -36,7 +36,7 @@ trait ValidatesSalesLineAmounts
                     // Validate the selected unit before retiring either warning.
                     if ($field === 'quantity' && ! empty($line['product_id'])) {
                         [$unit, $unitError] = $this->resolveDocumentLineUnit($line);
-                        if ($unitError !== null || QuantityStep::normalize($value, $unit) === null) {
+                        if ($unitError !== null || ! QuantityStep::fitsUnitPrecision($value, $unit)) {
                             $valid = false;
 
                             continue;

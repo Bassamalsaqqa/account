@@ -13,10 +13,20 @@ final class QuantityStep
         return $unit?->allows_fraction ? min(6, max(0, (int) $unit->decimal_places)) : 0;
     }
 
-    /** Apply the same precision on an attempted tap and when recovering its visible value. */
+    /** The caller validates decimal syntax and its own integer limit. */
+    public static function fitsUnitPrecision(string $decimal, ?Unit $unit): bool
+    {
+        return self::fractionDigits($decimal) <= self::scale($unit);
+    }
+
+    private static function fractionDigits(string $decimal): int
+    {
+        return strlen(rtrim(explode('.', $decimal, 2)[1] ?? '', '0'));
+    }
+
+    /** Only batched taps carry the 12-digit integer limit. */
     public static function normalize(mixed $value, ?Unit $unit): ?string
     {
-        $scale = self::scale($unit);
         if (! is_string($value) || strlen($value) > 32) {
             return null;
         }
@@ -24,9 +34,10 @@ final class QuantityStep
         if (str_contains($value, '.')) {
             $value = rtrim(rtrim($value, '0'), '.');
         }
-        $pattern = $scale > 0 ? '/^\d{1,12}(?:\.\d{1,'.$scale.'})?$/D' : '/^\d{1,12}$/D';
 
-        return preg_match($pattern, $value) === 1 ? $value : null;
+        return preg_match('/^\d{1,12}(?:\.\d+)?$/D', $value) === 1 && self::fitsUnitPrecision($value, $unit)
+            ? $value
+            : null;
     }
 
     /** Presentation quantum; canonical writers independently recheck the unit.
@@ -36,8 +47,7 @@ final class QuantityStep
     {
         $scale = self::scale($unit);
         foreach ($historicalQuantities as $quantity) {
-            $fraction = explode('.', $quantity)[1] ?? '';
-            $scale = max($scale, min(6, strlen(rtrim($fraction, '0'))));
+            $scale = max($scale, min(6, self::fractionDigits($quantity)));
         }
 
         return $scale > 0 ? '0.'.str_repeat('0', $scale - 1).'1' : '1';

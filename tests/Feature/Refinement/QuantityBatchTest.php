@@ -56,7 +56,12 @@ class QuantityBatchTest extends Phase5ETestCase
     {
         $before = $this->counts();
         $unit = Unit::findOrFail($this->unit->unit_id);
-        foreach ([[0, '1.5', '2.000000'], [2, '1.234', '1.230000']] as [$places, $invalid, $corrected]) {
+        foreach ([
+            [0, '1.5', '2.000000'],
+            [2, '1.234', '1.230000'],
+            [0, '1.5', '1000000000000'],
+            [2, '1.234', '10000000000000.230000'],
+        ] as [$places, $invalid, $corrected]) {
             $unit->update(['allows_fraction' => $places > 0, 'decimal_places' => $places]);
             foreach ([InvoiceForm::class, QuotationForm::class] as $type) {
                 $form = Livewire::test($type)->call('selectProduct', 0, $this->product->id)
