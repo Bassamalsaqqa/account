@@ -46,15 +46,23 @@ final class LowStockReportQuery
         if ($f->status !== null) {
             $scope->where('stock_status', $f->status);
         }
+        $counts = (clone $scope)
+            ->selectRaw("COUNT(CASE WHEN stock_status = 'low' THEN 1 END) AS low_stock_count")
+            ->selectRaw("COUNT(CASE WHEN stock_status = 'out' THEN 1 END) AS out_of_stock_count")
+            ->selectRaw('COUNT(*) AS total_alert_count')
+            ->get()->sole();
+        $total = (int) $counts->total_alert_count;
 
         return Read::result('inventory.low_stock', $company, $f, $scope->orderBy('sku')->orderBy('product_id'), [
-            'low_stock_count' => (clone $scope)->where('stock_status', 'low')->count(),
-            'out_of_stock_count' => (clone $scope)->where('stock_status', 'out')->count(), 'total_alert_count' => (clone $scope)->count()],
+            'low_stock_count' => (int) $counts->low_stock_count,
+            'out_of_stock_count' => (int) $counts->out_of_stock_count,
+            'total_alert_count' => $total],
             static fn (object $r): array => ['product_id' => (int) $r->product_id, 'sku' => (string) $r->sku, 'product_name' => Read::name($r->name_ar, $r->name_en),
                 'unit_code' => (string) $r->unit_code, 'quantity_on_hand' => Read::decimal((string) $r->on_hand),
                 'minimum_stock' => Read::decimal($r->minimum_stock_base), 'shortage_quantity' => (string) BigDecimal::max(0,
                     BigDecimal::of((string) ($r->minimum_stock_base ?? '0'))->minus((string) $r->on_hand))->toScale(6),
-                'stock_status' => (string) $r->stock_status], ['as_of_date' => $f->period->endDate, 'threshold_semantics' => 'current_configured_minimum']);
+                'stock_status' => (string) $r->stock_status], ['as_of_date' => $f->period->endDate, 'threshold_semantics' => 'current_configured_minimum'],
+            totalRecords: $total);
 
     }
 }
