@@ -123,6 +123,31 @@ class QuantityBatchTest extends Phase5ETestCase
         $form->call('batchStepQuantity', 99, '1', $identity, ['up'])->assertHasErrors('lines.99.quantity');
     }
 
+    public function test_a_tap_never_turns_malformed_decimal_groups_into_a_different_quantity(): void
+    {
+        $before = $this->counts();
+        $unit = Unit::findOrFail($this->unit->unit_id);
+        foreach ([0, 2] as $places) {
+            $unit->update(['allows_fraction' => $places > 0, 'decimal_places' => $places]);
+            foreach ([InvoiceForm::class, QuotationForm::class, PurchaseForm::class] as $type) {
+                $form = Livewire::test($type)->call('selectProduct', 0, $this->product->id);
+                $identity = $this->identity($form->get('lines.0'));
+                foreach ([['1.000.000', '1.000.000'], ['1..00', '1'], ['1', '1.00.0']] as [$visible, $expected]) {
+                    $form->set('lines.0.quantity', $visible)
+                        ->call('batchStepQuantity', 0, $expected, $identity, ['up'])
+                        ->assertReturned(['ok' => false, 'message' => __('commands.exact_string_required')])
+                        ->assertSet('lines.0.quantity', $visible)
+                        ->assertHasErrors('lines.0.quantity');
+                }
+                $form->set('lines.0.quantity', '1.000000')
+                    ->call('batchStepQuantity', 0, '1', $identity, ['up'])
+                    ->assertSet('lines.0.quantity', $places === 0 ? '2' : '1.01')
+                    ->assertHasNoErrors('lines.0.quantity');
+            }
+        }
+        $this->assertSame($before, $this->counts());
+    }
+
     public function test_batch_uses_fresh_membership_and_company_guards(): void
     {
         $form = Livewire::test(PurchaseForm::class)->call('selectProduct', 0, $this->product->id);

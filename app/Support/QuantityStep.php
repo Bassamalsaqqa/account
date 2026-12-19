@@ -27,17 +27,13 @@ final class QuantityStep
     /** Only batched taps carry the 12-digit integer limit. */
     public static function normalize(mixed $value, ?Unit $unit): ?string
     {
-        if (! is_string($value) || strlen($value) > 32) {
+        // Never turn a grouping separator or malformed decimal into a valid tap.
+        if (! is_string($value) || preg_match('/^\d{1,12}(?:\.\d{1,6})?$/D', $value) !== 1
+            || ! self::fitsUnitPrecision($value, $unit)) {
             return null;
         }
-        $value = trim($value);
-        if (str_contains($value, '.')) {
-            $value = rtrim(rtrim($value, '0'), '.');
-        }
 
-        return preg_match('/^\d{1,12}(?:\.\d+)?$/D', $value) === 1 && self::fitsUnitPrecision($value, $unit)
-            ? $value
-            : null;
+        return str_contains($value, '.') ? rtrim(rtrim($value, '0'), '.') : $value;
     }
 
     /** Presentation quantum; canonical writers independently recheck the unit.
