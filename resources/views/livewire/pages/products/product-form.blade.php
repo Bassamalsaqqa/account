@@ -313,7 +313,7 @@
 
             <div class="space-y-4">
                 <!-- Add Alternate Unit Form -->
-                <div class="p-4 rounded-control bg-surface-soft border border-border grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+                <div class="p-4 rounded-control bg-surface-soft border border-border grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 items-end">
                     <div>
                         <label for="product-new-alt-unit-id" class="block text-sm font-bold text-text-secondary mb-1">{{ __('inventory.alternate_unit') }}</label>
                         <select id="product-new-alt-unit-id" @error('new_alt_unit_id') aria-invalid="true" aria-describedby="product-new-alt-unit-id-error" @enderror wire:model="new_alt_unit_id"
@@ -333,7 +333,7 @@
                                class="w-full min-h-11 lg:min-h-9.5 px-2.5 rounded-control border border-border-control bg-canvas text-base lg:text-sm font-mono tabular-nums" inputmode="decimal" />
                         @error('new_alt_conversion') <span id="product-new-alt-conversion-error" role="alert" class="text-xs text-danger">{{ $message }}</span> @enderror
                     </div>
-                    <div class="flex items-center gap-3 pb-1">
+                    <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
                         <label for="product-new-alt-sell" class="flex items-center gap-1.5 text-sm text-text-secondary cursor-pointer min-h-11 lg:min-h-9.5">
                             <input id="product-new-alt-sell" type="checkbox" wire:model="new_alt_sell" class="rounded border-border-control text-primary w-4 h-4" />
                             <span>{{ __('inventory.default_sale_unit') }}</span>

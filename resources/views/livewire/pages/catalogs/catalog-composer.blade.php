@@ -338,7 +338,7 @@
                 <!-- Display Options -->
                 <div class="pt-4 border-t border-border space-y-3">
                     <h3 class="text-xs font-bold text-text-secondary">{{ __('catalogs.display_options') }}</h3>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+                    <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))] gap-3 wrap-anywhere">
                         <label for="catalog-show-images" class="min-h-11 lg:min-h-9.5 flex items-center gap-2.5 text-sm font-medium text-text-primary cursor-pointer">
                             <x-checkbox id="catalog-show-images" wire:model.live="headers.show_images" :disabled="! $canManage" />
                             <span>{{ __('catalogs.show_images') }}</span>

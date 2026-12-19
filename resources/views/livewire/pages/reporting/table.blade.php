@@ -46,7 +46,7 @@
                                 <span class="lg:hidden block font-sans text-sm font-normal text-text-secondary">{{ $table->measureLabel($row, $key) }}</span>
                             @endif
                             <div class="flex min-w-0 flex-wrap gap-x-1 items-baseline {{ $answer ? 'justify-end lg:justify-start' : '' }}">
-                                <span @if ($decimal) dir="ltr" @endif class="inline-flex min-w-0 flex-wrap gap-x-1 items-baseline">
+                                <span @if ($decimal) dir="ltr" @endif class="inline-flex min-w-0 flex-wrap gap-x-1 items-baseline {{ $decimal ? '' : 'whitespace-normal' }}">
                                     <bdi dir="{{ $decimal || preg_match('/(?:^|_)(?:date|number|sku|code|period|period_key)$/D', $key) ? 'ltr' : 'auto' }}">{{ $value ?? __('reports.unavailable') }}</bdi>
                                     @if ($unit !== '')
                                         <span class="text-sm font-medium text-text-secondary"><bdi dir="{{ preg_match('/^[A-Z]{3}$/D', $unit) ? 'ltr' : 'auto' }}">{{ $unit }}</bdi></span>

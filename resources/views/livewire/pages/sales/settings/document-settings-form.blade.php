@@ -1,4 +1,4 @@
-<div class="space-y-5">
+<div class="@container/print-pane space-y-5">
     {{-- Session Success Banner --}}
     @if (session()->has('success'))
         <div role="status" aria-live="polite" class="p-3.5 rounded-card bg-success-bg border border-success/20 text-success text-xs sm:text-sm font-bold flex items-center gap-2.5 shadow-xs">
@@ -8,10 +8,10 @@
     @endif
 
     <!-- Master Two-Column Layout: Controls on Left, Live Simulator on Right -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <div class="grid grid-cols-1 @min-[46rem]/print-pane:grid-cols-12 gap-6 items-start">
 
         <!-- Controls Column -->
-        <div class="lg:col-span-5 space-y-5">
+        <div class="min-w-0 @min-[46rem]/print-pane:col-span-5 space-y-5">
             <form wire:submit="save" class="space-y-5">
 
                 {{-- Section 1: Template Selection --}}
@@ -21,13 +21,13 @@
                             <h2 id="template-heading" class="text-sm font-extrabold text-text-primary">{{ __('documents.template_options') }}</h2>
                         </div>
                     </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5" role="radiogroup" aria-labelledby="template-heading">
+                    <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-2.5 wrap-anywhere" role="radiogroup" aria-labelledby="template-heading">
                         @foreach ([
                             'classic' => ['label' => __('documents.template_classic'), 'icon' => 'file'],
                             'modern' => ['label' => __('documents.template_modern'), 'icon' => 'sparkles'],
                             'compact' => ['label' => __('documents.template_compact'), 'icon' => 'receipt'],
                         ] as $key => $opt)
-                            <label for="template_{{ $key }}" class="flex items-center justify-between p-3 rounded-xl border cursor-pointer transition {{ $template === $key ? 'border-primary bg-primary/5 ring-1 ring-primary shadow-xs' : 'border-border bg-surface hover:bg-surface-soft' }}">
+                            <label for="template_{{ $key }}" class="flex items-center justify-between gap-2 p-3 rounded-xl border cursor-pointer transition {{ $template === $key ? 'border-primary bg-primary/5 ring-1 ring-primary shadow-xs' : 'border-border bg-surface hover:bg-surface-soft' }}">
                                 <div class="flex items-center gap-2 font-bold text-sm text-text-primary">
                                     <x-icon :name="$opt['icon']" class="w-4 h-4 text-primary shrink-0" />
                                     <span>{{ $opt['label'] }}</span>
@@ -70,7 +70,7 @@
                     <div class="border-b border-border pb-2.5">
                         <h2 id="locale-heading" class="text-sm font-extrabold text-text-primary">{{ __('documents.default_locale') }}</h2>
                     </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" role="radiogroup" aria-labelledby="locale-heading">
+                    <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))] gap-2.5 wrap-anywhere" role="radiogroup" aria-labelledby="locale-heading">
                         <label for="locale_ar" class="flex items-center gap-2.5 p-3 rounded-lg border cursor-pointer transition {{ $default_document_locale === 'ar' ? 'border-primary bg-primary/5 ring-1 ring-primary' : 'border-border hover:bg-surface-soft' }}">
                             <input id="locale_ar" type="radio" name="default_document_locale" value="ar" wire:model.live="default_document_locale" class="text-primary focus:ring-primary h-4 w-4" />
                             <div>
@@ -169,7 +169,7 @@
         </div>
 
         <!-- Live Sample Preview Simulator Column -->
-        <div class="lg:col-span-7 space-y-4 lg:sticky lg:top-4"
+        <div class="min-w-0 @min-[46rem]/print-pane:col-span-7 space-y-4 @min-[46rem]/print-pane:sticky @min-[46rem]/print-pane:top-4"
              x-data="{
                  zoom: 'fit',
                  scale: 0.52,
@@ -229,7 +229,7 @@
              }"
              @resize.window.debounce.100ms="measure()">
             <div class="bg-surface border border-border rounded-xl p-4 sm:p-5 shadow-panel space-y-3.5">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-border pb-3">
+                <div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2.5 border-b border-border pb-3">
                     <div class="space-y-0.5">
                         <div class="flex items-center gap-2">
                             <h2 class="text-sm font-extrabold text-text-primary">{{ __('documents.live_preview') }}</h2>

@@ -203,14 +203,14 @@
             @endphp
             <article data-document-row="{{ $line['row_key'] }}" wire:key="purchase-line-{{ $line['row_key'] }}" class="@container bg-surface border border-border rounded-card p-3 max-sm:px-[min(0.75rem,12px)] sm:p-4 space-y-3">
                 <!-- Main Line Inputs -->
-                <div class="grid grid-cols-2 lg:grid-cols-12 gap-3 items-start">
-                    <div class="col-span-2 lg:col-span-5">
+                <div class="grid grid-cols-2 @2xl:grid-cols-[minmax(0,1fr)_minmax(6rem,0.4fr)_9.75rem_minmax(7rem,0.46fr)_minmax(5rem,0.38fr)] gap-3 items-start">
+                    <div class="min-w-0 col-span-2 @2xl:col-span-1">
                         <div class="flex flex-wrap items-baseline gap-x-2 mb-1">
                             <label for="line-product-{{ $index }}" class="text-sm font-semibold text-text-secondary">
                                 {{ __('purchasing.product') }} <bdi dir="ltr">#{{ $index + 1 }}</bdi> <span class="text-danger">*</span>
                             </label>
                             @if ($lineProd)
-                                <bdi class="min-w-0 wrap-anywhere text-sm font-semibold lg:hidden">{{ $lineProd->displayName() }}</bdi>
+                                <bdi class="min-w-0 wrap-anywhere text-sm font-semibold @2xl:hidden">{{ $lineProd->displayName() }}</bdi>
                             @endif
                         </div>
                         @if($hasLegacyDiscount)
@@ -235,7 +235,7 @@
                         @error('lines.'.$index.'.product_id') <span id="line-product-{{ $index }}-error" role="alert" class="text-danger text-xs block mt-1">{{ $message }}</span> @enderror
                     </div>
 
-                    <div class="col-span-2 @xs:max-lg:col-span-1">
+                    <div class="min-w-0 col-span-2 @xs:col-span-1">
                         <label for="line-unit-{{ $index }}" class="block text-xs font-semibold text-text-secondary mb-1">{{ __('purchasing.unit') }}</label>
                         <select wire:key="pf-unit-{{ $line['row_key'] }}" id="line-unit-{{ $index }}" @error('lines.'.$index.'.product_unit_id') aria-invalid="true" aria-describedby="line-unit-{{ $index }}-error" @enderror wire:change="changeUnit('{{ $line['row_key'] }}', $event.target.value)" class="w-full min-h-11 lg:min-h-9.5 px-2 border border-border-control bg-canvas rounded-control text-base lg:text-sm" @disabled(empty($line['product_id'])) :disabled="documentBusy || saving">
                             <option value="">{{ __('purchasing.select_unit') }}</option>
@@ -246,7 +246,7 @@
                         @error('lines.'.$index.'.product_unit_id') <span id="line-unit-{{ $index }}-error" role="alert" class="text-danger text-xs block mt-1">{{ $message }}</span> @enderror
                     </div>
 
-                    <div class="col-span-2 @xs:max-lg:col-span-1">
+                    <div class="min-w-0 col-span-2 @xs:col-span-1">
                         <label for="line-quantity-{{ $index }}" class="block text-xs font-semibold text-text-secondary mb-1">{{ __('purchasing.quantity') }} <span class="text-danger">*</span></label>
                         <x-touch-quantity-stepper
                             :index="$index"
@@ -260,7 +260,7 @@
                         @error('lines.'.$index.'.quantity') <span id="line-quantity-{{ $index }}-error" role="alert" class="text-danger text-xs block mt-1">{{ $message }}</span> @enderror
                     </div>
 
-                    <div class="col-span-1 lg:col-span-2">
+                    <div class="min-w-0">
                         <label for="line-unit_cost-{{ $index }}" class="block text-xs font-semibold text-text-secondary mb-1">{{ __('purchasing.unit_cost') }} <span class="text-danger">*</span></label>
                         <input wire:key="pf-cost-{{ $line['row_key'] }}" id="line-unit_cost-{{ $index }}" @error('lines.'.$index.'.unit_cost') aria-invalid="true" aria-describedby="line-unit_cost-{{ $index }}-error" @enderror wire:model="lines.{{ $index }}.unit_cost" data-purchase-preview-input inputmode="decimal" dir="ltr" class="w-full min-w-0 min-h-11 lg:min-h-9.5 px-2 border border-border-control bg-canvas rounded-control text-base lg:text-sm font-mono tabular-nums text-end" placeholder="0.00" :disabled="documentBusy || saving"/>
                         @error('lines.'.$index.'.unit_cost') <span id="line-unit_cost-{{ $index }}-error" role="alert" class="text-danger text-xs block mt-1">{{ $message }}</span> @enderror
@@ -283,7 +283,7 @@
                         @endif
                     </div>
 
-                    <div class="col-span-1 lg:col-span-1">
+                    <div class="min-w-0">
                         <span class="block text-xs font-semibold text-text-secondary mb-1">{{ __('purchasing.line_total') }}</span>
                         <output class="block min-h-11 px-2 py-3 text-sm font-bold font-mono bg-surface-soft rounded-control text-end tabular-nums wrap-anywhere"><bdi dir="ltr">{{ isset($line['preview_total']) ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($line['preview_total'], $currency_code, $currency_minor_units ?? 2) : '—' }}</bdi></output>
                     </div>
