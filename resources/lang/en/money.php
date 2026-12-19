@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'amount_cleared_for_currency' => 'Currency changed. We cleared the amount. Enter the new amount in',
     'title' => 'Money',
     'overview' => 'Overview',
     'cash' => 'Cash',

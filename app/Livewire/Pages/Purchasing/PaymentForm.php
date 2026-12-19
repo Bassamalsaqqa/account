@@ -8,6 +8,7 @@ use App\Actions\Purchasing\PostVendorPaymentAction;
 use App\Domain\Sales\Formatters\SalesMoneyFormatter;
 use App\Exceptions\IdempotencyConflictException;
 use App\Livewire\Concerns\HandlesSearchableSelectors;
+use App\Livewire\Concerns\UpdatesPaymentAccount;
 use App\Livewire\Pages\Purchasing\Concerns\AuthorizesPurchasingPages;
 use App\Models\Company;
 use App\Models\CompanyCurrency;
@@ -35,6 +36,7 @@ class PaymentForm extends Component
 {
     use AuthorizesPurchasingPages;
     use HandlesSearchableSelectors;
+    use UpdatesPaymentAccount;
 
     public ?int $vendor_id = null;
 
@@ -201,22 +203,10 @@ class PaymentForm extends Component
             if ($account === null) {
                 $this->money_account_id = null;
             } else {
-                if ($this->currency_code !== $account->currency_code) {
-                    $this->amount = '';
-                }
-                $this->currency_code = $account->currency_code;
-                $this->payment_method = $account->account_type === MoneyAccount::TYPE_BANK ? 'bank_transfer' : 'cash';
-                $company = app(CompanyContext::class)->company();
-                $this->exchange_rate = $this->currency_code === $company->base_currency_code ? '1.0000000000' : '';
+                $this->applyPaymentAccount($account);
             }
         }
         $this->loadOpenPurchases();
-    }
-
-    public function updatedAmount(): void
-    {
-        $this->reapplySourceAllocation();
-        $this->recalculateAllocations();
     }
 
     private function reapplySourceAllocation(): void
@@ -244,11 +234,6 @@ class PaymentForm extends Component
         }
     }
 
-    public function updatedExchangeRate(): void
-    {
-        $this->recalculateAllocations();
-    }
-
     public function loadOpenPurchases(): void
     {
         if ($this->vendor_id === null || $this->money_account_id === null) {
@@ -260,8 +245,7 @@ class PaymentForm extends Component
 
         $company = app(CompanyContext::class)->company();
 
-        $purchases = Purchase::with(['returns', 'paymentAllocations.vendorPayment'])
-            ->where('company_id', $company->id)
+        $purchases = Purchase::where('company_id', $company->id)
             ->where('vendor_id', $this->vendor_id)
             ->whereIn('currency_code', CompanyCurrency::where('company_id', $company->id)->where('enabled', true)->select('currency_code'))
             ->where('status', Purchase::STATUS_POSTED)
@@ -695,7 +679,7 @@ class PaymentForm extends Component
                 $vendors->prepend($selected);
             }
         }
-        $accounts = $this->eligibleMoneyAccounts()->orderBy('sort_order')->get();
+        $accounts = $this->eligibleMoneyAccounts()->reorder('sort_order')->orderBy('id')->get();
 
         $minorUnits = (int) Currency::findOrFail($this->currency_code)->getAttribute('minor_units');
         $paymentAmountMinimum = (string) BigDecimal::one()->dividedBy(BigDecimal::of(10)->power($minorUnits), $minorUnits);
