@@ -225,7 +225,7 @@
 
         @elseif ($activeTab === 'invoices')
             <div class="overflow-x-auto">
-                <table class="data-table data-table--responsive w-full text-start text-xs border-collapse">
+                <table class="data-table data-table--responsive merchant-table w-full text-start text-xs border-collapse">
                     <thead>
                         <tr class="border-b border-border bg-surface-soft text-text-muted font-bold text-xs uppercase">
                             <th class="py-2.5 px-3 text-start">{{ __('sales.invoice_number') }}</th>
@@ -270,7 +270,7 @@
                                 <td class="td-end py-2.5 px-3 font-bold">
                                     <div class="inline-flex items-center gap-2">
                                         <bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($inv->grand_total_currency, $inv->currency_code) }} {{ $inv->currency_code }}</bdi>
-                                        <x-row-details-toggle />
+                                        <x-row-details-toggle labelled />
                                     </div>
                                 </td>
                                 <td class="td-secondary py-2.5 px-3 font-bold text-danger" data-label="{{ __('sales.outstanding_amount') }}" dir="ltr">
@@ -296,7 +296,7 @@
 
         @elseif ($activeTab === 'quotations')
             <div class="overflow-x-auto">
-                <table class="data-table data-table--responsive w-full text-start text-xs border-collapse">
+                <table class="data-table data-table--responsive merchant-table w-full text-start text-xs border-collapse">
                     <thead>
                         <tr class="border-b border-border bg-surface-soft text-text-muted font-bold text-xs uppercase">
                             <th class="py-2.5 px-3 text-start">{{ __('sales.quote_number') }}</th>
@@ -333,7 +333,7 @@
                                 <td class="td-end py-2.5 px-3 font-bold">
                                     <div class="inline-flex items-center gap-2">
                                         <bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($quote->grand_total_currency, $quote->currency_code) }} {{ $quote->currency_code }}</bdi>
-                                        <x-row-details-toggle />
+                                        <x-row-details-toggle labelled />
                                     </div>
                                 </td>
                                 <td class="table-actions py-2.5 px-3 text-end">
@@ -356,7 +356,7 @@
 
         @elseif ($activeTab === 'payments')
             <div class="overflow-x-auto">
-                <table class="data-table data-table--responsive w-full text-start text-xs border-collapse">
+                <table class="data-table data-table--responsive merchant-table w-full text-start text-xs border-collapse">
                     <thead>
                         <tr class="border-b border-border bg-surface-soft text-text-muted font-bold text-xs uppercase">
                             <th class="py-2.5 px-3 text-start">{{ __('sales.payment_number') }}</th>
@@ -392,7 +392,7 @@
                                 <td class="td-end py-2.5 px-3 font-bold">
                                     <div class="inline-flex items-center gap-2">
                                         <bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($pmt->amount, $pmt->currency_code) }} {{ $pmt->currency_code }}</bdi>
-                                        <x-row-details-toggle />
+                                        <x-row-details-toggle labelled />
                                     </div>
                                 </td>
                                 <td class="td-secondary py-2.5 px-3" data-label="{{ __('sales.status') }}">
@@ -426,7 +426,7 @@
 
         @elseif ($activeTab === 'returns')
             <div class="overflow-x-auto">
-                <table class="data-table data-table--responsive w-full text-start text-xs border-collapse">
+                <table class="data-table data-table--responsive merchant-table w-full text-start text-xs border-collapse">
                     <thead>
                         <tr class="border-b border-border bg-surface-soft text-text-muted font-bold text-xs uppercase">
                             <th class="py-2.5 px-3 text-start">{{ __('sales.return_number') }}</th>
@@ -463,7 +463,7 @@
                                 <td class="td-end py-2.5 px-3 font-bold">
                                     <div class="inline-flex items-center gap-2">
                                         <bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($ret->grand_total_currency, $ret->currency_code) }} {{ $ret->currency_code }}</bdi>
-                                        <x-row-details-toggle />
+                                        <x-row-details-toggle labelled />
                                     </div>
                                 </td>
                                 <td class="table-actions py-2.5 px-3 text-end">
@@ -544,7 +544,7 @@
 
                         <!-- Statement Entries Table -->
                         <div class="overflow-x-auto">
-                            <table class="data-table data-table--responsive w-full text-start text-xs border-collapse">
+                            <table class="data-table data-table--responsive merchant-table w-full text-start text-xs border-collapse">
                                 <thead>
                                     <tr class="border-b border-border bg-surface-soft text-text-muted font-bold text-xs uppercase">
                                         <th class="py-2 px-3 text-start">{{ __('sales.date') }}</th>
@@ -580,7 +580,7 @@
                                             <td class="td-end py-2 px-3 font-bold">
                                                 <div class="inline-flex items-center gap-2">
                                                     <bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($entry['balance'], $curr) }}</bdi>
-                                                    <x-row-details-toggle />
+                                                    <x-row-details-toggle labelled />
                                                 </div>
                                             </td>
                                         </tr>

@@ -140,7 +140,7 @@
 
             @if($detail['allocations']->isNotEmpty())
                 <div class="overflow-x-auto">
-                    <table class="data-table data-table--responsive w-full text-sm text-start">
+                    <table class="data-table data-table--responsive merchant-table w-full text-sm text-start">
                         <thead class="bg-surface-soft border-b border-border text-sm text-text-muted">
                             <tr>
                                 <th class="px-3 py-2 text-start">{{ __('expenses.purchase') }}</th>
@@ -169,7 +169,7 @@
                                     <td class="td-end px-3 py-2 font-semibold">
                                         <div class="inline-flex items-center gap-2">
                                             <bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($alloc->allocated_base) }} {{ $baseCurrencyCode }}</bdi>
-                                            <x-row-details-toggle />
+                                            <x-row-details-toggle labelled />
                                         </div>
                                     </td>
                                     <td class="td-secondary px-3 py-2" data-label="{{ __('expenses.status') }}">

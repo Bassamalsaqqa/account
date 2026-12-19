@@ -16,7 +16,7 @@
     </div>
     @error('date')<p class="px-4 sm:px-6 pb-3 text-sm text-danger" role="alert">{{ $message }}</p>@enderror
     <div class="overflow-x-auto border-t border-border" tabindex="0" role="region" aria-label="{{ __('money.daily_summary') }}">
-        <table class="data-table data-table--responsive w-full text-sm text-start">
+        <table class="data-table data-table--responsive merchant-table w-full text-sm text-start">
             <thead class="bg-surface-soft border-b border-border text-text-secondary">
                 <tr>
                     <th scope="col" class="px-4 py-3 text-start">{{ __('money.account') }}</th>
@@ -51,7 +51,7 @@
                                             <span class="block mt-0.5 text-xs font-normal text-text-secondary"><bdi dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($summary['closing_base'], $summary['base_currency_code']) }} {{ $summary['base_currency_code'] }}</bdi></span>
                                         @endif
                                     </div>
-                                    <x-row-details-toggle />
+                                    <x-row-details-toggle labelled />
                                 </div>
                             </td>
                         @endif

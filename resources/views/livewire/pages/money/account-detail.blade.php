@@ -21,28 +21,40 @@
 </div>
 <div class="divide-y divide-border">
 @forelse($movements as $movement)
-    <div wire:key="account-movement-{{ $movement->id }}" x-data="{ expanded: false }" class="px-4 py-2.5">
-        <div class="flex items-start justify-between gap-2.5 min-w-0">
-            <div class="min-w-0 flex-1">
-                <p class="text-sm font-semibold text-text-primary truncate">{{ $movement->description ?: __('money.movement') }}</p>
-                <p class="text-xs text-text-secondary truncate mt-0.5">
+    <div wire:key="account-movement-{{ $movement->id }}" x-data="{ expanded: false }" class="money-list-row px-4 py-2.5">
+        <div class="merchant-row">
+            <div class="min-w-0">
+                <p class="font-semibold text-text-primary">{{ $movement->description ?: __('money.movement') }}</p>
+                <p class="text-xs text-text-secondary mt-0.5">
                     <bdi dir="ltr" class="font-mono tabular-nums">{{ $movement->posting_date }}</bdi>
                     @if(isset($sourceLinks[$movement->id])) &middot; <a class="touch-action text-primary hover:underline" href="{{ $sourceLinks[$movement->id] }}">{{ __('money.source') }}</a>@endif
                 </p>
             </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-                <div class="text-end">
-                    <bdi dir="ltr" class="block text-sm font-mono tabular-nums font-bold text-text-primary">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($movement->transaction_amount ?? '—') }} {{ $movement->transaction_currency_code }}</bdi>
-                    <bdi dir="ltr" class="block text-xs font-mono tabular-nums text-text-secondary">{{ $movement->running_base ?? __('money.unavailable') }} {{ $balance['base_currency_code'] }}</bdi>
+            <div class="merchant-row-end">
+                <div class="min-w-0 text-end">
+                    <bdi dir="ltr" class="block font-mono tabular-nums font-bold text-text-primary">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($movement->transaction_amount ?? '—') }} {{ $movement->transaction_currency_code }}</bdi>
+                    <p class="text-xs text-text-secondary">{{ __('money.running_base') }}
+                        <bdi dir="ltr" class="font-mono tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($movement->running_base ?? __('money.unavailable')) }} {{ $balance['base_currency_code'] }}</bdi>
+                    </p>
                 </div>
-                <x-row-details-toggle />
+                <x-row-details-toggle labelled details-id="movement-details-{{ $movement->id }}" />
             </div>
         </div>
-        <div x-show="expanded" x-cloak class="mt-2 pt-2 border-t border-border/80 grid grid-cols-2 gap-2 text-xs">
-            <div><span class="text-text-secondary block">{{ __('money.in') }}</span><bdi dir="ltr" class="font-mono tabular-nums font-semibold">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($movement->debit_base) }}</bdi></div>
-            <div><span class="text-text-secondary block">{{ __('money.out') }}</span><bdi dir="ltr" class="font-mono tabular-nums font-semibold">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($movement->credit_base) }}</bdi></div>
-            <div><span class="text-text-secondary block">{{ __('money.running_base') }}</span><bdi dir="ltr" class="font-mono tabular-nums font-semibold">{{ $movement->running_base ?? __('money.unavailable') }} {{ $balance['base_currency_code'] }}</bdi></div>
-            <div><span class="text-text-secondary block">{{ __('money.running_currency') }}</span><bdi dir="ltr" class="font-mono tabular-nums font-semibold">{{ $movement->running_base === null ? __('money.unavailable') : ($account->currency_code === $balance['base_currency_code'] ? $movement->running_base : ($movement->unknown_currency_lines == 0 ? $movement->known_running_currency : __('money.unavailable'))) }} {{ $account->currency_code }}</bdi></div>
+        <div id="movement-details-{{ $movement->id }}" x-show="expanded" x-cloak class="mt-2 pt-2 border-t border-border/80 grid grid-cols-2 gap-2 text-xs">
+            <div><span class="text-text-secondary block">{{ __('money.in') }}</span><bdi dir="ltr" class="font-mono tabular-nums font-semibold">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($movement->debit_base) }} {{ $balance['base_currency_code'] }}</bdi></div>
+            <div><span class="text-text-secondary block">{{ __('money.out') }}</span><bdi dir="ltr" class="font-mono tabular-nums font-semibold">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($movement->credit_base) }} {{ $balance['base_currency_code'] }}</bdi></div>
+            @php
+                $runningCurrency = match (true) {
+                    $movement->running_base === null => null,
+                    $account->currency_code === $balance['base_currency_code'] => $movement->running_base,
+                    $movement->unknown_currency_lines == 0 => $movement->known_running_currency,
+                    default => null,
+                };
+            @endphp
+            <div class="col-span-2">
+                <span class="text-text-secondary block">{{ __('money.running_currency') }}</span>
+                <bdi dir="ltr" class="font-mono tabular-nums font-semibold">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($runningCurrency ?? __('money.unavailable')) }} {{ $account->currency_code }}</bdi>
+            </div>
         </div>
     </div>
 @empty

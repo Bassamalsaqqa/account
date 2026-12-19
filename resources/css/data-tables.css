@@ -368,3 +368,112 @@ tbody tr:has(a[href]):hover,
     }
     .table-products .product-row-status { grid-area: 2 / 1; }
 }
+
+/* Merchant lists. Measure the actual row space inside the card or tab. */
+.compact-mobile-row,
+.money-list-row {
+    container: merchant-list / inline-size;
+    overflow-wrap: anywhere;
+}
+
+.money-list-row:focus-visible { outline-offset: -3px; }
+
+.merchant-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) fit-content(48%);
+    align-items: center;
+    gap: 0.25rem 0.75rem;
+    font-size: 0.875rem;
+}
+
+.merchant-row-end {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.5rem;
+    min-width: 0;
+}
+
+@media (max-width: 1023px) {
+    .merchant-table {
+        display: block;
+        container: merchant-list / inline-size;
+        overflow-wrap: anywhere;
+    }
+    .data-table.merchant-table tbody tr {
+        grid-template-columns: minmax(0, 1fr) fit-content(48%);
+    }
+    .business-app #app-main .merchant-table tbody :is(td.td-primary, td.td-end),
+    .merchant-row,
+    .merchant-row-title > .truncate,
+    .compact-mobile-row .merchant-row-end > div .text-sm {
+        font-size: 1rem;
+    }
+    .merchant-table .td-primary > .flex {
+        flex-wrap: wrap;
+        row-gap: 0.125rem;
+    }
+    .merchant-table tr:not([data-expanded="true"]) .merchant-line-sku { display: none; }
+    .merchant-table .td-end > .inline-flex {
+        max-width: 100%;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        row-gap: 0.25rem;
+    }
+    :is(.merchant-table .td-primary, .merchant-row-title) .truncate {
+        white-space: normal;
+        overflow: visible;
+    }
+    :is(.merchant-table .td-primary, .merchant-row-title) .shrink-0,
+    .merchant-table .td-secondary[data-label]::before,
+    :is(.merchant-table, .compact-mobile-row) :is(a, button) {
+        max-width: 100%;
+    }
+    .business-app #app-main .merchant-table .td-primary a.touch-action {
+        justify-content: flex-start;
+        padding: 0;
+        border: 0;
+        background: transparent;
+    }
+    .merchant-table .td-secondary,
+    .merchant-table .table-actions .row-action-group {
+        flex-wrap: wrap;
+    }
+    .merchant-table .td-secondary[data-label]::before { font-family: var(--font-sans); }
+    .merchant-table:dir(rtl) .td-secondary[dir="ltr"] {
+        flex-direction: row-reverse;
+    }
+    :is(.merchant-table, .compact-mobile-row) .row-action {
+        white-space: normal;
+        font-size: 0.875rem;
+    }
+}
+
+@container merchant-list (width < 28rem) {
+    .merchant-row-end,
+    .merchant-table .td-end > .inline-flex {
+        flex-direction: column;
+        align-items: flex-end;
+    }
+}
+
+/* Give the identifier and amount their own lines before either gets squeezed. */
+@container merchant-list (width < 20rem) {
+    .merchant-row > :first-child,
+    .data-table.merchant-table tbody td.td-primary {
+        grid-column: 1 / -1;
+    }
+    .merchant-row-end,
+    .data-table.merchant-table tbody td.td-end {
+        grid-area: 2 / 1 / 3 / -1;
+        justify-self: stretch;
+    }
+    .merchant-row-end,
+    .merchant-table .td-end > .inline-flex {
+        width: 100%;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+    }
+}

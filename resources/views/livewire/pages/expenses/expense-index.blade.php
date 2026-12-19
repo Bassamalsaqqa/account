@@ -51,7 +51,7 @@
     <!-- Table -->
     <div class="rounded-card border border-border bg-surface overflow-hidden shadow-sm">
         <div class="overflow-x-auto">
-            <table class="data-table data-table--responsive w-full text-sm text-start">
+            <table class="data-table data-table--responsive merchant-table w-full text-sm text-start">
                 <thead class="bg-surface-soft border-b border-border text-xs uppercase text-text-muted">
                     <tr>
                         <th class="px-4 py-3 text-start">{{ __('expenses.expense_number') }}</th>
@@ -119,7 +119,7 @@
                                             {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($exp->amount) }} {{ $exp->currency_code }}
                                         @endif
                                     </bdi>
-                                    <x-row-details-toggle />
+                                    <x-row-details-toggle labelled />
                                 </div>
                             </td>
                             <td class="td-secondary px-4 py-3 whitespace-nowrap" data-label="{{ __('expenses.status') }}">
