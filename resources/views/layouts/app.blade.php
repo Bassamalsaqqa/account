@@ -56,6 +56,7 @@
         $isRtl = app()->getLocale() === 'ar';
         $companyContext = app(\App\Support\Tenancy\CompanyContext::class);
         $activeCompany = $activeCompany ?? ($companyContext->hasCompany() ? $companyContext->company() : null);
+        $companyLabel = $activeCompany?->displayName() ?? __('app.app_name');
         $englishEnabled = $englishEnabled ?? ($activeCompany ? $activeCompany->isLanguageEnabled('en') : true);
         $isSupportView = app(\App\Application\Platform\SupportViewContext::class)->active();
     @endphp
@@ -116,7 +117,7 @@
                     @endif
                 </div>
                 @if (! $isSupportView && $userActiveCompanies->count() > 1)
-                    <a href="{{ route('companies.select') }}" aria-current="{{ request()->routeIs('companies.select') ? 'page' : 'false' }}" class="text-sm text-primary hover:underline font-bold shrink-0">
+                    <a href="{{ route('companies.select') }}" aria-current="{{ request()->routeIs('companies.select') ? 'page' : 'false' }}" class="inline-flex items-center justify-center text-sm text-primary hover:underline font-bold shrink-0">
                         {{ __('settings.activate') }}
                     </a>
                 @endif
@@ -553,7 +554,7 @@
         <div class="flex items-center gap-3 flex-1 min-w-0">
             <button x-ref="navToggle" @click="mobileMenuOpen = !mobileMenuOpen" :aria-expanded="mobileMenuOpen.toString()" aria-controls="app-sidebar" aria-label="{{ __('app.open_navigation') }}"
                     type="button"
-                    class="lg:hidden w-11 h-11 rounded-control border border-border flex items-center justify-center text-text-secondary hover:bg-surface-soft">
+                    class="lg:hidden w-[44px] h-[44px] shrink-0 rounded-control border border-border flex items-center justify-center text-text-secondary hover:bg-surface-soft">
                 <x-icon name="menu" class="w-5 h-5" />
             </button>
 
@@ -567,8 +568,9 @@
                 <x-icon name="menu" class="w-4.5 h-4.5" />
             </button>
 
-            <a href="{{ route('dashboard') }}" @if($softNavigationFromReadPage) wire:navigate @endif class="min-w-0 truncate text-sm font-bold text-text-primary hover:text-primary">
-                {{ $activeCompany?->displayName() ?? __('app.app_name') }}
+            <a href="{{ route('dashboard') }}" @if($softNavigationFromReadPage) wire:navigate @endif title="{{ $companyLabel }}"
+               class="flex min-w-0 items-center text-sm font-bold text-text-primary hover:text-primary">
+                <span class="truncate">{{ $companyLabel }}</span>
             </a>
         </div>
 
@@ -589,7 +591,7 @@
                         <x-icon name="plus" class="w-4 h-4" aria-hidden="true" />
                         <span class="hidden sm:inline">{{ __('app.quick_add') }}</span>
                     </summary>
-                    <div class="absolute end-0 mt-2 w-52 rounded-card border border-border bg-surface p-2 shadow-panel z-50"
+                    <div class="app-quick-add-panel absolute end-0 mt-2 w-52 rounded-card border border-border bg-surface p-2 shadow-panel z-50"
                          @click="close(false)">
                         @can('sales.invoice.create')
                             <a href="{{ route('invoices.create') }}" class="block rounded-control px-3 py-3 text-sm hover:bg-surface-soft">{{ __('dashboard.new_sale') }}</a>
@@ -607,7 +609,7 @@
             <!-- Language Switcher -->
             @if ($isRtl)
                 @if ($englishEnabled)
-                    <form method="POST" action="{{ route('locale.switch') }}" class="inline">
+                    <form method="POST" action="{{ route('locale.switch') }}" class="app-locale-switch inline">
                         @csrf
                         <input type="hidden" name="locale" value="en">
                         <button type="submit"
@@ -619,7 +621,7 @@
                     </form>
                 @endif
             @else
-                <form method="POST" action="{{ route('locale.switch') }}" class="inline">
+                <form method="POST" action="{{ route('locale.switch') }}" class="app-locale-switch inline">
                     @csrf
                     <input type="hidden" name="locale" value="ar">
                     <button type="submit"
@@ -636,33 +638,34 @@
                  @keydown="handleKeydown($event)">
                 <button @click="toggle()"
                         x-ref="userMenuTrigger" :aria-expanded="openUserMenu.toString()"
+                        aria-controls="account-options" aria-label="{{ __('app.account_menu', ['name' => auth()->user()->name ?? __('app.user_default_name')]) }}"
                         type="button"
-                        class="flex items-center gap-2.5 py-1 px-1 sm:px-2 rounded-control hover:bg-surface-soft transition-colors text-right">
+                        class="flex items-center justify-center gap-2.5 py-1 px-1 sm:px-2 rounded-control hover:bg-surface-soft transition-colors text-right">
                     <div class="w-[34px] h-[34px] rounded-full bg-slate-200 text-slate-700 font-extrabold text-xs grid place-items-center shrink-0 border border-slate-300">
                         {{ mb_substr(auth()->user()->name ?? 'AM', 0, 2) }}
                     </div>
-                    <div class="hidden md:block text-start leading-tight">
-                        <div class="text-xs font-extrabold text-text-primary truncate max-w-[120px]">
+                    <div class="hidden md:block lg:hidden xl:block text-start leading-tight max-w-[160px]">
+                        <div class="text-xs font-extrabold text-text-primary truncate">
                             {{ auth()->user()->name ?? __('app.user_default_name') }}
                         </div>
-                        <div class="text-xs text-text-muted">
+                        <div class="text-xs text-text-muted truncate" dir="ltr" title="{{ auth()->user()->email }}">
                             {{ auth()->user()->email }}
                         </div>
                     </div>
                 </button>
 
                 <!-- Dropdown panel -->
-                <div x-show="openUserMenu"
+                <div id="account-options" x-show="openUserMenu"
                      x-transition:enter="transition ease-out duration-100"
                      x-transition:enter-start="transform opacity-0 scale-95"
                      x-transition:enter-end="transform opacity-100 scale-100"
                      x-transition:leave="transition ease-in duration-75"
                      x-transition:leave-start="transform opacity-100 scale-100"
                      x-transition:leave-end="transform opacity-0 scale-95"
-                     class="absolute {{ $isRtl ? 'left-0' : 'right-0' }} mt-2 w-48 rounded-card bg-surface shadow-xl border border-border py-1 text-xs z-50"
+                     class="absolute end-0 mt-2 w-48 max-w-[calc(100vw-16px)] rounded-card bg-surface shadow-xl border border-border py-1 text-sm z-50"
                      style="display: none;"
                      @click="close(false)">
-                    <a href="{{ route('profile') }}" class="block px-4 py-2 hover:bg-surface-soft text-text-secondary hover:text-text-primary">
+                    <a href="{{ route('profile') }}" class="flex items-center px-4 py-2 hover:bg-surface-soft text-text-secondary hover:text-text-primary">
                         {{ __('app.profile') }}
                     </a>
                     <button type="button"

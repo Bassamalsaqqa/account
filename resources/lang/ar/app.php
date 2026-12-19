@@ -68,6 +68,7 @@ return [
 
     // Actions & Shell
     'profile' => 'الملف الشخصي',
+    'account_menu' => 'قائمة حساب :name',
     'logout' => 'تسجيل الخروج',
     'login' => 'تسجيل الدخول',
     'switch_language' => 'English',

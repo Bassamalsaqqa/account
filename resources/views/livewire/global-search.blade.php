@@ -37,7 +37,7 @@
              aria-labelledby="global-search-title"
              @cancel.prevent="closeModal()"
              @close="if (!$refs.dialog.open && clientOpen) closeModal()"
-             class="fixed inset-0 z-[85] m-0 h-full max-h-none w-full max-w-none border-0 bg-transparent overflow-y-auto p-4 sm:p-6 md:p-12 open:flex items-start justify-center backdrop:bg-transparent">
+             class="fixed inset-0 z-[85] m-0 h-full max-h-none w-full max-w-none border-0 bg-transparent overflow-y-auto p-2 min-[24rem]:p-4 sm:p-6 md:p-12 open:flex items-start justify-center backdrop:bg-transparent">
 
             <!-- Backdrop -->
             <div x-show="isModalVisible()"
@@ -64,8 +64,8 @@
                 <h2 id="global-search-title" class="sr-only">{{ __('search.title') }}</h2>
 
                 <!-- Search Input Header -->
-                <div class="relative flex items-center border-b border-border px-4 py-3 bg-surface-soft/40">
-                    <x-icon name="search" class="w-5 h-5 text-text-muted shrink-0 {{ $isRtl ? 'ml-3' : 'mr-3' }}" />
+                <div class="relative flex items-center border-b border-border px-2 min-[24rem]:px-4 py-3 bg-surface-soft/40">
+                    <x-icon name="search" class="hidden min-[24rem]:block w-5 h-5 text-text-muted shrink-0 me-3" />
 
                     <input type="text"
                            x-ref="searchInput"
@@ -83,7 +83,7 @@
                            :aria-expanded="isModalVisible() && !dirty && !searching"
                            aria-controls="global-search-results-list"
                            :aria-activedescendant="activeId"
-                           class="w-full bg-transparent text-sm md:text-base text-text-primary placeholder:text-text-muted focus:outline-hidden border-0 p-0 font-medium" />
+                           class="w-full min-w-0 bg-transparent text-sm md:text-base text-text-primary placeholder:text-text-muted focus:outline-hidden border-0 p-0 font-medium" />
 
                     <!-- Action / Loading indicator -->
                     <div class="flex items-center gap-2 shrink-0 {{ $isRtl ? 'mr-2' : 'ml-2' }}">
@@ -98,7 +98,7 @@
                             <button type="button"
                                     @click="term = ''; queryChanged(); search(); $refs.searchInput.focus()"
                                     aria-label="{{ __('search.clear_search') }}"
-                                    class="p-1 rounded-control text-text-muted hover:text-text-primary hover:bg-surface-soft transition-colors cursor-pointer">
+                                    class="inline-flex items-center justify-center p-1 rounded-control text-text-muted hover:text-text-primary hover:bg-surface-soft transition-colors cursor-pointer">
                                 <x-icon name="close" class="w-4 h-4" />
                             </button>
                         @endif
@@ -251,8 +251,8 @@
                 </div>
 
                 <!-- Footer Key Hints -->
-                <div class="px-4 py-2 border-t border-border bg-surface-soft/60 flex items-center justify-between text-xs text-text-muted">
-                    <div class="flex items-center gap-3">
+                <div class="px-4 py-2 border-t border-border bg-surface-soft/60 flex flex-wrap items-center justify-between gap-2 text-xs text-text-muted">
+                    <div class="flex flex-wrap items-center gap-3">
                         <span class="inline-flex items-center gap-1">
                             <kbd class="px-1.5 py-0.5 text-xs bg-surface border border-border rounded-xs shadow-2xs">↑</kbd>
                             <kbd class="px-1.5 py-0.5 text-xs bg-surface border border-border rounded-xs shadow-2xs">↓</kbd>
