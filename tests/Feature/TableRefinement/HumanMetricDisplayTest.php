@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\TableRefinement;
 
+use App\Application\AI\AssistantReportSummary;
 use App\Application\Reporting\Presentation\ReportPresenter;
 use Tests\TestCase;
 
@@ -64,15 +65,24 @@ final class HumanMetricDisplayTest extends TestCase
 
     public function test_synthetic_assistant_values_render_both_locales_without_changing_raw_payload(): void
     {
-        $values = ['amount' => '280.000000', 'quantity' => '1.250000', 'products_count' => '2.000000', 'barcode' => '000012340000', 'balances' => ['ILS' => '1250.500000']];
+        $values = [
+            'amount' => '280.000000',
+            'quantity' => '1.250000',
+            'products_count' => '2.000000',
+            'barcode' => '000012340000',
+            'balances' => ['ILS' => '1250.500000'],
+            'commercial_net_sales_base' => '420.750000',
+        ];
+        $answer = ['report_key' => 'sales.summary', 'currency' => ['base_currency_code' => 'USD']];
+        $summary = app(AssistantReportSummary::class);
         $original = $values;
         foreach (['ar', 'en'] as $locale) {
             app()->setLocale($locale);
-            $html = view('livewire.ai.partials.turn-values', compact('values'))->render();
-            foreach (['280.00', '1.25', '000012340000', 'ILS 1,250.50'] as $display) {
+            $html = view('livewire.ai.partials.turn-values', compact('values', 'answer', 'summary'))->render();
+            foreach (['280.00', '1.25', '000012340000', 'ILS 1,250.50', '420.75 USD', e(__('reports.sales_answer'))] as $display) {
                 $this->assertStringContainsString($display, $html);
             }
-            foreach (['280.000000', '1.250000', '2.000000', '1250.500000'] as $unformatted) {
+            foreach (['280.000000', '1.250000', '2.000000', '1250.500000', '420.750000'] as $unformatted) {
                 $this->assertStringNotContainsString($unformatted, $html);
             }
         }
