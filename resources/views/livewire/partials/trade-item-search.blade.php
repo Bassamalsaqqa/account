@@ -20,7 +20,8 @@
             </button>
         @endif
         <button type="button" @click="scanOpen = !scanOpen" :aria-expanded="scanOpen.toString()" aria-controls="{{ $prefix }}-scan" title="{{ __('workflow.scan_barcode_or_sku') }}"
-                class="inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-control px-1 text-sm font-semibold text-primary hover:bg-surface-soft focus-visible:outline-2 focus-visible:outline-primary">
+                :disabled="scanOpen && documentBusy"
+                class="inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-control px-1 text-sm font-semibold text-primary hover:bg-surface-soft disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-primary">
             <x-icon name="barcode" aria-hidden="true" class="size-5" />
             {{ __('mobile.scan') }}
         </button>

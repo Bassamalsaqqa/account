@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import {flushQuantityBatch, enqueueDocumentOperation, enqueueQuantityStep, isDocumentBusy, isDocumentBlocked, resyncDocumentQueue, stepExactString, touchQuantityStepper} from '../../resources/js/document-operations.js';
 import {barcodeEntry} from '../../resources/js/barcode-entry.js';
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -149,6 +150,27 @@ test('legacy generic FIFO stays serialized and independent documents remain inde
     await Promise.all([enqueueDocumentOperation(wire,'scanCameraBarcode',['first']),enqueueDocumentOperation(wire,'incrementQuantity'),enqueueDocumentOperation(wire,'scanCameraBarcode',['fail']).catch(()=>false),enqueueDocumentOperation(wire,'saveDraft').catch(()=>false)]);
     assert.deepEqual(trace,['first','quantity','fail']);assert.equal(isDocumentBlocked(wire),true);assert.equal(max,1);assert.equal(isDocumentBusy(wire),false);
     await assert.rejects(enqueueDocumentOperation(wire,'post'));const other=fixture('separate');await enqueueDocumentOperation(other.wire,'saveDraft');
+});
+test('the scan panel stays open while the item is being added and review feedback arrives', async () => {
+    const template = readFileSync(new URL('../../resources/views/livewire/partials/trade-item-search.blade.php', import.meta.url), 'utf8');
+    const toggle = template.match(/<button[^>]*aria-controls="[^"]*-scan"[^>]*>/)?.[0];
+    assert.ok(toggle);
+    const disabled = toggle.match(/:disabled="([^"]+)"/)?.[1];
+    assert.ok(disabled);
+    const canClose = new Function('scanOpen', 'documentBusy', 'return !(' + disabled + ')');
+    const wire = {$id: 'pending-review', async scanCameraBarcode() {
+        await wait(5);
+        return {ok: true, requiresReview: true, message: 'Item added. Check the other quantity.'};
+    }};
+    const scanner = barcodeEntry(wire);
+    scanner.entry = 'ALREADY-ADDED';
+    const result = scanner.submit();
+    assert.equal(canClose(true, isDocumentBusy(wire)), false);
+    assert.equal(canClose(false, isDocumentBusy(wire)), true);
+    await result;
+    assert.equal(scanner.feedback, 'Item added. Check the other quantity.');
+    assert.equal(scanner.entry, '');
+    assert.equal(canClose(true, isDocumentBusy(wire)), true);
 });
 test('hardware strings remain intact and review-required scan never restores already-added code',async()=>{
     const received=[];const wire={$id:'hardware',scanCameraBarcode:async code=>{received.push(code);await wait(5);return {ok:true};}};
