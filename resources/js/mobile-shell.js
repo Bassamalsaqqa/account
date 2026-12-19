@@ -1,4 +1,4 @@
-import { mobileActionFocus } from './mobile-action-focus.js';
+import { isMobileLayout, mobileActionFocus, mobileLayoutQuery } from './mobile-action-focus.js';
 
 // Viewport geometry affects presentation only; transaction values stay on Livewire.
 export function mobileShell(browser = window, page = document) {
@@ -6,9 +6,10 @@ export function mobileShell(browser = window, page = document) {
     let focusChanged;
     let navigating;
     let actionFocus;
+    const layout = browser.matchMedia?.(mobileLayoutQuery);
     return {
         mobileMenuOpen: false,
-        mobileLayout: browser.innerWidth < 1024,
+        mobileLayout: isMobileLayout(browser),
         sidebarCollapsed: (() => {
             try {
                 return browser.localStorage?.getItem('accounting.sidebar.collapsed') === 'true';
@@ -27,7 +28,7 @@ export function mobileShell(browser = window, page = document) {
             page.documentElement.setAttribute?.('data-sidebar-collapsed', String(this.sidebarCollapsed));
             actionFocus = mobileActionFocus(browser, page);
             viewportChanged = () => {
-                this.mobileLayout = browser.innerWidth < 1024;
+                this.mobileLayout = isMobileLayout(browser);
                 const editing = page.activeElement?.matches('input, textarea, select, [contenteditable="true"]');
                 const viewport = browser.visualViewport;
                 const keyboard = this.mobileLayout && editing && viewport && browser.innerHeight - viewport.height > 150;
@@ -40,6 +41,7 @@ export function mobileShell(browser = window, page = document) {
                 this.mobileMenuOpen = false;
             };
             browser.addEventListener('resize', viewportChanged);
+            layout?.addEventListener('change', viewportChanged);
             browser.visualViewport?.addEventListener('resize', viewportChanged);
             page.addEventListener('focusin', focusChanged);
             page.addEventListener('focusout', focusChanged);
@@ -48,6 +50,7 @@ export function mobileShell(browser = window, page = document) {
         },
         destroy() {
             browser.removeEventListener('resize', viewportChanged);
+            layout?.removeEventListener('change', viewportChanged);
             browser.visualViewport?.removeEventListener('resize', viewportChanged);
             page.removeEventListener('focusin', focusChanged);
             page.removeEventListener('focusout', focusChanged);

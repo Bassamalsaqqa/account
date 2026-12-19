@@ -50,7 +50,6 @@
 </head>
 <body class="business-app bg-canvas text-text-primary antialiased font-arabic selection:bg-primary-100 selection:text-primary min-h-screen"
       x-data="accountingMobileShell"
-      @resize.window="mobileLayout = window.innerWidth < 1024"
       @keydown.escape.window="if (mobileMenuOpen) { mobileMenuOpen = false; $refs.navToggle?.focus(); }">
 
     @php

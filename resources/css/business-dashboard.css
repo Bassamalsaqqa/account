@@ -127,7 +127,7 @@
 .app-quick-add-trigger svg { width: 16px; height: 16px; flex: none; }
 .app-quick-add-trigger:hover { background: var(--color-surface-soft); border-color: var(--color-text-muted); }
 
-@media (max-width: 1023px), (pointer: coarse) {
+@media (width < 64rem), (pointer: coarse) {
     .merchant-home .home-action, .app-quick-add-trigger { min-height: 44px; }
 }
 @media (max-width: 639px) {
@@ -155,6 +155,6 @@
 .merchant-home .home-shortcut:hover { background: var(--color-surface-soft); border-color: var(--color-border-control); }
 .merchant-home .home-shortcut svg { width: 18px; height: 18px; color: var(--color-text-secondary); flex: none; }
 .merchant-home .home-shortcut > span { color: var(--color-text-primary); font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
-@media (max-width: 1023px), (pointer: coarse) {
+@media (width < 64rem), (pointer: coarse) {
     .merchant-home .home-shortcut, .merchant-home + .ai-product .ai-launcher { min-height: 44px; }
 }

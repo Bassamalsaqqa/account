@@ -1,5 +1,11 @@
 // Presentation only: measure the actual wrapped controls, never transaction data.
 // All coordinates are layout-viewport CSS pixels, including visualViewport offsets.
+export const mobileLayoutQuery = '(width < 64rem)';
+
+export function isMobileLayout(browser) {
+    return browser.matchMedia?.(mobileLayoutQuery).matches ?? browser.innerWidth < 1024;
+}
+
 export function focusScrollDelta(field, top, bottom, gap = 8) {
     if (bottom - top <= gap * 2) return 0;
     // A tall textarea may never fit above the keyboard. Keep its entry edge
@@ -26,7 +32,7 @@ export function mobileActionFocus(browser = window, page = document) {
 
     function update() {
         frame = null;
-        const mobile = browser.innerWidth < 1024;
+        const mobile = isMobileLayout(browser);
         const viewport = browser.visualViewport;
         const viewportTop = viewport?.offsetTop ?? 0;
         const viewportBottom = viewportTop + (viewport?.height ?? browser.innerHeight);

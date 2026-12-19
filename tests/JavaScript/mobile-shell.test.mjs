@@ -54,6 +54,34 @@ test('mobileShell: defaults to false when localStorage is empty', () => {
     assert.equal(shell.mobileLayout, false);
 });
 
+test('the drawer follows the CSS breakpoint when the default browser font changes without a resize', () => {
+    let changed;
+    const media = {
+        matches: true,
+        addEventListener(type, listener) { if (type === 'change') changed = listener; },
+        removeEventListener(type, listener) { if (type === 'change' && listener === changed) changed = null; },
+    };
+    const browser = {
+        innerWidth: 1024, innerHeight: 768,
+        matchMedia(query) { assert.equal(query, '(width < 64rem)'); return media; },
+        addEventListener() {}, removeEventListener() {}, requestAnimationFrame: () => 0, cancelAnimationFrame() {},
+    };
+    const page = {
+        documentElement: { classList: { toggle() {}, remove() {} }, style: { removeProperty() {} } },
+        addEventListener() {}, removeEventListener() {}, querySelector: () => null,
+    };
+    const shell = mobileShell(browser, page);
+    shell.init();
+    assert.equal(shell.mobileLayout, true);
+    shell.mobileMenuOpen = true;
+    media.matches = false;
+    changed();
+    assert.equal(shell.mobileLayout, false);
+    assert.equal(shell.mobileMenuOpen, false);
+    shell.destroy();
+    assert.equal(changed, null);
+});
+
 test('mobileShell: loads sidebarCollapsed true from localStorage', () => {
     const fakeStorage = new Map([['accounting.sidebar.collapsed', 'true']]);
     const fakeBrowser = {
