@@ -52,6 +52,27 @@ class QuantityBatchTest extends Phase5ETestCase
         $this->assertSame($before, $this->counts());
     }
 
+    public function test_discarding_taps_keeps_the_precision_error_until_the_selected_unit_allows_the_quantity(): void
+    {
+        $before = $this->counts();
+        $unit = Unit::findOrFail($this->unit->unit_id);
+        foreach ([[0, '1.5', '2.000000'], [2, '1.234', '1.230000']] as [$places, $invalid, $corrected]) {
+            $unit->update(['allows_fraction' => $places > 0, 'decimal_places' => $places]);
+            foreach ([InvoiceForm::class, QuotationForm::class] as $type) {
+                $form = Livewire::test($type)->call('selectProduct', 0, $this->product->id)
+                    ->set('lines.0.quantity', $invalid);
+                $form->call('batchStepQuantity', 0, $invalid, $this->identity($form->get('lines.0')), ['up'])
+                    ->assertReturned(fn (array $response) => $response['ok'] === false)
+                    ->assertHasErrors('lines.0.quantity')
+                    ->call('recalculate')->assertSet('lines.0.quantity', $invalid)
+                    ->assertHasErrors('lines.0.quantity')->assertSet('documentTotalsValid', false)
+                    ->set('lines.0.quantity', $corrected)->call('recalculate')
+                    ->assertHasNoErrors('lines.0.quantity')->assertSet('documentTotalsValid', true);
+            }
+        }
+        $this->assertSame($before, $this->counts());
+    }
+
     public function test_fractional_quantum_and_directional_minimum_are_exact(): void
     {
         Unit::findOrFail($this->unit->unit_id)->update(['allows_fraction' => true, 'decimal_places' => 6]);

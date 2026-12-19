@@ -8,6 +8,7 @@ use App\Models\Product;
 use App\Models\ProductUnit;
 use App\Models\Unit;
 use App\Support\DocumentIdentity;
+use App\Support\QuantityStep;
 use Brick\Math\BigDecimal;
 use Brick\Math\Exception\MathException;
 
@@ -246,21 +247,9 @@ trait AdjustsDocumentQuantity
         if ($unitError !== null) {
             return $refuse($unitError);
         }
-        $scale = $unit !== null && $unit->allows_fraction ? min(max(0, (int) $unit->decimal_places), 6) : 0;
-        $normalize = static function (mixed $value) use ($scale): ?string {
-            if (! is_string($value) || strlen($value) > 32) {
-                return null;
-            }
-            $value = trim($value);
-            if (str_contains($value, '.')) {
-                $value = rtrim(rtrim($value, '0'), '.');
-            }
-            $pattern = $scale > 0 ? '/^\d{1,12}(?:\.\d{1,'.$scale.'})?$/D' : '/^\d{1,12}$/D';
-
-            return preg_match($pattern, $value) === 1 ? $value : null;
-        };
-        $current = $normalize($line['quantity'] ?? null);
-        $expected = $normalize($expectedQuantity);
+        $scale = QuantityStep::scale($unit);
+        $current = QuantityStep::normalize($line['quantity'] ?? null, $unit);
+        $expected = QuantityStep::normalize($expectedQuantity, $unit);
         if ($current === null || $expected === null) {
             return $refuse(__('commands.exact_string_required'));
         }
@@ -269,7 +258,7 @@ trait AdjustsDocumentQuantity
             if (! $quantity->isPositive() || ! $quantity->isEqualTo(BigDecimal::of($expected))) {
                 return $refuse(__('mobile.quantity_stale'));
             }
-            $quantum = BigDecimal::of($scale > 0 ? '0.'.str_repeat('0', $scale - 1).'1' : '1');
+            $quantum = BigDecimal::of(QuantityStep::forUnit($unit));
             $minimumReached = false;
             foreach ($directions as $direction) {
                 $next = $direction === 'up' ? $quantity->plus($quantum) : $quantity->minus($quantum);
@@ -278,7 +267,7 @@ trait AdjustsDocumentQuantity
 
                     continue;
                 }
-                if ($normalize((string) $next) === null) {
+                if (QuantityStep::normalize((string) $next, $unit) === null) {
                     return $refuse(__('commands.exact_string_required'));
                 }
                 $quantity = $next;

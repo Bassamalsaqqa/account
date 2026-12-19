@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Livewire\Concerns;
 
+use App\Support\QuantityStep;
+
 trait ValidatesSalesLineAmounts
 {
     /** Recheck preview syntax without dismissing stock, lot or posting errors. */
@@ -30,6 +32,17 @@ trait ValidatesSalesLineAmounts
 
                 $previous = $errors->get($key);
                 if (in_array($message, $previous, true)) {
+                    // A refused step can share this error with a malformed decimal.
+                    // Validate the selected unit before retiring either warning.
+                    if ($field === 'quantity' && ! empty($line['product_id'])) {
+                        [$unit, $unitError] = $this->resolveDocumentLineUnit($line);
+                        if ($unitError !== null || QuantityStep::normalize($value, $unit) === null) {
+                            $valid = false;
+
+                            continue;
+                        }
+                    }
+
                     $errors->forget($key);
                     foreach ($previous as $error) {
                         if ($error !== $message) {
