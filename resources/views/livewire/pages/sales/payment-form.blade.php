@@ -22,7 +22,8 @@
         <x-payment-entry-header
             :title="__('sales.new_payment')"
             :back-href="$canViewSource ? route('invoices.show', $sourceInvoicePublicId) : route('payments.index')"
-            :back-label="$canViewSource ? __('release_b1_workflow.back_to_invoice').': '.$sourceInvoiceNumber : __('sales.back')" />
+            :source-number="$canViewSource ? $sourceInvoiceNumber : null"
+            :back-label="$canViewSource ? __('release_b1_workflow.back_to_invoice') : __('sales.back')" />
     @endunless
 
     <!-- Main Form -->

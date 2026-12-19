@@ -76,8 +76,11 @@ class SourceContextContinuityTest extends Phase5ETestCase
             ->test(CustomerPaymentForm::class, ['invoice_id' => $this->invoice->id])
             ->assertOk()
             ->assertSet('sourceInvoicePublicId', $this->invoice->public_id)
-            ->assertSee(__('release_b1_workflow.back_to_invoice').': '.$this->invoice->invoice_number)
-            ->assertSee(route('invoices.show', $this->invoice->public_id));
+            ->assertSeeInOrder([
+                'href="'.route('invoices.show', $this->invoice->public_id).'"',
+                e(__('release_b1_workflow.back_to_invoice')),
+                ': <bdi dir="ltr" class="tabular-nums">'.e($this->invoice->invoice_number).'</bdi>',
+            ], false);
     }
 
     public function test_customer_payment_form_ignores_cross_company_or_unauthorized_source_invoice(): void
@@ -151,8 +154,11 @@ class SourceContextContinuityTest extends Phase5ETestCase
         // Authorized user sees Back to Invoice link
         Livewire::test(CustomerPaymentDetail::class, ['publicId' => $payment->public_id])
             ->assertOk()
-            ->assertSee(__('release_b1_workflow.back_to_invoice').': '.$this->invoice->invoice_number)
-            ->assertSee(route('invoices.show', $this->invoice->public_id));
+            ->assertSeeInOrder([
+                'href="'.route('invoices.show', $this->invoice->public_id).'"',
+                e(__('release_b1_workflow.back_to_invoice')),
+                ': <bdi dir="ltr" class="tabular-nums">'.e($this->invoice->invoice_number).'</bdi>',
+            ], false);
 
         // User without sales.invoice.view does not see Back to Invoice link
         $noInvoiceViewUser = $this->customActor([
@@ -181,8 +187,11 @@ class SourceContextContinuityTest extends Phase5ETestCase
             ->test(VendorPaymentForm::class, ['purchase_id' => $this->purchase->id])
             ->assertOk()
             ->assertSet('sourcePurchasePublicId', $this->purchase->public_id)
-            ->assertSee(__('release_b1_workflow.back_to_purchase').': '.$this->purchase->purchase_number)
-            ->assertSee(route('purchases.show', $this->purchase->public_id));
+            ->assertSeeInOrder([
+                'href="'.route('purchases.show', $this->purchase->public_id).'"',
+                e(__('release_b1_workflow.back_to_purchase')),
+                ': <bdi dir="ltr" class="tabular-nums">'.e($this->purchase->purchase_number).'</bdi>',
+            ], false);
     }
 
     public function test_vendor_payment_form_ignores_cross_company_or_unauthorized_source_purchase(): void
@@ -240,8 +249,11 @@ class SourceContextContinuityTest extends Phase5ETestCase
         // Authorized user sees Back to Purchase link
         Livewire::test(VendorPaymentDetail::class, ['publicId' => $vendorPayment->public_id])
             ->assertOk()
-            ->assertSee(__('release_b1_workflow.back_to_purchase').': '.$this->purchase->purchase_number)
-            ->assertSee(route('purchases.show', $this->purchase->public_id));
+            ->assertSeeInOrder([
+                'href="'.route('purchases.show', $this->purchase->public_id).'"',
+                e(__('release_b1_workflow.back_to_purchase')),
+                ': <bdi dir="ltr" class="tabular-nums">'.e($this->purchase->purchase_number).'</bdi>',
+            ], false);
 
         // User without purchasing.purchase.view does not see Back to Purchase link
         $noPurchaseViewUser = $this->customActor([

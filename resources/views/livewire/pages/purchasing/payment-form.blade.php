@@ -22,7 +22,8 @@
         <x-payment-entry-header
             :title="__('purchasing.new_vendor_payment')"
             :back-href="$canViewSource ? route('purchases.show', $sourcePurchasePublicId) : route('vendor-payments.index')"
-            :back-label="$canViewSource ? __('release_b1_workflow.back_to_purchase').': '.$sourcePurchaseNumber : __('purchasing.cancel')" />
+            :source-number="$canViewSource ? $sourcePurchaseNumber : null"
+            :back-label="$canViewSource ? __('release_b1_workflow.back_to_purchase') : __('purchasing.cancel')" />
     @endunless
 
     <!-- Main Form -->

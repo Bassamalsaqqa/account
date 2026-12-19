@@ -7,6 +7,7 @@ namespace Tests\Feature\ProductExperience;
 use App\Actions\Purchasing\ReverseVendorPaymentAction;
 use App\Actions\Sales\CreateMoneyAccountAction;
 use App\Actions\Sales\ReverseCustomerPaymentAction;
+use App\Actions\Sales\UpdateDocumentSequenceAction;
 use App\Livewire\Pages\Purchasing\PaymentDetail as SupplierPaymentDetail;
 use App\Livewire\Pages\Purchasing\PaymentForm as SupplierPayment;
 use App\Livewire\Pages\Purchasing\PurchaseDetail;
@@ -15,6 +16,7 @@ use App\Livewire\Pages\Sales\PaymentDetail as CustomerReceiptDetail;
 use App\Livewire\Pages\Sales\PaymentForm as CustomerReceipt;
 use App\Models\CustomerPayment;
 use App\Models\CustomerPaymentAllocation;
+use App\Models\DocumentSequence;
 use App\Models\MoneyAccount;
 use App\Models\VendorPayment;
 use App\Models\VendorPaymentAllocation;
@@ -37,7 +39,15 @@ final class ManualPaymentAllocationTest extends Phase6TestCase
     public function test_linked_summary_is_before_dates_and_payment_actions_do_not_float_over_the_form(bool $customer): void
     {
         $this->travelTo(Carbon::parse('2026-10-06 12:00:00', 'UTC'));
+        $sequence = DocumentSequence::query()->where('company_id', $this->company->id)
+            ->where('document_type', $customer ? DocumentSequence::TYPE_SALES_INVOICE : DocumentSequence::TYPE_PURCHASE)
+            ->sole();
+        app(UpdateDocumentSequenceAction::class)->execute($this->company, $this->owner, $sequence->id, [
+            'prefix' => '42', 'padding' => 4, 'reset_policy' => 'yearly',
+        ]);
         $document = $customer ? $this->invoice('ILS', '1') : $this->createAndPostPurchase();
+        $number = $customer ? $document->invoice_number : $document->purchase_number;
+        $this->assertStringStartsWith('42-', $number);
         $form = $customer ? CustomerReceipt::class : SupplierPayment::class;
         $params = [$customer ? 'invoice_id' : 'purchase_id' => $document->id];
 
@@ -50,6 +60,8 @@ final class ManualPaymentAllocationTest extends Phase6TestCase
                 $this->assertDoesNotMatchRegularExpression('/class="[^"]*\b(?:fixed|sticky)\b[^"]*"[^>]*>\s*<(?:a|button)[^>]+(?:dialog-close|payments)/', $html);
                 $this->assertSame(1, substr_count($html, 'type="submit"'));
                 if ($state !== []) {
+                    $page->assertSee('<bdi dir="ltr" class="tabular-nums">'.$number.'</bdi>', false);
+                    $this->assertSame(1, substr_count(strip_tags($html), $number));
                     $page->assertSeeInOrder([
                         'data-payment-party', '-amount"', '-money_account_id"',
                         'aria-label="'.__('refinement.payment_summary').'"',

@@ -11,7 +11,7 @@
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
                 <div class="flex items-center gap-3">
-                    <h1 class="text-2xl font-mono font-bold tracking-tight text-text-primary" dir="ltr">
+                    <h1 class="text-2xl font-mono font-bold tracking-tight text-text-primary wrap-anywhere" dir="ltr">
                         {{ $payment->payment_number }}
                     </h1>
                     @if ($payment->is_reversed)
@@ -54,7 +54,7 @@
                     <a href="{{ route('purchases.show', $singleAllocatedPurchase->public_id) }}"
                        class="touch-action inline-flex items-center gap-1.5 px-3 py-1.5 rounded-control border border-border text-sm font-bold text-text-secondary hover:text-text-primary hover:bg-surface-soft transition-colors focus-visible:ring-2 focus-visible:ring-primary">
                         <x-icon name="arrow-right" class="w-3.5 h-3.5 rtl:rotate-0 ltr:rotate-180 text-primary" />
-                        <span>{{ __('release_b1_workflow.back_to_purchase') }}: {{ $singleAllocatedPurchase->purchase_number }}</span>
+                        <span class="wrap-anywhere">{{ __('release_b1_workflow.back_to_purchase') }}: <bdi dir="ltr" class="tabular-nums">{{ $singleAllocatedPurchase->purchase_number }}</bdi></span>
                     </a>
                 @endif
 
@@ -240,15 +240,15 @@
                         @endphp
                         <tr wire:key="vpmt-alloc-{{ $alloc->id }}" data-row-surface x-data="{ expanded: false }" :data-expanded="expanded ? 'true' : 'false'">
                             <td class="td-primary py-2.5 px-4 font-mono font-bold">
-                                <div class="truncate">
+                                <div class="wrap-anywhere">
                                     @if ($alloc->openingTradeItem)
-                                        <span>{{ __('accounting.opening_balance') }} — {{ $alloc->openingTradeItem->public_id }}</span>
+                                        <span>{{ __('accounting.opening_balance') }} — <bdi dir="ltr">{{ $alloc->openingTradeItem->public_id }}</bdi></span>
                                     @elseif ($alloc->purchase && auth()->user()?->hasPermissionTo('purchasing.purchase.view'))
                                         <a href="{{ route('purchases.show', $alloc->purchase->public_id) }}" data-row-link class="touch-action text-primary hover:underline">
-                                            {{ $alloc->purchase->purchase_number }}
+                                            <bdi dir="ltr" class="tabular-nums">{{ $alloc->purchase->purchase_number }}</bdi>
                                         </a>
                                     @else
-                                        <span>{{ $alloc->purchase ? $alloc->purchase->purchase_number : ('#' . $alloc->purchase_id) }}</span>
+                                        <bdi dir="ltr" class="tabular-nums">{{ $alloc->purchase ? $alloc->purchase->purchase_number : ('#' . $alloc->purchase_id) }}</bdi>
                                     @endif
                                 </div>
                                 <div class="lg:hidden font-sans font-normal text-xs text-text-secondary mt-0.5" dir="ltr">

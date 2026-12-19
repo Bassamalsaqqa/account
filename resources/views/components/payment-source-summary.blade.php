@@ -10,7 +10,7 @@
     $remaining = $applied === null || $applied->isGreaterThan($due) ? null : $due->minus($applied);
 @endphp
     @if (filled($number))
-        <p class="text-sm font-semibold text-text-primary"><bdi dir="ltr">{{ $number }}</bdi></p>
+        <p class="text-sm font-semibold text-text-primary"><bdi dir="ltr" class="tabular-nums">{{ $number }}</bdi></p>
     @endif
     <dl class="grid grid-cols-3 gap-x-1 sm:gap-x-3 text-sm wrap-anywhere">
         @foreach (['due_now' => $due, 'paying_now' => $applied, 'remaining_after' => $remaining] as $label => $value)
