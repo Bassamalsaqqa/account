@@ -42,15 +42,41 @@ trait UpdatesPaymentAccount
         }
 
         $this->recalculateAllocations();
+        $this->requireLinkedDocument($field, $source, refreshManual: true);
 
         return true;
     }
 
-    private function requireLinkedDocument(string $field, ?int $source): void
+    private function requireLinkedDocument(string $field, ?int $source, bool $refreshManual = false): void
     {
-        if ($source !== null && ! collect($this->allocations)->containsStrict($field, $source)) {
-            throw ValidationException::withMessages(['allocations' => __('money.payment_source_closed')]);
+        if ($source === null) {
+            return;
         }
+
+        foreach ($this->allocations as $index => $row) {
+            if (($row[$field] ?? null) !== $source) {
+                continue;
+            }
+
+            // A blank manual row never reaches the posting service's allocation
+            // checks. Do not turn a closed document into an accidental advance.
+            $applied = trim((string) $row['allocated_amount']);
+            if ($row['document_currency_code'] !== $this->currency_code
+                && ($refreshManual || $applied === '' || ! BigDecimal::of($applied)->isPositive())) {
+                $due = $this->allocationDocuments()->find($source)?->calculateOutstanding();
+                if ($due === null) {
+                    break;
+                }
+                $this->allocations[$index]['outstanding'] = (string) $due;
+                if (! $due->isPositive()) {
+                    break;
+                }
+            }
+
+            return;
+        }
+
+        throw ValidationException::withMessages(['allocations' => __('money.payment_source_closed')]);
     }
 
     public function updatedExchangeRate(): void

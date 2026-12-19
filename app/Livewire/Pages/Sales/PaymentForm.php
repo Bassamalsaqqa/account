@@ -190,6 +190,15 @@ class PaymentForm extends Component
         $this->allocateLinkedAmount('sales_invoice_id', $this->sourceInvoiceId);
     }
 
+    /** @return Builder<SalesInvoice> */
+    private function allocationDocuments(): Builder
+    {
+        return SalesInvoice::where('company_id', $this->pageCompanyId)
+            ->where('customer_id', $this->customer_id)
+            ->whereIn('currency_code', CompanyCurrency::where('company_id', $this->pageCompanyId)->where('enabled', true)->select('currency_code'))
+            ->where('status', SalesInvoice::STATUS_POSTED);
+    }
+
     public function loadOpenInvoices(): void
     {
         if ($this->customer_id === null || $this->money_account_id === null) {
@@ -201,10 +210,7 @@ class PaymentForm extends Component
 
         $company = app(CompanyContext::class)->company();
 
-        $invoices = SalesInvoice::where('company_id', $company->id)
-            ->where('customer_id', $this->customer_id)
-            ->whereIn('currency_code', CompanyCurrency::where('company_id', $company->id)->where('enabled', true)->select('currency_code'))
-            ->where('status', SalesInvoice::STATUS_POSTED)
+        $invoices = $this->allocationDocuments()
             ->orderBy('issue_date')
             ->get();
 

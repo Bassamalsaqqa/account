@@ -217,6 +217,15 @@ class PaymentForm extends Component
         $this->allocateLinkedAmount('purchase_id', $this->sourcePurchaseId);
     }
 
+    /** @return Builder<Purchase> */
+    private function allocationDocuments(): Builder
+    {
+        return Purchase::where('company_id', $this->pageCompanyId)
+            ->where('vendor_id', $this->vendor_id)
+            ->whereIn('currency_code', CompanyCurrency::where('company_id', $this->pageCompanyId)->where('enabled', true)->select('currency_code'))
+            ->where('status', Purchase::STATUS_POSTED);
+    }
+
     public function loadOpenPurchases(): void
     {
         if ($this->vendor_id === null || $this->money_account_id === null) {
@@ -228,10 +237,7 @@ class PaymentForm extends Component
 
         $company = app(CompanyContext::class)->company();
 
-        $purchases = Purchase::where('company_id', $company->id)
-            ->where('vendor_id', $this->vendor_id)
-            ->whereIn('currency_code', CompanyCurrency::where('company_id', $company->id)->where('enabled', true)->select('currency_code'))
-            ->where('status', Purchase::STATUS_POSTED)
+        $purchases = $this->allocationDocuments()
             ->orderByRaw('CASE WHEN due_date IS NOT NULL THEN 0 ELSE 1 END, due_date ASC, purchase_date ASC, id ASC')
             ->get();
 

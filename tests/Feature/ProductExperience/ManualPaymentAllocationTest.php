@@ -84,6 +84,33 @@ final class ManualPaymentAllocationTest extends Phase6TestCase
     }
 
     #[DataProvider('sides')]
+    public function test_linked_foreign_payment_refreshes_its_source_without_replacing_either_amount(bool $customer): void
+    {
+        $this->travelTo(Carbon::parse('2026-10-06 12:00:00', 'UTC'));
+        $document = $customer ? $this->invoice('ILS', '1') : $this->createAndPostPurchase();
+        $open = fn () => $customer
+            ? Livewire::test(CustomerReceipt::class, ['invoice_id' => $document->id])
+            : Livewire::test(SupplierPayment::class, ['purchase_id' => $document->id]);
+        $page = $open()->set('money_account_id', $this->usdCashAccount->id)
+            ->set('amount', '12.50')->set('exchange_rate', '3.50')
+            ->set('allocations.0.allocated_amount', '43.75')->set('allocations.0.payment_currency_amount', '12.50');
+        $open()->set('amount', '25')->call('save')->assertHasNoErrors();
+        $page->set('money_account_id', $this->usdBankAccount->id)
+            ->assertSet('allocations.0.allocated_amount', '43.75')->assertSet('allocations.0.payment_currency_amount', '12.50')
+            ->assertSet('exchange_rate', '');
+        $this->assertTrue(BigDecimal::of($page->get('allocations.0.outstanding'))->isEqualTo('75'));
+
+        // The other till settles the remaining amount while the manual row is blank.
+        $page->set('allocations.0.allocated_amount', '')->set('allocations.0.payment_currency_amount', '')->set('exchange_rate', '3.50');
+        $open()->call('save')->assertHasNoErrors();
+        $page->call('save')->assertHasErrors('allocations')->assertSee(__('money.payment_source_closed'));
+        $page->set('money_account_id', $this->usdCashAccount->id)
+            ->assertHasErrors('allocations')->assertSee(__('money.payment_source_closed'));
+        $this->assertDatabaseCount($customer ? 'customer_payments' : 'vendor_payments', 2);
+        $this->assertTrue($document->refresh()->calculateOutstanding()->isZero());
+    }
+
+    #[DataProvider('sides')]
     public function test_source_summary_survives_partial_input_and_invalid_manual_amounts(bool $customer): void
     {
         $this->travelTo(Carbon::parse('2026-10-06 12:00:00', 'UTC'));
