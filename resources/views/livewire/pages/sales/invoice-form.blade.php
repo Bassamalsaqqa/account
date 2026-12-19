@@ -323,7 +323,10 @@
         <!-- Buttons -->
         @if (! $showPreview)
             <div id="invoice-actions" tabindex="-1" class="flex flex-wrap items-center justify-end gap-3 pt-4 border-t border-border"
-                 @focus.self="$nextTick(() => [...$wire.$el.querySelectorAll('#invoice-post-button, [data-mobile-confirm]')].find(button => button.getClientRects().length && !button.disabled)?.focus())">
+                 @if ($canPost)
+                     @focus.self="$nextTick(() => [...$wire.$el.querySelectorAll('#invoice-post-button, [data-mobile-confirm]')].find(button => button.getClientRects().length && !button.disabled)?.focus())"
+                 @endif
+            >
                 <a href="{{ $isEditing ? route('invoices.show', $invoice->public_id) : route('invoices.index') }}"
                    class="touch-action min-h-11 lg:min-h-9.5 inline-flex items-center justify-center px-4 rounded-control border border-border-control text-sm font-semibold text-text-secondary hover:bg-surface-soft transition-colors">
                     {{ __('sales.cancel') }}
