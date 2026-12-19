@@ -84,6 +84,12 @@ class SettingsNavigationTruthTest extends TestCase
             $this->owner->update(['locale' => $locale, 'name' => 'Ayah & Noor '.str_repeat('Merchant ', 8).'Sales']);
             app()->setLocale($locale);
             $response = $this->actingAs($this->owner)->get(route('dashboard'))->assertOk();
+            $response->assertSeeInOrder([
+                'x-data="accountingQuickAdd"',
+                '@focusin.outside="close(false)"',
+                'x-data="accountingUserMenu"',
+                '@focusin.outside="close(false)"',
+            ], false);
             $document = new \DOMDocument;
             $document->loadHTML($response->getContent(), LIBXML_NOERROR | LIBXML_NOWARNING);
             $xpath = new \DOMXPath($document);

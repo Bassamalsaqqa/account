@@ -525,7 +525,8 @@
             @endif
         </div>
 
-        <div class="p-3 px-4 border-t border-border text-xs text-text-muted bg-surface-soft/40 flex items-center justify-between gap-2">
+        <div class="p-3 px-4 border-t border-border text-xs text-text-muted bg-surface-soft/40 flex items-center justify-between gap-2"
+             :class="sidebarCollapsed ? 'lg:flex-col lg:px-1' : ''">
             <button type="button"
                     data-report-problem-trigger
                     @click="if (mobileMenuOpen) { mobileMenuOpen = false; }"
@@ -586,6 +587,7 @@
                          x-data="accountingQuickAdd"
                          x-ref="quickAdd"
                          @click.outside="close(false)"
+                         @focusin.outside="close(false)"
                          @keydown="handleKeydown($event)">
                     <summary x-ref="trigger" aria-label="{{ __('app.quick_add') }}" class="app-quick-add-trigger">
                         <x-icon name="plus" class="w-4 h-4" aria-hidden="true" />
@@ -635,6 +637,7 @@
 
             <!-- User Menu Dropdown -->
             <div class="relative" x-data="accountingUserMenu" @click.outside="close(false)"
+                 @focusin.outside="close(false)"
                  @keydown="handleKeydown($event)">
                 <button @click="toggle()"
                         x-ref="userMenuTrigger" :aria-expanded="openUserMenu.toString()"
