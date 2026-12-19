@@ -29,9 +29,9 @@ final class ExpiryReportQuery
         $q = InventoryReportRead::movements($company, $f, true)
             ->join('inventory_lots as lot', 'lot.id', '=', 'sm.lot_id')->where('lot.company_id', $company->id)
             ->whereColumn('lot.product_id', 'sm.product_id')
-            ->select('lot.id as lot_id', 'lot.lot_number', 'lot.expiry_date', 'p.id as product_id', 'p.sku', 'p.name_ar', 'p.name_en', 'u.code as unit_code',
-                'sm.warehouse_id', 'w.name_ar as warehouse_name_ar', 'w.name_en as warehouse_name_en')
-            ->groupBy('lot.id', 'lot.lot_number', 'lot.expiry_date', 'p.id', 'p.sku', 'p.name_ar', 'p.name_en', 'u.code', 'sm.warehouse_id', 'w.name_ar', 'w.name_en')
+            ->select('lot.id as lot_id', 'lot.lot_number', 'lot.expiry_date', 'p.id as product_id', 'p.sku', 'p.name_ar', 'p.name_en',
+                'sm.warehouse_id', 'w.name_ar as warehouse_name_ar', 'w.name_en as warehouse_name_en', ...InventoryReportRead::BASE_UNIT_COLUMNS)
+            ->groupBy('lot.id', 'lot.lot_number', 'lot.expiry_date', 'p.id', 'p.sku', 'p.name_ar', 'p.name_en', 'u.code', 'u.name_ar', 'u.name_en', 'sm.warehouse_id', 'w.name_ar', 'w.name_en')
             ->selectRaw('SUM(sm.quantity_delta_base) AS remaining_quantity')->havingRaw('SUM(sm.quantity_delta_base)>0')
             ->selectRaw("CASE WHEN lot.expiry_date IS NULL THEN 'unknown' WHEN lot.expiry_date < ? THEN 'expired'
                 WHEN lot.expiry_date >= ? AND lot.expiry_date <= DATE_ADD(?, INTERVAL 30 DAY) THEN 'soon' ELSE 'valid' END AS expiry_status",

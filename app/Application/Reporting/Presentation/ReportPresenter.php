@@ -134,6 +134,10 @@ final class ReportPresenter
     private function groupedColumns(array $columns, ReportResult $result): array
     {
         $grouping = $result->filters['grouping'] ?? null;
+        if ($result->reportType === 'inventory.stock_on_hand'
+            && ($columns[0]['key'] ?? null) === 'warehouse_name' && $grouping !== 'warehouse') {
+            return array_slice($columns, 1);
+        }
         if ($result->reportType === 'expenses.summary') {
             $key = match ($grouping) {
                 'currency' => 'expenses.by-currency',
@@ -216,7 +220,7 @@ final class ReportPresenter
                 return $this->value($row, 'unit_name') ?: __('reports.unit_unavailable');
             }
 
-            return (string) ($row['unit_code'] ?? __('reports.base_units'));
+            return (string) ($row['base_unit_name'] ?? $row['unit_code'] ?? __('reports.base_units'));
         }
         if ($this->baseAmount($key) || ($report->reportType === 'profit' && $key === 'amount')) {
             return (string) ($report->currency['base_currency_code'] ?? $report->currency['base_currency'] ?? '');

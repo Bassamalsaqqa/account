@@ -87,6 +87,10 @@ final class MerchantReportAnswersTest extends TestCase
         ]], []));
         $this->assertText($html, '//td[contains(@class,"td-end")]', ['0.000013', 'kg']);
         $this->assertText($html, '//td[contains(@class,"td-primary")]', [__('reports.options.low')]);
+        $row = ['product_name' => 'طحين', 'quantity_on_hand' => '2.500000', 'unit_code' => 'kg', 'base_unit_name' => 'كيلوغرام'];
+        $html = $this->renderReport('inventory.stock', new ReportResult('inventory.stock_on_hand', [], [], [$row], []));
+        $this->assertText($html, '//td[contains(@class,"td-end")]', ['2.5', 'كيلوغرام']);
+        $this->assertSame(['unit_code' => 'kg'], $presenter->exportRow($row, [['key' => 'unit_code', 'type' => 'text', 'label' => 'Unit']]));
         $html = $this->renderReport('money.balances', new ReportResult('money.balances', [], [
             'total_base_balance' => '3.10', 'currency_balances' => ['JOD' => null],
         ], [], []));

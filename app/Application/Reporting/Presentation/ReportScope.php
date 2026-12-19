@@ -8,27 +8,44 @@ use App\Application\Reporting\DTO\ReportResult;
 
 final class ReportScope
 {
+    public static function effectiveKey(string $key, ReportResult $result): string
+    {
+        // An alias is a preset. Do not claim "incoming" or "unpaid" once the filter has changed.
+        foreach (app(ReportRegistry::class)->definition($key)['defaults'] as $field => $default) {
+            if (($result->filters[$field] ?? null) === $default) {
+                continue;
+            }
+            $key = match ($key) {
+                'sales.by-period', 'purchases.by-period' => empty($result->filters['grouping']) ? $result->reportType : $key,
+                'inventory.by-warehouse' => 'inventory.stock',
+                'inventory.adjustments' => 'inventory.movements',
+                'money.cash', 'money.bank' => 'money.balances',
+                'money.incoming-checks', 'money.outgoing-checks', 'money.due-checks', 'money.returned-checks' => 'money.checks',
+                'payroll.unpaid' => 'payroll.summary',
+                'payroll.outstanding-advances' => 'payroll.advances',
+                default => str_starts_with($key, 'expenses.') ? 'expenses.summary' : $key,
+            };
+        }
+
+        return $key;
+    }
+
+    public static function option(string $key, string $field, string $value): string
+    {
+        if ($field === 'status' && $value !== 'adjustment'
+            && in_array($key, ['inventory.movements', 'inventory.adjustments', 'inventory.cost-history', 'inventory.movement', 'inventory.cost_history'], true)) {
+            return __('inventory.type_'.$value);
+        }
+
+        return __('reports.options.'.$value);
+    }
+
     /** @return array{title:string,question:string} */
     public static function heading(string $key, bool $bothAccountTypes, ?ReportResult $result = null): array
     {
-        // An alias is a preset. Do not claim "incoming" or "unpaid" once the filter has changed.
         $registry = app(ReportRegistry::class);
         if ($result !== null) {
-            foreach ($registry->definition($key)['defaults'] as $field => $default) {
-                if (($result->filters[$field] ?? null) === $default) {
-                    continue;
-                }
-                $key = match ($key) {
-                    'sales.by-period', 'purchases.by-period' => empty($result->filters['grouping']) ? $result->reportType : $key,
-                    'inventory.by-warehouse' => 'inventory.stock',
-                    'inventory.adjustments' => 'inventory.movements',
-                    'money.cash', 'money.bank' => 'money.balances',
-                    'money.incoming-checks', 'money.outgoing-checks', 'money.due-checks', 'money.returned-checks' => 'money.checks',
-                    'payroll.unpaid' => 'payroll.summary',
-                    'payroll.outstanding-advances' => 'payroll.advances',
-                    default => str_starts_with($key, 'expenses.') ? 'expenses.summary' : $key,
-                };
-            }
+            $key = self::effectiveKey($key, $result);
         }
         if (! $bothAccountTypes && in_array($key, ['money.balances', 'money.movements'], true)) {
             $label = $key === 'money.balances' ? 'visible_accounts' : 'account_activity';
@@ -53,7 +70,7 @@ final class ReportScope
                 continue;
             }
             if (in_array($field, ['grouping', 'status', 'sort'], true)) {
-                $label = __('reports.options.'.$value);
+                $label = self::option($result->reportType, $field, (string) $value);
             } elseif ($field === 'currency_code') {
                 $label = (string) $value;
             } else {

@@ -23,8 +23,8 @@ final class ReportSummary
             'sales.discounts' => ['total_discount_base', 'discount_lines_count'],
             'sales.returns', 'purchases.returns' => ['total_returns_base', 'return_count', 'total_currency'],
             'sales.unpaid_invoices', 'purchases.unpaid', 'customers.overdue_invoices' => ['outstanding_by_currency', 'unpaid_invoice_count', 'unpaid_purchase_count', 'overdue_invoice_count'],
-            'customers.balances' => ['outstanding_by_currency', 'total_customers'],
-            'vendors.balances' => ['balance_by_currency', 'total_vendors'],
+            'customers.balances' => ['due_by_currency', 'advances_by_currency', 'outstanding_by_currency', 'total_customers'],
+            'vendors.balances' => ['due_by_currency', 'advances_by_currency', 'balance_by_currency', 'total_vendors'],
             'customers.statement', 'vendors.statement' => ['closing_balance', 'opening_balance', 'total_debits', 'total_credits'],
             'customers.receivables_aging' => ['total_outstanding', 'customer_count'],
             'vendors.payables_aging' => ['gross_open', 'vendor_count'],
@@ -47,7 +47,9 @@ final class ReportSummary
             'money.transfers' => ['records_count', 'total_fx_gain_loss_base'],
             'money.checks' => ['currency_totals', 'total_checks'],
             'expenses.summary' => self::expenses($report),
-            'expenses.detail' => ['total_operating_base', 'landed_cost_clearing_base', 'records_count'],
+            'expenses.detail' => ($report->filters['status'] ?? null) === 'landed_cost'
+                ? ['landed_cost_clearing_base', 'records_count']
+                : ['total_operating_base', 'records_count'],
             'payroll.summary' => ['outstanding_unpaid_salary_base', 'unpaid_salary_by_currency', 'recognized_earned_salary_base', 'salary_payments_base', 'outstanding_advances_base'],
             'payroll.advances' => ['total_outstanding_base', 'outstanding_by_currency', 'active_advance_count'],
             'payroll.payments' => ['total_base_payments', 'currency_totals', 'records_count'],
@@ -79,8 +81,6 @@ final class ReportSummary
         }
 
         $label = match ($type) {
-            'customers.balances' => $balance->isNegative() ? 'customer_credit' : 'customers_owe',
-            'vendors.balances' => $balance->isNegative() ? 'vendor_credit' : 'vendors_owe',
             'customers.statement' => $balance->isNegative() ? 'customer_advance' : 'customer_owes',
             'vendors.statement' => $balance->isNegative() ? 'vendor_advance' : 'vendor_owes',
             default => throw new \InvalidArgumentException('A party balance is required.'),
@@ -109,9 +109,13 @@ final class ReportSummary
         if (in_array($type, ['customers.statement', 'vendors.statement'], true) && $item['key'] === 'closing_balance') {
             return __('reports.closing').' · '.self::balanceLabel($type, $value);
         }
-        if (($type === 'customers.balances' && $item['key'] === 'outstanding_by_currency')
-            || ($type === 'vendors.balances' && $item['key'] === 'balance_by_currency')) {
-            return self::balanceLabel($type, $value);
+        if (in_array($type, ['customers.balances', 'vendors.balances'], true)) {
+            return match ($item['key']) {
+                'due_by_currency' => __($type === 'customers.balances' ? 'reports.customers_owe' : 'reports.vendors_owe'),
+                'advances_by_currency' => __($type === 'customers.balances' ? 'reports.customer_credit' : 'reports.vendor_credit'),
+                'outstanding_by_currency', 'balance_by_currency' => __('reports.net_position'),
+                default => $item['label'],
+            };
         }
 
         return $item['label'];

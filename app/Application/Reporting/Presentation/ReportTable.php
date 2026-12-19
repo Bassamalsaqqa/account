@@ -42,7 +42,7 @@ final class ReportTable
             match ($result->reportType) {
                 'inventory.low_stock' => ['stock_status', 'shortage_quantity'],
                 'inventory.expiry' => ['expiry_status', 'expiry_date'],
-                'inventory.stock_on_hand', 'inventory.valuation' => ['warehouse_name', 'sku'],
+                'inventory.stock_on_hand', 'inventory.valuation' => ['product_name', 'warehouse_name', 'sku'],
                 'inventory.movement', 'inventory.cost_history' => ['product_name', 'movement_type'],
                 'inventory.transfers' => ['product_name', 'from_warehouse_name', 'to_warehouse_name'],
                 'money.checks' => ['party_name', 'status', 'due_date'],
@@ -82,7 +82,11 @@ final class ReportTable
             return ReportSummary::balanceLabel($type, (string) $row[$key]);
         }
 
-        return $this->columns[$key]['label'];
+        $label = $this->columns[$key]['label'];
+        $unit = $this->presenter->unit($this->result, $row, $key);
+        $suffix = ' ('.$unit.')';
+
+        return $unit !== '' && str_ends_with($label, $suffix) ? substr($label, 0, -strlen($suffix)) : $label;
     }
 
     /** @param array<string,mixed> $row

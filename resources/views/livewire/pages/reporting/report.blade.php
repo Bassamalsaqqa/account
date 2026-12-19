@@ -3,8 +3,17 @@
         showAnswer() {
             this.$refs.options.open = false
             this.$refs.options.querySelector('summary').focus()
+        },
+        showRequiredInput() {
+            const panel = this.$refs.options
+            panel.open = true
+            const field = panel.querySelector('[aria-invalid=true], :required:invalid')
+                || panel.querySelector('[role=alert][tabindex], [role=status][tabindex]')
+                || panel.querySelector('summary')
+            field.focus()
         }
     }" @report-applied.window="$nextTick(() => showAnswer())"
+       @report-needs-input.window="$nextTick(() => showRequiredInput())"
        @report-page-changed.window="$nextTick(() => $refs.rows?.focus())">
     <header class="space-y-1">
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -29,7 +38,8 @@
     @include('livewire.pages.reporting.filters')
 
     @if (!$errors->any())
-        <p x-show="changed" @if (!($pending ?? false)) x-cloak @endif role="status"
+        <p wire:key="report-prompt-{{ ($pending ?? false) ? 'pending' : 'current' }}"
+           @if (!($pending ?? false)) x-show="changed" x-cloak @endif role="status"
            class="text-sm font-semibold text-text-secondary">{{ __('reports.apply_prompt') }}</p>
     @endif
 

@@ -233,10 +233,14 @@ final class ReportView extends Component
         if ($this->getErrorBag()->any()) {
             $result = null;
         }
-        if (($this->applying || $this->paging) && ! $this->getErrorBag()->any()) {
-            $this->appliedFilters = $this->filters;
+        if ($this->applying || $this->paging) {
+            if (! $this->getErrorBag()->any()) {
+                $this->appliedFilters = $this->filters;
+            }
             if ($result !== null) {
                 $this->dispatch($this->paging ? 'report-page-changed' : 'report-applied');
+            } else {
+                $this->dispatch('report-needs-input');
             }
         }
         ['title' => $title, 'question' => $question] = ReportScope::heading($this->reportKey, $definition['both_account_types'] ?? true, $result);

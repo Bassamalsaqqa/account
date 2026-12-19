@@ -415,7 +415,7 @@ tbody tr:has(a[href]):hover,
         row-gap: 0.125rem;
     }
     .merchant-table tr:not([data-expanded="true"]) .merchant-line-sku { display: none; }
-    .merchant-table .td-end > .inline-flex {
+    .merchant-table .td-end > .inline-flex:not([data-row-details-toggle]) {
         max-width: 100%;
         flex-wrap: wrap;
         justify-content: flex-end;
@@ -452,7 +452,7 @@ tbody tr:has(a[href]):hover,
 
 @container merchant-list (width < 28rem) {
     .merchant-row-end,
-    .merchant-table .td-end > .inline-flex {
+    .merchant-table .td-end > .inline-flex:not([data-row-details-toggle]) {
         flex-direction: column;
         align-items: flex-end;
     }
@@ -470,7 +470,7 @@ tbody tr:has(a[href]):hover,
         justify-self: stretch;
     }
     .merchant-row-end,
-    .merchant-table .td-end > .inline-flex {
+    .merchant-table .td-end > .inline-flex:not([data-row-details-toggle]) {
         width: 100%;
         flex-direction: row;
         align-items: center;

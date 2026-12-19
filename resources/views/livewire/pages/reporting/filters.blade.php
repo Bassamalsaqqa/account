@@ -9,8 +9,8 @@
         {{ $missingField ? __('reports.select_'.$missingField) : __('reports.adjust_report') }}
     </summary>
     <form wire:submit="applyFilters" class="px-4 pb-4 space-y-4" aria-label="{{ __('reports.filters') }}">
-        @error('selectorSearch')<p class="text-sm text-danger" role="alert">{{ $message }}</p>@enderror
-        @error('filters')<p class="text-sm text-danger font-semibold" role="alert">{{ $message }}</p>@enderror
+        @error('selectorSearch')<p class="text-sm text-danger" tabindex="-1" role="alert">{{ $message }}</p>@enderror
+        @error('filters')<p class="text-sm text-danger font-semibold" tabindex="-1" role="alert">{{ $message }}</p>@enderror
         <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 items-end">
             @foreach ($required as $field)
                 <div class="grid gap-1.5 min-w-0">
@@ -18,7 +18,7 @@
                     @if (isset($options[$field]))
                         <x-report-party-selector :field="$field" :values="$options[$field]" required />
                     @else
-                        <p role="status" class="text-sm text-text-secondary">{{ __('reports.restricted') }}</p>
+                        <p role="status" tabindex="-1" class="text-sm text-text-secondary">{{ __('reports.restricted') }}</p>
                     @endif
                 </div>
             @endforeach
@@ -38,8 +38,10 @@
                             <x-text-input id="report-{{ $field }}" type="date" wire:model="filters.{{ $field }}"
                                           value="{{ $filters[$field] ?? '' }}" class="w-full min-w-0 text-base lg:text-sm" dir="ltr"
                                           aria-invalid="{{ $errors->has('filters.'.$field) ? 'true' : 'false' }}"
-                                          aria-describedby="report-error-{{ $field }}" />
-                            @error('filters.'.$field)<p id="report-error-{{ $field }}" role="alert" class="text-sm text-danger">{{ $message }}</p>@enderror
+                                          :aria-describedby="$errors->has('filters.'.$field) ? 'report-date-error' : null" />
+                            @if ($field === 'to' && $errors->hasAny(['filters.from', 'filters.to']))
+                                <p id="report-date-error" role="alert" class="text-sm text-danger">{{ __('reports.date_range_error') }}</p>
+                            @endif
                         </div>
                     @endforeach
                 @endif
@@ -71,7 +73,7 @@
                             } }}</option>
                         @endif
                         @foreach ($values as $value)
-                            <option value="{{ $value }}">{{ __('reports.options.'.$value) }}</option>
+                            <option value="{{ $value }}">{{ \App\Application\Reporting\Presentation\ReportScope::option($definition['key'], $field, $value) }}</option>
                         @endforeach
                     </x-select-input>
                 </div>
