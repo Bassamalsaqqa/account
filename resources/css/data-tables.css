@@ -405,6 +405,10 @@ tbody tr:has(a[href]):hover,
     min-width: 0;
 }
 .report-table td:not(.tabular-nums) .report-value { white-space: normal; }
+@media (width >= 64rem) {
+    /* Keep decimal runs LTR while aligning them to the Arabic column heading. */
+    .report-table:dir(rtl) .report-value[dir="ltr"] { justify-content: flex-end; }
+}
 @media (width < 64rem) {
     .report-table .td-end .report-value { justify-content: flex-end; }
     .report-table:dir(rtl) .td-end .report-value[dir="ltr"] { justify-content: flex-start; }
