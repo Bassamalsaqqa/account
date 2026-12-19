@@ -25,13 +25,13 @@ final class MoneyBalanceReportQuery
     public function execute(Company $company, ReportFilters|array $filters = [], ?User $actor = null): ReportResult
     {
         $company = $this->guard->company($company, $actor);
-        $user = $this->guard->authorize($company, $actor, 'reports.money.view');
+        $permissions = $this->guard->readPermissions($company, $actor, 'reports.money.view');
         $defaultPeriod = ReportPeriod::fromPreset(ReportPeriod::PRESET_TODAY, $company);
         $f = Read::filters($company, $filters, ['money_account_id', 'currency_code', 'grouping'], ['grouping' => ['cash', 'bank']], $defaultPeriod);
 
         $types = [];
         foreach (['cash', 'bank'] as $type) {
-            if ($this->guard->allows($company, 'money.'.$type.'.view', $actor)) {
+            if (in_array('money.'.$type.'.view', $permissions, true)) {
                 $types[] = $type;
             }
         }

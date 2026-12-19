@@ -21,8 +21,19 @@ final class CheckRegisterReportQuery
     /** @param ReportFilters|array<string,mixed> $filters */
     public function execute(Company $company, ReportFilters|array $filters = [], ?User $actor = null): ReportResult
     {
-        $company = $this->guard->company($company, $actor);
-        $user = $this->guard->authorize($company, $actor, ['reports.money.view', 'money.check.view']);
+        return $this->read($company, $filters, $actor, false);
+    }
+
+    /** @param ReportFilters|array<string,mixed> $filters */
+    public function executeTotals(Company $company, ReportFilters|array $filters = [], ?User $actor = null): ReportResult
+    {
+        return $this->read($company, $filters, $actor, true);
+    }
+
+    /** @param ReportFilters|array<string,mixed> $filters */
+    private function read(Company $company, ReportFilters|array $filters, ?User $actor, bool $totalsOnly): ReportResult
+    {
+        $company = $this->guard->company($company, $actor, ['reports.money.view', 'money.check.view']);
         $f = Read::filters($company, $filters, ['customer_id', 'vendor_id', 'currency_code', 'status', 'grouping'], ['status' => ['received', 'issued', 'deposited', 'cleared', 'returned', 'cancelled', 'due'], 'grouping' => ['incoming', 'outgoing']]);
 
         $latest = DB::table('check_events as e')->where('e.company_id', $company->id)->whereNotNull('e.completed_at')
@@ -50,15 +61,22 @@ final class CheckRegisterReportQuery
             $counts[(string) $r->status] = (int) $r->count;
         }
 
-        return Read::result('money.checks', $company, $f, $scope->orderBy('received_issued_date')->orderBy('id'),
-            ['currency_totals' => Read::currencyTotals($scope), 'status_counts' => $counts, 'total_checks' => (clone $scope)->count()],
+        $count = array_sum($counts);
+        $totals = ['currency_totals' => Read::currencyTotals($scope), 'status_counts' => $counts, 'total_checks' => $count];
+        $meta = ['as_of_date' => $f->period->endDate, 'date_semantics' => 'received_by_cutoff'];
+        if ($totalsOnly) {
+            return new ReportResult('money.checks', $f->toArray(), $totals, [],
+                ['base_currency_code' => $company->base_currency_code], null, now($company->timezone)->toIso8601String(), $meta);
+        }
+
+        return Read::result('money.checks', $company, $f, $scope->orderBy('received_issued_date')->orderBy('id'), $totals,
             static fn (object $r): array => ['check_id' => (int) $r->id, 'public_id' => (string) $r->public_id,
                 'check_number' => (string) $r->check_number, 'direction' => (string) $r->direction, 'status' => (string) $r->status,
                 'party_name' => MoneyReportHelper::extractPartyName(Read::snapshot($r->party_snapshot)),
                 'received_issued_date' => (string) $r->received_issued_date, 'due_date' => (string) $r->due_date,
                 'currency_code' => (string) $r->currency_code, 'amount' => Read::decimal((string) $r->amount),
                 'exchange_rate' => (string) $r->exchange_rate, 'amount_base' => Read::decimal((string) $r->amount_base)],
-            ['as_of_date' => $f->period->endDate, 'date_semantics' => 'received_by_cutoff']);
+            $meta, totalRecords: $count);
 
     }
 }

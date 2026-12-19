@@ -38,8 +38,16 @@ final class Phase7FinancialRead
 
     public function visibleExpenseIds(int $companyId): Builder
     {
-        $view = $this->allows($companyId, 'money.expense.view');
-        $cost = $this->allows($companyId, 'purchasing.cost.view');
+        $permissions = app(MoneyActorGuard::class)->allowedPermissions($companyId, ['money.expense.view', 'purchasing.cost.view']);
+
+        return $this->expenseIds($companyId, $permissions);
+    }
+
+    /** @param array<string, bool> $permissions */
+    private function expenseIds(int $companyId, array $permissions): Builder
+    {
+        $view = $permissions['money.expense.view'];
+        $cost = $permissions['purchasing.cost.view'];
 
         return DB::table('expenses')->where('company_id', $companyId)->when(! $view, fn ($q) => $q->whereRaw('0=1'))
             ->when(! $cost, fn ($q) => $q->where('classification', 'operating'))->select('id');
@@ -48,13 +56,39 @@ final class Phase7FinancialRead
     /** Shared financial source filter, applied before pagination, aggregates and recent limits. */
     public function visibleCheckIds(int $companyId, bool $requireCheckRead = true): Builder
     {
-        $permissions = app(MoneyActorGuard::class)->allowedPermissions($companyId, [
+        return $this->checkIds($companyId, $requireCheckRead, $this->sourcePermissions($companyId));
+    }
+
+    /** One fresh read for all source filters in the same movement query.
+     * @return array{expenses: Builder, checks: Builder, salary: bool, advance: bool}
+     */
+    public function movementSources(int $companyId): array
+    {
+        $permissions = $this->sourcePermissions($companyId);
+
+        return [
+            'expenses' => $this->expenseIds($companyId, $permissions),
+            'checks' => $this->checkIds($companyId, false, $permissions),
+            'salary' => $permissions['payroll.salary.view'],
+            'advance' => $permissions['payroll.salary.view'] || $permissions['payroll.advance.manage'],
+        ];
+    }
+
+    /** @return array<string, bool> */
+    private function sourcePermissions(int $companyId): array
+    {
+        return app(MoneyActorGuard::class)->allowedPermissions($companyId, [
             'money.check.view',
             'purchasing.cost.view',
             'money.expense.view',
             'payroll.salary.view',
             'payroll.advance.manage',
         ]);
+    }
+
+    /** @param array<string, bool> $permissions */
+    private function checkIds(int $companyId, bool $requireCheckRead, array $permissions): Builder
+    {
         $check = $permissions['money.check.view'];
         $cost = $permissions['purchasing.cost.view'];
         $expense = $permissions['money.expense.view'];

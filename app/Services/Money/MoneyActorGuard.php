@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Services\Money;
 
-use App\Models\Company;
 use App\Models\CompanyUser;
 use App\Models\MoneyAccount;
 use App\Models\User;
@@ -52,14 +51,27 @@ final class MoneyActorGuard
         if (! $actor instanceof User || ! $context->hasCompany()
             || (int) $context->companyId() !== $companyId
             || (int) $context->user()?->id !== (int) $actor->id
-            || ! Company::whereKey($companyId)->where('status', 'active')->exists()
-            || ! CompanyUser::where('company_id', $companyId)->where('user_id', $actor->id)->where('status', 'active')->exists()) {
+            || ! CompanyUser::where('company_id', $companyId)->where('user_id', $actor->id)->where('status', 'active')
+                ->whereHas('company', fn ($query) => $query->where('status', 'active'))->exists()) {
             throw new AuthorizationException('Active matching company membership is required.');
         }
         setPermissionsTeamId($companyId);
         $actor->unsetRelation('roles')->unsetRelation('permissions');
 
         return $actor;
+    }
+
+    /** @param list<string> $types */
+    public function authorizeAccountTypes(int $companyId, array $types): void
+    {
+        $permissions = array_map(static fn ($type) => match ($type) {
+            MoneyAccount::TYPE_CASH => 'money.cash.view',
+            MoneyAccount::TYPE_BANK => 'money.bank.view',
+            default => throw new \InvalidArgumentException('Unsupported money account type.'),
+        }, $types);
+        if (in_array(false, $this->allowedPermissions($companyId, $permissions), true)) {
+            throw new AuthorizationException('Money permission is required.');
+        }
     }
 
     public function account(MoneyAccount $account): void

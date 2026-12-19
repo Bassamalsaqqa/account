@@ -22,13 +22,7 @@ final class MoneyDailySummaryQuery
      */
     public function forTypes(Company $company, array $types, string $date): array
     {
-        foreach ($types as $type) {
-            app(MoneyActorGuard::class)->authorize((int) $company->id, match ($type) {
-                'cash' => 'money.cash.view',
-                'bank' => 'money.bank.view',
-                default => throw new InvalidArgumentException('Unsupported money account type.'),
-            });
-        }
+        app(MoneyActorGuard::class)->authorizeAccountTypes((int) $company->id, $types);
         app(SalesDocumentRules::class)->date($date);
 
         if ($types === []) {

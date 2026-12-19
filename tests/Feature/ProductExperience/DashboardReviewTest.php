@@ -80,6 +80,24 @@ final class DashboardReviewTest extends Phase8TestCase
         $this->assertSame($before, PostingLine::where('company_id', $this->company->id)->orderBy('id')->get()->toJson());
     }
 
+    public function test_home_check_totals_match_the_register_without_fetching_rows_and_respect_revocation(): void
+    {
+        $this->check();
+        $registry = app(ReportRegistry::class);
+        $filters = ['period' => ReportPeriod::fromPreset('today', $this->company)->toArray(),
+            'status' => 'received', 'grouping' => 'incoming', 'per_page' => 1];
+        $full = $registry->execute($this->company, 'money.checks', $filters);
+        $this->assertNotEmpty($full->rows);
+        $projection = $registry->executeTotals($this->company, 'money.checks', $filters);
+        $this->assertSame($full->totals, $projection->totals);
+        $this->assertSame([], $projection->rows);
+        $this->assertNull($projection->pagination);
+
+        Role::where('company_id', $this->company->id)->where('name', 'Owner')->firstOrFail()->revokePermissionTo('money.check.view');
+        $this->expectException(AuthorizationException::class);
+        $registry->executeTotals($this->company, 'money.checks', $filters);
+    }
+
     public function test_date_inputs_are_visible_and_presets_keep_their_values_in_sync(): void
     {
         $this->travelTo(CarbonImmutable::parse('2026-10-15 10:00:00', 'Asia/Hebron'));

@@ -22,12 +22,21 @@ final class MoneyBalanceQuery
     /** @return list<array<string, mixed>> */
     public function forType(Company $company, string $type, ?string $asOf = null): array
     {
-        app(MoneyActorGuard::class)->authorize((int) $company->id, match ($type) {
-            'cash' => 'money.cash.view', 'bank' => 'money.bank.view',
-            default => throw new InvalidArgumentException('Unsupported money account type.'),
-        });
+        return $this->forTypes($company, [$type], $asOf);
+    }
 
-        return $this->executeBalanceQuery($company, $type, $asOf);
+    /**
+     * @param  list<string>  $types
+     * @return list<array<string, mixed>>
+     */
+    public function forTypes(Company $company, array $types, ?string $asOf = null): array
+    {
+        if ($types === []) {
+            return [];
+        }
+        app(MoneyActorGuard::class)->authorizeAccountTypes((int) $company->id, $types);
+
+        return $this->executeBalanceQuery($company, $types, $asOf);
     }
 
     /** @return list<array<string, mixed>> */
@@ -52,17 +61,20 @@ final class MoneyBalanceQuery
             throw new AuthorizationException('Reports financial permission is required.');
         }
 
-        return $this->executeBalanceQuery($company, $type, $asOf);
+        return $this->executeBalanceQuery($company, [$type], $asOf);
     }
 
-    /** @return list<array<string, mixed>> */
-    private function executeBalanceQuery(Company $company, string $type, ?string $asOf = null): array
+    /**
+     * @param  list<string>  $types
+     * @return list<array<string, mixed>>
+     */
+    private function executeBalanceQuery(Company $company, array $types, ?string $asOf = null): array
     {
         if ($asOf !== null) {
             app(SalesDocumentRules::class)->date($asOf);
         }
-        $accounts = MoneyAccount::withTrashed()->where('company_id', $company->id)->where('account_type', $type)
-            ->with('ledgerAccount.parent')->orderBy('sort_order')->orderBy('id')->get();
+        $accounts = MoneyAccount::withTrashed()->where('company_id', $company->id)->whereIn('account_type', $types)
+            ->with('ledgerAccount.parent')->orderByRaw("CASE WHEN account_type = 'cash' THEN 0 ELSE 1 END")->orderBy('sort_order')->orderBy('id')->get();
         $query = DB::table('posting_lines as l')->join('posting_batches as b', 'b.id', '=', 'l.posting_batch_id')
             ->join('money_accounts as m', 'm.ledger_account_id', '=', 'l.ledger_account_id')->where('m.company_id', $company->id)
             ->where('l.company_id', $company->id)->where('b.company_id', $company->id)
@@ -77,6 +89,7 @@ final class MoneyBalanceQuery
             ->groupBy('l.ledger_account_id', 'l.transaction_currency_code')->get()->groupBy('ledger_account_id');
         $rows = [];
         foreach ($accounts as $account) {
+            $type = $account->account_type;
             $ledger = $account->ledgerAccount;
             $parent = $ledger?->parent;
             // Use eager-loaded identity, avoiding one validation query for every account.

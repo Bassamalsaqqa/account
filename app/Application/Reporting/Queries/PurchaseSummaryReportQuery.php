@@ -61,12 +61,11 @@ final class PurchaseSummaryReportQuery
     /** @param ReportFilters|array<string, mixed> $filters */
     private function read(Company $company, ReportFilters|array $filters, ?User $actor, bool $totalsOnly): ReportResult
     {
-        $this->guard->authorize($company, $actor, [
+        $company = $this->guard->company($company, $actor, [
             ReportPermissionCatalog::REPORTS_PURCHASES_VIEW,
             'purchasing.purchase.view',
             ReportPermissionCatalog::PURCHASING_COST_VIEW,
         ]);
-        $company = $this->guard->company($company, $actor);
 
         TradeProvenance::purchases($company);
 

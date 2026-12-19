@@ -19,7 +19,9 @@ final class MoneySourceLinksQuery
     public function forRows(int $companyId, iterable $rows): array
     {
         $rows = collect($rows);
-        $originals = DB::table('posting_batches')->where('company_id', $companyId)->whereIn('id', $rows->pluck('reversal_of_id')->filter())->get()->keyBy('id');
+        $reversals = $rows->pluck('reversal_of_id')->filter();
+        $originals = $reversals->isEmpty() ? collect() : DB::table('posting_batches')
+            ->where('company_id', $companyId)->whereIn('id', $reversals)->get()->keyBy('id');
         $sources = [];
         foreach ($rows as $row) {
             $source = $row->source_type === 'reversal' ? $originals->get($row->reversal_of_id) : $row;
@@ -37,10 +39,9 @@ final class MoneySourceLinksQuery
             if ($ids === []) {
                 continue;
             }
-            $allowed = $this->allowed($companyId, $permission);
-            if ($type === 'vendor_payment') {
-                $allowed = app(VendorFinancialRead::class)->allows($companyId);
-            }
+            $allowed = $type === 'vendor_payment'
+                ? app(VendorFinancialRead::class)->allows($companyId)
+                : $this->allowed($companyId, $permission);
             if (! $allowed) {
                 continue;
             }
