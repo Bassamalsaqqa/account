@@ -6,11 +6,13 @@ namespace Tests\Feature\ProductExperience;
 
 use App\Actions\Company\CreateCompanyAction;
 use App\Livewire\Pages\Purchasing\PurchaseForm;
+use App\Livewire\Pages\Sales\InvoiceDetail;
 use App\Livewire\Pages\Sales\InvoiceForm;
 use App\Livewire\Pages\Sales\QuotationForm;
 use App\Models\Product;
 use App\Models\ProductBarcode;
 use App\Models\ProductUnit;
+use App\Models\SalesInvoice;
 use App\Models\Unit;
 use App\Support\Tenancy\CompanyContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -57,12 +59,11 @@ class ProductSelectionSearchTest extends TestCase
             $this->owner->update(['locale' => $locale]);
             session(['locale' => $locale]);
             app()->setLocale($locale);
-            $form = Livewire::test(InvoiceForm::class)
-                ->assertViewHas('baseCurrencyCode', $this->company->base_currency_code);
-            // Options are now rendered by Alpine; verify the actual shared selector response.
-            $response = $form->instance()->searchSelector('customer', $this->customer->displayName());
-            $labels = array_column($response['items'], 'label');
-            $this->assertContains($this->customer->displayName().' ('.$this->company->base_currency_code.')', $labels);
+            $form = Livewire::test(InvoiceForm::class);
+            $form->assertViewHas('baseCurrencyCode', $this->company->base_currency_code);
+            $expected = $this->customer->displayName().' ('.$this->company->base_currency_code.')';
+            $form->call('searchSelector', 'customer', $this->customer->displayName())
+                ->assertReturned(fn (array $response) => in_array($expected, array_column($response['items'], 'label'), true));
         }
         $this->assertSame($before, $this->economicCounts());
     }
@@ -84,6 +85,30 @@ class ProductSelectionSearchTest extends TestCase
             }
         }
         $this->assertSame($before, $this->economicCounts());
+    }
+
+    public function test_invoice_detail_uses_the_stored_unit_in_the_viewers_language(): void
+    {
+        Livewire::test(InvoiceForm::class, ['customer_id' => $this->customer->id])
+            ->call('selectProduct', 0, $this->soap->id)
+            ->set('lines.0.quantity', '3')->set('lines.0.unit_price', '7.50')
+            ->call('saveDraft')->assertHasNoErrors();
+        $invoice = SalesInvoice::query()->where('company_id', $this->company->id)->sole();
+        $snapshot = $invoice->lines()->sole();
+        $this->assertNotEmpty($snapshot->unit_name_ar);
+        $this->assertNotEmpty($snapshot->unit_name_en);
+        $this->assertNotSame($snapshot->unit_name_ar, $snapshot->unit_name_en);
+        $this->soap->baseUnit()->update(['name_ar' => 'وحدة جديدة', 'name_en' => 'Renamed unit']);
+
+        foreach (['en', 'ar'] as $locale) {
+            $this->owner->update(['locale' => $locale]);
+            session(['locale' => $locale]);
+            app()->setLocale($locale);
+            $html = Livewire::test(InvoiceDetail::class, ['publicId' => $invoice->public_id])
+                ->assertOk()->assertSee('22.50')->assertDontSee('Renamed unit')->assertDontSee('وحدة جديدة')
+                ->html(false);
+            $this->assertSame(2, substr_count($html, '>'.e($snapshot->getAttribute('unit_name_'.$locale)).'</bdi>'));
+        }
     }
 
     public function test_catalog_options_are_bounded_but_selected_sales_products_remain_available(): void
@@ -146,6 +171,7 @@ class ProductSelectionSearchTest extends TestCase
         foreach ([InvoiceForm::class, QuotationForm::class, PurchaseForm::class] as $component) {
             $form = Livewire::test($component)->call('selectProduct', 0, $this->soap->id);
             $instance = $form->instance();
+            $this->assertInstanceOf($component, $instance);
             DB::enableQueryLog();
             DB::flushQueryLog();
             app()->call([$instance, 'render']);
