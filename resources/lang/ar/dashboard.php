@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 return [
     'home' => 'الرئيسية',
+    'shop_activity' => 'حركة المحل',
+    'activity_scope' => 'بالعملة الأساسية · شاملة الضريبة',
+    'dates_edited' => 'تغيّرت التواريخ. اضغط «تطبيق» لتحديث المبالغ.',
     'sales_total' => 'المبيعات بعد المرتجعات',
     'purchases_total' => 'المشتريات بعد المرتجعات',
     'money_now' => 'الأرصدة الحالية',
@@ -12,7 +15,7 @@ return [
     'account_check' => 'شيك برسم التحصيل',
     'posted_sales_summary' => 'صافي المبيعات بعد خصم المردودات',
     'posted_purchases_summary' => 'صافي المشتريات بعد خصم المردودات',
-    'quick_navigation' => 'الوصول السريع للعمليات اليومية',
+    'quick_navigation' => 'وصول سريع',
     'as_of' => 'كما في',
     'days' => 'يوم',
     'checks_held' => 'شيكات بحوزتك',
@@ -44,7 +47,7 @@ return [
     'quick_periods' => 'الفترات السريعة',
     'today' => 'اليوم',
     'this_week' => 'هذا الأسبوع',
-    'this_month' => 'هذا الشهر',
+    'this_month' => 'من أول الشهر لليوم',
     'last_month' => 'الشهر الماضي',
     'custom_period' => 'تحديد فترة أو تواريخ مخصصة',
     'preset_select' => 'الفترة المحددة مسبقاً',

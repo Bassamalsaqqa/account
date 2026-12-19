@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 return [
     'home' => 'Dashboard',
+    'shop_activity' => 'Shop activity',
+    'activity_scope' => 'Base currency · Tax included',
+    'dates_edited' => 'Dates changed. Apply them to update the totals.',
     'sales_total' => 'Sales after returns',
     'purchases_total' => 'Purchases after returns',
     'money_now' => 'Current balances',
@@ -12,7 +15,7 @@ return [
     'account_check' => 'Check held',
     'posted_sales_summary' => 'Net sales after deducting returns',
     'posted_purchases_summary' => 'Net purchases after deducting returns',
-    'quick_navigation' => 'Quick Navigation',
+    'quick_navigation' => 'Shortcuts',
     'as_of' => 'As of',
     'days' => 'days',
     'checks_held' => 'Checks in hand',
@@ -44,7 +47,7 @@ return [
     'quick_periods' => 'Quick Periods',
     'today' => 'Today',
     'this_week' => 'This Week',
-    'this_month' => 'This Month',
+    'this_month' => 'Month to date',
     'last_month' => 'Last Month',
     'custom_period' => 'Custom Date Range & Presets',
     'preset_select' => 'Period Preset',

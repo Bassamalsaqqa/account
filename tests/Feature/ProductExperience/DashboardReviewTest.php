@@ -14,6 +14,7 @@ use App\Application\Reporting\Presentation\ReportRegistry;
 use App\Livewire\Pages\Reporting\Dashboard;
 use App\Models\Customer;
 use App\Models\PostingLine;
+use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
@@ -111,6 +112,91 @@ final class DashboardReviewTest extends Phase8TestCase
             ->call('applyPeriod')->assertSet('preset', 'custom')
             ->assertViewHas('data', fn ($data) => $data['period']['start_date'] === '2026-09-01'
                 && $data['period']['end_date'] === '2026-09-30');
+    }
+
+    public function test_home_shows_the_applied_period_separately_from_current_money_in_both_languages(): void
+    {
+        $this->travelTo(CarbonImmutable::parse('2026-10-15 10:00:00', 'Asia/Hebron'));
+        foreach (['ar', 'en'] as $locale) {
+            app()->setLocale($locale);
+            Livewire::withQueryParams(['preset' => 'custom', 'from' => '2026-09-04', 'to' => '2026-09-12'])
+                ->test(Dashboard::class)
+                ->assertSet('editingDates', false)
+                ->assertSeeHtml('id="home-preset"')->assertSeeHtml('aria-controls="home-dates"')
+                ->assertSeeHtmlInOrder([
+                    __('dashboard.new_sale'), __('dashboard.new_purchase'), __('dashboard.shop_activity'),
+                    '2026-09-04 – 2026-09-12', __('dashboard.activity_scope'), __('dashboard.sales_total'),
+                    __('dashboard.purchases_total'), __('dashboard.money_now'), '2026-10-15',
+                    __('dashboard.no_checks'), __('dashboard.quick_navigation'),
+                ])
+                ->assertSee('ILS')->assertSee('USD')->assertSee('JOD')
+                ->assertDontSee(__('dashboard.restricted_notice'));
+        }
+    }
+
+    public function test_editing_an_applied_range_preserves_the_existing_totals_and_links_until_apply(): void
+    {
+        $this->travelTo(CarbonImmutable::parse('2026-10-15 10:00:00', 'Asia/Hebron'));
+        $this->invoice('ILS', '1', '63.25');
+        $page = Livewire::withQueryParams(['preset' => 'custom', 'from' => '2026-10-01', 'to' => '2026-10-04'])
+            ->test(Dashboard::class)->assertSee('63.25');
+        $link = $page->viewData('data')['activity']['sales.summary']['url'];
+
+        $page->set('editingDates', true)->set('from', '2026-10-02')
+            ->assertSet('appliedFrom', '2026-10-01')
+            ->assertSee('63.25')->assertSee($link)
+            ->call('applyPeriod')->assertHasNoErrors()
+            ->assertSet('editingDates', false)->assertSet('appliedFrom', '2026-10-02')
+            ->assertDontSee($link)->assertDontSee('63.25')
+            ->assertViewHas('data', fn ($data) => $data['activity']['sales.summary']['display'] === '0.00');
+    }
+
+    public function test_invalid_periods_offer_correction_without_misleading_restricted_or_zero_results(): void
+    {
+        $this->travelTo(CarbonImmutable::parse('2026-10-15 10:00:00', 'Asia/Hebron'));
+        Livewire::withQueryParams(['preset' => 'unknown'])->test(Dashboard::class)
+            ->assertHasErrors('preset')->assertSeeHtml('aria-describedby="home-period-error"')
+            ->assertDontSee(__('dashboard.restricted_notice'))
+            ->call('choosePeriod', 'today')->assertHasNoErrors()->assertSee(__('dashboard.sales_total'));
+
+        Livewire::withQueryParams(['preset' => 'custom', 'from' => '2026-02-30', 'to' => '2026-10-01'])
+            ->test(Dashboard::class)
+            ->assertSet('editingDates', true)->assertHasErrors('from')
+            ->assertSeeHtml('aria-describedby="home-dates-error"')->assertSee(__('reports.date_range_error'))
+            ->assertDontSee(__('dashboard.restricted_notice'))->assertDontSee(__('dashboard.sales_total'))
+            ->set('from', '2026-10-03')->call('applyPeriod')
+            ->assertHasErrors('to')->assertSet('editingDates', true)->assertSet('from', '2026-10-03')
+            ->set('to', '2026-10-03')->call('applyPeriod')->assertHasNoErrors()
+            ->assertSet('editingDates', false)->assertSee(__('dashboard.sales_total'));
+    }
+
+    public function test_presets_override_stale_bookmarked_dates_and_home_respects_revoked_access(): void
+    {
+        $this->travelTo(CarbonImmutable::parse('2026-10-15 10:00:00', 'Asia/Hebron'));
+        $member = User::factory()->create();
+        $this->company->memberships()->create(['user_id' => $member->id, 'status' => 'active', 'is_owner' => false]);
+        $role = Role::create(['company_id' => $this->company->id, 'name' => 'HomeSales', 'guard_name' => 'web']);
+        $role->givePermissionTo(['sales.invoice.view', 'reports.sales.view', 'purchasing.purchase.create']);
+        $member->assignRole($role);
+        $this->activateUser($member);
+
+        $page = Livewire::withQueryParams(['preset' => 'today', 'from' => '2026-01-01', 'to' => '2026-01-31'])
+            ->test(Dashboard::class)
+            ->assertSet('from', '2026-10-15')->assertSet('to', '2026-10-15')
+            ->assertSet('appliedFrom', null)->assertSet('appliedTo', null)
+            ->assertSee(__('dashboard.sales_total'))->assertDontSee(__('dashboard.purchases_total'))
+            ->assertDontSee(__('dashboard.money_now'))->assertDontSee(__('dashboard.new_purchase'))
+            ->assertDontSee(__('dashboard.new_sale'))->assertDontSee(__('dashboard.restricted_notice'));
+
+        $role->revokePermissionTo('reports.sales.view');
+        $page->call('$refresh')->assertSee(__('dashboard.restricted_notice'))
+            ->assertDontSee(__('dashboard.sales_total'))->assertDontSeeHtml('id="home-preset"')
+            ->assertSee(route('invoices.index'));
+
+        $role->givePermissionTo('purchasing.cost.view');
+        $page->call('$refresh')->assertSee(__('dashboard.new_purchase'))
+            ->assertSeeHtml('class="home-action home-action-primary"')
+            ->assertDontSee(__('dashboard.new_sale'))->assertDontSee(__('dashboard.purchases_total'));
     }
 
     public function test_dashboard_comparison_uses_posted_values_and_preserves_history(): void
