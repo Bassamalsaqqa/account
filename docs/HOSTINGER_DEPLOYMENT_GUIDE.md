@@ -1,6 +1,6 @@
 # Hostinger Production Deployment Guide
 
-- **Status:** Web release `b1.3` was deployed from `main` at `19336923a6518bf8d9fa264167f4d1d572b74d5a` on 2026-12-18. Record the actual deployed SHA and asset hashes in operator custody before each update.
+- **Release baseline.** Web release `b1.4` was deployed from `main` at `f458c3e16516d1bec2f69267642e177001d37fda` on 2026-12-19. Verify the live source, release metadata and both asset manifest hashes against the latest operator receipt before each update. Record the new verified identity in operator custody after release.
 - **Target Account / Subdomain:** `u556956644` / `account.palsync.net` (parent `palsync.net`, Hostinger Shared/Cloud Hosting, lifetime SSL + HTTPS redirect active).
 - **Authoritative Release Gates:** Complete [Controlled Release Checklist](CONTROLLED_RELEASE_CHECKLIST.md) before any live change and before bringing the site out of maintenance.
 
