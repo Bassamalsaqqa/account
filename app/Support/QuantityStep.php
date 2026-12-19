@@ -24,7 +24,7 @@ final class QuantityStep
         return strlen(rtrim(explode('.', $decimal, 2)[1] ?? '', '0'));
     }
 
-    /** Only batched taps carry the 12-digit integer limit. */
+    /** The 12-digit integer limit applies to taps, including older single-step controls. */
     public static function normalize(mixed $value, ?Unit $unit): ?string
     {
         // Never turn a grouping separator or malformed decimal into a valid tap.

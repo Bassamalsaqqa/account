@@ -139,6 +139,12 @@ class QuantityBatchTest extends Phase5ETestCase
                         ->assertSet('lines.0.quantity', $visible)
                         ->assertHasErrors('lines.0.quantity');
                 }
+                // Older open forms can still call the single-step actions.
+                $form->set('lines.0.quantity', '1..00')->call('incrementQuantity', 0)
+                    ->assertSet('lines.0.quantity', '1..00')->assertHasErrors('lines.0.quantity');
+                $limit = $places === 0 ? '999999999999' : '999999999999.99';
+                $form->set('lines.0.quantity', $limit)->call('incrementQuantity', 0)
+                    ->assertSet('lines.0.quantity', $limit)->assertHasErrors('lines.0.quantity');
                 $form->set('lines.0.quantity', '1.000000')
                     ->call('batchStepQuantity', 0, '1', $identity, ['up'])
                     ->assertSet('lines.0.quantity', $places === 0 ? '2' : '1.01')

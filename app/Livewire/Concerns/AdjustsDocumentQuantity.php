@@ -107,38 +107,19 @@ trait AdjustsDocumentQuantity
             return;
         }
 
-        $allowsFraction = $unit ? (bool) $unit->allows_fraction : false;
-        $maxDecimals = $allowsFraction ? min(max(0, (int) $unit->decimal_places), 6) : 0;
-
-        if (! is_string($line['quantity'] ?? null)) {
-            $this->addError("lines.{$index}.quantity", __('commands.exact_string_required'));
-
-            return;
-        }
-        $rawCurrent = trim($line['quantity']);
-        if (str_contains($rawCurrent, '.')) {
-            $rawCurrent = rtrim(rtrim($rawCurrent, '0'), '.');
-        }
-
-        $pattern = $maxDecimals > 0
-            ? '/^\d{1,12}(?:\.\d{1,'.$maxDecimals.'})?$/D'
-            : '/^\d{1,12}$/D';
-
-        if (preg_match($pattern, $rawCurrent) !== 1) {
+        $maxDecimals = QuantityStep::scale($unit);
+        $rawCurrent = QuantityStep::normalize($line['quantity'] ?? null, $unit);
+        if ($rawCurrent === null) {
             $this->addError("lines.{$index}.quantity", __('commands.exact_string_required'));
 
             return;
         }
 
-        // Determine exact step: finest configured quantum if fractional, else 1
-        if ($allowsFraction && $maxDecimals > 0) {
-            $stepValue = '0.'.str_repeat('0', $maxDecimals - 1).'1';
-        } else {
-            $stepValue = '1';
-        }
-
-        // If step parameter explicitly supplied, enforce precision and quantum
+        $stepValue = QuantityStep::forUnit($unit);
         if ($step !== null) {
+            $pattern = $maxDecimals > 0
+                ? '/^\d{1,12}(?:\.\d{1,'.$maxDecimals.'})?$/D'
+                : '/^\d{1,12}$/D';
             $step = trim($step);
             if (preg_match($pattern, $step) !== 1 || ! BigDecimal::of($step)->isPositive()) {
                 $this->addError("lines.{$index}.quantity", __('commands.exact_string_required'));
@@ -157,6 +138,12 @@ trait AdjustsDocumentQuantity
 
             if ($newDecimal->compareTo(0) <= 0) {
                 $this->addError("lines.{$index}.quantity", __('mobile.quantity_must_be_positive'));
+
+                return;
+            }
+
+            if (QuantityStep::normalize((string) $newDecimal, $unit) === null) {
+                $this->addError("lines.{$index}.quantity", __('commands.exact_string_required'));
 
                 return;
             }
