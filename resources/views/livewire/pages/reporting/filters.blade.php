@@ -65,7 +65,7 @@
                 <div class="grid gap-1.5 min-w-0" wire:key="report-option-{{ $field }}">
                     <label for="report-{{ $field }}" class="text-sm font-semibold text-text-secondary">{{ __('reports.'.$field) }}</label>
                     <x-select-input id="report-{{ $field }}" wire:model="filters.{{ $field }}" class="w-full min-w-0">
-                        @if ($field !== 'grouping' || ($definition['group'] !== 'expenses' && $definition['key'] !== 'sales.gross-profit'))
+                        @if (! ($definition['group'] === 'expenses' && in_array($field, ['grouping', 'status'], true)) && ! ($definition['key'] === 'sales.gross-profit' && $field === 'grouping'))
                             <option value="">{{ match (true) {
                                 $field === 'sort' => __('reports.default_sort'),
                                 $field === 'grouping' && in_array($definition['key'], ['sales.summary', 'sales.by-period', 'purchases.summary', 'purchases.by-period'], true) => __('reports.scope_ungrouped'),

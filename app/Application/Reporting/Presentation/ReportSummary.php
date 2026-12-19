@@ -49,7 +49,7 @@ final class ReportSummary
             'expenses.summary' => self::expenses($report),
             'expenses.detail' => ($report->filters['status'] ?? null) === 'landed_cost'
                 ? ['landed_cost_clearing_base', 'records_count']
-                : ['total_operating_base', 'landed_cost_clearing_base', 'records_count'],
+                : ['total_operating_base', 'records_count'],
             'payroll.summary' => ['outstanding_unpaid_salary_base', 'unpaid_salary_by_currency', 'recognized_earned_salary_base', 'salary_payments_base', 'outstanding_advances_base'],
             'payroll.advances' => ['total_outstanding_base', 'outstanding_by_currency', 'active_advance_count'],
             'payroll.payments' => ['total_base_payments', 'currency_totals', 'records_count'],

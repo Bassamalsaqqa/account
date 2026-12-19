@@ -537,6 +537,39 @@ final class ReportRegistryContractTest extends TradeTestCase
         }
     }
 
+    public function test_expense_detail_defaults_to_operating_on_screen_in_queries_and_exports(): void
+    {
+        $this->seedComprehensiveHistory();
+        $key = 'expenses.detail';
+        $registry = app(ReportRegistry::class);
+        $operating = $registry->execute($this->company, $key, ['status' => 'operating']);
+        $landed = $registry->execute($this->company, $key, ['status' => 'landed_cost']);
+        $this->assertNotEmpty($operating->rows);
+        $this->assertNotEmpty($landed->rows);
+        foreach ([[], ['status' => '']] as $filters) {
+            $default = $registry->execute($this->company, $key, $filters);
+            $this->assertSame($operating->rows, $default->rows);
+            $this->assertSame($operating->totals, $default->totals);
+            $this->assertArrayNotHasKey('landed_cost_clearing_base', $default->totals);
+            $csv = $this->get(route('reports.export', ['reportKey' => $key, 'filters' => $filters]))->assertOk()->streamedContent();
+            $this->assertStringContainsString($operating->rows[0]['expense_number'], $csv);
+            $this->assertStringNotContainsString($landed->rows[0]['expense_number'], $csv);
+        }
+        foreach (['expenses.summary', 'expenses.by-currency'] as $summary) {
+            $result = $registry->execute($this->company, $summary, []);
+            $this->assertSame('operating', $result->filters['status']);
+            $this->assertArrayNotHasKey('landed_cost_clearing_base', $result->totals);
+            $this->assertSame($operating->totals['total_operating_base'], $result->totals['ordinary_operating_expense_base']);
+        }
+        $view = Livewire::test(ReportView::class, ['reportKey' => $key])
+            ->assertSet('filters.status', 'operating')->assertSee($operating->rows[0]['expense_number'])
+            ->assertDontSee($landed->rows[0]['expense_number']);
+        $this->assertSame(__('reports.options.operating'), $view->viewData('scope')[__('reports.status')]);
+        $view->set('filters.status', 'landed_cost')->call('applyFilters')->assertHasNoErrors()
+            ->assertSee($landed->rows[0]['expense_number'])->assertDontSee($operating->rows[0]['expense_number'])
+            ->call('resetFilters')->assertSet('filters.status', 'operating')->assertDontSee($landed->rows[0]['expense_number']);
+    }
+
     public function test_report_download_names_and_answers_describe_the_applied_selection(): void
     {
         $this->seedComprehensiveHistory();

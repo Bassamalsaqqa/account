@@ -200,7 +200,12 @@ class PositionFinancialReportTest extends PositionTestCase
         app(ReverseExpenseAction::class)->execute($e, $this->owner, 'reason', '2026-10-20');
         $r = $this->assertZeroEconomicWrites(fn () => app(ExpenseReportQuery::class)->execute($this->company, $this->filters(), $this->owner));
         $this->assertSame('30.000000', $r->totals['ordinary_operating_expense_base']);
-        $this->assertSame('10.000000', $r->totals['landed_cost_clearing_base']);
+        $this->assertSame('operating', $r->filters['status']);
+        $this->assertArrayNotHasKey('landed_cost_clearing_base', $r->totals);
+        $landed = $this->assertZeroEconomicWrites(fn () => app(ExpenseReportQuery::class)
+            ->execute($this->company, $this->filters(['status' => 'landed_cost']), $this->owner));
+        $this->assertSame('10.000000', $landed->totals['landed_cost_clearing_base']);
+        $this->assertArrayNotHasKey('ordinary_operating_expense_base', $landed->totals);
         $this->assertSame($name, $r->rows[0]['category_name']);
         $after = app(ExpenseReportQuery::class)->execute($this->company, $this->filters(['to' => '2026-10-20']), $this->owner);
         $this->assertSame('0.000000', $after->totals['ordinary_operating_expense_base']);

@@ -152,6 +152,9 @@ final class ReportView extends Component
                 $this->filters[$field] = '';
             }
         }
+        if ($definition['group'] === 'expenses' && ($this->filters['status'] ?? '') === '') {
+            $this->filters['status'] = 'operating';
+        }
         if (isset($definition['options']['grouping']) && ($this->filters['grouping'] ?? '') === '') {
             if ($definition['group'] === 'expenses') {
                 $this->filters['grouping'] = 'category';

@@ -27,21 +27,21 @@ final class ExpenseDetailReportQuery
         $company = $this->guard->company($company, $actor);
         $permissions = ['reports.expenses.view', 'money.expense.view'];
         $authority = $this->guard->readPermissions($company, $actor, $permissions);
-        $f = Read::filters($company, $filters, ['vendor_id', 'category_id', 'money_account_id', 'currency_code', 'status', 'grouping'], ['status' => ['operating', 'landed_cost'], 'grouping' => ['category', 'currency', 'trend', 'period', 'type', 'fuel', 'delivery', 'transport']]);
-
+        $f = ExpenseReportHelper::filters($company, $filters);
         if ($f->grouping !== null) {
             throw new InvalidReportFilterException('Grouping is not supported by expense detail.');
         }
         $canCost = in_array('purchasing.cost.view', $authority, true);
-        if ($f->status === 'landed_cost' && ! $canCost) {
-            throw new AuthorizationException('Landed costs require purchasing cost access.');
+        $isLanded = $f->status === 'landed_cost';
+        if ($isLanded) {
+            if (! $canCost) {
+                throw new AuthorizationException('Landed costs require purchasing cost access.');
+            }
+            $permissions[] = 'purchasing.cost.view';
         }
         ExpenseReportHelper::validateFilters($company, $f);
         $sources = DB::table('expenses as s')->where('s.company_id', $company->id)
             ->whereIn('s.id', app(Phase7FinancialRead::class)->visibleExpenseIds((int) $company->id));
-        if (! $canCost) {
-            $sources->where('s.classification', 'operating');
-        }
         foreach (['vendor_id' => $f->vendorId, 'category_id' => $f->categoryId, 'money_account_id' => $f->moneyAccountId,
             'currency_code' => $f->currencyCode, 'classification' => $f->status] as $field => $value) {
             if ($value !== null) {
@@ -59,23 +59,11 @@ final class ExpenseDetailReportQuery
             'payment_method', 'exchange_rate')->selectRaw('CASE WHEN is_reversal=1 THEN -amount ELSE amount END AS amount')
             ->selectRaw('CASE WHEN is_reversal=1 THEN -base_amount ELSE base_amount END AS base_amount');
         $q = DB::query()->fromSub($events, 'signed_expenses');
-        $aggregate = (clone $q)->selectRaw('COUNT(*) AS records_count');
-        if ($f->status !== 'landed_cost') {
-            $aggregate->selectRaw("COALESCE(SUM(CASE WHEN classification = 'operating' THEN base_amount END), 0) AS operating");
-        }
-        if ($canCost && $f->status !== 'operating') {
-            $permissions[] = 'purchasing.cost.view';
-            $aggregate->selectRaw("COALESCE(SUM(CASE WHEN classification = 'landed_cost' THEN base_amount END), 0) AS landed");
-        }
-        $summary = $aggregate->get()->sole();
-        $totals = [];
-        if (isset($summary->operating)) {
-            $totals['total_operating_base'] = Read::decimal((string) $summary->operating);
-        }
-        if (isset($summary->landed)) {
-            $totals['landed_cost_clearing_base'] = Read::decimal((string) $summary->landed);
-        }
-        $totals['records_count'] = (int) $summary->records_count;
+        $summary = (clone $q)->selectRaw('COUNT(*) AS records_count, COALESCE(SUM(base_amount), 0) AS total_base')->get()->sole();
+        $totals = [
+            ($isLanded ? 'landed_cost_clearing_base' : 'total_operating_base') => Read::decimal((string) $summary->total_base),
+            'records_count' => (int) $summary->records_count,
+        ];
 
         $result = Read::result('expenses.detail', $company, $f, $q->orderBy('date')->orderBy('id')->orderBy('is_reversal'), $totals,
             static fn (object $r): array => ['expense_id' => (int) $r->id, 'public_id' => (string) $r->public_id,
