@@ -28,7 +28,7 @@ php artisan app:create-user --name="Admin User" --email="admin@example.com" --lo
 php artisan app:bootstrap-company --email="admin@example.com" --name-ar="شركة التجارة النموذجية" --name-en="Sample Trading Co" --base-currency=ILS --timezone=Asia/Hebron
 ```
 
-- **Default-OFF templates vs live:** `.env.example` and `.env.production.example` keep optional flags OFF (`false`) by default; the deployed live environment runs with Mobile V1 and AI enabled while Mobile V2, offline sales, and subscription enforcement remain OFF.
+- Both environment templates default mobile access to OFF. Preserve the approved effective settings, including AI. At the 18 December 2026 release, Mobile V1, merchant access, the V2 API and online sales and recovery were ON for authorized users. Offline sales and subscription enforcement remained OFF.
 - **Local dev server:** `php artisan serve --port=8000` (optional `npm run dev` or `composer dev`). Unstamped dev builds display `Build unverified` alongside `VERSION` (`ReleaseIdentity`).
 - **Platform operator (new isolated local dev ONLY):** `php artisan platform:operator admin@example.com` grants `PlatformAccess::CORE_PERMISSIONS` without diagnostic bug-report triage; add `--permission=support.bug_reports.view` and/or `--permission=support.bug_reports.manage` explicitly when diagnostic access is authorized. Export sanitized briefs via `php artisan bugs:brief` (omits untrusted user-entered free text). Never run `platform:operator` on staging/production without Owner authorization.
 - **Never run `composer setup` on existing data** (uses `npm install` and runs `migrate --force` against `.env`).
