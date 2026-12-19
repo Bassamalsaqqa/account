@@ -12,6 +12,8 @@ use App\Actions\Purchasing\CreatePurchaseReturnDraftAction;
 use App\Actions\Purchasing\PostPurchaseAction;
 use App\Actions\Purchasing\PostPurchaseReturnAction;
 use App\Actions\Purchasing\UpdatePurchaseDraftAction;
+use App\Application\Commands\ImmediatePurchaseCommands;
+use App\Livewire\Pages\Purchasing\PurchaseForm;
 use App\Models\Expense;
 use App\Models\LandedCostAllocation;
 use App\Models\LedgerAccount;
@@ -26,6 +28,7 @@ use App\Services\Purchasing\VendorCatalogService;
 use Brick\Math\BigDecimal;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
+use Livewire\Livewire;
 
 class LandedCostTest extends Phase7TestCase
 {
@@ -101,6 +104,38 @@ class LandedCostTest extends Phase7TestCase
             'document_locale' => 'ar',
             'lines' => $lines,
         ]);
+    }
+
+    public function test_new_freight_between_save_and_preview_requires_review_before_capitalization(): void
+    {
+        $expense = $this->postLandedExpense('20');
+        $form = Livewire::test(PurchaseForm::class)->set('vendor_id', $this->vendor->id)
+            ->set('purchase_date', '2026-10-03')->call('selectProduct', 0, $this->stockProduct1->id)
+            ->set('lines.0.quantity', '2')->set('lines.0.unit_cost', '15');
+        $assigned = false;
+        app()->beforeResolving(ImmediatePurchaseCommands::class, function () use ($expense, &$assigned): void {
+            if ($assigned) {
+                return;
+            }
+            $assigned = true;
+            app(AllocateLandedCostAction::class)->execute(Purchase::sole(), $expense, LandedCostAllocation::METHOD_VALUE, $this->owner);
+        });
+        $form->call('save', true);
+        $this->assertTrue($assigned);
+        $this->assertSame('20.000000', LandedCostAllocation::sole()->allocated_base);
+        $form->assertSet('showPreview', false)->assertSet('confirmationToken', null)
+            ->assertSet('previewError', __('workflow.saved_draft_changed'))->call('confirmPost');
+        $this->assertSame('draft', Purchase::sole()->status);
+        $this->assertSame(LandedCostAllocation::STATUS_DRAFT, LandedCostAllocation::sole()->status);
+        $this->assertDatabaseCount('posting_batches', 1);
+        $this->assertDatabaseCount('stock_movements', 0);
+
+        // Opening the current revision permits the same allocation to follow a deliberate edit.
+        Livewire::test(PurchaseForm::class, ['publicId' => Purchase::sole()->public_id])
+            ->set('notes', 'Freight reviewed')->call('saveAndConfirm')->assertHasNoErrors()->assertRedirect();
+        $this->assertTrue(Purchase::sole()->isPosted());
+        $this->assertSame('20.000000', LandedCostAllocation::sole()->allocated_base);
+        $this->assertDatabaseCount('stock_movements', 1);
     }
 
     public function test_allocate_landed_cost_by_value(): void

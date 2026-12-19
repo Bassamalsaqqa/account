@@ -289,7 +289,7 @@ class PurchaseForm extends Component
         // These are separate explicit entry intents; neither may silently replace the other's lines.
         abort_if($publicId === null && $receiveProduct !== null && request()->query('assistant') !== null, 422);
         if ($publicId !== null) {
-            $purchase = Purchase::with('lines.lots')->where('company_id', $company->id)->where('public_id', $publicId)->firstOrFail();
+            $purchase = Purchase::with(['lines.lots', 'landedCostAllocations'])->where('company_id', $company->id)->where('public_id', $publicId)->firstOrFail();
             $builder = app(PurchaseDraftBuilder::class);
             $this->draftRevision = $builder->revision($purchase);
             $editableData = $builder->editableData($purchase);
@@ -1414,7 +1414,15 @@ class PurchaseForm extends Component
         if ($this->aiFormToken !== null) {
             // Accepted proposals cannot be synchronized as unsubmitted edits on dehydration.
             // Retain their session state if the outer confirmation rolls back.
-            DB::afterCommit(fn () => $this->discardAiInput());
+            DB::afterCommit(function (): void {
+                try {
+                    $this->discardAiInput();
+                } catch (\Throwable) {
+                    // The committed source is already marked accepted. A busy cache
+                    // must not turn a successful post into a failed response.
+                    $this->clearAiInput();
+                }
+            });
         }
         if (! $andPost) {
             $this->draftSubmitted = true;

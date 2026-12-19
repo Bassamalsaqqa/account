@@ -74,7 +74,7 @@ final class CreatePurchaseDraftAction
             app(PurchaseDraftWriter::class)->replaceLines($purchase, $draft);
             app(AuditService::class)->log($company->id, 'purchase.draft.created', 'Purchase draft created', $actor->id, $purchase, null, $purchase->only(['vendor_id', 'warehouse_id', 'currency_code']));
 
-            return $purchase->load('lines.lots');
+            return $purchase->load('lines.lots', 'landedCostAllocations');
         });
     }
 }

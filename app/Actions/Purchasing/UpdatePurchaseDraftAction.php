@@ -92,7 +92,7 @@ final class UpdatePurchaseDraftAction
 
             app(AuditService::class)->log($company->id, 'purchase.draft.updated', 'Purchase draft updated', $actor->id, $locked, $before, $locked->only(array_keys($before)));
 
-            return $locked->fresh(['lines.lots']);
+            return $locked->fresh(['lines.lots', 'landedCostAllocations']);
         });
     }
 }

@@ -18,6 +18,7 @@ use App\Models\Vendor;
 use App\Services\Purchasing\VendorCatalogService;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
@@ -405,6 +406,25 @@ class PurchaseFormCorrectionsTest extends TestCase
             ->assertSet('lines.0.unit_cost', '24')
             ->assertSet('aiUnresolvedFields', ['vendor_invoice_number'])
             ->assertSet('showMoreDetails', false);
+    }
+
+    public function test_contention_during_accepted_assistant_cleanup_does_not_fail_the_posted_response(): void
+    {
+        $form = $this->preparedLivePurchase()->set('vendor_invoice_number', 'INV-AI-BUSY');
+        $lock = Cache::lock('ai-form-state:'.hash('sha256', $form->get('aiFormToken')).':lock', 30);
+        $this->assertTrue($lock->get());
+        try {
+            $form->call('saveAndConfirm')->assertHasNoErrors()->assertRedirect()
+                ->assertSet('aiFormToken', null)->assertSet('aiFormKey', null);
+        } finally {
+            $lock->release();
+        }
+        $this->assertTrue(Purchase::sole()->isPosted());
+        $this->assertSame('accepted', AssistantRequest::where('purpose', 'intent')->sole()->status);
+        $this->assertDatabaseCount('ai_purchase_draft_receipts', 1);
+        $this->assertDatabaseCount('purchase_confirmation_receipts', 1);
+        $this->assertDatabaseCount('posting_batches', 1);
+        Http::assertNothingSent();
     }
 
     public function test_direct_confirmation_closes_accepted_assistant_state_before_the_livewire_response(): void
