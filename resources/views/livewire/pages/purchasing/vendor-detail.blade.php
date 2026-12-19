@@ -97,18 +97,18 @@
                                 @endif
                             </div>
                         </div>
-                        <div class="grid grid-cols-3 gap-2 pt-2 text-xs">
-                            <div>
-                                <span class="text-text-muted block text-xs uppercase">{{ __('purchasing.purchases') }}</span>
-                                <span class="font-mono font-bold" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($b['purchased'], $curr) }}</span>
+                        <div class="grid grid-cols-1 gap-2 pt-2 text-sm [overflow-wrap:anywhere] sm:grid-cols-3 lg:grid-cols-1">
+                            <div class="flex flex-wrap items-baseline justify-between gap-x-2">
+                                <span class="text-text-secondary text-sm">{{ __('purchasing.purchases') }}</span>
+                                <span class="font-semibold tabular-nums" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($b['purchased'], $curr) }}</span>
                             </div>
-                            <div>
-                                <span class="text-text-muted block text-xs uppercase">{{ __('purchasing.purchase_returns') }}</span>
-                                <span class="font-mono font-bold" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($b['returned'], $curr) }}</span>
+                            <div class="flex flex-wrap items-baseline justify-between gap-x-2">
+                                <span class="text-text-secondary text-sm">{{ __('purchasing.purchase_returns') }}</span>
+                                <span class="font-semibold tabular-nums" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($b['returned'], $curr) }}</span>
                             </div>
-                            <div>
-                                <span class="text-text-muted block text-xs uppercase">{{ __('purchasing.vendor_payments') }}</span>
-                                <span class="font-mono font-bold" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($b['paid'], $curr) }}</span>
+                            <div class="flex flex-wrap items-baseline justify-between gap-x-2">
+                                <span class="text-text-secondary text-sm">{{ __('purchasing.vendor_payments') }}</span>
+                                <span class="font-semibold tabular-nums" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($b['paid'], $curr) }}</span>
                             </div>
                         </div>
                     </div>

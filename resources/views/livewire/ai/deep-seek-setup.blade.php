@@ -37,7 +37,7 @@
             <p class="mt-4 rounded-control bg-info-bg p-3 text-sm leading-relaxed text-info">{{ __('ai_product.existing_settings') }}</p>
         @endif
         <details class="mt-5" @if ($connectionStatus === 'not_configured' || $needsTransition || $companyDisabled) open @endif>
-        <summary class="cursor-pointer text-sm font-semibold">{{ __('ai_product.'.($connectionStatus === 'not_configured' ? 'connect_key' : 'manage_key')) }}</summary>
+        <summary class="cursor-pointer py-2 text-sm font-semibold">{{ __('ai_product.'.($connectionStatus === 'not_configured' ? 'connect_key' : 'manage_key')) }}</summary>
         <form x-data="{ key: '', password: '', busy: false }"
             @submit.prevent="if (!busy) { busy = true; const pending = $wire.testConnection(key, password); key = ''; password = ''; pending.finally(() => busy = false); }"
             class="mt-5 space-y-4" autocomplete="off">
@@ -56,10 +56,10 @@
             <div class="rounded-control bg-canvas p-3 text-xs leading-relaxed text-text-secondary">
                 <p>{{ __('ai_product.cost_summary', ['input' => $disclosure['pricing']['input_display'], 'output' => $disclosure['pricing']['output_display']]) }}</p>
                 <p class="mt-1">{{ __('ai_product.privacy_summary') }}</p>
-                <details class="mt-2"><summary class="cursor-pointer">{{ __('ai_product.privacy') }}</summary><p class="mt-1">{{ $disclosure['operator'] }} &middot; {{ $disclosure['retention'] }}</p></details>
+                <details class="mt-2"><summary class="cursor-pointer py-2">{{ __('ai_product.privacy') }}</summary><p class="mt-1">{{ $disclosure['operator'] }} &middot; {{ $disclosure['retention'] }}</p></details>
                 <div class="mt-2 flex flex-wrap gap-x-4 gap-y-2 text-xs">
-                    <a href="{{ $disclosure['privacy_url'] }}" target="_blank" rel="noopener noreferrer" class="text-primary underline">{{ __('assistant_v2.privacy_policy') }}</a>
-                    <a href="{{ $disclosure['pricing']['reference'] }}" target="_blank" rel="noopener noreferrer" class="text-primary underline">{{ __('ai_product.pricing_as_of', ['date' => $disclosure['pricing']['checked_at']]) }}</a>
+                    <a href="{{ $disclosure['privacy_url'] }}" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 lg:min-h-9 items-center text-primary underline underline-offset-4">{{ __('assistant_v2.privacy_policy') }}</a>
+                    <a href="{{ $disclosure['pricing']['reference'] }}" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 lg:min-h-9 items-center text-primary underline underline-offset-4">{{ __('ai_product.pricing_as_of', ['date' => $disclosure['pricing']['checked_at']]) }}</a>
                 </div>
             </div>
             <div class="flex flex-wrap items-center gap-3">

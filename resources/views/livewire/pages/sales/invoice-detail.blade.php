@@ -159,7 +159,7 @@
             {{ __('sales.invoice_details') }}
         </div>
         <div class="overflow-x-auto">
-            <table class="data-table data-table--responsive w-full text-start text-xs border-collapse">
+            <table class="data-table data-table--responsive merchant-table w-full text-start text-xs border-collapse">
                 <thead>
                     <tr class="border-b border-border bg-surface-soft text-text-muted font-bold text-xs uppercase">
                         <th class="py-2.5 px-4 text-start">#</th>
@@ -202,7 +202,7 @@
                             <td class="td-end py-2.5 px-4 tabular-nums font-bold text-end text-text-primary">
                                 <div class="inline-flex items-center gap-2">
                                     <bdi dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($line->line_total, $invoice->currency_code) }}</bdi>
-                                    <x-row-details-toggle />
+                                    <x-row-details-toggle labelled />
                                 </div>
                             </td>
                             @if ($canViewCost)
@@ -273,7 +273,7 @@
                 {{ __('sales.tab_payments') }}
             </div>
             <div class="overflow-x-auto">
-                <table class="data-table data-table--responsive w-full text-start text-xs border-collapse">
+                <table class="data-table data-table--responsive merchant-table w-full text-start text-xs border-collapse">
                     <thead>
                         <tr class="border-b border-border bg-surface-soft text-text-muted font-bold text-xs uppercase">
                             <th class="py-2.5 px-4 text-start">{{ __('sales.payment_number') }}</th>
@@ -298,7 +298,7 @@
                                 <td class="td-end py-2.5 px-4 font-bold">
                                     <div class="inline-flex items-center gap-2">
                                         <bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($alloc->payment_currency_amount, $alloc->payment->currency_code) }} {{ $alloc->payment->currency_code }}</bdi>
-                                        <x-row-details-toggle />
+                                        <x-row-details-toggle labelled />
                                     </div>
                                 </td>
                                 @if ($canViewFx)
@@ -326,7 +326,7 @@
                 {{ __('sales.tab_returns') }}
             </div>
             <div class="overflow-x-auto">
-                <table class="data-table data-table--responsive w-full text-start text-xs border-collapse">
+                <table class="data-table data-table--responsive merchant-table w-full text-start text-xs border-collapse">
                     <thead>
                         <tr class="border-b border-border bg-surface-soft text-text-muted font-bold text-xs uppercase">
                             <th class="py-2.5 px-4 text-start">{{ __('sales.return_number') }}</th>
@@ -356,7 +356,7 @@
                                 <td class="td-end py-2.5 px-4 font-bold">
                                     <div class="inline-flex items-center gap-2">
                                         <bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($ret->grand_total, $ret->currency_code) }} {{ $ret->currency_code }}</bdi>
-                                        <x-row-details-toggle />
+                                        <x-row-details-toggle labelled />
                                     </div>
                                 </td>
                                 <td class="td-secondary py-2.5 px-4" data-label="{{ __('sales.status') }}">

@@ -22,7 +22,7 @@
         <div class="flex items-center gap-3">
             <a href="{{ route('products.index') }}"
                aria-label="{{ __('inventory.products') }}"
-               class="min-h-11 lg:min-h-9.5 inline-flex items-center justify-center gap-2 px-3 active:bg-surface-soft focus-visible:ring-2 focus-visible:ring-primary rounded-control border border-border-control bg-surface text-text-secondary hover:text-text-primary hover:bg-surface-soft transition-colors">
+               class="min-h-11 min-w-11 shrink-0 lg:min-w-9.5 lg:min-h-9.5 inline-flex items-center justify-center gap-2 px-3 active:bg-surface-soft focus-visible:ring-2 focus-visible:ring-primary rounded-control border border-border-control bg-surface text-text-secondary hover:text-text-primary hover:bg-surface-soft transition-colors">
                 <x-icon name="arrow-right" class="w-4 h-4 rtl:rotate-0 ltr:rotate-180" />
             </a>
             <div>
@@ -354,7 +354,7 @@
                 <!-- Existing Alternate Units Table -->
                 @if ($productUnits->isNotEmpty())
                     <div class="overflow-x-auto">
-                        <table class="data-table data-table--responsive w-full text-xs text-right rtl:text-right ltr:text-left">
+                        <table class="data-table data-table--responsive merchant-table w-full text-sm text-start">
                             <thead class="bg-surface-soft border-b border-border text-text-secondary font-bold">
                                 <tr>
                                     <th class="p-2.5">{{ __('inventory.unit') }}</th>
@@ -366,34 +366,34 @@
                             </thead>
                             <tbody class="divide-y divide-border">
                                 @foreach ($productUnits as $pu)
-                                    <tr>
-                                        <td data-label="{{ __('inventory.unit') }}" class="p-2.5 font-bold text-text-primary">
-                                            <div class="flex items-center gap-1.5">
+                                    <tr data-expanded="true">
+                                        <td data-label="{{ __('inventory.unit') }}" class="td-primary p-2.5 font-bold text-text-primary">
+                                            <div class="flex flex-wrap items-center gap-1.5">
                                                 <span>{{ app()->getLocale() === 'en' ? ($pu->unit?->name_en ?: $pu->unit?->name_ar) : $pu->unit?->name_ar }}</span>
                                                 @if ($pu->is_base)
                                                     <span class="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-bold bg-primary/10 text-primary">{{ __('inventory.base_unit_badge') }}</span>
                                                 @endif
                                             </div>
                                         </td>
-                                        <td data-label="{{ __('inventory.conversion_factor_to_base') }}" class="p-2.5 font-mono tabular-nums">
+                                        <td data-label="{{ __('inventory.conversion_factor_to_base') }}" class="td-secondary p-2.5 font-mono tabular-nums">
                                             @if ($pu->is_base)
-                                                <bdi dir="ltr">1.000000</bdi> ({{ __('inventory.base_unit_badge') }})
+                                                <bdi dir="ltr">1</bdi> ({{ __('inventory.base_unit_badge') }})
                                             @else
                                                 <bdi dir="ltr">1 {{ app()->getLocale() === 'en' ? ($pu->unit?->name_en ?: $pu->unit?->name_ar) : $pu->unit?->name_ar }} = {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayQuantity($pu->conversion_to_base) }} {{ app()->getLocale() === 'en' ? ($product->baseUnit?->name_en ?: $product->baseUnit?->name_ar) : $product->baseUnit?->name_ar }}</bdi>
                                             @endif
                                         </td>
-                                        <td data-label="{{ __('inventory.default_sale_unit') }}" class="p-2.5 lg:text-center">
+                                        <td data-label="{{ __('inventory.default_sale_unit') }}" class="td-secondary p-2.5 lg:text-center">
                                             @if ($pu->is_default_sale)
-                                                <span class="text-success font-bold">&#10003;</span>
+                                                <span class="text-success font-bold">{{ __('inventory.yes') }}</span>
                                             @else
-                                                <span class="text-text-muted">&times;</span>
+                                                <span class="text-text-muted">{{ __('inventory.no') }}</span>
                                             @endif
                                         </td>
-                                        <td data-label="{{ __('inventory.default_purchase_unit') }}" class="p-2.5 lg:text-center">
+                                        <td data-label="{{ __('inventory.default_purchase_unit') }}" class="td-secondary p-2.5 lg:text-center">
                                             @if ($pu->is_default_purchase)
-                                                <span class="text-success font-bold">&#10003;</span>
+                                                <span class="text-success font-bold">{{ __('inventory.yes') }}</span>
                                             @else
-                                                <span class="text-text-muted">&times;</span>
+                                                <span class="text-text-muted">{{ __('inventory.no') }}</span>
                                             @endif
                                         </td>
                                         <td data-label="{{ __('inventory.actions') }}" class="table-actions table-actions--inline p-2.5 lg:text-center">
@@ -462,7 +462,7 @@
                 <!-- Existing Barcodes Table -->
                 @if ($productBarcodes->isNotEmpty())
                     <div class="overflow-x-auto">
-                        <table class="data-table data-table--responsive w-full text-xs text-right rtl:text-right ltr:text-left">
+                        <table class="data-table data-table--responsive merchant-table w-full text-sm text-start">
                             <thead class="bg-surface-soft border-b border-border text-text-secondary font-bold">
                                 <tr>
                                     <th class="p-2.5">{{ __('inventory.barcode') }}</th>
@@ -473,12 +473,14 @@
                             </thead>
                             <tbody class="divide-y divide-border">
                                 @foreach ($productBarcodes as $pb)
-                                    <tr>
-                                        <td data-label="{{ __('inventory.barcode') }}" class="p-2.5 font-mono font-bold text-text-primary" dir="ltr">{{ $pb->barcode }}</td>
-                                        <td data-label="{{ __('inventory.unit') }}" class="p-2.5 text-text-secondary">{{ app()->getLocale() === 'en' ? ($pb->unit?->name_en ?: $pb->unit?->name_ar ?? $product->baseUnit?->name_en ?: $product->baseUnit?->name_ar) : ($pb->unit?->name_ar ?? $product->baseUnit?->name_ar) }}</td>
-                                        <td data-label="{{ __('inventory.primary') }}" class="p-2.5 lg:text-center">
+                                    <tr data-expanded="true">
+                                        <td data-label="{{ __('inventory.barcode') }}" class="td-primary p-2.5 font-mono font-bold text-text-primary" dir="ltr">{{ $pb->barcode }}</td>
+                                        <td data-label="{{ __('inventory.unit') }}" class="td-secondary p-2.5 text-text-secondary">{{ app()->getLocale() === 'en' ? ($pb->unit?->name_en ?: $pb->unit?->name_ar ?? $product->baseUnit?->name_en ?: $product->baseUnit?->name_ar) : ($pb->unit?->name_ar ?? $product->baseUnit?->name_ar) }}</td>
+                                        <td data-label="{{ __('inventory.primary') }}" class="td-secondary p-2.5 lg:text-center">
                                             @if ($pb->is_primary)
-                                                <x-badge variant="success">{{ __('inventory.primary') }}</x-badge>
+                                                <x-badge variant="success">{{ __('inventory.yes') }}</x-badge>
+                                            @else
+                                                <span class="text-text-secondary">{{ __('inventory.no') }}</span>
                                             @endif
                                         </td>
                                         <td data-label="{{ __('inventory.actions') }}" class="table-actions table-actions--inline p-2.5 lg:text-center">

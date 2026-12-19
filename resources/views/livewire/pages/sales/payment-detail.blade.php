@@ -137,7 +137,7 @@
             {{ __('sales.invoice_allocations') }}
         </div>
         <div class="overflow-x-auto">
-            <table class="data-table data-table--responsive w-full text-start text-sm border-collapse">
+            <table class="data-table data-table--responsive merchant-table w-full text-start text-sm border-collapse">
                 <thead>
                     <tr class="border-b border-border bg-surface-soft text-text-muted font-bold text-sm uppercase">
                         <th class="py-2.5 px-4 text-start">{{ __('sales.invoice_number') }}</th>
@@ -176,7 +176,7 @@
                                         <span class="hidden lg:block text-sm text-text-muted" dir="ltr">{{ __('money.payment_consumed') }}: {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($alloc->payment_currency_amount, $payment->currency_code) }} {{ $payment->currency_code }}</span>
                                         <span x-show="expanded" x-cloak class="lg:hidden text-sm text-text-muted" dir="ltr">{{ __('money.payment_consumed') }}: {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($alloc->payment_currency_amount, $payment->currency_code) }} {{ $payment->currency_code }}</span>
                                     </div>
-                                    <x-row-details-toggle />
+                                    <x-row-details-toggle labelled />
                                 </div>
                             </td>
                             @if($canViewFx)<td class="td-secondary py-2.5 px-4 font-mono" data-label="{{ __('sales.realized_fx') }}" dir="ltr">

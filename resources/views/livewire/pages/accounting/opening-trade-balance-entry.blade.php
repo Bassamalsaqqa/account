@@ -1,6 +1,6 @@
 <div class="max-w-2xl mx-auto px-4 py-4 sm:px-6 space-y-4">
     {{-- Header --}}
-    <div class="flex items-center justify-between border-b border-border pb-3">
+    <div class="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-3">
         <div>
             <h1 class="text-xl font-bold tracking-tight text-text-primary">
                 {{ __('accounting.opening_trade_balances_title') }}
@@ -11,7 +11,7 @@
         </div>
 
         {{-- Side Selector Pill --}}
-        <div class="inline-flex rounded-control p-1 bg-surface-soft border border-border"
+        <div class="inline-flex flex-wrap max-w-full rounded-control p-1 bg-surface-soft border border-border"
              role="tablist"
              aria-label="{{ __('accounting.opening_trade_balances_title') }}"
              @keydown="window.handleTablistKeydown?.($event, $el)">

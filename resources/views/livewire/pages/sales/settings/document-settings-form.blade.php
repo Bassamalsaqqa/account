@@ -241,11 +241,11 @@
                     {{-- Toolbar: Zoom Controls & Download --}}
                     <div class="flex items-center gap-2 flex-wrap">
                         <div class="inline-flex items-center rounded-control border border-border bg-surface-soft p-0.5 text-xs font-bold text-text-secondary">
-                            <button type="button" @click="zoomOut()" title="{{ __('documents.zoom_out') }}" aria-label="{{ __('documents.zoom_out') }}" class="px-2.5 py-1 hover:text-text-primary hover:bg-surface rounded-xs transition cursor-pointer">&minus;</button>
-                            <button type="button" @click="setZoom('fit')" title="{{ __('documents.fit_page') }}" aria-label="{{ __('documents.fit_page') }}" class="px-2.5 py-1 text-sm hover:text-text-primary hover:bg-surface rounded-xs transition cursor-pointer" :class="zoom === 'fit' ? 'bg-surface text-primary shadow-2xs font-extrabold' : ''">
+                            <button type="button" @click="zoomOut()" title="{{ __('documents.zoom_out') }}" aria-label="{{ __('documents.zoom_out') }}" class="min-w-11 lg:min-w-9 px-2.5 py-1 text-base hover:text-text-primary hover:bg-surface rounded-xs transition cursor-pointer">&minus;</button>
+                            <button type="button" @click="setZoom('fit')" title="{{ __('documents.fit_page') }}" aria-label="{{ __('documents.fit_page') }}" class="min-w-11 lg:min-w-9 px-2.5 py-1 text-sm hover:text-text-primary hover:bg-surface rounded-xs transition cursor-pointer" :class="zoom === 'fit' ? 'bg-surface text-primary shadow-2xs font-extrabold' : ''">
                                 <span x-text="Math.round(scale * 100) + '%'"></span>
                             </button>
-                            <button type="button" @click="zoomIn()" title="{{ __('documents.zoom_in') }}" aria-label="{{ __('documents.zoom_in') }}" class="px-2.5 py-1 hover:text-text-primary hover:bg-surface rounded-xs transition cursor-pointer">&plus;</button>
+                            <button type="button" @click="zoomIn()" title="{{ __('documents.zoom_in') }}" aria-label="{{ __('documents.zoom_in') }}" class="min-w-11 lg:min-w-9 px-2.5 py-1 text-base hover:text-text-primary hover:bg-surface rounded-xs transition cursor-pointer">&plus;</button>
                         </div>
 
                         <button type="button"
