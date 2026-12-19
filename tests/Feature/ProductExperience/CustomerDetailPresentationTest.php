@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\Feature\ProductExperience;
 
 use App\Actions\Company\CreateCompanyAction;
+use App\Actions\Company\UpdateCompanyCurrenciesAction;
+use App\Actions\Sales\CreateSalesInvoiceDraftAction;
 use App\Livewire\Pages\Customers\CustomerDetail;
 use App\Livewire\Pages\Sales\CustomerStatementView;
 use App\Livewire\Pages\Sales\InvoiceDetail;
@@ -193,5 +195,21 @@ class CustomerDetailPresentationTest extends TestCase
         ]]]);
         Livewire::test(InvoiceDetail::class, ['publicId' => $invoice->public_id])
             ->assertSee('-2.50 USD')->assertSee('97.50 USD')->assertSee('341.25 ILS');
+    }
+
+    public function test_draft_invoice_never_relabels_an_old_base_total_after_a_currency_change(): void
+    {
+        $draft = app(CreateSalesInvoiceDraftAction::class)->execute($this->company, $this->owner, [
+            'customer_id' => $this->customer->id, 'currency_code' => 'USD', 'exchange_rate' => '3.50',
+            'issue_date' => '2026-10-02', 'due_date' => null,
+            'lines' => [['item_description' => 'Service', 'quantity' => '1', 'unit_price' => '100']],
+        ]);
+        $this->company = app(UpdateCompanyCurrenciesAction::class)->execute(
+            $this->company, 'JOD', ['ILS' => true, 'USD' => true, 'JOD' => true], $this->owner,
+        );
+        app(CompanyContext::class)->setCompany($this->company, $this->owner);
+        $this->assertSame('350.000000', $draft->refresh()->grand_total_base);
+        Livewire::test(InvoiceDetail::class, ['publicId' => $draft->public_id])
+            ->assertSee('100.00 USD')->assertDontSee('350.00 JOD')->assertDontSee(__('documents.base_currency'));
     }
 }

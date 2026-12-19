@@ -89,6 +89,7 @@ class SettingsNavigationTruthTest extends TestCase
                 '@focusin.outside="close(false)"',
                 'x-data="accountingUserMenu"',
                 '@focusin.outside="close(false)"',
+                'id="account-options" x-show="openUserMenu" :inert="!openUserMenu"',
             ], false);
             $document = new \DOMDocument;
             $document->loadHTML($response->getContent(), LIBXML_NOERROR | LIBXML_NOWARNING);

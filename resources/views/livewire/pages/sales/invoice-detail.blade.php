@@ -253,7 +253,8 @@
                     <span>{{ __('sales.grand_total') }}:</span>
                     <span class="tabular-nums text-primary" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($invoice->grand_total, $invoice->currency_code) }} {{ $invoice->currency_code }}</span>
                 </div>
-                @if ($invoice->currency_code !== $invoice->company->base_currency_code)
+                {{-- The company base currency is locked only once a posting exists. --}}
+                @if (! $invoice->isDraft() && $invoice->currency_code !== $invoice->company->base_currency_code)
                     <div class="flex flex-wrap justify-between gap-1 text-xs text-text-secondary">
                         <span>{{ __('documents.base_currency') }}:</span>
                         <bdi class="tabular-nums" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($invoice->grand_total_base, $invoice->company->base_currency_code) }} {{ $invoice->company->base_currency_code }}</bdi>
