@@ -1,9 +1,6 @@
-@props(['allocation', 'number', 'currency', 'unallocated', 'paymentCurrency', 'partyLabel' => null, 'partyName' => null])
+@props(['allocation', 'number', 'currency', 'unallocated', 'paymentCurrency'])
 
 <section aria-label="{{ __('refinement.payment_summary') }}" class="rounded-control bg-surface-soft p-4 space-y-3">
-    @if ($partyLabel !== null)
-        <p data-payment-party class="text-sm text-text-primary break-words"><span class="font-semibold">{{ $partyLabel }}:</span> {{ $partyName !== null && $partyName !== '' ? $partyName : '—' }}</p>
-    @endif
     @if ($allocation !== null)
 @php
     $due = \Brick\Math\BigDecimal::of((string) ($allocation['outstanding'] ?? '0'));

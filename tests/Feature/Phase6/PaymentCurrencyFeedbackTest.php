@@ -12,6 +12,8 @@ final class PaymentCurrencyFeedbackTest extends Phase6TestCase
 {
     public function test_only_a_cleared_amount_prompts_for_reentry_in_the_new_currency(): void
     {
+        $this->assertSame($this->usdCashAccount->sort_order, $this->usdBankAccount->sort_order);
+
         foreach (['en', 'ar'] as $locale) {
             app()->setLocale($locale);
             $this->withSession(['locale' => $locale]);
@@ -25,6 +27,9 @@ final class PaymentCurrencyFeedbackTest extends Phase6TestCase
                     ->set('money_account_id', $this->usdBankAccount->id)
                     ->assertSet('amount', '')
                     ->assertSet('currency_code', 'USD')
+                    ->assertSet('exchange_rate', '')
+                    ->assertSet('payment_method', 'bank_transfer')
+                    ->assertSeeHtml('value="bank_transfer" selected')
                     ->assertSeeHtml('wire:model.live.blur="exchange_rate"')
                     ->assertSee($notice)
                     ->assertSeeHtml('role="status"')
@@ -33,8 +38,14 @@ final class PaymentCurrencyFeedbackTest extends Phase6TestCase
                     ->assertSet('unallocatedAmount', '19.55')
                     ->assertSet('money_account_id', $this->usdBankAccount->id)
                     ->assertSeeHtml('-money_account_id-'.$this->usdBankAccount->id.'" selected')
+                    ->set('exchange_rate', '3.6451234567')
                     ->set('money_account_id', $this->usdCashAccount->id)
+                    ->assertSet('money_account_id', $this->usdCashAccount->id)
+                    ->assertSeeHtml('-money_account_id-'.$this->usdCashAccount->id.'" selected')
+                    ->assertSet('payment_method', 'cash')
+                    ->assertSeeHtml('value="cash" selected')
                     ->assertSet('amount', '19.55')
+                    ->assertSet('exchange_rate', '')
                     ->assertDontSee($notice);
             }
         }

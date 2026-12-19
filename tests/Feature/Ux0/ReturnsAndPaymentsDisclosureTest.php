@@ -273,7 +273,7 @@ final class ReturnsAndPaymentsDisclosureTest extends Phase5ETestCase
         $this->createAndPostPurchase(['lines' => [['product_id' => $this->product->id, 'quantity' => '10', 'unit_cost' => '10.00']]]);
         $invoice = $this->createPostedInvoice();
 
-        // Standalone create keeps party, account, method, date, locale, amount visible; collapses reference & notes.
+        // Standalone create leads with party, amount and account and collapses reference and notes.
         $standalone = Livewire::test(SalesPaymentForm::class);
         $wireId = $standalone->id();
         $html = $standalone->html(false);
@@ -287,6 +287,7 @@ final class ReturnsAndPaymentsDisclosureTest extends Phase5ETestCase
         $this->assertSame(1, $xpath->query("//select[@id='sales-payment-{$wireId}-document_locale' and not(ancestor::details)]")->length);
         $this->assertSame($locale, $standalone->get('document_locale'));
         $this->assertSame(1, $xpath->query("//input[@id='sales-payment-{$wireId}-amount' and not(ancestor::details)]")->length);
+        $this->assertPaymentEntryOrder($xpath, "sales-payment-{$wireId}", 'customer_id', 'ILS');
         $this->assertSame(0, $xpath->query("//input[@id='sales-payment-{$wireId}-exchange_rate']")->length);
         $this->assertSame(1, $xpath->query("//details[@id='sales-payment-{$wireId}-optional-details' and @data-entry-disclosure and @data-auto-open='0' and not(@open)]//input[@id='sales-payment-{$wireId}-reference_number']")->length);
         $this->assertSame(1, $xpath->query("//details[@id='sales-payment-{$wireId}-optional-details' and not(@open)]//textarea[@id='sales-payment-{$wireId}-notes']")->length);
@@ -296,6 +297,7 @@ final class ReturnsAndPaymentsDisclosureTest extends Phase5ETestCase
         $standalone->set('money_account_id', $this->usdCashAccount->id);
         $usdXpath = $this->xpath($standalone->html(false));
         $this->assertSame(1, $usdXpath->query("//input[@id='sales-payment-{$wireId}-exchange_rate' and not(ancestor::details)]")->length);
+        $this->assertPaymentEntryOrder($usdXpath, "sales-payment-{$wireId}", 'customer_id', 'USD');
 
         // Source-invoice modal context preserves locale, source summary, non-sticky footer, and collapsed optional disclosure.
         $modal = Livewire::test(SalesPaymentForm::class, ['invoice_id' => $invoice->id, 'isModal' => true]);
@@ -308,6 +310,9 @@ final class ReturnsAndPaymentsDisclosureTest extends Phase5ETestCase
         $this->assertStringContainsString($invoice->invoice_number, $modalHtml);
         $this->assertSame(1, $modalXpath->query('//section//p[@data-payment-party and not(ancestor::*[@hidden]) and not(ancestor::details)]')->length);
         $this->assertStringContainsString($this->customer->displayName(), $modalXpath->query('//p[@data-payment-party]')->item(0)->textContent);
+        $this->assertPaymentEntryOrder($modalXpath, "sales-payment-{$modalId}", null, 'ILS');
+        $this->assertSame(1, $modalXpath->query('//form//input[@inputmode="decimal"]')->length);
+        $this->assertStringContainsString(__('sales.cash'), $modalXpath->evaluate("string(//p[@id='sales-payment-{$modalId}-payment_method'])"));
         $this->assertAccessibleEntryControls($modalHtml);
 
         // Blank customer error marks combobox with data-has-error and accessible alert link.
@@ -339,6 +344,7 @@ final class ReturnsAndPaymentsDisclosureTest extends Phase5ETestCase
         $refErrHtml = $refErr->html(false);
         $refErrXpath = $this->xpath($refErrHtml);
         $this->assertSame(1, $refErrXpath->query("//details[@id='sales-payment-{$refErrId}-optional-details' and @data-auto-open='1' and @open]")->length);
+        $this->assertSame("sales-payment-{$refErrId}-amount", $refErrXpath->evaluate('string((//form//*[@aria-invalid="true"])[1]/@id)'));
         $this->assertErrorLinked($refErrHtml, "sales-payment-{$refErrId}-amount");
         $this->assertErrorLinked($refErrHtml, "sales-payment-{$refErrId}-exchange_rate");
         $this->assertErrorLinked($refErrHtml, "sales-payment-{$refErrId}-reference_number");
@@ -364,6 +370,7 @@ final class ReturnsAndPaymentsDisclosureTest extends Phase5ETestCase
         $this->assertSame(1, $xpath->query("//select[@id='purchasing-payment-{$wireId}-document_locale' and not(ancestor::details)]")->length);
         $this->assertSame($locale, $standalone->get('document_locale'));
         $this->assertSame(1, $xpath->query("//input[@id='purchasing-payment-{$wireId}-amount' and not(ancestor::details)]")->length);
+        $this->assertPaymentEntryOrder($xpath, "purchasing-payment-{$wireId}", 'vendor_id', 'ILS');
         $this->assertSame(0, $xpath->query("//input[@id='purchasing-payment-{$wireId}-exchange_rate']")->length);
         $this->assertSame(1, $xpath->query("//details[@id='purchasing-payment-{$wireId}-optional-details' and @data-entry-disclosure and @data-auto-open='0' and not(@open)]//input[@id='purchasing-payment-{$wireId}-reference_number']")->length);
         $this->assertSame(1, $xpath->query("//details[@id='purchasing-payment-{$wireId}-optional-details' and not(@open)]//textarea[@id='purchasing-payment-{$wireId}-notes']")->length);
@@ -373,6 +380,7 @@ final class ReturnsAndPaymentsDisclosureTest extends Phase5ETestCase
         $standalone->set('money_account_id', $this->usdCashAccount->id);
         $usdXpath = $this->xpath($standalone->html(false));
         $this->assertSame(1, $usdXpath->query("//input[@id='purchasing-payment-{$wireId}-exchange_rate' and not(ancestor::details)]")->length);
+        $this->assertPaymentEntryOrder($usdXpath, "purchasing-payment-{$wireId}", 'vendor_id', 'USD');
 
         // Source-purchase modal handoff preserves locale, summary, non-sticky footer, and collapsed disclosure.
         $modal = Livewire::test(VendorPaymentForm::class, ['purchase_id' => $purchase->id, 'isModal' => true]);
@@ -385,6 +393,9 @@ final class ReturnsAndPaymentsDisclosureTest extends Phase5ETestCase
         $this->assertStringContainsString($purchase->purchase_number, $modalHtml);
         $this->assertSame(1, $modalXpath->query('//section//p[@data-payment-party and not(ancestor::*[@hidden]) and not(ancestor::details)]')->length);
         $this->assertStringContainsString($this->vendor->displayName(), $modalXpath->query('//p[@data-payment-party]')->item(0)->textContent);
+        $this->assertPaymentEntryOrder($modalXpath, "purchasing-payment-{$modalId}", null, 'ILS');
+        $this->assertSame(1, $modalXpath->query('//form//input[@inputmode="decimal"]')->length);
+        $this->assertStringContainsString(__('purchasing.cash'), $modalXpath->evaluate("string(//p[@id='purchasing-payment-{$modalId}-payment_method'])"));
         $this->assertAccessibleEntryControls($modalHtml);
 
         // Blank vendor error marks combobox with data-has-error and accessible alert link.
@@ -416,6 +427,7 @@ final class ReturnsAndPaymentsDisclosureTest extends Phase5ETestCase
         $refErrHtml = $refErr->html(false);
         $refErrXpath = $this->xpath($refErrHtml);
         $this->assertSame(1, $refErrXpath->query("//details[@id='purchasing-payment-{$refErrId}-optional-details' and @data-auto-open='1' and @open]")->length);
+        $this->assertSame("purchasing-payment-{$refErrId}-amount", $refErrXpath->evaluate('string((//form//*[@aria-invalid="true"])[1]/@id)'));
         $this->assertErrorLinked($refErrHtml, "purchasing-payment-{$refErrId}-amount");
         $this->assertErrorLinked($refErrHtml, "purchasing-payment-{$refErrId}-exchange_rate");
         $this->assertErrorLinked($refErrHtml, "purchasing-payment-{$refErrId}-reference_number");
@@ -516,6 +528,31 @@ final class ReturnsAndPaymentsDisclosureTest extends Phase5ETestCase
             return view($view, $data)->with('errors', $bag)->render();
         } finally {
             view()->share('errors', $previousErrors ?? new ViewErrorBag);
+        }
+    }
+
+    private function assertPaymentEntryOrder(DOMXPath $xpath, string $prefix, ?string $partyField, string $currency): void
+    {
+        $fields = $xpath->query('//form//*[(@data-payment-party or ((self::input or self::select) and @id))'
+            .' and not(ancestor-or-self::*[@hidden] or ancestor::details or ancestor::template or @type="hidden")]');
+        $order = [];
+        foreach ($fields as $field) {
+            if ($field instanceof DOMElement) {
+                $order[] = $field->hasAttribute('data-payment-party') ? 'party' : $field->getAttribute('id');
+            }
+        }
+        $this->assertSame([
+            $partyField === null ? 'party' : "{$prefix}-{$partyField}",
+            "{$prefix}-amount",
+            "{$prefix}-money_account_id",
+        ], array_slice($order, 0, 3));
+        $this->assertSame($currency, $xpath->evaluate("string(//label[@for='{$prefix}-amount']/bdi[@dir='ltr'])"));
+        $this->assertContains("{$prefix}-payment_date", $order);
+        $this->assertContains("{$prefix}-document_locale", $order);
+        if ($partyField === null) {
+            $this->assertSame(1, $xpath->query("//p[@id='{$prefix}-payment_method' and not(ancestor::details or ancestor::*[@hidden])]")->length);
+        } else {
+            $this->assertContains("{$prefix}-payment_method", $order);
         }
     }
 
