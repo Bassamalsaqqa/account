@@ -141,36 +141,7 @@
         </div>
 
         @if($totals)
-            @php
-                $previewSize = in_array($result->reportType, ['customers.balances', 'vendors.balances'], true)
-                    ? count($totals) : 3;
-                $lead = in_array($result->reportType, ['sales.summary', 'purchases.summary', 'profit', 'inventory.low_stock', 'money.balances'], true);
-            @endphp
-            <section class="rounded-xl bg-surface border border-border px-4 sm:px-5" aria-labelledby="report-summary-heading">
-                <h2 id="report-summary-heading" class="sr-only">{{ __('reports.summary') }}</h2>
-                @foreach(array_filter([array_slice($totals, 0, $previewSize), array_slice($totals, $previewSize)]) as $metrics)
-                    @if(!$loop->first)
-                        <details class="border-t border-border" wire:key="report-more-{{ $loop->index }}">
-                            <summary class="min-h-11 py-3 text-sm font-bold text-primary cursor-pointer">{{ __('reports.more_figures') }}</summary>
-                    @endif
-                    <dl class="divide-y divide-border">
-                        @foreach($metrics as $total)
-                            @php
-                                $headline = $lead && $loop->first && $loop->parent->first;
-                            @endphp
-                            <div class="flex flex-wrap justify-between gap-1 items-baseline py-2.5">
-                                <dt class="text-sm font-semibold text-text-secondary">{{ $total['label'] }}</dt>
-                                <dd @class(['tabular-nums font-bold text-text-primary', 'text-2xl sm:text-3xl' => $headline, 'text-base' => !$headline])>
-                                    <bdi dir="ltr">{{ $total['currency'] !== '' ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($total['value']) : \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayQuantity($total['value']) }} {{ $total['currency'] }}</bdi>
-                                </dd>
-                            </div>
-                        @endforeach
-                    </dl>
-                    @if(!$loop->first)
-                        </details>
-                    @endif
-                @endforeach
-            </section>
+            @include('livewire.pages.reporting.summary')
         @endif
 
         <!-- Results Table -->
@@ -178,90 +149,7 @@
             @if($result->rows === [])
                 <p class="p-8 text-center text-sm font-semibold text-text-muted">{{ __('reports.empty') }}</p>
             @else
-                @php
-                    $firstColumn = $columns[0] ?? null;
-                    $mainMetric = app(\App\Application\Reporting\Presentation\ReportPresenter::class)
-                        ->mainMeasure($definition['key'] ?? $result->reportType);
-                    if ($result->reportType === 'sales.summary') {
-                        $columns = array_map(static fn ($column) => $column['key'] === 'net_sales_base'
-                            ? array_replace($column, ['label' => __('reports.net_revenue_row').' ('.$company->base_currency_code.')'])
-                            : $column, $columns);
-                    }
-                    $decimalColumns = array_values(array_filter($columns, fn ($c) => $c['type'] === 'decimal'));
-                    $endColumn = $mainMetric !== null ? collect($columns)->firstWhere('key', $mainMetric) : null;
-                    $endColumn ??= $decimalColumns !== [] ? $decimalColumns[count($decimalColumns) - 1] : ($columns[count($columns) - 1] ?? null);
-                    $rowCurrencyColumn = collect($columns)->firstWhere('key', 'currency_code');
-                    $subtitleColumn = ($firstColumn && count($columns) > 1 && $columns[1]['key'] !== ($endColumn['key'] ?? null)) ? $columns[1] : null;
-                    // Keep the principal amount next to the row identity at every viewport width.
-                    if ($firstColumn && $endColumn && $firstColumn['key'] !== $endColumn['key']) {
-                        $otherColumns = array_values(array_filter($columns, fn ($column) => ! in_array($column['key'], [$firstColumn['key'], $endColumn['key']], true)));
-                        $columns = [$firstColumn, $endColumn, ...$otherColumns];
-                    }
-                @endphp
-                <div class="overflow-x-auto">
-                    <table class="data-table data-table--responsive w-full text-sm text-start border-collapse">
-                        <thead class="bg-surface-soft border-b border-border text-xs font-bold uppercase tracking-wider text-text-muted">
-                            <tr>
-                                @foreach($columns as $column)
-                                    <th scope="col" class="py-3 px-4 text-start whitespace-nowrap">{{ $column['label'] }}</th>
-                                @endforeach
-                                <th scope="col" class="py-3 px-4 text-end whitespace-nowrap">{{ __('reports.open_source') }}</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-border">
-                            @foreach($result->rows as $rowIndex=>$row)
-                                <tr wire:key="report-row-{{ $rowIndex }}" data-row-surface x-data="{ expanded: false }" :data-expanded="expanded ? 'true' : 'false'" class="hover:bg-surface-soft/60 transition-colors">
-                                    @foreach($columns as $colIdx => $column)
-                                        @php
-                                            $isPrimary = $colIdx === 0;
-                                            $isEnd = !$isPrimary && $endColumn && $column['key'] === $endColumn['key'];
-                                            $cellVal = app(\App\Application\Reporting\Presentation\ReportPresenter::class)->displayValue($row, $column) ?? __('reports.unavailable');
-                                        @endphp
-                                        <td @class([
-                                            'py-3 px-4',
-                                            'td-primary font-semibold text-text-primary' => $isPrimary,
-                                            'td-end font-bold' => $isEnd,
-                                            'td-secondary' => !$isPrimary && !$isEnd,
-                                            'tabular-nums whitespace-nowrap' => $column['type'] === 'decimal',
-                                            'lg:max-w-64' => $column['type'] !== 'decimal',
-                                        ]) @if(!$isPrimary && !$isEnd) data-label="{{ $column['label'] }}" @endif>
-                                            @if($isPrimary)
-                                                <div class="break-words">
-                                                    <bdi dir="{{ in_array($column['type'], ['decimal', 'integer', 'date', 'datetime'], true) ? 'ltr' : 'auto' }}">{{ $cellVal }}</bdi>
-                                                </div>
-                                                @if($subtitleColumn)
-                                                    <div class="lg:hidden font-normal text-xs text-text-secondary truncate mt-0.5">
-                                                        {{ app(\App\Application\Reporting\Presentation\ReportPresenter::class)->displayValue($row, $subtitleColumn) ?? __('reports.unavailable') }}
-                                                    </div>
-                                                @endif
-                                            @elseif($isEnd)
-                                                <span class="lg:hidden block text-xs font-normal text-text-secondary whitespace-normal">{{ $column['label'] }}</span>
-                                                @if ($rowCurrencyColumn && isset($row['currency_code']) && !str_contains($column['key'], '_base') && !str_starts_with($column['key'], 'base_') && $firstColumn['key'] !== 'currency_code')
-                                                    <span class="block text-xs font-normal text-text-secondary">{{ $rowCurrencyColumn['label'] }}: <bdi dir="ltr">{{ $row['currency_code'] }}</bdi></span>
-                                                @endif
-                                                <div class="inline-flex items-center gap-2">
-                                                    <bdi dir="{{ in_array($column['type'], ['decimal', 'integer', 'date', 'datetime'], true) ? 'ltr' : 'auto' }}" class="tabular-nums">{{ $cellVal }}</bdi>
-                                                    <x-row-details-toggle />
-                                                </div>
-                                            @else
-                                                <bdi dir="{{ in_array($column['type'], ['decimal', 'integer', 'date', 'datetime'], true) ? 'ltr' : 'auto' }}">{{ $cellVal }}</bdi>
-                                            @endif
-                                        </td>
-                                    @endforeach
-                                    <td class="table-actions py-3 px-4 text-end">
-                                        @if(!empty($sourceLinks[$rowIndex]))
-                                            <div class="row-action-group justify-end">
-                                                @foreach($sourceLinks[$rowIndex] as $link)
-                                                    <x-row-action :href="$link['url']" :label="$link['label']" icon="eye" />
-                                                @endforeach
-                                            </div>
-                                        @endif
-                                    </td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
+                @include('livewire.pages.reporting.table')
             @endif
 
             @if($result->pagination)
