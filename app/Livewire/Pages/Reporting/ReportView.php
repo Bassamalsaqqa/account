@@ -11,6 +11,7 @@ use App\Application\Reporting\Presentation\ReportFilterOptions;
 use App\Application\Reporting\Presentation\ReportPresentationPolicy;
 use App\Application\Reporting\Presentation\ReportPresenter;
 use App\Application\Reporting\Presentation\ReportRegistry;
+use App\Application\Reporting\Presentation\ReportScope;
 use App\Application\Reporting\Presentation\ReportSourceNavigation;
 use App\Application\Reporting\Security\ReportingGuard;
 use App\Support\TablePageSize;
@@ -30,8 +31,16 @@ final class ReportView extends Component
     public string $reportKey;
 
     /** @var array<string,mixed> */
-    #[Url]
+    #[Url(as: 'filters', keep: true)]
+    #[Locked]
+    public array $appliedFilters = [];
+
+    /** @var array<string,mixed> */
     public array $filters = [];
+
+    private bool $applying = false;
+
+    private bool $paging = false;
 
     /** @var array<string,string> */
     public array $selectorSearch = [];
@@ -40,15 +49,13 @@ final class ReportView extends Component
     {
         $this->reportKey = $reportKey;
         $definition = app(ReportRegistry::class)->definition($reportKey);
-        if ($this->filters === []) {
-            $this->filters = $definition['current'] ? [] : ['preset' => 'this_month'];
-        }
-        $this->filters = array_replace($definition['defaults'], $this->filters);
+        $this->filters = array_replace($definition['defaults'], $this->appliedFilters);
         $this->filters['per_page'] = TablePageSize::resolve($this->filters['per_page'] ?? 50);
         $this->normalizePeriodState();
+        $this->appliedFilters = $this->filters;
     }
 
-    public function updatedFiltersPreset(string $value): void
+    public function updatedFiltersPreset(mixed $value): void
     {
         if ($value !== 'custom') {
             unset($this->filters['from'], $this->filters['to'], $this->filters['start_date'], $this->filters['end_date']);
@@ -57,6 +64,7 @@ final class ReportView extends Component
 
     public function applyFilters(): void
     {
+        $this->applying = true;
         $this->resetErrorBag();
         $this->filters['per_page'] = TablePageSize::resolve($this->filters['per_page'] ?? 50);
         $this->normalizePeriodState();
@@ -65,16 +73,23 @@ final class ReportView extends Component
 
     public function resetFilters(): void
     {
+        $this->applying = true;
         $this->resetErrorBag();
         $this->selectorSearch = [];
         $definition = app(ReportRegistry::class)->definition($this->reportKey);
-        $this->filters = array_replace($definition['current'] ? [] : ['preset' => 'this_month'], $definition['defaults']);
+        $this->filters = $definition['defaults'];
         $this->filters['per_page'] = TablePageSize::resolve($this->filters['per_page'] ?? 50);
         $this->normalizePeriodState();
     }
 
     private function normalizePeriodState(): void
     {
+        foreach ($this->filters as $key => $value) {
+            if ($key !== 'period' && $value !== null && ! is_string($value) && ! is_int($value)) {
+                unset($this->filters[$key]);
+                $this->addError('filters', __('reports.error'));
+            }
+        }
         if ($this->getErrorBag()->has('filters')) {
             return;
         }
@@ -120,8 +135,29 @@ final class ReportView extends Component
             }
         }
 
+        if (isset($this->filters['start_date']) || isset($this->filters['end_date'])) {
+            $this->filters['from'] ??= $this->filters['start_date'] ?? '';
+            $this->filters['to'] ??= $this->filters['end_date'] ?? '';
+            unset($this->filters['start_date'], $this->filters['end_date']);
+        }
         if ((isset($this->filters['from']) || isset($this->filters['to'])) && empty($this->filters['preset'])) {
             $this->filters['preset'] = ReportPeriod::PRESET_CUSTOM;
+        }
+        $definition = app(ReportRegistry::class)->definition($this->reportKey);
+        if (in_array('period', $definition['filters'], true) && empty($this->filters['preset'])) {
+            $this->filters['preset'] = $definition['current'] ? ReportPeriod::PRESET_TODAY : ReportPeriod::PRESET_THIS_MONTH;
+        }
+        foreach ($definition['defaults'] as $field => $default) {
+            if (array_key_exists($field, $this->filters) && $this->filters[$field] === null) {
+                $this->filters[$field] = '';
+            }
+        }
+        if (isset($definition['options']['grouping']) && ($this->filters['grouping'] ?? '') === '') {
+            if ($definition['group'] === 'expenses') {
+                $this->filters['grouping'] = 'category';
+            } elseif ($this->reportKey === 'sales.gross-profit') {
+                $this->filters['grouping'] = 'by_invoice';
+            }
         }
 
         $preset = $this->filters['preset'] ?? null;
@@ -132,6 +168,9 @@ final class ReportView extends Component
 
     public function goToPage(int $page): void
     {
+        if ($this->filters !== $this->appliedFilters) {
+            return;
+        }
         try {
             ReportFilters::assertSafePage($page, ReportFilters::positiveInteger($this->filters['per_page'] ?? 50, 'per_page'));
         } catch (ReportingException|InvalidArgumentException) {
@@ -140,6 +179,7 @@ final class ReportView extends Component
             return;
         }
         $this->filters['page'] = $page;
+        $this->paging = true;
     }
 
     public function render(): View
@@ -149,8 +189,12 @@ final class ReportView extends Component
         $company = app(ReportingGuard::class)->company(app(CompanyContext::class)->company());
         abort_unless($registry->allows($company, $this->reportKey), 403);
         $definition = app(ReportPresentationPolicy::class)->definition($company, $registry->definition($this->reportKey));
-        $this->resetValidation(['filters.from', 'filters.to']);
-        if (($this->filters['preset'] ?? '') === 'custom') {
+        if ($definition['group'] === 'expenses' && ($this->filters['status'] ?? null) === 'landed_cost') {
+            app(ReportingGuard::class)->authorize($company, null, 'purchasing.cost.view');
+        }
+        $pending = ! $this->applying && ! $this->paging && $this->filters !== $this->appliedFilters;
+        $this->resetValidation(['filters.from', 'filters.to', 'selectorSearch']);
+        if (! $pending && ($this->filters['preset'] ?? '') === 'custom') {
             $validator = validator($this->filters, [
                 'from' => ['required', 'date_format:Y-m-d'],
                 'to' => ['required', 'date_format:Y-m-d', 'after_or_equal:from'],
@@ -169,7 +213,7 @@ final class ReportView extends Component
                 $missing = true;
             }
         }
-        if (! $missing && ! $this->getErrorBag()->hasAny(['filters', 'filters.from', 'filters.to'])) {
+        if (! $pending && ! $missing && ! $this->getErrorBag()->hasAny(['filters', 'filters.from', 'filters.to'])) {
             try {
                 $result = $registry->execute($company, $this->reportKey, $this->filters);
                 $sourceLinks = app(ReportSourceNavigation::class)->forRows($company, $this->reportKey, $result);
@@ -186,9 +230,21 @@ final class ReportView extends Component
             $this->addError('selectorSearch', __('reports.error'));
             $options = [];
         }
-        $title = $registry->title($this->reportKey);
-        $exportUrl = route('reports.export', ['reportKey' => $this->reportKey, 'filters' => $this->filters]);
+        if ($this->getErrorBag()->any()) {
+            $result = null;
+        }
+        if (($this->applying || $this->paging) && ! $this->getErrorBag()->any()) {
+            $this->appliedFilters = $this->filters;
+            if ($result !== null) {
+                $this->dispatch($this->paging ? 'report-page-changed' : 'report-applied');
+            }
+        }
+        ['title' => $title, 'question' => $question] = ReportScope::heading($this->reportKey, $definition['both_account_types'] ?? true, $result);
+        $scope = $result === null ? [] : ReportScope::labels($result, $options);
+        $exportUrl = $result === null ? null : route('reports.export', [
+            'reportKey' => $this->reportKey, 'filters' => ReportScope::exportFilters($this->appliedFilters, $result),
+        ]);
 
-        return view('livewire.pages.reporting.report', compact('result', 'columns', 'totals', 'definition', 'options', 'title', 'exportUrl', 'missing', 'company', 'sourceLinks'));
+        return view('livewire.pages.reporting.report', compact('result', 'columns', 'totals', 'definition', 'options', 'title', 'question', 'scope', 'pending', 'exportUrl', 'missing', 'company', 'sourceLinks'));
     }
 }

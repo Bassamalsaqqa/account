@@ -28,6 +28,7 @@ use App\Actions\Sales\VoidSalesInvoiceAction;
 use App\Application\Reporting\DTO\ReportResult;
 use App\Application\Reporting\Presentation\ReportPresenter;
 use App\Application\Reporting\Presentation\ReportRegistry;
+use App\Application\Reporting\Presentation\ReportSummary;
 use App\Application\Reporting\Support\CsvCellFormatter;
 use App\Domain\Inventory\DTO\StockTransferCommand;
 use App\Domain\Inventory\DTO\StockTransferLineCommand;
@@ -43,6 +44,7 @@ use App\Services\Inventory\InventoryMovementService;
 use App\Services\Inventory\ProductCatalogService;
 use App\Support\Tenancy\CompanyContext;
 use Carbon\Carbon;
+use Dom\HTMLDocument;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\Depends;
@@ -458,6 +460,32 @@ final class ReportRegistryContractTest extends TradeTestCase
         }
     }
 
+    public function test_changing_or_clearing_a_group_uses_the_same_measure_and_identity_in_the_report_and_download(): void
+    {
+        $this->seedComprehensiveHistory();
+        foreach ([
+            ['sales.by-period', '', 'document_number', 'net_sales_base'],
+            ['purchases.by-period', '', 'document_number', 'net_purchases_base'],
+            ['expenses.by-currency', '', 'category_name', 'total_base'],
+            ['expenses.by-currency', 'period', 'period', 'total_base'],
+            ['expenses.by-period', 'currency', 'currency_code', 'total_amount'],
+        ] as [$key, $grouping, $identity, $measure]) {
+            $params = ['reportKey' => $key, 'filters' => ['grouping' => $grouping]];
+            $result = app(ReportRegistry::class)->execute($this->company, $key, $params['filters']);
+            $this->assertNotEmpty($result->rows);
+            $this->assertMerchantAnswers($key, $result, $params['filters']);
+            $view = HTMLDocument::createFromString($this->get(route('reports.show', $params))->assertOk()->getContent(), LIBXML_NOERROR, 'UTF-8');
+            $url = $view->querySelector('[data-report-export]')?->getAttribute('href');
+            $this->assertNotEmpty($url);
+            $csv = $this->get($url)->assertOk()->streamedContent();
+            [$header, $first] = explode("\n", substr($csv, 3));
+            $this->assertSame(__('reports.columns.'.$identity), str_getcsv(trim($header), ',', '"', '')[0]);
+            $row = str_getcsv(trim($first), ',', '"', '');
+            $this->assertSame($result->rows[0][$identity], $row[0]);
+            $this->assertContains($result->rows[0][$measure], $row);
+        }
+    }
+
     public function test_canonical_receipt_csv_exports_every_page_without_loss_or_duplication(): void
     {
         Carbon::setTestNow('2026-10-20 12:00:00');
@@ -501,6 +529,69 @@ final class ReportRegistryContractTest extends TradeTestCase
             $this->assertSame($expected, $parsed[$index]);
         }
         $this->assertCount(101, array_unique(array_column($parsed, 0)));
+    }
+
+    /** @param array<string,mixed> $filters */
+    private function assertMerchantAnswers(string $key, ReportResult $result, array $filters): void
+    {
+        $presenter = app(ReportPresenter::class);
+        $base = (string) $this->company->base_currency_code;
+        $originalLocale = app()->getLocale();
+        try {
+            foreach (['en', 'ar'] as $locale) {
+                $this->withSession(['locale' => $locale]);
+                app()->setLocale($locale);
+                $html = $this->get(route('reports.show', ['reportKey' => $key, 'filters' => $filters]))->assertOk()->getContent();
+                $document = HTMLDocument::createFromString($html, LIBXML_NOERROR, 'UTF-8');
+                $this->assertSame($locale, app()->getLocale(), $key);
+                $this->assertNotNull($document->querySelector('[data-report-scope]'), $key);
+                $this->assertNotNull($document->querySelector('[data-report-export]'), $key);
+                $rows = $document->querySelectorAll('table.merchant-table tbody tr');
+                $this->assertCount(count($result->rows), $rows, $key);
+                foreach ($rows as $index => $tr) {
+                    $row = $result->rows[$index];
+                    $measure = match (true) {
+                        $result->reportType === 'expenses.summary' => isset($row['total_amount']) ? 'total_amount' : 'total_base',
+                        in_array($key, ['customers.buying-history', 'vendors.purchase-history'], true)
+                            && str_contains($row['event_type'], 'return') => 'returns_currency',
+                        default => $presenter->mainMeasure($key),
+                    };
+                    $this->assertNotNull($measure, $key);
+                    $this->assertArrayHasKey($measure, $row, $key);
+                    $this->assertCount(1, $tr->querySelectorAll('td.td-end'), $key);
+                    $this->assertCount(1, $tr->querySelectorAll('td.td-primary'), $key);
+                    $cell = $tr->querySelector('td.td-end');
+                    $this->assertNotNull($cell);
+                    $amount = $presenter->displayValue($row, ['key' => $measure, 'type' => 'decimal']);
+                    $this->assertSame($amount ?? __('reports.unavailable'), $cell->querySelector('bdi')?->textContent, $key.'.'.$measure);
+                    $unit = $presenter->unit($result, $row, $measure);
+                    if ($unit !== '') {
+                        $this->assertStringContainsString($unit, $cell->textContent, $key.'.'.$measure);
+                    }
+                    $this->assertLessThanOrEqual(1, $tr->querySelectorAll('button[data-row-details-toggle]')->length, $key);
+                }
+
+                $figures = $document->querySelectorAll('section[aria-labelledby="report-summary-heading"] dt');
+                $totals = $presenter->screenTotals($result, $base);
+                $this->assertCount(count($totals), $figures, $key);
+                $first = $document->querySelector('section[aria-labelledby="report-summary-heading"] > dl');
+                foreach ($figures as $index => $label) {
+                    $metric = $totals[$index];
+                    $this->assertNotSame(__('reports.summary'), trim($label->textContent), $key.'.'.$metric['key']);
+                    $this->assertNotSame('', trim($label->textContent), $key.'.'.$metric['key']);
+                    $this->assertSame(ReportSummary::display($metric), trim($label->nextElementSibling->textContent), $key.'.'.$metric['key']);
+                    if (in_array($metric['key'], ReportSummary::answers($result), true)) {
+                        $this->assertTrue($first?->contains($label), $key.'.'.$metric['key']);
+                    }
+                }
+                foreach ($document->querySelectorAll('main h1, main dt, main dd, main th, main label, main option, main td') as $node) {
+                    $this->assertDoesNotMatchRegularExpression('/\b(?:reports|inventory|purchasing_documents)\.[a-z_]+/', $node->textContent, $key.' '.$locale);
+                }
+            }
+        } finally {
+            app()->setLocale($originalLocale);
+            $this->withSession(['locale' => $originalLocale]);
+        }
     }
 
     /**
@@ -664,6 +755,8 @@ final class ReportRegistryContractTest extends TradeTestCase
             }
         }
 
+        $this->assertMerchantAnswers($key, $result, $filters);
+
         // Record verified result in static memory
         self::$recordedContractResults[$key] = [
             'key' => $key,
@@ -708,6 +801,7 @@ final class ReportRegistryContractTest extends TradeTestCase
 
     private function seedComprehensiveHistory(): void
     {
+        $this->company->languages()->updateOrCreate(['locale' => 'en'], ['enabled' => true]);
         Carbon::setTestNow('2026-10-20 12:00:00');
         $this->activateUser($this->owner);
 

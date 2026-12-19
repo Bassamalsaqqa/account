@@ -58,6 +58,8 @@ return [
     'default_sort' => 'الترتيب الافتراضي',
     'visible_accounts' => 'الحسابات المتاحة لك',
     'account_activity' => 'حركات الحساب',
+    'visible_accounts_question' => 'كم رصيد الحسابات المتاحة لي؟',
+    'account_activity_question' => 'كم دخل وكم خرج من هذا الحساب؟',
     'questions' => [
         'sales_summary' => 'كم بعنا؟',
         'customers_balances' => 'كم لنا عند العملاء؟',

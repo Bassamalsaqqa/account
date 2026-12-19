@@ -19,12 +19,66 @@ use App\Models\User;
 use App\Support\Tenancy\CompanyContext;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\ViewErrorBag;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Role;
 
 final class UiReportPresentationTest extends Phase8TestCase
 {
+    public function test_pending_filters_never_export_or_page_the_wrong_selection(): void
+    {
+        Carbon::setTestNow('2026-10-20 12:00:00');
+        foreach (['ar', 'en'] as $locale) {
+            app()->setLocale($locale);
+            $page = Livewire::withQueryParams(['filters' => ['preset' => 'today', 'grouping' => 'daily']])
+                ->test(ReportView::class, ['reportKey' => 'sales.summary'])
+                ->assertSeeHtml('data-report-scope')
+                ->assertSeeHtml('data-report-export');
+            $this->assertSame([__('reports.grouping') => __('reports.options.daily')], $page->viewData('scope'));
+            $page->set('filters.grouping', 'weekly')->call('goToPage', 2)
+                ->assertSet('appliedFilters.grouping', 'daily')->assertDontSeeHtml('data-report-export')
+                ->assertSee(__('reports.apply_prompt'));
+            $page->call('applyFilters')->assertHasNoErrors()->assertSet('appliedFilters.page', 1);
+            parse_str((string) parse_url($page->viewData('exportUrl'), PHP_URL_QUERY), $query);
+            $this->assertSame('weekly', $query['filters']['grouping']);
+            $this->assertSame('2026-10-20', $query['filters']['from']);
+            $this->assertSame('2026-10-20', $query['filters']['to']);
+            $page->set('filters.preset', 'custom')->call('applyFilters')
+                ->assertHasErrors(['filters.from', 'filters.to'])->assertDontSeeHtml('data-report-export');
+            $page->call('resetFilters')->assertHasNoErrors()->assertSet('filters.preset', 'this_month');
+            $this->assertSame([], $page->viewData('scope'));
+        }
+    }
+
+    public function test_statement_requires_a_specific_party_and_shows_the_authorized_applied_name(): void
+    {
+        $customer = Customer::create(['company_id' => $this->company->id, 'name_ar' => 'متجر النخيل للفواكه والخضراوات والمواد الغذائية',
+            'name_en' => 'Palm Grocery', 'active' => true, 'created_by' => $this->owner->id]);
+        foreach (['ar', 'en'] as $locale) {
+            app()->setLocale($locale);
+            $page = Livewire::test(ReportView::class, ['reportKey' => 'customers.statement'])
+                ->assertSee(__('reports.select_customer_id'))->assertDontSeeHtml('data-report-export')
+                ->set('filters.customer_id', (string) $customer->id)->call('applyFilters')
+                ->assertHasNoErrors()->assertSeeHtml('data-report-export')
+                ->set('selectorSearch.customer_id', 'absent-9999');
+            $this->assertStringContainsString($customer->{'name_'.$locale}, $page->viewData('scope')[__('reports.customer_id')]);
+            $page->call('resetFilters')->assertDontSeeHtml('data-report-export')->assertSet('selectorSearch', []);
+            $this->assertNull($page->viewData('result'));
+        }
+    }
+
+    public function test_current_balances_never_show_a_default_month_and_malformed_dates_do_not_export(): void
+    {
+        Carbon::setTestNow('2026-10-20 12:00:00');
+        foreach (['customers.balances', 'vendors.balances'] as $key) {
+            Livewire::test(ReportView::class, ['reportKey' => $key])->assertSee(__('reports.scope_now'))
+                ->assertDontSee('2026-10-01')->assertDontSee('2026-10-31');
+        }
+        Livewire::withQueryParams(['filters' => ['preset' => 'custom', 'from' => ['bad'], 'to' => '2026-09-09']])
+            ->test(ReportView::class, ['reportKey' => 'profit'])->assertHasErrors()->assertDontSeeHtml('data-report-export');
+    }
+
     public function test_return_and_money_headings_preserve_currency_context_in_both_languages(): void
     {
         $presenter = app(ReportPresenter::class);
@@ -511,7 +565,7 @@ final class UiReportPresentationTest extends Phase8TestCase
             $this->assertContains($metric, $keys, $key);
             foreach (['ar', 'en'] as $locale) {
                 foreach ($keys as $column) {
-                    $this->assertTrue(\Illuminate\Support\Facades\Lang::hasForLocale('reports.columns.'.$column, $locale), $key.' / '.$column);
+                    $this->assertTrue(Lang::hasForLocale('reports.columns.'.$column, $locale), $key.' / '.$column);
                 }
             }
         }

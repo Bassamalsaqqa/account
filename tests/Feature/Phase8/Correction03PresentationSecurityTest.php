@@ -14,6 +14,7 @@ use App\Application\Reporting\Queries\SalesSummaryReportQuery;
 use App\Application\Reporting\Security\ReportingGuard;
 use App\Application\Reporting\Support\CsvReportDelivery;
 use App\Http\Controllers\ReportCsvController;
+use App\Livewire\Pages\Reporting\ReportHub;
 use App\Livewire\Pages\Reporting\ReportView;
 use App\Models\Company;
 use App\Models\User;
@@ -37,6 +38,29 @@ final class Correction03PresentationSecurityTest extends Phase8TestCase
         $this->activateUser($reader);
 
         return [$reader, $role];
+    }
+
+    public function test_cash_only_reports_do_not_claim_bank_visibility_and_refresh_after_a_role_change(): void
+    {
+        [, $role] = $this->reader(['reports.money.view', 'money.cash.view']);
+        foreach (['ar', 'en'] as $locale) {
+            app()->setLocale($locale);
+            $hub = Livewire::test(ReportHub::class);
+            $this->assertArrayNotHasKey('money.bank', $hub->viewData('directory'));
+            foreach (['money.balances' => 'visible_accounts', 'money.movements' => 'account_activity'] as $key => $label) {
+                $this->assertSame(__('reports.'.$label.'_question'), $hub->viewData('directory')[$key]['question']);
+                $page = Livewire::test(ReportView::class, ['reportKey' => $key]);
+                $this->assertSame(__('reports.'.$label), $page->viewData('title'));
+                $page->assertDontSeeHtml('value="bank"');
+            }
+            $role->givePermissionTo('money.bank.view');
+            $hub->call('$refresh');
+            $this->assertArrayHasKey('money.bank', $hub->viewData('directory'));
+            $this->assertSame(__('reports.questions.money_balances'), $hub->viewData('directory')['money.balances']['question']);
+            $role->revokePermissionTo('money.bank.view');
+            $hub->call('$refresh');
+            $this->assertArrayNotHasKey('money.bank', $hub->viewData('directory'));
+        }
     }
 
     public function test_all_expense_aliases_and_sales_options_are_capability_aware_in_both_locales(): void

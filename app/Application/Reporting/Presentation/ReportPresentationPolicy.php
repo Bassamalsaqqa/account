@@ -21,6 +21,13 @@ final class ReportPresentationPolicy
     {
         $guard = app(ReportingGuard::class);
         $guard->authorize($company);
+        if (in_array($definition['key'], ['money.balances', 'money.cash', 'money.bank', 'money.movements'], true)) {
+            $types = array_values(array_filter(['cash', 'bank'], static fn (string $type): bool => $guard->allows($company, 'money.'.$type.'.view')));
+            $definition['both_account_types'] = count($types) === 2;
+            if (isset($definition['options']['grouping'])) {
+                $definition['options']['grouping'] = $types;
+            }
+        }
         if (isset($definition['options']['sort']) && ! $this->salesCost($company)) {
             $definition['options']['sort'] = array_values(array_diff($definition['options']['sort'], ['profit_desc']));
         }

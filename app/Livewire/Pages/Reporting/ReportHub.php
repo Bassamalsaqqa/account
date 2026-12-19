@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Livewire\Pages\Reporting;
 
 use App\Application\Reporting\Presentation\ReportRegistry;
+use App\Application\Reporting\Presentation\ReportScope;
 use App\Application\Reporting\Security\ReportingGuard;
 use App\Support\Tenancy\CompanyContext;
 use Illuminate\Contracts\View\View;
@@ -24,12 +25,10 @@ final class ReportHub extends Component
         $company = app(ReportingGuard::class)->company(app(CompanyContext::class)->company());
         $registry = app(ReportRegistry::class);
         $directory = [];
-        foreach ($registry->visible($company) as $key => $definition) {
-            $directory[$key] = [
-                'group' => $definition['group'],
-                'question' => __('reports.questions.'.str_replace('.', '_', $key)),
-                'title' => $registry->title($key),
-            ];
+        $visible = $registry->visible($company);
+        $both = isset($visible['money.cash'], $visible['money.bank']);
+        foreach ($visible as $key => $definition) {
+            $directory[$key] = ['group' => $definition['group']] + ReportScope::heading($key, $both);
         }
         $groups = array_count_values(array_column($directory, 'group'));
         $common = array_flip(self::COMMON);

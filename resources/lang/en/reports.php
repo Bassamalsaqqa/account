@@ -58,6 +58,8 @@ return [
     'default_sort' => 'Default order',
     'visible_accounts' => 'Accounts you can view',
     'account_activity' => 'Account movements',
+    'visible_accounts_question' => 'How much is in the accounts I can see?',
+    'account_activity_question' => 'What went in and out of this account?',
     'questions' => [
         'sales_summary' => 'How much did we sell?',
         'customers_balances' => 'What do customers owe us?',
