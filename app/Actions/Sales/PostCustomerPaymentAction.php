@@ -41,6 +41,7 @@ use Brick\Math\RoundingMode;
 use Carbon\Carbon;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use InvalidArgumentException;
 
 class PostCustomerPaymentAction
@@ -70,7 +71,7 @@ class PostCustomerPaymentAction
      *     }>
      * }  $data
      */
-    public function execute(Company $company, User $user, array $data): CustomerPayment
+    public function execute(Company $company, User $user, array $data, ?int $requireOpenInvoiceId = null): CustomerPayment
     {
         $context = app(CompanyContext::class);
         if (! $context->hasCompany() || (int) $context->companyId() !== (int) $company->id) {
@@ -142,7 +143,7 @@ class PostCustomerPaymentAction
         }
         $requestHash = hash('sha256', json_encode($canonicalData, JSON_THROW_ON_ERROR));
 
-        return app(TenantWriteAccess::class)->transaction((int) $company->id, function () use ($company, $user, $data, $method, $idempotencyKey, $requestHash, $allocationVersion): CustomerPayment {
+        return app(TenantWriteAccess::class)->transaction((int) $company->id, function () use ($company, $user, $data, $method, $idempotencyKey, $requestHash, $allocationVersion, $requireOpenInvoiceId): CustomerPayment {
             // 1. Lock Company FOR UPDATE
             /** @var Company $lockedCompany */
             $lockedCompany = Company::where('id', $company->id)->lockForUpdate()->firstOrFail();
@@ -173,6 +174,19 @@ class PostCustomerPaymentAction
             $customer = Customer::where('company_id', $lockedCompany->id)->where('id', $data['customer_id'])->lockForUpdate()->firstOrFail();
             if (! $customer->active) {
                 throw new InvalidArgumentException("Cannot create receipt for inactive customer [{$customer->id}].");
+            }
+
+            // A linked form can intentionally record an advance without an allocation.
+            // The open source is a precondition for creation, never for an exact replay.
+            if ($requireOpenInvoiceId !== null) {
+                $source = SalesInvoice::where('company_id', $lockedCompany->id)
+                    ->where('customer_id', $customer->id)
+                    ->where('status', SalesInvoice::STATUS_POSTED)
+                    ->whereIn('currency_code', CompanyCurrency::where('company_id', $lockedCompany->id)->where('enabled', true)->select('currency_code'))
+                    ->lockForUpdate()->find($requireOpenInvoiceId);
+                if ($source === null || ! $source->calculateOutstanding()->isPositive()) {
+                    throw ValidationException::withMessages(['allocations' => __('money.payment_source_closed')]);
+                }
             }
 
             $documentLocale = $data['document_locale'] ?? $customer->preferred_locale ?? $lockedCompany->default_locale;

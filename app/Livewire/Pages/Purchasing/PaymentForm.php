@@ -547,7 +547,6 @@ class PaymentForm extends Component
             ...$this->allocationRules(),
         ]);
 
-        $this->requireLinkedDocument('purchase_id', $this->sourcePurchaseId);
         $pmtAmount = BigDecimal::of($this->amount);
         $allocList = [];
         $allocatedSum = BigDecimal::zero();
@@ -616,7 +615,10 @@ class PaymentForm extends Component
         ];
 
         try {
-            $payment = $postAction->execute($company, $user, $payload);
+            $payment = $postAction->execute($company, $user, $payload,
+                requireOpenPurchaseId: in_array($this->sourcePurchaseId, array_column($allocList, 'purchase_id'), true)
+                    ? null : $this->sourcePurchaseId,
+            );
         } catch (IdempotencyConflictException) {
             $this->addError('amount', __('money.payment_retry_conflict'));
 

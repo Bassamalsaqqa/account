@@ -16,6 +16,7 @@ use App\Models\VendorPayment;
 use App\Models\VendorPaymentAllocation;
 use Brick\Math\BigDecimal;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Feature\Phase6\Phase6TestCase;
@@ -108,6 +109,33 @@ final class ManualPaymentAllocationTest extends Phase6TestCase
             ->assertHasErrors('allocations')->assertSee(__('money.payment_source_closed'));
         $this->assertDatabaseCount($customer ? 'customer_payments' : 'vendor_payments', 2);
         $this->assertTrue($document->refresh()->calculateOutstanding()->isZero());
+    }
+
+    #[DataProvider('sides')]
+    public function test_lost_response_to_intentional_advance_can_replay_after_source_settlement(bool $customer): void
+    {
+        $this->travelTo(Carbon::parse('2026-10-06 12:00:00', 'UTC'));
+        $document = $customer ? $this->invoice('ILS', '1') : $this->createAndPostPurchase();
+        $open = fn () => $customer
+            ? Livewire::test(CustomerReceipt::class, ['invoice_id' => $document->id])
+            : Livewire::test(SupplierPayment::class, ['purchase_id' => $document->id]);
+        $page = $open()->set('money_account_id', $this->usdCashAccount->id)
+            ->set('amount', '12.50')->set('exchange_rate', '3.50')->set('allocations.0.allocated_amount', '');
+        $snapshot = $page->snapshot;
+        $page->call('save')->assertHasNoErrors();
+        $advance = $customer ? CustomerPayment::sole() : VendorPayment::sole();
+        $url = route($customer ? 'payments.show' : 'vendor-payments.show', $advance->public_id);
+        $page->assertRedirect($url);
+        $open()->call('save')->assertHasNoErrors();
+        $this->assertTrue($document->refresh()->calculateOutstanding()->isZero());
+        $batches = DB::table('posting_batches')->count();
+
+        $page->snapshot = $snapshot;
+        $page->call('save')->assertHasNoErrors()->assertRedirect($url);
+        $page->snapshot = $snapshot;
+        $page->set('amount', '12.51')->call('save')->assertHasErrors('amount');
+        $this->assertDatabaseCount($customer ? 'customer_payments' : 'vendor_payments', 2);
+        $this->assertDatabaseCount('posting_batches', $batches);
     }
 
     #[DataProvider('sides')]

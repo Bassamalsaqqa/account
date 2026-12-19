@@ -58,11 +58,9 @@ trait UpdatesPaymentAccount
                 continue;
             }
 
-            // A blank manual row never reaches the posting service's allocation
-            // checks. Do not turn a closed document into an accidental advance.
-            $applied = trim((string) $row['allocated_amount']);
-            if ($row['document_currency_code'] !== $this->currency_code
-                && ($refreshManual || $applied === '' || ! BigDecimal::of($applied)->isPositive())) {
+            // Refresh the preview only. The posting action checks a newly
+            // submitted advance under lock, after resolving any previous result.
+            if ($refreshManual && $row['document_currency_code'] !== $this->currency_code) {
                 $due = $this->allocationDocuments()->find($source)?->calculateOutstanding();
                 if ($due === null) {
                     break;
