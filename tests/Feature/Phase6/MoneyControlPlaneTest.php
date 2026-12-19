@@ -43,6 +43,32 @@ class MoneyControlPlaneTest extends Phase5ETestCase
         $this->assertTrue(app(MoneyReconciliationService::class)->reconcile($this->company)->isHealthy);
     }
 
+    public function test_one_balance_scan_keeps_foreign_openings_unavailable_alongside_exact_native_activity(): void
+    {
+        app(PostOpeningBalancesAction::class)->execute($this->company, now()->setDate(2026, 10, 1), [
+            ['account_id' => $this->usdCashAccount->ledger_account_id, 'amount' => '350'],
+        ], postedBy: $this->owner);
+        app(PostVendorPaymentAction::class)->execute($this->company, $this->owner, $this->payment());
+        $balances = app(MoneyBalanceQuery::class);
+        $before = collect($balances->forType($this->company, 'cash', '2026-10-06'))->firstWhere('public_id', $this->usdCashAccount->public_id);
+        $this->assertSame('350.000000', $before['balance_base']);
+        $this->assertNull($before['balance_currency']);
+
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+        try {
+            $accounts = $balances->forTypes($this->company, ['cash', 'bank'], '2026-10-07');
+            $scans = array_filter(DB::getQueryLog(), static fn (array $query) => str_contains($query['query'], 'from `posting_lines` as `l`'));
+        } finally {
+            DB::disableQueryLog();
+        }
+        $usd = collect($accounts)->firstWhere('public_id', $this->usdCashAccount->public_id);
+        $this->assertSame('345.695000', $usd['balance_base']);
+        $this->assertNull($usd['balance_currency']);
+        $this->assertFalse($usd['currency_balance_available']);
+        $this->assertCount(1, $scans);
+    }
+
     public function test_movements_keep_running_balances_across_pages_and_include_inverse(): void
     {
         $payment = app(PostVendorPaymentAction::class)->execute($this->company, $this->owner, $this->payment());

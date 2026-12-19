@@ -82,10 +82,11 @@ final class MoneyBalanceQuery
         if ($asOf !== null) {
             $query->where('b.posting_date', '<=', $asOf);
         }
-        $totals = (clone $query)->selectRaw('l.ledger_account_id, SUM(l.debit_base-l.credit_base) AS base_balance')
+        // Keep foreign and missing metadata separate, including same-batch base residuals.
+        $currencyTotals = $query
+            ->selectRaw('l.ledger_account_id, l.transaction_currency_code, SUM(l.debit_base-l.credit_base) AS base_balance')
             ->selectRaw('SUM('.str_replace('?', 'm.currency_code', MoneyLedgerMetadata::unknownExpression()).') AS unknown_count')
-            ->groupBy('l.ledger_account_id')->get()->keyBy('ledger_account_id');
-        $currencyTotals = (clone $query)->selectRaw('l.ledger_account_id, l.transaction_currency_code, SUM(CASE WHEN l.debit_base > 0 THEN l.transaction_amount ELSE -l.transaction_amount END) AS currency_balance, COUNT(*) AS line_count')
+            ->selectRaw('SUM(CASE WHEN l.debit_base > 0 THEN l.transaction_amount ELSE -l.transaction_amount END) AS currency_balance')
             ->groupBy('l.ledger_account_id', 'l.transaction_currency_code')->get()->groupBy('ledger_account_id');
         $rows = [];
         foreach ($accounts as $account) {
@@ -100,24 +101,24 @@ final class MoneyBalanceQuery
                 || ! $parent->is_control || $parent->system_key !== $expectedParent || $parent->account_type !== 'asset' || $parent->normal_balance !== 'debit') {
                 throw new InvalidArgumentException('Invalid money account ledger provenance.');
             }
-            $base = BigDecimal::of((string) ($totals->get($account->ledger_account_id)->base_balance ?? '0'))->toScale(6);
+            $base = BigDecimal::zero()->toScale(6);
+            $known = true;
             $currency = BigDecimal::zero();
-            $available = true;
             $hasForeignMetadata = false;
             foreach ($currencyTotals->get($account->ledger_account_id, collect()) as $group) {
+                $base = $base->plus((string) $group->base_balance);
+                $known = $known && (int) $group->unknown_count === 0;
                 if ($group->transaction_currency_code !== $account->currency_code) {
-                    $available = false;
                     $hasForeignMetadata = $hasForeignMetadata || $group->transaction_currency_code !== null;
                 } elseif ($group->currency_balance !== null) {
                     $currency = $currency->plus((string) $group->currency_balance);
                 }
             }
+            $available = $known && ! $hasForeignMetadata;
             // A base-currency account's base ledger balance is its native balance even for old base-only opening entries.
             if ($account->currency_code === $company->base_currency_code && ! $hasForeignMetadata) {
                 $currency = $base;
                 $available = true;
-            } elseif (! $hasForeignMetadata) {
-                $available = (int) ($totals->get($account->ledger_account_id)->unknown_count ?? 0) === 0;
             }
             $rows[] = [
                 'public_id' => $account->public_id, 'name' => $account->displayName(), 'account_type' => $type,
