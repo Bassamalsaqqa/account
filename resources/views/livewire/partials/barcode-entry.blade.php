@@ -1,4 +1,4 @@
-<div x-data="barcodeEntry($wire)" data-network-error="{{ __('camera.network_error') }}" @barcode-scanned.window="focusInput()">
+<div x-data="barcodeEntry($wire)" x-effect="resolveReview($wire.documentTotalsValid)" data-network-error="{{ __('camera.network_error') }}" @barcode-scanned.window="focusInput()">
     <label for="{{ $prefix }}-barcodeSearch" class="block text-sm font-semibold text-text-primary mb-1.5">{{ __('workflow.scan_barcode_or_sku') }}</label>
     <div class="flex gap-2 items-start">
         <div class="flex min-w-0 flex-1 items-center rounded-control border border-border-control bg-canvas focus-within:border-primary focus-within:ring-1 focus-within:ring-primary">

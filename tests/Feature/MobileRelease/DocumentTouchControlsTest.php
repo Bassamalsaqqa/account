@@ -61,8 +61,8 @@ class DocumentTouchControlsTest extends Phase5ETestCase
                 ->assertReturned(['ok' => true, 'message' => __('camera.scan_success')])
                 ->assertSet('lines.0.product_id', $this->product->id);
             $form->set('lines.0.quantity', 'not-exact')->call('scanCameraBarcode', 'MOBILE-EXACT')
-                ->assertHasErrors('lines.0.quantity')->assertSet('lines.0.quantity', 'not-exact');
-            $this->assertFalse($form->instance()->scanCameraBarcode('MOBILE-EXACT')['ok']);
+                ->assertHasErrors('lines.0.quantity')->assertSet('lines.0.quantity', 'not-exact')
+                ->assertReturned(fn (array $response) => $response['ok'] === false);
         }
     }
 
@@ -91,10 +91,34 @@ class DocumentTouchControlsTest extends Phase5ETestCase
             $this->assertStringNotContainsString('data-document-total', $form->html());
             $this->assertSame('1', $form->get('lines.1.quantity'));
             $form->set('lines.0.quantity', '1')->call('recalculate')
-                ->assertSet('documentTotalsValid', true)->assertDontSee(__('camera.totals_unavailable'));
+                ->assertSet('documentTotalsValid', true)->assertDontSee(__('camera.totals_unavailable'))
+                ->assertHasNoErrors(['lines.0.quantity', 'calculation'])
+                ->assertDontSee(__('commands.exact_string_required'));
             $this->assertStringContainsString('data-document-total', $form->html());
         }
         $this->assertSame($before, $this->economicCounts());
+    }
+
+    public function test_recalculation_removes_only_corrected_numeric_format_errors(): void
+    {
+        foreach ([InvoiceForm::class, QuotationForm::class] as $type) {
+            $form = Livewire::test($type)->call('selectProduct', 0, $this->product->id);
+            foreach (['quantity', 'unit_price', 'discount_value'] as $field) {
+                $key = 'lines.0.'.$field;
+                $form->set($key, '1e0')->call('recalculate')
+                    ->assertHasErrors([$key])->assertSet('documentTotalsValid', false);
+                $form->set($key, $field === 'discount_value' ? '0' : '1')->call('recalculate')
+                    ->assertHasNoErrors([$key])->assertSet('documentTotalsValid', true);
+            }
+            $component = $form->instance();
+            $this->assertInstanceOf($type, $component);
+            $component->addError('lines.0.quantity', __('commands.exact_string_required'));
+            $component->addError('lines.0.quantity', 'Check stock before posting');
+            $component->addError('exchange_rate', 'Check the currency');
+            $component->recalculate();
+            $this->assertSame(['Check stock before posting'], $component->getErrorBag()->get('lines.0.quantity'));
+            $this->assertSame(['Check the currency'], $component->getErrorBag()->get('exchange_rate'));
+        }
     }
 
     public function test_touch_quantity_stepper_uses_shared_controller_with_safe_js_config_and_accessibility_attrs(): void

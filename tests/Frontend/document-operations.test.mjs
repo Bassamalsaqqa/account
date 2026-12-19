@@ -172,6 +172,24 @@ test('the scan panel stays open while the item is being added and review feedbac
     assert.equal(scanner.entry, '');
     assert.equal(canClose(true, isDocumentBusy(wire)), true);
 });
+test('corrected totals retire review warnings without clearing rejected scans', async () => {
+    const wire = {$id: 'review-corrected', scanCameraBarcode: async code => code === 'OK'
+        ? {ok:true, requiresReview:true, message:'Fix the other lines'}
+        : {ok:false, message:'Unknown barcode'}};
+    const entry = barcodeEntry(wire);
+    entry.entry = 'OK';
+    await entry.submit();
+    entry.resolveReview(false);
+    assert.equal(entry.feedback, 'Fix the other lines');
+    entry.resolveReview(true);
+    assert.equal(entry.feedback, '');
+    assert.equal(entry.entry, '');
+    entry.entry = 'UNKNOWN';
+    await entry.submit();
+    entry.resolveReview(true);
+    assert.equal(entry.feedback, 'Unknown barcode');
+    assert.equal(entry.entry, 'UNKNOWN');
+});
 test('hardware strings remain intact and review-required scan never restores already-added code',async()=>{
     const received=[];const wire={$id:'hardware',scanCameraBarcode:async code=>{received.push(code);await wait(5);return {ok:true};}};
     const entry=barcodeEntry(wire);entry.$el={dataset:{networkError:'offline'}};entry.entry='A';const a=entry.submit();entry.entry='B';const b=entry.submit();entry.entry='typing';
