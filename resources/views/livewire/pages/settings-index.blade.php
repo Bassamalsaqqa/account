@@ -585,11 +585,20 @@
                                             <h4 class="text-xs font-bold text-text-secondary">{{ $groupTitle }}</h4>
                                             <div class="divide-y divide-border/50">
                                                 @foreach ($groupPerms as $perm)
-                                                    <label class="min-h-11 lg:min-h-9 flex items-center justify-between gap-2 py-1 text-sm text-text-secondary cursor-pointer hover:text-text-primary">
-                                                        <bdi dir="ltr" class="font-mono text-xs truncate" title="{{ $perm->name }}">{{ $perm->name }}</bdi>
+                                                    @php
+                                                        $ownerOnly = ! $isCompanyOwner && in_array($perm->name, \App\Services\Tenancy\CompanyRoleService::PROTECTED_PERMISSIONS, true);
+                                                    @endphp
+                                                    <label data-permission wire:key="permission-{{ $selectedRoleName }}-{{ $perm->id }}"
+                                                           class="min-h-11 lg:min-h-9 flex items-center justify-between gap-3 py-1.5 text-sm text-text-secondary {{ $canUpdateRole && ! $ownerOnly ? 'cursor-pointer hover:text-text-primary' : '' }}">
+                                                        <span class="min-w-0 break-words leading-snug">
+                                                            {{ \App\Support\Settings\SettingsLabels::permission($perm->name) }}
+                                                            @if ($ownerOnly)
+                                                                <span class="block text-xs font-medium">{{ __('settings.owner_only') }}</span>
+                                                            @endif
+                                                        </span>
                                                         <x-checkbox
                                                             :checked="! empty($rolePermissions[$perm->name])"
-                                                            :disabled="$selectedRoleName === 'Owner'"
+                                                            :disabled="! $canUpdateRole || $ownerOnly"
                                                             wire:loading.attr="disabled"
                                                             wire:target="toggleRolePermission"
                                                             wire:click="toggleRolePermission('{{ $perm->name }}')" />

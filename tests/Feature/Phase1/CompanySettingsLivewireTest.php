@@ -9,7 +9,9 @@ use App\Models\Company;
 use App\Models\CompanyCurrency;
 use App\Models\CompanyUser;
 use App\Models\User;
+use App\Services\Tenancy\CompanyRoleService;
 use App\Support\Tenancy\CompanyContext;
+use Dom\HTMLDocument;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Livewire\Livewire;
@@ -51,6 +53,64 @@ class CompanySettingsLivewireTest extends TestCase
         $response->assertOk();
         $response->assertSee('شركة التاجر الصغير');
         $response->assertSee('ILS');
+    }
+
+    public function test_mobile_sections_and_permission_names_are_localized_without_changing_role_capabilities(): void
+    {
+        $this->actingAs($this->owner);
+        $before = Role::where('company_id', $this->company->id)->where('name', 'Administrator')
+            ->sole()->permissions()->orderBy('name')->pluck('name')->all();
+        foreach (['ar', 'en'] as $locale) {
+            $this->withSession(['locale' => $locale]);
+            $page = $this->get(route('settings.index', ['section' => 'roles']))->assertOk();
+            $page->assertSeeHtml('data-settings-menu');
+            $dom = HTMLDocument::createFromString($page->getContent(), LIBXML_NOERROR, 'UTF-8');
+            $this->assertCount(1, $dom->querySelectorAll('[data-settings-menu] [aria-current="page"]'));
+            $checks = $dom->querySelectorAll('[data-permission] input[type="checkbox"]');
+            $this->assertGreaterThan(50, $checks->length);
+            foreach (CompanyRoleService::allPermissions() as $permission) {
+                $key = 'permissions.'.str_replace('.', '_', $permission);
+                $this->assertTrue(app('translator')->hasForLocale($key, $locale), $key);
+            }
+            foreach ($checks as $check) {
+                $action = $check->getAttribute('wire:click');
+                $this->assertSame(1, preg_match("/^toggleRolePermission\('([^']+)'\)$/D", $action, $matches));
+                $this->assertContains($matches[1], CompanyRoleService::allPermissions());
+                $label = $check->parentElement->textContent;
+                $this->assertStringContainsString(__('permissions.'.str_replace('.', '_', $matches[1])), $label);
+                $this->assertStringNotContainsString($matches[1], $label);
+                $this->assertSame(in_array($matches[1], $before, true), $check->hasAttribute('checked'));
+            }
+        }
+        $this->assertSame($before, Role::where('company_id', $this->company->id)->where('name', 'Administrator')
+            ->sole()->permissions()->orderBy('name')->pluck('name')->all());
+    }
+
+    public function test_read_only_roles_and_protected_permissions_are_disabled_before_submission(): void
+    {
+        $viewer = User::factory()->create();
+        CompanyUser::create(['company_id' => $this->company->id, 'user_id' => $viewer->id, 'status' => 'active', 'is_owner' => false]);
+        setPermissionsTeamId($this->company->id);
+        $role = Role::create(['company_id' => $this->company->id, 'guard_name' => 'web', 'name' => 'RoleReader']);
+        $role->givePermissionTo(['settings.company.view', 'settings.roles.view']);
+        $viewer->assignRole($role);
+        $this->context->setCompany($this->company, $viewer);
+        $this->actingAs($viewer);
+        foreach ([false, true] as $manage) {
+            if ($manage) {
+                $role->givePermissionTo('settings.roles.manage');
+                $viewer->unsetRelation('roles');
+            }
+            $response = $this->get(route('settings.index', ['section' => 'roles']))->assertOk();
+            $html = HTMLDocument::createFromString($response->getContent(), LIBXML_NOERROR, 'UTF-8');
+            $checks = $html->querySelectorAll('[data-permission] input[type="checkbox"]');
+            $this->assertGreaterThan(50, $checks->length);
+            foreach ($checks as $check) {
+                preg_match("/^toggleRolePermission\('([^']+)'\)$/D", $check->getAttribute('wire:click'), $matches);
+                $protected = in_array($matches[1], CompanyRoleService::PROTECTED_PERMISSIONS, true);
+                $this->assertSame(! $manage || $protected, $check->hasAttribute('disabled'), $matches[1]);
+            }
+        }
     }
 
     public function test_livewire_settings_loads_company_data(): void

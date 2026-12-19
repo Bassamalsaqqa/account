@@ -167,6 +167,7 @@ return [
     'input_tax_account_label' => 'Input Tax Account',
 
     // Sequences
+    'goods_receipt_sequence_type' => 'Goods receipts',
     'purchase_sequence_type' => 'Purchase Invoices',
     'purchase_return_sequence_type' => 'Purchase Returns',
     'vendor_payment_sequence_type' => 'Vendor Payments',

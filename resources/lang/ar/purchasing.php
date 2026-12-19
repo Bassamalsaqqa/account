@@ -167,6 +167,7 @@ return [
     'input_tax_account_label' => 'حساب ضريبة المدخلات',
 
     // Sequences
+    'goods_receipt_sequence_type' => 'أذونات استلام البضاعة',
     'purchase_sequence_type' => 'فواتير المشتريات',
     'purchase_return_sequence_type' => 'مردودات المشتريات',
     'vendor_payment_sequence_type' => 'سندات الدفع للموردين',
