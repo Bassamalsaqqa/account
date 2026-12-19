@@ -54,7 +54,7 @@
                         <x-icon name="calendar" class="size-4 shrink-0 text-primary" aria-hidden="true" />
                         <span class="sr-only">{{ __('dashboard.custom_dates') }}</span>
                         <bdi dir="ltr" class="font-mono tabular-nums" aria-live="polite">
-                            {{ $data['period']['start_date'] }}@if ($data['period']['start_date'] !== $data['period']['end_date']) – {{ $data['period']['end_date'] }}@endif
+                            {{ implode(' – ', array_unique([$data['period']['start_date'], $data['period']['end_date']])) }}
                         </bdi>
                         <x-icon name="chevron-down" class="size-4 shrink-0" aria-hidden="true" ::class="{ 'rotate-180': $wire.editingDates }" />
                     </button>
