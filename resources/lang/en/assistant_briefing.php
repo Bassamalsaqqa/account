@@ -59,8 +59,8 @@ return [
         'warehouse_name' => 'Warehouse',
     ],
     'insights' => [
-        'current_net_sales' => 'Net sales through today',
-        'previous_net_sales' => 'Net sales for the displayed prior dates',
+        'current_net_sales' => 'Net revenue excluding tax through today',
+        'previous_net_sales' => 'Net revenue excluding tax for the prior dates',
         'unpaid_count' => 'Unpaid documents',
         'total_alert_count' => 'Items requiring attention',
         'low_stock_count' => 'Low stock',

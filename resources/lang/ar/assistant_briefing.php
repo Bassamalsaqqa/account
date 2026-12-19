@@ -59,8 +59,8 @@ return [
         'warehouse_name' => 'المستودع',
     ],
     'insights' => [
-        'current_net_sales' => 'صافي المبيعات حتى اليوم',
-        'previous_net_sales' => 'صافي المبيعات لتواريخ المقارنة المعروضة',
+        'current_net_sales' => 'صافي المبيعات دون الضريبة حتى اليوم',
+        'previous_net_sales' => 'صافي المبيعات دون الضريبة لفترة المقارنة',
         'unpaid_count' => 'مستندات غير مسددة',
         'total_alert_count' => 'أصناف تحتاج انتباهًا',
         'low_stock_count' => 'مخزون منخفض',

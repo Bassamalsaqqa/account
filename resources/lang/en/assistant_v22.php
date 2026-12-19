@@ -14,7 +14,7 @@ return [
     'followup' => 'Ask a follow-up',
     'fields' => [
         'subtotal_currency' => 'Subtotal', 'discount_total_currency' => 'Discounts', 'tax_total_currency' => 'Tax',
-        'gross_sales_base' => 'Gross sales', 'net_sales_base' => 'Net sales', 'returns_base' => 'Returns',
+        'gross_sales_base' => 'Gross sales', 'net_sales_base' => 'Net revenue excluding tax', 'returns_base' => 'Returns',
         'tax_base' => 'Tax', 'discounts_base' => 'Discounts', 'original_invoice_count' => 'Invoices',
         'customer_name' => 'Customer', 'customer_code' => 'Customer code', 'currency_code' => 'Currency',
         'outstanding_balance' => 'Outstanding balance', 'outstanding_by_currency' => 'Outstanding by currency',

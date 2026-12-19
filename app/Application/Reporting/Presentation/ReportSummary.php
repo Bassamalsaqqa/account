@@ -14,7 +14,14 @@ final class ReportSummary
     /** @return list<string> */
     public static function answers(ReportResult $report): array
     {
-        return match ($report->reportType) {
+        return self::priorities($report->reportType, $report->filters);
+    }
+
+    /** @param array<string, mixed> $filters
+     *  @return list<string> */
+    public static function priorities(string $reportType, array $filters = []): array
+    {
+        return match ($reportType) {
             'profit' => ['net_profit', 'gross_profit', 'net_sales'],
             'sales.summary' => ['commercial_net_sales_base', 'returns_base', 'original_invoice_count', 'revenue_base', 'tax_base'],
             'sales.by_customer', 'customers.top' => ['net_sales_base', 'original_invoice_count', 'returns_base'],
@@ -46,8 +53,8 @@ final class ReportSummary
             'money.receipts', 'money.vendor_payments' => ['total_base_amount', 'currency_totals', 'records_count'],
             'money.transfers' => ['records_count', 'total_fx_gain_loss_base'],
             'money.checks' => ['currency_totals', 'total_checks'],
-            'expenses.summary' => self::expenses($report),
-            'expenses.detail' => ($report->filters['status'] ?? null) === 'landed_cost'
+            'expenses.summary' => self::expenses($filters),
+            'expenses.detail' => ($filters['status'] ?? null) === 'landed_cost'
                 ? ['landed_cost_clearing_base', 'records_count']
                 : ['total_operating_base', 'records_count'],
             'payroll.summary' => ['outstanding_unpaid_salary_base', 'unpaid_salary_by_currency', 'recognized_earned_salary_base', 'salary_payments_base', 'outstanding_advances_base'],
@@ -58,11 +65,12 @@ final class ReportSummary
         };
     }
 
-    /** @return list<string> */
-    private static function expenses(ReportResult $report): array
+    /** @param array<string, mixed> $filters
+     *  @return list<string> */
+    private static function expenses(array $filters): array
     {
-        $group = $report->filters['grouping'] ?? null;
-        $totals = ($report->filters['status'] ?? null) === 'landed_cost'
+        $group = $filters['grouping'] ?? null;
+        $totals = ($filters['status'] ?? null) === 'landed_cost'
             ? ['landed_cost_clearing_base', 'landed_cost_currency_totals']
             : ['ordinary_operating_expense_base', 'operating_currency_totals'];
 

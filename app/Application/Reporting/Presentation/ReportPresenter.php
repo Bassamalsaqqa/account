@@ -199,7 +199,7 @@ final class ReportPresenter
             || in_array($key, ['minimum_stock', 'on_hand', 'days_overdue', 'rank'], true);
     }
 
-    private function baseAmount(string $key): bool
+    public function baseAmount(string $key): bool
     {
         return ! $this->quantityOrRatio($key)
             && (str_contains($key, '_base') || str_starts_with($key, 'base_')
@@ -290,15 +290,10 @@ final class ReportPresenter
         };
     }
 
-    /**
-     * Reorder known headline values only for the page. Keep query and CSV values intact.
-     *
-     * @return list<array{key:string,label:string,value:?string,currency:string}>
-     */
-    public function screenTotals(ReportResult $result, string $baseCurrency): array
+    /** @param array<string, mixed> $data
+     *  @return array<string, mixed> */
+    public function distinctTotals(string $type, array $data): array
     {
-        $data = $result->totals;
-        $type = $result->reportType;
         // Remove only declared aliases that match their source exactly. Currency
         // subtotals and distinct measures with the same value must survive.
         $aliases = match ($type) {
@@ -321,7 +316,14 @@ final class ReportPresenter
             }
         }
 
-        $items = $this->totals($data, $baseCurrency, reportType: $type);
+        return $data;
+    }
+
+    /** @return list<array{key:string,label:string,value:?string,currency:string}> */
+    public function screenTotals(ReportResult $result, string $baseCurrency): array
+    {
+        $type = $result->reportType;
+        $items = $this->totals($this->distinctTotals($type, $result->totals), $baseCurrency, reportType: $type);
         $order = array_flip(ReportSummary::answers($result));
         // Sort after flattening so every currency's closing balance precedes the aging buckets.
         usort($items, static fn (array $left, array $right): int => ($order[$left['key']] ?? PHP_INT_MAX) <=> ($order[$right['key']] ?? PHP_INT_MAX));

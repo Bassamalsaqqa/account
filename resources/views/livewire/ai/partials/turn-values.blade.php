@@ -2,18 +2,18 @@
     @foreach ($values as $field => $value)
         @if (is_scalar($value) || $value === null)
             <div class="rounded-control bg-surface p-2">
-                <dt class="text-xs text-text-secondary">{{ \Illuminate\Support\Facades\Lang::has('assistant_briefing.fields.'.$field) ? __('assistant_briefing.fields.'.$field) : (\Illuminate\Support\Facades\Lang::has('assistant_v22.fields.'.$field) ? __('assistant_v22.fields.'.$field) : (\Illuminate\Support\Facades\Lang::has('reports.totals.'.$field) ? __('reports.totals.'.$field) : (\Illuminate\Support\Facades\Lang::has('reports.columns.'.$field) ? __('reports.columns.'.$field) : str_replace('_', ' ', $field)))) }}</dt>
-                <dd class="font-semibold mt-1"><bdi>{{ app(\App\Application\Reporting\Presentation\ReportPresenter::class)->displayMetric((string) $field, $value) ?? __('assistant_v2.value_unavailable') }}</bdi></dd>
+                <dt class="text-xs text-text-secondary">{{ $summary->label($answer['report_key'], (string) $field) }}</dt>
+                <dd class="font-semibold mt-1"><bdi dir="ltr" class="tabular-nums">{{ $summary->display((string) $field, $value, $answer['currency']['base_currency_code']) }}</bdi></dd>
             </div>
         @elseif (is_array($value))
             <div class="sm:col-span-2 space-y-2">
-                <p class="text-xs font-semibold">{{ \Illuminate\Support\Facades\Lang::has('assistant_briefing.fields.'.$field) ? __('assistant_briefing.fields.'.$field) : (\Illuminate\Support\Facades\Lang::has('assistant_v22.fields.'.$field) ? __('assistant_v22.fields.'.$field) : (\Illuminate\Support\Facades\Lang::has('reports.totals.'.$field) ? __('reports.totals.'.$field) : (\Illuminate\Support\Facades\Lang::has('reports.columns.'.$field) ? __('reports.columns.'.$field) : str_replace('_', ' ', $field)))) }}</p>
+                <p class="text-xs font-semibold">{{ $summary->label($answer['report_key'], (string) $field) }}</p>
                 @foreach ($value as $code => $amount)
                     @if (is_array($amount))
                         <p class="font-semibold"><bdi>{{ $code }}</bdi></p>
                         @include('livewire.ai.partials.turn-values', ['values' => $amount])
                     @elseif (is_scalar($amount) || $amount === null)
-                        <p><bdi>{{ $code }} {{ app(\App\Application\Reporting\Presentation\ReportPresenter::class)->displayMetric((string) $code, $amount) ?? __('assistant_v2.value_unavailable') }}</bdi></p>
+                        <p><bdi dir="ltr" class="tabular-nums">{{ $code }} {{ app(\App\Application\Reporting\Presentation\ReportPresenter::class)->displayMetric((string) $code, $amount) ?? __('assistant_v2.value_unavailable') }}</bdi></p>
                     @endif
                 @endforeach
             </div>

@@ -25,6 +25,9 @@
         <details class="space-y-3">
             <summary class="min-h-11 cursor-pointer py-3 text-sm font-semibold text-primary">{{ __('dashboard.briefing_details') }}</summary>
     @endif
+    @php
+        $summary = app(\App\Application\AI\AssistantReportSummary::class);
+    @endphp
     @foreach ($turnReports as $answer)
         <article class="rounded-card border border-border bg-canvas p-4 space-y-3">
             <header>
@@ -47,7 +50,7 @@
             @if (($answer['scope']['basis'] ?? null) === 'current_invoice')
                 @include('livewire.ai.partials.current-invoice', ['answer' => $answer])
             @else
-            @include('livewire.ai.partials.turn-values', ['values' => $answer['totals']])
+            @include('livewire.ai.partials.turn-values', ['values' => $summary->ordered($answer['report_key'], $answer['totals'])])
             @if ($answer['rows'] !== [])
                 <div class="overflow-x-auto" tabindex="0" role="region" aria-label="{{ $answer['title'] }}">
                     <table class="data-table w-full text-sm text-start">
@@ -83,7 +86,7 @@
                 <section class="rounded-control bg-surface p-3 space-y-2">
                     <h4 class="text-sm font-semibold">{{ __('assistant_v22.comparison') }}</h4>
                     @if (!empty($answer['comparison']['period']))<p class="text-xs"><bdi>{{ $answer['comparison']['period']['start_date'] }}</bdi> — <bdi>{{ $answer['comparison']['period']['end_date'] }}</bdi></p>@endif
-                    @include('livewire.ai.partials.turn-values', ['values' => $answer['comparison']['totals'] ?? []])
+                    @include('livewire.ai.partials.turn-values', ['values' => $summary->ordered($answer['report_key'], $answer['comparison']['totals'] ?? [])])
                 </section>
             @endif
             <a class="inline-flex min-h-11 items-center text-primary underline" href="{{ $answer['source_url'] }}" target="_blank" rel="noopener noreferrer">{{ ($answer['scope']['basis'] ?? null) === 'current_invoice' ? __('assistant_invoice.open_invoice') : __('assistant_v2.view_full_report') }}</a>
