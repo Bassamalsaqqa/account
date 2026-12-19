@@ -171,6 +171,21 @@ class AccountingTurnAcceptanceTest extends TestCase
         Http::assertSentCount(1);
     }
 
+    public function test_sales_questions_with_explicit_periods_need_no_provider(): void
+    {
+        Http::preventStrayRequests();
+        Http::fake();
+        foreach (['قديش بعنا مبارح؟', 'قديش بعت اليوم؟', 'قديش بعنا هالشهر؟', 'How much did we sell yesterday?'] as $question) {
+            $result = app(AssistantTurnService::class)->run(
+                $this->company, $this->owner, $question, (string) Str::uuid(), 'sales-questions'
+            );
+            $this->assertSame('answer', $result['status'], $question);
+            $this->assertSame('sales.summary', $result['reports'][0]['report_key']);
+            $this->assertSame(0, $result['model_calls']);
+        }
+        Http::assertNothingSent();
+    }
+
     public function test_colloquial_summary_questions_need_no_external_request(): void
     {
         Http::preventStrayRequests();
