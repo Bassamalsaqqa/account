@@ -75,8 +75,8 @@
         </div>
     </form>
 
-    <div class="hidden lg:block rounded-card border border-border bg-surface shadow-panel overflow-hidden">
-        <table class="data-table w-full text-start">
+    <div class="hidden xl:block rounded-card border border-border bg-surface shadow-panel overflow-x-auto">
+        <table class="data-table platform-directory w-full text-start">
             <caption class="sr-only">{{ __('platform.bug_reports') }}</caption>
             <thead class="bg-surface-soft/75 border-b border-border">
                 <tr>
@@ -127,8 +127,8 @@
                                 <span class="block text-text-muted">{{ substr($row->release_source_sha, 0, 8) }}</span>
                             @endif
                         </td>
-                        <td class="px-4 py-3 text-xs font-mono text-text-muted whitespace-nowrap" dir="ltr">{{ $row->created_at }} UTC</td>
-                        <td class="px-4 py-3 text-end">
+                        <td class="px-4 py-3 text-xs font-mono text-text-muted" dir="ltr">{{ $row->created_at }} UTC</td>
+                        <td class="table-actions px-4 py-3 text-end">
                             <a href="{{ route('platform.bug-reports.show', $row->public_ref) }}"
                                class="inline-flex min-h-9 items-center justify-center rounded-control border border-border bg-surface px-3.5 text-xs font-semibold text-text-secondary hover:bg-surface-soft hover:text-text-primary">
                                 {{ __('platform.view') }}
@@ -144,7 +144,7 @@
         </table>
     </div>
 
-    <div class="grid gap-3.5 lg:hidden">
+    <div class="grid gap-3.5 sm:grid-cols-2 xl:hidden">
         @forelse($reports as $row)
             @php
                 $badgeVariant = match ($row->status) {
@@ -155,12 +155,21 @@
                     default => 'alert',
                 };
             @endphp
-            <article class="rounded-card border border-border bg-surface p-4 shadow-panel space-y-2.5">
+            <article class="flex min-w-0 flex-col gap-2.5 rounded-card border border-border bg-surface p-4 shadow-panel">
                 <div class="flex items-start justify-between gap-2">
                     <span class="font-mono text-xs font-bold text-text-primary break-all" dir="ltr">{{ $row->public_ref }}</span>
                     <x-badge :variant="$badgeVariant">{{ __('diagnostics.statuses.'.$row->status) }}</x-badge>
                 </div>
-                <dl class="text-xs space-y-1.5">
+                <dl class="flex-1 text-xs space-y-1.5 wrap-anywhere">
+                    @if($row->company_public_id)
+                        <div class="flex justify-between gap-2">
+                            <dt class="text-text-muted">{{ __('platform.bug_report_company') }}</dt>
+                            <dd>
+                                <bdi class="block font-semibold">{{ app()->getLocale() === 'en' ? ($row->company_name_en ?: $row->company_name_ar) : $row->company_name_ar }}</bdi>
+                                <bdi class="block font-mono text-text-muted" dir="ltr">{{ $row->company_public_id }}</bdi>
+                            </dd>
+                        </div>
+                    @endif
                     <div class="flex justify-between gap-2">
                         <dt class="text-text-muted">{{ __('platform.bug_report_category') }}</dt>
                         <dd class="text-text-primary font-semibold">{{ __('diagnostics.categories.'.$row->category) }}</dd>
@@ -168,6 +177,21 @@
                     <div class="flex justify-between gap-2">
                         <dt class="text-text-muted">{{ __('platform.bug_report_route') }}</dt>
                         <dd class="font-mono text-text-secondary" dir="ltr">{{ $row->route_name ?? '—' }}</dd>
+                    </div>
+                    @if($row->failed_request_id || $row->request_id)
+                        <div class="flex flex-wrap justify-between gap-x-2">
+                            <dt class="text-text-muted">{{ __($row->failed_request_id ? 'platform.bug_report_failed_request_id' : 'platform.bug_report_request_id') }}</dt>
+                            <dd class="font-mono text-text-secondary" dir="ltr">{{ $row->failed_request_id ?: $row->request_id }}</dd>
+                        </div>
+                    @endif
+                    <div class="flex justify-between gap-2">
+                        <dt class="text-text-muted">{{ __('platform.bug_report_release') }}</dt>
+                        <dd class="font-mono text-text-secondary" dir="ltr">
+                            {{ $row->release_version ?? '—' }}
+                            @if($row->release_source_sha)
+                                <span class="text-text-muted">{{ substr($row->release_source_sha, 0, 8) }}</span>
+                            @endif
+                        </dd>
                     </div>
                     <div class="flex justify-between gap-2">
                         <dt class="text-text-muted">{{ __('platform.time') }}</dt>

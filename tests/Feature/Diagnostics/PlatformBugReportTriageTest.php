@@ -144,11 +144,22 @@ final class PlatformBugReportTriageTest extends TestCase
         $this->post('/login', ['email' => $viewer->email, 'password' => 'password'])->assertRedirect();
 
         foreach (['ar', 'en'] as $locale) {
-            $this->withSession(['locale' => $locale])
+            $listing = $this->withSession(['locale' => $locale])
                 ->get(route('platform.bug-reports.index'))
                 ->assertOk()
                 ->assertSee($report->public_ref)
+                ->assertDontSee($report->note)
                 ->assertSee('data-report-problem-trigger', false);
+            $document = new \DOMDocument;
+            $document->loadHTML($listing->getContent(), LIBXML_NOERROR | LIBXML_NOWARNING);
+            $xpath = new \DOMXPath($document);
+            foreach (['//main//article', '//main//table/tbody/tr'] as $row) {
+                $text = $xpath->evaluate('string('.$row.')');
+                foreach ([$report->public_ref, $report->failed_request_id, $report->route_name,
+                    $this->company->public_id, $report->release_version, substr($report->release_source_sha, 0, 8)] as $value) {
+                    $this->assertStringContainsString($value, $text, $row.' '.$locale);
+                }
+            }
         }
 
         $detail = $this->get(route('platform.bug-reports.show', $report->public_ref))->assertOk();

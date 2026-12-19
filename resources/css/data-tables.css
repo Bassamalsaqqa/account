@@ -69,6 +69,16 @@ tbody tr:has(a[href]):hover,
     white-space: nowrap;
 }
 
+/* Company and support identifiers can be wider than a whole column. */
+.platform-directory tbody :is(th, td):not(.table-actions) {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.platform-directory th[scope="row"] {
+    min-width: 10rem;
+}
+
 @media (width < 64rem) {
     .data-table thead th {
         white-space: nowrap;
