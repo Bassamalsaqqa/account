@@ -62,8 +62,10 @@ class Overview extends Component
         $accounts = app(MoneyBalanceQuery::class)->forTypes($company, $types);
         $checkSummary = [];
         if ($checks) {
-            $outstandingChecks = Check::where('company_id', $this->pageCompanyId)->whereIn('id', app(Phase7FinancialRead::class)->visibleCheckIds($this->pageCompanyId))->whereNotIn('status', ['cleared', 'returned', 'cancelled']);
-            $checkSummary = (clone $outstandingChecks)->selectRaw('direction, currency_code, COUNT(*) AS count, SUM(amount) AS total')->groupBy('direction', 'currency_code')->get()->toArray();
+            $outstandingChecks = Check::where('company_id', $this->pageCompanyId)->whereNotIn('status', ['cleared', 'returned', 'cancelled']);
+            $checkSummary = (clone $outstandingChecks)
+                ->whereIn('id', app(Phase7FinancialRead::class)->visibleCheckIds($this->pageCompanyId))
+                ->selectRaw('direction, currency_code, COUNT(*) AS count, SUM(amount) AS total')->groupBy('direction', 'currency_code')->get()->toArray();
         }
         $today = Carbon::now($company->timezone)->toDateString();
         $selectedDate = $this->date !== '' ? $this->date : $today;
@@ -79,7 +81,9 @@ class Overview extends Component
             ? app(MoneyDailySummaryQuery::class)->forTypes($company, $types, $selectedDate)
             : [];
 
+        // Fetching identifiable checks requires a fresh source permission decision.
         $dueSoon = isset($outstandingChecks) ? $outstandingChecks
+            ->whereIn('id', app(Phase7FinancialRead::class)->visibleCheckIds($this->pageCompanyId))
             ->where('due_date', '<=', Carbon::parse($today)->addDays(7)->toDateString())->orderBy('due_date')->orderBy('id')->limit(8)->get() : collect();
         $activity = app(MoneyActivityQuery::class)->recent($this->pageCompanyId, $types);
         $sourceLinks = app(MoneySourceLinksQuery::class)->forRows($this->pageCompanyId, $activity);

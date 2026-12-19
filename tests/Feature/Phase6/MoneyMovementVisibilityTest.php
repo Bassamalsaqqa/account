@@ -30,6 +30,25 @@ use PHPUnit\Framework\Attributes\DataProvider;
 
 class MoneyMovementVisibilityTest extends Phase6TestCase
 {
+    public function test_due_soon_rechecks_source_permission_after_summary_read(): void
+    {
+        $check = $this->check('outgoing');
+        $reader = $this->customActor(['money.cash.view', 'money.check.view', 'purchasing.cost.view']);
+        $this->activate($reader);
+        Livewire::test(Overview::class)->assertSee($check->check_number);
+
+        $revoked = false;
+        DB::listen(function ($event) use (&$revoked, $reader): void {
+            if (! $revoked && str_contains($event->sql, 'SUM(amount) AS total') && str_contains($event->sql, 'checks')) {
+                $revoked = true;
+                $reader->roles()->firstOrFail()->revokePermissionTo('purchasing.cost.view');
+            }
+        });
+        $overview = Livewire::test(Overview::class);
+        $this->assertTrue($revoked);
+        $overview->assertDontSee($check->check_number);
+    }
+
     public function test_recent_activity_batches_account_and_source_checks_but_rechecks_the_next_read(): void
     {
         $reader = $this->customActor(['money.cash.view', 'money.bank.view']);
