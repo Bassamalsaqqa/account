@@ -424,6 +424,19 @@ final class PurchaseDraftBuilder
         ], $prepared);
     }
 
+    /** The caller holds the company and purchase locks. */
+    public function assertRevision(Purchase $locked, string $expectedRevision): void
+    {
+        // Current locking reads also work inside an older repeatable-read transaction.
+        $locked->load([
+            'lines' => fn ($lines) => $lines->lockForUpdate(),
+            'lines.lots' => fn ($lots) => $lots->lockForUpdate(),
+        ]);
+        if (! hash_equals($this->revision($locked), $expectedRevision)) {
+            throw ValidationException::withMessages(['draft' => __('workflow.saved_draft_changed')]);
+        }
+    }
+
     /** Every draft save replaces the line rows, even when their public identities survive. */
     public function revision(Purchase $purchase): string
     {

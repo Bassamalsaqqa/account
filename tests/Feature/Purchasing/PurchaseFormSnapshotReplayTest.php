@@ -7,9 +7,12 @@ namespace Tests\Feature\Purchasing;
 use App\Actions\Purchasing\CreatePurchaseDraftAction;
 use App\Actions\Purchasing\DeletePurchaseDraftAction;
 use App\Actions\Purchasing\PostVendorPaymentAction;
+use App\Actions\Purchasing\UpdatePurchaseDraftAction;
+use App\Application\Commands\ImmediatePurchaseCommands;
 use App\Livewire\Pages\Purchasing\PurchaseForm;
 use App\Models\Purchase;
 use App\Models\User;
+use App\Services\Purchasing\PurchaseDraftBuilder;
 use App\Services\Purchasing\PurchaseFormConfirmation;
 use Illuminate\Support\Facades\DB;
 use Livewire\Features\SupportTesting\Testable;
@@ -106,6 +109,65 @@ final class PurchaseFormSnapshotReplayTest extends Phase5ETestCase
         $form->snapshot = $firstResponse;
         $form->call('saveAndConfirm')->assertHasErrors(['draft']);
         $this->assertSame($effects, $this->effects());
+    }
+
+    public function test_unpaid_direct_preview_reports_the_reviewed_amount_without_assuming_a_payment(): void
+    {
+        $form = $this->form(false, false);
+        $form->call('save', true)->assertHasNoErrors()->assertSet('showPreview', true)
+            ->assertSee(__('purchase_settlement.outstanding_purchase_amount'))->assertSee('50.25 ILS');
+        $this->assertDatabaseCount('posting_batches', 0);
+        $form->call('confirmPost')->assertHasNoErrors()->assertRedirect();
+        $this->assertTrue(Purchase::sole()->isPosted());
+        $this->assertDatabaseCount('vendor_payments', 0);
+    }
+
+    public function test_preview_cannot_bind_to_an_intervening_same_total_edit_before_the_preview_lock(): void
+    {
+        $form = $this->form(false, true)->set('lines.0.unit_cost', '15');
+        $changed = false;
+        app()->beforeResolving(ImmediatePurchaseCommands::class, function () use (&$changed): void {
+            if ($changed) {
+                return;
+            }
+            $changed = true;
+            $current = Purchase::sole();
+            $data = app(PurchaseDraftBuilder::class)->editableData($current);
+            $data['lines'][0]['quantity'] = '3';
+            $data['lines'][0]['unit_cost'] = '10';
+            app(UpdatePurchaseDraftAction::class)->execute($current, $this->owner, $data);
+        });
+        $form->call('save', true);
+        $this->assertTrue($changed);
+        $this->assertSame('30.000000', Purchase::sole()->grand_total_currency);
+        $this->assertSame('3.000000', Purchase::sole()->lines()->sole()->quantity);
+        $effects = $this->effects();
+        $form->assertSet('showPreview', false)->assertSet('confirmationToken', null);
+        $this->assertNotNull($form->get('previewError'));
+        $form->call('confirmPost');
+        $this->assertSame($effects, $this->effects());
+        $this->assertSame('draft', Purchase::sole()->status);
+    }
+
+    #[DataProvider('paidModes')]
+    public function test_correcting_an_excessive_partial_payment_on_the_same_form_succeeds(bool $existing, bool $paid): void
+    {
+        $form = $this->form($existing, $paid)->set('lines.0.unit_cost', '45')
+            ->set('settlement.mode', 'partial')->set('settlement.amount', '95');
+        $effects = $this->effects();
+        $beforeId = $form->get('lines.0.public_id');
+        $form->call('saveAndConfirm')->assertHasErrors(['settlement.amount']);
+        $this->assertSame($effects, $this->effects());
+        $form->assertSet('savedDraftPublicId', null)->assertSet('lines.0.public_id', $beforeId);
+        $form->set('settlement.amount', '40')->call('saveAndConfirm')->assertHasNoErrors();
+        $purchase = Purchase::sole();
+        $form->assertRedirect(route('purchases.show', $purchase->public_id));
+        $this->assertTrue($purchase->isPosted());
+        $this->assertSame('90.000000', $purchase->grand_total_currency);
+        $this->assertSame('40.000000', DB::table('vendor_payments')->sole()->amount);
+        $this->assertDatabaseCount('stock_movements', 1);
+        $this->assertDatabaseCount('posting_batches', 2);
+        $this->assertReceipts(1, 1);
     }
 
     public static function draftActions(): array

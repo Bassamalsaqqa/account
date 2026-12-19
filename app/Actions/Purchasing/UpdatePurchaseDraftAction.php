@@ -13,7 +13,6 @@ use App\Services\Audit\AuditService;
 use App\Services\Purchasing\PurchaseDraftBuilder;
 use App\Services\Purchasing\PurchaseDraftWriter;
 use App\Services\Sales\SalesActorGuard;
-use Illuminate\Validation\ValidationException;
 
 final class UpdatePurchaseDraftAction
 {
@@ -28,14 +27,7 @@ final class UpdatePurchaseDraftAction
             $locked->assertMutableDraft();
             $builder = app(PurchaseDraftBuilder::class);
             if ($expectedRevision !== null) {
-                // Current locking reads also work inside an older repeatable-read transaction.
-                $locked->load([
-                    'lines' => fn ($lines) => $lines->lockForUpdate(),
-                    'lines.lots' => fn ($lots) => $lots->lockForUpdate(),
-                ]);
-                if (! hash_equals($builder->revision($locked), $expectedRevision)) {
-                    throw ValidationException::withMessages(['draft' => __('workflow.saved_draft_changed')]);
-                }
+                $builder->assertRevision($locked, $expectedRevision);
             }
             $before = $locked->only(['vendor_id', 'warehouse_id', 'currency_code']);
             $draft = $builder->prepare($company, $data, $locked);

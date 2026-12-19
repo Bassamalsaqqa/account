@@ -21,6 +21,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
+use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Role;
 use Tests\Support\Phase12\FinalAiFixtures;
@@ -376,7 +377,7 @@ class PurchaseFormCorrectionsTest extends TestCase
         Http::assertNothingSent();
     }
 
-    public function test_livewire_purchase_form_lifecycle_highlights_refuses_overwriting_manual_edits_and_saves_explicitly(): void
+    private function preparedLivePurchase(): Testable
     {
         $this->aiProduct->update([
             'product_type' => Product::TYPE_STOCK,
@@ -398,12 +399,32 @@ class PurchaseFormCorrectionsTest extends TestCase
             'buy from "Test Supplier": 2 "carton" "SOAP-3L" at 24 ILS', 'purchase',
             (string) Str::uuid(), (string) Str::uuid(), session()->getId());
 
-        $form = Livewire::withQueryParams(['assistant' => $result['token']])->test(PurchaseForm::class)
+        return Livewire::withQueryParams(['assistant' => $result['token']])->test(PurchaseForm::class)
             ->assertSet('vendor_id', $vendor->id)
             ->assertSet('lines.0.quantity', '2')
             ->assertSet('lines.0.unit_cost', '24')
             ->assertSet('aiUnresolvedFields', ['vendor_invoice_number'])
             ->assertSet('showMoreDetails', false);
+    }
+
+    public function test_direct_confirmation_closes_accepted_assistant_state_before_the_livewire_response(): void
+    {
+        $form = $this->preparedLivePurchase()->set('vendor_invoice_number', 'INV-AI-002');
+        $form->call('saveAndConfirm')->assertHasNoErrors()->assertRedirect()
+            ->assertSet('aiFormToken', null)->assertSet('aiFormKey', null);
+        $this->assertTrue(Purchase::sole()->isPosted());
+        $this->assertSame('48.000000', Purchase::sole()->grand_total_currency);
+        $this->assertSame('accepted', AssistantRequest::where('purpose', 'intent')->sole()->status);
+        $this->assertDatabaseCount('ai_purchase_draft_receipts', 1);
+        $this->assertDatabaseCount('purchase_confirmation_receipts', 1);
+        $this->assertDatabaseCount('posting_batches', 1);
+        $this->assertDatabaseCount('stock_movements', 1);
+        Http::assertNothingSent();
+    }
+
+    public function test_livewire_purchase_form_lifecycle_highlights_refuses_overwriting_manual_edits_and_saves_explicitly(): void
+    {
+        $form = $this->preparedLivePurchase();
 
         Http::fake(['*' => Http::response($this->responsePayload([
             'version' => 1,

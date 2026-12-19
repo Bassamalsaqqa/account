@@ -1346,6 +1346,14 @@ class PurchaseForm extends Component
             }
         }
 
+        $choice = ['mode' => 'unpaid'];
+        if ($andPost) {
+            // A rejected payment must leave the editable draft and its line identities intact.
+            $this->previewError = null;
+            $this->recalculate();
+            $choice = $this->settlementChoice();
+        }
+
         $data = $this->draftData();
         try {
             $draftId = $this->publicId ?? $this->savedDraftPublicId;
@@ -1403,27 +1411,30 @@ class PurchaseForm extends Component
         }
         $this->savedDraftPayloadHash = hash('sha256', json_encode($this->draftData(), JSON_THROW_ON_ERROR));
 
+        if ($this->aiFormToken !== null) {
+            // Accepted proposals cannot be synchronized as unsubmitted edits on dehydration.
+            // Retain their session state if the outer confirmation rolls back.
+            DB::afterCommit(fn () => $this->discardAiInput());
+        }
         if (! $andPost) {
             $this->draftSubmitted = true;
-            $this->discardAiInput();
             session()->flash('success', __('purchasing.draft_saved'));
 
             return redirect()->route('purchases.show', $purchase->public_id);
         }
 
-        $this->previewError = null;
-        $this->recalculate();
-        $choice = $this->settlementChoice();
-
         try {
             $user = auth()->user();
             $this->settlementPreview = $choice['mode'] !== 'unpaid';
-            $preview = app(ImmediatePurchaseCommands::class)->preview($purchase, $user, $choice);
+            $preview = app(ImmediatePurchaseCommands::class)->preview($purchase, $user, $choice, $this->draftRevision);
             $this->previewData = $preview;
             $this->confirmationToken = $preview['confirmation_token'] ?? null;
             $this->executeKey = (string) Str::uuid();
             $this->previewDigest = $this->settlementDigest();
             $this->showPreview = true;
+        } catch (ValidationException $exception) {
+            $this->cancelPreview();
+            $this->previewError = $exception->errors()['draft'][0] ?? __('commands.form_changed_repreview_required');
         } catch (\Throwable $e) {
             if ($e instanceof AuthorizationException || $e instanceof NoActiveCompanyException || ($e instanceof HttpException && $e->getStatusCode() === 403)) {
                 throw $e;
