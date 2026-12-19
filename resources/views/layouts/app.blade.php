@@ -160,8 +160,15 @@
 
             <!-- Sales & Customers -->
             @php
+                $navActor = auth()->user();
+                $canInvoicesNav = $navActor->can('sales.invoice.view');
+                $canQuotesNav = $navActor->can('sales.quote.view');
+                $canReturnsNav = $navActor->can('sales.return.view');
+                $canReceiptsNav = $navActor->can('money.receipt.view');
+                $canCustomersNav = $navActor->can('customers.view');
                 $salesActive = request()->routeIs('invoices.*', 'quotations.*', 'returns.*', 'payments.*', 'customers.*');
             @endphp
+            @if($canInvoicesNav || $canQuotesNav || $canReturnsNav || $canReceiptsNav || $canCustomersNav)
             <div class="space-y-1">
                 <button type="button" @click="toggleGroup('sales', {{ $salesActive ? 'true' : 'false' }})" :aria-expanded="isGroupOpen('sales', {{ $salesActive ? 'true' : 'false' }}).toString()" aria-controls="sidebar-group-sales"
                         :class="sidebarCollapsed ? 'lg:hidden' : ''"
@@ -172,6 +179,7 @@
                 </button>
                 <div id="sidebar-group-sales" x-show="isGroupOpen('sales', {{ $salesActive ? 'true' : 'false' }})"
                      class="space-y-0.5">
+                    @if($canInvoicesNav)
                     <a href="{{ route('invoices.index') }}" @if($softNavigationFromReadPage) wire:navigate @endif aria-current="{{ request()->routeIs('invoices.*') ? 'page' : 'false' }}"
                        :class="sidebarCollapsed ? 'lg:justify-center lg:px-0' : ''"
                        title="{{ __('app.nav_sales_invoices') }}" aria-label="{{ __('app.nav_sales_invoices') }}"
@@ -182,6 +190,8 @@
                             <span :class="sidebarCollapsed ? 'lg:hidden' : ''">{{ __('app.nav_sales_invoices') }}</span>
                         </div>
                     </a>
+                    @endif
+                    @if($canQuotesNav)
                     <a href="{{ route('quotations.index') }}" @if($softNavigationFromReadPage) wire:navigate @endif aria-current="{{ request()->routeIs('quotations.*') ? 'page' : 'false' }}"
                        :class="sidebarCollapsed ? 'lg:justify-center lg:px-0' : ''"
                        title="{{ __('app.nav_quotes') }}" aria-label="{{ __('app.nav_quotes') }}"
@@ -192,6 +202,8 @@
                             <span :class="sidebarCollapsed ? 'lg:hidden' : ''">{{ __('app.nav_quotes') }}</span>
                         </div>
                     </a>
+                    @endif
+                    @if($canReturnsNav)
                     <a href="{{ route('returns.index') }}" @if($softNavigationFromReadPage) wire:navigate @endif aria-current="{{ request()->routeIs('returns.*') ? 'page' : 'false' }}"
                        :class="sidebarCollapsed ? 'lg:justify-center lg:px-0' : ''"
                        title="{{ __('app.nav_sales_returns') }}" aria-label="{{ __('app.nav_sales_returns') }}"
@@ -202,6 +214,8 @@
                             <span :class="sidebarCollapsed ? 'lg:hidden' : ''">{{ __('app.nav_sales_returns') }}</span>
                         </div>
                     </a>
+                    @endif
+                    @if($canReceiptsNav)
                     <a href="{{ route('payments.index') }}" @if($softNavigationFromReadPage) wire:navigate @endif aria-current="{{ request()->routeIs('payments.*') ? 'page' : 'false' }}"
                        :class="sidebarCollapsed ? 'lg:justify-center lg:px-0' : ''"
                        title="{{ __('app.nav_customer_payments') }}" aria-label="{{ __('app.nav_customer_payments') }}"
@@ -212,6 +226,8 @@
                             <span :class="sidebarCollapsed ? 'lg:hidden' : ''">{{ __('app.nav_customer_payments') }}</span>
                         </div>
                     </a>
+                    @endif
+                    @if($canCustomersNav)
                     <a href="{{ route('customers.index') }}" @if($softNavigationFromReadPage) wire:navigate @endif aria-current="{{ request()->routeIs('customers.*') ? 'page' : 'false' }}"
                        :class="sidebarCollapsed ? 'lg:justify-center lg:px-0' : ''"
                        title="{{ __('app.nav_customers') }}" aria-label="{{ __('app.nav_customers') }}"
@@ -222,13 +238,24 @@
                             <span :class="sidebarCollapsed ? 'lg:hidden' : ''">{{ __('app.nav_customers') }}</span>
                         </div>
                     </a>
+                    @endif
                 </div>
             </div>
+            @endif
 
             <!-- Purchases & Inventory -->
             @php
+                $canPurchasesNav = $navActor->can('purchasing.purchase.view');
+                $canVendorsNav = $navActor->can('vendors.view');
+                $canPayVendorsNav = $navActor->can('purchasing.cost.view') && $navActor->hasAnyPermission([
+                    'money.vendor_payment.create', 'money.vendor_payment.allocate',
+                    'money.vendor_payment.reverse', 'vendors.statement.view',
+                ]);
+                $canProductsNav = $navActor->can('viewAny', \App\Models\Product::class);
+                $canCreatePurchaseNav = $navActor->can('purchasing.purchase.create') && $navActor->can('purchasing.cost.view');
                 $purchasingActive = request()->routeIs('purchases.*', 'purchase-returns.*', 'vendor-payments.*', 'vendors.*', 'products.*', 'brands.*', 'catalogs.*', 'labels.*', 'inventory.*');
             @endphp
+            @if($canPurchasesNav || $canPayVendorsNav || $canVendorsNav || $canProductsNav)
             <div class="space-y-1">
                 <button type="button" @click="toggleGroup('purchasing', {{ $purchasingActive ? 'true' : 'false' }})" :aria-expanded="isGroupOpen('purchasing', {{ $purchasingActive ? 'true' : 'false' }}).toString()" aria-controls="sidebar-group-purchasing"
                         :class="sidebarCollapsed ? 'lg:hidden' : ''"
@@ -239,7 +266,7 @@
                 </button>
                 <div id="sidebar-group-purchasing" x-show="isGroupOpen('purchasing', {{ $purchasingActive ? 'true' : 'false' }})"
                      class="space-y-0.5">
-                    @can('purchasing.purchase.view')
+                    @if($canPurchasesNav)
                     <a href="{{ route('purchases.index') }}" @if($softNavigationFromReadPage) wire:navigate @endif aria-current="{{ request()->routeIs('purchases.*') ? 'page' : 'false' }}"
                        :class="sidebarCollapsed ? 'lg:justify-center lg:px-0' : ''"
                        title="{{ __('app.nav_purchase_invoices') }}" aria-label="{{ __('app.nav_purchase_invoices') }}"
@@ -260,13 +287,8 @@
                             <span :class="sidebarCollapsed ? 'lg:hidden' : ''">{{ __('app.nav_purchase_returns') }}</span>
                         </div>
                     </a>
-                    @endcan
-                    @if(auth()->check() && auth()->user()->can('purchasing.cost.view') && (
-                        auth()->user()->can('money.vendor_payment.create') ||
-                        auth()->user()->can('money.vendor_payment.allocate') ||
-                        auth()->user()->can('money.vendor_payment.reverse') ||
-                        auth()->user()->can('vendors.statement.view')
-                    ))
+                    @endif
+                    @if($canPayVendorsNav)
                     <a href="{{ route('vendor-payments.index') }}" @if($softNavigationFromReadPage) wire:navigate @endif aria-current="{{ request()->routeIs('vendor-payments.*') ? 'page' : 'false' }}"
                        :class="sidebarCollapsed ? 'lg:justify-center lg:px-0' : ''"
                        title="{{ __('app.nav_vendor_payments') }}" aria-label="{{ __('app.nav_vendor_payments') }}"
@@ -278,7 +300,7 @@
                         </div>
                     </a>
                     @endif
-                    @can('vendors.view')
+                    @if($canVendorsNav)
                     <a href="{{ route('vendors.index') }}" @if($softNavigationFromReadPage) wire:navigate @endif aria-current="{{ request()->routeIs('vendors.*') ? 'page' : 'false' }}"
                        :class="sidebarCollapsed ? 'lg:justify-center lg:px-0' : ''"
                        title="{{ __('app.nav_vendors') }}" aria-label="{{ __('app.nav_vendors') }}"
@@ -289,7 +311,8 @@
                             <span :class="sidebarCollapsed ? 'lg:hidden' : ''">{{ __('app.nav_vendors') }}</span>
                         </div>
                     </a>
-                    @endcan
+                    @endif
+                    @if($canProductsNav)
                     <a href="{{ route('products.index') }}" @if($softNavigationFromReadPage) wire:navigate @endif aria-current="{{ request()->routeIs('products.*') ? 'page' : 'false' }}"
                        :class="sidebarCollapsed ? 'lg:justify-center lg:px-0' : ''"
                        title="{{ __('app.nav_products') }}" aria-label="{{ __('app.nav_products') }}"
@@ -301,8 +324,8 @@
                         </div>
                     </a>
                     @php
-                        $canCatalogsNav = auth()->user()->can('catalogs.view') && auth()->user()->hasAnyPermission(['inventory.stock.view', 'inventory.product.manage']);
-                        $canLabelsNav = auth()->user()->can('inventory.barcode_labels.print') && auth()->user()->hasAnyPermission(['inventory.stock.view', 'inventory.product.manage']);
+                        $canCatalogsNav = $navActor->can('catalogs.view');
+                        $canLabelsNav = $navActor->can('inventory.barcode_labels.print');
                         $canBrandsNav = auth()->user()->can('inventory.product.manage');
                     @endphp
                     @if ($canCatalogsNav || $canLabelsNav || $canBrandsNav)
@@ -365,13 +388,17 @@
                             <span :class="sidebarCollapsed ? 'lg:hidden' : ''">{{ __('app.nav_expiry_center') }}</span>
                         </div>
                     </a>
+                    @endif
                 </div>
             </div>
+            @endif
 
             <!-- Treasury & Banking -->
             @php
+                $canMoneyNav = $navActor->hasAnyPermission(['money.cash.view', 'money.bank.view', 'money.check.view', 'money.transfer.view']);
                 $treasuryActive = request()->routeIs('money.*', 'expenses.*');
             @endphp
+            @if($canMoneyNav || $navActor->can('money.expense.view'))
             <div class="space-y-1">
                 <button type="button" @click="toggleGroup('treasury', {{ $treasuryActive ? 'true' : 'false' }})" :aria-expanded="isGroupOpen('treasury', {{ $treasuryActive ? 'true' : 'false' }}).toString()" aria-controls="sidebar-group-treasury"
                         :class="sidebarCollapsed ? 'lg:hidden' : ''"
@@ -382,7 +409,7 @@
                 </button>
                 <div id="sidebar-group-treasury" x-show="isGroupOpen('treasury', {{ $treasuryActive ? 'true' : 'false' }})"
                      class="space-y-0.5">
-                    @if(auth()->user()->can('money.cash.view') || auth()->user()->can('money.bank.view'))
+                    @if($canMoneyNav)
                     @php
                         $moneyOverviewActive = request()->routeIs('money.overview', 'money.cash', 'money.bank', 'money.accounts.*', 'money.transfers.*');
                     @endphp
@@ -423,6 +450,7 @@
                     @endcan
                 </div>
             </div>
+            @endif
 
             <!-- HR & Payroll -->
             @can('employees.view')
@@ -455,8 +483,11 @@
 
             <!-- System -->
             @php
+                $canSettingsNav = $sidebarCompany && $navActor->can('view', $sidebarCompany);
+                $canPlatformNav = \App\Models\PlatformOperatorGrant::query()->where('user_id', auth()->id())->where('active', true)->whereJsonContains('permissions', 'company.read')->exists();
                 $systemActive = request()->routeIs('settings.*', 'profile', 'platform.*');
             @endphp
+            @if($canSettingsNav || $canPlatformNav)
             <div class="space-y-1 pt-1">
                 <button type="button" @click="toggleGroup('system', {{ $systemActive ? 'true' : 'false' }})" :aria-expanded="isGroupOpen('system', {{ $systemActive ? 'true' : 'false' }}).toString()" aria-controls="sidebar-group-system"
                         :class="sidebarCollapsed ? 'lg:hidden' : ''"
@@ -467,7 +498,7 @@
                 </button>
                 <div id="sidebar-group-system" x-show="isGroupOpen('system', {{ $systemActive ? 'true' : 'false' }})"
                      class="space-y-0.5">
-                    @if(\App\Models\PlatformOperatorGrant::query()->where('user_id', auth()->id())->where('active', true)->whereJsonContains('permissions', 'company.read')->exists())
+                    @if($canPlatformNav)
                         <a href="{{ route('platform.index') }}" aria-current="{{ request()->routeIs('platform.*') ? 'page' : 'false' }}"
                            :class="sidebarCollapsed ? 'lg:justify-center lg:px-0' : ''"
                            title="{{ __('platform.title') }}" aria-label="{{ __('platform.title') }}"
@@ -476,6 +507,7 @@
                             <span :class="sidebarCollapsed ? 'lg:hidden' : ''">{{ __('platform.title') }}</span>
                         </a>
                     @endif
+                    @if($canSettingsNav)
                     <a href="{{ route('settings.index') }}" @if($softNavigationFromReadPage) wire:navigate @endif aria-current="{{ request()->routeIs('settings.*') ? 'page' : 'false' }}"
                        :class="sidebarCollapsed ? 'lg:justify-center lg:px-0' : ''"
                        title="{{ __('app.nav_settings') }}" aria-label="{{ __('app.nav_settings') }}"
@@ -486,8 +518,10 @@
                             <span :class="sidebarCollapsed ? 'lg:hidden' : ''">{{ __('app.nav_settings') }}</span>
                         </div>
                     </a>
+                    @endif
                 </div>
             </div>
+            @endif
         </div>
 
         <div class="p-3 px-4 border-t border-border text-xs text-text-muted bg-surface-soft/40 flex items-center justify-between gap-2">
@@ -545,7 +579,7 @@
                 <span class="rounded-control border border-primary/20 bg-primary-50 px-3 py-2 text-xs font-bold text-primary">{{ __('support.title') }}</span>
             @endif
 
-            @if(auth()->user()->can('sales.invoice.create') || auth()->user()->can('purchasing.purchase.create'))
+            @if($navActor->can('sales.invoice.create') || $canCreatePurchaseNav)
                 <details class="relative app-quick-add"
                          x-data="accountingQuickAdd"
                          x-ref="quickAdd"
@@ -560,9 +594,9 @@
                         @can('sales.invoice.create')
                             <a href="{{ route('invoices.create') }}" class="block rounded-control px-3 py-3 text-sm hover:bg-surface-soft">{{ __('dashboard.new_sale') }}</a>
                         @endcan
-                        @can('purchasing.purchase.create')
+                        @if($canCreatePurchaseNav)
                             <a href="{{ route('purchases.create') }}" class="block rounded-control px-3 py-3 text-sm hover:bg-surface-soft">{{ __('dashboard.new_purchase') }}</a>
-                        @endcan
+                        @endif
                     </div>
                 </details>
             @endif
@@ -676,7 +710,12 @@
         </main>
     </div>
 
-    @include('layouts.mobile-navigation')
+    @include('layouts.mobile-navigation', [
+        'mobileSales' => $canInvoicesNav,
+        'mobileProducts' => $canProductsNav,
+        'mobileMoney' => $canMoneyNav,
+        'mobilePurchase' => $canCreatePurchaseNav,
+    ])
 
     <x-problem-reporter />
 

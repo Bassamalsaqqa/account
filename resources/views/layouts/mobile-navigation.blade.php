@@ -1,10 +1,7 @@
 @php
     $softNavigationFromReadPage = request()->routeIs('dashboard', 'reports.index');
     $mobileActor = auth()->user();
-    $mobileSales = $mobileActor->can('sales.invoice.view');
-    $mobileMoney = $mobileActor->hasAnyPermission(['money.cash.view', 'money.bank.view', 'money.check.view', 'money.transfer.view']);
-    $mobileProducts = $mobileActor->can('viewAny', \App\Models\Product::class);
-    $mobileCanScan = $mobileProducts || $mobileActor->can('sales.invoice.create') || $mobileActor->can('sales.quote.create') || ($mobileActor->can('purchasing.purchase.create') && $mobileActor->can('purchasing.cost.view'));
+    $mobileCanScan = $mobileProducts || $mobileActor->can('sales.invoice.create') || $mobileActor->can('sales.quote.create') || $mobilePurchase;
     $mobileInventoryScan = (request()->routeIs('inventory.adjustments.create') && $mobileActor->can('inventory.stock.adjust'))
         || (request()->routeIs('inventory.opening-stock.create') && $mobileActor->can('inventory.stock.adjust') && $mobileActor->can('inventory.cost.view'))
         || (request()->routeIs('inventory.transfers.create') && $mobileActor->can('inventory.stock.transfer'));
@@ -42,7 +39,7 @@
             <p class="text-sm text-text-secondary my-3">{{ __('mobile_shell.scan_help') }}</p>
             @can('sales.invoice.create')<a href="{{ route('invoices.create') }}">{{ __('mobile_shell.invoice') }}<x-icon name="receipt" /></a>@endcan
             @can('sales.quote.create')<a href="{{ route('quotations.create') }}">{{ __('mobile_shell.quotation') }}<x-icon name="quote" /></a>@endcan
-            @if($mobileActor->can('purchasing.purchase.create') && $mobileActor->can('purchasing.cost.view'))<a href="{{ route('purchases.create') }}">{{ __('mobile_shell.purchase') }}<x-icon name="cart" /></a>@endif
+            @if($mobilePurchase)<a href="{{ route('purchases.create') }}">{{ __('mobile_shell.purchase') }}<x-icon name="cart" /></a>@endif
             @if($mobileProducts)<a href="{{ route('products.index') }}" @if($softNavigationFromReadPage) wire:navigate @endif>{{ __('mobile_shell.catalog') }}<x-icon name="box" /></a>@endif
         </div>
     </section>

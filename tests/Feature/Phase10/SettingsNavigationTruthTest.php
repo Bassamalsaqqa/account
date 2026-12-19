@@ -77,6 +77,53 @@ class SettingsNavigationTruthTest extends TestCase
         }
     }
 
+    public function test_sidebar_only_offers_openable_destinations_and_skips_empty_groups(): void
+    {
+        $cases = [
+            'warehouse' => [
+                ['inventory.stock.view', 'inventory.product.manage', 'reports.inventory.view'],
+                ['dashboard', 'reports.index', 'products.index', 'brands.index', 'inventory.overview', 'inventory.expiry'],
+            ],
+            'receipts' => [
+                ['sales.invoice.view', 'customers.view', 'money.receipt.view', 'money.check.view'],
+                ['dashboard', 'invoices.index', 'payments.index', 'customers.index', 'money.overview', 'money.checks.index'],
+            ],
+            'quotes' => [
+                ['sales.quote.view', 'sales.return.view', 'settings.company.view'],
+                ['dashboard', 'quotations.index', 'returns.index', 'settings.index'],
+            ],
+            'purchases without cost' => [
+                ['purchasing.purchase.view', 'purchasing.purchase.create', 'vendors.view'],
+                ['dashboard', 'purchases.index', 'purchase-returns.index', 'vendors.index'],
+            ],
+            'transfers' => [
+                ['money.transfer.view'],
+                ['dashboard', 'money.overview'],
+            ],
+            'profile only' => [[], ['dashboard']],
+        ];
+
+        foreach ($cases as $label => [$permissions, $routes]) {
+            $member = $this->createMemberWithPermissions($permissions);
+            $this->context->setCompany($this->company, $member);
+            $response = $this->actingAs($member)->get(route('dashboard'))->assertOk();
+            $document = new \DOMDocument;
+            $document->loadHTML($response->getContent(), LIBXML_NOERROR | LIBXML_NOWARNING);
+            $xpath = new \DOMXPath($document);
+            $links = [];
+            foreach ($xpath->query('//aside[@id="app-sidebar"]//a[@href]') as $link) {
+                $links[] = $link->getAttribute('href');
+            }
+            $this->assertEqualsCanonicalizing(array_map(fn ($route) => route($route), $routes), $links, $label);
+            $this->assertSame(0, $xpath->query('//*[starts-with(@id, "sidebar-group-") and not(.//a[@href])]')->length, $label);
+            $this->assertSame(0, $xpath->query('//a[@href="'.route('purchases.create').'"]')->length, $label);
+            foreach (['products.index', 'money.overview', 'invoices.index'] as $route) {
+                $mobileLinks = $xpath->query('//nav[contains(@class, "mobile-bottom-nav")]//a[@href="'.route($route).'"]');
+                $this->assertSame((int) in_array($route, $routes, true), $mobileLinks->length, $label.' '.$route);
+            }
+        }
+    }
+
     protected function createMemberWithPermissions(array $permissions, string $roleName = 'CustomRole'): User
     {
         $user = User::factory()->create([
