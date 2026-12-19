@@ -17,6 +17,7 @@ use App\Models\MoneyAccount;
 use App\Models\OpeningTradeItem;
 use App\Models\Purchase;
 use App\Models\Vendor;
+use App\Services\Money\LinkedPaymentSource;
 use App\Services\Purchasing\PurchasePayablePosition;
 use App\Services\Purchasing\VendorPaymentPreview;
 use App\Support\Tenancy\CompanyContext;
@@ -429,15 +430,7 @@ class PaymentForm extends Component
             if ($document !== null) {
                 $remaining = $document->payablePosition()->outstanding;
                 if ($remaining->isPositive()) {
-                    $this->amount = SalesMoneyFormatter::formatMoneyInput($remaining);
-                    foreach ($this->allocations as $idx => $alloc) {
-                        if ($alloc['purchase_id'] === $this->sourcePurchaseId) {
-                            $this->allocations[$idx]['allocated_amount'] = (string) $remaining;
-                        } else {
-                            $this->allocations[$idx]['allocated_amount'] = '0.00';
-                        }
-                    }
-                    $this->recalculateAllocations();
+                    $this->fillLinkedBalance('purchase_id', $this->sourcePurchaseId, $remaining, $this->loadOpenPurchases(...));
 
                     return;
                 }
@@ -616,8 +609,7 @@ class PaymentForm extends Component
 
         try {
             $payment = $postAction->execute($company, $user, $payload,
-                requireOpenPurchaseId: in_array($this->sourcePurchaseId, array_column($allocList, 'purchase_id'), true)
-                    ? null : $this->sourcePurchaseId,
+                advanceSource: LinkedPaymentSource::forAdvance($this->sourcePurchaseId, 'purchase_id', $this->allocations, $allocList),
             );
         } catch (IdempotencyConflictException) {
             $this->addError('amount', __('money.payment_retry_conflict'));

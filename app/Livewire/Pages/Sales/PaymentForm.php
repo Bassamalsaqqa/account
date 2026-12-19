@@ -16,6 +16,7 @@ use App\Models\OpeningTradeItem;
 use App\Models\SalesInvoice;
 use App\Models\User;
 use App\Services\Money\EligibleMoneyAccounts;
+use App\Services\Money\LinkedPaymentSource;
 use App\Services\Money\MoneyActorGuard;
 use App\Services\Sales\ReceiptPreview;
 use App\Services\Sales\SalesInvoiceFinancialSummaryBatch;
@@ -411,15 +412,7 @@ class PaymentForm extends Component
                 $remaining = app(SalesInvoiceFinancialSummaryBatch::class)
                     ->summarize([$document], $this->pageCompanyId)[(int) $document->id]['outstanding'];
                 if ($remaining->isPositive()) {
-                    $this->amount = SalesMoneyFormatter::formatMoneyInput($remaining);
-                    foreach ($this->allocations as $idx => $alloc) {
-                        if ($alloc['sales_invoice_id'] === $this->sourceInvoiceId) {
-                            $this->allocations[$idx]['allocated_amount'] = (string) $remaining;
-                        } else {
-                            $this->allocations[$idx]['allocated_amount'] = '0.00';
-                        }
-                    }
-                    $this->recalculateAllocations();
+                    $this->fillLinkedBalance('sales_invoice_id', $this->sourceInvoiceId, $remaining, $this->loadOpenInvoices(...));
 
                     return;
                 }
@@ -591,8 +584,7 @@ class PaymentForm extends Component
 
         try {
             $payment = $postAction->execute($company, $user, $payload,
-                requireOpenInvoiceId: in_array($this->sourceInvoiceId, array_column($allocList, 'sales_invoice_id'), true)
-                    ? null : $this->sourceInvoiceId,
+                advanceSource: LinkedPaymentSource::forAdvance($this->sourceInvoiceId, 'sales_invoice_id', $this->allocations, $allocList),
             );
         } catch (IdempotencyConflictException) {
             $this->addError('amount', __('money.payment_retry_conflict'));

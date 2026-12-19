@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Livewire\Concerns;
 
+use App\Domain\Sales\Formatters\SalesMoneyFormatter;
 use App\Models\MoneyAccount;
 use App\Support\Tenancy\CompanyContext;
 use Brick\Math\BigDecimal;
+use Closure;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Locked;
 
@@ -75,6 +77,27 @@ trait UpdatesPaymentAccount
         }
 
         throw ValidationException::withMessages(['allocations' => __('money.payment_source_closed')]);
+    }
+
+    private function fillLinkedBalance(string $field, int $source, BigDecimal $remaining, Closure $reload): void
+    {
+        // Settlement can remove the row and a later reversal can reopen it.
+        if (! in_array($source, array_column($this->allocations, $field), true)) {
+            $reload();
+            $this->requireLinkedDocument($field, $source);
+        }
+
+        $this->amount = SalesMoneyFormatter::formatMoneyInput($remaining);
+        foreach ($this->allocations as $index => $row) {
+            if ($row[$field] === $source) {
+                $this->allocations[$index]['outstanding'] = (string) $remaining;
+                $this->allocations[$index]['allocated_amount'] = (string) $remaining;
+            } else {
+                $this->allocations[$index]['allocated_amount'] = '0.00';
+            }
+        }
+        $this->resetValidation('allocations');
+        $this->recalculateAllocations();
     }
 
     public function updatedExchangeRate(): void

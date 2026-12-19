@@ -23,6 +23,7 @@ use Tests\Feature\Phase6\Phase6TestCase;
 
 final class ManualPaymentAllocationTest extends Phase6TestCase
 {
+    /** @return array<string, array{bool}> */
     public static function sides(): array
     {
         return ['customer' => [true], 'supplier' => [false]];
@@ -85,6 +86,37 @@ final class ManualPaymentAllocationTest extends Phase6TestCase
     }
 
     #[DataProvider('sides')]
+    public function test_reopened_source_must_rebuild_the_missing_row_before_payment(bool $customer): void
+    {
+        $this->travelTo(Carbon::parse('2026-10-06 12:00:00', 'UTC'));
+        $bank = $this->secondIlsAccount();
+        $document = $customer ? $this->invoice('ILS', '1') : $this->createAndPostPurchase();
+        $open = fn () => $customer
+            ? Livewire::test(CustomerReceipt::class, ['invoice_id' => $document->id])
+            : Livewire::test(SupplierPayment::class, ['purchase_id' => $document->id]);
+        $page = $open()->set('money_account_id', $this->ilsCashAccount->id);
+        $open()->call('save')->assertHasNoErrors();
+        $page->set('money_account_id', $bank->id)->assertSet('allocations', [])->assertHasErrors('allocations');
+
+        if ($customer) {
+            app(ReverseCustomerPaymentAction::class)->execute(CustomerPayment::sole(), $this->owner, 'Correction', '2026-10-06');
+        } else {
+            app(ReverseVendorPaymentAction::class)->execute(VendorPayment::sole(), $this->owner, 'Correction', '2026-10-06');
+        }
+        $before = DB::table('posting_batches')->count();
+        $page->call('save')->assertHasErrors('allocations');
+        $this->assertDatabaseCount('posting_batches', $before);
+        $this->assertDatabaseCount($customer ? 'customer_payments' : 'vendor_payments', 1);
+
+        $page->call('useFullBalance')->assertHasNoErrors()->assertSet('amount', '100.00')
+            ->assertSet('unallocatedAmount', '0.00');
+        $this->assertTrue(BigDecimal::of($page->get('allocations.0.allocated_amount'))->isEqualTo('100'));
+        $page->call('save')->assertHasNoErrors();
+        $this->assertDatabaseCount($customer ? 'customer_payments' : 'vendor_payments', 2);
+        $this->assertTrue($document->refresh()->calculateOutstanding()->isZero());
+    }
+
+    #[DataProvider('sides')]
     public function test_linked_foreign_payment_refreshes_its_source_without_replacing_either_amount(bool $customer): void
     {
         $this->travelTo(Carbon::parse('2026-10-06 12:00:00', 'UTC'));
@@ -121,7 +153,7 @@ final class ManualPaymentAllocationTest extends Phase6TestCase
             : Livewire::test(SupplierPayment::class, ['purchase_id' => $document->id]);
         $page = $open()->set('money_account_id', $this->usdCashAccount->id)
             ->set('amount', '12.50')->set('exchange_rate', '3.50')->set('allocations.0.allocated_amount', '');
-        $snapshot = $page->snapshot;
+        $snapshot = $page->__get('snapshot');
         $page->call('save')->assertHasNoErrors();
         $advance = $customer ? CustomerPayment::sole() : VendorPayment::sole();
         $url = route($customer ? 'payments.show' : 'vendor-payments.show', $advance->public_id);
@@ -130,9 +162,14 @@ final class ManualPaymentAllocationTest extends Phase6TestCase
         $this->assertTrue($document->refresh()->calculateOutstanding()->isZero());
         $batches = DB::table('posting_batches')->count();
 
-        $page->snapshot = $snapshot;
+        $page->__set('snapshot', $snapshot);
         $page->call('save')->assertHasNoErrors()->assertRedirect($url);
-        $page->snapshot = $snapshot;
+
+        // The source row can also disappear during a refresh before the same retry.
+        $page->__set('snapshot', $snapshot);
+        $page->call($customer ? 'loadOpenInvoices' : 'loadOpenPurchases')->assertSet('allocations', []);
+        $page->call('save')->assertHasNoErrors()->assertRedirect($url);
+        $page->__set('snapshot', $snapshot);
         $page->set('amount', '12.51')->call('save')->assertHasErrors('amount');
         $this->assertDatabaseCount($customer ? 'customer_payments' : 'vendor_payments', 2);
         $this->assertDatabaseCount('posting_batches', $batches);

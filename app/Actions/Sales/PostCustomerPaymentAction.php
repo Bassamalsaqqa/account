@@ -25,6 +25,7 @@ use App\Models\SalesInvoice;
 use App\Models\User;
 use App\Services\Money\CheckPaymentSource;
 use App\Services\Money\CustomerPaymentHistory;
+use App\Services\Money\LinkedPaymentSource;
 use App\Services\Money\MoneyAccountLedger;
 use App\Services\Money\MoneyEventScope;
 use App\Services\Money\PaymentAllocationIntent;
@@ -71,7 +72,7 @@ class PostCustomerPaymentAction
      *     }>
      * }  $data
      */
-    public function execute(Company $company, User $user, array $data, ?int $requireOpenInvoiceId = null): CustomerPayment
+    public function execute(Company $company, User $user, array $data, ?LinkedPaymentSource $advanceSource = null): CustomerPayment
     {
         $context = app(CompanyContext::class);
         if (! $context->hasCompany() || (int) $context->companyId() !== (int) $company->id) {
@@ -143,7 +144,7 @@ class PostCustomerPaymentAction
         }
         $requestHash = hash('sha256', json_encode($canonicalData, JSON_THROW_ON_ERROR));
 
-        return app(TenantWriteAccess::class)->transaction((int) $company->id, function () use ($company, $user, $data, $method, $idempotencyKey, $requestHash, $allocationVersion, $requireOpenInvoiceId): CustomerPayment {
+        return app(TenantWriteAccess::class)->transaction((int) $company->id, function () use ($company, $user, $data, $method, $idempotencyKey, $requestHash, $allocationVersion, $advanceSource): CustomerPayment {
             // 1. Lock Company FOR UPDATE
             /** @var Company $lockedCompany */
             $lockedCompany = Company::where('id', $company->id)->lockForUpdate()->firstOrFail();
@@ -178,12 +179,12 @@ class PostCustomerPaymentAction
 
             // A linked form can intentionally record an advance without an allocation.
             // The open source is a precondition for creation, never for an exact replay.
-            if ($requireOpenInvoiceId !== null) {
+            if ($advanceSource !== null) {
                 $source = SalesInvoice::where('company_id', $lockedCompany->id)
                     ->where('customer_id', $customer->id)
                     ->where('status', SalesInvoice::STATUS_POSTED)
                     ->whereIn('currency_code', CompanyCurrency::where('company_id', $lockedCompany->id)->where('enabled', true)->select('currency_code'))
-                    ->lockForUpdate()->find($requireOpenInvoiceId);
+                    ->lockForUpdate()->find($advanceSource->idForCreation());
                 if ($source === null || ! $source->calculateOutstanding()->isPositive()) {
                     throw ValidationException::withMessages(['allocations' => __('money.payment_source_closed')]);
                 }
