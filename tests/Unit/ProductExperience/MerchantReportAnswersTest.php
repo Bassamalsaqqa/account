@@ -30,6 +30,15 @@ final class MerchantReportAnswersTest extends TestCase
                 $html = $this->renderReport($key, $result);
                 $this->assertText($html, '//tbody/tr[1]/td[contains(@class,"td-end")]', [__('reports.return_amount'), 'USD', '12.35']);
                 $this->assertText($html, '//tbody/tr[2]/td[contains(@class,"td-end")]', [__('reports.voided_return'), 'USD', '-12.35']);
+                $amount = '//tbody/tr[2]/td[contains(@class,"td-end")]/span[@dir="ltr"]';
+                $this->assertText($html, $amount.'/bdi[1][@dir="ltr"]', ['-12.35']);
+                $this->assertText($html, $amount.'/bdi[2][@dir="ltr"]', ['USD']);
+                $labels = $html->query('//tbody/tr[1]/td/@data-label');
+                $headings = $html->query('//thead/tr/th');
+                $this->assertSame($headings->length, $labels->length);
+                foreach ($headings as $index => $heading) {
+                    $this->assertSame(trim($heading->textContent), $labels->item($index)->textContent);
+                }
                 $this->assertSame(2, $html->query('//tbody//button[@data-row-details-toggle]')->length);
             }
         }
@@ -90,6 +99,7 @@ final class MerchantReportAnswersTest extends TestCase
         $row = ['product_name' => 'طحين', 'quantity_on_hand' => '2.500000', 'unit_code' => 'kg', 'base_unit_name' => 'كيلوغرام'];
         $html = $this->renderReport('inventory.stock', new ReportResult('inventory.stock_on_hand', [], [], [$row], []));
         $this->assertText($html, '//td[contains(@class,"td-end")]', ['2.5', 'كيلوغرام']);
+        $this->assertText($html, '//td[contains(@class,"td-end")]/span[@dir="ltr"]/bdi[@dir="auto"]', ['كيلوغرام']);
         $this->assertSame(['unit_code' => 'kg'], $presenter->exportRow($row, [['key' => 'unit_code', 'type' => 'text', 'label' => 'Unit']]));
         $html = $this->renderReport('money.balances', new ReportResult('money.balances', [], [
             'total_base_balance' => '3.10', 'currency_balances' => ['JOD' => null],

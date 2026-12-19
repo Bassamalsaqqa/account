@@ -91,11 +91,11 @@ final class ReportTable
 
     /** @param array<string,mixed> $row
      * @return list<string> */
-    public function context(array $row): array
+    public function context(array $row, ?string $measure): array
     {
         $items = [];
         foreach ($this->secondary as $key) {
-            if ($key === $this->measure($row) || $key === array_key_first($this->columns)) {
+            if ($key === $measure || $key === array_key_first($this->columns)) {
                 continue;
             }
             $column = $this->columns[$key];
