@@ -1,4 +1,4 @@
-<div class="document-entry-lines mt-4" style="--entry-columns: {{ $taxes->isNotEmpty() ? 'minmax(0, 2.4fr) minmax(64px, 1fr) minmax(160px, 1.5fr) minmax(80px, 1.2fr) minmax(80px, 1.2fr) minmax(64px, 1fr) 44px' : 'minmax(0, 2.4fr) minmax(64px, 1fr) minmax(160px, 1.5fr) minmax(80px, 1.2fr) minmax(64px, 1fr) 44px' }}">
+<div class="document-entry-lines @container" style="--entry-columns: {{ $taxes->isNotEmpty() ? 'minmax(0, 2.4fr) minmax(64px, 1fr) minmax(160px, 1.5fr) minmax(80px, 1.2fr) minmax(80px, 1.2fr) minmax(64px, 1fr) 44px' : 'minmax(0, 2.4fr) minmax(64px, 1fr) minmax(160px, 1.5fr) minmax(80px, 1.2fr) minmax(64px, 1fr) 44px' }}">
 @foreach ($lines as $index => $line)
     @php
         $selectedProduct = !empty($line['product_id']) ? $selectedProducts->get($line['product_id']) : null;
@@ -11,8 +11,16 @@
         }
     @endphp
     <article wire:key="inv-line-{{ $line['row_key'] }}" data-document-row="{{ $line['row_key'] }}" class="document-entry-row">
-        <div class="document-entry-field min-w-0"><span class="block text-xs font-semibold text-text-secondary mb-1">{{ __('sales.product') }}</span>
-<div class="entry-product-fields">
+        <div class="document-entry-field min-w-0">
+            <div class="flex flex-wrap items-baseline gap-x-2 mb-1">
+                <label for="invoice-line-{{ $line['row_key'] }}-product-id" class="text-sm font-semibold text-text-secondary">
+                    {{ __('sales.product') }} <bdi dir="ltr">#{{ $index + 1 }}</bdi>
+                </label>
+                @if ($selectedProduct)
+                    <bdi class="min-w-0 wrap-anywhere text-sm font-semibold lg:hidden">{{ $selectedProduct->displayName() }}</bdi>
+                @endif
+            </div>
+            <div class="entry-product-fields">
             @php
                 $productLabel = $selectedProduct ? $selectedProduct->displayName() . ($selectedProduct->sku ? ' (' . $selectedProduct->sku . ')' : '') : '';
                 $descText = trim((string) ($line['item_description'] ?? ''));
@@ -61,16 +69,16 @@
                     </span>
                 </div>
             @endif
-</div>
-</div>
+            </div>
+        </div>
 
-        <div class="document-entry-field document-entry-field--full document-entry-field--sm-half min-w-0 flex flex-wrap items-center justify-between gap-2 sm:block"><span class="text-xs font-semibold text-text-secondary sm:block sm:mb-1">{{ __('sales.unit') }}</span>
+        <div class="document-entry-field min-w-0 col-span-2 @xs:col-span-1"><span class="block text-xs font-semibold text-text-secondary mb-1">{{ __('sales.unit') }}</span>
             @if ($selectedProduct && $selectedProduct->productUnits->isNotEmpty())
                 <select wire:key="inv-unit-{{ $line['row_key'] }}" id="{{ $unitInputId }}" aria-label="{{ __('sales.unit') }} {{ $index + 1 }}" @error($unitErrorKey) aria-invalid="true" @enderror @if($unitDescriptions) aria-describedby="{{ implode(' ', $unitDescriptions) }}" @endif wire:change="changeUnit('{{ $line['row_key'] }}', $event.target.value)"
                         @if ($needsUnitRecovery)
                             x-on:invoice-draft-unit-rejected.window="if ($event.detail.rowKey === @js($line['row_key'])) $el.value = ''"
                         @endif
-                        class="w-auto min-w-28 sm:w-full min-h-11 lg:min-h-9.5 px-1.5 rounded-control border border-border-control bg-canvas text-base lg:text-sm" :disabled="documentBusy || saving">
+                        class="w-full min-h-11 lg:min-h-9.5 px-1.5 rounded-control border border-border-control bg-canvas text-base lg:text-sm" :disabled="documentBusy || saving">
                     @if (empty($line['product_unit_id']))
                         <option value="" disabled selected>{{ __('inventory.select_unit') }}</option>
                     @endif
@@ -91,7 +99,7 @@
             @endif
         </div>
 
-        <div class="document-entry-field document-entry-field--full document-entry-field--sm-half min-w-0"><span class="block text-xs font-semibold text-text-secondary mb-1">{{ __('sales.quantity') }}</span>
+        <div class="document-entry-field min-w-0 col-span-2 @xs:col-span-1"><span class="block text-xs font-semibold text-text-secondary mb-1">{{ __('sales.quantity') }}</span>
             @php
                 $selectedProductUnit = $selectedProduct && !empty($line['product_unit_id']) ? $selectedProduct->productUnits->firstWhere('id', $line['product_unit_id']) : null;
                 $lineAllowsFraction = $selectedProductUnit?->unit?->allows_fraction ?? false;
@@ -107,7 +115,7 @@
             />
             @error('lines.'.$index.'.quantity') <span id="invoice-line-{{ $line['row_key'] }}-quantity-error" role="alert" class="text-danger text-xs block mt-1">{{ $message }}</span> @enderror
             @if (!empty($line['available_quantity']))
-                <div class="text-xs text-text-secondary whitespace-nowrap" dir="ltr">
+                <div class="text-xs text-text-secondary wrap-anywhere" dir="ltr">
                     {{ __('sales.available') }}: <span class="font-bold">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayQuantity($line['available_quantity']) }}</span>
                 </div>
             @endif
