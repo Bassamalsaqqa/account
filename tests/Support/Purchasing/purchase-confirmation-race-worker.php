@@ -61,5 +61,6 @@ while (! is_file($payload['release'])) {
     usleep(10000);
 }
 file_put_contents($payload['attempting'], 'attempting');
-[$snapshot, $effects] = app('livewire')->update($payload['snapshot'], [], [['method' => 'saveAndConfirm', 'params' => []]]);
+$method = ($payload['draft_only'] ?? false) === true ? 'saveDraft' : 'saveAndConfirm';
+[$snapshot, $effects] = app('livewire')->update($payload['snapshot'], [], [['method' => $method, 'params' => []]]);
 echo json_encode(['redirect' => $effects['redirect'] ?? null, 'snapshot' => $snapshot], JSON_THROW_ON_ERROR);

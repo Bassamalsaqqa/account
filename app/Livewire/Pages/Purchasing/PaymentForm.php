@@ -202,8 +202,8 @@ class PaymentForm extends Component
             $account = $this->eligibleMoneyAccounts()->find($this->money_account_id);
             if ($account === null) {
                 $this->money_account_id = null;
-            } else {
-                $this->applyPaymentAccount($account);
+            } elseif ($this->applyPaymentAccount($account)) {
+                return;
             }
         }
         $this->loadOpenPurchases();

@@ -37,11 +37,11 @@ final class PurchaseFormSnapshotConcurrencyTest extends TestCase
 
     public static function modes(): array
     {
-        return PurchaseFormSnapshotReplayTest::modes();
+        return PurchaseFormSnapshotReplayTest::modes() + ['new manual draft' => [false, false, true]];
     }
 
     #[DataProvider('modes')]
-    public function test_concurrent_identical_original_snapshots_converge_without_immutable_draft_updates(bool $existing, bool $paid): void
+    public function test_concurrent_identical_original_snapshots_converge_without_immutable_draft_updates(bool $existing, bool $paid, bool $draftOnly = false): void
     {
         $primary = DB::connection()->getDatabaseName();
         DisposableMariaDbSchema::assertPrimarySchema($primary);
@@ -89,6 +89,7 @@ final class PurchaseFormSnapshotConcurrencyTest extends TestCase
                 $path = $directory.'/payload-'.$index.'.json';
                 file_put_contents($path, json_encode([
                     'actor_id' => $actor->id, 'company_id' => $company->id, 'snapshot' => $form->snapshot,
+                    'draft_only' => $draftOnly,
                     'ready' => $directory.'/ready-'.$index, 'attempting' => $directory.'/attempting-'.$index, 'release' => $directory.'/release',
                 ], JSON_THROW_ON_ERROR));
                 chmod($path, 0600);
@@ -113,16 +114,20 @@ final class PurchaseFormSnapshotConcurrencyTest extends TestCase
                 $results[] = json_decode($process->getOutput(), true, flags: JSON_THROW_ON_ERROR);
             }
             $purchase = Purchase::sole();
-            $this->assertTrue($purchase->isPosted());
+            $this->assertTrue($draftOnly ? $purchase->isDraft() : $purchase->isPosted());
             $this->assertSame('50.250000', $purchase->grand_total_currency);
             $this->assertSame(route('purchases.show', $purchase->public_id), $results[0]['redirect']);
             $this->assertSame($results[0]['redirect'], $results[1]['redirect']);
             $this->assertSame($results[0]['snapshot']['data']['completedConfirmation'], $results[1]['snapshot']['data']['completedConfirmation']);
-            $this->assertSame(1, DB::table('purchase_confirmation_receipts')->count());
-            $this->assertSame(1, DB::table('command_receipts')->count());
-            $this->assertSame(1, DB::table('stock_movements')->count());
+            $this->assertSame(1, DB::table('audit_events')->where('event_key', 'purchase.draft.created')->count());
+            $this->assertSame(1, DB::table('purchase_lines')->count());
+            $this->assertSame($draftOnly ? 0 : 1, DB::table('purchase_confirmation_receipts')->count());
+            $this->assertSame($draftOnly ? 1 : 2, DB::table('command_receipts')->count());
+            $this->assertSame(1, DB::table('command_receipts')->where('action', 'purchase.draft.create')->where('idempotency_key', $purchase->public_id)->count());
+            $this->assertSame($draftOnly ? 0 : 1, DB::table('command_receipts')->where('action', 'purchasing.purchase.immediate_settlement')->count());
+            $this->assertSame($draftOnly ? 0 : 1, DB::table('stock_movements')->count());
             $this->assertSame($paid ? 1 : 0, DB::table('vendor_payments')->count());
-            $this->assertSame($paid ? 2 : 1, DB::table('posting_batches')->count());
+            $this->assertSame($draftOnly ? 0 : ($paid ? 2 : 1), DB::table('posting_batches')->count());
         } finally {
             if ($locked) {
                 DB::rollBack();

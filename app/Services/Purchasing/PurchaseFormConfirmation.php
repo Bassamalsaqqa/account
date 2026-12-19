@@ -12,6 +12,7 @@ use App\Services\Sales\SalesActorGuard;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
 final class PurchaseFormConfirmation
@@ -23,6 +24,7 @@ final class PurchaseFormConfirmation
             'actor_id' => (int) $actor->id,
             'source' => $source,
             'key' => (string) Str::uuid(),
+            'draft_id' => $source === null ? (string) Str::ulid() : null,
         ], JSON_THROW_ON_ERROR));
     }
 
@@ -87,6 +89,23 @@ final class PurchaseFormConfirmation
 
     private function key(int $companyId, User $actor, ?string $source, string $identity): string
     {
+        return $this->claims($companyId, $actor, $source, $identity)['key'];
+    }
+
+    /** Only a new form can reserve a draft public id. Never take it from editable fields. */
+    public function draftId(int $companyId, User $actor, string $identity): string
+    {
+        $id = $this->claims($companyId, $actor, null, $identity)['draft_id'] ?? null;
+        if (! is_string($id) || ! Str::isUlid($id)) {
+            throw ValidationException::withMessages(['draft' => __('workflow.saved_draft_changed')]);
+        }
+
+        return $id;
+    }
+
+    /** @return array{key:string,draft_id?:?string} */
+    private function claims(int $companyId, User $actor, ?string $source, string $identity): array
+    {
         try {
             $payload = json_decode(Crypt::decryptString($identity), true, flags: JSON_THROW_ON_ERROR);
         } catch (\Throwable $exception) {
@@ -95,6 +114,6 @@ final class PurchaseFormConfirmation
         abort_unless(($payload['company_id'] ?? null) === $companyId && ($payload['actor_id'] ?? null) === (int) $actor->id
             && array_key_exists('source', $payload) && $payload['source'] === $source && Str::isUuid($payload['key'] ?? ''), 403);
 
-        return $payload['key'];
+        return $payload;
     }
 }

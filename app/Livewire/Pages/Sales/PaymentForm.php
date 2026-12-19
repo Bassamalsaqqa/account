@@ -175,8 +175,8 @@ class PaymentForm extends Component
             $account = app(EligibleMoneyAccounts::class)->query((int) app(CompanyContext::class)->companyId())->find($this->money_account_id);
             if ($account === null) {
                 $this->money_account_id = null;
-            } else {
-                $this->applyPaymentAccount($account);
+            } elseif ($this->applyPaymentAccount($account)) {
+                return;
             }
         }
         $this->loadOpenInvoices();
