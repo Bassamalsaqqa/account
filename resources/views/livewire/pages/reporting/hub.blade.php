@@ -4,7 +4,7 @@
     matches(report) {
         const matchesGroup = this.activeGroup === 'all' || report.group === this.activeGroup;
         const q = this.query.trim().toLocaleLowerCase();
-        const matchesQuery = !q || report.title.toLocaleLowerCase().includes(q) || report.groupTitle.toLocaleLowerCase().includes(q) || report.key.toLocaleLowerCase().includes(q);
+        const matchesQuery = !q || report.title.toLocaleLowerCase().includes(q) || report.groupTitle.toLocaleLowerCase().includes(q) || report.key.toLocaleLowerCase().includes(q) || report.question.toLocaleLowerCase().includes(q);
         return matchesGroup && matchesQuery;
     }
 }">
@@ -12,7 +12,7 @@
     <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-2 border-b border-border">
         <div>
             <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-text-primary">{{ __('reports.title') }}</h1>
-            <p class="mt-1 text-xs sm:text-sm text-text-secondary max-w-2xl">{{ __('reports.subtitle') }}</p>
+            <p class="mt-1 text-xs sm:text-sm text-text-secondary max-w-2xl">{{ __('reports.quick_questions') }}</p>
         </div>
         <div class="flex items-center gap-2">
             <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-surface-soft border border-border text-text-secondary">
@@ -34,14 +34,14 @@
                            x-model="query"
                            placeholder="{{ __('dashboard.find_report_example') }}"
                            aria-label="{{ __('dashboard.find_report') }}"
-                           class="w-full h-10 min-h-[40px] max-h-[40px] rounded-control border border-border bg-surface ps-9 pe-4 text-sm sm:text-sm focus:border-primary focus:ring-1 focus:ring-primary shadow-2xs box-border" />
+                           class="w-full min-h-11 lg:min-h-10 rounded-control border border-border bg-surface ps-9 pe-4 text-sm sm:text-sm focus:border-primary focus:ring-1 focus:ring-primary shadow-2xs box-border" />
                 </div>
 
                 <!-- Reset filter action -->
                 <div class="flex items-center gap-2" x-cloak x-show="activeGroup !== 'all' || query.trim()">
                     <button type="button"
                             @click="activeGroup = 'all'; query = '';"
-                            class="inline-flex items-center gap-1 text-sm font-bold text-text-secondary hover:text-primary transition cursor-pointer">
+                            class="inline-flex min-h-11 items-center gap-1 text-sm font-bold text-text-secondary hover:text-primary transition cursor-pointer">
                         <x-icon name="close" class="w-3.5 h-3.5" />
                         <span>{{ __('reports.reset') }}</span>
                     </button>
@@ -49,7 +49,7 @@
             </div>
 
             <!-- Group Filter Tabs -->
-            <div class="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar"
+            <div class="flex flex-wrap items-center gap-1.5 pb-1"
                  role="tablist"
                  aria-label="{{ __('reports.title') }}"
                  @keydown="window.handleTablistKeydown?.($event, $el)">
@@ -61,7 +61,7 @@
                         :tabindex="activeGroup === 'all' ? '0' : '-1'"
                         @click="activeGroup = 'all'"
                         :class="activeGroup === 'all' ? 'bg-primary text-white shadow-xs font-extrabold' : 'bg-surface border border-border text-text-secondary hover:bg-surface-soft hover:text-text-primary font-bold'"
-                        class="h-9 min-h-[36px] max-h-[36px] px-3.5 rounded-control text-xs whitespace-nowrap transition cursor-pointer shrink-0 box-border">
+                        class="min-h-11 lg:min-h-9 px-3.5 rounded-control text-xs whitespace-nowrap transition cursor-pointer shrink-0 box-border">
                     {{ __('reports.all') }}
                     <span class="ms-1.5 opacity-75">({{ array_sum(array_map('count', $groups)) }})</span>
                 </button>
@@ -75,7 +75,7 @@
                             :tabindex="activeGroup === '{{ $group }}' ? '0' : '-1'"
                             @click="activeGroup = '{{ $group }}'"
                             :class="activeGroup === '{{ $group }}' ? 'bg-primary text-white shadow-xs font-extrabold' : 'bg-surface border border-border text-text-secondary hover:bg-surface-soft hover:text-text-primary font-bold'"
-                            class="h-9 min-h-[36px] max-h-[36px] px-3.5 rounded-control text-xs whitespace-nowrap transition cursor-pointer shrink-0 box-border">
+                            class="min-h-11 lg:min-h-9 px-3.5 rounded-control text-xs whitespace-nowrap transition cursor-pointer shrink-0 box-border">
                         {{ __('reports.groups.'.$group) }}
                         <span class="ms-1.5 opacity-75">({{ count($reports) }})</span>
                     </button>
@@ -95,87 +95,48 @@
                 'payroll' => 'users',
                 'profit' => 'chart',
             ];
-            $groupColors = [
-                'sales' => 'bg-success-bg text-success border-success/20',
-                'customers' => 'bg-info-bg text-info border-info/20',
-                'purchases' => 'bg-info-bg text-info border-info/20',
-                'vendors' => 'bg-info-bg text-info border-info/20',
-                'inventory' => 'bg-warning-bg text-warning border-warning/20',
-                'money' => 'bg-teal-50 text-teal-700 border-teal-200',
-                'expenses' => 'bg-danger-bg text-danger border-danger/20',
-                'payroll' => 'bg-info-bg text-info border-info/20',
-                'profit' => 'bg-success-bg text-success border-success/20',
-            ];
+            // Keep the existing authorized list. One destination and one tab stop per report.
+            $questions = __('reports.questions');
+            $directory = [];
+            foreach ($groups as $group => $reports) {
+                foreach ($reports as $report) {
+                    $alias = str_replace('.', '_', $report['key']);
+                    $directory[] = $report + [
+                        'group' => $group,
+                        'groupTitle' => __('reports.groups.'.$group),
+                        'question' => $questions[$alias] ?? '',
+                    ];
+                }
+            }
+            $order = array_flip(array_keys($questions));
+            $rank = static fn ($item) => $order[str_replace('.', '_', $item['key'])] ?? PHP_INT_MAX;
+            usort($directory, static fn ($a, $b) => $rank($a) <=> $rank($b));
         @endphp
 
-        <div id="panel-report-groups"
-             role="tabpanel"
-             :aria-labelledby="'tab-report-group-' + activeGroup"
-             tabindex="0"
-             class="space-y-4">
-        <!-- Dense Report Workspace Table -->
-        <div class="bg-surface border border-border rounded-xl shadow-xs overflow-hidden">
-            <div class="overflow-x-auto">
-                <table class="data-table data-table--responsive w-full text-xs text-start border-collapse">
-                    <thead class="bg-surface-soft border-b border-border text-xs font-extrabold uppercase tracking-wider text-text-muted select-none">
-                        <tr>
-                            <th scope="col" class="py-3 px-4 text-start">{{ __('reports.title') }}</th>
-                            <th scope="col" class="py-3 px-4 text-start w-36">{{ __('reports.category_id') }}</th>
-                            <th scope="col" class="py-3 px-4 text-start w-48 font-mono">{{ __('reports.options.code_asc') ?? 'Key' }}</th>
-                            <th scope="col" class="py-3 px-4 text-end w-20"></th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-border">
-                        @foreach ($groups as $group => $reports)
-                            @php
-                                $groupIcon = $groupIcons[$group] ?? 'chart';
-                                $groupBadgeColor = $groupColors[$group] ?? 'bg-surface-soft text-text-secondary border-border';
-                            @endphp
-                            @foreach ($reports as $report)
-                                <tr data-row-surface x-show="matches({ group: '{{ $group }}', title: @js($report['title']), groupTitle: @js(__('reports.groups.'.$group)), key: '{{ $report['key'] }}' })"
-                                    class="hover:bg-surface-soft/60 transition-colors group">
-                                    <td class="td-primary py-3 px-4">
-                                        <a href="{{ route('reports.show', ['reportKey' => $report['key']]) }}" data-row-link
-                                           class="touch-action font-bold text-sm text-text-primary group-hover:text-primary transition flex items-center gap-2.5">
-                                            <div class="w-7 h-7 rounded-lg bg-surface-soft group-hover:bg-primary-50 group-hover:text-primary text-text-muted grid place-items-center transition shrink-0">
-                                                <x-icon :name="$groupIcon" class="w-3.5 h-3.5" />
-                                            </div>
-                                            <span class="truncate">{{ $report['title'] }}</span>
-                                        </a>
-                                        <div class="lg:hidden flex items-center gap-2 mt-1 ps-9">
-                                            <span class="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-bold border {{ $groupBadgeColor }}">
-                                                {{ __('reports.groups.'.$group) }}
-                                            </span>
-                                            <bdi dir="ltr" class="font-mono text-xs text-text-muted truncate">{{ $report['key'] }}</bdi>
-                                        </div>
-                                    </td>
-                                    <td class="td-secondary py-3 px-4" data-label="{{ __('reports.category_id') }}">
-                                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold border {{ $groupBadgeColor }}">
-                                            {{ __('reports.groups.'.$group) }}
-                                        </span>
-                                    </td>
-                                    <td class="td-secondary py-3 px-4 font-mono text-xs text-text-muted" data-label="{{ __('reports.options.code_asc') ?? 'Key' }}" dir="ltr">
-                                        {{ $report['key'] }}
-                                    </td>
-                                    <td class="td-end py-3 px-4 text-end">
-                                        <a href="{{ route('reports.show', ['reportKey' => $report['key']]) }}"
-                                           title="{{ __('reports.show') ?? 'View' }}"
-                                           aria-label="{{ $report['title'] }}"
-                                           class="touch-action inline-flex items-center justify-center min-h-11 min-w-11 lg:min-h-8 lg:min-w-8 lg:w-8 lg:h-8 rounded-control border border-border/80 bg-surface hover:bg-surface-soft text-text-secondary hover:text-primary transition shadow-2xs">
-                                            <x-icon name="chevron" class="w-3.5 h-3.5 rtl:rotate-180" />
-                                        </a>
-                                    </td>
-                                </tr>
-                            @endforeach
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-        </div>
-
+        <div id="panel-report-groups" role="tabpanel" :aria-labelledby="'tab-report-group-' + activeGroup"
+             tabindex="0" class="space-y-4">
+            <ul class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2">
+                @foreach ($directory as $entry)
+                    <li x-show="matches(@js($entry))" class="bg-surface rounded-lg overflow-hidden">
+                        <a href="{{ route('reports.show', ['reportKey' => $entry['key']]) }}"
+                           class="flex h-full min-h-12 items-center gap-3 px-4 py-3 hover:bg-surface-soft focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary">
+                            <x-icon :name="$groupIcons[$entry['group']] ?? 'chart'" class="size-5 shrink-0 text-primary" />
+                            <span class="flex-1 min-w-0">
+                                @if($entry['question'] !== '')
+                                    <span class="block text-base font-bold text-text-primary">{{ $entry['question'] }}</span>
+                                    <span class="block text-sm text-text-secondary">{{ $entry['title'] }}</span>
+                                @else
+                                    <span class="text-sm font-semibold text-text-primary">{{ $entry['title'] }}</span>
+                                @endif
+                            </span>
+                            <x-icon name="chevron" class="size-4 shrink-0 text-text-secondary rtl:rotate-180" />
+                        </a>
+                    </li>
+                @endforeach
+            </ul>
         <!-- No Match Found Notice -->
         <div x-cloak
-             x-show="@js(array_merge(...array_map(fn ($r, $g) => array_map(fn ($item) => ['group' => $g, 'title' => $item['title'], 'groupTitle' => __('reports.groups.'.$g), 'key' => $item['key']], $r), array_values($groups), array_keys($groups)))).every(rep => !matches(rep))"
+             x-show="@js($directory).every(rep => !matches(rep))"
              class="rounded-xl border border-border bg-surface p-8 text-center space-y-3">
             <x-icon name="search" class="w-8 h-8 text-text-muted mx-auto opacity-50" />
             <p class="text-sm font-bold text-text-primary">{{ __('dashboard.no_report_match') }}</p>

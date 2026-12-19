@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'stock_quantity' => 'الكمية المتوفرة',
+    'stock_status' => 'حالة المخزون',
     'expired_lot_use_expiry_center' => 'التشغيلة منتهية الصلاحية. استخدم مركز الصلاحية لإتلافها.',
     'stock_by_location' => 'المخزون حسب الموقع',
     'search_stock_placeholder' => 'البحث عن صنف أو رمز…',

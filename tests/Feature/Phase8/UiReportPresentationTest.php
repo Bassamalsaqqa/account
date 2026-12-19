@@ -434,4 +434,86 @@ final class UiReportPresentationTest extends Phase8TestCase
             $component->assertDontSee('reports.options.overdue_desc');
         }
     }
+
+    public function test_screen_totals_prioritize_the_question_without_changing_the_source(): void
+    {
+        $presenter = app(ReportPresenter::class);
+        $source = [
+            'gross_sales_base' => '116.000000', 'tax_inclusive_sales_base' => '116.000000',
+            'commercial_net_sales_base' => '104.400000', 'revenue_base' => '90.000000',
+            'discounts_base' => '0.000000', 'returns_base' => '11.600000', 'net_sales_base' => '90.000000',
+            'tax_base' => '14.400000', 'original_invoice_count' => 1, 'average_invoice_base' => '116.000000',
+            'currencies' => ['USD' => ['net_sales' => '25.000000', 'invoice_count' => 1]],
+        ];
+        foreach (['ar', 'en'] as $language) {
+            app()->setLocale($language);
+            $report = new ReportResult('sales.summary', [], $source, [], ['base_currency_code' => 'ILS']);
+            $lines = $presenter->screenTotals($report, 'ILS');
+            $this->assertSame($source, $report->totals);
+            $this->assertSame(__('reports.sales_answer'), $lines[0]['label']);
+            $this->assertSame(['104.400000', '11.600000', '1'], array_slice(array_column($lines, 'value'), 0, 3));
+            $this->assertCount(10, $lines);
+            $this->assertSame('USD', $lines[8]['currency']);
+            $this->assertSame('', $lines[9]['currency']);
+            $this->assertNotContains(__('reports.summary'), array_column($lines, 'label'));
+            $profit = new ReportResult('profit', [], [
+                'gross_profit' => '-2.000000', 'gross_profit_base' => '-2.000000',
+                'net_profit' => '-2.000000', 'net_profit_base' => '-2.000000',
+            ], [], ['base_currency_code' => 'ILS']);
+            $profitLines = $presenter->screenTotals($profit, 'ILS');
+            $this->assertCount(2, $profitLines);
+            $this->assertSame(__('reports.totals.net_profit'), $profitLines[0]['label']);
+            $this->assertSame('-2.000000', $profitLines[0]['value']);
+            $this->assertNotSame($profitLines[0]['label'], $profitLines[1]['label']);
+            $this->assertNotSame('inventory.stock_quantity', __('inventory.stock_quantity'));
+            $this->assertNotSame(__('inventory.stock_status'), __('inventory.stock_quantity'));
+        }
+    }
+
+    public function test_mobile_sales_row_prefers_revenue_to_tax_and_keeps_both_currencies(): void
+    {
+        foreach (['ar', 'en'] as $locale) {
+            app()->setLocale($locale);
+            $columns = [
+                ['key' => 'document_number', 'label' => 'Document', 'type' => 'text'],
+                ['key' => 'currency_code', 'label' => 'Currency', 'type' => 'text'],
+                ['key' => 'net_sales_base', 'label' => 'Revenue', 'type' => 'decimal'],
+                ['key' => 'tax_base', 'label' => 'Tax', 'type' => 'decimal'],
+            ];
+            $result = new ReportResult('sales.summary', [], [], [
+                ['document_number' => 'INV-1', 'currency_code' => 'USD', 'net_sales_base' => '90.000000', 'tax_base' => '14.400000'],
+            ], ['base_currency_code' => 'ILS']);
+            $html = view('livewire.pages.reporting.report', [
+                'result' => $result, 'columns' => $columns, 'totals' => [], 'filters' => [],
+                'definition' => ['current' => false, 'required' => [], 'options' => []],
+                'options' => [], 'title' => 'Sales', 'exportUrl' => 'https://example.test/export',
+                'missing' => false, 'company' => $this->company, 'sourceLinks' => [], 'errors' => new ViewErrorBag,
+            ])->render();
+            $dom = new \DOMDocument;
+            @$dom->loadHTML('<?xml encoding="UTF-8">'.$html);
+            $cell = (new \DOMXPath($dom))->query('//tbody/tr/td[contains(@class,"td-end")]')->item(0);
+            $this->assertNotNull($cell);
+            $this->assertStringContainsString('90.00', $cell->textContent);
+            $this->assertStringNotContainsString('14.40', $cell->textContent);
+            $this->assertStringContainsString(__('reports.net_revenue_row'), $cell->textContent);
+            $this->assertStringContainsString('14.40', $html);
+            $this->assertStringContainsString('USD', $html);
+        }
+    }
+
+    public function test_every_directory_entry_has_a_named_measure_in_its_schema(): void
+    {
+        $presenter = app(ReportPresenter::class);
+        $registry = app(ReportRegistry::class);
+        foreach ($registry->keys() as $key) {
+            $metric = $presenter->mainMeasure($key);
+            $keys = array_column($registry->definition($key)['columns'], 'key');
+            $this->assertContains($metric, $keys, $key);
+            foreach (['ar', 'en'] as $locale) {
+                foreach ($keys as $column) {
+                    $this->assertTrue(\Illuminate\Support\Facades\Lang::hasForLocale('reports.columns.'.$column, $locale), $key.' / '.$column);
+                }
+            }
+        }
+    }
 }

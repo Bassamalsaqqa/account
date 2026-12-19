@@ -169,6 +169,103 @@ final class ReportPresenter
             && (str_contains($key, '_base') || str_starts_with($key, 'base_'));
     }
 
+    /** The page may select only among columns already returned by columns(). */
+    public function mainMeasure(string $reportKey): ?string
+    {
+        return match ($reportKey) {
+            'sales.summary', 'sales.by-period', 'sales.by-customer', 'customers.top' => 'net_sales_base',
+            'sales.by-product', 'sales.by-category' => 'sales_revenue_base',
+            'sales.gross-profit' => 'gross_profit_base',
+            'sales.discounts' => 'line_discount_base',
+            'sales.returns', 'purchases.returns' => 'grand_total_currency',
+            'sales.unpaid', 'customers.overdue', 'purchases.unpaid' => 'outstanding_currency',
+            'sales.price-history', 'vendors.price-history' => 'unit_price',
+            'customers.balances' => 'outstanding_balance',
+            'customers.statement', 'vendors.balances', 'vendors.statement' => 'balance',
+            'customers.aging' => 'total_outstanding',
+            'customers.buying-history' => 'gross_sales_currency',
+            'customers.product-history' => 'total_spent_base',
+            'purchases.summary', 'purchases.by-period', 'purchases.by-vendor' => 'net_purchases_base',
+            'purchases.by-product' => 'commercial_total_base',
+            'purchases.price-history' => 'commercial_unit_price',
+            'vendors.aging' => 'gross_open',
+            'vendors.purchase-history' => 'commercial_purchases_currency',
+            'vendors.product-history' => 'total_commercial_base',
+            'inventory.stock', 'inventory.by-warehouse', 'inventory.low-stock' => 'quantity_on_hand',
+            'inventory.movements', 'inventory.adjustments' => 'quantity_delta_base',
+            'inventory.valuation' => 'valuation_base',
+            'inventory.cost-history' => 'average_cost_after',
+            'inventory.vendor-products' => 'total_quantity_base',
+            'inventory.transfers' => 'quantity_transferred',
+            'inventory.expiry' => 'remaining_quantity',
+            'money.balances', 'money.cash', 'money.bank' => 'balance_currency',
+            'money.movements' => 'running_currency',
+            'money.receipts', 'money.vendor-payments', 'money.checks',
+            'expenses.detail', 'payroll.payments', 'payroll.statement',
+            'profit', 'money.incoming-checks', 'money.outgoing-checks',
+            'money.due-checks', 'money.returned-checks', 'payroll.salary-history' => 'amount',
+            'money.transfers' => 'base_value_from',
+            'expenses.summary', 'expenses.by-period', 'expenses.by-category',
+            'expenses.trend', 'expenses.fuel', 'expenses.delivery',
+            'expenses.transport' => 'total_base',
+            'payroll.summary', 'payroll.unpaid' => 'remaining_unpaid',
+            'payroll.advances', 'payroll.outstanding-advances' => 'remaining_amount',
+            'expenses.by-currency' => 'total_amount',
+            default => null,
+        };
+    }
+
+    /**
+     * Reorder known headline values only for the page. Keep query and CSV values intact.
+     *
+     * @return list<array{label:string,value:string,currency:string}>
+     */
+    public function screenTotals(ReportResult $result, string $baseCurrency): array
+    {
+        $data = $result->totals;
+        $type = $result->reportType;
+        $order = match ($type) {
+            'profit' => ['net_profit', 'gross_profit', 'net_sales'],
+            'sales.summary' => ['commercial_net_sales_base', 'returns_base', 'original_invoice_count'],
+            'purchases.summary' => ['net_purchases_base', 'returns_base', 'purchase_count'],
+            'inventory.low_stock' => ['total_alert_count', 'out_of_stock_count', 'low_stock_count'],
+            'customers.balances' => ['outstanding_by_currency', 'total_customers'],
+            'vendors.balances' => ['balance_by_currency', 'total_vendors'],
+            'money.balances' => ['total_base_balance', 'accounts_count'],
+            'expenses.summary' => ['ordinary_operating_expense_base'],
+            default => [],
+        };
+
+        // Remove only declared aliases that match their source exactly. Currency
+        // subtotals and distinct measures with the same value must survive.
+        $aliases = match ($type) {
+            'sales.summary' => ['gross_sales_base' => 'tax_inclusive_sales_base', 'net_sales_base' => 'revenue_base'],
+            'profit' => [
+                'sales_revenue_base' => 'sales_revenue', 'sales_returns_base' => 'sales_returns',
+                'net_sales_base' => 'net_sales', 'cogs_base' => 'cogs', 'gross_profit_base' => 'gross_profit',
+                'operating_expenses_base' => 'operating_expenses', 'salary_expense_base' => 'salary_expense',
+                'inventory_loss_base' => 'inventory_loss', 'expiry_loss_base' => 'expiry_loss',
+                'fx_gain_base' => 'fx_gain', 'fx_loss_base' => 'fx_loss', 'other_revenue_base' => 'other_revenue',
+                'other_expense_base' => 'other_expense', 'net_profit_base' => 'net_profit',
+            ],
+            default => [],
+        };
+        foreach ($aliases as $alias => $source) {
+            if (isset($data[$alias], $data[$source]) && $data[$alias] === $data[$source]) {
+                unset($data[$alias]);
+            }
+        }
+
+        $priority = [];
+        foreach ($order as $key) {
+            if (array_key_exists($key, $data)) {
+                $priority[$key] = $data[$key];
+            }
+        }
+
+        return $this->totals($priority + $data, $baseCurrency, reportType: $type);
+    }
+
     /** @param array<string, mixed> $totals
      *  @return list<array{label:string,value:string,currency:string}> */
     public function totals(array $totals, string $baseCurrency, string $context = '', string $reportType = ''): array
@@ -184,6 +281,15 @@ final class ReportPresenter
 
                 $metricKey = $isCurrencyKey ? $context : (string) $key;
                 $label = $metricKey !== '' ? __('reports.totals.'.$metricKey) : __('reports.summary');
+                if ($reportType === 'sales.summary' && $metricKey === 'commercial_net_sales_base') {
+                    $label = __('reports.sales_answer');
+                }
+                if ($isContextCurrency && $metricKey === 'net_sales' && $reportType === 'sales.summary') {
+                    $label = __('reports.original_net_sales');
+                }
+                if ($isContextCurrency && in_array($metricKey, ['invoice_count', 'purchase_count'], true)) {
+                    $label = __('reports.document_count_by_currency', ['currency' => $context]);
+                }
                 if ($reportType === VendorStatementReportQuery::REPORT_TYPE && in_array($metricKey, ['total_debits', 'total_credits'], true)) {
                     $label = __('purchasing_documents.'.$metricKey);
                 }
