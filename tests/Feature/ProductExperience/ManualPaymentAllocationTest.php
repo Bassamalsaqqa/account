@@ -4,12 +4,17 @@ declare(strict_types=1);
 
 namespace Tests\Feature\ProductExperience;
 
+use App\Actions\Purchasing\ReverseVendorPaymentAction;
+use App\Actions\Sales\CreateMoneyAccountAction;
+use App\Actions\Sales\ReverseCustomerPaymentAction;
 use App\Livewire\Pages\Purchasing\PaymentForm as SupplierPayment;
 use App\Livewire\Pages\Sales\PaymentForm as CustomerReceipt;
 use App\Models\CustomerPayment;
 use App\Models\CustomerPaymentAllocation;
+use App\Models\MoneyAccount;
 use App\Models\VendorPayment;
 use App\Models\VendorPaymentAllocation;
+use Brick\Math\BigDecimal;
 use Carbon\Carbon;
 use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -20,6 +25,62 @@ final class ManualPaymentAllocationTest extends Phase6TestCase
     public static function sides(): array
     {
         return ['customer' => [true], 'supplier' => [false]];
+    }
+
+    private function secondIlsAccount(): MoneyAccount
+    {
+        return app(CreateMoneyAccountAction::class)->execute($this->company, $this->owner, [
+            'account_type' => MoneyAccount::TYPE_BANK,
+            'currency_code' => 'ILS',
+            'name_ar' => 'البنك بالشيكل',
+            'name_en' => 'ILS Bank',
+        ]);
+    }
+
+    #[DataProvider('sides')]
+    public function test_switching_accounts_refreshes_an_automatic_allocation_after_a_reversal(bool $customer): void
+    {
+        $this->travelTo(Carbon::parse('2026-10-06 12:00:00', 'UTC'));
+        $bank = $this->secondIlsAccount();
+        $document = $customer ? $this->invoice('ILS', '1') : $this->createAndPostPurchase();
+        $open = fn () => $customer
+            ? Livewire::test(CustomerReceipt::class, ['invoice_id' => $document->id])
+            : Livewire::test(SupplierPayment::class, ['purchase_id' => $document->id]);
+        $open()->set('money_account_id', $this->ilsCashAccount->id)
+            ->set('amount', '60')->call('save')->assertHasNoErrors();
+        $page = $open()->set('money_account_id', $this->ilsCashAccount->id)->assertSet('amount', '40.00');
+
+        if ($customer) {
+            app(ReverseCustomerPaymentAction::class)->execute(CustomerPayment::sole(), $this->owner, 'Correction', '2026-10-06');
+        } else {
+            app(ReverseVendorPaymentAction::class)->execute(VendorPayment::sole(), $this->owner, 'Correction', '2026-10-06');
+        }
+        $page->set('money_account_id', $bank->id)->assertSet('amount', '40.00');
+        $this->assertTrue(BigDecimal::of($page->get('allocations.0.outstanding'))->isEqualTo('100'));
+        $page->set('amount', '100')->assertSet('unallocatedAmount', '0.00')
+            ->call('save')->assertHasNoErrors();
+        $allocation = ($customer ? CustomerPaymentAllocation::query() : VendorPaymentAllocation::query())->where('allocated_amount', '100')->sole();
+        $this->assertSame($document->id, $allocation->getAttribute($customer ? 'sales_invoice_id' : 'purchase_id'));
+        $this->assertSame('100.000000', $allocation->payment_currency_amount);
+        $this->assertTrue($document->refresh()->calculateOutstanding()->isZero());
+    }
+
+    #[DataProvider('sides')]
+    public function test_switching_accounts_after_full_settlement_cannot_turn_a_linked_payment_into_credit(bool $customer): void
+    {
+        $this->travelTo(Carbon::parse('2026-10-06 12:00:00', 'UTC'));
+        $bank = $this->secondIlsAccount();
+        $document = $customer ? $this->invoice('ILS', '1') : $this->createAndPostPurchase();
+        $open = fn () => $customer
+            ? Livewire::test(CustomerReceipt::class, ['invoice_id' => $document->id])
+            : Livewire::test(SupplierPayment::class, ['purchase_id' => $document->id]);
+        $page = $open()->set('money_account_id', $this->ilsCashAccount->id)->assertSet('amount', '100.00');
+        $open()->call('save')->assertHasNoErrors();
+        $page->set('money_account_id', $bank->id)->assertSet('allocations', [])
+            ->assertHasErrors('allocations')->assertSee(__('money.payment_source_closed'))
+            ->call('save')->assertHasErrors('allocations');
+        $this->assertDatabaseCount($customer ? 'customer_payments' : 'vendor_payments', 1);
+        $this->assertTrue($document->refresh()->calculateOutstanding()->isZero());
     }
 
     #[DataProvider('sides')]

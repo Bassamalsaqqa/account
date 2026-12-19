@@ -202,11 +202,14 @@ class PaymentForm extends Component
             $account = $this->eligibleMoneyAccounts()->find($this->money_account_id);
             if ($account === null) {
                 $this->money_account_id = null;
-            } elseif ($this->applyPaymentAccount($account)) {
+            } elseif ($this->applyPaymentAccount($account, 'purchase_id', $this->sourcePurchaseId)) {
                 return;
             }
         }
         $this->loadOpenPurchases();
+        if ($this->money_account_id !== null) {
+            $this->requireLinkedDocument('purchase_id', $this->sourcePurchaseId);
+        }
     }
 
     private function reapplySourceAllocation(): void
@@ -538,6 +541,7 @@ class PaymentForm extends Component
             ...$this->allocationRules(),
         ]);
 
+        $this->requireLinkedDocument('purchase_id', $this->sourcePurchaseId);
         $pmtAmount = BigDecimal::of($this->amount);
         $allocList = [];
         $allocatedSum = BigDecimal::zero();

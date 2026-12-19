@@ -7,6 +7,7 @@ namespace App\Livewire\Concerns;
 use App\Models\MoneyAccount;
 use App\Support\Tenancy\CompanyContext;
 use Brick\Math\BigDecimal;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Locked;
 
 trait UpdatesPaymentAccount
@@ -15,7 +16,7 @@ trait UpdatesPaymentAccount
     public bool $amountClearedForCurrency = false;
 
     /** Return true when the existing draft rows still apply to this account. */
-    private function applyPaymentAccount(MoneyAccount $account): bool
+    private function applyPaymentAccount(MoneyAccount $account, string $field, ?int $source): bool
     {
         $sameCurrency = $this->currency_code === $account->currency_code;
         if (! $sameCurrency) {
@@ -31,11 +32,25 @@ trait UpdatesPaymentAccount
             return false;
         }
 
-        // Reloading every document would silently discard a merchant's partial
-        // allocations. Reprice only the preview. Posting rechecks the live debt.
+        // Automatic allocations must use today's open amount, including payments
+        // or reversals made elsewhere. Reloading manual rows would lose both inputs.
+        if ($source !== null) {
+            $document = collect($this->allocations)->firstWhere($field, '===', $source);
+            if ($document === null || $document['document_currency_code'] === $this->currency_code) {
+                return false;
+            }
+        }
+
         $this->recalculateAllocations();
 
         return true;
+    }
+
+    private function requireLinkedDocument(string $field, ?int $source): void
+    {
+        if ($source !== null && ! collect($this->allocations)->containsStrict($field, $source)) {
+            throw ValidationException::withMessages(['allocations' => __('money.payment_source_closed')]);
+        }
     }
 
     public function updatedExchangeRate(): void

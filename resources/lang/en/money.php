@@ -85,6 +85,7 @@ return [
     'clear_confirm' => 'Confirm bank settlement of this check?',
     'return_confirm' => 'Undo the check settlement and restore the customer/vendor position?',
     'source_balance_unavailable' => 'Full balance requires an open document and an account in its currency.',
+    'payment_source_closed' => 'This document no longer has an open balance. Check it before recording another payment.',
     'payment_amount_required' => 'Enter the payment currency amount to use.',
     'payment_both_amounts' => 'For each document you pay, enter the amount in both currencies.',
     'allocation_above_due' => 'The amount applied exceeds the outstanding balance.',
