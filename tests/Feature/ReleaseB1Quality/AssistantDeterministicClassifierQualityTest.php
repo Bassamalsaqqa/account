@@ -72,6 +72,31 @@ final class AssistantDeterministicClassifierQualityTest extends TestCase
         ];
     }
 
+    public function test_complete_merchant_questions_keep_the_requested_period_and_subject(): void
+    {
+        foreach ([
+            'قديش بعنا مبارح؟' => ['sales.summary', 'yesterday'],
+            'قديش بعت اليوم؟' => ['sales.summary', 'today'],
+            'قديش بعنا هالشهر؟' => ['sales.summary', 'this_month'],
+            'قديش اشترينا اليوم؟' => ['purchases.summary', 'today'],
+            'قديش اشترينا مبارح؟' => ['purchases.summary', 'yesterday'],
+            'How much did we sell yesterday?' => ['sales.summary', 'yesterday'],
+            'How much did we buy today?' => ['purchases.summary', 'today'],
+        ] as $question => [$key, $period]) {
+            $result = $this->classifier->classify($question);
+            $this->assertSame('plan', $result['kind'] ?? null, $question);
+            $this->assertSame($key, $result['plan']->reportKey);
+            $this->assertSame($period, $result['plan']->filters['preset']);
+        }
+        foreach (['قديش بعنا مبارح لأحمد؟', 'اشترينا اليوم ٥ علب', 'How much did we sell yesterday to Ali?'] as $question) {
+            try {
+                $this->assertNotSame('plan', $this->classifier->classify($question)['kind'] ?? null, $question);
+            } catch (AssistantUnavailable $e) {
+                $this->assertSame('question_invalid', $e->reason);
+            }
+        }
+    }
+
     #[DataProvider('missingPeriodClarificationProvider')]
     public function test_missing_period_phrases_require_clarification(string $phrase): void
     {

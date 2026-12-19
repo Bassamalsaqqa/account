@@ -59,7 +59,7 @@ final class DashboardReports
 
         $filters = ['period' => $today->toArray(), 'per_page' => 1, 'status' => 'received', 'grouping' => 'incoming'];
         try {
-            $checks = $registry->execute($company, 'money.checks', $filters);
+            $checks = $registry->executeTotals($company, 'money.checks', $filters);
             $output['checks'] = ['amounts' => [], 'url' => route('reports.show', ['reportKey' => 'money.checks', 'filters' => $filters])];
             foreach ($checks->totals['currency_totals'] as $code => $amount) {
                 $output['checks']['amounts'][] = ['currency' => $code, 'display' => SalesMoneyFormatter::displayMoney((string) $amount, (string) $code)];

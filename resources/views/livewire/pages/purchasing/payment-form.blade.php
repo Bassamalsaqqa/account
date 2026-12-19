@@ -78,24 +78,9 @@
                 @error('vendor_id') <span id="purchasing-payment-{{ $this->getId() }}-vendor_id-error" role="alert" class="text-danger text-xs mt-1 block">{{ $message }}</span> @enderror
             </div>
 
-            <!-- Money Account -->
-            <div>
-                <label for="purchasing-payment-{{ $this->getId() }}-money_account_id" class="block text-sm font-semibold text-text-primary mb-1.5">
-                    {{ __('purchasing.money_account') }} <span class="text-danger">*</span>
-                </label>
-                <select id="purchasing-payment-{{ $this->getId() }}-money_account_id"
-                        wire:model.live="money_account_id"
-                        @error('money_account_id') aria-invalid="true" aria-describedby="purchasing-payment-{{ $this->getId() }}-money_account_id-error" @enderror
-                        required
-                        class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-canvas text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden"
-                        :disabled="documentBusy || saving">
-                    <option value="">{{ __('purchasing.select_money_account') }}</option>
-                    @foreach ($accounts as $acc)
-                        <option value="{{ $acc->id }}">{{ $acc->displayName() }} ({{ $acc->currency_code }})</option>
-                    @endforeach
-                </select>
-                @error('money_account_id') <span id="purchasing-payment-{{ $this->getId() }}-money_account_id-error" role="alert" class="text-danger text-xs mt-1 block">{{ $message }}</span> @enderror
-            </div>
+            <x-payment-money-account id="purchasing-payment-{{ $this->getId() }}-money_account_id"
+                                     :accounts="$accounts" :selected="$money_account_id"
+                                     :label="__('purchasing.money_account')" :placeholder="__('purchasing.select_money_account')" />
 
             <!-- Payment Method -->
             <div @if($sourcePurchaseId !== null) hidden @endif>
@@ -153,8 +138,7 @@
                     <input id="purchasing-payment-{{ $this->getId() }}-amount"
                            type="number"
                            step="any"
-                           wire:model.blur="amount"
-                           wire:change="recalculateAllocations"
+                           wire:model.live.blur="amount"
                            @error('amount') aria-invalid="true" aria-describedby="purchasing-payment-{{ $this->getId() }}-amount-error" @enderror
                            required
                            min="{{ $paymentAmountMinimum }}"
@@ -170,6 +154,7 @@
                         {{ __('refinement.full_balance') }}
                     </button>
                 </div>
+                <x-payment-currency-notice :cleared="$amountClearedForCurrency && $amount === ''" :currency="$currency_code" />
                 @error('amount') <span id="purchasing-payment-{{ $this->getId() }}-amount-error" role="alert" class="text-danger text-xs mt-1 block">{{ $message }}</span> @enderror
             </div>
 
@@ -182,8 +167,7 @@
                 <input id="purchasing-payment-{{ $this->getId() }}-exchange_rate"
                        type="number"
                        step="0.0000000001"
-                       wire:model.blur="exchange_rate"
-                       wire:change="recalculateAllocations"
+                       wire:model.live.blur="exchange_rate"
                        @error('exchange_rate') aria-invalid="true" aria-describedby="purchasing-payment-{{ $this->getId() }}-exchange_rate-error" @enderror
                        dir="ltr"
                        required

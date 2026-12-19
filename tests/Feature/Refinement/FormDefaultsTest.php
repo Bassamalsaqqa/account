@@ -53,7 +53,7 @@ class FormDefaultsTest extends Phase5ETestCase
             Livewire::test($form)->assertSet('currency_code', 'ILS')
                 ->assertSet('exchange_rate', '1.0000000000')
                 ->assertSet('payment_date', now($this->company->timezone)->toDateString())
-                ->assertDontSee('wire:model.blur="exchange_rate"', false)
+                ->assertDontSee('wire:model.live.blur="exchange_rate"', false)
                 ->assertDontSee('more = !more', false);
         }
     }
@@ -71,7 +71,7 @@ class FormDefaultsTest extends Phase5ETestCase
         $invoice = app(PostSalesInvoiceAction::class)->execute($invoice, $this->owner);
         Livewire::test(SalesPaymentForm::class, ['invoice_id' => $invoice->id])
             ->assertSet('currency_code', 'USD')->assertSet('money_account_id', $this->usdCashAccount->id)
-            ->assertSet('exchange_rate', '')->assertSee('wire:model.blur="exchange_rate"', false);
+            ->assertSet('exchange_rate', '')->assertSee('wire:model.live.blur="exchange_rate"', false);
         $this->usdCashAccount->update(['is_active' => false]);
         $this->usdBankAccount->update(['is_active' => false]);
         Livewire::test(SalesPaymentForm::class, ['invoice_id' => $invoice->id])

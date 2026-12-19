@@ -23,8 +23,12 @@ final class AssistantDeterministicClassifier
         }
 
         // Only whole questions are aliases. Preserve qualifiers and draft instructions.
-        $clean = match (preg_replace('/[؟?]$/u', '', $clean)) {
-            'قديش بعنا اليوم' => 'مبيعات اليوم',
+        $clean = match (mb_strtolower(preg_replace('/\s*[؟?]$/u', '', $clean) ?? $clean)) {
+            'قديش بعنا اليوم', 'قديش بعت اليوم', 'how much did we sell today' => 'مبيعات اليوم',
+            'قديش بعنا مبارح', 'قديش بعت مبارح', 'how much did we sell yesterday' => 'مبيعات أمس',
+            'قديش بعنا هالشهر', 'قديش بعت هالشهر' => 'مبيعات هذا الشهر',
+            'قديش اشترينا اليوم', 'how much did we buy today' => 'مشتريات اليوم',
+            'قديش اشترينا مبارح', 'how much did we buy yesterday' => 'مشتريات أمس',
             'شو إلنا عند الزباين', 'شو النا عند الزباين' => 'أرصدة الزبائن',
             'قديش علينا للموردين' => 'أرصدة الموردين',
             default => $clean,

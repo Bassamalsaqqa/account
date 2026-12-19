@@ -61,11 +61,10 @@ final class SalesSummaryReportQuery
     /** @param ReportFilters|array<string, mixed> $filters */
     private function read(Company $company, ReportFilters|array $filters, ?User $actor, bool $totalsOnly): ReportResult
     {
-        $this->guard->authorize($company, $actor, [
+        $company = $this->guard->company($company, $actor, [
             ReportPermissionCatalog::REPORTS_SALES_VIEW,
             'sales.invoice.view',
         ]);
-        $company = $this->guard->company($company, $actor);
 
         TradeProvenance::sales($company);
 

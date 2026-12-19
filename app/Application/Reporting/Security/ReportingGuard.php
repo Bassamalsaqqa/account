@@ -81,10 +81,12 @@ final class ReportingGuard
         return $names;
     }
 
-    /** Resolve configuration from persisted company identity, never caller attributes. */
-    public function company(Company $company, ?User $actor = null): Company
+    /** Resolve configuration from persisted company identity, never caller attributes.
+     * @param  list<string>|string  $requiredPermissions
+     */
+    public function company(Company $company, ?User $actor = null, array|string $requiredPermissions = []): Company
     {
-        $this->authorize($company, $actor);
+        $this->authorize($company, $actor, $requiredPermissions);
 
         return Company::whereKey($company->id)->where('status', 'active')->firstOrFail();
     }

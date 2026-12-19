@@ -8,6 +8,7 @@ use App\Actions\Sales\PostCustomerPaymentAction;
 use App\Domain\Sales\Formatters\SalesMoneyFormatter;
 use App\Exceptions\IdempotencyConflictException;
 use App\Livewire\Concerns\HandlesSearchableSelectors;
+use App\Livewire\Concerns\UpdatesPaymentAccount;
 use App\Models\Company;
 use App\Models\CompanyCurrency;
 use App\Models\Customer;
@@ -34,6 +35,7 @@ use Livewire\Component;
 class PaymentForm extends Component
 {
     use HandlesSearchableSelectors;
+    use UpdatesPaymentAccount;
 
     public ?int $customer_id = null;
 
@@ -174,22 +176,10 @@ class PaymentForm extends Component
             if ($account === null) {
                 $this->money_account_id = null;
             } else {
-                if ($this->currency_code !== $account->currency_code) {
-                    $this->amount = '';
-                }
-                $this->currency_code = $account->currency_code;
-                $this->payment_method = $account->account_type === 'bank' ? 'bank_transfer' : 'cash';
-                $company = app(CompanyContext::class)->company();
-                $this->exchange_rate = $this->currency_code === $company->base_currency_code ? '1.0000000000' : '';
+                $this->applyPaymentAccount($account);
             }
         }
         $this->loadOpenInvoices();
-    }
-
-    public function updatedAmount(): void
-    {
-        $this->reapplySourceAllocation();
-        $this->recalculateAllocations();
     }
 
     private function reapplySourceAllocation(): void
@@ -646,7 +636,7 @@ class PaymentForm extends Component
                 $customers->prepend($selected);
             }
         }
-        $accounts = app(EligibleMoneyAccounts::class)->query((int) $company->id)->orderBy('sort_order')->get();
+        $accounts = app(EligibleMoneyAccounts::class)->query((int) $company->id)->reorder('sort_order')->orderBy('id')->get();
 
         return view('livewire.pages.sales.payment-form', [
             'company' => $company,

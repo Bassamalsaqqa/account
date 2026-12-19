@@ -4491,7 +4491,7 @@ final class ReportRegistry
     /** @param array<string, mixed> $filters */
     public function executeTotals(Company $company, string $key, array $filters): ReportResult
     {
-        if (! in_array($key, ['sales.summary', 'purchases.summary'], true)) {
+        if (! in_array($key, ['sales.summary', 'purchases.summary', 'money.checks'], true)) {
             throw new InvalidArgumentException('Totals projection is not supported for this report.');
         }
 

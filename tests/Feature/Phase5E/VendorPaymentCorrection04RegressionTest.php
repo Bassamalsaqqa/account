@@ -82,7 +82,7 @@ final class VendorPaymentCorrection04RegressionTest extends Phase5ETestCase
                 ->assertViewHas('paymentAmountMinimum', $minimum);
             $document = new \DOMDocument;
             @$document->loadHTML($page->html(false));
-            $inputs = (new \DOMXPath($document))->query('//input[@*[name()="wire:model.blur"]="amount"]');
+            $inputs = (new \DOMXPath($document))->query('//input[@*[name()="wire:model.live.blur"]="amount"]');
             $this->assertSame(1, $inputs->length);
             $this->assertSame($minimum, $inputs->item(0)->getAttribute('min'));
             $this->assertSame('any', $inputs->item(0)->getAttribute('step'));

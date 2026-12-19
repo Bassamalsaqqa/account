@@ -22,6 +22,7 @@ use App\Models\CustomerPayment;
 use App\Models\User;
 use App\Models\VendorPayment;
 use App\Support\Tenancy\CompanyContext;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Livewire\Livewire;
@@ -29,6 +30,59 @@ use PHPUnit\Framework\Attributes\DataProvider;
 
 class MoneyMovementVisibilityTest extends Phase6TestCase
 {
+    public function test_due_soon_rechecks_source_permission_after_summary_read(): void
+    {
+        $check = $this->check('outgoing');
+        $reader = $this->customActor(['money.cash.view', 'money.check.view', 'purchasing.cost.view']);
+        $this->activate($reader);
+        Livewire::test(Overview::class)->assertSee($check->check_number);
+
+        $revoked = false;
+        DB::listen(function ($event) use (&$revoked, $reader): void {
+            if (! $revoked && str_contains($event->sql, 'SUM(amount) AS total') && str_contains($event->sql, 'checks')) {
+                $revoked = true;
+                $reader->roles()->firstOrFail()->revokePermissionTo('purchasing.cost.view');
+            }
+        });
+        $overview = Livewire::test(Overview::class);
+        $this->assertTrue($revoked);
+        $overview->assertDontSee($check->check_number);
+    }
+
+    public function test_recent_activity_batches_account_and_source_checks_but_rechecks_the_next_read(): void
+    {
+        $reader = $this->customActor(['money.cash.view', 'money.bank.view']);
+        $this->activate($reader);
+        $activity = app(MoneyActivityQuery::class);
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+        try {
+            $activity->recent($this->company->id, ['cash', 'bank']);
+            $membershipReads = collect(DB::getQueryLog())->filter(fn ($entry) => str_contains($entry['query'], '`company_user`'));
+            $this->assertLessThanOrEqual(3, $membershipReads->count());
+        } finally {
+            DB::disableQueryLog();
+            DB::flushQueryLog();
+        }
+
+        DB::table('company_user')->where('company_id', $this->company->id)->where('user_id', $reader->id)->delete();
+        $this->expectException(AuthorizationException::class);
+        $activity->recent($this->company->id, ['cash', 'bank']);
+    }
+
+    public function test_combined_balances_preserve_cash_then_bank_order_and_require_both_grants(): void
+    {
+        $this->history();
+        $balances = app(MoneyBalanceQuery::class);
+        $expected = array_merge($balances->forType($this->company, 'cash'), $balances->forType($this->company, 'bank'));
+        $this->assertNotEmpty($expected);
+        $this->assertSame($expected, $balances->forTypes($this->company, ['cash', 'bank']));
+
+        $this->activate($this->customActor(['money.cash.view']));
+        $this->expectException(AuthorizationException::class);
+        $balances->forTypes($this->company, ['cash', 'bank']);
+    }
+
     public static function permissions(): array
     {
         return [
