@@ -156,6 +156,7 @@
             td, th { padding: 5px 3px; }
         }
     </style>
+    @includeWhen($printControls ?? false, 'pdf.preview-table-styles')
 </head>
 <body>
     @if($printControls ?? false)
@@ -303,6 +304,9 @@
             @if(isset($group['opening_balance']))
                 <p><strong>{{ __('purchasing_documents.opening_balance') }}:</strong> <span class="number" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($group['opening_balance']) }} {{ $currency }}</span></p>
             @endif
+            @if($printControls ?? false)
+                <div class="preview-table" role="region" tabindex="0" aria-label="{{ __('purchasing_documents.' . $type) . ' ' . $currency }}">
+            @endif
             <table class="data-table">
                 <thead>
                     <tr>
@@ -329,6 +333,9 @@
                     @endforeach
                 </tbody>
             </table>
+            @if($printControls ?? false)
+                </div>
+            @endif
 
             <table class="totals-table">
                 <tbody>
@@ -364,6 +371,9 @@
 
     @elseif($type === 'vendor_payment')
         {{-- Vendor Payment Mode --}}
+        @if($printControls ?? false)
+            <div class="preview-table" role="region" tabindex="0" aria-label="{{ __('purchasing_documents.' . $type) }}">
+        @endif
         <table class="data-table">
             <thead>
                 <tr>
@@ -393,6 +403,9 @@
                 @endforelse
             </tbody>
         </table>
+        @if($printControls ?? false)
+            </div>
+        @endif
 
         {{-- Totals for Payment --}}
         <table class="totals-table">
@@ -424,6 +437,9 @@
         @if(!empty($data['applications']))
             <div class="later-applications-section">
                 <h4>{{ __('purchasing_documents.later_applications_appendix') }}</h4>
+                @if($printControls ?? false)
+                    <div class="preview-table" role="region" tabindex="0" aria-label="{{ __('purchasing_documents.later_applications_appendix') }}">
+                @endif
                 <table class="data-table" style="margin: 4px 0;">
                     <thead>
                         <tr>
@@ -455,11 +471,17 @@
                         @endforeach
                     </tbody>
                 </table>
+                @if($printControls ?? false)
+                    </div>
+                @endif
             </div>
         @endif
 
     @else
         {{-- Commercial Document: Purchase Bill or Purchase Return --}}
+        @if($printControls ?? false)
+            <div class="preview-table" role="region" tabindex="0" aria-label="{{ __('purchasing_documents.' . $type) }}">
+        @endif
         <table class="data-table">
             <thead>
                 <tr>
@@ -519,6 +541,9 @@
                 @endforeach
             </tbody>
         </table>
+        @if($printControls ?? false)
+            </div>
+        @endif
 
         {{-- Totals Table (Only when with_cost is true) --}}
         @if($withCost)

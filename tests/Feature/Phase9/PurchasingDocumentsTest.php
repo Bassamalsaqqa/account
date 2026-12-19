@@ -189,6 +189,10 @@ class PurchasingDocumentsTest extends Phase5ETestCase
 
         $this->assertStringContainsString('Quantity Only', $html);
         $this->assertStringContainsString('window.print()', $html);
+        $this->assertStringContainsString('class="preview-table" role="region" tabindex="0" aria-label="', $html);
+        $this->assertStringContainsString('table-layout: auto;', $html);
+        $this->assertStringContainsString('overflow-x: auto;', $html);
+        $this->assertStringNotContainsString('preview-table', $renderer->html($dto, printControls: false));
         $this->assertStringNotContainsString('Unit Cost', $html);
         $this->assertStringNotContainsString('50.000000', $html);
         $this->assertStringNotContainsString('Grand Total', $html);
