@@ -175,7 +175,7 @@
                         <th class="py-2.5 px-4 text-start">{{ __('sales.tax') }}</th>
                         <th class="py-2.5 px-4 text-end">{{ __('sales.total') }}</th>
                         @if ($canViewCost)
-                            <th class="py-2.5 px-4 text-end">{{ __('sales.cogs') }} (Base)</th>
+                            <th class="py-2.5 px-4 text-end">{{ __('sales.cogs') }} (<bdi dir="ltr">{{ $invoice->company->base_currency_code }}</bdi>)</th>
                         @endif
                     </tr>
                 </thead>
@@ -198,7 +198,11 @@
                             </td>
                             @if ($canViewCost)
                                 <td class="td-secondary py-2.5 px-4 tabular-nums text-end text-text-muted" data-label="{{ __('sales.cogs') }}" dir="ltr">
-                                    {{ $line->cogs_total_base !== null ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($line->cogs_total_base, $invoice->company->base_currency_code) : '—' }}
+                                    @if ($line->cogs_total_base !== null)
+                                        <bdi dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($line->cogs_total_base, $invoice->company->base_currency_code) }} {{ $invoice->company->base_currency_code }}</bdi>
+                                    @else
+                                        —
+                                    @endif
                                 </td>
                             @endif
                         </tr>
@@ -235,10 +239,12 @@
                     <span class="text-text-secondary">{{ __('sales.subtotal') }}:</span>
                     <span class="tabular-nums font-bold text-text-primary" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($invoice->subtotal, $invoice->currency_code) }} {{ $invoice->currency_code }}</span>
                 </div>
-                <div class="flex justify-between py-1 border-b border-border/50">
-                    <span class="text-text-secondary">{{ __('sales.discount') }}:</span>
-                    <span class="tabular-nums text-danger font-bold" dir="ltr">-{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($invoice->discount_total, $invoice->currency_code) }} {{ $invoice->currency_code }}</span>
-                </div>
+                @if (\App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive($invoice->discount_total))
+                    <div class="flex justify-between py-1 border-b border-border/50">
+                        <span class="text-text-secondary">{{ __('sales.discount') }}:</span>
+                        <bdi class="tabular-nums font-bold" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney(\Brick\Math\BigDecimal::of($invoice->discount_total)->negated(), $invoice->currency_code) }} {{ $invoice->currency_code }}</bdi>
+                    </div>
+                @endif
                 <div class="flex justify-between py-1 border-b border-border/50">
                     <span class="text-text-secondary">{{ __('sales.tax') }}:</span>
                     <span class="tabular-nums font-bold text-text-primary" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($invoice->tax_total, $invoice->currency_code) }} {{ $invoice->currency_code }}</span>
@@ -248,9 +254,9 @@
                     <span class="tabular-nums text-primary" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($invoice->grand_total, $invoice->currency_code) }} {{ $invoice->currency_code }}</span>
                 </div>
                 @if ($invoice->currency_code !== $invoice->company->base_currency_code)
-                    <div class="flex justify-between text-xs text-text-muted">
-                        <span>Base ({{ $invoice->company->base_currency_code }}):</span>
-                        <span class="tabular-nums" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($invoice->base_grand_total, $invoice->company->base_currency_code) }}</span>
+                    <div class="flex flex-wrap justify-between gap-1 text-xs text-text-secondary">
+                        <span>{{ __('documents.base_currency') }}:</span>
+                        <bdi class="tabular-nums" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($invoice->grand_total_base, $invoice->company->base_currency_code) }} {{ $invoice->company->base_currency_code }}</bdi>
                     </div>
                 @endif
             </div>
@@ -294,7 +300,7 @@
                                 </td>
                                 @if ($canViewFx)
                                 <td class="td-secondary py-2.5 px-4 font-mono" data-label="{{ __('sales.realized_fx') }}" dir="ltr">
-                                    {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($alloc->realized_fx_gain_loss_base) }}
+                                    <bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($alloc->realized_fx_gain_loss_base, $invoice->company->base_currency_code) }} {{ $invoice->company->base_currency_code }}</bdi>
                                 </td>
                                 @endif
                                 <td class="table-actions py-2.5 px-4 text-end">

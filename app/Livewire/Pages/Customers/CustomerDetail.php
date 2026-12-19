@@ -142,7 +142,16 @@ class CustomerDetail extends Component
                 ->orderByDesc('id')
                 ->paginate($this->tablePageSize());
         } elseif ($this->activeTab === 'statement' && $canStatement) {
-            $statementData = $statementQuery->execute($this->customer, $this->statementFrom ?: null, $this->statementTo ?: null);
+            $this->resetErrorBag('statementDates');
+            $range = validator(['from' => $this->statementFrom, 'to' => $this->statementTo], [
+                'from' => ['nullable', 'date_format:Y-m-d'],
+                'to' => array_filter(['nullable', 'date_format:Y-m-d', filled($this->statementFrom) ? 'after_or_equal:from' : null]),
+            ]);
+            if ($range->fails()) {
+                $this->addError('statementDates', __('sales.statement_dates_invalid'));
+            } else {
+                $statementData = $statementQuery->execute($this->customer, $this->statementFrom ?: null, $this->statementTo ?: null);
+            }
         }
 
         return view('livewire.pages.customers.customer-detail', [

@@ -218,6 +218,8 @@ return [
     'credit_col' => 'Credit',
     'running_balance' => 'Running Balance',
     'aging_analysis' => 'Aging Analysis',
+    'aging_outstanding' => 'Unpaid invoices and opening balances',
+    'statement_dates_invalid' => 'Check the dates. The end date must be on or after the start date.',
     'aging_current' => 'Current (Not Due)',
     'aging_1_30' => '1 - 30 Days',
     'aging_31_60' => '31 - 60 Days',
