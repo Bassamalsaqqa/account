@@ -108,7 +108,12 @@ class HumanWorkflowRefinementTest extends Phase5ETestCase
         $form->assertRedirect(route('purchases.show', $purchase->public_id));
         $form->call('saveAndConfirm')->assertHasNoErrors()->assertRedirect(route('purchases.show', $purchase->public_id));
         $form->call('confirmPost')->assertHasNoErrors()->assertRedirect(route('purchases.show', $purchase->public_id));
-        $this->assertDatabaseCount('command_receipts', 1);
+        $this->assertDatabaseCount('command_receipts', 2);
+        $this->assertDatabaseHas('command_receipts', [
+            'action' => CreatePurchaseDraftAction::MANUAL_CREATE,
+            'idempotency_key' => $purchase->public_id,
+        ]);
+        $this->assertDatabaseHas('command_receipts', ['action' => 'purchasing.purchase.immediate_settlement']);
         $this->assertDatabaseCount('vendor_payments', $paid ? 1 : 0);
         $form->set('lines.0.quantity', '3')->call('saveAndConfirm')
             ->assertSet('previewError', __('commands.form_changed_repreview_required'));

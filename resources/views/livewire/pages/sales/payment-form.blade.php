@@ -69,7 +69,9 @@
                 <h2 class="text-sm font-bold text-text-primary">
                     {{ __('sales.invoice_allocations') }} (<bdi dir="ltr">{{ $currency_code }}</bdi>)
                 </h2>
-                @if (! empty($allocations))
+                @if ($sourceAllocation !== null)
+                    <p class="text-sm text-text-secondary">{{ __('money.payment_both_amounts') }}</p>
+                @elseif (! empty($allocations))
                     <button type="button"
                             wire:click="autoAllocate"
                             class="min-h-11 lg:min-h-9.5 inline-flex items-center justify-center gap-2 px-3 active:bg-surface-soft focus-visible:ring-2 focus-visible:ring-primary rounded-control bg-surface-soft hover:bg-primary-50 border border-border-control text-text-secondary hover:text-primary text-sm font-semibold transition-colors cursor-pointer" wire:loading.attr="disabled" :disabled="documentBusy || saving">

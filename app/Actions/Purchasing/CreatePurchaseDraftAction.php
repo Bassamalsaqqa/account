@@ -63,7 +63,9 @@ final class CreatePurchaseDraftAction
                         throw ValidationException::withMessages(['draft' => __('workflow.saved_draft_changed')]);
                     }
 
-                    return $saved->load('lines.lots');
+                    // Replays only recover the destination. The current lines may
+                    // already belong to a later edit of this draft.
+                    return $saved;
                 }
                 CommandReceipt::create($key + ['request_hash' => $digest]);
             }

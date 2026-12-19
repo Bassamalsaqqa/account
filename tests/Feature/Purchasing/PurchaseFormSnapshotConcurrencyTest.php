@@ -37,11 +37,14 @@ final class PurchaseFormSnapshotConcurrencyTest extends TestCase
 
     public static function modes(): array
     {
-        return PurchaseFormSnapshotReplayTest::modes() + ['new manual draft' => [false, false, true]];
+        return PurchaseFormSnapshotReplayTest::modes() + [
+            'new manual draft' => [false, false, true],
+            'competing draft quantities' => [false, false, true, true],
+        ];
     }
 
     #[DataProvider('modes')]
-    public function test_concurrent_identical_original_snapshots_converge_without_immutable_draft_updates(bool $existing, bool $paid, bool $draftOnly = false): void
+    public function test_concurrent_original_snapshots_converge_without_immutable_draft_updates(bool $existing, bool $paid, bool $draftOnly = false, bool $different = false): void
     {
         $primary = DB::connection()->getDatabaseName();
         DisposableMariaDbSchema::assertPrimarySchema($primary);
@@ -90,6 +93,7 @@ final class PurchaseFormSnapshotConcurrencyTest extends TestCase
                 file_put_contents($path, json_encode([
                     'actor_id' => $actor->id, 'company_id' => $company->id, 'snapshot' => $form->snapshot,
                     'draft_only' => $draftOnly,
+                    'change_quantity' => $different && $index === 1,
                     'ready' => $directory.'/ready-'.$index, 'attempting' => $directory.'/attempting-'.$index, 'release' => $directory.'/release',
                 ], JSON_THROW_ON_ERROR));
                 chmod($path, 0600);
@@ -115,9 +119,20 @@ final class PurchaseFormSnapshotConcurrencyTest extends TestCase
             }
             $purchase = Purchase::sole();
             $this->assertTrue($draftOnly ? $purchase->isDraft() : $purchase->isPosted());
-            $this->assertSame('50.250000', $purchase->grand_total_currency);
-            $this->assertSame(route('purchases.show', $purchase->public_id), $results[0]['redirect']);
-            $this->assertSame($results[0]['redirect'], $results[1]['redirect']);
+            $redirect = route('purchases.show', $purchase->public_id);
+            if ($different) {
+                $won = $results[0]['redirect'] === null ? 1 : 0;
+                $this->assertSame($redirect, $results[$won]['redirect']);
+                $this->assertNull($results[1 - $won]['redirect']);
+                $this->assertTrue($results[1 - $won]['draft_changed']);
+                $this->assertFalse($results[$won]['draft_changed']);
+                $this->assertSame($won ? '100.500000' : '50.250000', $purchase->grand_total_currency);
+                $this->assertSame($won ? '4.000000' : '2.000000', $purchase->lines()->sole()->quantity);
+            } else {
+                $this->assertSame('50.250000', $purchase->grand_total_currency);
+                $this->assertSame($redirect, $results[0]['redirect']);
+                $this->assertSame($results[0]['redirect'], $results[1]['redirect']);
+            }
             $this->assertSame($results[0]['snapshot']['data']['completedConfirmation'], $results[1]['snapshot']['data']['completedConfirmation']);
             $this->assertSame(1, DB::table('audit_events')->where('event_key', 'purchase.draft.created')->count());
             $this->assertSame(1, DB::table('purchase_lines')->count());

@@ -23,6 +23,53 @@ final class ManualPaymentAllocationTest extends Phase6TestCase
     }
 
     #[DataProvider('sides')]
+    public function test_source_summary_survives_partial_input_and_invalid_manual_amounts(bool $customer): void
+    {
+        $this->travelTo(Carbon::parse('2026-10-06 12:00:00', 'UTC'));
+        $document = $customer ? $this->invoice('ILS', '1') : $this->createAndPostPurchase();
+        $form = $customer
+            ? Livewire::test(CustomerReceipt::class, ['invoice_id' => $document->id])
+            : Livewire::test(SupplierPayment::class, ['purchase_id' => $document->id]);
+        $form->set('money_account_id', $this->usdCashAccount->id)
+            ->assertSee(__('money.payment_both_amounts'))->assertDontSeeHtml('wire:click="autoAllocate"')
+            ->set('amount', '10')->set('exchange_rate', '3.50')
+            ->set('allocations.0.allocated_amount', '')->call('recalculateAllocations')
+            ->assertHasNoErrors()->assertSet('unallocatedAmount', '10.00')
+            ->set('allocations.0.allocated_amount', '1.2.3')->call('save')
+            ->assertHasErrors('allocations.0.allocated_amount')->assertSee(__('money.unavailable'));
+        $this->assertDatabaseCount($customer ? 'customer_payments' : 'vendor_payments', 0);
+    }
+
+    #[DataProvider('sides')]
+    public function test_document_payment_in_another_currency_keeps_both_manual_amounts_on_account_change(bool $customer): void
+    {
+        $this->travelTo(Carbon::parse('2026-10-06 12:00:00', 'UTC'));
+        $document = $customer ? $this->invoice('ILS', '1') : $this->createAndPostPurchase();
+        $form = $customer
+            ? Livewire::test(CustomerReceipt::class, ['invoice_id' => $document->id])
+            : Livewire::test(SupplierPayment::class, ['purchase_id' => $document->id]);
+        $form->set('money_account_id', $this->usdCashAccount->id)
+            ->assertSet('amount', '')->assertSet('amountClearedForCurrency', true)
+            ->set('amount', '12.40')->set('exchange_rate', '3.55')
+            ->set('allocations.0.allocated_amount', '43.92')->set('allocations.0.payment_currency_amount', '12.20')
+            ->set('money_account_id', $this->usdBankAccount->id)
+            ->assertSet('currency_code', 'USD')->assertSet('amount', '12.40')->assertSet('exchange_rate', '')
+            ->assertSet('allocations.0.allocated_amount', '43.92')->assertSet('allocations.0.payment_currency_amount', '12.20')
+            ->set('amount', '12.50')->set('amount', '12.40')
+            ->assertSet('allocations.0.allocated_amount', '43.92')->assertSet('allocations.0.payment_currency_amount', '12.20')
+            ->call('save')->assertHasErrors('exchange_rate');
+        $this->assertDatabaseCount($customer ? 'customer_payments' : 'vendor_payments', 0);
+        $form->set('exchange_rate', '3.60')->call('save')->assertHasNoErrors();
+        $payment = $customer ? CustomerPayment::sole() : VendorPayment::sole();
+        $allocation = $customer ? CustomerPaymentAllocation::sole() : VendorPaymentAllocation::sole();
+        $this->assertSame($document->id, $allocation->getAttribute($customer ? 'sales_invoice_id' : 'purchase_id'));
+        $this->assertSame($this->usdBankAccount->id, $payment->money_account_id);
+        $this->assertSame('12.400000', $payment->amount);
+        $this->assertSame('43.920000', $allocation->allocated_amount);
+        $this->assertSame('12.200000', $allocation->payment_currency_amount);
+    }
+
+    #[DataProvider('sides')]
     public function test_switching_same_currency_accounts_preserves_edited_allocation_and_requires_fresh_fx(bool $customer): void
     {
         $this->travelTo(Carbon::parse('2026-10-06 12:00:00', 'UTC'));

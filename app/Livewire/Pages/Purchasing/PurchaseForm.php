@@ -119,6 +119,9 @@ class PurchaseForm extends Component
     public ?string $savedDraftPayloadHash = null;
 
     #[Locked]
+    public bool $draftSubmitted = false;
+
+    #[Locked]
     public string $confirmationRequestIdentity = '';
 
     /** @var array{public_id: string, token: string, key: string, digest: string, paid: bool}|null */
@@ -1297,6 +1300,14 @@ class PurchaseForm extends Component
             $this->authorizePurchasing('purchasing.purchase.post');
         }
 
+        // A completed save redirects to the document. Editing or posting it
+        // requires opening its current revision, even after a lost response.
+        if ($this->draftSubmitted) {
+            $this->addError('draft', __('workflow.saved_draft_changed'));
+
+            return null;
+        }
+
         $this->documentDiscountIntent();
 
         foreach ($this->lines as $idx => $line) {
@@ -1357,6 +1368,12 @@ class PurchaseForm extends Component
             return null;
         }
 
+        if (! $andPost && ! $purchase->wasRecentlyCreated && $this->publicId === null
+            && $this->savedDraftPublicId === null && $this->aiFormToken === null) {
+            // An identical create was already accepted. Never copy current
+            // persisted line ids into the old editable Livewire state.
+            return redirect()->route('purchases.show', $purchase->public_id);
+        }
         $this->resetErrorBag('discount_value');
         $this->savedDraftPublicId = $purchase->public_id;
         $this->currency_minor_units = $purchase->resolvedCurrencyMinorUnits();
@@ -1379,6 +1396,7 @@ class PurchaseForm extends Component
         $this->savedDraftPayloadHash = hash('sha256', json_encode($this->draftData(), JSON_THROW_ON_ERROR));
 
         if (! $andPost) {
+            $this->draftSubmitted = true;
             $this->discardAiInput();
             session()->flash('success', __('purchasing.draft_saved'));
 

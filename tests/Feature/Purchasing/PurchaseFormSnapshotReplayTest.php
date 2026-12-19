@@ -87,6 +87,27 @@ final class PurchaseFormSnapshotReplayTest extends Phase5ETestCase
         $this->assertSame($effects, $this->effects());
     }
 
+    public function test_manual_save_replay_cannot_rebind_edited_lines_and_confirm_the_old_amount(): void
+    {
+        $form = $this->form(false, false);
+        $snapshot = $form->snapshot;
+        $form->call('saveDraft')->assertHasNoErrors();
+        $firstResponse = $form->snapshot;
+        $purchase = Purchase::sole();
+        Livewire::test(PurchaseForm::class, ['publicId' => $purchase->public_id])
+            ->set('lines.0.quantity', '3')->call('saveDraft')->assertHasNoErrors();
+        $this->assertSame('3.000000', $purchase->lines()->sole()->quantity);
+        $effects = $this->effects();
+        $form->snapshot = $snapshot;
+        $form->call('saveDraft')->assertRedirect(route('purchases.show', $purchase->public_id))->assertHasNoErrors()
+            ->assertSet('savedDraftPublicId', null)->assertSet('savedDraftPayloadHash', null);
+        $form->call('saveAndConfirm')->assertHasErrors(['draft']);
+        $this->assertSame($effects, $this->effects());
+        $form->snapshot = $firstResponse;
+        $form->call('saveAndConfirm')->assertHasErrors(['draft']);
+        $this->assertSame($effects, $this->effects());
+    }
+
     #[DataProvider('modes')]
     public function test_original_pre_success_http_snapshot_replay_resolves_the_same_canonical_result(bool $existing, bool $paid): void
     {

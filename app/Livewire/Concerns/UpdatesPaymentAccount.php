@@ -6,6 +6,7 @@ namespace App\Livewire\Concerns;
 
 use App\Models\MoneyAccount;
 use App\Support\Tenancy\CompanyContext;
+use Brick\Math\BigDecimal;
 use Livewire\Attributes\Locked;
 
 trait UpdatesPaymentAccount
@@ -32,7 +33,6 @@ trait UpdatesPaymentAccount
 
         // Reloading every document would silently discard a merchant's partial
         // allocations. Reprice only the preview. Posting rechecks the live debt.
-        $this->reapplySourceAllocation();
         $this->recalculateAllocations();
 
         return true;
@@ -41,6 +41,28 @@ trait UpdatesPaymentAccount
     public function updatedExchangeRate(): void
     {
         $this->recalculateAllocations();
+    }
+
+    /** Only a linked payment in the document's currency has an automatic allocation. */
+    private function allocateLinkedAmount(string $field, ?int $source): void
+    {
+        if ($source === null) {
+            return;
+        }
+        $document = collect($this->allocations)->firstWhere($field, '===', $source);
+        if (($document['document_currency_code'] ?? null) !== $this->currency_code) {
+            // In two currencies the merchant supplies both parts of every
+            // allocation. Recalculating the preview must not erase those edits.
+            return;
+        }
+
+        $amount = trim($this->amount);
+        $valid = preg_match('/^\d+(?:\.\d{1,6})?$/D', $amount) === 1 && BigDecimal::of($amount)->isPositive();
+        foreach ($this->allocations as $index => $row) {
+            $this->allocations[$index]['allocated_amount'] = $valid && $row[$field] === $source
+                ? (string) BigDecimal::min($amount, $row['outstanding'])
+                : '0.00';
+        }
     }
 
     public function updatedAmount(): void

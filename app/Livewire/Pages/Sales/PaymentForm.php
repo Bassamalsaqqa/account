@@ -184,27 +184,7 @@ class PaymentForm extends Component
 
     private function reapplySourceAllocation(): void
     {
-        if ($this->sourceInvoiceId === null) {
-            return;
-        }
-
-        $cleanAmount = trim((string) $this->amount);
-        $isValidAmount = preg_match('/^\d+(?:\.\d{1,6})?$/D', $cleanAmount) === 1 && BigDecimal::of($cleanAmount)->isPositive();
-        $currentAmount = $isValidAmount ? BigDecimal::of($cleanAmount) : BigDecimal::zero();
-
-        foreach ($this->allocations as $idx => $alloc) {
-            if ($alloc['sales_invoice_id'] === $this->sourceInvoiceId) {
-                if ($alloc['document_currency_code'] === $this->currency_code && $isValidAmount) {
-                    $due = BigDecimal::of($alloc['outstanding']);
-                    $allocAmount = $currentAmount->isGreaterThan($due) ? $due : $currentAmount;
-                    $this->allocations[$idx]['allocated_amount'] = (string) $allocAmount;
-                } else {
-                    $this->allocations[$idx]['allocated_amount'] = '0.00';
-                }
-            } else {
-                $this->allocations[$idx]['allocated_amount'] = '0.00';
-            }
-        }
+        $this->allocateLinkedAmount('sales_invoice_id', $this->sourceInvoiceId);
     }
 
     public function loadOpenInvoices(): void
@@ -538,7 +518,7 @@ class PaymentForm extends Component
             if ($amt->isPositive()) {
                 $maxDue = BigDecimal::of($alloc['outstanding']);
                 if ($amt->isGreaterThan($maxDue)) {
-                    $this->addError('allocations', "Allocation for invoice {$alloc['invoice_number']} cannot exceed outstanding balance ({$maxDue}).");
+                    $this->addError('allocations', __('money.allocation_above_due'));
 
                     return null;
                 }
@@ -577,7 +557,7 @@ class PaymentForm extends Component
         }
 
         if ($allocatedSum->isGreaterThan($pmtAmount)) {
-            $this->addError('amount', "Total allocations ({$allocatedSum}) cannot exceed receipt amount ({$pmtAmount}).");
+            $this->addError('amount', __('money.allocation_above_payment'));
 
             return null;
         }

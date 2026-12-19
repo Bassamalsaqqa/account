@@ -211,27 +211,7 @@ class PaymentForm extends Component
 
     private function reapplySourceAllocation(): void
     {
-        if ($this->sourcePurchaseId === null) {
-            return;
-        }
-
-        $cleanAmount = trim((string) $this->amount);
-        $isValidAmount = preg_match('/^\d+(?:\.\d{1,6})?$/D', $cleanAmount) === 1 && BigDecimal::of($cleanAmount)->isPositive();
-        $currentAmount = $isValidAmount ? BigDecimal::of($cleanAmount) : BigDecimal::zero();
-
-        foreach ($this->allocations as $idx => $alloc) {
-            if ($alloc['purchase_id'] === $this->sourcePurchaseId) {
-                if ($alloc['document_currency_code'] === $this->currency_code && $isValidAmount) {
-                    $due = BigDecimal::of($alloc['outstanding']);
-                    $allocAmount = $currentAmount->isGreaterThan($due) ? $due : $currentAmount;
-                    $this->allocations[$idx]['allocated_amount'] = (string) $allocAmount;
-                } else {
-                    $this->allocations[$idx]['allocated_amount'] = '0.00';
-                }
-            } else {
-                $this->allocations[$idx]['allocated_amount'] = '0.00';
-            }
-        }
+        $this->allocateLinkedAmount('purchase_id', $this->sourcePurchaseId);
     }
 
     public function loadOpenPurchases(): void
