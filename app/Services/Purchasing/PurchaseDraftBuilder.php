@@ -424,6 +424,14 @@ final class PurchaseDraftBuilder
         ], $prepared);
     }
 
+    /** Every draft save replaces the line rows, even when their public identities survive. */
+    public function revision(Purchase $purchase): string
+    {
+        return hash('sha256', json_encode([
+            $purchase->company_id, $purchase->public_id, $purchase->lines->modelKeys(), $this->editableData($purchase),
+        ], JSON_THROW_ON_ERROR));
+    }
+
     /** @return array<string, mixed> */
     public function editableData(Purchase $purchase): array
     {

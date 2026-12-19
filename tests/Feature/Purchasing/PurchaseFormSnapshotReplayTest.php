@@ -108,6 +108,33 @@ final class PurchaseFormSnapshotReplayTest extends Phase5ETestCase
         $this->assertSame($effects, $this->effects());
     }
 
+    public static function draftActions(): array
+    {
+        return [['saveDraft'], ['saveAndConfirm']];
+    }
+
+    #[DataProvider('draftActions')]
+    public function test_replaced_lines_cannot_overwrite_a_newer_draft_from_an_older_snapshot(string $action): void
+    {
+        $form = $this->form(true, false)->call('removeLine', 0)->call('addLine')
+            ->call('selectProduct', 0, $this->product->id)->set('lines.0.quantity', '2')
+            ->set('lines.0.unit_cost', '25.125');
+        $this->assertNull($form->get('lines.0.public_id'));
+        $snapshot = $form->snapshot;
+        $form->call('saveDraft')->assertHasNoErrors();
+        $purchase = Purchase::sole();
+        Livewire::test(PurchaseForm::class, ['publicId' => $purchase->public_id])
+            ->set('lines.0.quantity', '3')->call('saveDraft')->assertHasNoErrors();
+        $this->assertSame('3.000000', $purchase->lines()->sole()->quantity);
+        $effects = $this->effects();
+        $updates = DB::table('audit_events')->where('event_key', 'purchase.draft.updated')->count();
+        $form->snapshot = $snapshot;
+        $form->call($action)->assertHasErrors(['draft'])->assertSee(__('workflow.saved_draft_changed'));
+        $this->assertSame($effects, $this->effects());
+        $this->assertSame($updates, DB::table('audit_events')->where('event_key', 'purchase.draft.updated')->count());
+        $this->assertSame('draft', $purchase->fresh()->status);
+    }
+
     #[DataProvider('modes')]
     public function test_original_pre_success_http_snapshot_replay_resolves_the_same_canonical_result(bool $existing, bool $paid): void
     {

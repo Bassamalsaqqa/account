@@ -13,20 +13,32 @@ use App\Services\Audit\AuditService;
 use App\Services\Purchasing\PurchaseDraftBuilder;
 use App\Services\Purchasing\PurchaseDraftWriter;
 use App\Services\Sales\SalesActorGuard;
+use Illuminate\Validation\ValidationException;
 
 final class UpdatePurchaseDraftAction
 {
     /** @param array<string, mixed> $data */
-    public function execute(Purchase $purchase, User $actor, array $data): Purchase
+    public function execute(Purchase $purchase, User $actor, array $data, ?string $expectedRevision = null): Purchase
     {
-        return app(TenantWriteAccess::class)->transaction((int) $purchase->company_id, function () use ($purchase, $actor, $data): Purchase {
+        return app(TenantWriteAccess::class)->transaction((int) $purchase->company_id, function () use ($purchase, $actor, $data, $expectedRevision): Purchase {
             $guard = app(SalesActorGuard::class);
             $company = $guard->lockAndAuthorize((int) $purchase->company_id, $actor, 'purchasing.purchase.edit_draft');
             $guard->lockAndAuthorize((int) $company->id, $actor, 'purchasing.cost.view');
             $locked = Purchase::where('company_id', $company->id)->lockForUpdate()->findOrFail($purchase->id);
             $locked->assertMutableDraft();
+            $builder = app(PurchaseDraftBuilder::class);
+            if ($expectedRevision !== null) {
+                // Current locking reads also work inside an older repeatable-read transaction.
+                $locked->load([
+                    'lines' => fn ($lines) => $lines->lockForUpdate(),
+                    'lines.lots' => fn ($lots) => $lots->lockForUpdate(),
+                ]);
+                if (! hash_equals($builder->revision($locked), $expectedRevision)) {
+                    throw ValidationException::withMessages(['draft' => __('workflow.saved_draft_changed')]);
+                }
+            }
             $before = $locked->only(['vendor_id', 'warehouse_id', 'currency_code']);
-            $draft = app(PurchaseDraftBuilder::class)->prepare($company, $data, $locked);
+            $draft = $builder->prepare($company, $data, $locked);
             $locked->fill($draft->header)->fill(['updated_by' => $actor->id])->save();
 
             // Cancelled draft plans are nonfinancial editable metadata; preserve their audit before replacing line IDs.
