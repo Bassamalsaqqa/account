@@ -108,15 +108,20 @@
 
 
         <!-- Metadata Summary -->
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 pt-4 border-t border-border text-xs">
+        @php
+            $hasPaymentSummary = $invoice->isPosted();
+        @endphp
+        <div class="grid grid-cols-2 {{ $hasPaymentSummary ? 'md:grid-cols-3' : 'md:grid-cols-4' }} gap-4 pt-4 border-t border-border text-xs wrap-anywhere">
             <div>
                 <span class="text-text-muted block text-xs">{{ __('sales.date') }}</span>
                 <span class="font-bold text-text-primary" dir="ltr">{{ $invoice->issue_date ? $invoice->issue_date->toDateString() : '—' }}</span>
             </div>
-            <div>
-                <span class="text-text-muted block text-xs">{{ __('sales.due_date') }}</span>
-                <span class="font-bold text-text-primary" dir="ltr">{{ $invoice->due_date ? $invoice->due_date->toDateString() : '—' }}</span>
-            </div>
+            @unless ($hasPaymentSummary)
+                <div>
+                    <span class="text-text-muted block text-xs">{{ __('sales.due_date') }}</span>
+                    <span class="font-bold text-text-primary" dir="ltr">{{ $invoice->due_date ? $invoice->due_date->toDateString() : '—' }}</span>
+                </div>
+            @endunless
             <div>
                 <span class="text-text-muted block text-xs">{{ __('sales.warehouse') }}</span>
                 <span class="font-bold text-text-primary">{{ $invoice->warehouse?->displayName() ?? '—' }}</span>
@@ -127,7 +132,7 @@
             </div>
         </div>
 
-        @if ($invoice->isPosted())
+        @if ($hasPaymentSummary)
             <div class="pt-4 border-t border-border">
                 <x-document-summary-cards id="payment-summary" tabindex="-1" aria-live="polite" aria-atomic="true"
                     :total="$invoice->grand_total_currency"

@@ -7,7 +7,11 @@ namespace Tests\Feature\ProductExperience;
 use App\Actions\Purchasing\ReverseVendorPaymentAction;
 use App\Actions\Sales\CreateMoneyAccountAction;
 use App\Actions\Sales\ReverseCustomerPaymentAction;
+use App\Livewire\Pages\Purchasing\PaymentDetail as SupplierPaymentDetail;
 use App\Livewire\Pages\Purchasing\PaymentForm as SupplierPayment;
+use App\Livewire\Pages\Purchasing\PurchaseDetail;
+use App\Livewire\Pages\Sales\InvoiceDetail;
+use App\Livewire\Pages\Sales\PaymentDetail as CustomerReceiptDetail;
 use App\Livewire\Pages\Sales\PaymentForm as CustomerReceipt;
 use App\Models\CustomerPayment;
 use App\Models\CustomerPaymentAllocation;
@@ -27,6 +31,57 @@ final class ManualPaymentAllocationTest extends Phase6TestCase
     public static function sides(): array
     {
         return ['customer' => [true], 'supplier' => [false]];
+    }
+
+    #[DataProvider('sides')]
+    public function test_linked_summary_is_before_dates_and_payment_actions_do_not_float_over_the_form(bool $customer): void
+    {
+        $this->travelTo(Carbon::parse('2026-10-06 12:00:00', 'UTC'));
+        $document = $customer ? $this->invoice('ILS', '1') : $this->createAndPostPurchase();
+        $form = $customer ? CustomerReceipt::class : SupplierPayment::class;
+        $params = [$customer ? 'invoice_id' : 'purchase_id' => $document->id];
+
+        foreach (['ar', 'en'] as $locale) {
+            $this->withSession(['locale' => $locale]);
+            foreach ([$params, [], $params + ['isModal' => true]] as $state) {
+                $page = Livewire::test($form, $state)->assertOk();
+                $html = $page->html(false);
+                $this->assertStringNotContainsString('data-mobile-actions', $html);
+                $this->assertDoesNotMatchRegularExpression('/class="[^"]*\b(?:fixed|sticky)\b[^"]*"[^>]*>\s*<(?:a|button)[^>]+(?:dialog-close|payments)/', $html);
+                $this->assertSame(1, substr_count($html, 'type="submit"'));
+                if ($state !== []) {
+                    $page->assertSeeInOrder([
+                        'data-payment-party', '-amount"', '-money_account_id"',
+                        'aria-label="'.__('refinement.payment_summary').'"',
+                        '-payment_date"', '-document_locale"', 'type="submit"',
+                    ], false);
+                    $this->assertSame(1, substr_count($html, 'aria-label="'.__('refinement.payment_summary').'"'));
+                }
+            }
+        }
+    }
+
+    #[DataProvider('sides')]
+    public function test_posted_documents_and_payments_show_each_summary_date_once(bool $customer): void
+    {
+        $this->travelTo(Carbon::parse('2026-10-06 12:00:00', 'UTC'));
+        $document = $customer ? $this->invoice('ILS', '1') : $this->createAndPostPurchase();
+        $form = $customer
+            ? Livewire::test(CustomerReceipt::class, ['invoice_id' => $document->id])
+            : Livewire::test(SupplierPayment::class, ['purchase_id' => $document->id]);
+        $form->set('amount', '17.25')->call('save')->assertHasNoErrors();
+        $payment = $customer ? CustomerPayment::sole() : VendorPayment::sole();
+
+        foreach (['ar', 'en'] as $locale) {
+            $this->withSession(['locale' => $locale]);
+            $source = Livewire::test($customer ? InvoiceDetail::class : PurchaseDetail::class, ['publicId' => $document->public_id])
+                ->assertOk()->assertSee('82.75')->html(false);
+            $this->assertSame(1, substr_count($source, '>'.__('sales.due_date').'</span>'));
+
+            $receipt = Livewire::test($customer ? CustomerReceiptDetail::class : SupplierPaymentDetail::class, ['publicId' => $payment->public_id])
+                ->assertOk()->assertSee('17.25')->assertSee('2026-10-06')->html(false);
+            $this->assertSame(1, substr_count($receipt, '>'.__($customer ? 'sales.date' : 'purchasing.payment_date').'</span>'));
+        }
     }
 
     private function secondIlsAccount(): MoneyAccount

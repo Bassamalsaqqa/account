@@ -78,12 +78,8 @@
         @endif
 
         <!-- Metadata Row -->
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 pt-4 border-t border-border text-sm">
-            <div>
-                <span class="text-text-muted block text-sm">{{ __('purchasing.payment_date') }}</span>
-                <span class="font-bold text-text-primary" dir="ltr">{{ $payment->payment_date->toDateString() }}</span>
-            </div>
-            <div>
+        <div class="grid grid-cols-2 md:grid-cols-3 gap-4 pt-4 border-t border-border text-sm wrap-anywhere">
+            <div class="col-span-full md:col-span-1">
                 <span class="text-text-muted block text-sm">{{ __('purchasing.money_account') }}</span>
                 <span class="font-bold text-text-primary">{{ $payment->check_id !== null ? __('money.check').' #'.$payment->checkInstrument?->check_number : ($payment->moneyAccount?->displayName() ?? '—') }}</span>
             </div>

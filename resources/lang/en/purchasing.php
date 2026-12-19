@@ -6,7 +6,7 @@ return [
     'post_purchase' => 'Confirm purchase',
     'post_confirmation' => 'Confirm this purchase? Stock and the amount owed to the supplier will be updated. You cannot edit it afterward.',
     'purchase_posted' => 'Purchase confirmed.',
-    'posted_notice' => 'This purchase is confirmed and cannot be edited. Confirmed on:',
+    'posted_notice' => 'Confirmed on',
     'purchase_number' => 'Purchase number',
     'received_lots' => 'Received lots',
     'lots_must_be_complete' => 'Allocate the full line quantity to receiving lots before posting.',

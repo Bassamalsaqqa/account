@@ -7,8 +7,8 @@
     $foreign = $currency_code !== $company->base_currency_code;
 @endphp
 
-<div class="space-y-3 border-b border-border pb-4">
-    <div class="entry-grid grid grid-cols-1 gap-3 {{ $fromDocument ? 'sm:grid-cols-2' : 'md:grid-cols-[1fr_1.25fr_1fr]' }}">
+<div class="space-y-2 sm:space-y-3 border-b border-border pb-4">
+    <div class="entry-grid grid grid-cols-1 gap-2 sm:gap-3 {{ $fromDocument ? 'sm:grid-cols-2' : 'md:grid-cols-[1fr_1.25fr_1fr]' }}">
         @if ($fromDocument)
             <section class="col-span-full">
                 <p data-payment-party class="text-base text-text-primary wrap-anywhere">
@@ -86,7 +86,17 @@
         </div>
     </div>
 
-    <div class="entry-grid grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-3">
+    @if ($sourceAllocation !== null)
+        <x-payment-source-summary :allocation="$sourceAllocation" :number="$sourceNumber"
+                                  :currency="$sourceAllocation['document_currency_code'] ?? $currency_code"
+                                  :unallocated="$unallocatedAmount" :payment-currency="$currency_code" />
+    @endif
+
+    <div @class([
+        'entry-grid grid gap-3',
+        'grid-cols-[repeat(auto-fit,minmax(min(100%,9.5rem),1fr))]' => $fromDocument && ! $foreign,
+        'grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))]' => ! $fromDocument || $foreign,
+    ])>
         @if ($foreign)
             <div wire:key="{{ $prefix }}-fx">
                 <label for="{{ $prefix }}-exchange_rate" class="block text-sm font-semibold text-text-primary mb-1.5">

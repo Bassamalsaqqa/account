@@ -1,8 +1,9 @@
 @php
     $sourceAllocation = $sourcePurchaseId !== null ? collect($allocations)->firstWhere('purchase_id', $sourcePurchaseId) : null;
     $simplePayment = $sourceAllocation !== null && ($sourceAllocation['document_currency_code'] ?? null) === $currency_code;
+    $canViewSource = $sourcePurchasePublicId && auth()->user()?->hasPermissionTo('purchasing.purchase.view');
 @endphp
-<div data-entry-form class="{{ $isModal ? 'space-y-5' : 'max-w-4xl mx-auto space-y-6 pb-28 md:pb-6' }}" x-data="{
+<div data-entry-form class="{{ $isModal ? 'space-y-5' : 'max-w-4xl mx-auto space-y-3 sm:space-y-6 pb-6' }}" x-data="{
         saving: false, documentBusy: false, operationFailed: false,
         run(method, args = [], terminal = false) {
             if (this.saving || window.isDocumentBlocked($wire)) return;
@@ -17,34 +18,16 @@
     <x-draft-operation-feedback />
     <p x-cloak x-show="operationFailed" role="alert" class="text-sm text-danger">{{ __('camera.network_error') }}</p>
     <x-form-attention />
-    <!-- Header -->
-    @if(! $isModal)
-    <div class="flex items-center justify-between gap-4">
-        <div>
-            <h1 class="text-2xl font-bold tracking-tight text-text-primary">
-                {{ __('purchasing.new_vendor_payment') }}
-            </h1>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2">
-            @if ($sourcePurchasePublicId && auth()->user()?->hasPermissionTo('purchasing.purchase.view'))
-                <a href="{{ route('purchases.show', $sourcePurchasePublicId) }}"
-                   class="min-h-11 lg:min-h-9.5 inline-flex items-center justify-center gap-2 px-3 active:bg-surface-soft focus-visible:ring-2 focus-visible:ring-primary rounded-control border border-border-control bg-surface text-text-secondary hover:text-text-primary hover:bg-surface-soft text-sm font-semibold transition-colors">
-                    <x-icon name="arrow-right" class="w-4 h-4 rtl:rotate-0 ltr:rotate-180 text-primary" />
-                    <span>{{ __('release_b1_workflow.back_to_purchase') }}: {{ $sourcePurchaseNumber }}</span>
-                </a>
-            @endif
-            <a href="{{ route('vendor-payments.index') }}"
-               class="min-h-11 lg:min-h-9.5 inline-flex items-center justify-center gap-2 px-3 active:bg-surface-soft focus-visible:ring-2 focus-visible:ring-primary rounded-control border border-border-control bg-surface text-text-secondary hover:text-text-primary hover:bg-surface-soft text-sm font-semibold transition-colors">
-                {{ __('purchasing.cancel') }}
-            </a>
-        </div>
-    </div>
-    @endif
+    @unless ($isModal)
+        <x-payment-entry-header
+            :title="__('purchasing.new_vendor_payment')"
+            :back-href="$canViewSource ? route('purchases.show', $sourcePurchasePublicId) : route('vendor-payments.index')"
+            :back-label="$canViewSource ? __('release_b1_workflow.back_to_purchase').': '.$sourcePurchaseNumber : __('purchasing.cancel')" />
+    @endunless
 
     <!-- Main Form -->
     <form @unless($isModal) data-entry-start="{{ $vendor_id ? 'amount' : 'party' }}" @endunless
-          novalidate @submit.prevent="run('save', [], true)" class="{{ $isModal ? 'space-y-5' : 'bg-surface rounded-card border border-border shadow-xs p-4 sm:p-6 space-y-6' }}">
+          novalidate @submit.prevent="run('save', [], true)" class="{{ $isModal ? 'space-y-5' : 'bg-surface rounded-card border border-border shadow-xs p-3 sm:p-6 space-y-4 sm:space-y-6' }}">
 
         @include('livewire.partials.payment-entry-fields', [
             'area' => 'purchasing',
@@ -53,15 +36,11 @@
             'partyId' => $vendor_id,
             'parties' => $vendors,
             'fromDocument' => $sourcePurchaseId !== null,
+            'sourceNumber' => $isModal && $canViewSource ? $sourcePurchaseNumber : null,
             'amountMinimum' => $paymentAmountMinimum,
             'dateLabel' => __('purchasing.payment_date'),
         ])
 
-        @if ($sourceAllocation !== null)
-            <x-payment-source-summary :allocation="$sourceAllocation" :number="$sourcePurchaseNumber"
-                                      :currency="$sourceAllocation['document_currency_code'] ?? $currency_code"
-                                      :unallocated="$unallocatedAmount" :payment-currency="$currency_code" />
-        @endif
         @if (! $simplePayment)
         <!-- Purchase Allocations Section -->
         <div>
@@ -199,21 +178,10 @@
             </div>
         </details>
 
-        <!-- Buttons -->
-        <p wire:loading role="status" class="text-sm font-semibold text-primary">{{ __('refinement.working') }}</p>
-            <div @if(! $isModal) data-mobile-actions @endif class="{{ $isModal ? 'flex flex-wrap items-center justify-end gap-3 pt-3 border-t border-border bg-surface' : 'mobile-form-actions sticky z-20 flex flex-wrap items-center justify-end gap-3 border-t border-border bg-surface p-3 shadow-sm md:static md:shadow-none' }}">
-            @if ($isModal)
-                <button type="button" @click="$dispatch('dialog-close')" class="min-h-11 lg:min-h-9.5 rounded-control border border-border-control px-4 text-sm font-semibold text-text-secondary hover:bg-surface-soft transition-colors cursor-pointer">{{ __('workflow.close') }}</button>
-            @else
-            <a href="{{ route('vendor-payments.index') }}"
-               class="min-h-11 lg:min-h-9.5 inline-flex items-center justify-center gap-2 active:bg-surface-soft focus-visible:ring-2 focus-visible:ring-primary px-4 rounded-control border border-border-control text-sm font-semibold text-text-secondary hover:bg-surface-soft transition-colors">
-                {{ __('purchasing.cancel') }}
-            </a>
-            @endif
-            <button type="submit" :disabled="saving || window.isDocumentBlocked($wire)"
-                    class="min-h-11 lg:min-h-9.5 inline-flex items-center justify-center gap-2 active:bg-surface-soft focus-visible:ring-2 focus-visible:ring-primary px-5 rounded-control bg-primary text-white text-sm font-bold hover:bg-primary-hover transition-colors shadow-sm cursor-pointer" wire:loading.attr="disabled" wire:target="save">
-                {{ __('purchasing.post_payment') }}
-            </button>
-        </div>
+        @include('livewire.partials.payment-entry-actions', [
+            'cancelRoute' => 'vendor-payments.index',
+            'cancelLabel' => __('purchasing.cancel'),
+            'submitLabel' => __('purchasing.post_payment'),
+        ])
     </form>
 </div>
