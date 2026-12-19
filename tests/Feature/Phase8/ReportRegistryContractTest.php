@@ -49,6 +49,7 @@ use App\Support\Tenancy\CompanyContext;
 use Carbon\Carbon;
 use Dom\HTMLDocument;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Livewire\Livewire;
@@ -478,6 +479,23 @@ final class ReportRegistryContractTest extends TradeTestCase
         $this->assertArrayHasKey('total_fx_gain_loss_base', $registry->execute($this->company, $key, [])->totals);
     }
 
+    public function test_financial_permission_lost_during_source_lookup_blocks_the_whole_transfer_render(): void
+    {
+        $this->seedComprehensiveHistory();
+        $viewer = $this->createMemberWithPermissions(['reports.money.view', 'money.transfer.view', 'reports.financial.view']);
+        $role = $viewer->roles()->sole();
+        $revoked = false;
+        DB::listen(static function (QueryExecuted $event) use (&$revoked, $role): void {
+            if (! $revoked && str_starts_with($event->sql, 'select ') && str_contains($event->sql, 'from `money_transfers` where')) {
+                $revoked = true;
+                $role->revokePermissionTo('reports.financial.view');
+            }
+        });
+        $response = $this->get(route('reports.show', ['reportKey' => 'money.transfers', 'filters' => ['status' => 'original']]));
+        $this->assertTrue($revoked);
+        $response->assertForbidden()->assertDontSee(__('reports.totals.total_fx_gain_loss_base'));
+    }
+
     public function test_stock_identity_for_each_group_and_each_movement_option_is_localized_even_without_cost_access(): void
     {
         $this->seedComprehensiveHistory();
@@ -538,8 +556,12 @@ final class ReportRegistryContractTest extends TradeTestCase
         $page = Livewire::withQueryParams(['filters' => ['status' => 'landed_cost']])
             ->test(ReportView::class, ['reportKey' => 'expenses.detail'])->assertHasNoErrors();
         $this->assertNotEmpty($page->viewData('result')->rows);
-        $this->assertSame('records_count', $page->viewData('totals')[0]['key']);
+        $this->assertSame('landed_cost_clearing_base', $page->viewData('totals')[0]['key']);
+        $this->assertSame('50.000000', $page->viewData('totals')[0]['value']);
+        $page->assertSee('50.00 ILS');
         $this->assertContains('landed_cost', $page->viewData('definition')['options']['status']);
+        $this->createMemberWithPermissions(['reports.expenses.view', 'money.expense.view']);
+        $this->get($page->viewData('exportUrl'))->assertForbidden();
     }
 
     public function test_grouped_identity_in_table_and_csv(): void
@@ -704,6 +726,12 @@ final class ReportRegistryContractTest extends TradeTestCase
                     $amount = $presenter->displayValue($row, ['key' => $measure, 'type' => 'decimal']);
                     $this->assertSame($amount ?? __('reports.unavailable'), $cell->querySelector('bdi')?->textContent, $key.'.'.$measure);
                     $unit = $presenter->unit($result, $row, $measure);
+                    if (isset($row['base_unit_name']) && $unit === $row['base_unit_name']) {
+                        // The original DTO was localized before switching the HTTP request's language.
+                        $names = DB::table('units')->where('company_id', $this->company->id)
+                            ->where('code', $row['unit_code'])->sole(['name_ar', 'name_en']);
+                        $unit = $locale === 'ar' ? ($names->name_ar ?: $names->name_en) : ($names->name_en ?: $names->name_ar);
+                    }
                     if ($unit !== '') {
                         $this->assertStringContainsString($unit, $cell->textContent, $key.'.'.$measure);
                     }

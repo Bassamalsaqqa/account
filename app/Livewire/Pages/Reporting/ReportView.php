@@ -186,11 +186,14 @@ final class ReportView extends Component
     {
         $this->normalizePeriodState();
         $registry = app(ReportRegistry::class);
-        $company = app(ReportingGuard::class)->company(app(CompanyContext::class)->company());
+        $guard = app(ReportingGuard::class);
+        $company = $guard->company(app(CompanyContext::class)->company());
+        $actor = auth()->user();
+        $authority = $guard->permissionNames($actor);
         abort_unless($registry->allows($company, $this->reportKey), 403);
         $definition = app(ReportPresentationPolicy::class)->definition($company, $registry->definition($this->reportKey));
         if ($definition['group'] === 'expenses' && ($this->filters['status'] ?? null) === 'landed_cost') {
-            app(ReportingGuard::class)->authorize($company, null, 'purchasing.cost.view');
+            $guard->authorize($company, $actor, 'purchasing.cost.view');
         }
         $pending = ! $this->applying && ! $this->paging && $this->filters !== $this->appliedFilters;
         $this->resetValidation(['filters.from', 'filters.to', 'selectorSearch']);
@@ -248,6 +251,10 @@ final class ReportView extends Component
         $exportUrl = $result === null ? null : route('reports.export', [
             'reportKey' => $this->reportKey, 'filters' => ReportScope::exportFilters($this->appliedFilters, $result),
         ]);
+
+        // Totals, links and selectors come from separate reads. Never combine
+        // projections from before and after a change of authority.
+        abort_unless($authority === $guard->readPermissions($company, $actor), 403);
 
         return view('livewire.pages.reporting.report', compact('result', 'columns', 'totals', 'definition', 'options', 'title', 'question', 'scope', 'pending', 'exportUrl', 'missing', 'company', 'sourceLinks'));
     }

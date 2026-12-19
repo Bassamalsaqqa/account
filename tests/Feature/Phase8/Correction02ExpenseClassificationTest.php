@@ -6,6 +6,7 @@ namespace Tests\Feature\Phase8;
 
 use App\Actions\Expenses\PostExpenseAction;
 use App\Actions\Expenses\ReverseExpenseAction;
+use App\Application\Reporting\Queries\ExpenseDetailReportQuery;
 use App\Application\Reporting\Queries\ExpenseReportQuery;
 use App\Application\Reporting\Queries\ProfitReportQuery;
 use App\Models\Expense;
@@ -122,6 +123,15 @@ class Correction02ExpenseClassificationTest extends Phase8TestCase
         $this->assertSame('-50.000000', $result->netProfit);
     }
 
+    public function test_detail_denies_landed_cost_filters_even_when_no_rows_match(): void
+    {
+        $this->activateUser($this->createMemberWithPermissions(['reports.expenses.view', 'money.expense.view']));
+        $filters = ['from' => '2026-10-01', 'to' => '2026-10-31', 'status' => 'landed_cost'];
+        $this->get(route('reports.export', ['reportKey' => 'expenses.detail', 'filters' => $filters]))->assertForbidden();
+        $this->expectException(AuthorizationException::class);
+        app(ExpenseDetailReportQuery::class)->execute($this->company, $filters);
+    }
+
     public function test_landed_cost_reversal_signs_preserved(): void
     {
         $this->activateUser($this->owner);
@@ -138,6 +148,16 @@ class Correction02ExpenseClassificationTest extends Phase8TestCase
         // Reversal-only window: Oct 7 to Oct 9 must reflect signed negative reversal (-75.000000)
         $reversalWindow = $query->execute($this->company, ['from' => '2026-10-07', 'to' => '2026-10-09', 'status' => 'landed_cost']);
         $this->assertSame('-75.000000', $reversalWindow->totals['landed_cost_clearing_base']);
+
+        foreach ([['01', '31', '0.000000', 2], ['01', '06', '75.000000', 1], ['07', '09', '-75.000000', 1]] as [$from, $to, $total, $count]) {
+            $result = app(ExpenseDetailReportQuery::class)->execute($this->company, [
+                'from' => '2026-10-'.$from, 'to' => '2026-10-'.$to, 'status' => 'landed_cost', 'per_page' => 1,
+            ]);
+            $this->assertSame($total, $result->totals['landed_cost_clearing_base']);
+            $this->assertSame($count, $result->totals['records_count']);
+            $this->assertSame($count, $result->pagination['total']);
+            $this->assertArrayNotHasKey('total_operating_base', $result->totals);
+        }
     }
 
     public function test_landed_cost_grouping_currency_and_period(): void
