@@ -537,6 +537,27 @@ final class ReportRegistryContractTest extends TradeTestCase
         }
     }
 
+    public function test_expense_type_notice_matches_the_categories_in_rows_and_totals(): void
+    {
+        $this->seedComprehensiveHistory();
+        $registry = app(ReportRegistry::class);
+        $key = 'expenses.summary';
+        $filters = ['grouping' => 'type'];
+        $all = $registry->execute($this->company, $key, []);
+        $types = $registry->execute($this->company, $key, $filters);
+        $this->assertSame('625.000000', $all->totals['ordinary_operating_expense_base']);
+        $this->assertSame('525.000000', $types->totals['ordinary_operating_expense_base']);
+        $this->assertSame(['ILS' => '350.000000', 'USD' => '50.000000'], $types->totals['operating_currency_totals']);
+        $this->assertSame(3, $types->totals['legs_count']);
+        $this->assertEqualsCanonicalizing(['fuel', 'delivery', 'transport'], array_column($types->rows, 'category_code'));
+        foreach (['en' => 'Rows and totals include only fuel, transport and delivery.',
+            'ar' => 'تشمل الصفوف والإجماليات الوقود والنقل والتوصيل فقط.'] as $locale => $notice) {
+            $this->withSession(['locale' => $locale]);
+            $this->get(route('reports.show', ['reportKey' => $key, 'filters' => $filters]))->assertOk()->assertSee($notice);
+            $this->get(route('reports.show', ['reportKey' => $key]))->assertOk()->assertDontSee($notice);
+        }
+    }
+
     public function test_expense_detail_defaults_to_operating_on_screen_in_queries_and_exports(): void
     {
         $this->seedComprehensiveHistory();

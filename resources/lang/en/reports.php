@@ -48,7 +48,7 @@ return [
     'opening' => 'Opening balance',
     'statement_note' => 'The opening balance includes earlier activity. The closing balance includes the selected period.',
     'checks_note' => 'Check values are separate from cash balances.',
-    'expense_types_note' => 'Rows show fuel, transport and delivery. Totals cover all categories.',
+    'expense_types_note' => 'Rows and totals include only fuel, transport and delivery.',
     'payroll_note' => 'Salary and payments cover this period. Unpaid salary and advances are balances at the end date.',
     'payroll_status_note' => 'The status filter applies to salary rows and the unpaid balance. Period activity covers all statuses.',
     'base_units' => 'base units',
