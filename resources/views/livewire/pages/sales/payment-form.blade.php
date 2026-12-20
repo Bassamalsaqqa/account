@@ -22,7 +22,7 @@
     @unless ($isModal)
         <x-payment-entry-header
             :title="__('payment_entry.sales.title')"
-            :back-href="$canViewSource ? route('invoices.show', $sourceInvoicePublicId) : route('payments.index')"
+            :back-href="$canViewSource ? route('invoices.show', $sourceInvoicePublicId) : route($paymentBackRoute)"
             :source-number="$canViewSource ? $sourceInvoiceNumber : null"
             :back-label="$canViewSource ? __('release_b1_workflow.back_to_invoice') : __('sales.back')" />
     @endunless
@@ -41,11 +41,13 @@
             'parties' => $customers,
             'fromDocument' => $sourceInvoiceId !== null,
             'sourceNumber' => $isModal && $canViewSource ? $sourceInvoiceNumber : null,
-            'amountMinimum' => $currency_code === 'JOD' ? '0.001' : '0.01',
+            'amountMinimum' => $paymentAmountMinimum,
             'dateLabel' => __('sales.date'),
         ])
 
-        @include('livewire.partials.payment-entry-allocations', ['partyId' => $customer_id])
+        @if ($canAllocate)
+            @include('livewire.partials.payment-entry-allocations', ['partyId' => $customer_id])
+        @endif
 
         @php
             $hasOptionalErrors = $errors->hasAny(['reference_number', 'notes']);
@@ -89,7 +91,7 @@
         </details>
 
         @include('livewire.partials.payment-entry-actions', [
-            'cancelRoute' => 'payments.index',
+            'cancelRoute' => $paymentBackRoute,
             'cancelLabel' => __('sales.cancel'),
             'submitLabel' => __('payment_entry.sales.submit'),
         ])

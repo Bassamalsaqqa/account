@@ -19,7 +19,7 @@ use App\Models\User;
 use App\Services\Money\EligibleMoneyAccounts;
 use App\Services\Money\LinkedPaymentSource;
 use App\Services\Money\MoneyActorGuard;
-use App\Services\Sales\ReceiptPreview;
+use App\Services\Money\PaymentAllocationPreview;
 use App\Services\Sales\SalesInvoiceFinancialSummaryBatch;
 use App\Support\Tenancy\CompanyContext;
 use Brick\Math\BigDecimal;
@@ -102,7 +102,10 @@ class PaymentForm extends Component
     public function boot(CompanyContext $context): void
     {
         if (isset($this->pageCompanyId)) {
-            app(MoneyActorGuard::class)->authorize($this->pageCompanyId, 'money.receipt.create');
+            $user = app(MoneyActorGuard::class)->authorize($this->pageCompanyId, 'money.receipt.create');
+            if ($this->sourceInvoiceId !== null || $this->allocations !== []) {
+                abort_unless($user->hasPermissionTo('money.receipt.allocate'), 403);
+            }
         }
     }
 
@@ -133,6 +136,7 @@ class PaymentForm extends Component
         }
 
         if ($invoice_id !== null) {
+            abort_unless($user->hasPermissionTo('money.receipt.allocate'), 403);
             $inv = SalesInvoice::where('company_id', $company->id)
                 ->where('status', SalesInvoice::STATUS_POSTED)
                 ->when($customer_id !== null, fn ($query) => $query->where('customer_id', $customer_id))
@@ -194,6 +198,11 @@ class PaymentForm extends Component
                 return;
             }
         }
+        // A temporarily unavailable channel must not turn manual allocations
+        // into an advance. A party change still clears its own document rows.
+        if ($this->money_account_id === null && ! $this->partyChanged) {
+            return;
+        }
         $this->loadOpenInvoices();
         if ($this->money_account_id !== null) {
             $this->requireLinkedDocument('sales_invoice_id', $this->sourceInvoiceId);
@@ -214,9 +223,15 @@ class PaymentForm extends Component
             ->where('status', SalesInvoice::STATUS_POSTED);
     }
 
+    public function updatingAllocations(): void
+    {
+        abort_unless(auth()->user()->hasPermissionTo('money.receipt.allocate'), 403);
+    }
+
     public function loadOpenInvoices(): void
     {
-        if ($this->customer_id === null || $this->money_account_id === null) {
+        if ($this->customer_id === null || $this->money_account_id === null
+            || ! auth()->user()->hasPermissionTo('money.receipt.allocate')) {
             $this->allocations = [];
             $this->recalculateAllocations();
 
@@ -289,6 +304,7 @@ class PaymentForm extends Component
 
     public function autoAllocate(): void
     {
+        $this->authorizePaymentAction();
         if ($this->sourceInvoiceId !== null) {
             $this->reapplySourceAllocation();
             $this->recalculateAllocations();
@@ -332,7 +348,8 @@ class PaymentForm extends Component
         $user = auth()->user();
         abort_unless($user->belongsToCompany($company->id), 403, 'User does not belong to active company.');
         abort_unless(Company::whereKey($company->id)->where('status', 'active')->exists(), 403, 'Inactive company.');
-        app(MoneyActorGuard::class)->authorize((int) $company->id, 'money.receipt.create');
+        $user = app(MoneyActorGuard::class)->authorize((int) $company->id, 'money.receipt.create');
+        abort_unless($user->hasPermissionTo('money.receipt.allocate'), 403);
 
         return $company;
     }
@@ -479,7 +496,7 @@ class PaymentForm extends Component
 
     public function recalculateAllocations(): void
     {
-        $preview = app(ReceiptPreview::class)->calculate(
+        $preview = PaymentAllocationPreview::Receipt->calculate(
             $this->previewAmount(),
             trim($this->exchange_rate),
             $this->allocations,
@@ -517,7 +534,7 @@ class PaymentForm extends Component
         $allocatedSum = BigDecimal::zero();
 
         foreach ($this->allocations as $alloc) {
-            $amt = BigDecimal::of(trim((string) $alloc['allocated_amount']) === '' ? '0' : $alloc['allocated_amount']);
+            [$amt, $paymentAmount] = $this->allocationAmounts($alloc);
             if ($amt->isPositive()) {
                 $maxDue = BigDecimal::of($alloc['outstanding']);
                 if ($amt->isGreaterThan($maxDue)) {
@@ -526,13 +543,6 @@ class PaymentForm extends Component
                     return null;
                 }
 
-                $paymentAmount = $alloc['document_currency_code'] === $this->currency_code ? $amt
-                    : BigDecimal::of(trim($alloc['payment_currency_amount'] ?? '') === '' ? '0' : $alloc['payment_currency_amount']);
-                if (! $paymentAmount->isPositive()) {
-                    $this->addError('allocations', __('money.payment_amount_required'));
-
-                    return null;
-                }
                 $allocatedSum = $allocatedSum->plus($paymentAmount);
                 if (! empty($alloc['is_opening'])) {
                     $allocList[] = [
@@ -606,7 +616,9 @@ class PaymentForm extends Component
             return null;
         }
 
-        return redirect()->route('payments.show', $payment->public_id);
+        return $user->hasPermissionTo('money.receipt.view')
+            ? redirect()->route('payments.show', $payment->public_id)
+            : redirect()->route('dashboard');
     }
 
     public function render(CompanyContext $context): View
@@ -641,6 +653,9 @@ class PaymentForm extends Component
             'customers' => $customers,
             'accounts' => $accounts,
             'canViewBalance' => $canViewBalance,
+            'canAllocate' => $user->hasPermissionTo('money.receipt.allocate'),
+            'paymentAmountMinimum' => $this->paymentAmountMinimum(),
+            'paymentBackRoute' => $user->hasPermissionTo('money.receipt.view') ? 'payments.index' : 'dashboard',
             'partyBalances' => $partyBalances,
         ]);
     }

@@ -222,7 +222,7 @@ class PostCustomerPaymentAction
             if ($currency === $lockedCompany->base_currency_code && ! BigDecimal::of($data['exchange_rate'])->isEqualTo(1)) {
                 throw new InvalidArgumentException('Base currency rate must equal one.');
             }
-            $minorUnits = in_array($currency, ['JOD', 'KWD', 'BHD', 'OMR'], true) ? 3 : 2;
+            $minorUnits = SalesDocumentRules::legacyCurrencyMinorUnits($currency);
 
             $totalAmount = BigDecimal::of((string) $data['amount'])->toScale($minorUnits, RoundingMode::UNNECESSARY);
             if ($totalAmount->isLessThanOrEqualTo(0)) {

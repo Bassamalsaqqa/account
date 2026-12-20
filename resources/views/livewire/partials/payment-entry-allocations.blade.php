@@ -40,7 +40,7 @@
                     </span>
                     <span class="text-text-secondary wrap-anywhere">
                         {{ __('payment_entry.due') }}
-                        <bdi dir="ltr" class="font-mono tabular-nums text-text-primary">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($alloc['outstanding'], $code) }} {{ $code }}</bdi>
+                        <bdi dir="ltr" class="font-mono tabular-nums text-text-primary">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::formatMoneyInput($alloc['outstanding']) }} {{ $code }}</bdi>
                     </span>
                 </div>
                 <div class="grid items-end gap-2 sm:grid-cols-2">
@@ -80,7 +80,7 @@
         @if ($allocations && ! $errors->has('allocations.*'))
             <p class="flex flex-wrap justify-between gap-1 border-t border-border pt-2 text-sm text-text-secondary" role="status">
                 {{ $area === 'sales' ? __('sales.allocated_total') : __('purchasing.allocated') }}
-                <bdi dir="ltr" class="font-mono font-semibold tabular-nums text-text-primary">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($allocatedTotal, $currency_code) }} {{ $currency_code }}</bdi>
+                <bdi dir="ltr" class="font-mono font-semibold tabular-nums text-text-primary">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::formatMoneyInput($allocatedTotal) }} {{ $currency_code }}</bdi>
             </p>
         @endif
     </section>

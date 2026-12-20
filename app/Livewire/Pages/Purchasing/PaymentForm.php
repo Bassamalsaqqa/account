@@ -13,14 +13,13 @@ use App\Livewire\Concerns\UpdatesPaymentAccount;
 use App\Livewire\Pages\Purchasing\Concerns\AuthorizesPurchasingPages;
 use App\Models\Company;
 use App\Models\CompanyCurrency;
-use App\Models\Currency;
 use App\Models\MoneyAccount;
 use App\Models\OpeningTradeItem;
 use App\Models\Purchase;
 use App\Models\Vendor;
 use App\Services\Money\LinkedPaymentSource;
+use App\Services\Money\PaymentAllocationPreview;
 use App\Services\Purchasing\PurchasePayablePosition;
-use App\Services\Purchasing\VendorPaymentPreview;
 use App\Support\Tenancy\CompanyContext;
 use Brick\Math\BigDecimal;
 use Carbon\Carbon;
@@ -221,6 +220,11 @@ class PaymentForm extends Component
             } elseif ($this->applyPaymentAccount($account, 'purchase_id', $this->sourcePurchaseId)) {
                 return;
             }
+        }
+        // A temporarily unavailable channel must not turn manual allocations
+        // into an advance. A party change still clears its own document rows.
+        if ($this->money_account_id === null && ! $this->partyChanged) {
+            return;
         }
         $this->loadOpenPurchases();
         if ($this->money_account_id !== null) {
@@ -504,7 +508,7 @@ class PaymentForm extends Component
 
     public function recalculateAllocations(): void
     {
-        $preview = app(VendorPaymentPreview::class)->calculate(
+        $preview = PaymentAllocationPreview::VendorPayment->calculate(
             $this->previewAmount(),
             trim($this->exchange_rate),
             $this->allocations,
@@ -544,7 +548,7 @@ class PaymentForm extends Component
         $allocatedSum = BigDecimal::zero();
 
         foreach ($this->allocations as $alloc) {
-            $amt = BigDecimal::of(trim((string) $alloc['allocated_amount']) === '' ? '0' : $alloc['allocated_amount']);
+            [$amt, $paymentAmount] = $this->allocationAmounts($alloc);
             if ($amt->isPositive()) {
                 $maxDue = BigDecimal::of($alloc['outstanding']);
                 if ($amt->isGreaterThan($maxDue)) {
@@ -553,13 +557,6 @@ class PaymentForm extends Component
                     return null;
                 }
 
-                $paymentAmount = $alloc['document_currency_code'] === $this->currency_code ? $amt
-                    : BigDecimal::of(trim($alloc['payment_currency_amount'] ?? '') === '' ? '0' : $alloc['payment_currency_amount']);
-                if (! $paymentAmount->isPositive()) {
-                    $this->addError('allocations', __('money.payment_amount_required'));
-
-                    return null;
-                }
                 $allocatedSum = $allocatedSum->plus($paymentAmount);
                 if (! empty($alloc['is_opening'])) {
                     $allocList[] = [
@@ -664,9 +661,6 @@ class PaymentForm extends Component
         }
         $accounts = $this->eligibleMoneyAccounts()->reorder('sort_order')->orderBy('id')->get();
 
-        $minorUnits = (int) Currency::findOrFail($this->currency_code)->getAttribute('minor_units');
-        $paymentAmountMinimum = (string) BigDecimal::one()->dividedBy(BigDecimal::of(10)->power($minorUnits), $minorUnits);
-
         $user = auth()->user();
         $this->redactFxPreview();
         if (! $user->hasPermissionTo('purchasing.purchase.view')) {
@@ -687,7 +681,7 @@ class PaymentForm extends Component
             'accounts' => $accounts,
             'canViewBalance' => $canViewBalance,
             'partyBalances' => $partyBalances,
-            'paymentAmountMinimum' => $paymentAmountMinimum,
+            'paymentAmountMinimum' => $this->paymentAmountMinimum(),
         ]);
     }
 }

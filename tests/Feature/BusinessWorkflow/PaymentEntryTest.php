@@ -4,13 +4,16 @@ declare(strict_types=1);
 
 namespace Tests\Feature\BusinessWorkflow;
 
+use App\Actions\Accounting\PostOpeningTradeItemAction;
 use App\Actions\Company\CreateCompanyAction;
 use App\Actions\Sales\CreateMoneyAccountAction;
 use App\Livewire\Pages\Purchasing\PaymentForm as SupplierPayment;
 use App\Livewire\Pages\Sales\PaymentForm as Collection;
 use App\Models\Currency;
+use App\Models\Customer;
 use App\Models\CustomerPayment;
 use App\Models\MoneyAccount;
+use App\Models\OpeningTradeItem;
 use App\Models\VendorPayment;
 use App\Services\Purchasing\VendorCatalogService;
 use App\Support\Tenancy\CompanyContext;
@@ -139,7 +142,7 @@ final class PaymentEntryTest extends Phase6TestCase
     {
         $document = $collection ? $this->invoice() : $this->createAndPostPurchase(['currency_code' => 'USD', 'exchange_rate' => '3.50']);
         $permission = $collection ? 'money.receipt.create' : 'money.vendor_payment.create';
-        $actor = $this->customActor($collection ? [$permission] : [$permission, 'purchasing.cost.view']);
+        $actor = $this->customActor($collection ? [$permission, 'money.receipt.allocate'] : [$permission, 'purchasing.cost.view']);
         $this->activate($actor);
         $params = $collection ? ['customer_id' => $document->customer_id] : ['vendor_id' => $document->vendor_id];
         $page = Livewire::test($collection ? Collection::class : SupplierPayment::class, $params)
@@ -160,7 +163,9 @@ final class PaymentEntryTest extends Phase6TestCase
         $params = $collection ? ['customer_id' => $document->customer_id] : ['vendor_id' => $document->vendor_id];
         MoneyAccount::where('company_id', $this->company->id)->where('account_type', 'bank')->update(['is_active' => false]);
 
-        foreach ([$this->usdCashAccount, $this->ilsCashAccount] as $account) {
+        $firstTill = MoneyAccount::where('company_id', $this->company->id)->where('account_type', 'cash')
+            ->where('is_active', true)->where('currency_code', 'ILS')->orderBy('id')->firstOrFail();
+        foreach ([$this->usdCashAccount, $firstTill] as $account) {
             $foreign = $account->currency_code === 'USD';
             $page = Livewire::test($collection ? Collection::class : SupplierPayment::class, $params)
                 ->set('money_account_id', $account->id)->set('amount', '16.12')->set('reference_number', 'A-441')
@@ -208,6 +213,7 @@ final class PaymentEntryTest extends Phase6TestCase
         $party = ['customer_id' => $invoice->customer_id];
         Livewire::test(Collection::class, ['invoice_id' => $invoice->id])->assertForbidden();
         Livewire::test(Collection::class, $party)->call('autoAllocate')->assertForbidden();
+        Livewire::test(Collection::class, $party)->set('allocations.0.allocated_amount', '1')->assertForbidden();
         Livewire::test(Collection::class, $party)->call('payRemaining', 0)->assertForbidden();
         Livewire::test(Collection::class, $party)->call('useFullBalance')->assertForbidden();
         Livewire::test(Collection::class, $party)->set('amount', '13.72')
@@ -245,6 +251,7 @@ final class PaymentEntryTest extends Phase6TestCase
             $params = $collection ? ['customer_id' => $doc->customer_id] : ['vendor_id' => $doc->vendor_id];
             Livewire::test($collection ? Collection::class : SupplierPayment::class, $params)
                 ->set('money_account_id', $account->id)->set('exchange_rate', '10.0001')->set('amount', '0.01')
+                ->assertSeeHtml('min="0.001"')->assertSee($amount.' KWD')
                 ->call('payRemaining', 0)->assertHasNoErrors()->assertSetStrict('amount', $amount)
                 ->assertSetStrict('allocatedTotal', $amount)->assertSetStrict('unallocatedAmount', '0.000')
                 ->call('save')->assertHasNoErrors();
@@ -252,6 +259,36 @@ final class PaymentEntryTest extends Phase6TestCase
             $this->assertSame($amount.'000', (string) $payment->amount);
             $this->assertTrue($doc->fresh()->calculateOutstanding()->isZero());
         }
+    }
+
+    #[DataProvider('sides')]
+    public function test_three_decimal_opening_items_settle_without_an_extra_bill_or_credit(bool $collection): void
+    {
+        $party = $collection ? Customer::create(['company_id' => $this->company->id, 'name_ar' => 'ذمم سابقة',
+            'active' => true, 'created_by' => $this->owner->id]) : $this->vendor;
+        foreach (['BHD', 'OMR'] as $currency) {
+            Currency::firstOrCreate(['code' => $currency], ['name' => $currency, 'symbol' => $currency, 'minor_units' => 3, 'active' => true]);
+            $this->company->currencies()->updateOrCreate(['currency_code' => $currency], ['enabled' => true, 'is_base' => false]);
+            $account = app(CreateMoneyAccountAction::class)->execute($this->company, $this->owner, [
+                'account_type' => 'cash', 'currency_code' => $currency, 'name_ar' => 'صندوق '.$currency,
+            ]);
+            $item = app(PostOpeningTradeItemAction::class)->execute(
+                company: $this->company, side: $collection ? OpeningTradeItem::SIDE_CUSTOMER : OpeningTradeItem::SIDE_VENDOR,
+                partyId: $party->id, openingDate: '2026-09-10', amount: '5.236',
+                currencyCode: $currency, exchangeRate: '8.0500', actor: $this->owner,
+                idempotencyKey: 'brought-forward-'.$currency, originalReference: 'BF-'.$currency,
+            );
+            $params = [$collection ? 'customer_id' : 'vendor_id' => $party->id];
+            Livewire::test($collection ? Collection::class : SupplierPayment::class, $params)
+                ->set('money_account_id', $account->id)->set('exchange_rate', '8.0500')
+                ->assertSetStrict('allocations.0.opening_trade_item_id', $item->id)
+                ->call('payRemaining', 0)->assertHasNoErrors()->assertSetStrict('amount', '5.236')
+                ->assertSetStrict('unallocatedAmount', '0.000')->call('save')->assertHasNoErrors();
+            $this->assertTrue($item->fresh()->calculateOutstanding()->isZero());
+            $payment = $collection ? CustomerPayment::latest('id')->firstOrFail() : VendorPayment::latest('id')->firstOrFail();
+            $this->assertSame('0.000000', (string) $payment->unallocated_amount);
+        }
+        $this->assertDatabaseCount($collection ? 'sales_invoices' : 'purchases', 0);
     }
 
     #[DataProvider('sides')]

@@ -6,6 +6,7 @@ namespace App\Livewire\Concerns;
 
 use App\Domain\Sales\Formatters\SalesMoneyFormatter;
 use App\Models\MoneyAccount;
+use App\Services\Money\CurrencyMinorUnitsResolver;
 use App\Services\Money\EligibleMoneyAccounts;
 use App\Support\Tenancy\CompanyContext;
 use Brick\Math\BigDecimal;
@@ -28,6 +29,13 @@ trait UpdatesPaymentAccount
     private bool $unsupportedMethod = false;
 
     private bool $partyChanged = false;
+
+    private function paymentAmountMinimum(): string
+    {
+        $scale = app(CurrencyMinorUnitsResolver::class)->resolve($this->currency_code);
+
+        return (string) BigDecimal::one()->dividedBy(BigDecimal::of(10)->power($scale), $scale);
+    }
 
     private function paymentLinkId(string $key): ?int
     {
@@ -117,6 +125,27 @@ trait UpdatesPaymentAccount
             'allocations.*.allocated_amount' => $decimal,
             'allocations.*.payment_currency_amount' => $decimal,
         ];
+    }
+
+    /** @param array<string, mixed> $row
+     * @return array{BigDecimal, BigDecimal}
+     */
+    private function allocationAmounts(array $row): array
+    {
+        $document = trim((string) ($row['allocated_amount'] ?? ''));
+        $paid = trim((string) ($row['payment_currency_amount'] ?? ''));
+        $applied = BigDecimal::of($document === '' ? '0' : $document);
+        $consumed = $row['document_currency_code'] === $this->currency_code
+            ? $applied : BigDecimal::of($paid === '' ? '0' : $paid);
+
+        if ($applied->isNegative() || $consumed->isNegative() || ($applied->isZero() && $consumed->isPositive())) {
+            throw ValidationException::withMessages(['allocations' => __('payment_entry.allocation_error')]);
+        }
+        if ($applied->isPositive() && $consumed->isZero()) {
+            throw ValidationException::withMessages(['allocations' => __('money.payment_amount_required')]);
+        }
+
+        return [$applied, $consumed];
     }
 
     private function previewAmount(): string

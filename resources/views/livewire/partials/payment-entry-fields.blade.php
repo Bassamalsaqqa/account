@@ -62,7 +62,7 @@
                        class="min-w-0 grow basis-32 min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-canvas text-xl font-mono tabular-nums font-bold text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden text-start"
                        inputmode="decimal"
                        :disabled="documentBusy || saving"/>
-                @if ($selectedParty?->status === 'active' && ! $selectedParty->deleted_at && $money_account_id && ($simplePayment || $sourceAllocation === null))
+                @if (($area !== 'sales' || $canAllocate) && $selectedParty?->status === 'active' && ! $selectedParty->deleted_at && $money_account_id && ($simplePayment || $sourceAllocation === null))
                     <button type="button"
                             @click="run('useFullBalance')"
                             :disabled="saving || window.isDocumentBlocked($wire)"

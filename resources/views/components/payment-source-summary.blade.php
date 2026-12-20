@@ -20,14 +20,14 @@
                     @if ($value === null)
                         {{ __('money.unavailable') }}
                     @else
-                        <bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($value, $currency) }} {{ $currency }}</bdi>
+                        <bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::formatMoneyInput($value) }} {{ $currency }}</bdi>
                     @endif
                 </dd>
             </div>
         @endforeach
     </dl>
     @if ($remaining !== null && \Brick\Math\BigDecimal::of($unallocated)->isPositive())
-        <p class="text-sm text-text-secondary">{{ __('refinement.extra_payment') }} <bdi dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($unallocated, $paymentCurrency) }} {{ $paymentCurrency }}</bdi></p>
+        <p class="text-sm text-text-secondary">{{ __('refinement.extra_payment') }} <bdi dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::formatMoneyInput($unallocated) }} {{ $paymentCurrency }}</bdi></p>
     @endif
     @endif
 </section>

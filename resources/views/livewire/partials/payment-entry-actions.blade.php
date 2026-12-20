@@ -4,7 +4,7 @@
         <div role="status" aria-atomic="true" class="me-auto basis-full sm:basis-auto text-sm font-semibold wrap-anywhere">
             @if (\App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive($unallocatedAmount))
                 {{ __('payment_entry.'.$area.'.advance') }}
-                <bdi dir="ltr" class="font-mono tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($unallocatedAmount, $currency_code) }} {{ $currency_code }}</bdi>
+                <bdi dir="ltr" class="font-mono tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::formatMoneyInput($unallocatedAmount) }} {{ $currency_code }}</bdi>
             @elseif (\App\Domain\Sales\Formatters\SalesMoneyFormatter::isNegative($unallocatedAmount))
                 <span class="text-danger">{{ __('money.allocation_above_payment') }}</span>
             @endif

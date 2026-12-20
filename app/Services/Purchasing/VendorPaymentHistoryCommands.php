@@ -25,6 +25,7 @@ use App\Models\VendorPaymentApplicationEvent;
 use App\Services\Money\CheckPaymentSource;
 use App\Services\Money\PaymentAllocationIntent;
 use App\Services\Sales\SalesPostingLines;
+use App\Services\Sales\SalesDocumentRules;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use Carbon\Carbon;
@@ -378,7 +379,7 @@ final class VendorPaymentHistoryCommands
 
     private function positive(string $value, string $currency): BigDecimal
     {
-        $result = BigDecimal::of($value)->toScale($currency === 'JOD' ? 3 : 2, RoundingMode::UNNECESSARY);
+        $result = BigDecimal::of($value)->toScale(SalesDocumentRules::legacyCurrencyMinorUnits($currency), RoundingMode::UNNECESSARY);
         $this->require($result->isPositive(), 'Positive precise transaction amount');
 
         return $result;
