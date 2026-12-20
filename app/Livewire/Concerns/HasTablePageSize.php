@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace App\Livewire\Concerns;
 
 use App\Support\TablePageSize;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Collection;
 use Livewire\Attributes\Url;
 
@@ -17,6 +20,28 @@ trait HasTablePageSize
     protected function tablePageSize(): int
     {
         return TablePageSize::resolve($this->perPage);
+    }
+
+    /**
+     * A settlement can remove the last outstanding document on this page.
+     * Resolve Livewire history before clamping and reuse the count for pagination.
+     *
+     * @template TModel of Model
+     *
+     * @param  Builder<TModel>  $query
+     * @return array{LengthAwarePaginator<int, TModel>, int}
+     */
+    protected function paginateTradeRegister(Builder $query): array
+    {
+        $requested = Paginator::resolveCurrentPage();
+        $size = $this->tablePageSize();
+        $total = $query->toBase()->getCountForPagination();
+        $last = intdiv(max(0, $total - 1), $size) + 1;
+        if ($requested > $last) {
+            $this->setPage($last);
+        }
+
+        return [$query->paginate($size, total: $total), $requested];
     }
 
     /**

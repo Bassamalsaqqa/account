@@ -15,7 +15,6 @@ use App\Services\Purchasing\PurchasePayablePosition;
 use App\Support\Tenancy\CompanyContext;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\View\View;
-use Illuminate\Pagination\Paginator;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
@@ -159,15 +158,9 @@ class PurchaseIndex extends Component
             $query->where('vendor_id', $this->vendorFilter);
         }
 
-        // Resolve through Livewire before clamping, then reuse Laravel's pagination count.
-        $requestedPage = Paginator::resolveCurrentPage();
-        $perPage = $this->tablePageSize();
-        $total = $query->toBase()->getCountForPagination();
-        $lastPage = intdiv(max(0, $total - 1), $perPage) + 1;
-        if ($requestedPage > $lastPage) {
-            $this->setPage($lastPage);
-        }
-        $purchases = $query->orderByDesc('created_at')->orderByDesc('id')->paginate($perPage, total: $total);
+        [$purchases, $requestedPage] = $this->paginateTradeRegister(
+            $query->orderByDesc('created_at')->orderByDesc('id')
+        );
         $payablePositions = [];
         if ($this->canReadVendorFinancials()) {
             $postedPurchases = $purchases->getCollection()->filter(fn ($p) => $p->status === Purchase::STATUS_POSTED);
