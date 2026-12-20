@@ -39,8 +39,9 @@ class PublicShareService
         ?string $requestKey = null,
         array $scope = [],
         ?int $lifetimeDays = null,
+        ?FinancialShareReview $review = null,
     ): array {
-        return app(IssuedFinancialShares::class)->create($company, $user, $subjectType, $subjectId, $expiresAt, $password, $requestKey, $scope, $lifetimeDays);
+        return app(IssuedFinancialShares::class)->create($company, $user, $subjectType, $subjectId, $expiresAt, $password, $requestKey, $scope, $lifetimeDays, $review);
     }
 
     /**

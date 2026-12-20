@@ -286,8 +286,9 @@ final class FinancialShareManager extends Component
                 null,
                 $this->password,
                 $this->requestKey,
-                $this->scope() + [FinancialShareReview::class => new FinancialShareReview($this->reviewProof)],
-                (int) $this->expiryDays
+                $this->scope(),
+                (int) $this->expiryDays,
+                review: new FinancialShareReview($this->reviewProof),
             );
         } catch (ValidationException $exception) {
             if (! isset($exception->errors()['reviewProof'])) {

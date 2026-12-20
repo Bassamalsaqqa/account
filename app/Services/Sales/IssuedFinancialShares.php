@@ -31,13 +31,8 @@ final class IssuedFinancialShares
     /** @param array<string,mixed> $scope
      * @return array{share:PublicShare,raw_token:string,url:string}
      */
-    public function create(Company $company, User $actor, string $type, int $id, ?Carbon $expires, ?string $password, ?string $requestKey, array $scope, ?int $lifetimeDays = null): array
+    public function create(Company $company, User $actor, string $type, int $id, ?Carbon $expires, ?string $password, ?string $requestKey, array $scope, ?int $lifetimeDays = null, ?FinancialShareReview $review = null): array
     {
-        // Only the server-side manager supplies this object. Keep the wire scope and retry hash unchanged.
-        $review = $scope[FinancialShareReview::class] ?? null;
-        if ($review instanceof FinancialShareReview) {
-            unset($scope[FinancialShareReview::class]);
-        }
         $options = Validator::make($scope, ['locale' => ['nullable', 'in:ar,en'], 'from' => ['nullable', 'date_format:Y-m-d'],
             'to' => array_filter(['nullable', 'date_format:Y-m-d', isset($scope['from']) ? 'after_or_equal:from' : null])])->validate();
         if (array_diff(array_keys($scope), ['locale', 'from', 'to']) !== []) {
