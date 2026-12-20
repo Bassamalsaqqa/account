@@ -6,12 +6,12 @@ namespace App\Livewire\Pages\Payroll;
 
 use App\Actions\Money\IssueCheckAction;
 use App\Actions\Payroll\PostEmployeeAdvanceAction;
+use App\Livewire\Pages\Expenses\Concerns\SelectsOutgoingAccount;
 use App\Livewire\Pages\Money\Concerns\AuthorizesMoneyPages;
 use App\Models\CompanyCurrency;
 use App\Models\Employee;
 use App\Rules\PayrollExchangeRate;
 use App\Services\Payroll\PayrollReadService;
-use App\Services\Phase7\Phase7SettlementAccounts;
 use App\Support\Tenancy\CompanyContext;
 use Brick\Math\Exception\MathException;
 use Carbon\Carbon;
@@ -28,6 +28,7 @@ use Livewire\Component;
 class EmployeeAdvanceForm extends Component
 {
     use AuthorizesMoneyPages;
+    use SelectsOutgoingAccount;
 
     #[Locked]
     public bool $checkRecorded = false;
@@ -63,6 +64,13 @@ class EmployeeAdvanceForm extends Component
 
     public string $notes = '';
 
+    private ?int $priorEmployeeId = null;
+
+    public function hydrate(): void
+    {
+        $this->priorEmployeeId = $this->employeeId;
+    }
+
     public function mount(?string $employee = null): void
     {
         $this->authorizeMoney('payroll.advance.manage');
@@ -92,31 +100,23 @@ class EmployeeAdvanceForm extends Component
         $this->updatedCurrencyCode();
     }
 
-    public function updatedPaymentMethod(): void
-    {
-        if ($this->paymentMethod === 'check') {
-            $this->authorizeMoney('money.check.outgoing.manage');
-            $firstBank = app(Phase7SettlementAccounts::class)->query($this->pageCompanyId, 'bank')->where('currency_code', $this->currencyCode)
-                ->first();
-            $this->drawnMoneyAccountId = $firstBank?->id;
-            $this->moneyAccountId = null;
-        } else {
-            $firstAcc = app(Phase7SettlementAccounts::class)->query($this->pageCompanyId, $this->paymentMethod)->where('currency_code', $this->currencyCode)
-                ->first();
-            $this->moneyAccountId = $firstAcc?->id;
-            $this->drawnMoneyAccountId = null;
-        }
-    }
-
     public function updatedCurrencyCode(): void
     {
+        if ($this->currencyCode === $this->priorCurrency) {
+            return;
+        }
+
+        $this->resetValidation('exchangeRate');
         $this->resetExchangeRate();
         $this->updatedPaymentMethod();
     }
 
     public function updatedEmployeeId(): void
     {
-        $this->resetExchangeRate();
+        if ($this->priorEmployeeId !== $this->employeeId) {
+            $this->resetValidation(['employeeId', 'exchangeRate']);
+            $this->resetExchangeRate();
+        }
     }
 
     private function resetExchangeRate(): void
@@ -161,7 +161,11 @@ class EmployeeAdvanceForm extends Component
             $rules['moneyAccountId'] = ['required', 'integer', Rule::exists('money_accounts', 'id')->where('company_id', $this->pageCompanyId)];
         }
 
-        $this->validate($rules, attributes: ['exchangeRate' => __('validation.attributes.exchange_rate')]);
+        $this->validate($rules, attributes: [
+            ...$this->paymentAttributes(),
+            'employeeId' => __('payroll.employee'),
+            'advanceDate' => __('payroll.advance_date'),
+        ]);
 
         $company = app(CompanyContext::class)->company();
         $user = auth()->user();
@@ -211,7 +215,7 @@ class EmployeeAdvanceForm extends Component
             session()->flash('success', __('payroll.advance_success'));
             $this->redirect(route('employees.show', $emp->public_id), navigate: true);
         } catch (\InvalidArgumentException|MathException|ModelNotFoundException $e) {
-            $this->addError('payment', __('money.invalid_request'));
+            $this->addError('payment', __('payroll.review_advance'));
         }
     }
 
@@ -225,7 +229,8 @@ class EmployeeAdvanceForm extends Component
             ]);
         }
 
-        $employees = Employee::where('company_id', $this->pageCompanyId)->when(! $this->canMoney('payroll.salary.view'), fn ($q) => $q->select(app(PayrollReadService::class)->identityColumns()))
+        $employees = Employee::where('company_id', $this->pageCompanyId)
+            ->select(app(PayrollReadService::class)->identityColumns())
             ->where('active', true)
             ->orderBy('name')
             ->get();
@@ -234,20 +239,13 @@ class EmployeeAdvanceForm extends Component
             ->where('enabled', true)
             ->get();
 
-        $accounts = collect();
-        if ($this->paymentMethod === 'check') {
-            $accounts = app(Phase7SettlementAccounts::class)->query($this->pageCompanyId, 'bank')->where('currency_code', $this->currencyCode)
-                ->get();
-        } else {
-            $accounts = app(Phase7SettlementAccounts::class)->query($this->pageCompanyId, $this->paymentMethod)->where('currency_code', $this->currencyCode)
-                ->get();
-        }
-
         return view('livewire.pages.payroll.employee-advance-form', [
             'baseCurrency' => app(CompanyContext::class)->company()->base_currency_code,
             'employees' => $employees,
+            'paymentMethods' => $this->outgoingPaymentMethods(),
             'currencies' => $currencies,
-            'accounts' => $accounts,
+            'accounts' => $this->settlementAccounts()->get(),
+            'currencyChanged' => $this->priorCurrency !== null && $this->priorCurrency !== $this->currencyCode,
         ]);
     }
 }

@@ -1,13 +1,5 @@
-<div class="max-w-4xl mx-auto space-y-6" data-entry-form>
-    <div class="flex items-center justify-between">
-        <div>
-            <h1 class="text-2xl font-bold">{{ __('expenses.create_expense') }}</h1>
-            <p class="text-sm text-text-muted">{{ __('expenses.expenses') }}</p>
-        </div>
-        <a href="{{ route('expenses.index') }}" class="min-h-11 lg:min-h-9.5 inline-flex items-center rounded-control border border-border-control bg-surface px-3 text-sm font-semibold text-text-secondary hover:bg-surface-soft">
-            {{ __('expenses.cancel') }}
-        </a>
-    </div>
+<div class="mx-auto max-w-4xl space-y-3" data-entry-form>
+    <x-payment-entry-header :title="__('expenses.create_expense')" :back-href="route('expenses.index')" :back-label="__('expenses.expenses')" />
 
     <form data-entry-start="amount"
           x-data="{ uploading: false, uploadProgress: 0, uploadFailed: false, discardingUpload: false }"
@@ -17,33 +9,24 @@
           x-on:livewire-upload-error="uploading = false; uploadFailed = true; $refs.attachmentDetails.open = true"
           x-on:livewire-upload-cancel="uploading = false; uploadFailed = true; $refs.attachmentDetails.open = true"
           x-on:submit.capture="if (uploading || uploadFailed || discardingUpload) { $event.preventDefault(); $event.stopImmediatePropagation(); }"
-          wire:submit.prevent="save" novalidate class="rounded-card border border-border bg-surface p-4 sm:p-6 space-y-6">
+          wire:submit.prevent="save" novalidate class="rounded-card border border-border bg-surface p-4 sm:p-5 space-y-4">
         <x-form-attention />
-        <!-- Classification -->
-        <div class="border-b border-border pb-6">
-            <p id="expense-classification-label" class="block text-sm font-bold text-text-primary mb-2">{{ __('expenses.classification') }}</p>
-            <div role="radiogroup" aria-labelledby="expense-classification-label" class="grid gap-3 sm:grid-cols-2">
-                <label class="flex items-start gap-3 p-3 rounded-control border cursor-pointer {{ $classification === 'operating' ? 'border-primary bg-primary-50' : 'border-border' }}">
-                    <input type="radio" name="expense-classification" wire:model.live="classification" value="operating" class="mt-1 text-primary focus:ring-primary">
-                    <div>
-                        <span class="block font-semibold text-sm">{{ __('expenses.operating') }}</span>
-                        <span class="block text-xs text-text-muted">{{ __('expenses.operating_hint') }}</span>
-                    </div>
+        <div class="grid gap-3 {{ $currencyCode === $baseCurrency ? 'sm:grid-cols-2' : 'sm:grid-cols-3' }}">
+            <div>
+                <label for="expense-amount" class="mb-1 block text-sm font-semibold">
+                    {{ __('expenses.amount_paid') }} (<bdi dir="ltr">{{ $currencyCode }}</bdi>) *
                 </label>
-                @if($canLandedCost)
-                <label class="flex items-start gap-3 p-3 rounded-control border cursor-pointer {{ $classification === 'landed_cost' ? 'border-primary bg-primary-50' : 'border-border' }}">
-                    <input type="radio" name="expense-classification" wire:model.live="classification" value="landed_cost" class="mt-1 text-primary focus:ring-primary">
-                    <div>
-                        <span class="block font-semibold text-sm">{{ __('expenses.landed_cost') }}</span>
-                        <span class="block text-xs text-text-muted">{{ __('expenses.landed_cost_hint') }}</span>
-                    </div>
-                </label>
-                @endif
+                <x-text-input id="expense-amount" type="text" inputmode="decimal" dir="ltr" wire:model="amount" placeholder="0.00" required
+                    :aria-invalid="$errors->has('amount') ? 'true' : 'false'"
+                    :aria-describedby="$errors->has('amount') ? 'expense-amount-error' : null"
+                    class="w-full text-base font-mono font-bold tabular-nums" />
+                @error('amount') <span id="expense-amount-error" role="alert" class="text-sm text-danger">{{ $message }}</span> @enderror
             </div>
+            @include('livewire.pages.expenses.partials.currency', ['prefix' => 'expense'])
         </div>
+        @include('livewire.pages.expenses.partials.outgoing-payment', ['prefix' => 'expense'])
 
-        <!-- Main fields -->
-        <div class="grid gap-4 sm:grid-cols-2">
+        <div class="grid gap-3 sm:grid-cols-2">
             <div>
                 <label for="expense-category" class="block text-sm font-semibold text-text-secondary mb-1">{{ __('expenses.category') }} *</label>
                 <select aria-invalid="{{ $errors->has('categoryId') ? 'true' : 'false' }}" @if ($errors->has('categoryId')) aria-describedby="expense-category-error" @endif id="expense-category" wire:model="categoryId" class="w-full min-h-11 lg:min-h-9.5 rounded-control border border-border-control bg-canvas px-3 text-base lg:text-sm focus:border-primary focus:ring-primary" required>
@@ -57,7 +40,7 @@
 
             <div>
                 <label for="expense-date" class="block text-sm font-semibold text-text-secondary mb-1">{{ __('expenses.expense_date') }} *</label>
-                <input aria-invalid="{{ $errors->has('expenseDate') ? 'true' : 'false' }}" @if ($errors->has('expenseDate')) aria-describedby="expense-date-error" @endif id="expense-date" type="date" wire:model="expenseDate" class="w-full min-h-11 lg:min-h-9.5 rounded-control border border-border-control bg-canvas px-3 text-base lg:text-sm focus:border-primary focus:ring-primary" required>
+                <input aria-invalid="{{ $errors->has('expenseDate') ? 'true' : 'false' }}" @if ($errors->has('expenseDate')) aria-describedby="expense-date-error" @endif id="expense-date" type="date" dir="ltr" wire:model="expenseDate" class="w-full min-h-11 lg:min-h-9.5 rounded-control border border-border-control bg-canvas px-3 text-base lg:text-sm focus:border-primary focus:ring-primary" required>
                 @error('expenseDate') <span role="alert" id="expense-date-error" class="text-xs text-danger">{{ $message }}</span> @enderror
             </div>
         </div>
@@ -68,88 +51,22 @@
             @error('description') <span role="alert" id="expense-description-error" class="text-xs text-danger">{{ $message }}</span> @enderror
         </div>
 
-        <!-- Financials -->
-        <div class="grid gap-4 sm:grid-cols-3">
-            <div>
-                <label for="expense-amount" class="block text-sm font-semibold text-text-secondary mb-1">{{ __('expenses.amount') }} *</label>
-                <input aria-invalid="{{ $errors->has('amount') ? 'true' : 'false' }}" @if ($errors->has('amount')) aria-describedby="expense-amount-error" @endif id="expense-amount" type="text" inputmode="decimal" dir="ltr" wire:model="amount" placeholder="0.00" class="w-full min-h-11 lg:min-h-9.5 rounded-control border border-border-control bg-canvas px-3 text-base lg:text-sm font-mono tabular-nums focus:border-primary focus:ring-primary" required>
-                @error('amount') <span role="alert" id="expense-amount-error" class="text-xs text-danger">{{ $message }}</span> @enderror
-            </div>
-
-            <div>
-                <label for="expense-currency" class="block text-sm font-semibold text-text-secondary mb-1">{{ __('expenses.currency') }} *</label>
-                <select aria-invalid="{{ $errors->has('currencyCode') ? 'true' : 'false' }}" @if ($errors->has('currencyCode')) aria-describedby="expense-currency-error" @endif id="expense-currency" wire:model.live="currencyCode" class="w-full min-h-11 lg:min-h-9.5 rounded-control border border-border-control bg-canvas px-3 text-base lg:text-sm focus:border-primary focus:ring-primary" required>
-                    @foreach($currencies as $curr)
-                        <option value="{{ $curr->currency_code }}">{{ $curr->currency_code }}</option>
-                    @endforeach
-                </select>
-                @error('currencyCode') <span role="alert" id="expense-currency-error" class="text-xs text-danger">{{ $message }}</span> @enderror
-            </div>
-
-            @if ($currencyCode !== $baseCurrency)
-<div>
-                <label for="expense-exchange-rate" class="block text-sm font-semibold text-text-secondary mb-1">{{ __('expenses.rate') }} *</label>
-                <input aria-invalid="{{ $errors->has('exchangeRate') ? 'true' : 'false' }}" @if ($errors->has('exchangeRate')) aria-describedby="expense-exchange-rate-error" @endif id="expense-exchange-rate" type="text" inputmode="decimal" dir="ltr" wire:model="exchangeRate" placeholder="1.0000000000" class="w-full min-h-11 lg:min-h-9.5 rounded-control border border-border-control bg-canvas px-3 text-base lg:text-sm font-mono tabular-nums focus:border-primary focus:ring-primary" required>
-                @error('exchangeRate') <span role="alert" id="expense-exchange-rate-error" class="text-xs text-danger">{{ $message }}</span> @enderror
-            </div>
-            @endif
-        </div>
-
-        <!-- Payment method -->
-        <div class="border-t border-border pt-6 space-y-4">
-            <h2 id="expense-payment-method-label" class="font-bold text-sm text-text-primary">{{ __('expenses.payment_method') }}</h2>
-            <div role="radiogroup" aria-labelledby="expense-payment-method-label" class="grid gap-3 sm:grid-cols-3">
-                @foreach($paymentMethods as $method)
-                    <label class="flex items-center gap-2 p-3 rounded-control border cursor-pointer {{ $paymentMethod === $method ? 'border-primary bg-primary-50' : 'border-border' }}">
-                        <input type="radio" name="expense-payment-method" wire:model.live="paymentMethod" value="{{ $method }}" class="text-primary focus:ring-primary">
-                        <span class="text-sm font-semibold">{{ __('expenses.'.$method) }}</span>
+        <fieldset class="min-w-0">
+            <legend class="text-sm font-semibold">{{ __('expenses.classification') }}</legend>
+            <div class="flex flex-wrap gap-x-5">
+                @foreach ($canLandedCost ? ['operating', 'landed_cost'] : ['operating'] as $type)
+                    <label for="expense-{{ $type }}" class="inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm lg:min-h-9.5">
+                        <input id="expense-{{ $type }}" type="radio" name="expense-classification" wire:model.live="classification"
+                               value="{{ $type }}" class="accent-primary">
+                        {{ __('expenses.'.$type) }}
                     </label>
                 @endforeach
             </div>
-
-            @if($paymentMethod !== 'check')
-                <div>
-                    <label for="expense-money-account" class="block text-sm font-semibold text-text-secondary mb-1">{{ __('expenses.account') }} *</label>
-                    <select aria-invalid="{{ $errors->has('moneyAccountId') ? 'true' : 'false' }}" @if ($errors->has('moneyAccountId')) aria-describedby="expense-money-account-error" @endif id="expense-money-account" wire:model="moneyAccountId" class="w-full min-h-11 lg:min-h-9.5 rounded-control border border-border-control bg-canvas px-3 text-base lg:text-sm focus:border-primary focus:ring-primary" required>
-                        <option value="">{{ __('expenses.select_account') }}</option>
-                        @foreach($accounts as $acc)
-                            <option value="{{ $acc->id }}">{{ $acc->displayName() }}</option>
-                        @endforeach
-                    </select>
-                    @error('moneyAccountId') <span role="alert" id="expense-money-account-error" class="text-xs text-danger">{{ $message }}</span> @enderror
-                </div>
-            @else
-                <div class="rounded-control border border-border bg-surface-soft p-4 space-y-4">
-                    <h3 class="font-semibold text-xs text-text-primary">{{ __('money.check_details') }}</h3>
-                    <div class="grid gap-4 sm:grid-cols-2">
-                        <div>
-                            <label for="expense-check-number" class="block text-sm font-semibold text-text-secondary mb-1">{{ __('money.check_number') }} *</label>
-                            <input aria-invalid="{{ $errors->has('checkNumber') ? 'true' : 'false' }}" @if ($errors->has('checkNumber')) aria-describedby="expense-check-number-error" @endif id="expense-check-number" type="text" wire:model="checkNumber" class="w-full min-h-11 lg:min-h-9.5 rounded-control border border-border-control bg-canvas px-3 text-base lg:text-sm focus:border-primary focus:ring-primary" required>
-                            @error('checkNumber') <span role="alert" id="expense-check-number-error" class="text-xs text-danger">{{ $message }}</span> @enderror
-                        </div>
-                        <div>
-                            <label for="expense-check-due-date" class="block text-sm font-semibold text-text-secondary mb-1">{{ __('money.due_date') }} *</label>
-                            <input aria-invalid="{{ $errors->has('dueDate') ? 'true' : 'false' }}" @if ($errors->has('dueDate')) aria-describedby="expense-check-due-date-error" @endif id="expense-check-due-date" type="date" wire:model="dueDate" class="w-full min-h-11 lg:min-h-9.5 rounded-control border border-border-control bg-canvas px-3 text-base lg:text-sm focus:border-primary focus:ring-primary" required>
-                            @error('dueDate') <span role="alert" id="expense-check-due-date-error" class="text-xs text-danger">{{ $message }}</span> @enderror
-                        </div>
-                        <div>
-                            <label for="expense-drawn-money-account" class="block text-sm font-semibold text-text-secondary mb-1">{{ __('money.drawn_bank') }} *</label>
-                            <select aria-invalid="{{ $errors->has('drawnMoneyAccountId') ? 'true' : 'false' }}" @if ($errors->has('drawnMoneyAccountId')) aria-describedby="expense-drawn-money-account-error" @endif id="expense-drawn-money-account" wire:model="drawnMoneyAccountId" class="w-full min-h-11 lg:min-h-9.5 rounded-control border border-border-control bg-canvas px-3 text-base lg:text-sm focus:border-primary focus:ring-primary" required>
-                                <option value="">{{ __('money.select_account') }}</option>
-                                @foreach($accounts as $acc)
-                                    <option value="{{ $acc->id }}">{{ $acc->displayName() }}</option>
-                                @endforeach
-                            </select>
-                            @error('drawnMoneyAccountId') <span role="alert" id="expense-drawn-money-account-error" class="text-xs text-danger">{{ $message }}</span> @enderror
-                        </div>
-                        <div>
-                            <label for="expense-bank-name" class="block text-sm font-semibold text-text-secondary mb-1">{{ __('money.bank_name') }}</label>
-                            <input id="expense-bank-name" type="text" wire:model="bankName" placeholder="Bank of Palestine" class="w-full min-h-11 lg:min-h-9.5 rounded-control border border-border-control bg-canvas px-3 text-base lg:text-sm focus:border-primary focus:ring-primary">
-                        </div>
-                    </div>
-                </div>
+            @if ($canLandedCost)
+                <p class="text-sm text-text-secondary">{{ $classification === 'landed_cost' ? __('expenses.landed_cost_hint') : __('expenses.operating_hint') }}</p>
             @endif
-        </div>
+            @error('classification') <p role="alert" class="text-sm text-danger">{{ $message }}</p> @enderror
+        </fieldset>
 
         @php
             $optionalDetailsOpen = $errors->hasAny(['vendorId', 'payeeName', 'attachment', 'notes'])
@@ -161,7 +78,7 @@
         <details x-ref="attachmentDetails" id="expense-optional-details" class="entry-options"
                  data-entry-disclosure data-auto-open="{{ $optionalDetailsOpen ? '1' : '0' }}"
                  @if ($optionalDetailsOpen) open @endif>
-            <summary>{{ __('workflow.more_options') }}</summary>
+            <summary>{{ __('expenses.optional_details') }}</summary>
             <div class="grid gap-4 pt-3 sm:grid-cols-2">
                 <div>
                     <label for="expense-vendor" class="block text-sm font-semibold text-text-secondary mb-1">{{ __('expenses.vendor') }}</label>
@@ -188,7 +105,7 @@
             <div class="space-y-4 pt-4">
                 <div>
                     <label for="expense-attachment" class="block text-sm font-semibold text-text-secondary mb-1">{{ __('expenses.attachment') }}</label>
-                    <input x-bind:disabled="discardingUpload" x-ref="expenseAttachment" aria-invalid="{{ $errors->has('attachment') ? 'true' : 'false' }}" aria-describedby="expense-attachment-hint{{ $errors->has('attachment') ? ' expense-attachment-error' : '' }}" id="expense-attachment" type="file" wire:model="attachment" accept=".pdf,.jpg,.jpeg,.png" class="w-full text-sm text-text-secondary file:mr-4 file:py-2 file:px-4 file:rounded-control file:border-0 file:text-sm file:font-semibold file:bg-primary-50 file:text-primary hover:file:bg-primary-100">
+                    <input x-bind:disabled="discardingUpload" x-ref="expenseAttachment" aria-invalid="{{ $errors->has('attachment') ? 'true' : 'false' }}" aria-describedby="expense-attachment-hint{{ $errors->has('attachment') ? ' expense-attachment-error' : '' }}" id="expense-attachment" type="file" wire:model="attachment" accept=".pdf,.jpg,.jpeg,.png" class="min-w-0 w-full text-sm text-text-secondary file:me-3 file:min-h-11 file:py-2 file:px-4 file:rounded-control file:border-0 file:text-sm file:font-semibold file:bg-primary-50 file:text-primary hover:file:bg-primary-100">
                     <div x-cloak x-show="uploading" role="status" class="mt-2 text-sm text-text-secondary">
                         <span>{{ __('documents.uploading') }}</span>
                         <progress max="100" x-bind:value="uploadProgress" aria-label="{{ __('documents.uploading') }}" class="block w-full"></progress>
@@ -207,7 +124,7 @@
 
                 <div>
                     <label for="expense-notes" class="block text-sm font-semibold text-text-secondary mb-1">{{ __('expenses.notes') }}</label>
-                    <x-textarea-input id="expense-notes" wire:model="notes" rows="3" class="w-full"
+                    <x-textarea-input id="expense-notes" wire:model="notes" rows="2" class="w-full"
                         :aria-invalid="$errors->has('notes') ? 'true' : 'false'"
                         :aria-describedby="$errors->has('notes') ? 'expense-notes-error' : null" />
                     @error('notes') <span role="alert" id="expense-notes-error" class="text-xs text-danger">{{ $message }}</span> @enderror
@@ -215,13 +132,11 @@
             </div>
         </details>
 
-        <div class="flex flex-wrap justify-end gap-3 pt-4 border-t border-border">
-            <a href="{{ route('expenses.index') }}" class="min-h-11 lg:min-h-9.5 inline-flex justify-center items-center rounded-control border border-border-control bg-surface px-4 text-sm font-semibold text-text-secondary hover:bg-surface-soft">
-                {{ __('expenses.cancel') }}
-            </a>
-            <button type="submit" x-bind:disabled="uploading || uploadFailed || discardingUpload" wire:loading.attr="disabled" class="min-h-11 lg:min-h-9.5 inline-flex justify-center items-center rounded-control bg-primary px-6 text-sm font-semibold text-white hover:bg-primary-hover focus:ring-2 focus:ring-primary focus:ring-offset-2 cursor-pointer">
-                {{ __('expenses.save') }}
-            </button>
+        <div class="flex justify-end border-t border-border pt-3">
+            <x-primary-button x-bind:disabled="uploading || uploadFailed || discardingUpload" wire:loading.attr="disabled" class="min-h-11 w-full sm:w-auto">
+                <span wire:loading.remove wire:target="save">{{ __('expenses.record_expense') }}</span>
+                <span wire:loading wire:target="save" role="status">{{ __('expenses.saving') }}</span>
+            </x-primary-button>
         </div>
     </form>
 </div>

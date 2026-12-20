@@ -1,136 +1,95 @@
-<div class="max-w-4xl mx-auto space-y-6">
-    <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-3">
-            <a href="{{ route('expenses.index') }}" class="touch-action inline-flex items-center justify-center w-8 h-8 rounded-control border border-border bg-surface text-text-secondary hover:bg-surface-soft">
-                &larr;
-            </a>
-            <div>
-                <h1 class="text-2xl font-bold">{{ $expense->expense_number }}</h1>
-                <p class="text-sm text-text-muted">{{ __('expenses.expense') }} · {{ $expense->expense_date->toDateString() }}</p>
-            </div>
-        </div>
-        <div class="flex items-center gap-2">
-            @if($expense->status === 'posted')
-                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-sm font-semibold bg-success-bg text-success">
-                    {{ __('expenses.posted') }}
-                </span>
-            @else
-                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-sm font-semibold bg-danger-bg text-danger">
-                    {{ __('expenses.reversed') }}
-                </span>
-            @endif
-        </div>
-    </div>
-
-    @if(session()->has('success'))
-        <div class="rounded-control border border-success/20 bg-success-bg p-4 text-sm text-success">
-            {{ session('success') }}
-        </div>
+<div class="mx-auto max-w-4xl space-y-3 wrap-anywhere">
+    <header class="flex flex-wrap items-center justify-between gap-2">
+        <h1 class="text-xl font-bold">
+            {{ __('expenses.expense') }} <bdi dir="ltr" class="tabular-nums">{{ $expense->expense_number }}</bdi>
+        </h1>
+        <a href="{{ route('expenses.index') }}#expense-{{ $expense->public_id }}" class="touch-action bg-surface text-sm text-text-secondary"
+           x-data x-init="if (document.referrer) { const source = new URL(document.referrer); if (source.origin === location.origin && source.pathname === $el.pathname) $el.search = source.search }">
+            <x-icon name="arrow-right" class="size-4 ltr:rotate-180" /> {{ __('expenses.expenses') }}
+        </a>
+    </header>
+    @if (session()->has('success'))
+        <p role="status" class="text-sm font-semibold text-success">{{ session('success') }}</p>
     @endif
 
-    @if($errors->has('reversal'))
-        <div class="rounded-control border border-danger/20 bg-danger-bg p-4 text-sm text-danger">
-            {{ $errors->first('reversal') }}
-        </div>
-    @endif
-
-    <!-- Main overview card -->
-    <div class="rounded-card border border-border bg-surface p-6 space-y-6">
-        <div class="grid gap-6 sm:grid-cols-2 md:grid-cols-3">
+    <div class="space-y-3 rounded-card border border-border bg-surface p-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
             <div>
-                <span class="block text-sm font-semibold text-text-muted uppercase">{{ __('expenses.category') }}</span>
-                <span class="text-base font-bold text-text-primary">
-                    {{ app()->getLocale() === 'en' ? ($expense->category_snapshot['name_en'] ?: $expense->category_snapshot['name_ar']) : ($expense->category_snapshot['name_ar'] ?: $expense->category_snapshot['name_en']) }}
-                </span>
-            </div>
-            <div>
-                <span class="block text-sm font-semibold text-text-muted uppercase">{{ __('expenses.classification') }}</span>
-                @if($expense->classification === 'landed_cost')
-                    <span class="inline-flex items-center px-2 py-0.5 rounded text-sm font-semibold bg-warning-bg text-warning">
-                        {{ __('expenses.landed_cost') }}
-                    </span>
+                <p class="text-sm text-text-secondary">{{ __('expenses.amount') }} · {{ __('expenses.'.$expense->payment_method) }}</p>
+                @if ($detail['redact_cost'])
+                    <span class="text-sm text-text-muted">{{ __('expenses.cost_redacted') }}</span>
                 @else
-                    <span class="inline-flex items-center px-2 py-0.5 rounded text-sm font-semibold bg-surface-soft text-text-secondary">
-                        {{ __('expenses.operating') }}
-                    </span>
+                    <bdi dir="ltr" class="text-2xl font-bold tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($expense->amount) }} {{ $expense->currency_code }}</bdi>
                 @endif
             </div>
+            <div class="grid justify-items-end gap-1">
+                <x-badge :variant="$expense->status === 'posted' ? 'success' : 'danger'">{{ __('expenses.'.$expense->status) }}</x-badge>
+                <bdi dir="ltr" class="text-sm tabular-nums">{{ $expense->expense_date->toDateString() }}</bdi>
+            </div>
+        </div>
+        <dl class="grid gap-3 text-sm sm:grid-cols-2">
             <div>
-                <span class="block text-sm font-semibold text-text-muted uppercase">{{ __('expenses.amount') }}</span>
-                <span class="text-xl font-bold text-text-primary" dir="ltr">
-                    @if($detail['redact_cost'])
-                        <span class="text-text-muted italic">{{ __('expenses.cost_redacted') }}</span>
-                    @else
-                        {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($expense->amount) }} {{ $expense->currency_code }}
+                <dt class="text-text-secondary">{{ __('expenses.payee') }}</dt>
+                <dd class="font-semibold">
+                    @if ($expense->vendor_snapshot)
+                        @php($vendorName = app()->getLocale() === 'en' ? ($expense->vendor_snapshot['name_en'] ?: $expense->vendor_snapshot['name_ar']) : ($expense->vendor_snapshot['name_ar'] ?: $expense->vendor_snapshot['name_en']))
+                        @if ($canViewVendor && $detail['vendor'] && ! $detail['vendor']->trashed())
+                            <a href="{{ route('vendors.show', $detail['vendor']->public_id) }}" class="touch-action text-primary hover:underline"><bdi>{{ $vendorName }}</bdi></a>
+                        @else
+                            <bdi>{{ $vendorName }}</bdi>
+                        @endif
                     @endif
-                </span>
+                    @if (filled($expense->payee_name))
+                        <bdi>{{ $expense->payee_name }}</bdi>
+                    @elseif (! $expense->vendor_snapshot)
+                        —
+                    @endif
+                </dd>
             </div>
             <div>
-                <span class="block text-sm font-semibold text-text-muted uppercase">{{ __('expenses.payment_method') }}</span>
-                <span class="text-sm font-semibold text-text-primary">
-                    {{ __('expenses.'.$expense->payment_method) }}
-                </span>
-            </div>
-            <div>
-                <span class="block text-sm font-semibold text-text-muted uppercase">{{ __('expenses.account') }}</span>
-                <span class="text-sm font-medium text-text-primary">
-                    @if($expense->payment_method === 'check' && $detail['check'])
-                        <a href="{{ route('money.checks.show', $detail['check']->public_id) }}" class="touch-action text-primary hover:underline font-semibold">
-                            {{ $detail['check']->check_number }} ({{ $detail['check']->bank_name }})
+                <dt class="text-text-secondary">{{ $expense->payment_method === 'check' ? __('expenses.check') : __('expenses.pay_from') }}</dt>
+                <dd class="font-semibold">
+                    @if ($canViewCheck && $detail['check'])
+                        <a href="{{ route('money.checks.show', $detail['check']->public_id) }}" class="touch-action text-primary hover:underline">
+                            <bdi dir="ltr" class="tabular-nums">{{ $detail['check']->check_number }}</bdi>
+                            <bdi>{{ $detail['check']->bank_name }}</bdi> · {{ __('money.'.$detail['check']->status) }}
                         </a>
-                    @elseif($detail['moneyAccount'])
-                        {{ $detail['moneyAccount']->displayName() }}
+                    @elseif ($expense->payment_method === 'check')
+                        {{ __('expenses.check_restricted') }}
                     @else
-                        -
+                        <bdi>{{ $detail['moneyAccount']?->displayName() ?? '—' }}</bdi>
                     @endif
-                </span>
+                </dd>
             </div>
             <div>
-                <span class="block text-sm font-semibold text-text-muted uppercase">{{ __('expenses.payee') }}</span>
-                <span class="text-sm font-medium text-text-primary">
-                    @if($expense->vendor_snapshot)
-                        @if($canViewVendor && $detail['vendor'] && !$detail['vendor']->trashed())<a href="{{ route('vendors.show', $detail['vendor']->public_id) }}" class="touch-action text-primary hover:underline">@endif
-                            {{ app()->getLocale()==='en' ? ($expense->vendor_snapshot['name_en'] ?: $expense->vendor_snapshot['name_ar']) : ($expense->vendor_snapshot['name_ar'] ?: $expense->vendor_snapshot['name_en']) }}
-                        @if($canViewVendor && $detail['vendor'] && !$detail['vendor']->trashed())</a>@endif
-                    @elseif($expense->payee_name)
-                        {{ $expense->payee_name }}
-                    @else
-                        -
-                    @endif
-                </span>
+                <dt class="text-text-secondary">{{ __('expenses.category') }}</dt>
+                <dd class="font-semibold">
+                    {{ app()->getLocale() === 'en' ? ($expense->category_snapshot['name_en'] ?: $expense->category_snapshot['name_ar']) : ($expense->category_snapshot['name_ar'] ?: $expense->category_snapshot['name_en']) }}
+                    · {{ __('expenses.'.$expense->classification) }}
+                </dd>
             </div>
-        </div>
-
-        <div>
-            <span class="block text-sm font-semibold text-text-muted uppercase mb-1">{{ __('expenses.description') }}</span>
-            <p class="text-sm text-text-secondary bg-surface-soft p-3 rounded-control border border-border">
-                {{ $expense->description }}
-            </p>
-        </div>
-
-        @if($expense->notes)
             <div>
-                <span class="block text-sm font-semibold text-text-muted uppercase mb-1">{{ __('expenses.notes') }}</span>
-                <p class="text-sm text-text-secondary bg-surface-soft p-3 rounded-control border border-border">
-                    {{ $expense->notes }}
-                </p>
+                <dt class="text-text-secondary">{{ __('expenses.description') }}</dt>
+                <dd>{{ $expense->description }}</dd>
             </div>
-        @endif
-
-        @if($expense->attachment_path)
-            <div class="border-t border-border pt-4">
-                <span class="block text-sm font-semibold text-text-muted uppercase mb-2">{{ __('expenses.attachment') }}</span>
-                <a href="{{ route('attachments.expenses.download', $expense->public_id) }}" class="touch-action inline-flex items-center gap-2 rounded-control border border-border bg-surface px-3 py-2 text-sm font-semibold text-primary hover:bg-surface-soft">
-                    <x-icon name="document" class="w-4 h-4" />
-                    <span>{{ $expense->attachment_name ?: __('expenses.download_attachment') }}</span>
-                </a>
-            </div>
+            @if (filled($expense->notes))
+                <div class="col-span-full">
+                    <dt class="text-text-secondary">{{ __('expenses.notes') }}</dt>
+                    <dd class="whitespace-pre-line">{{ $expense->notes }}</dd>
+                </div>
+            @endif
+        </dl>
+        @if ($expense->attachment_path)
+            <a href="{{ route('attachments.expenses.download', $expense->public_id) }}" class="touch-action max-w-full text-sm text-primary hover:bg-surface-soft">
+                <x-icon name="file" class="size-4 shrink-0" />
+                {{ __('expenses.download_attachment') }} <bdi>{{ $expense->attachment_name }}</bdi>
+            </a>
         @endif
     </div>
 
     <!-- Landed Cost Allocations (if applicable) -->
     @if($expense->classification === 'landed_cost' && $detail['has_cost_view'])
-        <div class="rounded-card border border-border bg-surface p-6 space-y-4">
+        <div class="rounded-card border border-border bg-surface p-4 space-y-3">
             <h2 class="font-bold text-base text-text-primary">{{ __('expenses.allocations') }}</h2>
             @if($detail['is_capitalized'])
                 <div class="rounded-control bg-warning-bg border border-warning/20 p-3 text-sm text-warning">
@@ -156,7 +115,7 @@
                                     <td class="td-primary px-3 py-2 font-medium text-primary">
                                         <div class="truncate">
                                             @if($canViewPurchase)<a href="{{ route('purchases.show', $alloc->purchase->public_id) }}" data-row-link class="touch-action hover:underline">@endif
-                                                {{ $alloc->purchase->purchase_number }}
+                                                <bdi dir="ltr" class="tabular-nums">{{ $alloc->purchase->purchase_number }}</bdi>
                                             @if($canViewPurchase)</a>@endif
                                         </div>
                                         <div class="lg:hidden font-normal text-xs text-text-secondary truncate mt-0.5">
@@ -169,7 +128,7 @@
                                     <td class="td-end px-3 py-2 font-semibold">
                                         <div class="inline-flex items-center gap-2">
                                             <bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($alloc->allocated_base) }} {{ $baseCurrencyCode }}</bdi>
-                                            <x-row-details-toggle labelled />
+                                            <x-row-details-toggle />
                                         </div>
                                     </td>
                                     <td class="td-secondary px-3 py-2" data-label="{{ __('expenses.status') }}">
@@ -183,20 +142,22 @@
                     </table>
                 </div>
             @else
-                <p class="text-sm text-text-muted">{{ __('expenses.empty') }}</p>
+                <p class="text-sm text-text-muted">{{ __('expenses.no_allocations') }}</p>
             @endif
         </div>
     @endif
 
     <!-- Reversal Section -->
     @if($canReverse)
-        <x-secondary-button wire:click="openReversalReview">{{ __('expenses.reverse') }}</x-secondary-button>
+        <x-secondary-button id="expense-review" aria-haspopup="dialog" wire:click="openReversalReview" wire:loading.attr="disabled" class="min-h-11">{{ __('expenses.reverse') }}</x-secondary-button>
+    @elseif ($expense->status === 'posted' && $canViewCheck)
+        <p class="text-sm text-text-secondary">{{ __('expenses.cannot_reverse_check') }}</p>
     @elseif($expense->status === 'reversed')
         <div class="rounded-card border border-border bg-surface-soft p-4 space-y-2">
             <span class="block text-sm font-semibold text-text-muted uppercase">{{ __('expenses.reversal_reason') }}</span>
             <p class="text-sm font-medium text-text-secondary">{{ $expense->reversal_reason }}</p>
-            <span class="block text-sm text-text-muted">{{ $expense->reversed_at?->toDateTimeString() }}</span>
+            <bdi dir="ltr" class="block text-sm text-text-muted tabular-nums">{{ $expense->reversed_at?->toDateTimeString() }}</bdi>
         </div>
     @endif
-<x-standalone-reversal-review />
+    <x-standalone-reversal-review />
 </div>

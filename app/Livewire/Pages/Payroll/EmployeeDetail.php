@@ -20,6 +20,7 @@ use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -34,6 +35,7 @@ class EmployeeDetail extends Component
     #[Locked]
     public string $publicId;
 
+    #[Url(except: 'overview')]
     public string $tab = 'overview';
 
     public string $reversalReason = '';
@@ -56,6 +58,17 @@ class EmployeeDetail extends Component
         $this->reversalDate = Carbon::now($company->timezone)->toDateString();
     }
 
+    private function validateReversal(): void
+    {
+        $this->validate([
+            'reversalReason' => 'required|string|max:500',
+            'reversalDate' => 'required|date_format:Y-m-d',
+        ], attributes: [
+            'reversalReason' => __('expenses.reversal_reason'),
+            'reversalDate' => __('money.date'),
+        ]);
+    }
+
     private function executeReviewedreverseAdvance(int $advanceId): void
     {
         $this->authorizeMoney('payroll.advance.manage');
@@ -71,10 +84,7 @@ class EmployeeDetail extends Component
             ->where('employee_id', $employeeId)
             ->findOrFail($advanceId);
 
-        $this->validate([
-            'reversalReason' => 'required|string|max:500',
-            'reversalDate' => 'required|date_format:Y-m-d',
-        ]);
+        $this->validateReversal();
 
         try {
             app(ReverseEmployeeAdvanceAction::class)->execute(
@@ -87,7 +97,7 @@ class EmployeeDetail extends Component
             $this->reversalReason = '';
             session()->flash('success', __('payroll.advance_reversed'));
         } catch (\Exception $e) {
-            $this->addError('reversal', __('money.invalid_request'));
+            $this->addError('reversal', __('payroll.review_reversal'));
         }
     }
 
@@ -106,10 +116,7 @@ class EmployeeDetail extends Component
             ->where('employee_id', $employeeId)
             ->findOrFail($entryId);
 
-        $this->validate([
-            'reversalReason' => 'required|string|max:500',
-            'reversalDate' => 'required|date_format:Y-m-d',
-        ]);
+        $this->validateReversal();
 
         try {
             app(ReverseSalaryEntryAction::class)->execute(
@@ -122,7 +129,7 @@ class EmployeeDetail extends Component
             $this->reversalReason = '';
             session()->flash('success', __('payroll.entry_reversed'));
         } catch (\Exception $e) {
-            $this->addError('reversal', __('money.invalid_request'));
+            $this->addError('reversal', __('payroll.review_reversal'));
         }
     }
 
@@ -141,10 +148,7 @@ class EmployeeDetail extends Component
             ->where('employee_id', $employeeId)
             ->findOrFail($paymentId);
 
-        $this->validate([
-            'reversalReason' => 'required|string|max:500',
-            'reversalDate' => 'required|date_format:Y-m-d',
-        ]);
+        $this->validateReversal();
 
         try {
             app(ReverseSalaryPaymentAction::class)->execute(
@@ -157,7 +161,7 @@ class EmployeeDetail extends Component
             $this->reversalReason = '';
             session()->flash('success', __('payroll.payment_reversed'));
         } catch (\Exception $e) {
-            $this->addError('reversal', __('money.invalid_request'));
+            $this->addError('reversal', __('payroll.review_reversal'));
         }
     }
 
@@ -235,6 +239,8 @@ class EmployeeDetail extends Component
             'salaryCount' => $salaryCount,
             'statement' => $statement,
             'statementEvents' => $this->paginateTableRows($statement['events'], 'statementPage'),
+            'canManageAdvances' => $this->canMoney('payroll.advance.manage'),
+            'canViewChecks' => $this->tab === 'advances' && $this->canMoney('money.check.view'),
             'canPostSalary' => $this->canMoney('payroll.salary.post'),
             'canPaySalary' => $this->canMoney('payroll.salary.pay'),
             'canReverseSalary' => $this->canMoney('payroll.salary.reverse'),

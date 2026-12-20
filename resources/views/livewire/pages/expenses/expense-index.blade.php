@@ -1,4 +1,4 @@
-<div class="min-w-0 space-y-6">
+<div class="min-w-0 space-y-3">
     <x-page-heading :title="__('expenses.title')" icon="money">
         <div class="flex flex-wrap gap-2">
             @if($canManage)
@@ -13,43 +13,40 @@
     </x-page-heading>
 
     <!-- Filters -->
-    <x-refinement-filters :active-count="(int) filled($categoryId) + (int) filled($classification) + (int) filled($paymentMethod) + (int) filled($status) + (int) filled($fromDate) + (int) filled($toDate)">
+    <x-refinement-filters :active-count="(int) filled($categoryId) + (int) filled($classification) + (int) filled($paymentMethod) + (int) filled($fromDate) + (int) filled($toDate)">
         <x-slot:search>
-            <input aria-label="{{ __('expenses.search') }}" id="expense-search" type="search" wire:model.live.debounce.300ms="search" placeholder="{{ __('expenses.search') }}" class="min-h-11 w-full min-w-0 rounded-control border border-border bg-surface px-3 py-2 text-sm focus:border-primary focus:ring-primary">
+            <x-text-input aria-label="{{ __('expenses.search') }}" id="expense-search" type="search" wire:model.live.debounce.300ms="search" placeholder="{{ __('expenses.search') }}" class="w-full min-w-0 text-base lg:text-sm" />
         </x-slot:search>
         <x-slot:statuses>
-        <button type="button" wire:click="$set('status', '')" wire:loading.attr="disabled" wire:target="status" aria-pressed="{{ $status === '' ? 'true' : 'false' }}" class="touch-action shrink-0 border text-sm font-semibold {{ $status === '' ? 'border-primary bg-primary text-white' : 'border-border bg-surface text-text-secondary' }}">{{ __('expenses.all_statuses') }}</button>
-        <button type="button" wire:click="$set('status', 'posted')" wire:loading.attr="disabled" wire:target="status" aria-pressed="{{ $status === 'posted' ? 'true' : 'false' }}" class="touch-action shrink-0 border text-sm font-semibold {{ $status === 'posted' ? 'border-primary bg-primary text-white' : 'border-border bg-surface text-text-secondary' }}">{{ __('expenses.posted') }}</button>
-        <button type="button" wire:click="$set('status', 'reversed')" wire:loading.attr="disabled" wire:target="status" aria-pressed="{{ $status === 'reversed' ? 'true' : 'false' }}" class="touch-action shrink-0 border text-sm font-semibold {{ $status === 'reversed' ? 'border-primary bg-primary text-white' : 'border-border bg-surface text-text-secondary' }}">{{ __('expenses.reversed') }}</button>
+            <button type="button" wire:click="$set('status', '')" wire:loading.attr="disabled" wire:target="status" aria-pressed="{{ $status === '' ? 'true' : 'false' }}" class="touch-action shrink-0 border text-sm font-semibold {{ $status === '' ? 'border-primary bg-primary text-white' : 'border-border-control bg-surface text-text-secondary' }}">{{ __('expenses.all_statuses') }}</button>
+            <button type="button" wire:click="$set('status', 'posted')" wire:loading.attr="disabled" wire:target="status" aria-pressed="{{ $status === 'posted' ? 'true' : 'false' }}" class="touch-action shrink-0 border text-sm font-semibold {{ $status === 'posted' ? 'border-primary bg-primary text-white' : 'border-border-control bg-surface text-text-secondary' }}">{{ __('expenses.posted') }}</button>
+            <button type="button" wire:click="$set('status', 'reversed')" wire:loading.attr="disabled" wire:target="status" aria-pressed="{{ $status === 'reversed' ? 'true' : 'false' }}" class="touch-action shrink-0 border text-sm font-semibold {{ $status === 'reversed' ? 'border-primary bg-primary text-white' : 'border-border-control bg-surface text-text-secondary' }}">{{ __('expenses.reversed') }}</button>
         </x-slot:statuses>
-        <select aria-label="{{ __('expenses.all_categories') }}" id="expense-category-filter" wire:model.live="categoryId" class="min-h-11 w-full min-w-0 rounded-control border border-border bg-surface px-3 py-2 text-sm focus:border-primary focus:ring-primary">
-                    <option value="">{{ __('expenses.all_categories') }}</option>
-                    @foreach($categories as $cat)
-                        <option value="{{ $cat->id }}">{{ app()->getLocale() === 'en' ? ($cat->name_en ?: $cat->name_ar) : $cat->name_ar }}</option>
-                    @endforeach
-                </select>
-        <select aria-label="{{ __('expenses.all_classifications') }}" id="expense-classification-filter" wire:model.live="classification" class="min-h-11 w-full min-w-0 rounded-control border border-border bg-surface px-3 py-2 text-sm focus:border-primary focus:ring-primary">
-                    <option value="">{{ __('expenses.all_classifications') }}</option>
-                    <option value="operating">{{ __('expenses.operating') }}</option>
-                    <option value="landed_cost">{{ __('expenses.landed_cost') }}</option>
-                </select>
-        <select aria-label="{{ __('expenses.all_methods') }}" id="expense-payment-method-filter" wire:model.live="paymentMethod" class="min-h-11 w-full min-w-0 rounded-control border border-border bg-surface px-3 py-2 text-sm focus:border-primary focus:ring-primary">
-                    <option value="">{{ __('expenses.all_methods') }}</option>
-                    <option value="cash">{{ __('expenses.cash') }}</option>
-                    <option value="bank">{{ __('expenses.bank') }}</option>
-                    <option value="check">{{ __('expenses.check') }}</option>
-                </select>
-        <select aria-label="{{ __('expenses.all_statuses') }}" id="expense-status-filter" wire:model.live="status" class="min-h-11 w-full min-w-0 rounded-control border border-border bg-surface px-3 py-2 text-sm focus:border-primary focus:ring-primary">
-                    <option value="">{{ __('expenses.all_statuses') }}</option>
-                    <option value="posted">{{ __('expenses.posted') }}</option>
-                    <option value="reversed">{{ __('expenses.reversed') }}</option>
-                </select>
-        <label class="grid gap-1 text-sm text-text-secondary">{{ __('inventory.date_from') }}<input aria-label="{{ __('inventory.date_from') }}" id="expense-from-date" type="date" wire:model.live="fromDate" class="min-h-11 w-full min-w-0 rounded-control border border-border bg-surface px-3 py-2 text-sm focus:border-primary focus:ring-primary"></label>
-        <label class="grid gap-1 text-sm text-text-secondary">{{ __('inventory.date_to') }}<input aria-label="{{ __('inventory.date_to') }}" id="expense-to-date" type="date" wire:model.live="toDate" class="min-h-11 w-full min-w-0 rounded-control border border-border bg-surface px-3 py-2 text-sm focus:border-primary focus:ring-primary"></label>
+        <x-select-input aria-label="{{ __('expenses.all_categories') }}" id="expense-category-filter" wire:model.live="categoryId" class="w-full min-w-0 text-base lg:text-sm">
+            <option value="">{{ __('expenses.all_categories') }}</option>
+            @foreach($categories as $cat)
+                <option value="{{ $cat->id }}">{{ app()->getLocale() === 'en' ? ($cat->name_en ?: $cat->name_ar) : $cat->name_ar }}</option>
+            @endforeach
+        </x-select-input>
+        @if ($canCost || filled($classification))
+            <x-select-input aria-label="{{ __('expenses.all_classifications') }}" id="expense-classification-filter" wire:model.live="classification" class="w-full min-w-0 text-base lg:text-sm">
+                <option value="">{{ __('expenses.all_classifications') }}</option>
+                <option value="operating">{{ __('expenses.operating') }}</option>
+                <option value="landed_cost">{{ __('expenses.landed_cost') }}</option>
+            </x-select-input>
+        @endif
+        <x-select-input aria-label="{{ __('expenses.all_methods') }}" id="expense-payment-method-filter" wire:model.live="paymentMethod" class="w-full min-w-0 text-base lg:text-sm">
+            <option value="">{{ __('expenses.all_methods') }}</option>
+            <option value="cash">{{ __('expenses.cash') }}</option>
+            <option value="bank">{{ __('expenses.bank') }}</option>
+            <option value="check">{{ __('expenses.check') }}</option>
+        </x-select-input>
+        <label class="grid gap-1 text-sm text-text-secondary">{{ __('inventory.date_from') }}<input aria-label="{{ __('inventory.date_from') }}" id="expense-from-date" type="date" dir="ltr" wire:model.live="fromDate" class="min-h-11 lg:min-h-9.5 w-full min-w-0 rounded-control border border-border-control bg-surface px-3 text-base lg:text-sm focus:border-primary focus:ring-primary"></label>
+        <label class="grid gap-1 text-sm text-text-secondary">{{ __('inventory.date_to') }}<input aria-label="{{ __('inventory.date_to') }}" id="expense-to-date" type="date" dir="ltr" wire:model.live="toDate" class="min-h-11 lg:min-h-9.5 w-full min-w-0 rounded-control border border-border-control bg-surface px-3 text-base lg:text-sm focus:border-primary focus:ring-primary"></label>
     </x-refinement-filters>
 
     <!-- Table -->
-    <div class="rounded-card border border-border bg-surface overflow-hidden shadow-sm">
+    <div wire:loading.class="opacity-70" class="rounded-card border border-border bg-surface overflow-hidden">
         <div class="overflow-x-auto">
             <table class="data-table data-table--responsive merchant-table w-full text-sm text-start">
                 <thead class="bg-surface-soft border-b border-border text-xs uppercase text-text-muted">
@@ -69,28 +66,21 @@
                         @php($catName = app()->getLocale() === 'en' ? ($exp->category_snapshot['name_en'] ?: $exp->category_snapshot['name_ar']) : ($exp->category_snapshot['name_ar'] ?: $exp->category_snapshot['name_en']))
                         <tr wire:key="expense-row-{{ $exp->id }}" data-row-surface x-data="{ expanded: false }" :data-expanded="expanded ? 'true' : 'false'" class="hover:bg-surface-soft/60 transition-colors">
                             <td class="td-primary px-4 py-3 font-semibold text-primary">
-                                <div class="flex items-center gap-2 min-w-0">
-                                    <a href="{{ route('expenses.show', $exp->public_id) }}" data-row-link class="touch-action font-mono hover:underline truncate" dir="ltr">
-                                        {{ $exp->expense_number }}
-                                    </a>
-                                    @if($exp->status === 'posted')
-                                        <span class="lg:hidden inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-success-bg text-success shrink-0">
-                                            {{ __('expenses.posted') }}
+                                <a id="expense-{{ $exp->public_id }}" href="{{ route('expenses.show', $exp->public_id) }}" data-row-link
+                                   class="touch-action font-semibold hover:underline">
+                                    <span class="grid text-start">
+                                        <span class="lg:hidden text-text-primary">{{ $exp->payee_name ?: $catName }}</span>
+                                        <span class="max-lg:text-xs max-lg:text-text-secondary">
+                                            <bdi dir="ltr" class="font-mono tabular-nums">{{ $exp->expense_number }}</bdi>
+                                            <span class="lg:hidden">· <bdi dir="ltr" class="tabular-nums">{{ $exp->expense_date->toDateString() }}</bdi></span>
                                         </span>
-                                    @else
-                                        <span class="lg:hidden inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-danger-bg text-danger shrink-0">
-                                            {{ __('expenses.reversed') }}
-                                        </span>
-                                    @endif
-                                </div>
-                                <div class="lg:hidden font-normal text-xs text-text-secondary truncate mt-0.5">
-                                    {{ $catName }} &middot; <bdi dir="ltr">{{ $exp->expense_date->toDateString() }}</bdi>
-                                </div>
+                                    </span>
+                                </a>
                             </td>
                             <td class="td-secondary px-4 py-3 whitespace-nowrap text-text-secondary" data-label="{{ __('expenses.expense_date') }}" dir="ltr">
                                 {{ $exp->expense_date->toDateString() }}
                             </td>
-                            <td class="td-secondary px-4 py-3 text-text-secondary" data-label="{{ __('expenses.category') }}">
+                            <td class="td-secondary px-4 py-3 text-text-secondary lg:max-w-44 lg:truncate" title="{{ $catName }}" data-label="{{ __('expenses.category') }}">
                                 {{ $catName }}
                             </td>
                             <td class="td-secondary px-4 py-3 text-text-secondary lg:max-w-xs lg:truncate" data-label="{{ __('expenses.description') }}" title="{{ $exp->description }}">
@@ -102,7 +92,7 @@
                                         {{ __('expenses.landed_cost') }}
                                     </span>
                                 @else
-                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-slate-100 text-slate-700">
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-surface-soft text-text-secondary">
                                         {{ __('expenses.operating') }}
                                     </span>
                                 @endif
@@ -110,16 +100,17 @@
                             <td class="td-secondary px-4 py-3 whitespace-nowrap text-text-secondary" data-label="{{ __('expenses.payment_method') }}">
                                 {{ __('expenses.'.$exp->payment_method) }}
                             </td>
-                            <td class="td-end px-4 py-3 whitespace-nowrap font-medium">
-                                <div class="inline-flex items-center gap-2">
-                                    <bdi dir="ltr" class="font-mono tabular-nums font-bold">
-                                        @if($exp->amount === null)
-                                            <span class="font-sans text-text-muted italic font-normal">{{ __('expenses.cost_redacted') }}</span>
+                            <td class="td-end px-4 py-3 font-medium">
+                                <div class="flex flex-wrap items-center justify-end gap-1">
+                                    <div>
+                                        @if ($exp->amount === null)
+                                            <span class="text-sm text-text-muted">{{ __('expenses.cost_redacted') }}</span>
                                         @else
-                                            {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($exp->amount) }} {{ $exp->currency_code }}
+                                            <bdi dir="ltr" class="font-mono tabular-nums font-bold">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($exp->amount) }} {{ $exp->currency_code }}</bdi>
                                         @endif
-                                    </bdi>
-                                    <x-row-details-toggle labelled />
+                                        <p class="text-xs font-semibold lg:hidden {{ $exp->status === 'posted' ? 'text-success' : 'text-danger' }}">{{ __('expenses.'.$exp->status) }}</p>
+                                    </div>
+                                    <x-row-details-toggle />
                                 </div>
                             </td>
                             <td class="td-secondary px-4 py-3 whitespace-nowrap" data-label="{{ __('expenses.status') }}">
@@ -137,7 +128,12 @@
                     @empty
                         <tr>
                             <td colspan="8" class="px-4 py-8 text-center text-text-muted">
-                                {{ __('expenses.empty') }}
+                                @if (filled($search) || $categoryId || $classification || $paymentMethod || $status || $fromDate || $toDate)
+                                    {{ __('expenses.no_match') }}
+                                    <a class="touch-action text-primary underline" href="{{ route('expenses.index') }}">{{ __('expenses.reset') }}</a>
+                                @else
+                                    {{ __('expenses.empty') }}
+                                @endif
                             </td>
                         </tr>
                     @endforelse

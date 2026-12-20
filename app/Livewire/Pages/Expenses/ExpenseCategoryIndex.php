@@ -58,6 +58,11 @@ class ExpenseCategoryIndex extends Component
             'nameEn' => 'nullable|string|max:128',
             'code' => 'required|string|max:32',
             'ledgerAccountId' => ['required', 'integer', Rule::exists('ledger_accounts', 'id')->where('company_id', $this->pageCompanyId)],
+        ], attributes: [
+            'nameAr' => __('expenses.name_ar'),
+            'nameEn' => __('expenses.name_en'),
+            'code' => __('expenses.code'),
+            'ledgerAccountId' => __('expenses.ledger_account'),
         ]);
 
         try {
@@ -77,9 +82,9 @@ class ExpenseCategoryIndex extends Component
             $this->nameEn = '';
             $this->code = '';
 
-            session()->flash('success', __('expenses.created_successfully'));
+            session()->flash('success', __('expenses.category_created'));
         } catch (\InvalidArgumentException|ModelNotFoundException $e) {
-            $this->addError('ledgerAccountId', __('money.invalid_request'));
+            $this->addError('ledgerAccountId', __('expenses.review_category'));
         }
     }
 

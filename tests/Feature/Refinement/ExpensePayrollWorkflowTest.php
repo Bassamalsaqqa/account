@@ -1,0 +1,159 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Refinement;
+
+use App\Actions\Payroll\PostEmployeeAdvanceAction;
+use App\Actions\Payroll\PostSalaryEntryAction;
+use App\Actions\Sales\CreateMoneyAccountAction;
+use App\Livewire\Pages\Expenses\ExpenseDetail;
+use App\Livewire\Pages\Expenses\ExpenseForm;
+use App\Livewire\Pages\Payroll\EmployeeAdvanceForm;
+use App\Livewire\Pages\Payroll\EmployeeDetail;
+use App\Livewire\Pages\Payroll\SalaryEntryForm;
+use App\Livewire\Pages\Payroll\SalaryPaymentForm;
+use App\Models\Check;
+use App\Models\Expense;
+use App\Models\PostingBatch;
+use App\Models\SalaryEntry;
+use App\Models\SalaryPayment;
+use Livewire\Livewire;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Feature\Phase7\Phase7TestCase;
+
+final class ExpensePayrollWorkflowTest extends Phase7TestCase
+{
+    public static function outgoingForms(): array
+    {
+        return [[ExpenseForm::class], [EmployeeAdvanceForm::class], [SalaryPaymentForm::class]];
+    }
+
+    #[DataProvider('outgoingForms')]
+    public function test_compatible_account_and_exact_inputs_survive_until_currency_changes(string $component): void
+    {
+        $secondBank = app(CreateMoneyAccountAction::class)->execute($this->company, $this->owner, [
+            'account_type' => 'bank', 'currency_code' => 'USD', 'name_ar' => 'حساب ثانٍ',
+        ]);
+        $params = $component === ExpenseForm::class ? [] : ['employee' => $this->employee->public_id];
+        $amount = $component === SalaryPaymentForm::class ? 'entryAllocations.'.$this->salary()->id : 'amount';
+        $before = PostingBatch::count();
+
+        $form = Livewire::test($component, $params)
+            ->set('currencyCode', 'USD')->set('paymentMethod', 'bank')
+            ->set('moneyAccountId', $secondBank->id)->set($amount, '24.50')->set('exchangeRate', '3.4567890123')
+            ->set('paymentMethod', 'check')->assertSet('drawnMoneyAccountId', $secondBank->id)->assertSet('moneyAccountId', null)
+            ->set('paymentMethod', 'bank')->assertSet('drawnMoneyAccountId', null)
+            ->set('currencyCode', 'USD')->assertSet('moneyAccountId', $secondBank->id)
+            ->assertSet($amount, '24.50')->assertSet('exchangeRate', '3.4567890123')
+            ->set('paymentMethod', 'cash')->assertSet('moneyAccountId', $this->usdCashAccount->id)
+            ->set('currencyCode', 'JOD')->assertSet('moneyAccountId', $this->jodCashAccount->id)
+            ->assertSet('exchangeRate', '')->assertSee(__('expenses.renew_rate'));
+
+        if ($component === SalaryPaymentForm::class) {
+            $form->assertSet('entryAllocations', [])->assertSee(__('payroll.choose_allocations'));
+        } else {
+            $form->assertSet('amount', '24.50')->assertSee(__('expenses.review_currency'));
+        }
+        $form->call('save')->assertHasErrors(['exchangeRate' => 'required'])
+            ->set('currencyCode', 'ILS')->assertSet('exchangeRate', '1')
+            ->assertDontSeeHtml('wire:model="exchangeRate"')->assertHasNoErrors('exchangeRate');
+        $this->assertSame($before, PostingBatch::count());
+    }
+
+    public function test_salary_preview_separates_payment_and_remainder_without_moving_money(): void
+    {
+        $entry = $this->salary();
+        $before = PostingBatch::count();
+        foreach (['ar', 'en'] as $locale) {
+            app()->setLocale($locale);
+            Livewire::test(SalaryPaymentForm::class, ['employee' => $this->employee->public_id])
+                ->assertSeeHtml('href="'.route('employees.show', $this->employee->public_id).'"')
+                ->set('entryAllocations.'.$entry->id, '24.50')->assertSee(__('payroll.after_payment'))
+                ->assertSee('75.50 USD')->assertSee('24.50 USD')->assertSee('100.00 USD')
+                ->set('entryAllocations.'.$entry->id, '100.01')->assertSee(__('payroll.overpaid'))
+                ->assertSeeHtml('aria-describedby="salary-payment-entry-'.$entry->id.'-error"')
+                ->assertDontSee('-0.01 USD')->assertViewHas('totalAllocated', fn ($total) => $total === null)
+                ->set('entryAllocations.'.$entry->id, '100.00')->assertDontSee(__('payroll.overpaid'))
+                ->assertSeeHtml('>0.00 USD<')->assertViewHas('totalAllocated', '100.00')
+                ->set('employeeId', null)->assertSet('entryAllocations', [])->assertSee(__('payroll.choose_employee'));
+        }
+        $this->assertSame(0, SalaryPayment::count());
+        $this->assertSame($before, PostingBatch::count());
+    }
+
+    public function test_reselecting_the_same_employee_and_currency_keeps_edited_salary(): void
+    {
+        Livewire::test(SalaryEntryForm::class, ['employee' => $this->employee->public_id])
+            ->set('baseSalary', '321.09')->set('bonus', '0.01')->set('exchangeRate', '3.9876543210')
+            ->set('employeeId', $this->employee->id)->set('currencyCode', 'USD')
+            ->assertSet('baseSalary', '321.09')->assertSet('exchangeRate', '3.9876543210')->assertSee('321.10 USD')
+            ->set('currencyCode', 'JOD')->assertSet('exchangeRate', '')->assertSet('baseSalary', '321.09')
+            ->assertSee(__('expenses.renew_rate'));
+    }
+
+    public function test_advance_excess_and_incomplete_values_do_not_produce_a_false_net_salary(): void
+    {
+        $advance = app(PostEmployeeAdvanceAction::class)->execute($this->company, $this->owner, [
+            'employee_id' => $this->employee->id, 'advance_date' => '2026-10-02',
+            'currency_code' => 'ILS', 'amount' => '30.25', 'exchange_rate' => '1',
+            'payment_method' => 'cash', 'money_account_id' => $this->cashAccount->id,
+            'idempotency_key' => 'advance-preview',
+        ]);
+        $before = PostingBatch::count();
+        $field = 'advanceAllocations.'.$advance->id;
+        Livewire::test(SalaryEntryForm::class, ['employee' => $this->employee->public_id])
+            ->set('currencyCode', 'ILS')->set('baseSalary', '100.00')
+            ->set($field, '30.26')->assertSee(__('payroll.advance_excess'))
+            ->assertViewHas('previewNetPayable', fn ($net) => $net === null)
+            ->set($field, '.')->assertViewHas('previewNetPayable', fn ($net) => $net === null)
+            ->set($field, '30.25')->assertDontSee(__('payroll.advance_excess'))->assertSee('69.75 ILS')
+            ->set('currencyCode', 'USD')->assertSet('advanceAllocations', [])->assertSet('exchangeRate', '');
+        $this->assertSame($before, PostingBatch::count());
+    }
+
+    public function test_salary_read_does_not_offer_advance_management_and_revocation_clears_payment_preview(): void
+    {
+        $entry = $this->salary();
+        $viewer = $this->customActor(['employees.view', 'payroll.salary.view', 'payroll.salary.pay']);
+        $this->activate($viewer);
+        Livewire::test(EmployeeDetail::class, ['publicId' => $this->employee->public_id])
+            ->assertSee(__('payroll.create_salary_payment'))->assertDontSee(__('payroll.create_advance'))
+            ->set('tab', 'advances')->assertDontSee(__('payroll.create_advance'));
+
+        $form = Livewire::test(SalaryPaymentForm::class, ['employee' => $this->employee->public_id])
+            ->set('entryAllocations.'.$entry->id, '24.50')->assertSee('75.50 USD');
+        $viewer->roles()->sole()->revokePermissionTo('payroll.salary.view');
+        $form->call('$refresh')->assertSet('entryAllocations', [])->assertSee(__('payroll.salary_restricted'))
+            ->assertDontSee('75.50 USD')->assertDontSee($entry->salary_number)->assertDontSeeHtml('wire:submit');
+        $this->assertStringNotContainsString('24.50', json_encode($form->snapshot, JSON_THROW_ON_ERROR));
+    }
+
+    public function test_expense_reader_cannot_follow_or_see_protected_check_details(): void
+    {
+        Livewire::test(ExpenseForm::class)->set('categoryId', $this->operatingCategory->id)
+            ->set('description', 'Shop electricity')->set('expenseDate', '2026-10-02')->set('amount', '30.25')
+            ->set('currencyCode', 'USD')->set('exchangeRate', '3.5')->set('paymentMethod', 'check')
+            ->set('checkNumber', 'PRIVATE-CHECK')->set('bankName', 'Private bank')->set('dueDate', '2026-10-03')
+            ->set('payeeName', 'Provider')->call('save')->assertHasNoErrors();
+        $expense = Expense::sole();
+        $check = Check::sole();
+        Livewire::test(ExpenseDetail::class, ['publicId' => $expense->public_id])
+            ->assertSeeHtml('href="'.route('money.checks.show', $check->public_id).'"')->assertSee('PRIVATE-CHECK');
+
+        $this->activate($this->customActor(['money.expense.view']));
+        Livewire::test(ExpenseDetail::class, ['publicId' => $expense->public_id])
+            ->assertSee('30.25 USD')->assertSee(__('expenses.check_restricted'))
+            ->assertDontSee('PRIVATE-CHECK')->assertDontSee('Private bank')->assertDontSee($check->public_id)
+            ->assertDontSeeHtml('wire:click="openReversalReview"');
+    }
+
+    private function salary(): SalaryEntry
+    {
+        return app(PostSalaryEntryAction::class)->execute($this->company, $this->owner, [
+            'employee_id' => $this->employee->id, 'period_start' => '2026-10-01', 'period_end' => '2026-10-31',
+            'recognition_date' => '2026-10-01', 'currency_code' => 'USD', 'exchange_rate' => '3.5',
+            'base_salary' => '100.00', 'idempotency_key' => 'salary-preview',
+        ]);
+    }
+}

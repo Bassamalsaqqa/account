@@ -95,7 +95,13 @@ class EmployeeForm extends Component
             $rules['salaryCurrencyCode'] = 'nullable|string|size:3';
         }
 
-        $this->validate($rules);
+        $this->validate($rules, attributes: [
+            'code' => __('payroll.code'),
+            'jobTitle' => __('payroll.job_title'),
+            'hireDate' => __('payroll.hire_date'),
+            'defaultSalary' => __('payroll.salary'),
+            'salaryCurrencyCode' => __('payroll.salary_currency'),
+        ]);
 
         $data = [
             'name' => $this->name,
@@ -128,8 +134,10 @@ class EmployeeForm extends Component
             }
 
             $this->redirect(route('employees.show', $employee->public_id), navigate: true);
-        } catch (\InvalidArgumentException|MathException $e) {
-            $this->addError('defaultSalary', __('money.invalid_request'));
+        } catch (MathException) {
+            $this->addError('defaultSalary', __('payroll.review_default_salary'));
+        } catch (\InvalidArgumentException) {
+            $this->addError('code', __('payroll.review_employee'));
         }
     }
 

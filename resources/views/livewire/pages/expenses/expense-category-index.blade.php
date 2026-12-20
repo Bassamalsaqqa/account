@@ -1,71 +1,52 @@
-<div class="max-w-4xl mx-auto space-y-6">
-    <div class="flex items-center justify-between">
-        <div class="flex items-center gap-3">
-            <a href="{{ route('expenses.index') }}" aria-label="{{ __('expenses.expenses') }}" class="touch-action border border-border bg-surface text-text-secondary hover:bg-surface-soft">
-                &larr;
-            </a>
-            <div>
-                <h1 class="text-2xl font-bold">{{ __('expenses.categories') }}</h1>
-                <p class="text-sm text-text-muted">{{ __('expenses.expenses') }}</p>
-            </div>
-        </div>
-    </div>
+<div class="mx-auto max-w-4xl space-y-3" data-entry-form>
+    <x-payment-entry-header :title="__('expenses.categories')" :back-href="route('expenses.index')" :back-label="__('expenses.expenses')" />
 
-    @if(session()->has('success'))
-        <div class="rounded-control border border-success/20 bg-success-bg p-4 text-sm text-success">
-            {{ session('success') }}
-        </div>
+    @if (session()->has('success'))
+        <p role="status" class="text-sm font-semibold text-success">{{ session('success') }}</p>
     @endif
 
-    <!-- Add Category Form -->
-    <form wire:submit.prevent="createCategory" class="rounded-card border border-border bg-surface p-6 space-y-4">
-        <h2 class="font-bold text-base text-text-primary">{{ __('expenses.create_category') }}</h2>
-
-        <div class="grid gap-4 sm:grid-cols-2">
-            <div>
-                <label class="block text-sm font-semibold text-text-secondary mb-1">{{ __('expenses.name_ar') }} *</label>
-                <input type="text" wire:model="nameAr" class="min-h-11 w-full rounded-control border border-border bg-surface px-3 py-2 text-sm focus:border-primary focus:ring-primary" required>
-                @error('nameAr') <span class="text-xs text-danger">{{ $message }}</span> @enderror
-            </div>
-            <div>
-                <label class="block text-sm font-semibold text-text-secondary mb-1">{{ __('expenses.name_en') }}</label>
-                <input type="text" wire:model="nameEn" class="min-h-11 w-full rounded-control border border-border bg-surface px-3 py-2 text-sm focus:border-primary focus:ring-primary">
-                @error('nameEn') <span class="text-xs text-danger">{{ $message }}</span> @enderror
-            </div>
-        </div>
-
-        <div class="grid gap-4 sm:grid-cols-2">
-            <div>
-                <label class="block text-sm font-semibold text-text-secondary mb-1">{{ __('expenses.code') }} *</label>
-                <input type="text" wire:model="code" placeholder="utilities / maintenance" class="min-h-11 w-full rounded-control border border-border bg-surface px-3 py-2 text-sm focus:border-primary focus:ring-primary" required>
-                @error('code') <span class="text-xs text-danger">{{ $message }}</span> @enderror
-            </div>
-            <div>
-                <label class="block text-sm font-semibold text-text-secondary mb-1">{{ __('expenses.ledger_account') }} *</label>
-                <select wire:model="ledgerAccountId" class="min-h-11 w-full rounded-control border border-border bg-surface px-3 py-2 text-sm focus:border-primary focus:ring-primary" required>
-                    @foreach($accounts as $acc)
-                        <option value="{{ $acc->id }}">{{ $acc->code }} - {{ $acc->displayName() }}</option>
+    <form wire:submit="createCategory" novalidate data-entry-start="name" class="space-y-3 rounded-card border border-border bg-surface p-4">
+        <x-form-attention />
+        <div class="grid gap-3 sm:grid-cols-2">
+            @foreach (['nameAr' => 'name_ar', 'nameEn' => 'name_en', 'code' => 'code'] as $field => $label)
+                <div>
+                    <label for="category-{{ $field }}" class="mb-1 block text-sm font-semibold">{{ __('expenses.'.$label) }} {{ $field === 'nameEn' ? '' : '*' }}</label>
+                    <x-text-input id="category-{{ $field }}" type="text" wire:model="{{ $field }}" :dir="$field === 'nameAr' ? 'rtl' : 'ltr'"
+                        :required="$field !== 'nameEn'" class="w-full text-base lg:text-sm"
+                        :aria-invalid="$errors->has($field) ? 'true' : 'false'"
+                        :aria-describedby="$errors->has($field) ? 'category-'.$field.'-error' : null" />
+                    @error($field) <span id="category-{{ $field }}-error" role="alert" class="text-sm text-danger">{{ $message }}</span> @enderror
+                </div>
+            @endforeach
+            <div class="min-w-0">
+                <label for="category-ledger" class="mb-1 block text-sm font-semibold">{{ __('expenses.ledger_account') }} *</label>
+                <x-select-input id="category-ledger" wire:model="ledgerAccountId" required class="w-full"
+                    :aria-invalid="$errors->has('ledgerAccountId') ? 'true' : 'false'"
+                    :aria-describedby="$errors->has('ledgerAccountId') ? 'category-ledger-error' : null">
+                    <option value="">{{ __('expenses.select_account') }}</option>
+                    @foreach ($accounts as $account)
+                        <option value="{{ $account->id }}">{{ $account->code }} — {{ $account->displayName() }}</option>
                     @endforeach
-                </select>
-                @error('ledgerAccountId') <span class="text-xs text-danger">{{ $message }}</span> @enderror
+                </x-select-input>
+                @error('ledgerAccountId') <span id="category-ledger-error" role="alert" class="text-sm text-danger">{{ $message }}</span> @enderror
             </div>
         </div>
-
-        <div class="flex items-center justify-between pt-3">
-            <label class="flex items-center gap-2 cursor-pointer">
-                <input type="checkbox" wire:model="active" class="rounded text-primary focus:ring-primary">
-                <span class="text-sm font-semibold text-text-secondary">{{ __('expenses.active') }}</span>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <label for="category-active" class="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-semibold">
+                <input id="category-active" type="checkbox" wire:model="active" class="size-5 rounded accent-primary">
+                {{ __('expenses.active') }}
             </label>
-            <button type="submit" wire:loading.attr="disabled" wire:target="createCategory" class="touch-action bg-primary text-sm font-semibold text-white hover:bg-primary-hover focus:ring-2 focus:ring-primary">
-                {{ __('expenses.save') }}
-            </button>
+            <x-primary-button wire:loading.attr="disabled" wire:target="createCategory" class="min-h-11">
+                <span wire:loading.remove wire:target="createCategory">{{ __('expenses.create_category') }}</span>
+                <span wire:loading wire:target="createCategory" role="status">{{ __('expenses.saving') }}</span>
+            </x-primary-button>
         </div>
     </form>
 
     <!-- Categories List -->
     <div class="rounded-card border border-border bg-surface overflow-hidden shadow-sm">
         <div class="overflow-x-auto">
-            <table class="data-table data-table--responsive w-full text-sm text-start">
+            <table class="data-table data-table--responsive merchant-table w-full text-sm text-start">
                 <thead class="bg-surface-soft border-b border-border text-xs uppercase text-text-muted">
                     <tr>
                         <th class="px-4 py-3 text-start">{{ __('expenses.code') }}</th>
@@ -81,9 +62,9 @@
                         <tr wire:key="expense-cat-row-{{ $cat->id }}" x-data="{ expanded: false }" :data-expanded="expanded ? 'true' : 'false'" class="hover:bg-surface-soft/60">
                             <td class="td-secondary px-4 py-3 font-semibold text-text-secondary" data-label="{{ __('expenses.code') }}" dir="ltr">{{ $cat->code }}</td>
                             <td class="td-primary px-4 py-3 font-medium">
-                                <div class="truncate text-text-primary font-semibold">{{ $cat->name_ar }}</div>
+                                <div class="truncate text-text-primary font-semibold" title="{{ $cat->name_ar }}">{{ $cat->name_ar }}</div>
                                 <div class="lg:hidden font-normal text-xs text-text-secondary truncate mt-0.5">
-                                    <bdi dir="ltr">{{ $cat->code }}</bdi> &middot; {{ $ledgerLabel }}
+                                    <bdi dir="ltr" class="tabular-nums">{{ $cat->code }}</bdi> &middot; {{ $ledgerLabel }}
                                 </div>
                             </td>
                             <td class="td-secondary px-4 py-3 text-text-secondary" data-label="{{ __('expenses.name_en') }}">{{ $cat->name_en ?: '-' }}</td>
@@ -97,7 +78,7 @@
                                             {{ __('expenses.active') }}
                                         </span>
                                     @else
-                                        <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-slate-100 text-slate-700">
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-surface-soft text-text-secondary">
                                             {{ __('expenses.inactive') }}
                                         </span>
                                     @endif
@@ -108,7 +89,7 @@
                     @empty
                         <tr>
                             <td colspan="5" class="px-4 py-8 text-center text-text-muted">
-                                {{ __('expenses.empty') }}
+                                {{ __('expenses.empty_categories') }}
                             </td>
                         </tr>
                     @endforelse

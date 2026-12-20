@@ -7,6 +7,7 @@ namespace App\Livewire\Pages\Payroll;
 use App\Actions\Payroll\PostSalaryEntryAction;
 use App\Domain\Sales\Formatters\SalesMoneyFormatter;
 use App\Livewire\Pages\Money\Concerns\AuthorizesMoneyPages;
+use App\Livewire\Pages\Payroll\Concerns\PreviewsAllocations;
 use App\Models\CompanyCurrency;
 use App\Models\Employee;
 use App\Rules\PayrollExchangeRate;
@@ -28,6 +29,7 @@ use Livewire\Component;
 class SalaryEntryForm extends Component
 {
     use AuthorizesMoneyPages;
+    use PreviewsAllocations;
 
     #[Locked]
     public string $requestKey;
@@ -60,6 +62,16 @@ class SalaryEntryForm extends Component
 
     /** @var array<int, string> */
     public array $advanceAllocations = [];
+
+    private ?int $priorEmployeeId = null;
+
+    private ?string $priorCurrency = null;
+
+    public function hydrate(): void
+    {
+        $this->priorEmployeeId = $this->employeeId;
+        $this->priorCurrency = $this->currencyCode;
+    }
 
     public function mount(?string $employee = null): void
     {
@@ -98,6 +110,16 @@ class SalaryEntryForm extends Component
 
     public function updatedEmployeeId(): void
     {
+        if ($this->employeeId === $this->priorEmployeeId) {
+            return;
+        }
+
+        $this->advanceAllocations = [];
+        $this->resetValidation(['employeeId', 'advanceAllocations.*', 'salary']);
+        if ($this->loadedSalaryDefaults) {
+            $this->baseSalary = '';
+            $this->loadedSalaryDefaults = false;
+        }
         $emp = Employee::where('company_id', $this->pageCompanyId)->when(! $this->canMoney('payroll.salary.view'), fn ($q) => $q->select(app(PayrollReadService::class)->identityColumns()))->find($this->employeeId);
         if ($emp !== null) {
             if ($this->canMoney('payroll.salary.view') && $emp->salary_currency_code) {
@@ -113,6 +135,11 @@ class SalaryEntryForm extends Component
 
     public function updatedCurrencyCode(): void
     {
+        if ($this->currencyCode === $this->priorCurrency) {
+            return;
+        }
+
+        $this->resetValidation(['exchangeRate', 'advanceAllocations.*', 'salary']);
         $company = app(CompanyContext::class)->company();
         if ($this->currencyCode === $company->base_currency_code) {
             $this->exchangeRate = '1';
@@ -142,7 +169,17 @@ class SalaryEntryForm extends Component
             'notes' => 'nullable|string|max:2000',
             'advanceAllocations' => 'array',
             'advanceAllocations.*' => 'nullable|numeric|gte:0',
-        ], attributes: ['exchangeRate' => __('validation.attributes.exchange_rate')]);
+        ], attributes: [
+            'employeeId' => __('payroll.employee'),
+            'recognitionDate' => __('payroll.recognition_date'),
+            'periodStart' => __('payroll.period_start'),
+            'periodEnd' => __('payroll.period_end'),
+            'currencyCode' => __('payroll.currency'),
+            'exchangeRate' => __('validation.attributes.exchange_rate'),
+            'baseSalary' => __('payroll.base_salary'),
+            'bonus' => __('payroll.bonus'),
+            'advanceAllocations.*' => __('payroll.allocate_advance'),
+        ]);
 
         $advancesPayload = [];
         foreach ($this->advanceAllocations as $advId => $allocatedAmt) {
@@ -177,7 +214,7 @@ class SalaryEntryForm extends Component
             session()->flash('success', __('payroll.entry_success'));
             $this->redirect(route('employees.show', $emp->public_id), navigate: true);
         } catch (\InvalidArgumentException|MathException|ModelNotFoundException $e) {
-            $this->addError('salary', __('money.invalid_request'));
+            $this->addError('salary', __('payroll.review_salary'));
         }
     }
 
@@ -185,14 +222,22 @@ class SalaryEntryForm extends Component
     {
         $this->authorizeMoney('payroll.salary.post');
 
-        if ($this->loadedSalaryDefaults && ! $this->canMoney('payroll.salary.view')) {
+        $canReadSalary = $this->canMoney('payroll.salary.view');
+        $canReadAdvances = $this->canMoney('employees.view') && ($canReadSalary || $this->canMoney('payroll.advance.manage'));
+        if (! $canReadAdvances) {
+            $this->advanceAllocations = [];
+            $this->resetValidation('advanceAllocations.*');
+        }
+        if ($this->loadedSalaryDefaults && ! $canReadSalary) {
+            $this->currencyCode = app(CompanyContext::class)->company()->base_currency_code;
+            $this->exchangeRate = '1';
             $this->baseSalary = '';
             $this->bonus = '0';
             $this->deduction = '0';
             $this->advanceAllocations = [];
             $this->loadedSalaryDefaults = false;
         }
-        $employees = Employee::where('company_id', $this->pageCompanyId)->when(! $this->canMoney('payroll.salary.view'), fn ($q) => $q->select(app(PayrollReadService::class)->identityColumns()))
+        $employees = Employee::where('company_id', $this->pageCompanyId)->select(app(PayrollReadService::class)->identityColumns())
             ->where('active', true)
             ->orderBy('name')
             ->get();
@@ -202,36 +247,23 @@ class SalaryEntryForm extends Component
             ->get();
 
         $availableAdvances = [];
-        if ($this->employeeId !== null && ($this->canMoney('payroll.salary.view') || $this->canMoney('payroll.advance.manage'))) {
-            $emp = Employee::where('company_id', $this->pageCompanyId)->when(! $this->canMoney('payroll.salary.view'), fn ($q) => $q->select(app(PayrollReadService::class)->identityColumns()))->find($this->employeeId);
-            if ($emp !== null) {
-                $positions = app(PayrollReadService::class)->advancePositions($emp, auth()->user());
-                $availableAdvances = array_filter($positions, fn ($p) => $p['is_available'] && $p['currency_code'] === $this->currencyCode);
-            }
+        $emp = $employees->find($this->employeeId);
+        if ($emp !== null && $canReadAdvances) {
+            $positions = app(PayrollReadService::class)->advancePositions($emp, auth()->user());
+            $availableAdvances = array_filter($positions, fn ($p) => $p['is_available'] && $p['currency_code'] === $this->currencyCode);
         }
 
-        // Calculations preview
-        $earned = BigDecimal::zero();
-        $applied = BigDecimal::zero();
-        $netPayable = BigDecimal::zero();
+        [$availableAdvances, $applied] = $this->previewAllocations(
+            $availableAdvances, $this->advanceAllocations, 'advance', 'remaining_amount'
+        );
 
-        try {
-            $base = BigDecimal::of($this->baseSalary !== '' ? $this->baseSalary : '0');
-            $bon = BigDecimal::of($this->bonus !== '' ? $this->bonus : '0');
-            $ded = BigDecimal::of($this->deduction !== '' ? $this->deduction : '0');
-            $earned = $base->plus($bon)->minus($ded);
-
-            foreach ($this->advanceAllocations as $advAmt) {
-                if (trim((string) $advAmt) !== '' && is_numeric($advAmt)) {
-                    $applied = $applied->plus(BigDecimal::of($advAmt));
-                }
-            }
-
-            if ($earned->isGreaterThanOrEqualTo(BigDecimal::zero())) {
-                $netPayable = $earned->minus($applied);
-            }
-        } catch (\Exception) {
-            // Ignore format exceptions during live typing
+        $earned = $netPayable = null;
+        $base = $this->baseSalary === '' ? null : $this->previewAmount($this->baseSalary);
+        $bonus = $this->previewAmount($this->bonus);
+        $deduction = $this->previewAmount($this->deduction);
+        if ($base !== null && $bonus !== null && $deduction !== null) {
+            $earned = $base->plus($bonus)->minus($deduction);
+            $netPayable = $applied === null ? null : $earned->minus($applied);
         }
 
         return view('livewire.pages.payroll.salary-entry-form', [
@@ -239,9 +271,11 @@ class SalaryEntryForm extends Component
             'employees' => $employees,
             'currencies' => $currencies,
             'availableAdvances' => $availableAdvances,
-            'previewEarned' => (string) $earned,
-            'previewApplied' => (string) $applied,
-            'previewNetPayable' => (string) $netPayable,
+            'canReadAdvances' => $canReadAdvances,
+            'currencyChanged' => $this->priorCurrency !== null && $this->priorCurrency !== $this->currencyCode,
+            'previewEarned' => $earned,
+            'previewApplied' => $applied,
+            'previewNetPayable' => $netPayable,
         ]);
     }
 }
