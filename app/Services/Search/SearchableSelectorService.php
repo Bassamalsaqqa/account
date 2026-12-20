@@ -347,7 +347,7 @@ final class SearchableSelectorService
                 ->orWhere('business_name_ar', 'LIKE', $rawLike)
                 ->orWhere('business_name_en', 'LIKE', $rawLike)
                 ->orWhere('code', 'LIKE', $rawLike)
-                ->orWhere('phone', 'LIKE', $rawLike)
+                ->orWhere('phone', 'LIKE', str_starts_with($term, '+') ? substr($rawLike, 1) : $rawLike)
                 ->orWhere('tax_number', 'LIKE', $rawLike);
             ArabicSearchNormalizer::orWherePhoneDigits($q, $term);
 
@@ -356,6 +356,8 @@ final class SearchableSelectorService
                     ->orWhereRaw("{$foldedBizAr} LIKE ?", [$foldedLike]);
             }
         });
+
+        ArabicSearchNormalizer::prioritizePartyMatches($query, $term);
 
         // Priority: exact code -> prefix code -> exact name/business -> raw prefix name/business -> folded prefix -> raw contains -> folded/other
         if ($useArabicFold && $foldedNameAr !== null && $foldedBizAr !== null) {
