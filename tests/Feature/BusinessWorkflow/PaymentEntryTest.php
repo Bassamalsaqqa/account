@@ -9,7 +9,9 @@ use App\Actions\Company\CreateCompanyAction;
 use App\Actions\Purchasing\ReverseVendorPaymentAction;
 use App\Actions\Sales\CreateMoneyAccountAction;
 use App\Actions\Sales\CreateSalesInvoiceDraftAction;
+use App\Actions\Sales\CreateSalesReturnDraftAction;
 use App\Actions\Sales\PostSalesInvoiceAction;
+use App\Actions\Sales\PostSalesReturnAction;
 use App\Actions\Sales\ReverseCustomerPaymentAction;
 use App\Livewire\Pages\Purchasing\PaymentForm as SupplierPayment;
 use App\Livewire\Pages\Sales\PaymentForm as Collection;
@@ -274,10 +276,8 @@ final class PaymentEntryTest extends Phase6TestCase
         $this->assertTrue($document->refresh()->calculateOutstanding()->isEqualTo('30'));
     }
 
-    #[DataProvider('sides')]
-    public function test_linked_preview_rechecks_other_allocated_documents_without_erasing_manual_entries(bool $collection): void
+    private function twoOpenDocuments(bool $collection): array
     {
-        $this->travelTo(Carbon::parse('2026-10-06 12:00:00', 'UTC'));
         $first = $collection ? $this->invoice('ILS', '1') : $this->createAndPostPurchase();
         $second = $collection
             ? app(PostSalesInvoiceAction::class)->execute(app(CreateSalesInvoiceDraftAction::class)->execute($this->company, $this->owner, [
@@ -285,6 +285,63 @@ final class PaymentEntryTest extends Phase6TestCase
                 'lines' => [['product_id' => null, 'item_description' => 'Service', 'quantity' => '1', 'unit_price' => '80']],
             ]), $this->owner)
             : $this->createAndPostPurchase(['purchase_date' => '2026-10-02', 'lines' => [['quantity' => '8']]]);
+
+        return [$first, $second];
+    }
+
+    public function test_a_credit_on_an_untouched_secondary_invoice_does_not_hide_a_valid_linked_split(): void
+    {
+        $this->travelTo(Carbon::parse('2026-10-06 12:00:00', 'UTC'));
+        [$first, $second] = $this->twoOpenDocuments(true);
+        $page = Livewire::test(Collection::class, ['invoice_id' => $first->id])
+            ->set('money_account_id', $this->usdCashAccount->id)->set('amount', '12.50')->set('exchange_rate', '3.50')
+            ->set('allocations.0.allocated_amount', '35.00')->set('allocations.0.payment_currency_amount', '10.00')
+            ->assertSee('2.50 USD')->assertSee('65.00 ILS');
+        Livewire::test(Collection::class, ['invoice_id' => $second->id])->set('amount', '35.00')->call('save')->assertHasNoErrors();
+        $return = app(CreateSalesReturnDraftAction::class)->execute($this->company, $this->owner, [
+            'sales_invoice_id' => $second->id, 'issue_date' => '2026-10-06',
+            'lines' => [['sales_invoice_line_id' => $second->lines()->sole()->id, 'quantity' => '1']],
+        ]);
+        app(PostSalesReturnAction::class)->execute($return, $this->owner);
+        $this->assertTrue($second->refresh()->calculateOutstanding()->isEqualTo('-35'));
+
+        $page->call('$refresh')->assertSee('65.00 ILS')->assertSee('2.50 USD')->assertDontSee('-35.00 ILS')
+            ->set('allocations.1.allocated_amount', '3.50')->set('allocations.1.payment_currency_amount', '1.00')
+            ->assertDontSee('1.50 USD')->assertSee(__('money.unavailable'))->call('save')->assertHasErrors('allocations');
+        $this->assertDatabaseCount('customer_payments', 1);
+    }
+
+    #[DataProvider('sides')]
+    public function test_standalone_auto_allocation_skips_an_invoice_settled_while_the_form_is_open(bool $collection): void
+    {
+        $this->travelTo(Carbon::parse('2026-10-06 12:00:00', 'UTC'));
+        [$first, $second] = $this->twoOpenDocuments($collection);
+        $form = $collection ? Collection::class : SupplierPayment::class;
+        $party = $collection ? ['customer_id' => $first->customer_id] : ['vendor_id' => $first->vendor_id];
+        $automatic = Livewire::test($form, $party)->set('amount', '80.00');
+        $manual = Livewire::test($form, $party)->set('amount', '92.50')
+            ->set('allocations.0.allocated_amount', '80.00')->call('recalculateAllocations')->assertSee('12.50 ILS');
+        $full = Livewire::test($form, $party);
+        Livewire::test($form, [$collection ? 'invoice_id' : 'purchase_id' => $first->id])
+            ->call('save')->assertHasNoErrors();
+
+        foreach ([$automatic, $full->call('useFullBalance')->assertSetStrict('amount', '80.00')] as $page) {
+            $page->call('autoAllocate')->assertHasNoErrors();
+            $this->assertTrue(\Brick\Math\BigDecimal::of($page->get('allocations.0.allocated_amount'))->isZero());
+            $this->assertTrue(\Brick\Math\BigDecimal::of($page->get('allocations.1.allocated_amount'))->isEqualTo('80'));
+        }
+        $manual->call('$refresh')->assertSetStrict('allocations.0.allocated_amount', '80.00')
+            ->assertDontSee('12.50 ILS')->call('save')->assertHasErrors('allocations');
+        $automatic->call('save')->assertHasNoErrors();
+        $this->assertTrue($second->refresh()->calculateOutstanding()->isZero());
+        $this->assertDatabaseCount($collection ? 'customer_payments' : 'vendor_payments', 2);
+    }
+
+    #[DataProvider('sides')]
+    public function test_linked_preview_rechecks_other_allocated_documents_without_erasing_manual_entries(bool $collection): void
+    {
+        $this->travelTo(Carbon::parse('2026-10-06 12:00:00', 'UTC'));
+        [$first, $second] = $this->twoOpenDocuments($collection);
         $form = $collection ? Collection::class : SupplierPayment::class;
         $link = $collection ? 'invoice_id' : 'purchase_id';
         $page = Livewire::test($form, [$link => $first->id])

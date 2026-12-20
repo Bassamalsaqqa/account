@@ -121,6 +121,18 @@ final class MerchantReadHttpTest extends TestCase
         }
     }
 
+    public function test_a_short_or_alphanumeric_supplier_code_is_not_lost_to_earlier_partial_matches(): void
+    {
+        $fields = ['company_id' => $this->company->id, 'status' => 'active', 'created_by' => $this->vendor->created_by];
+        foreach (['QA-86', 'AB', '73'] as $code) {
+            Vendor::create($fields + ['code' => 'OLD-'.$code.'-2', 'name_ar' => 'حسان '.$code]);
+            $exact = Vendor::create($fields + ['code' => $code, 'name_ar' => 'علي '.$code]);
+            $this->getJson("/api/mobile/v1/companies/{$this->company->public_id}/suppliers?limit=1&search=".$code)
+                ->assertOk()->assertJsonPath('has_more', true)
+                ->assertJsonCount(1, 'suppliers')->assertJsonPath('suppliers.0.id', $exact->public_id);
+        }
+    }
+
     public function test_mobile_supplier_limit_keeps_exact_code_and_number_ahead_of_partial_matches(): void
     {
         $this->vendor->update(['phone' => '059-412 3087']);
