@@ -6,6 +6,7 @@ namespace Tests\Feature\Mobile;
 
 use App\Models\Company;
 use App\Models\CompanyMobileSetting;
+use App\Models\Currency;
 use App\Models\Customer;
 use App\Models\LedgerAccount;
 use App\Models\MobileAccessToken;
@@ -146,6 +147,49 @@ final class SessionSecurityAndRevalidationTest extends TestCase
         ]);
 
         return $raw;
+    }
+
+    public function test_mobile_current_session_rechecks_the_bound_company_and_grants(): void
+    {
+        config(['mobile.merchant_api_enabled' => true]);
+        $token = $this->issueToken((string) Str::uuid());
+        Currency::firstOrCreate(['code' => 'ILS'], [
+            'name' => 'Shekel', 'symbol' => 'ILS', 'minor_units' => 2, 'active' => true,
+        ]);
+        $url = '/api/mobile/v1/session';
+        $this->withToken($token)->getJson($url)
+            ->assertOk()->assertJsonPath('active_company_id', $this->companyA->public_id)
+            ->assertJsonPath('active_company.id', $this->companyA->public_id)
+            ->assertJsonPath('active_company.base_currency', 'ILS')
+            ->assertJsonPath('active_company.base_currency_minor_units', 2)
+            ->assertJsonPath('user.roles', ['Cashier'])
+            ->assertJsonPath('user.permissions', fn (array $grants): bool => in_array('sales.invoice.create', $grants, true));
+        $this->assertNull(getPermissionsTeamId());
+        setPermissionsTeamId($this->companyA->id);
+        $this->user->syncRoles([]);
+        $this->withToken($token)->getJson($url)
+            ->assertOk()->assertJsonPath('user.roles', [])->assertJsonPath('user.permissions', []);
+
+        $this->user->companies()->updateExistingPivot($this->companyA->id, ['status' => 'inactive']);
+        $this->withToken($token)->getJson($url)
+            ->assertForbidden()->assertJsonPath('error.code', 'FORBIDDEN_TENANT_MISMATCH')
+            ->assertJsonMissingPath('active_company')->assertJsonMissingPath('user');
+        $this->assertNull(getPermissionsTeamId());
+    }
+
+    public function test_mobile_current_session_never_selects_a_default_company_for_personal_tokens(): void
+    {
+        config(['mobile.merchant_api_enabled' => true]);
+        $deviceId = (string) Str::uuid();
+        $token = $this->issueToken($deviceId);
+        MobileAccessToken::where('device_id', $deviceId)->update(['company_id' => null]);
+
+        $this->withToken($token)->getJson('/api/mobile/v1/session')
+            ->assertOk()->assertJsonPath('user.id', $this->user->public_id)
+            ->assertJsonPath('active_company_id', null)->assertJsonPath('active_company', null)
+            ->assertJsonPath('user.roles', [])->assertJsonPath('user.permissions', [])
+            ->assertDontSee($this->companyA->public_id);
+        $this->assertNull(getPermissionsTeamId());
     }
 
     public function test_expired_token_rejected_with_401(): void

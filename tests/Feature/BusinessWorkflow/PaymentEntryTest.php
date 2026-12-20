@@ -425,6 +425,59 @@ final class PaymentEntryTest extends Phase6TestCase
         }
     }
 
+    #[DataProvider('sides')]
+    public function test_auto_keeps_a_manual_split_when_opening_book_relief_would_round_to_zero(bool $collection): void
+    {
+        $this->travelTo(Carbon::parse('2026-10-06 12:00:00', 'UTC'));
+        $doc = $collection ? $this->invoice('USD', '3.50', '0.01') : $this->createAndPostPurchase([
+            'currency_code' => 'USD', 'exchange_rate' => '3.50',
+            'lines' => [['quantity' => '1', 'unit_cost' => '0.01']],
+        ]);
+        $party = $collection ? $doc->customer_id : $doc->vendor_id;
+        $opening = app(PostOpeningTradeItemAction::class)->execute(
+            company: $this->company, side: $collection ? OpeningTradeItem::SIDE_CUSTOMER : OpeningTradeItem::SIDE_VENDOR,
+            partyId: $party, openingDate: '2026-09-10', amount: '1.00', currencyCode: 'USD',
+            exchangeRate: '0.000014', actor: $this->owner, idempotencyKey: 'small-opening',
+        );
+        $form = $collection ? Collection::class : SupplierPayment::class;
+        $page = fn () => Livewire::test($form, [$collection ? 'customer_id' : 'vendor_id' => $party])
+            ->set('money_account_id', $this->usdCashAccount->id)
+            ->assertSetStrict('allocations.1.opening_trade_item_id', $opening->id);
+
+        // Both cash segments fit. The proposed 0.03 on the opening item does not.
+        $page()->set('amount', '0.04')->set('exchange_rate', $collection ? '0.00005' : '0.00004')
+            ->set('allocations.1.allocated_amount', '0.04')->call('autoAllocate')
+            ->assertHasErrors('allocations')->assertSetStrict('allocations.0.allocated_amount', '0.00')
+            ->assertSetStrict('allocations.1.allocated_amount', '0.04')
+            ->call('save')->assertHasNoErrors()->assertRedirect();
+        $this->assertTrue($opening->refresh()->calculateOutstanding()->isEqualTo('0.96'));
+
+        // Another 0.04 would round to one micro-unit alone, but the first payment already used it.
+        $page()->set('amount', '0.05')->set('exchange_rate', '3.50')
+            ->set('allocations.1.allocated_amount', '0.01')->call('autoAllocate')
+            ->assertHasErrors('allocations')->assertSetStrict('allocations.1.allocated_amount', '0.01')
+            ->set('amount', '0.97')->call('autoAllocate')->assertHasNoErrors()
+            ->call('save')->assertHasNoErrors()->assertRedirect();
+        $this->assertTrue($opening->refresh()->calculateOutstanding()->isZero());
+    }
+
+    public function test_auto_keeps_a_manual_split_when_the_supplier_advance_cannot_post_on_its_own(): void
+    {
+        $this->travelTo(Carbon::parse('2026-10-06 12:00:00', 'UTC'));
+        $doc = $this->createAndPostPurchase([
+            'currency_code' => 'USD', 'exchange_rate' => '3.50',
+            'lines' => [['quantity' => '1', 'unit_cost' => '0.03']],
+        ]);
+        Livewire::test(SupplierPayment::class, ['vendor_id' => $doc->vendor_id])
+            ->set('money_account_id', $this->usdCashAccount->id)
+            ->set('amount', '0.04')->set('exchange_rate', '0.00004')
+            ->set('allocations.0.allocated_amount', '0.02')
+            ->call('autoAllocate')->assertHasErrors('exchange_rate')
+            ->assertSetStrict('allocations.0.allocated_amount', '0.02')
+            ->call('save')->assertHasNoErrors()->assertRedirect();
+        $this->assertTrue($doc->refresh()->calculateOutstanding()->isEqualTo('0.01'));
+    }
+
     public function test_supplier_auto_preserves_manual_split_when_posting_visits_opening_item_first(): void
     {
         $this->travelTo(Carbon::parse('2026-10-06 12:00:00', 'UTC'));
