@@ -202,12 +202,12 @@
                     </div>
                     <div class="flex max-w-full flex-wrap gap-2 lg:w-full [&_button]:min-h-11 [&_button]:max-w-full [&_button]:px-2 [&_button]:whitespace-normal! [&_button]:wrap-anywhere lg:[&_button]:flex-1 lg:[&_button]:min-h-9.5">
                         <x-dynamic-component :component="$canPost ? 'secondary-button' : 'primary-button'"
-                            type="button" data-row-mutation-action @click="handleSaveDraft()" aria-keyshortcuts="Control+s Meta+s"
+                            type="button" data-row-mutation-action x-on:click="handleSaveDraft()" aria-keyshortcuts="Control+s Meta+s"
                             x-bind:disabled="saving || window.isDocumentBlocked($wire)" wire:loading.attr="disabled" wire:target="saveDraft,saveAndConfirm">
                             {{ __('mobile.save_draft') }}
                         </x-dynamic-component>
                         @if ($canPost)
-                            <x-primary-button type="button" data-mobile-confirm data-row-mutation-action @click="submitPurchase('saveAndConfirm')"
+                            <x-primary-button type="button" data-mobile-confirm data-row-mutation-action x-on:click="submitPurchase('saveAndConfirm')"
                                 x-bind:disabled="saving || window.isDocumentBlocked($wire)" wire:loading.attr="disabled" wire:target="saveDraft,saveAndConfirm">
                                 {{ __('purchasing.post_purchase') }}
                             </x-primary-button>
