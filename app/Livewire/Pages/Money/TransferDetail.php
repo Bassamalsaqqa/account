@@ -38,12 +38,14 @@ class TransferDetail extends Component
         return MoneyTransfer::where('company_id', $this->pageCompanyId)->where('public_id', $this->publicId)->firstOrFail();
     }
 
-    private function executeReviewedreverse(): void
+    protected function applyReviewedReversal(string $kind, int $id): void
     {
         $this->authorizeMoney('money.transfer.reverse');
+        $transfer = $this->transfer();
+        abort_unless($kind === 'transfer' && (int) $transfer->id === $id, 403);
         $this->validate(['reason' => 'nullable|string|max:500']);
         try {
-            app(ReverseMoneyTransferAction::class)->execute($this->transfer(), auth()->user(), reason: $this->reason);
+            app(ReverseMoneyTransferAction::class)->execute($transfer, auth()->user(), reason: $this->reason);
         } catch (\InvalidArgumentException $exception) {
             $this->addError('transfer', __('money.invalid_request'));
         }

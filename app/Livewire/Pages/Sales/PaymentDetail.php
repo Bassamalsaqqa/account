@@ -120,9 +120,9 @@ class PaymentDetail extends Component
             ->firstOrFail();
     }
 
-    private function executeReviewedreversePayment(ReverseCustomerPaymentAction $reverseAction, CompanyContext $context): void
+    protected function applyReviewedReversal(string $kind, int $id): void
     {
-        $company = $context->company();
+        abort_unless($kind === 'customer' && (int) $this->payment->id === $id, 403);
         $user = auth()->user();
 
         if (! $user->hasPermissionTo('money.receipt.reverse')) {
@@ -133,7 +133,7 @@ class PaymentDetail extends Component
             'reversalReason' => ['required', 'string', 'min:3', 'max:255'],
         ]);
 
-        $this->payment = $reverseAction->execute($this->payment, $user, $this->reversalReason);
+        $this->payment = app(ReverseCustomerPaymentAction::class)->execute($this->payment, $user, $this->reversalReason);
         $this->payment->load(['customer', 'moneyAccount', 'checkInstrument', 'allocations.salesInvoice', 'allocations.openingTradeItem']);
         session()->flash('success', __('sales.reversed_successfully'));
     }

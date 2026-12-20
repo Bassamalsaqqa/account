@@ -137,8 +137,9 @@ class PaymentDetail extends Component
         session()->flash('success', __('purchasing.credit_applied_successfully'));
     }
 
-    private function executeReviewedreversePayment(ReverseVendorPaymentAction $reverseAction, CompanyContext $context): void
+    protected function applyReviewedReversal(string $kind, int $id): void
     {
+        abort_unless($kind === 'vendor' && (int) $this->payment->id === $id, 403);
         $this->authorizePaymentFinancialRead();
         $this->authorizePurchasing('money.vendor_payment.reverse');
 
@@ -147,7 +148,7 @@ class PaymentDetail extends Component
         ]);
 
         try {
-            $this->payment = $reverseAction->execute($this->payment, auth()->user(), $this->reversalReason);
+            $this->payment = app(ReverseVendorPaymentAction::class)->execute($this->payment, auth()->user(), $this->reversalReason);
         } catch (ImmutableRecordException|\InvalidArgumentException $exception) {
             $this->addError('reversalReason', $exception instanceof VendorPaymentValidationException
                 ? __($exception->translationKey) : __('purchasing.payment_request_invalid'));

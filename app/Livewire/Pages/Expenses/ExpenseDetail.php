@@ -42,11 +42,13 @@ class ExpenseDetail extends Component
         $this->reversalDate = Carbon::now($company->timezone)->toDateString();
     }
 
-    private function executeReviewedreverse(): void
+    protected function applyReviewedReversal(string $kind, int $id): void
     {
         $this->authorizeMoney('money.expense.reverse');
+        abort_unless($kind === 'expense', 403);
 
         $expense = Expense::where('company_id', $this->pageCompanyId)
+            ->whereKey($id)
             ->where('public_id', $this->publicId)
             ->firstOrFail();
 

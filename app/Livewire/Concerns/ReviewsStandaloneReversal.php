@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Livewire\Concerns;
 
-use App\Actions\Purchasing\ReverseVendorPaymentAction;
-use App\Actions\Sales\ReverseCustomerPaymentAction;
 use App\Models\Company;
 use App\Services\Reviews\StandaloneReversalReview;
 use App\Support\Tenancy\CompanyContext;
@@ -19,6 +17,8 @@ trait ReviewsStandaloneReversal
     /** @var array<string, mixed> */
     #[Locked]
     public array $reversalReview = [];
+
+    abstract protected function applyReviewedReversal(string $kind, int $id): void;
 
     public function closeReversalReview(): void
     {
@@ -64,7 +64,7 @@ trait ReviewsStandaloneReversal
         DB::transaction(function (): void {
             $plan = $this->reversalReview;
             $fresh = $this->buildReversalReview($plan['kind'], $plan['id']);
-            if (Arr::only($fresh, ['actor', 'kind', 'id', 'method', 'digest', 'blocked']) !== Arr::only($plan, ['actor', 'kind', 'id', 'method', 'digest', 'blocked'])) {
+            if (Arr::only($fresh, ['actor', 'kind', 'id', 'digest', 'blocked']) !== Arr::only($plan, ['actor', 'kind', 'id', 'digest', 'blocked'])) {
                 $this->reversalReview = $fresh;
                 $this->addError('review', __('standalone.stale'));
 
@@ -75,14 +75,7 @@ trait ReviewsStandaloneReversal
 
                 return;
             }
-            $method = 'executeReviewed'.$plan['method'];
-            $args = match ($plan['kind']) {
-                'advance' => [$plan['id']], 'salary' => [$plan['id']], 'salary_payment' => [$plan['id']],
-                'customer' => [app(ReverseCustomerPaymentAction::class), app(CompanyContext::class)],
-                'vendor' => [app(ReverseVendorPaymentAction::class), app(CompanyContext::class)],
-                default => [],
-            };
-            $this->$method(...$args);
+            $this->applyReviewedReversal($plan['kind'], $plan['id']);
             if ($this->getErrorBag()->isEmpty()) {
                 $this->reversalReview = [];
             }

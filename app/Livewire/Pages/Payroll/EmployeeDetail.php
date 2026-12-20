@@ -69,7 +69,17 @@ class EmployeeDetail extends Component
         ]);
     }
 
-    private function executeReviewedreverseAdvance(int $advanceId): void
+    protected function applyReviewedReversal(string $kind, int $id): void
+    {
+        match ($kind) {
+            'advance' => $this->reverseAdvance($id),
+            'salary' => $this->reverseSalaryEntry($id),
+            'salary_payment' => $this->reverseSalaryPayment($id),
+            default => abort(403),
+        };
+    }
+
+    private function reverseAdvance(int $advanceId): void
     {
         $this->authorizeMoney('payroll.advance.manage');
 
@@ -101,7 +111,7 @@ class EmployeeDetail extends Component
         }
     }
 
-    private function executeReviewedreverseSalaryEntry(int $entryId): void
+    private function reverseSalaryEntry(int $entryId): void
     {
         $this->authorizeMoney('payroll.salary.reverse');
 
@@ -133,7 +143,7 @@ class EmployeeDetail extends Component
         }
     }
 
-    private function executeReviewedreverseSalaryPayment(int $paymentId): void
+    private function reverseSalaryPayment(int $paymentId): void
     {
         $this->authorizeMoney('payroll.salary.reverse');
 

@@ -8,11 +8,28 @@ use App\Actions\Expenses\PostExpenseAction;
 use App\Actions\Payroll\PostEmployeeAdvanceAction;
 use App\Actions\Payroll\PostSalaryEntryAction;
 use App\Livewire\Pages\Expenses\ExpenseDetail;
+use App\Livewire\Pages\Money\TransferDetail;
 use App\Livewire\Pages\Payroll\EmployeeDetail;
+use App\Livewire\Pages\Sales\PaymentDetail;
 use Livewire\Livewire;
 
 class StandaloneReversalReviewTest extends Phase7TestCase
 {
+    public function test_standalone_reversal_dispatch_is_not_a_public_livewire_action(): void
+    {
+        foreach ([
+            PaymentDetail::class,
+            \App\Livewire\Pages\Purchasing\PaymentDetail::class,
+            TransferDetail::class,
+            ExpenseDetail::class,
+            EmployeeDetail::class,
+        ] as $page) {
+            $handler = new \ReflectionMethod($page, 'applyReviewedReversal');
+            $this->assertTrue($handler->isProtected(), $page);
+            $this->assertFalse($handler->isAbstract(), $page);
+        }
+    }
+
     public function test_expense_review_is_read_only_then_confirms_canonical_inverse(): void
     {
         $expense = app(PostExpenseAction::class)->execute($this->company, $this->owner, [
@@ -37,12 +54,21 @@ class StandaloneReversalReviewTest extends Phase7TestCase
             'amount' => '20', 'exchange_rate' => '3.5', 'payment_method' => 'cash',
             'money_account_id' => $this->usdCashAccount->id, 'idempotency_key' => 'review-advance',
         ]);
+        $olderTab = Livewire::test(EmployeeDetail::class, ['publicId' => $this->employee->public_id])
+            ->call('openReversalReview', 'advance', $advance->id)
+            ->assertSet('reversalReview.blocked', false)
+            ->set('reversalReason', 'Correct advance')
+            ->set('reversalDate', '2026-10-03');
         $entry = app(PostSalaryEntryAction::class)->execute($this->company, $this->owner, [
             'employee_id' => $this->employee->id, 'recognition_date' => '2026-09-30',
             'period_start' => '2026-09-01', 'period_end' => '2026-09-30', 'currency_code' => 'USD',
             'exchange_rate' => '3.5', 'base_salary' => '100',
             'advances' => [['advance_id' => $advance->id, 'allocated_amount' => '20']], 'idempotency_key' => 'review-salary',
         ]);
+        $olderTab->call('confirmReversalReview')->assertHasErrors('review')
+            ->assertSet('reversalReview.blocked', true);
+        $this->assertSame('posted', $advance->fresh()->status);
+
         $page = Livewire::test(EmployeeDetail::class, ['publicId' => $this->employee->public_id])
             ->call('openReversalReview', 'advance', $advance->id)->assertSet('reversalReview.blocked', true)
             ->call('confirmReversalReview')->assertHasErrors('review');
