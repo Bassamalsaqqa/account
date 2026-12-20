@@ -7,6 +7,7 @@ namespace App\Services\Money;
 use App\Services\Sales\SalesDocumentRules;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
+use InvalidArgumentException;
 
 enum PaymentAllocationPreview: string
 {
@@ -45,6 +46,33 @@ enum PaymentAllocationPreview: string
             'allocated' => self::exact($total, $scale),
             'unallocated' => self::exact($remaining, $scale),
         ];
+    }
+
+    /**
+     * Posting rounds the cumulative amount in typed target order, then takes
+     * the difference for each leg. The final advance follows all bills.
+     *
+     * @param  list<array<string, mixed>>  $allocations
+     */
+    public function canSettle(array $allocations, BigDecimal $remaining, BigDecimal $rate): bool
+    {
+        $field = $this === self::Receipt ? 'sales_invoice_id' : 'purchase_id';
+        $used = $settled = BigDecimal::zero();
+        try {
+            $ordered = PaymentAllocationIntent::normalize($allocations, $field);
+            foreach ($ordered as $row) {
+                $used = $used->plus($row['payment_currency_amount'] ?? $row['allocated_amount']);
+                $target = MoneyValues::base($used, $rate);
+                if ($target->isEqualTo($settled)) {
+                    return false;
+                }
+                $settled = $target;
+            }
+
+            return $remaining->isZero() || MoneyValues::base($used->plus($remaining), $rate)->isGreaterThan($settled);
+        } catch (InvalidArgumentException) {
+            return false;
+        }
     }
 
     private static function nonnegative(string $input): BigDecimal

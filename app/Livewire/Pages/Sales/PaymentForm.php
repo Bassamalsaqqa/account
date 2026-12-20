@@ -439,44 +439,7 @@ class PaymentForm extends Component
         ]);
 
         $pmtAmount = BigDecimal::of($this->amount);
-        $allocList = [];
-        $allocatedSum = BigDecimal::zero();
-
-        foreach ($this->allocations as $alloc) {
-            [$amt, $paymentAmount] = $this->allocationAmounts($alloc);
-            if ($amt->isPositive()) {
-                $maxDue = BigDecimal::of($alloc['outstanding']);
-                if ($amt->isGreaterThan($maxDue)) {
-                    $this->addError('allocations', __('money.allocation_above_due'));
-
-                    return null;
-                }
-
-                $allocatedSum = $allocatedSum->plus($paymentAmount);
-                if (! empty($alloc['is_opening'])) {
-                    $allocList[] = [
-                        'kind' => 'opening_trade_item',
-                        'opening_trade_item_id' => (int) $alloc['opening_trade_item_id'],
-                        'allocated_amount' => (string) $amt,
-                        ...($alloc['document_currency_code'] !== $this->currency_code ? ['payment_currency_amount' => (string) $paymentAmount] : []),
-                    ];
-                } else {
-                    $allocList[] = [
-                        'kind' => 'sales_invoice',
-                        'sales_invoice_id' => (int) $alloc['sales_invoice_id'],
-                        'allocated_amount' => (string) $amt,
-                        ...($alloc['document_currency_code'] !== $this->currency_code ? ['payment_currency_amount' => (string) $paymentAmount] : []),
-                    ];
-                }
-            }
-        }
-
-        if (collect($allocList)->contains(fn ($row) => isset($row['payment_currency_amount']))) {
-            foreach ($allocList as &$row) {
-                $row['payment_currency_amount'] ??= $row['allocated_amount'];
-            }
-            unset($row);
-        }
+        [$allocList, $allocatedSum] = $this->paymentSplit($this->allocations, 'sales_invoice_id');
 
         if ($allocatedSum->isGreaterThan($pmtAmount)) {
             $this->addError('amount', __('money.allocation_above_payment'));

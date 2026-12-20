@@ -370,44 +370,56 @@ trait UpdatesPaymentAccount
                 $remaining = $remaining->minus($applied);
             }
         }
-        $this->checkAutomaticSettlement($next, $remaining, $rate);
+        [$allocations] = $this->paymentSplit($next, $field);
+        if (! self::ALLOCATION_PREVIEW->canSettle($allocations, $remaining, $rate)) {
+            throw ValidationException::withMessages(['exchange_rate' => __('payment_entry.rate_too_small')]);
+        }
         $this->allocations = $next;
         $this->calculatePaymentPreview();
     }
 
     /**
-     * Posting rounds the cumulative payment, then takes the difference for each leg.
-     * A positive total can still leave a bill or the final advance with zero base value.
+     * Construct the same typed request for automatic allocation and saving.
      *
-     * @param  list<array<string, mixed>>  $rows
+     * @param  array<int, array<string, mixed>>  $rows
+     * @return array{list<array<string, mixed>>, BigDecimal}
      */
-    private function checkAutomaticSettlement(array $rows, BigDecimal $remaining, BigDecimal $rate): void
+    private function paymentSplit(array $rows, string $field): array
     {
-        $payments = [];
+        $allocations = [];
+        $total = BigDecimal::zero();
+        $mixed = false;
         foreach ($rows as $row) {
-            [, $paid] = $this->allocationAmounts($row);
-            if ($paid->isPositive()) {
-                $payments[] = $paid;
+            [$amount, $paid] = $this->allocationAmounts($row);
+            if (! $amount->isPositive()) {
+                continue;
             }
+            if ($amount->isGreaterThan($row['outstanding'])) {
+                $key = $field === 'purchase_id' ? 'purchasing.application_exceeds_available' : 'money.allocation_above_due';
+                throw ValidationException::withMessages(['allocations' => __($key)]);
+            }
+            $opening = ! empty($row['is_opening']);
+            $target = $opening ? 'opening_trade_item_id' : $field;
+            $entry = [
+                'kind' => $opening ? 'opening_trade_item' : ($field === 'purchase_id' ? 'purchase' : 'sales_invoice'),
+                $target => (int) $row[$target],
+                'allocated_amount' => (string) $amount,
+            ];
+            if ($row['document_currency_code'] !== $this->currency_code) {
+                $mixed = true;
+                $entry['payment_currency_amount'] = (string) $paid;
+            }
+            $allocations[] = $entry;
+            $total = $total->plus($paid);
         }
-        if ($remaining->isPositive()) {
-            $payments[] = $remaining;
+        if ($mixed) {
+            foreach ($allocations as &$allocation) {
+                $allocation['payment_currency_amount'] ??= $allocation['allocated_amount'];
+            }
+            unset($allocation);
         }
 
-        $used = $settled = BigDecimal::zero();
-        $error = ['exchange_rate' => __('payment_entry.rate_too_small')];
-        foreach ($payments as $paid) {
-            $used = $used->plus($paid);
-            try {
-                $target = MoneyValues::base($used, $rate);
-            } catch (InvalidArgumentException) {
-                throw ValidationException::withMessages($error);
-            }
-            if ($target->isEqualTo($settled)) {
-                throw ValidationException::withMessages($error);
-            }
-            $settled = $target;
-        }
+        return [$allocations, $total];
     }
 
     /** Recheck every visible due together. Keep both editable amounts even when a row has closed. */
