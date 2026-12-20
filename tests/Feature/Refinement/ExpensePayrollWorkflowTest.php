@@ -22,7 +22,9 @@ use App\Models\MoneyAccount;
 use App\Models\PostingBatch;
 use App\Models\SalaryEntry;
 use App\Models\SalaryPayment;
+use Dom\HTMLDocument;
 use Illuminate\Support\Str;
+use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Feature\Phase7\Phase7TestCase;
@@ -123,6 +125,202 @@ final class ExpensePayrollWorkflowTest extends Phase7TestCase
         };
         $this->assertSame($other->id, $posted->money_account_id);
         $this->assertSame($before + 1, PostingBatch::count());
+    }
+
+    public static function outgoingCheckLimits(): iterable
+    {
+        foreach (self::outgoingForms() as [$component]) {
+            yield [$component, 'ar', str_repeat('ب', 200)];
+            yield [$component, 'en', ''];
+        }
+    }
+
+    #[DataProvider('outgoingCheckLimits')]
+    public function test_outgoing_check_limits_name_each_field_and_allow_correction(string $component, string $locale, string $correctedBank): void
+    {
+        app()->setLocale($locale);
+        $form = $this->outgoingCheck($component);
+        $before = PostingBatch::count();
+        $key = $form->get('requestKey');
+        $number = str_repeat('7', 64);
+        $tooLong = str_repeat('ب', 201);
+
+        $form->set('bankName', $tooLong)->call('save')->assertNoRedirect()
+            ->assertOnlyHasErrors(['bankName' => 'max'])
+            ->assertSee(__('validation.max.string', ['attribute' => __('money.bank_name'), 'max' => 200], $locale))
+            ->assertSet('bankName', $tooLong)->assertSet('requestKey', $key)
+            ->set('checkNumber', $number.'8')->call('save')
+            ->assertOnlyHasErrors(['bankName' => 'max', 'checkNumber' => 'max'])
+            ->assertSee(__('validation.max.string', ['attribute' => __('money.check_number'), 'max' => 64], $locale));
+        $this->assertSame(0, Check::count());
+        $this->assertSame($before, PostingBatch::count());
+
+        $dom = HTMLDocument::createFromString($form->html(), LIBXML_NOERROR, 'UTF-8');
+        $this->assertNotNull($dom->querySelector('input[id$="-bank-name"][maxlength="200"][aria-invalid="true"]:not([required])'));
+        $this->assertNotNull($dom->querySelector('input[id$="-check-number"][maxlength="64"][aria-invalid="true"][required]'));
+
+        $form->set('bankName', $correctedBank)->set('checkNumber', $number)->call('save')->assertHasNoErrors();
+        $check = Check::sole();
+        $this->assertSame($correctedBank === '' ? 'Bank' : $correctedBank, $check->bank_name);
+        $this->assertSame($number, $check->check_number);
+        $this->assertSame($before + 1, PostingBatch::count());
+    }
+
+    #[DataProvider('outgoingForms')]
+    public function test_outgoing_check_errors_clear_and_hidden_details_do_not_block_cash(string $component): void
+    {
+        $form = $this->outgoingCheck($component);
+        $before = PostingBatch::count();
+        $form->set('bankName', str_repeat('B', 201))->set('checkNumber', str_repeat('7', 65))
+            ->call('save')->assertOnlyHasErrors(['bankName' => 'max', 'checkNumber' => 'max'])
+            ->set('paymentMethod', 'cash')->assertHasNoErrors(['bankName', 'checkNumber'])
+            ->call('save')->assertHasNoErrors();
+        $this->assertSame(0, Check::count());
+        $this->assertSame($before + 1, PostingBatch::count());
+    }
+
+    public static function checkReviewLocales(): array
+    {
+        return [['ar'], ['en']];
+    }
+
+    #[DataProvider('checkReviewLocales')]
+    public function test_check_review_reports_allocation_and_instrument_errors_before_a_fresh_confirmation(string $locale): void
+    {
+        app()->setLocale($locale);
+        session()->put('locale', $locale);
+        $form = $this->outgoingCheck(SalaryPaymentForm::class);
+        $entry = SalaryEntry::sole();
+        $allocation = 'entryAllocations.'.$entry->id;
+        $other = app(CreateMoneyAccountAction::class)->execute($this->company, $this->owner, [
+            'account_type' => 'bank', 'currency_code' => 'USD', 'name_ar' => 'حساب ثانٍ',
+        ]);
+        $key = $form->get('requestKey');
+        $before = PostingBatch::count();
+        $form->update([['method' => 'save', 'params' => []]], [
+            $allocation => '-5', 'checkNumber' => '', 'bankName' => str_repeat('ب', 201),
+            'checkBankConfirmed' => true, 'drawnMoneyAccountId' => $other->id,
+        ])->assertNoRedirect()->assertSetStrict('checkBankConfirmed', false)
+            ->assertOnlyHasErrors([
+                $allocation => 'gte', 'checkNumber' => 'required', 'bankName' => 'max',
+                'drawnMoneyAccountId', 'checkBankConfirmed',
+            ])
+            ->assertSee(__('validation.gte.numeric', ['attribute' => __('payroll.allocate_payment', [], $locale), 'value' => 0], $locale))
+            ->assertSee(__('expenses.review_check_bank', [], $locale))
+            ->assertSee(__('expenses.confirm_check_bank', [], $locale));
+
+        $dom = HTMLDocument::createFromString($form->html(false), LIBXML_NOERROR, 'UTF-8');
+        $id = 'salary-payment-check-bank-confirmed';
+        $this->assertSame(1, $dom->querySelectorAll('#'.$id)->length);
+        $this->assertNotNull($dom->querySelector('input#'.$id.'[type="checkbox"][required]'));
+        $label = $dom->querySelector('label.min-h-11[for="'.$id.'"]');
+        $this->assertNotNull($label);
+        $this->assertSame(__('expenses.confirm_check_bank', [], $locale), trim($label->textContent));
+        $this->assertNotNull($dom->querySelector('#salary-payment-drawn-bank[aria-describedby="'.$id.'-error"]'));
+        foreach (['salary-payment-entry-'.$entry->id, 'salary-payment-check-number', 'salary-payment-bank-name', $id] as $control) {
+            $this->assertNotNull($dom->querySelector('#'.$control.'[aria-invalid="true"][aria-describedby="'.$control.'-error"]'));
+            $this->assertSame(1, $dom->querySelectorAll('#'.$control.'-error[role="alert"]')->length);
+        }
+
+        $form->set($allocation, '24.50')->set('checkNumber', 'CHECK-42')->set('bankName', '')
+            ->call('save')->assertNoRedirect()->assertOnlyHasErrors(['drawnMoneyAccountId', 'checkBankConfirmed'])
+            ->assertSet('requestKey', $key)->assertSetStrict('drawnMoneyAccountId', $other->id);
+        $this->assertSame(0, Check::count());
+        $this->assertSame($before, PostingBatch::count());
+
+        $form->set('checkBankConfirmed', true)->call('save')->assertHasNoErrors();
+        $this->assertSame($other->id, Check::sole()->drawn_money_account_id);
+        $this->assertSame($before + 1, PostingBatch::count());
+    }
+
+    #[DataProvider('outgoingForms')]
+    public function test_check_review_keeps_suggested_accounts_blocked_alongside_field_errors(string $component): void
+    {
+        $form = $this->outgoingCheck($component)->set('paymentMethod', 'cash');
+        $before = PostingBatch::count();
+        $form->update([['method' => 'save', 'params' => []]], [
+            'paymentMethod' => 'check', 'checkNumber' => '', 'bankName' => 'Retained', 'checkBankConfirmed' => true,
+        ])->assertNoRedirect()->assertSetStrict('drawnMoneyAccountId', $this->usdBankAccount->id)
+            ->assertSetStrict('checkBankConfirmed', false)
+            ->assertHasErrors(['checkNumber' => 'required', 'drawnMoneyAccountId', 'checkBankConfirmed'])
+            ->assertSee(__('expenses.review_payment'))->assertSee(__('expenses.review_check_bank'))
+            ->set('paymentMethod', 'cash')->assertHasNoErrors(['drawnMoneyAccountId', 'checkBankConfirmed', 'checkNumber'])
+            ->assertDontSeeHtml('wire:model="checkBankConfirmed"');
+        $this->assertSame(0, Check::count());
+        $this->assertSame($before, PostingBatch::count());
+    }
+
+    #[DataProvider('outgoingForms')]
+    public function test_retained_check_details_need_review_for_the_displayed_bank_before_issue(string $component): void
+    {
+        $other = app(CreateMoneyAccountAction::class)->execute($this->company, $this->owner, [
+            'account_type' => 'bank', 'currency_code' => 'USD', 'name_ar' => 'حساب ثانٍ',
+        ]);
+        $params = $component === ExpenseForm::class ? [] : ['employee' => $this->employee->public_id];
+        $form = Livewire::test($component, $params)->set('currencyCode', 'USD')->set('exchangeRate', '3.5');
+        if ($component === SalaryPaymentForm::class) {
+            $form->set('paymentDate', '2026-10-02')->set('entryAllocations.'.$this->salary()->id, '24.50');
+        } elseif ($component === EmployeeAdvanceForm::class) {
+            $form->set('advanceDate', '2026-10-02')->set('amount', '24.50');
+        } else {
+            $form->set('expenseDate', '2026-10-02')->set('amount', '24.50')->set('payeeName', 'Provider')
+                ->set('categoryId', $this->operatingCategory->id)->set('description', 'Shop electricity');
+        }
+        $before = PostingBatch::count();
+        $key = $form->get('requestKey');
+        $save = [['method' => 'save', 'params' => []]];
+        $form->set('paymentMethod', 'check')->set('drawnMoneyAccountId', $this->usdBankAccount->id)
+            ->set('checkNumber', 'REVIEW-39')->set('dueDate', '2026-10-05')->set('bankName', 'Original bank')
+            ->set('paymentMethod', 'bank')->set('moneyAccountId', $other->id)
+            ->update($save, ['paymentMethod' => 'check'])->assertNoRedirect()
+            ->assertHasErrors('drawnMoneyAccountId')->assertSetStrict('drawnMoneyAccountId', $other->id)
+            ->assertSeeHtml('wire:model="checkBankConfirmed"')->assertSee(__('expenses.confirm_check_bank'))
+            ->assertSet('checkNumber', 'REVIEW-39')->assertSet('bankName', 'Original bank')
+            ->assertSet('dueDate', '2026-10-05')->assertSet('requestKey', $key)
+            ->call('$refresh')->call('save')->assertHasErrors('drawnMoneyAccountId');
+
+        // A confirmation for one bank cannot travel with a new selection, in either update order.
+        foreach ([
+            ['checkBankConfirmed' => true, 'drawnMoneyAccountId' => $this->usdBankAccount->id],
+            ['drawnMoneyAccountId' => $other->id, 'checkBankConfirmed' => true],
+        ] as $changes) {
+            $form->update($save, $changes)->assertNoRedirect()->assertHasErrors('drawnMoneyAccountId')
+                ->assertSetStrict('checkBankConfirmed', false);
+        }
+
+        $form->set('checkBankConfirmed', true)->set('paymentMethod', 'cash')
+            ->assertDontSeeHtml('wire:model="checkBankConfirmed"')->assertSet('moneyAccountId', $this->usdCashAccount->id)
+            ->set('paymentMethod', 'bank')->set('moneyAccountId', $this->usdBankAccount->id)
+            ->set('paymentMethod', 'check')->assertSee(__('expenses.confirm_check_bank'))
+            ->call('save')->assertHasErrors('drawnMoneyAccountId')
+            ->set('checkBankConfirmed', true)->set('drawnMoneyAccountId', $other->id)
+            ->assertSetStrict('checkBankConfirmed', false)->call('save')->assertHasErrors('drawnMoneyAccountId');
+        $this->assertSame(0, Check::count());
+        $this->assertSame($before, PostingBatch::count());
+
+        $form->update($save, ['bankName' => 'Reviewed bank', 'checkBankConfirmed' => true])->assertHasNoErrors();
+        $check = Check::sole();
+        $this->assertSame($other->id, $check->drawn_money_account_id);
+        $this->assertSame('REVIEW-39', $check->check_number);
+        $this->assertSame('2026-10-05', $check->due_date->toDateString());
+        $this->assertSame($before + 1, PostingBatch::count());
+    }
+
+    #[DataProvider('outgoingForms')]
+    public function test_check_review_distinguishes_deferred_edits_from_an_untouched_due_date(string $component): void
+    {
+        $params = $component === ExpenseForm::class ? [] : ['employee' => $this->employee->public_id];
+        $other = app(CreateMoneyAccountAction::class)->execute($this->company, $this->owner, [
+            'account_type' => 'bank', 'currency_code' => 'USD', 'name_ar' => 'حساب ثانٍ',
+        ]);
+        foreach (['dueDate' => '2035-05-05', 'checkNumber' => 'Deferred', 'bankName' => 'Original bank'] as $field => $value) {
+            Livewire::test($component, $params)->set('currencyCode', 'USD')
+                ->set('paymentMethod', 'bank')->set('moneyAccountId', $this->usdBankAccount->id)
+                ->assertSeeHtml('wire:model="moneyAccountId"')->set('paymentMethod', 'check')
+                ->assertSeeHtml('wire:model.live="drawnMoneyAccountId"')->assertDontSeeHtml('wire:model="checkBankConfirmed"')
+                ->update([], ['drawnMoneyAccountId' => $other->id, $field => $value])
+                ->assertSeeHtml('wire:model="checkBankConfirmed"')->assertSet($field, $value);
+        }
     }
 
     public function test_salary_preview_separates_payment_and_remainder_without_moving_money(): void
@@ -563,6 +761,23 @@ final class ExpensePayrollWorkflowTest extends Phase7TestCase
         $page->call('save')->assertHasNoErrors()->assertRedirect(route('dashboard'));
         $this->assertSame($before + 1, PostingBatch::count());
         $this->get(route('dashboard'))->assertOk();
+    }
+
+    private function outgoingCheck(string $component): Testable
+    {
+        $params = $component === ExpenseForm::class ? [] : ['employee' => $this->employee->public_id];
+        $form = Livewire::test($component, $params)->set('currencyCode', 'USD')->set('exchangeRate', '3.5');
+        if ($component === SalaryPaymentForm::class) {
+            $form->set('paymentDate', '2026-10-02')->set('entryAllocations.'.$this->salary()->id, '24.50');
+        } elseif ($component === EmployeeAdvanceForm::class) {
+            $form->set('advanceDate', '2026-10-02')->set('amount', '24.50');
+        } else {
+            $form->set('expenseDate', '2026-10-02')->set('amount', '24.50')->set('payeeName', 'Provider')
+                ->set('categoryId', $this->operatingCategory->id)->set('description', 'Shop electricity');
+        }
+
+        return $form->set('paymentMethod', 'check')->set('drawnMoneyAccountId', $this->usdBankAccount->id)
+            ->set('checkNumber', 'CHECK-41')->set('dueDate', '2026-10-05');
     }
 
     private function salary(): SalaryEntry

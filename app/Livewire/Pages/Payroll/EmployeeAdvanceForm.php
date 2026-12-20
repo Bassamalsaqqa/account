@@ -183,15 +183,8 @@ class EmployeeAdvanceForm extends Component
             'exchangeRate' => ['required', new PayrollExchangeRate],
             'paymentMethod' => 'required|in:cash,bank,check',
             'notes' => 'nullable|string|max:2000',
+            ...$this->outgoingPaymentRules(),
         ];
-
-        if ($this->paymentMethod === 'check') {
-            $rules['checkNumber'] = 'required|string|max:64';
-            $rules['dueDate'] = 'required|date_format:Y-m-d';
-            $rules['drawnMoneyAccountId'] = ['required', 'integer', Rule::exists('money_accounts', 'id')->where('company_id', $this->pageCompanyId)];
-        } else {
-            $rules['moneyAccountId'] = ['required', 'integer', Rule::exists('money_accounts', 'id')->where('company_id', $this->pageCompanyId)];
-        }
 
         $this->validate($rules, attributes: [
             ...$this->paymentAttributes(),

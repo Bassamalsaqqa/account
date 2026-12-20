@@ -169,15 +169,8 @@ class ExpenseForm extends Component
             'payeeName' => 'nullable|string|max:255',
             'notes' => 'nullable|string|max:2000',
             'attachment' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:10240',
+            ...$this->outgoingPaymentRules(),
         ];
-
-        if ($this->paymentMethod === 'check') {
-            $rules['checkNumber'] = 'required|string|max:64';
-            $rules['dueDate'] = 'required|date_format:Y-m-d';
-            $rules['drawnMoneyAccountId'] = ['required', 'integer', Rule::exists('money_accounts', 'id')->where('company_id', $this->pageCompanyId)];
-        } else {
-            $rules['moneyAccountId'] = ['required', 'integer', Rule::exists('money_accounts', 'id')->where('company_id', $this->pageCompanyId)];
-        }
 
         $this->validate($rules, [
             'categoryId.exists' => __('expenses.category_unavailable'),

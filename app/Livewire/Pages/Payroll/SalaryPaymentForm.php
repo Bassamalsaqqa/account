@@ -177,15 +177,8 @@ class SalaryPaymentForm extends Component
             'notes' => 'nullable|string|max:2000',
             'entryAllocations' => 'array',
             'entryAllocations.*' => 'nullable|numeric|gte:0',
+            ...$this->outgoingPaymentRules(),
         ];
-
-        if ($this->paymentMethod === 'check') {
-            $rules['checkNumber'] = 'required|string|max:64';
-            $rules['dueDate'] = 'required|date_format:Y-m-d';
-            $rules['drawnMoneyAccountId'] = ['required', 'integer', Rule::exists('money_accounts', 'id')->where('company_id', $this->pageCompanyId)];
-        } else {
-            $rules['moneyAccountId'] = ['required', 'integer', Rule::exists('money_accounts', 'id')->where('company_id', $this->pageCompanyId)];
-        }
 
         $this->validate($rules, attributes: [
             ...$this->paymentAttributes(),

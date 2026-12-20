@@ -12,20 +12,23 @@
           x-on:livewire-upload-error="uploading = false; uploadFailed = true; $refs.attachmentDetails.open = true"
           x-on:livewire-upload-cancel="uploading = false; uploadFailed = true; $refs.attachmentDetails.open = true">
         <x-form-attention />
-        <div class="grid gap-3 {{ $currencyCode === $baseCurrency ? 'sm:grid-cols-2' : 'sm:grid-cols-3' }}">
-            <div>
-                <label for="expense-amount" class="mb-1 block text-sm font-semibold">
-                    {{ __('expenses.amount_paid') }} <span x-show="calculation === 'ready'">(<bdi dir="ltr">{{ $currencyCode }}</bdi>)</span> *
-                </label>
-                <x-text-input id="expense-amount" type="text" inputmode="decimal" dir="ltr" wire:model="amount" placeholder="0.00" required
-                    :aria-invalid="$errors->has('amount') ? 'true' : 'false'"
-                    :aria-describedby="$errors->has('amount') ? 'expense-amount-error' : null"
-                    class="w-full text-base font-mono font-bold tabular-nums" />
-                @error('amount') <span id="expense-amount-error" role="alert" class="text-sm text-danger">{{ $message }}</span> @enderror
+        {{-- Keep cancellable payment changes separate from receipt uploads and discards. --}}
+        <fieldset wire:ignore.self x-bind:disabled="uploading || discardingUpload" class="min-w-0 space-y-4">
+            <div class="grid gap-3 {{ $currencyCode === $baseCurrency ? 'sm:grid-cols-2' : 'sm:grid-cols-3' }}">
+                <div>
+                    <label for="expense-amount" class="mb-1 block text-sm font-semibold">
+                        {{ __('expenses.amount_paid') }} <span x-show="calculation === 'ready'">(<bdi dir="ltr">{{ $currencyCode }}</bdi>)</span> *
+                    </label>
+                    <x-text-input id="expense-amount" type="text" inputmode="decimal" dir="ltr" wire:model="amount" placeholder="0.00" required
+                        :aria-invalid="$errors->has('amount') ? 'true' : 'false'"
+                        :aria-describedby="$errors->has('amount') ? 'expense-amount-error' : null"
+                        class="w-full text-base font-mono font-bold tabular-nums" />
+                    @error('amount') <span id="expense-amount-error" role="alert" class="text-sm text-danger">{{ $message }}</span> @enderror
+                </div>
+                @include('livewire.pages.expenses.partials.currency', ['prefix' => 'expense'])
             </div>
-            @include('livewire.pages.expenses.partials.currency', ['prefix' => 'expense'])
-        </div>
-        @include('livewire.pages.expenses.partials.outgoing-payment', ['prefix' => 'expense'])
+            @include('livewire.pages.expenses.partials.outgoing-payment', ['prefix' => 'expense'])
+        </fieldset>
 
         <div class="grid gap-3 sm:grid-cols-2">
             <div>
@@ -57,14 +60,17 @@
             <div class="flex flex-wrap gap-x-5">
                 @foreach ($canLandedCost ? ['operating', 'landed_cost'] : ['operating'] as $type)
                     <label for="expense-{{ $type }}" class="inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm lg:min-h-9.5">
-                        <input id="expense-{{ $type }}" type="radio" name="expense-classification" wire:model.live="classification"
+                        <input id="expense-{{ $type }}" type="radio" name="expense-classification" wire:model="classification"
                                value="{{ $type }}" class="accent-primary">
                         {{ __('expenses.'.$type) }}
                     </label>
                 @endforeach
             </div>
             @if ($canLandedCost)
-                <p class="text-sm text-text-secondary">{{ $classification === 'landed_cost' ? __('expenses.landed_cost_hint') : __('expenses.operating_hint') }}</p>
+                <p class="text-sm text-text-secondary">
+                    <span x-cloak x-show="$wire.classification === 'operating'">{{ __('expenses.operating_hint') }}</span>
+                    <span x-cloak x-show="$wire.classification === 'landed_cost'">{{ __('expenses.landed_cost_hint') }}</span>
+                </p>
             @endif
             @error('classification') <p role="alert" class="text-sm text-danger">{{ $message }}</p> @enderror
         </fieldset>

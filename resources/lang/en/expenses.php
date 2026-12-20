@@ -82,6 +82,8 @@ return [
     'review_currency' => 'Currency changed. Check the amounts. No conversion was applied.',
     'renew_rate' => 'Enter a new exchange rate.',
     'review_payment' => 'Check the amount, currency and payment account.',
+    'review_check_bank' => 'Review the check details and confirm the selected bank.',
+    'confirm_check_bank' => 'I checked the number, due date and bank name against the selected account.',
     'review_previous' => 'This request was already used. Check recent expenses before trying again.',
     'vendor_unavailable' => 'Choose an active vendor or clear the selection.',
     'category_created' => 'Expense category added.',
