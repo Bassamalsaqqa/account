@@ -13,11 +13,11 @@ class SettingsNavigation
 {
     public const GROUPS = [
         'business' => 'settings.group_business',
-        'sales_purchasing' => 'settings.group_sales_purchasing',
+        'team_access' => 'settings.group_team_access',
         'documents_printing' => 'settings.group_documents_printing',
         'inventory_setup' => 'settings.group_inventory_setup',
+        'sales_purchasing' => 'settings.group_sales_purchasing',
         'money' => 'settings.group_money',
-        'team_access' => 'settings.group_team_access',
         'integrations_data' => 'settings.group_integrations_data',
         'personal' => 'settings.group_personal',
     ];
@@ -47,14 +47,14 @@ class SettingsNavigation
 
         if ($hasCompany) {
             $canCompanyView = $user->can('view', $company);
-            $isCompanyOwner = CompanyUser::query()
+            $isCompanyOwner = $canCompanyView && CompanyUser::query()
                 ->where('company_id', $company->id)
                 ->where('user_id', $user->id)
                 ->where('status', 'active')
                 ->where('is_owner', true)
                 ->exists();
 
-            // 1. Business settings
+            // Only sections served by SettingsIndex also require CompanyPolicy::view.
             if ($canCompanyView) {
                 $sections['identity'] = [
                     'key' => 'identity',
@@ -82,6 +82,7 @@ class SettingsNavigation
                 ];
             }
 
+            // Sales & purchasing
             if ($user->can('settings.taxes.manage')) {
                 $sections['taxes'] = [
                     'key' => 'taxes',
@@ -89,11 +90,10 @@ class SettingsNavigation
                     'icon' => 'percent',
                     'url' => route('settings.taxes'),
                     'is_livewire_section' => false,
-                    'group' => 'business',
+                    'group' => 'sales_purchasing',
                 ];
             }
 
-            // 2. Sales & purchasing
             if ($user->can('settings.purchases.manage')) {
                 $sections['purchases'] = [
                     'key' => 'purchases',
@@ -105,6 +105,7 @@ class SettingsNavigation
                 ];
             }
 
+            // Documents & printing
             if ($user->can('settings.sequences.manage')) {
                 $sections['sequences'] = [
                     'key' => 'sequences',
@@ -112,12 +113,11 @@ class SettingsNavigation
                     'icon' => 'number',
                     'url' => route('settings.sequences'),
                     'is_livewire_section' => false,
-                    'group' => 'sales_purchasing',
+                    'group' => 'documents_printing',
                 ];
             }
 
-            // 3. Documents & printing (requires BOTH settings.documents.manage AND settings.company.view)
-            if ($user->can('settings.documents.manage') && $user->can('settings.company.view')) {
+            if ($canCompanyView && $user->can('settings.documents.manage') && $user->can('settings.company.view')) {
                 $sections['documents'] = [
                     'key' => 'documents',
                     'label' => __('documents.title'),
@@ -128,7 +128,7 @@ class SettingsNavigation
                 ];
             }
 
-            // 4. Inventory & product setup
+            // Inventory & product setup
             if ($user->can('inventory.product.manage')) {
                 foreach ([
                     'warehouses' => ['settings.nav_warehouses', 'store', 'warehouses.index'],
@@ -147,7 +147,7 @@ class SettingsNavigation
                 }
             }
 
-            // 5. Money
+            // Money
             if ($user->can('settings.money_accounts.manage')) {
                 $sections['money_accounts'] = [
                     'key' => 'money_accounts',
@@ -170,8 +170,8 @@ class SettingsNavigation
                 ];
             }
 
-            // 6. Team & access
-            if ($user->hasAnyPermission(['settings.users.view', 'settings.users.manage'])) {
+            // Team & access
+            if ($canCompanyView && $user->hasAnyPermission(['settings.users.view', 'settings.users.manage'])) {
                 $sections['users'] = [
                     'key' => 'users',
                     'label' => __('settings.card_users_title'),
@@ -182,7 +182,7 @@ class SettingsNavigation
                 ];
             }
 
-            if ($user->hasAnyPermission(['settings.roles.view', 'settings.roles.manage'])) {
+            if ($canCompanyView && $user->hasAnyPermission(['settings.roles.view', 'settings.roles.manage'])) {
                 $sections['roles'] = [
                     'key' => 'roles',
                     'label' => __('settings.card_roles_title'),
@@ -204,8 +204,8 @@ class SettingsNavigation
                 ];
             }
 
-            // 7. Integrations & data
-            if ($user->can('ai.settings.manage')) {
+            // Integrations & data
+            if ($canCompanyView && $user->can('ai.settings.manage')) {
                 $sections['ai'] = [
                     'key' => 'ai',
                     'label' => __('assistant_v2.settings_title'),
@@ -216,7 +216,7 @@ class SettingsNavigation
                 ];
             }
 
-            if ($user->hasPermissionTo('audit.events.view')) {
+            if ($canCompanyView && $user->hasPermissionTo('audit.events.view')) {
                 $sections['audit'] = [
                     'key' => 'audit',
                     'label' => __('settings.card_audit_title'),
@@ -239,7 +239,7 @@ class SettingsNavigation
             }
         }
 
-        // 8. Personal Account (always accessible to any authenticated user)
+        // Personal account (always accessible to any authenticated user)
         $sections['profile'] = [
             'key' => 'profile',
             'label' => __('settings.personal_security'),

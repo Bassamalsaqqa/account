@@ -7,7 +7,7 @@
     @endif
 
     <!-- Alerts & Feedback -->
-    @if ($successMessage)
+    @if ($successMessage && ! $errorMessage && $errors->isEmpty())
         <div role="status" class="p-3.5 rounded-card bg-success-bg border border-success/25 text-success text-sm font-bold flex items-center justify-between gap-3 shadow-xs">
             <div class="flex items-center gap-2 min-w-0">
                 <x-icon name="check-circle" class="w-4.5 h-4.5 text-success shrink-0" />
@@ -44,13 +44,10 @@
             @if ($activeSection === 'identity')
                 <!-- 1. Company Identity Form -->
                 <div class="bg-surface border border-border rounded-card p-5 sm:p-6 shadow-panel space-y-5">
-                    <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-border">
-                        <div>
-                            <h2 class="text-base md:text-lg font-bold text-text-primary">{{ __('settings.card_company_title') }}</h2>
-                        </div>
-                        @if ($company)
-                            <span class="text-xs font-semibold text-text-muted">{{ $company->displayName() }}</span>
-                        @endif
+                    <div class="space-y-1 border-b border-border pb-3">
+                        <h2 class="text-base md:text-lg font-bold text-text-primary">{{ __('settings.card_company_title') }}</h2>
+                        <p class="text-sm text-text-secondary">{{ __('settings.card_company_desc') }}</p>
+                        <p class="text-sm text-text-secondary">{{ __('settings.plan_help') }}</p>
                     </div>
 
                     <form wire:submit="saveIdentity" class="space-y-4">
@@ -376,11 +373,14 @@
                 <div class="space-y-6 max-w-5xl">
                     <!-- Members List (Single Responsive Tree) -->
                     <div class="bg-surface border border-border rounded-card p-5 sm:p-6 shadow-panel space-y-4">
-                        <div class="flex items-center justify-between gap-3">
-                            <h2 class="text-base md:text-lg font-bold text-text-primary">{{ __('settings.card_users_title') }}</h2>
-                            <span class="text-xs font-bold text-text-secondary num">
-                                {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayQuantity($memberships->count()) }} {{ __('settings.usage_users') }}
-                            </span>
+                        <div class="space-y-1">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <h2 class="text-base md:text-lg font-bold text-text-primary">{{ __('settings.card_users_title') }}</h2>
+                                <span class="text-xs font-bold text-text-secondary">
+                                    <bdi dir="ltr" class="font-mono tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayQuantity($memberships->count()) }}</bdi> {{ __('settings.usage_users') }}
+                                </span>
+                            </div>
+                            <p class="text-sm text-text-secondary">{{ __('settings.card_users_desc') }}</p>
                         </div>
 
                         <div class="@container/team border border-border rounded-control overflow-hidden">
@@ -534,8 +534,9 @@
                 <!-- 7. Roles & Permissions View -->
                 <div class="space-y-5 max-w-5xl">
                     <div class="bg-surface border border-border rounded-card p-5 sm:p-6 shadow-panel space-y-4">
-                        <div class="flex items-center justify-between gap-3 pb-3 border-b border-border">
+                        <div class="space-y-1 border-b border-border pb-3">
                             <h2 class="text-base md:text-lg font-bold text-text-primary">{{ __('settings.card_roles_title') }}</h2>
+                            <p class="text-sm text-text-secondary">{{ __('settings.card_roles_desc') }}</p>
                         </div>
 
                         <!-- Role Selector Pills -->
@@ -778,6 +779,7 @@
                 </div>
 
             @elseif ($activeSection === 'documents')
+                <p class="text-sm text-text-secondary">{{ __('settings.card_print_desc') }}</p>
                 <livewire:pages.sales.settings.document-settings-form :key="'settings-documents-pane-'.$settingsCompanyId" />
             @endif
 

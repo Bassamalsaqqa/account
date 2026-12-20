@@ -13,6 +13,7 @@ use App\Models\CompanyUser;
 use App\Models\User;
 use App\Services\Tenancy\CompanyRoleService;
 use App\Support\Tenancy\CompanyContext;
+use Dom\HTMLDocument;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Lang;
 use Livewire\Livewire;
@@ -236,6 +237,101 @@ class SettingsNavigationTruthTest extends TestCase
             ->assertSeeHtml(route('settings.index', ['section' => 'documents']))
             ->assertSeeHtml(route('settings.index', ['section' => 'data']))
             ->assertDontSeeHtml(route('catalogs.index'));
+    }
+
+    public function test_bilingual_task_menus_preserve_destinations_and_open_the_members_alias_under_team_access(): void
+    {
+        $section = static fn (string $name): string => route('settings.index', ['section' => $name]);
+        $groups = [
+            'group_business' => [$section('identity'), $section('localization'), $section('currencies')],
+            'group_team_access' => [$section('users'), $section('roles'), $section('security')],
+            'group_documents_printing' => [route('settings.sequences'), $section('documents')],
+            'group_inventory_setup' => [route('warehouses.index'), route('units.index'), route('categories.index'), route('brands.index')],
+            'group_sales_purchasing' => [route('settings.taxes'), route('settings.purchases')],
+            'group_money' => [route('settings.money-accounts'), route('expenses.categories')],
+            'group_integrations_data' => [$section('ai'), $section('audit'), $section('data')],
+            'group_personal' => [route('profile')],
+        ];
+
+        foreach (['ar' => 'rtl', 'en' => 'ltr'] as $locale => $direction) {
+            $page = $this->actingAs($this->owner)->withSession(['locale' => $locale])
+                ->get($section('members'))->assertOk();
+            $html = HTMLDocument::createFromString($page->getContent(), LIBXML_NOERROR, 'UTF-8');
+            $this->assertSame($direction, $html->documentElement->getAttribute('dir'));
+            $this->assertSame(__('settings.card_users_title', [], $locale), $html->querySelector('#settings-content')->getAttribute('aria-label'));
+            $this->assertNotNull($html->querySelector('a[href="#settings-content"]'));
+            $this->assertNotNull($html->querySelector('#settings-content a[href="#settings-navigation"]'));
+            $this->assertStringContainsString(__('settings.sections', [], $locale), $html->querySelector('[data-settings-menu] > summary')->textContent);
+
+            $menus = $html->querySelectorAll('#settings-navigation nav');
+            $this->assertCount(2, $menus);
+            foreach ($menus as $menu) {
+                $this->assertCount(1, $menu->querySelectorAll('a[aria-current="page"]'));
+                $active = $menu->querySelector('details[open] a[aria-current="page"]');
+                $this->assertSame($section('users'), $active->getAttribute('href'));
+                $this->assertSame(__('settings.card_users_title', [], $locale), trim($active->textContent));
+
+                $tasks = $menu->querySelectorAll('details');
+                $this->assertCount(count($groups), $tasks);
+                foreach (array_keys($groups) as $index => $key) {
+                    $task = $tasks->item($index);
+                    $this->assertStringContainsString(__('settings.'.$key, [], $locale), $task->querySelector('summary')->textContent);
+                    $links = [];
+                    foreach ($task->querySelectorAll('a') as $link) {
+                        $links[] = $link->getAttribute('href');
+                    }
+                    $this->assertSame($groups[$key], $links);
+                }
+            }
+        }
+    }
+
+    public function test_standalone_settings_do_not_offer_a_forbidden_company_return_or_section_preview(): void
+    {
+        $member = $this->createMemberWithPermissions(['settings.taxes.manage', 'settings.users.view', 'audit.events.view']);
+        $this->context->setCompany($this->company, $member);
+        $this->actingAs($member)->get(route('settings.index'))->assertForbidden();
+
+        foreach (['profile', 'settings.taxes'] as $route) {
+            $response = $this->get(route($route))->assertOk()
+                ->assertDontSee('href="'.route('settings.index').'"', false)
+                ->assertDontSee('href="'.route('settings.index').'?', false);
+            $html = HTMLDocument::createFromString($response->getContent(), LIBXML_NOERROR, 'UTF-8');
+            $menu = $html->querySelector('[data-settings-menu] nav');
+            $this->assertCount(2, $menu->querySelectorAll('a'));
+            $this->assertSame(route($route), $menu->querySelector('[aria-current="page"]')->getAttribute('href'));
+            $this->assertStringNotContainsString(__('settings.card_users_title'), $menu->textContent);
+            $this->assertStringNotContainsString(__('settings.card_audit_title'), $menu->textContent);
+        }
+    }
+
+    public function test_profile_validation_keeps_the_current_section_and_input_until_a_successful_retry(): void
+    {
+        $profile = Livewire::actingAs($this->owner)->test(SettingsIndex::class)
+            ->assertSee(__('settings.plan_help'))
+            ->assertDontSee(__('settings.plan_name'))
+            ->assertDontSee(__('settings.manage_subscription'))
+            ->call('saveIdentity')
+            ->assertHasNoErrors()
+            ->assertSeeText(__('settings.identity_saved_success'));
+
+        $profile->set('name_en', 'New shop name')
+            ->set('email', 'invalid')
+            ->call('saveIdentity')
+            ->assertHasErrors(['email' => 'email'])
+            ->assertSet('activeSection', 'identity')
+            ->assertSet('name_en', 'New shop name')
+            ->assertSet('email', 'invalid')
+            ->assertSeeHtml('aria-describedby="company-email-error"')
+            ->assertDontSeeText(__('settings.identity_saved_success'));
+        $this->assertSame('Small Trader Demo Co.', $this->company->fresh()->name_en);
+
+        $profile->set('email', 'shop@example.com')
+            ->call('saveIdentity')
+            ->assertHasNoErrors()
+            ->assertDontSeeHtml('id="company-email-error"')
+            ->assertSeeText(__('settings.identity_saved_success'));
+        $this->assertSame('New shop name', $this->company->fresh()->name_en);
     }
 
     public function test_owner_can_navigate_to_document_settings_and_catalogs(): void
