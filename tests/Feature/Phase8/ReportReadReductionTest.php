@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Tests\Feature\Phase8;
 
 use App\Actions\Sales\VoidSalesInvoiceAction;
+use App\Application\Reporting\DTO\ReportResult;
 use App\Application\Reporting\Presentation\ReportFilterOptions;
 use App\Application\Reporting\Presentation\ReportPresentationPolicy;
 use App\Application\Reporting\Presentation\ReportRegistry;
+use App\Application\Reporting\Presentation\ReportSourceNavigation;
 use App\Application\Reporting\Queries\SalesSummaryReportQuery;
 use App\Exceptions\NoActiveCompanyException;
 use App\Support\Tenancy\CompanyContext;
@@ -28,8 +30,11 @@ final class ReportReadReductionTest extends TradeTestCase
         $this->assertNotContains('profit_desc', $projected['options']['sort']);
         $this->assertNotContains('gross_profit_base', array_column($projected['columns'], 'key'));
 
-        $reads = 0;
-        DB::listen(static function (QueryExecuted $event) use (&$reads): void {
+        $memberships = $reads = 0;
+        DB::listen(static function (QueryExecuted $event) use (&$reads, &$memberships): void {
+            if (str_starts_with($event->sql, 'select exists(select * from `company_user`')) {
+                $memberships++;
+            }
             if (str_contains($event->sql, '`role_has_permissions`') && str_contains($event->sql, 'union')) {
                 $reads++;
             }
@@ -37,8 +42,10 @@ final class ReportReadReductionTest extends TradeTestCase
 
         $selected = ['product_id' => $this->product->id];
         $options = $service->forReport($this->company, $projected, $selected);
-        // Entry, registry, post-registry membership and one per master (product, warehouse, category).
-        $this->assertSame(6, $reads);
+        // Entry and the post-registry check still read active membership.
+        // Only registry, product, warehouse and category need permission names.
+        $this->assertSame(6, $memberships);
+        $this->assertSame(4, $reads);
         $this->assertContains((string) $this->product->id, array_column($options['product_id'], 'id'));
         $this->assertSame($options, $service->forReport($this->company, $definition, $selected));
 
@@ -77,6 +84,32 @@ final class ReportReadReductionTest extends TradeTestCase
         $this->expectException(AuthorizationException::class);
         $this->expectExceptionMessage('Active matching company membership is required for reports.');
         app(ReportFilterOptions::class)->forReport($this->company, $definition, []);
+    }
+
+    public function test_source_lookup_rechecks_invoice_access_after_the_membership_check(): void
+    {
+        $invoice = $this->invoice('ILS', '1', '12.34');
+        $role = Role::where('company_id', $this->company->id)->where('name', 'Owner')->sole();
+        $navigation = app(ReportSourceNavigation::class);
+        $report = new ReportResult('sales.summary', [], [], [['document_id' => $invoice->id, 'event_type' => 'invoice']], []);
+        $this->assertNotEmpty($navigation->forRows($this->company, 'sales.summary', $report));
+
+        $memberships = $reads = $invoices = 0;
+        DB::listen(static function (QueryExecuted $event) use ($role, &$memberships, &$reads, &$invoices): void {
+            if (str_starts_with($event->sql, 'select exists(select * from `company_user`') && ++$memberships === 1) {
+                $role->revokePermissionTo('sales.invoice.view');
+            }
+            if (str_contains($event->sql, '`role_has_permissions`') && str_contains($event->sql, 'union')) {
+                $reads++;
+            }
+            if (str_contains($event->sql, 'from `sales_invoices`')) {
+                $invoices++;
+            }
+        });
+        $this->assertSame([], $navigation->forRows($this->company, 'sales.summary', $report));
+        $this->assertSame(0, $invoices);
+        $this->assertSame(2, $memberships);
+        $this->assertSame(1, $reads);
     }
 
     public function test_summary_rechecks_invoice_access_after_registry_approval(): void
