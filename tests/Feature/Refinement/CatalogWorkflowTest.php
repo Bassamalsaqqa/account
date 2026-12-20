@@ -10,6 +10,9 @@ use App\Models\Catalog;
 use App\Models\ProductBarcode;
 use App\Models\PublicShare;
 use App\Services\Catalogs\CatalogService;
+use Illuminate\Support\Facades\DB;
+use InvalidArgumentException;
+use Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException;
 use Livewire\Livewire;
 use Tests\Feature\Phase5E\Phase5ETestCase;
 
@@ -132,6 +135,95 @@ class CatalogWorkflowTest extends Phase5ETestCase
             ->assertDontSee($replacement['url'])->assertDontSee($url);
         $this->assertSame(2, PublicShare::count());
         $this->assertTrue($replacement['share']->fresh()->isValid());
+    }
+
+    public function test_lost_first_issue_response_replays_only_the_original_grant_without_new_audits(): void
+    {
+        $catalog = $this->publish($this->draft());
+        $expires = now($this->company->timezone)->addDays(3)->toDateString();
+        $editor = Livewire::test(CatalogComposer::class, ['publicId' => $catalog->public_id])
+            ->call('openShare')->set('sharePassword', 'same-password')->set('shareExpires', $expires);
+        $beforeIssue = $editor->snapshot;
+        $auditCount = fn (): int => DB::table('audit_events')->where('company_id', $this->company->id)->count();
+
+        $editor->call('createOrRecoverLink')->assertHasNoErrors();
+        $url = $editor->get('url');
+        $this->assertNotEmpty($url);
+        $issued = PublicShare::sole()->getRawOriginal();
+        $afterIssue = $auditCount();
+
+        // Resend the signed request from before success cleared the password and supplied the URL.
+        $editor->snapshot = $beforeIssue;
+        $editor->call('createOrRecoverLink')->assertHasNoErrors()->assertSet('url', $url)->assertSet('sharePassword', null);
+        $this->assertSame($issued, PublicShare::sole()->getRawOriginal());
+        $this->assertSame($afterIssue, $auditCount());
+
+        $replacement = app(CatalogService::class)->newLink($catalog->id, 'another-link', 'same-password', $expires);
+        $afterRotation = $auditCount();
+        $current = $replacement['share']->fresh()->getRawOriginal();
+        $editor->snapshot = $beforeIssue;
+        $editor->call('createOrRecoverLink')->assertHasErrors('share')->assertSet('url', null)
+            ->assertDontSee($url)->assertDontSee($replacement['url'])->assertDontSee('api.whatsapp.com')
+            ->assertSee(__('catalog_workflow.reopen'));
+        $this->assertSame(2, PublicShare::count());
+        $this->assertSame($current, $replacement['share']->fresh()->getRawOriginal());
+        $this->assertSame($afterRotation, $auditCount());
+        $editor->call('openShare')->assertHasNoErrors()->assertSee($replacement['url']);
+    }
+
+    public function test_expired_grant_cannot_open_or_keep_an_editor_for_a_replacement(): void
+    {
+        $catalog = $this->publish($this->draft());
+        $service = app(CatalogService::class);
+        $service->share($catalog->id)['share']->update(['expires_at' => now()->subMinute()]);
+        $expired = Livewire::test(CatalogComposer::class, ['publicId' => $catalog->public_id])
+            ->call('openShare')->assertSee(__('catalogs.link_expired_notice'));
+        $editing = Livewire::test(CatalogComposer::class, ['publicId' => $catalog->public_id])
+            ->call('openLinkAccess')->assertHasNoErrors()->set('linkAccessPassword', 'unsaved-password');
+
+        $replacement = $service->newLink($catalog->id, 'another-expired-link');
+        $replacement['share']->update(['expires_at' => now()->subMinute()]);
+        $before = $replacement['share']->fresh()->getRawOriginal();
+        $expired->call('openLinkAccess')->assertHasErrors('linkAccess')->assertSee(__('catalog_workflow.reopen'));
+        $editing->call('$refresh')->assertSet('editingLinkAccess', false)->assertSet('expectedState', null)
+            ->assertSet('linkAccessPassword', null)->assertSet('linkAccessExpires', null)->assertSet('qr', null)
+            ->assertSee(__('catalog_workflow.reopen'))->call('updateLinkAccess')->assertHasErrors('linkAccess');
+        $this->assertSame($before, $replacement['share']->fresh()->getRawOriginal());
+        $expired->call('openShare')->call('openLinkAccess')->assertHasNoErrors()->assertSet('editingLinkAccess', true);
+    }
+
+    public function test_first_issue_key_is_locked_before_submission(): void
+    {
+        $catalog = $this->publish($this->draft());
+        $editor = Livewire::test(CatalogComposer::class, ['publicId' => $catalog->public_id])->call('openShare');
+        $key = $editor->get('shareRequestKey');
+        $this->assertNotEmpty($key);
+        $editor->call('$refresh')->assertSet('shareRequestKey', $key);
+
+        $this->expectException(CannotUpdateLockedPropertyException::class);
+        $editor->set('shareRequestKey', 'different-key');
+    }
+
+    public function test_share_only_actor_cannot_rotate_a_grant_or_change_the_first_request_on_retry(): void
+    {
+        $catalog = $this->publish($this->draft());
+        $this->activate($this->customActor(['catalogs.view', 'catalogs.share', 'inventory.stock.view']));
+        $service = app(CatalogService::class);
+        $first = $service->share($catalog->id, 'initial-password', requestKey: 'first-issue');
+        $before = $first['share']->fresh()->getRawOriginal();
+
+        foreach (['first-issue' => 'changed-password', 'different-issue' => 'initial-password'] as $key => $password) {
+            try {
+                $service->share($catalog->id, $password, requestKey: $key);
+                $this->fail('A conflicting first issue succeeded.');
+            } catch (InvalidArgumentException $exception) {
+                $this->assertStringContainsString('conflicts', $exception->getMessage());
+            }
+        }
+        Livewire::test(CatalogComposer::class, ['publicId' => $catalog->public_id])
+            ->call('openShare')->assertHasNoErrors()->assertSee($first['url'])
+            ->assertDontSeeHtml('wire:click="openNewLink"')->call('issueNewLink')->assertForbidden();
+        $this->assertSame($before, PublicShare::sole()->getRawOriginal());
     }
 
     public function test_legacy_expiries_in_the_same_repeated_hebron_hour_include_their_different_offsets(): void

@@ -14,7 +14,7 @@
         <div class="space-y-1 rounded-control bg-surface-soft p-3 text-sm">
             <strong>{{ $protected ? __('catalogs.status_password_protected') : __('catalogs.status_no_password') }}</strong>
             @if($legacy && $instant)
-                <p>{{ __('catalog_workflow.exact_expiry') }} <bdi dir="ltr" class="tabular-nums">{{ \Carbon\CarbonImmutable::parse($instant)->format('Y-m-d H:i:s') }} ({{ $zone }})</bdi></p>
+                <p>{{ __('catalog_workflow.exact_expiry') }} <bdi dir="ltr" class="tabular-nums">{{ \Carbon\CarbonImmutable::parse($instant)->format('Y-m-d H:i:s P') }} ({{ $zone }})</bdi></p>
                 @if($editingLinkAccess)
                     <p>{{ __('catalog_workflow.keep_expiry') }}</p>
                 @endif
@@ -68,12 +68,16 @@
             <p class="text-sm text-text-secondary">{{ __('catalog_workflow.send_help') }}</p>
         </div>
         <x-secondary-button wire:click="openLinkAccess" wire:loading.attr="disabled">{{ __('catalogs.edit_link_access') }}</x-secondary-button>
-    @elseif($browserShareUrl)
-        <p role="alert" class="text-sm text-warning">{{ __('catalog_workflow.changed_link') }}</p>
-        <x-primary-button type="button" wire:click="openShare" wire:loading.attr="disabled">{{ __('catalog_workflow.reopen') }}</x-primary-button>
     @elseif($hasExistingShare)
-        <p role="status" class="text-sm text-warning">{{ __('catalogs.link_expired_notice') }}</p>
-        <x-primary-button type="button" wire:click="openLinkAccess" wire:loading.attr="disabled">{{ __('catalogs.renew_link_access') }}</x-primary-button>
+        @if(! $browserShareUrl)
+            <p role="status" class="text-sm text-warning">{{ __('catalogs.link_expired_notice') }}</p>
+        @endif
+        @if($displayedLinkState === null)
+            <p role="alert" class="text-sm text-warning">{{ __('catalog_workflow.changed_link') }}</p>
+            <x-primary-button type="button" wire:click="openShare" wire:loading.attr="disabled">{{ __('catalog_workflow.reopen') }}</x-primary-button>
+        @else
+            <x-primary-button type="button" wire:click="openLinkAccess" wire:loading.attr="disabled">{{ __('catalogs.renew_link_access') }}</x-primary-button>
+        @endif
     @else
         @include('livewire.pages.catalogs.access-fields', ['prefix' => 'share', 'group' => 'catalog-share'])
         <x-primary-button type="button" class="w-full whitespace-normal!" wire:click="createOrRecoverLink" wire:loading.attr="disabled">

@@ -12,7 +12,6 @@ use App\Models\CompanyCurrency;
 use App\Models\Product;
 use App\Models\ProductImage;
 use App\Models\ProductUnit;
-use App\Models\PublicShare;
 use App\Services\Catalogs\ApprovedCatalogMedia;
 use App\Services\Catalogs\CatalogBrowserShare;
 use App\Services\Catalogs\CatalogRenderer;
@@ -120,6 +119,12 @@ class CatalogComposer extends Component
     public ?string $sharePassword = null;
 
     public ?string $shareExpires = null;
+
+    #[Locked]
+    public ?string $shareRequestKey = null;
+
+    #[Locked]
+    public ?string $displayedLinkState = null;
 
     #[Locked]
     public ?string $expectedState = null;
@@ -255,32 +260,14 @@ class CatalogComposer extends Component
         $this->requestKey = null;
         $this->newLinkRequestKey = null;
         $this->priceAcknowledged = false;
-        $this->url = null;
-        $this->qr = null;
         $this->hasExistingShare = false;
-        $this->editingLinkAccess = false;
         $this->showNewLinkModal = false;
         $this->newLinkPassword = null;
         $this->newLinkExpires = null;
-        $this->expectedState = null;
-        $this->hasPassword = false;
-        $this->currentExpires = null;
-        $this->currentExpiresAt = null;
         $this->companyTimezone = $this->resolveCompanyTimezone();
-        $this->legacyExpiry = false;
-        $this->linkAccessExpires = null;
-        $this->linkAccessPassword = null;
 
-        if (auth()->user()->hasPermissionTo('catalogs.share')) {
-            $this->hasExistingShare = PublicShare::where('company_id', $this->companyId)
-                ->where('subject_type', CatalogService::SUBJECT)
-                ->where('subject_id', $catalog->id)
-                ->where('is_active', true)
-                ->whereNull('revoked_at')
-                ->exists();
-            if ($this->hasExistingShare && $this->status === 'active') {
-                $this->recoverExistingLink();
-            }
+        if ($this->status === 'active' && auth()->user()->hasPermissionTo('catalogs.share')) {
+            $this->recoverExistingLink();
         }
     }
 
@@ -300,21 +287,11 @@ class CatalogComposer extends Component
         $this->previewPayload = null;
         $this->requestKey = null;
         $this->newLinkRequestKey = null;
-        $this->url = null;
-        $this->qr = null;
         $this->hasExistingShare = false;
-        $this->editingLinkAccess = false;
         $this->showNewLinkModal = false;
         $this->newLinkPassword = null;
         $this->newLinkExpires = null;
-        $this->expectedState = null;
-        $this->hasPassword = false;
-        $this->currentExpires = null;
-        $this->currentExpiresAt = null;
         $this->companyTimezone = $this->resolveCompanyTimezone();
-        $this->legacyExpiry = false;
-        $this->linkAccessExpires = null;
-        $this->linkAccessPassword = null;
         $this->status = 'draft';
         $this->publishedRevision = 0;
         $this->publishedAt = null;
@@ -683,27 +660,15 @@ class CatalogComposer extends Component
             app(CatalogService::class)->state($this->catalogId, $state);
             $this->status = $state;
 
-            if ($state !== 'active') {
-                $this->url = null;
-                $this->qr = null;
-                $this->showQrModal = false;
-                $this->showShareModal = false;
+            $this->closeShare();
+            if ($state === 'active' && auth()->user()->hasPermissionTo('catalogs.share')) {
+                $this->recoverExistingLink();
             }
 
             if ($state === 'revoked') {
-                $this->url = null;
-                $this->qr = null;
                 $this->hasExistingShare = false;
-                $this->editingLinkAccess = false;
-                $this->expectedState = null;
-                $this->hasPassword = false;
-                $this->currentExpires = null;
-                $this->currentExpiresAt = null;
-                $this->linkAccessExpires = null;
-                $this->linkAccessPassword = null;
                 $this->newLinkRequestKey = null;
                 $this->showNewLinkModal = false;
-                $this->showShareModal = false;
                 $this->newLinkPassword = null;
                 $this->newLinkExpires = null;
             }
@@ -747,45 +712,56 @@ class CatalogComposer extends Component
 
     private function recoverExistingLink(): void
     {
-        $this->url = null;
         $id = $this->catalogId;
         if ($id === null) {
             return;
         }
 
         try {
-            $this->url = DB::transaction(static function () use ($id): ?string {
-                // Hold the company lock through the existing recovery checks. A missing or
-                // expired link must never reach the service's first-time issuance branch.
-                if (app(CatalogBrowserShare::class)->existingUrl($id) === null) {
-                    return null;
-                }
-
-                return app(CatalogService::class)->share($id)['url'];
-            });
+            $current = app(CatalogBrowserShare::class)->current($id);
+            if ($current === null) {
+                return;
+            }
+            $state = $current['settings']['state'];
+            if ($current['url'] !== null) {
+                // Preserve the service's recovery checks. Supplying state rules out issuance
+                // or switching grants even if the catalog changes between these reads.
+                $this->url = app(CatalogService::class)->share($id, expectedState: $state)['url'];
+            }
+            $this->displayedLinkState = $state;
         } catch (\Throwable) {
             $this->addError('share', __('catalogs.access_unavailable'));
         }
     }
 
+    private function clearDisplayedLink(): void
+    {
+        $this->displayedLinkState = null;
+        $this->shareRequestKey = null;
+        $this->url = null;
+        $this->qr = null;
+        $this->showQrModal = false;
+        $this->sharePassword = null;
+        $this->shareExpires = null;
+        $this->closeLinkAccess();
+    }
+
     public function closeShare(): void
     {
         $this->showShareModal = false;
-        $this->editingLinkAccess = false;
-        $this->sharePassword = null;
-        $this->shareExpires = null;
-        $this->linkAccessPassword = null;
-        $this->linkAccessExpires = null;
-        $this->expectedState = null;
-        $this->showQrModal = false;
-        $this->qr = null;
-        $this->resetErrorBag(['share', 'sharePassword', 'shareExpires', 'linkAccess', 'linkAccessPassword', 'linkAccessExpires']);
+        $this->clearDisplayedLink();
+        $this->resetErrorBag(['share', 'sharePassword', 'shareExpires']);
     }
 
     public function createOrRecoverLink(): void
     {
         $this->resetErrorBag('share');
         $this->authorizeFresh('catalogs.share');
+        if ($this->shareRequestKey === null && $this->displayedLinkState === null) {
+            $this->addError('share', __('catalogs.access_unavailable'));
+
+            return;
+        }
         $this->validate([
             'sharePassword' => ['nullable', 'string', 'min:8', 'max:128'],
             'shareExpires' => ['nullable', 'date_format:Y-m-d'],
@@ -807,16 +783,17 @@ class CatalogComposer extends Component
             $result = app(CatalogService::class)->share(
                 $this->catalogId,
                 $this->sharePassword === '' ? null : $this->sharePassword,
-                $this->shareExpires === '' ? null : $this->shareExpires
+                $this->shareExpires === '' ? null : $this->shareExpires,
+                requestKey: $this->shareRequestKey,
+                expectedState: $this->displayedLinkState,
             );
 
+            $this->clearDisplayedLink();
             $this->url = $result['url'];
-            $this->sharePassword = null;
-            $this->hasExistingShare = true;
-            $this->editingLinkAccess = false;
             $this->showShareModal = true;
             session()->flash('success', __('catalog_workflow.link_ready'));
         } catch (InvalidArgumentException $e) {
+            $this->clearDisplayedLink();
             $this->showShareModal = true;
             $this->addError('share', $e->getMessage() === 'Catalog link is retired; explicitly issue a New Link.'
                 ? __('catalogs.link_retired_notice') : __('catalogs.access_unavailable'));
@@ -832,8 +809,14 @@ class CatalogComposer extends Component
         $this->authorizeFresh('catalogs.share');
         abort_if($this->catalogId === null, 403, 'Catalog required.');
 
+        if ($this->displayedLinkState === null) {
+            $this->staleLinkAccess();
+
+            return;
+        }
+
         try {
-            $settings = app(CatalogService::class)->linkSettings($this->catalogId);
+            $settings = app(CatalogService::class)->linkSettings($this->catalogId, $this->displayedLinkState);
 
             $this->expectedState = $settings['state'];
             $this->hasPassword = (bool) $settings['has_password'];
@@ -848,8 +831,8 @@ class CatalogComposer extends Component
             $this->hasExistingShare = true;
             $this->editingLinkAccess = true;
             $this->showShareModal = true;
-        } catch (InvalidArgumentException $e) {
-            $this->addError('linkAccess', __('catalogs.access_unavailable'));
+        } catch (InvalidArgumentException) {
+            $this->staleLinkAccess();
         } catch (\Throwable $e) {
             if ($e instanceof ModelNotFoundException) {
                 throw $e;
@@ -861,8 +844,21 @@ class CatalogComposer extends Component
     public function closeLinkAccess(): void
     {
         $this->editingLinkAccess = false;
+        $this->expectedState = null;
+        $this->currentExpires = null;
+        $this->currentExpiresAt = null;
+        $this->hasPassword = false;
+        $this->legacyExpiry = false;
         $this->linkAccessPassword = null;
+        $this->linkAccessExpires = null;
         $this->resetErrorBag(['linkAccess', 'linkAccessPassword', 'linkAccessExpires']);
+    }
+
+    private function staleLinkAccess(): void
+    {
+        $this->clearDisplayedLink();
+        $this->showShareModal = true;
+        $this->addError('linkAccess', __('catalogs.access_stale'));
     }
 
     public function updateLinkAccess(): void
@@ -872,7 +868,11 @@ class CatalogComposer extends Component
         abort_if($this->catalogId === null, 403, 'Catalog required.');
 
         $expectedState = $this->expectedState;
-        abort_if($expectedState === null || $expectedState === '', 422, 'Expected state required.');
+        if ($expectedState === null || $expectedState !== $this->displayedLinkState) {
+            $this->staleLinkAccess();
+
+            return;
+        }
 
         if ($this->linkAccessExpires === '') {
             $this->linkAccessExpires = null;
@@ -902,22 +902,8 @@ class CatalogComposer extends Component
                 $this->linkAccessPassword
             );
 
-            $refreshed = app(CatalogService::class)->linkSettings($this->catalogId);
-            $this->expectedState = $refreshed['state'];
-            $this->hasPassword = (bool) $refreshed['has_password'];
-            $this->currentExpires = $refreshed['expires'];
-            $this->currentExpiresAt = $refreshed['expires_at'] ?? null;
-            $this->companyTimezone = $refreshed['timezone'];
-            $this->legacyExpiry = $refreshed['legacy_expiry'];
-            $this->linkAccessExpires = $refreshed['expires'];
-
+            $this->clearDisplayedLink();
             $this->url = $url;
-            $this->linkAccessPassword = null;
-            $this->sharePassword = null;
-            $this->qr = null;
-
-            $this->hasExistingShare = true;
-            $this->editingLinkAccess = false;
             $this->showShareModal = true;
 
             session()->flash('success', __('catalogs.link_access_updated'));
@@ -1017,11 +1003,9 @@ class CatalogComposer extends Component
                 $expires
             );
 
+            $this->clearDisplayedLink();
             $this->url = $result['url'];
-            $this->qr = null;
             $this->status = 'active';
-            $this->hasExistingShare = true;
-            $this->editingLinkAccess = false;
             $this->showNewLinkModal = false;
             $this->showShareModal = true;
             $this->newLinkPassword = null;
@@ -1208,27 +1192,29 @@ class CatalogComposer extends Component
             return $this->catalogList($canManage, $canShowPrices);
         }
 
-        $browserShareUrl = null;
-        $linkSummary = null;
-        if ($canShare && $this->catalogId !== null) {
-            // Read the URL and its protection under the same company lock. Neither read issues a link.
-            $id = $this->catalogId;
-            [$browserShareUrl, $linkSummary] = DB::transaction(function () use ($id): array {
-                $url = app(CatalogBrowserShare::class)->existingUrl($id);
-                $settings = $url && $this->showShareModal && ! $this->editingLinkAccess
-                    ? app(CatalogService::class)->linkSettings($id) : null;
+        $link = $canShare && $this->catalogId !== null
+            ? app(CatalogBrowserShare::class)->current($this->catalogId) : null;
+        $browserShareUrl = $link['url'] ?? null;
+        $linkSummary = $link['settings'] ?? null;
+        $state = $linkSummary['state'] ?? null;
+        $this->hasExistingShare = $state !== null;
 
-                return [$url, $settings];
-            });
+        // Bind a successful issue or edit only if its returned URL is still current.
+        if ($this->displayedLinkState === null && $this->url !== null && $this->url === $browserShareUrl) {
+            $this->displayedLinkState = $state;
         }
-        if ($browserShareUrl !== null) {
-            $this->hasExistingShare = true;
+        if ($this->expectedState !== null && $this->expectedState !== $state) {
+            $this->staleLinkAccess();
+        } elseif (($this->displayedLinkState !== null && $this->displayedLinkState !== $state)
+            || ($this->url !== null && $this->url !== $browserShareUrl)
+            || ($this->shareRequestKey !== null && $state !== null && $this->displayedLinkState === null)) {
+            $this->clearDisplayedLink();
         }
-        if ($this->url !== $browserShareUrl) {
-            // Never silently switch an open sharing dialog or QR to a replacement link.
-            $this->url = null;
-            $this->qr = null;
-            $this->showQrModal = false;
+
+        if ($canShare && $this->catalogId !== null && $this->status === 'active' && ! $this->hasExistingShare) {
+            $this->shareRequestKey ??= (string) Str::uuid();
+        } else {
+            $this->shareRequestKey = null;
         }
 
         $selectedProductIds = array_column($this->items, 'product_id');
