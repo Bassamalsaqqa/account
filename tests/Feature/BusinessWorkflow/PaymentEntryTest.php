@@ -305,6 +305,36 @@ final class PaymentEntryTest extends Phase6TestCase
     }
 
     #[DataProvider('sides')]
+    public function test_an_opening_balance_settled_elsewhere_cannot_inflate_a_linked_split(bool $collection): void
+    {
+        $this->travelTo(Carbon::parse('2026-10-06 12:00:00', 'UTC'));
+        $doc = $collection ? $this->invoice('ILS', '1') : $this->createAndPostPurchase();
+        $party = $collection ? $doc->customer_id : $doc->vendor_id;
+        $opening = app(PostOpeningTradeItemAction::class)->execute(
+            company: $this->company, side: $collection ? OpeningTradeItem::SIDE_CUSTOMER : OpeningTradeItem::SIDE_VENDOR,
+            partyId: $party, openingDate: '2026-09-10', amount: '45.25',
+            currencyCode: 'ILS', exchangeRate: '1', actor: $this->owner, idempotencyKey: 'previous-balance',
+        );
+        $form = $collection ? Collection::class : SupplierPayment::class;
+        $page = Livewire::test($form, [$collection ? 'invoice_id' : 'purchase_id' => $doc->id])
+            ->set('money_account_id', $this->usdCashAccount->id)->set('amount', '12.50')->set('exchange_rate', '3.50')
+            ->set('allocations.1.allocated_amount', '35.00')->set('allocations.1.payment_currency_amount', '10.00')
+            ->assertSetStrict('allocations.1.opening_trade_item_id', $opening->id)
+            ->assertSee('2.50 USD')->assertSee('45.25 ILS');
+
+        Livewire::test($form, [$collection ? 'customer_id' : 'vendor_id' => $party])
+            ->call('useFullBalance')->assertSetStrict('amount', '145.25')
+            ->set('amount', '45.25')->call('payRemaining', 1)->call('save')->assertHasNoErrors();
+
+        $page->call('$refresh')->assertDontSee('45.25 ILS')->assertDontSee('2.50 USD')
+            ->assertSetStrict('allocations.1.allocated_amount', '35.00')
+            ->assertSetStrict('allocations.1.payment_currency_amount', '10.00')
+            ->assertSee(__('money.unavailable'))->call('save')->assertHasErrors('allocations');
+        $this->assertTrue($opening->refresh()->calculateOutstanding()->isZero());
+        $this->assertTrue($doc->refresh()->calculateOutstanding()->isEqualTo('100'));
+    }
+
+    #[DataProvider('sides')]
     public function test_linked_amount_and_advance_are_separate_from_the_net_account_before_payment(bool $collection): void
     {
         $this->travelTo(Carbon::parse('2026-10-06 12:00:00', 'UTC'));
@@ -462,10 +492,16 @@ final class PaymentEntryTest extends Phase6TestCase
         Livewire::test(Collection::class, $party)->set('allocations.0.allocated_amount', '1')->assertForbidden();
         Livewire::test(Collection::class, $party)->call('payRemaining', 0)->assertForbidden();
         Livewire::test(Collection::class, $party)->call('useFullBalance')->assertForbidden();
-        Livewire::test(Collection::class, $party)->set('amount', '13.72')
+        $page = Livewire::test(Collection::class, $party)->set('amount', '13.72');
+        $snapshot = $page->__get('snapshot');
+        $page
             ->assertSetStrict('allocations', [])->assertDontSee($invoice->invoice_number)
             ->assertDontSee(__('payment_entry.apply'))->assertDontSeeHtml(route('payments.index'))
             ->call('save')->assertHasNoErrors()->assertRedirect(route('dashboard'));
+        $page->__set('snapshot', $snapshot);
+        $page->call('$refresh')->assertSee(__('payment_entry.already_recorded'))
+            ->assertDontSee(CustomerPayment::sole()->public_id)->assertDontSee($invoice->invoice_number)
+            ->assertDontSeeHtml('type="submit"')->assertSeeHtml(route('dashboard'));
         $this->assertSame('13.720000', (string) CustomerPayment::sole()->amount);
         $this->assertSame('100.000000', (string) $invoice->fresh()->calculateOutstanding());
     }
@@ -529,6 +565,7 @@ final class PaymentEntryTest extends Phase6TestCase
             Livewire::test($collection ? Collection::class : SupplierPayment::class, $params)
                 ->set('money_account_id', $account->id)->set('exchange_rate', '8.0500')
                 ->assertSetStrict('allocations.0.opening_trade_item_id', $item->id)
+                ->call('useFullBalance')->assertHasNoErrors()->assertSetStrict('amount', '5.236')
                 ->set('amount', '1x')->call('payRemaining', 0)->assertHasErrors('amount')
                 ->assertSetStrict('amount', '1x')->assertSetStrict('allocations.0.allocated_amount', '0.00')
                 ->set('amount', '')->call('payRemaining', 0)->assertHasNoErrors()->assertSetStrict('amount', '5.236')

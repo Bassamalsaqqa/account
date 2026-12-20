@@ -3,6 +3,9 @@
 declare(strict_types=1);
 
 return [
+    'already_recorded' => 'The original payment was recorded. Check it before entering another payment.',
+    'view_recorded' => 'View recorded payment',
+    'return_home' => 'Back to home',
     'sales' => [
         'title' => 'Collect from a customer',
         'amount' => 'How much did you receive?',

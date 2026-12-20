@@ -56,7 +56,7 @@
             </label>
             {{-- Keep the local model current for immediate submit. Only the read-only preview waits. --}}
             <div class="flex flex-wrap items-stretch gap-2">
-                <input id="{{ $prefix }}-amount"
+                <input id="{{ $prefix }}-amount" data-payment-amount
                        wire:key="{{ $prefix }}-amount-{{ $simplePayment ? 'automatic' : 'manual' }}"
                        type="number"
                        step="any"

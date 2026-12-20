@@ -5,14 +5,21 @@ declare(strict_types=1);
 namespace App\Livewire\Concerns;
 
 use App\Domain\Sales\Formatters\SalesMoneyFormatter;
+use App\Models\CompanyCurrency;
+use App\Models\CustomerPayment;
 use App\Models\MoneyAccount;
+use App\Models\OpeningTradeItem;
+use App\Models\VendorPayment;
 use App\Services\Money\CurrencyMinorUnitsResolver;
 use App\Services\Money\EligibleMoneyAccounts;
+use App\Services\Money\PaymentAllocationPreview;
 use App\Support\Tenancy\CompanyContext;
 use Brick\Math\BigDecimal;
 use Brick\Math\Exception\NumberFormatException;
 use Closure;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Validation\ValidationException;
+use Illuminate\View\View;
 use Livewire\Attributes\Locked;
 
 trait UpdatesPaymentAccount
@@ -31,11 +38,47 @@ trait UpdatesPaymentAccount
 
     private bool $paymentSourceRead = false;
 
+    private bool $resumingPayment = false;
+
     private bool $accountSelected = false;
 
     private bool $unsupportedMethod = false;
 
     private bool $partyChanged = false;
+
+    public function hydrateUpdatesPaymentAccount(): void
+    {
+        $this->resumingPayment = true;
+    }
+
+    /** Resolve a lost reply before a refreshed balance can change the original split. */
+    private function recordedPayment(): ?View
+    {
+        if (! $this->resumingPayment || $this->idempotency_key === '') {
+            return null;
+        }
+
+        $receipt = self::ALLOCATION_PREVIEW === PaymentAllocationPreview::Receipt;
+        $model = $receipt ? CustomerPayment::class : VendorPayment::class;
+        $publicId = $model::where('company_id', $this->pageCompanyId)
+            ->where('created_by', auth()->id())
+            ->where('idempotency_key', $this->idempotency_key)
+            ->value('public_id');
+        if ($publicId === null) {
+            return null;
+        }
+
+        // Both forms have reauthorized the actor for this company before this lookup.
+        $canView = ! $receipt || auth()->user()->hasPermissionTo('money.receipt.view');
+
+        return view('livewire.pages.money.payment-recorded', [
+            'message' => $this->getErrorBag()->first('amount') === __('money.payment_retry_conflict')
+                ? 'money.payment_retry_conflict' : 'payment_entry.already_recorded',
+            'recordUrl' => $canView ? route($receipt ? 'payments.show' : 'vendor-payments.show', $publicId) : route('dashboard'),
+            'createLabel' => $canView ? __('payment_entry.view_recorded') : __('payment_entry.return_home'),
+            'closeEvent' => $this->isModal ? ($receipt ? 'payment-recorded' : 'vendor-payment-recorded') : null,
+        ]);
+    }
 
     private function paymentAmountMinimum(): string
     {
@@ -205,9 +248,56 @@ trait UpdatesPaymentAccount
         $this->unallocatedAmount = $preview['unallocated'];
     }
 
+    /** @return Builder<OpeningTradeItem> */
+    private function openingDocuments(): Builder
+    {
+        $receipt = self::ALLOCATION_PREVIEW === PaymentAllocationPreview::Receipt;
+
+        return OpeningTradeItem::where('company_id', $this->pageCompanyId)
+            ->where('side', $receipt ? OpeningTradeItem::SIDE_CUSTOMER : OpeningTradeItem::SIDE_VENDOR)
+            ->where($receipt ? 'customer_id' : 'vendor_id', $receipt ? $this->customer_id : $this->vendor_id)
+            ->whereIn('currency_code', CompanyCurrency::where('company_id', $this->pageCompanyId)->where('enabled', true)->select('currency_code'))
+            ->where('status', OpeningTradeItem::STATUS_POSTED);
+    }
+
+    private function availableBalance(): BigDecimal
+    {
+        $documents = $this->allocationBalances($this->quickBalanceDocuments()->get());
+        $opening = OpeningTradeItem::calculateOutstandingBatch($this->openingDocuments()->where('currency_code', $this->currency_code)->get());
+        $total = BigDecimal::zero();
+        foreach ([$documents, $opening] as $balances) {
+            foreach ($balances as $remaining) {
+                if ($remaining->isPositive()) {
+                    $total = $total->plus($remaining);
+                }
+            }
+        }
+
+        return $total;
+    }
+
+    /** Recheck every visible due together. Keep both editable amounts even when a row has closed. */
+    private function refreshManualBalances(string $field): void
+    {
+        $ids = array_filter(array_column($this->allocations, $field));
+        $openingIds = array_filter(array_column($this->allocations, 'opening_trade_item_id'));
+        $documents = $this->allocationBalances($this->allocationDocuments()->whereKey($ids)->get());
+        $opening = $openingIds === [] ? [] : OpeningTradeItem::calculateOutstandingBatch(
+            $this->openingDocuments()->whereKey($openingIds)->get()
+        );
+
+        foreach ($this->allocations as $index => $row) {
+            $due = $row['is_opening']
+                ? ($opening[$row['opening_trade_item_id']] ?? null)
+                : ($documents[$row[$field]] ?? null);
+            $this->allocations[$index]['outstanding'] = (string) ($due ?? '0');
+        }
+        $this->paymentSourceRead = true;
+    }
+
     /**
      * Run after render authorization, never before the posting action resolves a retry.
-     * Reuse a fresh load on mount/account changes. Otherwise read just the linked document.
+     * Reuse a fresh load. Automatic previews need just one document, manual previews can span many.
      */
     private function prepareLinkedPreview(string $field, ?int $source): bool
     {
@@ -235,6 +325,9 @@ trait UpdatesPaymentAccount
             }
         }
 
+        if (! $automatic && ! $this->paymentSourceRead) {
+            $this->refreshManualBalances($field);
+        }
         $previous = BigDecimal::of($this->allocations[$index]['outstanding']);
         if ($this->paymentSourceRead) {
             return $previous->isPositive();
@@ -328,13 +421,8 @@ trait UpdatesPaymentAccount
             // Refresh the preview only. The posting action checks a newly
             // submitted advance under lock, after resolving any previous result.
             if ($refreshManual && $row['document_currency_code'] !== $this->currency_code) {
-                $due = $this->allocationDocuments()->find($source)?->calculateOutstanding();
-                if ($due === null) {
-                    break;
-                }
-                $this->allocations[$index]['outstanding'] = (string) $due;
-                $this->paymentSourceRead = true;
-                if (! $due->isPositive()) {
+                $this->refreshManualBalances($field);
+                if (! BigDecimal::of($this->allocations[$index]['outstanding'])->isPositive()) {
                     break;
                 }
             }

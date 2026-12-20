@@ -3,6 +3,9 @@
 declare(strict_types=1);
 
 return [
+    'already_recorded' => 'سُجّلت الدفعة الأصلية. راجعها قبل تسجيل دفعة أخرى.',
+    'view_recorded' => 'عرض الدفعة المسجّلة',
+    'return_home' => 'العودة للرئيسية',
     'sales' => [
         'title' => 'قبض من زبون',
         'amount' => 'كم قبضت؟',
