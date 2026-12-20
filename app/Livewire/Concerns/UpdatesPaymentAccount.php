@@ -334,7 +334,8 @@ trait UpdatesPaymentAccount
 
         $book = new PaymentBookPreview($this->pageCompanyId, self::ALLOCATION_PREVIEW);
         $order = $this->reloadStandaloneRows($field, $book);
-        // Validate the entire split before replacing any manual allocation.
+        // The refreshed documents reset FX. Keep the manual split accurate if Auto is rejected.
+        $this->calculatePaymentPreview();
         $next = $this->allocations;
         $remaining = $amount;
         $sameCurrencyTotal = BigDecimal::zero();

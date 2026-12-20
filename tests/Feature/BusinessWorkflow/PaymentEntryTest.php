@@ -476,12 +476,18 @@ final class PaymentEntryTest extends Phase6TestCase
         );
         Livewire::test($collection ? Collection::class : SupplierPayment::class, [$collection ? 'customer_id' : 'vendor_id' => $party])
             ->set('money_account_id', $this->usdCashAccount->id)->set('payment_date', '2026-09-30')
-            ->set('amount', '50.00')->set('exchange_rate', '3.50')
+            ->set('amount', '50.00')->set('exchange_rate', '3.60')
             ->assertSetStrict('allocations.1.opening_trade_item_id', $opening->id)
-            ->set('allocations.1.allocated_amount', '50.00')->call('autoAllocate')
+            ->set('allocations.1.allocated_amount', '50.00')->call('recalculateAllocations')
+            ->assertSetStrict('allocations.1.preview_fx', '5.000000')
+            ->call('autoAllocate')
             ->assertHasErrors('payment_date')->assertSee(__('payment_entry.later_document', ['date' => '2026-10-01']))
             ->assertSetStrict('allocations.0.allocated_amount', '0.00')
             ->assertSetStrict('allocations.1.allocated_amount', '50.00')
+            ->assertSetStrict('allocations.1.preview_fx', '5.000000')->assertSee('5.00 ILS')
+            ->set('payment_date', '2026-10-01')->assertHasNoErrors('payment_date')
+            ->assertSetStrict('allocations.1.preview_fx', '5.000000')->assertSee('5.00 ILS')
+            ->set('payment_date', '2026-09-30')
             ->call('save')->assertHasNoErrors()->assertRedirect();
         $this->assertTrue($opening->refresh()->calculateOutstanding()->isEqualTo('50.00'));
     }
