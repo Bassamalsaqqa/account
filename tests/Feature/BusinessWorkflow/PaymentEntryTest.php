@@ -426,6 +426,31 @@ final class PaymentEntryTest extends Phase6TestCase
     }
 
     #[DataProvider('sides')]
+    public function test_auto_does_not_move_a_backdated_payment_to_a_later_document(bool $collection): void
+    {
+        $this->travelTo(Carbon::parse('2026-10-06 12:00:00', 'UTC'));
+        $doc = $collection ? $this->invoice() : $this->createAndPostPurchase([
+            'currency_code' => 'USD', 'exchange_rate' => '3.50', 'purchase_date' => '2026-10-01',
+            'lines' => [['quantity' => '1', 'unit_cost' => '100.00']],
+        ]);
+        $party = $collection ? $doc->customer_id : $doc->vendor_id;
+        $opening = app(PostOpeningTradeItemAction::class)->execute(
+            company: $this->company, side: $collection ? OpeningTradeItem::SIDE_CUSTOMER : OpeningTradeItem::SIDE_VENDOR,
+            partyId: $party, openingDate: '2026-09-10', amount: '100.00', currencyCode: 'USD',
+            exchangeRate: '3.50', actor: $this->owner, idempotencyKey: 'earlier-item',
+        );
+        Livewire::test($collection ? Collection::class : SupplierPayment::class, [$collection ? 'customer_id' : 'vendor_id' => $party])
+            ->set('money_account_id', $this->usdCashAccount->id)->set('payment_date', '2026-09-30')
+            ->set('amount', '50.00')->set('exchange_rate', '3.50')
+            ->assertSetStrict('allocations.1.opening_trade_item_id', $opening->id)
+            ->set('allocations.1.allocated_amount', '50.00')->call('autoAllocate')
+            ->assertHasErrors('allocations')->assertSetStrict('allocations.0.allocated_amount', '0.00')
+            ->assertSetStrict('allocations.1.allocated_amount', '50.00')
+            ->call('save')->assertHasNoErrors()->assertRedirect();
+        $this->assertTrue($opening->refresh()->calculateOutstanding()->isEqualTo('50.00'));
+    }
+
+    #[DataProvider('sides')]
     public function test_auto_keeps_a_manual_split_when_opening_book_relief_would_round_to_zero(bool $collection): void
     {
         $this->travelTo(Carbon::parse('2026-10-06 12:00:00', 'UTC'));

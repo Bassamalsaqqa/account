@@ -956,6 +956,46 @@ final class NativeEconomicWritesQualificationTest extends TestCase
         $this->assertSame($date, Expense::where('company_id', $this->company->id)->sole()->expense_date->toDateString());
     }
 
+    public function test_an_explicit_expense_date_cannot_be_replayed_as_an_omitted_date(): void
+    {
+        $this->company->update(['timezone' => 'Asia/Hebron']);
+        $this->travelTo(now('UTC')->addDay()->setTime(22, 30));
+        $url = "/api/mobile/v1/companies/{$this->company->public_id}/expenses";
+        $payload = ['category_id' => $this->expenseCategory->public_id, 'amount' => '20.50', 'description' => 'Supplies'];
+        $headers = $this->authHeaders('explicit-day');
+        $this->withHeaders($headers)->postJson($url, $payload + ['expense_date' => now()->toDateString()])->assertCreated();
+        $this->withHeaders($headers)->postJson($url, $payload)->assertConflict();
+    }
+
+    public function test_legacy_expenses_use_the_receipts_original_date_on_a_later_retry(): void
+    {
+        $this->travelTo(now('UTC')->addDay()->setTime(13, 30));
+        $url = "/api/mobile/v1/companies/{$this->company->public_id}/expenses";
+        $payload = ['category_id' => $this->expenseCategory->public_id, 'amount' => '20.50', 'description' => 'Supplies'];
+        $day = now()->toDateString();
+        foreach (['old-default' => $day, 'old-backdated' => now()->subDay()->toDateString()] as $key => $date) {
+            $original = [
+                'actor_id' => (int) $this->user->id, 'device_id' => (string) $this->device->device_id,
+                'category_id' => $payload['category_id'], 'cash_account_id' => null, 'amount' => '20.500000',
+                'currency' => (string) $this->company->base_currency_code, 'description' => $payload['description'],
+                'expense_date' => $date, 'notes' => null,
+            ];
+            NativeCommandReceipt::create([
+                'company_id' => $this->company->id, 'command_type' => 'expense', 'idempotency_key' => $key,
+                'actor_id' => $this->user->id, 'device_id' => $this->device->device_id,
+                'request_hash' => hash('sha256', json_encode($original, JSON_THROW_ON_ERROR)), 'payload' => $original,
+                'response_snapshot' => ['id' => (string) Str::ulid(), 'posted_at' => $date.'T00:00:00Z'],
+                'entity_type' => 'expense', 'status' => 'completed',
+            ]);
+        }
+        $this->travel(1)->day();
+        $this->withHeaders($this->authHeaders('old-default'))->postJson($url, $payload)
+            ->assertOk()->assertHeader('X-Idempotent-Replay', 'true')->assertJsonPath('posted_at', $day.'T00:00:00Z');
+        $this->withHeaders($this->authHeaders('old-backdated'))->postJson($url, $payload)->assertConflict();
+        $this->withHeaders($this->authHeaders('old-default'))->postJson($url, array_replace($payload, ['amount' => '20.51']))
+            ->assertConflict();
+    }
+
     public function test_mobile_expenses_follow_the_company_business_day_at_midnight(): void
     {
         $this->company->update(['timezone' => 'Asia/Hebron']);
