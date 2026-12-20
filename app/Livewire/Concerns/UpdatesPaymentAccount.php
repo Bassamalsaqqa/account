@@ -316,6 +316,7 @@ trait UpdatesPaymentAccount
         }
 
         $this->validate([
+            'payment_date' => ['required', 'date_format:Y-m-d'],
             'amount' => ['required', 'string', 'regex:/^\d{1,14}(?:\.\d{1,6})?$/D'],
             'exchange_rate' => ['required', 'string', 'regex:/^\d{1,10}(?:\.\d{1,10})?$/D'],
             ...$this->allocationRules(),
@@ -402,6 +403,10 @@ trait UpdatesPaymentAccount
             if ($amount->isGreaterThan($row['outstanding'])) {
                 $key = $field === 'purchase_id' ? 'purchasing.application_exceeds_available' : 'money.allocation_above_due';
                 throw ValidationException::withMessages(['allocations' => __($key)]);
+            }
+            $date = $row[$field === 'purchase_id' ? 'purchase_date' : 'invoice_date'];
+            if ($this->payment_date < $date) {
+                throw ValidationException::withMessages(['allocations' => __('payment_entry.later_document', ['date' => $date])]);
             }
             $opening = ! empty($row['is_opening']);
             $target = $opening ? 'opening_trade_item_id' : $field;
