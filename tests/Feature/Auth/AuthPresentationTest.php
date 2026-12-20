@@ -99,13 +99,20 @@ final class AuthPresentationTest extends TestCase
         foreach (['unknown@example.test', $user->email, $user->email] as $email) {
             $form = Volt::test('pages.auth.forgot-password')
                 ->set('email', $email)->call('sendPasswordResetLink')
+                ->assertHasNoErrors()
+                ->assertSet('email', $email)
                 ->assertSeeText($locale === 'ar' ? 'إذا كان بريدك' : 'If this email is registered')
                 ->assertSee('href="'.route('login').'"', false)
                 ->assertDontSee('aria-invalid="true"', false)
                 ->assertDontSee('role="alert"', false);
-            $messages[] = trim(strip_tags($form->html(true)));
+            // Parsing the intact root keeps the wire:id in its attribute.
+            $dom = $this->xpath($form->html());
+            $this->assertSame(1, $dom->query('//div[@role="status"]/p')->length);
+            $this->assertSame(__('passwords.sent'), $dom->evaluate('normalize-space(//div[@role="status"]/p)'));
+            $messages[] = $dom->evaluate('normalize-space(//body)');
         }
-        $this->assertCount(1, array_unique($messages));
+        $this->assertSame($messages[0], $messages[1]);
+        $this->assertSame($messages[1], $messages[2]);
         Notification::assertSentToTimes($user, ResetPassword::class, 1);
 
         Volt::test('pages.auth.forgot-password')->set('email', 'bad-address')->call('sendPasswordResetLink')

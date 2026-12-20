@@ -218,13 +218,18 @@ class Phase10IdentityRecoveryTest extends TestCase
 
         Notification::assertSentToTimes($user, ResetPassword::class, 1);
 
-        // 2. Immediate second request within 60-second throttle window is rejected
+        $issued = DB::table('password_reset_tokens')->where('email', $user->email)->value('token');
+        $this->assertNotEmpty($issued);
+
+        // The public response stays generic. The broker must keep the original
+        // token valid and must not create a new link or send a second message.
         Volt::test('pages.auth.forgot-password')
             ->set('email', $user->email)
             ->call('sendPasswordResetLink')
-            ->assertHasErrors(['email']);
+            ->assertHasNoErrors()
+            ->assertSeeText(__('passwords.sent'));
 
-        // Notification must NOT be dispatched again
+        $this->assertSame($issued, DB::table('password_reset_tokens')->where('email', $user->email)->value('token'));
         Notification::assertSentToTimes($user, ResetPassword::class, 1);
 
         // 3. Advancing time past the 60-second throttle window permits sending again
@@ -236,6 +241,7 @@ class Phase10IdentityRecoveryTest extends TestCase
             ->assertHasNoErrors();
 
         Notification::assertSentToTimes($user, ResetPassword::class, 2);
+        $this->assertNotSame($issued, DB::table('password_reset_tokens')->where('email', $user->email)->value('token'));
     }
 
     public function test_login_throttling_locks_out_after_maximum_failed_attempts(): void
