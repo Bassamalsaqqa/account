@@ -294,8 +294,12 @@ final class CustomerController extends Controller
             ? (string) BigDecimal::of((string) $customer->credit_limit)->toScale(6)
             : null;
 
+        $walkIn = CompanyMobileSetting::where('company_id', $company->id)
+            ->where('walk_in_customer_id', $customer->id)->exists();
+
         return response()->json([
             'id' => (string) $customer->public_id,
+            'is_walk_in' => $walkIn,
             'code' => $customer->code,
             'name' => (string) $customer->displayName(),
             'name_ar' => $customer->name_ar,

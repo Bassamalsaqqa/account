@@ -13,6 +13,7 @@ use App\Models\Expense;
 use App\Models\ExpenseCategory;
 use App\Models\MobileAccessToken;
 use App\Models\MobileDevice;
+use App\Models\NativeCommandReceipt;
 use App\Models\User;
 use App\Services\Money\CurrencyMinorUnitsResolver;
 use App\Services\Phase7\Phase7FinancialRead;
@@ -69,7 +70,7 @@ final class ExpenseController extends Controller
         $expenses = $records->map(function (Expense $e): array {
             $amount = BigDecimal::of((string) $e->amount);
             $catName = (string) ($e->category_snapshot['name_ar'] ?? $e->category_snapshot['name_en'] ?? 'مصاريف عامة');
-            $paidFrom = $e->moneyAccount?->name_ar ?? $e->moneyAccount?->name_en ?? ($e->payment_method === Expense::METHOD_CHECK ? 'شيك' : '');
+            $paidFrom = $e->moneyAccount->name_ar ?? $e->moneyAccount->name_en ?? ($e->payment_method === Expense::METHOD_CHECK ? 'شيك' : '');
             $title = (string) ($e->description ?? $catName);
 
             return [
@@ -237,13 +238,19 @@ final class ExpenseController extends Controller
             'notes' => $notes,
         ];
 
-        // Android omits the date. Preserve that intent on a retry after midnight.
-        // Older receipts used the application day as part of the request.
-        $legacyHashes = [];
-        if ($expenseDate === null) {
-            $previous = array_replace($canonicalPayload, ['expense_date' => now()->toDateString()]);
-            $legacyHashes[] = hash('sha256', json_encode($previous, JSON_THROW_ON_ERROR));
-        }
+        // Older receipts recorded the default day as if it had been supplied. Only
+        // accept that day when the original payload, receipt and posting agree.
+        $legacyHashes = $expenseDate !== null ? [] : static function (NativeCommandReceipt $receipt) use ($canonicalPayload): array {
+            $day = $receipt->created_at->toDateString();
+            if (array_key_exists('expense_date', $receipt->response_snapshot)
+                || ($receipt->payload['expense_date'] ?? null) !== $day
+                || ($receipt->response_snapshot['posted_at'] ?? null) !== $day.'T00:00:00Z') {
+                return [];
+            }
+            $original = array_replace($canonicalPayload, ['expense_date' => $day]);
+
+            return [hash('sha256', json_encode($original, JSON_THROW_ON_ERROR))];
+        };
 
         try {
             $result = $receiptManager->execute(

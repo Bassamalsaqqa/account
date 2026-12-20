@@ -33,7 +33,7 @@ final class NativeCommandReceiptManager
      * @param  list<string>  $requiredPermissions
      * @param  array<string, mixed>  $canonicalPayload
      * @param  Closure(Company, User, MobileDevice, MobileAccessToken): array{snapshot: array<string, mixed>, status?: int|null, entity_type?: string|null, entity_id?: int|null, entity_public_id?: string|null}  $executor
-     * @param  list<string>  $legacyHashes
+     * @param  list<string>|(Closure(NativeCommandReceipt): list<string>)  $legacyHashes
      * @return array{outcome: 'created'|'replay', status: int, snapshot: array<string, mixed>, receipt: NativeCommandReceipt}
      */
     public function execute(
@@ -46,7 +46,7 @@ final class NativeCommandReceiptManager
         array $canonicalPayload,
         array $requiredPermissions,
         Closure $executor,
-        array $legacyHashes = []
+        array|Closure $legacyHashes = []
     ): array {
         if ($token === null || $device === null) {
             throw new AuthenticationException('Native bearer token and mobile device are mandatory.');
@@ -137,7 +137,7 @@ final class NativeCommandReceiptManager
     }
 
     /**
-     * @param  list<string>  $legacyHashes
+     * @param  list<string>|(Closure(NativeCommandReceipt): list<string>)  $legacyHashes
      * @return array{outcome: 'replay', status: int, snapshot: array<string, mixed>, receipt: NativeCommandReceipt}
      */
     private function handleExistingReceipt(
@@ -147,7 +147,7 @@ final class NativeCommandReceiptManager
         MobileDevice $lockedDevice,
         string $requestHash,
         string $trimmedKey,
-        array $legacyHashes = []
+        array|Closure $legacyHashes = []
     ): array {
         if ($existing->command_type !== $commandType) {
             throw new IdempotencyConflictException("Idempotency key [{$trimmedKey}] was previously committed for a different command type.");
@@ -161,7 +161,9 @@ final class NativeCommandReceiptManager
         // Payload mismatch => 409 Conflict
         $matches = hash_equals((string) $existing->request_hash, $requestHash);
         if (! $matches) {
-            foreach ($legacyHashes as $legacyHash) {
+            // Resolve date-dependent legacy requests only against this locked, authorized receipt.
+            $candidates = $legacyHashes instanceof Closure ? $legacyHashes($existing) : $legacyHashes;
+            foreach ($candidates as $legacyHash) {
                 if (hash_equals((string) $existing->request_hash, $legacyHash)) {
                     $matches = true;
                     break;
