@@ -44,6 +44,8 @@ class SettingsIndex extends Component
     use HasTablePageSize;
     use WithPagination;
 
+    private const TEAM_ROLES = ['Administrator', 'Manager', 'Sales', 'Purchasing', 'Warehouse', 'Cashier', 'Viewer'];
+
     #[Locked]
     public ?int $settingsCompanyId = null;
 
@@ -516,7 +518,7 @@ class SettingsIndex extends Component
             'new_user_name' => ['required', 'string', 'max:255'],
             'new_user_email' => ['required', 'string', 'email', 'max:255'],
             'new_user_password' => ['required', 'string', 'min:8'],
-            'new_user_role' => ['required', 'string', Rule::in(['Administrator', 'Manager', 'Sales', 'Purchasing', 'Warehouse', 'Cashier', 'Viewer'])],
+            'new_user_role' => ['required', 'string', Rule::in(self::TEAM_ROLES)],
             'new_user_locale' => ['required', 'string', Rule::in(['ar', 'en'])],
         ]);
 
@@ -625,7 +627,7 @@ class SettingsIndex extends Component
 
         try {
             $action->execute($company, $membership, $newRoleName, $actor);
-            $this->successMessage = __('settings.user_role_updated', ['role' => $newRoleName])
+            $this->successMessage = __('settings.user_role_updated', ['role' => SettingsLabels::role($newRoleName)])
                 ?: "Role updated to {$newRoleName}.";
         } catch (\Exception $e) {
             $this->errorMessage = $e->getMessage();
@@ -864,6 +866,9 @@ class SettingsIndex extends Component
 
         return view('livewire.pages.settings-index', [
             'isCompanyOwner' => $isCompanyOwner,
+            'canEditBusiness' => $company !== null && in_array($this->activeSection, ['identity', 'localization', 'currencies', 'security'], true)
+                && auth()->user()?->can('update', $company),
+            'teamRoles' => self::TEAM_ROLES,
             'personalTwoFactorEnabled' => auth()->user()->two_factor_secret !== null && auth()->user()->two_factor_confirmed_at !== null,
             'passwordConfirmed' => (int) session('auth.password_confirmed_at', 0) > time() - (int) config('auth.password_timeout', 10800),
             'hasCompany' => $hasCompany,

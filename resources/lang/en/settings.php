@@ -170,6 +170,12 @@ return [
     'sign_out' => 'Sign Out',
 
     // Permission group titles
+    'view_only' => 'View only',
+    'no_role' => 'No role',
+    'perm_group_team' => 'Employees and payroll',
+    'perm_group_assistant' => 'Assistant',
+    'perm_group_catalogs' => 'Catalogs',
+    'perm_group_other' => 'Other',
     'perm_group_settings' => 'Settings & Audit',
     'perm_group_sales' => 'Sales',
     'perm_group_purchasing' => 'Purchasing',

@@ -170,6 +170,12 @@ return [
     'sign_out' => 'تسجيل الخروج',
 
     // Permission group titles
+    'view_only' => 'للعرض فقط',
+    'no_role' => 'بلا دور',
+    'perm_group_team' => 'الموظفون والرواتب',
+    'perm_group_assistant' => 'المساعد',
+    'perm_group_catalogs' => 'الكتالوجات',
+    'perm_group_other' => 'أخرى',
     'perm_group_settings' => 'الإعدادات والتدقيق',
     'perm_group_sales' => 'المبيعات',
     'perm_group_purchasing' => 'المشتريات',

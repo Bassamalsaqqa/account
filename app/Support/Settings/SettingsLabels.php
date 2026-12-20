@@ -19,6 +19,29 @@ final class SettingsLabels
         });
     }
 
+    public static function role(?string $name): string
+    {
+        return $name === null ? __('settings.no_role') : (trans('settings.roles_labels')[$name] ?? $name);
+    }
+
+    public static function permissionGroup(string $permission): string
+    {
+        $group = match (explode('.', $permission, 2)[0]) {
+            'settings', 'audit' => 'settings',
+            'customers', 'vendors' => 'parties',
+            'money', 'reports' => 'money_reports',
+            'employees', 'payroll' => 'team',
+            'ai' => 'assistant',
+            'catalogs' => 'catalogs',
+            'inventory' => 'inventory',
+            'sales' => 'sales',
+            'purchasing' => 'purchasing',
+            default => 'other',
+        };
+
+        return __('settings.perm_group_'.$group);
+    }
+
     public static function permission(string $permission): string
     {
         return __('permissions.'.str_replace('.', '_', $permission));

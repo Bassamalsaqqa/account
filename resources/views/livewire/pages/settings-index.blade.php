@@ -50,7 +50,7 @@
                         <p class="text-sm text-text-secondary">{{ __('settings.plan_help') }}</p>
                     </div>
 
-                    <form wire:submit="saveIdentity" class="space-y-4">
+                    <x-business-settings-form action="saveIdentity" :editable="$canEditBusiness">
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
                                 <x-input-label for="company-name-ar">{{ __('settings.identity_name_ar') }} <span class="text-danger">*</span></x-input-label>
@@ -138,14 +138,7 @@
                                       class="mt-1 w-full text-sm rounded-control border border-border-control bg-surface px-3 py-2 text-text-primary focus:border-primary focus:ring-1 focus:ring-primary/20"></textarea>
                             @error('address_en') <p id="company-address-en-error" role="alert" class="mt-1 text-xs font-semibold text-danger">{{ $message }}</p> @enderror
                         </div>
-
-                        <div class="pt-3 border-t border-border flex justify-end">
-                            <x-primary-button wire:loading.attr="disabled" wire:target="saveIdentity">
-                                <span wire:loading.remove wire:target="saveIdentity">{{ __('settings.save_changes') }}</span>
-                                <span wire:loading wire:target="saveIdentity">{{ __('settings.saving') }}</span>
-                            </x-primary-button>
-                        </div>
-                    </form>
+                    </x-business-settings-form>
                 </div>
 
             @elseif ($activeSection === 'localization')
@@ -155,7 +148,7 @@
                         <h2 class="text-base md:text-lg font-bold text-text-primary">{{ __('settings.card_localization_title') }}</h2>
                     </div>
 
-                    <form wire:submit="saveLocalization" class="space-y-4">
+                    <x-business-settings-form action="saveLocalization" :editable="$canEditBusiness">
                         <fieldset>
                             <legend class="block text-sm font-semibold text-text-secondary mb-2">{{ __('settings.company_languages') }}</legend>
                             <div class="divide-y divide-border border border-border rounded-control px-3 bg-surface-soft/50">
@@ -206,14 +199,7 @@
                             </select>
                             @error('timezone') <p id="localization-timezone-error" role="alert" class="mt-1 text-xs font-semibold text-danger">{{ $message }}</p> @enderror
                         </div>
-
-                        <div class="pt-3 border-t border-border flex justify-end">
-                            <x-primary-button wire:loading.attr="disabled" wire:target="saveLocalization">
-                                <span wire:loading.remove wire:target="saveLocalization">{{ __('settings.save_changes') }}</span>
-                                <span wire:loading wire:target="saveLocalization">{{ __('settings.saving') }}</span>
-                            </x-primary-button>
-                        </div>
-                    </form>
+                    </x-business-settings-form>
                 </div>
 
             @elseif ($activeSection === 'currencies')
@@ -233,7 +219,7 @@
                         </div>
                     @endif
 
-                    <form wire:submit="saveCurrencies" class="space-y-4">
+                    <x-business-settings-form action="saveCurrencies" :editable="$canEditBusiness">
                         <div class="divide-y divide-border">
                             @foreach ([
                                 'ILS' => ['name' => __('settings.currency_ils_name'), 'symbol' => '₪'],
@@ -267,14 +253,7 @@
                                 </div>
                             @endforeach
                         </div>
-
-                        <div class="pt-3 border-t border-border flex justify-end">
-                            <x-primary-button wire:loading.attr="disabled" wire:target="saveCurrencies">
-                                <span wire:loading.remove wire:target="saveCurrencies">{{ __('settings.save_changes') }}</span>
-                                <span wire:loading wire:target="saveCurrencies">{{ __('settings.saving') }}</span>
-                            </x-primary-button>
-                        </div>
-                    </form>
+                    </x-business-settings-form>
                 </div>
 
             @elseif ($activeSection === 'security')
@@ -284,7 +263,7 @@
                         <h2 class="text-base md:text-lg font-bold text-text-primary">{{ __('settings.card_security_title') }}</h2>
                     </div>
 
-                    <form wire:submit="saveSecurity" class="space-y-4">
+                    <x-business-settings-form action="saveSecurity" :editable="$canEditBusiness">
                         <div class="space-y-3">
                             <p class="text-sm text-text-secondary bg-surface-soft border border-border rounded-control p-3" role="note">{{ __('settings.optional_2fa_help') }}</p>
                             <div>
@@ -311,14 +290,7 @@
                                 <x-icon name="chevron" class="w-3.5 h-3.5 rtl:rotate-180 text-text-muted" />
                             </a>
                         </div>
-
-                        <div class="pt-3 border-t border-border flex justify-end">
-                            <x-primary-button wire:loading.attr="disabled" wire:target="saveSecurity">
-                                <span wire:loading.remove wire:target="saveSecurity">{{ __('settings.save_changes') }}</span>
-                                <span wire:loading wire:target="saveSecurity">{{ __('settings.saving') }}</span>
-                            </x-primary-button>
-                        </div>
-                    </form>
+                    </x-business-settings-form>
                 </div>
 
             @elseif ($activeSection === 'data' && $isCompanyOwner && \Illuminate\Support\Facades\Route::has('settings.company-data.download'))
@@ -424,14 +396,17 @@
                                                         aria-label="{{ __('settings.user_role') }} — {{ $u->name }}"
                                                         wire:change="updateUserRole({{ $m->id }}, $event.target.value)"
                                                         class="w-full min-h-11 lg:min-h-9.5 text-sm py-1.5 px-2.5 rounded-control border border-border-control bg-surface font-medium text-text-primary">
-                                                    @foreach (['Administrator', 'Manager', 'Sales', 'Purchasing', 'Warehouse', 'Cashier', 'Viewer'] as $rName)
+                                                    @unless (in_array($userRole?->name, $teamRoles, true))
+                                                        <option value="" selected disabled>{{ \App\Support\Settings\SettingsLabels::role($userRole?->name) }}</option>
+                                                    @endunless
+                                                    @foreach ($teamRoles as $rName)
                                                         <option value="{{ $rName }}" {{ $userRole?->name === $rName ? 'selected' : '' }}>
                                                             {{ __('settings.roles_labels.'.$rName) }}
                                                         </option>
                                                     @endforeach
                                                 </select>
                                             @else
-                                                <span class="text-sm font-medium text-text-secondary">{{ $userRole ? (\Illuminate\Support\Facades\Lang::has('settings.roles_labels.'.$userRole->name) ? __('settings.roles_labels.'.$userRole->name) : $userRole->name) : '—' }}</span>
+                                                <span class="text-sm font-medium text-text-secondary">{{ \App\Support\Settings\SettingsLabels::role($userRole?->name) }}</span>
                                             @endif
                                         </div>
 
@@ -501,7 +476,7 @@
                                         <select id="new-user-role" wire:model="new_user_role"
                                                 @error('new_user_role') aria-invalid="true" aria-describedby="new-user-role-error" @enderror
                                                 class="mt-1 w-full min-h-11 lg:min-h-9.5 text-sm rounded-control border border-border-control px-3 py-2 bg-surface text-text-primary focus:border-primary focus:ring-1 focus:ring-primary/20">
-                                            @foreach (['Administrator', 'Manager', 'Sales', 'Purchasing', 'Warehouse', 'Cashier', 'Viewer'] as $roleOption)
+                                            @foreach ($teamRoles as $roleOption)
                                                 <option value="{{ $roleOption }}">{{ __('settings.roles_labels.'.$roleOption) }}</option>
                                             @endforeach
                                         </select>
@@ -543,14 +518,11 @@
                         <div class="flex flex-wrap gap-2 pt-1">
                             @foreach ($roles as $role)
                                 @php $isRoleSelected = $selectedRoleName === $role->name; @endphp
-                                <button type="button" wire:click="selectRole('{{ $role->name }}')"
+                                <button type="button" wire:click="selectRole(@js($role->name))"
                                         aria-pressed="{{ $isRoleSelected ? 'true' : 'false' }}"
                                         class="min-h-11 lg:min-h-9.5 px-3.5 py-2 rounded-control border text-sm font-bold transition-colors cursor-pointer
                                                {{ $isRoleSelected ? 'bg-primary border-primary text-white shadow-xs' : 'bg-surface border-border-control text-text-secondary hover:bg-surface-soft hover:text-text-primary' }}">
-                                    {{ \Illuminate\Support\Facades\Lang::has('settings.roles_labels.'.$role->name) ? __('settings.roles_labels.'.$role->name) : $role->name }}
-                                    @if ($role->name === 'Owner')
-                                        <span class="text-xs opacity-80">({{ __('settings.role_owner') }})</span>
-                                    @endif
+                                    {{ \App\Support\Settings\SettingsLabels::role($role->name) }}
                                 </button>
                             @endforeach
                         </div>
@@ -565,19 +537,13 @@
                         <div class="mt-4 pt-4 border-t border-border space-y-4">
                             <h3 class="text-sm font-bold text-text-primary">
                                 {{ __('settings.role_permissions_for') }}
-                                <span class="text-primary">{{ $selectedRoleName ? (\Illuminate\Support\Facades\Lang::has('settings.roles_labels.'.$selectedRoleName) ? __('settings.roles_labels.'.$selectedRoleName) : $selectedRoleName) : '' }}</span>
+                                <span class="text-primary">{{ \App\Support\Settings\SettingsLabels::role($selectedRoleName) }}</span>
                             </h3>
 
                             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                                 @php
-                                    $groups = [
-                                        __('settings.perm_group_settings') => $allPermissions->filter(fn($p) => str_starts_with($p->name, 'settings.') || str_starts_with($p->name, 'audit.')),
-                                        __('settings.perm_group_sales') => $allPermissions->filter(fn($p) => str_starts_with($p->name, 'sales.')),
-                                        __('settings.perm_group_purchasing') => $allPermissions->filter(fn($p) => str_starts_with($p->name, 'purchasing.')),
-                                        __('settings.perm_group_inventory') => $allPermissions->filter(fn($p) => str_starts_with($p->name, 'inventory.')),
-                                        __('settings.perm_group_parties') => $allPermissions->filter(fn($p) => str_starts_with($p->name, 'customers.') || str_starts_with($p->name, 'vendors.')),
-                                        __('settings.perm_group_money_reports') => $allPermissions->filter(fn($p) => str_starts_with($p->name, 'money.') || str_starts_with($p->name, 'reports.')),
-                                    ];
+                                    $groups = $allPermissions->groupBy(fn ($permission) =>
+                                        \App\Support\Settings\SettingsLabels::permissionGroup($permission->name));
                                 @endphp
 
                                 @foreach ($groups as $groupTitle => $groupPerms)
