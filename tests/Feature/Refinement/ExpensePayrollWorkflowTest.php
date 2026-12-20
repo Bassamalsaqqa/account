@@ -21,6 +21,7 @@ use App\Models\MoneyAccount;
 use App\Models\PostingBatch;
 use App\Models\SalaryEntry;
 use App\Models\SalaryPayment;
+use Illuminate\Support\Str;
 use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Feature\Phase7\Phase7TestCase;
@@ -189,7 +190,7 @@ final class ExpensePayrollWorkflowTest extends Phase7TestCase
         $newValue = 'ILS';
         if ($field === 'employeeId') {
             $other = $this->employee->replicate(['public_id', 'code']);
-            $other->public_id = (string) \Illuminate\Support\Str::ulid();
+            $other->public_id = (string) Str::ulid();
             $other->code = 'EMP-002';
             $other->name = 'Second employee';
             $other->save();

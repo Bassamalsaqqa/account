@@ -46,6 +46,9 @@ class BarcodeLabels extends Component
     public ?string $previewFingerprint = null;
 
     #[Locked]
+    public ?string $reviewedSelection = null;
+
+    #[Locked]
     public bool $showPreviewModal = false;
 
     public ?string $errorMessage = null;
@@ -75,19 +78,19 @@ class BarcodeLabels extends Component
 
     public function updatedPreset(): void
     {
-        $this->resetPreview();
+        $this->closePreview();
         $this->errorMessage = null;
     }
 
     public function updatedLocale(): void
     {
-        $this->resetPreview();
+        $this->closePreview();
         $this->errorMessage = null;
     }
 
     public function updatedQuantities(): void
     {
-        $this->resetPreview();
+        $this->closePreview();
         $this->errorMessage = null;
         foreach ($this->quantities as $id => $count) {
             if (is_string($count) && preg_match('/^[1-9][0-9]{0,2}$/D', $count)) {
@@ -135,7 +138,7 @@ class BarcodeLabels extends Component
 
                 return;
             }
-            $this->resetPreview();
+            $this->closePreview();
             $this->quantities[$id] = 1;
         }
     }
@@ -145,7 +148,7 @@ class BarcodeLabels extends Component
         $this->authorizeAccess();
         $this->errorMessage = null;
         if (array_key_exists($id, $this->quantities)) {
-            $this->resetPreview();
+            $this->closePreview();
             unset($this->quantities[$id]);
         }
     }
@@ -162,7 +165,7 @@ class BarcodeLabels extends Component
         }
 
         if ($this->quantities[$id] !== $count) {
-            $this->resetPreview();
+            $this->closePreview();
             $this->quantities[$id] = $count;
         }
     }
@@ -170,7 +173,7 @@ class BarcodeLabels extends Component
     public function preview(): void
     {
         $this->authorizeAccess();
-        $this->resetPreview();
+        $this->closePreview();
         $this->errorMessage = null;
 
         if (empty($this->quantities)) {
@@ -179,8 +182,9 @@ class BarcodeLabels extends Component
             return;
         }
 
-        $this->preparedPreview = $this->prepareSheet();
+        $this->preparedPreview = $this->prepareSheet(newReview: true);
         if ($this->preparedPreview !== null) {
+            $this->reviewedSelection = $this->selectionKey();
             $this->previewFingerprint = $this->preparedPreview['fingerprint'];
             $this->showPreviewModal = true;
         }
@@ -217,18 +221,20 @@ class BarcodeLabels extends Component
         $this->preparedPreview = null;
     }
 
-    private function resetPreview(): void
+    private function selectionKey(): string
     {
-        $this->closePreview();
-        $this->previewFingerprint = null;
+        // The modal, filters and intermediate edits are independent of sheet identity.
+        return hash('sha256', serialize([$this->quantities, $this->locale, $this->preset]));
     }
 
     /** @return array<string, mixed>|null */
-    private function prepareSheet(): ?array
+    private function prepareSheet(bool $newReview = false): ?array
     {
         try {
             $prepared = app(BarcodeLabelService::class)->prepare($this->quantities, $this->locale, $this->preset);
-            if ($this->previewFingerprint === null || $this->previewFingerprint === $prepared['fingerprint']) {
+            $sameSelection = $this->reviewedSelection === null || $this->selectionKey() === $this->reviewedSelection;
+            $requireProof = $this->showPreviewModal || ($this->previewFingerprint !== null && $sameSelection);
+            if ($newReview || ! $requireProof || $this->previewFingerprint === $prepared['fingerprint']) {
                 return $prepared;
             }
             $this->errorMessage = __('catalog_workflow.labels_changed');
