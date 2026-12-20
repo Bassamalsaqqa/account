@@ -13,12 +13,13 @@ use App\Models\InventoryLotBalance;
 use App\Models\Product;
 use App\Models\StockMovement;
 use App\Models\User;
-use App\Models\Warehouse;
 use App\Support\Tenancy\CompanyContext;
 use Brick\Math\BigDecimal;
 use Illuminate\Contracts\View\View;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -28,9 +29,12 @@ class ProductDetail extends Component
     use HasTablePageSize;
     use WithPagination;
 
+    private const TABS = ['overview', 'warehouses', 'lots', 'movements', 'units', 'barcodes', 'images', 'purchase_history'];
+
     public Product $product;
 
-    public string $activeTab = 'overview'; // overview, warehouses, lots, movements
+    #[Url(as: 'tab', except: 'overview')]
+    public mixed $activeTab = 'overview';
 
     public function mount(CompanyContext $context, string $publicId): void
     {
@@ -56,7 +60,7 @@ class ProductDetail extends Component
             return;
         }
 
-        if (in_array($tab, ['overview', 'warehouses', 'lots', 'movements', 'units', 'barcodes', 'images', 'purchase_history'], true)) {
+        if (in_array($tab, self::TABS, true)) {
             $this->resetPage('warehousePage');
             $this->resetPage('lotsPage');
             $this->resetPage('movementsPage');
@@ -80,7 +84,9 @@ class ProductDetail extends Component
         $canViewPurchases = $user->hasPermissionTo('purchasing.purchase.view');
         $canViewVendors = $user->hasPermissionTo('vendors.view');
 
-        if ($this->activeTab === 'purchase_history' && ! $canViewPurchasingCost) {
+        if (! in_array($this->activeTab, self::TABS, true)
+            || ($this->activeTab === 'lots' && ! $this->product->track_expiry)
+            || ($this->activeTab === 'purchase_history' && ! $canViewPurchasingCost)) {
             $this->activeTab = 'overview';
         }
 
@@ -115,13 +121,18 @@ class ProductDetail extends Component
             }
         }
 
-        // Movements history (deferred query when tab is active)
+        // Never hydrate movement costs for a quantity-only reader.
+        $movementFields = ['id', 'company_id', 'warehouse_id', 'movement_date', 'movement_type', 'source_type', 'source_id', 'quantity_delta_base', 'reason'];
+        if ($canViewCost) {
+            $movementFields[] = 'unit_cost_base';
+            $movementFields[] = 'value_delta_base';
+        }
         $movements = ($this->activeTab === 'movements')
             ? StockMovement::where('company_id', $company->id)
                 ->where('product_id', $this->product->id)
-                ->with(['warehouse', 'lot', 'user'])
+                ->with('warehouse')
                 ->orderByDesc('id')
-                ->paginate($this->tablePageSize(), ['*'], 'movementsPage')
+                ->paginate($this->tablePageSize(), $movementFields, 'movementsPage')
             : new LengthAwarePaginator([], 0, $this->tablePageSize(), 1);
 
         // Cost state (strictly gated)
@@ -146,6 +157,7 @@ class ProductDetail extends Component
             'warehouseBreakdowns' => $warehouseBreakdowns,
             'lots' => $lots,
             'movements' => $movements,
+            'movementSources' => $this->movementSources($company->id, $user, $movements->items()),
             'costState' => $costState,
             'canViewCost' => $canViewCost,
             'canManageProduct' => $canManageProduct,
@@ -155,5 +167,58 @@ class ProductDetail extends Component
             'purchaseHistory' => $purchaseHistory,
             'company' => $company,
         ]);
+    }
+
+    /**
+     * Resolve only the current page's document identities. A void changes the
+     * direction of a movement, but its source is still the original document.
+     *
+     * @param  array<int, StockMovement>  $movements
+     * @return array<int, string>
+     */
+    private function movementSources(int $companyId, User $user, array $movements): array
+    {
+        $sources = [];
+        foreach ($movements as $movement) {
+            $type = match ($movement->source_type) {
+                'sales_invoice_void' => 'sales_invoice',
+                'sales_return_void' => 'sales_return',
+                'purchase_void' => 'purchase',
+                'purchase_return_void' => 'purchase_return',
+                default => $movement->source_type,
+            };
+            $sources[$type][$movement->id] = (int) $movement->source_id;
+        }
+
+        $links = [];
+        foreach ([
+            'sales_invoice' => ['sales_invoices', 'sales.invoice.view', 'invoices.show'],
+            'sales_return' => ['sales_returns', 'sales.return.view', 'returns.show'],
+            'purchase' => ['purchases', 'purchasing.purchase.view', 'purchases.show'],
+            'purchase_return' => ['purchase_returns', 'purchasing.purchase.view', 'purchase-returns.show'],
+            'goods_receipt' => ['goods_receipt_notes', 'purchasing.purchase.view', 'purchases.show'],
+        ] as $type => [$table, $permission, $route]) {
+            $ids = $sources[$type] ?? [];
+            if ($ids === [] || ! $user->hasPermissionTo($permission)) {
+                continue;
+            }
+
+            $query = DB::table($table)->where($table.'.company_id', $companyId)
+                ->whereIn($table.'.id', array_unique(array_values($ids)));
+            $target = $table;
+            if ($type === 'goods_receipt') {
+                $query->join('purchases', 'purchases.id', '=', 'goods_receipt_notes.purchase_id')
+                    ->where('purchases.company_id', $companyId);
+                $target = 'purchases';
+            }
+            $found = $query->pluck($target.'.public_id', $table.'.id');
+            foreach ($ids as $movementId => $id) {
+                if (isset($found[$id])) {
+                    $links[$movementId] = route($route, ['publicId' => $found[$id]]);
+                }
+            }
+        }
+
+        return $links;
     }
 }
