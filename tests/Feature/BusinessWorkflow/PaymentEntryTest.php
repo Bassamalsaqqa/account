@@ -73,6 +73,35 @@ final class PaymentEntryTest extends Phase6TestCase
     }
 
     #[DataProvider('sides')]
+    public function test_linked_payment_previews_follow_the_payment_day_and_keep_typed_amounts(bool $collection): void
+    {
+        $this->travelTo(Carbon::parse('2026-10-06 12:00:00', 'UTC'));
+        $document = $collection ? $this->invoice('ILS', '1') : $this->createAndPostPurchase(['purchase_date' => '2026-10-01']);
+        $form = $collection ? Collection::class : SupplierPayment::class;
+        $params = [$collection ? 'invoice_id' : 'purchase_id' => $document->id];
+        $issue = __('payment_entry.later_document', ['date' => '2026-10-01']);
+
+        $page = Livewire::test($form, $params)->set('amount', '50')
+            ->assertSeeHtml('>50.00 ILS<')->assertDontSee($issue)
+            ->set('payment_date', '2026-09-30')->assertDontSeeHtml('>50.00 ILS<')
+            ->assertSee(__('money.unavailable'))->assertSee($issue)
+            ->assertSetStrict('amount', '50')->assertSeeHtml('wire:model.live.change="payment_date"')
+            ->set('payment_date', '')->assertDontSeeHtml('>50.00 ILS<')
+            ->set('payment_date', '2026-02-30')->assertDontSeeHtml('>50.00 ILS<')
+            ->set('payment_date', '2026-10-01')->assertDontSee($issue)
+            ->assertSeeHtml('>50.00 ILS<')->assertSetStrict('amount', '50');
+        $this->assertContains(['payment_date', '2026-10-01'], $page->get('paymentPreviewInputs'));
+
+        $page->set('money_account_id', $this->usdCashAccount->id)->set('amount', '12.50')->set('exchange_rate', '3.50')
+            ->set('allocations.0.allocated_amount', '35.00')->set('allocations.0.payment_currency_amount', '10.00')
+            ->assertSeeHtml('>65.00 ILS<')->set('payment_date', '2026-09-30')
+            ->assertDontSeeHtml('>65.00 ILS<')->assertDontSeeHtml('>2.50 USD<')->assertSee($issue)
+            ->assertSetStrict('allocations.0.allocated_amount', '35.00')
+            ->assertSetStrict('allocations.0.payment_currency_amount', '10.00')
+            ->set('payment_date', '2026-10-01')->assertSeeHtml('>65.00 ILS<')->assertSeeHtml('>2.50 USD<');
+    }
+
+    #[DataProvider('sides')]
     public function test_only_a_linked_automatic_payment_previews_the_typed_amount_without_blur(bool $collection): void
     {
         $document = $collection ? $this->invoice('ILS', '1', '170')
@@ -87,6 +116,7 @@ final class PaymentEntryTest extends Phase6TestCase
             $credit = __("refinement.extra_payment.$side", [], $locale);
             $page = Livewire::test($form, $link);
             $pageAccount = $page->get('money_account_id');
+            $paymentDay = $page->get('payment_date');
             $page->assertSeeHtml('wire:model="amount"')->assertSeeHtml('@input.debounce.300ms')
                 ->assertDontSeeHtml('wire:model.live.blur="amount"')
                 ->assertSeeHtml('x-show="previewCurrent"')->assertSeeHtml('x-show="!previewCurrent"')
@@ -97,6 +127,7 @@ final class PaymentEntryTest extends Phase6TestCase
                 ->set('amount', '190.25')->assertSetStrict('unallocatedAmount', '20.25')
                 ->assertSetStrict('paymentPreviewInputs', [
                     ['amount', '190.25'], ['money_account_id', (string) $pageAccount], ['exchange_rate', '1.0000000000'],
+                    ['payment_date', $paymentDay],
                 ])
                 ->assertSeeHtmlInOrder(['>0.00 ILS<', '>20.25 ILS<', $credit]);
 
@@ -186,6 +217,7 @@ final class PaymentEntryTest extends Phase6TestCase
                 ->assertSeeHtmlInOrder(['>100.00 ILS<', '>35.00 ILS<', '>65.00 ILS<', '>2.50 USD<'])
                 ->assertSetStrict('paymentPreviewInputs', [
                     ['amount', '12.50'], ['money_account_id', (string) $this->usdCashAccount->id], ['exchange_rate', '3.50'],
+                    ['payment_date', '2026-10-06'],
                     ['allocations.0.allocated_amount', '35.00'], ['allocations.0.payment_currency_amount', '10.00'],
                 ]);
 
