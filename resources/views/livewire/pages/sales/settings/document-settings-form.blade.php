@@ -88,7 +88,7 @@
                 </section>
 
                 {{-- Section 4: Branding Logo & QR Code --}}
-                <section class="bg-surface border border-border rounded-xl p-4 sm:p-5 shadow-xs space-y-3.5" aria-labelledby="branding-heading">
+                <section class="bg-surface border border-border rounded-xl p-4 sm:p-5 shadow-xs space-y-3.5 wrap-anywhere @max-[18rem]/print-pane:px-[8px]" aria-labelledby="branding-heading">
                     <div class="border-b border-border pb-2.5">
                         <h2 id="branding-heading" class="text-sm font-extrabold text-text-primary">{{ __('documents.display_options') }}</h2>
                     </div>
@@ -157,7 +157,7 @@
                 {{-- Save Changes Button --}}
                 <div class="pt-2 flex items-center justify-end gap-3">
                     <button type="submit" wire:loading.attr="disabled"
-                            class="h-10 min-h-[40px] px-6 rounded-control bg-primary hover:bg-primary-hover text-white text-sm sm:text-sm font-bold shadow-xs transition cursor-pointer inline-flex items-center justify-center">
+                            class="max-w-full px-6 py-2.5 @max-[18rem]/print-pane:px-3 wrap-anywhere rounded-control bg-primary hover:bg-primary-hover text-white text-sm sm:text-sm font-bold shadow-xs transition cursor-pointer inline-flex items-center justify-center">
                         <span wire:loading.remove wire:target="save">{{ __('documents.save') }}</span>
                         <span wire:loading wire:target="save" class="flex items-center gap-1.5">
                             <span class="inline-block w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
@@ -228,10 +228,10 @@
                  }
              }"
              @resize.window.debounce.100ms="measure()">
-            <div class="bg-surface border border-border rounded-xl p-4 sm:p-5 shadow-panel space-y-3.5">
+            <div class="@container/preview bg-surface border border-border rounded-xl p-4 sm:p-5 @max-[19rem]/print-pane:px-[8px] shadow-panel space-y-3.5 wrap-anywhere">
                 <div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2.5 border-b border-border pb-3">
-                    <div class="space-y-0.5">
-                        <div class="flex items-center gap-2">
+                    <div class="min-w-0 space-y-0.5">
+                        <div class="flex flex-wrap items-center gap-2">
                             <h2 class="text-sm font-extrabold text-text-primary">{{ __('documents.live_preview') }}</h2>
                             <span class="text-xs px-2 py-0.5 rounded bg-surface-soft border border-border text-text-secondary font-bold">A4</span>
                         </div>
@@ -239,19 +239,19 @@
                     </div>
 
                     {{-- Toolbar: Zoom Controls & Download --}}
-                    <div class="flex items-center gap-2 flex-wrap">
-                        <div class="inline-flex items-center rounded-control border border-border bg-surface-soft p-0.5 text-xs font-bold text-text-secondary">
-                            <button type="button" @click="zoomOut()" title="{{ __('documents.zoom_out') }}" aria-label="{{ __('documents.zoom_out') }}" class="min-w-11 lg:min-w-9 px-2.5 py-1 text-base hover:text-text-primary hover:bg-surface rounded-xs transition cursor-pointer">&minus;</button>
-                            <button type="button" @click="setZoom('fit')" title="{{ __('documents.fit_page') }}" aria-label="{{ __('documents.fit_page') }}" class="min-w-11 lg:min-w-9 px-2.5 py-1 text-sm hover:text-text-primary hover:bg-surface rounded-xs transition cursor-pointer" :class="zoom === 'fit' ? 'bg-surface text-primary shadow-2xs font-extrabold' : ''">
-                                <span x-text="Math.round(scale * 100) + '%'"></span>
+                    <div class="flex min-w-0 max-w-full flex-wrap items-center gap-2">
+                        <div class="inline-flex max-w-full flex-wrap items-center justify-center rounded-control border border-border bg-surface-soft p-0.5 text-xs font-bold text-text-secondary">
+                            <button type="button" @click="zoomOut()" title="{{ __('documents.zoom_out') }}" aria-label="{{ __('documents.zoom_out') }}" class="min-w-[44px] lg:pointer-fine:min-w-[36px] px-[10px] py-1 text-base hover:text-text-primary hover:bg-surface rounded-xs transition cursor-pointer">&minus;</button>
+                            <button type="button" @click="setZoom('fit')" title="{{ __('documents.fit_page') }}" aria-label="{{ __('documents.fit_page') }}" class="min-w-[44px] lg:pointer-fine:min-w-[36px] px-[10px] py-1 text-sm hover:text-text-primary hover:bg-surface rounded-xs transition cursor-pointer" :class="zoom === 'fit' ? 'bg-surface text-primary shadow-2xs font-extrabold' : ''">
+                                <bdi dir="ltr" class="tabular-nums" x-text="Math.round(scale * 100) + '%'"></bdi>
                             </button>
-                            <button type="button" @click="zoomIn()" title="{{ __('documents.zoom_in') }}" aria-label="{{ __('documents.zoom_in') }}" class="min-w-11 lg:min-w-9 px-2.5 py-1 text-base hover:text-text-primary hover:bg-surface rounded-xs transition cursor-pointer">&plus;</button>
+                            <button type="button" @click="zoomIn()" title="{{ __('documents.zoom_in') }}" aria-label="{{ __('documents.zoom_in') }}" class="min-w-[44px] lg:pointer-fine:min-w-[36px] px-[10px] py-1 text-base hover:text-text-primary hover:bg-surface rounded-xs transition cursor-pointer">&plus;</button>
                         </div>
 
                         <button type="button"
                                 wire:click="downloadSamplePdf"
                                 wire:loading.attr="disabled"
-                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-control bg-surface-soft hover:bg-surface-muted border border-border text-sm font-bold text-text-primary shadow-2xs transition cursor-pointer">
+                                class="inline-flex max-w-full items-center justify-center gap-1.5 px-3 py-1.5 rounded-control bg-surface-soft hover:bg-surface-muted border border-border text-sm font-bold text-text-primary shadow-2xs transition cursor-pointer">
                             <x-icon name="file" class="w-3.5 h-3.5 text-primary" />
                             <span wire:loading.remove wire:target="downloadSamplePdf">{{ __('documents.download_sample_pdf') }}</span>
                             <span wire:loading wire:target="downloadSamplePdf">{{ __('documents.saving') }}</span>
@@ -260,7 +260,7 @@
                 </div>
 
                 {{-- Document Type Tabs --}}
-                <div class="flex items-center gap-1.5 p-1 rounded-control bg-surface-soft border border-border/50 text-xs font-bold" role="tablist" aria-label="{{ __('documents.preview_type') }}">
+                <div class="grid grid-cols-1 @min-[16rem]/preview:grid-cols-3 gap-1.5 p-1 rounded-control bg-surface-soft border border-border/50 text-xs font-bold" role="tablist" aria-label="{{ __('documents.preview_type') }}">
                     @foreach ([
                         'invoice' => __('documents.sales_invoice'),
                         'quotation' => __('documents.quotation'),
@@ -270,7 +270,7 @@
                                 role="tab"
                                 :aria-selected="{{ $preview_type === $typeKey ? 'true' : 'false' }}"
                                 wire:click="$set('preview_type', '{{ $typeKey }}')"
-                                class="flex-1 py-1.5 px-2 rounded-control text-center transition cursor-pointer {{ $preview_type === $typeKey ? 'bg-surface text-primary shadow-xs font-extrabold' : 'text-text-secondary hover:text-text-primary' }}">
+                                class="min-w-0 py-1.5 px-2 rounded-control text-center transition cursor-pointer {{ $preview_type === $typeKey ? 'bg-surface text-primary shadow-xs font-extrabold' : 'text-text-secondary hover:text-text-primary' }}">
                             {{ $typeLabel }}
                         </button>
                     @endforeach
@@ -278,8 +278,8 @@
 
                 {{-- Isolated Paper Sheet Viewport --}}
                 <div x-ref="viewport"
-                     class="bg-slate-100 rounded-xl border border-border p-3 sm:p-4 overflow-auto shadow-inner flex items-center justify-center min-h-[460px] max-h-[800px]">
-                    <div class="relative bg-surface rounded-xs shadow-md border border-slate-300 overflow-hidden shrink-0 transition-colors duration-150"
+                     class="bg-slate-100 rounded-xl border border-border p-3 sm:p-4 @max-[16rem]/preview:px-[8px] overflow-auto shadow-inner flex min-h-[460px] max-h-[800px]">
+                    <div class="relative m-auto bg-surface rounded-xs shadow-md border border-slate-300 overflow-hidden shrink-0 transition-colors duration-150"
                          :style="'width: ' + scaledW + 'px; height: ' + scaledH + 'px;'">
                         <iframe
                             x-ref="frame"
