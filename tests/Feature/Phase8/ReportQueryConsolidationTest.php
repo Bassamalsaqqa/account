@@ -6,6 +6,7 @@ namespace Tests\Feature\Phase8;
 
 use App\Actions\Money\ReceiveCheckAction;
 use App\Actions\Purchasing\PostVendorPaymentAction;
+use App\Actions\Purchasing\ReverseVendorPaymentAction;
 use App\Actions\Sales\PostCustomerPaymentAction;
 use App\Application\Reporting\DTO\ReportResult;
 use App\Application\Reporting\Presentation\ReportRegistry;
@@ -101,14 +102,21 @@ final class ReportQueryConsolidationTest extends PositionTestCase
                 'idempotency_key' => 'receipt-'.$date, 'allocations' => [],
             ]);
         }
-        app(PostVendorPaymentAction::class)->execute($this->company, $this->owner, [
+        $payment = app(PostVendorPaymentAction::class)->execute($this->company, $this->owner, [
             'vendor_id' => $this->vendor->id, 'payment_date' => '2026-10-03', 'currency_code' => 'USD', 'amount' => '2.34',
             'exchange_rate' => '3.1234', 'payment_method' => 'cash', 'money_account_id' => $this->usdCashAccount->id,
             'idempotency_key' => 'vendor-payment', 'allocations' => [],
         ]);
+        app(ReverseVendorPaymentAction::class)->execute($payment, $this->owner, 'Late reversal', '2026-10-06');
         $query = app(MoneyMovementReportQuery::class);
         $filters = ['money_account_id' => $this->usdCashAccount->id, 'from' => '2026-10-03', 'to' => '2026-10-05', 'per_page' => 1];
-        $second = $this->assertScopeReads('has_hidden_history', 2, fn () => $query->execute($this->company, ['page' => 2] + $filters));
+        [$second, $sql] = $this->readWithQueries(fn () => $query->execute($this->company, ['page' => 2] + $filters));
+        $reads = array_filter($sql, static fn (string $query): bool => str_contains($query, 'posting_lines'));
+        $this->assertCount(2, $reads);
+        $totals = array_filter($reads, static fn (string $query): bool => str_contains($query, 'total_debit_base'));
+        $this->assertCount(1, $totals);
+        $this->assertDoesNotMatchRegularExpression('/\bover\s*\(/i', array_values($totals)[0]);
+        $this->assertCount(1, array_filter($reads, static fn (string $query): bool => str_contains($query, 'has_hidden_history')));
         $this->assertSame([
             'total_debit_base' => '31.952382', 'total_credit_base' => '7.308756',
             'net_movement_base' => '24.643626', 'records_count' => 2,
@@ -117,6 +125,10 @@ final class ReportQueryConsolidationTest extends PositionTestCase
         $this->assertSame(['2026-10-05'], array_column($second->rows, 'posting_date'));
         $this->assertSame('88.673326', $second->rows[0]['running_base']);
         $this->assertSame('28.390000', $second->rows[0]['running_currency']);
+        $first = $query->execute($this->company, $filters);
+        $this->assertSame($second->totals, $first->totals);
+        $this->assertSame(['2026-10-03'], array_column($first->rows, 'posting_date'));
+        $this->assertTrue($first->rows[0]['is_reversed']);
         $pastEnd = $query->execute($this->company, ['page' => 3] + $filters);
         $this->assertSame([], $pastEnd->rows);
         $this->assertSame($second->totals, $pastEnd->totals);
@@ -128,7 +140,7 @@ final class ReportQueryConsolidationTest extends PositionTestCase
         $this->assertSame(1, $empty->pagination['last_page']);
 
         Role::where('company_id', $this->company->id)->where('name', 'Owner')->firstOrFail()->revokePermissionTo('purchasing.cost.view');
-        $visible = app(ReportRegistry::class)->executeForCsv($this->company, 'money.movements', $filters, null);
+        $visible = app(ReportRegistry::class)->executeForCsv($this->company, 'money.movements', ['to' => '2026-10-06'] + $filters, null);
         $this->assertSame([
             'total_debit_base' => '31.952382', 'total_credit_base' => '0.000000',
             'net_movement_base' => '31.952382', 'records_count' => 1,
@@ -141,14 +153,24 @@ final class ReportQueryConsolidationTest extends PositionTestCase
     /** @param callable():ReportResult $read */
     private function assertScopeReads(string $marker, int $expected, callable $read): ReportResult
     {
+        [$result, $sql] = $this->readWithQueries($read);
+        $this->assertCount($expected, array_filter($sql, static fn (string $query): bool => str_contains($query, $marker)), $marker);
+
+        return $result;
+    }
+
+    /**
+     * @param  callable():ReportResult  $read
+     * @return array{ReportResult, list<string>}
+     */
+    private function readWithQueries(callable $read): array
+    {
         DB::flushQueryLog();
         DB::enableQueryLog();
         try {
             $result = $read();
-            $queries = array_filter(DB::getQueryLog(), static fn (array $entry): bool => str_contains($entry['query'], $marker));
-            $this->assertCount($expected, $queries, $marker);
 
-            return $result;
+            return [$result, array_column(DB::getQueryLog(), 'query')];
         } finally {
             DB::disableQueryLog();
             DB::flushQueryLog();
