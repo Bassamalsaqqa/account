@@ -216,6 +216,8 @@ class AccountingTurnAcceptanceTest extends TestCase
             'Cash balance yesterday' => 'question_invalid',
             'مبيعات اليوم قبل الضريبة؟' => 'question_invalid',
         ] as $question => $reason) {
+            // Space distinct questions within the normal six-per-minute limit.
+            $this->travel(15)->seconds();
             $key = (string) Str::uuid();
             foreach ([false, true] as $replay) {
                 $result = $service->run($this->company, $this->owner, $question, $key, $session, $sales['conversation_token']);
