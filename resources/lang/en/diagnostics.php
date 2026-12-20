@@ -57,6 +57,7 @@ return [
     'cancel' => 'Cancel',
     'close' => 'Close',
     'copy_reference' => 'Copy reference',
+    'copy_failed' => 'Copy failed. Use Download.',
     'copied' => 'Copied',
     'report_another' => 'Send another report',
     'success_title' => 'Your report was recorded',

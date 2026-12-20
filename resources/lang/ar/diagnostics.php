@@ -57,6 +57,7 @@ return [
     'cancel' => 'إلغاء',
     'close' => 'إغلاق',
     'copy_reference' => 'نسخ المرجع',
+    'copy_failed' => 'تعذّر النسخ. استخدم التنزيل.',
     'copied' => 'تم النسخ',
     'report_another' => 'إرسال بلاغ آخر',
     'success_title' => 'تم استلام البلاغ',
