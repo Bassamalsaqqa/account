@@ -143,16 +143,17 @@
 
             @elseif ($activeSection === 'localization')
                 <!-- 2. Localization & Timezone Form -->
-                <div class="bg-surface border border-border rounded-card p-5 sm:p-6 shadow-panel max-w-2xl space-y-5">
+                <div class="bg-surface border border-border rounded-card p-[min(1.25rem,5vw)] sm:p-6 shadow-panel max-w-2xl space-y-5 wrap-anywhere
+                    [&_button]:max-w-full [&_button]:whitespace-normal! [&_button]:wrap-anywhere lg:[&_:focus]:scroll-mt-[72px]">
                     <div class="flex items-center justify-between gap-3 pb-3 border-b border-border">
                         <h2 class="text-base md:text-lg font-bold text-text-primary">{{ __('settings.card_localization_title') }}</h2>
                     </div>
 
                     <x-business-settings-form action="saveLocalization" :editable="$canEditBusiness">
-                        <fieldset>
+                        <fieldset class="min-w-0">
                             <legend class="block text-sm font-semibold text-text-secondary mb-2">{{ __('settings.company_languages') }}</legend>
                             <div class="divide-y divide-border border border-border rounded-control px-3 bg-surface-soft/50">
-                                <div class="min-h-11 flex items-center justify-between gap-3 py-2">
+                                <div class="min-h-11 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2">
                                     <label for="arabic_enabled" class="flex items-center gap-2.5 text-sm font-bold text-text-primary">
                                         <x-checkbox id="arabic_enabled" checked disabled />
                                         <span>{{ __('settings.locale_ar_label') }}</span>
@@ -160,7 +161,7 @@
                                     <x-badge variant="success">{{ __('settings.always_enabled') }}</x-badge>
                                 </div>
 
-                                <div class="min-h-11 flex items-center justify-between gap-3 py-2">
+                                <div class="min-h-11 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2">
                                     <label for="english_enabled" class="flex items-center gap-2.5 text-sm font-bold text-text-primary cursor-pointer">
                                         <x-checkbox id="english_enabled" wire:model.live="english_enabled" :checked="$english_enabled" class="cursor-pointer" />
                                         <span>{{ __('settings.locale_en_label') }}</span>
@@ -176,7 +177,7 @@
                             <x-input-label for="localization-default-locale" :value="__('settings.default_company_language')" />
                             <select id="localization-default-locale" wire:model="default_locale"
                                     @error('default_locale') aria-invalid="true" aria-describedby="localization-default-locale-error" @enderror
-                                    class="mt-1 w-full min-h-11 lg:min-h-9.5 text-sm rounded-control border border-border-control px-3 py-2 bg-surface text-text-primary focus:border-primary focus:ring-1 focus:ring-primary/20">
+                                    class="mt-1 min-w-0 w-full min-h-11 lg:min-h-9.5 text-sm rounded-control border border-border-control px-2 sm:px-3 py-2 bg-surface text-text-primary focus:border-primary focus:ring-1 focus:ring-primary/20">
                                 <option value="ar">{{ __('settings.locale_ar_option') }}</option>
                                 @if ($english_enabled)
                                     <option value="en">{{ __('settings.locale_en_option') }}</option>
@@ -189,7 +190,7 @@
                             <x-input-label for="localization-timezone" :value="__('settings.timezone')" />
                             <select id="localization-timezone" wire:model="timezone"
                                     @error('timezone') aria-invalid="true" aria-describedby="localization-timezone-error" @enderror
-                                    class="mt-1 w-full min-h-11 lg:min-h-9.5 text-sm rounded-control border border-border-control px-3 py-2 bg-surface text-text-primary focus:border-primary focus:ring-1 focus:ring-primary/20">
+                                    class="mt-1 min-w-0 w-full min-h-11 lg:min-h-9.5 text-sm rounded-control border border-border-control px-2 sm:px-3 py-2 bg-surface text-text-primary focus:border-primary focus:ring-1 focus:ring-primary/20">
                                 <option value="Asia/Hebron">{{ __('settings.timezone_hebron') }}</option>
                                 <option value="Asia/Jerusalem">{{ __('settings.timezone_jerusalem') }}</option>
                                 <option value="Asia/Amman">{{ __('settings.timezone_amman') }}</option>
