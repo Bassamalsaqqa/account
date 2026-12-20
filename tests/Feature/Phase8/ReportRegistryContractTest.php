@@ -40,6 +40,7 @@ use App\Models\ExpenseCategory;
 use App\Models\Product;
 use App\Models\ProductCategory;
 use App\Models\StockMovement;
+use App\Models\Unit;
 use App\Models\User;
 use App\Models\Vendor;
 use App\Models\Warehouse;
@@ -315,14 +316,14 @@ final class ReportRegistryContractTest extends TradeTestCase
         $this->activateUser($viewer);
 
         // 1. Inventory Transfers: unit_cost_base must be null and cost_redacted true
-        $transResult = $registry->execute($this->company, 'inventory.transfers', [], $viewer);
+        $transResult = $registry->execute($this->company, 'inventory.transfers', []);
         $this->assertTrue($transResult->meta['cost_redacted'] ?? false, 'Transfers meta must indicate cost_redacted.');
         foreach ($transResult->rows as $row) {
             $this->assertNull($row['unit_cost_base'], 'unit_cost_base must be null for restricted viewer.');
         }
 
         // 2. Expenses Summary: landed cost clearing base must not be exposed in totals
-        $expResult = $registry->execute($this->company, 'expenses.summary', [], $viewer);
+        $expResult = $registry->execute($this->company, 'expenses.summary', []);
         $this->assertTrue($expResult->meta['cost_redacted'] ?? false, 'Expenses meta must indicate cost_redacted.');
         $this->assertArrayNotHasKey('landed_cost_clearing_base', $expResult->totals, 'Landed cost clearing must be omitted from totals.');
     }
@@ -336,7 +337,7 @@ final class ReportRegistryContractTest extends TradeTestCase
         $this->activateUser($viewer);
 
         // Allowed initially
-        $res = $registry->execute($this->company, 'sales.summary', [], $viewer);
+        $res = $registry->execute($this->company, 'sales.summary', []);
         $this->assertNotEmpty($res->rows);
 
         // Revoke reports.sales.view
@@ -347,7 +348,7 @@ final class ReportRegistryContractTest extends TradeTestCase
         app(PermissionRegistrar::class)->forgetCachedPermissions();
 
         $this->expectException(AuthorizationException::class);
-        $registry->execute($this->company, 'sales.summary', [], $viewer);
+        $registry->execute($this->company, 'sales.summary', []);
     }
 
     public function test_cross_company_denial(): void
@@ -366,7 +367,7 @@ final class ReportRegistryContractTest extends TradeTestCase
         app(CompanyContext::class)->setCompany($otherCompany, $otherOwner);
 
         $this->expectException(AuthorizationException::class);
-        $registry->execute($this->company, 'sales.summary', [], $otherOwner);
+        $registry->execute($this->company, 'sales.summary', []);
     }
 
     public function test_representative_localized_headers_and_labels_in_ar_and_en(): void
@@ -454,6 +455,7 @@ final class ReportRegistryContractTest extends TradeTestCase
         $registry = app(ReportRegistry::class);
         $viewer = $this->createMemberWithPermissions(['reports.money.view', 'money.transfer.view', 'reports.financial.view']);
         $role = $viewer->roles()->sole();
+        $this->assertInstanceOf(Role::class, $role);
         $before = $registry->execute($this->company, $key, ['status' => 'original']);
         $this->assertNotEquals('0', $before->totals['total_fx_gain_loss_base']);
         $this->assertArrayHasKey('fx_gain_loss_base', $before->rows[0]);
@@ -484,6 +486,7 @@ final class ReportRegistryContractTest extends TradeTestCase
         $this->seedComprehensiveHistory();
         $viewer = $this->createMemberWithPermissions(['reports.money.view', 'money.transfer.view', 'reports.financial.view']);
         $role = $viewer->roles()->sole();
+        $this->assertInstanceOf(Role::class, $role);
         $revoked = false;
         DB::listen(static function (QueryExecuted $event) use (&$revoked, $role): void {
             if (! $revoked && str_starts_with($event->sql, 'select ') && str_contains($event->sql, 'from `money_transfers` where')) {
@@ -494,6 +497,68 @@ final class ReportRegistryContractTest extends TradeTestCase
         $response = $this->get(route('reports.show', ['reportKey' => 'money.transfers', 'filters' => ['status' => 'original']]));
         $this->assertTrue($revoked);
         $response->assertForbidden()->assertDontSee(__('reports.totals.total_fx_gain_loss_base'));
+    }
+
+    public function test_mixed_unit_movements_lead_with_a_count_and_only_total_a_selected_product(): void
+    {
+        $weight = app(ProductCatalogService::class)->createProduct($this->company, [
+            'name_ar' => 'أرز', 'name_en' => 'Rice', 'sku' => 'RICE-KG',
+            'product_type' => Product::TYPE_STOCK, 'track_stock' => true, 'track_expiry' => false,
+            'base_unit_id' => Unit::where('company_id', $this->company->id)->where('code', 'kg')->sole()->id,
+        ], $this->owner->id);
+        foreach ([[$this->product, '2026-10-02'], [$weight, '2026-10-03']] as [$product, $date]) {
+            app(PostOpeningStockAction::class)->execute(
+                company: $this->company, product: $product, warehouse: $this->warehouse, quantity: Quantity::of('5'),
+                unitCostBase: '2.000000', user: $this->owner, idempotencyKey: 'stock-'.$product->id, movementDate: $date,
+            );
+        }
+        $this->createAndPostSalesInvoice(['issue_date' => '2026-10-03', 'lines' => [
+            ['product_id' => $this->product->id, 'quantity' => '5', 'unit_price' => '3'],
+        ]]);
+        $this->createMemberWithPermissions(['reports.inventory.view', 'inventory.stock.view']);
+        $key = 'inventory.movements';
+        $dates = ['from' => '2026-10-03', 'to' => '2026-10-03'];
+        $registry = app(ReportRegistry::class);
+        $mixed = $registry->execute($this->company, $key, $dates);
+        $this->assertSame(['5.000000', '-5.000000'], array_column($mixed->rows, 'quantity_delta_base'));
+        $this->assertSame(['kg', 'piece'], array_column($mixed->rows, 'unit_code'));
+        $this->assertSame('0.000000', $mixed->totals['net_quantity_delta']);
+        foreach ([1, 2, 3] as $page) {
+            $singlePage = $registry->execute($this->company, $key, $dates + ['page' => $page, 'per_page' => 1]);
+            $this->assertSame(['movement_count' => 2], ReportSummary::comparableTotals($singlePage));
+        }
+
+        foreach (['en', 'ar'] as $locale) {
+            app()->setLocale($locale);
+            $this->withSession(['locale' => $locale]);
+            $kg = $locale === 'en' ? 'Kilogram' : 'كيلوغرام';
+            $piece = $locale === 'en' ? 'Piece' : 'قطعة';
+            foreach ([[null, 'movement_count', '2'], [$weight, 'net_quantity_delta', '5 '.$kg], [$this->product, 'net_quantity_delta', '-5 '.$piece]] as [$product, $metric, $expected]) {
+                $params = ['reportKey' => $key, 'filters' => $product ? $dates + ['product_id' => $product->id] : $dates];
+                $html = HTMLDocument::createFromString($this->get(route('reports.show', $params))->assertOk()->getContent(), LIBXML_NOERROR, 'UTF-8');
+                $summary = $html->querySelector('section[aria-labelledby="report-summary-heading"]');
+                $this->assertNotNull($summary);
+                $this->assertSame(__('reports.totals.'.$metric), trim($summary->querySelector('dt')->textContent));
+                $this->assertSame($expected, trim($summary->querySelector('dd')->textContent));
+                if ($product === null) {
+                    $this->assertStringContainsString(__('reports.movement_quantity_note'), $html->documentElement->textContent);
+                    $this->assertCount(1, $summary->querySelectorAll('dd'));
+                    $cells = $html->querySelectorAll('.merchant-table tbody td.td-end');
+                    $this->assertStringContainsString($kg, $cells[0]->textContent);
+                    $this->assertStringContainsString($piece, $cells[1]->textContent);
+                    $csv = $this->get(route('reports.export', $params))->assertOk()->streamedContent();
+                    $this->assertStringContainsString('RICE-KG', $csv);
+                    $this->assertStringContainsString($this->product->sku, $csv);
+                    $this->assertStringNotContainsString(__('reports.columns.value_delta_base'), $csv);
+                    $rows = array_map(static fn (string $line): array => str_getcsv($line, ',', '"', ''), explode("\n", trim(substr($csv, 3))));
+                    $quantity = array_search(__('reports.columns.quantity_delta_base'), array_shift($rows), true);
+                    $this->assertIsInt($quantity);
+                    $this->assertSame(['5.000000', '-5.000000'], array_column($rows, $quantity));
+                } else {
+                    $this->assertStringNotContainsString(__('reports.movement_quantity_note'), $html->documentElement->textContent);
+                }
+            }
+        }
     }
 
     public function test_stock_identity_for_each_group_and_each_movement_option_is_localized_even_without_cost_access(): void
@@ -878,7 +943,7 @@ final class ReportRegistryContractTest extends TradeTestCase
 
                 if ($colType === 'text') {
                     if ($presentedVal !== null) {
-                        $this->assertIsString($presentedVal, "Column {$colKey} in row #{$rowIndex} for {$key} must be string when presented.");
+                        $this->assertTrue(mb_check_encoding($presentedVal, 'UTF-8'), "Column {$colKey} in row #{$rowIndex} for {$key} must be valid UTF-8 text.");
                     } else {
                         $this->assertTrue(
                             in_array($colKey, $nullableColumns, true),
@@ -1036,7 +1101,7 @@ final class ReportRegistryContractTest extends TradeTestCase
         ]);
 
         $this->product->category_id = $this->mainCategory->id;
-        $this->product->default_sale_price_base = '100.000000';
+        $this->product->default_sale_price = '100.000000';
         $this->product->save();
 
         // 2. Dest Warehouse
@@ -1219,7 +1284,7 @@ final class ReportRegistryContractTest extends TradeTestCase
                 ],
             ],
         ]);
-        app(VoidSalesInvoiceAction::class)->execute($invVoid, $this->owner, 'Reversal test', '2026-10-15');
+        app(VoidSalesInvoiceAction::class)->execute($invVoid, $this->owner, 'Reversal test');
 
         // 6. Purchasing
         $landed = app(PostExpenseAction::class)->execute($this->company, $this->owner, [

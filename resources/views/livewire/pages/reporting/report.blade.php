@@ -52,6 +52,7 @@
             $page = $result->pagination;
             $note = match ($result->reportType) {
                 'sales.summary' => 'sales_note',
+                'inventory.movement' => empty($result->filters['product_id']) ? 'movement_quantity_note' : null,
                 'customers.statement', 'vendors.statement' => 'statement_note',
                 'money.checks' => 'checks_note',
                 'payroll.summary' => 'payroll_note',

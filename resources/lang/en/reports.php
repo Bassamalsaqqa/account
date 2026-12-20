@@ -31,6 +31,7 @@ return [
     'first_page' => 'First page',
     'no_sales' => 'No sales or returns in this period.',
     'sales_note' => 'Sales include tax. Collections appear in Customer receipts.',
+    'movement_quantity_note' => 'Choose one product to see quantities in, quantities out and the net change.',
     'profit_positive' => 'Net profit',
     'profit_negative' => 'Net loss',
     'profit_zero' => 'Break-even',

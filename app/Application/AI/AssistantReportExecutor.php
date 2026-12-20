@@ -9,6 +9,7 @@ use App\Application\Reporting\DTO\ReportResult;
 use App\Application\Reporting\Presentation\ReportPresentationPolicy;
 use App\Application\Reporting\Presentation\ReportPresenter;
 use App\Application\Reporting\Presentation\ReportRegistry;
+use App\Application\Reporting\Presentation\ReportSummary;
 use App\Application\Reporting\Security\ReportingGuard;
 use App\Models\Company;
 use App\Models\CompanyCurrency;
@@ -397,7 +398,7 @@ final class AssistantReportExecutor
         $normalizedKey = str_replace('_', '-', $plan->reportKey);
         $allowedTotals = self::SAFE_TOTALS[$plan->reportKey] ?? self::SAFE_TOTALS[$normalizedKey] ?? [];
         $totals = [];
-        foreach ($result->totals as $key => $value) {
+        foreach (ReportSummary::comparableTotals($result) as $key => $value) {
             if (! in_array($key, $allowedTotals, true)) {
                 continue;
             }

@@ -100,6 +100,28 @@ class ReportTruthBoundaryTest extends TestCase
         Http::assertNothingSent();
     }
 
+    public function test_stock_answers_never_combine_quantities_across_products_even_on_a_single_row_page(): void
+    {
+        $plan = $this->plan('inventory.movements');
+        $amounts = ['total_inbound' => '5.000000', 'total_outbound' => '5.000000', 'net_quantity_delta' => '0.000000'];
+        foreach ([null, 42] as $productId) {
+            $result = new ReportResult(
+                reportType: 'inventory.movement',
+                filters: ['product_id' => $productId, 'period' => ['preset' => 'this_month', 'start_date' => '2026-10-01', 'end_date' => '2026-10-31']],
+                totals: ['movement_count' => 2, 'total_value_delta' => '9.850000'] + $amounts,
+                rows: [['product_name' => 'Rice', 'sku' => 'RICE-KG', 'quantity_delta_base' => '5.000000']],
+                currency: ['base_currency_code' => 'ILS'],
+                pagination: ['total' => 2, 'per_page' => 1, 'current_page' => 1, 'last_page' => 2],
+                generatedAt: '2026-10-12T00:00:00+03:00',
+            );
+            $answer = app(AssistantReportExecutor::class)->project($this->company, $this->owner, $plan, $result)->toArray();
+            $this->assertSame(2, $answer['totals']['movement_count']);
+            $this->assertSame('9.850000', $answer['totals']['total_value_delta']);
+            $this->assertSame($productId === null ? [] : $amounts, array_intersect_key($answer['totals'], $amounts));
+            $this->assertSame('5.000000', $answer['rows'][0]['quantity_delta_base']);
+        }
+    }
+
     public function test_nullable_and_unavailable_money_and_expiry_preserve_null_and_false(): void
     {
         // 1. Expiry with null expiry date

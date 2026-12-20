@@ -319,11 +319,20 @@ final class ReportPresenter
         return $data;
     }
 
-    /** @return list<array{key:string,label:string,value:?string,currency:string}> */
+    /** @return list<array{key:string,label:string,value:?string,currency:string,unit?:string}> */
     public function screenTotals(ReportResult $result, string $baseCurrency): array
     {
         $type = $result->reportType;
-        $items = $this->totals($this->distinctTotals($type, $result->totals), $baseCurrency, reportType: $type);
+        $data = $this->distinctTotals($type, ReportSummary::comparableTotals($result));
+        $items = $this->totals($data, $baseCurrency, reportType: $type);
+        $unit = $result->rows[0]['base_unit_name'] ?? null;
+        if (! empty($result->filters['product_id']) && is_string($unit) && $unit !== '') {
+            foreach ($items as $index => $item) {
+                if (ReportSummary::productQuantity($item['key'])) {
+                    $items[$index]['unit'] = $unit;
+                }
+            }
+        }
         $order = array_flip(ReportSummary::answers($result));
         // Sort after flattening so every currency's closing balance precedes the aging buckets.
         usort($items, static fn (array $left, array $right): int => ($order[$left['key']] ?? PHP_INT_MAX) <=> ($order[$right['key']] ?? PHP_INT_MAX));

@@ -11,6 +11,26 @@ use Brick\Math\BigDecimal;
 /** Choose answers from authorized totals only. Repeated keys keep every original currency. */
 final class ReportSummary
 {
+    private const PRODUCT_QUANTITIES = [
+        'total_inbound', 'total_outbound', 'net_quantity_delta', 'company_net_quantity_delta',
+        'total_transferred_quantity', 'total_quantity', 'total_quantity_base', 'quantity_base',
+    ];
+
+    public static function productQuantity(string $key): bool
+    {
+        return in_array($key, self::PRODUCT_QUANTITIES, true);
+    }
+
+    /** @return array<string, mixed> */
+    public static function comparableTotals(ReportResult $report): array
+    {
+        // Each product defines its own base unit. A page of like units says nothing
+        // about the rest of the filtered result, so only a product filter is sufficient.
+        return ! empty($report->filters['product_id'])
+            ? $report->totals
+            : array_diff_key($report->totals, array_flip(self::PRODUCT_QUANTITIES));
+    }
+
     /** @return list<string> */
     public static function answers(ReportResult $report): array
     {
@@ -43,7 +63,9 @@ final class ReportSummary
             'inventory.stock_on_hand' => ['products_count', 'in_stock_count', 'total_quantity'],
             'inventory.valuation' => ['total_valuation', 'products_count', 'in_stock_count'],
             'inventory.low_stock' => ['total_alert_count', 'out_of_stock_count', 'low_stock_count'],
-            'inventory.movement' => ['net_quantity_delta', 'total_inbound', 'total_outbound'],
+            'inventory.movement' => ! empty($filters['product_id'])
+                ? ['net_quantity_delta', 'total_inbound', 'total_outbound']
+                : ['movement_count'],
             'inventory.cost_history' => ['total_value_delta', 'net_quantity_delta', 'movement_count'],
             'inventory.vendor_products' => ['records_count', 'total_quantity', 'total_spend'],
             'inventory.transfers' => ['total_transferred_quantity', 'transfer_count'],
@@ -129,7 +151,7 @@ final class ReportSummary
         return $item['label'];
     }
 
-    /** @param array{key:string,label:string,value:?string,currency:string} $item */
+    /** @param array{key:string,label:string,value:?string,currency:string,unit?:string} $item */
     public static function display(array $item): string
     {
         $value = $item['value'];
@@ -143,8 +165,8 @@ final class ReportSummary
             return self::percentage($value);
         }
         $quantity = SalesMoneyFormatter::displayQuantity($value);
-        if (str_contains($item['key'], 'quantity') || in_array($item['key'], ['total_inbound', 'total_outbound'], true)) {
-            return $quantity.' '.__('reports.base_units');
+        if (self::productQuantity($item['key'])) {
+            return $quantity.' '.($item['unit'] ?? __('reports.base_units'));
         }
 
         return $quantity;
