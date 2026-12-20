@@ -39,15 +39,66 @@ document.addEventListener('click', event => {
     }
 });
 
+function repairTradeHistory(register, missingId = null) {
+    const {tradeClampedFrom, tradePage} = register.dataset;
+    const url = new URL(location.href);
+    const clamped = tradeClampedFrom && url.searchParams.get('page') === tradeClampedFrom;
+    const staleHash = missingId && url.hash === '#' + missingId;
+    if (!clamped && !staleHash) return;
+
+    // A fresh load or popstate can still carry the requested page in Livewire's
+    // history entry. Keep the URL and its Alpine value in sync without a push.
+    const state = {...history.state};
+    if (clamped) {
+        url.searchParams.set('page', tradePage);
+        if (state.alpine?.page) {
+            state.alpine = {...state.alpine, page: {...state.alpine.page, value: Number(tradePage)}};
+        }
+    }
+    if (staleHash) url.hash = '';
+    try {
+        history.replaceState(state, '', url);
+    } catch {
+        // Focus recovery still works when history writes are unavailable.
+    }
+}
+
+function registerTradeHistory() {
+    window.Livewire.hook('morphed', ({el}) => {
+        if (!el.dataset.tradeClampedFrom) return;
+        // Livewire owns normal pagination. Let its render callback write first.
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+            if (el.isConnected) repairTradeHistory(el);
+        }));
+    });
+}
+if (window.Livewire) registerTradeHistory();
+else document.addEventListener('livewire:init', registerTradeHistory, {once: true});
+
 window.addEventListener('pageshow', event => {
-    if (!event.persisted && performance.getEntriesByType('navigation')[0]?.type !== 'back_forward') return;
-    const target = history.state?.rowReturn;
-    if (!target || typeof target.id !== 'string' || !Number.isFinite(target.top)) return;
+    const back = event.persisted || performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
+    const target = back && history.state?.rowReturn;
+    const saved = typeof target?.id === 'string' && Number.isFinite(target.top);
+    const id = saved ? target.id : location.hash.slice(1);
+    const register = document.querySelector('[data-trade-page]');
+    const tradeReturn = register && /^return-trade-[a-z0-9]+$/i.test(id);
+    if (!saved && !tradeReturn && !register?.dataset.tradeClampedFrom) return;
     // Let native restoration and the report directory finish applying their filters.
     requestAnimationFrame(() => requestAnimationFrame(() => {
-        const link = document.getElementById(target.id);
-        if (!link?.hasAttribute('data-restore-focus') || !link.getClientRects().length) return;
-        link.focus({ preventScroll: true });
-        window.scrollTo({ top: target.top, behavior: 'instant' });
+        if (register && !register.isConnected) return;
+        const link = document.getElementById(id);
+        const visible = link?.hasAttribute('data-restore-focus') && link.getClientRects().length;
+        if (register) repairTradeHistory(register, tradeReturn && !visible ? id : null);
+        if (tradeReturn) {
+            if (document.activeElement !== document.body && document.activeElement !== link) return;
+            if (!visible || !register.contains(link)) {
+                const search = register.querySelector('input[type="search"]');
+                if (search?.getClientRects().length && !search.disabled) search.focus();
+                return;
+            }
+        }
+        if (!visible || (!saved && !tradeReturn)) return;
+        link.focus({ preventScroll: saved });
+        if (saved) window.scrollTo({ top: target.top, behavior: 'instant' });
     }));
 });

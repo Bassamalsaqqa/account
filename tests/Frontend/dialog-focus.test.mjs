@@ -86,3 +86,33 @@ test('return to the updated row before falling back to a register control', () =
     f.flush();
     assert.equal(f.doc.activeElement, f.replacement);
 });
+
+test('a register returning to its last page can focus search after Livewire updates the URL', () => {
+    for (const [from, to, page] of [['&page=2', '', '1'], ['&page=2', '&page=1', '1'], ['&page=3', '&page=2', '2']]) {
+        const f = fixture();
+        const register = 'https://shop.test/invoices?status=outstanding&q=A+B&customer=7';
+        f.saved.href = register + from;
+        f.doc.location.href = register + to;
+        f.root.dataset = {tradePage: page, tradeClampedFrom: new URL(f.saved.href).searchParams.get('page')};
+        f.trigger.dataset = {dialogFallback: 'return-trade-1', dialogEmpty: 'invoices-search'};
+        f.replacement.id = 'invoices-search';
+        f.doc.getElementById = id => id === f.replacement.id ? f.replacement : null;
+        restoreDialogReturnTarget(f.saved, f.doc, f.frame);
+        f.flush();
+        assert.equal(f.doc.activeElement, f.replacement);
+    }
+});
+
+test('dialog return still respects register navigation, filters, fragments and intentional focus', () => {
+    for (const destination of ['/purchases?q=B', '/invoices?q=C', '/invoices?q=B#other', '/invoices?q=B&page=3', '/invoices?q=B']) {
+        const f = fixture();
+        f.saved.href = 'https://shop.test/invoices?q=B&page=2';
+        f.doc.location.href = 'https://shop.test' + destination;
+        f.root.dataset = {tradePage: '1', tradeClampedFrom: '2'};
+        f.trigger.dataset = {dialogFallback: 'return-trade-1', dialogEmpty: 'invoices-search'};
+        if (destination === '/invoices?q=B') f.doc.activeElement = {};
+        restoreDialogReturnTarget(f.saved, f.doc, f.frame);
+        f.flush();
+        assert.equal(f.calls(), 0);
+    }
+});

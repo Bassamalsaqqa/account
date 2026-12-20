@@ -1,4 +1,5 @@
-<div class="space-y-3">
+<div class="space-y-3" data-trade-page="{{ $invoices->currentPage() }}"
+     @if ($requestedPage > $invoices->currentPage()) data-trade-clamped-from="{{ $requestedPage }}" @endif>
     <x-page-heading :title="__('sales.sales_invoices')" :count="$invoices->total()"
                     :create-href="$canCreate ? route('invoices.create') : null" :create-label="__('sales.new_invoice')" />
 

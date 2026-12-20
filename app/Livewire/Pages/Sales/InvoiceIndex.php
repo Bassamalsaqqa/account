@@ -18,6 +18,7 @@ use App\Support\Tenancy\CompanyContext;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
@@ -162,12 +163,21 @@ class InvoiceIndex extends Component
             $query->where('customer_id', $this->customerFilter);
         }
 
-        $invoices = $query->orderByDesc('created_at')->orderByDesc('id')->paginate($this->tablePageSize());
+        // Resolve through Livewire before clamping, then reuse Laravel's pagination count.
+        $requestedPage = Paginator::resolveCurrentPage();
+        $perPage = $this->tablePageSize();
+        $total = $query->toBase()->getCountForPagination();
+        $lastPage = intdiv(max(0, $total - 1), $perPage) + 1;
+        if ($requestedPage > $lastPage) {
+            $this->setPage($lastPage);
+        }
+        $invoices = $query->orderByDesc('created_at')->orderByDesc('id')->paginate($perPage, total: $total);
         $summaries = app(SalesInvoiceFinancialSummaryBatch::class)->summarize($invoices, (int) $company->id);
         $customers = Customer::where('company_id', $company->id)->orderBy('name_ar')->get(['id', 'name_ar', 'name_en']);
 
         return view('livewire.pages.sales.invoice-index', [
             'invoices' => $invoices,
+            'requestedPage' => $requestedPage,
             'customers' => $customers,
             'canCreate' => $canCreate,
             'canViewCustomer' => $user->can('customers.view'),

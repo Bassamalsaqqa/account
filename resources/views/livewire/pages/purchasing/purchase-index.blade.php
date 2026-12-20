@@ -1,4 +1,5 @@
-<div class="space-y-3">
+<div class="space-y-3" data-trade-page="{{ $purchases->currentPage() }}"
+     @if ($requestedPage > $purchases->currentPage()) data-trade-clamped-from="{{ $requestedPage }}" @endif>
     <x-page-heading :title="__('purchasing.purchases')" :count="$purchases->total()"
                     :create-href="$canCreate ? route('purchases.create') : null" :create-label="__('purchasing.new_purchase')" />
 

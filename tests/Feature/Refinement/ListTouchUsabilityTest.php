@@ -94,6 +94,25 @@ class ListTouchUsabilityTest extends Phase5ETestCase
             ->assertSee($this->vendor->displayName());
     }
 
+    public function test_purchase_register_clamps_a_stale_page_and_preserves_filters_and_page_size(): void
+    {
+        $purchase = $this->createAndPostPurchase();
+        Livewire::withQueryParams([
+            'q' => $purchase->purchase_number, 'vendor' => $this->vendor->id,
+            'status' => 'posted', 'per_page' => 100, 'page' => 3,
+        ])->test(PurchaseIndex::class)
+            ->assertSet('paginators.page', 1)
+            ->assertSet('search', $purchase->purchase_number)
+            ->assertSet('vendorFilter', $this->vendor->id)->assertSet('statusFilter', 'posted')
+            ->assertViewHas('purchases', fn ($rows) => $rows->currentPage() === 1 && $rows->perPage() === 100)
+            ->assertSeeHtml('id="return-trade-'.$purchase->public_id.'"')
+            ->assertSeeHtml(['data-trade-page="1"', 'data-trade-clamped-from="3"'])
+            ->set('search', 'no-matching-purchase')
+            ->call('gotoPage', 2)
+            ->assertSet('paginators.page', 1)
+            ->assertViewHas('purchases', fn ($rows) => $rows->currentPage() === 1 && $rows->total() === 0);
+    }
+
     /** @return array<string, string> */
     private function economicFingerprint(): array
     {

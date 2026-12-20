@@ -5,17 +5,21 @@ import test from 'node:test';
 
 const script = readFileSync(new URL('../../resources/js/table-navigation.js', import.meta.url), 'utf8');
 
-function list({ type = 'back_forward', blocked = false, visible = true } = {}) {
+function list({ type = 'back_forward', blocked = false, visible = true, registerPage, from, missing = false, hash = '' } = {}) {
     const listeners = {};
     const addEventListener = (event, listener) => (listeners[event] ??= []).push(listener);
     const fire = (event, data) => listeners[event]?.forEach(listener => listener(data));
     let focus = 0;
     let position = null;
+    const location = new URL('https://shop.test/invoices?status=outstanding&q=A+B&customer=7&per_page=50');
+    if (from) location.searchParams.set('page', from);
+    location.hash = hash;
     const history = {
-        state: { alpine: { page: 3 } },
-        replaceState(state) {
+        state: { alpine: { page: {value: from ?? 3}, status: {value: 'outstanding'} }, other: true },
+        replaceState(state, title, url) {
             if (blocked) throw new Error('Storage unavailable');
             this.state = state;
+            if (url) location.href = url;
         },
     };
     class Element {}
@@ -24,14 +28,24 @@ function list({ type = 'back_forward', blocked = false, visible = true } = {}) {
         closest: selector => selector.includes('a') ? link : null,
         hasAttribute: name => name === 'data-restore-focus',
         getClientRects: () => visible ? [1] : [],
-        focus: options => { assert.equal(options.preventScroll, true); focus++; },
+        focus: options => { if (!hash) assert.equal(options.preventScroll, true); focus++; },
     });
-    const document = { addEventListener, getElementById: id => id === link.id ? link : null };
+    const search = { getClientRects: () => [1], focus: () => { document.activeElement = search; } };
+    const register = registerPage ? {
+        dataset: {tradePage: registerPage, tradeClampedFrom: from}, isConnected: true,
+        contains: el => el === search || el === link,
+        querySelector: selector => selector.includes('search') ? search : null,
+    } : null;
+    const document = {
+        addEventListener, body: {}, getElementById: id => !missing && id === link.id ? link : null,
+        querySelector: selector => selector === '[data-trade-page]' ? register : null,
+    };
+    document.activeElement = document.body;
     const window = {
         history, addEventListener, getSelection: () => null, scrollY: 820,
         scrollTo: options => { position = options.top; },
+        Livewire: {hook: addEventListener},
     };
-    const location = new URL('https://shop.test/invoices?search=customer');
     runInNewContext(script, {
         document, window, history, location, Element, URL, requestAnimationFrame: fn => fn(),
         performance: { getEntriesByType: () => [{ type }] },
@@ -40,17 +54,69 @@ function list({ type = 'back_forward', blocked = false, visible = true } = {}) {
         click: options => fire('click', { button: 0, target: link, ...options }),
         show: persisted => fire('pageshow', { persisted }),
         result: () => ({ focus, position }),
-        history,
+        history, location, document, search,
+        morph: () => fire('morphed', {el: register}),
     };
 }
 
 test('Back restores the exact row and scroll without retaining the URL, search or form data', () => {
     const page = list();
     page.click();
-    assert.deepEqual(page.history.state.alpine, { page: 3 });
+    assert.deepEqual(page.history.state.alpine, { page: {value: 3}, status: {value: 'outstanding'} });
     assert.doesNotMatch(JSON.stringify(page.history.state), /secret|customer|https/u);
     page.show(false);
     assert.deepEqual(page.result(), { focus: 1, position: 820 });
+});
+
+test('detail Back keeps the exact trade row when present and recovers search when it left the filter', () => {
+    const hash = '#return-trade-01K9JTT';
+    const present = list({type: 'navigate', registerPage: '2', hash});
+    present.show(false);
+    assert.equal(present.result().focus, 1);
+    const missing = list({type: 'navigate', registerPage: '1', hash, missing: true, from: '2'});
+    missing.show(false);
+    assert.equal(missing.document.activeElement, missing.search);
+    assert.equal(missing.location.hash, '');
+    assert.equal(missing.location.searchParams.get('page'), '1');
+    assert.equal(missing.history.state.alpine.page.value, 1);
+    assert.equal(missing.history.state.alpine.status.value, 'outstanding');
+    assert.equal(missing.history.state.other, true);
+    assert.equal(missing.location.searchParams.get('q'), 'A B');
+    assert.equal(missing.location.searchParams.get('customer'), '7');
+    assert.equal(missing.location.searchParams.get('per_page'), '50');
+});
+
+test('a missing saved row or fragment focuses search even without a page correction or writable history', () => {
+    const back = list({registerPage: '1', missing: true});
+    back.click();
+    back.show(false);
+    assert.equal(back.document.activeElement, back.search);
+    assert.equal(back.result().position, null);
+    const direct = list({type: 'navigate', registerPage: '1', hash: '#return-trade-01K9JTT', missing: true, blocked: true});
+    direct.show(false);
+    assert.equal(direct.document.activeElement, direct.search);
+});
+
+test('a stale history page is replaced after a Livewire morph without stealing focus or changing other filters', () => {
+    const page = list({registerPage: '2', from: '4', hash: '#other'});
+    page.morph();
+    assert.equal(page.location.searchParams.get('page'), '2');
+    assert.equal(page.history.state.alpine.page.value, 2);
+    assert.equal(page.location.hash, '#other');
+    assert.equal(page.document.activeElement, page.document.body);
+    page.location.searchParams.set('page', '3');
+    page.morph();
+    assert.equal(page.location.searchParams.get('page'), '3');
+});
+
+test('trade return respects deliberate focus, unrelated fragments and ordinary register visits', () => {
+    for (const hash of ['', '#other', '#return-trade-01K9JTT']) {
+        const page = list({type: 'navigate', registerPage: '1', hash, missing: true});
+        if (hash.startsWith('#return-trade-')) page.document.activeElement = {};
+        const prior = page.document.activeElement;
+        page.show(false);
+        assert.equal(page.document.activeElement, prior);
+    }
 });
 
 test('a page restored from cache refocuses but ordinary loads and hidden links do not', () => {

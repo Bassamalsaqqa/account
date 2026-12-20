@@ -105,6 +105,46 @@ final class SalesInvoiceFinancialSummaryTest extends TestCase
         return app(PostSalesInvoiceAction::class)->execute($invoice, $this->user);
     }
 
+    public function test_settling_the_only_invoice_on_the_last_page_recovers_the_filtered_register(): void
+    {
+        $oldest = $this->postInvoice($this->createDraftInvoice());
+        for ($i = 0; $i < 50; $i++) {
+            $this->postInvoice($this->createDraftInvoice());
+        }
+
+        $filters = ['q' => 'عميل', 'status' => 'outstanding', 'customer' => $this->customer->id, 'page' => 2];
+        $list = Livewire::withQueryParams($filters)->test(InvoiceIndex::class)
+            ->assertSet('paginators.page', 2)
+            ->assertDontSeeHtml('data-trade-clamped-from')
+            ->call('gotoPage', 3)
+            ->assertSet('paginators.page', 2)
+            ->assertSeeHtml('data-trade-clamped-from="3"')
+            ->assertViewHas('invoices', fn ($rows) => $rows->pluck('id')->all() === [$oldest->id])
+            ->call('openPaymentModal', $oldest->id);
+
+        app(PostCustomerPaymentAction::class)->execute($this->company, $this->user, [
+            'customer_id' => $this->customer->id,
+            'money_account_id' => $this->ilsCashAccount->id,
+            'payment_date' => now()->toDateString(),
+            'payment_method' => 'cash',
+            'amount' => '100.00',
+            'exchange_rate' => '1',
+            'idempotency_key' => 'last-page-payment',
+            'allocations' => [['sales_invoice_id' => $oldest->id, 'allocated_amount' => '100.00']],
+        ]);
+
+        $list->dispatch('payment-recorded')->assertSet('payingInvoiceId', null);
+        $back = Livewire::withQueryParams($filters)->test(InvoiceIndex::class);
+        foreach ([$list, $back] as $register) {
+            $register->assertSet('paginators.page', 1)
+                ->assertSet('search', $filters['q'])->assertSet('customerFilter', $this->customer->id)
+                ->assertSet('statusFilter', 'outstanding')
+                ->assertViewHas('invoices', fn ($rows) => $rows->currentPage() === 1 && $rows->count() === 50)
+                ->assertDontSeeHtml('id="return-trade-'.$oldest->public_id.'"')
+                ->assertSeeHtml(['data-trade-page="1"', 'data-trade-clamped-from="2"']);
+        }
+    }
+
     public function test_unpaid_filter_follows_exact_outstanding_across_receipts_and_reversal(): void
     {
         $draft = $this->createDraftInvoice();
