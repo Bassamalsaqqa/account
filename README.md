@@ -7,11 +7,13 @@ Arabic-first, bilingual invoicing, inventory and double-entry accounting for sho
 
 ## Current status
 
-**b1.6** is the release candidate for Android **1.4.15 (21)**. Verify the server update before distributing that client. In particular, test creating a product, losing the reply and repeating the same command against a disposable company.
+Deploy and verify **b1.6** before distributing **Android 1.4.15 (21)**. In a disposable company, retry product creation after a lost reply with the original request and key. Expect one product with the selected unit and no stock change.
 
-The verified baseline is [b1.5](https://github.com/Bassamalsaqqa/account/commit/9fcea74361470aeabd02a8ff7429ac1bd6ccabcb), paired with [Android 1.4.14 (20)](https://github.com/Bassamalsaqqa/small-trader-android/commit/14f5e2ffe12d73b40fe2b525ff2a71f95542a27f). `VERSION` describes the source. Match the deployed release identity and asset manifests to the private release receipt before relying on a running version. An unstamped build displays “Build unverified”.
+Identify the source with `VERSION` and `git rev-parse HEAD`. Match the deployed commit, release metadata and both asset manifests to the private receipt. Unstamped builds show “Build unverified”.
 
-The baseline allowed authorized online mobile sales and recovery. Offline capture and subscription enforcement stayed off. Mobile document discounts, exclusive shift close, voice and WhatsApp remain on hold. A cash count records an observation and leaves the shift open. [Acceptance](https://github.com/Bassamalsaqqa/account/issues/112) still requires merchants and approved devices.
+The previous verified pair, [b1.5](https://github.com/Bassamalsaqqa/account/commit/9fcea74361470aeabd02a8ff7429ac1bd6ccabcb) and [Android 1.4.14 (20)](https://github.com/Bassamalsaqqa/small-trader-android/commit/14f5e2ffe12d73b40fe2b525ff2a71f95542a27f), supported authorized online sales and recovery. Offline capture and subscription enforcement were off.
+
+Mobile document discounts, exclusive shift close, voice and WhatsApp remain on hold. Cash counts record observations and leave shifts open. [Acceptance](https://github.com/Bassamalsaqqa/account/issues/112) still requires merchants and approved devices.
 
 ## Documentation index
 
