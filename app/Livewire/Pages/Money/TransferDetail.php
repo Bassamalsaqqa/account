@@ -17,6 +17,7 @@ use Livewire\Component;
 class TransferDetail extends Component
 {
     use AuthorizesMoneyPages;
+    use CheckTransferRegister;
     use ReviewsStandaloneReversal;
 
     #[Locked]

@@ -1,23 +1,58 @@
-<div class="min-w-0 space-y-6">
-@include('livewire.pages.money.nav')
-@error('transfer')<p role="alert" class="text-sm text-danger">{{ $message }}</p>@enderror
-<h1 class="text-2xl font-bold">
-<bdi>{{ $transfer->transfer_number }}</bdi>
-</h1>
-<section class="rounded-card border border-border bg-surface p-4 sm:p-6 space-y-3">
-<p>{{ $transfer->transfer_date->toDateString() }} · {{ __('money.'.($transfer->is_reversed ? 'reversed' : 'posted')) }}</p>
-<div class="grid gap-4 sm:grid-cols-2">@foreach(['from', 'to'] as $side)<div>
-<h2 class="font-bold">{{ __('money.'.$side.'_account') }}</h2>
-<p>{{ $transfer->getAttribute($side.'_account_snapshot')['name_'.app()->getLocale()] ?? $transfer->getAttribute($side.'_account_snapshot')['name_ar'] ?? '' }}</p>
-<bdi class="text-xl">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($transfer->getAttribute($side.'_amount')) }} {{ $transfer->getAttribute($side.'_currency_code') }}</bdi>
-<p class="text-sm">{{ __('money.rate') }}: <bdi>{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayQuantity($transfer->getAttribute($side.'_exchange_rate')) }}</bdi>
-</p>
-</div>@endforeach</div>
-@if($canViewFx)<p>{{ __('money.realized_fx') }}: <bdi dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($transfer->fx_gain_loss_base, $transfer->base_currency_code) }} {{ $transfer->base_currency_code }}</bdi>
-</p>
-@endif
-<p class="break-words">{{ $transfer->notes }}</p>
-</section>
-@if($canReverse && !$transfer->is_reversed)<x-secondary-button wire:click="openReversalReview">{{ __('money.reverse_transfer') }}</x-secondary-button>@endif
-<x-standalone-reversal-review />
+<div class="min-w-0 space-y-4 wrap-anywhere">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+        <h1 class="min-w-0 text-xl font-bold">
+            {{ __('check_transfer.transfer') }}
+            <bdi dir="ltr" class="font-mono tabular-nums">{{ $transfer->transfer_number }}</bdi>
+        </h1>
+        @include('livewire.pages.money.check-transfer-back', ['register' => 'transfers', 'canView' => true])
+    </div>
+    <x-card class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
+            <div role="status">
+                <x-badge :variant="$transfer->is_reversed ? 'danger' : 'success'">
+                    <bdi>{{ __('money.'.($transfer->is_reversed ? 'reversed' : 'posted')) }}</bdi>
+                </x-badge>
+            </div>
+            <p>{{ __('money.date') }} <bdi dir="ltr" class="font-mono tabular-nums">{{ $transfer->transfer_date->toDateString() }}</bdi></p>
+        </div>
+        @if ($transfer->is_reversed)
+            <p class="text-sm font-semibold">
+                {{ __('check_transfer.reversal_date') }}
+                <bdi dir="ltr" class="font-mono tabular-nums">{{ $transfer->reversal_date?->toDateString() }}</bdi>
+            </p>
+        @endif
+        <div class="grid gap-4 border-y border-border py-4 sm:grid-cols-2">
+            @foreach (['from', 'to'] as $side)
+                @php($code = $transfer->{$side.'_currency_code'})
+                <section class="min-w-0 space-y-1">
+                    <h2 class="text-lg font-semibold">
+                        {{ __('money.'.$side.'_account') }}
+                        @include('livewire.pages.money.check-transfer-account-name', ['snapshot' => $transfer->{$side.'_account_snapshot'}])
+                    </h2>
+                    <p class="text-sm text-text-secondary">{{ __('money.'.$side.'_amount') }}</p>
+                    <p class="text-2xl font-bold sm:text-3xl">
+                        <bdi dir="ltr" class="font-mono tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($transfer->{$side.'_amount'}) }} {{ $code }}</bdi>
+                    </p>
+                    @if ($code !== $transfer->base_currency_code)
+                        <p class="text-sm text-text-secondary">
+                            {{ __('money.rate') }}
+                            <bdi dir="ltr" class="font-mono tabular-nums">1 {{ $code }} = {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayQuantity($transfer->{$side.'_exchange_rate'}) }} {{ $transfer->base_currency_code }}</bdi>
+                        </p>
+                    @endif
+                </section>
+            @endforeach
+        </div>
+        @if ($canViewFx && $transfer->from_currency_code !== $transfer->to_currency_code)
+            <p class="text-sm">
+                {{ __('money.realized_fx') }}
+                <bdi dir="ltr" class="font-mono tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($transfer->fx_gain_loss_base) }} {{ $transfer->base_currency_code }}</bdi>
+            </p>
+        @endif
+        @if (filled($transfer->notes))<p dir="auto" class="whitespace-pre-line">{{ $transfer->notes }}</p>@endif
+    </x-card>
+    @if ($canReverse && ! $transfer->is_reversed)
+        <x-secondary-button wire:click="openReversalReview" wire:loading.attr="disabled">{{ __('money.reverse_transfer') }}</x-secondary-button>
+        <span wire:loading wire:target="openReversalReview" role="status" class="text-sm text-primary">{{ __('refinement.working') }}</span>
+    @endif
+    <x-standalone-reversal-review />
 </div>

@@ -7,12 +7,15 @@ namespace App\Livewire\Pages\Money;
 use App\Livewire\Concerns\HasTablePageSize;
 use App\Livewire\Pages\Money\Concerns\AuthorizesMoneyPages;
 use App\Models\Check;
+use App\Services\Money\MoneyActorGuard;
 use App\Services\Phase7\Phase7FinancialRead;
+use App\Support\TablePageSize;
 use App\Support\Tenancy\CompanyContext;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Validator;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -22,22 +25,30 @@ class CheckIndex extends Component
     use AuthorizesMoneyPages, WithPagination;
     use HasTablePageSize;
 
+    #[Url(as: 'flow')]
     public string $direction = '';
 
+    #[Url]
     public string $status = '';
 
+    #[Url(as: 'q')]
     public string $search = '';
 
+    #[Url]
     public string $attention = '';
 
+    #[Url(as: 'from')]
     public string $dateFrom = '';
 
+    #[Url(as: 'to')]
     public string $dateTo = '';
 
-    public function updated(): void
+    public function updated(string $property): void
     {
-        $this->authorizeMoney('money.check.view');
-        $this->resetPage();
+        if (in_array($property, ['direction', 'status', 'search', 'attention', 'dateFrom', 'dateTo'], true)) {
+            $this->authorizeMoney('money.check.view');
+            $this->resetPage();
+        }
     }
 
     public function setAttention(string $attention): void
@@ -65,17 +76,19 @@ class CheckIndex extends Component
         $this->resetErrorBag(['dateFrom', 'dateTo']);
         $dates = Validator::make(['dateFrom' => $this->dateFrom, 'dateTo' => $this->dateTo],
             ['dateFrom' => ['nullable', 'date_format:Y-m-d'],
-                'dateTo' => array_filter(['nullable', 'date_format:Y-m-d', $this->dateFrom !== '' ? 'after_or_equal:dateFrom' : null])]);
+                'dateTo' => array_filter(['nullable', 'date_format:Y-m-d', $this->dateFrom !== '' ? 'after_or_equal:dateFrom' : null])],
+            [], ['dateFrom' => __('check_transfer.due_from'), 'dateTo' => __('check_transfer.due_to')]);
         foreach ($dates->errors()->messages() as $field => $messages) {
             foreach ($messages as $message) {
                 $this->addError($field, $message);
             }
         }
-        $canVendor = $this->canMoney('purchasing.cost.view');
-        $canExpense = $this->canMoney('money.expense.view');
-        $canAdvance = $this->canMoney('payroll.advance.manage') || $this->canMoney('payroll.salary.view');
-        $canSalary = $this->canMoney('payroll.salary.view');
-        $canViewOutgoing = $canVendor || $canExpense || $canAdvance || $canSalary;
+        $access = app(MoneyActorGuard::class)->allowedPermissions($this->pageCompanyId, [
+            'purchasing.cost.view', 'money.expense.view', 'payroll.advance.manage', 'payroll.salary.view',
+            'money.check.incoming.manage', 'money.receipt.create', 'money.check.outgoing.manage', 'money.vendor_payment.create',
+        ]);
+        $canViewOutgoing = $access['purchasing.cost.view'] || $access['money.expense.view']
+            || $access['payroll.advance.manage'] || $access['payroll.salary.view'];
 
         $today = Carbon::now(app(CompanyContext::class)->company()->timezone)->toDateString();
         $next7Days = Carbon::parse($today)->addDays(7)->toDateString();
@@ -121,13 +134,19 @@ class CheckIndex extends Component
             $query->where('due_date', '<=', $this->dateTo);
         }
 
-        $checks = $query->orderByDesc('received_issued_date')->orderByDesc('id')->paginate($this->tablePageSize());
+        $checks = $query->orderByDesc('created_at')->orderByDesc('id')->paginate($this->tablePageSize());
 
         return view('livewire.pages.money.check-index', [
             'checks' => $checks,
             'canViewOutgoing' => $canViewOutgoing,
-            'canIncoming' => $this->canMoney('money.check.incoming.manage') && $this->canMoney('money.receipt.create'),
-            'canOutgoing' => $canVendor && $this->canMoney('money.check.outgoing.manage') && $this->canMoney('money.vendor_payment.create'),
+            'canIncoming' => $access['money.check.incoming.manage'] && $access['money.receipt.create'],
+            'canOutgoing' => $access['purchasing.cost.view'] && $access['money.check.outgoing.manage'] && $access['money.vendor_payment.create'],
+            'registerQuery' => array_filter([
+                'q' => $this->search, 'flow' => $this->direction, 'status' => $this->status,
+                'attention' => $this->attention, 'from' => $this->dateFrom, 'to' => $this->dateTo,
+                'page' => $checks->currentPage() > 1 ? $checks->currentPage() : null,
+                'per_page' => $checks->perPage() !== TablePageSize::DEFAULT ? $checks->perPage() : null,
+            ], filled(...)),
             'attentionCounts' => $attentionCounts,
             'today' => $today,
         ]);
