@@ -109,6 +109,30 @@ final class MerchantReadHttpTest extends TestCase
             ->assertOk()->assertJsonPath('sale_price', '1.234567')->assertJsonPath('units.0.sale_price', '1.234567');
     }
 
+    public function test_international_party_search_never_expands_into_local_phone_substrings(): void
+    {
+        $base = "/api/mobile/v1/companies/{$this->company->public_id}";
+        foreach (['customers' => $this->customer, 'suppliers' => $this->vendor] as $key => $party) {
+            $party->update(['phone' => '0599-703 015']);
+            $path = $base.'/'.$key.'?'.http_build_query(['search' => '+۹۷۰']);
+            $this->getJson($path)->assertOk()->assertJsonCount(0, $key);
+            $party->update(['phone' => '+٩٧٠-٥٩٩ ٧٠٣ ٠١٥']);
+            $this->getJson($path)->assertOk()->assertJsonCount(1, $key)->assertJsonPath($key.'.0.id', $party->public_id);
+        }
+    }
+
+    public function test_mobile_supplier_limit_keeps_exact_code_and_number_ahead_of_partial_matches(): void
+    {
+        $this->vendor->update(['phone' => '059-412 3087']);
+        $fields = ['company_id' => $this->company->id, 'status' => 'active', 'created_by' => $this->vendor->created_by];
+        $exact = Vendor::create($fields + ['code' => '4123087', 'name_ar' => 'المورّد الأول']);
+        $phone = Vendor::create($fields + ['phone' => '٤١٢-۳۰۸۷', 'name_ar' => 'المورّد الثاني']);
+        $this->getJson("/api/mobile/v1/companies/{$this->company->public_id}/suppliers?limit=2&search=4123087")
+            ->assertOk()->assertJsonCount(2, 'suppliers')
+            ->assertJsonPath('suppliers.0.id', $exact->public_id)
+            ->assertJsonPath('suppliers.1.id', $phone->public_id);
+    }
+
     public function test_mobile_party_lookup_compares_digits_and_preserves_customer_prefixes(): void
     {
         $this->customer->update(['phone' => '059-123 4567']);
