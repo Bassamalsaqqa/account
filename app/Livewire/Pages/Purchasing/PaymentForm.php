@@ -574,9 +574,7 @@ class PaymentForm extends Component
             'accounts' => $accounts,
             'fromDocument' => $this->sourcePurchaseId !== null,
             'sourceOpen' => $sourceOpen,
-            'previewValid' => $this->sourcePurchaseId === null
-                ? ($sourceOpen && $this->allocationsWithinDue())
-                : ($sourceOpen && $accounts->contains('id', $this->money_account_id) && $this->linkedPreviewValid()),
+            ...$this->previewState($sourceOpen, $this->sourcePurchaseId, $accounts->contains('id', $this->money_account_id)),
             'canViewBalance' => $canViewBalance,
             'partyBalances' => $partyBalances,
             'paymentAmountMinimum' => $this->paymentAmountMinimum(),

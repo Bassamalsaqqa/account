@@ -6,6 +6,7 @@
     $partyName = $selectedParty?->displayName();
     $methods = ['cash' => __($area.'.cash'), 'bank_transfer' => __($area.'.bank_transfer')];
     $foreign = $currency_code !== $company->base_currency_code;
+    $dateIssue = $errors->first('payment_date') ?: $paymentDateIssue;
 @endphp
 
 {{-- A previous response can clear wire:dirty while a newer edit is still pending. --}}
@@ -174,13 +175,15 @@
             </label>
             <input id="{{ $prefix }}-payment_date"
                    type="date"
-                   wire:model="payment_date"
-                   @error('payment_date') aria-invalid="true" aria-describedby="{{ $prefix }}-payment_date-error" @enderror
+                   wire:model.live.change="payment_date"
+                   @if ($dateIssue) aria-invalid="true" aria-describedby="{{ $prefix }}-payment_date-error" @endif
                    required
                    dir="ltr"
                    class="w-full min-w-0 min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-canvas text-base lg:text-sm text-text-primary tabular-nums focus:border-primary focus:ring-1 focus:ring-primary outline-hidden"
                    :disabled="documentBusy || saving"/>
-            @error('payment_date') <span id="{{ $prefix }}-payment_date-error" role="alert" class="text-danger text-sm mt-1 block">{{ $message }}</span> @enderror
+            @if ($dateIssue)
+                <span id="{{ $prefix }}-payment_date-error" role="alert" class="text-danger text-sm mt-1 block">{{ $dateIssue }}</span>
+            @endif
         </div>
 
         <div>

@@ -404,9 +404,8 @@ trait UpdatesPaymentAccount
                 $key = $field === 'purchase_id' ? 'purchasing.application_exceeds_available' : 'money.allocation_above_due';
                 throw ValidationException::withMessages(['allocations' => __($key)]);
             }
-            $date = $row[$field === 'purchase_id' ? 'purchase_date' : 'invoice_date'];
-            if ($this->payment_date < $date) {
-                throw ValidationException::withMessages(['allocations' => __('payment_entry.later_document', ['date' => $date])]);
+            if ($issue = $this->laterDocumentIssue($row)) {
+                throw ValidationException::withMessages(['payment_date' => $issue]);
             }
             $opening = ! empty($row['is_opening']);
             $target = $opening ? 'opening_trade_item_id' : $field;
@@ -474,6 +473,7 @@ trait UpdatesPaymentAccount
             ['amount', $this->amount],
             ['money_account_id', (string) $this->money_account_id],
             ['exchange_rate', $this->exchange_rate],
+            ['payment_date', $this->payment_date],
         ];
         $index = collect($this->allocations)->search(fn ($row) => ($row[$field] ?? null) === $source);
         if ($index === false) {
@@ -515,32 +515,48 @@ trait UpdatesPaymentAccount
         return true;
     }
 
-    private function linkedPreviewValid(): bool
+    /** @param  array<string, mixed>  $row */
+    private function laterDocumentIssue(array $row): ?string
     {
-        if ($this->getErrorBag()->hasAny(['amount', 'allocations', 'allocations.*', 'exchange_rate', 'money_account_id'])
-            || ! preg_match('/^\d+(?:\.\d{1,6})?$/D', $this->amount) || ! BigDecimal::of($this->amount)->isPositive()
-            || ! preg_match('/^\d+(?:\.\d{1,10})?$/D', $this->exchange_rate) || ! BigDecimal::of($this->exchange_rate)->isPositive()) {
-            return false;
-        }
+        $date = $row['invoice_date'] ?? $row['purchase_date'];
 
-        return $this->allocationsWithinDue() && ! BigDecimal::of($this->unallocatedAmount)->isNegative();
+        return $this->payment_date < $date ? __('payment_entry.later_document', ['date' => $date]) : null;
     }
 
-    private function allocationsWithinDue(): bool
+    /** @return array{previewValid: bool, paymentDateIssue: ?string} */
+    private function previewState(bool $open, ?int $source, bool $accountEligible): array
     {
+        $unavailable = ['previewValid' => false, 'paymentDateIssue' => null];
+        if (! $open || ($source !== null && ! $accountEligible)) {
+            return $unavailable;
+        }
+        if (! preg_match('/^(\d{4})-(\d{2})-(\d{2})$/D', $this->payment_date, $day)
+            || ! checkdate((int) $day[2], (int) $day[3], (int) $day[1])) {
+            return ['previewValid' => false, 'paymentDateIssue' => __('payment_entry.check_date')];
+        }
+        if ($source !== null && ($this->getErrorBag()->hasAny(['amount', 'allocations', 'allocations.*', 'exchange_rate', 'money_account_id'])
+            || ! preg_match('/^\d+(?:\.\d{1,6})?$/D', $this->amount) || ! BigDecimal::of($this->amount)->isPositive()
+            || ! preg_match('/^\d+(?:\.\d{1,10})?$/D', $this->exchange_rate) || ! BigDecimal::of($this->exchange_rate)->isPositive()
+            || BigDecimal::of($this->unallocatedAmount)->isNegative())) {
+            return $unavailable;
+        }
+
         try {
             foreach ($this->allocations as $row) {
                 [$applied] = $this->allocationAmounts($row);
                 if ($applied->isGreaterThan($row['outstanding'])) {
-                    return false;
+                    return $unavailable;
+                }
+                if ($applied->isPositive() && ($issue = $this->laterDocumentIssue($row))) {
+                    return ['previewValid' => false, 'paymentDateIssue' => $issue];
                 }
             }
         } catch (NumberFormatException|ValidationException) {
             // A half-entered pair is editable, but cannot support a settlement preview.
-            return false;
+            return $unavailable;
         }
 
-        return true;
+        return ['previewValid' => true, 'paymentDateIssue' => null];
     }
 
     /** Return true when the existing draft rows still apply to this account. */
@@ -623,6 +639,11 @@ trait UpdatesPaymentAccount
         }
         $this->resetValidation('allocations');
         $this->recalculateAllocations();
+    }
+
+    public function updatedPaymentDate(): void
+    {
+        $this->resetValidation('payment_date');
     }
 
     public function updatedExchangeRate(): void

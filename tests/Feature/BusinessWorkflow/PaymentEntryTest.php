@@ -86,9 +86,10 @@ final class PaymentEntryTest extends Phase6TestCase
             ->set('payment_date', '2026-09-30')->assertDontSeeHtml('>50.00 ILS<')
             ->assertSee(__('money.unavailable'))->assertSee($issue)
             ->assertSetStrict('amount', '50')->assertSeeHtml('wire:model.live.change="payment_date"')
+            ->call('save')->assertHasErrors('payment_date')->assertSee($issue)
             ->set('payment_date', '')->assertDontSeeHtml('>50.00 ILS<')
             ->set('payment_date', '2026-02-30')->assertDontSeeHtml('>50.00 ILS<')
-            ->set('payment_date', '2026-10-01')->assertDontSee($issue)
+            ->set('payment_date', '2026-10-01')->assertHasNoErrors('payment_date')->assertDontSee($issue)
             ->assertSeeHtml('>50.00 ILS<')->assertSetStrict('amount', '50');
         $this->assertContains(['payment_date', '2026-10-01'], $page->get('paymentPreviewInputs'));
 
@@ -267,8 +268,10 @@ final class PaymentEntryTest extends Phase6TestCase
         $page->update($submit, ['amount' => ''])->assertHasErrors('amount')
             ->assertSetStrict('allocatedTotal', '0.00')->assertDontSee('15.00 ILS')
             ->update($submit, ['amount' => '49.25', 'payment_date' => ''])->assertHasErrors('payment_date')
-            ->assertSetStrict('allocatedTotal', '49.25')->assertSee('50.75 ILS')
-            ->assertSetStrict('idempotency_key', $key);
+            ->assertSetStrict('allocatedTotal', '49.25')->assertDontSee('50.75 ILS')
+            ->assertSee(__('money.unavailable'))->assertSetStrict('idempotency_key', $key)
+            ->set('payment_date', '2026-10-06')->assertHasNoErrors('payment_date')->assertSetStrict('allocatedTotal', '49.25')
+            ->assertSee('50.75 ILS')->assertSetStrict('idempotency_key', $key);
         $this->assertDatabaseCount($collection ? 'customer_payments' : 'vendor_payments', 0);
 
         // Replay the original 70 allocation even though only 30 is now due.
@@ -476,7 +479,8 @@ final class PaymentEntryTest extends Phase6TestCase
             ->set('amount', '50.00')->set('exchange_rate', '3.50')
             ->assertSetStrict('allocations.1.opening_trade_item_id', $opening->id)
             ->set('allocations.1.allocated_amount', '50.00')->call('autoAllocate')
-            ->assertHasErrors('allocations')->assertSetStrict('allocations.0.allocated_amount', '0.00')
+            ->assertHasErrors('payment_date')->assertSee(__('payment_entry.later_document', ['date' => '2026-10-01']))
+            ->assertSetStrict('allocations.0.allocated_amount', '0.00')
             ->assertSetStrict('allocations.1.allocated_amount', '50.00')
             ->call('save')->assertHasNoErrors()->assertRedirect();
         $this->assertTrue($opening->refresh()->calculateOutstanding()->isEqualTo('50.00'));

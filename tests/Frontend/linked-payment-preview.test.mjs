@@ -76,8 +76,8 @@ function previewMatches(inputs, draft) {
     return context.previewCurrent;
 }
 
-test('a late credit response stays hidden after another keystroke or account change', () => {
-    const draft = { amount: '120', money_account_id: '5', exchange_rate: '1.0000000000' };
+test('a late credit response stays hidden after an amount, account or date change', () => {
+    const draft = { amount: '120', money_account_id: '5', exchange_rate: '1.0000000000', payment_date: '2026-10-01' };
     const earlier = Object.entries(draft);
     assert.equal(previewMatches(earlier, draft), true);
     draft.amount = '40';
@@ -88,6 +88,10 @@ test('a late credit response stays hidden after another keystroke or account cha
     assert.equal(previewMatches(latest, draft), false);
     draft.money_account_id = 5;
     assert.equal(previewMatches(latest, draft), true);
+    draft.payment_date = '2026-09-30';
+    assert.equal(previewMatches(latest, draft), false);
+    const response = Object.entries({ ...draft, money_account_id: '5' });
+    assert.equal(previewMatches(response, draft), true);
 });
 
 test('neither side of a foreign pair nor a rate edit can reuse the previous preview before blur', () => {
