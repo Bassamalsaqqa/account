@@ -108,7 +108,7 @@ class CatalogWorkflowTest extends Phase5ETestCase
             ->call('openShare')->assertSee($first['url']);
 
         $replacement = $service->newLink($catalog->id, 'replacement', 'other-operator');
-        $before = $replacement['share']->getRawOriginal();
+        $before = $replacement['share']->fresh()->getRawOriginal();
         $stale->call('openLinkAccess')->assertHasErrors('linkAccess')->assertSet('editingLinkAccess', false)
             ->assertSet('expectedState', null)->assertSet('url', null)
             ->assertDontSee($replacement['url'])->assertSee(__('catalog_workflow.changed_link'));
