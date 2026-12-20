@@ -6,6 +6,7 @@ namespace App\Services\Phase7;
 
 use App\Models\User;
 use App\Services\Money\MoneyActorGuard;
+use App\Services\Purchasing\VendorFinancialRead;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
@@ -59,23 +60,30 @@ final class Phase7FinancialRead
         return $this->checkIds($companyId, $requireCheckRead, $this->sourcePermissions($companyId));
     }
 
-    /** One fresh read for all source filters in the same movement query.
-     * @return array{expenses: Builder, checks: Builder, salary: bool, advance: bool}
+    /** One fresh permission batch for all source filters in the same movement query.
+     * @return array{expenses: Builder, checks: Builder, salary: bool, advance: bool, vendor: bool}
      */
     public function movementSources(int $companyId): array
     {
-        $permissions = $this->sourcePermissions($companyId);
+        $actor = auth()->user();
+        $permissions = $this->sourcePermissions($companyId, VendorFinancialRead::PAYMENT_OR_STATEMENT_PERMISSIONS);
+        $vendor = VendorFinancialRead::matchesPermissions(static fn (string $permission): bool => $permissions[$permission]);
 
         return [
             'expenses' => $this->expenseIds($companyId, $permissions),
             'checks' => $this->checkIds($companyId, false, $permissions),
             'salary' => $permissions['payroll.salary.view'],
             'advance' => $permissions['payroll.salary.view'] || $permissions['payroll.advance.manage'],
+            // MoneyActorGuard already checked active membership. Vendor reads also require the persisted actor.
+            'vendor' => $vendor && $actor !== null && $actor->fresh()?->is($actor) === true,
         ];
     }
 
-    /** @return array<string, bool> */
-    private function sourcePermissions(int $companyId): array
+    /**
+     * @param  list<string>  $additional
+     * @return array<string, bool>
+     */
+    private function sourcePermissions(int $companyId, array $additional = []): array
     {
         return app(MoneyActorGuard::class)->allowedPermissions($companyId, [
             'money.check.view',
@@ -83,6 +91,7 @@ final class Phase7FinancialRead
             'money.expense.view',
             'payroll.salary.view',
             'payroll.advance.manage',
+            ...$additional,
         ]);
     }
 
