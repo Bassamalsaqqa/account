@@ -338,6 +338,34 @@ final class PaymentEntryTest extends Phase6TestCase
     }
 
     #[DataProvider('sides')]
+    public function test_incomplete_foreign_split_does_not_erase_the_local_amount_on_auto_allocate(bool $collection): void
+    {
+        $this->travelTo(Carbon::parse('2026-10-06 12:00:00', 'UTC'));
+        $local = $collection ? $this->invoice('ILS', '1') : $this->createAndPostPurchase();
+        $foreign = $collection
+            ? app(PostSalesInvoiceAction::class)->execute(app(CreateSalesInvoiceDraftAction::class)->execute($this->company, $this->owner, [
+                'customer_id' => $local->customer_id, 'currency_code' => 'USD', 'exchange_rate' => '3.50', 'issue_date' => '2026-10-02',
+                'lines' => [['product_id' => null, 'item_description' => 'Service', 'quantity' => '1', 'unit_price' => '100']],
+            ]), $this->owner)
+            : $this->createAndPostPurchase(['currency_code' => 'USD', 'exchange_rate' => '3.50', 'purchase_date' => '2026-10-02']);
+        $page = $collection ? Livewire::test(Collection::class, ['customer_id' => $local->customer_id])
+            : Livewire::test(SupplierPayment::class, ['vendor_id' => $local->vendor_id]);
+        $page->set('amount', '100.00')->assertSetStrict('allocations.0.document_currency_code', 'ILS')
+            ->assertSetStrict('allocations.1.document_currency_code', 'USD')
+            ->set('allocations.0.allocated_amount', '65.00')
+            ->set('allocations.1.allocated_amount', '10.00')->set('allocations.1.payment_currency_amount', '')
+            ->call('autoAllocate')->assertHasErrors('allocations')
+            ->assertSetStrict('allocations.0.allocated_amount', '65.00')
+            ->assertSetStrict('allocations.1.allocated_amount', '10.00')
+            ->assertSetStrict('allocations.1.payment_currency_amount', '');
+        $this->assertDatabaseCount($collection ? 'customer_payments' : 'vendor_payments', 0);
+        $page->set('allocations.1.payment_currency_amount', '35.00')->call('recalculateAllocations')
+            ->assertSetStrict('unallocatedAmount', '0.00')->call('save')->assertHasNoErrors();
+        $this->assertTrue($local->refresh()->calculateOutstanding()->isEqualTo('35'));
+        $this->assertTrue($foreign->refresh()->calculateOutstanding()->isEqualTo('90'));
+    }
+
+    #[DataProvider('sides')]
     public function test_reopened_documents_recover_priority_without_moving_a_manual_split(bool $collection): void
     {
         $this->travelTo(Carbon::parse('2026-10-06 12:00:00', 'UTC'));

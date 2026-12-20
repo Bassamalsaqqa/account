@@ -317,10 +317,12 @@ trait UpdatesPaymentAccount
             ...$this->allocationRules(),
         ]);
         $order = $this->reloadStandaloneRows($field);
+        // Validate the entire split before replacing any manual allocation.
+        $next = $this->allocations;
         $remaining = BigDecimal::of($this->amount);
-        foreach ($this->allocations as $index => $row) {
+        foreach ($next as $index => $row) {
             if ($row['document_currency_code'] === $this->currency_code) {
-                $this->allocations[$index]['allocated_amount'] = '0.00';
+                $next[$index]['allocated_amount'] = '0.00';
             } else {
                 // The user chose both parts of this conversion. Only the remaining cash can be assigned.
                 [, $paid] = $this->allocationAmounts($row);
@@ -328,13 +330,14 @@ trait UpdatesPaymentAccount
             }
         }
         foreach ($order as $index) {
-            $row = $this->allocations[$index];
+            $row = $next[$index];
             if ($row['document_currency_code'] === $this->currency_code && $remaining->isPositive()) {
                 $applied = BigDecimal::min($remaining, $row['outstanding']);
-                $this->allocations[$index]['allocated_amount'] = (string) $applied;
+                $next[$index]['allocated_amount'] = (string) $applied;
                 $remaining = $remaining->minus($applied);
             }
         }
+        $this->allocations = $next;
         $this->recalculateAllocations();
     }
 
