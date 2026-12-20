@@ -23,6 +23,7 @@ use App\Models\User;
 use App\Services\Tenancy\CompanyRoleService;
 use App\Support\Settings\SettingsLabels;
 use App\Support\Tenancy\CompanyContext;
+use Carbon\CarbonImmutable;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\View\View;
 use Illuminate\Validation\Rule;
@@ -52,6 +53,8 @@ class SettingsIndex extends Component
     public string $auditFrom = '';
 
     public string $auditUntil = '';
+
+    public string $auditGroup = '';
 
     public string $auditEvent = '';
 
@@ -180,10 +183,21 @@ class SettingsIndex extends Component
         $this->resetPage('auditPage');
     }
 
+    public function clearAuditFilters(CompanyContext $context): void
+    {
+        $this->verifiedCompany($context);
+        abort_unless(auth()->user()?->can('audit.events.view'), 403);
+        $fields = ['auditFrom', 'auditUntil', 'auditGroup', 'auditEvent'];
+        $this->reset($fields);
+        $this->resetValidation($fields);
+        $this->resetPage('auditPage');
+    }
+
     private function validateAuditFilters(): void
     {
         $this->validate([
             'auditFrom' => ['nullable', 'date_format:Y-m-d'],
+            'auditGroup' => ['nullable', 'string', Rule::in(array_keys(trans('audit.groups')))],
             'auditUntil' => ['nullable', 'date_format:Y-m-d', ...($this->auditFrom !== '' ? ['after_or_equal:auditFrom'] : [])],
             'auditEvent' => ['nullable', 'string', 'max:80', 'regex:/^[a-zA-Z0-9_.-]*$/'],
         ]);
@@ -820,10 +834,19 @@ class SettingsIndex extends Component
                         $filtersValid = false;
                     }
                     if ($filtersValid) {
-                        $auditQuery
-                            ->when($this->auditFrom !== '', fn ($q) => $q->where('created_at', '>=', $this->auditFrom.' 00:00:00'))
-                            ->when($this->auditUntil !== '', fn ($q) => $q->where('created_at', '<=', $this->auditUntil.' 23:59:59'))
-                            ->when($this->auditEvent !== '', fn ($q) => $q->where('event_key', 'like', str_replace('_', '\\_', $this->auditEvent).'%'));
+                        if ($this->auditFrom !== '') {
+                            $from = CarbonImmutable::parse($this->auditFrom, $company->timezone)->startOfDay();
+                            $auditQuery->where('created_at', '>=', $from->utc());
+                        }
+                        if ($this->auditUntil !== '') {
+                            $until = CarbonImmutable::parse($this->auditUntil, $company->timezone)->addDay()->startOfDay();
+                            $auditQuery->where('created_at', '<', $until->utc());
+                        }
+                        foreach ([$this->auditGroup === '' ? '' : $this->auditGroup.'.', $this->auditEvent] as $prefix) {
+                            if ($prefix !== '') {
+                                $auditQuery->where('event_key', 'like', str_replace('_', '\\_', $prefix).'%');
+                            }
+                        }
                     } else {
                         $auditQuery->whereRaw('1 = 0');
                     }

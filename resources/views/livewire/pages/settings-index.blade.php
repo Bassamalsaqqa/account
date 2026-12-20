@@ -615,13 +615,29 @@
                 </div>
 
             @elseif ($activeSection === 'audit')
-                <!-- 8. Audit Log View -->
-                <div class="bg-surface border border-border rounded-card p-5 sm:p-6 shadow-panel space-y-4 max-w-5xl">
-                    <div class="flex items-center justify-between gap-3 pb-3 border-b border-border">
-                        <h2 class="text-base md:text-lg font-bold text-text-primary">{{ __('settings.card_audit_title') }}</h2>
+                @php
+                    $auditActions = trans('audit.actions');
+                @endphp
+                <div class="space-y-4 rounded-card border border-border bg-surface p-3 shadow-panel sm:p-5">
+                    <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-border pb-3">
+                        <h2 class="text-base font-bold md:text-lg">{{ __('settings.card_audit_title') }}</h2>
+                        <span class="text-sm text-text-secondary">{{ __('audit.time', ['zone' => $company->timezone]) }}</span>
                     </div>
 
-                    <form wire:submit="applyAuditFilters" class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+                    <form wire:submit="applyAuditFilters" class="grid grid-cols-1 items-end gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                        <div class="min-w-0">
+                            <x-input-label for="audit-group" :value="__('audit.filter')" />
+                            <select id="audit-group" wire:model="auditGroup"
+                                    aria-invalid="{{ $errors->has('auditGroup') ? 'true' : 'false' }}"
+                                    @error('auditGroup') aria-describedby="audit-group-error" @enderror
+                                    class="mt-1 min-h-11 w-full rounded-control border border-border-control bg-surface px-2.5 py-1 text-base lg:min-h-9.5 lg:text-sm">
+                                <option value="">{{ __('audit.all') }}</option>
+                                @foreach (trans('audit.groups') as $code => $label)
+                                    <option value="{{ $code }}">{{ $label }}</option>
+                                @endforeach
+                            </select>
+                            @error('auditGroup') <p id="audit-group-error" role="alert" class="mt-1 text-xs font-semibold text-danger">{{ $message }}</p> @enderror
+                        </div>
                         <div>
                             <x-input-label for="audit-from" :value="__('settings.audit_from')" />
                             <x-text-input id="audit-from" type="date" wire:model="auditFrom" dir="ltr" class="mt-1 w-full"
@@ -636,17 +652,21 @@
                                           aria-describedby="{{ $errors->has('auditUntil') ? 'audit-until-error' : '' }}" />
                             @error('auditUntil') <p id="audit-until-error" role="alert" class="mt-1 text-xs font-semibold text-danger">{{ $message }}</p> @enderror
                         </div>
-                        <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <x-primary-button type="submit" wire:loading.attr="disabled">{{ __('settings.audit_apply') }}</x-primary-button>
+                            <button type="button" wire:click="clearAuditFilters" wire:loading.attr="disabled"
+                                    class="min-h-11 cursor-pointer px-2 text-sm font-semibold text-primary hover:underline lg:min-h-9">
+                                {{ __('audit.clear') }}
+                            </button>
+                        </div>
+                        <details class="col-span-full text-sm" @if ($auditEvent !== '' || $errors->has('auditEvent')) open @endif>
+                            <summary class="min-h-11 w-fit cursor-pointer py-2.5 font-semibold text-text-secondary lg:min-h-9 lg:py-2">{{ __('audit.advanced') }}</summary>
                             <x-input-label for="audit-event" :value="__('settings.audit_event_prefix')" />
-                            <x-text-input id="audit-event" type="text" wire:model="auditEvent" maxlength="80" dir="ltr" class="mt-1 w-full"
+                            <x-text-input id="audit-event" type="text" wire:model="auditEvent" maxlength="80" dir="ltr" class="mt-1 w-full max-w-md"
                                           :aria-invalid="$errors->has('auditEvent') ? 'true' : 'false'"
                                           aria-describedby="{{ $errors->has('auditEvent') ? 'audit-event-error' : '' }}" />
                             @error('auditEvent') <p id="audit-event-error" role="alert" class="mt-1 text-xs font-semibold text-danger">{{ $message }}</p> @enderror
-                        </div>
-                        <button type="submit" wire:loading.attr="disabled"
-                                class="min-h-11 lg:min-h-9.5 rounded-control border border-primary bg-surface px-4 py-2 text-sm font-bold text-primary hover:bg-primary-50 transition-colors cursor-pointer">
-                            {{ __('settings.audit_apply') }}
-                        </button>
+                        </details>
                     </form>
 
                     <div class="overflow-x-auto">
@@ -661,24 +681,30 @@
                             </thead>
                             <tbody class="divide-y divide-border/60">
                                 @forelse ($auditEvents as $event)
-                                    <tr wire:key="audit-row-{{ $event->id }}" x-data="{ expanded: false }" :data-expanded="expanded ? 'true' : 'false'" class="hover:bg-surface-soft/60 transition-colors">
-                                        <td class="td-secondary py-3 px-3 font-mono text-xs text-text-muted whitespace-nowrap" data-label="{{ __('settings.audit_occurred_at') }}">
-                                            <bdi dir="ltr" class="num">{{ $event->created_at->format('Y-m-d H:i') }}</bdi>
+                                    @php
+                                        $occurred = $event->created_at->copy()->setTimezone($company->timezone)->format('Y-m-d H:i');
+                                        $action = $auditActions[$event->event_key] ?? $event->event_key;
+                                    @endphp
+                                    <tr wire:key="audit-row-{{ $event->id }}" x-data="{ expanded: false }" :data-expanded="expanded ? 'true' : 'false'" class="hover:bg-surface-soft/60">
+                                        <td class="td-secondary whitespace-nowrap px-3 py-3 text-xs text-text-secondary" data-label="{{ __('settings.audit_occurred_at') }}">
+                                            <bdi dir="ltr" class="num">{{ $occurred }}</bdi>
                                         </td>
-                                        <td class="td-primary py-3 px-3 font-bold text-text-primary">
-                                            <div class="truncate">{{ $event->actor?->name ?? __('settings.actor_system') }}</div>
-                                            <div class="lg:hidden font-normal text-xs text-text-secondary truncate mt-0.5">
-                                                <bdi dir="ltr" class="font-mono text-primary">{{ $event->event_key }}</bdi> &middot; <bdi dir="ltr" class="font-mono num">{{ $event->created_at->format('Y-m-d H:i') }}</bdi>
+                                        <td class="td-primary px-3 py-3">
+                                            <div class="wrap-anywhere font-bold lg:hidden"><bdi>{{ $action }}</bdi></div>
+                                            <div class="wrap-anywhere text-sm text-text-secondary"><bdi>{{ $event->actor?->name ?? __('settings.actor_system') }}</bdi></div>
+                                            <bdi dir="ltr" class="num text-xs text-text-secondary lg:hidden">{{ $occurred }}</bdi>
+                                        </td>
+                                        <td class="td-end px-3 py-3">
+                                            <bdi class="hidden wrap-anywhere font-semibold lg:inline">{{ $action }}</bdi>
+                                            <x-row-details-toggle />
+                                        </td>
+                                        <td class="td-secondary px-3 py-3 text-text-secondary" data-label="{{ __('settings.audit_details') }}">
+                                            <div class="min-w-0 space-y-1 wrap-anywhere">
+                                                <bdi>{{ $event->summary }}</bdi>
+                                                @if ($action !== $event->event_key)
+                                                    <bdi dir="ltr" class="block font-mono text-xs text-text-muted">{{ $event->event_key }}</bdi>
+                                                @endif
                                             </div>
-                                        </td>
-                                        <td class="td-end py-3 px-3 font-mono text-xs text-primary">
-                                            <div class="inline-flex items-center gap-2">
-                                                <bdi dir="ltr" class="hidden lg:inline">{{ $event->event_key }}</bdi>
-                                                <x-row-details-toggle />
-                                            </div>
-                                        </td>
-                                        <td class="td-secondary py-3 px-3 text-text-secondary" data-label="{{ __('settings.audit_details') }}">
-                                            {{ $event->summary }}
                                         </td>
                                     </tr>
                                 @empty
