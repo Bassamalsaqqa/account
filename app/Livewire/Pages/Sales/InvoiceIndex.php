@@ -163,11 +163,7 @@ class InvoiceIndex extends Component
         }
 
         $invoices = $query->orderByDesc('created_at')->orderByDesc('id')->paginate($this->tablePageSize());
-        $batch = app(SalesInvoiceFinancialSummaryBatch::class)->summarize($invoices, (int) $company->id);
-        $summaries = array_map(static fn (array $summary) => [
-            'outstanding' => $summary['outstanding'],
-            'status' => $summary['payment_status'],
-        ], $batch);
+        $summaries = app(SalesInvoiceFinancialSummaryBatch::class)->summarize($invoices, (int) $company->id);
         $customers = Customer::where('company_id', $company->id)->orderBy('name_ar')->get(['id', 'name_ar', 'name_en']);
 
         return view('livewire.pages.sales.invoice-index', [

@@ -23,9 +23,10 @@
                             $detailHref = route('invoices.show', $document->public_id);
                             $number = $document->invoice_number;
                             $date = $document->issue_date;
-                            $due = $summaries[$document->id]['outstanding'];
+                            $summary = $summaries[$document->id];
+                            $due = $summary['outstanding'];
                             $credit = $due->isNegative() ? $due->negated() : null;
-                            $status = $document->isPosted() ? __('sales.'.$summaries[$document->id]['status'])
+                            $status = $document->isPosted() ? __('sales.'.\App\Domain\Sales\Formatters\InvoiceSettlementLabel::key($summary))
                                 : ($document->isVoid() ? __('sales.voided') : __('sales.draft'));
                         } else {
                             $party = $document->vendor;
@@ -39,6 +40,7 @@
                             $status = __('purchasing.'.($position?->status ?? $document->status));
                         }
                         $name = $party?->displayName() ?: '—';
+                        $hasReturn = $sales && $document->isPosted() && $summary['returned']->isPositive();
                         $settled = $document->isPosted() && $due?->isZero() && $credit === null;
                         $hasBalance = $document->isPosted() && ($credit || ($due?->isPositive() && !$due->isEqualTo($document->grand_total_currency)));
                     @endphp
@@ -64,7 +66,7 @@
                                 <bdi>{{ $name }}</bdi>
                             @endif
                         </td>
-                        <td class="trade-register-status {{ $settled ? 'text-success' : 'text-text-secondary' }}">
+                        <td class="trade-register-status {{ $settled && ! $hasReturn ? 'text-success' : 'text-text-secondary' }}">
                             {{ $status }}
                         </td>
                         <td class="td-end text-end">
@@ -75,9 +77,19 @@
                                 </div>
                             @endif
                             <div @class(['text-sm text-text-secondary' => $hasBalance, 'font-bold' => !$hasBalance])>
-                                @if ($hasBalance){{ __('sales.total') }}@endif
+                                @if ($hasBalance || $hasReturn){{ __('sales.total') }}@endif
                                 <bdi dir="ltr" class="tabular-nums">{{ $sales || $withCost ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($document->grand_total_currency, $currency).' '.$currency : $currency }}</bdi>
                             </div>
+                            @if ($hasReturn)
+                                @foreach (['paid', 'returned'] as $part)
+                                    @if ($summary[$part]->isPositive())
+                                        <div class="text-sm text-text-secondary">
+                                            {{ __('sales.'.$part.'_amount') }}
+                                            <bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($summary[$part], $currency) }} {{ $currency }}</bdi>
+                                        </div>
+                                    @endif
+                                @endforeach
+                            @endif
                         </td>
                         <td class="table-actions table-actions--inline text-end">
                             <div class="row-action-group justify-end" role="group" aria-label="{{ __('sales.actions') }} · {{ $name }} {{ $number }}">

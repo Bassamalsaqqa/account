@@ -161,7 +161,11 @@ final class SimpleDraftAndListTest extends SalesInvoicePostingAndFefoTest
         $summaries = $component->viewData('summaries');
         foreach ($invoices as $invoice) {
             $this->assertSame((string) $invoice->calculateOutstanding(), (string) $summaries[$invoice->id]['outstanding']);
-            $this->assertSame($invoice->derivedPaymentStatus(), $summaries[$invoice->id]['status']);
+            $summary = $invoice->calculateFinancialSummary();
+            $this->assertSame($invoice->derivedPaymentStatus(), $summaries[$invoice->id]['payment_status']);
+            foreach (['paid', 'returned'] as $key) {
+                $this->assertSame((string) $summary[$key], (string) $summaries[$invoice->id][$key]);
+            }
         }
         fwrite(STDOUT, "\nSYNTHETIC_BALANCE_QUERIES: six invoices, 48 legacy -> 2 batched; exact canonical balances unchanged.\n");
     }

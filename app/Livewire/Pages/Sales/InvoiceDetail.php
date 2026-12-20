@@ -7,6 +7,7 @@ namespace App\Livewire\Pages\Sales;
 use App\Actions\Sales\DeleteSalesInvoiceDraftAction;
 use App\Actions\Sales\VoidSalesInvoiceAction;
 use App\Application\Commands\SalesInvoiceCommands;
+use App\Domain\Sales\Formatters\InvoiceSettlementLabel;
 use App\Domain\Sales\Formatters\SalesMoneyFormatter;
 use App\Livewire\Concerns\CorrectsTradeDocument;
 use App\Livewire\Concerns\ResolvesSalesInvoiceErrors;
@@ -215,7 +216,7 @@ class InvoiceDetail extends Component
         $outstanding = $summary['outstanding'];
         $canPay = $canPay && SalesMoneyFormatter::isPositive($outstanding);
         $this->showPaymentModal = $this->showPaymentModal && $canPay;
-        $paymentStatus = $summary['payment_status'];
+        $paymentStatus = InvoiceSettlementLabel::key($summary);
         $paidTotal = $summary['paid'];
         $returnedTotal = $summary['returned'];
 
