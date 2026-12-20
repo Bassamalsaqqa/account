@@ -26,8 +26,8 @@ final class MoneyMovementReportQuery
     ) {}
 
     /**
-     * Execute Money Movement Ledger report with full-history window running balances
-     * and date filtering applied strictly after the window.
+     * Sum visible period activity directly. Filter ledger rows by date only
+     * after computing running balances across the full history.
      *
      * @param  ReportFilters|array<string, mixed>  $filters
      */
@@ -58,6 +58,18 @@ final class MoneyMovementReportQuery
             ->where('b.company_id', $account->company_id)
             ->where('l.ledger_account_id', $account->ledger_account_id);
 
+        // Only the running balances and their redaction need full account history.
+        $period = $validatedFilters->period;
+        $totals = (clone $history)
+            ->whereIn('b.id', $visible)
+            ->where('b.posting_date', '>=', $period->startDate)
+            ->where('b.posting_date', '<=', $period->endDate)
+            ->selectRaw('COUNT(*) AS records_count, COALESCE(SUM(l.debit_base), 0) AS total_debit_base, COALESCE(SUM(l.credit_base), 0) AS total_credit_base')
+            ->get()->sole();
+        $totalCount = (int) $totals->records_count;
+        $totalDebit = BigDecimal::of((string) $totals->total_debit_base)->toScale(6);
+        $totalCredit = BigDecimal::of((string) $totals->total_credit_base)->toScale(6);
+
         $rows = $history
             ->select(
                 'l.id',
@@ -78,19 +90,10 @@ final class MoneyMovementReportQuery
             ->selectRaw('SUM(CASE WHEN l.transaction_currency_code = ? THEN CASE WHEN l.debit_base > 0 THEN l.transaction_amount ELSE -l.transaction_amount END ELSE 0 END) OVER (ORDER BY b.posting_date, b.id, l.line_number, l.id) AS known_running_currency', [$account->currency_code])
             ->selectRaw('SUM('.MoneyLedgerMetadata::unknownExpression().') OVER (ORDER BY b.posting_date, b.id, l.line_number, l.id) AS unknown_currency_lines', [$account->currency_code, $account->currency_code]);
 
-        $period = $validatedFilters->period;
-
         $outer = DB::query()->fromSub($rows, 'movements')
             ->whereIn('visibility_batch_id', $visible)
             ->where('posting_date', '>=', $period->startDate)
             ->where('posting_date', '<=', $period->endDate);
-
-        $totals = (clone $outer)
-            ->selectRaw('COUNT(*) AS records_count, COALESCE(SUM(debit_base), 0) AS total_debit_base, COALESCE(SUM(credit_base), 0) AS total_credit_base')
-            ->get()->sole();
-        $totalCount = (int) $totals->records_count;
-        $totalDebit = BigDecimal::of((string) $totals->total_debit_base)->toScale(6);
-        $totalCredit = BigDecimal::of((string) $totals->total_credit_base)->toScale(6);
 
         $results = $outer
             ->select('id', 'description', 'debit_base', 'credit_base', 'transaction_amount', 'transaction_currency_code', 'posting_date', 'source_type', 'source_id', 'status', 'reversal_of_id')
