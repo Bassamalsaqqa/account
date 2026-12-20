@@ -12,6 +12,7 @@ use App\Models\CompanyUser;
 use App\Models\User;
 use App\Services\Tenancy\CompanyRoleService;
 use App\Support\Tenancy\CompanyContext;
+use Dom\HTMLDocument;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Role;
@@ -111,6 +112,61 @@ class SettingsTrustTest extends TestCase
         $html = Livewire::actingAs($this->owner)->test(SettingsIndex::class)
             ->call('setSection', 'ai')->assertSee(__('ai_product.title'))->html();
         $this->assertSame(1, preg_match_all('/<h1\b/i', $html));
+    }
+
+    public function test_members_keep_their_actual_role_selected_without_expanding_assignable_choices(): void
+    {
+        $custom = $this->member(['settings.company.view'], 'Branch leads');
+        $missing = $this->member([], 'Unassigned');
+        $missing->syncRoles([]);
+        app(CompanyContext::class)->setCompany($this->company, $this->owner);
+        $members = CompanyUser::where('company_id', $this->company->id)->pluck('id', 'user_id');
+
+        foreach (['ar', 'en'] as $locale) {
+            $this->withSession(['locale' => $locale]);
+            $page = Livewire::actingAs($this->owner)->test(SettingsIndex::class)->call('setSection', 'users');
+            $dom = HTMLDocument::createFromString($page->html(false), LIBXML_NOERROR, 'UTF-8');
+            foreach ([$custom, $missing] as $account) {
+                $select = $dom->getElementById('member-role-'.$members[$account->id]);
+                $this->assertNotNull($select);
+                $option = $select->querySelector('option[selected]');
+                $this->assertNotNull($option);
+                $this->assertTrue($option->hasAttribute('disabled'));
+                $this->assertSame($account === $custom ? 'Branch leads' : __('settings.no_role'), trim($option->textContent));
+            }
+            $this->assertNull($dom->getElementById('member-role-'.$members[$this->owner->id]));
+            $this->assertStringNotContainsString('Branch leads', $dom->getElementById('new-user-role')->textContent);
+            $this->assertTrue($custom->fresh()->hasRole('Branch leads'));
+            $this->assertCount(0, $missing->fresh()->roles);
+        }
+    }
+
+    public function test_company_reader_sees_values_and_no_edit_actions_on_each_section(): void
+    {
+        $reader = $this->member(['settings.company.view']);
+        foreach (['identity', 'localization', 'currencies', 'security'] as $section) {
+            $method = 'save'.ucfirst($section);
+            $page = Livewire::actingAs($reader)->test(SettingsIndex::class)->call('setSection', $section)
+                ->assertSee(__('settings.view_only'))->assertDontSee(__('settings.save_changes'))
+                ->assertDontSeeHtml('wire:submit="'.$method.'"');
+            $dom = HTMLDocument::createFromString($page->html(false), LIBXML_NOERROR, 'UTF-8');
+            $this->assertNotNull($dom->querySelector('fieldset[disabled] input, fieldset[disabled] select'));
+            $page->call($method)->assertForbidden();
+        }
+    }
+
+    public function test_settings_manager_keeps_edit_actions_and_loses_them_on_revocation(): void
+    {
+        $manager = $this->member(['settings.company.view', 'settings.company.manage']);
+        $page = Livewire::actingAs($manager)->test(SettingsIndex::class);
+        foreach (['identity', 'localization', 'currencies', 'security'] as $section) {
+            $page->call('setSection', $section)
+                ->assertSeeHtml('wire:submit="save'.ucfirst($section).'"')->assertDontSee(__('settings.view_only'));
+        }
+        $manager->roles->sole()->revokePermissionTo('settings.company.manage');
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+        $page->call('$refresh')->assertSee(__('settings.view_only'))->assertDontSeeHtml('wire:submit="saveSecurity"');
+        $page->call('saveSecurity')->assertForbidden();
     }
 
     private function member(array $permissions, string $roleName = 'A2 Restricted'): User

@@ -68,7 +68,8 @@ class CompanySettingsLivewireTest extends TestCase
             $dom = HTMLDocument::createFromString($page->getContent(), LIBXML_NOERROR, 'UTF-8');
             $this->assertCount(1, $dom->querySelectorAll('[data-settings-menu] [aria-current="page"]'));
             $checks = $dom->querySelectorAll('[data-permission] input[type="checkbox"]');
-            $this->assertGreaterThan(50, $checks->length);
+            $this->assertCount(count(CompanyRoleService::allPermissions()), $checks);
+            $presented = [];
             foreach (CompanyRoleService::allPermissions() as $permission) {
                 $key = 'permissions.'.str_replace('.', '_', $permission);
                 $this->assertTrue(app('translator')->hasForLocale($key, $locale), $key);
@@ -77,11 +78,13 @@ class CompanySettingsLivewireTest extends TestCase
                 $action = $check->getAttribute('wire:click');
                 $this->assertSame(1, preg_match("/^toggleRolePermission\('([^']+)'\)$/D", $action, $matches));
                 $this->assertContains($matches[1], CompanyRoleService::allPermissions());
+                $presented[] = $matches[1];
                 $label = $check->parentElement->textContent;
                 $this->assertStringContainsString(__('permissions.'.str_replace('.', '_', $matches[1])), $label);
                 $this->assertStringNotContainsString($matches[1], $label);
                 $this->assertSame(in_array($matches[1], $before, true), $check->hasAttribute('checked'));
             }
+            $this->assertEqualsCanonicalizing(CompanyRoleService::allPermissions(), $presented);
         }
         $this->assertSame($before, Role::where('company_id', $this->company->id)->where('name', 'Administrator')
             ->sole()->permissions()->orderBy('name')->pluck('name')->all());
