@@ -52,6 +52,32 @@ class QuantityBatchTest extends Phase5ETestCase
         $this->assertSame($before, $this->counts());
     }
 
+    public function test_discarding_taps_keeps_the_precision_error_until_the_selected_unit_allows_the_quantity(): void
+    {
+        $before = $this->counts();
+        $unit = Unit::findOrFail($this->unit->unit_id);
+        foreach ([
+            [0, '1.5', '2.000000'],
+            [2, '1.234', '1.230000'],
+            [0, '1.5', '1000000000000'],
+            [2, '1.234', '10000000000000.230000'],
+        ] as [$places, $invalid, $corrected]) {
+            $unit->update(['allows_fraction' => $places > 0, 'decimal_places' => $places]);
+            foreach ([InvoiceForm::class, QuotationForm::class] as $type) {
+                $form = Livewire::test($type)->call('selectProduct', 0, $this->product->id)
+                    ->set('lines.0.quantity', $invalid);
+                $form->call('batchStepQuantity', 0, $invalid, $this->identity($form->get('lines.0')), ['up'])
+                    ->assertReturned(fn (array $response) => $response['ok'] === false)
+                    ->assertHasErrors('lines.0.quantity')
+                    ->call('recalculate')->assertSet('lines.0.quantity', $invalid)
+                    ->assertHasErrors('lines.0.quantity')->assertSet('documentTotalsValid', false)
+                    ->set('lines.0.quantity', $corrected)->call('recalculate')
+                    ->assertHasNoErrors('lines.0.quantity')->assertSet('documentTotalsValid', true);
+            }
+        }
+        $this->assertSame($before, $this->counts());
+    }
+
     public function test_fractional_quantum_and_directional_minimum_are_exact(): void
     {
         Unit::findOrFail($this->unit->unit_id)->update(['allows_fraction' => true, 'decimal_places' => 6]);
@@ -95,6 +121,37 @@ class QuantityBatchTest extends Phase5ETestCase
             ->call('batchStepQuantity', 0, '999999999999', $identity, ['down', 'up', 'up'])
             ->assertSet('lines.0.quantity', '999999999999')->assertHasErrors('lines.0.quantity');
         $form->call('batchStepQuantity', 99, '1', $identity, ['up'])->assertHasErrors('lines.99.quantity');
+    }
+
+    public function test_a_tap_never_turns_malformed_decimal_groups_into_a_different_quantity(): void
+    {
+        $before = $this->counts();
+        $unit = Unit::findOrFail($this->unit->unit_id);
+        foreach ([0, 2] as $places) {
+            $unit->update(['allows_fraction' => $places > 0, 'decimal_places' => $places]);
+            foreach ([InvoiceForm::class, QuotationForm::class, PurchaseForm::class] as $type) {
+                $form = Livewire::test($type)->call('selectProduct', 0, $this->product->id);
+                $identity = $this->identity($form->get('lines.0'));
+                foreach ([['1.000.000', '1.000.000'], ['1..00', '1'], ['1', '1.00.0']] as [$visible, $expected]) {
+                    $form->set('lines.0.quantity', $visible)
+                        ->call('batchStepQuantity', 0, $expected, $identity, ['up'])
+                        ->assertReturned(['ok' => false, 'message' => __('commands.exact_string_required')])
+                        ->assertSet('lines.0.quantity', $visible)
+                        ->assertHasErrors('lines.0.quantity');
+                }
+                // Older open forms can still call the single-step actions.
+                $form->set('lines.0.quantity', '1..00')->call('incrementQuantity', 0)
+                    ->assertSet('lines.0.quantity', '1..00')->assertHasErrors('lines.0.quantity');
+                $limit = $places === 0 ? '999999999999' : '999999999999.99';
+                $form->set('lines.0.quantity', $limit)->call('incrementQuantity', 0)
+                    ->assertSet('lines.0.quantity', $limit)->assertHasErrors('lines.0.quantity');
+                $form->set('lines.0.quantity', '1.000000')
+                    ->call('batchStepQuantity', 0, '1', $identity, ['up'])
+                    ->assertSet('lines.0.quantity', $places === 0 ? '2' : '1.01')
+                    ->assertHasNoErrors('lines.0.quantity');
+            }
+        }
+        $this->assertSame($before, $this->counts());
     }
 
     public function test_batch_uses_fresh_membership_and_company_guards(): void

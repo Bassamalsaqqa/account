@@ -152,14 +152,14 @@
 
         <!-- Company Owner Resolution State -->
         <div class="mt-4 p-4 rounded-card bg-surface-soft/75 border border-border text-xs sm:text-sm">
-            <div class="flex items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center justify-between gap-3">
                 <span class="text-text-muted font-medium">{{ __('platform.impersonate_target') }}:</span>
                 @if($companyOwner)
-                    <div class="flex items-center gap-2">
+                    <div class="flex min-w-0 flex-wrap items-center gap-2">
                         <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-success-bg text-success text-xs font-bold border border-success/20">
                             {{ __('platform.impersonate_owner_available') }}
                         </span>
-                        <span class="font-bold text-text-primary">{{ $companyOwner->name }}</span>
+                        <bdi class="wrap-anywhere font-bold text-text-primary">{{ $companyOwner->name }}</bdi>
                         <span class="font-mono text-xs text-text-muted" dir="ltr">(#{{ $companyOwner->id }})</span>
                     </div>
                 @else

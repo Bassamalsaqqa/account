@@ -16,7 +16,7 @@
     <!-- Header -->
     <div class="flex items-center gap-3">
         <a href="{{ route('inventory.overview') }}" aria-label="{{ __('inventory.inventory_overview') }}"
-           class="min-h-11 lg:min-h-9.5 inline-flex items-center justify-center gap-2 px-3 active:bg-surface-soft focus-visible:ring-2 focus-visible:ring-primary p-2 rounded-control border border-border bg-surface text-text-secondary hover:text-text-primary hover:bg-surface-soft transition-colors">
+           class="min-h-11 min-w-11 shrink-0 lg:min-w-9.5 lg:min-h-9.5 inline-flex items-center justify-center gap-2 px-3 active:bg-surface-soft focus-visible:ring-2 focus-visible:ring-primary p-2 rounded-control border border-border bg-surface text-text-secondary hover:text-text-primary hover:bg-surface-soft transition-colors">
             <x-icon name="arrow-right" class="w-4 h-4 rtl:rotate-0 ltr:rotate-180" />
         </a>
         <div>

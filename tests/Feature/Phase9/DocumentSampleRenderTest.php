@@ -91,6 +91,13 @@ class DocumentSampleRenderTest extends TestCase
                     $this->assertNotEmpty($html);
                     $this->assertStringContainsString($loc === 'ar' ? 'dir="rtl"' : 'dir="ltr"', $html);
                     $this->assertStringContainsString($accentColor, $html);
+                    $this->assertStringNotContainsString('preview-table', $html);
+
+                    $preview = $docRenderer->html($docData, printControls: true);
+                    $this->assertStringContainsString('class="preview-table" role="region" tabindex="0" aria-label="', $preview);
+                    $this->assertStringContainsString('table-layout: auto;', $preview);
+                    $this->assertStringContainsString('overflow-x: auto;', $preview);
+                    $this->assertStringContainsString('overflow-wrap: normal;', $preview);
 
                     if ($tmpl === 'modern') {
                         $this->assertStringContainsString('class="header-banner"', $html);

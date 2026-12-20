@@ -56,10 +56,10 @@
                             <p class="break-words">{{ $privacy['operator'] ?? ($disclosure['operator'] ?? '') }} &middot; {{ $privacy['retention'] ?? ($disclosure['retention'] ?? '') }}</p>
                             <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs">
                                 @if (!empty($privacy['policy_url'] ?? ($disclosure['privacy_url'] ?? null)))
-                                    <a href="{{ $privacy['policy_url'] ?? $disclosure['privacy_url'] }}" target="_blank" rel="noopener noreferrer" class="inline-block text-primary underline underline-offset-4">{{ __('assistant_v2.privacy_policy') }}</a>
+                                    <a href="{{ $privacy['policy_url'] ?? $disclosure['privacy_url'] }}" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 lg:min-h-9 items-center text-primary underline underline-offset-4">{{ __('assistant_v2.privacy_policy') }}</a>
                                 @endif
                                 @if (!empty($disclosure['pricing']['reference']))
-                                    <a href="{{ $disclosure['pricing']['reference'] }}" target="_blank" rel="noopener noreferrer" class="inline-block text-primary underline underline-offset-4">{{ __('ai_product.pricing_as_of', ['date' => $disclosure['pricing']['checked_at']]) }}</a>
+                                    <a href="{{ $disclosure['pricing']['reference'] }}" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 lg:min-h-9 items-center text-primary underline underline-offset-4">{{ __('ai_product.pricing_as_of', ['date' => $disclosure['pricing']['checked_at']]) }}</a>
                                 @endif
                             </div>
                         </div>
@@ -104,7 +104,7 @@
                                     $baseCurr = $reportResult['currency']['base_currency_code'] ?? ($reportResult['currency']['base_currency'] ?? ($reportResult['base_currency_code'] ?? ''));
                                     $renderedTotals = !empty($reportTotals)
                                         ? $reportTotals
-                                        : (!empty($reportResult['totals']) ? app(\App\Application\Reporting\Presentation\ReportPresenter::class)->totals($reportResult['totals'], $baseCurr) : []);
+                                        : app(\App\Application\AI\AssistantReportSummary::class)->cards($reportResult['report_key'], $reportResult['totals'] ?? [], $baseCurr);
                                 @endphp
 
                                 @if (!empty($renderedTotals))
@@ -113,11 +113,7 @@
                                             <div class="rounded-control border border-border/60 bg-surface p-2">
                                                 <span class="block text-xs text-text-secondary">{{ $totalItem['label'] }}</span>
                                                 <span class="block num text-sm font-bold text-text-primary" dir="ltr">
-                                                    @if ($totalItem['value'] === null)
-                                                        <span class="text-text-secondary">—</span>
-                                                    @else
-                                                        {{ !empty($totalItem['currency']) ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($totalItem['value']) : \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayQuantity($totalItem['value']) }}@if (!empty($totalItem['currency'])) <span class="text-xs font-normal text-text-secondary">{{ $totalItem['currency'] }}</span>@endif
-                                                    @endif
+                                                    {{ \App\Application\Reporting\Presentation\ReportSummary::display($totalItem) }}
                                                 </span>
                                             </div>
                                         @endforeach

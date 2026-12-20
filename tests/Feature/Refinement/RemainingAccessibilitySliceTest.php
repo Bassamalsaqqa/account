@@ -140,16 +140,15 @@ final class RemainingAccessibilitySliceTest extends PositionTestCase
         $opening->set('side', 'vendor');
         $this->assertTablistStructure($opening->html(false), 'tab-opening-vendor', 'panel-opening');
 
-        // 6. ReportingHub: group filter tabs upgraded with IDs, panel link, helper, and non-sales label
-        $hubHtml = Livewire::test(ReportHub::class)->html(false);
-        $xpath = $this->xpath($hubHtml);
-        $tablist = $xpath->query('//*[@role="tablist"]')->item(0);
-        $this->assertInstanceOf(DOMElement::class, $tablist);
-        $this->assertSame(__('reports.title'), $tablist->getAttribute('aria-label'));
-        $this->assertNotSame(__('reports.groups.sales'), $tablist->getAttribute('aria-label'));
-        $this->assertStringContainsString('window.handleTablistKeydown', $hubHtml);
-        $this->assertNotNull($xpath->query('//*[@id="tab-report-group-all" and @role="tab" and @aria-controls="panel-report-groups"]')->item(0));
-        $this->assertNotNull($xpath->query('//*[@id="panel-report-groups" and @role="tabpanel"]')->item(0));
+        // 6. The directory has one keyboard-operable category picker and one link per report.
+        $xpath = $this->xpath(Livewire::test(ReportHub::class)->html(false));
+        $select = $xpath->query('//select[@id="report-group" and @aria-controls="report-list"]')->item(0);
+        $this->assertInstanceOf(DOMElement::class, $select);
+        $this->assertSame(__('reports.choose_group'), $select->getAttribute('aria-label'));
+        $this->assertSame(10, $xpath->query('./option', $select)->length);
+        $this->assertSame(1, $xpath->query('//input[@type="search" and @aria-controls="report-list"]')->length);
+        $this->assertSame(69, $xpath->query('//ul[@id="report-list"]/li/a')->length);
+        $this->assertSame(0, $xpath->query('//ul[@id="report-list"]//a[2]')->length);
     }
 
     #[DataProvider('locales')]

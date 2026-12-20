@@ -69,7 +69,7 @@ body {
 :root { --app-sidebar-width: 264px; }
 :root[data-sidebar-collapsed='true'] { --app-sidebar-width: 76px; }
 .app-topbar { inset-inline: 0; }
-@media (min-width: 1024px) {
+@media (width >= 64rem) {
     .app-sidebar-shell { width: var(--app-sidebar-width); }
     .app-topbar { inset-inline-start: var(--app-sidebar-width); }
     .app-content-shell { margin-inline-start: var(--app-sidebar-width); }
@@ -199,7 +199,7 @@ input[type='radio']:focus {
 :is(.business-app #app-main, .platform-admin #platform-main) :is(button:disabled, [aria-disabled='true']) { cursor: not-allowed; opacity: .6; }
 .money-section-nav { flex-wrap: nowrap; overflow-x: auto; padding-block: 4px; scrollbar-width: thin; }
 .money-section-nav > a { flex-shrink: 0; white-space: nowrap; }
-@media (max-width: 1023px) {
+@media (width < 64rem) {
     :is(.business-app #app-main, .platform-admin #platform-main) .touch-action { min-height: 44px; min-width: 44px; }
     :is(.business-app #app-main, .platform-admin #platform-main) .font-mono { font-variant-numeric: tabular-nums; }
 }
@@ -234,7 +234,7 @@ input[type='radio']:focus {
 
 
 /* Common entry forms: readable controls, comfortable taps, no mobile input zoom. */
-@media (min-width: 1024px) and (pointer: fine) {
+@media (width >= 64rem) and (pointer: fine) {
     :is(.business-app #app-main, .platform-admin #platform-main) .touch-action {
         min-height: 36px; min-width: 36px; padding: 0.375rem 0.625rem; box-shadow: none;
     }
@@ -305,6 +305,16 @@ input[type='radio']:focus {
 .app-sidebar-shell nav { padding-inline: .75rem; }
 .app-sidebar-shell nav a { border-radius: var(--radius-control); font-size: .875rem; line-height: 1.6; }
 .app-topbar { background: var(--color-surface); border-bottom: 1px solid var(--color-border); }
+/* An open menu must clear the fixed phone navigation, including in landscape. */
+.app-topbar:has(.app-quick-add[open], [aria-controls="account-options"][aria-expanded="true"]) { z-index: 48; }
+.app-quick-add-panel, #account-options { max-height: calc(100dvh - 76px); overflow-y: auto; }
+@media (width < 40rem) {
+    .app-topbar { padding-inline: 8px; }
+    .app-topbar, .app-topbar > div { gap: 4px; }
+    .app-topbar .app-locale-switch button { padding-inline: 4px; justify-content: center; }
+    .app-locale-switch svg { display: none; }
+    .app-quick-add-panel { position: fixed; inset-inline: 8px; top: 56px; width: auto; }
+}
 .app-button { white-space: nowrap; touch-action: manipulation; }
 .app-button > svg { width: 1.125rem; height: 1.125rem; flex-shrink: 0; }
 .document-summary-card { min-width: 0; }
@@ -315,8 +325,12 @@ input[type='radio']:focus {
 }
 :is(.business-app, .platform-admin) :is(button, a, summary, label):is(.text-xs) { font-size: .875rem; }
 :is(.business-app, .platform-admin) input[type='checkbox'] { accent-color: var(--color-primary); }
-@media (max-width: 1023px), (pointer: coarse) {
-    .app-button, .app-sidebar-shell nav a { min-height: 44px; }
+@media (width < 64rem), (pointer: coarse) {
+    .app-button { min-height: 44px; }
+    :is(.app-topbar, .app-sidebar-shell, #global-search-dialog) :is(button, a, summary) {
+        min-width: 44px;
+        min-height: 44px;
+    }
 }
 @media (max-width: 767px) {
     .app-button { font-size: .875rem; }
@@ -324,11 +338,12 @@ input[type='radio']:focus {
 
 /* Shared touch sizing includes tablet and authentication without styling print documents. */
 .guest-app :is(input:not([type='checkbox']):not([type='radio']):not([type='hidden']), select) { min-height: 38px; }
-@media (max-width: 1023px), (pointer: coarse) {
+@media (width < 64rem), (pointer: coarse) {
     :is(.business-app #app-main, .platform-admin #platform-main, .guest-app) :is(input:not([type='checkbox']):not([type='radio']):not([type='hidden']), select, textarea) { min-height: 44px; font-size: 16px; }
     :is(.business-app #app-main, .platform-admin #platform-main, .guest-app) :is(button:not(.assistant-icon-button), .touch-action, .app-button, .home-action) { min-height: 44px; }
     .guest-app :is(a, label:has(input[type='checkbox'])) { display: inline-flex; align-items: center; min-height: 44px; }
-    .app-quick-add-trigger, [data-entry-form] summary { min-height: 44px; }
+    .app-quick-add-trigger, [data-entry-form] summary,
+    :is(.business-app #app-main, .platform-admin #platform-main) :is(details > summary, label:has(input:is([type='checkbox'], [type='radio']))) { min-height: 44px; }
     [data-combobox-overlay] :is(input:not([type='checkbox']):not([type='radio']):not([type='hidden']), select, textarea),
     [role="dialog"] :is(input:not([type='checkbox']):not([type='radio']):not([type='hidden']), select, textarea) { min-height: 44px; font-size: 16px; }
 }

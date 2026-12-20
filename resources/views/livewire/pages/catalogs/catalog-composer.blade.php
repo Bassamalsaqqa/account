@@ -9,10 +9,10 @@
 <div class="space-y-6">
     <!-- Breadcrumb & Workspace Identity -->
     <div class="space-y-4">
-        <nav class="flex flex-wrap items-center gap-1.5 text-xs text-text-muted font-medium" aria-label="{{ __('catalogs.catalogs') }}">
-            <a href="{{ route('dashboard') }}" class="hover:text-primary transition-colors">{{ __('settings.breadcrumb_dashboard') }}</a>
+        <nav class="flex flex-wrap items-center gap-1.5 text-sm lg:text-xs text-text-secondary font-medium" aria-label="{{ __('catalogs.catalogs') }}">
+            <a href="{{ route('dashboard') }}" class="inline-flex items-center min-h-11 lg:min-h-6 hover:text-primary transition-colors">{{ __('settings.breadcrumb_dashboard') }}</a>
             <span class="text-text-muted/60" aria-hidden="true">/</span>
-            <a href="{{ route('products.index') }}" class="hover:text-primary transition-colors">{{ __('inventory.products') }}</a>
+            <a href="{{ route('products.index') }}" class="inline-flex items-center min-h-11 lg:min-h-6 hover:text-primary transition-colors">{{ __('inventory.products') }}</a>
             <span class="text-text-muted/60" aria-hidden="true">/</span>
             <span class="text-primary font-bold" aria-current="page">{{ __('catalogs.catalogs') }}</span>
         </nav>
@@ -338,7 +338,7 @@
                 <!-- Display Options -->
                 <div class="pt-4 border-t border-border space-y-3">
                     <h3 class="text-xs font-bold text-text-secondary">{{ __('catalogs.display_options') }}</h3>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+                    <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))] gap-3 wrap-anywhere">
                         <label for="catalog-show-images" class="min-h-11 lg:min-h-9.5 flex items-center gap-2.5 text-sm font-medium text-text-primary cursor-pointer">
                             <x-checkbox id="catalog-show-images" wire:model.live="headers.show_images" :disabled="! $canManage" />
                             <span>{{ __('catalogs.show_images') }}</span>

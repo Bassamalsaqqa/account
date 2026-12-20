@@ -1,13 +1,13 @@
 <div class="mx-auto max-w-5xl ai-product space-y-6">
     <header>
-        <a href="{{ route('settings.index') }}" class="text-sm text-primary">{{ __('app.nav_settings') }}</a>
+        <a href="{{ route('settings.index') }}" class="inline-flex min-h-11 lg:min-h-9 items-center text-sm text-primary">{{ __('app.nav_settings') }}</a>
         <h1 class="mt-2 text-2xl font-bold">{{ __('ai_product.title') }}</h1>
         <p class="mt-2 max-w-prose text-sm leading-relaxed text-text-secondary">{{ __('ai_product.setup_help') }}</p>
     </header>
     @if ($isOwner)
         <livewire:ai.deep-seek-setup />
         <details class="rounded-card border border-border bg-surface p-4 sm:p-6">
-            <summary class="cursor-pointer font-bold">{{ __('assistant_policy.title') }}</summary>
+            <summary class="cursor-pointer py-2 font-bold">{{ __('assistant_policy.title') }}</summary>
             <p class="mt-3 text-sm leading-relaxed text-text-secondary">{{ __('assistant_policy.help') }}</p>
             @if ($reportPolicyRevision !== null)
                 <form class="mt-4 space-y-4" x-data="{ password: '', busy: false }"

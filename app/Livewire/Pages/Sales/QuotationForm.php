@@ -24,6 +24,7 @@ use App\Livewire\Concerns\HandlesSearchableSelectors;
 use App\Livewire\Concerns\QuickPartyCreate;
 use App\Livewire\Concerns\QuickProductCreate;
 use App\Livewire\Concerns\ValidatesSalesHeaderDiscount;
+use App\Livewire\Concerns\ValidatesSalesLineAmounts;
 use App\Models\Company;
 use App\Models\Customer;
 use App\Models\Product;
@@ -58,6 +59,7 @@ class QuotationForm extends Component
     use QuickPartyCreate;
     use QuickProductCreate;
     use ValidatesSalesHeaderDiscount;
+    use ValidatesSalesLineAmounts;
 
     protected function salesDiscountDocumentCurrencyMinorUnits(): ?int
     {
@@ -726,19 +728,8 @@ class QuotationForm extends Component
         $this->ensureLineIdentities();
         $this->documentTotalsValid = false;
         $company = app(CompanyContext::class)->company();
-        foreach ($this->lines as $index => $line) {
-            foreach (['quantity', 'unit_price'] as $field) {
-                if (! is_string($line[$field]) || preg_match('/^\d{1,14}(?:\.\d{1,6})?$/D', $line[$field]) !== 1) {
-                    $this->addError("lines.{$index}.{$field}", __('commands.exact_string_required'));
-
-                    return;
-                }
-            }
-            if (! is_string($line['discount_value']) || preg_match('/^\d{1,14}(?:\.\d{1,6})?$/D', $line['discount_value']) !== 1) {
-                $this->addError("lines.{$index}.discount_value", __('commands.exact_string_required'));
-
-                return;
-            }
+        if (! $this->salesLineAmountsAreExact()) {
+            return;
         }
         $lineCalculator = app(SalesLineCalculator::class);
         $totalsCalculator = app(SalesDocumentTotalsCalculator::class);

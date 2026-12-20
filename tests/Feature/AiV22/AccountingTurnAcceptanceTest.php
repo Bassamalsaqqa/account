@@ -5,17 +5,24 @@ declare(strict_types=1);
 namespace Tests\Feature\AiV22;
 
 use App\Actions\Company\CreateCompanyAction;
+use App\Actions\Sales\CreateSalesInvoiceDraftAction;
+use App\Actions\Sales\CreateSalesReturnDraftAction;
+use App\Actions\Sales\PostSalesInvoiceAction;
+use App\Actions\Sales\PostSalesReturnAction;
+use App\Application\AI\AssistantReportSummary;
 use App\Application\AI\AssistantTurnContext;
 use App\Application\AI\AssistantTurnService;
 use App\Application\AI\AssistantUnavailable;
 use App\Models\AssistantRequest;
 use App\Models\Customer;
 use App\Models\CustomerPayment;
+use App\Models\LedgerAccount;
 use App\Models\PostingBatch;
 use App\Models\PostingLine;
 use App\Models\SalesInvoice;
 use App\Models\SalesInvoiceLine;
 use App\Models\StockMovement;
+use App\Models\TaxRate;
 use App\Models\User;
 use App\Support\Tenancy\CompanyContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -186,6 +193,55 @@ class AccountingTurnAcceptanceTest extends TestCase
         Http::assertNothingSent();
     }
 
+    public function test_assistant_leads_with_the_same_authorized_answer_as_the_linked_report(): void
+    {
+        Http::preventStrayRequests();
+        Http::fake();
+        $tax = TaxRate::create([
+            'company_id' => $this->company->id, 'code' => 'INC16', 'name_ar' => 'VAT',
+            'rate' => '16', 'calculation' => 'inclusive', 'active' => true,
+            'sales_tax_account_id' => LedgerAccount::where('company_id', $this->company->id)->where('system_key', 'tax_output')->sole()->id,
+        ]);
+        $draft = app(CreateSalesInvoiceDraftAction::class)->execute($this->company, $this->owner, [
+            'customer_id' => $this->customer->id, 'currency_code' => 'ILS',
+            'exchange_rate' => '1', 'issue_date' => '2026-10-11',
+            'lines' => [['item_description' => 'Repairs', 'quantity' => '2', 'unit_price' => '116', 'tax_rate_id' => $tax->id]],
+        ]);
+        $invoice = app(PostSalesInvoiceAction::class)->execute($draft, $this->owner);
+        $return = app(CreateSalesReturnDraftAction::class)->execute($this->company, $this->owner, [
+            'sales_invoice_id' => $invoice->id, 'issue_date' => '2026-10-12', 'reason' => 'One returned',
+            'lines' => [['sales_invoice_line_id' => $invoice->lines()->sole()->id, 'quantity' => '1']],
+        ]);
+        app(PostSalesReturnAction::class)->execute($return, $this->owner);
+        foreach (['en' => 'How much did we sell this month?', 'ar' => 'قديش بعنا هالشهر؟'] as $locale => $question) {
+            app()->setLocale($locale);
+            $answer = app(AssistantTurnService::class)->run(
+                $this->company, $this->owner, $question, (string) Str::uuid(), 'sales-view-'.$locale
+            )['reports'][0];
+            $this->assertSame('sales.summary', $answer['report_key']);
+            $this->assertSame('1032.000000', $answer['totals']['gross_sales_base']);
+            $this->assertSame('116.000000', $answer['totals']['returns_base']);
+            $this->assertSame('916.000000', $answer['totals']['commercial_net_sales_base']);
+            $this->assertSame('900.000000', $answer['totals']['net_sales_base']);
+            $this->assertSame('16.000000', $answer['totals']['tax_base']);
+            $this->assertStringContainsString('sales.summary', $answer['source_url']);
+            $view = $this->view('livewire.ai.partials.turn-answers', [
+                'turnReports' => [$answer], 'turnClarification' => null,
+            ])->assertSee($answer['source_url']);
+            $document = new \DOMDocument;
+            $document->loadHTML('<?xml encoding="UTF-8">'.(string) $view, LIBXML_NOERROR | LIBXML_NOWARNING);
+            $xpath = new \DOMXPath($document);
+            $this->assertSame(__('reports.sales_answer'), trim($xpath->evaluate('string((//article//dt)[1])')));
+            $this->assertSame('916.00 ILS', trim($xpath->evaluate('string((//article//dd)[1])')));
+            $view->assertSee('900.00 ILS')->assertSee('16.00 ILS')->assertSee(__('reports.original_net_sales'));
+            $cards = app(AssistantReportSummary::class)->cards('sales.summary', $answer['totals'], 'ILS');
+            $this->assertSame(__('reports.sales_answer'), $cards[0]['label']);
+            $this->assertSame('916.000000', $cards[0]['value']);
+            $this->assertNotContains('gross_sales_base', array_column($cards, 'key'));
+        }
+        Http::assertNothingSent();
+    }
+
     public function test_colloquial_summary_questions_need_no_external_request(): void
     {
         Http::preventStrayRequests();
@@ -211,6 +267,36 @@ class AccountingTurnAcceptanceTest extends TestCase
             $this->assertSame('question_disabled', $e->reason);
         }
         Http::assertNothingSent();
+    }
+
+    public function test_assistant_preserves_currency_groups_unavailable_values_and_distinct_metrics(): void
+    {
+        $summary = app(AssistantReportSummary::class);
+        $currencies = ['ILS' => '0.000000', 'USD' => '-10.000000'];
+        foreach (['en', 'ar'] as $locale) {
+            app()->setLocale($locale);
+            foreach (['customers.balances' => 'outstanding_by_currency', 'vendors.balances' => 'balance_by_currency'] as $key => $field) {
+                $count = $key === 'customers.balances' ? 'total_customers' : 'total_vendors';
+                $totals = [$count => 3, $field => $currencies];
+                $this->assertSame([$field => $currencies, $count => 3], $summary->ordered($key, $totals));
+                $this->assertSame(__('reports.net_position'), $summary->label($key, $field));
+                $this->assertSame(__('reports.net_position'), $summary->cards($key, $totals, 'ILS')[0]['label']);
+            }
+            $this->assertNotSame(__('reports.net_position'), $summary->label('sales.unpaid', 'outstanding_by_currency'));
+            $this->assertSame(__('assistant_v2.value_unavailable'), $summary->display('gross_margin', null, 'ILS'));
+            $this->assertSame('12.5%', $summary->display('gross_margin', '0.1250', 'ILS'));
+            $this->assertSame('3', $summary->display('original_invoice_count', 3, 'ILS'));
+            $this->assertSame('1.234567', $summary->display('quantity_base', '1.234567', 'ILS'));
+        }
+        $totals = [
+            'gross_sales_base' => '12.000000', 'tax_inclusive_sales_base' => '11.000000',
+            'commercial_net_sales_base' => '0.000000', 'returns_base' => '12.000000',
+            'tax_base' => '0.000000', 'revenue_base' => null, 'net_sales_base' => '0.000000',
+        ];
+        $ordered = $summary->ordered('sales.by-period', $totals);
+        $this->assertSame('commercial_net_sales_base', array_key_first($ordered));
+        $this->assertEquals($totals, $ordered);
+        $this->assertSame(['returns_base' => '7'], $summary->ordered('sales.summary', ['returns_base' => '7']));
     }
 
     public function test_question_three_low_stock_items(): void

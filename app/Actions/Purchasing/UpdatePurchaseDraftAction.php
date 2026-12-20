@@ -17,16 +17,20 @@ use App\Services\Sales\SalesActorGuard;
 final class UpdatePurchaseDraftAction
 {
     /** @param array<string, mixed> $data */
-    public function execute(Purchase $purchase, User $actor, array $data): Purchase
+    public function execute(Purchase $purchase, User $actor, array $data, ?string $expectedRevision = null): Purchase
     {
-        return app(TenantWriteAccess::class)->transaction((int) $purchase->company_id, function () use ($purchase, $actor, $data): Purchase {
+        return app(TenantWriteAccess::class)->transaction((int) $purchase->company_id, function () use ($purchase, $actor, $data, $expectedRevision): Purchase {
             $guard = app(SalesActorGuard::class);
             $company = $guard->lockAndAuthorize((int) $purchase->company_id, $actor, 'purchasing.purchase.edit_draft');
             $guard->lockAndAuthorize((int) $company->id, $actor, 'purchasing.cost.view');
             $locked = Purchase::where('company_id', $company->id)->lockForUpdate()->findOrFail($purchase->id);
             $locked->assertMutableDraft();
+            $builder = app(PurchaseDraftBuilder::class);
+            if ($expectedRevision !== null) {
+                $builder->assertRevision($locked, $expectedRevision);
+            }
             $before = $locked->only(['vendor_id', 'warehouse_id', 'currency_code']);
-            $draft = app(PurchaseDraftBuilder::class)->prepare($company, $data, $locked);
+            $draft = $builder->prepare($company, $data, $locked);
             $locked->fill($draft->header)->fill(['updated_by' => $actor->id])->save();
 
             // Cancelled draft plans are nonfinancial editable metadata; preserve their audit before replacing line IDs.
@@ -88,7 +92,7 @@ final class UpdatePurchaseDraftAction
 
             app(AuditService::class)->log($company->id, 'purchase.draft.updated', 'Purchase draft updated', $actor->id, $locked, $before, $locked->only(array_keys($before)));
 
-            return $locked->fresh(['lines.lots']);
+            return $locked->fresh(['lines.lots', 'landedCostAllocations']);
         });
     }
 }

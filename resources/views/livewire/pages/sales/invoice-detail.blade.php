@@ -108,15 +108,20 @@
 
 
         <!-- Metadata Summary -->
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 pt-4 border-t border-border text-xs">
+        @php
+            $hasPaymentSummary = $invoice->isPosted();
+        @endphp
+        <div class="grid grid-cols-2 {{ $hasPaymentSummary ? 'md:grid-cols-3' : 'md:grid-cols-4' }} gap-4 pt-4 border-t border-border text-xs wrap-anywhere">
             <div>
                 <span class="text-text-muted block text-xs">{{ __('sales.date') }}</span>
                 <span class="font-bold text-text-primary" dir="ltr">{{ $invoice->issue_date ? $invoice->issue_date->toDateString() : '—' }}</span>
             </div>
-            <div>
-                <span class="text-text-muted block text-xs">{{ __('sales.due_date') }}</span>
-                <span class="font-bold text-text-primary" dir="ltr">{{ $invoice->due_date ? $invoice->due_date->toDateString() : '—' }}</span>
-            </div>
+            @unless ($hasPaymentSummary)
+                <div>
+                    <span class="text-text-muted block text-xs">{{ __('sales.due_date') }}</span>
+                    <span class="font-bold text-text-primary" dir="ltr">{{ $invoice->due_date ? $invoice->due_date->toDateString() : '—' }}</span>
+                </div>
+            @endunless
             <div>
                 <span class="text-text-muted block text-xs">{{ __('sales.warehouse') }}</span>
                 <span class="font-bold text-text-primary">{{ $invoice->warehouse?->displayName() ?? '—' }}</span>
@@ -127,7 +132,7 @@
             </div>
         </div>
 
-        @if ($invoice->isPosted())
+        @if ($hasPaymentSummary)
             <div class="pt-4 border-t border-border">
                 <x-document-summary-cards id="payment-summary" tabindex="-1" aria-live="polite" aria-atomic="true"
                     :total="$invoice->grand_total_currency"
@@ -159,7 +164,7 @@
             {{ __('sales.invoice_details') }}
         </div>
         <div class="overflow-x-auto">
-            <table class="data-table data-table--responsive w-full text-start text-xs border-collapse">
+            <table class="data-table data-table--responsive merchant-table w-full text-start text-xs border-collapse">
                 <thead>
                     <tr class="border-b border-border bg-surface-soft text-text-muted font-bold text-xs uppercase">
                         <th class="py-2.5 px-4 text-start">#</th>
@@ -170,7 +175,7 @@
                         <th class="py-2.5 px-4 text-start">{{ __('sales.tax') }}</th>
                         <th class="py-2.5 px-4 text-end">{{ __('sales.total') }}</th>
                         @if ($canViewCost)
-                            <th class="py-2.5 px-4 text-end">{{ __('sales.cogs') }} (Base)</th>
+                            <th class="py-2.5 px-4 text-end">{{ __('sales.cogs') }} (<bdi dir="ltr">{{ $invoice->company->base_currency_code }}</bdi>)</th>
                         @endif
                     </tr>
                 </thead>
@@ -178,21 +183,7 @@
                     @foreach ($invoice->lines as $line)
                         <tr wire:key="inv-detail-line-{{ $line->id }}" x-data="{ expanded: false }" :data-expanded="expanded ? 'true' : 'false'" class="hover:bg-surface-soft/40">
                             <td class="td-secondary py-2.5 px-4 text-text-muted" data-label="#">{{ $line->line_number }}</td>
-                            <td class="td-primary py-2.5 px-4">
-                                <div class="font-bold text-text-primary">{{ $line->item_description }}</div>
-                                @if ($line->product_sku)
-                                    <div class="hidden lg:block text-xs font-mono text-text-muted">SKU: {{ $line->product_sku }}</div>
-                                @endif
-                                <div class="lg:hidden text-xs text-text-secondary mt-0.5">
-                                    <bdi dir="ltr" class="font-mono">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::formatQuantity($line->quantity) }} {{ $line->unit_name_ar ?? '' }} &times; {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($line->unit_price, $invoice->currency_code) }}</bdi>
-                                </div>
-                            </td>
-                            <td class="td-secondary py-2.5 px-4 font-mono" data-label="{{ __('sales.quantity') }}" dir="ltr">
-                                {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::formatQuantity($line->quantity) }} {{ $line->unit_name_ar ?? '' }}
-                            </td>
-                            <td class="td-secondary py-2.5 px-4 tabular-nums" data-label="{{ __('sales.unit_price') }}" dir="ltr">
-                                {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($line->unit_price, $invoice->currency_code) }}
-                            </td>
+                            <x-sales-line-cells :line="$line" :currency="$invoice->currency_code" :sku="$line->product_sku" />
                             <td class="td-secondary py-2.5 px-4 tabular-nums text-danger" data-label="{{ __('sales.discount') }}" dir="ltr">
                                 {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive($line->discount_amount) ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($line->discount_amount, $invoice->currency_code) : '—' }}
                             </td>
@@ -201,13 +192,17 @@
                             </td>
                             <td class="td-end py-2.5 px-4 tabular-nums font-bold text-end text-text-primary">
                                 <div class="inline-flex items-center gap-2">
-                                    <bdi dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($line->line_total, $invoice->currency_code) }}</bdi>
-                                    <x-row-details-toggle />
+                                    <bdi dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($line->line_total, $invoice->currency_code) }}<span class="lg:hidden"> {{ $invoice->currency_code }}</span></bdi>
+                                    <x-row-details-toggle labelled />
                                 </div>
                             </td>
                             @if ($canViewCost)
                                 <td class="td-secondary py-2.5 px-4 tabular-nums text-end text-text-muted" data-label="{{ __('sales.cogs') }}" dir="ltr">
-                                    {{ $line->cogs_total_base !== null ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($line->cogs_total_base, $invoice->company->base_currency_code) : '—' }}
+                                    @if ($line->cogs_total_base !== null)
+                                        <bdi dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($line->cogs_total_base, $invoice->company->base_currency_code) }} {{ $invoice->company->base_currency_code }}</bdi>
+                                    @else
+                                        —
+                                    @endif
                                 </td>
                             @endif
                         </tr>
@@ -244,10 +239,12 @@
                     <span class="text-text-secondary">{{ __('sales.subtotal') }}:</span>
                     <span class="tabular-nums font-bold text-text-primary" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($invoice->subtotal, $invoice->currency_code) }} {{ $invoice->currency_code }}</span>
                 </div>
-                <div class="flex justify-between py-1 border-b border-border/50">
-                    <span class="text-text-secondary">{{ __('sales.discount') }}:</span>
-                    <span class="tabular-nums text-danger font-bold" dir="ltr">-{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($invoice->discount_total, $invoice->currency_code) }} {{ $invoice->currency_code }}</span>
-                </div>
+                @if (\App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive($invoice->discount_total))
+                    <div class="flex justify-between py-1 border-b border-border/50">
+                        <span class="text-text-secondary">{{ __('sales.discount') }}:</span>
+                        <bdi class="tabular-nums font-bold" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney(\Brick\Math\BigDecimal::of($invoice->discount_total)->negated(), $invoice->currency_code) }} {{ $invoice->currency_code }}</bdi>
+                    </div>
+                @endif
                 <div class="flex justify-between py-1 border-b border-border/50">
                     <span class="text-text-secondary">{{ __('sales.tax') }}:</span>
                     <span class="tabular-nums font-bold text-text-primary" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($invoice->tax_total, $invoice->currency_code) }} {{ $invoice->currency_code }}</span>
@@ -256,10 +253,11 @@
                     <span>{{ __('sales.grand_total') }}:</span>
                     <span class="tabular-nums text-primary" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($invoice->grand_total, $invoice->currency_code) }} {{ $invoice->currency_code }}</span>
                 </div>
-                @if ($invoice->currency_code !== $invoice->company->base_currency_code)
-                    <div class="flex justify-between text-xs text-text-muted">
-                        <span>Base ({{ $invoice->company->base_currency_code }}):</span>
-                        <span class="tabular-nums" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($invoice->base_grand_total, $invoice->company->base_currency_code) }}</span>
+                {{-- The company base currency is locked only once a posting exists. --}}
+                @if (! $invoice->isDraft() && $invoice->currency_code !== $invoice->company->base_currency_code)
+                    <div class="flex flex-wrap justify-between gap-1 text-xs text-text-secondary">
+                        <span>{{ __('documents.base_currency') }}:</span>
+                        <bdi class="tabular-nums" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($invoice->grand_total_base, $invoice->company->base_currency_code) }} {{ $invoice->company->base_currency_code }}</bdi>
                     </div>
                 @endif
             </div>
@@ -273,7 +271,7 @@
                 {{ __('sales.tab_payments') }}
             </div>
             <div class="overflow-x-auto">
-                <table class="data-table data-table--responsive w-full text-start text-xs border-collapse">
+                <table class="data-table data-table--responsive merchant-table w-full text-start text-xs border-collapse">
                     <thead>
                         <tr class="border-b border-border bg-surface-soft text-text-muted font-bold text-xs uppercase">
                             <th class="py-2.5 px-4 text-start">{{ __('sales.payment_number') }}</th>
@@ -298,12 +296,12 @@
                                 <td class="td-end py-2.5 px-4 font-bold">
                                     <div class="inline-flex items-center gap-2">
                                         <bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($alloc->payment_currency_amount, $alloc->payment->currency_code) }} {{ $alloc->payment->currency_code }}</bdi>
-                                        <x-row-details-toggle />
+                                        <x-row-details-toggle labelled />
                                     </div>
                                 </td>
                                 @if ($canViewFx)
                                 <td class="td-secondary py-2.5 px-4 font-mono" data-label="{{ __('sales.realized_fx') }}" dir="ltr">
-                                    {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($alloc->realized_fx_gain_loss_base) }}
+                                    <bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($alloc->realized_fx_gain_loss_base, $invoice->company->base_currency_code) }} {{ $invoice->company->base_currency_code }}</bdi>
                                 </td>
                                 @endif
                                 <td class="table-actions py-2.5 px-4 text-end">
@@ -326,7 +324,7 @@
                 {{ __('sales.tab_returns') }}
             </div>
             <div class="overflow-x-auto">
-                <table class="data-table data-table--responsive w-full text-start text-xs border-collapse">
+                <table class="data-table data-table--responsive merchant-table w-full text-start text-xs border-collapse">
                     <thead>
                         <tr class="border-b border-border bg-surface-soft text-text-muted font-bold text-xs uppercase">
                             <th class="py-2.5 px-4 text-start">{{ __('sales.return_number') }}</th>
@@ -356,7 +354,7 @@
                                 <td class="td-end py-2.5 px-4 font-bold">
                                     <div class="inline-flex items-center gap-2">
                                         <bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($ret->grand_total, $ret->currency_code) }} {{ $ret->currency_code }}</bdi>
-                                        <x-row-details-toggle />
+                                        <x-row-details-toggle labelled />
                                     </div>
                                 </td>
                                 <td class="td-secondary py-2.5 px-4" data-label="{{ __('sales.status') }}">

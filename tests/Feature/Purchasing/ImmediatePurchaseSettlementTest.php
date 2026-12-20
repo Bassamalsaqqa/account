@@ -184,6 +184,23 @@ final class ImmediatePurchaseSettlementTest extends TestCase
         ]);
     }
 
+    public function test_an_older_form_cannot_replace_updated_expiry_lots_with_the_same_economic_total(): void
+    {
+        $unit = $this->expiryProduct->productUnits()->firstOrFail()->id;
+        $draft = $this->draft(lines: [[
+            'product_id' => $this->expiryProduct->id, 'product_unit_id' => $unit, 'quantity' => '2', 'unit_cost' => '15',
+            'lots' => [['product_unit_id' => $unit, 'quantity' => '2', 'lot_number' => 'LOT-1', 'expiry_date' => '2027-06-01']],
+        ]]);
+        $older = Livewire::test(PurchaseForm::class, ['publicId' => $draft->public_id]);
+        Livewire::test(PurchaseForm::class, ['publicId' => $draft->public_id])
+            ->set('lines.0.lots.0.expiry_date', '2027-07-01')->call('saveDraft')->assertHasNoErrors();
+        $older->call('saveAndConfirm')->assertHasErrors(['draft']);
+        $this->assertSame('2027-07-01', $draft->fresh()->lines->sole()->lots->sole()->expiry_date->format('Y-m-d'));
+        $this->assertSame('draft', $draft->fresh()->status);
+        $this->assertDatabaseCount('stock_movements', 0);
+        $this->assertDatabaseCount('posting_batches', 0);
+    }
+
     public function test_customizable_split_lots_preserved_on_save_and_reopen(): void
     {
         $form = Livewire::test(PurchaseForm::class)

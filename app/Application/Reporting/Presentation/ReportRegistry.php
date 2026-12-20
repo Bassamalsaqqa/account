@@ -9,6 +9,7 @@ use App\Application\Reporting\Queries\InventoryVendorProductsReportQuery;
 use App\Application\Reporting\Queries\PurchasePriceHistoryReportQuery;
 use App\Application\Reporting\Queries\VendorProductPriceHistoryReportQuery;
 use App\Application\Reporting\Security\ReportingGuard;
+use App\Application\Reporting\Support\InventoryReportRead;
 use App\Application\Reporting\Support\PostedPurchaseLines;
 use App\Exceptions\NoActiveCompanyException;
 use App\Models\Company;
@@ -2054,14 +2055,7 @@ final class ReportRegistry
             ],
             'current' => false,
             'options' => [
-                'status' => [
-                    0 => 'adjustment',
-                    1 => 'adjustment_increase',
-                    2 => 'adjustment_decrease',
-                    3 => 'damage',
-                    4 => 'loss',
-                    5 => 'damage_or_loss',
-                ],
+                'status' => InventoryReportRead::MOVEMENT_TYPES,
             ],
         ],
         'inventory.valuation' => [
@@ -2235,14 +2229,7 @@ final class ReportRegistry
             ],
             'current' => false,
             'options' => [
-                'status' => [
-                    0 => 'adjustment',
-                    1 => 'adjustment_increase',
-                    2 => 'adjustment_decrease',
-                    3 => 'damage',
-                    4 => 'loss',
-                    5 => 'damage_or_loss',
-                ],
+                'status' => InventoryReportRead::MOVEMENT_TYPES,
             ],
         ],
         'inventory.cost-history' => [
@@ -2306,6 +2293,7 @@ final class ReportRegistry
             ],
             'current' => false,
             'options' => [
+                'status' => InventoryReportRead::MOVEMENT_TYPES,
             ],
         ],
         'inventory.vendor-products' => [
@@ -2656,6 +2644,7 @@ final class ReportRegistry
             ],
             'current' => false,
             'options' => [
+                'status' => ['original', 'reversal'],
             ],
         ],
         'money.vendor-payments' => [
@@ -2716,6 +2705,7 @@ final class ReportRegistry
             ],
             'current' => false,
             'options' => [
+                'status' => ['original', 'reversal'],
             ],
         ],
         'money.transfers' => [
@@ -2792,6 +2782,7 @@ final class ReportRegistry
             ],
             'current' => false,
             'options' => [
+                'status' => ['original', 'reversal'],
             ],
         ],
         'money.checks' => [
@@ -3000,6 +2991,7 @@ final class ReportRegistry
             ],
             'current' => false,
             'options' => [
+                'status' => ['operating', 'landed_cost'],
             ],
         ],
         'payroll.summary' => [
@@ -3138,6 +3130,7 @@ final class ReportRegistry
             ],
             'current' => false,
             'options' => [
+                'status' => ['original', 'reversal'],
             ],
         ],
         'payroll.advances' => [

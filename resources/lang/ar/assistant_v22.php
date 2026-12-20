@@ -14,7 +14,7 @@ return [
     'followup' => 'اسأل سؤالًا مكملًا',
     'fields' => [
         'subtotal_currency' => 'المجموع قبل الخصم', 'discount_total_currency' => 'الخصومات', 'tax_total_currency' => 'الضريبة',
-        'gross_sales_base' => 'إجمالي المبيعات', 'net_sales_base' => 'صافي المبيعات', 'returns_base' => 'المرتجعات',
+        'gross_sales_base' => 'إجمالي المبيعات', 'net_sales_base' => 'صافي المبيعات دون الضريبة', 'returns_base' => 'المرتجعات',
         'tax_base' => 'الضريبة', 'discounts_base' => 'الخصومات', 'original_invoice_count' => 'الفواتير',
         'customer_name' => 'العميل', 'customer_code' => 'رمز العميل', 'currency_code' => 'العملة',
         'outstanding_balance' => 'الدين المتبقي', 'outstanding_by_currency' => 'الديون حسب العملة',

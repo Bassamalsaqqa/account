@@ -64,39 +64,12 @@
                 <div class="text-xs flex flex-wrap items-center gap-1.5">
                     <span class="text-text-muted">{{ __('sales.closing_balance') }}:</span>
                     <bdi dir="ltr" class="tabular-nums font-bold text-base {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive((string) $currencyStatement['closing_balance']) ? 'text-danger' : 'text-text-primary' }}">
-                        {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney((string) $currencyStatement['closing_balance'], $curr) }}
+                        {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney((string) $currencyStatement['closing_balance'], $curr) }} {{ $curr }}
                     </bdi>
                 </div>
             </div>
 
-            <!-- Aging Analysis Breakdown -->
-            <div>
-                <div class="text-xs font-bold text-text-muted uppercase tracking-wider mb-2">
-                    {{ __('sales.aging_analysis') }}
-                </div><div class="p-3 text-xs">{{ __('sales.aging_unspecified') }}: <span dir="ltr">{{ $currencyStatement['aging']['unspecified'] }}</span></div>
-                <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-center text-xs">
-                    <div class="p-3 rounded-control bg-canvas border border-border">
-                        <div class="text-xs text-text-muted font-bold">{{ __('sales.aging_current') }}</div>
-                        <div class="font-bold text-text-primary mt-1" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney((string) $currencyStatement['aging']['current'], $curr) }}</div>
-                    </div>
-                    <div class="p-3 rounded-control bg-canvas border border-border">
-                        <div class="text-xs text-text-muted font-bold">{{ __('sales.aging_1_30') }}</div>
-                        <div class="font-bold text-text-primary mt-1" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney((string) $currencyStatement['aging']['days_1_30'], $curr) }}</div>
-                    </div>
-                    <div class="p-3 rounded-control bg-canvas border border-border">
-                        <div class="text-xs text-text-muted font-bold">{{ __('sales.aging_31_60') }}</div>
-                        <div class="font-bold text-text-primary mt-1" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney((string) $currencyStatement['aging']['days_31_60'], $curr) }}</div>
-                    </div>
-                    <div class="p-3 rounded-control bg-canvas border border-border">
-                        <div class="text-xs text-text-muted font-bold">{{ __('sales.aging_61_90') }}</div>
-                        <div class="font-bold text-text-primary mt-1" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney((string) $currencyStatement['aging']['days_61_90'], $curr) }}</div>
-                    </div>
-                    <div class="p-3 rounded-control bg-canvas border border-border">
-                        <div class="text-xs text-text-muted font-bold">{{ __('sales.aging_90_plus') }}</div>
-                        <div class="font-bold text-danger mt-1" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney((string) $currencyStatement['aging']['days_90_plus'], $curr) }}</div>
-                    </div>
-                </div>
-            </div>
+            <x-customer-aging :aging="$currencyStatement['aging']" :currency="$curr" />
 
             <!-- Ledger Entries Table -->
             <div class="overflow-x-auto border border-border rounded-control">
@@ -104,7 +77,7 @@
                     <thead>
                         <tr class="border-b border-border bg-surface-soft text-text-muted font-bold text-xs uppercase">
                             <th class="py-2.5 px-3 text-start">{{ __('sales.date') }}</th>
-                            <th class="py-2.5 px-3 text-start">{{ __('sales.actions') }}</th>
+                            <th class="py-2.5 px-3 text-start">{{ __('sales.document_type') }}</th>
                             <th class="py-2.5 px-3 text-start">{{ __('sales.debit') }}</th>
                             <th class="py-2.5 px-3 text-start">{{ __('sales.credit_col') }}</th>
                             <th class="py-2.5 px-3 text-start">{{ __('sales.running_balance') }}</th>
@@ -121,8 +94,8 @@
                             <tr wire:key="cust-stmt-{{ $curr }}-{{ $entryIdx }}" x-data="{ expanded: false }" :data-expanded="expanded ? 'true' : 'false'" class="hover:bg-surface-soft/40">
                                 <td class="td-secondary py-2.5 px-3" data-label="{{ __('sales.date') }}" dir="ltr">{{ $entry['date'] }}</td>
                                 <td class="td-primary py-2.5 px-3">
-                                    <div class="truncate">
-                                        <span class="font-bold font-mono">{{ $entry['number'] }}</span>
+                                    <div class="[overflow-wrap:anywhere]">
+                                        <bdi dir="ltr" class="font-bold font-mono tabular-nums">{{ $entry['number'] }}</bdi>
                                         <span class="text-text-muted text-xs">({{ __('sales.statement_type_'.$entry['type']) }})</span>
                                     </div>
                                     <div class="lg:hidden text-xs text-text-secondary mt-0.5" dir="ltr">

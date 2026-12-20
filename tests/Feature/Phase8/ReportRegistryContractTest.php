@@ -28,23 +28,32 @@ use App\Actions\Sales\VoidSalesInvoiceAction;
 use App\Application\Reporting\DTO\ReportResult;
 use App\Application\Reporting\Presentation\ReportPresenter;
 use App\Application\Reporting\Presentation\ReportRegistry;
+use App\Application\Reporting\Presentation\ReportSummary;
 use App\Application\Reporting\Support\CsvCellFormatter;
 use App\Domain\Inventory\DTO\StockTransferCommand;
 use App\Domain\Inventory\DTO\StockTransferLineCommand;
 use App\Domain\Inventory\ValueObjects\Quantity;
+use App\Livewire\Pages\Reporting\ReportView;
+use App\Models\Customer;
 use App\Models\Employee;
 use App\Models\ExpenseCategory;
 use App\Models\Product;
 use App\Models\ProductCategory;
 use App\Models\StockMovement;
+use App\Models\Unit;
 use App\Models\User;
+use App\Models\Vendor;
 use App\Models\Warehouse;
 use App\Services\Inventory\InventoryMovementService;
 use App\Services\Inventory\ProductCatalogService;
 use App\Support\Tenancy\CompanyContext;
 use Carbon\Carbon;
+use Dom\HTMLDocument;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\Depends;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
@@ -307,14 +316,14 @@ final class ReportRegistryContractTest extends TradeTestCase
         $this->activateUser($viewer);
 
         // 1. Inventory Transfers: unit_cost_base must be null and cost_redacted true
-        $transResult = $registry->execute($this->company, 'inventory.transfers', [], $viewer);
+        $transResult = $registry->execute($this->company, 'inventory.transfers', []);
         $this->assertTrue($transResult->meta['cost_redacted'] ?? false, 'Transfers meta must indicate cost_redacted.');
         foreach ($transResult->rows as $row) {
             $this->assertNull($row['unit_cost_base'], 'unit_cost_base must be null for restricted viewer.');
         }
 
         // 2. Expenses Summary: landed cost clearing base must not be exposed in totals
-        $expResult = $registry->execute($this->company, 'expenses.summary', [], $viewer);
+        $expResult = $registry->execute($this->company, 'expenses.summary', []);
         $this->assertTrue($expResult->meta['cost_redacted'] ?? false, 'Expenses meta must indicate cost_redacted.');
         $this->assertArrayNotHasKey('landed_cost_clearing_base', $expResult->totals, 'Landed cost clearing must be omitted from totals.');
     }
@@ -328,7 +337,7 @@ final class ReportRegistryContractTest extends TradeTestCase
         $this->activateUser($viewer);
 
         // Allowed initially
-        $res = $registry->execute($this->company, 'sales.summary', [], $viewer);
+        $res = $registry->execute($this->company, 'sales.summary', []);
         $this->assertNotEmpty($res->rows);
 
         // Revoke reports.sales.view
@@ -339,7 +348,7 @@ final class ReportRegistryContractTest extends TradeTestCase
         app(PermissionRegistrar::class)->forgetCachedPermissions();
 
         $this->expectException(AuthorizationException::class);
-        $registry->execute($this->company, 'sales.summary', [], $viewer);
+        $registry->execute($this->company, 'sales.summary', []);
     }
 
     public function test_cross_company_denial(): void
@@ -358,7 +367,7 @@ final class ReportRegistryContractTest extends TradeTestCase
         app(CompanyContext::class)->setCompany($otherCompany, $otherOwner);
 
         $this->expectException(AuthorizationException::class);
-        $registry->execute($this->company, 'sales.summary', [], $otherOwner);
+        $registry->execute($this->company, 'sales.summary', []);
     }
 
     public function test_representative_localized_headers_and_labels_in_ar_and_en(): void
@@ -399,6 +408,279 @@ final class ReportRegistryContractTest extends TradeTestCase
         } finally {
             app()->setLocale($originalLocale);
         }
+    }
+
+    public function test_equal_and_partial_credits_at_other_parties_never_erase_what_is_due(): void
+    {
+        Carbon::setTestNow('2026-10-20 12:00:00');
+        $this->activateUser($this->owner);
+        $newParty = ['company_id' => $this->company->id, 'name_ar' => 'متجر ثان', 'name_en' => 'Other shop',
+            'active' => true, 'created_by' => $this->owner->id];
+        $customer = Customer::create($newParty);
+        $vendor = Vendor::create($newParty);
+        $this->createAndPostSalesInvoice(['currency_code' => 'USD', 'exchange_rate' => '3.5',
+            'lines' => [['product_id' => null, 'item_description' => 'Service', 'quantity' => '1', 'unit_price' => '100']]]);
+        $this->createAndPostPurchase(['currency_code' => 'USD', 'exchange_rate' => '3.5']);
+        foreach ([['40', '60.000000', '40.000000'], ['60', '0.000000', '100.000000']] as [$amount, $net, $advance]) {
+            $data = ['currency_code' => 'USD', 'payment_method' => 'cash', 'payment_date' => '2026-10-20',
+                'money_account_id' => $this->usdCashAccount->id, 'amount' => $amount, 'exchange_rate' => '3.5', 'allocations' => []];
+            app(PostCustomerPaymentAction::class)->execute($this->company, $this->owner, $data + [
+                'customer_id' => $customer->id, 'idempotency_key' => 'other-buyer-'.$amount,
+            ]);
+            app(PostVendorPaymentAction::class)->execute($this->company, $this->owner, $data + [
+                'vendor_id' => $vendor->id, 'idempotency_key' => 'other-vendor-'.$amount,
+            ]);
+            foreach (['customers.balances' => 'outstanding_by_currency', 'vendors.balances' => 'balance_by_currency'] as $key => $metric) {
+                foreach ([1, 2, 3] as $page) {
+                    $result = app(ReportRegistry::class)->execute($this->company, $key, ['currency_code' => 'USD', 'page' => $page, 'per_page' => 1]);
+                    $this->assertSame($net, $result->totals[$metric]['USD']);
+                    $this->assertSame('100.000000', $result->totals['due_by_currency']['USD']);
+                    $this->assertSame($advance, $result->totals['advances_by_currency']['USD']);
+                    foreach (['en', 'ar'] as $locale) {
+                        app()->setLocale($locale);
+                        $figures = app(ReportPresenter::class)->screenTotals($result, 'ILS');
+                        $byKey = array_column($figures, null, 'key');
+                        $this->assertSame(__('reports.net_position'), ReportSummary::label($key, $byKey[$metric]));
+                        $this->assertSame('100.00 USD', ReportSummary::display($byKey['due_by_currency']));
+                    }
+                }
+            }
+        }
+    }
+
+    public function test_transfer_register_hides_realized_fx_from_rows_totals_and_every_csv_after_revocation(): void
+    {
+        $this->seedComprehensiveHistory();
+        $key = 'money.transfers';
+        $registry = app(ReportRegistry::class);
+        $viewer = $this->createMemberWithPermissions(['reports.money.view', 'money.transfer.view', 'reports.financial.view']);
+        $role = $viewer->roles()->sole();
+        $this->assertInstanceOf(Role::class, $role);
+        $before = $registry->execute($this->company, $key, ['status' => 'original']);
+        $this->assertNotEquals('0', $before->totals['total_fx_gain_loss_base']);
+        $this->assertArrayHasKey('fx_gain_loss_base', $before->rows[0]);
+        $component = Livewire::test(ReportView::class, ['reportKey' => $key]);
+        $this->assertContains('fx_gain_loss_base', array_column($component->viewData('columns'), 'key'));
+        $role->revokePermissionTo('reports.financial.view');
+        $component->call('$refresh');
+        $this->assertNotContains('fx_gain_loss_base', array_column($component->viewData('columns'), 'key'));
+        foreach ([[], ['status' => 'original'], ['status' => 'reversal'], ['page' => 99], ['from' => '2024-01-01', 'to' => '2024-02-01']] as $filters) {
+            $result = $registry->execute($this->company, $key, $filters);
+            $this->assertArrayNotHasKey('total_fx_gain_loss_base', $result->totals);
+            foreach ($result->rows as $row) {
+                $this->assertArrayNotHasKey('fx_gain_loss_base', $row);
+                $this->assertArrayHasKey('from_amount', $row);
+            }
+            $params = ['reportKey' => $key, 'filters' => $filters];
+            $this->get(route('reports.show', $params))->assertOk()->assertDontSee(__('reports.columns.fx_gain_loss_base'));
+            $csv = $this->get(route('reports.export', $params))->assertOk()->streamedContent();
+            $this->assertStringNotContainsString(__('reports.columns.fx_gain_loss_base'), $csv);
+            $this->assertStringContainsString(__('reports.columns.from_amount'), $csv);
+        }
+        $role->givePermissionTo('reports.financial.view');
+        $this->assertArrayHasKey('total_fx_gain_loss_base', $registry->execute($this->company, $key, [])->totals);
+    }
+
+    public function test_financial_permission_lost_during_source_lookup_blocks_the_whole_transfer_render(): void
+    {
+        $this->seedComprehensiveHistory();
+        $viewer = $this->createMemberWithPermissions(['reports.money.view', 'money.transfer.view', 'reports.financial.view']);
+        $role = $viewer->roles()->sole();
+        $this->assertInstanceOf(Role::class, $role);
+        $revoked = false;
+        DB::listen(static function (QueryExecuted $event) use (&$revoked, $role): void {
+            if (! $revoked && str_starts_with($event->sql, 'select ') && str_contains($event->sql, 'from `money_transfers` where')) {
+                $revoked = true;
+                $role->revokePermissionTo('reports.financial.view');
+            }
+        });
+        $response = $this->get(route('reports.show', ['reportKey' => 'money.transfers', 'filters' => ['status' => 'original']]));
+        $this->assertTrue($revoked);
+        $response->assertForbidden()->assertDontSee(__('reports.totals.total_fx_gain_loss_base'));
+    }
+
+    public function test_mixed_unit_movements_lead_with_a_count_and_only_total_a_selected_product(): void
+    {
+        $weight = app(ProductCatalogService::class)->createProduct($this->company, [
+            'name_ar' => 'أرز', 'name_en' => 'Rice', 'sku' => 'RICE-KG',
+            'product_type' => Product::TYPE_STOCK, 'track_stock' => true, 'track_expiry' => false,
+            'base_unit_id' => Unit::where('company_id', $this->company->id)->where('code', 'kg')->sole()->id,
+        ], $this->owner->id);
+        foreach ([[$this->product, '2026-10-02'], [$weight, '2026-10-03']] as [$product, $date]) {
+            app(PostOpeningStockAction::class)->execute(
+                company: $this->company, product: $product, warehouse: $this->warehouse, quantity: Quantity::of('5'),
+                unitCostBase: '2.000000', user: $this->owner, idempotencyKey: 'stock-'.$product->id, movementDate: $date,
+            );
+        }
+        $this->createAndPostSalesInvoice(['issue_date' => '2026-10-03', 'lines' => [
+            ['product_id' => $this->product->id, 'quantity' => '5', 'unit_price' => '3'],
+        ]]);
+        $this->createMemberWithPermissions(['reports.inventory.view', 'inventory.stock.view']);
+        $key = 'inventory.movements';
+        $dates = ['from' => '2026-10-03', 'to' => '2026-10-03'];
+        $registry = app(ReportRegistry::class);
+        $mixed = $registry->execute($this->company, $key, $dates);
+        $this->assertSame(['5.000000', '-5.000000'], array_column($mixed->rows, 'quantity_delta_base'));
+        $this->assertSame(['kg', 'piece'], array_column($mixed->rows, 'unit_code'));
+        $this->assertSame('0.000000', $mixed->totals['net_quantity_delta']);
+        foreach ([1, 2, 3] as $page) {
+            $singlePage = $registry->execute($this->company, $key, $dates + ['page' => $page, 'per_page' => 1]);
+            $this->assertSame(['movement_count' => 2], ReportSummary::comparableTotals($singlePage));
+        }
+
+        foreach (['en', 'ar'] as $locale) {
+            app()->setLocale($locale);
+            $this->withSession(['locale' => $locale]);
+            $kg = $locale === 'en' ? 'Kilogram' : 'كيلوغرام';
+            $piece = $locale === 'en' ? 'Piece' : 'قطعة';
+            foreach ([[null, 'movement_count', '2'], [$weight, 'net_quantity_delta', '5 '.$kg], [$this->product, 'net_quantity_delta', '-5 '.$piece]] as [$product, $metric, $expected]) {
+                $params = ['reportKey' => $key, 'filters' => $product ? $dates + ['product_id' => $product->id] : $dates];
+                $html = HTMLDocument::createFromString($this->get(route('reports.show', $params))->assertOk()->getContent(), LIBXML_NOERROR, 'UTF-8');
+                $summary = $html->querySelector('section[aria-labelledby="report-summary-heading"]');
+                $this->assertNotNull($summary);
+                $this->assertSame(__('reports.totals.'.$metric), trim($summary->querySelector('dt')->textContent));
+                $this->assertSame($expected, trim($summary->querySelector('dd')->textContent));
+                if ($product === null) {
+                    $this->assertStringContainsString(__('reports.movement_quantity_note'), $html->documentElement->textContent);
+                    $this->assertCount(1, $summary->querySelectorAll('dd'));
+                    $cells = $html->querySelectorAll('.merchant-table tbody td.td-end');
+                    $this->assertStringContainsString($kg, $cells[0]->textContent);
+                    $this->assertStringContainsString($piece, $cells[1]->textContent);
+                    $csv = $this->get(route('reports.export', $params))->assertOk()->streamedContent();
+                    $this->assertStringContainsString('RICE-KG', $csv);
+                    $this->assertStringContainsString($this->product->sku, $csv);
+                    $this->assertStringNotContainsString(__('reports.columns.value_delta_base'), $csv);
+                    $rows = array_map(static fn (string $line): array => str_getcsv($line, ',', '"', ''), explode("\n", trim(substr($csv, 3))));
+                    $quantity = array_search(__('reports.columns.quantity_delta_base'), array_shift($rows), true);
+                    $this->assertIsInt($quantity);
+                    $this->assertSame(['5.000000', '-5.000000'], array_column($rows, $quantity));
+                } else {
+                    $this->assertStringNotContainsString(__('reports.movement_quantity_note'), $html->documentElement->textContent);
+                }
+            }
+        }
+    }
+
+    public function test_stock_identity_for_each_group_and_each_movement_option_is_localized_even_without_cost_access(): void
+    {
+        $this->seedComprehensiveHistory();
+        $this->createMemberWithPermissions(['reports.inventory.view', 'inventory.stock.view']);
+        $key = 'inventory.by-warehouse';
+        foreach (['ar', 'en'] as $locale) {
+            app()->setLocale($locale);
+            $this->withSession(['locale' => $locale]);
+            foreach (['warehouse', 'product', ''] as $group) {
+                $params = ['reportKey' => $key, 'filters' => ['grouping' => $group]];
+                $report = app(ReportRegistry::class)->execute($this->company, $key, $params['filters']);
+                $html = HTMLDocument::createFromString($this->get(route('reports.show', $params))->assertOk()->getContent(), LIBXML_NOERROR, 'UTF-8');
+                $title = $html->querySelector('.merchant-table tbody td.td-primary');
+                $this->assertNotNull($title);
+                $this->assertStringContainsString($report->rows[0]['product_name'], $title->textContent);
+                $unitName = DB::table('units')->where('company_id', $this->company->id)
+                    ->where('code', $report->rows[0]['unit_code'])->value('name_'.$locale);
+                $this->assertNotEmpty($unitName);
+                $this->assertStringContainsString($unitName, $html->querySelector('.merchant-table tbody td.td-end')->textContent);
+                if ($group === 'warehouse') {
+                    $this->assertStringContainsString($report->rows[0]['warehouse_name'], $title->textContent);
+                }
+                $identity = $group === 'warehouse' ? 'warehouse_name' : 'product_name';
+                foreach ([[], ['to' => '2020-01-31', 'from' => '2020-01-01']] as $dates) {
+                    $csv = $this->get(route('reports.export', ['reportKey' => $key, 'filters' => $params['filters'] + $dates]))->assertOk()->streamedContent();
+                    $header = str_getcsv(explode("\n", substr($csv, 3))[0], ',', '"', '');
+                    $this->assertSame(__('reports.columns.'.$identity), $header[0]);
+                    $this->assertStringNotContainsString(__('reports.columns.value_base'), $csv);
+                }
+            }
+            foreach (['sale', 'sale_return', 'transfer_in', 'transfer_out', 'expiry_disposal', 'opening_balance', 'purchase', 'purchase_return'] as $status) {
+                $page = Livewire::withQueryParams(['filters' => ['status' => $status]])->test(ReportView::class, ['reportKey' => 'inventory.movements']);
+                $page->assertHasNoErrors()->assertSeeHtml('value="'.$status.'"');
+                $label = __('inventory.type_'.$status);
+                $this->assertSame($label, $page->viewData('scope')[__('reports.status')]);
+                $page->assertSee($label)->assertDontSee('reports.options.'.$status)->call('resetFilters')->assertHasNoErrors();
+                $this->assertArrayNotHasKey(__('reports.status'), $page->viewData('scope'));
+            }
+        }
+    }
+
+    public function test_expense_type_notice_matches_the_categories_in_rows_and_totals(): void
+    {
+        $this->seedComprehensiveHistory();
+        $registry = app(ReportRegistry::class);
+        $key = 'expenses.summary';
+        $filters = ['grouping' => 'type'];
+        $all = $registry->execute($this->company, $key, []);
+        $types = $registry->execute($this->company, $key, $filters);
+        $this->assertSame('625.000000', $all->totals['ordinary_operating_expense_base']);
+        $this->assertSame('525.000000', $types->totals['ordinary_operating_expense_base']);
+        $this->assertSame(['ILS' => '350.000000', 'USD' => '50.000000'], $types->totals['operating_currency_totals']);
+        $this->assertSame(3, $types->totals['legs_count']);
+        $this->assertEqualsCanonicalizing(['fuel', 'delivery', 'transport'], array_column($types->rows, 'category_code'));
+        foreach (['en' => 'Rows and totals include only fuel, transport and delivery.',
+            'ar' => 'تشمل الصفوف والإجماليات الوقود والنقل والتوصيل فقط.'] as $locale => $notice) {
+            $this->withSession(['locale' => $locale]);
+            $this->get(route('reports.show', ['reportKey' => $key, 'filters' => $filters]))->assertOk()->assertSee($notice);
+            $this->get(route('reports.show', ['reportKey' => $key]))->assertOk()->assertDontSee($notice);
+        }
+    }
+
+    public function test_expense_detail_defaults_to_operating_on_screen_in_queries_and_exports(): void
+    {
+        $this->seedComprehensiveHistory();
+        $key = 'expenses.detail';
+        $registry = app(ReportRegistry::class);
+        $operating = $registry->execute($this->company, $key, ['status' => 'operating']);
+        $landed = $registry->execute($this->company, $key, ['status' => 'landed_cost']);
+        $this->assertNotEmpty($operating->rows);
+        $this->assertNotEmpty($landed->rows);
+        foreach ([[], ['status' => '']] as $filters) {
+            $default = $registry->execute($this->company, $key, $filters);
+            $this->assertSame($operating->rows, $default->rows);
+            $this->assertSame($operating->totals, $default->totals);
+            $this->assertArrayNotHasKey('landed_cost_clearing_base', $default->totals);
+            $csv = $this->get(route('reports.export', ['reportKey' => $key, 'filters' => $filters]))->assertOk()->streamedContent();
+            $this->assertStringContainsString($operating->rows[0]['expense_number'], $csv);
+            $this->assertStringNotContainsString($landed->rows[0]['expense_number'], $csv);
+        }
+        foreach (['expenses.summary', 'expenses.by-currency'] as $summary) {
+            $result = $registry->execute($this->company, $summary, []);
+            $this->assertSame('operating', $result->filters['status']);
+            $this->assertArrayNotHasKey('landed_cost_clearing_base', $result->totals);
+            $this->assertSame($operating->totals['total_operating_base'], $result->totals['ordinary_operating_expense_base']);
+        }
+        $view = Livewire::test(ReportView::class, ['reportKey' => $key])
+            ->assertSet('filters.status', 'operating')->assertSee($operating->rows[0]['expense_number'])
+            ->assertDontSee($landed->rows[0]['expense_number']);
+        $this->assertSame(__('reports.options.operating'), $view->viewData('scope')[__('reports.status')]);
+        $view->set('filters.status', 'landed_cost')->call('applyFilters')->assertHasNoErrors()
+            ->assertSee($landed->rows[0]['expense_number'])->assertDontSee($operating->rows[0]['expense_number'])
+            ->call('resetFilters')->assertSet('filters.status', 'operating')->assertDontSee($landed->rows[0]['expense_number']);
+    }
+
+    public function test_report_download_names_and_answers_describe_the_applied_selection(): void
+    {
+        $this->seedComprehensiveHistory();
+        foreach ([
+            ['money.incoming-checks', 'grouping', 'outgoing', 'money-checks'],
+            ['money.outgoing-checks', 'grouping', '', 'money-checks'],
+            ['payroll.unpaid', 'status', 'paid', 'payroll-summary'],
+            ['expenses.by-currency', 'grouping', 'type', 'expenses-summary'],
+            ['sales.by-period', 'grouping', '', 'sales-summary'],
+            ['money.incoming-checks', 'grouping', 'incoming', 'money-incoming-checks'],
+        ] as [$key, $field, $value, $file]) {
+            $component = Livewire::test(ReportView::class, ['reportKey' => $key])->set('filters.'.$field, $value)
+                ->call('applyFilters')->assertHasNoErrors();
+            $response = $this->get($component->viewData('exportUrl'))->assertOk()->assertDownload("report-{$file}.csv");
+            $this->assertNotEmpty($response->streamedContent());
+        }
+        $page = Livewire::withQueryParams(['filters' => ['status' => 'landed_cost']])
+            ->test(ReportView::class, ['reportKey' => 'expenses.detail'])->assertHasNoErrors();
+        $this->assertNotEmpty($page->viewData('result')->rows);
+        $this->assertSame('landed_cost_clearing_base', $page->viewData('totals')[0]['key']);
+        $this->assertSame('50.000000', $page->viewData('totals')[0]['value']);
+        $page->assertSee('50.00 ILS');
+        $this->assertContains('landed_cost', $page->viewData('definition')['options']['status']);
+        $this->createMemberWithPermissions(['reports.expenses.view', 'money.expense.view']);
+        $this->get($page->viewData('exportUrl'))->assertForbidden();
     }
 
     public function test_grouped_identity_in_table_and_csv(): void
@@ -458,6 +740,32 @@ final class ReportRegistryContractTest extends TradeTestCase
         }
     }
 
+    public function test_changing_or_clearing_a_group_uses_the_same_measure_and_identity_in_the_report_and_download(): void
+    {
+        $this->seedComprehensiveHistory();
+        foreach ([
+            ['sales.by-period', '', 'document_number', 'net_sales_base'],
+            ['purchases.by-period', '', 'document_number', 'net_purchases_base'],
+            ['expenses.by-currency', '', 'category_name', 'total_base'],
+            ['expenses.by-currency', 'period', 'period', 'total_base'],
+            ['expenses.by-period', 'currency', 'currency_code', 'total_amount'],
+        ] as [$key, $grouping, $identity, $measure]) {
+            $params = ['reportKey' => $key, 'filters' => ['grouping' => $grouping]];
+            $result = app(ReportRegistry::class)->execute($this->company, $key, $params['filters']);
+            $this->assertNotEmpty($result->rows);
+            $this->assertMerchantAnswers($key, $result, $params['filters']);
+            $view = HTMLDocument::createFromString($this->get(route('reports.show', $params))->assertOk()->getContent(), LIBXML_NOERROR, 'UTF-8');
+            $url = $view->querySelector('[data-report-export]')?->getAttribute('href');
+            $this->assertNotEmpty($url);
+            $csv = $this->get($url)->assertOk()->streamedContent();
+            [$header, $first] = explode("\n", substr($csv, 3));
+            $this->assertSame(__('reports.columns.'.$identity), str_getcsv(trim($header), ',', '"', '')[0]);
+            $row = str_getcsv(trim($first), ',', '"', '');
+            $this->assertSame($result->rows[0][$identity], $row[0]);
+            $this->assertContains($result->rows[0][$measure], $row);
+        }
+    }
+
     public function test_canonical_receipt_csv_exports_every_page_without_loss_or_duplication(): void
     {
         Carbon::setTestNow('2026-10-20 12:00:00');
@@ -501,6 +809,75 @@ final class ReportRegistryContractTest extends TradeTestCase
             $this->assertSame($expected, $parsed[$index]);
         }
         $this->assertCount(101, array_unique(array_column($parsed, 0)));
+    }
+
+    /** @param array<string,mixed> $filters */
+    private function assertMerchantAnswers(string $key, ReportResult $result, array $filters): void
+    {
+        $presenter = app(ReportPresenter::class);
+        $base = (string) $this->company->base_currency_code;
+        $originalLocale = app()->getLocale();
+        try {
+            foreach (['en', 'ar'] as $locale) {
+                $this->withSession(['locale' => $locale]);
+                app()->setLocale($locale);
+                $html = $this->get(route('reports.show', ['reportKey' => $key, 'filters' => $filters]))->assertOk()->getContent();
+                $document = HTMLDocument::createFromString($html, LIBXML_NOERROR, 'UTF-8');
+                $this->assertSame($locale, app()->getLocale(), $key);
+                $this->assertNotNull($document->querySelector('[data-report-scope]'), $key);
+                $this->assertNotNull($document->querySelector('[data-report-export]'), $key);
+                $rows = $document->querySelectorAll('table.merchant-table tbody tr');
+                $this->assertCount(count($result->rows), $rows, $key);
+                foreach ($rows as $index => $tr) {
+                    $row = $result->rows[$index];
+                    $measure = match (true) {
+                        $result->reportType === 'expenses.summary' => isset($row['total_amount']) ? 'total_amount' : 'total_base',
+                        in_array($key, ['customers.buying-history', 'vendors.purchase-history'], true)
+                            && str_contains($row['event_type'], 'return') => 'returns_currency',
+                        default => $presenter->mainMeasure($key),
+                    };
+                    $this->assertNotNull($measure, $key);
+                    $this->assertArrayHasKey($measure, $row, $key);
+                    $this->assertCount(1, $tr->querySelectorAll('td.td-end'), $key);
+                    $this->assertCount(1, $tr->querySelectorAll('td.td-primary'), $key);
+                    $cell = $tr->querySelector('td.td-end');
+                    $this->assertNotNull($cell);
+                    $amount = $presenter->displayValue($row, ['key' => $measure, 'type' => 'decimal']);
+                    $this->assertSame($amount ?? __('reports.unavailable'), $cell->querySelector('bdi')?->textContent, $key.'.'.$measure);
+                    $unit = $presenter->unit($result, $row, $measure);
+                    if (isset($row['base_unit_name']) && $unit === $row['base_unit_name']) {
+                        // The original DTO was localized before switching the HTTP request's language.
+                        $names = DB::table('units')->where('company_id', $this->company->id)
+                            ->where('code', $row['unit_code'])->sole(['name_ar', 'name_en']);
+                        $unit = $locale === 'ar' ? ($names->name_ar ?: $names->name_en) : ($names->name_en ?: $names->name_ar);
+                    }
+                    if ($unit !== '') {
+                        $this->assertStringContainsString($unit, $cell->textContent, $key.'.'.$measure);
+                    }
+                    $this->assertLessThanOrEqual(1, $tr->querySelectorAll('button[data-row-details-toggle]')->length, $key);
+                }
+
+                $figures = $document->querySelectorAll('section[aria-labelledby="report-summary-heading"] dt');
+                $totals = $presenter->screenTotals($result, $base);
+                $this->assertCount(count($totals), $figures, $key);
+                $first = $document->querySelector('section[aria-labelledby="report-summary-heading"] > dl');
+                foreach ($figures as $index => $label) {
+                    $metric = $totals[$index];
+                    $this->assertNotSame(__('reports.summary'), trim($label->textContent), $key.'.'.$metric['key']);
+                    $this->assertNotSame('', trim($label->textContent), $key.'.'.$metric['key']);
+                    $this->assertSame(ReportSummary::display($metric), trim($label->nextElementSibling->textContent), $key.'.'.$metric['key']);
+                    if (in_array($metric['key'], ReportSummary::answers($result), true)) {
+                        $this->assertTrue($first?->contains($label), $key.'.'.$metric['key']);
+                    }
+                }
+                foreach ($document->querySelectorAll('main h1, main dt, main dd, main th, main label, main option, main td') as $node) {
+                    $this->assertDoesNotMatchRegularExpression('/\b(?:reports|inventory|purchasing_documents)\.[a-z_]+/', $node->textContent, $key.' '.$locale);
+                }
+            }
+        } finally {
+            app()->setLocale($originalLocale);
+            $this->withSession(['locale' => $originalLocale]);
+        }
     }
 
     /**
@@ -566,7 +943,7 @@ final class ReportRegistryContractTest extends TradeTestCase
 
                 if ($colType === 'text') {
                     if ($presentedVal !== null) {
-                        $this->assertIsString($presentedVal, "Column {$colKey} in row #{$rowIndex} for {$key} must be string when presented.");
+                        $this->assertTrue(mb_check_encoding($presentedVal, 'UTF-8'), "Column {$colKey} in row #{$rowIndex} for {$key} must be valid UTF-8 text.");
                     } else {
                         $this->assertTrue(
                             in_array($colKey, $nullableColumns, true),
@@ -664,6 +1041,8 @@ final class ReportRegistryContractTest extends TradeTestCase
             }
         }
 
+        $this->assertMerchantAnswers($key, $result, $filters);
+
         // Record verified result in static memory
         self::$recordedContractResults[$key] = [
             'key' => $key,
@@ -708,6 +1087,7 @@ final class ReportRegistryContractTest extends TradeTestCase
 
     private function seedComprehensiveHistory(): void
     {
+        $this->company->languages()->updateOrCreate(['locale' => 'en'], ['enabled' => true]);
         Carbon::setTestNow('2026-10-20 12:00:00');
         $this->activateUser($this->owner);
 
@@ -721,7 +1101,7 @@ final class ReportRegistryContractTest extends TradeTestCase
         ]);
 
         $this->product->category_id = $this->mainCategory->id;
-        $this->product->default_sale_price_base = '100.000000';
+        $this->product->default_sale_price = '100.000000';
         $this->product->save();
 
         // 2. Dest Warehouse
@@ -904,7 +1284,7 @@ final class ReportRegistryContractTest extends TradeTestCase
                 ],
             ],
         ]);
-        app(VoidSalesInvoiceAction::class)->execute($invVoid, $this->owner, 'Reversal test', '2026-10-15');
+        app(VoidSalesInvoiceAction::class)->execute($invVoid, $this->owner, 'Reversal test');
 
         // 6. Purchasing
         $landed = app(PostExpenseAction::class)->execute($this->company, $this->owner, [

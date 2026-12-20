@@ -85,8 +85,8 @@
     </form>
 
     <!-- Desktop Companies Table -->
-    <div class="hidden lg:block rounded-card border border-border bg-surface shadow-panel overflow-hidden">
-        <table class="data-table w-full text-start">
+    <div class="hidden xl:block rounded-card border border-border bg-surface shadow-panel overflow-x-auto">
+        <table class="data-table platform-directory w-full text-start">
             <caption class="sr-only">{{ __('platform.companies') }}</caption>
             <thead class="bg-surface-soft/75 border-b border-border text-text-secondary">
                 <tr>
@@ -157,11 +157,11 @@
     </div>
 
     <!-- Mobile Companies Cards -->
-    <div class="grid gap-3.5 sm:grid-cols-2 lg:hidden">
+    <div class="grid gap-3.5 sm:grid-cols-2 xl:hidden">
         @forelse($companies as $company)
             <article class="rounded-card border border-border bg-surface p-4 sm:p-5 shadow-panel flex flex-col justify-between">
                 <div>
-                    <h2 class="break-words text-base font-bold text-text-primary">
+                    <h2 class="wrap-anywhere text-base font-bold text-text-primary">
                         {{ app()->getLocale() === 'en' ? ($company->name_en ?: $company->name_ar) : $company->name_ar }}
                     </h2>
                     <p class="break-all font-mono text-xs text-text-muted mt-0.5" dir="ltr">

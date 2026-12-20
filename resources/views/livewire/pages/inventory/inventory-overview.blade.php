@@ -68,7 +68,7 @@
                 </select>
 
                 <select wire:model.live="stockFilter"
-                        id="inventory-stock-status" aria-label="{{ __('inventory.stock_quantity') }}"
+                        id="inventory-stock-status" aria-label="{{ __('inventory.stock_status') }}"
                         class="min-h-9 px-2 rounded-control border border-border bg-surface text-sm text-text-primary focus:border-primary focus:ring-primary">
                     <option value="all">{{ __('sales.all') }}</option>
                     <option value="in_stock">{{ __('inventory.in_stock') }}</option>

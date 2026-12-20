@@ -28,7 +28,7 @@ if (typeof document !== 'undefined') {
 export function focusCreateField(page, browser) {
     const form = page.querySelector('[data-entry-start]');
     if (!form || page.activeElement !== page.body || browser.location.hash
-        || !browser.matchMedia('(min-width: 1024px) and (hover: hover) and (pointer: fine)').matches
+        || !browser.matchMedia('(width >= 64rem) and (hover: hover) and (pointer: fine)').matches
         || browser.performance.getEntriesByType('navigation')[0]?.type === 'back_forward'
         || page.querySelector('dialog[open], [aria-invalid="true"]')
         || [...page.querySelectorAll('[aria-modal="true"]')].some(el => el.getClientRects().length)) return;

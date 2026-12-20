@@ -119,6 +119,12 @@ class PurchaseForm extends Component
     public ?string $savedDraftPayloadHash = null;
 
     #[Locked]
+    public string $draftRevision = '';
+
+    #[Locked]
+    public bool $draftSubmitted = false;
+
+    #[Locked]
     public string $confirmationRequestIdentity = '';
 
     /** @var array{public_id: string, token: string, key: string, digest: string, paid: bool}|null */
@@ -283,8 +289,10 @@ class PurchaseForm extends Component
         // These are separate explicit entry intents; neither may silently replace the other's lines.
         abort_if($publicId === null && $receiveProduct !== null && request()->query('assistant') !== null, 422);
         if ($publicId !== null) {
-            $purchase = Purchase::where('company_id', $company->id)->where('public_id', $publicId)->firstOrFail();
-            $editableData = app(PurchaseDraftBuilder::class)->editableData($purchase);
+            $purchase = Purchase::with(['lines.lots', 'landedCostAllocations'])->where('company_id', $company->id)->where('public_id', $publicId)->firstOrFail();
+            $builder = app(PurchaseDraftBuilder::class);
+            $this->draftRevision = $builder->revision($purchase);
+            $editableData = $builder->editableData($purchase);
             foreach ($editableData as $key => $value) {
                 $this->{$key} = $value;
             }
@@ -1297,6 +1305,14 @@ class PurchaseForm extends Component
             $this->authorizePurchasing('purchasing.purchase.post');
         }
 
+        // A completed save redirects to the document. Editing or posting it
+        // requires opening its current revision, even after a lost response.
+        if ($this->draftSubmitted) {
+            $this->addError('draft', __('workflow.saved_draft_changed'));
+
+            return null;
+        }
+
         $this->documentDiscountIntent();
 
         foreach ($this->lines as $idx => $line) {
@@ -1330,19 +1346,29 @@ class PurchaseForm extends Component
             }
         }
 
+        $choice = ['mode' => 'unpaid'];
+        if ($andPost) {
+            // A rejected payment must leave the editable draft and its line identities intact.
+            $this->previewError = null;
+            $this->recalculate();
+            $choice = $this->settlementChoice();
+        }
+
         $data = $this->draftData();
         try {
-            $purchase = $this->publicId === null
-                ? ($this->savedDraftPublicId !== null
-                    ? app(UpdatePurchaseDraftAction::class)->execute(Purchase::where('company_id', $company->id)->where('public_id', $this->savedDraftPublicId)->firstOrFail(), auth()->user(), $data)
-                    : ($this->aiFormToken !== null && $this->aiFormKey !== null
-                        ? DB::transaction(function () use ($company): Purchase {
-                            app(AiDraftProvenance::class)->source($company, auth()->user(), $this->aiFormToken, session()->getId(), $this->aiFormKey, 'purchase', $this->aiFormRevision);
+            $draftId = $this->publicId ?? $this->savedDraftPublicId;
+            if ($draftId !== null) {
+                $current = Purchase::where('company_id', $company->id)->where('public_id', $draftId)->firstOrFail();
+                $purchase = app(UpdatePurchaseDraftAction::class)->execute($current, auth()->user(), $data, $this->draftRevision);
+            } elseif ($this->aiFormToken !== null && $this->aiFormKey !== null) {
+                $purchase = DB::transaction(function () use ($company): Purchase {
+                    app(AiDraftProvenance::class)->source($company, auth()->user(), $this->aiFormToken, session()->getId(), $this->aiFormKey, 'purchase', $this->aiFormRevision);
 
-                            return app(PurchaseDraftCommands::class)->create($company, auth()->user(), $this->aiEditablePayload(), $this->aiFormKey, $this->aiDraftSourceId);
-                        })
-                        : app(CreatePurchaseDraftAction::class)->execute($company, auth()->user(), $data)))
-                : app(UpdatePurchaseDraftAction::class)->execute(Purchase::where('company_id', $company->id)->where('public_id', $this->publicId)->firstOrFail(), auth()->user(), $data);
+                    return app(PurchaseDraftCommands::class)->create($company, auth()->user(), $this->aiEditablePayload(), $this->aiFormKey, $this->aiDraftSourceId);
+                });
+            } else {
+                $purchase = app(CreatePurchaseDraftAction::class)->fromForm($company, auth()->user(), $data, $this->confirmationRequestIdentity, $andPost);
+            }
         } catch (\InvalidArgumentException|MathException|InvalidMoneyException|InvalidQuantityException|InvalidUnitConversionException|ValidationException $exception) {
             if ($exception instanceof ValidationException) {
                 foreach ($exception->errors() as $key => $messages) {
@@ -1357,8 +1383,15 @@ class PurchaseForm extends Component
             return null;
         }
 
+        if (! $andPost && ! $purchase->wasRecentlyCreated && $this->publicId === null
+            && $this->savedDraftPublicId === null && $this->aiFormToken === null) {
+            // An identical create was already accepted. Never copy current
+            // persisted line ids into the old editable Livewire state.
+            return redirect()->route('purchases.show', $purchase->public_id);
+        }
         $this->resetErrorBag('discount_value');
         $this->savedDraftPublicId = $purchase->public_id;
+        $this->draftRevision = app(PurchaseDraftBuilder::class)->revision($purchase);
         $this->currency_minor_units = $purchase->resolvedCurrencyMinorUnits();
         $this->persistedLineDiscounts = [];
         foreach ($purchase->lines as $persistedLine) {
@@ -1378,26 +1411,38 @@ class PurchaseForm extends Component
         }
         $this->savedDraftPayloadHash = hash('sha256', json_encode($this->draftData(), JSON_THROW_ON_ERROR));
 
+        if ($this->aiFormToken !== null) {
+            // Accepted proposals cannot be synchronized as unsubmitted edits on dehydration.
+            // Retain their session state if the outer confirmation rolls back.
+            DB::afterCommit(function (): void {
+                try {
+                    $this->discardAiInput();
+                } catch (\Throwable) {
+                    // The committed source is already marked accepted. A busy cache
+                    // must not turn a successful post into a failed response.
+                    $this->clearAiInput();
+                }
+            });
+        }
         if (! $andPost) {
-            $this->discardAiInput();
+            $this->draftSubmitted = true;
             session()->flash('success', __('purchasing.draft_saved'));
 
             return redirect()->route('purchases.show', $purchase->public_id);
         }
 
-        $this->previewError = null;
-        $this->recalculate();
-        $choice = $this->settlementChoice();
-
         try {
             $user = auth()->user();
             $this->settlementPreview = $choice['mode'] !== 'unpaid';
-            $preview = app(ImmediatePurchaseCommands::class)->preview($purchase, $user, $choice);
+            $preview = app(ImmediatePurchaseCommands::class)->preview($purchase, $user, $choice, $this->draftRevision);
             $this->previewData = $preview;
             $this->confirmationToken = $preview['confirmation_token'] ?? null;
             $this->executeKey = (string) Str::uuid();
             $this->previewDigest = $this->settlementDigest();
             $this->showPreview = true;
+        } catch (ValidationException $exception) {
+            $this->cancelPreview();
+            $this->previewError = $exception->errors()['draft'][0] ?? __('commands.form_changed_repreview_required');
         } catch (\Throwable $e) {
             if ($e instanceof AuthorizationException || $e instanceof NoActiveCompanyException || ($e instanceof HttpException && $e->getStatusCode() === 403)) {
                 throw $e;

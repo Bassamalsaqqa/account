@@ -9,23 +9,26 @@
 <div class="rounded-card border border-border bg-surface overflow-hidden">
     <div class="divide-y divide-border">
         @forelse($transfers as $transfer)
-            <a href="{{ route('money.transfers.show', $transfer->public_id) }}" class="flex items-center justify-between gap-3 px-4 py-2.5 min-h-11 hover:bg-surface-soft focus-visible:outline-2 focus-visible:outline-primary active:bg-primary-50 transition-colors">
-                <div class="min-w-0 flex-1">
-                    <div class="flex items-center gap-2 min-w-0">
-                        <bdi dir="ltr" class="font-mono font-bold text-sm text-primary truncate">{{ $transfer->transfer_number }}</bdi>
-                        <x-badge variant="{{ $transfer->is_reversed ? 'danger' : 'success' }}">{{ __('money.'.($transfer->is_reversed ? 'reversed' : 'posted')) }}</x-badge>
+            <x-money-list-row :href="route('money.transfers.show', $transfer->public_id)" :number="$transfer->transfer_number">
+                <x-slot:status>
+                    <x-badge variant="{{ $transfer->is_reversed ? 'danger' : 'success' }}">{{ __('money.'.($transfer->is_reversed ? 'reversed' : 'posted')) }}</x-badge>
+                </x-slot:status>
+                <x-slot:subtitle>
+                    <bdi dir="ltr" class="font-mono tabular-nums">{{ $transfer->transfer_date->toDateString() }}</bdi>
+                </x-slot:subtitle>
+                <x-slot:amount>
+                    <div class="flex flex-wrap justify-end gap-x-4 gap-y-1">
+                        <div>
+                            <span class="block text-xs font-medium text-text-secondary">{{ __('money.from_amount') }}</span>
+                            <bdi dir="ltr" class="font-mono">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($transfer->from_amount) }} {{ $transfer->from_currency_code }}</bdi>
+                        </div>
+                        <div>
+                            <span class="block text-xs font-medium text-text-secondary">{{ __('money.to_amount') }}</span>
+                            <bdi dir="ltr" class="font-mono">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($transfer->to_amount) }} {{ $transfer->to_currency_code }}</bdi>
+                        </div>
                     </div>
-                    <p class="text-xs text-text-secondary truncate mt-0.5">
-                        <bdi dir="ltr" class="font-mono tabular-nums">{{ $transfer->transfer_date->toDateString() }}</bdi>
-                    </p>
-                </div>
-                <div class="text-end shrink-0">
-                    <p class="text-sm font-bold text-text-primary tabular-nums">
-                        <bdi dir="ltr" class="font-mono">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($transfer->from_amount) }} {{ $transfer->from_currency_code }}</bdi> &rarr; <bdi dir="ltr" class="font-mono">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($transfer->to_amount) }} {{ $transfer->to_currency_code }}</bdi>
-                    </p>
-                    <span class="hidden sm:inline text-xs text-primary font-semibold">{{ __('refinement_lists.open') }}</span>
-                </div>
-            </a>
+                </x-slot:amount>
+            </x-money-list-row>
         @empty
             <p class="px-4 py-8 text-center text-sm text-text-muted">{{ __('money.empty') }}</p>
         @endforelse

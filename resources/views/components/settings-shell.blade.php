@@ -1,18 +1,18 @@
 @props(['activeSection' => 'identity', 'company' => null])
 
-<div class="space-y-6">
+<div class="space-y-3 md:space-y-6">
 
     <!-- Page Header & Breadcrumbs -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-border">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 md:pb-4 border-b border-border">
         <div class="min-w-0">
             <!-- Breadcrumb -->
-            <nav class="flex flex-wrap items-center gap-1.5 text-xs text-text-muted mb-1.5 font-medium" aria-label="{{ __('settings.breadcrumb_settings') }}">
-                <a href="{{ route('dashboard') }}" class="hover:text-primary transition-colors">{{ __('settings.breadcrumb_dashboard') }}</a>
+            <nav class="flex flex-wrap items-center gap-1.5 text-sm lg:text-xs text-text-secondary mb-1.5 font-medium" aria-label="{{ __('settings.breadcrumb_settings') }}">
+                <a href="{{ route('dashboard') }}" class="inline-flex items-center min-h-11 lg:min-h-6 hover:text-primary transition-colors">{{ __('settings.breadcrumb_dashboard') }}</a>
                 <span class="text-text-muted/60" aria-hidden="true">/</span>
-                <a href="{{ route('settings.index') }}" class="text-text-secondary font-bold hover:text-primary transition-colors">{{ __('settings.breadcrumb_settings') }}</a>
+                <a href="{{ route('settings.index') }}" class="text-text-secondary font-bold inline-flex items-center min-h-11 lg:min-h-6 hover:text-primary transition-colors">{{ __('settings.breadcrumb_settings') }}</a>
                 @if ($activeSection !== 'identity')
-                    <span class="text-text-muted/60" aria-hidden="true">/</span>
-                    <span class="text-primary font-bold" aria-current="page">
+                    <span class="hidden md:inline text-text-muted/60" aria-hidden="true">/</span>
+                    <span class="hidden md:inline text-primary font-bold" aria-current="page">
                         {{ $currentSectionLabel() }}
                     </span>
                 @endif
@@ -30,29 +30,18 @@
         </div>
     </div>
 
-    <!-- Mobile Horizontal Section Selector Pills -->
-    <nav class="md:hidden flex items-center gap-2 overflow-x-auto pb-2 border-b border-border no-scrollbar"
-         aria-label="{{ __('settings.title') }}">
-        @foreach ($groupedSections as $groupIndex => $group)
-            @if ($groupIndex > 0)
-                <span class="h-5 w-px bg-border shrink-0" aria-hidden="true"></span>
-            @endif
-            @foreach ($group['items'] as $sec)
-                @php
-                    $isMobileActive = $activeSection === $sec['key'];
-                @endphp
-                <a href="{{ $sec['url'] }}"
-                   wire:navigate
-                   @if ($isMobileActive)
-                       aria-current="page"
-                       x-init="const p = $el.parentElement; if (p) { p.scrollLeft = Math.max(0, $el.offsetLeft - p.clientWidth / 2 + $el.clientWidth / 2); }"
-                   @endif
-                   class="touch-action min-h-11 inline-flex items-center px-3.5 py-2 rounded-control border text-sm font-bold whitespace-nowrap shrink-0 transition-colors cursor-pointer {{ $isMobileActive ? 'bg-primary border-primary text-white shadow-xs' : 'bg-surface border-border text-text-secondary hover:bg-surface-soft hover:text-text-primary' }}">
-                    {{ $sec['label'] }}
-                </a>
-            @endforeach
-        @endforeach
-    </nav>
+    <details data-settings-menu class="group md:hidden rounded-card border border-border bg-surface"
+             x-data @keydown.escape.stop="if ($el.open) { $el.open = false; $refs.sectionSummary.focus() }">
+        <summary x-ref="sectionSummary" class="flex min-h-11 cursor-pointer list-none items-center gap-2 px-3 py-2 text-sm font-semibold text-text-secondary [&::-webkit-details-marker]:hidden">
+            <x-icon name="menu" class="size-5 shrink-0" />
+            <span class="sr-only">{{ __('settings.sections') }}</span>
+            <span class="min-w-0 flex-1 break-words text-text-primary">{{ $currentSectionLabel() }}</span>
+            <x-icon name="chevron-down" class="size-5 shrink-0 group-open:rotate-180" />
+        </summary>
+        <div class="border-t border-border p-2">
+            <x-settings-sections :grouped-sections="$groupedSections" :active-section="$activeSection" />
+        </div>
+    </details>
 
     <!-- Master Two-Column Layout (Desktop Categorized Section Index, Active Content) -->
     <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
@@ -62,33 +51,10 @@
                x-data="accountingSettingsNavigation" x-init="$nextTick(() => restoreScroll())"
                @scroll.debounce.150ms="saveScroll()" @click.capture="saveScroll()">
             <div class="bg-surface border border-border rounded-card p-3 shadow-panel">
-                <div class="px-3 py-2 text-xs font-bold text-text-muted border-b border-border/60">
+                <div class="mb-2 px-3 py-2 text-xs font-bold text-text-muted border-b border-border/60">
                     {{ __('settings.breadcrumb_settings') }}
                 </div>
-                <nav class="mt-2 space-y-3 text-sm" aria-label="{{ __('settings.title') }}">
-                    @foreach ($groupedSections as $group)
-                        <div class="space-y-0.5">
-                            <div class="px-3 pt-1 pb-1 text-xs font-bold text-text-muted">
-                                {{ $group['label'] }}
-                            </div>
-                            @foreach ($group['items'] as $sec)
-                                @php
-                                    $isActive = $activeSection === $sec['key'];
-                                    $activeClass = $isActive
-                                        ? 'bg-primary-50 text-primary font-bold shadow-[inset_3px_0_0_#255fd6] rtl:shadow-[inset_-3px_0_0_#255fd6]'
-                                        : 'text-text-secondary font-semibold hover:bg-surface-soft hover:text-text-primary';
-                                @endphp
-                                <a href="{{ $sec['url'] }}"
-                                   wire:navigate
-                                   @if ($isActive) aria-current="page" @endif
-                                   class="w-full min-h-9.5 flex items-center gap-2.5 px-3 py-2 rounded-control transition-colors cursor-pointer text-start {{ $activeClass }}">
-                                    <x-icon name="{{ $sec['icon'] }}" class="w-4.5 h-4.5 shrink-0 {{ $isActive ? 'text-primary' : 'text-text-muted' }}" />
-                                    <span class="min-w-0 break-words leading-snug">{{ $sec['label'] }}</span>
-                                </a>
-                            @endforeach
-                        </div>
-                    @endforeach
-                </nav>
+                <x-settings-sections :grouped-sections="$groupedSections" :active-section="$activeSection" />
             </div>
         </aside>
 

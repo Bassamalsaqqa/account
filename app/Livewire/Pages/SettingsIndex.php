@@ -20,6 +20,8 @@ use App\Models\Company;
 use App\Models\CompanyUser;
 use App\Models\PostingBatch;
 use App\Models\User;
+use App\Services\Tenancy\CompanyRoleService;
+use App\Support\Settings\SettingsLabels;
 use App\Support\Tenancy\CompanyContext;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\View\View;
@@ -642,8 +644,7 @@ class SettingsIndex extends Component
         try {
             $action->execute($company, $role, $permissionName, $newState, $actor);
             $this->rolePermissions[$permissionName] = $newState;
-            $this->successMessage = __('settings.role_permission_updated', ['permission' => $permissionName])
-                ?: "Permission '{$permissionName}' updated.";
+            $this->successMessage = __('settings.role_permission_updated', ['permission' => SettingsLabels::permission($permissionName)]);
         } catch (\Exception $e) {
             $this->errorMessage = $e->getMessage();
         }
@@ -721,6 +722,7 @@ class SettingsIndex extends Component
         $roles = collect();
         $auditEvents = collect();
         $allPermissions = collect();
+        $canUpdateRole = false;
         $memberCount = $roleCount = 0;
         $aiStatus = 'globally_disabled';
         $this->aiPolicyRevision = 0;
@@ -793,7 +795,10 @@ class SettingsIndex extends Component
                     $roles = Role::where('company_id', $company->id)->get();
                 }
                 if ($this->activeSection === 'roles') {
-                    $allPermissions = Permission::where('guard_name', 'web')->orderBy('name')->get();
+                    $selectedRole = $roles->firstWhere('name', $this->selectedRoleName);
+                    $canUpdateRole = $selectedRole !== null && $user->can('update', $selectedRole);
+                    $allPermissions = Permission::where('guard_name', 'web')->whereIn('name', CompanyRoleService::allPermissions())
+                        ->orderBy('name')->get();
                 }
             }
 
@@ -843,6 +848,7 @@ class SettingsIndex extends Component
             'memberships' => $memberships,
             'roles' => $roles,
             'allPermissions' => $allPermissions,
+            'canUpdateRole' => $canUpdateRole,
             'auditEvents' => $auditEvents,
             'isBaseCurrencyLocked' => $isBaseCurrencyLocked,
             'aiStatus' => $aiStatus,

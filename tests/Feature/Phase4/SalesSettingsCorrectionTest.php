@@ -23,9 +23,12 @@ use App\Models\DocumentSequence;
 use App\Models\LedgerAccount;
 use App\Models\TaxRate;
 use App\Models\User;
+use App\Services\Sales\DocumentSequenceService;
 use App\Services\Sales\SalesReconciliationService;
+use App\Support\Settings\SettingsLabels;
 use App\Support\Tenancy\CompanyContext;
 use Brick\Math\BigDecimal;
+use Dom\HTMLDocument;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -125,6 +128,41 @@ class SalesSettingsCorrectionTest extends TestCase
             $this->assertSame(0, TaxRate::count());
             $this->assertSame($before, DB::table('audit_events')->count());
         }
+    }
+
+    public function test_every_numbering_series_has_a_translated_name_and_accessible_inputs(): void
+    {
+        foreach (['ar', 'en'] as $locale) {
+            app()->setLocale($locale);
+            $component = Livewire::test(DocumentSequenceSettings::class);
+            $series = $component->get('sequences');
+            $this->assertNotEmpty($series);
+            foreach (array_keys(DocumentSequenceService::DEFAULT_PREFIXES) as $type) {
+                $label = SettingsLabels::documentType($type);
+                $this->assertNotSame($type, $label);
+                $this->assertNotSame(__('sales.document_type'), $label);
+                $this->assertStringNotContainsString('.', $label);
+                if (in_array($type, array_column($series, 'document_type'), true)) {
+                    $component->assertSee($label);
+                }
+            }
+            $dom = HTMLDocument::createFromString($component->html(), LIBXML_NOERROR, 'UTF-8');
+            $this->assertCount(count($series) * 3, $dom->querySelectorAll('tbody input[aria-label], tbody select[aria-label]'));
+        }
+    }
+
+    public function test_numbering_validation_targets_the_selected_series_without_erasing_other_unsaved_edits(): void
+    {
+        $component = Livewire::test(DocumentSequenceSettings::class);
+        $series = $component->get('sequences');
+        $this->assertGreaterThan(1, count($series));
+        $component->set('sequences.1.prefix', 'UNSAVED')->set('sequences.0.padding', 0)
+            ->call('updateSequence', 0)->assertHasErrors(['sequences.0.padding'])
+            ->assertSeeHtml('id="sequence-0-padding-error"')->assertSeeHtml('aria-invalid="true"')
+            ->set('sequences.0.padding', 6)->call('updateSequence', 0)->assertHasNoErrors()
+            ->assertSet('sequences.1.prefix', 'UNSAVED');
+        $this->assertSame($series[1]['prefix'], DocumentSequence::findOrFail($series[1]['id'])->prefix);
+        $this->assertSame(6, DocumentSequence::findOrFail($series[0]['id'])->padding);
     }
 
     public function test_sequence_settings_cannot_change_identity_or_counter_and_validate_configuration(): void

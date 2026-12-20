@@ -82,19 +82,24 @@ final class MoneyMovementReportQuery
 
         $outer = DB::query()->fromSub($rows, 'movements')
             ->whereIn('visibility_batch_id', $visible)
+            ->where('posting_date', '>=', $period->startDate)
+            ->where('posting_date', '<=', $period->endDate);
+
+        $totals = (clone $outer)
+            ->selectRaw('COUNT(*) AS records_count, COALESCE(SUM(debit_base), 0) AS total_debit_base, COALESCE(SUM(credit_base), 0) AS total_credit_base')
+            ->get()->sole();
+        $totalCount = (int) $totals->records_count;
+        $totalDebit = BigDecimal::of((string) $totals->total_debit_base)->toScale(6);
+        $totalCredit = BigDecimal::of((string) $totals->total_credit_base)->toScale(6);
+
+        $results = $outer
             ->select('id', 'description', 'debit_base', 'credit_base', 'transaction_amount', 'transaction_currency_code', 'posting_date', 'source_type', 'source_id', 'status', 'reversal_of_id')
             ->selectRaw('CASE WHEN has_hidden_history = 0 THEN running_base ELSE NULL END AS running_base')
             ->selectRaw('CASE WHEN has_hidden_history = 0 THEN known_running_currency ELSE NULL END AS known_running_currency')
             ->selectRaw('CASE WHEN has_hidden_history = 0 THEN unknown_currency_lines ELSE NULL END AS unknown_currency_lines')
-            ->where('posting_date', '>=', $period->startDate)
-            ->where('posting_date', '<=', $period->endDate)
             ->orderBy('posting_date')
-            ->orderBy('id');
-
-        $totalCount = (clone $outer)->reorder()->count();
-        $totalDebit = BigDecimal::of((string) (clone $outer)->reorder()->sum('debit_base'))->toScale(6);
-        $totalCredit = BigDecimal::of((string) (clone $outer)->reorder()->sum('credit_base'))->toScale(6);
-        $results = (clone $outer)->forPage($validatedFilters->page, $validatedFilters->perPage)->get();
+            ->orderBy('id')
+            ->forPage($validatedFilters->page, $validatedFilters->perPage)->get();
 
         $formattedRows = [];
 

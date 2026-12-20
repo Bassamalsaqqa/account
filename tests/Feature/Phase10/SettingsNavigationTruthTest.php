@@ -14,6 +14,7 @@ use App\Models\User;
 use App\Services\Tenancy\CompanyRoleService;
 use App\Support\Tenancy\CompanyContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Lang;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
@@ -77,6 +78,84 @@ class SettingsNavigationTruthTest extends TestCase
         }
     }
 
+    public function test_compact_header_keeps_the_active_company_and_account_identifiable_in_both_languages(): void
+    {
+        foreach (['ar', 'en'] as $locale) {
+            $this->owner->update(['locale' => $locale, 'name' => 'Ayah & Noor '.str_repeat('Merchant ', 8).'Sales']);
+            app()->setLocale($locale);
+            $response = $this->actingAs($this->owner)->get(route('dashboard'))->assertOk();
+            $response->assertSeeInOrder([
+                'x-data="accountingQuickAdd"',
+                '@focusin.outside="close(false)"',
+                'x-data="accountingUserMenu"',
+                '@focusin.outside="close(false)"',
+                'id="account-options" x-show="openUserMenu" :inert="!openUserMenu"',
+            ], false);
+            $document = new \DOMDocument;
+            $document->loadHTML($response->getContent(), LIBXML_NOERROR | LIBXML_NOWARNING);
+            $xpath = new \DOMXPath($document);
+            $trigger = $xpath->query('//header//button[@x-ref="userMenuTrigger"]')->item(0);
+            $this->assertInstanceOf(\DOMElement::class, $trigger);
+            $this->assertTrue(Lang::hasForLocale('app.account_menu', $locale));
+            $this->assertSame(__('app.account_menu', ['name' => $this->owner->name]), $trigger->getAttribute('aria-label'));
+            $this->assertSame('account-options', $trigger->getAttribute('aria-controls'));
+            $this->assertSame(1, $xpath->query('//header//*[@id="account-options"]//a[@href="'.route('profile').'"]')->length);
+            $company = $xpath->query('//header//a[@href="'.route('dashboard').'"]')->item(0);
+            $this->assertInstanceOf(\DOMElement::class, $company);
+            $this->assertSame($this->company->displayName(), trim($company->textContent));
+            $this->assertSame($this->company->displayName(), $company->getAttribute('title'));
+        }
+    }
+
+    public function test_sidebar_only_offers_openable_destinations_and_skips_empty_groups(): void
+    {
+        $cases = [
+            'warehouse' => [
+                ['inventory.stock.view', 'inventory.product.manage', 'reports.inventory.view'],
+                ['dashboard', 'reports.index', 'products.index', 'brands.index', 'inventory.overview', 'inventory.expiry'],
+            ],
+            'receipts' => [
+                ['sales.invoice.view', 'customers.view', 'money.receipt.view', 'money.check.view'],
+                ['dashboard', 'invoices.index', 'payments.index', 'customers.index', 'money.overview', 'money.checks.index'],
+            ],
+            'quotes' => [
+                ['sales.quote.view', 'sales.return.view', 'settings.company.view'],
+                ['dashboard', 'quotations.index', 'returns.index', 'settings.index'],
+            ],
+            'purchases without cost' => [
+                ['purchasing.purchase.view', 'purchasing.purchase.create', 'vendors.view'],
+                ['dashboard', 'purchases.index', 'purchase-returns.index', 'vendors.index'],
+            ],
+            'transfers' => [
+                ['money.transfer.view'],
+                ['dashboard', 'money.overview'],
+            ],
+            'profile only' => [[], ['dashboard']],
+        ];
+
+        foreach ($cases as $label => [$permissions, $routes]) {
+            $member = $this->createMemberWithPermissions($permissions);
+            $this->context->setCompany($this->company, $member);
+            $response = $this->actingAs($member)->get(route('dashboard'))->assertOk();
+            $document = new \DOMDocument;
+            $document->loadHTML($response->getContent(), LIBXML_NOERROR | LIBXML_NOWARNING);
+            $xpath = new \DOMXPath($document);
+            $links = [];
+            foreach ($xpath->query('//aside[@id="app-sidebar"]//a[@href]') as $link) {
+                $this->assertInstanceOf(\DOMElement::class, $link);
+                $links[] = $link->getAttribute('href');
+            }
+            $this->assertEqualsCanonicalizing(array_map(fn ($route) => route($route), $routes), $links, $label);
+            $this->assertSame(0, $xpath->query('//*[starts-with(@id, "sidebar-group-") and not(.//a[@href])]')->length, $label);
+            $this->assertSame(0, $xpath->query('//a[@href="'.route('purchases.create').'"]')->length, $label);
+            foreach (['products.index', 'money.overview', 'invoices.index'] as $route) {
+                $mobileLinks = $xpath->query('//nav[contains(@class, "mobile-bottom-nav")]//a[@href="'.route($route).'"]');
+                $this->assertSame((int) in_array($route, $routes, true), $mobileLinks->length, $label.' '.$route);
+            }
+        }
+    }
+
+    /** @param list<string> $permissions */
     protected function createMemberWithPermissions(array $permissions, string $roleName = 'CustomRole'): User
     {
         $user = User::factory()->create([

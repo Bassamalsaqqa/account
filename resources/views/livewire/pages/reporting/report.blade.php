@@ -1,248 +1,134 @@
-<div class="space-y-6">
-    <!-- Header with Breadcrumb and Export -->
-    <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-2 border-b border-border">
-        <div>
-            <nav class="flex items-center gap-1.5 text-xs text-text-muted mb-1 font-semibold" aria-label="Breadcrumb">
-                <a href="{{ route('reports.index') }}" class="touch-action hover:text-primary transition flex items-center gap-1">
-                    <x-icon name="chart" class="w-3.5 h-3.5 text-primary" />
-                    <span>{{ __('reports.title') }}</span>
+<div class="space-y-3" x-data="{
+        get changed() { return JSON.stringify($wire.filters) !== JSON.stringify($wire.appliedFilters) },
+        showAnswer() {
+            this.$refs.options.open = false
+            this.$refs.options.querySelector('summary').focus()
+        },
+        showRequiredInput() {
+            const panel = this.$refs.options
+            panel.open = true
+            const field = panel.querySelector('[aria-invalid=true], :required:invalid')
+                || panel.querySelector('[role=alert][tabindex], [role=status][tabindex]')
+                || panel.querySelector('summary')
+            field.focus()
+        }
+    }" @report-applied.window="$nextTick(() => showAnswer())"
+       @report-needs-input.window="$nextTick(() => showRequiredInput())"
+       @report-page-changed.window="$nextTick(() => $refs.rows?.focus())">
+    <header class="space-y-1">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <a href="{{ route('reports.index') }}" class="touch-action inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline">
+                <x-icon name="arrow-right" class="size-4 rotate-180 rtl:rotate-0" aria-hidden="true" />
+                {{ __('reports.title') }}
+            </a>
+            @if ($result)
+                <a data-report-export href="{{ $exportUrl }}" x-show="!changed"
+                   class="touch-action inline-flex items-center gap-2 rounded-control border border-border-control bg-surface px-3 text-sm font-semibold text-text-primary hover:bg-surface-soft">
+                    <x-icon name="file" class="size-4 text-primary" aria-hidden="true" />
+                    {{ __('reports.export') }}
                 </a>
-                <span class="rtl:rotate-180 text-text-muted/60">&rsaquo;</span>
-                <span class="text-text-primary font-bold">{{ $title }}</span>
-            </nav>
-            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-text-primary">{{ $title }}</h1>
+            @endif
         </div>
-        @if($result)
-            <div class="flex items-center gap-2">
-                <a href="{{ $exportUrl }}" class="touch-action inline-flex items-center gap-2 px-3.5 py-2 bg-surface border border-border rounded-control text-sm sm:text-sm font-bold text-text-primary hover:bg-surface-soft shadow-2xs transition">
-                    <x-icon name="file" class="w-4 h-4 text-primary" />
-                    <span>{{ __('reports.export') }}</span>
-                </a>
-            </div>
-        @endif
+        <h1 class="text-xl lg:text-2xl font-bold tracking-tight text-text-primary">{{ $question ?? $title }}</h1>
+        @isset ($question)
+            <p class="text-sm text-text-secondary">{{ $title }}</p>
+        @endisset
     </header>
 
-    <!-- Filter Form -->
-    <form wire:submit="applyFilters" class="rounded-xl bg-surface border border-border p-4 sm:p-5 space-y-4 shadow-2xs" aria-label="{{ __('reports.filters') }}">
-        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 items-end">
-            @unless($definition['current'])
-                <div class="flex flex-col">
-                    <label for="report-preset" class="block text-sm font-bold text-text-secondary mb-1.5">{{ __('reports.preset') }}</label>
-                    <select id="report-preset" wire:model.live="filters.preset" class="min-h-[44px] sm:min-h-10 w-full rounded-control border border-border bg-surface px-3 py-0 text-sm sm:text-sm box-border focus:border-primary focus:ring-1 focus:ring-primary">
-                        <option value="">{{ __('reports.all') }}</option>
-                        @foreach(\App\Application\Reporting\DTO\ReportPeriod::ALLOWED_PRESETS as $preset)
-                            <option value="{{ $preset }}" @selected(($filters['preset'] ?? '') === $preset)>{{ __('reports.presets.'.$preset) }}</option>
-                        @endforeach
-                    </select>
-                </div>
-                @if(($filters['preset'] ?? '') === 'custom')
-                    <div class="flex flex-col">
-                        <label for="report-from" class="block text-sm font-bold text-text-secondary mb-1.5">{{ __('reports.from') }}</label>
-                        <input id="report-from" type="date" wire:model="filters.from" value="{{ $filters['from'] ?? '' }}" class="min-h-[44px] sm:min-h-10 w-full rounded-control border border-border bg-surface px-3 py-0 text-sm sm:text-sm font-mono box-border focus:border-primary focus:ring-1 focus:ring-primary" dir="ltr" />
-                        @error('filters.from')<p role="alert" class="text-sm text-danger">{{ $message }}</p>@enderror
-                    </div>
-                    <div class="flex flex-col">
-                        <label for="report-to" class="block text-sm font-bold text-text-secondary mb-1.5">{{ __('reports.to') }}</label>
-                        <input id="report-to" type="date" wire:model="filters.to" value="{{ $filters['to'] ?? '' }}" class="min-h-[44px] sm:min-h-10 w-full rounded-control border border-border bg-surface px-3 py-0 text-sm sm:text-sm font-mono box-border focus:border-primary focus:ring-1 focus:ring-primary" dir="ltr" />
-                        @error('filters.to')<p role="alert" class="text-sm text-danger">{{ $message }}</p>@enderror
-                    </div>
-                @endif
-            @endunless
+    @include('livewire.pages.reporting.filters')
 
-            @foreach($options as $field=>$values)
-                <div class="flex flex-col">
-                    <label for="report-{{ $field }}" class="block text-sm font-bold text-text-secondary mb-1.5">
-                        {{ __('reports.'.$field) }}@if(in_array($field,$definition['required'],true)) <span class="text-danger" aria-hidden="true">*</span>@endif
-                    </label>
-                    @if($field !== 'currency_code')
-                        <x-report-party-selector :field="$field" :values="$values" :required="in_array($field, $definition['required'], true)" />
-                    @else
-                        <select id="report-{{ $field }}" wire:model="filters.{{ $field }}" class="min-h-[44px] sm:min-h-10 w-full rounded-control border border-border bg-surface px-3 py-0 text-sm sm:text-sm box-border focus:border-primary focus:ring-1 focus:ring-primary">
-                            <option value="">{{ __('reports.all') }}</option>
-                            @foreach($values as $option)
-                                <option value="{{ $option['id'] }}">{{ $option['label'] }}</option>
-                            @endforeach
-                        </select>
-                    @endif
-                </div>
-            @endforeach
-
-            @foreach($definition['required'] as $requiredField)
-                @if(!array_key_exists($requiredField, $options))
-                    <p role="status" class="text-sm text-text-muted">{{ __('reports.'.$requiredField) }}: {{ __('reports.restricted') }}</p>
-                @endif
-            @endforeach
-
-            @foreach($definition['options'] as $field=>$values)
-                <div class="flex flex-col">
-                    <label for="report-{{ $field }}" class="block text-sm font-bold text-text-secondary mb-1.5">{{ __('reports.'.$field) }}</label>
-                    <select id="report-{{ $field }}" wire:model="filters.{{ $field }}" class="min-h-[44px] sm:min-h-10 w-full rounded-control border border-border bg-surface px-3 py-0 text-sm sm:text-sm box-border focus:border-primary focus:ring-1 focus:ring-primary">
-                        <option value="">{{ __('reports.all') }}</option>
-                        @foreach($values as $value)
-                            <option value="{{ $value }}">{{ __('reports.options.'.$value) }}</option>
-                        @endforeach
-                    </select>
-                </div>
-            @endforeach
-
-            <div class="flex flex-col">
-                <label for="report-page-size" class="block text-sm font-bold text-text-secondary mb-1.5">{{ __('reports.page_size') }}</label>
-                <select id="report-page-size" wire:model="filters.per_page" class="min-h-[44px] sm:min-h-10 w-full rounded-control border border-border bg-surface px-3 py-0 text-sm sm:text-sm box-border focus:border-primary focus:ring-1 focus:ring-primary">
-                    @foreach(\App\Support\TablePageSize::OPTIONS as $size)
-                        <option value="{{ $size }}">{{ $size }}</option>
-                    @endforeach
-                </select>
-            </div>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-3 pt-2 border-t border-border/60">
-            <button type="submit" wire:loading.attr="disabled" class="min-h-[44px] sm:min-h-10 px-4 rounded-control bg-primary text-white text-sm sm:text-sm font-bold hover:bg-primary-hover disabled:opacity-60 transition cursor-pointer shadow-xs inline-flex items-center justify-center">
-                {{ __('reports.apply') }}
-            </button>
-            <button type="button" wire:click="resetFilters" class="min-h-[44px] sm:min-h-10 px-3.5 rounded-control border border-border bg-surface text-sm sm:text-sm font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-soft transition cursor-pointer" wire:loading.attr="disabled" wire:target="resetFilters">
-                {{ __('reports.reset') }}
-            </button>
-            <span wire:loading class="text-xs font-semibold text-text-muted flex items-center gap-1.5" role="status">
-                <span class="inline-block w-3.5 h-3.5 border-2 border-primary/30 border-t-primary rounded-full animate-spin"></span>
-                <span>{{ __('reports.loading') }}</span>
-            </span>
-        </div>
-        @error('selectorSearch')<p class="text-sm text-danger" role="alert">{{ $message }}</p>@enderror
-        @error('filters')<p class="text-sm text-danger font-semibold" role="alert">{{ $message }}</p>@enderror
-    </form>
-
-    @if($missing)
-        <p class="rounded-xl bg-surface border border-border p-5 text-sm text-text-secondary">{{ __('reports.select_required') }}</p>
+    @if (!$errors->any())
+        <p wire:key="report-prompt-{{ ($pending ?? false) ? 'pending' : 'current' }}"
+           @if (!($pending ?? false)) x-show="changed" x-cloak @endif role="status"
+           class="text-sm font-semibold text-text-secondary">{{ __('reports.apply_prompt') }}</p>
     @endif
 
-    @if($definition['current'] && (!isset($result->meta['as_of_date']) || $result->meta['as_of_date'] === \App\Application\Reporting\DTO\ReportPeriod::fromPreset(\App\Application\Reporting\DTO\ReportPeriod::PRESET_TODAY, $company)->endDate))
-        <p class="text-xs font-semibold text-text-muted">{{ __('reports.current_balance') }}</p>
-    @endif
-
-    @if($result)
-        <!-- Scope & Currency Banner -->
-        <div class="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-semibold text-text-secondary px-1">
-            <span>{{ __('reports.base_currency') }}: <bdi class="font-bold text-text-primary">{{ $company->base_currency_code }}</bdi></span>
-            @if(isset($result->meta['as_of_date']))
-                <span>{{ __('reports.as_of') }}: <bdi class="font-bold text-text-primary">{{ $result->meta['as_of_date'] }}</bdi></span>
-            @elseif(isset($result->filters['period']['start_date']))
-                <span><bdi class="font-bold text-text-primary">{{ $result->filters['period']['start_date'] }} &mdash; {{ $result->filters['period']['end_date'] }}</bdi></span>
-            @endif
-        </div>
-
-        <!-- Restrained Summary Strip -->
-        @if($totals)
-            <section class="flex flex-wrap items-center gap-2.5 p-3 rounded-xl bg-surface-soft border border-border/80" aria-labelledby="report-summary-heading">
-                <span id="report-summary-heading" class="text-xs font-extrabold uppercase tracking-wider text-text-muted me-1">{{ __('reports.summary') }}:</span>
-                @foreach($totals as $total)
-                    <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface border border-border shadow-2xs">
-                        <span class="text-xs font-semibold text-text-secondary">{{ $total['label'] }}</span>
-                        <span class="text-xs sm:text-sm font-extrabold text-text-primary tabular-nums">
-                            <bdi dir="ltr">{{ $total['currency'] !== '' ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($total['value']) : \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayQuantity($total['value']) }} {{ $total['currency'] }}</bdi>
-                        </span>
+    @if ($result)
+        @php
+            $period = $result->filters['period'] ?? null;
+            $cutoff = $result->meta['as_of_date'] ?? null;
+            $current = $definition['current'] && !$cutoff;
+            $bothDates = in_array($result->reportType, ['payroll.summary','payroll.statement'], true);
+            $page = $result->pagination;
+            $note = match ($result->reportType) {
+                'sales.summary' => 'sales_note',
+                'inventory.movement' => empty($result->filters['product_id']) ? 'movement_quantity_note' : null,
+                'customers.statement', 'vendors.statement' => 'statement_note',
+                'money.checks' => 'checks_note',
+                'payroll.summary' => 'payroll_note',
+                'expenses.summary' => ($result->filters['grouping'] ?? '') === 'type' ? 'expense_types_note' : null,
+                default => null,
+            };
+        @endphp
+        <div x-show="!changed" class="space-y-3" wire:key="report-result-{{ md5(serialize($result->filters)) }}">
+            <dl data-report-scope aria-label="{{ __('reports.scope_applied') }}"
+                class="flex flex-wrap items-baseline gap-x-5 gap-y-1.5 text-sm text-text-secondary wrap-anywhere">
+                @if ($current)
+                    <div><dt class="sr-only">{{ __('reports.scope_period') }}</dt><dd class="font-semibold text-text-primary">{{ __('reports.scope_now') }}</dd></div>
+                @elseif ($period && (!$cutoff || $bothDates))
+                    <div>
+                        <dt class="inline">{{ __('reports.scope_period') }}</dt>
+                        <dd class="inline font-semibold text-text-primary">
+                            <bdi dir="ltr" class="tabular-nums">{{ $period['start_date'] }}@if ($period['start_date'] !== $period['end_date']) — {{ $period['end_date'] }}@endif</bdi>
+                        </dd>
+                    </div>
+                @endif
+                @if ($cutoff)
+                    <div>
+                        <dt class="inline">{{ $bothDates ? __('reports.scope_cutoff') : __('reports.as_of') }}</dt>
+                        <dd class="inline font-semibold text-text-primary"><bdi dir="ltr" class="tabular-nums">{{ $cutoff }}</bdi></dd>
+                    </div>
+                @endif
+                @foreach ($scope ?? [] as $field => $label)
+                    <div class="min-w-0">
+                        <dt class="inline">{{ $field }}</dt>
+                        <dd class="inline font-semibold text-text-primary"><bdi>{{ $label }}</bdi></dd>
                     </div>
                 @endforeach
-            </section>
-        @endif
-
-        <!-- Results Table -->
-        <section class="rounded-xl bg-surface border border-border overflow-hidden shadow-xs">
-            @if($result->rows === [])
-                <p class="p-8 text-center text-sm font-semibold text-text-muted">{{ __('reports.empty') }}</p>
-            @else
-                @php
-                    $firstColumn = $columns[0] ?? null;
-                    $decimalColumns = array_values(array_filter($columns, fn ($c) => $c['type'] === 'decimal'));
-                    $endColumn = $decimalColumns !== [] ? $decimalColumns[count($decimalColumns) - 1] : ($columns[count($columns) - 1] ?? null);
-                    $rowCurrencyColumn = collect($columns)->firstWhere('key', 'currency_code');
-                    $subtitleColumn = ($firstColumn && count($columns) > 1 && $columns[1]['key'] !== ($endColumn['key'] ?? null)) ? $columns[1] : null;
-                    // Keep the principal amount next to the row identity at every viewport width.
-                    if ($firstColumn && $endColumn && $firstColumn['key'] !== $endColumn['key']) {
-                        $otherColumns = array_values(array_filter($columns, fn ($column) => ! in_array($column['key'], [$firstColumn['key'], $endColumn['key']], true)));
-                        $columns = [$firstColumn, $endColumn, ...$otherColumns];
-                    }
-                @endphp
-                <div class="overflow-x-auto">
-                    <table class="data-table data-table--responsive w-full text-sm text-start border-collapse">
-                        <thead class="bg-surface-soft border-b border-border text-xs font-bold uppercase tracking-wider text-text-muted">
-                            <tr>
-                                @foreach($columns as $column)
-                                    <th scope="col" class="py-3 px-4 text-start whitespace-nowrap">{{ $column['label'] }}</th>
-                                @endforeach
-                                <th scope="col" class="py-3 px-4 text-end whitespace-nowrap">{{ __('reports.open_source') }}</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-border">
-                            @foreach($result->rows as $rowIndex=>$row)
-                                <tr wire:key="report-row-{{ $rowIndex }}" data-row-surface x-data="{ expanded: false }" :data-expanded="expanded ? 'true' : 'false'" class="hover:bg-surface-soft/60 transition-colors">
-                                    @foreach($columns as $colIdx => $column)
-                                        @php
-                                            $isPrimary = $colIdx === 0;
-                                            $isEnd = !$isPrimary && $endColumn && $column['key'] === $endColumn['key'];
-                                            $cellVal = app(\App\Application\Reporting\Presentation\ReportPresenter::class)->displayValue($row, $column) ?? __('reports.unavailable');
-                                        @endphp
-                                        <td @class([
-                                            'py-3 px-4',
-                                            'td-primary font-semibold text-text-primary' => $isPrimary,
-                                            'td-end font-bold' => $isEnd,
-                                            'td-secondary' => !$isPrimary && !$isEnd,
-                                            'tabular-nums whitespace-nowrap' => $column['type'] === 'decimal',
-                                            'lg:max-w-64' => $column['type'] !== 'decimal',
-                                        ]) @if(!$isPrimary && !$isEnd) data-label="{{ $column['label'] }}" @endif>
-                                            @if($isPrimary)
-                                                <div class="truncate">
-                                                    <bdi dir="{{ in_array($column['type'], ['decimal', 'integer', 'date', 'datetime'], true) ? 'ltr' : 'auto' }}">{{ $cellVal }}</bdi>
-                                                </div>
-                                                @if($subtitleColumn)
-                                                    <div class="lg:hidden font-normal text-xs text-text-secondary truncate mt-0.5">
-                                                        {{ app(\App\Application\Reporting\Presentation\ReportPresenter::class)->displayValue($row, $subtitleColumn) ?? __('reports.unavailable') }}
-                                                    </div>
-                                                @endif
-                                            @elseif($isEnd)
-                                                <span class="lg:hidden block text-xs font-normal text-text-secondary">{{ $column['label'] }}</span>
-                                                @if ($rowCurrencyColumn && isset($row['currency_code']))
-                                                    <span class="block text-xs font-normal text-text-secondary">{{ $rowCurrencyColumn['label'] }}: <bdi dir="ltr">{{ $row['currency_code'] }}</bdi></span>
-                                                @endif
-                                                <div class="inline-flex items-center gap-2">
-                                                    <bdi dir="{{ in_array($column['type'], ['decimal', 'integer', 'date', 'datetime'], true) ? 'ltr' : 'auto' }}" class="tabular-nums">{{ $cellVal }}</bdi>
-                                                    <x-row-details-toggle />
-                                                </div>
-                                            @else
-                                                <bdi dir="{{ in_array($column['type'], ['decimal', 'integer', 'date', 'datetime'], true) ? 'ltr' : 'auto' }}">{{ $cellVal }}</bdi>
-                                            @endif
-                                        </td>
-                                    @endforeach
-                                    <td class="table-actions py-3 px-4 text-end">
-                                        @if(!empty($sourceLinks[$rowIndex]))
-                                            <div class="row-action-group justify-end">
-                                                @foreach($sourceLinks[$rowIndex] as $link)
-                                                    <x-row-action :href="$link['url']" :label="$link['label']" icon="eye" />
-                                                @endforeach
-                                            </div>
-                                        @endif
-                                    </td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
+                <div>
+                    <dt class="inline">{{ __('reports.scope_base') }}</dt>
+                    <dd class="inline font-semibold text-text-primary"><bdi dir="ltr">{{ $company->base_currency_code }}</bdi></dd>
                 </div>
+            </dl>
+            @if ($totals)
+                @include('livewire.pages.reporting.summary')
             @endif
-
-            @if($result->pagination)
-                <footer class="border-t border-border px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs bg-surface-soft/40">
-                    <span class="font-semibold text-text-secondary">
-                        {{ __('reports.page') }} {{ $result->pagination['current_page'] }} {{ __('reports.of') }} {{ $result->pagination['last_page'] }} &middot; {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayQuantity($result->pagination['total']) }} {{ __('reports.records') }}
-                    </span>
-                    <div class="flex gap-2">
-                        <button type="button" wire:click="goToPage({{ max(1,$result->pagination['current_page']-1) }})" wire:loading.attr="disabled" wire:target="goToPage" @disabled($result->pagination['current_page']<=1) class="touch-action min-h-11 lg:min-h-8 lg:h-8 rounded-control border border-border-control bg-surface px-3 py-0 text-sm font-bold text-text-secondary hover:text-text-primary hover:bg-surface-soft disabled:opacity-40 transition cursor-pointer">
-                            {{ __('reports.previous') }}
-                        </button>
-                        <button type="button" wire:click="goToPage({{ $result->pagination['current_page']+1 }})" wire:loading.attr="disabled" wire:target="goToPage" @disabled($result->pagination['current_page'] >= $result->pagination['last_page']) class="touch-action min-h-11 lg:min-h-8 lg:h-8 rounded-control border border-border-control bg-surface px-3 py-0 text-sm font-bold text-text-secondary hover:text-text-primary hover:bg-surface-soft disabled:opacity-40 transition cursor-pointer">
-                            {{ __('reports.next') }}
-                        </button>
+            @if ($note)
+                <p class="text-sm text-text-secondary">{{ __('reports.'.$note) }}
+                    @if ($result->reportType === 'payroll.summary' && !empty($result->filters['status']))
+                        {{ __('reports.payroll_status_note') }}
+                    @endif
+                </p>
+            @endif
+            <section x-ref="rows" tabindex="-1" aria-label="{{ __('reports.scope_rows') }}"
+                     class="rounded-card bg-surface border border-border overflow-hidden scroll-mt-24">
+                @if ($result->rows === [])
+                    <div class="p-5 text-center text-base text-text-secondary">
+                        @if (($page['total'] ?? 0) > 0)
+                            <p>{{ __('reports.scope_empty_page') }}</p>
+                            <x-secondary-button class="mt-3 min-h-11" wire:click="goToPage(1)" wire:loading.attr="disabled">{{ __('reports.first_page') }}</x-secondary-button>
+                        @else
+                            {{ __('reports.scope_no_records') }}
+                        @endif
                     </div>
-                </footer>
-            @endif
-        </section>
+                @else
+                    @include('livewire.pages.reporting.table')
+                    @if ($page && $page['last_page'] > 1)
+                        <footer class="border-t border-border px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-sm">
+                            <span class="text-text-secondary">
+                                {{ __('reports.page') }} {{ $page['current_page'] }} {{ __('reports.of') }} {{ $page['last_page'] }} ·
+                                {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayQuantity($page['total']) }} {{ __('reports.records') }}
+                            </span>
+                            <div class="flex flex-wrap gap-2">
+                                <x-secondary-button class="min-h-11 lg:min-h-9.5" wire:click="goToPage({{ max(1, $page['current_page'] - 1) }})"
+                                    wire:loading.attr="disabled" :disabled="$page['current_page'] <= 1">{{ __('reports.previous') }}</x-secondary-button>
+                                <x-secondary-button class="min-h-11 lg:min-h-9.5" wire:click="goToPage({{ $page['current_page'] + 1 }})"
+                                    wire:loading.attr="disabled" :disabled="$page['current_page'] >= $page['last_page']">{{ __('reports.next') }}</x-secondary-button>
+                            </div>
+                        </footer>
+                    @endif
+                @endif
+            </section>
+        </div>
     @endif
 </div>

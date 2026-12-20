@@ -5,11 +5,17 @@ declare(strict_types=1);
 namespace Tests\Feature\ProductExperience;
 
 use App\Actions\Company\CreateCompanyAction;
+use App\Actions\Company\UpdateCompanyCurrenciesAction;
+use App\Actions\Sales\CreateSalesInvoiceDraftAction;
 use App\Livewire\Pages\Customers\CustomerDetail;
+use App\Livewire\Pages\Sales\CustomerStatementView;
+use App\Livewire\Pages\Sales\InvoiceDetail;
 use App\Models\Customer;
 use App\Support\Tenancy\CompanyContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Spatie\Permission\Models\Role;
 use Tests\Support\SalesCorrectionFixtures;
 use Tests\TestCase;
 
@@ -60,7 +66,9 @@ class CustomerDetailPresentationTest extends TestCase
     public function test_permission_revocation_blocks_an_already_open_customer_detail(): void
     {
         $component = Livewire::test(CustomerDetail::class, ['publicId' => $this->customer->public_id]);
-        $this->owner->roles()->firstOrFail()->revokePermissionTo('customers.view');
+        $role = $this->owner->roles()->firstOrFail();
+        $this->assertInstanceOf(Role::class, $role);
+        $role->revokePermissionTo('customers.view');
         $component->set('activeTab', 'invoices')->assertForbidden();
     }
 
@@ -96,5 +104,112 @@ class CustomerDetailPresentationTest extends TestCase
         $this->travelTo(now('UTC')->setDate(2026, 12, 31)->setTime(22, 30));
         Livewire::test(CustomerDetail::class, ['publicId' => $this->customer->public_id])
             ->assertSet('statementFrom', '2027-01-01')->assertSet('statementTo', '2027-01-01');
+    }
+
+    /** @return list<array{string, class-string}> */
+    public static function statementViews(): array
+    {
+        return [
+            ['ar', CustomerDetail::class], ['ar', CustomerStatementView::class],
+            ['en', CustomerDetail::class], ['en', CustomerStatementView::class],
+        ];
+    }
+
+    #[DataProvider('statementViews')]
+    public function test_statements_show_undated_debt_separately_from_credit_and_dated_items(string $locale, string $screen): void
+    {
+        $this->travelTo(now('UTC')->setDate(2026, 10, 10)->setTime(12, 0));
+        $this->owner->update(['locale' => $locale]);
+        app()->setLocale($locale);
+        $this->invoice('132.75', '1', 'ILS');
+        $this->invoice('17.25', '1', 'ILS', ['due_date' => '2026-10-05']);
+        $this->invoice('15');
+        $this->receipt('5');
+
+        $page = Livewire::test($screen, ['publicId' => $this->customer->public_id]);
+        if ($screen === CustomerDetail::class) {
+            $page->set('activeTab', 'statement');
+        }
+        $page->assertSee($locale === 'ar' ? 'بدون تاريخ استحقاق' : 'No due date')
+            ->assertSee($locale === 'ar' ? 'سند قبض' : 'Receipt')
+            ->assertDontSee('(invoice)')->assertDontSee('(payment)')
+            ->assertSee('10.00 USD');
+        $dom = new \DOMDocument;
+        $dom->loadHTML('<?xml encoding="utf-8" ?>'.$page->html(), LIBXML_NOERROR | LIBXML_NOWARNING);
+        $xpath = new \DOMXPath($dom);
+        foreach (['ILS' => ['132.75', '17.25', '150.00'], 'USD' => ['15.00', '0.00', '15.00']] as $currency => $figures) {
+            $selector = "//dl[@data-aging-currency='$currency']";
+            $this->assertSame(7, $xpath->query("$selector/div/dd")->length);
+            foreach (['unspecified', 'days_1_30', 'total'] as $index => $bucket) {
+                $row = "$selector/div[@data-aging='$bucket']";
+                $this->assertSame($figures[$index].' '.$currency, $xpath->evaluate("normalize-space($row/dd/bdi[@dir='ltr'])"));
+                $this->assertSame(__('sales.'.match ($bucket) {
+                    'total' => 'aging_outstanding', 'days_1_30' => 'aging_1_30', default => 'aging_unspecified',
+                }, [], $locale), $xpath->evaluate("normalize-space($row/dt)"));
+            }
+        }
+    }
+
+    public function test_customer_statement_tab_keeps_invalid_dates_editable_without_displaying_or_exporting_results(): void
+    {
+        $this->travelTo(now('UTC')->setDate(2026, 10, 10)->setTime(12, 0));
+        $this->invoice('132.75', '1', 'ILS');
+        Livewire::test(CustomerDetail::class, ['publicId' => $this->customer->public_id])
+            ->set('activeTab', 'statement')
+            ->set('statementFrom', '2026-10-11')->assertHasErrors('statementDates')
+            ->assertViewHas('statementData', fn ($data) => $data === null)->assertDontSee(__('sales.download_pdf'))
+            ->assertSeeHtml('id="statement-from"')
+            ->set('statementFrom', '2026-02-30')->assertHasErrors('statementDates')
+            ->set('statementFrom', '')->assertHasNoErrors('statementDates')->assertSee('132.75 ILS')
+            ->set('statementTo', '')->assertHasNoErrors('statementDates')->assertSee(__('sales.download_pdf'))
+            ->set('statementTo', 'invalid')->assertHasErrors('statementDates')
+            ->set('statementTo', '2026-10-02')->assertHasNoErrors('statementDates')->assertSee('132.75 ILS');
+    }
+
+    public function test_linked_invoice_labels_base_figures_in_the_company_currency_and_does_not_negate_zero(): void
+    {
+        $invoice = $this->invoice('100');
+        $this->receipt('100', '3.60', [['sales_invoice_id' => $invoice->id, 'allocated_amount' => '100']]);
+        foreach (['ar', 'en'] as $locale) {
+            $this->owner->update(['locale' => $locale]);
+            app()->setLocale($locale);
+            Livewire::test(InvoiceDetail::class, ['publicId' => $invoice->public_id])
+                ->assertSee(__('documents.base_currency'))->assertSee('350.00 ILS')
+                ->assertSee(__('sales.cogs'))->assertSee(__('sales.realized_fx'))->assertSee('10.00 ILS')
+                ->assertDontSee('(Base)')->assertDontSee('-0.00 USD');
+        }
+        $role = $this->owner->roles()->firstOrFail();
+        $this->assertInstanceOf(Role::class, $role);
+        $role->revokePermissionTo('inventory.cost.view');
+        $role->revokePermissionTo('reports.financial.view');
+        Livewire::test(InvoiceDetail::class, ['publicId' => $invoice->public_id])
+            ->assertDontSee(__('sales.cogs'))->assertDontSee(__('sales.realized_fx'))
+            ->assertDontSee('10.00 ILS')->assertSee('350.00 ILS');
+    }
+
+    public function test_linked_invoice_retains_a_real_discount_and_the_posted_base_total(): void
+    {
+        $invoice = $this->invoice(extra: ['lines' => [[
+            'item_description' => 'Service', 'quantity' => '1', 'unit_price' => '100',
+            'discount_type' => 'fixed', 'discount_value' => '2.50',
+        ]]]);
+        Livewire::test(InvoiceDetail::class, ['publicId' => $invoice->public_id])
+            ->assertSee('-2.50 USD')->assertSee('97.50 USD')->assertSee('341.25 ILS');
+    }
+
+    public function test_draft_invoice_never_relabels_an_old_base_total_after_a_currency_change(): void
+    {
+        $draft = app(CreateSalesInvoiceDraftAction::class)->execute($this->company, $this->owner, [
+            'customer_id' => $this->customer->id, 'currency_code' => 'USD', 'exchange_rate' => '3.50',
+            'issue_date' => '2026-10-02', 'due_date' => null,
+            'lines' => [['item_description' => 'Service', 'quantity' => '1', 'unit_price' => '100']],
+        ]);
+        $this->company = app(UpdateCompanyCurrenciesAction::class)->execute(
+            $this->company, 'JOD', ['ILS' => true, 'USD' => true, 'JOD' => true], $this->owner,
+        );
+        app(CompanyContext::class)->setCompany($this->company, $this->owner);
+        $this->assertSame('350.000000', $draft->refresh()->grand_total_base);
+        Livewire::test(InvoiceDetail::class, ['publicId' => $draft->public_id])
+            ->assertSee('100.00 USD')->assertDontSee('350.00 JOD')->assertDontSee(__('documents.base_currency'));
     }
 }

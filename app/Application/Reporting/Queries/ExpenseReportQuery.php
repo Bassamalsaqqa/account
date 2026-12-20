@@ -12,6 +12,7 @@ use App\Application\Reporting\Support\OperationalReportRead as Read;
 use App\Models\Company;
 use App\Models\User;
 use App\Services\Phase7\Phase7FinancialRead;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
 
 final class ExpenseReportQuery
@@ -22,9 +23,17 @@ final class ExpenseReportQuery
     public function execute(Company $company, ReportFilters|array $filters = [], ?User $actor = null): ReportResult
     {
         $company = $this->guard->company($company, $actor);
-        $user = $this->guard->authorize($company, $actor, ['reports.expenses.view', 'money.expense.view']);
-        $f = Read::filters($company, $filters, ['vendor_id', 'category_id', 'money_account_id', 'currency_code', 'status', 'grouping'], ['status' => ['operating', 'landed_cost'], 'grouping' => ['category', 'currency', 'trend', 'period', 'type', 'fuel', 'delivery', 'transport']]);
-
+        $permissions = ['reports.expenses.view', 'money.expense.view'];
+        $authority = $this->guard->readPermissions($company, $actor, $permissions);
+        $f = ExpenseReportHelper::filters($company, $filters);
+        $canCost = in_array('purchasing.cost.view', $authority, true);
+        $isLanded = $f->status === 'landed_cost';
+        if ($isLanded) {
+            if (! $canCost) {
+                throw new AuthorizationException('Landed costs require purchasing cost access.');
+            }
+            $permissions[] = 'purchasing.cost.view';
+        }
         ExpenseReportHelper::validateFilters($company, $f);
         $sources = DB::table('expenses as s')->where('s.company_id', $company->id)
             ->whereIn('s.id', app(Phase7FinancialRead::class)->visibleExpenseIds((int) $company->id));
@@ -44,49 +53,28 @@ final class ExpenseReportQuery
             'category_id', 'category_snapshot', 'vendor_snapshot', 'payee_name', 'description', 'classification', 'currency_code',
             'payment_method', 'exchange_rate')->selectRaw('CASE WHEN is_reversal=1 THEN -amount ELSE amount END AS amount')
             ->selectRaw('CASE WHEN is_reversal=1 THEN -base_amount ELSE base_amount END AS base_amount');
-        $q = DB::query()->fromSub($events, 'signed_expenses');
-        $operating = (clone $q)->where('classification', 'operating');
-        $landed = (clone $q)->where('classification', 'landed_cost');
-
-        $isLanded = ($f->status === 'landed_cost');
-        if ($isLanded) {
-            $this->guard->authorize($company, $actor, 'purchasing.cost.view');
-        }
-
-        $target = $isLanded ? $landed : $operating;
-        if (in_array($f->grouping, ['fuel', 'delivery', 'transport'], true)) {
-            $target->whereRaw("LOWER(JSON_UNQUOTE(JSON_EXTRACT(category_snapshot,'$.code')))=?", [$f->grouping]);
-        }
-        $canCost = $this->guard->allows($company, 'purchasing.cost.view', $actor);
-
-        $categoryCode = "JSON_UNQUOTE(JSON_EXTRACT(category_snapshot,'$.code'))";
-
-        if ($isLanded) {
-            $landedTotal = Read::decimal((string) (clone $landed)->sum('base_amount'));
-            $totals = [
-                'landed_cost_clearing_base' => $landedTotal,
-                'landed_cost_currency_totals' => Read::currencyTotals($landed),
-                'legs_count' => (clone $landed)->count(),
-            ];
-            foreach (['fuel', 'delivery', 'transport'] as $kind) {
-                $totals[$kind.'_total_base'] = Read::decimal((string) (clone $landed)->whereRaw("LOWER($categoryCode)=?", [$kind])->sum('base_amount'));
-            }
-        } else {
-            $operatingTotal = Read::decimal((string) (clone $operating)->sum('base_amount'));
-            $totals = [
-                'ordinary_operating_expense_base' => $operatingTotal,
-                'operating_currency_totals' => Read::currencyTotals($operating),
-                'legs_count' => (clone $operating)->count(),
-            ];
-            foreach (['fuel', 'delivery', 'transport'] as $kind) {
-                $totals[$kind.'_total_base'] = Read::decimal((string) (clone $operating)->whereRaw("LOWER($categoryCode)=?", [$kind])->sum('base_amount'));
-            }
-            if ($canCost) {
-                $totals['landed_cost_clearing_base'] = Read::decimal((string) (clone $landed)->sum('base_amount'));
-            }
-        }
-
+        $target = DB::query()->fromSub($events, 'signed_expenses');
         $group = $f->grouping ?? 'category';
+        $categoryCode = "JSON_UNQUOTE(JSON_EXTRACT(category_snapshot,'$.code'))";
+        if (in_array($group, ['fuel', 'delivery', 'transport'], true)) {
+            $target->whereRaw("LOWER($categoryCode)=?", [$group]);
+        } elseif ($group === 'type') {
+            $target->whereRaw("LOWER($categoryCode) IN ('fuel','delivery','transport')");
+        }
+
+        $summary = (clone $target)->selectRaw("COUNT(*) AS legs_count, COALESCE(SUM(base_amount), 0) AS total_base,
+            COALESCE(SUM(CASE WHEN LOWER($categoryCode) = 'fuel' THEN base_amount END), 0) AS fuel,
+            COALESCE(SUM(CASE WHEN LOWER($categoryCode) = 'delivery' THEN base_amount END), 0) AS delivery,
+            COALESCE(SUM(CASE WHEN LOWER($categoryCode) = 'transport' THEN base_amount END), 0) AS transport")->get()->sole();
+        $totals = [
+            ($isLanded ? 'landed_cost_clearing_base' : 'ordinary_operating_expense_base') => Read::decimal((string) $summary->total_base),
+            ($isLanded ? 'landed_cost_currency_totals' : 'operating_currency_totals') => Read::currencyTotals($target),
+            'legs_count' => (int) $summary->legs_count,
+            'fuel_total_base' => Read::decimal((string) $summary->fuel),
+            'delivery_total_base' => Read::decimal((string) $summary->delivery),
+            'transport_total_base' => Read::decimal((string) $summary->transport),
+        ];
+
         if ($group === 'currency') {
             $rows = (clone $target)->selectRaw('currency_code,SUM(amount) AS total_amount')->groupBy('currency_code')->orderBy('currency_code');
             $map = static fn (object $r): array => ['currency_code' => (string) $r->currency_code, 'total_amount' => Read::decimal((string) $r->total_amount)];
@@ -98,16 +86,15 @@ final class ExpenseReportQuery
             // Snapshot grouping retains historical category identity even after a rename.
             $rows = (clone $target)->selectRaw("category_id,category_snapshot,$categoryCode AS category_code,SUM(base_amount) AS total_base,COUNT(*) AS transaction_count")
                 ->groupBy('category_id', 'category_snapshot')->orderBy('category_id')->orderBy('category_snapshot');
-            if ($group === 'type') {
-                $rows->whereRaw("LOWER($categoryCode) IN ('fuel','delivery','transport')");
-            }
             $map = static fn (object $r): array => ['category_id' => (int) $r->category_id,
                 'category_name' => ExpenseReportHelper::extractCategoryName(Read::snapshot($r->category_snapshot)),
                 'category_code' => (string) $r->category_code, 'total_base' => Read::decimal((string) $r->total_base), 'transaction_count' => (int) $r->transaction_count];
         }
 
-        return Read::result('expenses.summary', $company, $f, DB::query()->fromSub($rows, 'grouped_expenses'), $totals, $map,
+        $result = Read::result('expenses.summary', $company, $f, DB::query()->fromSub($rows, 'grouped_expenses'), $totals, $map,
             ['landed_cost_segregated' => true, 'cost_redacted' => ! $canCost]);
+        $this->guard->authorize($company, $actor, $permissions);
 
+        return $result;
     }
 }

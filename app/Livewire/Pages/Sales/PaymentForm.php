@@ -16,6 +16,7 @@ use App\Models\OpeningTradeItem;
 use App\Models\SalesInvoice;
 use App\Models\User;
 use App\Services\Money\EligibleMoneyAccounts;
+use App\Services\Money\LinkedPaymentSource;
 use App\Services\Money\MoneyActorGuard;
 use App\Services\Sales\ReceiptPreview;
 use App\Services\Sales\SalesInvoiceFinancialSummaryBatch;
@@ -175,36 +176,28 @@ class PaymentForm extends Component
             $account = app(EligibleMoneyAccounts::class)->query((int) app(CompanyContext::class)->companyId())->find($this->money_account_id);
             if ($account === null) {
                 $this->money_account_id = null;
-            } else {
-                $this->applyPaymentAccount($account);
+            } elseif ($this->applyPaymentAccount($account, 'sales_invoice_id', $this->sourceInvoiceId)) {
+                return;
             }
         }
         $this->loadOpenInvoices();
+        if ($this->money_account_id !== null) {
+            $this->requireLinkedDocument('sales_invoice_id', $this->sourceInvoiceId);
+        }
     }
 
     private function reapplySourceAllocation(): void
     {
-        if ($this->sourceInvoiceId === null) {
-            return;
-        }
+        $this->allocateLinkedAmount('sales_invoice_id', $this->sourceInvoiceId);
+    }
 
-        $cleanAmount = trim((string) $this->amount);
-        $isValidAmount = preg_match('/^\d+(?:\.\d{1,6})?$/D', $cleanAmount) === 1 && BigDecimal::of($cleanAmount)->isPositive();
-        $currentAmount = $isValidAmount ? BigDecimal::of($cleanAmount) : BigDecimal::zero();
-
-        foreach ($this->allocations as $idx => $alloc) {
-            if ($alloc['sales_invoice_id'] === $this->sourceInvoiceId) {
-                if ($alloc['document_currency_code'] === $this->currency_code && $isValidAmount) {
-                    $due = BigDecimal::of($alloc['outstanding']);
-                    $allocAmount = $currentAmount->isGreaterThan($due) ? $due : $currentAmount;
-                    $this->allocations[$idx]['allocated_amount'] = (string) $allocAmount;
-                } else {
-                    $this->allocations[$idx]['allocated_amount'] = '0.00';
-                }
-            } else {
-                $this->allocations[$idx]['allocated_amount'] = '0.00';
-            }
-        }
+    /** @return Builder<SalesInvoice> */
+    private function allocationDocuments(): Builder
+    {
+        return SalesInvoice::where('company_id', $this->pageCompanyId)
+            ->where('customer_id', $this->customer_id)
+            ->whereIn('currency_code', CompanyCurrency::where('company_id', $this->pageCompanyId)->where('enabled', true)->select('currency_code'))
+            ->where('status', SalesInvoice::STATUS_POSTED);
     }
 
     public function loadOpenInvoices(): void
@@ -218,10 +211,7 @@ class PaymentForm extends Component
 
         $company = app(CompanyContext::class)->company();
 
-        $invoices = SalesInvoice::where('company_id', $company->id)
-            ->where('customer_id', $this->customer_id)
-            ->whereIn('currency_code', CompanyCurrency::where('company_id', $company->id)->where('enabled', true)->select('currency_code'))
-            ->where('status', SalesInvoice::STATUS_POSTED)
+        $invoices = $this->allocationDocuments()
             ->orderBy('issue_date')
             ->get();
 
@@ -422,15 +412,7 @@ class PaymentForm extends Component
                 $remaining = app(SalesInvoiceFinancialSummaryBatch::class)
                     ->summarize([$document], $this->pageCompanyId)[(int) $document->id]['outstanding'];
                 if ($remaining->isPositive()) {
-                    $this->amount = SalesMoneyFormatter::formatMoneyInput($remaining);
-                    foreach ($this->allocations as $idx => $alloc) {
-                        if ($alloc['sales_invoice_id'] === $this->sourceInvoiceId) {
-                            $this->allocations[$idx]['allocated_amount'] = (string) $remaining;
-                        } else {
-                            $this->allocations[$idx]['allocated_amount'] = '0.00';
-                        }
-                    }
-                    $this->recalculateAllocations();
+                    $this->fillLinkedBalance('sales_invoice_id', $this->sourceInvoiceId, $remaining, $this->loadOpenInvoices(...));
 
                     return;
                 }
@@ -538,7 +520,7 @@ class PaymentForm extends Component
             if ($amt->isPositive()) {
                 $maxDue = BigDecimal::of($alloc['outstanding']);
                 if ($amt->isGreaterThan($maxDue)) {
-                    $this->addError('allocations', "Allocation for invoice {$alloc['invoice_number']} cannot exceed outstanding balance ({$maxDue}).");
+                    $this->addError('allocations', __('money.allocation_above_due'));
 
                     return null;
                 }
@@ -577,7 +559,7 @@ class PaymentForm extends Component
         }
 
         if ($allocatedSum->isGreaterThan($pmtAmount)) {
-            $this->addError('amount', "Total allocations ({$allocatedSum}) cannot exceed receipt amount ({$pmtAmount}).");
+            $this->addError('amount', __('money.allocation_above_payment'));
 
             return null;
         }
@@ -601,7 +583,9 @@ class PaymentForm extends Component
         }
 
         try {
-            $payment = $postAction->execute($company, $user, $payload);
+            $payment = $postAction->execute($company, $user, $payload,
+                advanceSource: LinkedPaymentSource::forAdvance($this->sourceInvoiceId, 'sales_invoice_id', $this->allocations, $allocList),
+            );
         } catch (IdempotencyConflictException) {
             $this->addError('amount', __('money.payment_retry_conflict'));
 

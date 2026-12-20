@@ -31,7 +31,11 @@ function mount() {
         get commits() { return commits; },
         finishSave: () => finishSave(),
         runTimers: () => { for (const fn of [...timers.values()]) fn(); timers.clear(); },
-        messageCreated: () => { let send; interceptor({ onSend: (fn) => { send = fn; } }); return send; },
+        messageCreated: (...actions) => {
+            let send = () => {};
+            interceptor({ message: { actions: actions.map(name => ({ name })) }, onSend: (fn) => { send = fn; } });
+            return send;
+        },
     };
 }
 
@@ -67,4 +71,22 @@ test('an older outgoing message does not discard a newer pending edit', () => {
     send();
     form.runTimers();
     assert.equal(form.commits, 1);
+});
+
+test('a renderless vendor or product lookup cannot cancel the pending price preview', () => {
+    const form = mount();
+    form.state.schedulePurchasePreview();
+    form.messageCreated('searchSelector')();
+    form.runTimers();
+    assert.equal(form.commits, 1);
+    assert.equal(form.state.previewPending, false);
+});
+
+test('a product selection rendering the current price still consumes the pending preview', () => {
+    const form = mount();
+    form.state.schedulePurchasePreview();
+    form.messageCreated('quickAddProduct')();
+    form.runTimers();
+    assert.equal(form.commits, 0);
+    assert.equal(form.state.previewPending, false);
 });

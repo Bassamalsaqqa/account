@@ -9,7 +9,8 @@
 .mobile-scan-choices { position: fixed; inset: 0; z-index: 80; background: rgb(23 32 51 / 40%); display: flex; align-items: flex-end; }
 .mobile-scan-choice-sheet { background: var(--color-surface); width: 100%; padding: 20px 20px max(20px, env(safe-area-inset-bottom)); border-radius: 16px 16px 0 0; max-height: 85dvh; overflow-y: auto; }
 .mobile-scan-choice-sheet > a { display: flex; align-items: center; justify-content: space-between; padding: 12px; min-height: 48px; border-bottom: 1px solid var(--color-border); font-size: 14px; font-weight: 600; }
-@media (max-width: 1023px) {
+/* Match the shell's lg utilities even when the browser uses a larger default font. */
+@media (width < 64rem) {
     .mobile-bottom-nav { display: grid; }
     .business-app #app-main :is(input, select, textarea) { scroll-margin-block: 8px; }
     .business-app .ai-launcher { position: static; margin-inline-start: auto; margin-block-end: 12px; width: fit-content; min-height: 44px; padding: 8px 14px; }
@@ -17,8 +18,9 @@
     .mobile-keyboard-open { --mobile-nav-height: 0px; }
     :root { scroll-padding-block: 72px calc(var(--mobile-action-clearance) + 8px); }
     .business-app #app-main { padding-bottom: calc(var(--mobile-action-clearance) + 44px); }
+    .mobile-document-actions { position: fixed; }
     :is(.mobile-form-actions, .mobile-document-actions) { bottom: calc(var(--mobile-nav-height) + var(--mobile-viewport-inset)); }
     /* An exceptionally short viewport must still leave room to edit a field. */
     .mobile-actions-inline [data-mobile-actions] { position: static !important; }
 }
-@media (min-width: 1024px) { :root { --mobile-nav-height: 0px; } }
+@media (width >= 64rem) { :root { --mobile-nav-height: 0px; } }

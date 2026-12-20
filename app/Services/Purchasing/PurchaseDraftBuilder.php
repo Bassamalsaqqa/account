@@ -16,6 +16,7 @@ use App\Domain\Purchasing\PurchaseCalculator;
 use App\Domain\Sales\Calculators\SalesDocumentTotalsCalculator;
 use App\Domain\Sales\Formatters\SalesMoneyFormatter;
 use App\Models\Company;
+use App\Models\LandedCostAllocation;
 use App\Models\Product;
 use App\Models\Purchase;
 use App\Models\PurchaseLine;
@@ -422,6 +423,38 @@ final class PurchaseDraftBuilder
             'subtotal_base' => (string) $totals->subtotalBase, 'discount_total_base' => (string) $totals->discountTotalBase,
             'tax_total_base' => (string) $totals->taxTotalBase, 'grand_total_base' => (string) $totals->grandTotalBase,
         ], $prepared);
+    }
+
+    /** The caller holds the company and purchase locks. */
+    public function assertRevision(Purchase $locked, string $expectedRevision): void
+    {
+        // Current locking reads also work inside an older repeatable-read transaction.
+        $locked->load([
+            'lines' => fn ($lines) => $lines->lockForUpdate(),
+            'lines.lots' => fn ($lots) => $lots->lockForUpdate(),
+            'landedCostAllocations' => fn ($costs) => $costs->where('company_id', $locked->company_id)->lockForUpdate(),
+        ]);
+        if (! hash_equals($this->revision($locked), $expectedRevision)) {
+            throw ValidationException::withMessages(['draft' => __('workflow.saved_draft_changed')]);
+        }
+    }
+
+    /** Every draft save replaces the line rows, even when their public identities survive. */
+    public function revision(Purchase $purchase): string
+    {
+        // The snapshot must be the one fetched by mount or by the writer before commit.
+        // A lazy read here could include a freight allocation accepted after our save.
+        if (! $purchase->relationLoaded('landedCostAllocations')) {
+            throw new \LogicException('Purchase revision requires the saved cost allocations.');
+        }
+        $costs = $purchase->landedCostAllocations->where('status', LandedCostAllocation::STATUS_DRAFT)
+            ->map(fn (LandedCostAllocation $cost): array => $cost->only([
+                'id', 'expense_id', 'purchase_line_id', 'allocation_method', 'allocated_base',
+            ]))->values()->all();
+
+        return hash('sha256', json_encode([
+            $purchase->company_id, $purchase->public_id, $purchase->lines->modelKeys(), $this->editableData($purchase), $costs,
+        ], JSON_THROW_ON_ERROR));
     }
 
     /** @return array<string, mixed> */

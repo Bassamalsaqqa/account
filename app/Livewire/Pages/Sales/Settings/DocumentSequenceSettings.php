@@ -11,6 +11,7 @@ use App\Support\Tenancy\CompanyContext;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
@@ -74,10 +75,19 @@ class DocumentSequenceSettings extends Component
             return;
         }
 
-        app(UpdateDocumentSequenceAction::class)->execute($company, auth()->user(), $item['id'], $item);
+        $this->resetValidation("sequences.{$index}.*");
+        try {
+            $saved = app(UpdateDocumentSequenceAction::class)->execute($company, auth()->user(), $item['id'], $item);
+        } catch (ValidationException $exception) {
+            foreach ($exception->errors() as $field => $messages) {
+                $this->addError("sequences.{$index}.{$field}", __('settings.sequence_error_'.$field));
+            }
 
+            return;
+        }
+
+        $this->sequences[$index] = $saved->only(['id', 'document_type', 'prefix', 'year', 'next_number', 'padding', 'reset_policy']);
         session()->flash('success', __('sales.updated_successfully'));
-        $this->loadSequences();
     }
 
     private function authorizeSettings(): void

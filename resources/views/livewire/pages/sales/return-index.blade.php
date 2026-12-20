@@ -53,7 +53,7 @@
     <!-- Returns Table -->
     <div class="bg-surface rounded-card border border-border shadow-xs overflow-hidden">
         <div class="overflow-x-auto">
-            <table class="data-table data-table--responsive w-full text-start text-xs border-collapse">
+            <table class="data-table data-table--responsive merchant-table w-full text-start text-xs border-collapse">
                 <thead>
                     <tr class="border-b border-border bg-surface-soft text-text-muted font-bold text-xs uppercase tracking-wider">
                         <th class="py-3 px-4 text-start">{{ __('sales.return_number') }}</th>
@@ -101,7 +101,7 @@
                             <td class="td-end py-3 px-4 font-bold">
                                 <div class="inline-flex items-center gap-2">
                                     <bdi dir="ltr" class="font-mono tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($ret->grand_total_currency ?? $ret->grand_total, $ret->currency_code) }} {{ $ret->currency_code }}</bdi>
-                                    <x-row-details-toggle />
+                                    <x-row-details-toggle labelled />
                                 </div>
                             </td>
                             <td class="td-secondary py-3 px-4" data-label="{{ __('sales.status') }}">

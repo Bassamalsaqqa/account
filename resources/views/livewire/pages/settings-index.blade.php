@@ -383,14 +383,14 @@
                             </span>
                         </div>
 
-                        <div class="border border-border rounded-control overflow-hidden">
-                            <div class="hidden lg:grid lg:grid-cols-12 gap-3 px-4 py-2.5 bg-surface-soft border-b border-border text-xs font-bold text-text-muted">
-                                <div class="lg:col-span-3">{{ __('settings.user_name') }}</div>
-                                <div class="lg:col-span-3">{{ __('settings.user_email') }}</div>
-                                <div class="lg:col-span-2">{{ __('settings.user_role') }}</div>
-                                <div class="lg:col-span-1">{{ __('settings.user_status') }}</div>
-                                <div class="lg:col-span-1">{{ __('settings.joined_at') }}</div>
-                                <div class="lg:col-span-2 text-end">{{ __('settings.actions') }}</div>
+                        <div class="@container/team border border-border rounded-control overflow-hidden">
+                            <div class="hidden @min-[48rem]/team:grid @min-[48rem]/team:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_7.5rem_5rem_6rem_6.5rem] gap-3 px-4 py-2.5 bg-surface-soft border-b border-border text-xs font-bold text-text-muted">
+                                <div>{{ __('settings.user_name') }}</div>
+                                <div>{{ __('settings.user_email') }}</div>
+                                <div>{{ __('settings.user_role') }}</div>
+                                <div>{{ __('settings.user_status') }}</div>
+                                <div>{{ __('settings.joined_at') }}</div>
+                                <div class="text-end">{{ __('settings.actions') }}</div>
                             </div>
 
                             <div class="divide-y divide-border">
@@ -399,24 +399,24 @@
                                         $u = $m->user;
                                         $userRole = $u->roles->first();
                                     @endphp
-                                    <div wire:key="member-row-{{ $m->id }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 p-4 lg:px-4 lg:py-3 items-center hover:bg-surface-soft/50 transition-colors">
-                                        <div class="lg:col-span-3 min-w-0">
-                                            <span class="text-xs font-semibold text-text-muted block lg:hidden">{{ __('settings.user_name') }}</span>
+                                    <div wire:key="member-row-{{ $m->id }}" class="grid grid-cols-1 @md/team:grid-cols-2 @min-[48rem]/team:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_7.5rem_5rem_6rem_6.5rem] gap-3 p-4 lg:px-4 lg:py-3 items-center hover:bg-surface-soft/50 transition-colors">
+                                        <div class="min-w-0">
+                                            <span class="text-xs font-semibold text-text-muted block @min-[48rem]/team:hidden">{{ __('settings.user_name') }}</span>
                                             <div class="flex items-center gap-2 min-w-0">
-                                                <span class="font-bold text-sm text-text-primary truncate">{{ $u->name }}</span>
+                                                <span class="font-bold text-sm text-text-primary wrap-anywhere">{{ $u->name }}</span>
                                                 @if ($m->is_owner)
                                                     <x-badge variant="warning">{{ __('settings.role_owner') }}</x-badge>
                                                 @endif
                                             </div>
                                         </div>
 
-                                        <div class="lg:col-span-3 min-w-0">
-                                            <span class="text-xs font-semibold text-text-muted block lg:hidden">{{ __('settings.user_email') }}</span>
-                                            <bdi dir="ltr" class="font-mono text-xs text-text-secondary break-all lg:truncate block">{{ $u->email }}</bdi>
+                                        <div class="min-w-0">
+                                            <span class="text-xs font-semibold text-text-muted block @min-[48rem]/team:hidden">{{ __('settings.user_email') }}</span>
+                                            <bdi dir="ltr" class="text-sm text-text-secondary wrap-anywhere block">{{ $u->email }}</bdi>
                                         </div>
 
-                                        <div class="lg:col-span-2 min-w-0">
-                                            <label for="member-role-{{ $m->id }}" class="text-xs font-semibold text-text-muted block lg:hidden mb-1">{{ __('settings.user_role') }}</label>
+                                        <div class="min-w-0">
+                                            <label for="member-role-{{ $m->id }}" class="text-xs font-semibold text-text-muted block @min-[48rem]/team:hidden mb-1">{{ __('settings.user_role') }}</label>
                                             @if ($m->is_owner)
                                                 <span class="text-sm font-bold text-text-primary">{{ __('settings.role_owner') }}</span>
                                             @elseif (auth()->user()?->can('settings.users.manage'))
@@ -435,21 +435,21 @@
                                             @endif
                                         </div>
 
-                                        <div class="lg:col-span-1">
-                                            <span class="text-xs font-semibold text-text-muted block lg:hidden mb-1">{{ __('settings.user_status') }}</span>
+                                        <div>
+                                            <span class="text-xs font-semibold text-text-muted block @min-[48rem]/team:hidden mb-1">{{ __('settings.user_status') }}</span>
                                             <x-badge :variant="$m->status === 'active' ? 'success' : 'neutral'">
                                                 {{ $m->status === 'active' ? __('settings.status_active') : __('settings.status_inactive') }}
                                             </x-badge>
                                         </div>
 
-                                        <div class="lg:col-span-1">
-                                            <span class="text-xs font-semibold text-text-muted block lg:hidden">{{ __('settings.joined_at') }}</span>
-                                            <bdi dir="ltr" class="font-mono text-xs text-text-muted num">
+                                        <div>
+                                            <span class="text-xs font-semibold text-text-muted block @min-[48rem]/team:hidden">{{ __('settings.joined_at') }}</span>
+                                            <bdi dir="ltr" class="font-mono text-sm text-text-secondary num">
                                                 {{ $m->joined_at ? $m->joined_at->format('Y-m-d') : '—' }}
                                             </bdi>
                                         </div>
 
-                                        <div class="lg:col-span-2 flex justify-start lg:justify-end">
+                                        <div class="flex justify-start @min-[48rem]/team:justify-end">
                                             @can('settings.users.manage')
                                                 @if (! $m->is_owner || $memberships->where('is_owner', true)->count() > 1)
                                                     <button type="button" wire:loading.attr="disabled" wire:target="toggleUserStatus" wire:click="toggleUserStatus({{ $m->id }})"
@@ -585,11 +585,20 @@
                                             <h4 class="text-xs font-bold text-text-secondary">{{ $groupTitle }}</h4>
                                             <div class="divide-y divide-border/50">
                                                 @foreach ($groupPerms as $perm)
-                                                    <label class="min-h-11 lg:min-h-9 flex items-center justify-between gap-2 py-1 text-sm text-text-secondary cursor-pointer hover:text-text-primary">
-                                                        <bdi dir="ltr" class="font-mono text-xs truncate" title="{{ $perm->name }}">{{ $perm->name }}</bdi>
+                                                    @php
+                                                        $ownerOnly = ! $isCompanyOwner && in_array($perm->name, \App\Services\Tenancy\CompanyRoleService::PROTECTED_PERMISSIONS, true);
+                                                    @endphp
+                                                    <label data-permission wire:key="permission-{{ $selectedRoleName }}-{{ $perm->id }}"
+                                                           class="min-h-11 lg:min-h-9 flex items-center justify-between gap-3 py-1.5 text-sm text-text-secondary {{ $canUpdateRole && ! $ownerOnly ? 'cursor-pointer hover:text-text-primary' : '' }}">
+                                                        <span class="min-w-0 break-words leading-snug">
+                                                            {{ \App\Support\Settings\SettingsLabels::permission($perm->name) }}
+                                                            @if ($ownerOnly)
+                                                                <span class="block text-xs font-medium">{{ __('settings.owner_only') }}</span>
+                                                            @endif
+                                                        </span>
                                                         <x-checkbox
                                                             :checked="! empty($rolePermissions[$perm->name])"
-                                                            :disabled="$selectedRoleName === 'Owner'"
+                                                            :disabled="! $canUpdateRole || $ownerOnly"
                                                             wire:loading.attr="disabled"
                                                             wire:target="toggleRolePermission"
                                                             wire:click="toggleRolePermission('{{ $perm->name }}')" />

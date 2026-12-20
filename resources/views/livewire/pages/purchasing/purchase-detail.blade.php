@@ -107,15 +107,20 @@
             </p>
         @endif
         <!-- Metadata Summary -->
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 pt-4 border-t border-border text-xs">
+        @php
+            $hasPaymentSummary = $payablePosition && $withCost;
+        @endphp
+        <div class="grid grid-cols-2 {{ $hasPaymentSummary ? 'md:grid-cols-3' : 'md:grid-cols-4' }} gap-4 pt-4 border-t border-border text-xs wrap-anywhere">
             <div>
                 <span class="text-text-muted block text-xs">{{ __('purchasing.purchase_date') }}</span>
                 <span class="font-bold text-text-primary" dir="ltr">{{ $document['purchase_date'] ?? '—' }}</span>
             </div>
-            <div>
-                <span class="text-text-muted block text-xs">{{ __('purchasing.due_date') }}</span>
-                <span class="font-bold text-text-primary" dir="ltr">{{ $document['due_date'] ?? __('purchasing.no_due_date') }}</span>
-            </div>
+            @unless ($hasPaymentSummary)
+                <div>
+                    <span class="text-text-muted block text-xs">{{ __('purchasing.due_date') }}</span>
+                    <span class="font-bold text-text-primary" dir="ltr">{{ $document['due_date'] ?? __('purchasing.no_due_date') }}</span>
+                </div>
+            @endunless
             <div>
                 <span class="text-text-muted block text-xs">{{ __('purchasing.receiving_warehouse') }}</span>
                 <span class="font-bold text-text-primary">{{ $document['warehouse_name'] ?? '—' }}</span>
@@ -126,7 +131,7 @@
             </div>
         </div>
 
-        @if($payablePosition && $withCost)
+        @if ($hasPaymentSummary)
             <div class="pt-4 border-t border-border">
                 <x-document-summary-cards id="payment-summary" tabindex="-1" aria-live="polite" aria-atomic="true"
                     :total="$document['grand_total_currency'] ?? (string) $payablePosition->purchase->grand_total"

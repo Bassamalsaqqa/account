@@ -68,6 +68,7 @@ return [
 
     // Actions & Shell
     'profile' => 'Profile',
+    'account_menu' => 'Account menu for :name',
     'logout' => 'Log Out',
     'login' => 'Log In',
     'switch_language' => 'العربية',

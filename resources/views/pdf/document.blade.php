@@ -208,6 +208,7 @@
             td, th { padding: 5px 3px; }
         }
     </style>
+    @includeWhen($printControls ?? false, 'pdf.preview-table-styles')
 </head>
 <body class="template-{{ $template }}">
     @if($printControls ?? false)
@@ -372,6 +373,9 @@
             @if(isset($group['opening_balance']))
                 <p><strong>{{ $transDoc('opening_balance') }}:</strong> <span class="number" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($group['opening_balance'], $currency) }} {{ $currency }}</span></p>
             @endif
+            @if($printControls ?? false)
+                <div class="preview-table" role="region" tabindex="0" aria-label="{{ $transDoc($data->type) . ' ' . $currency }}">
+            @endif
             <table class="data-table">
                 <thead>
                     <tr>
@@ -394,6 +398,9 @@
                     @endforeach
                 </tbody>
             </table>
+            @if($printControls ?? false)
+                </div>
+            @endif
             <p><strong>{{ $transDoc('closing_balance') }}:</strong> <span class="number" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($group['closing_balance'], $currency) }} {{ $currency }}</span></p>
             @if(isset($group['aging']))
                 <h4>{{ $transDoc('aging') }}</h4>
@@ -425,6 +432,9 @@
             }
         @endphp
 
+        @if($printControls ?? false)
+            <div class="preview-table" role="region" tabindex="0" aria-label="{{ $transDoc($data->type) }}">
+        @endif
         <table class="data-table">
             <thead>
                 <tr>
@@ -478,6 +488,9 @@
                 @endforeach
             </tbody>
         </table>
+        @if($printControls ?? false)
+            </div>
+        @endif
 
         {{-- Totals for Receipt --}}
         <table class="totals-table">
@@ -507,6 +520,9 @@
         @if(!empty($laterLines))
             <div class="later-applications-section">
                 <h4>{{ $transDoc('later_applications_private') }}</h4>
+                @if($printControls ?? false)
+                    <div class="preview-table" role="region" tabindex="0" aria-label="{{ $transDoc('later_applications_private') }}">
+                @endif
                 <table class="data-table" style="margin: 4px 0;">
                     <thead>
                         <tr>
@@ -540,10 +556,16 @@
                         @endforeach
                     </tbody>
                 </table>
+                @if($printControls ?? false)
+                    </div>
+                @endif
             </div>
         @endif
     @else
         {{-- Standard Documents: Quotation, Sales Invoice, Sales Return, Purchase, etc. --}}
+        @if($printControls ?? false)
+            <div class="preview-table" role="region" tabindex="0" aria-label="{{ $transDoc($data->type) }}">
+        @endif
         <table class="data-table">
             <thead>
                 <tr>
@@ -581,6 +603,9 @@
                 @endforeach
             </tbody>
         </table>
+        @if($printControls ?? false)
+            </div>
+        @endif
 
         {{-- Totals Table --}}
         <table class="totals-table">

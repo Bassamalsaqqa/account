@@ -29,7 +29,7 @@
     <!-- Header -->
     <div class="flex items-center justify-between gap-4">
         <div>
-            <h1 class="text-2xl font-bold tracking-tight text-text-primary">
+            <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-text-primary">
                 {{ $isEditing ? __('sales.edit_invoice_draft') : __('sales.new_invoice') }}
             </h1>
             @if ($isEditing)
@@ -57,19 +57,20 @@
     @endif
 
     <x-form-attention />
-    <!-- Quick Barcode Scanner Bar -->
     @include('livewire.ai.unsaved-notice')
 
     <!-- Main Form -->
     <div class="bg-surface rounded-card border border-border shadow-xs p-3.5 max-sm:px-[min(0.875rem,14px)] sm:p-5 space-y-4">
-        <div class="entry-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+        <div class="entry-grid grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4">
             <!-- Customer -->
-            <div class="lg:col-span-2">
-                <div class="flex items-center justify-between mb-1">
-                    <label for="invoice-customer-id" class="block text-sm font-bold text-text-primary">
+            <div>
+                <div class="flex flex-wrap items-baseline gap-x-2 mb-1">
+                    <label for="invoice-customer-id" class="text-sm font-bold text-text-primary">
                         {{ __('sales.customer') }} <span class="text-danger">*</span>
                     </label>
-
+                    @if ($selectedCustomer)
+                        <bdi class="min-w-0 wrap-anywhere text-sm font-semibold text-text-primary lg:hidden">{{ $selectedCustomer->displayName() }}</bdi>
+                    @endif
                 </div>
                 @php
                     $customerLabel = $selectedCustomer ? $selectedCustomer->displayName() . ' (' . ($selectedCustomer->default_currency_code ?? $baseCurrencyCode) . ')' : '';
@@ -94,24 +95,17 @@
                     @endif
                 </div>
                 @error('customer_id') <span id="invoice-customer-id-error" role="alert" class="text-danger text-xs mt-1 block">{{ $message }}</span> @enderror
-
             </div>
 
-            <!-- Issue Date -->
-            <div>
-                <label for="invoice-issue-date" class="block text-sm font-semibold text-text-primary mb-1.5">
-                    {{ __('sales.date') }} <span class="text-danger">*</span>
-                </label>
-                <input id="invoice-issue-date" @error('issue_date') aria-invalid="true" aria-describedby="invoice-issue-date-error" @enderror type="date"
-                       wire:model="issue_date"
-                       required
-                       class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-canvas text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden"  :disabled="documentBusy || saving"/>
-                @error('issue_date') <span id="invoice-issue-date-error" role="alert" class="text-danger text-xs mt-1 block">{{ $message }}</span> @enderror
-            </div>
-
+            @include('livewire.partials.trade-item-search', [
+                'prefix' => 'invoice',
+                'context' => 'sales',
+                'searchHint' => __('sales.search_products_hint'),
+                'searchLabel' => __('sales.search_products'),
+            ])
         </div>
         <div class="border-t border-border pt-3">
-            <div class="entry-grid grid grid-cols-12 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <div class="entry-grid grid grid-cols-12 sm:grid-cols-2 {{ $currency_code !== $baseCurrencyCode ? 'lg:grid-cols-3' : '' }} gap-3 sm:gap-4">
             <!-- Warehouse -->
             <div class="col-span-12 min-[360px]:col-span-7 sm:col-span-1">
                 <label for="invoice-warehouse-id" class="block text-sm font-semibold text-text-primary mb-1.5">
@@ -132,23 +126,13 @@
                 <label for="invoice-currency-code" class="block text-sm font-semibold text-text-primary mb-1.5">
                     {{ __('sales.currency') }} <span class="text-danger">*</span>
                 </label>
-                <select id="invoice-currency-code" wire:model.live="currency_code"
+                <select id="invoice-currency-code" @error('currency_code') aria-invalid="true" aria-describedby="invoice-currency-code-error" @enderror wire:model.live="currency_code"
                         class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-canvas text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden" :disabled="documentBusy || saving">
                     @foreach ($currencies as $curr)
                         <option value="{{ $curr->currency_code }}">{{ $curr->currency_code }}</option>
                     @endforeach
                 </select>
-            </div>
-
-            <!-- Due Date -->
-            <div class="col-span-12 sm:col-span-1">
-                <label for="invoice-due-date" class="block text-sm font-semibold text-text-primary mb-1.5">
-                    {{ __('sales.due_date') }}
-                </label>
-                <input id="invoice-due-date" @error('due_date') aria-invalid="true" aria-describedby="invoice-due-date-error" @enderror type="date"
-                       wire:model="due_date"
-                       class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-canvas text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden"  :disabled="documentBusy || saving"/>
-                @error('due_date') <span id="invoice-due-date-error" role="alert" class="text-danger text-xs mt-1 block">{{ $message }}</span> @enderror
+                @error('currency_code') <span id="invoice-currency-code-error" role="alert" class="text-danger text-xs mt-1 block">{{ $message }}</span> @enderror
             </div>
 
             @if ($currency_code !== $baseCurrencyCode)
@@ -169,50 +153,47 @@
             @endif
             </div>
         </div>
-    <div class="grid gap-4 md:grid-cols-2 pb-4 border-b border-border">
-        @include('livewire.partials.barcode-entry', ['prefix' => 'invoice'])
-        <div>
-            <label for="invoice-product-search" class="block text-sm font-bold text-text-primary mb-1">{{ __('sales.search_products') }}</label>
-            <div class="product-picker">
-                <div>
-                    <x-searchable-combobox
-                        id="invoice-product-search"
-                        type="product"
-                        context="sales"
-                        on-select="quickAddProduct"
-                        :reset-after-select="true"
-                        :has-error="$errors->has('quickProduct')"
-                        :placeholder="__('sales.search_products_hint')"
-                        :aria-label="__('sales.search_products')"
-                    />
-                </div>
-                @if (auth()->user()->hasPermissionTo('inventory.product.manage'))
-                    <button type="button" wire:click="openQuickProductModal" aria-haspopup="dialog" class="shrink-0 min-h-11 lg:min-h-9.5 px-3 py-2 rounded-control border border-border-control text-sm font-semibold text-primary hover:bg-surface-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary cursor-pointer" wire:loading.attr="disabled" wire:target="openQuickProductModal" :disabled="documentBusy || saving">
-                        + {{ __('quick_product.create') }}
-                    </button>
-                @endif
-            </div>
-            @error('quickProduct') <span id="invoice-product-search-error" role="alert" class="mt-1 block text-xs text-danger">{{ $message }}</span> @enderror
-        </div>
-    </div>
-
-
         <!-- Lines Section -->
         <div>
             <div class="flex items-center justify-between pb-2 border-b border-border">
-                <h2 class="text-sm font-bold text-text-primary">
-                    {{ __('sales.invoice_details') }}
-                </h2>
+                <div>
+                    <h2 class="text-sm font-bold text-text-primary">{{ __('sales.invoice_details') }}</h2>
+                    <p data-row-mutation-status data-retry-label="{{ __('workflow.retry_after_line_update') }}" data-busy-label="{{ __('workflow.updating_lines') }}" role="status" class="text-xs text-text-secondary"></p>
+                </div>
                 <button type="button"
                         data-row-mutation-action
                         @click="handleAddLine()"
-                        class="min-h-11 lg:min-h-9.5 px-3 rounded-control bg-primary text-white text-sm font-bold hover:bg-primary-hover transition-colors inline-flex items-center gap-1.5 cursor-pointer">
+                        class="min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control text-primary text-sm font-semibold hover:bg-surface-soft transition-colors inline-flex items-center gap-1.5 cursor-pointer">
                     <span>+ {{ __('sales.add_line') }}</span>
                 </button>
             </div>
 
-            <p data-row-mutation-status data-retry-label="{{ __('workflow.retry_after_line_update') }}" data-busy-label="{{ __('workflow.updating_lines') }}" role="status" class="min-h-5 text-xs text-text-secondary"></p>
             @include('livewire.pages.sales.partials.invoice-lines')
+        </div>
+
+        <div class="entry-grid grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+            <!-- Issue Date -->
+            <div>
+                <label for="invoice-issue-date" class="block text-sm font-semibold text-text-primary mb-1.5">
+                    {{ __('sales.date') }} <span class="text-danger">*</span>
+                </label>
+                <input id="invoice-issue-date" @error('issue_date') aria-invalid="true" aria-describedby="invoice-issue-date-error" @enderror type="date"
+                       wire:model="issue_date"
+                       required
+                       class="w-full min-w-0 min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-canvas text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden"  :disabled="documentBusy || saving"/>
+                @error('issue_date') <span id="invoice-issue-date-error" role="alert" class="text-danger text-xs mt-1 block">{{ $message }}</span> @enderror
+            </div>
+
+            <!-- Due Date -->
+            <div>
+                <label for="invoice-due-date" class="block text-sm font-semibold text-text-primary mb-1.5">
+                    {{ __('sales.due_date') }}
+                </label>
+                <input id="invoice-due-date" @error('due_date') aria-invalid="true" aria-describedby="invoice-due-date-error" @enderror type="date"
+                       wire:model="due_date"
+                       class="w-full min-w-0 min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-canvas text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden"  :disabled="documentBusy || saving"/>
+                @error('due_date') <span id="invoice-due-date-error" role="alert" class="text-danger text-xs mt-1 block">{{ $message }}</span> @enderror
+            </div>
         </div>
 
         <!-- Totals & Notes Section -->
@@ -335,13 +316,17 @@
         <!-- Phase 11 Command Preview Panel -->
         @if ($showPreview && $previewData)
             <div class="pt-4 border-t border-border">
-                <x-sales-command-preview :preview="$previewData" :invoice="$invoice" :currency="$currency_code" confirm-action="confirmPost" cancel-action="cancelPreview" cancel-return-id="invoice-post-button" />
+                <x-sales-command-preview :preview="$previewData" :invoice="$invoice" :currency="$currency_code" confirm-action="confirmPost" cancel-action="cancelPreview" cancel-return-id="invoice-actions" />
             </div>
         @endif
 
         <!-- Buttons -->
         @if (! $showPreview)
-            <div class="flex flex-wrap items-center justify-end gap-3 pt-4 border-t border-border">
+            <div id="invoice-actions" tabindex="-1" class="flex flex-wrap items-center justify-end gap-3 pt-4 border-t border-border"
+                 @if ($canPost)
+                     @focus.self="$nextTick(() => [...$wire.$el.querySelectorAll('#invoice-post-button, [data-mobile-confirm]')].find(button => button.getClientRects().length && !button.disabled)?.focus())"
+                 @endif
+            >
                 <a href="{{ $isEditing ? route('invoices.show', $invoice->public_id) : route('invoices.index') }}"
                    class="touch-action min-h-11 lg:min-h-9.5 inline-flex items-center justify-center px-4 rounded-control border border-border-control text-sm font-semibold text-text-secondary hover:bg-surface-soft transition-colors">
                     {{ __('sales.cancel') }}
@@ -350,7 +335,7 @@
                         data-row-mutation-action
                         @click="handleSaveDraft()"
                         wire:loading.attr="disabled"
-                        class="min-h-11 lg:min-h-9.5 px-4 rounded-control border border-primary text-primary hover:bg-primary-50 text-sm font-bold transition-colors cursor-pointer inline-flex items-center justify-center gap-1.5">
+                        class="min-h-11 lg:min-h-9.5 px-4 rounded-control border border-primary text-primary hover:bg-primary-50 text-sm font-bold transition-colors cursor-pointer hidden md:inline-flex items-center justify-center gap-1.5">
                     <span>{{ __('sales.save_draft') }}</span>
                     <kbd class="hidden lg:inline px-1 py-0.5 text-xs font-mono rounded border border-primary/30 bg-primary-50/50 text-primary leading-none">Ctrl+S</kbd>
                 </button>
@@ -360,7 +345,7 @@
                             data-row-mutation-action
                             @click="if (!saving && !window.isDocumentBlocked($wire)) { saving = true; window.enqueueDocumentOperation($wire, 'saveAndConfirm').catch(() => { this.operationFailed = true; }).finally(() => saving = false); }"
                             wire:loading.attr="disabled"
-                            class="min-h-11 lg:min-h-9.5 inline-flex items-center justify-center px-5 rounded-control bg-primary text-white text-sm font-bold hover:bg-primary-hover transition-colors shadow-sm cursor-pointer">
+                            class="min-h-11 lg:min-h-9.5 hidden md:inline-flex items-center justify-center px-5 rounded-control bg-primary text-white text-sm font-bold hover:bg-primary-hover transition-colors shadow-sm cursor-pointer">
                         {{ __('commands.review_post') }}
                     </button>
                 @endif

@@ -225,7 +225,7 @@
 
         @elseif ($activeTab === 'invoices')
             <div class="overflow-x-auto">
-                <table class="data-table data-table--responsive w-full text-start text-xs border-collapse">
+                <table class="data-table data-table--responsive merchant-table w-full text-start text-xs border-collapse">
                     <thead>
                         <tr class="border-b border-border bg-surface-soft text-text-muted font-bold text-xs uppercase">
                             <th class="py-2.5 px-3 text-start">{{ __('sales.invoice_number') }}</th>
@@ -270,7 +270,7 @@
                                 <td class="td-end py-2.5 px-3 font-bold">
                                     <div class="inline-flex items-center gap-2">
                                         <bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($inv->grand_total_currency, $inv->currency_code) }} {{ $inv->currency_code }}</bdi>
-                                        <x-row-details-toggle />
+                                        <x-row-details-toggle labelled />
                                     </div>
                                 </td>
                                 <td class="td-secondary py-2.5 px-3 font-bold text-danger" data-label="{{ __('sales.outstanding_amount') }}" dir="ltr">
@@ -296,7 +296,7 @@
 
         @elseif ($activeTab === 'quotations')
             <div class="overflow-x-auto">
-                <table class="data-table data-table--responsive w-full text-start text-xs border-collapse">
+                <table class="data-table data-table--responsive merchant-table w-full text-start text-xs border-collapse">
                     <thead>
                         <tr class="border-b border-border bg-surface-soft text-text-muted font-bold text-xs uppercase">
                             <th class="py-2.5 px-3 text-start">{{ __('sales.quote_number') }}</th>
@@ -333,7 +333,7 @@
                                 <td class="td-end py-2.5 px-3 font-bold">
                                     <div class="inline-flex items-center gap-2">
                                         <bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($quote->grand_total_currency, $quote->currency_code) }} {{ $quote->currency_code }}</bdi>
-                                        <x-row-details-toggle />
+                                        <x-row-details-toggle labelled />
                                     </div>
                                 </td>
                                 <td class="table-actions py-2.5 px-3 text-end">
@@ -356,7 +356,7 @@
 
         @elseif ($activeTab === 'payments')
             <div class="overflow-x-auto">
-                <table class="data-table data-table--responsive w-full text-start text-xs border-collapse">
+                <table class="data-table data-table--responsive merchant-table w-full text-start text-xs border-collapse">
                     <thead>
                         <tr class="border-b border-border bg-surface-soft text-text-muted font-bold text-xs uppercase">
                             <th class="py-2.5 px-3 text-start">{{ __('sales.payment_number') }}</th>
@@ -392,7 +392,7 @@
                                 <td class="td-end py-2.5 px-3 font-bold">
                                     <div class="inline-flex items-center gap-2">
                                         <bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($pmt->amount, $pmt->currency_code) }} {{ $pmt->currency_code }}</bdi>
-                                        <x-row-details-toggle />
+                                        <x-row-details-toggle labelled />
                                     </div>
                                 </td>
                                 <td class="td-secondary py-2.5 px-3" data-label="{{ __('sales.status') }}">
@@ -426,7 +426,7 @@
 
         @elseif ($activeTab === 'returns')
             <div class="overflow-x-auto">
-                <table class="data-table data-table--responsive w-full text-start text-xs border-collapse">
+                <table class="data-table data-table--responsive merchant-table w-full text-start text-xs border-collapse">
                     <thead>
                         <tr class="border-b border-border bg-surface-soft text-text-muted font-bold text-xs uppercase">
                             <th class="py-2.5 px-3 text-start">{{ __('sales.return_number') }}</th>
@@ -463,7 +463,7 @@
                                 <td class="td-end py-2.5 px-3 font-bold">
                                     <div class="inline-flex items-center gap-2">
                                         <bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($ret->grand_total_currency, $ret->currency_code) }} {{ $ret->currency_code }}</bdi>
-                                        <x-row-details-toggle />
+                                        <x-row-details-toggle labelled />
                                     </div>
                                 </td>
                                 <td class="table-actions py-2.5 px-3 text-end">
@@ -484,71 +484,57 @@
                 <div class="p-3 border-t border-border"><x-table-pagination :paginator="$tabReturns" /></div>
             </div>
 
-        @elseif ($activeTab === 'statement' && $canStatement && $statementData !== null)
+        @elseif ($activeTab === 'statement' && $canStatement)
             <div class="space-y-6">
                 <!-- Date Filters -->
                 <div class="flex flex-wrap items-center gap-4 bg-canvas p-3 rounded-control border border-border text-xs">
                     <div class="flex items-center gap-2">
-                        <label class="font-bold text-text-primary">{{ __('sales.from_date') }}:</label>
-                        <input type="date" wire:model.live="statementFrom" class="min-h-11 lg:min-h-9.5 px-2.5 rounded-control border border-border-control bg-surface text-base lg:text-sm" />
+                        <label for="statement-from" class="font-bold text-text-primary">{{ __('sales.from_date') }}:</label>
+                        <input type="date" id="statement-from" wire:model.live="statementFrom"
+                               @error('statementDates') aria-invalid="true" aria-describedby="statement-dates-error" @enderror
+                               class="min-h-11 lg:min-h-9.5 px-2.5 rounded-control border border-border-control bg-surface text-base lg:text-sm" />
                     </div>
                     <div class="flex items-center gap-2">
-                        <label class="font-bold text-text-primary">{{ __('sales.to_date') }}:</label>
-                        <input type="date" wire:model.live="statementTo" class="min-h-11 lg:min-h-9.5 px-2.5 rounded-control border border-border-control bg-surface text-base lg:text-sm" />
+                        <label for="statement-to" class="font-bold text-text-primary">{{ __('sales.to_date') }}:</label>
+                        <input type="date" id="statement-to" wire:model.live="statementTo"
+                               @error('statementDates') aria-invalid="true" aria-describedby="statement-dates-error" @enderror
+                               class="min-h-11 lg:min-h-9.5 px-2.5 rounded-control border border-border-control bg-surface text-base lg:text-sm" />
                     </div>
-                    <a href="{{ route('pdf.statement', ['publicId' => $customer->public_id, 'from' => $statementFrom, 'to' => $statementTo]) }}"
-                       target="_blank"
-                       class="touch-action ml-auto px-3 py-1.5 rounded-control bg-primary text-white text-xs font-bold hover:bg-primary-hover transition-colors">
-                        📄 {{ __('sales.download_pdf') }}
-                    </a>
+                    @error('statementDates')
+                        <p class="text-danger" id="statement-dates-error" role="alert">{{ $message }}</p>
+                    @else
+                        <a href="{{ route('pdf.statement', ['publicId' => $customer->public_id, 'from' => $statementFrom, 'to' => $statementTo]) }}"
+                           target="_blank"
+                           class="touch-action ms-auto px-3 py-1.5 rounded-control bg-primary text-white text-xs font-bold hover:bg-primary-hover transition-colors">
+                            📄 {{ __('sales.download_pdf') }}
+                        </a>
+                    @enderror
                 </div>
 
                 <!-- Per Currency Statements -->
                 @foreach (($statementData['currencies'] ?? []) as $curr => $currencyStatement)
                     <div class="space-y-4 border border-border rounded-control p-4">
-                        <div class="flex items-center justify-between pb-2 border-b border-border">
+                        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-border">
                             <h4 class="font-bold text-sm text-text-primary">
                                 {{ __('sales.currency') }}: {{ $curr }}
                             </h4>
-                            <div class="text-xs" dir="ltr">
+                            <div class="flex min-w-0 flex-wrap items-baseline gap-1 text-xs [overflow-wrap:anywhere]">
                                 <span class="text-text-muted">{{ __('sales.closing_balance') }}:</span>
-                                <span class="font-bold text-sm {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive($currencyStatement['closing_balance']) ? 'text-danger' : 'text-text-primary' }}">
+                                <bdi dir="ltr" class="tabular-nums font-bold text-sm {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive($currencyStatement['closing_balance']) ? 'text-danger' : 'text-text-primary' }}">
                                     {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($currencyStatement['closing_balance'], $curr) }} {{ $curr }}
-                                </span>
+                                </bdi>
                             </div>
                         </div>
 
-                        <!-- Aging Breakdown -->
-                        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center text-xs">
-                            <div class="p-2 rounded-control bg-canvas">
-                                <div class="text-xs text-text-muted">{{ __('sales.aging_current') }}</div>
-                                <div class="font-bold text-text-primary mt-0.5" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($currencyStatement['aging']['current'] ?? '0', $curr) }}</div>
-                            </div>
-                            <div class="p-2 rounded-control bg-canvas">
-                                <div class="text-xs text-text-muted">{{ __('sales.aging_1_30') }}</div>
-                                <div class="font-bold text-text-primary mt-0.5" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($currencyStatement['aging']['days_1_30'] ?? '0', $curr) }}</div>
-                            </div>
-                            <div class="p-2 rounded-control bg-canvas">
-                                <div class="text-xs text-text-muted">{{ __('sales.aging_31_60') }}</div>
-                                <div class="font-bold text-text-primary mt-0.5" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($currencyStatement['aging']['days_31_60'] ?? '0', $curr) }}</div>
-                            </div>
-                            <div class="p-2 rounded-control bg-canvas">
-                                <div class="text-xs text-text-muted">{{ __('sales.aging_61_90') }}</div>
-                                <div class="font-bold text-text-primary mt-0.5" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($currencyStatement['aging']['days_61_90'] ?? '0', $curr) }}</div>
-                            </div>
-                            <div class="p-2 rounded-control bg-canvas">
-                                <div class="text-xs text-text-muted">{{ __('sales.aging_90_plus') }}</div>
-                                <div class="font-bold text-danger mt-0.5" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($currencyStatement['aging']['days_90_plus'] ?? '0', $curr) }}</div>
-                            </div>
-                        </div>
+                        <x-customer-aging :aging="$currencyStatement['aging']" :currency="$curr" />
 
                         <!-- Statement Entries Table -->
                         <div class="overflow-x-auto">
-                            <table class="data-table data-table--responsive w-full text-start text-xs border-collapse">
+                            <table class="data-table data-table--responsive merchant-table w-full text-start text-xs border-collapse">
                                 <thead>
                                     <tr class="border-b border-border bg-surface-soft text-text-muted font-bold text-xs uppercase">
                                         <th class="py-2 px-3 text-start">{{ __('sales.date') }}</th>
-                                        <th class="py-2 px-3 text-start">{{ __('sales.actions') }}</th>
+                                        <th class="py-2 px-3 text-start">{{ __('sales.document_type') }}</th>
                                         <th class="py-2 px-3 text-start">{{ __('sales.debit') }}</th>
                                         <th class="py-2 px-3 text-start">{{ __('sales.credit_col') }}</th>
                                         <th class="py-2 px-3 text-start">{{ __('sales.running_balance') }}</th>
@@ -565,9 +551,9 @@
                                         <tr wire:key="cdet-stmt-{{ $curr }}-{{ $entryIdx }}" x-data="{ expanded: false }" :data-expanded="expanded ? 'true' : 'false'">
                                             <td class="td-secondary py-2 px-3" data-label="{{ __('sales.date') }}" dir="ltr">{{ $entry['date'] }}</td>
                                             <td class="td-primary py-2 px-3">
-                                                <div class="truncate">
-                                                    <span class="font-bold font-mono">{{ $entry['number'] }}</span>
-                                                    <span class="text-text-muted text-xs">({{ $entry['type'] }})</span>
+                                                <div class="[overflow-wrap:anywhere]">
+                                                    <bdi dir="ltr" class="font-bold font-mono tabular-nums">{{ $entry['number'] }}</bdi>
+                                                    <span class="text-text-muted text-xs">({{ __('sales.statement_type_'.$entry['type']) }})</span>
                                                 </div>
                                                 <div class="lg:hidden text-xs text-text-secondary mt-0.5" dir="ltr">{{ $entry['date'] }}</div>
                                             </td>
@@ -580,7 +566,7 @@
                                             <td class="td-end py-2 px-3 font-bold">
                                                 <div class="inline-flex items-center gap-2">
                                                     <bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($entry['balance'], $curr) }}</bdi>
-                                                    <x-row-details-toggle />
+                                                    <x-row-details-toggle labelled />
                                                 </div>
                                             </td>
                                         </tr>

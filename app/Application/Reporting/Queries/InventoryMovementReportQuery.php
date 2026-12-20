@@ -22,7 +22,7 @@ final class InventoryMovementReportQuery
     {
         $company = $this->guard->company($company, $actor);
         $user = $this->guard->authorize($company, $actor, ['reports.inventory.view', 'inventory.stock.view']);
-        $f = Read::filters($company, $filters, ['product_id', 'warehouse_id', 'category_id', 'status'], ['status' => ['opening_balance', 'purchase', 'purchase_return', 'sale', 'sale_return', 'transfer_in', 'transfer_out', 'adjustment_increase', 'adjustment_decrease', 'damage', 'loss', 'damage_or_loss', 'expiry_disposal', 'adjustment']]);
+        $f = Read::filters($company, $filters, ['product_id', 'warehouse_id', 'category_id', 'status'], ['status' => InventoryReportRead::MOVEMENT_TYPES]);
         InventoryReportHelper::validateFilters($company, $f);
         $cost = $this->guard->canViewInventoryCost($user) && $this->guard->allows($company, 'reports.cost.view', $actor);
         $q = InventoryReportRead::movements($company, $f);
@@ -40,7 +40,7 @@ final class InventoryMovementReportQuery
             $totals['total_value_delta'] = Read::decimal((string) (clone $q)->sum('sm.value_delta_base'));
         }
         $q->select('sm.id as movement_id', 'sm.public_id', 'sm.movement_date', 'sm.movement_type', 'sm.quantity_delta_base', 'sm.source_type', 'sm.source_id', 'sm.reason',
-            'p.id as product_id', 'p.sku', 'p.name_ar', 'p.name_en', 'u.code as unit_code', 'sm.warehouse_id', 'w.name_ar as warehouse_name_ar', 'w.name_en as warehouse_name_en');
+            'p.id as product_id', 'p.sku', 'p.name_ar', 'p.name_en', 'sm.warehouse_id', 'w.name_ar as warehouse_name_ar', 'w.name_en as warehouse_name_en', ...InventoryReportRead::BASE_UNIT_COLUMNS);
         $q->selectRaw($cost ? 'sm.unit_cost_base,sm.value_delta_base,sm.average_cost_after' : 'NULL AS unit_cost_base,NULL AS value_delta_base,NULL AS average_cost_after');
 
         return Read::result('inventory.movement', $company, $f, $q->orderBy('sm.movement_date')->orderBy('sm.id'), $totals,

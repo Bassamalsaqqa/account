@@ -50,21 +50,18 @@
 <div class="rounded-card border border-border bg-surface overflow-hidden">
     <div class="divide-y divide-border">
         @forelse($checks as $check)
-            <a href="{{ route('money.checks.show', $check->public_id) }}" class="flex items-center justify-between gap-3 px-4 py-2.5 min-h-11 hover:bg-surface-soft focus-visible:outline-2 focus-visible:outline-primary active:bg-primary-50 transition-colors">
-                <div class="min-w-0 flex-1">
-                    <div class="flex items-center gap-2 min-w-0">
-                        <bdi dir="ltr" class="font-mono font-bold text-sm text-primary truncate">{{ $check->check_number }}</bdi>
-                        <x-badge variant="{{ in_array($check->status, ['cleared', 'deposited'], true) ? 'success' : ($check->status === 'returned' || $check->status === 'cancelled' ? 'danger' : 'neutral') }}">{{ __('money.'.$check->status) }}</x-badge>
-                    </div>
-                    <p class="text-xs text-text-secondary truncate mt-0.5">
-                        {{ $check->partyDisplayName() }} &middot; {{ __('money.'.$check->direction) }} &middot; {{ __('money.due_date') }}: <bdi dir="ltr" class="font-mono tabular-nums">{{ $check->due_date->toDateString() }}</bdi>
-                    </p>
-                </div>
-                <div class="text-end shrink-0">
-                    <bdi dir="ltr" class="block font-mono tabular-nums font-bold text-sm text-text-primary">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($check->amount) }} {{ $check->currency_code }}</bdi>
-                    <span class="hidden sm:inline text-xs text-primary font-semibold">{{ __('refinement_lists.open') }}</span>
-                </div>
-            </a>
+            <x-money-list-row :href="route('money.checks.show', $check->public_id)" :number="$check->check_number">
+                <x-slot:status>
+                    <x-badge variant="{{ in_array($check->status, ['cleared', 'deposited'], true) ? 'success' : ($check->status === 'returned' || $check->status === 'cancelled' ? 'danger' : 'neutral') }}">{{ __('money.'.$check->status) }}</x-badge>
+                </x-slot:status>
+                <x-slot:subtitle>
+                    {{ __('money.'.$check->direction) }} &middot; {{ __('money.due_date') }}: <bdi dir="ltr" class="font-mono tabular-nums">{{ $check->due_date->toDateString() }}</bdi>
+                    &middot; <bdi>{{ $check->partyDisplayName() }}</bdi>
+                </x-slot:subtitle>
+                <x-slot:amount>
+                    <bdi dir="ltr" class="font-mono">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($check->amount) }} {{ $check->currency_code }}</bdi>
+                </x-slot:amount>
+            </x-money-list-row>
         @empty
             <p class="px-4 py-8 text-center text-sm text-text-muted">{{ __('money.empty') }}</p>
         @endforelse

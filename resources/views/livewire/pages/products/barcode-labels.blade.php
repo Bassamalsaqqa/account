@@ -1,6 +1,6 @@
-<div class="py-6 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+<div class="max-w-7xl mx-auto space-y-4 sm:space-y-6">
     <!-- Header Card -->
-    <div class="bg-surface shadow rounded-card border border-border p-6">
+    <div class="bg-surface rounded-card border border-border p-3 sm:p-6">
         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
                 <h1 class="text-2xl font-bold text-text-primary tracking-tight">@lang('labels.title')</h1>
@@ -29,7 +29,7 @@
 
         <!-- Summary & Actions Bar -->
         <div class="mt-6 pt-4 border-t border-border flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div class="flex items-center gap-6 text-sm">
+            <div class="flex min-w-0 flex-wrap items-center gap-x-6 gap-y-1 text-sm">
                 <div>
                     <span class="text-text-secondary">@lang('labels.total_distinct'):</span>
                     <span class="font-bold text-text-primary mx-1"><bdi class="tabular-nums" dir="ltr">{{ $this->distinctBarcodesCount() }} / 100</bdi></span>
@@ -42,7 +42,7 @@
                 </div>
             </div>
 
-            <div class="flex items-center gap-3">
+            <div class="flex flex-wrap items-center gap-2">
                 <button
                     id="barcode-labels-preview-trigger"
                     type="button"
@@ -50,7 +50,7 @@
                     wire:loading.attr="disabled"
                     wire:target="preview"
                     @disabled(empty($quantities))
-                    class="min-h-[44px] px-5 py-2.5 bg-surface-soft hover:bg-surface-muted text-primary font-semibold text-sm rounded-control border border-border shadow-xs focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition cursor-pointer"
+                    class="min-h-[44px] px-3 sm:px-5 py-2.5 bg-surface-soft hover:bg-surface-muted text-primary font-semibold text-sm rounded-control border border-border shadow-xs focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition cursor-pointer"
                 >
                     <span wire:loading.remove wire:target="preview">@lang('labels.preview')</span>
                     <span wire:loading wire:target="preview">@lang('labels.loading')</span>
@@ -62,7 +62,7 @@
                     wire:loading.attr="disabled"
                     wire:target="downloadPdf"
                     @disabled(empty($quantities))
-                    class="min-h-[44px] px-5 py-2.5 bg-primary hover:bg-primary-hover text-white font-semibold text-sm rounded-control shadow-button focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition cursor-pointer"
+                    class="min-h-[44px] px-3 sm:px-5 py-2.5 bg-primary hover:bg-primary-hover text-white font-semibold text-sm rounded-control shadow-button focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition cursor-pointer"
                 >
                     <span wire:loading.remove wire:target="downloadPdf">@lang('labels.download_pdf')</span>
                     <span wire:loading wire:target="downloadPdf">@lang('labels.loading')</span>

@@ -97,18 +97,18 @@
                                 @endif
                             </div>
                         </div>
-                        <div class="grid grid-cols-3 gap-2 pt-2 text-xs">
-                            <div>
-                                <span class="text-text-muted block text-xs uppercase">{{ __('purchasing.purchases') }}</span>
-                                <span class="font-mono font-bold" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($b['purchased'], $curr) }}</span>
+                        <div class="grid grid-cols-1 gap-2 pt-2 text-sm [overflow-wrap:anywhere] sm:grid-cols-3 lg:grid-cols-1">
+                            <div class="flex flex-wrap items-baseline justify-between gap-x-2">
+                                <span class="text-text-secondary text-sm">{{ __('purchasing.purchases') }}</span>
+                                <span class="font-semibold tabular-nums" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($b['purchased'], $curr) }}</span>
                             </div>
-                            <div>
-                                <span class="text-text-muted block text-xs uppercase">{{ __('purchasing.purchase_returns') }}</span>
-                                <span class="font-mono font-bold" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($b['returned'], $curr) }}</span>
+                            <div class="flex flex-wrap items-baseline justify-between gap-x-2">
+                                <span class="text-text-secondary text-sm">{{ __('purchasing.purchase_returns') }}</span>
+                                <span class="font-semibold tabular-nums" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($b['returned'], $curr) }}</span>
                             </div>
-                            <div>
-                                <span class="text-text-muted block text-xs uppercase">{{ __('purchasing.vendor_payments') }}</span>
-                                <span class="font-mono font-bold" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($b['paid'], $curr) }}</span>
+                            <div class="flex flex-wrap items-baseline justify-between gap-x-2">
+                                <span class="text-text-secondary text-sm">{{ __('purchasing.vendor_payments') }}</span>
+                                <span class="font-semibold tabular-nums" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($b['paid'], $curr) }}</span>
                             </div>
                         </div>
                     </div>
@@ -222,7 +222,7 @@
     @elseif ($activeTab === 'purchases' && $withCost)
         <div class="bg-surface rounded-card border border-border overflow-hidden">
             <div class="overflow-x-auto">
-                <table class="data-table data-table--responsive w-full text-xs">
+                <table class="data-table data-table--responsive merchant-table w-full text-xs">
                     <thead class="bg-surface-soft text-text-muted font-bold text-xs uppercase">
                         <tr>
                             <th class="py-2.5 px-4 text-start">{{ __('purchasing.purchase_number') }}</th>
@@ -248,7 +248,7 @@
                                 <td class="td-end py-2.5 px-4 font-mono text-end font-bold">
                                     <div class="inline-flex items-center gap-2">
                                         <bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($purchase->grand_total_currency, $purchase->currency_code) }} {{ $purchase->currency_code }}</bdi>
-                                        <x-row-details-toggle />
+                                        <x-row-details-toggle labelled />
                                     </div>
                                 </td>
                             </tr>
@@ -265,7 +265,7 @@
     @elseif ($activeTab === 'returns' && $withCost)
         <div class="bg-surface rounded-card border border-border overflow-hidden">
             <div class="overflow-x-auto">
-                <table class="data-table data-table--responsive w-full text-xs">
+                <table class="data-table data-table--responsive merchant-table w-full text-xs">
                     <thead class="bg-surface-soft text-text-muted font-bold text-xs uppercase">
                         <tr>
                             <th class="py-2.5 px-4 text-start">{{ __('purchasing.purchase_return_number') }}</th>
@@ -291,7 +291,7 @@
                                 <td class="td-end py-2.5 px-4 font-mono text-end font-bold">
                                     <div class="inline-flex items-center gap-2">
                                         <bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($ret->grand_total_currency, $ret->currency_code) }} {{ $ret->currency_code }}</bdi>
-                                        <x-row-details-toggle />
+                                        <x-row-details-toggle labelled />
                                     </div>
                                 </td>
                             </tr>
@@ -308,7 +308,7 @@
     @elseif ($activeTab === 'payments' && $withCost)
         <div class="bg-surface rounded-card border border-border overflow-hidden">
             <div class="overflow-x-auto">
-                <table class="data-table data-table--responsive w-full text-xs">
+                <table class="data-table data-table--responsive merchant-table w-full text-xs">
                     <thead class="bg-surface-soft text-text-muted font-bold text-xs uppercase">
                         <tr>
                             <th class="py-2.5 px-4 text-start">{{ __('purchasing.payment_number') }}</th>
@@ -341,7 +341,7 @@
                                 <td class="td-end py-2.5 px-4 font-mono font-bold">
                                     <div class="inline-flex items-center gap-2">
                                         <bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($pmt->amount, $pmt->currency_code) }} {{ $pmt->currency_code }}</bdi>
-                                        <x-row-details-toggle />
+                                        <x-row-details-toggle labelled />
                                     </div>
                                 </td>
                                 <td class="td-secondary py-2.5 px-4" data-label="{{ __('purchasing.all_statuses') }}">
@@ -394,7 +394,7 @@
 
                     <!-- Entries Table -->
                     <div class="overflow-x-auto">
-                        <table class="data-table data-table--responsive w-full text-xs">
+                        <table class="data-table data-table--responsive merchant-table w-full text-xs">
                             <thead class="bg-surface-soft text-text-muted font-bold text-xs uppercase">
                                 <tr>
                                     <th class="py-2 px-3 text-start">{{ __('purchasing.statement_date') }}</th>
@@ -427,7 +427,7 @@
                                         <td class="td-end py-2 px-3 text-end font-mono font-bold">
                                             <div class="inline-flex items-center gap-2">
                                                 <bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($entry['balance'], $currKey) }}</bdi>
-                                                <x-row-details-toggle />
+                                                <x-row-details-toggle labelled />
                                             </div>
                                         </td>
                                     </tr>
@@ -524,7 +524,7 @@
 
                 @if ($vendorProducts->isNotEmpty())
                     <div class="overflow-x-auto">
-                        <table class="data-table data-table--responsive w-full text-xs">
+                        <table class="data-table data-table--responsive merchant-table w-full text-xs">
                             <thead class="bg-surface-soft text-text-muted font-bold text-xs uppercase">
                                 <tr>
                                     <th class="py-2.5 px-4 text-start">{{ __('purchasing.product') }}</th>
@@ -566,13 +566,15 @@
                                                     {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney(strpos($p['latest_unit_cost'], '.') !== false ? rtrim(rtrim($p['latest_unit_cost'], '0'), '.') : $p['latest_unit_cost']) }}
                                                     <span class="text-xs font-normal text-text-muted">{{ $p['latest_currency_code'] }} / {{ $p['latest_unit_name'] }}</span>
                                                 </bdi>
-                                                <x-row-details-toggle />
+                                                <x-row-details-toggle labelled />
                                             </div>
                                         </td>
                                         <td class="td-secondary py-3 px-4 text-end font-mono font-bold text-primary whitespace-nowrap" data-label="{{ __('purchasing.net_commercial_price_per_base_unit') }}" dir="ltr">
                                             @if ($p['latest_net_commercial_price_per_base_unit'] !== null)
-                                                {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($p['latest_net_commercial_price_per_base_unit']) }}
-                                                <span class="text-xs font-normal text-text-muted">{{ $p['base_currency_code'] }}</span>
+                                                <bdi dir="ltr" class="tabular-nums">
+                                                    {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($p['latest_net_commercial_price_per_base_unit']) }}
+                                                    <span class="text-xs font-normal text-text-muted">{{ $p['base_currency_code'] }}</span>
+                                                </bdi>
                                             @else
                                                 —
                                             @endif
@@ -617,7 +619,7 @@
 
                 @if ($vendorPriceLines->isNotEmpty())
                     <div class="overflow-x-auto">
-                        <table class="data-table data-table--responsive w-full text-xs">
+                        <table class="data-table data-table--responsive merchant-table w-full text-xs">
                             <thead class="bg-surface-soft text-text-muted font-bold text-xs uppercase">
                                 <tr>
                                     <th class="py-2.5 px-4 text-start">{{ __('purchasing.purchase_number') }}</th>
@@ -674,7 +676,7 @@
                                                     {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney(strpos($line->unit_cost, '.') !== false ? rtrim(rtrim($line->unit_cost, '0'), '.') : $line->unit_cost) }}
                                                     <span class="text-xs font-normal text-text-muted">{{ $line->currency_code }}</span>
                                                 </bdi>
-                                                <x-row-details-toggle />
+                                                <x-row-details-toggle labelled />
                                             </div>
                                         </td>
                                         <td class="td-secondary py-3 px-4 text-end font-mono whitespace-nowrap" data-label="{{ __('purchasing.discount') }}" dir="ltr">
@@ -689,8 +691,10 @@
                                         </td>
                                         <td class="td-secondary py-3 px-4 text-end font-mono font-bold text-primary whitespace-nowrap" data-label="{{ __('purchasing.net_commercial_price_per_base_unit') }}" dir="ltr">
                                             @if ($line->net_commercial_price_per_base_unit !== null)
-                                                {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($line->net_commercial_price_per_base_unit) }}
-                                                <span class="text-xs font-normal text-text-muted">{{ $line->base_currency_code }}</span>
+                                                <bdi dir="ltr" class="tabular-nums">
+                                                    {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($line->net_commercial_price_per_base_unit) }}
+                                                    <span class="text-xs font-normal text-text-muted">{{ $line->base_currency_code }}</span>
+                                                </bdi>
                                             @else
                                                 —
                                             @endif

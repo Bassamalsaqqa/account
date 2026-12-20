@@ -11,6 +11,7 @@ use App\Application\Reporting\Exceptions\InvalidReportFilterException;
 use App\Application\Reporting\Exceptions\ReportingException;
 use App\Application\Reporting\Presentation\ReportPresenter;
 use App\Application\Reporting\Presentation\ReportRegistry;
+use App\Application\Reporting\Presentation\ReportScope;
 use App\Application\Reporting\Security\ReportingGuard;
 use App\Application\Reporting\Support\CsvReportDelivery;
 use App\Application\Reporting\Support\CsvReportWriter;
@@ -259,7 +260,7 @@ final class ReportCsvController
 
         rewind($spool);
 
-        $filename = 'report-'.str_replace('.', '-', $reportKey).'.csv';
+        $filename = 'report-'.str_replace('.', '-', ReportScope::effectiveKey($reportKey, $first)).'.csv';
 
         return response()->streamDownload(function () use ($spool, $captureFingerprint, $preFingerprint): void {
             app(CsvReportDelivery::class)->send($spool, static fn (): bool => $captureFingerprint() === $preFingerprint);

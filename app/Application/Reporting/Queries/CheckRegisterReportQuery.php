@@ -12,6 +12,7 @@ use App\Application\Reporting\Support\OperationalReportRead as Read;
 use App\Models\Company;
 use App\Models\User;
 use App\Services\Phase7\Phase7FinancialRead;
+use Brick\Math\BigDecimal;
 use Illuminate\Support\Facades\DB;
 
 final class CheckRegisterReportQuery
@@ -57,12 +58,21 @@ final class CheckRegisterReportQuery
             'c.currency_code', 'c.amount', 'c.exchange_rate', 'c.amount_base', 'state.to_status as status');
         $scope = DB::query()->fromSub($q, 'check_register');
         $counts = [];
-        foreach ((clone $scope)->selectRaw('status,COUNT(*) AS count')->groupBy('status')->get() as $r) {
-            $counts[(string) $r->status] = (int) $r->count;
+        $currencyTotals = [];
+        $groups = (clone $scope)->selectRaw('status, currency_code, COUNT(*) AS count, COALESCE(SUM(amount), 0) AS total')
+            ->groupBy('status', 'currency_code')->get();
+        foreach ($groups as $r) {
+            $status = (string) $r->status;
+            $currency = (string) $r->currency_code;
+            $counts[$status] = ($counts[$status] ?? 0) + (int) $r->count;
+            $currencyTotals[$currency] = (string) BigDecimal::of($currencyTotals[$currency] ?? '0')->plus((string) $r->total)->toScale(6);
         }
+        // Preserve the independent key order of the two original MariaDB groupings.
+        ksort($currencyTotals, SORT_STRING);
+        ksort($counts, SORT_STRING);
 
         $count = array_sum($counts);
-        $totals = ['currency_totals' => Read::currencyTotals($scope), 'status_counts' => $counts, 'total_checks' => $count];
+        $totals = ['currency_totals' => $currencyTotals, 'status_counts' => $counts, 'total_checks' => $count];
         $meta = ['as_of_date' => $f->period->endDate, 'date_semantics' => 'received_by_cutoff'];
         if ($totalsOnly) {
             return new ReportResult('money.checks', $f->toArray(), $totals, [],

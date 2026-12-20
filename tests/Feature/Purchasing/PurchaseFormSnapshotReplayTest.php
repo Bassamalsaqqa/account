@@ -4,10 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Purchasing;
 
+use App\Actions\Purchasing\CreatePurchaseDraftAction;
+use App\Actions\Purchasing\DeletePurchaseDraftAction;
 use App\Actions\Purchasing\PostVendorPaymentAction;
+use App\Actions\Purchasing\UpdatePurchaseDraftAction;
+use App\Application\Commands\ImmediatePurchaseCommands;
 use App\Livewire\Pages\Purchasing\PurchaseForm;
 use App\Models\Purchase;
 use App\Models\User;
+use App\Services\Purchasing\PurchaseDraftBuilder;
 use App\Services\Purchasing\PurchaseFormConfirmation;
 use Illuminate\Support\Facades\DB;
 use Livewire\Features\SupportTesting\Testable;
@@ -46,6 +51,152 @@ final class PurchaseFormSnapshotReplayTest extends Phase5ETestCase
             ->mapWithKeys(fn (string $table): array => [$table => DB::table($table)->orderBy('id')->get()->toJson()])->all();
     }
 
+    private function assertReceipts(int $draft, int $settlement): void
+    {
+        $this->assertDatabaseCount('command_receipts', $draft + $settlement);
+        $this->assertSame($draft, DB::table('command_receipts')->where('action', CreatePurchaseDraftAction::MANUAL_CREATE)->count());
+        $this->assertSame($settlement, DB::table('command_receipts')->where('action', 'purchasing.purchase.immediate_settlement')->count());
+    }
+
+    public function test_manual_draft_replay_does_not_duplicate_resurrect_or_confirm_without_review(): void
+    {
+        $form = $this->form(false, false);
+        $snapshot = $form->snapshot;
+        $form->call('saveDraft')->assertHasNoErrors();
+        $purchase = Purchase::sole();
+        $redirect = route('purchases.show', $purchase->public_id);
+        $form->assertRedirect($redirect);
+        $effects = $this->effects();
+        $form->snapshot = $snapshot;
+        $form->call('saveDraft')->assertHasNoErrors()->assertRedirect($redirect);
+        $this->assertSame($effects, $this->effects());
+        $this->assertDatabaseCount('purchase_lines', 1);
+        $this->assertReceipts(1, 0);
+        $this->assertSame($purchase->public_id, DB::table('command_receipts')->sole()->idempotency_key);
+        $this->assertDatabaseCount('ai_purchase_draft_receipts', 0);
+        $this->assertDatabaseCount('posting_batches', 0);
+        $this->assertDatabaseCount('stock_movements', 0);
+        $this->assertSame(1, DB::table('audit_events')->where('event_key', 'purchase.draft.created')->count());
+        $form->snapshot = $snapshot;
+        $form->set('lines.0.quantity', '3')->call('saveDraft')->assertHasErrors(['draft']);
+        $form->snapshot = $snapshot;
+        $form->call('saveAndConfirm')->assertHasErrors(['draft']);
+        $this->assertSame($effects, $this->effects());
+        app(DeletePurchaseDraftAction::class)->execute($purchase, $this->owner);
+        $this->assertDatabaseCount('purchases', 0);
+        $effects = $this->effects();
+        $form->snapshot = $snapshot;
+        $form->call('saveDraft')->assertHasErrors(['draft']);
+        $this->assertSame($effects, $this->effects());
+    }
+
+    public function test_manual_save_replay_cannot_rebind_edited_lines_and_confirm_the_old_amount(): void
+    {
+        $form = $this->form(false, false);
+        $snapshot = $form->snapshot;
+        $form->call('saveDraft')->assertHasNoErrors();
+        $firstResponse = $form->snapshot;
+        $purchase = Purchase::sole();
+        Livewire::test(PurchaseForm::class, ['publicId' => $purchase->public_id])
+            ->set('lines.0.quantity', '3')->call('saveDraft')->assertHasNoErrors();
+        $this->assertSame('3.000000', $purchase->lines()->sole()->quantity);
+        $effects = $this->effects();
+        $form->snapshot = $snapshot;
+        $form->call('saveDraft')->assertRedirect(route('purchases.show', $purchase->public_id))->assertHasNoErrors()
+            ->assertSet('savedDraftPublicId', null)->assertSet('savedDraftPayloadHash', null);
+        $form->call('saveAndConfirm')->assertHasErrors(['draft']);
+        $this->assertSame($effects, $this->effects());
+        $form->snapshot = $firstResponse;
+        $form->call('saveAndConfirm')->assertHasErrors(['draft']);
+        $this->assertSame($effects, $this->effects());
+    }
+
+    public function test_unpaid_direct_preview_reports_the_reviewed_amount_without_assuming_a_payment(): void
+    {
+        $form = $this->form(false, false);
+        $form->call('save', true)->assertHasNoErrors()->assertSet('showPreview', true)
+            ->assertSee(__('purchase_settlement.outstanding_purchase_amount'))->assertSee('50.25 ILS');
+        $this->assertDatabaseCount('posting_batches', 0);
+        $form->call('confirmPost')->assertHasNoErrors()->assertRedirect();
+        $this->assertTrue(Purchase::sole()->isPosted());
+        $this->assertDatabaseCount('vendor_payments', 0);
+    }
+
+    public function test_preview_cannot_bind_to_an_intervening_same_total_edit_before_the_preview_lock(): void
+    {
+        $form = $this->form(false, true)->set('lines.0.unit_cost', '15');
+        $changed = false;
+        app()->beforeResolving(ImmediatePurchaseCommands::class, function () use (&$changed): void {
+            if ($changed) {
+                return;
+            }
+            $changed = true;
+            $current = Purchase::sole();
+            $data = app(PurchaseDraftBuilder::class)->editableData($current);
+            $data['lines'][0]['quantity'] = '3';
+            $data['lines'][0]['unit_cost'] = '10';
+            app(UpdatePurchaseDraftAction::class)->execute($current, $this->owner, $data);
+        });
+        $form->call('save', true);
+        $this->assertTrue($changed);
+        $this->assertSame('30.000000', Purchase::sole()->grand_total_currency);
+        $this->assertSame('3.000000', Purchase::sole()->lines()->sole()->quantity);
+        $effects = $this->effects();
+        $form->assertSet('showPreview', false)->assertSet('confirmationToken', null);
+        $this->assertNotNull($form->get('previewError'));
+        $form->call('confirmPost');
+        $this->assertSame($effects, $this->effects());
+        $this->assertSame('draft', Purchase::sole()->status);
+    }
+
+    #[DataProvider('paidModes')]
+    public function test_correcting_an_excessive_partial_payment_on_the_same_form_succeeds(bool $existing, bool $paid): void
+    {
+        $form = $this->form($existing, $paid)->set('lines.0.unit_cost', '45')
+            ->set('settlement.mode', 'partial')->set('settlement.amount', '95');
+        $effects = $this->effects();
+        $beforeId = $form->get('lines.0.public_id');
+        $form->call('saveAndConfirm')->assertHasErrors(['settlement.amount']);
+        $this->assertSame($effects, $this->effects());
+        $form->assertSet('savedDraftPublicId', null)->assertSet('lines.0.public_id', $beforeId);
+        $form->set('settlement.amount', '40')->call('saveAndConfirm')->assertHasNoErrors();
+        $purchase = Purchase::sole();
+        $form->assertRedirect(route('purchases.show', $purchase->public_id));
+        $this->assertTrue($purchase->isPosted());
+        $this->assertSame('90.000000', $purchase->grand_total_currency);
+        $this->assertSame('40.000000', DB::table('vendor_payments')->sole()->amount);
+        $this->assertDatabaseCount('stock_movements', 1);
+        $this->assertDatabaseCount('posting_batches', 2);
+        $this->assertReceipts(1, 1);
+    }
+
+    public static function draftActions(): array
+    {
+        return [['saveDraft'], ['saveAndConfirm']];
+    }
+
+    #[DataProvider('draftActions')]
+    public function test_replaced_lines_cannot_overwrite_a_newer_draft_from_an_older_snapshot(string $action): void
+    {
+        $form = $this->form(true, false)->call('removeLine', 0)->call('addLine')
+            ->call('selectProduct', 0, $this->product->id)->set('lines.0.quantity', '2')
+            ->set('lines.0.unit_cost', '25.125');
+        $this->assertNull($form->get('lines.0.public_id'));
+        $snapshot = $form->snapshot;
+        $form->call('saveDraft')->assertHasNoErrors();
+        $purchase = Purchase::sole();
+        Livewire::test(PurchaseForm::class, ['publicId' => $purchase->public_id])
+            ->set('lines.0.quantity', '3')->call('saveDraft')->assertHasNoErrors();
+        $this->assertSame('3.000000', $purchase->lines()->sole()->quantity);
+        $effects = $this->effects();
+        $updates = DB::table('audit_events')->where('event_key', 'purchase.draft.updated')->count();
+        $form->snapshot = $snapshot;
+        $form->call($action)->assertHasErrors(['draft'])->assertSee(__('workflow.saved_draft_changed'));
+        $this->assertSame($effects, $this->effects());
+        $this->assertSame($updates, DB::table('audit_events')->where('event_key', 'purchase.draft.updated')->count());
+        $this->assertSame('draft', $purchase->fresh()->status);
+    }
+
     #[DataProvider('modes')]
     public function test_original_pre_success_http_snapshot_replay_resolves_the_same_canonical_result(bool $existing, bool $paid): void
     {
@@ -64,7 +215,7 @@ final class PurchaseFormSnapshotReplayTest extends Phase5ETestCase
         $this->assertDatabaseCount('purchases', 1);
         $this->assertDatabaseCount('stock_movements', 1);
         $this->assertDatabaseCount('posting_batches', $paid ? 2 : 1);
-        $this->assertDatabaseCount('command_receipts', 1);
+        $this->assertReceipts(1, 1);
         $this->assertDatabaseCount('purchase_confirmation_receipts', 1);
         $this->assertDatabaseCount('vendor_payments', $paid ? 1 : 0);
         $effects = $this->effects();
@@ -92,7 +243,7 @@ final class PurchaseFormSnapshotReplayTest extends Phase5ETestCase
         $this->assertDatabaseCount('vendor_payments', 0);
         $this->assertDatabaseCount('posting_batches', 0);
         $this->assertDatabaseCount('stock_movements', 0);
-        $this->assertDatabaseCount('command_receipts', 0);
+        $this->assertReceipts(1, 0);
         $this->assertDatabaseCount('purchase_confirmation_receipts', 0);
         $this->assertSame(0, Purchase::where('status', 'posted')->count());
         if ($existing) {
@@ -120,7 +271,7 @@ final class PurchaseFormSnapshotReplayTest extends Phase5ETestCase
         }
         $this->assertTrue($injected, 'The receipt insert was not reached.');
         $this->assertDatabaseCount('purchase_confirmation_receipts', 0);
-        $this->assertDatabaseCount('command_receipts', 0);
+        $this->assertReceipts($existing ? 1 : 0, 0);
         $this->assertDatabaseCount('vendor_payments', 0);
         $this->assertDatabaseCount('posting_batches', 0);
         $this->assertDatabaseCount('stock_movements', 0);

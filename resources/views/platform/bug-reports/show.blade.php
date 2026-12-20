@@ -31,16 +31,16 @@
         </a>
     </div>
 
-    <section class="rounded-card border border-border bg-surface p-6 shadow-panel space-y-5">
+    <section class="rounded-card border border-border bg-surface p-4 sm:p-6 shadow-panel space-y-5 wrap-anywhere">
         <div class="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-4">
             <div>
-                <h1 class="font-mono text-lg sm:text-xl font-bold text-text-primary" dir="ltr">{{ $report->public_ref }}</h1>
+                <h1 class="font-mono text-base sm:text-xl font-bold text-text-primary" dir="ltr">{{ $report->public_ref }}</h1>
                 <p class="mt-1 text-xs text-text-muted font-mono" dir="ltr">{{ $report->created_at?->utc()->format('Y-m-d H:i:s') }} UTC · {{ $report->source }} · {{ $report->locale }}</p>
             </div>
             <x-badge :variant="$badgeVariant">{{ __('diagnostics.statuses.'.$report->status) }}</x-badge>
         </div>
 
-        <div class="grid gap-6 lg:grid-cols-2">
+        <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
             <div class="space-y-3">
                 <h2 class="text-sm font-bold text-text-primary">{{ __('platform.bug_report_server_scope') }}</h2>
                 <dl class="rounded-control border border-border bg-surface-soft/60 p-4 space-y-2 text-xs">
@@ -54,7 +54,7 @@
                     </div>
                     <div class="flex justify-between gap-2">
                         <dt class="text-text-muted">{{ __('platform.bug_report_impersonated') }}</dt>
-                        <dd class="font-mono text-text-primary" dir="ltr">{{ $report->is_impersonated ? 'true' : 'false' }}</dd>
+                        <dd class="text-text-primary">{{ __($report->is_impersonated ? 'platform.yes' : 'platform.no') }}</dd>
                     </div>
                     <div class="flex justify-between gap-2">
                         <dt class="text-text-muted">{{ __('platform.bug_report_release') }}</dt>
@@ -87,20 +87,20 @@
                         <dd class="font-mono text-text-primary" dir="ltr">{{ $report->route_name ?? '—' }}</dd>
                     </div>
                     <div class="flex justify-between gap-2">
-                        <dt class="text-text-muted">Template</dt>
+                        <dt class="text-text-muted">{{ __('platform.bug_report_screen_path') }}</dt>
                         <dd class="font-mono text-text-secondary" dir="ltr">{{ $report->screen_path ?? '—' }}</dd>
                     </div>
                     <div class="flex justify-between gap-2">
-                        <dt class="text-text-muted">Viewport</dt>
+                        <dt class="text-text-muted">{{ __('platform.bug_report_viewport') }}</dt>
                         <dd class="font-mono text-text-secondary" dir="ltr">{{ $clientHint['viewport'] ?? '—' }}</dd>
                     </div>
                     <div class="flex justify-between gap-2">
-                        <dt class="text-text-muted">Observed Status</dt>
+                        <dt class="text-text-muted">{{ __('platform.bug_report_observed_status') }}</dt>
                         <dd class="font-mono text-text-secondary" dir="ltr">{{ $clientHint['failed_status'] ?? '—' }}</dd>
                     </div>
                     <div class="flex justify-between gap-2">
-                        <dt class="text-text-muted">Diagnostics Included</dt>
-                        <dd class="font-mono text-text-secondary" dir="ltr">{{ $report->include_diagnostics ? 'true' : 'false' }}</dd>
+                        <dt class="text-text-muted">{{ __('platform.bug_report_diagnostics_included') }}</dt>
+                        <dd class="text-text-secondary">{{ __($report->include_diagnostics ? 'platform.yes' : 'platform.no') }}</dd>
                     </div>
                 </dl>
             </div>

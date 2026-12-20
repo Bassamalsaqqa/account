@@ -175,7 +175,7 @@
                 @endif
             </div>
             <div class="overflow-x-auto">
-                <table class="data-table data-table--responsive w-full text-sm text-start">
+                <table class="data-table data-table--responsive merchant-table w-full text-sm text-start">
                     <thead class="bg-surface-soft border-b border-border text-sm uppercase text-text-muted">
                         <tr>
                             <th class="px-4 py-3 text-start">{{ __('payroll.advance_number') }}</th>
@@ -210,7 +210,7 @@
                                 <td class="td-end px-4 py-3 font-bold {{ $pos['is_available'] ? 'text-success' : 'text-text-muted' }}">
                                     <div class="inline-flex items-center gap-2">
                                         <bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($pos['remaining_amount']) }} {{ $pos['currency_code'] }}</bdi>
-                                        <x-row-details-toggle />
+                                        <x-row-details-toggle labelled />
                                     </div>
                                 </td>
                                 <td class="td-secondary px-4 py-3" data-label="{{ __('payroll.status') }}">
@@ -260,7 +260,7 @@
                 </div>
             </div>
             <div class="overflow-x-auto">
-                <table class="data-table data-table--responsive w-full text-sm text-start">
+                <table class="data-table data-table--responsive merchant-table w-full text-sm text-start">
                     <thead class="bg-surface-soft border-b border-border text-sm uppercase text-text-muted">
                         <tr>
                             <th class="px-4 py-3 text-start">{{ __('payroll.entry_number') }}</th>
@@ -301,7 +301,7 @@
                                 <td class="td-end px-4 py-3 font-bold {{ $pos['is_unpaid'] ? 'text-primary' : 'text-success' }}">
                                     <div class="inline-flex items-center gap-2">
                                         <bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($pos['remaining_payable']) }} {{ $pos['currency_code'] }}</bdi>
-                                        <x-row-details-toggle />
+                                        <x-row-details-toggle labelled />
                                     </div>
                                 </td>
                                 <td class="td-secondary px-4 py-3" data-label="{{ __('payroll.status') }}">
@@ -364,7 +364,7 @@
                     <h2 class="font-bold text-sm text-text-primary">{{ __('payroll.statement') }}</h2>
                 </div>
                 <div class="overflow-x-auto">
-                    <table class="data-table data-table--responsive w-full text-sm text-start">
+                    <table class="data-table data-table--responsive merchant-table w-full text-sm text-start">
                         <thead class="bg-surface-soft border-b border-border text-sm uppercase text-text-muted">
                             <tr>
                                 <th class="px-4 py-3 text-start">{{ __('payroll.statement_date') }}</th>
@@ -409,7 +409,7 @@
                                     <td class="td-end px-4 py-3 font-bold whitespace-nowrap">
                                         <div class="inline-flex items-center gap-2">
                                             <bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($evt['type'] === 'salary_entry' ? $evt['net_payable'] : ($evt['amount'] ?? '')) }} {{ $evt['currency_code'] }}</bdi>
-                                            <x-row-details-toggle />
+                                            <x-row-details-toggle labelled />
                                         </div>
                                     </td>
                                     <td class="table-actions px-4 py-3">

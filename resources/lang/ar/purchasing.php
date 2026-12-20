@@ -6,7 +6,7 @@ return [
     'post_purchase' => 'اعتماد فاتورة الشراء',
     'post_confirmation' => 'اعتماد فاتورة الشراء؟ سيُحدَّث المخزون والمبلغ المستحق للمورد، ولن يمكن تعديل الفاتورة بعد ذلك.',
     'purchase_posted' => 'تم اعتماد فاتورة الشراء.',
-    'posted_notice' => 'هذه الفاتورة معتمدة ولا يمكن تعديلها. تاريخ الاعتماد:',
+    'posted_notice' => 'تاريخ الاعتماد',
     'purchase_number' => 'رقم فاتورة المشتريات',
     'received_lots' => 'التشغيلات المستلمة',
     'lots_must_be_complete' => 'وزّع كامل كمية الصنف على التشغيلات قبل الترحيل.',
@@ -167,6 +167,7 @@ return [
     'input_tax_account_label' => 'حساب ضريبة المدخلات',
 
     // Sequences
+    'goods_receipt_sequence_type' => 'أذونات استلام البضاعة',
     'purchase_sequence_type' => 'فواتير المشتريات',
     'purchase_return_sequence_type' => 'مردودات المشتريات',
     'vendor_payment_sequence_type' => 'سندات الدفع للموردين',

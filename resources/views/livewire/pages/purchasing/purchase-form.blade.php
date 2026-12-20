@@ -5,10 +5,11 @@
           saving: false, documentBusy: false, operationFailed: false,
           previewTimer: null, previewRevision: 0, previewPending: false, removePreviewInterceptor: null,
           init() {
-              // Cancel the pending timer only when no newer edit arrived after this message was created.
-              this.removePreviewInterceptor = $wire.$interceptMessage(({ onSend }) => {
+              this.removePreviewInterceptor = $wire.$interceptMessage(({ message, onSend }) => {
                   const rev = this.previewRevision;
                   onSend(() => {
+                      // A renderless lookup can carry edits but cannot redraw their totals.
+                      if ([...message.actions].some(action => action.name === 'searchSelector')) return;
                       if (this.previewRevision === rev) {
                           clearTimeout(this.previewTimer);
                           this.previewPending = false;
@@ -85,27 +86,19 @@
 
     <!-- 1. Primary Header & Vendor / Core Controls -->
     <section class="bg-surface border border-border rounded-card p-3.5 max-sm:px-[min(0.875rem,14px)] sm:p-5 space-y-4">
-        @php
-            $hasDrawerErrors = $errors->hasAny([
-                'vendor_invoice_number',
-                'due_date',
-                'document_locale',
-                'notes',
-            ]);
-            $isMoreDetailsOpen = $showMoreDetails || $hasDrawerErrors;
-        @endphp
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
-            <!-- Primary Core Input: Supplier / Vendor -->
-            <div class="md:col-span-2">
-                <div class="flex items-center justify-between mb-1.5">
-                    <label for="purchase-vendor" class="block text-sm font-semibold text-text-primary">
+        <div class="entry-grid grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4">
+            <div>
+                @php
+                    $vendorLabel = $selectedVendor?->displayName() ?? '';
+                @endphp
+                <div class="flex flex-wrap items-baseline gap-x-2 mb-1">
+                    <label for="purchase-vendor" class="text-sm font-bold text-text-primary">
                         {{ __('purchasing.vendor') }} <span class="text-danger">*</span>
                     </label>
+                    @if ($selectedVendor)
+                        <bdi class="min-w-0 wrap-anywhere text-sm font-semibold text-text-primary lg:hidden">{{ $vendorLabel }}</bdi>
+                    @endif
                 </div>
-                @php
-                    $vendorLabel = $selectedVendor ? $selectedVendor->displayName() : '';
-                @endphp
                 <div class="party-picker">
                     <x-searchable-combobox
                         id="purchase-vendor"
@@ -128,18 +121,16 @@
                 @error('vendor_id') <span id="purchase-vendor-error" role="alert" class="text-danger text-xs mt-1 block">{{ $message }}</span> @enderror
             </div>
 
-            <!-- Purchase Date -->
-            <div>
-                <label for="purchase-purchase_date" class="block text-sm font-semibold text-text-primary mb-1.5">
-                    {{ __('purchasing.purchase_date') }} <span class="text-danger">*</span>
-                </label>
-                <input id="purchase-purchase_date" @error('purchase_date') aria-invalid="true" aria-describedby="purchase-purchase_date-error" @enderror type="date" wire:model="purchase_date" class="w-full min-w-0 min-h-11 lg:min-h-9.5 px-3 border border-border-control bg-canvas rounded-control text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden" required :disabled="documentBusy || saving"/>
-                @error('purchase_date') <span id="purchase-purchase_date-error" role="alert" class="text-danger text-xs mt-1 block">{{ $message }}</span> @enderror
-            </div>
+            @include('livewire.partials.trade-item-search', [
+                'prefix' => 'purchase',
+                'context' => 'purchasing',
+                'searchHint' => __('purchasing.search_products'),
+                'searchLabel' => __('purchasing.search_products'),
+            ])
         </div>
 
-        <div class="border-t border-border pt-3 space-y-3">
-            <div class="entry-grid grid grid-cols-12 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 items-end">
+        <div class="border-t border-border pt-3">
+            <div class="entry-grid grid grid-cols-12 sm:grid-cols-2 {{ $currency_code !== $baseCurrencyCode ? 'lg:grid-cols-3' : '' }} gap-3 sm:gap-4">
                 <div class="col-span-12 min-[360px]:col-span-7 sm:col-span-1">
                     <label for="purchase-warehouse" class="block text-sm font-semibold text-text-primary mb-1.5">
                         {{ __('purchasing.receiving_warehouse') }} <span class="text-danger">*</span>
@@ -174,99 +165,23 @@
                     @error('exchange_rate') <span id="purchase-rate-error" role="alert" class="text-danger text-xs mt-1 block">{{ $message }}</span> @enderror
                 </div>
                 @endif
-
-                <div class="{{ $currency_code !== $baseCurrencyCode ? 'col-span-12 sm:col-span-1 flex sm:justify-end' : 'col-span-12 sm:col-span-2 lg:col-span-2 flex sm:justify-end' }}">
-                    <button type="button" wire:click="toggleMoreDetails" aria-expanded="{{ $isMoreDetailsOpen ? 'true' : 'false' }}" aria-controls="extendedDetailsDrawer" class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 min-h-11 lg:min-h-9.5 bg-surface-soft hover:bg-surface-soft/80 text-text-primary rounded-control font-semibold text-sm lg:text-xs border border-border-control transition-colors cursor-pointer">
-                        <x-icon name="tune" class="w-3.5 h-3.5 text-text-secondary" />
-                        <span>{{ $isMoreDetailsOpen ? __('purchasing.hide_more_details') : __('purchasing.more_details') }}</span>
-                        <x-icon name="chevron-down" class="w-3.5 h-3.5 text-text-secondary transition-transform duration-200 {{ $isMoreDetailsOpen ? 'rotate-180' : '' }}" />
-                    </button>
-                </div>
-            </div>
-        </div>
-
-        <!-- Collapsible More Details Drawer: Optional Bill #, Due Date & Contextual Metadata -->
-        <div id="extendedDetailsDrawer" @class([
-            'pt-3 border-t border-border bg-surface-soft p-3 rounded-control',
-            'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3' => $isMoreDetailsOpen,
-            'hidden' => ! $isMoreDetailsOpen,
-        ])>
-            <div>
-                <label for="supplier-number" class="block text-xs font-semibold text-text-secondary mb-1">
-                    {{ __('purchasing.vendor_invoice_number') }}
-                </label>
-                <input id="supplier-number" @error('vendor_invoice_number') aria-invalid="true" aria-describedby="supplier-number-error" @enderror wire:model.blur="vendor_invoice_number" maxlength="128" dir="ltr" class="w-full min-h-11 lg:min-h-9.5 px-2.5 border border-border-control bg-surface rounded-control text-base lg:text-sm font-mono tabular-nums" placeholder="PUR-..." :disabled="documentBusy || saving"/>
-                @error('vendor_invoice_number') <span id="supplier-number-error" role="alert" class="text-danger text-xs mt-1 block">{{ $message }}</span> @enderror
-            </div>
-
-            <div>
-                <label for="purchase-due_date" class="block text-xs font-semibold text-text-secondary mb-1">
-                    {{ __('purchasing.due_date') }}
-                </label>
-                <input id="purchase-due_date" @error('due_date') aria-invalid="true" aria-describedby="purchase-due_date-error" @enderror type="date" wire:model="due_date" class="w-full min-w-0 min-h-11 lg:min-h-9.5 px-2.5 border border-border-control bg-surface rounded-control text-base lg:text-sm" :disabled="documentBusy || saving"/>
-                @error('due_date') <span id="purchase-due_date-error" role="alert" class="text-danger text-xs mt-1 block">{{ $message }}</span> @enderror
-            </div>
-
-            <div>
-                <label for="purchase-locale" class="block text-xs font-semibold text-text-secondary mb-1">
-                    {{ __('purchasing.document_language') }}
-                </label>
-                <select id="purchase-locale" wire:model="document_locale" @error('document_locale') aria-invalid="true" aria-describedby="purchase-locale-error" @enderror class="w-full min-h-11 lg:min-h-9.5 px-2.5 border border-border-control bg-surface rounded-control text-base lg:text-sm" :disabled="documentBusy || saving">
-                    @foreach($languages as $language)
-                        <option value="{{ $language->locale }}">{{ __('purchasing.locale_'.$language->locale) }}</option>
-                    @endforeach
-                </select>
-                @error('document_locale') <span id="purchase-locale-error" role="alert" class="mt-1 block text-xs text-danger">{{ $message }}</span> @enderror
-            </div>
-
-            <div class="sm:col-span-2 lg:col-span-3">
-                <label for="purchase-notes" class="block text-xs font-semibold text-text-secondary mb-1">
-                    {{ __('purchasing.notes') }}
-                </label>
-                <textarea id="purchase-notes" wire:model="notes" @error('notes') aria-invalid="true" aria-describedby="purchase-notes-error" @enderror rows="2" class="w-full border border-border-control bg-surface rounded-control p-2.5 text-base lg:text-sm" placeholder="{{ __('purchasing.notes') }}" :disabled="documentBusy || saving"></textarea>
-                @error('notes') <span id="purchase-notes-error" role="alert" class="mt-1 block text-xs text-danger">{{ $message }}</span> @enderror
-            </div>
-        </div>
-        <!-- Quick Barcode Scanner & Product Search -->
-        <div class="border-t border-border pt-3 grid gap-3 sm:gap-4 md:grid-cols-2 items-center">
-            @include('livewire.partials.barcode-entry', ['prefix' => 'purchase'])
-            <div>
-                <label for="purchase-product-search" class="block text-sm font-semibold text-text-primary mb-1.5">{{ __('purchasing.search_products') }}</label>
-                <div class="product-picker">
-                    <div>
-                        <x-searchable-combobox
-                            id="purchase-product-search"
-                            type="product"
-                            context="purchasing"
-                            on-select="quickAddProduct"
-                            :reset-after-select="true"
-                            :has-error="$errors->has('quickProduct')"
-                            :placeholder="__('purchasing.search_products')"
-                            :aria-label="__('purchasing.search_products')"
-                        />
-                    </div>
-                    @if (auth()->user()->hasPermissionTo('inventory.product.manage'))
-                        <button type="button" wire:click="openQuickProductModal" aria-haspopup="dialog" class="shrink-0 min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control text-sm font-semibold text-primary hover:bg-surface-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary cursor-pointer" wire:loading.attr="disabled" wire:target="openQuickProductModal" :disabled="documentBusy || saving">
-                            + {{ __('quick_product.create') }}
-                        </button>
-                    @endif
-                </div>
-                @error('quickProduct') <span id="purchase-product-search-error" role="alert" class="mt-1 block text-xs text-danger">{{ $message }}</span> @enderror
             </div>
         </div>
     </section>
 
-    <!-- 2. Invoice Lines Section -->
+    <!-- Purchase lines -->
     <section class="space-y-3">
         <!-- Table Action Bar -->
-        <div class="px-4 py-2.5 bg-surface border border-border rounded-card flex items-center justify-between">
-            <h2 class="font-bold text-sm text-text-primary">{{ __('purchasing.purchase_lines') }}</h2>
-            <button type="button" data-row-mutation-action @click="handleAddLine()" class="min-h-11 lg:min-h-9.5 px-3 bg-primary text-white hover:bg-primary-hover rounded-control text-sm font-bold inline-flex items-center gap-1.5 cursor-pointer shadow-2xs transition-colors">
+        <div class="flex items-center justify-between gap-2">
+            <div>
+                <h2 class="font-bold text-sm text-text-primary">{{ __('purchasing.purchase_lines') }}</h2>
+                <p data-row-mutation-status data-retry-label="{{ __('workflow.retry_after_line_update') }}" data-busy-label="{{ __('workflow.updating_lines') }}" role="status" class="text-xs text-text-secondary"></p>
+            </div>
+            <button type="button" data-row-mutation-action @click="handleAddLine()" class="min-h-11 lg:min-h-9.5 px-3 bg-surface border border-border-control text-primary hover:bg-surface-soft rounded-control text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors">
                 <span>+ {{ __('purchasing.add_line') }}</span>
             </button>
         </div>
 
-        <p data-row-mutation-status data-retry-label="{{ __('workflow.retry_after_line_update') }}" data-busy-label="{{ __('workflow.updating_lines') }}" role="status" class="min-h-5 text-xs text-text-secondary"></p>
         @foreach($lines as $index => $line)
             @php
                 $lineProd = !empty($line['product_id']) ? $selectedProducts->get($line['product_id']) : null;
@@ -286,31 +201,24 @@
                 $hasRowOptionErrors = $errors->hasAny(["lines.{$index}.item_description", "lines.{$index}.tax_rate_id", "lines.{$index}.lots.*"]);
                 $isRowOptionsOpen = ($expandedRowOptions[$index] ?? false) || $hasRowOptionErrors;
             @endphp
-            <article data-document-row="{{ $line['row_key'] }}" wire:key="purchase-line-{{ $line['row_key'] }}" class="bg-surface border border-border rounded-card p-3 max-sm:px-[min(0.75rem,12px)] sm:p-4 space-y-3">
-                <div class="flex justify-between items-center gap-2">
-                    <div class="flex items-center gap-2">
-                        <span class="text-xs font-mono text-text-muted font-bold">#<bdi>{{ $index + 1 }}</bdi></span>
+            <article data-document-row="{{ $line['row_key'] }}" wire:key="purchase-line-{{ $line['row_key'] }}" class="@container bg-surface border border-border rounded-card p-3 max-sm:px-[min(0.75rem,12px)] sm:p-4 space-y-3">
+                <!-- Main Line Inputs -->
+                <div class="grid grid-cols-2 @2xl:grid-cols-[minmax(0,1fr)_minmax(6rem,0.4fr)_9.75rem_minmax(7rem,0.46fr)_minmax(5rem,0.38fr)] gap-3 items-start">
+                    <div class="min-w-0 col-span-2 @2xl:col-span-1">
+                        <div class="flex flex-wrap items-baseline gap-x-2 mb-1">
+                            <label for="line-product-{{ $index }}" class="text-sm font-semibold text-text-secondary">
+                                {{ __('purchasing.product') }} <bdi dir="ltr">#{{ $index + 1 }}</bdi> <span class="text-danger">*</span>
+                            </label>
+                            @if ($lineProd)
+                                <bdi class="min-w-0 wrap-anywhere text-sm font-semibold @2xl:hidden">{{ $lineProd->displayName() }}</bdi>
+                            @endif
+                        </div>
                         @if($hasLegacyDiscount)
                             <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 text-xs font-medium">
                                 <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
                                 {{ __('purchasing.legacy_discount_badge', ['value' => $line['discount_value'] . ($line['discount_type'] === 'percent' ? '%' : ' ' . $currency_code)]) }}
                             </span>
                         @endif
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <button type="button" wire:click="toggleRowOptions('{{ $line['row_key'] }}')" aria-expanded="{{ $isRowOptionsOpen ? 'true' : 'false' }}" aria-controls="purchase-line-options-{{ $index }}" class="min-h-11 lg:min-h-9.5 px-2.5 text-xs font-semibold text-text-secondary hover:text-text-primary border border-border-control rounded-control hover:bg-surface-soft transition-colors cursor-pointer">
-                            {{ __('purchasing.row_options') }}
-                        </button>
-                        <button type="button" wire:click="removeLine('{{ $line['row_key'] }}')" class="min-h-11 lg:min-h-9.5 px-2.5 text-danger text-xs font-bold cursor-pointer hover:bg-danger/10 rounded-control transition-colors" wire:loading.attr="disabled" wire:target="removeLine" :disabled="documentBusy || saving">
-                            {{ __('purchasing.remove_line') }}
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Main Line Inputs -->
-                <div class="grid grid-cols-2 lg:grid-cols-12 gap-3 items-start">
-                    <div class="col-span-2 lg:col-span-5">
-                        <label for="line-product-{{ $index }}" class="block text-xs font-semibold text-text-secondary mb-1">{{ __('purchasing.product') }} <span class="text-danger">*</span></label>
                         <x-searchable-combobox
                             id="line-product-{{ $index }}"
                             type="product"
@@ -327,7 +235,7 @@
                         @error('lines.'.$index.'.product_id') <span id="line-product-{{ $index }}-error" role="alert" class="text-danger text-xs block mt-1">{{ $message }}</span> @enderror
                     </div>
 
-                    <div class="col-span-2 sm:col-span-1 lg:col-span-2">
+                    <div class="min-w-0 col-span-2 @xs:col-span-1">
                         <label for="line-unit-{{ $index }}" class="block text-xs font-semibold text-text-secondary mb-1">{{ __('purchasing.unit') }}</label>
                         <select wire:key="pf-unit-{{ $line['row_key'] }}" id="line-unit-{{ $index }}" @error('lines.'.$index.'.product_unit_id') aria-invalid="true" aria-describedby="line-unit-{{ $index }}-error" @enderror wire:change="changeUnit('{{ $line['row_key'] }}', $event.target.value)" class="w-full min-h-11 lg:min-h-9.5 px-2 border border-border-control bg-canvas rounded-control text-base lg:text-sm" @disabled(empty($line['product_id'])) :disabled="documentBusy || saving">
                             <option value="">{{ __('purchasing.select_unit') }}</option>
@@ -338,7 +246,7 @@
                         @error('lines.'.$index.'.product_unit_id') <span id="line-unit-{{ $index }}-error" role="alert" class="text-danger text-xs block mt-1">{{ $message }}</span> @enderror
                     </div>
 
-                    <div class="col-span-2 sm:col-span-1 lg:col-span-2">
+                    <div class="min-w-0 col-span-2 @xs:col-span-1">
                         <label for="line-quantity-{{ $index }}" class="block text-xs font-semibold text-text-secondary mb-1">{{ __('purchasing.quantity') }} <span class="text-danger">*</span></label>
                         <x-touch-quantity-stepper
                             :index="$index"
@@ -352,7 +260,7 @@
                         @error('lines.'.$index.'.quantity') <span id="line-quantity-{{ $index }}-error" role="alert" class="text-danger text-xs block mt-1">{{ $message }}</span> @enderror
                     </div>
 
-                    <div class="col-span-1 lg:col-span-2">
+                    <div class="min-w-0">
                         <label for="line-unit_cost-{{ $index }}" class="block text-xs font-semibold text-text-secondary mb-1">{{ __('purchasing.unit_cost') }} <span class="text-danger">*</span></label>
                         <input wire:key="pf-cost-{{ $line['row_key'] }}" id="line-unit_cost-{{ $index }}" @error('lines.'.$index.'.unit_cost') aria-invalid="true" aria-describedby="line-unit_cost-{{ $index }}-error" @enderror wire:model="lines.{{ $index }}.unit_cost" data-purchase-preview-input inputmode="decimal" dir="ltr" class="w-full min-w-0 min-h-11 lg:min-h-9.5 px-2 border border-border-control bg-canvas rounded-control text-base lg:text-sm font-mono tabular-nums text-end" placeholder="0.00" :disabled="documentBusy || saving"/>
                         @error('lines.'.$index.'.unit_cost') <span id="line-unit_cost-{{ $index }}-error" role="alert" class="text-danger text-xs block mt-1">{{ $message }}</span> @enderror
@@ -375,10 +283,19 @@
                         @endif
                     </div>
 
-                    <div class="col-span-1 lg:col-span-1">
+                    <div class="min-w-0">
                         <span class="block text-xs font-semibold text-text-secondary mb-1">{{ __('purchasing.line_total') }}</span>
-                        <output class="block h-11 px-2 py-3 text-xs font-bold font-mono bg-surface-soft rounded-control text-end tabular-nums"><bdi>{{ isset($line['preview_total']) ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($line['preview_total'], $currency_code, $currency_minor_units ?? 2) : '—' }}</bdi></output>
+                        <output class="block min-h-11 px-2 py-3 text-sm font-bold font-mono bg-surface-soft rounded-control text-end tabular-nums wrap-anywhere"><bdi dir="ltr">{{ isset($line['preview_total']) ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($line['preview_total'], $currency_code, $currency_minor_units ?? 2) : '—' }}</bdi></output>
                     </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <button type="button" wire:click="toggleRowOptions('{{ $line['row_key'] }}')" aria-expanded="{{ $isRowOptionsOpen ? 'true' : 'false' }}" aria-controls="purchase-line-options-{{ $index }}" class="min-h-11 lg:min-h-9.5 px-2.5 text-xs font-semibold text-text-secondary hover:text-text-primary border border-border-control rounded-control hover:bg-surface-soft transition-colors cursor-pointer">
+                        {{ __('purchasing.row_options') }}
+                    </button>
+                    <button type="button" wire:click="removeLine('{{ $line['row_key'] }}')" class="min-h-11 lg:min-h-9.5 px-2.5 text-danger text-xs font-bold cursor-pointer hover:bg-danger/10 rounded-control transition-colors" wire:loading.attr="disabled" wire:target="removeLine" :disabled="documentBusy || saving">
+                        {{ __('purchasing.remove_line') }}
+                    </button>
                 </div>
 
                 <!-- Collapsible Row Options (Description, Tax, Expiry) -->
@@ -463,6 +380,79 @@
                 </div>
             </article>
         @endforeach
+    </section>
+
+    <section class="bg-surface border border-border rounded-card p-3.5 max-sm:px-[min(0.875rem,14px)] sm:p-5 space-y-3">
+        @php
+            $hasDrawerErrors = $errors->hasAny([
+                'vendor_invoice_number',
+                'due_date',
+                'document_locale',
+                'notes',
+            ]);
+            $isMoreDetailsOpen = $showMoreDetails || $hasDrawerErrors;
+        @endphp
+
+        <div class="grid grid-cols-12 gap-3 sm:gap-4 items-end">
+            <!-- Purchase Date -->
+            <div class="col-span-12 sm:col-span-6">
+                <label for="purchase-purchase_date" class="block text-sm font-semibold text-text-primary mb-1.5">
+                    {{ __('purchasing.purchase_date') }} <span class="text-danger">*</span>
+                </label>
+                <input id="purchase-purchase_date" @error('purchase_date') aria-invalid="true" aria-describedby="purchase-purchase_date-error" @enderror type="date" wire:model="purchase_date" class="w-full min-w-0 min-h-11 lg:min-h-9.5 px-3 border border-border-control bg-canvas rounded-control text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden" required :disabled="documentBusy || saving"/>
+                @error('purchase_date') <span id="purchase-purchase_date-error" role="alert" class="text-danger text-xs mt-1 block">{{ $message }}</span> @enderror
+            </div>
+            <div class="col-span-12 sm:col-span-6 flex sm:justify-end">
+                <button type="button" wire:click="toggleMoreDetails" aria-expanded="{{ $isMoreDetailsOpen ? 'true' : 'false' }}" aria-controls="extendedDetailsDrawer" class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 min-h-11 lg:min-h-9.5 bg-surface-soft hover:bg-surface-soft/80 text-text-primary rounded-control font-semibold text-sm lg:text-xs border border-border-control transition-colors cursor-pointer">
+                    <x-icon name="tune" class="w-3.5 h-3.5 text-text-secondary" />
+                    <span>{{ $isMoreDetailsOpen ? __('purchasing.hide_more_details') : __('purchasing.more_details') }}</span>
+                    <x-icon name="chevron-down" class="w-3.5 h-3.5 text-text-secondary transition-transform duration-200 {{ $isMoreDetailsOpen ? 'rotate-180' : '' }}" />
+                </button>
+            </div>
+        </div>
+
+        <!-- Collapsible More Details Drawer: Optional Bill #, Due Date & Contextual Metadata -->
+        <div id="extendedDetailsDrawer" @class([
+            'pt-3 border-t border-border bg-surface-soft p-3 rounded-control',
+            'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3' => $isMoreDetailsOpen,
+            'hidden' => ! $isMoreDetailsOpen,
+        ])>
+            <div>
+                <label for="supplier-number" class="block text-xs font-semibold text-text-secondary mb-1">
+                    {{ __('purchasing.vendor_invoice_number') }}
+                </label>
+                <input id="supplier-number" @error('vendor_invoice_number') aria-invalid="true" aria-describedby="supplier-number-error" @enderror wire:model.blur="vendor_invoice_number" maxlength="128" dir="ltr" class="w-full min-h-11 lg:min-h-9.5 px-2.5 border border-border-control bg-surface rounded-control text-base lg:text-sm font-mono tabular-nums" placeholder="PUR-..." :disabled="documentBusy || saving"/>
+                @error('vendor_invoice_number') <span id="supplier-number-error" role="alert" class="text-danger text-xs mt-1 block">{{ $message }}</span> @enderror
+            </div>
+
+            <div>
+                <label for="purchase-due_date" class="block text-xs font-semibold text-text-secondary mb-1">
+                    {{ __('purchasing.due_date') }}
+                </label>
+                <input id="purchase-due_date" @error('due_date') aria-invalid="true" aria-describedby="purchase-due_date-error" @enderror type="date" wire:model="due_date" class="w-full min-w-0 min-h-11 lg:min-h-9.5 px-2.5 border border-border-control bg-surface rounded-control text-base lg:text-sm" :disabled="documentBusy || saving"/>
+                @error('due_date') <span id="purchase-due_date-error" role="alert" class="text-danger text-xs mt-1 block">{{ $message }}</span> @enderror
+            </div>
+
+            <div>
+                <label for="purchase-locale" class="block text-xs font-semibold text-text-secondary mb-1">
+                    {{ __('purchasing.document_language') }}
+                </label>
+                <select id="purchase-locale" wire:model="document_locale" @error('document_locale') aria-invalid="true" aria-describedby="purchase-locale-error" @enderror class="w-full min-h-11 lg:min-h-9.5 px-2.5 border border-border-control bg-surface rounded-control text-base lg:text-sm" :disabled="documentBusy || saving">
+                    @foreach($languages as $language)
+                        <option value="{{ $language->locale }}">{{ __('purchasing.locale_'.$language->locale) }}</option>
+                    @endforeach
+                </select>
+                @error('document_locale') <span id="purchase-locale-error" role="alert" class="mt-1 block text-xs text-danger">{{ $message }}</span> @enderror
+            </div>
+
+            <div class="sm:col-span-2 lg:col-span-3">
+                <label for="purchase-notes" class="block text-xs font-semibold text-text-secondary mb-1">
+                    {{ __('purchasing.notes') }}
+                </label>
+                <textarea id="purchase-notes" wire:model="notes" @error('notes') aria-invalid="true" aria-describedby="purchase-notes-error" @enderror rows="2" class="w-full border border-border-control bg-surface rounded-control p-2.5 text-base lg:text-sm" placeholder="{{ __('purchasing.notes') }}" :disabled="documentBusy || saving"></textarea>
+                @error('notes') <span id="purchase-notes-error" role="alert" class="mt-1 block text-xs text-danger">{{ $message }}</span> @enderror
+            </div>
+        </div>
     </section>
 
     <!-- Establish totals before choosing payment (including DOM and keyboard order). -->
@@ -609,12 +599,12 @@
     <!-- Footer Actions -->
     <footer class="flex flex-wrap items-center justify-end gap-3 pt-4 border-t border-border">
         <a href="{{ route('purchases.index') }}" class="touch-action inline-flex items-center justify-center min-h-11 lg:min-h-9.5 px-4 border border-border-control text-text-secondary hover:bg-surface-soft hover:text-text-primary rounded-control text-sm font-semibold transition-colors">{{ __('purchasing.cancel') }}</a>
-        <button type="submit" wire:loading.attr="disabled" wire:target="save" class="min-h-11 lg:min-h-9.5 px-4 bg-surface border border-primary text-primary hover:bg-primary-50 font-bold text-sm rounded-control inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors">
+        <button type="submit" wire:loading.attr="disabled" wire:target="save" class="min-h-11 lg:min-h-9.5 px-4 bg-surface border border-primary text-primary hover:bg-primary-50 font-bold text-sm rounded-control hidden md:inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors">
             <span>{{ __('purchasing.save_draft') }}</span>
             <kbd class="hidden lg:inline px-1 py-0.5 text-xs font-mono rounded border border-primary/30 bg-primary-50/50 text-primary leading-none">Ctrl+S</kbd>
         </button>
         @can('purchasing.purchase.post')
-            <button type="button" data-row-mutation-action @click="if (!saving && !window.isDocumentBlocked($wire)) { clearTimeout(previewTimer); previewPending = false; saving = true; window.enqueueDocumentOperation($wire, 'saveAndConfirm').catch(() => { operationFailed = true; }).finally(() => { saving = false; flushPendingPreview(); }); }" :disabled="saving || documentBusy" class="min-h-11 lg:min-h-9.5 px-5 bg-primary text-white font-bold text-sm rounded-control hover:bg-primary-hover transition-colors shadow-xs cursor-pointer inline-flex items-center justify-center">
+            <button type="button" data-row-mutation-action @click="if (!saving && !window.isDocumentBlocked($wire)) { clearTimeout(previewTimer); previewPending = false; saving = true; window.enqueueDocumentOperation($wire, 'saveAndConfirm').catch(() => { operationFailed = true; }).finally(() => { saving = false; flushPendingPreview(); }); }" :disabled="saving || documentBusy" class="min-h-11 lg:min-h-9.5 px-5 bg-primary text-white font-bold text-sm rounded-control hover:bg-primary-hover transition-colors shadow-xs cursor-pointer hidden md:inline-flex items-center justify-center">
                 {{ __('purchasing.post_purchase') }}
             </button>
         @endcan

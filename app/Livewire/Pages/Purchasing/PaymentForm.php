@@ -17,6 +17,7 @@ use App\Models\MoneyAccount;
 use App\Models\OpeningTradeItem;
 use App\Models\Purchase;
 use App\Models\Vendor;
+use App\Services\Money\LinkedPaymentSource;
 use App\Services\Purchasing\PurchasePayablePosition;
 use App\Services\Purchasing\VendorPaymentPreview;
 use App\Support\Tenancy\CompanyContext;
@@ -202,36 +203,28 @@ class PaymentForm extends Component
             $account = $this->eligibleMoneyAccounts()->find($this->money_account_id);
             if ($account === null) {
                 $this->money_account_id = null;
-            } else {
-                $this->applyPaymentAccount($account);
+            } elseif ($this->applyPaymentAccount($account, 'purchase_id', $this->sourcePurchaseId)) {
+                return;
             }
         }
         $this->loadOpenPurchases();
+        if ($this->money_account_id !== null) {
+            $this->requireLinkedDocument('purchase_id', $this->sourcePurchaseId);
+        }
     }
 
     private function reapplySourceAllocation(): void
     {
-        if ($this->sourcePurchaseId === null) {
-            return;
-        }
+        $this->allocateLinkedAmount('purchase_id', $this->sourcePurchaseId);
+    }
 
-        $cleanAmount = trim((string) $this->amount);
-        $isValidAmount = preg_match('/^\d+(?:\.\d{1,6})?$/D', $cleanAmount) === 1 && BigDecimal::of($cleanAmount)->isPositive();
-        $currentAmount = $isValidAmount ? BigDecimal::of($cleanAmount) : BigDecimal::zero();
-
-        foreach ($this->allocations as $idx => $alloc) {
-            if ($alloc['purchase_id'] === $this->sourcePurchaseId) {
-                if ($alloc['document_currency_code'] === $this->currency_code && $isValidAmount) {
-                    $due = BigDecimal::of($alloc['outstanding']);
-                    $allocAmount = $currentAmount->isGreaterThan($due) ? $due : $currentAmount;
-                    $this->allocations[$idx]['allocated_amount'] = (string) $allocAmount;
-                } else {
-                    $this->allocations[$idx]['allocated_amount'] = '0.00';
-                }
-            } else {
-                $this->allocations[$idx]['allocated_amount'] = '0.00';
-            }
-        }
+    /** @return Builder<Purchase> */
+    private function allocationDocuments(): Builder
+    {
+        return Purchase::where('company_id', $this->pageCompanyId)
+            ->where('vendor_id', $this->vendor_id)
+            ->whereIn('currency_code', CompanyCurrency::where('company_id', $this->pageCompanyId)->where('enabled', true)->select('currency_code'))
+            ->where('status', Purchase::STATUS_POSTED);
     }
 
     public function loadOpenPurchases(): void
@@ -245,10 +238,7 @@ class PaymentForm extends Component
 
         $company = app(CompanyContext::class)->company();
 
-        $purchases = Purchase::where('company_id', $company->id)
-            ->where('vendor_id', $this->vendor_id)
-            ->whereIn('currency_code', CompanyCurrency::where('company_id', $company->id)->where('enabled', true)->select('currency_code'))
-            ->where('status', Purchase::STATUS_POSTED)
+        $purchases = $this->allocationDocuments()
             ->orderByRaw('CASE WHEN due_date IS NOT NULL THEN 0 ELSE 1 END, due_date ASC, purchase_date ASC, id ASC')
             ->get();
 
@@ -440,15 +430,7 @@ class PaymentForm extends Component
             if ($document !== null) {
                 $remaining = $document->payablePosition()->outstanding;
                 if ($remaining->isPositive()) {
-                    $this->amount = SalesMoneyFormatter::formatMoneyInput($remaining);
-                    foreach ($this->allocations as $idx => $alloc) {
-                        if ($alloc['purchase_id'] === $this->sourcePurchaseId) {
-                            $this->allocations[$idx]['allocated_amount'] = (string) $remaining;
-                        } else {
-                            $this->allocations[$idx]['allocated_amount'] = '0.00';
-                        }
-                    }
-                    $this->recalculateAllocations();
+                    $this->fillLinkedBalance('purchase_id', $this->sourcePurchaseId, $remaining, $this->loadOpenPurchases(...));
 
                     return;
                 }
@@ -626,7 +608,9 @@ class PaymentForm extends Component
         ];
 
         try {
-            $payment = $postAction->execute($company, $user, $payload);
+            $payment = $postAction->execute($company, $user, $payload,
+                advanceSource: LinkedPaymentSource::forAdvance($this->sourcePurchaseId, 'purchase_id', $this->allocations, $allocList),
+            );
         } catch (IdempotencyConflictException) {
             $this->addError('amount', __('money.payment_retry_conflict'));
 

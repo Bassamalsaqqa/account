@@ -14,6 +14,24 @@ use Brick\Math\RoundingMode;
 
 final class ExpenseReportHelper
 {
+    /** @param ReportFilters|array<string,mixed> $input */
+    public static function filters(Company $company, ReportFilters|array $input): ReportFilters
+    {
+        $filters = OperationalReportRead::filters($company, $input,
+            ['vendor_id', 'category_id', 'money_account_id', 'currency_code', 'status', 'grouping'],
+            ['status' => ['operating', 'landed_cost'], 'grouping' => ['category', 'currency', 'trend', 'period', 'type', 'fuel', 'delivery', 'transport']]);
+        if ($filters->status !== null) {
+            return $filters;
+        }
+
+        // ADR 0008 §5.3. An omitted or cleared classification means operating only.
+        return new ReportFilters(
+            period: $filters->period, vendorId: $filters->vendorId, categoryId: $filters->categoryId,
+            moneyAccountId: $filters->moneyAccountId, currencyCode: $filters->currencyCode, status: 'operating',
+            grouping: $filters->grouping, page: $filters->page, perPage: $filters->perPage, isExplicitPeriod: $filters->isExplicitPeriod,
+        );
+    }
+
     /**
      * Validate expense-specific filters and enforce tenant isolation.
      *

@@ -20,7 +20,14 @@ final class ReportPresentationPolicy
     public function definition(Company $company, array $definition): array
     {
         $guard = app(ReportingGuard::class);
-        $guard->authorize($company);
+        $permissions = $guard->readPermissions($company);
+        if (in_array($definition['key'], ['money.balances', 'money.cash', 'money.bank', 'money.movements'], true)) {
+            $types = array_values(array_filter(['cash', 'bank'], static fn (string $type): bool => in_array('money.'.$type.'.view', $permissions, true)));
+            $definition['both_account_types'] = count($types) === 2;
+            if (isset($definition['options']['grouping'])) {
+                $definition['options']['grouping'] = $types;
+            }
+        }
         if (isset($definition['options']['sort']) && ! $this->salesCost($company)) {
             $definition['options']['sort'] = array_values(array_diff($definition['options']['sort'], ['profit_desc']));
         }
@@ -43,6 +50,9 @@ final class ReportPresentationPolicy
         $allowed = null;
 
         return array_values(array_filter($columns, function (array $column) use ($company, $guard, $sales, $inventory, $reportType, &$allowed): bool {
+            if ($column['key'] === 'fx_gain_loss_base') {
+                return $guard->allows($company, 'reports.financial.view');
+            }
             // Supplier spend is purchasing cost even though this report lives under Inventory.
             if ($column['key'] === 'total_spend_base' && (in_array($reportType, ['inventory.vendor_products', 'inventory.vendor-products'], true) || str_contains($reportType, 'InventoryVendorProductsReportQuery'))) {
                 return $guard->allows($company, ['purchasing.cost.view', 'reports.cost.view']);

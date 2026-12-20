@@ -61,5 +61,12 @@ while (! is_file($payload['release'])) {
     usleep(10000);
 }
 file_put_contents($payload['attempting'], 'attempting');
-[$snapshot, $effects] = app('livewire')->update($payload['snapshot'], [], [['method' => 'saveAndConfirm', 'params' => []]]);
-echo json_encode(['redirect' => $effects['redirect'] ?? null, 'snapshot' => $snapshot], JSON_THROW_ON_ERROR);
+$method = ($payload['draft_only'] ?? false) === true ? 'saveDraft' : 'saveAndConfirm';
+$updates = ($payload['change_quantity'] ?? false) === true ? ['lines.0.quantity' => '4'] : [];
+[$snapshot, $effects] = app('livewire')->update($payload['snapshot'], $updates, [['method' => $method, 'params' => []]]);
+echo json_encode([
+    'redirect' => $effects['redirect'] ?? null,
+    'snapshot' => $snapshot,
+    // Livewire keeps non-property validation errors in the rendered response only.
+    'draft_changed' => str_contains($effects['html'] ?? '', e(__('workflow.saved_draft_changed'))),
+], JSON_THROW_ON_ERROR);

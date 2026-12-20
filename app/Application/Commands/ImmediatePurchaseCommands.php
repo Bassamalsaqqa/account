@@ -21,6 +21,7 @@ use App\Services\Money\CheckPaymentSource;
 use App\Services\Money\MoneyAccountLedger;
 use App\Services\Money\MoneyValues;
 use App\Services\Purchasing\PurchaseDocumentRules;
+use App\Services\Purchasing\PurchaseDraftBuilder;
 use App\Services\Purchasing\PurchaseDraftIntegrity;
 use App\Services\Purchasing\PurchaseDraftSnapshot;
 use App\Services\Purchasing\PurchasePostingCommandBuilder;
@@ -53,12 +54,15 @@ final class ImmediatePurchaseCommands
      * @param  array<string, mixed>  $choice
      * @return array<string, mixed>
      */
-    public function preview(Purchase $purchase, User $actor, array $choice): array
+    public function preview(Purchase $purchase, User $actor, array $choice, ?string $expectedRevision = null): array
     {
-        return DB::transaction(function () use ($purchase, $actor, $choice): array {
+        return DB::transaction(function () use ($purchase, $actor, $choice, $expectedRevision): array {
             $this->authorize($purchase, $actor, ($choice['mode'] ?? null) !== 'unpaid', ($choice['payment_method'] ?? null) === 'check');
             $locked = Purchase::where('company_id', $purchase->company_id)->lockForUpdate()->findOrFail($purchase->id);
             $locked->assertMutableDraft();
+            if ($expectedRevision !== null) {
+                app(PurchaseDraftBuilder::class)->assertRevision($locked, $expectedRevision);
+            }
             $company = Company::findOrFail($locked->company_id);
             app(PurchaseDraftIntegrity::class)->validate($company, $locked);
             $intent = $this->intent($locked, $actor, $choice);

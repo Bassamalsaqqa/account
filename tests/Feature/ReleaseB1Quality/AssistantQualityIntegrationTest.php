@@ -72,6 +72,22 @@ final class AssistantQualityIntegrationTest extends TestCase
         $this->assertNoEconomicWrites();
     }
 
+    public function test_legacy_sales_headline_matches_its_report_without_provider_calls(): void
+    {
+        foreach (['en' => 'What were my sales today?', 'ar' => 'كم مبيعات اليوم؟'] as $locale => $phrase) {
+            app()->setLocale($locale);
+            Livewire::test('ai.assistant-launcher')
+                ->call('showAssistant')
+                ->set('text', $phrase)
+                ->call('prepare')
+                ->assertSet('reportResult.report_key', 'sales.summary')
+                ->assertSee(__('reports.sales_answer'))
+                ->assertSee(__('assistant_v2.view_full_report'));
+        }
+        Http::assertNothingSent();
+        $this->assertNoEconomicWrites();
+    }
+
     /**
      * Verifies that 'Show my sales' prompts for period clarification across typed and transcribed.
      */

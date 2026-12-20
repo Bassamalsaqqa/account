@@ -163,6 +163,16 @@ test('focused controls inside an action bar are not scrolled above their own bar
     assert.equal(f.scroll(), 85.5);
 });
 
+test('document actions reserve space at 1024px when enlarged text keeps the mobile layout', () => {
+    const f = fixture({width: 1024, keyboardHeight: 240});
+    f.browser.matchMedia = query => ({ matches: query === '(width < 64rem)' });
+    f.bar.position = 'fixed';
+    f.flush();
+    assert.equal(f.properties.get('--mobile-action-clearance'), '437px');
+    assert.equal(f.properties.get('--mobile-viewport-inset'), '240px');
+    assert.ok(f.field.getBoundingClientRect().bottom <= f.bar.getBoundingClientRect().top - 8);
+});
+
 test('shell teardown disconnects observers and pending focus work', () => {
     const f = fixture();
     f.controller.destroy();

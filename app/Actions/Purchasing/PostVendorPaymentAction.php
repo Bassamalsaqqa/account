@@ -22,6 +22,7 @@ use App\Models\VendorPayment;
 use App\Models\VendorPaymentAllocation;
 use App\Services\Audit\AuditService;
 use App\Services\Money\CheckPaymentSource;
+use App\Services\Money\LinkedPaymentSource;
 use App\Services\Money\MoneyEventScope;
 use App\Services\Money\PaymentAllocationIntent;
 use App\Services\Posting\AccountingPostingService;
@@ -43,6 +44,7 @@ use Brick\Math\RoundingMode;
 use Carbon\Carbon;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use InvalidArgumentException;
 
 class PostVendorPaymentAction
@@ -81,7 +83,7 @@ class PostVendorPaymentAction
      *     }>
      * } $data
      */
-    public function execute(Company $company, User $user, array $data): VendorPayment
+    public function execute(Company $company, User $user, array $data, ?LinkedPaymentSource $advanceSource = null): VendorPayment
     {
         $context = app(CompanyContext::class);
         if (! $context->hasCompany() || (int) $context->companyId() !== (int) $company->id) {
@@ -158,7 +160,7 @@ class PostVendorPaymentAction
         }
         $requestHash = hash('sha256', json_encode($canonicalData, JSON_THROW_ON_ERROR));
 
-        return app(TenantWriteAccess::class)->transaction((int) $company->id, function () use ($company, $user, $data, $method, $idempotencyKey, $requestHash, $allocationVersion): VendorPayment {
+        return app(TenantWriteAccess::class)->transaction((int) $company->id, function () use ($company, $user, $data, $method, $idempotencyKey, $requestHash, $allocationVersion, $advanceSource): VendorPayment {
             // 1. Lock Company FOR UPDATE
             /** @var Company $lockedCompany */
             $lockedCompany = Company::where('id', $company->id)->lockForUpdate()->firstOrFail();
@@ -193,6 +195,19 @@ class PostVendorPaymentAction
                 ->where('id', $data['vendor_id'])
                 ->lockForUpdate()
                 ->firstOrFail();
+
+            // A linked form can intentionally record an advance without an allocation.
+            // The open source is a precondition for creation, never for an exact replay.
+            if ($advanceSource !== null) {
+                $source = Purchase::where('company_id', $lockedCompany->id)
+                    ->where('vendor_id', $vendor->id)
+                    ->where('status', Purchase::STATUS_POSTED)
+                    ->whereIn('currency_code', CompanyCurrency::where('company_id', $lockedCompany->id)->where('enabled', true)->select('currency_code'))
+                    ->lockForUpdate()->find($advanceSource->idForCreation());
+                if ($source === null || ! $source->calculateOutstanding()->isPositive()) {
+                    throw ValidationException::withMessages(['allocations' => __('money.payment_source_closed')]);
+                }
+            }
 
             $enabledLocales = CompanyLanguage::where('company_id', $lockedCompany->id)
                 ->where('enabled', true)
