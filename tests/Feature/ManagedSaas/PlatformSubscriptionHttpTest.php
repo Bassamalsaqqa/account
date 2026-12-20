@@ -717,6 +717,40 @@ final class PlatformSubscriptionHttpTest extends TestCase
         $this->assertDatabaseCount('platform_subscription_payments', 0);
     }
 
+    public function test_changed_charge_during_confirmation_requires_review_of_the_new_balance(): void
+    {
+        $this->post($this->actionEndpoint('configure'), $this->configPayload())->assertRedirect();
+        $charge = DB::table('platform_subscription_charges')->first();
+        $payment = [
+            'charge_id' => (string) $charge->id, 'amount' => '30.00', 'currency' => 'ILS',
+            'received_on' => '2026-01-12', 'expected_revision' => '1', 'request_key' => (string) Str::uuid(),
+        ];
+        $this->post($this->actionEndpoint('payment'), $payment)->assertRedirect();
+        $this->assertDatabaseCount('platform_subscription_payments', 1);
+
+        foreach (['ar', 'en'] as $locale) {
+            // This draft was awaiting password confirmation while another receipt was recorded.
+            $draft = array_replace($payment, [
+                'amount' => '100.00', 'reference' => 'superseded-reference', 'request_key' => (string) Str::uuid(),
+                'form_company_public_id' => $this->company->public_id, 'form_operation' => 'payment',
+            ]);
+            $restored = $this->withSession([
+                'locale' => $locale,
+                RequirePlatformBillingPassword::PENDING => [
+                    'actor' => $this->operatorUser->id, 'company' => $this->company->public_id, 'at' => now()->timestamp, 'input' => $draft,
+                ],
+            ])->get($this->showEndpoint())->assertOk()->assertSessionMissing(RequirePlatformBillingPassword::PENDING);
+            $restored->assertSee(__('subscriptions.stale_revision'))->assertDontSee('superseded-reference')
+                ->assertDontSee($draft['request_key'])->assertDontSee('id="pay_charge_id"', false);
+            $page = HTMLDocument::createFromString($restored->getContent(), LIBXML_NOERROR, 'UTF-8');
+            $review = $page->querySelector('[data-review-charges]')?->getAttribute('href');
+            $this->assertNotEmpty($review);
+            $this->get($review)->assertOk()->assertSee("amount: '120.00'", false)->assertDontSee('superseded-reference')
+                ->assertSee('id="pay_charge_id"', false)->assertSee('name="expected_revision" value="2"', false);
+            $this->assertDatabaseCount('platform_subscription_payments', 1);
+        }
+    }
+
     public function test_payment_confirmation_restores_the_charge_page_and_unsaved_selection_without_writing(): void
     {
         $oldestId = $this->createHistoryWithOnlyOldestChargeUnpaid();

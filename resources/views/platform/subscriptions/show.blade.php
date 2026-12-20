@@ -12,6 +12,8 @@
         $value = $submittedOperation === $operation ? old($key, $fallback) : $fallback;
         return is_scalar($value) || $value === null ? $value : $fallback;
     };
+    $stalePayment = $submittedOperation === 'payment'
+        && (string) $oldFor('payment', 'expected_revision') !== (string) ($subscription->revision ?? 0);
     $selectedCharge = $outstandingCharges[0] ?? null;
     if ($submittedOperation === 'payment') {
         // Never substitute a different period if the original charge left this page.
@@ -512,220 +514,230 @@
             </details>
 
             <!-- Form 3: Payment is scoped to the outstanding charges on this page. -->
-            <details name="subscription-task" @if($submittedOperation === 'payment') open @endif
-                 x-data="{
-                    review: false,
-                    saving: false,
-                    summary: {},
-                    selectedChargeId: @js($selectedChargeId),
-                    charges: {
-                        @foreach($outstandingCharges as $c)
-                            '{{ $c->id }}': {
-                                currency: '{{ $c->currency }}',
-                                outstanding: '{{ SalesMoneyFormatter::formatMoneyInput($c->outstanding) }}',
-                                starts_on: '{{ $c->starts_on }}',
-                                ends_before: '{{ $c->ends_before }}'
-                            },
-                        @endforeach
-                    },
-                    amount: @js($oldFor('payment', 'amount', SalesMoneyFormatter::formatMoneyInput($selectedCharge->outstanding ?? null))),
-                    currency: @js($oldFor('payment', 'currency', $selectedCharge->currency ?? $subscription->currency)),
-                    updateCharge(id) {
-                        const c = this.charges[id];
-                        if (c) {
-                            this.currency = c.currency;
-                            this.amount = c.outstanding;
+            @if ($stalePayment)
+                <div role="alert" class="space-y-2 px-4 py-3 text-sm">
+                    <p>{{ __('subscriptions.stale_revision') }}</p>
+                    <a data-review-charges class="inline-flex min-h-11 items-center font-semibold text-primary underline"
+                       href="{{ route('platform.companies.subscription.show', ['publicId' => $company->public_id, 'page' => $charges->currentPage(), 'per_page' => $charges->perPage()]) }}#charges">
+                        {{ __('subscriptions.review_current_charges') }}
+                    </a>
+                </div>
+            @else
+                <details name="subscription-task" @if($submittedOperation === 'payment') open @endif
+                     x-data="{
+                        review: false,
+                        saving: false,
+                        summary: {},
+                        selectedChargeId: @js($selectedChargeId),
+                        charges: {
+                            @foreach($outstandingCharges as $c)
+                                '{{ $c->id }}': {
+                                    currency: '{{ $c->currency }}',
+                                    outstanding: '{{ SalesMoneyFormatter::formatMoneyInput($c->outstanding) }}',
+                                    starts_on: '{{ $c->starts_on }}',
+                                    ends_before: '{{ $c->ends_before }}'
+                                },
+                            @endforeach
+                        },
+                        amount: @js($oldFor('payment', 'amount', SalesMoneyFormatter::formatMoneyInput($selectedCharge->outstanding ?? null))),
+                        currency: @js($oldFor('payment', 'currency', $selectedCharge->currency ?? $subscription->currency)),
+                        updateCharge(id) {
+                            const c = this.charges[id];
+                            if (c) {
+                                this.currency = c.currency;
+                                this.amount = c.outstanding;
+                            }
                         }
-                    }
-                 }"
-                 x-init="$watch('review', shown => $nextTick(() => (shown ? $refs.reviewPanel : $refs.charge).focus()))"
-                 @submit="if (!review || saving) { $event.preventDefault(); } else { saving = true; }">
-                <summary class="cursor-pointer px-4 py-3 font-bold hover:bg-surface-soft">
-                    {{ __('subscriptions.payment_title') }}
-                    <span class="block text-sm font-normal text-text-secondary">
-                        @if(count($outstandingCharges) === 0)
-                            {{ $charges->hasPages() ? __('subscriptions.no_outstanding_charges') : __('subscriptions.all_settled') }}
-                        @else
-                            {{ __('subscriptions.payment_desc') }}
-                        @endif
-                    </span>
-                </summary>
-                @if ($charges->hasPages())
-                    <p class="px-4 pb-3 text-sm text-text-secondary">{{ __('subscriptions.charges_page_help') }} <a href="#charges" class="font-semibold text-primary underline">{{ __('subscriptions.charges_heading') }}</a></p>
-                @elseif(count($outstandingCharges) === 0)
-                    <a href="#charges" class="inline-flex min-h-11 items-center px-4 pb-3 text-sm font-semibold text-primary underline">{{ __('subscriptions.charges_heading') }}</a>
-                @endif
+                     }"
+                     x-init="$watch('review', shown => $nextTick(() => (shown ? $refs.reviewPanel : $refs.charge).focus()))"
+                     @submit="if (!review || saving) { $event.preventDefault(); } else { saving = true; }">
+                    <summary class="cursor-pointer px-4 py-3 font-bold hover:bg-surface-soft">
+                        {{ __('subscriptions.payment_title') }}
+                        <span class="block text-sm font-normal text-text-secondary">
+                            @if(count($outstandingCharges) === 0)
+                                {{ $charges->hasPages() ? __('subscriptions.no_outstanding_charges') : __('subscriptions.all_settled') }}
+                            @else
+                                {{ __('subscriptions.payment_desc') }}
+                            @endif
+                        </span>
+                    </summary>
+                    @if ($charges->hasPages())
+                        <p class="px-4 pb-3 text-sm text-text-secondary">{{ __('subscriptions.charges_page_help') }} <a href="#charges" class="font-semibold text-primary underline">{{ __('subscriptions.charges_heading') }}</a></p>
+                    @elseif(count($outstandingCharges) === 0)
+                        <a href="#charges" class="inline-flex min-h-11 items-center px-4 pb-3 text-sm font-semibold text-primary underline">{{ __('subscriptions.charges_heading') }}</a>
+                    @endif
 
-                @if(count($outstandingCharges) > 0)
-                    <form method="POST" action="{{ route('platform.companies.subscription.update', [$company->public_id, 'payment']) }}" class="space-y-4 p-4">
-                        @csrf
-                        <input type="hidden" name="charge_page" value="{{ $charges->currentPage() }}">
-                        <input type="hidden" name="charge_page_size" value="{{ $charges->perPage() }}">
-                        <input type="hidden" name="request_key" value="{{ $oldFor('payment', 'request_key', $requestKey) }}">
-                        <input type="hidden" name="expected_revision" value="{{ $oldFor('payment', 'expected_revision', $subscription->revision) }}">
-                        <input type="hidden" name="currency" :value="currency">
+                    @if(count($outstandingCharges) > 0)
+                        <form method="POST" action="{{ route('platform.companies.subscription.update', [$company->public_id, 'payment']) }}" class="space-y-4 p-4">
+                            @csrf
+                            <input type="hidden" name="charge_page" value="{{ $charges->currentPage() }}">
+                            <input type="hidden" name="charge_page_size" value="{{ $charges->perPage() }}">
+                            <input type="hidden" name="request_key" value="{{ $oldFor('payment', 'request_key', $requestKey) }}">
+                            <input type="hidden" name="expected_revision" value="{{ $oldFor('payment', 'expected_revision', $subscription->revision) }}">
+                            <input type="hidden" name="currency" :value="currency">
 
-                        <div :hidden="review" class="space-y-4">
-                            <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                                <div class="min-w-0 sm:col-span-2">
-                                    <label class="block font-bold text-sm text-text-secondary mb-1.5" for="pay_charge_id">
-                                        {{ __('subscriptions.select_charge') }}
-                                    </label>
-                                @if($errors->has('charge_id') && $submittedOperation === 'payment')
-                                    <p id="pay_charge_id-error" class="mb-1 text-sm text-danger">{{ $errors->first('charge_id') }}</p>
-                                @endif
-                                    <select x-ref="charge" id="pay_charge_id"
-                                       @if($errors->has('charge_id') && $submittedOperation === 'payment') aria-invalid="true" aria-describedby="pay_charge_id-error" @endif
-                                            name="charge_id"
-                                            x-model="selectedChargeId"
-                                            @change="updateCharge($event.target.value)"
-                                            class="min-h-11 w-full rounded-control border border-border-control bg-surface px-3.5 text-sm text-text-primary focus:border-primary focus:ring-primary/20"
-                                            required>
-                                        @if($selectedChargeId === '')
-                                            <option value="" disabled selected>{{ __('subscriptions.select_charge') }}</option>
-                                        @endif
-                                        @foreach($outstandingCharges as $oc)
-                                            <option value="{{ $oc->id }}" dir="ltr" @selected((string) $oc->id === $selectedChargeId)>
-                                                #{{ $oc->id }} ({{ $oc->starts_on }} → {{ $oc->ends_before }}) — {{ __('subscriptions.outstanding_amount') }}: {{ $exactMoney($oc->outstanding) }} {{ $oc->currency }}
-                                            </option>
-                                        @endforeach
-                                    </select>
-                                </div>
-
-                                <div class="min-w-0">
-                                    <label class="block font-bold text-sm text-text-secondary mb-1.5" for="pay_amount">
-                                        {{ __('subscriptions.payment_amount') }} (<span x-text="currency"></span>)
-                                    </label>
-                                @if($errors->has('amount') && $submittedOperation === 'payment')
-                                    <p id="pay_amount-error" class="mb-1 text-sm text-danger">{{ $errors->first('amount') }}</p>
-                                @endif
-                                    <input id="pay_amount"
-                                           inputmode="decimal"
-                                       @if($errors->has('amount') && $submittedOperation === 'payment') aria-invalid="true" aria-describedby="pay_amount-error" @endif
-                                           name="amount"
-                                           type="text"
-                                           dir="ltr"
-                                           x-model="amount"
-                                           pattern="^\d{1,14}(\.\d{1,6})?$"
-                                           class="min-h-11 w-full rounded-control border border-border-control bg-surface px-3.5 text-sm font-mono text-text-primary focus:border-primary focus:ring-primary/20"
-                                           required>
-                                </div>
-
-                                <div class="min-w-0">
-                                    <label class="block font-bold text-sm text-text-secondary mb-1.5" for="pay_received_on">
-                                        {{ __('subscriptions.received_on') }}
-                                    </label>
-                                @if($errors->has('received_on') && $submittedOperation === 'payment')
-                                    <p id="pay_received_on-error" class="mb-1 text-sm text-danger">{{ $errors->first('received_on') }}</p>
-                                @endif
-                                    <input id="pay_received_on"
-                                       @if($errors->has('received_on') && $submittedOperation === 'payment') aria-invalid="true" aria-describedby="pay_received_on-error" @endif
-                                           name="received_on"
-                                           type="date"
-                                           dir="ltr"
-                                           max="{{ now()->setTimezone($company->timezone)->toDateString() }}"
-                                           value="{{ $oldFor('payment', 'received_on', now()->setTimezone($company->timezone)->toDateString()) }}"
-                                           class="min-h-11 w-full rounded-control border border-border-control bg-surface px-3.5 text-sm font-mono text-text-primary focus:border-primary focus:ring-primary/20"
-                                           required>
-                                </div>
-
-                                <div class="min-w-0 sm:col-span-2">
-                                    <label class="block font-bold text-sm text-text-secondary mb-1.5" for="pay_ref">
-                                        {{ __('subscriptions.reference') }}
-                                    </label>
-                                @if($errors->has('reference') && $submittedOperation === 'payment')
-                                    <p id="pay_ref-error" class="mb-1 text-sm text-danger">{{ $errors->first('reference') }}</p>
-                                @endif
-                                    <input id="pay_ref"
-                                       @if($errors->has('reference') && $submittedOperation === 'payment') aria-invalid="true" aria-describedby="pay_ref-error" @endif
-                                           name="reference"
-                                           type="text"
-                                           maxlength="255"
-                                           placeholder="{{ app()->getLocale() === 'ar' ? 'رقم الإيصال أو الحوالة البنكية...' : 'Bank reference, receipt #...' }}"
-                                           value="{{ $oldFor('payment', 'reference') }}"
-                                           class="min-h-11 w-full rounded-control border border-border-control bg-surface px-3.5 text-sm text-text-primary focus:border-primary focus:ring-primary/20">
-                                </div>
-
-                                <div class="min-w-0 sm:col-span-2">
-                                    <label class="block font-bold text-sm text-text-secondary mb-1.5" for="pay_notes">
-                                        {{ __('subscriptions.notes') }}
-                                    </label>
-                                    @if($errors->has('notes') && $submittedOperation === 'payment')
-                                        <p id="pay_notes-error" class="mb-1 text-sm text-danger">{{ $errors->first('notes') }}</p>
+                            <div :hidden="review" class="space-y-4">
+                                <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                                    <div class="min-w-0 sm:col-span-2">
+                                        <label class="block font-bold text-sm text-text-secondary mb-1.5" for="pay_charge_id">
+                                            {{ __('subscriptions.select_charge') }}
+                                        </label>
+                                    @if($errors->has('charge_id') && $submittedOperation === 'payment')
+                                        <p id="pay_charge_id-error" class="mb-1 text-sm text-danger">{{ $errors->first('charge_id') }}</p>
                                     @endif
-                                    <textarea id="pay_notes"
-                                              @if($errors->has('notes') && $submittedOperation === 'payment') aria-invalid="true" aria-describedby="pay_notes-error" @endif
-                                              name="notes"
-                                              rows="1"
-                                              maxlength="2000"
-                                              placeholder="{{ app()->getLocale() === 'ar' ? 'ملاحظة إضافية (اختياري)...' : 'Internal receipt note (optional)...' }}"
-                                              class="w-full rounded-control border border-border-control bg-surface p-3 text-sm text-text-primary focus:border-primary focus:ring-primary/20">{{ $oldFor('payment', 'notes') }}</textarea>
+                                        <select x-ref="charge" id="pay_charge_id"
+                                           @if($errors->has('charge_id') && $submittedOperation === 'payment') aria-invalid="true" aria-describedby="pay_charge_id-error" @endif
+                                                name="charge_id"
+                                                x-model="selectedChargeId"
+                                                @change="updateCharge($event.target.value)"
+                                                class="min-h-11 w-full rounded-control border border-border-control bg-surface px-3.5 text-sm text-text-primary focus:border-primary focus:ring-primary/20"
+                                                required>
+                                            @if($selectedChargeId === '')
+                                                <option value="" disabled selected>{{ __('subscriptions.select_charge') }}</option>
+                                            @endif
+                                            @foreach($outstandingCharges as $oc)
+                                                <option value="{{ $oc->id }}" dir="ltr" @selected((string) $oc->id === $selectedChargeId)>
+                                                    #{{ $oc->id }} ({{ $oc->starts_on }} → {{ $oc->ends_before }}) — {{ __('subscriptions.outstanding_amount') }}: {{ $exactMoney($oc->outstanding) }} {{ $oc->currency }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+
+                                    <div class="min-w-0">
+                                        <label class="block font-bold text-sm text-text-secondary mb-1.5" for="pay_amount">
+                                            {{ __('subscriptions.payment_amount') }} (<span x-text="currency"></span>)
+                                        </label>
+                                    @if($errors->has('amount') && $submittedOperation === 'payment')
+                                        <p id="pay_amount-error" class="mb-1 text-sm text-danger">{{ $errors->first('amount') }}</p>
+                                    @endif
+                                        <input id="pay_amount"
+                                               inputmode="decimal"
+                                           @if($errors->has('amount') && $submittedOperation === 'payment') aria-invalid="true" aria-describedby="pay_amount-error" @endif
+                                               name="amount"
+                                               type="text"
+                                               dir="ltr"
+                                               x-model="amount"
+                                               pattern="^\d{1,14}(\.\d{1,6})?$"
+                                               class="min-h-11 w-full rounded-control border border-border-control bg-surface px-3.5 text-sm font-mono text-text-primary focus:border-primary focus:ring-primary/20"
+                                               required>
+                                    </div>
+
+                                    <div class="min-w-0">
+                                        <label class="block font-bold text-sm text-text-secondary mb-1.5" for="pay_received_on">
+                                            {{ __('subscriptions.received_on') }}
+                                        </label>
+                                    @if($errors->has('received_on') && $submittedOperation === 'payment')
+                                        <p id="pay_received_on-error" class="mb-1 text-sm text-danger">{{ $errors->first('received_on') }}</p>
+                                    @endif
+                                        <input id="pay_received_on"
+                                           @if($errors->has('received_on') && $submittedOperation === 'payment') aria-invalid="true" aria-describedby="pay_received_on-error" @endif
+                                               name="received_on"
+                                               type="date"
+                                               dir="ltr"
+                                               max="{{ now()->setTimezone($company->timezone)->toDateString() }}"
+                                               value="{{ $oldFor('payment', 'received_on', now()->setTimezone($company->timezone)->toDateString()) }}"
+                                               class="min-h-11 w-full rounded-control border border-border-control bg-surface px-3.5 text-sm font-mono text-text-primary focus:border-primary focus:ring-primary/20"
+                                               required>
+                                    </div>
+
+                                    <div class="min-w-0 sm:col-span-2">
+                                        <label class="block font-bold text-sm text-text-secondary mb-1.5" for="pay_ref">
+                                            {{ __('subscriptions.reference') }}
+                                        </label>
+                                    @if($errors->has('reference') && $submittedOperation === 'payment')
+                                        <p id="pay_ref-error" class="mb-1 text-sm text-danger">{{ $errors->first('reference') }}</p>
+                                    @endif
+                                        <input id="pay_ref"
+                                           @if($errors->has('reference') && $submittedOperation === 'payment') aria-invalid="true" aria-describedby="pay_ref-error" @endif
+                                               name="reference"
+                                               type="text"
+                                               maxlength="255"
+                                               placeholder="{{ app()->getLocale() === 'ar' ? 'رقم الإيصال أو الحوالة البنكية...' : 'Bank reference, receipt #...' }}"
+                                               value="{{ $oldFor('payment', 'reference') }}"
+                                               class="min-h-11 w-full rounded-control border border-border-control bg-surface px-3.5 text-sm text-text-primary focus:border-primary focus:ring-primary/20">
+                                    </div>
+
+                                    <div class="min-w-0 sm:col-span-2">
+                                        <label class="block font-bold text-sm text-text-secondary mb-1.5" for="pay_notes">
+                                            {{ __('subscriptions.notes') }}
+                                        </label>
+                                        @if($errors->has('notes') && $submittedOperation === 'payment')
+                                            <p id="pay_notes-error" class="mb-1 text-sm text-danger">{{ $errors->first('notes') }}</p>
+                                        @endif
+                                        <textarea id="pay_notes"
+                                                  @if($errors->has('notes') && $submittedOperation === 'payment') aria-invalid="true" aria-describedby="pay_notes-error" @endif
+                                                  name="notes"
+                                                  rows="1"
+                                                  maxlength="2000"
+                                                  placeholder="{{ app()->getLocale() === 'ar' ? 'ملاحظة إضافية (اختياري)...' : 'Internal receipt note (optional)...' }}"
+                                                  class="w-full rounded-control border border-border-control bg-surface p-3 text-sm text-text-primary focus:border-primary focus:ring-primary/20">{{ $oldFor('payment', 'notes') }}</textarea>
+                                    </div>
+                                </div>
+
+                                <div class="pt-3 border-t border-border flex justify-end">
+                                    <button type="button"
+                                            class="inline-flex min-h-11 items-center justify-center gap-2 rounded-control bg-primary px-5 text-sm font-semibold text-white hover:bg-primary-hover shadow-panel transition-colors cursor-pointer"
+                                            @keydown.enter.prevent
+                                            @keyup.enter.prevent="$el.click()"
+                                            @click="if ($el.form.reportValidity()) {
+                                                const fields = $el.form.elements;
+                                                const charge = charges[fields.charge_id.value];
+                                                summary = {
+                                                    charge_id: fields.charge_id.value,
+                                                    starts_on: charge.starts_on,
+                                                    ends_before: charge.ends_before,
+                                                    amount: fields.amount.value,
+                                                    currency: fields.currency.value,
+                                                    received_on: fields.received_on.value,
+                                                    reference: fields.reference.value.trim()
+                                                };
+                                                review = true;
+                                            }">
+                                        <span>{{ __('subscriptions.review_title') }}</span>
+                                        <x-icon name="arrow-right" class="size-4 rtl:rotate-180" />
+                                    </button>
                                 </div>
                             </div>
 
-                            <div class="pt-3 border-t border-border flex justify-end">
-                                <button type="button"
-                                        class="inline-flex min-h-11 items-center justify-center gap-2 rounded-control bg-primary px-5 text-sm font-semibold text-white hover:bg-primary-hover shadow-panel transition-colors cursor-pointer"
-                                        @keydown.enter.prevent
-                                        @keyup.enter.prevent="$el.click()"
-                                        @click="if ($el.form.reportValidity()) {
-                                            const fields = $el.form.elements;
-                                            const charge = charges[fields.charge_id.value];
-                                            summary = {
-                                                charge_id: fields.charge_id.value,
-                                                starts_on: charge.starts_on,
-                                                ends_before: charge.ends_before,
-                                                amount: fields.amount.value,
-                                                currency: fields.currency.value,
-                                                received_on: fields.received_on.value,
-                                                reference: fields.reference.value.trim()
-                                            };
-                                            review = true;
-                                        }">
-                                    <span>{{ __('subscriptions.review_title') }}</span>
-                                    <x-icon name="arrow-right" class="size-4 rtl:rotate-180" />
-                                </button>
-                            </div>
-                        </div>
+                            <!-- Review Step -->
+                            <div :hidden="!review" hidden x-cloak x-ref="reviewPanel" tabindex="-1" role="group" aria-label="{{ __('subscriptions.review_title') }}" class="scroll-mt-20 space-y-4">
+                                <div class="space-y-2 border-y border-border py-3 text-sm wrap-anywhere">
+                                    <p class="font-bold"><bdi>{{ $companyName }}</bdi> <bdi dir="ltr" class="font-mono text-xs break-all">{{ $company->public_id }}</bdi></p>
+                                    <p class="font-bold text-sm text-text-primary">{{ __('subscriptions.payment_title') }}</p>
+                                    <p>{{ __('subscriptions.payment_amount') }} <bdi dir="ltr" class="font-mono font-bold tabular-nums" x-text="window.accountingExactMoney(summary.amount) + ' ' + summary.currency"></bdi></p>
+                                    <p>{{ __('subscriptions.charge_id') }} <bdi dir="ltr" class="font-mono font-bold tabular-nums" x-text="summary.charge_id"></bdi></p>
+                                    <p>
+                                        {{ __('subscriptions.period') }}
+                                        <bdi dir="ltr" class="font-mono font-bold tabular-nums">
+                                            <span x-text="summary.starts_on"></span> → <span x-text="summary.ends_before"></span>
+                                        </bdi>
+                                    </p>
+                                    <p>{{ __('subscriptions.received_on') }} <bdi dir="ltr" class="font-mono font-bold tabular-nums" x-text="summary.received_on"></bdi></p>
+                                    <p>{{ __('subscriptions.reference') }} <bdi dir="auto" class="whitespace-pre-wrap font-bold tabular-nums" x-text="summary.reference || '—'"></bdi></p>
+                                    <p class="text-text-secondary">{{ __('subscriptions.payment_desc') }}</p>
+                                </div>
 
-                        <!-- Review Step -->
-                        <div :hidden="!review" hidden x-cloak x-ref="reviewPanel" tabindex="-1" role="group" aria-label="{{ __('subscriptions.review_title') }}" class="scroll-mt-20 space-y-4">
-                            <div class="space-y-2 border-y border-border py-3 text-sm wrap-anywhere">
-                                <p class="font-bold"><bdi>{{ $companyName }}</bdi> <bdi dir="ltr" class="font-mono text-xs break-all">{{ $company->public_id }}</bdi></p>
-                                <p class="font-bold text-sm text-text-primary">{{ __('subscriptions.payment_title') }}</p>
-                                <p>{{ __('subscriptions.payment_amount') }} <bdi dir="ltr" class="font-mono font-bold tabular-nums" x-text="window.accountingExactMoney(summary.amount) + ' ' + summary.currency"></bdi></p>
-                                <p>{{ __('subscriptions.charge_id') }} <bdi dir="ltr" class="font-mono font-bold tabular-nums" x-text="summary.charge_id"></bdi></p>
-                                <p>
-                                    {{ __('subscriptions.period') }}
-                                    <bdi dir="ltr" class="font-mono font-bold tabular-nums">
-                                        <span x-text="summary.starts_on"></span> → <span x-text="summary.ends_before"></span>
-                                    </bdi>
-                                </p>
-                                <p>{{ __('subscriptions.received_on') }} <bdi dir="ltr" class="font-mono font-bold tabular-nums" x-text="summary.received_on"></bdi></p>
-                                <p>{{ __('subscriptions.reference') }} <bdi dir="auto" class="whitespace-pre-wrap font-bold tabular-nums" x-text="summary.reference || '—'"></bdi></p>
-                                <p class="text-text-secondary">{{ __('subscriptions.payment_desc') }}</p>
+                                <div class="flex flex-wrap items-center justify-end gap-3 pt-2">
+                                    <button type="button"
+                                            class="inline-flex min-h-11 items-center justify-center rounded-control border border-border-control bg-surface px-4 text-sm font-semibold text-text-secondary hover:bg-surface-soft transition-colors cursor-pointer"
+                                            @click="review = false"
+                                            @keydown.enter.prevent
+                                            @keyup.enter.prevent="$el.click()"
+                                            :disabled="saving">
+                                        {{ __('subscriptions.review_edit') }}
+                                    </button>
+                                    <button type="submit"
+                                            class="inline-flex min-h-11 items-center justify-center gap-2 rounded-control bg-primary px-5 text-sm font-semibold text-white hover:bg-primary-hover shadow-panel transition-colors cursor-pointer disabled:opacity-50"
+                                            :disabled="saving">
+                                        <x-icon name="check" class="w-4 h-4" />
+                                        <span>{{ __('subscriptions.record_payment_button') }}</span>
+                                    </button>
+                                </div>
                             </div>
-
-                            <div class="flex flex-wrap items-center justify-end gap-3 pt-2">
-                                <button type="button"
-                                        class="inline-flex min-h-11 items-center justify-center rounded-control border border-border-control bg-surface px-4 text-sm font-semibold text-text-secondary hover:bg-surface-soft transition-colors cursor-pointer"
-                                        @click="review = false"
-                                        @keydown.enter.prevent
-                                        @keyup.enter.prevent="$el.click()"
-                                        :disabled="saving">
-                                    {{ __('subscriptions.review_edit') }}
-                                </button>
-                                <button type="submit"
-                                        class="inline-flex min-h-11 items-center justify-center gap-2 rounded-control bg-primary px-5 text-sm font-semibold text-white hover:bg-primary-hover shadow-panel transition-colors cursor-pointer disabled:opacity-50"
-                                        :disabled="saving">
-                                    <x-icon name="check" class="w-4 h-4" />
-                                    <span>{{ __('subscriptions.record_payment_button') }}</span>
-                                </button>
-                            </div>
-                        </div>
-                    </form>
-                @endif
-            </details>
+                        </form>
+                    @endif
+                </details>
+            @endif
         @endif
     </div>
 

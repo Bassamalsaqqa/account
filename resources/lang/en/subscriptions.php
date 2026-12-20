@@ -13,6 +13,7 @@ return [
     'summary_enforced_read_only' => 'Currently read-only',
     'tenant_read_only' => 'This company is in read-only mode after its subscription grace period. You can still view, search, print and export your records. Contact the platform operator to renew.',
     'positive_amount' => 'Enter a payment greater than zero.',
+    'review_current_charges' => 'Review current charges and balances',
     'stale_revision' => 'This subscription changed. Reload and review it before saving.',
     'use_renewal' => 'Use Renew to extend the current period. Existing period dates are preserved.',
     'later_renewal' => 'Choose a renewal date after the current renewal date.',
