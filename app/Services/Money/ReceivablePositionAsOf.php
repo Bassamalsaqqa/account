@@ -31,7 +31,7 @@ final class ReceivablePositionAsOf
 
     /**
      * @param  iterable<SalesInvoice>  $invoices
-     * @return array<int, array{paid: BigDecimal, returned: BigDecimal, outstanding: BigDecimal}>
+     * @return array<int, array{paid: BigDecimal, returned: BigDecimal, outstanding: BigDecimal, has_cash: bool}>
      */
     public function components(iterable $invoices, string $date): array
     {
@@ -62,7 +62,7 @@ final class ReceivablePositionAsOf
             ->where(fn ($q) => $q->whereNull('a.application_event_id')->orWhere(fn ($q) => $q->where('e.company_id', $companyId)
                 ->whereColumn('e.customer_payment_id', 'p.id')->whereNotNull('e.applied_at')->where('e.application_date', '<=', $date)
                 ->where(fn ($q) => $q->whereNull('e.reversed_at')->orWhere('er.posting_date', '>', $date)->orWhere(fn ($q) => $q->whereNull('e.posting_batch_id')->where('pr.posting_date', '>', $date)))))
-            ->selectRaw('a.sales_invoice_id, SUM(a.allocated_amount) AS relief')
+            ->selectRaw('a.sales_invoice_id, SUM(a.allocated_amount) AS relief, MAX(CASE WHEN p.payment_method = ? THEN 1 ELSE 0 END) AS has_cash', ['cash'])
             ->groupBy('a.sales_invoice_id')->get()->keyBy('sales_invoice_id');
         $returned = DB::table('sales_returns as r')->leftJoin('posting_batches as inverse', 'inverse.id', '=', 'r.void_posting_batch_id')
             ->where('r.company_id', $companyId)->whereIn('r.sales_invoice_id', $ids)->whereNotNull('r.posting_batch_id')
@@ -76,6 +76,7 @@ final class ReceivablePositionAsOf
                 ->minus((string) ($paid->get($id)->relief ?? '0'))
                 ->minus((string) ($returned->get($id)->relief ?? '0'));
             $result[$id] = [
+                'has_cash' => (bool) ($paid->get($id)->has_cash ?? false),
                 'paid' => BigDecimal::of((string) ($paid->get($id)->relief ?? '0')),
                 'returned' => BigDecimal::of((string) ($returned->get($id)->relief ?? '0')),
                 'outstanding' => $position->isPositive() ? $position : BigDecimal::zero(),

@@ -19,13 +19,13 @@ use App\Models\TaxRate;
 use App\Models\User;
 use App\Services\Money\CurrencyMinorUnitsResolver;
 use App\Services\Money\ReceivablePositionAsOf;
+use App\Support\Mobile\InvoiceRead;
 use App\Support\Mobile\SalesInvoiceCursorCodec;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Throwable;
@@ -240,7 +240,7 @@ final class SalesInvoiceController extends Controller
         $businessDate = Carbon::now($companyTimezone)->toDateString();
 
         $hasCashSql = sprintf(
-            'EXISTS (SELECT 1 FROM customer_payment_allocations cpa INNER JOIN customer_payments cp ON cp.id = cpa.customer_payment_id LEFT JOIN customer_payment_application_events cpae ON cpae.id = cpa.application_event_id LEFT JOIN posting_batches pr ON pr.id = cp.reversal_posting_batch_id LEFT JOIN posting_batches er ON er.id = cpae.reversal_posting_batch_id WHERE cpa.sales_invoice_id = sales_invoices.id AND cp.company_id = %d AND cp.payment_method = "cash" AND cp.customer_id = sales_invoices.customer_id AND cp.posting_batch_id IS NOT NULL AND cp.payment_date <= \'%s\' AND (cp.is_reversed = 0 OR pr.posting_date > \'%s\') AND (cpa.application_event_id IS NULL OR (cpae.company_id = %d AND cpae.customer_payment_id = cp.id AND cpae.applied_at IS NOT NULL AND cpae.application_date <= \'%s\' AND (cpae.reversed_at IS NULL OR er.posting_date > \'%s\' OR (cpae.posting_batch_id IS NULL AND pr.posting_date > \'%s\')))))',
+            'EXISTS (SELECT 1 FROM customer_payment_allocations cpa INNER JOIN customer_payments cp ON cp.id = cpa.customer_payment_id LEFT JOIN customer_payment_application_events cpae ON cpae.id = cpa.application_event_id LEFT JOIN posting_batches pr ON pr.id = cp.reversal_posting_batch_id LEFT JOIN posting_batches er ON er.id = cpae.reversal_posting_batch_id WHERE cpa.sales_invoice_id = sales_invoices.id AND cpa.company_id = sales_invoices.company_id AND cp.company_id = %d AND cp.payment_method = "cash" AND cp.customer_id = sales_invoices.customer_id AND cp.posting_batch_id IS NOT NULL AND cp.payment_date <= \'%s\' AND (cp.is_reversed = 0 OR pr.posting_date > \'%s\') AND (cpa.application_event_id IS NULL OR (cpae.company_id = %d AND cpae.customer_payment_id = cp.id AND cpae.applied_at IS NOT NULL AND cpae.application_date <= \'%s\' AND (cpae.reversed_at IS NULL OR er.posting_date > \'%s\' OR (cpae.posting_batch_id IS NULL AND pr.posting_date > \'%s\')))))',
             (int) $company->id,
             $businessDate,
             $businessDate,
@@ -252,11 +252,10 @@ final class SalesInvoiceController extends Controller
 
         $query = SalesInvoice::where('company_id', $company->id)
             ->select('sales_invoices.*')
-            ->selectRaw("({$hasCashSql}) as mobile_has_cash_as_of")
             ->with(['customer' => fn ($q) => $q->where('company_id', $company->id)]);
 
         $allocatedSql = sprintf(
-            '(SELECT COALESCE(SUM(cpa.allocated_amount), 0) FROM customer_payment_allocations cpa INNER JOIN customer_payments cp ON cp.id = cpa.customer_payment_id LEFT JOIN customer_payment_application_events cpae ON cpae.id = cpa.application_event_id LEFT JOIN posting_batches pr ON pr.id = cp.reversal_posting_batch_id LEFT JOIN posting_batches er ON er.id = cpae.reversal_posting_batch_id WHERE cpa.sales_invoice_id = sales_invoices.id AND cp.company_id = %d AND cp.customer_id = sales_invoices.customer_id AND cp.posting_batch_id IS NOT NULL AND cp.payment_date <= \'%s\' AND (cp.is_reversed = 0 OR pr.posting_date > \'%s\') AND (cpa.application_event_id IS NULL OR (cpae.company_id = %d AND cpae.customer_payment_id = cp.id AND cpae.applied_at IS NOT NULL AND cpae.application_date <= \'%s\' AND (cpae.reversed_at IS NULL OR er.posting_date > \'%s\' OR (cpae.posting_batch_id IS NULL AND pr.posting_date > \'%s\')))))',
+            '(SELECT COALESCE(SUM(cpa.allocated_amount), 0) FROM customer_payment_allocations cpa INNER JOIN customer_payments cp ON cp.id = cpa.customer_payment_id LEFT JOIN customer_payment_application_events cpae ON cpae.id = cpa.application_event_id LEFT JOIN posting_batches pr ON pr.id = cp.reversal_posting_batch_id LEFT JOIN posting_batches er ON er.id = cpae.reversal_posting_batch_id WHERE cpa.sales_invoice_id = sales_invoices.id AND cpa.company_id = sales_invoices.company_id AND cp.company_id = %d AND cp.customer_id = sales_invoices.customer_id AND cp.posting_batch_id IS NOT NULL AND cp.payment_date <= \'%s\' AND (cp.is_reversed = 0 OR pr.posting_date > \'%s\') AND (cpa.application_event_id IS NULL OR (cpae.company_id = %d AND cpae.customer_payment_id = cp.id AND cpae.applied_at IS NOT NULL AND cpae.application_date <= \'%s\' AND (cpae.reversed_at IS NULL OR er.posting_date > \'%s\' OR (cpae.posting_batch_id IS NULL AND pr.posting_date > \'%s\')))))',
             (int) $company->id,
             $businessDate,
             $businessDate,
@@ -357,9 +356,9 @@ final class SalesInvoiceController extends Controller
         }
 
         $positions = app(ReceivablePositionAsOf::class)->components($records->filter(fn ($i) => $i->isPosted()), $businessDate);
-        $invoices = $records->map(function (SalesInvoice $inv) use ($company, $minorUnitsResolver, $positions, $businessDate): array {
+        $invoices = $records->map(function (SalesInvoice $inv) use ($company, $minorUnitsResolver, $positions): array {
             $cmu = $minorUnitsResolver->resolve((string) $inv->currency_code, $company);
-            $financialSummary = $this->resolveFinancialSummaryAndPaymentStatus($inv, $positions[(int) $inv->id] ?? null, $businessDate);
+            $financialSummary = InvoiceRead::amounts($inv, $positions[(int) $inv->id] ?? null);
             $paid = $financialSummary['paid'];
             $returned = $financialSummary['returned'];
             $grandTotal = $financialSummary['grand_total'];
@@ -370,7 +369,7 @@ final class SalesInvoiceController extends Controller
                 ? $inv->issue_date->format('Y-m-d')
                 : substr((string) $inv->issue_date, 0, 10);
 
-            $customerName = $this->resolveCustomerName($inv, $inv->customer);
+            $customerName = InvoiceRead::customerName($inv, $inv->customer);
 
             return [
                 'id' => (string) $inv->public_id,
@@ -440,22 +439,10 @@ final class SalesInvoiceController extends Controller
         $companyTimezone = (string) ($company->timezone ?: 'UTC');
         $businessDate = Carbon::now($companyTimezone)->toDateString();
 
-        $hasCashSql = sprintf(
-            'EXISTS (SELECT 1 FROM customer_payment_allocations cpa INNER JOIN customer_payments cp ON cp.id = cpa.customer_payment_id LEFT JOIN customer_payment_application_events cpae ON cpae.id = cpa.application_event_id LEFT JOIN posting_batches pr ON pr.id = cp.reversal_posting_batch_id LEFT JOIN posting_batches er ON er.id = cpae.reversal_posting_batch_id WHERE cpa.sales_invoice_id = sales_invoices.id AND cp.company_id = %d AND cp.payment_method = "cash" AND cp.customer_id = sales_invoices.customer_id AND cp.posting_batch_id IS NOT NULL AND cp.payment_date <= \'%s\' AND (cp.is_reversed = 0 OR pr.posting_date > \'%s\') AND (cpa.application_event_id IS NULL OR (cpae.company_id = %d AND cpae.customer_payment_id = cp.id AND cpae.applied_at IS NOT NULL AND cpae.application_date <= \'%s\' AND (cpae.reversed_at IS NULL OR er.posting_date > \'%s\' OR (cpae.posting_batch_id IS NULL AND pr.posting_date > \'%s\')))))',
-            (int) $company->id,
-            $businessDate,
-            $businessDate,
-            (int) $company->id,
-            $businessDate,
-            $businessDate,
-            $businessDate
-        );
-
         $invoice = SalesInvoice::where('company_id', $company->id)
             ->select('sales_invoices.*')
-            ->selectRaw("({$hasCashSql}) as mobile_has_cash_as_of")
             ->where('public_id', $publicId)
-            ->with(['customer', 'poster', 'lines.product', 'lines.productUnit.unit', 'allocations.customerPayment'])
+            ->with(['customer', 'poster', 'lines.product', 'lines.productUnit.unit'])
             ->first();
 
         if ($invoice === null) {
@@ -467,7 +454,10 @@ final class SalesInvoiceController extends Controller
         }
 
         $cmu = $minorUnitsResolver->resolve((string) $invoice->currency_code, $company);
-        $financialSummary = $this->resolveFinancialSummaryAndPaymentStatus($invoice, null, $businessDate);
+        $position = $invoice->isPosted()
+            ? app(ReceivablePositionAsOf::class)->components([$invoice], $businessDate)[(int) $invoice->id]
+            : null;
+        $financialSummary = InvoiceRead::amounts($invoice, $position);
         $paid = $financialSummary['paid'];
         $returned = $financialSummary['returned'];
         $grandTotal = $financialSummary['grand_total'];
@@ -520,7 +510,7 @@ final class SalesInvoiceController extends Controller
             $taxNumber = $company->tax_number !== null ? (string) $company->tax_number : null;
         }
 
-        $customerName = $this->resolveCustomerName($invoice, $invoice->customer);
+        $customerName = InvoiceRead::customerName($invoice, $invoice->customer);
 
         $dateTime = $invoice->posted_at
             ? $invoice->posted_at->format('Y-m-d H:i')
@@ -587,98 +577,6 @@ final class SalesInvoiceController extends Controller
             'Content-Type' => 'application/json',
             'Cache-Control' => 'no-store, no-cache, must-revalidate, private',
         ]);
-    }
-
-    /**
-     * @param  array{paid: BigDecimal, returned: BigDecimal, outstanding: BigDecimal}|null  $position
-     * @return array{paid: BigDecimal, returned: BigDecimal, grand_total: BigDecimal, remaining: BigDecimal, payment_status: string}
-     */
-    private function resolveFinancialSummaryAndPaymentStatus(SalesInvoice $invoice, ?array $position = null, ?string $asOfDate = null): array
-    {
-        if (! $invoice->isPosted()) {
-            $grandTotal = BigDecimal::of((string) $invoice->grand_total_currency);
-
-            return [
-                'paid' => BigDecimal::zero(),
-                'returned' => BigDecimal::zero(),
-                'grand_total' => $grandTotal,
-                'remaining' => $invoice->isVoid() ? BigDecimal::zero() : $grandTotal,
-                'payment_status' => 'ON_CREDIT',
-            ];
-        }
-
-        $date = $asOfDate ?? Carbon::now($invoice->company->timezone ?: 'UTC')->toDateString();
-        $summary = $position ?? app(ReceivablePositionAsOf::class)->components([$invoice], $date)[(int) $invoice->id];
-        $paid = $summary['paid'];
-        $returned = $summary['returned'];
-        $grandTotal = BigDecimal::of((string) $invoice->grand_total_currency);
-        $remaining = $summary['outstanding'];
-
-        $isPaidInFull = $remaining->isZero() || $remaining->isNegative();
-        $isPartiallyPaid = $paid->isPositive() && $remaining->isPositive();
-
-        if ($isPaidInFull) {
-            $hasCashPayment = $invoice->getAttribute('mobile_has_cash_as_of') !== null
-                ? (bool) $invoice->getAttribute('mobile_has_cash_as_of')
-                : DB::table('customer_payment_allocations as cpa')
-                    ->join('customer_payments as cp', 'cp.id', '=', 'cpa.customer_payment_id')
-                    ->leftJoin('customer_payment_application_events as cpae', 'cpae.id', '=', 'cpa.application_event_id')
-                    ->leftJoin('posting_batches as pr', 'pr.id', '=', 'cp.reversal_posting_batch_id')
-                    ->leftJoin('posting_batches as er', 'er.id', '=', 'cpae.reversal_posting_batch_id')
-                    ->where('cpa.sales_invoice_id', $invoice->id)
-                    ->where('cp.company_id', $invoice->company_id)
-                    ->where('cp.payment_method', 'cash')
-                    ->where('cp.customer_id', $invoice->customer_id)
-                    ->whereNotNull('cp.posting_batch_id')
-                    ->where('cp.payment_date', '<=', $date)
-                    ->where(fn ($q) => $q->where('cp.is_reversed', 0)->orWhere('pr.posting_date', '>', $date))
-                    ->where(fn ($q) => $q->whereNull('cpa.application_event_id')->orWhere(function ($eq) use ($invoice, $date): void {
-                        $eq->where('cpae.company_id', $invoice->company_id)
-                            ->whereColumn('cpae.customer_payment_id', 'cp.id')
-                            ->whereNotNull('cpae.applied_at')
-                            ->where('cpae.application_date', '<=', $date)
-                            ->where(fn ($rq) => $rq->whereNull('cpae.reversed_at')->orWhere('er.posting_date', '>', $date)->orWhere(fn ($sq) => $sq->whereNull('cpae.posting_batch_id')->where('pr.posting_date', '>', $date)));
-                    }))
-                    ->exists();
-            $paymentStatus = $hasCashPayment ? 'PAID_CASH' : 'PAID';
-        } elseif ($isPartiallyPaid) {
-            $paymentStatus = 'PARTIAL';
-        } else {
-            $paymentStatus = 'ON_CREDIT';
-        }
-
-        return [
-            'paid' => $paid,
-            'returned' => $returned,
-            'grand_total' => $grandTotal,
-            'remaining' => $remaining,
-            'payment_status' => $paymentStatus,
-        ];
-    }
-
-    private function resolveCustomerName(SalesInvoice $invoice, ?Customer $customer = null): ?string
-    {
-        if ($invoice->isPosted() || $invoice->isVoid()) {
-            $cs = $invoice->customer_snapshot;
-            if (is_array($cs)) {
-                $isEn = ($invoice->document_locale ?? 'ar') === 'en';
-                $name = $isEn
-                    ? ($cs['name_en'] ?? $cs['name_ar'] ?? $cs['business_name_en'] ?? $cs['business_name_ar'] ?? $cs['business_name'] ?? null)
-                    : ($cs['name_ar'] ?? $cs['name_en'] ?? $cs['business_name_ar'] ?? $cs['business_name_en'] ?? $cs['business_name'] ?? null);
-
-                if ($name !== null && trim((string) $name) !== '') {
-                    return trim((string) $name);
-                }
-            }
-
-            return null;
-        }
-
-        if ($customer !== null) {
-            return (string) $customer->displayName();
-        }
-
-        return (string) $invoice->customer->displayName();
     }
 
     /**

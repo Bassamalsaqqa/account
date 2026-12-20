@@ -961,6 +961,71 @@ final class MerchantReportHttpTest extends TestCase
             ->assertStatus(403);
     }
 
+    public function test_home_payables_require_supplier_visibility_and_financial_read_authority(): void
+    {
+        $url = "/api/mobile/v1/companies/{$this->company->public_id}/home";
+        foreach ([
+            ['vendors.view'],
+            ['vendors.view', 'purchasing.cost.view'],
+            ['vendors.view', 'vendors.statement.view'],
+            ['purchasing.cost.view', 'vendors.statement.view'],
+        ] as $permissions) {
+            $actor = $this->createActorWithPermissions('دليل الموردين', $permissions);
+            $this->withHeaders($actor['headers'])->getJson($url)->assertOk()
+                ->assertJsonPath('total_payables', null)
+                ->assertJsonPath('recent_invoices', [])
+                ->assertJsonPath('sales_today_count', null)
+                ->assertJsonPath('sales_today_total', null);
+        }
+        $reader = $this->createActorWithPermissions('حسابات الموردين', ['vendors.view', 'purchasing.cost.view', 'vendors.statement.view']);
+        $this->withHeaders($reader['headers'])->getJson($url)->assertOk()->assertJsonPath('total_payables', '0.00');
+        setPermissionsTeamId($this->company->id);
+        $reader['user']->syncRoles([]);
+        $this->withHeaders($reader['headers'])->getJson($url)->assertOk()->assertJsonPath('total_payables', null);
+    }
+
+    public function test_home_uses_invoice_history_cutoff_and_keeps_each_currency_separate(): void
+    {
+        $this->createUsdCashAccount();
+        $today = now($this->company->timezone);
+        $customer = Customer::create([
+            'company_id' => $this->company->id, 'name_ar' => 'زبون اليوم', 'name_en' => 'Today',
+            'status' => 'active', 'created_by' => $this->owner->id,
+        ]);
+        foreach ([['USD', '3.5', '100'], ['ILS', '1', '12.37']] as [$currency, $rate, $price]) {
+            $draft = app(CreateSalesInvoiceDraftAction::class)->execute($this->company, $this->owner, [
+                'customer_id' => $customer->id, 'document_locale' => 'en',
+                'currency_code' => $currency, 'exchange_rate' => $rate,
+                'issue_date' => $today->toDateString(), 'due_date' => $today->toDateString(),
+                'lines' => [['item_description' => 'Service', 'quantity' => '1', 'unit_price' => $price]],
+            ]);
+            $invoice = app(PostSalesInvoiceAction::class)->execute($draft, $this->owner);
+        }
+        app(PostCustomerPaymentAction::class)->execute($this->company, $this->owner, [
+            'idempotency_key' => 'future-collection', 'customer_id' => $customer->id,
+            'money_account_id' => $this->cashAccount->id, 'payment_method' => 'cash',
+            'payment_date' => $today->copy()->addDay()->toDateString(),
+            'amount' => '12.37', 'exchange_rate' => '1',
+            'allocations' => [['sales_invoice_id' => $invoice->id, 'allocated_amount' => '12.37']],
+        ]);
+        $base = "/api/mobile/v1/companies/{$this->company->public_id}";
+        $history = $this->withHeaders($this->authHeader())->getJson($base.'/sales/invoices')->assertOk();
+        $recent = $this->withHeaders($this->authHeader())->getJson($base.'/home')->assertOk()
+            ->assertJsonPath('sales_today_count', 1)->assertJsonPath('sales_today_total', '12.37')
+            ->assertJsonPath('recent_invoices.0.id', $invoice->public_id)
+            ->assertJsonPath('recent_invoices.0.paid', '0.00')
+            ->assertJsonPath('recent_invoices.0.remaining', '12.37')
+            ->assertJsonPath('recent_invoices.0.payment_status', 'ON_CREDIT')
+            ->assertJsonPath('recent_invoices.1.currency', 'USD')
+            ->json('recent_invoices');
+        foreach ($recent as $item) {
+            $record = collect($history->json('invoices'))->firstWhere('id', $item['id']);
+            foreach ($item as $key => $value) {
+                $this->assertSame($record[$key], $value, $key);
+            }
+        }
+    }
+
     public function test_home_and_product_redact_monetary_metrics_when_unauthorized(): void
     {
         app(CompanyContext::class)->setCompany($this->company, $this->owner);
