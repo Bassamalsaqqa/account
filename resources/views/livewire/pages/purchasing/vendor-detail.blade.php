@@ -114,14 +114,7 @@
     </div>
 
     @if ($withCost || $canViewCost)
-        <x-record-tabs record="vendor" :label="__('purchasing.vendor_details')" :active="$activeTab" :tabs="[
-            'overview' => __('purchasing.vendor_details'),
-            'products' => $canViewCost ? __('purchasing.products_and_prices') : null,
-            'purchases' => $withCost ? __('purchasing.purchases') : null,
-            'returns' => $withCost ? __('purchasing.purchase_returns') : null,
-            'payments' => $withCost ? __('purchasing.vendor_payments') : null,
-            'statement' => $withCost && $canStatement ? __('purchasing.statement').' / '.__('purchasing.aging') : null,
-        ]" />
+        <x-record-tabs record="vendor" :label="__('purchasing.vendor_details')" :active="$activeTab" :tabs="$tabs" />
     @endif
 
     <!-- Tab Contents -->

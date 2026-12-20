@@ -111,15 +111,7 @@
     </div>
 
     <!-- Navigation Tabs -->
-    <x-record-tabs record="customer" :label="__('sales.customer_tabs')" :active="$activeTab" :tabs="[
-        'overview' => __('sales.tab_overview'),
-        'invoices' => __('sales.tab_invoices'),
-        'quotations' => __('sales.tab_quotations'),
-        'payments' => __('sales.tab_payments'),
-        'returns' => __('sales.tab_returns'),
-        'statement' => $canStatement ? __('sales.tab_statement') : null,
-        'notes' => __('sales.tab_notes'),
-    ]" />
+    <x-record-tabs record="customer" :label="__('sales.customer_tabs')" :active="$activeTab" :tabs="$tabs" />
 
     <!-- Tab Contents -->
     <div role="tabpanel" id="panel-customer" aria-labelledby="tab-customer-{{ $activeTab }}" tabindex="0" wire:key="customer-panel-{{ $activeTab }}" wire:loading.class="opacity-70" class="bg-surface rounded-card border border-border shadow-xs p-6">

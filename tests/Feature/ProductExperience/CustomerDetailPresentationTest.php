@@ -12,6 +12,7 @@ use App\Livewire\Pages\Sales\CustomerStatementView;
 use App\Livewire\Pages\Sales\InvoiceDetail;
 use App\Models\Customer;
 use App\Support\Tenancy\CompanyContext;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -70,6 +71,45 @@ class CustomerDetailPresentationTest extends TestCase
         $this->assertInstanceOf(Role::class, $role);
         $role->revokePermissionTo('customers.view');
         $component->set('activeTab', 'invoices')->assertForbidden();
+    }
+
+    /** @return list<array{string, string, string}> */
+    public static function documentTabs(): array
+    {
+        return [
+            ['invoices', 'sales.invoice.view', 'tabInvoices'],
+            ['quotations', 'sales.quote.view', 'tabQuotations'],
+            ['payments', 'money.receipt.view', 'tabPayments'],
+            ['returns', 'sales.return.view', 'tabReturns'],
+        ];
+    }
+
+    #[DataProvider('documentTabs')]
+    public function test_history_requires_current_access_to_that_document(string $tab, string $permission, string $rows): void
+    {
+        $this->invoice();
+        $this->quote();
+        $this->receipt();
+        $params = ['publicId' => $this->customer->public_id];
+        $page = Livewire::withQueryParams(['tab' => $tab])->test(CustomerDetail::class, $params)
+            ->assertOk()->assertSet('activeTab', $tab)->assertSeeHtml('id="tab-customer-'.$tab.'"')
+            ->assertViewHas($rows, static fn ($data) => $data instanceof LengthAwarePaginator);
+        $this->owner->roles()->firstOrFail()->revokePermissionTo($permission);
+        $page->call('$refresh')->assertOk()->assertSet('activeTab', 'overview')
+            ->assertViewHas($rows, [])->assertDontSeeHtml('id="tab-customer-'.$tab.'"')
+            ->assertSeeHtml('id="tab-customer-statement"');
+        $page->set('activeTab', $tab)->assertSet('activeTab', 'overview')->assertViewHas($rows, []);
+        Livewire::withQueryParams(['tab' => $tab])->test(CustomerDetail::class, $params)
+            ->assertSet('activeTab', 'overview')->assertDontSeeHtml('id="tab-customer-'.$tab.'"')
+            ->assertViewHas($rows, []);
+    }
+
+    public function test_statement_and_unknown_tabs_fall_back_to_the_visible_overview(): void
+    {
+        $this->owner->roles()->firstOrFail()->revokePermissionTo('sales.statement.view');
+        Livewire::withQueryParams(['tab' => 'statement'])->test(CustomerDetail::class, ['publicId' => $this->customer->public_id])
+            ->assertSet('activeTab', 'overview')->assertDontSeeHtml('id="tab-customer-statement"')
+            ->set('activeTab', 'other')->assertSet('activeTab', 'overview')->assertSeeHtml('aria-labelledby="tab-customer-overview"');
     }
 
     public function test_company_switch_blocks_an_already_open_customer_detail(): void

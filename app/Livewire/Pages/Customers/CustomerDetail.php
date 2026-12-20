@@ -81,6 +81,20 @@ class CustomerDetail extends Component
         $canPayment = in_array('money.receipt.create', $permissions, true);
         $canStatement = in_array('sales.statement.view', $permissions, true);
 
+        // Use the same fresh grants for tab labels, direct URLs and subsequent requests.
+        $tabs = array_filter([
+            'overview' => __('sales.tab_overview'),
+            'invoices' => in_array('sales.invoice.view', $permissions, true) ? __('sales.tab_invoices') : null,
+            'quotations' => in_array('sales.quote.view', $permissions, true) ? __('sales.tab_quotations') : null,
+            'payments' => in_array('money.receipt.view', $permissions, true) ? __('sales.tab_payments') : null,
+            'returns' => in_array('sales.return.view', $permissions, true) ? __('sales.tab_returns') : null,
+            'statement' => $canStatement ? __('sales.tab_statement') : null,
+            'notes' => __('sales.tab_notes'),
+        ]);
+        if (! isset($tabs[$this->activeTab])) {
+            $this->activeTab = 'overview';
+        }
+
         $defaultCurr = $this->customer->default_currency_code ?? $company->base_currency_code;
         $currencyBalances = app(CustomerBalanceQuery::class)->execute([$this->customer->id])[$this->customer->id] ?? [];
         $currencyBalances[$defaultCurr] ??= ['invoiced' => '0.000000', 'outstanding' => '0.000000'];
@@ -167,6 +181,7 @@ class CustomerDetail extends Component
             'totalOutstanding' => (string) $defaultOutstanding,
             'currencyBalances' => $formattedBalances,
             'isOverCreditLimit' => $isOverCreditLimit,
+            'tabs' => $tabs,
             'tabInvoices' => $tabInvoices,
             'tabInvoiceSummaries' => $tabInvoiceSummaries,
             'tabQuotations' => $tabQuotations,

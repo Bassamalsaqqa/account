@@ -326,6 +326,21 @@ class VendorPaymentUiTest extends Phase5ETestCase
             ->assertSet('activeTab', 'overview');
     }
 
+    public function test_vendor_payment_permission_does_not_grant_bill_or_return_history(): void
+    {
+        $clerk = $this->customActor(['vendors.view', 'purchasing.cost.view', 'money.vendor_payment.create']);
+        $this->activate($clerk);
+        $params = ['publicId' => $this->vendor->public_id];
+        $component = Livewire::actingAs($clerk)->withQueryParams(['tab' => 'purchases'])->test(VendorDetail::class, $params);
+        $component->assertOk()->assertSet('activeTab', 'overview')
+            ->assertSeeHtml('id="tab-vendor-payments"')
+            ->assertDontSeeHtml('id="tab-vendor-purchases"')->assertViewHas('tabPurchases', [])
+            ->assertDontSeeHtml('id="tab-vendor-returns"')->assertViewHas('tabReturns', [])
+            ->set('activeTab', 'returns')->assertSet('activeTab', 'overview')->assertViewHas('tabReturns', [])
+            ->set('activeTab', 'statement')->assertSet('activeTab', 'overview')
+            ->set('activeTab', 'payments')->assertOk()->assertSet('activeTab', 'payments');
+    }
+
     public function test_stale_permission_revocation_fails_closed(): void
     {
         $this->activate($this->owner);
