@@ -25,7 +25,7 @@ use App\Support\Mobile\Receipt\Exceptions\IllegalStateException;
 use App\Support\Mobile\Receipt\Exceptions\MobileEventAuthenticationException;
 use App\Support\Mobile\Receipt\Exceptions\MobileEventDuplicatePayloadException;
 use App\Support\Mobile\Receipt\Exceptions\MobileEventForeignScopeException;
-use App\Support\Mobile\Receipt\Exceptions\MobileEventMembershipDeniedException;
+use App\Support\Mobile\Receipt\Exceptions\MobileEventTenantDeniedException;
 use App\Support\Mobile\Receipt\Exceptions\OnlineSaleBusinessRejectionException;
 use App\Support\Mobile\Receipt\Exceptions\SecurityException;
 use App\Support\Tenancy\CompanyContext;
@@ -663,7 +663,7 @@ final class MobileEventReceiptManager
         /** @var Company|null $company */
         $company = Company::whereKey($companyId)->lockForUpdate()->first();
         if ($company === null || $company->status !== 'active') {
-            throw new MobileEventForeignScopeException('Target company not found or inactive.');
+            throw new MobileEventTenantDeniedException('Target company not found or inactive.');
         }
 
         $membership = DB::table('company_user')
@@ -674,7 +674,7 @@ final class MobileEventReceiptManager
             ->first();
 
         if ($membership === null) {
-            throw new MobileEventMembershipDeniedException('User does not possess active authorized membership in the requested company.');
+            throw new MobileEventTenantDeniedException('User does not possess active authorized membership in the requested company.');
         }
 
         // 1. Lock & revalidate user (principal)
@@ -701,7 +701,7 @@ final class MobileEventReceiptManager
             throw new MobileEventAuthenticationException('Device has been revoked or does not match token owner.');
         }
         if ($token->company_id !== null && (int) $token->company_id !== $companyId) {
-            throw new MobileEventForeignScopeException('Token is bound to a different company.');
+            throw new MobileEventTenantDeniedException('Token is bound to a different company.');
         }
 
         $expectedEpoch = $user->mobilePasswordEpoch();

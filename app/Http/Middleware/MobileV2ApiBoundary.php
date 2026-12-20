@@ -8,7 +8,7 @@ use App\Support\Diagnostics\SafeErrorLogger;
 use App\Support\Mobile\Contract\ContractConstants;
 use App\Support\Mobile\Contract\Exceptions\CanonicalSerializationException;
 use App\Support\Mobile\Contract\StrictJsonParser;
-use App\Support\Mobile\Receipt\Exceptions\MobileEventMembershipDeniedException;
+use App\Support\Mobile\Receipt\Exceptions\MobileEventTenantDeniedException;
 use App\Support\Tenancy\CompanyContext;
 use Closure;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -400,6 +400,15 @@ final class MobileV2ApiBoundary
         return self::buildErrorResponse($code, null, $status, $details, conflictEvidence: $conflictEvidence, headers: $extraHeaders);
     }
 
+    public static function tenantMismatchResponse(Request $request): JsonResponse
+    {
+        return self::buildErrorResponse(
+            code: 'FORBIDDEN_TENANT_MISMATCH',
+            status: 403,
+            details: ['requested_company_id' => $request->route('companyId') ?? $request->route('company_id')]
+        );
+    }
+
     /**
      * Map caught exceptions to schema-compliant error response.
      */
@@ -464,12 +473,8 @@ final class MobileV2ApiBoundary
             );
         }
 
-        if ($e instanceof MobileEventMembershipDeniedException) {
-            return self::buildErrorResponse(
-                code: 'FORBIDDEN_TENANT_MISMATCH',
-                status: 403,
-                details: ['requested_company_id' => request()->route('companyId')]
-            );
+        if ($e instanceof MobileEventTenantDeniedException) {
+            return self::tenantMismatchResponse(request());
         }
 
         if ($e instanceof HttpExceptionInterface) {

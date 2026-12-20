@@ -3305,6 +3305,38 @@ final class OnlineCashSaleQualificationTest extends TestCase
     #[TestWith(['lease'])]
     public function test_locked_membership_loss_after_admission_returns_tenant_mismatch(string $operation): void
     {
+        $this->assertLockedIdentityDenial($operation, 'membership');
+    }
+
+    #[TestWith(['online'])]
+    #[TestWith(['status'])]
+    #[TestWith(['offline'])]
+    #[TestWith(['lease'])]
+    public function test_locked_company_deactivation_after_admission_returns_tenant_mismatch(string $operation): void
+    {
+        $this->assertLockedIdentityDenial($operation, 'company');
+    }
+
+    #[TestWith(['online'])]
+    #[TestWith(['status'])]
+    #[TestWith(['offline'])]
+    #[TestWith(['lease'])]
+    public function test_locked_token_company_mismatch_after_admission_returns_tenant_mismatch(string $operation): void
+    {
+        $this->assertLockedIdentityDenial($operation, 'binding');
+    }
+
+    #[TestWith(['online'])]
+    #[TestWith(['status'])]
+    #[TestWith(['offline'])]
+    #[TestWith(['lease'])]
+    public function test_locked_device_revocation_after_admission_returns_unauthenticated(string $operation): void
+    {
+        $this->assertLockedIdentityDenial($operation, 'device');
+    }
+
+    private function assertLockedIdentityDenial(string $operation, string $change): void
+    {
         $root = "/api/mobile/v2/companies/{$this->company->public_id}";
         $eventId = (string) Str::uuid();
         $payload = $this->validSalePayload($eventId);
@@ -3319,9 +3351,39 @@ final class OnlineCashSaleQualificationTest extends TestCase
                 : ['catalog_snapshot_version' => $lease['catalog_snapshot_version']];
         }
 
+        [$table, $scope, $active, $denied] = match ($change) {
+            'membership' => [
+                'company_user', ['company_id' => $this->company->id, 'user_id' => $this->staff->id],
+                ['status' => 'active'], ['status' => 'inactive'],
+            ],
+            'company' => ['companies', ['id' => $this->company->id], ['status' => 'active'], ['status' => 'inactive']],
+            'binding' => [
+                'mobile_access_tokens', ['id' => $this->token->id, 'user_id' => $this->staff->id],
+                ['company_id' => $this->company->id], ['company_id' => Company::factory()->create()->id],
+            ],
+            'device' => [
+                'mobile_devices', ['id' => $this->device->id, 'user_id' => $this->staff->id],
+                ['revoked_at' => null], ['revoked_at' => now()->toDateTimeString()],
+            ],
+        };
+        $effects = function (): array {
+            $rows = [];
+            foreach ([
+                'mobile_event_receipts', 'mobile_offline_sale_leases', 'document_sequences',
+                'sales_invoices', 'sales_invoice_lines', 'customer_payments', 'customer_payment_allocations',
+                'stock_movements', 'inventory_balances', 'posting_batches', 'posting_lines',
+            ] as $name) {
+                $rows[$name] = DB::table($name)->where('company_id', $this->company->id)->orderBy('id')
+                    ->get()->map(static fn (object $row): array => (array) $row)->all();
+            }
+
+            return $rows;
+        };
+        $before = $effects();
+
         // Laravel resolves action parameters after mobile.v2.auth and before the manager opens its transaction.
         $revoked = false;
-        $this->app->resolving(MobileEventReceiptManager::class, function () use (&$revoked): void {
+        $this->app->resolving(MobileEventReceiptManager::class, function () use (&$revoked, $table, $scope, $active, $denied): void {
             if ($revoked) {
                 return;
             }
@@ -3329,16 +3391,16 @@ final class OnlineCashSaleQualificationTest extends TestCase
             $this->assertSame($this->staff->id, request()->attributes->get('mobile_user')->id);
             $this->assertSame($this->company->id, request()->attributes->get('mobile_company')->id);
             $this->assertSame(0, DB::transactionLevel());
-            $this->assertSame(1, DB::table('company_user')->where('company_id', $this->company->id)
-                ->where('user_id', $this->staff->id)->where('status', 'active')->update(['status' => 'inactive']));
+            $this->assertSame($this->token->id, request()->attributes->get('mobile_token')->id);
+            $this->assertSame(1, DB::table($table)->where($scope)->where($active)->update($denied));
             $revoked = true;
         });
 
         $locked = false;
         $receiptAccess = false;
-        DB::listen(static function (QueryExecuted $query) use (&$revoked, &$locked, &$receiptAccess): void {
+        DB::listen(static function (QueryExecuted $query) use (&$revoked, &$locked, &$receiptAccess, $table): void {
             $sql = strtolower($query->sql);
-            if ($revoked && str_contains($sql, 'company_user') && str_contains($sql, 'for update')) {
+            if ($revoked && str_contains($sql, $table) && str_contains($sql, 'for update')) {
                 $locked = true;
             }
             if (str_contains($sql, 'mobile_event_receipts')) {
@@ -3346,36 +3408,48 @@ final class OnlineCashSaleQualificationTest extends TestCase
             }
         });
 
-        $response = match ($operation) {
+        $send = fn () => match ($operation) {
             'online' => $this->postJson($root.'/sales/online-cash', $payload),
             'status' => $this->get($root."/offline-events/{$eventId}/status"),
             'offline' => $this->postJson($root.'/offline-events', $payload),
             'lease' => $this->postJson($root.'/offline-sale-lease', $payload),
         };
+        $response = $send();
         $this->assertTrue($locked);
+        if ($change === 'device') {
+            $response->assertUnauthorized()->assertExactJson([
+                'error' => ['code' => 'UNAUTHENTICATED', 'message' => 'Authentication required or token expired.'],
+            ]);
+        } else {
+            $response->assertForbidden()->assertExactJson([
+                'error' => [
+                    'code' => 'FORBIDDEN_TENANT_MISMATCH',
+                    'message' => 'User does not possess active authorized membership in the requested company context.',
+                    'details' => ['requested_company_id' => $this->company->public_id],
+                ],
+            ]);
+            // The same request now fails at admission and must be indistinguishable on the wire.
+            $this->assertSame($response->getContent(), $send()->assertForbidden()->getContent());
+        }
         $this->assertFalse($receiptAccess);
-        $response->assertForbidden()->assertExactJson([
-            'error' => [
-                'code' => 'FORBIDDEN_TENANT_MISMATCH',
-                'message' => 'User does not possess active authorized membership in the requested company context.',
-                'details' => ['requested_company_id' => $this->company->public_id],
-            ],
-        ]);
-        foreach (['mobile_event_receipts', 'sales_invoices', 'customer_payments'] as $table) {
-            $this->assertDatabaseCount($table, $operation === 'status' ? 1 : 0);
+        $this->assertSame($before, $effects());
+        foreach (['mobile_event_receipts', 'sales_invoices', 'customer_payments', 'customer_payment_allocations'] as $name) {
+            $this->assertDatabaseCount($name, $operation === 'status' ? 1 : 0);
         }
         if (isset($lease)) {
             $this->assertDatabaseCount('mobile_offline_sale_leases', 1);
             $this->assertDatabaseHas('mobile_offline_sale_leases', ['id' => $lease['lease_id'], 'posted_sales_count' => 0]);
         }
 
-        if ($operation === 'online') {
-            $this->assertSame(1, DB::table('company_user')->where('company_id', $this->company->id)
-                ->where('user_id', $this->staff->id)->where('status', 'inactive')->update(['status' => 'active']));
+        if ($operation === 'online' && $change !== 'device') {
+            $this->assertSame(1, DB::table($table)->where($scope)->where($denied)->update($active));
             $this->get($root."/offline-events/{$eventId}/status")->assertOk()->assertJsonPath('status', 'unknown');
             $this->postJson($root.'/sales/online-cash', $payload)->assertCreated()->assertJsonPath('client_event_id', $eventId);
             $this->assertDatabaseCount('mobile_event_receipts', 1);
             $this->assertDatabaseCount('sales_invoices', 1);
+            $this->assertDatabaseCount('customer_payments', 1);
+            $this->assertDatabaseCount('customer_payment_allocations', 1);
+            $this->assertDatabaseHas('inventory_balances', ['product_id' => $this->product->id, 'quantity_base' => '99.000000']);
         }
     }
 
