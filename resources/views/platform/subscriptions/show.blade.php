@@ -12,7 +12,13 @@
         $value = $submittedOperation === $operation ? old($key, $fallback) : $fallback;
         return is_scalar($value) || $value === null ? $value : $fallback;
     };
-    $selectedChargeId = (string) $oldFor('payment', 'charge_id', $outstandingCharges[0]->id ?? '');
+    $selectedCharge = $outstandingCharges[0] ?? null;
+    if ($submittedOperation === 'payment') {
+        // Never substitute a different period if the original charge left this page.
+        $restoredId = (string) $oldFor('payment', 'charge_id');
+        $selectedCharge = collect($outstandingCharges)->first(static fn ($charge) => (string) $charge->id === $restoredId);
+    }
+    $selectedChargeId = (string) ($selectedCharge->id ?? '');
     $canBrowse = in_array('company.read', request()->attributes->get('platform_permissions', []), true);
     $companyName = app()->getLocale() === 'en' ? ($company->name_en ?: $company->name_ar) : $company->name_ar;
 @endphp
@@ -510,9 +516,10 @@
                  x-data="{
                     review: false,
                     saving: false,
+                    summary: {},
                     selectedChargeId: @js($selectedChargeId),
                     charges: {
-                        @foreach($charges as $c)
+                        @foreach($outstandingCharges as $c)
                             '{{ $c->id }}': {
                                 currency: '{{ $c->currency }}',
                                 outstanding: '{{ SalesMoneyFormatter::formatMoneyInput($c->outstanding) }}',
@@ -521,8 +528,8 @@
                             },
                         @endforeach
                     },
-                    amount: @js($oldFor('payment', 'amount', SalesMoneyFormatter::formatMoneyInput($outstandingCharges[0]->outstanding ?? null))),
-                    currency: @js($oldFor('payment', 'currency', $outstandingCharges[0]->currency ?? $subscription->currency)),
+                    amount: @js($oldFor('payment', 'amount', SalesMoneyFormatter::formatMoneyInput($selectedCharge->outstanding ?? null))),
+                    currency: @js($oldFor('payment', 'currency', $selectedCharge->currency ?? $subscription->currency)),
                     updateCharge(id) {
                         const c = this.charges[id];
                         if (c) {
@@ -574,6 +581,9 @@
                                             @change="updateCharge($event.target.value)"
                                             class="min-h-11 w-full rounded-control border border-border-control bg-surface px-3.5 text-sm text-text-primary focus:border-primary focus:ring-primary/20"
                                             required>
+                                        @if($selectedChargeId === '')
+                                            <option value="" disabled selected>{{ __('subscriptions.select_charge') }}</option>
+                                        @endif
                                         @foreach($outstandingCharges as $oc)
                                             <option value="{{ $oc->id }}" dir="ltr" @selected((string) $oc->id === $selectedChargeId)>
                                                 #{{ $oc->id }} ({{ $oc->starts_on }} → {{ $oc->ends_before }}) — {{ __('subscriptions.outstanding_amount') }}: {{ $exactMoney($oc->outstanding) }} {{ $oc->currency }}
@@ -658,7 +668,20 @@
                                         class="inline-flex min-h-11 items-center justify-center gap-2 rounded-control bg-primary px-5 text-sm font-semibold text-white hover:bg-primary-hover shadow-panel transition-colors cursor-pointer"
                                         @keydown.enter.prevent
                                         @keyup.enter.prevent="$el.click()"
-                                        @click="if ($el.form.reportValidity()) { review = true; }">
+                                        @click="if ($el.form.reportValidity()) {
+                                            const fields = $el.form.elements;
+                                            const charge = charges[fields.charge_id.value];
+                                            summary = {
+                                                charge_id: fields.charge_id.value,
+                                                starts_on: charge.starts_on,
+                                                ends_before: charge.ends_before,
+                                                amount: fields.amount.value,
+                                                currency: fields.currency.value,
+                                                received_on: fields.received_on.value,
+                                                reference: fields.reference.value.trim()
+                                            };
+                                            review = true;
+                                        }">
                                     <span>{{ __('subscriptions.review_title') }}</span>
                                     <x-icon name="arrow-right" class="size-4 rtl:rotate-180" />
                                 </button>
@@ -670,8 +693,16 @@
                             <div class="space-y-2 border-y border-border py-3 text-sm wrap-anywhere">
                                 <p class="font-bold"><bdi>{{ $companyName }}</bdi> <bdi dir="ltr" class="font-mono text-xs break-all">{{ $company->public_id }}</bdi></p>
                                 <p class="font-bold text-sm text-text-primary">{{ __('subscriptions.payment_title') }}</p>
-                                <p>{{ __('subscriptions.payment_amount') }} <strong dir="ltr" class="font-mono tabular-nums" x-text="window.accountingExactMoney(amount) + ' ' + currency"></strong></p>
-                                <p>{{ __('subscriptions.charge_id') }} <strong dir="ltr" class="font-mono tabular-nums" x-text="selectedChargeId"></strong></p>
+                                <p>{{ __('subscriptions.payment_amount') }} <bdi dir="ltr" class="font-mono font-bold tabular-nums" x-text="window.accountingExactMoney(summary.amount) + ' ' + summary.currency"></bdi></p>
+                                <p>{{ __('subscriptions.charge_id') }} <bdi dir="ltr" class="font-mono font-bold tabular-nums" x-text="summary.charge_id"></bdi></p>
+                                <p>
+                                    {{ __('subscriptions.period') }}
+                                    <bdi dir="ltr" class="font-mono font-bold tabular-nums">
+                                        <span x-text="summary.starts_on"></span> → <span x-text="summary.ends_before"></span>
+                                    </bdi>
+                                </p>
+                                <p>{{ __('subscriptions.received_on') }} <bdi dir="ltr" class="font-mono font-bold tabular-nums" x-text="summary.received_on"></bdi></p>
+                                <p>{{ __('subscriptions.reference') }} <bdi dir="auto" class="whitespace-pre-wrap font-bold tabular-nums" x-text="summary.reference || '—'"></bdi></p>
                                 <p class="text-text-secondary">{{ __('subscriptions.payment_desc') }}</p>
                             </div>
 

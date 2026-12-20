@@ -523,6 +523,10 @@ final class PlatformSubscriptionHttpTest extends TestCase
         $this->post($this->actionEndpoint('payment'), array_merge($base, ['charge_id' => $foreignChargeId]))
             ->assertSessionHasErrors('charge_id');
 
+        $retry = $this->get($this->showEndpoint())->assertOk()->assertDontSee('Foreign plan');
+        $page = HTMLDocument::createFromString($retry->getContent(), LIBXML_NOERROR, 'UTF-8');
+        $this->assertNotNull($page->querySelector('details[open] #pay_charge_id[required] option[value=""][disabled][selected]'));
+        $this->assertNull($page->querySelector('#pay_charge_id option[value="'.$foreignChargeId.'"]'));
         $this->assertDatabaseCount('platform_subscription_payments', 0);
     }
 
@@ -684,6 +688,35 @@ final class PlatformSubscriptionHttpTest extends TestCase
         }
     }
 
+    public function test_payment_review_distinguishes_equal_fees_and_shows_receipt_details_in_both_locales(): void
+    {
+        $this->post($this->actionEndpoint('configure'), $this->configPayload())->assertRedirect();
+        $this->post($this->actionEndpoint('renew'), [
+            'request_key' => (string) Str::uuid(), 'expected_revision' => 1, 'renews_on' => '2026-03-01',
+        ])->assertRedirect();
+
+        foreach (['ar', 'en'] as $locale) {
+            $response = $this->withSession(['locale' => $locale])->get($this->showEndpoint())->assertOk();
+            $page = HTMLDocument::createFromString($response->getContent(), LIBXML_NOERROR, 'UTF-8');
+            $form = $page->querySelector('main form[action$="/payment"]');
+            $options = $form->querySelectorAll('select[name="charge_id"] option');
+            $this->assertCount(2, $options);
+            foreach (['2026-02-01 → 2026-03-01', '2026-01-01 → 2026-02-01'] as $i => $period) {
+                $this->assertStringContainsString($period, $options->item($i)->textContent);
+                $this->assertStringContainsString('150.00 ILS', $options->item($i)->textContent);
+            }
+            $review = $form->querySelector('[hidden][x-ref="reviewPanel"]');
+            $this->assertNotNull($review);
+            foreach (['payment_amount', 'charge_id', 'period', 'received_on', 'reference'] as $label) {
+                $this->assertStringContainsString(__('subscriptions.'.$label, [], $locale), $review->textContent);
+            }
+            $this->assertCount(4, $review->querySelectorAll('bdi[dir="ltr"].tabular-nums'));
+            $this->assertNotNull($review->querySelector('bdi[dir="auto"][x-text]'));
+            $this->assertNull($review->querySelector('[x-html]'));
+        }
+        $this->assertDatabaseCount('platform_subscription_payments', 0);
+    }
+
     public function test_payment_confirmation_restores_the_charge_page_and_unsaved_selection_without_writing(): void
     {
         $oldestId = $this->createHistoryWithOnlyOldestChargeUnpaid();
@@ -695,7 +728,7 @@ final class PlatformSubscriptionHttpTest extends TestCase
             $this->assertNotNull($form);
             $payment = [
                 'charge_id' => (string) $oldestId, 'amount' => '12.34', 'currency' => 'ILS',
-                'received_on' => '2026-01-10', 'reference' => 'Unsaved payment',
+                'received_on' => '2026-01-10', 'reference' => 'Unsaved payment <A> & إيصال 42',
                 'current_password' => 'must-never-be-retained', 'unrelated' => 'discard',
             ];
             foreach (['request_key', 'expected_revision', 'charge_page', 'charge_page_size'] as $field) {
@@ -718,7 +751,9 @@ final class PlatformSubscriptionHttpTest extends TestCase
             $this->assertNotNull($form);
             $this->assertNotNull($form->querySelector('select[name="charge_id"] option[value="'.$oldestId.'"][selected]'));
             $this->assertSame($payment['request_key'], $form->querySelector('input[name="request_key"]')?->getAttribute('value'));
+            $this->assertSame($payment['received_on'], $form->querySelector('input[name="received_on"]')?->getAttribute('value'));
             $this->assertSame($payment['reference'], $form->querySelector('input[name="reference"]')?->getAttribute('value'));
+            $this->assertNotNull($form->querySelector('[hidden][x-ref="reviewPanel"] button[type="submit"]'));
             $this->assertDatabaseCount('platform_subscription_payments', 0);
             $this->assertDatabaseCount('platform_billing_requests', 1);
         }
