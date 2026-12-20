@@ -76,7 +76,7 @@
                             @endif
                             <div @class(['text-sm text-text-secondary' => $hasBalance, 'font-bold' => !$hasBalance])>
                                 @if ($hasBalance){{ __('sales.total') }}@endif
-                                <bdi dir="ltr" class="tabular-nums">@if ($sales || $withCost){{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($document->grand_total_currency, $currency) }} @endif{{ $currency }}</bdi>
+                                <bdi dir="ltr" class="tabular-nums">{{ $sales || $withCost ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($document->grand_total_currency, $currency).' '.$currency : $currency }}</bdi>
                             </div>
                         </td>
                         <td class="table-actions table-actions--inline text-end">
