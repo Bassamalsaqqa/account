@@ -8,8 +8,8 @@ const view = readFileSync(new URL('../../resources/views/livewire/pages/reportin
 const data = view.match(/x-data="([^"]+)"/u)[1];
 
 function directory(entries) {
-    const list = entries.map(([report, textContent]) => ({
-        dataset: { report, group: report.split('.')[0] }, textContent,
+    const list = entries.map(([report, textContent, aliases = '']) => ({
+        dataset: { report, group: report.split('.')[0], aliases }, textContent,
     }));
     const component = runInNewContext('(' + data.replace(/\{\{[^}]+\}\}/u, String(list.length)) + ')');
     const query = { value: '', focus() { this.focused = true; } };
@@ -64,4 +64,13 @@ test('English titles, keys and questions remain searchable without navigating', 
         assert.deepEqual(search(text, 'sales'), ['sales.summary']);
     }
     assert.deepEqual(search('how much did we sell today?'), []);
+});
+
+test('a stock question reaches only a permitted report and date words are never discarded', () => {
+    const stock = ['inventory.low-stock', 'ما الذي نحتاج لطلبه للمحل؟', 'شو لازم نطلب للمحل'];
+    const { search } = directory([stock, sales, receipts]);
+    assert.deepEqual(search('شو لازم نطلب للمحل؟'), ['inventory.low-stock']);
+    assert.deepEqual(search('شو لازم نطلب', 'money'), []);
+    assert.deepEqual(search('شو لازم نطلب بكرا؟'), []);
+    assert.deepEqual(directory([receipts]).search('شو لازم نطلب'), []);
 });

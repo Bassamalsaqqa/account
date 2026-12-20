@@ -59,19 +59,7 @@ final class InvoiceRead
     public static function customerName(SalesInvoice $invoice, ?Customer $customer = null): ?string
     {
         if ($invoice->isPosted() || $invoice->isVoid()) {
-            $cs = $invoice->customer_snapshot;
-            if (is_array($cs)) {
-                $isEn = ($invoice->document_locale ?? 'ar') === 'en';
-                $name = $isEn
-                    ? ($cs['name_en'] ?? $cs['name_ar'] ?? $cs['business_name_en'] ?? $cs['business_name_ar'] ?? $cs['business_name'] ?? null)
-                    : ($cs['name_ar'] ?? $cs['name_en'] ?? $cs['business_name_ar'] ?? $cs['business_name_en'] ?? $cs['business_name'] ?? null);
-
-                if ($name !== null && trim((string) $name) !== '') {
-                    return trim((string) $name);
-                }
-            }
-
-            return null;
+            return $invoice->snapshotCustomerName();
         }
 
         if ($customer !== null) {

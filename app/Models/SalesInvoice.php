@@ -440,6 +440,24 @@ class SalesInvoice extends Model
         return $this->paymentAllocations();
     }
 
+    /** Use the issued document's language and identity, even after the customer is renamed. */
+    public function snapshotCustomerName(): ?string
+    {
+        $cs = $this->customer_snapshot;
+        if (is_array($cs)) {
+            $isEn = ($this->document_locale ?? 'ar') === 'en';
+            $name = $isEn
+                ? ($cs['name_en'] ?? $cs['name_ar'] ?? $cs['business_name_en'] ?? $cs['business_name_ar'] ?? $cs['business_name'] ?? null)
+                : ($cs['name_ar'] ?? $cs['name_en'] ?? $cs['business_name_ar'] ?? $cs['business_name_en'] ?? $cs['business_name'] ?? null);
+
+            if ($name !== null && trim((string) $name) !== '') {
+                return trim((string) $name);
+            }
+        }
+
+        return null;
+    }
+
     public function isDraft(): bool
     {
         return $this->status === self::STATUS_DRAFT;

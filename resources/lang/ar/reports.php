@@ -4,6 +4,7 @@ return [
     'choose_group' => 'فئة التقرير',
     'all_groups' => 'كل الفئات',
     'report_count' => 'تقرير',
+    'stock_search' => 'شو لازم نطلب للمحل شو بدنا نشتري نواقص الأصناف',
     'quick_questions' => 'ما الذي تريد معرفته؟',
     'more_figures' => 'تفاصيل الأرقام',
     'adjust_report' => 'تغيير خيارات التقرير',

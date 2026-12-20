@@ -4,6 +4,7 @@ return [
     'choose_group' => 'Report category',
     'all_groups' => 'All categories',
     'report_count' => 'reports',
+    'stock_search' => 'what should we order restock refill',
     'quick_questions' => 'What do you want to know?',
     'more_figures' => 'Breakdown',
     'adjust_report' => 'Change report options',
