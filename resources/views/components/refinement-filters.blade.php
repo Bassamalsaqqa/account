@@ -26,7 +26,7 @@
                     <button type="button" wire:click="$set('statusFilter', '{{ $value }}')"
                             wire:loading.attr="disabled" wire:target="statusFilter"
                             aria-pressed="{{ $status === $value ? 'true' : 'false' }}"
-                            class="min-h-11 cursor-pointer rounded-control px-3 text-sm font-semibold lg:min-h-9 {{ $status === $value ? 'bg-primary text-white' : 'text-text-secondary hover:bg-surface-soft' }}">
+                            class="min-h-11 min-w-11 cursor-pointer rounded-control px-3 text-sm font-semibold lg:min-h-9 {{ $status === $value ? 'bg-primary text-white' : 'text-text-secondary hover:bg-surface-soft' }}">
                         {{ $label }}
                     </button>
                 @endforeach

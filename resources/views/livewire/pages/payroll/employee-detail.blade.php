@@ -47,58 +47,14 @@
         </div>
     @endif
 
-    <!-- Tabs Header -->
-    <div class="border-b border-border">
-        <div role="tablist"
-             aria-label="{{ __('payroll.employee') }}"
-             @keydown="window.handleTablistKeydown?.($event, $el)"
-             class="flex flex-wrap gap-x-4 gap-y-1">
-            <button type="button"
-                    role="tab"
-                    id="tab-employee-overview"
-                    aria-controls="panel-employee"
-                    aria-selected="{{ $tab === 'overview' ? 'true' : 'false' }}"
-                    tabindex="{{ $tab === 'overview' ? '0' : '-1' }}"
-                    wire:click="$set('tab', 'overview')"
-                    class="min-h-11 min-w-11 py-2 text-sm font-semibold border-b-2 cursor-pointer {{ $tab === 'overview' ? 'border-primary text-primary' : 'border-transparent text-text-muted hover:text-text-secondary' }}">
-                {{ __('payroll.identity') }}
-            </button>
-            @if($detail['has_advance_manage'] || $detail['has_salary_view'])
-                <button type="button"
-                        role="tab"
-                        id="tab-employee-advances"
-                        aria-controls="panel-employee"
-                        aria-selected="{{ $tab === 'advances' ? 'true' : 'false' }}"
-                        tabindex="{{ $tab === 'advances' ? '0' : '-1' }}"
-                        wire:click="$set('tab', 'advances')"
-                        class="min-h-11 min-w-11 py-2 text-sm font-semibold border-b-2 cursor-pointer {{ $tab === 'advances' ? 'border-primary text-primary' : 'border-transparent text-text-muted hover:text-text-secondary' }}">
-                    {{ __('payroll.advances') }} ({{ $advanceCount }})
-                </button>
-            @endif
-            @if($detail['has_salary_view'])
-                <button type="button"
-                        role="tab"
-                        id="tab-employee-salaries"
-                        aria-controls="panel-employee"
-                        aria-selected="{{ $tab === 'salaries' ? 'true' : 'false' }}"
-                        tabindex="{{ $tab === 'salaries' ? '0' : '-1' }}"
-                        wire:click="$set('tab', 'salaries')"
-                        class="min-h-11 min-w-11 py-2 text-sm font-semibold border-b-2 cursor-pointer {{ $tab === 'salaries' ? 'border-primary text-primary' : 'border-transparent text-text-muted hover:text-text-secondary' }}">
-                    {{ __('payroll.salary_entries') }} ({{ $salaryCount }})
-                </button>
-                <button type="button"
-                        role="tab"
-                        id="tab-employee-statement"
-                        aria-controls="panel-employee"
-                        aria-selected="{{ $tab === 'statement' ? 'true' : 'false' }}"
-                        tabindex="{{ $tab === 'statement' ? '0' : '-1' }}"
-                        wire:click="$set('tab', 'statement')"
-                        class="min-h-11 min-w-11 py-2 text-sm font-semibold border-b-2 cursor-pointer {{ $tab === 'statement' ? 'border-primary text-primary' : 'border-transparent text-text-muted hover:text-text-secondary' }}">
-                    {{ __('payroll.statement') }}
-                </button>
-            @endif
-        </div>
-    </div>
+    <x-record-tabs record="employee" :label="__('payroll.employee')" :active="$tab" property="tab"
+                   :counts="['advances' => $advanceCount, 'salaries' => $salaryCount]"
+                   :tabs="[
+        'overview' => __('payroll.identity'),
+        'advances' => $detail['has_advance_manage'] || $detail['has_salary_view'] ? __('payroll.advances') : null,
+        'salaries' => $detail['has_salary_view'] ? __('payroll.salary_entries') : null,
+        'statement' => $detail['has_salary_view'] ? __('payroll.statement') : null,
+    ]" />
 
     <div role="tabpanel"
          id="panel-employee"

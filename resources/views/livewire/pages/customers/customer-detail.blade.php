@@ -111,55 +111,15 @@
     </div>
 
     <!-- Navigation Tabs -->
-    <div role="tablist"
-         aria-label="{{ __('sales.customer_tabs') ?? 'تبويبات العميل' }}"
-         @keydown="window.handleTablistKeydown?.($event, $el)"
-         class="border-b border-border flex items-center gap-2 overflow-x-auto text-xs font-bold">
-        <button type="button" role="tab" id="tab-customer-overview" aria-controls="panel-customer"
-                aria-selected="{{ $activeTab === 'overview' ? 'true' : 'false' }}" tabindex="{{ $activeTab === 'overview' ? '0' : '-1' }}"
-                wire:click="$set('activeTab', 'overview')"
-                class="pb-2.5 px-3 border-b-2 transition-colors cursor-pointer {{ $activeTab === 'overview' ? 'border-primary text-primary' : 'border-transparent text-text-muted hover:text-text-primary' }}">
-            {{ __('sales.tab_overview') }}
-        </button>
-        <button type="button" role="tab" id="tab-customer-invoices" aria-controls="panel-customer"
-                aria-selected="{{ $activeTab === 'invoices' ? 'true' : 'false' }}" tabindex="{{ $activeTab === 'invoices' ? '0' : '-1' }}"
-                wire:click="$set('activeTab', 'invoices')"
-                class="pb-2.5 px-3 border-b-2 transition-colors cursor-pointer {{ $activeTab === 'invoices' ? 'border-primary text-primary' : 'border-transparent text-text-muted hover:text-text-primary' }}">
-            {{ __('sales.tab_invoices') }}
-        </button>
-        <button type="button" role="tab" id="tab-customer-quotations" aria-controls="panel-customer"
-                aria-selected="{{ $activeTab === 'quotations' ? 'true' : 'false' }}" tabindex="{{ $activeTab === 'quotations' ? '0' : '-1' }}"
-                wire:click="$set('activeTab', 'quotations')"
-                class="pb-2.5 px-3 border-b-2 transition-colors cursor-pointer {{ $activeTab === 'quotations' ? 'border-primary text-primary' : 'border-transparent text-text-muted hover:text-text-primary' }}">
-            {{ __('sales.tab_quotations') }}
-        </button>
-        <button type="button" role="tab" id="tab-customer-payments" aria-controls="panel-customer"
-                aria-selected="{{ $activeTab === 'payments' ? 'true' : 'false' }}" tabindex="{{ $activeTab === 'payments' ? '0' : '-1' }}"
-                wire:click="$set('activeTab', 'payments')"
-                class="pb-2.5 px-3 border-b-2 transition-colors cursor-pointer {{ $activeTab === 'payments' ? 'border-primary text-primary' : 'border-transparent text-text-muted hover:text-text-primary' }}">
-            {{ __('sales.tab_payments') }}
-        </button>
-        <button type="button" role="tab" id="tab-customer-returns" aria-controls="panel-customer"
-                aria-selected="{{ $activeTab === 'returns' ? 'true' : 'false' }}" tabindex="{{ $activeTab === 'returns' ? '0' : '-1' }}"
-                wire:click="$set('activeTab', 'returns')"
-                class="pb-2.5 px-3 border-b-2 transition-colors cursor-pointer {{ $activeTab === 'returns' ? 'border-primary text-primary' : 'border-transparent text-text-muted hover:text-text-primary' }}">
-            {{ __('sales.tab_returns') }}
-        </button>
-        @if ($canStatement)
-            <button type="button" role="tab" id="tab-customer-statement" aria-controls="panel-customer"
-                    aria-selected="{{ $activeTab === 'statement' ? 'true' : 'false' }}" tabindex="{{ $activeTab === 'statement' ? '0' : '-1' }}"
-                    wire:click="$set('activeTab', 'statement')"
-                    class="pb-2.5 px-3 border-b-2 transition-colors cursor-pointer {{ $activeTab === 'statement' ? 'border-primary text-primary' : 'border-transparent text-text-muted hover:text-text-primary' }}">
-                {{ __('sales.tab_statement') }}
-            </button>
-        @endif
-        <button type="button" role="tab" id="tab-customer-notes" aria-controls="panel-customer"
-                aria-selected="{{ $activeTab === 'notes' ? 'true' : 'false' }}" tabindex="{{ $activeTab === 'notes' ? '0' : '-1' }}"
-                wire:click="$set('activeTab', 'notes')"
-                class="pb-2.5 px-3 border-b-2 transition-colors cursor-pointer {{ $activeTab === 'notes' ? 'border-primary text-primary' : 'border-transparent text-text-muted hover:text-text-primary' }}">
-            {{ __('sales.tab_notes') }}
-        </button>
-    </div>
+    <x-record-tabs record="customer" :label="__('sales.customer_tabs')" :active="$activeTab" :tabs="[
+        'overview' => __('sales.tab_overview'),
+        'invoices' => __('sales.tab_invoices'),
+        'quotations' => __('sales.tab_quotations'),
+        'payments' => __('sales.tab_payments'),
+        'returns' => __('sales.tab_returns'),
+        'statement' => $canStatement ? __('sales.tab_statement') : null,
+        'notes' => __('sales.tab_notes'),
+    ]" />
 
     <!-- Tab Contents -->
     <div role="tabpanel" id="panel-customer" aria-labelledby="tab-customer-{{ $activeTab }}" tabindex="0" wire:key="customer-panel-{{ $activeTab }}" wire:loading.class="opacity-70" class="bg-surface rounded-card border border-border shadow-xs p-6">
@@ -228,6 +188,7 @@
                         @forelse ($tabInvoices as $inv)
                             @php
                                 $invSummary = $tabInvoiceSummaries[$inv->id] ?? $inv->calculateFinancialSummary();
+                                $settlementKey = \App\Domain\Sales\Formatters\InvoiceSettlementLabel::key($invSummary);
                             @endphp
                             <tr wire:key="cdet-inv-{{ $inv->id }}" data-row-surface x-data="{ expanded: false }" :data-expanded="expanded ? 'true' : 'false'" class="hover:bg-surface-soft/60">
                                 <td class="td-primary py-2.5 px-3 font-mono font-bold">
@@ -240,7 +201,7 @@
                                         </span>
                                     </div>
                                     <div class="lg:hidden font-sans font-normal text-xs text-text-secondary mt-0.5">
-                                        <bdi dir="ltr">{{ $inv->issue_date ? (is_string($inv->issue_date) ? $inv->issue_date : $inv->issue_date->toDateString()) : '—' }}</bdi> &middot; {{ __('sales.' . $invSummary['payment_status']) }}
+                                        <bdi dir="ltr">{{ $inv->issue_date ? (is_string($inv->issue_date) ? $inv->issue_date : $inv->issue_date->toDateString()) : '—' }}</bdi> &middot; {{ __('sales.' . $settlementKey) }}
                                     </div>
                                 </td>
                                 <td class="td-secondary py-2.5 px-3" data-label="{{ __('sales.date') }}" dir="ltr">{{ $inv->issue_date ? (is_string($inv->issue_date) ? $inv->issue_date : $inv->issue_date->toDateString()) : '—' }}</td>
@@ -251,7 +212,7 @@
                                 </td>
                                 <td class="td-secondary py-2.5 px-3" data-label="{{ __('sales.payment_status') }}">
                                     <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-surface-soft text-text-secondary">
-                                        {{ __('sales.' . $invSummary['payment_status']) }}
+                                        {{ __('sales.' . $settlementKey) }}
                                     </span>
                                 </td>
                                 <td class="td-end py-2.5 px-3 font-bold">

@@ -114,78 +114,14 @@
     </div>
 
     @if ($withCost || $canViewCost)
-        <!-- Tabs Navigation -->
-        <div role="tablist"
-             aria-label="{{ __('purchasing.vendor_details') }}"
-             @keydown="window.handleTablistKeydown?.($event, $el)"
-             class="border-b border-border flex items-center gap-4 text-xs font-bold overflow-x-auto [&>button]:shrink-0 [&>button]:whitespace-nowrap">
-            <button type="button"
-                    role="tab"
-                    id="tab-vendor-overview"
-                    aria-controls="panel-vendor"
-                    aria-selected="{{ $activeTab === 'overview' ? 'true' : 'false' }}"
-                    tabindex="{{ $activeTab === 'overview' ? '0' : '-1' }}"
-                    wire:click="$set('activeTab', 'overview')"
-                    class="pb-3 border-b-2 cursor-pointer transition-colors {{ $activeTab === 'overview' ? 'border-primary text-primary' : 'border-transparent text-text-secondary hover:text-text-primary' }}">
-                {{ __('purchasing.vendor_details') }}
-            </button>
-            @if ($canViewCost)
-                <button type="button"
-                        role="tab"
-                        id="tab-vendor-products"
-                        aria-controls="panel-vendor"
-                        aria-selected="{{ $activeTab === 'products' ? 'true' : 'false' }}"
-                        tabindex="{{ $activeTab === 'products' ? '0' : '-1' }}"
-                        wire:click="$set('activeTab', 'products')"
-                        class="pb-3 border-b-2 cursor-pointer transition-colors {{ $activeTab === 'products' ? 'border-primary text-primary' : 'border-transparent text-text-secondary hover:text-text-primary' }}">
-                    {{ __('purchasing.products_and_prices') }}
-                </button>
-            @endif
-            @if ($withCost)
-                <button type="button"
-                        role="tab"
-                        id="tab-vendor-purchases"
-                        aria-controls="panel-vendor"
-                        aria-selected="{{ $activeTab === 'purchases' ? 'true' : 'false' }}"
-                        tabindex="{{ $activeTab === 'purchases' ? '0' : '-1' }}"
-                        wire:click="$set('activeTab', 'purchases')"
-                        class="pb-3 border-b-2 cursor-pointer transition-colors {{ $activeTab === 'purchases' ? 'border-primary text-primary' : 'border-transparent text-text-secondary hover:text-text-primary' }}">
-                    {{ __('purchasing.purchases') }}
-                </button>
-                <button type="button"
-                        role="tab"
-                        id="tab-vendor-returns"
-                        aria-controls="panel-vendor"
-                        aria-selected="{{ $activeTab === 'returns' ? 'true' : 'false' }}"
-                        tabindex="{{ $activeTab === 'returns' ? '0' : '-1' }}"
-                        wire:click="$set('activeTab', 'returns')"
-                        class="pb-3 border-b-2 cursor-pointer transition-colors {{ $activeTab === 'returns' ? 'border-primary text-primary' : 'border-transparent text-text-secondary hover:text-text-primary' }}">
-                    {{ __('purchasing.purchase_returns') }}
-                </button>
-                <button type="button"
-                        role="tab"
-                        id="tab-vendor-payments"
-                        aria-controls="panel-vendor"
-                        aria-selected="{{ $activeTab === 'payments' ? 'true' : 'false' }}"
-                        tabindex="{{ $activeTab === 'payments' ? '0' : '-1' }}"
-                        wire:click="$set('activeTab', 'payments')"
-                        class="pb-3 border-b-2 cursor-pointer transition-colors {{ $activeTab === 'payments' ? 'border-primary text-primary' : 'border-transparent text-text-secondary hover:text-text-primary' }}">
-                    {{ __('purchasing.vendor_payments') }}
-                </button>
-                @if ($canStatement)
-                    <button type="button"
-                            role="tab"
-                            id="tab-vendor-statement"
-                            aria-controls="panel-vendor"
-                            aria-selected="{{ $activeTab === 'statement' ? 'true' : 'false' }}"
-                            tabindex="{{ $activeTab === 'statement' ? '0' : '-1' }}"
-                            wire:click="$set('activeTab', 'statement')"
-                            class="pb-3 border-b-2 cursor-pointer transition-colors {{ $activeTab === 'statement' ? 'border-primary text-primary' : 'border-transparent text-text-secondary hover:text-text-primary' }}">
-                        {{ __('purchasing.statement') }} & {{ __('purchasing.aging') }}
-                    </button>
-                @endif
-            @endif
-        </div>
+        <x-record-tabs record="vendor" :label="__('purchasing.vendor_details')" :active="$activeTab" :tabs="[
+            'overview' => __('purchasing.vendor_details'),
+            'products' => $canViewCost ? __('purchasing.products_and_prices') : null,
+            'purchases' => $withCost ? __('purchasing.purchases') : null,
+            'returns' => $withCost ? __('purchasing.purchase_returns') : null,
+            'payments' => $withCost ? __('purchasing.vendor_payments') : null,
+            'statement' => $withCost && $canStatement ? __('purchasing.statement').' / '.__('purchasing.aging') : null,
+        ]" />
     @endif
 
     <!-- Tab Contents -->

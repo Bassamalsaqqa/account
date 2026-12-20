@@ -46,7 +46,7 @@
                                 {{ __('sales.money_type_'.$acc->account_type) }}
                             </td>
                             <td class="td-primary py-3 px-4 font-bold">
-                                <div class="truncate text-text-primary">{{ $acc->displayName() }}</div>
+                                <div class="wrap-anywhere text-text-primary">{{ $acc->displayName() }}</div>
                                 <div class="lg:hidden font-normal text-xs text-text-secondary truncate mt-0.5">
                                     {{ __('sales.money_type_'.$acc->account_type) }} &middot; <bdi dir="ltr" class="font-mono">{{ $acc->currency_code }}</bdi>
                                 </div>

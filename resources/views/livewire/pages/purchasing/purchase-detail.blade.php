@@ -34,7 +34,7 @@
                     @if (filled($purchase->vendor_invoice_number))
                         <span class="inline-flex max-w-full items-center gap-1.5">
                             {{ __('purchasing.vendor_invoice_number') }}:
-                            <bdi dir="ltr" class="min-w-0 max-w-64 truncate font-semibold text-text-primary tabular-nums" title="{{ $purchase->vendor_invoice_number }}">{{ $purchase->vendor_invoice_number }}</bdi>
+                            <bdi dir="ltr" class="min-w-0 max-w-64 wrap-anywhere font-semibold text-text-primary tabular-nums" title="{{ $purchase->vendor_invoice_number }}">{{ $purchase->vendor_invoice_number }}</bdi>
                         </span>
                     @endif
                 </div>
