@@ -8,6 +8,8 @@ use App\Actions\Accounting\PostOpeningTradeItemAction;
 use App\Actions\Company\CreateCompanyAction;
 use App\Actions\Purchasing\ReverseVendorPaymentAction;
 use App\Actions\Sales\CreateMoneyAccountAction;
+use App\Actions\Sales\CreateSalesInvoiceDraftAction;
+use App\Actions\Sales\PostSalesInvoiceAction;
 use App\Actions\Sales\ReverseCustomerPaymentAction;
 use App\Livewire\Pages\Purchasing\PaymentForm as SupplierPayment;
 use App\Livewire\Pages\Sales\PaymentForm as Collection;
@@ -239,9 +241,67 @@ final class PaymentEntryTest extends Phase6TestCase
         $edits = ['amount' => '70.00', 'payment_date' => '2026-10-06'];
         $page->update($submit, $edits)->assertHasNoErrors()->assertRedirect();
         $page->__set('snapshot', $snapshot);
+        $page->update([], $edits)->call('$refresh')
+            ->assertDontSee('40.00 ILS')->assertSetStrict('allocatedTotal', '70.00');
         $page->update($submit, $edits)->assertHasNoErrors()->assertRedirect();
         $this->assertDatabaseCount($collection ? 'customer_payments' : 'vendor_payments', 1);
         $this->assertTrue($document->refresh()->calculateOutstanding()->isEqualTo('30'));
+    }
+
+    #[DataProvider('sides')]
+    public function test_recovery_after_a_lost_acknowledgement_keeps_both_foreign_amounts_and_the_original_result(bool $collection): void
+    {
+        $this->travelTo(Carbon::parse('2026-10-06 12:00:00', 'UTC'));
+        $document = $collection ? $this->invoice('ILS', '1') : $this->createAndPostPurchase();
+        $page = Livewire::test($collection ? Collection::class : SupplierPayment::class, [
+            $collection ? 'invoice_id' : 'purchase_id' => $document->id,
+        ])->set('money_account_id', $this->usdCashAccount->id)->set('amount', '20.00')
+            ->set('exchange_rate', '3.50')->set('allocations.0.allocated_amount', '70.00')
+            ->set('allocations.0.payment_currency_amount', '20.00')->assertHasNoErrors();
+        $snapshot = $page->__get('snapshot');
+        $page->call('save')->assertHasNoErrors()->assertRedirect();
+        $payment = $collection ? CustomerPayment::sole() : VendorPayment::sole();
+        $detail = route($collection ? 'payments.show' : 'vendor-payments.show', $payment->public_id);
+
+        $page->__set('snapshot', $snapshot);
+        $page->call('$refresh')->assertHasNoErrors()
+            ->assertSetStrict('allocations.0.allocated_amount', '70.00')
+            ->assertSetStrict('allocations.0.payment_currency_amount', '20.00')
+            ->assertSee(__('payment_entry.already_recorded'))->assertSee($detail)
+            ->assertDontSeeHtml('type="submit"')
+            ->call('save')->assertHasNoErrors()->assertRedirect($detail);
+        $this->assertDatabaseCount($collection ? 'customer_payments' : 'vendor_payments', 1);
+        $this->assertTrue($document->refresh()->calculateOutstanding()->isEqualTo('30'));
+    }
+
+    #[DataProvider('sides')]
+    public function test_linked_preview_rechecks_other_allocated_documents_without_erasing_manual_entries(bool $collection): void
+    {
+        $this->travelTo(Carbon::parse('2026-10-06 12:00:00', 'UTC'));
+        $first = $collection ? $this->invoice('ILS', '1') : $this->createAndPostPurchase();
+        $second = $collection
+            ? app(PostSalesInvoiceAction::class)->execute(app(CreateSalesInvoiceDraftAction::class)->execute($this->company, $this->owner, [
+                'customer_id' => $first->customer_id, 'currency_code' => 'ILS', 'exchange_rate' => '1', 'issue_date' => '2026-10-02',
+                'lines' => [['product_id' => null, 'item_description' => 'Service', 'quantity' => '1', 'unit_price' => '80']],
+            ]), $this->owner)
+            : $this->createAndPostPurchase(['purchase_date' => '2026-10-02', 'lines' => [['quantity' => '8']]]);
+        $form = $collection ? Collection::class : SupplierPayment::class;
+        $link = $collection ? 'invoice_id' : 'purchase_id';
+        $page = Livewire::test($form, [$link => $first->id])
+            ->set('money_account_id', $this->usdCashAccount->id)
+            ->set('amount', '25.00')->set('exchange_rate', '3.50')
+            ->set('allocations.0.allocated_amount', '35.00')->set('allocations.0.payment_currency_amount', '10.00')
+            ->set('allocations.1.allocated_amount', '35.00')->set('allocations.1.payment_currency_amount', '10.00')
+            ->assertSee('5.00 USD')->assertSee('80.00 ILS')->assertHasNoErrors();
+
+        Livewire::test($form, [$link => $second->id])->call('save')->assertHasNoErrors();
+        $page->set('allocations.0.payment_currency_amount', '10.25')->assertHasNoErrors()
+            ->assertSetStrict('allocations.1.allocated_amount', '35.00')->assertSetStrict('allocations.1.payment_currency_amount', '10.00')
+            ->assertDontSee('80.00 ILS')->assertDontSee('4.75 USD')->assertDontSee(__('money.fx_preview'))
+            ->assertSee(__('money.unavailable'))->call('save')->assertHasErrors('allocations');
+        $this->assertTrue($first->refresh()->calculateOutstanding()->isEqualTo('100'));
+        $this->assertTrue($second->refresh()->calculateOutstanding()->isZero());
+        $this->assertDatabaseCount($collection ? 'customer_payments' : 'vendor_payments', 1);
     }
 
     #[DataProvider('sides')]

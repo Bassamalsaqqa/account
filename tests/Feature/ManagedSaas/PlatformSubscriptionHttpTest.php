@@ -655,11 +655,11 @@ final class PlatformSubscriptionHttpTest extends TestCase
         }
     }
 
-    private function createHistoryWithOnlyOldestChargeUnpaid(): int
+    private function createHistoryWithOnlyOldestChargeUnpaid(int $periods = 51): int
     {
         $this->post($this->actionEndpoint('configure'), $this->configPayload())->assertRedirect();
         $oldest = DB::table('platform_subscription_charges')->first();
-        for ($period = 2; $period <= 51; $period++) {
+        for ($period = 2; $period <= $periods; $period++) {
             // Later zero-fee periods are settled; the oldest period still has a balance.
             DB::table('platform_subscription_charges')->insert([
                 'company_id' => $this->company->id, 'subscription_revision' => $period, 'plan' => 'Synthetic later period',
@@ -719,10 +719,10 @@ final class PlatformSubscriptionHttpTest extends TestCase
 
     public function test_changed_charge_during_confirmation_requires_review_of_the_new_balance(): void
     {
-        $this->post($this->actionEndpoint('configure'), $this->configPayload())->assertRedirect();
-        $charge = DB::table('platform_subscription_charges')->first();
+        $charge = $this->createHistoryWithOnlyOldestChargeUnpaid(101);
+        $destination = url($this->showEndpoint()).'?page=2&per_page=100';
         $payment = [
-            'charge_id' => (string) $charge->id, 'amount' => '30.00', 'currency' => 'ILS',
+            'charge_id' => (string) $charge, 'amount' => '30.00', 'currency' => 'ILS',
             'received_on' => '2026-01-12', 'expected_revision' => '1', 'request_key' => (string) Str::uuid(),
         ];
         $this->post($this->actionEndpoint('payment'), $payment)->assertRedirect();
@@ -739,12 +739,14 @@ final class PlatformSubscriptionHttpTest extends TestCase
                 RequirePlatformBillingPassword::PENDING => [
                     'actor' => $this->operatorUser->id, 'company' => $this->company->public_id, 'at' => now()->timestamp, 'input' => $draft,
                 ],
-            ])->get($this->showEndpoint())->assertOk()->assertSessionMissing(RequirePlatformBillingPassword::PENDING);
+            ])->get($destination)->assertOk()->assertSessionMissing(RequirePlatformBillingPassword::PENDING);
             $restored->assertSee(__('subscriptions.stale_revision'))->assertDontSee('superseded-reference')
                 ->assertDontSee($draft['request_key'])->assertDontSee('id="pay_charge_id"', false);
             $page = HTMLDocument::createFromString($restored->getContent(), LIBXML_NOERROR, 'UTF-8');
             $review = $page->querySelector('[data-review-charges]')?->getAttribute('href');
-            $this->assertNotEmpty($review);
+            // With an identical query a fragment-only change just scrolls the stale page.
+            $this->assertSame($destination, $review);
+            $this->assertNull(parse_url($review, PHP_URL_FRAGMENT));
             $this->get($review)->assertOk()->assertSee("amount: '120.00'", false)->assertDontSee('superseded-reference')
                 ->assertSee('id="pay_charge_id"', false)->assertSee('name="expected_revision" value="2"', false);
             $this->assertDatabaseCount('platform_subscription_payments', 1);
