@@ -101,10 +101,43 @@ final class ImmediateSaleLivewireTest extends TestCase
         $this->form($invoice)->set('notes', 'Manual note retained')->set('settlement.mode', 'full')
             ->set('settlement.amount', '')->set('settlement.money_account_id', '')
             ->call('save', true)->assertHasErrors(['settlement.amount', 'settlement.money_account_id'])
+            ->assertSee(__('fin1.saved_draft'))->assertSeeHtml('data-form-attention')
+            ->assertDontSeeHtml('x-init="$el.focus()"')
             ->assertSet('notes', 'Manual note retained')->assertSet('lines.0.item_description', 'Manual description preserved')
             ->assertSet('showPreview', false)->assertNoRedirect();
         $this->assertTrue($invoice->fresh()->isDraft());
         $this->assertSame('Manual note retained', $invoice->fresh()->notes);
+        $this->assertDatabaseCount('customer_payments', 0);
+        $this->assertDatabaseCount('posting_batches', 0);
+    }
+
+    public function test_typing_the_total_as_a_partial_payment_gives_inline_advice_without_submit_focus_or_a_save_claim(): void
+    {
+        foreach (['ar', 'en'] as $locale) {
+            app()->setLocale($locale);
+            $this->withSession(['locale' => $locale]);
+            $new = Livewire::test(InvoiceForm::class)
+                ->call('addLine', true)->set('lines.0.item_description', 'Service')
+                ->set('lines.0.unit_price', '100')->call('recalculate')
+                ->assertSetStrict('previewGrandTotal', '100.00')->assertSet('invoice', null);
+            $draft = $this->draft();
+            $existing = $this->form($draft)->set('settlement.money_account_id', (string) $this->cash->id);
+
+            foreach ([$new, $existing] as $page) {
+                $page->set('settlement.mode', 'partial')->set('settlement.amount', '100')
+                    ->assertSee(__('fin1.partial_amount_exceeds_total', [], $locale))
+                    ->assertSeeHtml('aria-describedby="settlement-amount-error"')
+                    ->assertSeeHtml('id="settlement-amount-error"')
+                    ->assertDontSee(__('fin1.correct_fields'))->assertDontSee(__('fin1.saved_draft'))
+                    ->assertDontSeeHtml('data-form-attention')->assertDontSeeHtml('x-init="$el.focus()"')
+                    ->set('settlement.amount', '40')->assertSetStrict('prospectiveRemainingBalance', '60.00')
+                    ->assertDontSeeHtml('id="settlement-amount-error"');
+            }
+            $existing->set('settlement.amount', '')->call('save', true)
+                ->assertHasErrors('settlement.amount')->assertSee(__('fin1.saved_draft', [], $locale));
+            $this->assertTrue($draft->fresh()->isDraft());
+        }
+        $this->assertDatabaseCount('sales_invoices', 2);
         $this->assertDatabaseCount('customer_payments', 0);
         $this->assertDatabaseCount('posting_batches', 0);
     }
@@ -188,7 +221,7 @@ final class ImmediateSaleLivewireTest extends TestCase
             ->set('settlement.money_account_id', (string) $this->cash->id)
             ->set('settlement.amount', '100')
             ->assertSet('prospectiveRemainingBalance', null)
-            ->assertHasErrors(['settlement.amount'])
+            ->assertSetStrict('prospectiveBalanceErrorField', 'amount')
             ->assertSee(__('fin1.partial_amount_exceeds_total'));
 
         // Greater overpayment in same-currency
@@ -197,7 +230,7 @@ final class ImmediateSaleLivewireTest extends TestCase
             ->set('settlement.money_account_id', (string) $this->cash->id)
             ->set('settlement.amount', '120')
             ->assertSet('prospectiveRemainingBalance', null)
-            ->assertHasErrors(['settlement.amount'])
+            ->assertSetStrict('prospectiveBalanceErrorField', 'amount')
             ->assertSee(__('fin1.partial_amount_exceeds_total'));
 
         // Invalid non-numeric input
@@ -206,7 +239,8 @@ final class ImmediateSaleLivewireTest extends TestCase
             ->set('settlement.money_account_id', (string) $this->cash->id)
             ->set('settlement.amount', 'invalid')
             ->assertSet('prospectiveRemainingBalance', null)
-            ->assertHasErrors(['settlement.amount']);
+            ->assertSetStrict('prospectiveBalanceErrorField', 'amount')
+            ->assertSee(__('fin1.invalid_amount'));
 
         // Cross-currency overpayment on invoice
         $cashIls = MoneyAccount::where('company_id', $this->company->id)->where('currency_code', 'ILS')->first()
@@ -218,7 +252,8 @@ final class ImmediateSaleLivewireTest extends TestCase
             ->set('settlement.amount', '500')
             ->set('settlement.invoice_amount', '120')
             ->assertSet('prospectiveRemainingBalance', null)
-            ->assertHasErrors(['settlement.invoice_amount'])
+            ->assertSetStrict('prospectiveBalanceErrorField', 'invoice_amount')
+            ->assertSeeHtml('aria-describedby="settlement-invoice_amount-error"')
             ->assertSee(__('fin1.partial_amount_exceeds_total'));
 
         // Cross-currency consumed exceeds payment received
@@ -229,7 +264,8 @@ final class ImmediateSaleLivewireTest extends TestCase
             ->set('settlement.invoice_amount', '40')
             ->set('settlement.payment_currency_amount', '150')
             ->assertSet('prospectiveRemainingBalance', null)
-            ->assertHasErrors(['settlement.payment_currency_amount'])
+            ->assertSetStrict('prospectiveBalanceErrorField', 'payment_currency_amount')
+            ->assertSeeHtml('aria-describedby="settlement-payment_currency_amount-error"')
             ->assertSee(__('fin1.consumed_exceeds_received'));
     }
 

@@ -36,6 +36,9 @@ trait HandlesInvoiceSettlement
     #[Locked]
     public ?string $prospectiveBalanceError = null;
 
+    #[Locked]
+    public ?string $prospectiveBalanceErrorField = null;
+
     private bool $editingPaymentAmount = false;
 
     private bool $editingPaymentAccount = false;
@@ -85,6 +88,7 @@ trait HandlesInvoiceSettlement
             $this->prospectiveRemainingBalance = null;
             $this->prospectiveRemainingExact = null;
             $this->prospectiveBalanceError = null;
+            $this->prospectiveBalanceErrorField = null;
 
             return;
         }
@@ -102,12 +106,10 @@ trait HandlesInvoiceSettlement
         $this->prospectiveRemainingBalance = $preview['remaining_balance'];
         $this->prospectiveRemainingExact = $preview['remaining_exact'];
         $this->prospectiveBalanceError = $preview['error'];
+        $this->prospectiveBalanceErrorField = $preview['error_field'];
 
-        if ($preview['error'] !== null && $preview['error_field'] !== null) {
-            $this->addError('settlement.'.$preview['error_field'], $preview['error']);
-        } else {
-            $this->resetErrorBag(['settlement.amount', 'settlement.invoice_amount', 'settlement.payment_currency_amount', 'settlement.exchange_rate']);
-        }
+        // Typing advice stays inline. The form error bag moves focus on submission.
+        $this->resetErrorBag(['settlement.amount', 'settlement.invoice_amount', 'settlement.payment_currency_amount', 'settlement.exchange_rate']);
     }
 
     #[Locked]

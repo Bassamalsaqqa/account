@@ -7,6 +7,8 @@
         $excess = $documentTotalsValid ? app(\App\Services\Sales\ImmediateSettlementPreview::class)
             ->cashExcess($previewGrandTotal, $currency_code, $settlement, $paymentCurrency) : null;
         $showCreditHelp = $isSameCurrency && ($settlement['mode'] ?? null) === 'full' && ($settlement['payment_method'] ?? null) !== 'cash';
+        $paymentError = static fn (string $field) => $errors->first('settlement.'.$field)
+            ?: ($prospectiveBalanceErrorField === $field ? $prospectiveBalanceError : null);
     @endphp
     <fieldset class="@container min-w-0 space-y-3 border-t border-border pt-2" :disabled="saving || documentBusy">
         <legend class="px-1 text-base font-bold text-text-primary">{{ __('fin1.title') }}</legend>
@@ -21,7 +23,10 @@
         @error('settlement.mode') <p role="alert" class="text-sm text-danger">{{ $message }}</p> @enderror
         @if (($settlement['mode'] ?? 'unpaid') !== 'unpaid')
             @if ($errors->has('settlement.*'))
-                <div role="alert" tabindex="-1" class="text-sm text-danger" x-data x-init="$el.focus()">{{ __('fin1.correct_fields') }}</div>
+                <p class="text-sm text-danger">
+                    {{ __('fin1.correct_fields') }}
+                    @if ($invoice?->isDraft()) {{ __('fin1.saved_draft') }} @endif
+                </p>
             @endif
             <div class="grid gap-3 @sm:grid-cols-2">
                 <div class="@sm:col-span-2">
@@ -30,10 +35,10 @@
                     </label>
                     <input id="settlement-amount" type="text" inputmode="decimal" dir="ltr"
                            wire:model.live.debounce.300ms="settlement.amount"
-                           @if ($errors->has('settlement.amount')) aria-invalid="true" aria-describedby="settlement-amount-error"
+                           @if ($paymentError('amount')) aria-invalid="true" aria-describedby="settlement-amount-error"
                            @elseif ($showCreditHelp) aria-describedby="settlement-credit-help" @endif
                            class="min-h-11 lg:min-h-9.5 w-full rounded-control border border-border-control bg-canvas px-3 text-base font-mono font-bold tabular-nums text-start focus:ring-2 focus:ring-primary" />
-                    @error('settlement.amount') <p id="settlement-amount-error" class="mt-1 text-sm text-danger">{{ $message }}</p> @enderror
+                    @if ($paymentError('amount')) <p id="settlement-amount-error" role="status" class="mt-1 text-sm text-danger">{{ $paymentError('amount') }}</p> @endif
                     @if ($excess !== null)
                         <fieldset data-cash-excess class="mt-3 space-y-1">
                             <legend class="text-sm font-semibold">{{ __('sales.choose_excess') }}</legend>
@@ -104,9 +109,9 @@
                         </label>
                         <input id="settlement-invoice_amount" type="text" inputmode="decimal" dir="ltr"
                                wire:model.live.debounce.300ms="settlement.invoice_amount"
-                               @error('settlement.invoice_amount') aria-invalid="true" aria-describedby="settlement-invoice_amount-error" @enderror
+                               @if ($paymentError('invoice_amount')) aria-invalid="true" aria-describedby="settlement-invoice_amount-error" @endif
                                class="min-h-11 lg:min-h-9.5 w-full rounded-control border border-border-control bg-canvas px-3 text-base lg:text-sm font-mono tabular-nums text-start focus:ring-2 focus:ring-primary" />
-                        @error('settlement.invoice_amount') <p id="settlement-invoice_amount-error" class="mt-1 text-sm text-danger">{{ $message }}</p> @enderror
+                        @if ($paymentError('invoice_amount')) <p id="settlement-invoice_amount-error" role="status" class="mt-1 text-sm text-danger">{{ $paymentError('invoice_amount') }}</p> @endif
                     </div>
                 @endif
 
@@ -117,9 +122,9 @@
                         </label>
                         <input id="settlement-exchange_rate" type="text" inputmode="decimal" dir="ltr"
                                wire:model.live.debounce.300ms="settlement.exchange_rate"
-                               @error('settlement.exchange_rate') aria-invalid="true" aria-describedby="settlement-exchange_rate-error" @enderror
+                               @if ($paymentError('exchange_rate')) aria-invalid="true" aria-describedby="settlement-exchange_rate-error" @endif
                                class="min-h-11 lg:min-h-9.5 w-full rounded-control border border-border-control bg-canvas px-3 text-base lg:text-sm font-mono tabular-nums text-start focus:ring-2 focus:ring-primary" />
-                        @error('settlement.exchange_rate') <p id="settlement-exchange_rate-error" class="mt-1 text-sm text-danger">{{ $message }}</p> @enderror
+                        @if ($paymentError('exchange_rate')) <p id="settlement-exchange_rate-error" role="status" class="mt-1 text-sm text-danger">{{ $paymentError('exchange_rate') }}</p> @endif
                     </div>
                 @endif
 
@@ -130,9 +135,9 @@
                         </label>
                         <input id="settlement-payment_currency_amount" type="text" inputmode="decimal" dir="ltr"
                                wire:model.live.debounce.300ms="settlement.payment_currency_amount"
-                               @error('settlement.payment_currency_amount') aria-invalid="true" aria-describedby="settlement-payment_currency_amount-error" @enderror
+                               @if ($paymentError('payment_currency_amount')) aria-invalid="true" aria-describedby="settlement-payment_currency_amount-error" @endif
                                class="min-h-11 lg:min-h-9.5 w-full rounded-control border border-border-control bg-canvas px-3 text-base lg:text-sm font-mono tabular-nums text-start focus:ring-2 focus:ring-primary" />
-                        @error('settlement.payment_currency_amount') <p id="settlement-payment_currency_amount-error" class="mt-1 text-sm text-danger">{{ $message }}</p> @enderror
+                        @if ($paymentError('payment_currency_amount')) <p id="settlement-payment_currency_amount-error" role="status" class="mt-1 text-sm text-danger">{{ $paymentError('payment_currency_amount') }}</p> @endif
                     </div>
                 @endif
 
@@ -189,11 +194,6 @@
                             @endif
                         </span>
                     </div>
-                    @if ($prospectiveBalanceError)
-                        <p id="settlement-prospective-error" role="alert" class="mt-1 text-sm font-semibold text-danger">
-                            {{ $prospectiveBalanceError }}
-                        </p>
-                    @endif
                 </div>
             @endif
             @foreach (['payment_method', 'money_account_id', 'currency_code'] as $field)
