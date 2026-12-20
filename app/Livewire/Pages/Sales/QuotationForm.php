@@ -69,9 +69,10 @@ class QuotationForm extends Component
             : null;
     }
 
-    private function manualPricePermission(): ?string
+    /** @return list<string> */
+    private function manualPricePermissions(): array
     {
-        return null;
+        return [];
     }
 
     protected function quickProductFormPermission(): string

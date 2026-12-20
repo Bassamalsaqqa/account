@@ -92,9 +92,10 @@ class InvoiceForm extends Component
             : null;
     }
 
-    private function manualPricePermission(): ?string
+    /** @return list<string> */
+    private function manualPricePermissions(): array
     {
-        return 'sales.invoice.change_price';
+        return ['sales.invoice.change_price'];
     }
 
     protected function quickProductFormPermission(): string

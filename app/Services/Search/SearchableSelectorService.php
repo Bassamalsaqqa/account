@@ -642,7 +642,7 @@ final class SearchableSelectorService
         };
 
         $exact = $term === '' ? null : ProductCodeMatch::barcode((int) $company->id, $term, $isStockOnly);
-        $exactBarcodeId = (int) ($exact?->product?->id ?? 0);
+        $exactBarcodeId = (int) ($exact->product->id ?? 0);
 
         $query = Product::where('company_id', $company->id)
             ->where('active', true);

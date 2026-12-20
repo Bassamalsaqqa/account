@@ -20,8 +20,8 @@ trait ReviewsSalesCurrency
     private function hasEnteredItems(): bool
     {
         foreach ($this->lines as $line) {
-            if (! empty($line['product_id']) || trim($line['item_description'] ?? '') !== ''
-                || ! preg_match('/^0+(?:\.0+)?$/D', (string) ($line['unit_price'] ?? ''))) {
+            if (! empty($line['product_id']) || trim($line['item_description']) !== ''
+                || ! preg_match('/^0+(?:\.0+)?$/D', (string) $line['unit_price'])) {
                 return true;
             }
         }
@@ -44,7 +44,7 @@ trait ReviewsSalesCurrency
     {
         $prices = array_map(static fn (array $line): array => [
             $line['product_id'] ?? null, $line['product_unit_id'] ?? null,
-            $line['item_description'] ?? '', $line['unit_price'] ?? '',
+            $line['item_description'], $line['unit_price'],
         ], $this->lines);
 
         return hash('sha256', json_encode([$currency, $prices], JSON_THROW_ON_ERROR));
@@ -93,8 +93,8 @@ trait ReviewsSalesCurrency
     private function authorizePriceReview(bool $keepEntered = false): void
     {
         $permissions = [$this->quickPartyFormPermission()];
-        if ($keepEntered && $this->manualPricePermission() !== null) {
-            $permissions[] = $this->manualPricePermission();
+        if ($keepEntered) {
+            $permissions = [...$permissions, ...$this->manualPricePermissions()];
         }
         app(SalesActorGuard::class)->authorizeReadOnly($this->pageCompanyId, auth()->user(), $permissions);
         $this->assertQuickProductDraft();
