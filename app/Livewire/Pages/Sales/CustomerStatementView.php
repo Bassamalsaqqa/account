@@ -93,7 +93,8 @@ class CustomerStatementView extends Component
         foreach ($validator->errors()->messages() as $field => $messages) {
             $this->addError($field, __('reports.date_range_error'));
         }
-        $statements = $validator->fails() ? ['currencies' => []] : $statementQuery->execute($customer, $this->fromDate, $this->toDate);
+        $periodValid = $validator->errors()->isEmpty();
+        $statements = $periodValid ? $statementQuery->execute($customer, $this->fromDate, $this->toDate) : ['currencies' => []];
 
         $canShare = collect(['sales.document.share', 'sales.statement.view', 'customers.statement.view'])
             ->every(fn (string $permission): bool => in_array($permission, $permissions, true));
@@ -101,6 +102,8 @@ class CustomerStatementView extends Component
         return view('livewire.pages.sales.customer-statement-view', [
             'statements' => $statements['currencies'],
             'company' => $company,
+            'canViewCustomer' => in_array('customers.view', $permissions, true),
+            'periodValid' => $periodValid,
             'canShare' => $canShare,
         ]);
     }
