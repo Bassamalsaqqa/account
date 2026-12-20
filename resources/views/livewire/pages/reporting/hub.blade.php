@@ -16,9 +16,10 @@
             fold(text) {
                 return text.toLocaleLowerCase().replace(/[\u0640\u064b-\u065f\u0670]/gu, '')
                     .replace(/[أإآٱ]/gu, 'ا').replace(/ة/gu, 'ه').replace(/ى/gu, 'ي')
+                    .replace(/[؟?،,]/gu, ' ').trim()
             },
             filter() {
-                const query = this.fold(this.$refs.query.value.trim())
+                const query = this.fold(this.$refs.query.value).replace(/^(?:قديش|اديش)(?=\s|$)/u, 'كم')
                 const group = this.$refs.group
                 const terms = query.split(/\s+/u)
                 let found = 0
