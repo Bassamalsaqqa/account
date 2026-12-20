@@ -96,7 +96,10 @@ final class ArabicSearchNormalizer
     public static function prioritizePartyMatches(Builder $query, string $term): void
     {
         $comparison = self::phoneComparison($term);
-        if ($comparison !== null) {
+        if ($comparison === null) {
+            // A short code or one containing letters still needs to survive the page limit.
+            $query->orderByRaw('CASE WHEN code = ? THEN 0 ELSE 1 END', [$term]);
+        } else {
             [$phone, $digits] = $comparison;
             $query->orderByRaw("CASE WHEN code = ? THEN 0 WHEN {$phone} = ? THEN 1 ELSE 2 END", [$term, $digits]);
         }
