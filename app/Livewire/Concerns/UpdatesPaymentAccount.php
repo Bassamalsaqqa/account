@@ -148,6 +148,33 @@ trait UpdatesPaymentAccount
         return [$applied, $consumed];
     }
 
+    /** An empty payment can be filled by the shortcut. A mistyped amount must remain editable. */
+    private function applyRemaining(int $index, ?string $currency, ?BigDecimal $remaining, string $baseCurrency): void
+    {
+        if ($currency !== $this->currency_code || $remaining === null || ! $remaining->isPositive()) {
+            $this->addError('allocations', __('refinement.source_line_not_found'));
+
+            return;
+        }
+        if ($currency === $baseCurrency) {
+            $this->exchange_rate = '1.0000000000';
+        }
+        $this->validate([
+            'amount' => ['nullable', 'string', 'regex:/^\d{1,12}(?:\.\d{1,6})?$/D'],
+            'exchange_rate' => ['nullable', 'string', 'regex:/^\d{1,12}(?:\.\d{1,10})?$/D'],
+            ...$this->allocationRules(),
+        ]);
+        $this->allocations[$index]['outstanding'] = (string) $remaining;
+        $this->allocations[$index]['allocated_amount'] = (string) $remaining;
+        $this->allocations[$index]['document_currency_code'] = $currency;
+        $this->recalculateAllocations();
+        if (trim($this->amount) === '' || BigDecimal::of($this->amount)->isLessThan($this->allocatedTotal)) {
+            $this->amount = $this->allocatedTotal;
+            $this->amountClearedForCurrency = false;
+            $this->recalculateAllocations();
+        }
+    }
+
     private function previewAmount(): string
     {
         $this->validate([

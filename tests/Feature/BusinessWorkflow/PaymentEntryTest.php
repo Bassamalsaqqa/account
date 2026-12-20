@@ -250,7 +250,8 @@ final class PaymentEntryTest extends Phase6TestCase
             ]);
             $params = $collection ? ['customer_id' => $doc->customer_id] : ['vendor_id' => $doc->vendor_id];
             Livewire::test($collection ? Collection::class : SupplierPayment::class, $params)
-                ->set('money_account_id', $account->id)->set('exchange_rate', '10.0001')->set('amount', '0.01')
+                ->set('money_account_id', $account->id)->set('exchange_rate', '10.0001')
+                ->set('amount', $amount === '1.236' ? '0.01' : '')
                 ->assertSeeHtml('min="0.001"')->assertSee($amount.' KWD')
                 ->call('payRemaining', 0)->assertHasNoErrors()->assertSetStrict('amount', $amount)
                 ->assertSetStrict('allocatedTotal', $amount)->assertSetStrict('unallocatedAmount', '0.000')
@@ -282,7 +283,9 @@ final class PaymentEntryTest extends Phase6TestCase
             Livewire::test($collection ? Collection::class : SupplierPayment::class, $params)
                 ->set('money_account_id', $account->id)->set('exchange_rate', '8.0500')
                 ->assertSetStrict('allocations.0.opening_trade_item_id', $item->id)
-                ->call('payRemaining', 0)->assertHasNoErrors()->assertSetStrict('amount', '5.236')
+                ->set('amount', '1x')->call('payRemaining', 0)->assertHasErrors('amount')
+                ->assertSetStrict('amount', '1x')->assertSetStrict('allocations.0.allocated_amount', '0.00')
+                ->set('amount', '')->call('payRemaining', 0)->assertHasNoErrors()->assertSetStrict('amount', '5.236')
                 ->assertSetStrict('unallocatedAmount', '0.000')->call('save')->assertHasNoErrors();
             $this->assertTrue($item->fresh()->calculateOutstanding()->isZero());
             $payment = $collection ? CustomerPayment::latest('id')->firstOrFail() : VendorPayment::latest('id')->firstOrFail();

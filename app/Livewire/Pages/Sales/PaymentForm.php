@@ -368,64 +368,13 @@ class PaymentForm extends Component
                 ->where('customer_id', $this->customer_id)
                 ->where('status', OpeningTradeItem::STATUS_POSTED)
                 ->find($alloc['opening_trade_item_id']);
-            if ($openingItem === null) {
-                $this->addError('allocations', __('refinement.source_line_not_found'));
-
-                return;
-            }
-            if ($this->currency_code === $company->base_currency_code) {
-                $this->exchange_rate = '1.0000000000';
-            }
-
-            $this->validate(['amount' => ['required', 'string', 'regex:/^\d{1,12}(?:\.\d{1,6})?$/D'],
-                'exchange_rate' => ['nullable', 'string', 'regex:/^(?:\s*|\d{1,12}(?:\.\d{1,10})?)$/D'], ...$this->allocationRules()]);
-            $remaining = $openingItem->calculateOutstanding();
-            if (! $remaining->isPositive()) {
-                $this->addError('allocations', __('refinement.source_line_not_found'));
-
-                return;
-            }
-            $this->allocations[$index]['outstanding'] = (string) $remaining;
-            $this->allocations[$index]['allocated_amount'] = (string) $remaining;
-            $this->allocations[$index]['document_currency_code'] = $openingItem->currency_code;
-            $this->recalculateAllocations();
-            if (preg_match('/^\d+(?:\.\d+)?$/D', $this->amount) === 1
-                && BigDecimal::of($this->amount)->isLessThan(BigDecimal::of($this->allocatedTotal))) {
-                $this->amount = $this->allocatedTotal;
-                $this->recalculateAllocations();
-            }
+            $this->applyRemaining($index, $openingItem?->currency_code, $openingItem?->calculateOutstanding(), $company->base_currency_code);
 
             return;
         }
 
-        $document = $this->quickBalanceDocuments()->whereKey((int) $this->allocations[$index]['sales_invoice_id'])->first();
-        if ($document === null) {
-            $this->addError('allocations', __('refinement.source_line_not_found'));
-
-            return;
-        }
-        if ($this->currency_code === $company->base_currency_code) {
-            $this->exchange_rate = '1.0000000000';
-        }
-
-        $this->validate(['amount' => ['required', 'string', 'regex:/^\d{1,12}(?:\.\d{1,6})?$/D'],
-            'exchange_rate' => ['nullable', 'string', 'regex:/^(?:\s*|\d{1,12}(?:\.\d{1,10})?)$/D'], ...$this->allocationRules()]);
-        $remaining = $document->calculateOutstanding();
-        if (! $remaining->isPositive()) {
-            $this->addError('allocations', __('refinement.source_line_not_found'));
-
-            return;
-        }
-        $this->allocations[$index]['outstanding'] = (string) $remaining;
-        $this->allocations[$index]['allocated_amount'] = (string) $remaining;
-        $this->allocations[$index]['document_currency_code'] = $document->currency_code;
-        // Existing preview knows payment-currency consumption for mixed currency rows.
-        $this->recalculateAllocations();
-        if (preg_match('/^\d+(?:\.\d+)?$/D', $this->amount) === 1
-            && BigDecimal::of($this->amount)->isLessThan(BigDecimal::of($this->allocatedTotal))) {
-            $this->amount = $this->allocatedTotal;
-            $this->recalculateAllocations();
-        }
+        $document = $this->quickBalanceDocuments()->whereKey((int) $alloc['sales_invoice_id'])->first();
+        $this->applyRemaining($index, $document?->currency_code, $document?->calculateOutstanding(), $company->base_currency_code);
     }
 
     /** Fill payment amount only; allocation edits remain deliberate operator choices. */
