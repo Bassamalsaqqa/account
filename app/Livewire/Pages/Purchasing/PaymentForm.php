@@ -252,11 +252,16 @@ class PaymentForm extends Component
         return $balances;
     }
 
+    private function paymentPartyId(): ?int
+    {
+        return $this->vendor_id;
+    }
+
     /** @return Builder<Purchase> */
     private function allocationDocuments(): Builder
     {
         return Purchase::where('company_id', $this->pageCompanyId)
-            ->where('vendor_id', $this->vendor_id)
+            ->where('vendor_id', $this->paymentPartyId())
             ->whereIn('currency_code', CompanyCurrency::where('company_id', $this->pageCompanyId)->where('enabled', true)->select('currency_code'))
             ->where('status', Purchase::STATUS_POSTED);
     }
@@ -271,6 +276,16 @@ class PaymentForm extends Component
             return;
         }
 
+        $this->readOpenRows();
+        if ($this->sourcePurchaseId !== null) {
+            $this->reapplySourceAllocation();
+        }
+
+        $this->recalculateAllocations();
+    }
+
+    private function readOpenRows(): void
+    {
         $purchases = $this->allocationDocuments()
             ->orderByRaw('CASE WHEN due_date IS NOT NULL THEN 0 ELSE 1 END, due_date ASC, purchase_date ASC, id ASC')
             ->get();
@@ -319,41 +334,12 @@ class PaymentForm extends Component
                 ];
             }
         }
-
-        if ($this->sourcePurchaseId !== null) {
-            $this->reapplySourceAllocation();
-        }
-
-        $this->recalculateAllocations();
     }
 
     public function autoAllocate(): void
     {
-        if ($this->sourcePurchaseId !== null) {
-            $this->reapplySourceAllocation();
-            $this->recalculateAllocations();
-
-            return;
-        }
-
-        $this->validate(['amount' => ['required', 'string', 'regex:/^\d+(?:\.\d{1,6})?$/D']]);
-        $remaining = BigDecimal::of($this->amount);
-
-        foreach ($this->allocations as $idx => $alloc) {
-            if ($alloc['document_currency_code'] !== $this->currency_code) {
-                continue;
-            }
-            $due = BigDecimal::of($alloc['outstanding']);
-            if ($remaining->isPositive()) {
-                $allocAmount = $remaining->isGreaterThanOrEqualTo($due) ? $due : $remaining;
-                $this->allocations[$idx]['allocated_amount'] = (string) $allocAmount;
-                $remaining = $remaining->minus($allocAmount);
-            } else {
-                $this->allocations[$idx]['allocated_amount'] = '0.00';
-            }
-        }
-
-        $this->recalculateAllocations();
+        $this->authorizeVendorPaymentAction();
+        $this->allocatePayment('purchase_id', $this->sourcePurchaseId);
     }
 
     /**
@@ -416,7 +402,7 @@ class PaymentForm extends Component
             return;
         }
 
-        $total = $this->availableBalance();
+        $total = $this->availableBalance('purchase_id');
         $this->amount = SalesMoneyFormatter::formatMoneyInput($total);
         $this->recalculateAllocations();
     }
@@ -430,18 +416,20 @@ class PaymentForm extends Component
         }
     }
 
-    /** @return Builder<Purchase> */
-    private function quickBalanceDocuments(): Builder
+    private function authorizeBalanceShortcut(): void
     {
         $this->authorizeVendorPaymentAction();
         $account = $this->eligibleMoneyAccounts()->find($this->money_account_id);
         abort_unless($account !== null && $account->currency_code === $this->currency_code, 403);
         abort_unless(Vendor::where('company_id', $this->pageCompanyId)->where('status', 'active')->whereKey($this->vendor_id)->exists(), 403);
+    }
 
-        return Purchase::where('company_id', $this->pageCompanyId)
-            ->where('vendor_id', $this->vendor_id)
-            ->where('currency_code', $account->currency_code)
-            ->where('status', Purchase::STATUS_POSTED);
+    /** @return Builder<Purchase> */
+    private function quickBalanceDocuments(): Builder
+    {
+        $this->authorizeBalanceShortcut();
+
+        return $this->allocationDocuments()->where('currency_code', $this->currency_code);
     }
 
     public function save(PostVendorPaymentAction $postAction): mixed
@@ -597,7 +585,7 @@ class PaymentForm extends Component
         }
         $accounts = $this->eligibleMoneyAccounts()->reorder('sort_order')->orderBy('id')->get();
 
-        $sourceOpen = $this->prepareLinkedPreview('purchase_id', $this->sourcePurchaseId);
+        $sourceOpen = $this->preparePaymentPreview('purchase_id', $this->sourcePurchaseId);
         $this->redactFxPreview();
         $canViewBalance = $this->vendor_id !== null && $vendors->contains('id', $this->vendor_id)
             && $user->hasPermissionTo('vendors.view');
@@ -614,7 +602,8 @@ class PaymentForm extends Component
             'fromDocument' => $this->sourcePurchaseId !== null,
             'sourceOpen' => $sourceOpen,
             'previewValid' => $this->sourcePurchaseId === null
-                || ($sourceOpen && $accounts->contains('id', $this->money_account_id) && $this->linkedPreviewValid()),
+                ? ($sourceOpen && $this->allocationsWithinDue())
+                : ($sourceOpen && $accounts->contains('id', $this->money_account_id) && $this->linkedPreviewValid()),
             'canViewBalance' => $canViewBalance,
             'partyBalances' => $partyBalances,
             'paymentAmountMinimum' => $this->paymentAmountMinimum(),

@@ -425,7 +425,8 @@ class RefinementDraftControlsTest extends Phase5ETestCase
         foreach ([$sales, $vendor] as $component) {
             $before = $component->get('allocations');
             $beforeCounts = $this->economicCounts();
-            $component->call('payRemaining', 0)->assertHasErrors('allocations')->assertSet('amount', '7');
+            $component->call('payRemaining', 0)->assertHasErrors('allocations')->assertSet('amount', '7')
+                ->assertSee(__('money.unavailable'))->assertViewHas('previewValid', false);
             $this->assertSame($before, $component->get('allocations'));
             $this->assertSame($beforeCounts, $this->economicCounts());
         }

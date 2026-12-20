@@ -23,6 +23,7 @@ use App\Models\OpeningTradeItem;
 use App\Models\VendorPayment;
 use App\Services\Purchasing\VendorCatalogService;
 use App\Support\Tenancy\CompanyContext;
+use Brick\Math\BigDecimal;
 use Carbon\Carbon;
 use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -327,8 +328,8 @@ final class PaymentEntryTest extends Phase6TestCase
 
         foreach ([$automatic, $full->call('useFullBalance')->assertSetStrict('amount', '80.00')] as $page) {
             $page->call('autoAllocate')->assertHasNoErrors();
-            $this->assertTrue(\Brick\Math\BigDecimal::of($page->get('allocations.0.allocated_amount'))->isZero());
-            $this->assertTrue(\Brick\Math\BigDecimal::of($page->get('allocations.1.allocated_amount'))->isEqualTo('80'));
+            $this->assertTrue(BigDecimal::of($page->get('allocations.0.allocated_amount'))->isZero());
+            $this->assertTrue(BigDecimal::of($page->get('allocations.1.allocated_amount'))->isEqualTo('80'));
         }
         $manual->call('$refresh')->assertSetStrict('allocations.0.allocated_amount', '80.00')
             ->assertDontSee('12.50 ILS')->call('save')->assertHasErrors('allocations');

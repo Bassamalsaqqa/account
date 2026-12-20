@@ -40,7 +40,7 @@
                     </span>
                     <span @if ($fromDocument) x-cloak x-show="previewCurrent" @endif class="text-text-secondary wrap-anywhere">
                         {{ __('payment_entry.due') }}
-                        @if (! $sourceOpen && $alloc === $sourceAllocation)
+                        @if (! $sourceOpen && (! $fromDocument || $alloc === $sourceAllocation))
                             {{ __('money.unavailable') }}
                         @else
                             <bdi dir="ltr" class="font-mono tabular-nums text-text-primary">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::formatMoneyInput($alloc['outstanding']) }} {{ $code }}</bdi>

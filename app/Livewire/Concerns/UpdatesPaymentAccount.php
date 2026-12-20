@@ -255,25 +255,82 @@ trait UpdatesPaymentAccount
 
         return OpeningTradeItem::where('company_id', $this->pageCompanyId)
             ->where('side', $receipt ? OpeningTradeItem::SIDE_CUSTOMER : OpeningTradeItem::SIDE_VENDOR)
-            ->where($receipt ? 'customer_id' : 'vendor_id', $receipt ? $this->customer_id : $this->vendor_id)
+            ->where($receipt ? 'customer_id' : 'vendor_id', $this->paymentPartyId())
             ->whereIn('currency_code', CompanyCurrency::where('company_id', $this->pageCompanyId)->where('enabled', true)->select('currency_code'))
             ->where('status', OpeningTradeItem::STATUS_POSTED);
     }
 
-    private function availableBalance(): BigDecimal
+    private function reloadStandaloneRows(string $field): void
     {
-        $documents = $this->allocationBalances($this->quickBalanceDocuments()->get());
-        $opening = OpeningTradeItem::calculateOutstandingBatch($this->openingDocuments()->where('currency_code', $this->currency_code)->get());
+        $this->authorizeBalanceShortcut();
+        $previous = $this->allocations;
+        $this->readOpenRows();
+
+        $fresh = [];
+        $key = static fn (array $row): string => isset($row['opening_trade_item_id'])
+            ? 'opening:'.$row['opening_trade_item_id'] : 'document:'.$row[$field];
+        foreach ($this->allocations as $row) {
+            $fresh[$key($row)] = $row;
+        }
+        // Existing controls keep their index. Never move a typed amount to a different bill.
+        foreach ($previous as $index => $row) {
+            $id = $key($row);
+            if (isset($fresh[$id])) {
+                $previous[$index] = array_replace($fresh[$id], array_intersect_key(
+                    $row, ['allocated_amount' => true, 'payment_currency_amount' => true]
+                ));
+                unset($fresh[$id]);
+            } else {
+                $previous[$index]['outstanding'] = '0';
+            }
+        }
+        $this->allocations = [...$previous, ...array_values($fresh)];
+        $this->paymentSourceRead = true;
+    }
+
+    private function availableBalance(string $field): BigDecimal
+    {
+        $this->reloadStandaloneRows($field);
         $total = BigDecimal::zero();
-        foreach ([$documents, $opening] as $balances) {
-            foreach ($balances as $remaining) {
-                if ($remaining->isPositive()) {
-                    $total = $total->plus($remaining);
-                }
+        foreach ($this->allocations as $row) {
+            if ($row['document_currency_code'] === $this->currency_code) {
+                $total = $total->plus($row['outstanding']);
             }
         }
 
         return $total;
+    }
+
+    private function allocatePayment(string $field, ?int $source): void
+    {
+        if ($source !== null) {
+            $this->reapplySourceAllocation();
+            $this->recalculateAllocations();
+
+            return;
+        }
+
+        $this->validate([
+            'amount' => ['required', 'string', 'regex:/^\d+(?:\.\d{1,6})?$/D'],
+            ...$this->allocationRules(),
+        ]);
+        $this->reloadStandaloneRows($field);
+        $remaining = BigDecimal::of($this->amount);
+        foreach ($this->allocations as $row) {
+            if ($row['document_currency_code'] !== $this->currency_code) {
+                // The user chose both parts of this conversion. Only the remaining cash can be assigned.
+                [, $paid] = $this->allocationAmounts($row);
+                $remaining = $remaining->minus($paid);
+            }
+        }
+        foreach ($this->allocations as $index => $row) {
+            if ($row['document_currency_code'] === $this->currency_code) {
+                $applied = $remaining->isPositive() ? BigDecimal::min($remaining, $row['outstanding']) : BigDecimal::zero();
+                $this->allocations[$index]['allocated_amount'] = $applied->isZero() ? '0.00' : (string) $applied;
+                $remaining = $remaining->minus($applied);
+            }
+        }
+        $this->recalculateAllocations();
     }
 
     /** Recheck every visible due together. Keep both editable amounts even when a row has closed. */
@@ -290,7 +347,8 @@ trait UpdatesPaymentAccount
             $due = $row['is_opening']
                 ? ($opening[$row['opening_trade_item_id']] ?? null)
                 : ($documents[$row[$field]] ?? null);
-            $this->allocations[$index]['outstanding'] = (string) ($due ?? '0');
+            // A posted return can leave a signed credit. No more cash can be applied to that bill.
+            $this->allocations[$index]['outstanding'] = $due?->isPositive() ? (string) $due : '0';
         }
         $this->paymentSourceRead = true;
     }
@@ -299,9 +357,17 @@ trait UpdatesPaymentAccount
      * Run after render authorization, never before the posting action resolves a retry.
      * Reuse a fresh load. Automatic previews need just one document, manual previews can span many.
      */
-    private function prepareLinkedPreview(string $field, ?int $source): bool
+    private function preparePaymentPreview(string $field, ?int $source): bool
     {
         if ($source === null) {
+            // Keep the entered split intact after a rejected shortcut, without displaying stale dues.
+            if ($this->getErrorBag()->has('allocations')) {
+                return false;
+            }
+            if (! $this->paymentSourceRead && $this->money_account_id !== null && $this->allocations !== []) {
+                $this->refreshManualBalances($field);
+            }
+
             return true;
         }
 
@@ -318,7 +384,7 @@ trait UpdatesPaymentAccount
         $automatic = $this->allocations[$index]['document_currency_code'] === $this->currency_code;
         if (! $automatic) {
             foreach ($this->allocations as $i => $row) {
-                $this->paymentPreviewInputs[] = ["allocations.$i.allocated_amount", (string) ($row['allocated_amount'] ?? '')];
+                $this->paymentPreviewInputs[] = ["allocations.$i.allocated_amount", (string) $row['allocated_amount']];
                 if ($row['document_currency_code'] !== $this->currency_code) {
                     $this->paymentPreviewInputs[] = ["allocations.$i.payment_currency_amount", (string) ($row['payment_currency_amount'] ?? '')];
                 }
@@ -358,6 +424,11 @@ trait UpdatesPaymentAccount
             return false;
         }
 
+        return $this->allocationsWithinDue() && ! BigDecimal::of($this->unallocatedAmount)->isNegative();
+    }
+
+    private function allocationsWithinDue(): bool
+    {
         try {
             foreach ($this->allocations as $row) {
                 [$applied] = $this->allocationAmounts($row);
@@ -370,7 +441,7 @@ trait UpdatesPaymentAccount
             return false;
         }
 
-        return ! BigDecimal::of($this->unallocatedAmount)->isNegative();
+        return true;
     }
 
     /** Return true when the existing draft rows still apply to this account. */
