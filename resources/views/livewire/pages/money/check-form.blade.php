@@ -63,8 +63,8 @@
                         <x-input-error id="check-bank-error" :messages="$errors->get('bankId')" />
                     </div>
                 @endif
-                @include('livewire.pages.money.check-transfer-input', ['field' => 'number', 'label' => __('money.check_number'), 'limit' => 100])
-                @include('livewire.pages.money.check-transfer-input', ['field' => 'bankName', 'label' => __('money.bank_name'), 'limit' => 200])
+                @include('livewire.pages.money.check-transfer-input', ['field' => 'number', 'label' => __('money.check_number')])
+                @include('livewire.pages.money.check-transfer-input', ['field' => 'bankName', 'label' => __('money.bank_name')])
                 @include('livewire.pages.money.check-transfer-input', ['field' => 'date', 'label' => __('check_transfer.'.$direction.'_date'), 'type' => 'date'])
                 @include('livewire.pages.money.check-transfer-input', ['field' => 'dueDate', 'label' => __('money.due_date'), 'type' => 'date'])
             </div>
@@ -104,7 +104,7 @@
             <details @if(filled($drawer) || filled($notes) || $errors->hasAny(['drawer', 'notes'])) open @endif>
                 <summary class="cursor-pointer rounded-control py-2 text-sm font-semibold text-primary focus-visible:ring-2 focus-visible:ring-primary">{{ __('check_transfer.extra') }}</summary>
                 <div class="grid gap-4 pt-2 sm:grid-cols-2">
-                    @include('livewire.pages.money.check-transfer-input', ['field' => 'drawer', 'label' => __('money.drawer'), 'limit' => 200, 'required' => false])
+                    @include('livewire.pages.money.check-transfer-input', ['field' => 'drawer', 'label' => __('money.drawer'), 'required' => false])
                     @include('livewire.pages.money.check-transfer-input', ['field' => 'notes', 'label' => __('money.notes'), 'limit' => 2000, 'required' => false])
                 </div>
             </details>

@@ -17,8 +17,10 @@ use App\Models\Check;
 use App\Models\MoneyTransfer;
 use App\Models\PostingBatch;
 use Carbon\Carbon;
+use Dom\HTMLDocument;
 use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Feature\Phase6\Phase6TestCase;
 
 class CheckTransferWorkflowTest extends Phase6TestCase
@@ -87,6 +89,44 @@ class CheckTransferWorkflowTest extends Phase6TestCase
             ->assertSee(__('check_transfer.transfer_conflict'));
         $this->assertSame(1, MoneyTransfer::count());
         $this->assertSame($before, PostingBatch::count());
+    }
+
+    #[TestWith(['incoming', 'ar'])]
+    #[TestWith(['outgoing', 'en'])]
+    public function test_overlong_check_identity_is_preserved_until_corrected(string $direction, string $locale): void
+    {
+        app()->setLocale($locale);
+        $intent = $this->checkIntent($direction);
+        $form = Livewire::test(CheckForm::class, ['direction' => $direction])
+            ->set('partyId', $intent['party_id'])->set('currency', $intent['currency_code'])
+            ->set('bankId', $intent['money_account_id'])->set('amount', '100.00')->set('rate', $intent['exchange_rate']);
+        $before = PostingBatch::count();
+        $identity = ['number' => str_repeat('0', 99).'7', 'bankName' => str_repeat('ب', 200), 'drawer' => str_repeat('D', 200)];
+        $page = HTMLDocument::createFromString($form->html(), LIBXML_NOERROR, 'UTF-8');
+        foreach ($identity as $field => $value) {
+            $this->assertCount(1, $page->querySelectorAll("input#money-{$field}:not([maxlength])"));
+            $form->set($field, 'X'.$value);
+        }
+
+        $form->call('save')->assertHasErrors(['number' => 'max', 'bankName' => 'max', 'drawer' => 'max'])
+            ->assertSeeHtml('data-form-attention');
+        $errors = HTMLDocument::createFromString($form->html(), LIBXML_NOERROR, 'UTF-8');
+        $this->assertCount(1, $errors->querySelectorAll('details[open] #money-drawer'));
+        foreach ($identity as $field => $value) {
+            $form->assertSetStrict($field, 'X'.$value);
+            $this->assertCount(1, $errors->querySelectorAll("#money-{$field}[aria-invalid=true][aria-describedby=money-{$field}-error]"));
+            $this->assertCount(1, $errors->querySelectorAll("#money-{$field}-error[role=alert]"));
+        }
+        $this->assertSame(0, Check::count());
+        $this->assertSame($before, PostingBatch::count());
+
+        $form->set('number', $identity['number'])->set('bankName', $identity['bankName'])->set('drawer', $identity['drawer'])
+            ->call('save')->assertHasNoErrors();
+        $check = Check::sole();
+        $this->assertSame($direction, $check->direction);
+        $this->assertSame($identity['number'], $check->check_number);
+        $this->assertSame($identity['bankName'], $check->bank_name);
+        $this->assertSame($identity['drawer'], $check->drawer);
     }
 
     public function test_outgoing_check_retains_bank_and_allocations_until_currency_changes(): void

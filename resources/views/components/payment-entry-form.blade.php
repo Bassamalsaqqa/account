@@ -11,15 +11,17 @@
                   else this.protectedRequests++;
 
                   const revision = message.calls.some(isUpdate) ? ++this.revision : null;
+                  let morphed = false;
                   onFinish(() => {
                       if (safe) this.updates.delete(cancel);
                       else this.protectedRequests--;
-                      // A failed preview can leave an earlier edit holding the queue.
-                      if (this.calculation === 'ready') {
-                          if (!this.updates.size && !this.protectedRequests) this.resetRecovery();
-                      } else if (revision === this.revision) {
+                      // Finish also runs on failure and cancellation. An older response
+                      // can still morph, but only the latest preview can release Save.
+                      if (revision === this.revision && !morphed) {
                           this.resetRecovery();
                           this.calculation = 'failed';
+                      } else if (this.calculation === 'ready' && !this.updates.size && !this.protectedRequests) {
+                          this.resetRecovery();
                       }
                   });
                   if (revision === null) return;
@@ -29,6 +31,7 @@
                   this.watchUpdate();
                   onSuccess(({ onMorphed }) => onMorphed(() => {
                       if (revision !== this.revision) return;
+                      morphed = true;
                       this.updates.delete(cancel);
                       this.cancelUpdates();
                       if (this.calculation !== 'pending') return;

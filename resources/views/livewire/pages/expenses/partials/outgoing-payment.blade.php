@@ -54,7 +54,7 @@
         <legend class="sr-only">{{ __('money.check_details') }}</legend>
         <div>
             <label for="{{ $prefix }}-check-number" class="mb-1 block text-sm font-semibold">{{ __('money.check_number') }} *</label>
-            <x-text-input id="{{ $prefix }}-check-number" type="text" dir="ltr" wire:model="checkNumber" maxlength="64" required
+            <x-text-input id="{{ $prefix }}-check-number" type="text" dir="ltr" wire:model="checkNumber" required
                 :aria-invalid="$errors->has('checkNumber') ? 'true' : 'false'"
                 :aria-describedby="$errors->has('checkNumber') ? $prefix.'-check-number-error' : null"
                 class="w-full text-base lg:text-sm tabular-nums" />
@@ -70,7 +70,7 @@
         </div>
         <div>
             <label for="{{ $prefix }}-bank-name" class="mb-1 block text-sm font-semibold">{{ __('money.bank_name') }}</label>
-            <x-text-input id="{{ $prefix }}-bank-name" type="text" wire:model="bankName" maxlength="200" class="w-full text-base lg:text-sm"
+            <x-text-input id="{{ $prefix }}-bank-name" type="text" wire:model="bankName" class="w-full text-base lg:text-sm"
                 :aria-invalid="$errors->has('bankName') ? 'true' : 'false'"
                 :aria-describedby="$errors->has('bankName') ? $prefix.'-bank-name-error' : null" />
             @error('bankName') <span id="{{ $prefix }}-bank-name-error" role="alert" class="text-sm text-danger">{{ $message }}</span> @enderror

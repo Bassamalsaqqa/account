@@ -139,27 +139,43 @@ final class ExpensePayrollWorkflowTest extends Phase7TestCase
     public function test_outgoing_check_limits_name_each_field_and_allow_correction(string $component, string $locale, string $correctedBank): void
     {
         app()->setLocale($locale);
+        session()->put('locale', $locale);
         $form = $this->outgoingCheck($component);
         $before = PostingBatch::count();
         $key = $form->get('requestKey');
         $number = str_repeat('7', 64);
         $tooLong = str_repeat('ب', 201);
+        $numberError = __('validation.max.string', ['attribute' => __('money.check_number'), 'max' => 64], $locale);
+        $bankError = __('validation.max.string', ['attribute' => __('money.bank_name'), 'max' => 200], $locale);
+
+        // Native maxlength can discard the end of a paste before Livewire sees it.
+        $dom = HTMLDocument::createFromString($form->html(), LIBXML_NOERROR, 'UTF-8');
+        $this->assertNotNull($dom->querySelector('input[id$="-check-number"][type="text"][dir="ltr"][required]:not([maxlength])'));
+        $this->assertNotNull($dom->querySelector('input[id$="-bank-name"][type="text"]:not([required]):not([maxlength])'));
 
         $form->set('bankName', $tooLong)->call('save')->assertNoRedirect()
-            ->assertOnlyHasErrors(['bankName' => 'max'])
-            ->assertSee(__('validation.max.string', ['attribute' => __('money.bank_name'), 'max' => 200], $locale))
-            ->assertSet('bankName', $tooLong)->assertSet('requestKey', $key)
-            ->set('checkNumber', $number.'8')->call('save')
+            ->assertOnlyHasErrors(['bankName' => 'max'])->assertSee($bankError)
+            ->assertSetStrict('bankName', $tooLong)->assertSet('requestKey', $key)
+            ->set('checkNumber', $number.'8')->call('save')->assertNoRedirect()
             ->assertOnlyHasErrors(['bankName' => 'max', 'checkNumber' => 'max'])
-            ->assertSee(__('validation.max.string', ['attribute' => __('money.check_number'), 'max' => 64], $locale));
+            ->assertSetStrict('checkNumber', $number.'8')->assertSetStrict('bankName', $tooLong);
+
+        $dom = HTMLDocument::createFromString($form->html(), LIBXML_NOERROR, 'UTF-8');
+        foreach (['check-number' => $numberError, 'bank-name' => $bankError] as $field => $message) {
+            $input = $dom->querySelector('input[id$="-'.$field.'"][aria-invalid="true"]:not([maxlength])');
+            $this->assertNotNull($input);
+            $errorId = $input->getAttribute('id').'-error';
+            $this->assertSame($errorId, $input->getAttribute('aria-describedby'));
+            $this->assertSame($message, $dom->querySelector('#'.$errorId.'[role="alert"]')?->textContent);
+        }
+
+        $form->set('bankName', $correctedBank)->call('save')->assertNoRedirect()
+            ->assertOnlyHasErrors(['checkNumber' => 'max'])->assertSee($numberError)
+            ->assertSetStrict('checkNumber', $number.'8')->assertSet('requestKey', $key);
         $this->assertSame(0, Check::count());
         $this->assertSame($before, PostingBatch::count());
 
-        $dom = HTMLDocument::createFromString($form->html(), LIBXML_NOERROR, 'UTF-8');
-        $this->assertNotNull($dom->querySelector('input[id$="-bank-name"][maxlength="200"][aria-invalid="true"]:not([required])'));
-        $this->assertNotNull($dom->querySelector('input[id$="-check-number"][maxlength="64"][aria-invalid="true"][required]'));
-
-        $form->set('bankName', $correctedBank)->set('checkNumber', $number)->call('save')->assertHasNoErrors();
+        $form->set('checkNumber', $number)->call('save')->assertHasNoErrors();
         $check = Check::sole();
         $this->assertSame($correctedBank === '' ? 'Bank' : $correctedBank, $check->bank_name);
         $this->assertSame($number, $check->check_number);

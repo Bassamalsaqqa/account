@@ -36,6 +36,10 @@ function mount(client) {
     const run = (code, $event) => vm.runInNewContext(`with (state) { ${code} }`, { state, $event, document });
     const queued = [];
     return {
+        get totalsVisible() {
+            const totals = payroll('salary-entry-form').match(/<dl[^>]*>/)[0];
+            return run(attribute(totals, 'x-show'));
+        },
         get reviewVisible() {
             const notice = form.match(/<span [^>]+>\s*{{ __\('payroll.review_before_submit'\)/);
             assert.ok(notice);
@@ -291,7 +295,7 @@ test('retry releases earlier stalled model edits but never cancels a post or att
 
 // Use the installed coordinator, including its 5ms batching, deferred actions and
 // snapshot diffs. A transport can return headers and hold the body indefinitely.
-function livewire() {
+function livewire({ failRequest } = {}) {
     const source = readFileSync(new URL('../../vendor/livewire/livewire/dist/livewire.js', import.meta.url), 'utf8');
     const section = (start, end) => {
         const from = source.indexOf(start);
@@ -321,6 +325,7 @@ function livewire() {
                     }) }));
                 },
             });
+            if (requests.length === failRequest) throw new TypeError('Network unavailable');
             return { ok: true, headers: new Map(), text: () => response };
         },
     });
@@ -344,6 +349,8 @@ function livewire() {
     };
     const page = component('payment'), sibling = component('other');
     const fire = (name, target = page) => context.fireAction(target, name);
+    let cancelLatest;
+    context.interceptComponentMessage(page, ({ cancel }) => { cancelLatest = cancel; });
     const form = mount({
         $interceptMessage: callback => context.interceptComponentMessage(page, callback),
         $refresh: () => fire('$refresh'),
@@ -351,6 +358,8 @@ function livewire() {
     });
     return {
         form, requests, fire, sibling, draft: page.reactive,
+        cancel() { cancelLatest(); },
+        get acceptedSalary() { return page.canonical.baseSalary; },
         edit(key, value) {
             page.reactive[key] = value;
             context.fireAction(page, '$commit', [], { type: 'model.live' });
@@ -580,13 +589,54 @@ test('a failed later edit cannot leave a prior hold without a recovery timer', (
     form.reviewed();
 });
 
-test('an earlier hold released after a failed later edit clears its recovery prompt', () => {
-    const form = mount();
-    const earlier = form.send();
-    form.send().finish();
-    earlier.respond();
-    earlier.finish();
-    form.stall();
-    assert.equal(form.retryVisible, false);
-    form.reviewed();
-});
+for (const outcome of ['failure', 'cancellation']) {
+    for (const held of [false, true]) {
+        test(`salary preview ${outcome}${held ? ' followed by an older success' : ''} requires Retry and fresh Save`, async () => {
+            const count = held ? 2 : 1;
+            const client = livewire({ failRequest: outcome === 'failure' ? count : undefined });
+            const { form, edit, flush, requests, draft } = client;
+            if (held) {
+                edit('baseSalary', '88.03');
+                await flush();
+                assert.equal(form.editable, true);
+            }
+            edit('baseSalary', '98.07');
+            await flush();
+            assert.equal(requests.length, count);
+            if (outcome === 'cancellation') {
+                client.cancel();
+                await flush();
+                assert.equal(requests.at(-1).signal.aborted, true);
+                requests.at(-1).release();
+            }
+            if (held) requests[0].release();
+            await flush();
+            assert.equal(client.acceptedSalary, held ? '88.03' : '');
+            assert.equal(draft.baseSalary, '98.07');
+            assert.equal(form.totalsVisible, false);
+            assert.equal(form.retryVisible, true);
+            form.blocked();
+            form.retry();
+            await flush();
+            assert.equal(requests.length, count + 1);
+            const retry = requests.at(-1);
+            assert.deepEqual(retry.components[0].calls.map(c => c.method), ['$refresh']);
+            assert.equal(retry.components[0].updates.baseSalary, '98.07');
+            form.blocked();
+            retry.release();
+            await flush();
+            assert.equal(client.acceptedSalary, '98.07');
+            assert.equal(form.totalsVisible, true);
+            assert.equal(form.retryVisible, false);
+            assert.equal(form.reviewVisible, true);
+            assert.equal(requests.length, count + 1, 'no queued Save');
+            form.reviewed();
+            await flush();
+            assert.equal(requests.length, count + 2);
+            const save = requests.at(-1).components[0];
+            assert.deepEqual(save.calls.map(c => c.method), ['save']);
+            assert.equal(JSON.parse(save.snapshot).data.baseSalary, '98.07');
+            assert.deepEqual(save.updates, {});
+        });
+    }
+}
