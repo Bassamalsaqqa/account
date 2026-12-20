@@ -50,11 +50,24 @@
             <label for="{{ $prefix }}-amount" class="block text-sm font-semibold text-text-primary mb-1.5">
                 {{ __('payment_entry.'.$area.'.amount') }} (<bdi dir="ltr">{{ $currency_code }}</bdi>) <span class="text-danger">*</span>
             </label>
+            {{-- Keep the local model current for immediate submit. Only the read-only preview waits. --}}
             <div class="flex flex-wrap items-stretch gap-2">
                 <input id="{{ $prefix }}-amount"
+                       wire:key="{{ $prefix }}-amount-{{ $simplePayment ? 'automatic' : 'manual' }}"
                        type="number"
                        step="any"
-                       wire:model.live.blur="amount"
+                       @if ($simplePayment)
+                           wire:model="amount"
+                           x-data="{ previewPending: false }"
+                           @input="previewPending = true"
+                           @document-operation-state.window="if ($event.detail.id === $wire.$id && $event.detail.busy) previewPending = false"
+                           @input.debounce.300ms="if (previewPending && $el.isConnected && !saving && !documentBusy && !window.isDocumentBlocked($wire)) {
+                               previewPending = false;
+                               $wire.$commit();
+                           }"
+                       @else
+                           wire:model.live.blur="amount"
+                       @endif
                        @error('amount') aria-invalid="true" aria-describedby="{{ $prefix }}-amount-error" @enderror
                        required
                        min="{{ $amountMinimum }}"
@@ -92,7 +105,7 @@
     @if ($sourceAllocation !== null)
         <div role="status" aria-atomic="true">
             <h2 class="mb-1 text-sm font-semibold text-text-primary">{{ __('payment_entry.this_invoice') }}</h2>
-            <x-payment-source-summary :allocation="$sourceAllocation" :number="$sourceNumber"
+            <x-payment-source-summary :area="$area" :allocation="$sourceAllocation" :number="$sourceNumber"
                                       :currency="$sourceAllocation['document_currency_code'] ?? $currency_code"
                                       :unallocated="$unallocatedAmount" :payment-currency="$currency_code" />
         </div>

@@ -7,7 +7,11 @@ return [
     'due_now' => 'Due',
     'paying_now' => 'This payment',
     'remaining_after' => 'Remaining',
-    'extra_payment' => 'Extra amount kept for later:',
+    'updating_balance' => 'Updating…',
+    'extra_payment' => [
+        'sales' => 'After you record this receipt, the customer can use the extra money on a future invoice.',
+        'purchasing' => 'After you record this payment, you can use the extra money on a future invoice from this supplier.',
+    ],
     'more_details' => 'More details',
     'tax_inclusive' => 'Tax included in price',
     'tax_exclusive' => 'Tax added to price',

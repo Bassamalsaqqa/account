@@ -66,6 +66,61 @@ final class PaymentEntryTest extends Phase6TestCase
     }
 
     #[DataProvider('sides')]
+    public function test_only_a_linked_automatic_payment_previews_the_typed_amount_without_blur(bool $collection): void
+    {
+        $document = $collection ? $this->invoice('ILS', '1', '170')
+            : $this->createAndPostPurchase(['lines' => [['unit_cost' => '17']]]);
+        $form = $collection ? Collection::class : SupplierPayment::class;
+        $link = [$collection ? 'invoice_id' : 'purchase_id' => $document->id];
+        $side = $collection ? 'sales' : 'purchasing';
+
+        foreach (['ar', 'en'] as $locale) {
+            app()->setLocale($locale);
+            $this->withSession(['locale' => $locale]);
+            $credit = __("refinement.extra_payment.$side", [], $locale);
+            $page = Livewire::test($form, $link)
+                ->assertSeeHtml('wire:model="amount"')->assertSeeHtml('@input.debounce.300ms')
+                ->assertDontSeeHtml('wire:model.live.blur="amount"')
+                ->assertSeeHtml('wire:dirty.remove wire:target="amount,money_account_id"')
+                ->assertSee(__('refinement.updating_balance', [], $locale))
+                ->set('amount', '100')->assertHasNoErrors()->assertSetStrict('allocatedTotal', '100.00')
+                ->assertSeeHtmlInOrder(['>170.00 ILS<', '>100.00 ILS<', '>70.00 ILS<'])->assertDontSee($credit)
+                ->set('amount', '190.25')->assertSetStrict('unallocatedAmount', '20.25')
+                ->assertSeeHtmlInOrder(['>0.00 ILS<', '>20.25 ILS<', $credit]);
+
+            foreach (['', '0', '-1', '1e2', '1.1234567'] as $invalid) {
+                $page->set('amount', $invalid)->assertSetStrict('amount', $invalid)
+                    ->assertSee('170.00 ILS')->assertSee(__('money.unavailable'))
+                    ->assertDontSee('20.25 ILS')->assertDontSee($credit);
+            }
+            $page->set('amount', '100.25')->assertSee('69.75 ILS')
+                ->set('money_account_id', $this->usdCashAccount->id)
+                ->assertSeeHtml('wire:model.live.blur="amount"')->assertDontSeeHtml('@input.debounce.300ms')
+                ->assertSee(__('money.payment_both_amounts'));
+        }
+        Livewire::test($form)->assertSeeHtml('wire:model.live.blur="amount"')->assertDontSeeHtml('@input.debounce.300ms');
+        $this->assertDatabaseCount($collection ? 'customer_payments' : 'vendor_payments', 0);
+        $this->assertTrue($document->refresh()->calculateOutstanding()->isEqualTo('170'));
+    }
+
+    #[DataProvider('sides')]
+    public function test_an_immediate_submit_validates_the_latest_linked_amount_in_the_same_request(bool $collection): void
+    {
+        $document = $collection ? $this->invoice('ILS', '1') : $this->createAndPostPurchase();
+        $page = Livewire::test($collection ? Collection::class : SupplierPayment::class, [
+            $collection ? 'invoice_id' : 'purchase_id' => $document->id,
+        ])->set('amount', '115.00')->assertSetStrict('unallocatedAmount', '15.00');
+        $key = $page->get('idempotency_key');
+        $submit = [['method' => 'save', 'params' => []]];
+        $page->update($submit, ['amount' => ''])->assertHasErrors('amount')
+            ->assertSetStrict('allocatedTotal', '0.00')->assertDontSee('15.00 ILS')
+            ->update($submit, ['amount' => '49.25', 'payment_date' => ''])->assertHasErrors('payment_date')
+            ->assertSetStrict('allocatedTotal', '49.25')->assertSee('50.75 ILS')
+            ->assertSetStrict('idempotency_key', $key);
+        $this->assertDatabaseCount($collection ? 'customer_payments' : 'vendor_payments', 0);
+    }
+
+    #[DataProvider('sides')]
     public function test_linked_amount_and_advance_are_separate_from_the_net_account_before_payment(bool $collection): void
     {
         $this->travelTo(Carbon::parse('2026-10-06 12:00:00', 'UTC'));
