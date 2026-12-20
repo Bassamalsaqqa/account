@@ -463,6 +463,8 @@ final class FinancialShareManager extends Component
             }
         }
         if ($preview === null) {
+            // Losing the reviewed copy cannot make an incidental render a first review.
+            $this->reviewRequired = $this->reviewRequired || $this->reviewing || $this->reviewProof !== null;
             $this->reviewing = false;
             $this->reviewProof = null;
         }
@@ -506,8 +508,7 @@ final class FinancialShareManager extends Component
                 $selected = null;
                 $preview = null;
                 $reviewHtml = null;
-                $this->clearDisplayedShare();
-                $this->reviewProof = null;
+                $this->requireReview();
                 $previewError = __('financial_documents.link_unavailable');
             }
         }

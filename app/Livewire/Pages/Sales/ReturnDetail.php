@@ -11,12 +11,9 @@ use App\Domain\Inventory\Exceptions\InvalidInventoryMovementException;
 use App\Domain\Inventory\Exceptions\InvalidQuantityException;
 use App\Domain\Inventory\Exceptions\InvalidUnitConversionException;
 use App\Livewire\Concerns\CorrectsTradeDocument;
-use App\Models\PublicShare;
 use App\Models\SalesReturn;
-use App\Services\Sales\PublicShareService;
 use App\Services\Sales\SalesActorGuard;
 use App\Support\Tenancy\CompanyContext;
-use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Livewire\Attributes\Layout;
@@ -62,14 +59,6 @@ class ReturnDetail extends Component
     {
         return 'sales_return';
     }
-
-    public ?string $shareUrl = null;
-
-    public bool $showShareModal = false;
-
-    public int $shareExpiryDays = 30;
-
-    public ?string $sharePassword = null;
 
     public bool $showVoidModal = false;
 
@@ -130,41 +119,6 @@ class ReturnDetail extends Component
         }
         $this->showVoidModal = false;
         session()->flash('success', __('sales.voided_successfully'));
-    }
-
-    public function createShareLink(PublicShareService $shareService, CompanyContext $context): void
-    {
-        $company = $context->company();
-        $user = auth()->user();
-
-        if (! $user->hasPermissionTo('sales.document.share')) {
-            abort(403, 'Unauthorized.');
-        }
-
-        $this->validate(['shareExpiryDays' => ['integer', 'min:0', 'max:3650'], 'sharePassword' => ['nullable', 'string', 'max:255']]);
-        $result = $shareService->createShare(
-            company: $company,
-            user: $user,
-            subjectType: PublicShare::SUBJECT_SALES_RETURN,
-            subjectId: $this->return->id,
-            expiresAt: $this->shareExpiryDays > 0 ? Carbon::now()->addDays($this->shareExpiryDays) : null,
-            password: $this->sharePassword
-        );
-
-        $this->shareUrl = $result['url'];
-        $this->showShareModal = false;
-        session()->flash('success', __('sales.created_successfully'));
-    }
-
-    public function revokeShareLink(PublicShareService $service): void
-    {
-        $company = app(CompanyContext::class)->company();
-        abort_unless(auth()->user()->hasPermissionTo('sales.document.share'), 403);
-        foreach (PublicShare::where('company_id', $company->id)->where('subject_type', PublicShare::SUBJECT_SALES_RETURN)->where('subject_id', $this->return->id)->where('is_active', true)->get() as $share) {
-            $service->revokeShare($share, auth()->user());
-        }
-        $this->shareUrl = null;
-        session()->flash('success', __('sales.share_revoked'));
     }
 
     public function render(): View

@@ -75,19 +75,19 @@ class BarcodeLabels extends Component
 
     public function updatedPreset(): void
     {
-        $this->closePreview();
+        $this->resetPreview();
         $this->errorMessage = null;
     }
 
     public function updatedLocale(): void
     {
-        $this->closePreview();
+        $this->resetPreview();
         $this->errorMessage = null;
     }
 
     public function updatedQuantities(): void
     {
-        $this->closePreview();
+        $this->resetPreview();
         $this->errorMessage = null;
         foreach ($this->quantities as $id => $count) {
             if (is_string($count) && preg_match('/^[1-9][0-9]{0,2}$/D', $count)) {
@@ -99,7 +99,6 @@ class BarcodeLabels extends Component
     public function selectBarcode(int $id): void
     {
         $this->authorizeAccess();
-        $this->closePreview();
         $this->errorMessage = null;
 
         if ($id <= 0) {
@@ -136,6 +135,7 @@ class BarcodeLabels extends Component
 
                 return;
             }
+            $this->resetPreview();
             $this->quantities[$id] = 1;
         }
     }
@@ -143,10 +143,11 @@ class BarcodeLabels extends Component
     public function removeBarcode(int $id): void
     {
         $this->authorizeAccess();
-        $this->closePreview();
         $this->errorMessage = null;
-
-        unset($this->quantities[$id]);
+        if (array_key_exists($id, $this->quantities)) {
+            $this->resetPreview();
+            unset($this->quantities[$id]);
+        }
     }
 
     public function updateQuantity(int $id, int $count): void
@@ -160,14 +161,16 @@ class BarcodeLabels extends Component
             }
         }
 
-        $this->closePreview();
-        $this->quantities[$id] = $count;
+        if ($this->quantities[$id] !== $count) {
+            $this->resetPreview();
+            $this->quantities[$id] = $count;
+        }
     }
 
     public function preview(): void
     {
         $this->authorizeAccess();
-        $this->closePreview();
+        $this->resetPreview();
         $this->errorMessage = null;
 
         if (empty($this->quantities)) {
@@ -209,9 +212,15 @@ class BarcodeLabels extends Component
 
     public function closePreview(): void
     {
+        // PDF download is outside the modal. Keep the reviewed content binding.
         $this->showPreviewModal = false;
-        $this->previewFingerprint = null;
         $this->preparedPreview = null;
+    }
+
+    private function resetPreview(): void
+    {
+        $this->closePreview();
+        $this->previewFingerprint = null;
     }
 
     /** @return array<string, mixed>|null */
@@ -219,7 +228,7 @@ class BarcodeLabels extends Component
     {
         try {
             $prepared = app(BarcodeLabelService::class)->prepare($this->quantities, $this->locale, $this->preset);
-            if (! $this->showPreviewModal || $this->previewFingerprint === $prepared['fingerprint']) {
+            if ($this->previewFingerprint === null || $this->previewFingerprint === $prepared['fingerprint']) {
                 return $prepared;
             }
             $this->errorMessage = __('catalog_workflow.labels_changed');

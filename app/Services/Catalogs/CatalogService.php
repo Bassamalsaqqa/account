@@ -288,7 +288,7 @@ final class CatalogService
             }
 
             $share = $this->activeGrant((int) $company->id, $id);
-            if ($expectedState !== null && ($share === null || ! hash_equals($this->linkState($share), $expectedState))) {
+            if ($expectedState !== null && ($share === null || ! hash_equals($this->linkState($share, $company->timezone), $expectedState))) {
                 throw new InvalidArgumentException('Catalog access settings changed. Reload before saving.');
             }
             if ($share === null) {
@@ -429,13 +429,17 @@ final class CatalogService
         $expiryPolicy = app(ShareExpiry::class);
 
         return ['expires' => $expiryPolicy->catalogLabel($grant, $timezone), 'has_password' => $grant->password_hash !== null,
-            'state' => $this->linkState($grant), 'expires_at' => $expiryPolicy->displayInstant($grant->expires_at, $timezone),
+            'state' => $this->linkState($grant, $timezone), 'expires_at' => $expiryPolicy->displayInstant($grant->expires_at, $timezone),
             'timezone' => $timezone, 'legacy_expiry' => ! $expiryPolicy->catalogDateBoundary($grant, $timezone)];
     }
 
-    private function linkState(PublicShare $grant): string
+    private function linkState(PublicShare $grant, string $timezone): string
     {
-        return $grant->public_id.':'.hash('sha256', implode('|', [$grant->token_lookup_hash, $grant->password_hash, $grant->expires_at?->timestamp, $grant->is_active ? '1' : '0']));
+        // The same instant can mean a different expiry date in a new company timezone.
+        return $grant->public_id.':'.hash('sha256', implode('|', [
+            $grant->token_lookup_hash, $grant->password_hash, $grant->expires_at?->timestamp,
+            $grant->is_active ? '1' : '0', $timezone,
+        ]));
     }
 
     /** Deliberate access edit; blank password preserves protection and the managed URL stays stable. */
@@ -459,7 +463,7 @@ final class CatalogService
             }
             $samePassword = $password === null || ($grant->password_hash !== null && Hash::check($password, $grant->password_hash));
             $sameExpiry = $expires === app(ShareExpiry::class)->catalogLabel($grant, $company->timezone);
-            $currentState = $this->linkState($grant);
+            $currentState = $this->linkState($grant, $company->timezone);
             // Identical retries converge only within the same grant, never after rotation.
             // Pre-correction hashes require an exact match to the current state.
             if (hash_equals(substr($currentState, strlen($grant->public_id) + 1), $expectedState)) {
