@@ -30,26 +30,27 @@
                     <tr wire:key="daily-sum-{{ $summary['public_id'] ?? $summaryIdx }}" data-row-surface x-data="{ expanded: false }" :data-expanded="expanded ? 'true' : 'false'">
                         <td class="td-primary px-4 py-3 text-start font-medium">
                             <a href="{{ route('money.accounts.show', $summary['public_id']) }}" data-row-link class="touch-action font-semibold text-primary hover:underline focus:ring-2 focus:ring-primary truncate block">{{ $summary['name'] }}</a>
-                            <span class="block mt-0.5 text-xs text-text-secondary"><bdi dir="ltr" class="font-mono">{{ $summary['currency_code'] }}</bdi></span>
+                            @if(!$summary['is_available'])
+                                <bdi dir="ltr" class="font-mono text-xs text-text-secondary">{{ $summary['currency_code'] }}</bdi>
+                            @endif
                         </td>
                         @if(!$summary['is_available'])
                             <td colspan="4" class="px-4 py-3 text-text-secondary">{{ __('money.daily_activity_restricted') }}</td>
                         @else
                             @foreach(['opening' => 'opening_balance', 'inflow' => 'daily_inflows', 'outflow' => 'daily_outflows'] as $field => $label)
                                 <td class="td-secondary px-4 py-3 text-end tabular-nums" data-label="{{ __('money.'.$label) }}">
-                                    <bdi dir="ltr">{{ $summary[$field.'_currency'] === null ? __('money.unavailable') : \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($summary[$field.'_currency'], $summary['currency_code']) }}</bdi>
-                                    @if($summary['currency_code'] !== $summary['base_currency_code'])
-                                        <span class="block mt-1 text-xs text-text-secondary"><bdi dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($summary[$field.'_base'], $summary['base_currency_code']) }} {{ $summary['base_currency_code'] }}</bdi></span>
-                                    @endif
+                                    <x-money-account-amount
+                                        :amount="$summary[$field.'_currency']" :currency="$summary['currency_code']"
+                                        :base-amount="$summary[$field.'_base']" :base-currency="$summary['base_currency_code']" />
                                 </td>
                             @endforeach
                             <td class="td-end px-4 py-3 text-end tabular-nums font-bold">
                                 <div class="inline-flex items-center gap-2">
-                                    <div class="text-end">
-                                        <bdi dir="ltr">{{ $summary['closing_currency'] === null ? __('money.unavailable') : \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($summary['closing_currency'], $summary['currency_code']) }}</bdi>
-                                        @if($summary['currency_code'] !== $summary['base_currency_code'])
-                                            <span class="block mt-0.5 text-xs font-normal text-text-secondary"><bdi dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($summary['closing_base'], $summary['base_currency_code']) }} {{ $summary['base_currency_code'] }}</bdi></span>
-                                        @endif
+                                    <div class="min-w-0 text-end">
+                                        <span class="block text-xs font-medium text-text-secondary lg:hidden">{{ __('money.closing_balance') }}</span>
+                                        <x-money-account-amount
+                                            :amount="$summary['closing_currency']" :currency="$summary['currency_code']"
+                                            :base-amount="$summary['closing_base']" :base-currency="$summary['base_currency_code']" />
                                     </div>
                                     <x-row-details-toggle labelled />
                                 </div>

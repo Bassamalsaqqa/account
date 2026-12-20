@@ -113,6 +113,134 @@ final class MerchantListPresentationTest extends TestCase
     }
 
     #[DataProvider('locales')]
+    public function test_current_balances_show_each_currency_once_and_keep_the_recorded_base_when_native_is_unknown(string $locale): void
+    {
+        app()->setLocale($locale);
+        $account = ['name' => 'Till', 'account_type' => 'cash', 'base_currency_code' => 'ILS', 'is_active' => true];
+        $html = $this->moneyOverview(['type' => null, 'accounts' => [
+            $account + ['public_id' => 'cash-1', 'currency_code' => 'ILS', 'balance_currency' => '-3225.000000', 'balance_base' => '-3225.00', 'currency_balance_available' => true],
+            $account + ['public_id' => 'cash-2', 'currency_code' => 'USD', 'balance_currency' => '0.00', 'balance_base' => '0.00', 'currency_balance_available' => true],
+            $account + ['public_id' => 'cash-3', 'currency_code' => 'JOD', 'balance_currency' => null, 'balance_base' => '447.50', 'currency_balance_available' => false],
+        ]]);
+
+        $this->assertSame(1, substr_count($html, '-3,225.00 ILS'));
+        $this->assertSame(2, substr_count($html, __('money.base_value')));
+        $this->assertStringContainsString('0.00 USD', $html);
+        $this->assertStringContainsString('0.00 ILS', $html);
+        $this->assertStringContainsString('447.50 ILS', $html);
+        $this->assertStringContainsString(__('money.native_unavailable'), $html);
+        $this->assertStringNotContainsString('0.00 JOD', $html);
+        $this->assertStringContainsString(route('money.accounts.show', 'cash-1'), $html);
+    }
+
+    #[DataProvider('locales')]
+    public function test_daily_row_names_the_closing_balance_before_expansion_and_keeps_restricted_days_private(string $locale): void
+    {
+        app()->setLocale($locale);
+        $day = [
+            'name' => 'Till', 'public_id' => 'till', 'currency_code' => 'USD', 'base_currency_code' => 'ILS',
+            'is_available' => true, 'currency_available' => true,
+            'opening_currency' => '12.000000', 'opening_base' => '42.000000',
+            'inflow_currency' => '0.000000', 'inflow_base' => '0.000000',
+            'outflow_currency' => '17.000000', 'outflow_base' => '59.500000',
+            'closing_currency' => '-5.000000', 'closing_base' => '-17.500000',
+        ];
+        $html = $this->moneyOverview(['dailySummaries' => [
+            $day, ['public_id' => 'restricted', 'is_available' => false, 'closing_base' => '98465.00'] + $day,
+        ]]);
+
+        $closing = str($html)->after('<td class="td-end')->before('</td>')->toString();
+        $this->assertStringContainsString(__('money.closing_balance'), strip_tags($closing));
+        $this->assertStringContainsString('-5.00 USD', $closing);
+        $this->assertStringContainsString(__('money.base_value'), $closing);
+        $this->assertStringContainsString('-17.50 ILS', $closing);
+        $this->assertStringContainsString('data-row-details-toggle', $closing);
+        foreach (['opening_balance' => '12.00 USD', 'daily_inflows' => '0.00 USD', 'daily_outflows' => '17.00 USD'] as $key => $amount) {
+            $cell = str($html)->after('data-label="'.__('money.'.$key).'"')->before('</td>');
+            $this->assertStringContainsString($amount, $cell->toString());
+        }
+        $this->assertStringContainsString(__('money.daily_activity_restricted'), $html);
+        $this->assertStringNotContainsString('98,465.00', $html);
+        $this->assertStringNotContainsString('98465', $html);
+    }
+
+    #[DataProvider('locales')]
+    public function test_recent_money_direction_follows_the_recorded_side_even_for_reversals_and_base_only_lines(string $locale): void
+    {
+        app()->setLocale($locale);
+        $receipt = [
+            'account_public_id' => 'till', 'name_ar' => 'الصندوق', 'name_en' => 'Till',
+            'posting_date' => '2026-12-17', 'description' => 'Receipt', 'transaction_amount' => '10.000000',
+            'transaction_currency_code' => 'ILS', 'debit_base' => '10.00', 'credit_base' => '0.000000',
+        ];
+        $html = $this->moneyOverview(['sourceLinks' => [1 => '/receipt-1'], 'activity' => [
+            (object) (['id' => 1] + $receipt),
+            (object) (['id' => 2, 'reversal_of_id' => 1, 'debit_base' => '0.000000', 'credit_base' => '10.00'] + $receipt),
+            (object) (['id' => 3, 'transaction_currency_code' => 'USD', 'debit_base' => '35.50'] + $receipt),
+            (object) (['id' => 4, 'transaction_currency_code' => null, 'transaction_amount' => null,
+                'debit_base' => '0', 'credit_base' => '7.65'] + $receipt),
+            (object) (['id' => 5, 'transaction_currency_code' => 'USD', 'transaction_amount' => '0.000000', 'debit_base' => '0.000001'] + $receipt),
+            (object) (['id' => 6, 'transaction_currency_code' => null, 'debit_base' => '45.67'] + $receipt),
+            (object) (['id' => 7, 'transaction_amount' => null, 'debit_base' => '0.00', 'credit_base' => '0.00'] + $receipt),
+            (object) (['id' => 8, 'debit_base' => '10.01'] + $receipt),
+        ]]);
+        $rows = explode('</article>', str($html)->after('<article')->toString());
+        $this->assertStringContainsString($locale === 'ar' ? 'دخل إلى الحساب' : 'Money in', $rows[0]);
+        $this->assertStringContainsString($locale === 'ar' ? 'خرج من الحساب' : 'Money out', $rows[1]);
+        foreach (['in', 'out', 'in', 'out', 'in', 'in'] as $i => $direction) {
+            $this->assertStringContainsString(__('money.'.$direction), strip_tags($rows[$i]));
+            $this->assertStringNotContainsString(__('money.'.($direction === 'in' ? 'out' : 'in')), strip_tags($rows[$i]));
+            $this->assertStringNotContainsString(' / ', strip_tags($rows[$i]));
+        }
+        $this->assertStringContainsString('href="/receipt-1"', $rows[0]);
+        $this->assertStringContainsString(route('money.accounts.show', 'till'), $rows[0]);
+        $this->assertSame(1, substr_count($rows[0], '10.00 ILS'));
+        $this->assertSame(1, substr_count($rows[1], '10.00 ILS'));
+        $this->assertStringContainsString('10.00 USD', $rows[2]);
+        $this->assertStringContainsString(__('money.base_value'), $rows[2]);
+        $this->assertStringContainsString('35.50 ILS', $rows[2]);
+        $this->assertStringContainsString('7.65 ILS', $rows[3]);
+        $this->assertStringContainsString('0.00 USD', $rows[4]);
+        $this->assertStringContainsString(__('money.currency_unknown'), $rows[5]);
+        $this->assertStringNotContainsString('10.00 ILS', $rows[5]);
+        $this->assertStringContainsString('45.67 ILS', $rows[5]);
+        $this->assertStringContainsString(__('money.in'), $rows[6]);
+        $this->assertStringContainsString(__('money.out'), $rows[6]);
+        $this->assertSame(2, substr_count($rows[6], '0.00 ILS'));
+        $this->assertStringContainsString(__('money.transaction'), $rows[7]);
+        $this->assertStringContainsString('10.00 ILS', $rows[7]);
+        $this->assertStringContainsString(__('money.base_value'), $rows[7]);
+        $this->assertStringContainsString('10.01 ILS', $rows[7]);
+    }
+
+    #[DataProvider('locales')]
+    public function test_base_account_shows_current_balance_movement_and_running_balance_once_each(string $locale): void
+    {
+        app()->setLocale($locale);
+        $this->stubMoneyNavigation();
+        view()->share('errors', new ViewErrorBag);
+        $row = (object) [
+            'id' => 1, 'description' => 'Transfer', 'posting_date' => '2026-12-17',
+            'transaction_amount' => '12.000000', 'transaction_currency_code' => 'ILS',
+            'debit_base' => '0.00', 'credit_base' => '12.00', 'running_base' => '-5.00',
+        ];
+        $html = view('livewire.pages.money.account-detail', [
+            'account' => (new MoneyAccount)->setRawAttributes(['name_ar' => 'الصندوق', 'currency_code' => 'ILS']),
+            'balance' => ['balance_base' => '15.000000', 'base_currency_code' => 'ILS', 'balance_currency' => '15.00'],
+            'dailySummary' => ['name' => 'Cash', 'currency_code' => 'ILS', 'public_id' => 'account-1', 'is_available' => false],
+            'selectedDate' => '2026-12-17', 'today' => '2026-12-18', 'sourceLinks' => [],
+            'movements' => new LengthAwarePaginator([$row], 1, 50),
+        ])->render();
+        foreach (['15.00 ILS', '12.00 ILS', '-5.00 ILS'] as $amount) {
+            $this->assertSame(1, substr_count($html, $amount));
+            $this->assertMatchesRegularExpression('/<bdi dir="ltr" class="[^"]*tabular-nums[^"]*">'.preg_quote($amount, '/').'<\/bdi>/', $html);
+        }
+        $this->assertStringContainsString(__('money.out'), str($html)->after(__('money.movements'))->toString());
+        $this->assertStringContainsString(__('money.running_balance'), $html);
+        $this->assertStringNotContainsString(__('money.source'), $html);
+    }
+
+    #[DataProvider('locales')]
     public function test_movement_rows_name_running_balances_without_filling_in_unavailable_values(string $locale): void
     {
         app()->setLocale($locale);
@@ -136,6 +264,9 @@ final class MerchantListPresentationTest extends TestCase
             'movements' => new LengthAwarePaginator($rows, 101, 50, 2, ['pageName' => 'movements']),
         ])->render();
         $this->assertSame(3, substr_count($html, __('money.running_base')));
+        $movements = str($html)->after(__('money.movements'))->toString();
+        $this->assertSame(3, substr_count($movements, __('money.in')));
+        $this->assertStringNotContainsString(__('money.out'), $movements);
         $this->assertSame(2, substr_count($html, __('money.unavailable').' USD'));
         $this->assertStringNotContainsString('9,999.99', $html);
         $this->assertStringNotContainsString('9999.99', $html);
@@ -146,6 +277,18 @@ final class MerchantListPresentationTest extends TestCase
         $this->assertStringContainsString('id="movement-details-1"', $html);
         $this->assertStringContainsString("previousPage('movements')", $html);
         $this->assertStringContainsString("nextPage('movements')", $html);
+    }
+
+    private function moneyOverview(array $data): string
+    {
+        $this->stubMoneyNavigation();
+        view()->share('errors', new ViewErrorBag);
+
+        return view('livewire.pages.money.overview', $data + [
+            'type' => 'cash', 'company' => (object) ['base_currency_code' => 'ILS'],
+            'accounts' => [], 'checkSummary' => [], 'dueSoon' => collect(), 'activity' => [], 'sourceLinks' => [],
+            'dailySummaries' => [], 'selectedDate' => '2026-12-17', 'today' => '2026-12-18',
+        ])->render();
     }
 
     private function stubMoneyNavigation(): void

@@ -2,15 +2,14 @@
 @include('livewire.pages.money.nav')
 <h1 class="text-2xl font-bold">{{ $account->displayName() }}</h1>
 
-<section class="rounded-card border border-border bg-surface p-4 sm:p-6 flex flex-wrap justify-between gap-4">
-<div>
-<p class="text-xs text-text-secondary">{{ __('money.current_balance') }}</p>
-<p class="text-xl font-bold" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($balance['balance_currency'] ?? __('money.unavailable')) }} {{ $account->currency_code }}</p>
-</div>
-<div>
-<p class="text-xs text-text-secondary">{{ __('money.base_value') }}</p>
-<bdi>{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($balance['balance_base']) }} {{ $balance['base_currency_code'] }}</bdi>
-</div>
+<section class="rounded-card border border-border bg-surface p-4 sm:p-6">
+    <p class="text-xs text-text-secondary">{{ __('money.current_balance') }}</p>
+    <x-money-account-amount class="text-xl font-bold"
+        :amount="$balance['balance_currency']" :currency="$account->currency_code"
+        :base-amount="$balance['balance_base']" :base-currency="$balance['base_currency_code']" />
+    @if ($balance['balance_currency'] === null)
+        <p class="text-xs text-warning">{{ __('money.native_unavailable') }}</p>
+    @endif
 </section>
 
 <x-money-daily-summary :summaries="[$dailySummary]" :selected-date="$selectedDate" :today="$today" />
@@ -20,6 +19,9 @@
     <h2 class="font-bold text-sm text-text-primary">{{ __('money.movements') }}</h2>
 </div>
 <div class="divide-y divide-border">
+@php
+    $foreignAccount = $account->currency_code !== $balance['base_currency_code'];
+@endphp
 @forelse($movements as $movement)
     <div wire:key="account-movement-{{ $movement->id }}" x-data="{ expanded: false }" class="money-list-row px-4 py-2.5">
         <div class="merchant-row">
@@ -32,28 +34,24 @@
             </div>
             <div class="merchant-row-end">
                 <div class="min-w-0 text-end">
-                    <bdi dir="ltr" class="block font-mono tabular-nums font-bold text-text-primary">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($movement->transaction_amount ?? '—') }} {{ $movement->transaction_currency_code }}</bdi>
-                    <p class="text-xs text-text-secondary">{{ __('money.running_base') }}
+                    <x-money-movement-amount :movement="$movement" :base-currency="$balance['base_currency_code']" />
+                    <p class="mt-1 text-xs text-text-secondary">{{ $foreignAccount ? __('money.running_base') : __('money.running_balance') }}
                         <bdi dir="ltr" class="font-mono tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($movement->running_base ?? __('money.unavailable')) }} {{ $balance['base_currency_code'] }}</bdi>
                     </p>
+                    @if ($foreignAccount)
+                        @php
+                            $runningCurrency = $movement->running_base !== null && $movement->unknown_currency_lines == 0
+                                ? $movement->known_running_currency : null;
+                        @endphp
+                        <p id="movement-details-{{ $movement->id }}" x-show="expanded" x-cloak class="mt-1 text-xs text-text-secondary lg:block!">
+                            {{ __('money.running_currency') }}
+                            <bdi dir="ltr" class="font-mono tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($runningCurrency ?? __('money.unavailable')) }} {{ $account->currency_code }}</bdi>
+                        </p>
+                    @endif
                 </div>
-                <x-row-details-toggle labelled details-id="movement-details-{{ $movement->id }}" />
-            </div>
-        </div>
-        <div id="movement-details-{{ $movement->id }}" x-show="expanded" x-cloak class="mt-2 pt-2 border-t border-border/80 grid grid-cols-2 gap-2 text-xs">
-            <div><span class="text-text-secondary block">{{ __('money.in') }}</span><bdi dir="ltr" class="font-mono tabular-nums font-semibold">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($movement->debit_base) }} {{ $balance['base_currency_code'] }}</bdi></div>
-            <div><span class="text-text-secondary block">{{ __('money.out') }}</span><bdi dir="ltr" class="font-mono tabular-nums font-semibold">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($movement->credit_base) }} {{ $balance['base_currency_code'] }}</bdi></div>
-            @php
-                $runningCurrency = match (true) {
-                    $movement->running_base === null => null,
-                    $account->currency_code === $balance['base_currency_code'] => $movement->running_base,
-                    $movement->unknown_currency_lines == 0 => $movement->known_running_currency,
-                    default => null,
-                };
-            @endphp
-            <div class="col-span-2">
-                <span class="text-text-secondary block">{{ __('money.running_currency') }}</span>
-                <bdi dir="ltr" class="font-mono tabular-nums font-semibold">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($runningCurrency ?? __('money.unavailable')) }} {{ $account->currency_code }}</bdi>
+                @if ($foreignAccount)
+                    <x-row-details-toggle labelled class="lg:hidden!" details-id="movement-details-{{ $movement->id }}" />
+                @endif
             </div>
         </div>
     </div>
