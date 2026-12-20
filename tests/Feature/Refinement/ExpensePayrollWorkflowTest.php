@@ -185,6 +185,54 @@ final class ExpensePayrollWorkflowTest extends Phase7TestCase
         $this->assertSame($before, PostingBatch::count());
     }
 
+    public static function revokedSalaryAccess(): array
+    {
+        return [['payroll.advance.manage', false], ['payroll.advance.manage', true],
+            ['payroll.salary.view', false], ['payroll.salary.view', true]];
+    }
+
+    #[DataProvider('revokedSalaryAccess')]
+    public function test_salary_changes_after_revocation_need_explicit_review(string $access, bool $refresh): void
+    {
+        $advance = app(PostEmployeeAdvanceAction::class)->execute($this->company, $this->owner, [
+            'employee_id' => $this->employee->id, 'advance_date' => '2026-10-02',
+            'currency_code' => 'ILS', 'amount' => '40.00', 'exchange_rate' => '1',
+            'payment_method' => 'cash', 'money_account_id' => $this->cashAccount->id,
+            'idempotency_key' => 'advance-before-revocation',
+        ]);
+        $this->employee->forceFill(['salary_currency_code' => 'ILS', 'default_salary' => '100.00'])->save();
+        $actor = $this->customActor(['employees.view', 'payroll.salary.post', $access]);
+        $this->activate($actor);
+        $page = Livewire::test(SalaryEntryForm::class, ['employee' => $this->employee->public_id]);
+        if ($access === 'payroll.advance.manage') {
+            $page->set('baseSalary', '100.00');
+        } else {
+            $page->assertSet('loadedSalaryDefaults', true);
+        }
+        $page->set('recognitionDate', '2026-10-31')->set('periodStart', '2026-10-01')->set('periodEnd', '2026-10-31')
+            ->set('advanceAllocations.'.$advance->id, '40.00')->assertSee('60.00 ILS');
+        $before = PostingBatch::count();
+        $actor->roles()->sole()->revokePermissionTo($access);
+        if ($refresh) {
+            $page->call('$refresh');
+        }
+        $page->call('save')->assertNoRedirect()->assertSet('advanceAllocations', [])
+            ->assertSet('reviewRequired', true)->assertSee(__('payroll.access_changed'))
+            ->assertDontSeeHtml('wire:submit="save"');
+        $this->assertSame(0, SalaryEntry::count());
+        $this->assertSame($before, PostingBatch::count());
+        $this->assertStringNotContainsString('40.00', json_encode($page->snapshot, JSON_THROW_ON_ERROR));
+        if ($access === 'payroll.salary.view') {
+            $page->assertSet('baseSalary', '');
+        }
+        $page->call('save')->assertNoRedirect()->assertSet('reviewRequired', true);
+        $page->call('reviewSalary')->assertSet('reviewRequired', false)->assertSeeHtml('wire:submit="save"');
+        $this->assertSame(0, SalaryEntry::count());
+        $page->set('baseSalary', '95.00')->call('save')->assertHasNoErrors();
+        $this->assertSame('95.000000', SalaryEntry::sole()->base_salary);
+        $this->assertSame($before + 1, PostingBatch::count());
+    }
+
     public function test_salary_read_does_not_offer_advance_management_and_revocation_clears_payment_preview(): void
     {
         $entry = $this->salary();
