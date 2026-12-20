@@ -50,6 +50,42 @@ final class CheckoutRecoveryTest extends TestCase
             ->assertSetStrict('settlement.amount', '100.00');
     }
 
+    /** @return list<array{string, string, bool}> */
+    public static function paymentBatches(): array
+    {
+        return [
+            ['full', '75.00', false], ['full', '75.00', true],
+            ['full', '100.00', false], ['full', '100.00', true],
+            ['partial', '75.00', false], ['partial', '75.00', true],
+            ['full', '', false], ['full', '', true],
+        ];
+    }
+
+    #[DataProvider('paymentBatches')]
+    public function test_manual_tender_wins_in_either_update_order(string $mode, string $amount, bool $amountFirst): void
+    {
+        $invoice = $this->draft();
+        $other = Customer::create(['company_id' => $this->company->id, 'name_ar' => 'محل الندى',
+            'name_en' => 'Al Nada', 'created_by' => $this->owner->id]);
+        $batch = $mode === 'partial' ? ['settlement.mode' => $mode] : ['customer_id' => $other->id];
+        $batch['settlement.amount'] = $amount;
+        $form = Livewire::test(InvoiceForm::class, ['publicId' => $invoice->public_id])
+            ->set('settlement.mode', 'full')->assertSetStrict('settlement.amount', '85.00');
+        $form->update([], $amountFirst ? array_reverse($batch, true) : $batch)
+            ->assertSetStrict('settlement.amount', $amount)
+            ->assertSetStrict('automaticPaymentAmount', false);
+        if ($mode === 'partial') {
+            $form->assertSetStrict('prospectiveRemainingBalance', '10.00')
+                ->call('save', true)->assertHasNoErrors()->assertSet('showPreview', true)
+                ->assertSetStrict('previewData.settlement.received_amount', '75.000000');
+        } else {
+            $form->call('saveAndConfirm')->assertHasErrors($amount === '100.00' ? 'cashExcess' : 'settlement.amount')
+                ->assertSetStrict('settlement.amount', $amount);
+        }
+        $this->assertTrue($invoice->fresh()->isDraft());
+        $this->assertDatabaseCount('customer_payments', 0);
+    }
+
     public function test_blank_due_date_survives_edit_and_save(): void
     {
         $invoice = $this->draft();

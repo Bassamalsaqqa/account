@@ -36,13 +36,22 @@ trait HandlesInvoiceSettlement
     #[Locked]
     public ?string $prospectiveBalanceError = null;
 
+    private bool $editingPaymentAmount = false;
+
+    public function updatingSettlement(mixed $value, ?string $key = null): void
+    {
+        // Livewire assigns the whole batch before any updated* callbacks. A
+        // customer or mode callback must not replace cash entered in that batch.
+        if ($key === 'amount' || $key === null) {
+            $this->editingPaymentAmount = true;
+            $this->automaticPaymentAmount = false;
+        }
+    }
+
     private function settlementChanged(string $property): void
     {
         $this->cashExcess = '';
         $this->resetErrorBag('cashExcess');
-        if ($property === 'settlement.amount' || $property === 'settlement') {
-            $this->automaticPaymentAmount = false;
-        }
         $this->syncSettlementDefaults($property);
         $this->recalculateSettlementPreview();
     }
@@ -172,7 +181,7 @@ trait HandlesInvoiceSettlement
         }
         if ($currency === $this->currency_code) {
             $this->settlement['payment_currency_amount'] = '';
-            if (($this->settlement['mode'] ?? 'unpaid') === 'full' && $this->settlement['amount'] === '' && ($initial || in_array($changedProperty, ['currency_code', 'settlement.mode', 'settlement.payment_method'], true) || ($changedProperty === 'settlement.money_account_id' && $this->settlement['money_account_id'] !== ''))) {
+            if (! $this->editingPaymentAmount && ($this->settlement['mode'] ?? 'unpaid') === 'full' && $this->settlement['amount'] === '' && ($initial || in_array($changedProperty, ['currency_code', 'settlement.mode', 'settlement.payment_method'], true) || ($changedProperty === 'settlement.money_account_id' && $this->settlement['money_account_id'] !== ''))) {
                 $this->automaticPaymentAmount = true;
                 $this->settlement['amount'] = $this->documentTotalsValid ? $this->previewGrandTotal : '';
             }
