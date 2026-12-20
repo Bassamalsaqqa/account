@@ -19,6 +19,7 @@ use App\Policies\WarehousePolicy;
 use App\Services\Inventory\ProductCatalogService;
 use App\Services\Money\CurrencyMinorUnitsResolver;
 use App\Support\Mobile\CatalogSnapshot;
+use App\Support\Mobile\ProductCreationInput;
 use App\Support\Mobile\Receipt\NativeCommandReceiptManager;
 use App\Support\Mobile\Receipt\NativeWriteContextResolver;
 use App\Support\Mobile\WireResponse;
@@ -28,9 +29,12 @@ use Brick\Math\RoundingMode;
 use Closure;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Throwable;
 
 final class ProductController extends Controller
@@ -911,77 +915,97 @@ final class ProductController extends Controller
             );
         }
 
-        $payload = $request->json()->all();
-        if (empty($payload['name_ar']) && empty($payload['name_en']) && empty($payload['name'])) {
+        if (! preg_match('/\A[\x20-\x7e]{1,128}\z/', $idempotencyKey)) {
             return MobileApiBoundary::buildErrorResponse(
                 code: 'VALIDATION_FAILED',
-                message: 'Product name is required.',
+                message: 'Use an Idempotency-Key of up to 128 printable ASCII characters.',
                 status: 422
             );
-        }
-
-        if (empty($payload['name_ar']) && ! empty($payload['name'])) {
-            $payload['name_ar'] = $payload['name'];
-        }
-
-        // Resolve default base unit if not given
-        if (empty($payload['base_unit_id'])) {
-            $unit = Unit::where('company_id', $company->id)->where('active', true)->first();
-            if ($unit !== null) {
-                $payload['base_unit_id'] = $unit->id;
-            } else {
-                return MobileApiBoundary::buildErrorResponse(
-                    code: 'VALIDATION_FAILED',
-                    message: 'No active measurement unit configured for company.',
-                    status: 422
-                );
-            }
-        }
-
-        if (isset($payload['price_ils'])) {
-            $payload['default_sale_price_base'] = (string) BigDecimal::of((string) $payload['price_ils'])->toScale(6);
-        }
-        if (isset($payload['cost_ils'])) {
-            $payload['default_purchase_cost_base'] = (string) BigDecimal::of((string) $payload['cost_ils'])->toScale(6);
         }
 
         try {
-            app(CompanyContext::class)->setCompany($company, $user);
-            $barcode = isset($payload['barcode']) && is_string($payload['barcode']) && trim($payload['barcode']) !== ''
-                ? trim($payload['barcode'])
-                : null;
-            unset($payload['barcode']);
-
-            $product = $catalogService->createProduct($company, $payload, (int) $user->id);
-
-            if ($barcode !== null) {
-                ProductBarcode::create([
-                    'company_id' => $company->id,
-                    'product_id' => $product->id,
-                    'unit_id' => $product->base_unit_id,
-                    'barcode' => $barcode,
-                    'type' => 'code128',
-                    'is_primary' => true,
-                ]);
+            $input = ProductCreationInput::fromJson((string) $request->getContent());
+            $permissions = ['inventory.product.manage'];
+            if (array_key_exists('default_purchase_cost_base', $input)) {
+                $permissions[] = 'inventory.cost.view';
             }
-        } catch (Throwable $e) {
+
+            $result = app(NativeCommandReceiptManager::class)->execute(
+                companyId: (int) $company->id,
+                actor: $user,
+                token: $request->attributes->get('mobile_token'),
+                device: $request->attributes->get('mobile_device'),
+                commandType: 'product_create',
+                idempotencyKey: $idempotencyKey,
+                canonicalPayload: $input,
+                requiredPermissions: $permissions,
+                executor: function (Company $company, User $user) use ($input, $catalogService): array {
+                    app(CompanyContext::class)->setCompany($company, $user);
+
+                    $units = Unit::where('company_id', $company->id)->where('active', true);
+                    $publicId = $input['base_unit_id'];
+                    if ($publicId !== null) {
+                        $units->where('public_id', $publicId);
+                    }
+                    $unit = $units->orderBy('id')->lockForUpdate()->first();
+                    if ($unit === null || ! preg_match(self::ULID_PATTERN, (string) $unit->public_id)
+                        || ($publicId !== null && $unit->public_id !== $publicId)) {
+                        throw ValidationException::withMessages(['base_unit_id' => 'Refresh the catalog and select an active unit.']);
+                    }
+
+                    $barcode = $input['barcode'];
+                    unset($input['barcode']);
+                    $input['base_unit_id'] = $unit->id;
+                    // V1 catalog reads require a nonempty SKU even when the phone omits it.
+                    $input['sku'] ??= 'M-'.Str::ulid();
+                    try {
+                        $product = $catalogService->createProduct($company, $input, (int) $user->id);
+                    } catch (UniqueConstraintViolationException) {
+                        throw ValidationException::withMessages(['sku' => 'This SKU is already in use. Enter a different SKU.']);
+                    }
+                    if ($barcode !== null) {
+                        try {
+                            $catalogService->addBarcode($product, $barcode, (int) $unit->id, true);
+                        } catch (UniqueConstraintViolationException) {
+                            throw ValidationException::withMessages(['barcode' => 'This barcode is already in use. Enter a different barcode.']);
+                        }
+                    }
+
+                    return [
+                        'status' => 201,
+                        'entity_type' => 'product',
+                        'entity_id' => (int) $product->id,
+                        'entity_public_id' => $product->public_id,
+                        'snapshot' => [
+                            'id' => (string) $product->public_id,
+                            'name' => $product->displayName(),
+                            'sku' => $product->sku,
+                            'price_ils' => $product->default_sale_price_base === null ? null
+                                : (string) BigDecimal::of($product->default_sale_price_base)->toScale(2, RoundingMode::Unnecessary),
+                            'stock_count' => '0.0000',
+                        ],
+                    ];
+                }
+            );
+        } catch (ValidationException $e) {
             return MobileApiBoundary::buildErrorResponse(
                 code: 'VALIDATION_FAILED',
-                message: 'Failed to create product SKU: '.$e->getMessage(),
-                status: 422
+                message: $e->validator->errors()->first(),
+                status: 422,
+                details: $e->errors(),
             );
+        } catch (IdempotencyConflictException) {
+            return MobileApiBoundary::buildErrorResponse(code: 'IDEMPOTENCY_KEY_CONFLICT', message: 'This key was already used for a different request.', status: 409);
+        } catch (AuthorizationException) {
+            return MobileApiBoundary::buildErrorResponse(code: 'FORBIDDEN', message: 'Product creation is restricted.', status: 403);
         }
 
-        return response()->json([
-            'id' => (string) $product->public_id,
-            'name' => (string) $product->displayName(),
-            'sku' => $product->sku,
-            'price_ils' => $product->default_sale_price_base !== null ? (string) BigDecimal::of((string) $product->default_sale_price_base)->toScale(2, RoundingMode::HALF_UP) : null,
-            'stock_count' => '0.0000',
-        ], 201, [
-            'Content-Type' => 'application/json',
-            'Cache-Control' => 'no-store, no-cache, must-revalidate, private',
-        ]);
+        $headers = ['Cache-Control' => 'no-store', 'Idempotency-Key' => $idempotencyKey];
+        if ($result['outcome'] === 'replay') {
+            $headers['X-Idempotent-Replay'] = 'true';
+        }
+
+        return response()->json($result['snapshot'], $result['status'], $headers);
     }
 
     /** @param array<string,mixed> $edit */
