@@ -8,6 +8,7 @@ use App\Actions\Company\CreateCompanyAction;
 use App\Actions\Sales\CreateMoneyAccountAction;
 use App\Livewire\Pages\Purchasing\PaymentForm as SupplierPayment;
 use App\Livewire\Pages\Sales\PaymentForm as Collection;
+use App\Models\Currency;
 use App\Models\CustomerPayment;
 use App\Models\MoneyAccount;
 use App\Models\VendorPayment;
@@ -150,6 +151,107 @@ final class PaymentEntryTest extends Phase6TestCase
         $actor->roles->firstOrFail()->revokePermissionTo($permission);
         $page->call('save')->assertForbidden();
         $this->assertSame(0, $collection ? CustomerPayment::count() : VendorPayment::count());
+    }
+
+    #[DataProvider('sides')]
+    public function test_missing_method_preserves_same_party_manual_allocations_until_a_valid_account_is_chosen(bool $collection): void
+    {
+        $document = $collection ? $this->invoice('ILS', '1') : $this->createAndPostPurchase();
+        $params = $collection ? ['customer_id' => $document->customer_id] : ['vendor_id' => $document->vendor_id];
+        MoneyAccount::where('company_id', $this->company->id)->where('account_type', 'bank')->update(['is_active' => false]);
+
+        foreach ([$this->usdCashAccount, $this->ilsCashAccount] as $account) {
+            $foreign = $account->currency_code === 'USD';
+            $page = Livewire::test($collection ? Collection::class : SupplierPayment::class, $params)
+                ->set('money_account_id', $account->id)->set('amount', '16.12')->set('reference_number', 'A-441')
+                ->set('allocations.0.allocated_amount', $foreign ? '42.2000' : '12.84');
+            if ($foreign) {
+                $page->set('exchange_rate', '3.5')->set('allocations.0.payment_currency_amount', '12.84');
+            }
+            $page->set('payment_method', 'bank_transfer')->assertSetStrict('money_account_id', null)
+                ->call('save')->assertHasErrors('money_account_id')
+                ->set('payment_method', 'cash')->assertSetStrict('money_account_id', $account->id)
+                ->assertSetStrict('amount', '16.12')->assertSetStrict('reference_number', 'A-441')
+                ->assertSetStrict('allocations.0.allocated_amount', $foreign ? '42.2000' : '12.84')
+                ->assertSetStrict('unallocatedAmount', '3.28');
+            if ($foreign) {
+                $page->assertSetStrict('exchange_rate', '')->assertSetStrict('allocations.0.payment_currency_amount', '12.84');
+            }
+            $page->set('payment_method', 'bank_transfer')->set($collection ? 'customer_id' : 'vendor_id', null)
+                ->set('payment_method', 'cash')->assertSetStrict('allocations', []);
+        }
+        $this->assertSame(0, $collection ? CustomerPayment::count() : VendorPayment::count());
+    }
+
+    #[DataProvider('sides')]
+    public function test_incomplete_or_negative_foreign_allocations_never_post_an_unintended_advance(bool $collection): void
+    {
+        $document = $collection ? $this->invoice('ILS', '1') : $this->createAndPostPurchase();
+        $params = [$collection ? 'invoice_id' : 'purchase_id' => $document->id];
+        $page = Livewire::test($collection ? Collection::class : SupplierPayment::class, $params)
+            ->set('money_account_id', $this->usdCashAccount->id)->set('exchange_rate', '3.5')->set('amount', '10.00');
+
+        foreach ([['0', '10'], ['', '10'], ['-2', '10'], ['-2', ''], ['20', '-1'], ['20', '0']] as [$debt, $payment]) {
+            $page->set('allocations.0.allocated_amount', $debt)->set('allocations.0.payment_currency_amount', $payment)
+                ->call('save')->assertHasErrors('allocations')->assertSetStrict('amount', '10.00');
+            $this->assertSame(0, $collection ? CustomerPayment::count() : VendorPayment::count());
+        }
+        $page->set('allocations.0.allocated_amount', '')->set('allocations.0.payment_currency_amount', '0')
+            ->call('save')->assertHasNoErrors();
+        $this->assertSame(1, $collection ? CustomerPayment::count() : VendorPayment::count());
+    }
+
+    public function test_create_only_clerk_can_confirm_a_standalone_advance_without_invoice_access(): void
+    {
+        $invoice = $this->invoice('ILS', '1');
+        $this->activate($this->customActor(['money.receipt.create']));
+        $party = ['customer_id' => $invoice->customer_id];
+        Livewire::test(Collection::class, ['invoice_id' => $invoice->id])->assertForbidden();
+        Livewire::test(Collection::class, $party)->call('autoAllocate')->assertForbidden();
+        Livewire::test(Collection::class, $party)->call('payRemaining', 0)->assertForbidden();
+        Livewire::test(Collection::class, $party)->call('useFullBalance')->assertForbidden();
+        Livewire::test(Collection::class, $party)->set('amount', '13.72')
+            ->assertSetStrict('allocations', [])->assertDontSee($invoice->invoice_number)
+            ->assertDontSee(__('payment_entry.apply'))->assertDontSeeHtml(route('payments.index'))
+            ->call('save')->assertHasNoErrors()->assertRedirect(route('dashboard'));
+        $this->assertSame('13.720000', (string) CustomerPayment::sole()->amount);
+        $this->assertSame('100.000000', (string) $invoice->fresh()->calculateOutstanding());
+    }
+
+    public function test_revoking_the_allocation_grant_cannot_convert_an_existing_selection_into_an_advance(): void
+    {
+        $invoice = $this->invoice('ILS', '1');
+        $clerk = $this->customActor(['money.receipt.create', 'money.receipt.allocate']);
+        $this->activate($clerk);
+        $page = Livewire::test(Collection::class, ['customer_id' => $invoice->customer_id])
+            ->set('amount', '11.00')->set('allocations.0.allocated_amount', '11.00');
+        $clerk->roles->sole()->revokePermissionTo('money.receipt.allocate');
+        $page->call('save')->assertForbidden();
+        $this->assertSame(0, CustomerPayment::count());
+    }
+
+    #[DataProvider('sides')]
+    public function test_pay_remaining_consumes_exact_three_decimal_debt_without_creating_a_fractional_advance(bool $collection): void
+    {
+        Currency::firstOrCreate(['code' => 'KWD'], ['name' => 'Kuwaiti Dinar', 'symbol' => 'KD', 'minor_units' => 3, 'active' => true]);
+        $this->company->currencies()->updateOrCreate(['currency_code' => 'KWD'], ['enabled' => true, 'is_base' => false]);
+        $account = app(CreateMoneyAccountAction::class)->execute($this->company, $this->owner, [
+            'account_type' => MoneyAccount::TYPE_CASH, 'currency_code' => 'KWD', 'name_ar' => 'صندوق كويتي',
+        ]);
+        foreach (['1.236', '1.234'] as $amount) {
+            $doc = $collection ? $this->invoice('KWD', '10.0001', $amount) : $this->createAndPostPurchase([
+                'currency_code' => 'KWD', 'exchange_rate' => '10.0001', 'lines' => [['unit_cost' => $amount, 'quantity' => '1']],
+            ]);
+            $params = $collection ? ['customer_id' => $doc->customer_id] : ['vendor_id' => $doc->vendor_id];
+            Livewire::test($collection ? Collection::class : SupplierPayment::class, $params)
+                ->set('money_account_id', $account->id)->set('exchange_rate', '10.0001')->set('amount', '0.01')
+                ->call('payRemaining', 0)->assertHasNoErrors()->assertSetStrict('amount', $amount)
+                ->assertSetStrict('allocatedTotal', $amount)->assertSetStrict('unallocatedAmount', '0.000')
+                ->call('save')->assertHasNoErrors();
+            $payment = $collection ? CustomerPayment::latest('id')->firstOrFail() : VendorPayment::latest('id')->firstOrFail();
+            $this->assertSame($amount.'000', (string) $payment->amount);
+            $this->assertTrue($doc->fresh()->calculateOutstanding()->isZero());
+        }
     }
 
     #[DataProvider('sides')]
