@@ -9,9 +9,8 @@ use App\Models\Company;
 use App\Models\CompanyUser;
 use App\Models\User;
 use App\Support\Tenancy\CompanyContext;
+use App\Support\Tenancy\TeamPermissionNames;
 use Illuminate\Auth\Access\AuthorizationException;
-use Illuminate\Support\Facades\DB;
-use Spatie\Permission\Models\Permission;
 
 final class ReportingGuard
 {
@@ -55,30 +54,10 @@ final class ReportingGuard
         return $permissions;
     }
 
-    /** Fresh team-aware direct and role permissions in one SQL union, never a cached grant.
-     * @return list<string>
-     */
+    /** @return list<string> */
     public function permissionNames(User $actor): array
     {
-        $context = app(CompanyContext::class);
-        if (! $context->hasCompany() || ! auth()->check() || (int) auth()->id() !== (int) $actor->id) {
-            throw new AuthorizationException('Matching company actor required.');
-        }
-        setPermissionsTeamId($context->companyId());
-        $actor->unsetRelation('roles')->unsetRelation('permissions');
-        // Use Spatie's relationships themselves: morph type, team pivots and
-        // global/current-team role semantics remain owned by the installed package.
-        $direct = $actor->permissions()->where('guard_name', 'web')->reorder()->select('permissions.name');
-        $roleIds = $actor->roles()->reorder()->select('roles.id');
-        $viaRoles = Permission::query()->where('guard_name', 'web')->whereIn('id',
-            DB::table('role_has_permissions')->whereIn('role_id', $roleIds->getQuery())->select('permission_id'))
-            ->select('permissions.name');
-
-        $names = $direct->union($viaRoles)->pluck('name')->all();
-        // Authority snapshots compare effective permission names deterministically.
-        sort($names, SORT_STRING);
-
-        return $names;
+        return app(TeamPermissionNames::class)->forActor($actor);
     }
 
     /** Resolve configuration from persisted company identity, never caller attributes.

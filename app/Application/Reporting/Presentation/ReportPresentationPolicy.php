@@ -10,9 +10,11 @@ use App\Models\Company;
 /** Explicit source capabilities shared by discovery, Livewire and CSV schemas. */
 final class ReportPresentationPolicy
 {
+    private const SALES_COST = ['reports.cost.view', 'reports.profit.view', 'inventory.cost.view'];
+
     public function salesCost(Company $company): bool
     {
-        return app(ReportingGuard::class)->allows($company, ['reports.cost.view', 'reports.profit.view', 'inventory.cost.view']);
+        return app(ReportingGuard::class)->allows($company, self::SALES_COST);
     }
 
     /** @param array<string,mixed> $definition
@@ -28,10 +30,10 @@ final class ReportPresentationPolicy
                 $definition['options']['grouping'] = $types;
             }
         }
-        if (isset($definition['options']['sort']) && ! $this->salesCost($company)) {
+        if (isset($definition['options']['sort']) && array_diff(self::SALES_COST, $permissions) !== []) {
             $definition['options']['sort'] = array_values(array_diff($definition['options']['sort'], ['profit_desc']));
         }
-        if ($definition['group'] === 'expenses' && ! $guard->allows($company, ['money.expense.view', 'purchasing.cost.view'])) {
+        if ($definition['group'] === 'expenses' && array_diff(['money.expense.view', 'purchasing.cost.view'], $permissions) !== []) {
             $definition['options']['status'] = array_values(array_diff($definition['options']['status'] ?? [], ['landed_cost']));
         }
         $definition['columns'] = $this->columns($company, $definition['columns'], (string) $definition['query']);
@@ -44,18 +46,21 @@ final class ReportPresentationPolicy
     public function columns(Company $company, array $columns, string $reportType): array
     {
         $guard = app(ReportingGuard::class);
-        $guard->authorize($company);
+        $permissions = $guard->readPermissions($company);
         $sales = str_starts_with($reportType, 'sales.') || str_contains($reportType, 'Sales');
         $inventory = str_starts_with($reportType, 'inventory.') || str_contains($reportType, 'Inventory') || str_contains($reportType, 'Stock') || str_contains($reportType, 'TransferHistory');
-        $allowed = null;
+        $required = $sales ? self::SALES_COST : ($inventory
+            ? ['inventory.cost.view', 'reports.cost.view']
+            : ['purchasing.cost.view']);
+        $canSeeCost = array_diff($required, $permissions) === [];
 
-        return array_values(array_filter($columns, function (array $column) use ($company, $guard, $sales, $inventory, $reportType, &$allowed): bool {
+        return array_values(array_filter($columns, static function (array $column) use ($permissions, $reportType, $canSeeCost): bool {
             if ($column['key'] === 'fx_gain_loss_base') {
-                return $guard->allows($company, 'reports.financial.view');
+                return in_array('reports.financial.view', $permissions, true);
             }
             // Supplier spend is purchasing cost even though this report lives under Inventory.
             if ($column['key'] === 'total_spend_base' && (in_array($reportType, ['inventory.vendor_products', 'inventory.vendor-products'], true) || str_contains($reportType, 'InventoryVendorProductsReportQuery'))) {
-                return $guard->allows($company, ['purchasing.cost.view', 'reports.cost.view']);
+                return array_diff(['purchasing.cost.view', 'reports.cost.view'], $permissions) === [];
             }
             if (! in_array($column['key'], [
                 'cogs_base', 'cogs_total_base', 'gross_profit_base', 'gross_margin', 'margin_percent',
@@ -64,11 +69,8 @@ final class ReportPresentationPolicy
             ], true)) {
                 return true;
             }
-            $allowed ??= $sales ? $this->salesCost($company) : ($inventory
-                ? $guard->allows($company, ['inventory.cost.view', 'reports.cost.view'])
-                : $guard->allows($company, 'purchasing.cost.view'));
 
-            return $allowed;
+            return $canSeeCost;
         }));
     }
 }
