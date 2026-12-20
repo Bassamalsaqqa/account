@@ -172,6 +172,8 @@ return [
     // Permission group titles
     'view_only' => 'View only',
     'no_role' => 'No role',
+    'role_owner_only' => ':role (owner only)',
+    'role_assignment_denied' => 'You can’t assign this role. Choose another role or ask the company owner.',
     'perm_group_team' => 'Employees and payroll',
     'perm_group_assistant' => 'Assistant',
     'perm_group_catalogs' => 'Catalogs',

@@ -172,6 +172,8 @@ return [
     // Permission group titles
     'view_only' => 'للعرض فقط',
     'no_role' => 'بلا دور',
+    'role_owner_only' => ':role (للمالك فقط)',
+    'role_assignment_denied' => 'لا يمكنك تعيين هذا الدور. اختر دورًا آخر أو اطلب من مالك المنشأة تعيينه.',
     'perm_group_team' => 'الموظفون والرواتب',
     'perm_group_assistant' => 'المساعد',
     'perm_group_catalogs' => 'الكتالوجات',

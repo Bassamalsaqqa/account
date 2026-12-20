@@ -14,7 +14,9 @@ use App\Services\Tenancy\CompanyRoleService;
 use App\Support\Tenancy\CompanyContext;
 use Dom\HTMLDocument;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
+use PHPUnit\Framework\Attributes\TestWith;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
 use Tests\TestCase;
@@ -141,6 +143,90 @@ class SettingsTrustTest extends TestCase
         }
     }
 
+    #[TestWith(['ar'])]
+    #[TestWith(['en'])]
+    public function test_team_selectors_use_current_company_grants_and_recover_from_stale_delegation(string $locale): void
+    {
+        $other = $this->createCompany(User::factory()->create());
+        Role::where('company_id', $other->id)->where('name', 'Warehouse')->sole()->givePermissionTo('catalogs.publish');
+        app(CompanyContext::class)->setCompany($this->company, $this->owner);
+        $sales = $this->member([], 'Sales');
+        $target = $this->member([], 'Warehouse');
+        $manager = $this->member(['settings.company.view', 'settings.users.manage']);
+        $members = CompanyUser::where('company_id', $this->company->id)->pluck('id', 'user_id');
+        app()->setLocale($locale);
+        $this->withSession(['locale' => $locale]);
+        $page = Livewire::actingAs($manager)->test(SettingsIndex::class)->call('setSection', 'users')
+            ->set('new_user_name', 'New colleague')->set('new_user_email', 'colleague@example.com')
+            ->set('new_user_password', 'temporary-password')->set('new_user_role', 'Sales');
+        $dom = HTMLDocument::createFromString($page->html(false), LIBXML_NOERROR, 'UTF-8');
+        $targetSelector = '#member-role-'.$members[$target->id];
+        foreach ([$targetSelector, '#new-user-role'] as $selector) {
+            $this->assertNotNull($dom->querySelector($selector.' option[value="Sales"]:not([disabled])'));
+        }
+
+        $salesRole = $sales->roles()->sole();
+        $salesRole->givePermissionTo('catalogs.publish');
+        $denial = __('settings.role_assignment_denied', [], $locale);
+        $page->call('updateUserRole', $members[$target->id], 'Sales')
+            ->assertSet('errorMessage', $denial)->assertSee($denial)
+            ->assertDontSee('Only a current company Owner');
+        $dom = HTMLDocument::createFromString($page->html(false), LIBXML_NOERROR, 'UTF-8');
+        $this->assertNotNull($dom->querySelector($targetSelector.'[aria-invalid="true"] option[value="Warehouse"][selected]'));
+        $this->assertTrue($target->fresh()->hasRole('Warehouse'));
+        $page->call('createUser')->assertHasErrors('new_user_role')
+            ->assertSee($denial)->assertSet('new_user_role', 'Sales')->assertSet('new_user_name', 'New colleague');
+        $this->assertDatabaseMissing('users', ['email' => 'colleague@example.com']);
+
+        $grantReads = 0;
+        DB::listen(static function ($query) use (&$grantReads): void {
+            if (str_contains($query->sql, 'role_has_permissions') && in_array('catalogs.publish', $query->bindings, true)) {
+                $grantReads++;
+            }
+        });
+        $page->call('$refresh');
+        $this->assertSame(1, $grantReads);
+        $dom = HTMLDocument::createFromString($page->html(false), LIBXML_NOERROR, 'UTF-8');
+        $salesLabel = __('settings.roles_labels.Sales', [], $locale);
+        foreach ([$targetSelector, '#new-user-role'] as $selector) {
+            $restricted = $dom->querySelector($selector.' option[value="Sales"][disabled]');
+            $this->assertNotNull($restricted);
+            $this->assertSame(__('settings.role_owner_only', ['role' => $salesLabel], $locale), trim($restricted->textContent));
+            $this->assertNotNull($dom->querySelector($selector.' option[value="Warehouse"]:not([disabled])'));
+        }
+        $this->assertNotNull($dom->querySelector('#member-role-'.$members[$sales->id].' option[value="Sales"][selected][disabled]'));
+        $this->assertNotNull($dom->querySelector('#new-user-role option[value="Sales"][selected][disabled]'));
+
+        $salesRole->revokePermissionTo('catalogs.publish');
+        $page->call('createUser')->assertHasNoErrors()->assertSet('errorMessage', null);
+        $this->assertTrue(User::where('email', 'colleague@example.com')->sole()->hasRole('Sales'));
+    }
+
+    #[TestWith(['ar'])]
+    #[TestWith(['en'])]
+    public function test_owner_can_still_assign_a_protected_team_role_in_both_forms(string $locale): void
+    {
+        app()->setLocale($locale);
+        $this->withSession(['locale' => $locale]);
+        $target = $this->member([], 'Warehouse');
+        $membership = CompanyUser::where('company_id', $this->company->id)->where('user_id', $target->id)->sole();
+        app(CompanyContext::class)->setCompany($this->company, $this->owner);
+        Role::where('company_id', $this->company->id)->where('name', 'Sales')->sole()->givePermissionTo('ai.settings.manage');
+        $page = Livewire::actingAs($this->owner)->test(SettingsIndex::class)->call('setSection', 'users');
+        $dom = HTMLDocument::createFromString($page->html(false), LIBXML_NOERROR, 'UTF-8');
+        foreach (['#member-role-'.$membership->id, '#new-user-role'] as $selector) {
+            $option = $dom->querySelector($selector.' option[value="Sales"]:not([disabled])');
+            $this->assertNotNull($option);
+            $this->assertSame(__('settings.roles_labels.Sales', [], $locale), trim($option->textContent));
+        }
+        $page->call('updateUserRole', $membership->id, 'Sales')->assertSet('errorMessage', null)
+            ->set('new_user_name', 'Sales colleague')->set('new_user_email', 'sales@example.com')
+            ->set('new_user_password', 'temporary-password')->set('new_user_role', 'Sales')
+            ->call('createUser')->assertHasNoErrors()->assertSet('errorMessage', null);
+        $this->assertTrue($target->fresh()->hasRole('Sales'));
+        $this->assertTrue(User::where('email', 'sales@example.com')->sole()->hasRole('Sales'));
+    }
+
     public function test_company_reader_sees_values_and_no_edit_actions_on_each_section(): void
     {
         $reader = $this->member(['settings.company.view']);
@@ -167,6 +253,43 @@ class SettingsTrustTest extends TestCase
         app(PermissionRegistrar::class)->forgetCachedPermissions();
         $page->call('$refresh')->assertSee(__('settings.view_only'))->assertDontSeeHtml('wire:submit="saveSecurity"');
         $page->call('saveSecurity')->assertForbidden();
+    }
+
+    #[TestWith(['ar'])]
+    #[TestWith(['en'])]
+    public function test_revocation_replaces_unsaved_business_settings_with_persisted_values(string $locale): void
+    {
+        app()->setLocale($locale);
+        $this->withSession(['locale' => $locale]);
+        $manager = $this->member(['settings.company.view', 'settings.company.manage']);
+        $page = Livewire::actingAs($manager)->test(SettingsIndex::class)
+            ->set('name_en', 'Unsaved name')
+            ->set('base_currency', 'USD')->set('currencies_enabled.JOD', false)
+            ->set('public_share_default_expiry_days', 60)
+            ->call('setSection', 'localization')
+            ->set('timezone', 'UTC')->set('english_enabled', false)
+            ->assertSet('english_enabled', false)->assertSee(__('settings.status_disabled', [], $locale));
+
+        $manager->roles->sole()->revokePermissionTo('settings.company.manage');
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+        $page->call('$refresh')->assertSee(__('settings.view_only', [], $locale))
+            ->assertDontSeeHtml('wire:submit="saveLocalization"')
+            ->assertSet('english_enabled', true)->assertSet('timezone', 'Asia/Hebron')
+            ->assertSee(__('settings.status_enabled', [], $locale))->assertDontSee(__('settings.status_disabled', [], $locale));
+        $dom = HTMLDocument::createFromString($page->html(false), LIBXML_NOERROR, 'UTF-8');
+        $this->assertNotNull($dom->querySelector('fieldset[disabled] #english_enabled[checked]'));
+        $this->assertNotNull($dom->querySelector('#localization-default-locale option[value="en"]'));
+
+        $page->call('setSection', 'identity')->assertSet('name_en', 'A2 Test Company')
+            ->call('setSection', 'currencies')->assertSet('base_currency', 'ILS')->assertSet('currencies_enabled.JOD', true)
+            ->call('setSection', 'security')->assertSet('public_share_default_expiry_days', 30);
+        $this->company->refresh();
+        $this->assertTrue($this->company->isLanguageEnabled('en'));
+        $this->assertSame('Asia/Hebron', $this->company->timezone);
+        $this->assertSame('A2 Test Company', $this->company->name_en);
+        $this->assertSame('ILS', $this->company->base_currency_code);
+        $this->assertTrue($this->company->companyCurrencies()->where('currency_code', 'JOD')->sole()->enabled);
+        $this->assertSame(30, $this->company->securitySettings->public_share_default_expiry_days);
     }
 
     private function member(array $permissions, string $roleName = 'A2 Restricted'): User

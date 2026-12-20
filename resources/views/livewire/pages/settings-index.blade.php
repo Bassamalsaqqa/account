@@ -162,7 +162,7 @@
 
                                 <div class="min-h-11 flex items-center justify-between gap-3 py-2">
                                     <label for="english_enabled" class="flex items-center gap-2.5 text-sm font-bold text-text-primary cursor-pointer">
-                                        <x-checkbox id="english_enabled" wire:model.live="english_enabled" class="cursor-pointer" />
+                                        <x-checkbox id="english_enabled" wire:model.live="english_enabled" :checked="$english_enabled" class="cursor-pointer" />
                                         <span>{{ __('settings.locale_en_label') }}</span>
                                     </label>
                                     <x-badge :variant="$english_enabled ? 'info' : 'neutral'">
@@ -241,7 +241,7 @@
                                     <div class="flex items-center gap-2">
                                         <label for="base_{{ $code }}" class="min-h-11 inline-flex items-center gap-2 text-sm font-semibold text-text-secondary {{ $isBaseCurrencyLocked ? 'cursor-not-allowed opacity-60' : 'cursor-pointer' }}">
                                             <input type="radio" id="base_{{ $code }}" name="base_curr" value="{{ $code }}"
-                                                   wire:model.live="base_currency"
+                                                   wire:model.live="base_currency" @checked($base_currency === $code)
                                                    {{ $isBaseCurrencyLocked ? 'disabled' : '' }}
                                                    class="size-4.5 text-primary accent-primary focus:ring-primary {{ $isBaseCurrencyLocked ? 'cursor-not-allowed' : 'cursor-pointer' }}" />
                                             <span>{{ __('settings.status_base_currency') }}</span>
@@ -393,18 +393,23 @@
                                                 <span class="text-sm font-bold text-text-primary">{{ __('settings.role_owner') }}</span>
                                             @elseif (auth()->user()?->can('settings.users.manage'))
                                                 <select id="member-role-{{ $m->id }}"
+                                                        wire:key="member-role-{{ $m->id }}-{{ $userRole?->id }}-{{ $errors->has('memberRole.'.$m->id) ? 'denied' : 'current' }}"
                                                         aria-label="{{ __('settings.user_role') }} — {{ $u->name }}"
+                                                        @error('memberRole.'.$m->id) aria-invalid="true" aria-describedby="member-role-error-{{ $m->id }}" @enderror
                                                         wire:change="updateUserRole({{ $m->id }}, $event.target.value)"
                                                         class="w-full min-h-11 lg:min-h-9.5 text-sm py-1.5 px-2.5 rounded-control border border-border-control bg-surface font-medium text-text-primary">
-                                                    @unless (in_array($userRole?->name, $teamRoles, true))
+                                                    @unless (isset($teamRoles[$userRole?->name]))
                                                         <option value="" selected disabled>{{ \App\Support\Settings\SettingsLabels::role($userRole?->name) }}</option>
                                                     @endunless
-                                                    @foreach ($teamRoles as $rName)
-                                                        <option value="{{ $rName }}" {{ $userRole?->name === $rName ? 'selected' : '' }}>
-                                                            {{ __('settings.roles_labels.'.$rName) }}
+                                                    @foreach ($teamRoles as $roleName => $option)
+                                                        <option value="{{ $roleName }}" @selected($userRole?->name === $roleName) @disabled($option['disabled'])>
+                                                            {{ $option['label'] }}
                                                         </option>
                                                     @endforeach
                                                 </select>
+                                                @error('memberRole.'.$m->id)
+                                                    <p id="member-role-error-{{ $m->id }}" role="alert" class="mt-1 text-xs font-semibold text-danger">{{ $message }}</p>
+                                                @enderror
                                             @else
                                                 <span class="text-sm font-medium text-text-secondary">{{ \App\Support\Settings\SettingsLabels::role($userRole?->name) }}</span>
                                             @endif
@@ -476,8 +481,8 @@
                                         <select id="new-user-role" wire:model="new_user_role"
                                                 @error('new_user_role') aria-invalid="true" aria-describedby="new-user-role-error" @enderror
                                                 class="mt-1 w-full min-h-11 lg:min-h-9.5 text-sm rounded-control border border-border-control px-3 py-2 bg-surface text-text-primary focus:border-primary focus:ring-1 focus:ring-primary/20">
-                                            @foreach ($teamRoles as $roleOption)
-                                                <option value="{{ $roleOption }}">{{ __('settings.roles_labels.'.$roleOption) }}</option>
+                                            @foreach ($teamRoles as $roleName => $option)
+                                                <option value="{{ $roleName }}" @selected($new_user_role === $roleName) @disabled($option['disabled'])>{{ $option['label'] }}</option>
                                             @endforeach
                                         </select>
                                         @error('new_user_role') <p id="new-user-role-error" role="alert" class="mt-1 text-xs font-semibold text-danger">{{ $message }}</p> @enderror
