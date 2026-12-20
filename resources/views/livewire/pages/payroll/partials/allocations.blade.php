@@ -3,7 +3,7 @@
     $remainingLabel = $payment ? __('payroll.remaining_payable') : __('payroll.remaining_amount');
     $inputLabel = $payment ? __('payroll.allocate_payment') : __('payroll.allocate_advance');
 @endphp
-<div class="overflow-x-auto">
+<div x-show="calculation === 'ready'" class="overflow-x-auto">
     <table class="data-table w-full text-start text-sm max-sm:block">
         <caption class="sr-only">{{ $payment ? __('payroll.unpaid_entries') : __('payroll.available_advances') }}</caption>
         <thead class="border-b border-border bg-surface-soft text-text-secondary max-sm:sr-only">

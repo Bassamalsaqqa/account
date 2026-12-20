@@ -1,22 +1,21 @@
-<div class="mx-auto max-w-4xl space-y-3" data-entry-form>
+<div class="mx-auto max-w-4xl space-y-3" data-entry-form
+     x-data="{ uploading: false, uploadProgress: 0, uploadFailed: false, discardingUpload: false }"
+     x-on:submit.capture="if (uploading || uploadFailed || discardingUpload) { $event.preventDefault(); $event.stopImmediatePropagation(); }">
     <x-payment-entry-header :title="__('expenses.create_expense')"
         :back-href="$canViewExpenses ? route('expenses.index') : route('dashboard')"
         :back-label="$canViewExpenses ? __('expenses.expenses') : __('dashboard.home')" />
 
-    <form data-entry-start="amount"
-          x-data="{ uploading: false, uploadProgress: 0, uploadFailed: false, discardingUpload: false }"
+    <x-payment-entry-form data-entry-start="amount"
           x-on:livewire-upload-start="uploading = true; uploadProgress = 0; uploadFailed = false"
           x-on:livewire-upload-progress="uploadProgress = $event.detail.progress"
           x-on:livewire-upload-finish="uploading = false; uploadFailed = false"
           x-on:livewire-upload-error="uploading = false; uploadFailed = true; $refs.attachmentDetails.open = true"
-          x-on:livewire-upload-cancel="uploading = false; uploadFailed = true; $refs.attachmentDetails.open = true"
-          x-on:submit.capture="if (uploading || uploadFailed || discardingUpload) { $event.preventDefault(); $event.stopImmediatePropagation(); }"
-          wire:submit.prevent="save" novalidate class="rounded-card border border-border bg-surface p-4 sm:p-5 space-y-4">
+          x-on:livewire-upload-cancel="uploading = false; uploadFailed = true; $refs.attachmentDetails.open = true">
         <x-form-attention />
         <div class="grid gap-3 {{ $currencyCode === $baseCurrency ? 'sm:grid-cols-2' : 'sm:grid-cols-3' }}">
             <div>
                 <label for="expense-amount" class="mb-1 block text-sm font-semibold">
-                    {{ __('expenses.amount_paid') }} (<bdi dir="ltr">{{ $currencyCode }}</bdi>) *
+                    {{ __('expenses.amount_paid') }} <span x-show="calculation === 'ready'">(<bdi dir="ltr">{{ $currencyCode }}</bdi>)</span> *
                 </label>
                 <x-text-input id="expense-amount" type="text" inputmode="decimal" dir="ltr" wire:model="amount" placeholder="0.00" required
                     :aria-invalid="$errors->has('amount') ? 'true' : 'false'"
@@ -135,10 +134,10 @@
         </details>
 
         <div class="flex justify-end border-t border-border pt-3">
-            <x-primary-button x-bind:disabled="uploading || uploadFailed || discardingUpload" wire:loading.attr="disabled" class="min-h-11 w-full sm:w-auto">
+            <x-primary-button x-bind:disabled="calculation !== 'ready' || uploading || uploadFailed || discardingUpload" wire:loading.attr="disabled" wire:target="save" class="min-h-11 w-full sm:w-auto">
                 <span wire:loading.remove wire:target="save">{{ __('expenses.record_expense') }}</span>
                 <span wire:loading wire:target="save" role="status">{{ __('expenses.saving') }}</span>
             </x-primary-button>
         </div>
-    </form>
+    </x-payment-entry-form>
 </div>

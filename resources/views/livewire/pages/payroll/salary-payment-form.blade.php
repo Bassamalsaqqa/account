@@ -4,7 +4,7 @@
     @if (! $canReadSalary)
         <p role="status" class="rounded-control border border-border bg-surface p-4 text-sm">{{ __('payroll.salary_restricted') }}</p>
     @else
-        <x-payroll-form data-entry-start="first">
+        <x-payment-entry-form data-entry-start="first">
             <x-form-attention />
             <div class="grid gap-3 sm:grid-cols-2">
                 @include('livewire.pages.payroll.partials.employee', ['prefix' => 'salary-payment'])
@@ -18,7 +18,7 @@
                 </div>
             </div>
             <div class="grid gap-3 {{ $currencyCode === $baseCurrency ? 'sm:grid-cols-2' : 'sm:grid-cols-3' }}">
-                <div role="status" aria-atomic="true" class="wrap-anywhere">
+                <div x-show="calculation === 'ready'" role="status" aria-atomic="true" class="wrap-anywhere">
                     <span class="mb-1 block text-sm font-semibold">{{ __('payroll.paying_now') }}</span>
                     <bdi dir="ltr" class="text-2xl font-bold tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($unpaidEntries ? $totalAllocated : null) }} {{ $currencyCode }}</bdi>
                 </div>
@@ -28,11 +28,11 @@
             @if ($unpaidEntries)
                 @include('livewire.pages.payroll.partials.allocations', ['positions' => $unpaidEntries, 'payment' => true])
             @else
-                <p role="status" class="text-sm text-text-secondary">{{ $employeeId ? __('payroll.no_unpaid_entries') : __('payroll.choose_employee') }}</p>
+                <p x-show="calculation === 'ready'" role="status" class="text-sm text-text-secondary">{{ $employeeId ? __('payroll.no_unpaid_entries') : __('payroll.choose_employee') }}</p>
             @endif
 
             @include('livewire.pages.expenses.partials.outgoing-payment', ['prefix' => 'salary-payment'])
             @include('livewire.pages.payroll.partials.notes-and-save', ['prefix' => 'salary-payment', 'submitLabel' => __('payroll.record_payment')])
-        </x-payroll-form>
+        </x-payment-entry-form>
     @endif
 </div>

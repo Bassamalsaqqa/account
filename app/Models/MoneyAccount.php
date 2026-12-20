@@ -40,6 +40,8 @@ class MoneyAccount extends Model
 
     public const string TYPE_BANK = 'bank';
 
+    public const int BANK_IDENTIFIER_LIMIT = 64;
+
     /**
      * @var list<string>
      */

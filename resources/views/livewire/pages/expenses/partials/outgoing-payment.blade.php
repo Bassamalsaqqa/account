@@ -22,7 +22,7 @@
         @error('paymentMethod') <p role="alert" class="text-sm text-danger">{{ $message }}</p> @enderror
     </fieldset>
 
-    <div wire:key="{{ $accountId }}-{{ $paymentMethod }}-{{ $currencyCode }}" class="min-w-0">
+    <div wire:key="{{ $accountId }}-{{ $paymentMethod }}-{{ $currencyCode }}" x-show="calculation === 'ready'" class="min-w-0">
         <label for="{{ $accountId }}" class="mb-1 block text-sm font-semibold">
             {{ $byCheck ? __('money.drawn_bank') : __('expenses.pay_from') }} *
         </label>
@@ -44,7 +44,7 @@
     </div>
 </div>
 @if ($byCheck)
-    <fieldset wire:key="{{ $prefix }}-check" class="grid min-w-0 gap-3 sm:grid-cols-3">
+    <fieldset wire:key="{{ $prefix }}-check" x-show="calculation === 'ready'" class="grid min-w-0 gap-3 sm:grid-cols-3">
         <legend class="sr-only">{{ __('money.check_details') }}</legend>
         <div>
             <label for="{{ $prefix }}-check-number" class="mb-1 block text-sm font-semibold">{{ __('money.check_number') }} *</label>

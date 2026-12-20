@@ -7,10 +7,13 @@ namespace App\Livewire\Pages\Expenses\Concerns;
 use App\Models\MoneyAccount;
 use App\Services\Phase7\Phase7SettlementAccounts;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Validation\ValidationException;
 
 trait SelectsOutgoingAccount
 {
     private ?string $priorCurrency = null;
+
+    private bool $suggestedAccount = false;
 
     private bool $choseAccount = false;
 
@@ -55,10 +58,23 @@ trait SelectsOutgoingAccount
             $selected = $check ? $this->moneyAccountId : $this->drawnMoneyAccountId;
         }
         $eligible = $this->settlementAccounts()->pluck('id');
-        $accountId = $eligible->containsStrict($selected) ? $selected : ($explicit ? null : $eligible->first());
+        $accountId = $eligible->containsStrict($selected) ? $selected : null;
+        if ($accountId === null && ! $explicit && ($this->paymentMethod === 'cash' || $eligible->count() === 1)) {
+            $accountId = $eligible->first();
+            $this->suggestedAccount = $accountId !== null;
+        }
         $this->moneyAccountId = $check ? null : $accountId;
         $this->drawnMoneyAccountId = $check ? $accountId : null;
         $this->resetValidation(['moneyAccountId', 'drawnMoneyAccountId', 'checkNumber', 'dueDate', 'paymentMethod']);
+    }
+
+    // A suggestion made in this very request has not been displayed yet.
+    private function requireReviewedAccount(): void
+    {
+        if ($this->suggestedAccount) {
+            $field = $this->paymentMethod === 'check' ? 'drawnMoneyAccountId' : 'moneyAccountId';
+            throw ValidationException::withMessages([$field => __('expenses.review_payment')]);
+        }
     }
 
     /** @return array<string, string> */

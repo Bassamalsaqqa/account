@@ -9,7 +9,7 @@
             </x-primary-button>
         </x-card>
     @else
-        <x-payroll-form data-entry-start="first">
+        <x-payment-entry-form data-entry-start="first">
             <x-form-attention />
             <div class="grid gap-3 sm:grid-cols-2">
                 @include('livewire.pages.payroll.partials.employee', ['prefix' => 'salary-entry'])
@@ -96,14 +96,14 @@
 
             @if ($employeeId && $canReadAdvances)
                 @if ($availableAdvances)
-                    <h2 class="text-base font-semibold">{{ __('payroll.available_advances') }}</h2>
+                    <h2 x-show="calculation === 'ready'" class="text-base font-semibold">{{ __('payroll.available_advances') }}</h2>
                     @include('livewire.pages.payroll.partials.allocations', ['positions' => $availableAdvances, 'payment' => false])
                 @else
-                    <p class="text-sm text-text-secondary">{{ __('payroll.no_available_advances') }}</p>
+                    <p x-show="calculation === 'ready'" class="text-sm text-text-secondary">{{ __('payroll.no_available_advances') }}</p>
                 @endif
             @endif
 
-            <dl role="status" aria-atomic="true" class="grid gap-3 border-y border-border py-3 text-sm wrap-anywhere sm:grid-cols-3">
+            <dl x-show="calculation === 'ready'" role="status" aria-atomic="true" class="grid gap-3 border-y border-border py-3 text-sm wrap-anywhere sm:grid-cols-3">
                 <div>
                     <dt class="text-text-secondary">{{ __('payroll.earned_salary') }}</dt>
                     <dd><bdi dir="ltr" class="font-mono font-semibold tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($previewEarned) }} {{ $currencyCode }}</bdi></dd>
@@ -124,6 +124,6 @@
                 </div>
             </dl>
             @include('livewire.pages.payroll.partials.notes-and-save', ['prefix' => 'salary-entry', 'submitLabel' => __('payroll.record_entry')])
-        </x-payroll-form>
+        </x-payment-entry-form>
     @endif
 </div>

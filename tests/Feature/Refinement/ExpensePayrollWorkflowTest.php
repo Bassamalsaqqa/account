@@ -16,6 +16,7 @@ use App\Livewire\Pages\Payroll\EmployeeForm;
 use App\Livewire\Pages\Payroll\SalaryEntryForm;
 use App\Livewire\Pages\Payroll\SalaryPaymentForm;
 use App\Models\Check;
+use App\Models\EmployeeAdvance;
 use App\Models\Expense;
 use App\Models\MoneyAccount;
 use App\Models\PostingBatch;
@@ -83,6 +84,45 @@ final class ExpensePayrollWorkflowTest extends Phase7TestCase
                 ->update([], ['paymentMethod' => 'check', 'drawnMoneyAccountId' => $this->usdCashAccount->id])
                 ->assertSetStrict('drawnMoneyAccountId', null);
         }
+    }
+
+    #[DataProvider('outgoingForms')]
+    public function test_a_bundled_save_waits_for_a_suggested_bank_and_never_picks_between_banks(string $component): void
+    {
+        $params = $component === ExpenseForm::class ? [] : ['employee' => $this->employee->public_id];
+        $form = Livewire::test($component, $params)->set('currencyCode', 'USD')->set('exchangeRate', '3.5')
+            ->assertSet('paymentMethod', 'cash')->assertSet('moneyAccountId', $this->usdCashAccount->id);
+        if ($component === SalaryPaymentForm::class) {
+            $form->set('paymentDate', '2026-10-02')->set('entryAllocations.'.$this->salary()->id, '24.50');
+        } elseif ($component === EmployeeAdvanceForm::class) {
+            $form->set('advanceDate', '2026-10-02')->set('amount', '24.50');
+        } else {
+            $form->set('expenseDate', '2026-10-02')->set('amount', '24.50')
+                ->set('categoryId', $this->operatingCategory->id)->set('description', 'Shop electricity');
+        }
+        $before = PostingBatch::count();
+        $key = $form->get('requestKey');
+        $save = [['method' => 'save', 'params' => []]];
+        $form->update($save, ['paymentMethod' => 'bank'])->assertNoRedirect()
+            ->assertSet('moneyAccountId', $this->usdBankAccount->id)->assertHasErrors('moneyAccountId')
+            ->assertSee(__('expenses.review_payment'));
+
+        $other = app(CreateMoneyAccountAction::class)->execute($this->company, $this->owner, [
+            'account_type' => 'bank', 'currency_code' => 'USD', 'name_ar' => 'حساب ثانٍ',
+        ]);
+        $form->set('paymentMethod', 'cash')->update($save, ['paymentMethod' => 'bank'])
+            ->assertNoRedirect()->assertSetStrict('moneyAccountId', null)->assertHasErrors(['moneyAccountId' => 'required'])
+            ->assertSet('requestKey', $key)->assertSet('exchangeRate', '3.5');
+        $this->assertSame($before, PostingBatch::count());
+
+        $form->set('moneyAccountId', $other->id)->call('save')->assertHasNoErrors();
+        $posted = match ($component) {
+            SalaryPaymentForm::class => SalaryPayment::sole(),
+            EmployeeAdvanceForm::class => EmployeeAdvance::sole(),
+            default => Expense::sole(),
+        };
+        $this->assertSame($other->id, $posted->money_account_id);
+        $this->assertSame($before + 1, PostingBatch::count());
     }
 
     public function test_salary_preview_separates_payment_and_remainder_without_moving_money(): void
@@ -300,6 +340,26 @@ final class ExpensePayrollWorkflowTest extends Phase7TestCase
                 ->call('save')->assertHasErrors(['exchangeRate' => 'required']);
         }
         $this->assertSame(0, SalaryEntry::count());
+    }
+
+    public function test_salary_synced_before_an_employee_change_remains_the_preview_and_posted_amount(): void
+    {
+        $other = $this->employee->replicate(['public_id', 'code']);
+        $other->public_id = (string) Str::ulid();
+        $other->code = 'EMP-002';
+        $other->default_salary = '150.00';
+        $other->save();
+
+        $form = Livewire::test(SalaryEntryForm::class, ['employee' => $this->employee->public_id])
+            ->set('exchangeRate', '3.5')->set('recognitionDate', '2026-10-31')
+            ->set('periodStart', '2026-10-01')->set('periodEnd', '2026-10-31')
+            ->set('baseSalary', '321.09')->assertSee('321.09 USD');
+        $form->set('employeeId', $other->id)->assertSet('baseSalary', '321.09')
+            ->assertSee('321.09 USD')->assertDontSee('150.00 USD')
+            ->call('save')->assertHasNoErrors()->assertRedirect();
+        $posted = SalaryEntry::sole();
+        $this->assertSame($other->id, $posted->employee_id);
+        $this->assertSame('321.090000', $posted->base_salary);
     }
 
     public function test_reselecting_the_same_employee_and_currency_keeps_edited_salary(): void

@@ -173,6 +173,7 @@ class EmployeeAdvanceForm extends Component
         if ($this->paymentMethod === 'check') {
             $this->authorizeMoney('money.check.outgoing.manage');
         }
+        $this->requireReviewedAccount();
 
         $rules = [
             'employeeId' => ['required', 'integer', Rule::exists('employees', 'id')->where('company_id', $this->pageCompanyId)],

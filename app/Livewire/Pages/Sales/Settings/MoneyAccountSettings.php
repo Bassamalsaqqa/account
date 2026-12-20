@@ -107,14 +107,16 @@ class MoneyAccountSettings extends Component
 
         $enabledCurrencies = $company->currencies()->where('enabled', true)->pluck('currency_code')->all();
 
-        $this->validate([
+        // A new account can switch back to cash while the bank fields still hold draft values.
+        $newCash = $this->editingAccountId === null && $this->account_type === MoneyAccount::TYPE_CASH;
+        $validated = $this->validate([
             'account_type' => ['required', 'string', 'in:cash,bank'],
             'name_ar' => ['required', 'string', 'max:255'],
             'name_en' => ['nullable', 'string', 'max:255'],
             'currency_code' => ['required', 'string', Rule::in($enabledCurrencies)],
-            'bank_name' => ['nullable', 'string', 'max:255'],
-            'account_number' => ['nullable', 'string', 'max:100'],
-            'iban' => ['nullable', 'string', 'max:100'],
+            'bank_name' => [Rule::excludeIf($newCash), 'nullable', 'string', 'max:255'],
+            'account_number' => [Rule::excludeIf($newCash), 'nullable', 'string', 'max:'.MoneyAccount::BANK_IDENTIFIER_LIMIT],
+            'iban' => [Rule::excludeIf($newCash), 'nullable', 'string', 'max:'.MoneyAccount::BANK_IDENTIFIER_LIMIT],
             'sort_order' => ['required', 'integer', 'min:0'],
             'is_active' => ['boolean'],
         ]);
@@ -139,9 +141,9 @@ class MoneyAccountSettings extends Component
                 'name_ar' => trim($this->name_ar),
                 'name_en' => $this->name_en ? trim($this->name_en) : null,
                 'currency_code' => $this->currency_code,
-                'bank_name' => $this->bank_name,
-                'account_number' => $this->account_number,
-                'iban' => $this->iban,
+                'bank_name' => $validated['bank_name'] ?? null,
+                'account_number' => $validated['account_number'] ?? null,
+                'iban' => $validated['iban'] ?? null,
                 'sort_order' => $this->sort_order,
                 'is_active' => $this->is_active,
             ]);

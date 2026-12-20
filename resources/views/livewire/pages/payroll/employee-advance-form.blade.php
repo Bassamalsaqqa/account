@@ -9,12 +9,12 @@
             </x-primary-button>
         </x-card>
     @else
-        <x-payroll-form data-entry-start="amount">
+        <x-payment-entry-form data-entry-start="amount">
             <x-form-attention />
             <div class="grid gap-3 sm:grid-cols-2">
                 <div>
                     <label for="employee-advance-amount" class="mb-1 block text-sm font-semibold">
-                        {{ __('payroll.advance_amount') }} (<bdi dir="ltr">{{ $currencyCode }}</bdi>) *
+                        {{ __('payroll.advance_amount') }} <span x-show="calculation === 'ready'">(<bdi dir="ltr">{{ $currencyCode }}</bdi>)</span> *
                     </label>
                     <x-text-input id="employee-advance-amount" type="text" inputmode="decimal" dir="ltr" wire:model="amount" placeholder="0.00"
                         required class="w-full font-mono text-base font-bold tabular-nums"
@@ -36,6 +36,6 @@
             </div>
             @include('livewire.pages.expenses.partials.outgoing-payment', ['prefix' => 'employee-advance'])
             @include('livewire.pages.payroll.partials.notes-and-save', ['prefix' => 'employee-advance', 'submitLabel' => __('payroll.create_advance')])
-        </x-payroll-form>
+        </x-payment-entry-form>
     @endif
 </div>

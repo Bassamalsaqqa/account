@@ -59,6 +59,10 @@ class SalaryEntryForm extends Component
     #[Locked]
     public bool $reviewRequired = false;
 
+    // A debounced manual edit may have completed before the employee change.
+    #[Locked]
+    public bool $salarySelected = false;
+
     public string $baseSalary = '';
 
     public string $bonus = '0.00';
@@ -78,14 +82,15 @@ class SalaryEntryForm extends Component
 
     private bool $currencySelected = false;
 
-    private bool $salarySelected = false;
-
     private ?int $priorEmployeeId = null;
 
     private ?string $priorCurrency = null;
 
     public function hydrate(): void
     {
+        if ($this->baseSalary === '') {
+            $this->salarySelected = false;
+        }
         $this->hadSalaryCurrency = $this->loadedSalaryCurrency;
         $this->hadSalaryDefaults = $this->loadedSalaryDefaults;
         $this->hadAdvanceSelection = $this->advanceAllocations !== [];
@@ -304,6 +309,7 @@ class SalaryEntryForm extends Component
             $this->exchangeRate = '1';
             if ($inheritedSalary) {
                 $this->baseSalary = '';
+                $this->salarySelected = false;
                 $this->bonus = '0';
                 $this->deduction = '0';
             }

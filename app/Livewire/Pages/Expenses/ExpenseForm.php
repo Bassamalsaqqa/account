@@ -142,6 +142,7 @@ class ExpenseForm extends Component
         if ($this->paymentMethod === 'check') {
             $this->authorizeMoney('money.check.outgoing.manage');
         }
+        $this->requireReviewedAccount();
 
         $vendorRule = Rule::exists('vendors', 'id')->where('company_id', $this->pageCompanyId);
         $categoryRule = Rule::exists('expense_categories', 'id')->where('company_id', $this->pageCompanyId);
