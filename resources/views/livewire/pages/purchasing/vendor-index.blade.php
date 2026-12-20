@@ -9,17 +9,14 @@
             </a>
         @endif
     </header>
-    <x-refinement-filters :active-count="(int) ($statusFilter !== 'all')">
+    <x-refinement-filters :status="$statusFilter"
+                          :status-options="['all' => __('purchasing.all_vendors'), 'active' => __('purchasing.active_vendors'), 'inactive' => __('purchasing.inactive_vendors')]"
+                          :active-count="(int) ($statusFilter !== 'all')">
         <x-slot:search>
             <input id="vendorSearch" type="search" dir="auto" aria-label="{{ __('parties.search') }}"
                    wire:model.live.debounce.300ms="search" placeholder="{{ __('parties.search') }}"
                    class="min-h-11 w-full min-w-0 rounded-control border border-border-control bg-surface px-3 py-2 text-base lg:text-sm focus:border-primary focus:ring-1 focus:ring-primary" />
         </x-slot:search>
-        <x-slot:statuses>
-        <button type="button" wire:click="$set('statusFilter', 'all')" wire:loading.attr="disabled" wire:target="statusFilter" aria-pressed="{{ $statusFilter === 'all' ? 'true' : 'false' }}" class="touch-action shrink-0 border text-sm font-semibold {{ $statusFilter === 'all' ? 'border-primary bg-primary text-white' : 'border-border bg-surface text-text-secondary' }}">{{ __('purchasing.all_vendors') }}</button>
-        <button type="button" wire:click="$set('statusFilter', 'active')" wire:loading.attr="disabled" wire:target="statusFilter" aria-pressed="{{ $statusFilter === 'active' ? 'true' : 'false' }}" class="touch-action shrink-0 border text-sm font-semibold {{ $statusFilter === 'active' ? 'border-primary bg-primary text-white' : 'border-border bg-surface text-text-secondary' }}">{{ __('purchasing.active_vendors') }}</button>
-        <button type="button" wire:click="$set('statusFilter', 'inactive')" wire:loading.attr="disabled" wire:target="statusFilter" aria-pressed="{{ $statusFilter === 'inactive' ? 'true' : 'false' }}" class="touch-action shrink-0 border text-sm font-semibold {{ $statusFilter === 'inactive' ? 'border-primary bg-primary text-white' : 'border-border bg-surface text-text-secondary' }}">{{ __('purchasing.inactive_vendors') }}</button>
-        </x-slot:statuses>
     </x-refinement-filters>
     <section class="bg-surface border border-border rounded-card overflow-hidden">
         <div class="hidden lg:block overflow-x-auto">

@@ -1,4 +1,4 @@
-@props(['activeCount' => 0, 'statusOptions' => [], 'status' => null])
+@props(['activeCount' => 0, 'statusOptions' => [], 'status' => null, 'statusProperty' => 'statusFilter'])
 @php($hasSecondaryFilters = trim((string) $slot) !== '')
 
 <section x-data="{ filtersOpen: @js($activeCount > 0) }"
@@ -23,8 +23,8 @@
             <div role="group" aria-label="{{ __('refinement_lists.status_filters') }}"
                  class="order-3 col-span-2 flex min-w-0 flex-wrap gap-1 lg:order-2">
                 @foreach ($statusOptions as $value => $label)
-                    <button type="button" wire:click="$set('statusFilter', '{{ $value }}')"
-                            wire:loading.attr="disabled" wire:target="statusFilter"
+                    <button type="button" wire:click="$set('{{ $statusProperty }}', '{{ $value }}')"
+                            wire:loading.attr="disabled" wire:target="{{ $statusProperty }}"
                             aria-pressed="{{ $status === $value ? 'true' : 'false' }}"
                             class="min-h-11 min-w-11 cursor-pointer rounded-control px-3 text-sm font-semibold lg:min-h-9 {{ $status === $value ? 'bg-primary text-white' : 'text-text-secondary hover:bg-surface-soft' }}">
                         {{ $label }}

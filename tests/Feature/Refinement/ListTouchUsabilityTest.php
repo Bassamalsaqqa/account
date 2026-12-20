@@ -33,6 +33,37 @@ use Tests\Feature\Phase5E\Phase5ETestCase;
 
 class ListTouchUsabilityTest extends Phase5ETestCase
 {
+    public function test_status_filters_expose_the_current_choice_and_update_the_correct_list(): void
+    {
+        $lists = [
+            [CustomerIndex::class, 'statusFilter', 'inactive'],
+            [VendorIndex::class, 'statusFilter', 'inactive'],
+            [ProductIndex::class, 'statusFilter', 'inactive'],
+            [ReturnIndex::class, 'statusFilter', 'draft'],
+            [PurchaseReturnIndex::class, 'statusFilter', 'posted'],
+            [ExpenseIndex::class, 'status', 'reversed'],
+            [EmployeeIndex::class, 'status', 'active'],
+        ];
+        foreach (['ar', 'en'] as $locale) {
+            app()->setLocale($locale);
+            foreach ($lists as [$page, $field, $selection]) {
+                $list = Livewire::test($page);
+                foreach ([$selection, $list->get($field)] as $option) {
+                    $list->set($field, $option)->assertHasNoErrors();
+                    $dom = new \DOMDocument;
+                    $dom->loadHTML('<?xml encoding="utf-8" ?>'.$list->html(), LIBXML_NOERROR | LIBXML_NOWARNING);
+                    $path = new \DOMXPath($dom);
+                    $selected = $path->query("//*[@role='group' and @aria-label='".__('refinement_lists.status_filters')."']//button[@aria-pressed='true']");
+                    $this->assertSame(1, $selected->length, $page);
+                    $button = $selected->item(0);
+                    $this->assertSame("\$set('$field', '$option')", $button->getAttribute('wire:click'));
+                    $this->assertSame($field, $button->getAttribute('wire:target'));
+                    $this->assertNotSame('', trim($button->textContent));
+                }
+            }
+        }
+    }
+
     public function test_bilingual_daily_lists_render_without_economic_mutation(): void
     {
         $this->createAndPostPurchase();

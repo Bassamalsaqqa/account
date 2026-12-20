@@ -17,21 +17,14 @@
             </a>
         @endif
     </header>
-    <x-refinement-filters :active-count="(int) filled($selectedParty)">
+    <x-refinement-filters :status="$statusFilter"
+                          :status-options="['all' => __('sales.all'), 'draft' => __('return_workflow.draft'), 'posted' => __('return_workflow.posted'), 'void' => __('return_workflow.void')]"
+                          :active-count="(int) filled($selectedParty)">
         <x-slot:search>
             <x-text-input id="{{ $route }}-search" type="search" wire:model.live.debounce.300ms="search"
                           :aria-label="$searchLabel" :placeholder="$searchLabel" class="w-full min-w-0 text-base lg:text-sm"
                           x-init="if (matchMedia('(min-width: 1024px) and (pointer: fine)').matches && !location.hash && !history.state?.rowReturn) $el.focus({ preventScroll: true })" />
         </x-slot:search>
-        <x-slot:statuses>
-            @foreach (['all', 'draft', 'posted', 'void'] as $status)
-                <button type="button" wire:click="$set('statusFilter', '{{ $status }}')" wire:loading.attr="disabled" wire:target="statusFilter"
-                        aria-pressed="{{ $statusFilter === $status ? 'true' : 'false' }}"
-                        class="min-h-11 shrink-0 cursor-pointer rounded-control px-3 text-sm font-semibold lg:min-h-9 {{ $statusFilter === $status ? 'bg-surface-soft text-primary ring-1 ring-inset ring-primary' : 'text-text-secondary hover:bg-surface-soft' }}">
-                    {{ $status === 'all' ? __('sales.all') : __('return_workflow.'.$status) }}
-                </button>
-            @endforeach
-        </x-slot:statuses>
         <x-select-input id="{{ $route }}-party" wire:model.live="{{ $partyFilter }}" :aria-label="$partyLabel" class="min-w-0">
             <option value="">{{ __($sales ? 'sales.select_customer' : 'purchasing.all_vendors') }}</option>
             @foreach ($parties as $party)

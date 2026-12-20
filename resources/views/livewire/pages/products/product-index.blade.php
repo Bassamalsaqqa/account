@@ -37,7 +37,9 @@
         @endif
     </x-page-heading>
 
-    <x-refinement-filters :active-count="(int) filled($categoryFilter) + (int) filled($brandFilter) + (int) $lowStockOnly + (int) $expiryOnly"
+    <x-refinement-filters :status="$statusFilter"
+                          :status-options="['all' => __('inventory.filter_all_status'), 'active' => __('inventory.active'), 'inactive' => __('inventory.inactive')]"
+                          :active-count="(int) filled($categoryFilter) + (int) filled($brandFilter) + (int) $lowStockOnly + (int) $expiryOnly"
                           class="max-[25rem]:[&>div:first-child]:flex max-[25rem]:[&>div:first-child]:flex-wrap max-[25rem]:[&>div:first-child>div:first-child]:basis-full max-[25rem]:[&>div:first-child>div:last-child]:flex-wrap">
         <x-slot:search>
             <div data-entry-start="first" class="flex min-w-0 items-center rounded-control border border-border-control bg-surface focus-within:border-primary focus-within:ring-1 focus-within:ring-primary">
@@ -47,15 +49,6 @@
                 <x-camera-scanner :compact="true" button-class="min-h-11 min-w-11 lg:min-h-9.5 lg:min-w-9.5 inline-flex items-center justify-center rounded-control text-primary hover:bg-surface-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" />
             </div>
         </x-slot:search>
-        <x-slot:statuses>
-            @foreach (['all' => __('inventory.filter_all_status'), 'active' => __('inventory.active'), 'inactive' => __('inventory.inactive')] as $status => $label)
-                <button type="button" wire:click="$set('statusFilter', '{{ $status }}')" wire:loading.attr="disabled" wire:target="statusFilter"
-                        aria-pressed="{{ $statusFilter === $status ? 'true' : 'false' }}"
-                        class="touch-action shrink-0 text-sm {{ $statusFilter === $status ? 'border-primary! bg-primary-50 text-primary' : 'bg-surface text-text-secondary hover:bg-surface-soft' }}">
-                    {{ $label }}
-                </button>
-            @endforeach
-        </x-slot:statuses>
         <x-select-input id="products-category-filter" wire:model.live="categoryFilter" :aria-label="__('inventory.category')" class="w-full">
             <option value="">{{ __('inventory.filter_category') }}</option>
             @foreach ($categories as $category)

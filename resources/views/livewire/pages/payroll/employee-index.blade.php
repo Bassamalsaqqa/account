@@ -7,15 +7,11 @@
         @endif
     </x-page-heading>
 
-    <x-refinement-filters>
+    <x-refinement-filters :status="$status" status-property="status"
+                          :status-options="['' => __('expenses.all_statuses'), 'active' => __('payroll.active'), 'inactive' => __('payroll.inactive')]">
         <x-slot:search>
             <x-text-input aria-label="{{ __('payroll.search_employees') }}" id="employee-search" type="search" wire:model.live.debounce.300ms="search" placeholder="{{ __('payroll.search_employees') }}" class="w-full min-w-0 text-base lg:text-sm" />
         </x-slot:search>
-        <x-slot:statuses>
-            <button type="button" wire:click="$set('status', '')" wire:loading.attr="disabled" wire:target="status" aria-pressed="{{ $status === '' ? 'true' : 'false' }}" class="touch-action shrink-0 border text-sm font-semibold {{ $status === '' ? 'border-primary bg-primary text-white' : 'border-border-control bg-surface text-text-secondary' }}">{{ __('expenses.all_statuses') }}</button>
-            <button type="button" wire:click="$set('status', 'active')" wire:loading.attr="disabled" wire:target="status" aria-pressed="{{ $status === 'active' ? 'true' : 'false' }}" class="touch-action shrink-0 border text-sm font-semibold {{ $status === 'active' ? 'border-primary bg-primary text-white' : 'border-border-control bg-surface text-text-secondary' }}">{{ __('payroll.active') }}</button>
-            <button type="button" wire:click="$set('status', 'inactive')" wire:loading.attr="disabled" wire:target="status" aria-pressed="{{ $status === 'inactive' ? 'true' : 'false' }}" class="touch-action shrink-0 border text-sm font-semibold {{ $status === 'inactive' ? 'border-primary bg-primary text-white' : 'border-border-control bg-surface text-text-secondary' }}">{{ __('payroll.inactive') }}</button>
-        </x-slot:statuses>
     </x-refinement-filters>
 
     <!-- Table -->

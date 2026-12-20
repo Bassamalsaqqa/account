@@ -22,27 +22,14 @@
     </div>
 
     <!-- Filters & Search Bar -->
-    <x-refinement-filters :active-count="(int) ($statusFilter !== 'all')">
+    <x-refinement-filters :status="$statusFilter"
+                          :status-options="['all' => __('sales.all'), 'active' => __('sales.active'), 'inactive' => __('sales.inactive')]"
+                          :active-count="(int) ($statusFilter !== 'all')">
         <x-slot:search>
             <input id="customers-search" type="search" dir="auto" aria-label="{{ __('parties.search') }}"
                    wire:model.live.debounce.300ms="search" placeholder="{{ __('parties.search') }}"
                    class="min-h-11 w-full min-w-0 rounded-control border border-border-control bg-surface px-3 py-2 text-base lg:text-sm focus:border-primary focus:ring-1 focus:ring-primary" />
         </x-slot:search>
-        <x-slot:statuses><button wire:loading.attr="disabled" type="button"
-                        wire:click="$set('statusFilter', 'all')" aria-pressed="{{ $statusFilter === 'all' ? 'true' : 'false' }}"
-                        class="touch-action font-semibold transition-colors {{ $statusFilter === 'all' ? 'bg-primary text-white' : 'bg-surface-soft text-text-secondary hover:text-text-primary' }}">
-                    {{ __('sales.all') }}
-                </button>
-        <button wire:loading.attr="disabled" type="button"
-                        wire:click="$set('statusFilter', 'active')" aria-pressed="{{ $statusFilter === 'active' ? 'true' : 'false' }}"
-                        class="touch-action font-semibold transition-colors {{ $statusFilter === 'active' ? 'bg-primary text-white' : 'bg-surface-soft text-text-secondary hover:text-text-primary' }}">
-                    {{ __('sales.active') }}
-                </button>
-        <button wire:loading.attr="disabled" type="button"
-                        wire:click="$set('statusFilter', 'inactive')" aria-pressed="{{ $statusFilter === 'inactive' ? 'true' : 'false' }}"
-                        class="touch-action font-semibold transition-colors {{ $statusFilter === 'inactive' ? 'bg-primary text-white' : 'bg-surface-soft text-text-secondary hover:text-text-primary' }}">
-                    {{ __('sales.inactive') }}
-                </button></x-slot:statuses>
 
     </x-refinement-filters>
 

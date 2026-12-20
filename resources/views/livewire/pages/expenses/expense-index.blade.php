@@ -13,15 +13,12 @@
     </x-page-heading>
 
     <!-- Filters -->
-    <x-refinement-filters :active-count="(int) filled($categoryId) + (int) filled($classification) + (int) filled($paymentMethod) + (int) filled($fromDate) + (int) filled($toDate)">
+    <x-refinement-filters :status="$status" status-property="status"
+                          :status-options="['' => __('expenses.all_statuses'), 'posted' => __('expenses.posted'), 'reversed' => __('expenses.reversed')]"
+                          :active-count="(int) filled($categoryId) + (int) filled($classification) + (int) filled($paymentMethod) + (int) filled($fromDate) + (int) filled($toDate)">
         <x-slot:search>
             <x-text-input aria-label="{{ __('expenses.search') }}" id="expense-search" type="search" wire:model.live.debounce.300ms="search" placeholder="{{ __('expenses.search') }}" class="w-full min-w-0 text-base lg:text-sm" />
         </x-slot:search>
-        <x-slot:statuses>
-            <button type="button" wire:click="$set('status', '')" wire:loading.attr="disabled" wire:target="status" aria-pressed="{{ $status === '' ? 'true' : 'false' }}" class="touch-action shrink-0 border text-sm font-semibold {{ $status === '' ? 'border-primary bg-primary text-white' : 'border-border-control bg-surface text-text-secondary' }}">{{ __('expenses.all_statuses') }}</button>
-            <button type="button" wire:click="$set('status', 'posted')" wire:loading.attr="disabled" wire:target="status" aria-pressed="{{ $status === 'posted' ? 'true' : 'false' }}" class="touch-action shrink-0 border text-sm font-semibold {{ $status === 'posted' ? 'border-primary bg-primary text-white' : 'border-border-control bg-surface text-text-secondary' }}">{{ __('expenses.posted') }}</button>
-            <button type="button" wire:click="$set('status', 'reversed')" wire:loading.attr="disabled" wire:target="status" aria-pressed="{{ $status === 'reversed' ? 'true' : 'false' }}" class="touch-action shrink-0 border text-sm font-semibold {{ $status === 'reversed' ? 'border-primary bg-primary text-white' : 'border-border-control bg-surface text-text-secondary' }}">{{ __('expenses.reversed') }}</button>
-        </x-slot:statuses>
         <x-select-input aria-label="{{ __('expenses.all_categories') }}" id="expense-category-filter" wire:model.live="categoryId" class="w-full min-w-0 text-base lg:text-sm">
             <option value="">{{ __('expenses.all_categories') }}</option>
             @foreach($categories as $cat)
