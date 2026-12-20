@@ -501,6 +501,39 @@ class BarcodeLabelsTest extends Phase5ETestCase
         $labels->call('preview')->assertSet('showPreviewModal', true)->assertSet('errorMessage', null);
     }
 
+    public function test_equivalent_quantity_updates_do_not_release_the_reviewed_sheet(): void
+    {
+        $labels = Livewire::test(BarcodeLabels::class)
+            ->call('selectBarcode', $this->cartonBarcode->id)->call('preview')->call('closePreview');
+        $proof = $labels->get('previewFingerprint');
+        $this->assertNotNull($proof);
+        $this->cartonProductUnit->update(['conversion_to_base' => '6']);
+        $labels->set('quantities.'.$this->cartonBarcode->id, '1')
+            ->set('preset', $labels->get('preset'))->set('locale', $labels->get('locale'))
+            ->assertSet('previewFingerprint', $proof)->call('downloadPdf')
+            ->assertSee(__('catalog_workflow.labels_changed'));
+        $this->assertArrayNotHasKey('download', $labels->effects);
+        $labels->call('preview')->assertSet('showPreviewModal', true);
+        $this->assertNotSame($proof, $labels->get('previewFingerprint'));
+    }
+
+    public function test_failed_preview_does_not_clear_the_last_reviewed_conversion(): void
+    {
+        $this->partialMock(BarcodeLabelService::class, fn ($service) => $service->shouldNotReceive('pdf'));
+        $labels = Livewire::test(BarcodeLabels::class)
+            ->call('selectBarcode', $this->cartonBarcode->id)->call('preview')->call('closePreview');
+        $proof = $labels->get('previewFingerprint');
+        $this->assertNotNull($proof);
+        $this->cartonProductUnit->update(['active' => false]);
+        $labels->call('preview')->assertSee(__('labels.invalid_selection'))->assertSet('showPreviewModal', false)
+            ->assertSet('previewFingerprint', $proof);
+        $this->cartonProductUnit->update(['active' => true, 'conversion_to_base' => '6']);
+        $labels->call('downloadPdf')->assertSee(__('catalog_workflow.labels_changed'));
+        $this->assertArrayNotHasKey('download', $labels->effects);
+        $labels->call('preview')->assertSet('showPreviewModal', true);
+        $this->assertNotSame($proof, $labels->get('previewFingerprint'));
+    }
+
     public function test_download_cannot_silently_replace_a_reviewed_barcode(): void
     {
         $this->partialMock(BarcodeLabelService::class, fn ($service) => $service->shouldNotReceive('pdf'));

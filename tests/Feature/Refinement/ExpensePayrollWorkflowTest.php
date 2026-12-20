@@ -171,12 +171,31 @@ final class ExpensePayrollWorkflowTest extends Phase7TestCase
 
     public static function advanceUpdates(): array
     {
-        return [[false, true], [true, true], [false, false], [true, false]];
+        $cases = [];
+        foreach (['employeeId', 'currencyCode'] as $field) {
+            foreach ([false, true] as $changeFirst) {
+                foreach ([false, true] as $revoke) {
+                    $cases[] = [$field, $changeFirst, $revoke];
+                }
+            }
+        }
+
+        return $cases;
     }
 
     #[DataProvider('advanceUpdates')]
-    public function test_first_advance_in_batched_currency_change_cannot_be_silently_dropped(bool $currencyFirst, bool $revoke): void
+    public function test_first_advance_in_batched_change_cannot_be_silently_dropped(string $field, bool $changeFirst, bool $revoke): void
     {
+        $newValue = 'ILS';
+        if ($field === 'employeeId') {
+            $other = $this->employee->replicate(['public_id', 'code']);
+            $other->public_id = (string) \Illuminate\Support\Str::ulid();
+            $other->code = 'EMP-002';
+            $other->name = 'Second employee';
+            $other->save();
+            $newValue = $other->id;
+        }
+
         $advance = app(PostEmployeeAdvanceAction::class)->execute($this->company, $this->owner, [
             'employee_id' => $this->employee->id, 'advance_date' => '2026-10-02',
             'currency_code' => 'USD', 'amount' => '40.00', 'exchange_rate' => '3.5',
@@ -191,8 +210,8 @@ final class ExpensePayrollWorkflowTest extends Phase7TestCase
         if ($revoke) {
             $actor->roles()->sole()->revokePermissionTo('payroll.advance.manage');
         }
-        $batch = ['currencyCode' => 'ILS', 'advanceAllocations.'.$advance->id => '40.00'];
-        $page->update([['method' => 'save', 'params' => []]], $currencyFirst ? $batch : array_reverse($batch, true))
+        $batch = [$field => $newValue, 'advanceAllocations.'.$advance->id => '40.00'];
+        $page->update([['method' => 'save', 'params' => []]], $changeFirst ? $batch : array_reverse($batch, true))
             ->assertNoRedirect()->assertSet('reviewRequired', true)->assertSet('advanceAllocations', [])
             ->assertDontSeeHtml('wire:submit="save"');
         $this->assertSame(0, SalaryEntry::count());
