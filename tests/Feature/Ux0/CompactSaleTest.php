@@ -298,6 +298,7 @@ final class CompactSaleTest extends Phase5ETestCase
             'customers.view', 'money.receipt.create', 'money.receipt.allocate']));
         $form = Livewire::test(InvoiceForm::class)->call('quickAddProduct', $this->product->id, $this->unit->id)
             ->set('lines.0.quantity', '2')->set('customer_id', $customer->id)
+            ->assertSetStrict('previewGrandTotal', '85.00')
             ->set('warehouse_id', $this->warehouse->id)->set('settlement.mode', 'full')
             ->set('settlement.money_account_id', (string) $this->ilsCashAccount->id)
             ->set('settlement.amount', '100.00')->set('cashExcess', 'credit')

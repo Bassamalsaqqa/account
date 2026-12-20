@@ -44,7 +44,10 @@ for (const action of ['draft', 'confirm']) {
         const form = mount();
         if (action === 'draft') form.state.handleSaveDraft();
         else {
-            const handler = template.match(/@click="([^"]*'saveAndConfirm'[^\"]*)"/)[1];
+            const confirm = template.match(/data-mobile-confirm\b[^>]*x-on:click="([^"]*)"/g) ?? [];
+            assert.equal(confirm.length, 1, 'one confirmation control must drive the purchase queue');
+            const handler = confirm[0].match(/x-on:click="([^"]*)"/)[1];
+            assert.equal(handler, "submitPurchase('saveAndConfirm')");
             vm.runInNewContext(`with (state) { ${handler} }`, { ...form.context, state: form.state });
         }
         form.state.documentBusy = true;

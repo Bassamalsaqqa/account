@@ -652,7 +652,7 @@ class PurchaseReturnForm extends Component
             ->when($this->returnId !== null, fn ($q) => $q->where('purchase_return_id', '!=', $this->returnId))
             ->whereHas('purchaseReturn', fn ($q) => $q->where('company_id', $this->pageCompanyId)
                 ->where('purchase_id', $this->purchaseId)->where('status', PurchaseReturn::STATUS_POSTED))
-            ->get()->groupBy('purchase_line_id');
+            ->get()->toBase()->groupBy(static fn (PurchaseReturnLine $line): int => (int) $line->purchase_line_id);
     }
 
     /**

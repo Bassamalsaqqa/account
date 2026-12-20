@@ -459,6 +459,10 @@ class InvoiceForm extends Component
                 $previousCurrency = $this->currency_code;
                 $newCurrency = $customer->default_currency_code ?? app(CompanyContext::class)->company()->base_currency_code;
                 if ($newCurrency === $previousCurrency) {
+                    // The customer event can flush edited line quantities in the same request.
+                    // Refresh the total without applying method, currency or account defaults.
+                    $this->recalculate();
+
                     return;
                 }
                 if ($this->hasEnteredItems()) {

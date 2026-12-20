@@ -739,7 +739,7 @@ class QuotationForm extends Component
         $selection = app(SalesProductSelection::class);
         try {
             // Restoring a missing unit must preserve the customer's quoted price and description.
-            $selected = $recoverUnit && $productUnitId !== null
+            $selected = $recoverUnit
                 ? $selection->restoreDraftUnit($productId, $productUnitId, $line['quantity'], null)
                 : $selection->select($productId, $productUnitId, $this->exchange_rate, null);
         } catch (\InvalidArgumentException|MathException|ModelNotFoundException|InvalidMoneyException|InvalidQuantityException|InvalidUnitConversionException $exception) {
@@ -1024,7 +1024,7 @@ class QuotationForm extends Component
                 ->whereIn('id', $selectedProductIds)->get()->keyBy('id')
             : collect();
         abort_unless($selectedProducts->count() === count($selectedProductIds), 404);
-        $lastCustomerPrices = $selectedCustomer !== null && $this->customer_id !== null && $selectedProductIds !== [] && count($selectedProductIds) <= 100
+        $lastCustomerPrices = $selectedCustomer !== null && $selectedProductIds !== [] && count($selectedProductIds) <= 100
             && app(ReportingGuard::class)->allows($company, ['reports.sales.view', 'sales.invoice.view'], $user)
             ? app(CustomerLastPriceQuery::class)->execute($company, $user, $this->customer_id, array_map('intval', $selectedProductIds)) : [];
 
