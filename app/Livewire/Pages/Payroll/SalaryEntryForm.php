@@ -63,6 +63,10 @@ class SalaryEntryForm extends Component
     /** @var array<int, string> */
     public array $advanceAllocations = [];
 
+    private bool $currencySelected = false;
+
+    private bool $salarySelected = false;
+
     private ?int $priorEmployeeId = null;
 
     private ?string $priorCurrency = null;
@@ -108,6 +112,18 @@ class SalaryEntryForm extends Component
         $this->updatedCurrencyCode();
     }
 
+    // Livewire stages every field before running the updated hooks. A typed value
+    // takes priority over an employee default in either order of the same request.
+    public function updatingCurrencyCode(): void
+    {
+        $this->currencySelected = true;
+    }
+
+    public function updatingBaseSalary(): void
+    {
+        $this->salarySelected = true;
+    }
+
     public function updatedEmployeeId(): void
     {
         if ($this->employeeId === $this->priorEmployeeId) {
@@ -116,17 +132,18 @@ class SalaryEntryForm extends Component
 
         $this->advanceAllocations = [];
         $this->resetValidation(['employeeId', 'advanceAllocations.*', 'salary']);
-        if ($this->loadedSalaryDefaults) {
+        if ($this->loadedSalaryDefaults && ! $this->salarySelected) {
             $this->baseSalary = '';
-            $this->loadedSalaryDefaults = false;
         }
-        $emp = Employee::where('company_id', $this->pageCompanyId)->when(! $this->canMoney('payroll.salary.view'), fn ($q) => $q->select(app(PayrollReadService::class)->identityColumns()))->find($this->employeeId);
-        if ($emp !== null) {
-            if ($this->canMoney('payroll.salary.view') && $emp->salary_currency_code) {
-                $this->currencyCode = $emp->salary_currency_code;
+        $this->loadedSalaryDefaults = false;
+        if ($this->canMoney('payroll.salary.view')) {
+            $employee = Employee::where('company_id', $this->pageCompanyId)->find($this->employeeId);
+            if (! $this->currencySelected && $employee?->salary_currency_code) {
+                $this->currencyCode = $employee->salary_currency_code;
             }
-            if ($this->canMoney('payroll.salary.view') && $emp->default_salary) {
-                $this->baseSalary = SalesMoneyFormatter::formatMoneyInput((string) $emp->default_salary);
+            if (! $this->salarySelected && $employee?->default_salary
+                && ($employee->salary_currency_code === null || $this->currencyCode === $employee->salary_currency_code)) {
+                $this->baseSalary = SalesMoneyFormatter::formatMoneyInput((string) $employee->default_salary);
                 $this->loadedSalaryDefaults = true;
             }
         }

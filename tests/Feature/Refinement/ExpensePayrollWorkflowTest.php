@@ -102,6 +102,58 @@ final class ExpensePayrollWorkflowTest extends Phase7TestCase
         $this->assertSame($before, PostingBatch::count());
     }
 
+    public static function batchedSalaryCurrencies(): iterable
+    {
+        foreach ([SalaryEntryForm::class, SalaryPaymentForm::class] as $component) {
+            foreach (['ILS', 'JOD', 'USD'] as $currency) {
+                foreach ([true, false] as $currencyFirst) {
+                    yield [$component, $currency, $currencyFirst];
+                }
+            }
+        }
+    }
+
+    #[DataProvider('batchedSalaryCurrencies')]
+    public function test_explicit_payroll_currency_wins_a_batched_employee_default(string $component, string $currency, bool $currencyFirst): void
+    {
+        $batch = ['currencyCode' => $currency, 'employeeId' => $this->employee->id];
+        $before = PostingBatch::count();
+        $page = Livewire::test($component)->set('currencyCode', 'USD')->set('exchangeRate', '3.512345')
+            ->update([], $currencyFirst ? $batch : array_reverse($batch, true))
+            ->assertSet('employeeId', $this->employee->id)
+            ->assertSet('currencyCode', $currency)
+            ->assertSet('exchangeRate', match ($currency) {
+                'USD' => '3.512345',
+                'ILS' => '1',
+                default => '',
+            });
+        if ($component === SalaryPaymentForm::class) {
+            $page->assertSet('moneyAccountId', match ($currency) {
+                'USD' => $this->usdCashAccount->id,
+                'ILS' => $this->ilsCashAccount->id,
+                default => $this->jodCashAccount->id,
+            })->assertSet('entryAllocations', []);
+        } elseif ($currency !== 'USD') {
+            $page->assertSet('baseSalary', '')->assertSet('loadedSalaryDefaults', false);
+        }
+        if ($currency === 'JOD') {
+            $page->call('save')->assertHasErrors(['exchangeRate' => 'required']);
+        }
+        $this->assertSame($before, PostingBatch::count());
+    }
+
+    public function test_a_salary_typed_alongside_an_employee_is_not_replaced_with_the_default(): void
+    {
+        $batch = ['baseSalary' => '321.09', 'employeeId' => $this->employee->id];
+        foreach ([$batch, array_reverse($batch, true)] as $changes) {
+            Livewire::test(SalaryEntryForm::class)
+                ->update([], $changes)->assertSet('baseSalary', '321.09')->assertSet('loadedSalaryDefaults', false)
+                ->assertSet('currencyCode', 'USD')->assertSet('exchangeRate', '')
+                ->call('save')->assertHasErrors(['exchangeRate' => 'required']);
+        }
+        $this->assertSame(0, SalaryEntry::count());
+    }
+
     public function test_reselecting_the_same_employee_and_currency_keeps_edited_salary(): void
     {
         Livewire::test(SalaryEntryForm::class, ['employee' => $this->employee->public_id])

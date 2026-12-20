@@ -68,6 +68,8 @@ class SalaryPaymentForm extends Component
     /** @var array<int, string> */
     public array $entryAllocations = [];
 
+    private bool $currencySelected = false;
+
     private ?int $priorEmployeeId = null;
 
     public function mount(?string $employee = null): void
@@ -107,6 +109,13 @@ class SalaryPaymentForm extends Component
         $this->priorEmployeeId = $this->employeeId;
     }
 
+    // Livewire stages every field before running the updated hooks. A typed value
+    // takes priority over an employee default in either order of the same request.
+    public function updatingCurrencyCode(): void
+    {
+        $this->currencySelected = true;
+    }
+
     public function updatedEmployeeId(): void
     {
         if ($this->employeeId === $this->priorEmployeeId) {
@@ -115,12 +124,12 @@ class SalaryPaymentForm extends Component
 
         $this->entryAllocations = [];
         $this->resetValidation(['employeeId', 'entryAllocations.*', 'payment']);
-        $emp = Employee::withTrashed()
-            ->where('company_id', $this->pageCompanyId)
-            ->when(! $this->canMoney('payroll.salary.view'), fn ($q) => $q->select(app(PayrollReadService::class)->identityColumns()))
-            ->find($this->employeeId);
-        if ($emp !== null && $this->canMoney('payroll.salary.view') && $emp->salary_currency_code) {
-            $this->currencyCode = $emp->salary_currency_code;
+        if (! $this->currencySelected && $this->canMoney('payroll.salary.view')) {
+            $currency = Employee::withTrashed()->where('company_id', $this->pageCompanyId)
+                ->whereKey($this->employeeId)->value('salary_currency_code');
+            if ($currency) {
+                $this->currencyCode = $currency;
+            }
         }
         $this->updatedCurrencyCode();
     }
