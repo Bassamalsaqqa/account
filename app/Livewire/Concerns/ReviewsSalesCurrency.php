@@ -56,6 +56,11 @@ trait ReviewsSalesCurrency
 
     public function updatedExchangeRate(): void
     {
+        // An empty draft can skip total calculation. Clear stale rate errors even then.
+        $this->resetErrorBag('exchange_rate');
+        if ($this->getErrorBag()->first('quickProduct') === __('fin1.invalid_exchange_rate')) {
+            $this->resetErrorBag('quickProduct');
+        }
         $this->recalculate();
     }
 
