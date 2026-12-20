@@ -126,8 +126,7 @@ final class PartyEntryAndOpeningTest extends TradeTestCase
             [VendorIndex::class, VendorDetail::class, $this->vendor, 'vendor'],
         ] as [$index, $detail, $party, $side]) {
             foreach ([Livewire::test($index), Livewire::test($detail, ['publicId' => $party->public_id])] as $page) {
-                $page->assertSee(__('parties.'.$side.'_balance.-1'))->assertSee('65.43 ILS')
-                    ->assertDontSee('-65.43 ILS');
+                $page->assertSee(__('parties.'.$side.'_balance.-1'))->assertSee('-65.43 ILS');
             }
         }
         $this->activateUser($this->customActor(['vendors.view', 'vendors.manage', 'purchasing.cost.view']));

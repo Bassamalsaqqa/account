@@ -91,6 +91,8 @@ class VendorForm extends Component
     public function save(VendorCatalogService $service): mixed
     {
         $company = $this->authorizePurchasing('vendors.manage');
+        // The catalog validates outside Livewire. A retry must show only this result.
+        $this->resetValidation();
         $payload = [];
         foreach (self::FIELDS as $field) {
             $payload[$field] = $this->{$field};

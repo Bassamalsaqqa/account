@@ -82,7 +82,7 @@
                     <div>
                         <div class="flex flex-wrap items-baseline justify-between gap-x-3">
                             <span class="text-base font-semibold">{{ __('parties.vendor_balance.'.$position->getSign()) }}</span>
-                            <bdi dir="ltr" class="text-2xl font-bold tabular-nums {{ $position->isPositive() ? 'text-danger' : 'text-text-primary' }}">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($position->abs(), $curr) }} {{ $curr }}</bdi>
+                            <bdi dir="ltr" class="text-2xl font-bold tabular-nums {{ $position->isPositive() ? 'text-danger' : 'text-text-primary' }}">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($position, $curr) }} {{ $curr }}</bdi>
                         </div>
                         <div class="grid grid-cols-1 gap-2 pt-2 text-sm [overflow-wrap:anywhere] sm:grid-cols-3">
                             <div class="flex flex-wrap items-baseline justify-between gap-x-2">
@@ -385,7 +385,7 @@
                         <div class="text-xs text-text-secondary">
                             @php $closing = \Brick\Math\BigDecimal::of($s['closing_balance']); @endphp
                             {{ __('sales.closing_balance') }} · {{ __('parties.vendor_balance.'.$closing->getSign()) }}
-                            <bdi class="tabular-nums font-bold" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($closing->abs(), $currKey) }} {{ $currKey }}</bdi>
+                            <bdi class="tabular-nums font-bold" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($closing, $currKey) }} {{ $currKey }}</bdi>
                         </div>
                     </div>
 

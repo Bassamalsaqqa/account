@@ -436,7 +436,7 @@ class OpeningTradeBalanceEntry extends Component
             'carryingBasePreview' => $carryingBasePreview,
             'currencies' => $currencies,
             'selectedPartyLabel' => $party?->displayName() ?? '',
-            'selectedPartyPhone' => $party?->phone ?? $party?->whatsapp,
+            'selectedPartyPhone' => $party->phone ?? $party?->whatsapp,
             'selectedPartyCode' => $party?->code,
             'returnUrl' => $this->linkedParty !== null ? $this->linkedPartyUrl($this->linkedParty['public_id']) : null,
             'canSwitchSide' => $canSwitchSide,

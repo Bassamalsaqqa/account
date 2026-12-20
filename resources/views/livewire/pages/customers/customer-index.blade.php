@@ -88,7 +88,7 @@
                                     @php $position = \Brick\Math\BigDecimal::of($balance['outstanding']); @endphp
                                     <div class="text-sm">
                                         <span class="block text-text-secondary">{{ __('parties.customer_balance.'.$position->getSign()) }}</span>
-                                        <bdi dir="ltr" class="font-bold tabular-nums {{ $position->isPositive() ? 'text-danger' : 'text-text-primary' }}">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($position->abs(), $currency) }} {{ $currency }}</bdi>
+                                        <bdi dir="ltr" class="font-bold tabular-nums {{ $position->isPositive() ? 'text-danger' : 'text-text-primary' }}">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($position, $currency) }} {{ $currency }}</bdi>
                                     </div>
                                 @endforeach
                             </td>
@@ -167,7 +167,7 @@
                             @php $position = \Brick\Math\BigDecimal::of($balance['outstanding']); @endphp
                             <div class="text-sm">
                                 <span class="block text-text-secondary">{{ __('parties.customer_balance.'.$position->getSign()) }}</span>
-                                <bdi dir="ltr" class="font-bold tabular-nums {{ $position->isPositive() ? 'text-danger' : 'text-text-primary' }}">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($position->abs(), $currency) }} {{ $currency }}</bdi>
+                                <bdi dir="ltr" class="font-bold tabular-nums {{ $position->isPositive() ? 'text-danger' : 'text-text-primary' }}">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($position, $currency) }} {{ $currency }}</bdi>
                             </div>
                         @endforeach
                     </x-slot:trailing>
