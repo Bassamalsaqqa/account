@@ -71,6 +71,7 @@ return [
     'labels_empty' => 'Choose a barcode to set the number of labels.',
     'sheets' => 'A4 sheets',
     'quantity_error' => 'Enter a whole number from 1 to 500.',
+    'labels_changed' => 'Label details changed. Check your selection and preview again.',
     'print_help' => 'Check the layout and label count. Choose a printer in the print dialog to continue.',
     'print_error' => 'Could not open printing. Try again or download the PDF.',
     'open_print' => 'Open print dialog',

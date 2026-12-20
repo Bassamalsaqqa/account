@@ -13,6 +13,7 @@ use App\Support\Tenancy\CompanyContext;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\DB;
+use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
@@ -42,11 +43,15 @@ class BarcodeLabels extends Component
     public string $locale = 'ar';
 
     #[Locked]
-    public ?string $previewHtml = null;
+    public ?string $previewFingerprint = null;
 
+    #[Locked]
     public bool $showPreviewModal = false;
 
     public ?string $errorMessage = null;
+
+    /** @var array<string, mixed>|null Only the current request holds the prepared labels. */
+    private ?array $preparedPreview = null;
 
     public function mount(?string $search = null): void
     {
@@ -171,23 +176,60 @@ class BarcodeLabels extends Component
             return;
         }
 
-        $service = app(BarcodeLabelService::class);
-        try {
-            $prepared = $service->prepare($this->quantities, $this->locale, $this->preset);
-            $this->previewHtml = $service->html($prepared);
-        } catch (\InvalidArgumentException) {
-            $this->errorMessage = __('labels.invalid_selection');
-            $this->previewHtml = null;
-
-            return;
+        $this->preparedPreview = $this->prepareSheet();
+        if ($this->preparedPreview !== null) {
+            $this->previewFingerprint = $this->preparedPreview['fingerprint'];
+            $this->showPreviewModal = true;
         }
-        $this->showPreviewModal = true;
+    }
+
+    #[Computed]
+    public function previewHtml(): ?string
+    {
+        return $this->preparedPreview === null ? null : app(BarcodeLabelService::class)->html($this->preparedPreview);
+    }
+
+    public function confirmPrint(): bool
+    {
+        $this->authorizeAccess();
+        if (! $this->showPreviewModal) {
+            return false;
+        }
+
+        $this->preparedPreview = $this->prepareSheet();
+        if ($this->preparedPreview === null) {
+            return false;
+        }
+
+        // The browser already has the reviewed sheet. Leave its iframe intact.
+        $this->skipRender();
+
+        return true;
     }
 
     public function closePreview(): void
     {
         $this->showPreviewModal = false;
-        $this->previewHtml = null;
+        $this->previewFingerprint = null;
+        $this->preparedPreview = null;
+    }
+
+    /** @return array<string, mixed>|null */
+    private function prepareSheet(): ?array
+    {
+        try {
+            $prepared = app(BarcodeLabelService::class)->prepare($this->quantities, $this->locale, $this->preset);
+            if (! $this->showPreviewModal || $this->previewFingerprint === $prepared['fingerprint']) {
+                return $prepared;
+            }
+            $this->errorMessage = __('catalog_workflow.labels_changed');
+        } catch (\InvalidArgumentException) {
+            $this->errorMessage = __('labels.invalid_selection');
+        }
+
+        $this->closePreview();
+
+        return null;
     }
 
     public function downloadPdf(): ?StreamedResponse
@@ -199,11 +241,15 @@ class BarcodeLabels extends Component
             abort(422, __('labels.empty_selected'));
         }
 
-        $service = app(BarcodeLabelService::class);
+        $prepared = $this->prepareSheet();
+        if ($prepared === null) {
+            return null;
+        }
+
         try {
-            $prepared = $service->prepare($this->quantities, $this->locale, $this->preset);
-            $pdf = $service->pdf($prepared);
+            $pdf = app(BarcodeLabelService::class)->pdf($prepared);
         } catch (\InvalidArgumentException) {
+            $this->closePreview();
             $this->errorMessage = __('labels.invalid_selection');
 
             return null;
@@ -211,7 +257,15 @@ class BarcodeLabels extends Component
 
         // Reauthorize actor after PDF generation before delivery
         $this->authorizeAccess();
-        abort_unless($prepared === $service->prepare($this->quantities, $this->locale, $this->preset), 409);
+        $verified = $this->prepareSheet();
+        if ($verified === null) {
+            return null;
+        }
+        abort_unless($prepared === $verified, 409);
+        if ($this->showPreviewModal) {
+            $this->preparedPreview = $verified;
+            $this->skipRender();
+        }
 
         $filename = "barcode-labels-{$this->preset}-{$this->locale}.pdf";
 
@@ -256,6 +310,10 @@ class BarcodeLabels extends Component
         $this->validate(['quantities' => 'array|max:100', 'search' => 'string|max:120', 'locale' => 'in:ar,en', 'preset' => 'in:a4-3x8,a4-2x7']);
         foreach ($this->quantities as $id => $count) {
             abort_unless(is_int($id) && $id > 0 && ($count === null || is_int($count) || (is_string($count) && strlen($count) <= 32)), 422);
+        }
+
+        if ($this->showPreviewModal) {
+            $this->preparedPreview ??= $this->prepareSheet();
         }
 
         $eligible = ProductBarcode::query()

@@ -132,11 +132,12 @@
         </x-card>
     </div>
 
-    @if($showPreviewModal && $previewHtml && $ready)
+    @if($showPreviewModal && $ready && $this->previewHtml)
         <x-dialog-shell :title="__('labels.preview_modal_title')" title-id="preview-title" close-action="closePreview" max-width="max-w-5xl">
             <div class="min-w-0 space-y-3" x-data="{ failed: false }">
                 <p class="text-sm">{{ __('catalog_workflow.print_help') }}</p>
-                <iframe id="labels-preview-frame" x-ref="sheet" srcdoc="{{ $previewHtml }}" title="{{ __('labels.preview_modal_title') }}"
+                <iframe id="labels-preview-frame" wire:key="label-sheet-{{ $previewFingerprint }}" x-ref="sheet"
+                        srcdoc="{{ $this->previewHtml }}" title="{{ __('labels.preview_modal_title') }}"
                         class="h-[55dvh] w-full rounded-control border border-border bg-surface"></iframe>
                 <p x-cloak x-show="failed" class="text-sm text-danger" role="alert">{{ __('catalog_workflow.print_error') }}</p>
                 <div class="flex flex-wrap justify-end gap-2">
@@ -144,10 +145,14 @@
                     <x-primary-button type="button" class="whitespace-normal!" wire:loading.attr="disabled"
                         x-on:click="failed = false; try {
                             const frame = $refs.sheet;
-                            if (frame.contentDocument?.readyState === 'complete' && frame.contentDocument.querySelector('.label-page')) frame.contentWindow.print();
-                            else failed = true;
+                            if (await $wire.confirmPrint() === true) {
+                                if (frame.isConnected && frame === $refs.sheet && frame.contentDocument?.readyState === 'complete'
+                                    && frame.contentDocument.querySelector('.label-page')) frame.contentWindow.print();
+                                else failed = true;
+                            }
                         } catch { failed = true }">
-                        {{ __('catalog_workflow.open_print') }}
+                        <span wire:loading.remove wire:target="confirmPrint">{{ __('catalog_workflow.open_print') }}</span>
+                        <span wire:loading wire:target="confirmPrint">{{ __('labels.loading') }}</span>
                     </x-primary-button>
                 </div>
             </div>

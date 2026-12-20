@@ -454,6 +454,84 @@ class BarcodeLabelsTest extends Phase5ETestCase
         $this->assertNotSame($before, $labels->get('previewHtml'));
     }
 
+    public function test_print_rechecks_the_reviewed_conversion_without_an_intervening_refresh(): void
+    {
+        $labels = Livewire::test(BarcodeLabels::class)
+            ->call('updateQuantity', $this->cartonBarcode->id, 3)
+            ->call('preview')->assertSeeHtml('await $wire.confirmPrint()');
+        $this->assertStringContainsString('×12', $labels->get('previewHtml'));
+
+        $this->cartonProductUnit->update(['conversion_to_base' => '6']);
+        $labels->call('confirmPrint')->assertReturned(false)
+            ->assertSet('showPreviewModal', false)->assertSet('previewHtml', null)
+            ->assertDontSeeHtml('contentWindow.print()')->assertSee(__('catalog_workflow.labels_changed'))
+            ->assertSet('quantities.'.$this->cartonBarcode->id, 3)
+            ->call('preview')->assertSet('errorMessage', null);
+        $this->assertStringContainsString('×6', $labels->get('previewHtml'));
+        $labels->call('$refresh')->assertSet('showPreviewModal', true)
+            ->call('confirmPrint')->assertReturned(true);
+        $this->assertArrayNotHasKey('html', $labels->effects);
+    }
+
+    public function test_print_requires_an_open_preview_and_current_membership(): void
+    {
+        $labels = Livewire::test(BarcodeLabels::class)
+            ->call('selectBarcode', $this->pieceBarcode->id)
+            ->call('confirmPrint')->assertReturned(false)
+            ->call('preview')->assertSet('showPreviewModal', true);
+
+        $this->company->users()->updateExistingPivot($this->owner->id, ['status' => 'inactive']);
+        $labels->call('confirmPrint')->assertForbidden();
+    }
+
+    public function test_download_cannot_silently_replace_a_reviewed_barcode(): void
+    {
+        $this->partialMock(BarcodeLabelService::class, fn ($service) => $service->shouldNotReceive('pdf'));
+        $labels = Livewire::test(BarcodeLabels::class)
+            ->call('selectBarcode', $this->pieceBarcode->id)->call('preview');
+
+        $this->pieceBarcode->update(['barcode' => 'PIECE-SKU-002']);
+        $labels->call('downloadPdf')->assertSet('showPreviewModal', false)
+            ->assertSet('previewHtml', null)->assertSee(__('catalog_workflow.labels_changed'))
+            ->assertSet('quantities.'.$this->pieceBarcode->id, 1);
+        $this->assertArrayNotHasKey('download', $labels->effects);
+    }
+
+    public function test_reviewed_download_stops_if_the_unit_is_retired_during_pdf_generation(): void
+    {
+        $this->partialMock(BarcodeLabelService::class, function ($service): void {
+            $service->shouldReceive('pdf')->once()->andReturnUsing(function (): string {
+                $this->cartonProductUnit->update(['active' => false]);
+
+                return '%PDF-test';
+            });
+        });
+        $labels = Livewire::test(BarcodeLabels::class)
+            ->call('selectBarcode', $this->cartonBarcode->id)->call('preview')
+            ->call('downloadPdf')->assertSet('showPreviewModal', false)
+            ->assertSet('previewHtml', null)->assertSee(__('labels.invalid_selection'))
+            ->assertSet('quantities.'.$this->cartonBarcode->id, 1);
+        $this->assertArrayNotHasKey('download', $labels->effects);
+    }
+
+    public function test_full_preview_is_rendered_once_and_kept_out_of_the_wire_snapshot(): void
+    {
+        $this->partialMock(BarcodeLabelService::class, function ($service): void {
+            $service->shouldReceive('prepare')->once()->passthru();
+            $service->shouldReceive('html')->once()->passthru();
+        });
+
+        $labels = Livewire::test(BarcodeLabels::class)
+            ->call('updateQuantity', $this->pieceBarcode->id, 500)
+            ->call('preview')->assertSeeHtml('id="labels-preview-frame"');
+        $this->assertSame(500, substr_count($labels->get('previewHtml'), '<svg'));
+        $this->assertArrayNotHasKey('previewHtml', $labels->snapshot['data']);
+        $snapshot = json_encode($labels->snapshot, JSON_THROW_ON_ERROR);
+        $this->assertStringNotContainsString('<svg', $snapshot);
+        $this->assertStringNotContainsString('label-page', $snapshot);
+        $this->assertStringNotContainsString($this->pieceBarcode->barcode, $snapshot);
+    }
+
     public function test_livewire_component_selection_survives_filters_and_downloads_pdf(): void
     {
         Livewire::test(BarcodeLabels::class)
