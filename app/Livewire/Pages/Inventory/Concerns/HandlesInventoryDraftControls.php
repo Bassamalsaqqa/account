@@ -6,9 +6,9 @@ namespace App\Livewire\Pages\Inventory\Concerns;
 
 use App\Models\Company;
 use App\Models\Product;
-use App\Models\ProductBarcode;
 use App\Models\ProductUnit;
 use App\Models\Unit;
+use App\Services\Search\ProductCodeMatch;
 use Brick\Math\BigDecimal;
 
 trait HandlesInventoryDraftControls
@@ -54,69 +54,17 @@ trait HandlesInventoryDraftControls
             ];
         }
 
-        // 3. ProductBarcode lookup
-        /** @var ProductBarcode|null $barcode */
-        $barcode = ProductBarcode::where('company_id', $company->id)
-            ->where('barcode', $raw)
-            ->with(['product', 'unit'])
-            ->first();
-
-        $product = null;
-        $targetUnitId = null;
-
-        if ($barcode !== null) {
-            /** @var Product|null $barcodeProduct */
-            $barcodeProduct = $barcode->product;
-            if ($barcodeProduct !== null && (int) $barcodeProduct->company_id === (int) $company->id && $barcodeProduct->active && $barcodeProduct->track_stock && $barcodeProduct->product_type === Product::TYPE_STOCK) {
-                $product = $barcodeProduct;
-                if ($barcode->unit_id !== null) {
-                    $isBase = (int) $barcode->unit_id === (int) $product->base_unit_id;
-                    $isAlternate = ProductUnit::where('company_id', $company->id)
-                        ->where('product_id', $product->id)
-                        ->where('unit_id', $barcode->unit_id)
-                        ->where('active', true)
-                        ->whereHas('unit', fn ($u) => $u->where('company_id', $company->id)->where('active', true))
-                        ->exists();
-
-                    if (! $isBase && ! $isAlternate) {
-                        return [
-                            'ok' => false,
-                            'message' => __('refinement.invalid_unit'),
-                        ];
-                    }
-                    $targetUnitId = (int) $barcode->unit_id;
-                } else {
-                    $targetUnitId = (int) $product->base_unit_id;
-                }
-            }
-        }
-
-        if ($product === null && $barcode === null) {
-            // Fallback: SKU lookup
-            $product = Product::where('company_id', $company->id)
-                ->where('active', true)
-                ->where('track_stock', true)
-                ->where('product_type', Product::TYPE_STOCK)
-                ->where('sku', $raw)
-                ->first();
-
-            if ($product !== null) {
-                $targetUnitId = (int) $product->base_unit_id;
-            }
-        }
-
+        $match = ProductCodeMatch::scan((int) $company->id, $raw, stockOnly: true);
+        $product = $match->product;
         if ($product === null) {
-            return [
-                'ok' => false,
-                'message' => __('refinement.barcode_not_found'),
-            ];
+            return ['ok' => false, 'message' => __($match->invalidUnit ? 'refinement.invalid_unit' : 'refinement.barcode_not_found')];
         }
 
-        if (! Unit::where('company_id', $company->id)->where('active', true)->whereKey($targetUnitId)->exists()
-            || ! ProductUnit::where('company_id', $company->id)->where('product_id', $product->id)
-                ->where('unit_id', $targetUnitId)->where('active', true)->exists()) {
+        $unit = $match->unit ?? ProductCodeMatch::units($product)->where('is_base', true)->first();
+        if ($unit === null) {
             return ['ok' => false, 'message' => __('refinement.invalid_unit')];
         }
+        $targetUnitId = (int) $unit->unit_id;
 
         // 4. Set product_id and trigger updatedProductId() to reset lot/expiry and initialize defaults
         if ($this->product_id !== (int) $product->id) {
@@ -173,22 +121,14 @@ trait HandlesInventoryDraftControls
             return false;
         }
 
-        $targetUnitId = (int) $product->base_unit_id;
-
-        // If specific package unit passed (e.g. from matched barcode), revalidate against server ProductUnit
-        if ($productUnitId !== null && $productUnitId !== '') {
-            $pu = ProductUnit::where('company_id', $company->id)
-                ->where('product_id', $product->id)
-                ->where('active', true)
-                ->where('id', (int) $productUnitId)
-                ->first();
-
-            if ($pu && $pu->unit_id) {
-                $targetUnitId = (int) $pu->unit_id;
-            } elseif ((int) $productUnitId === (int) $product->base_unit_id) {
-                $targetUnitId = (int) $product->base_unit_id;
-            }
+        $units = ProductCodeMatch::units($product);
+        $unit = $productUnitId === null || $productUnitId === ''
+            ? $units->where('is_base', true)->first()
+            : $units->whereKey((int) $productUnitId)->first();
+        if ($unit === null) {
+            return false;
         }
+        $targetUnitId = (int) $unit->unit_id;
 
         $this->product_id = (int) $product->id;
         $this->unit_id = $targetUnitId;

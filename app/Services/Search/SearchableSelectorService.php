@@ -8,8 +8,6 @@ use App\Models\Company;
 use App\Models\CompanyUser;
 use App\Models\Customer;
 use App\Models\Product;
-use App\Models\ProductBarcode;
-use App\Models\ProductUnit;
 use App\Models\Purchase;
 use App\Models\User;
 use App\Models\Vendor;
@@ -643,48 +641,8 @@ final class SearchableSelectorService
             default => false, // NEVER expose cost in sales or public contexts
         };
 
-        // 1. Check exact barcode match for product + unit mapping
-        $exactBarcode = null;
-        $exactBarcodeProduct = null;
-        $exactBarcodeId = 0;
-        $matchedUnitId = null;
-        $matchedProductUnitId = null;
-
-        if ($term !== '') {
-            $exactBarcode = ProductBarcode::where('company_id', $company->id)
-                ->where('barcode', $term)
-                ->first();
-
-            if ($exactBarcode !== null) {
-                $barcodeProductQuery = Product::where('company_id', $company->id)
-                    ->where('id', $exactBarcode->product_id)
-                    ->where('active', true);
-
-                if ($isStockOnly) {
-                    $barcodeProductQuery->where('product_type', Product::TYPE_STOCK)->where('track_stock', true);
-                }
-
-                $exactBarcodeProduct = $barcodeProductQuery->first();
-
-                if ($exactBarcodeProduct !== null) {
-                    $exactBarcodeId = (int) $exactBarcodeProduct->id;
-                    if ($exactBarcode->unit_id !== null) {
-                        $matchedUnitId = (int) $exactBarcode->unit_id;
-                        $isBase = $matchedUnitId === (int) $exactBarcodeProduct->base_unit_id;
-                        $matchedPu = ProductUnit::where('company_id', $company->id)
-                            ->where('product_id', $exactBarcodeProduct->id)
-                            ->where('unit_id', $matchedUnitId)
-                            ->where('active', true)
-                            ->where('is_base', $isBase)
-                            ->where('conversion_to_base', '>', 0)
-                            ->when($isBase, fn ($q) => $q->where('conversion_to_base', 1))
-                            ->whereHas('unit', fn ($u) => $u->where('company_id', $company->id)->where('active', true))
-                            ->first();
-                        $matchedProductUnitId = $matchedPu ? (int) $matchedPu->id : null;
-                    }
-                }
-            }
-        }
+        $exact = $term === '' ? null : ProductCodeMatch::barcode((int) $company->id, $term, $isStockOnly);
+        $exactBarcodeId = (int) ($exact?->product?->id ?? 0);
 
         $query = Product::where('company_id', $company->id)
             ->where('active', true);
@@ -699,8 +657,7 @@ final class SearchableSelectorService
 
         // A failed exact match must not become a default-unit selection via a matching SKU or name.
         // Keep the current selection's independent hydration below.
-        $unresolvedUnit = $exactBarcode?->unit_id !== null && $matchedProductUnitId === null;
-        if ($exactBarcode !== null && ($exactBarcodeProduct === null || $unresolvedUnit)) {
+        if ($exact !== null && $exact->product === null) {
             $query->whereRaw('1 = 0');
         } elseif ($term !== '') {
             $rawLike = '%'.self::escapeLike($term).'%';
@@ -781,10 +738,10 @@ final class SearchableSelectorService
             }
 
             // If this item was the exact barcode match, inject the exact unit resolution
-            if ($exactBarcodeProduct !== null && (int) $product->id === (int) $exactBarcodeProduct->id) {
+            if ($exactBarcodeId !== 0 && (int) $product->id === $exactBarcodeId) {
                 $meta['matched_barcode'] = $term;
-                $meta['matched_unit_id'] = $matchedUnitId;
-                $meta['matched_product_unit_id'] = $matchedProductUnitId;
+                $meta['matched_unit_id'] = $exact?->unit?->unit_id;
+                $meta['matched_product_unit_id'] = $exact?->unit?->id;
             }
 
             $isSelected = ($selectedId !== null && (int) $product->id === $selectedId);

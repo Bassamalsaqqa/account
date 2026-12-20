@@ -34,8 +34,6 @@ use App\Livewire\Concerns\QuickProductCreate;
 use App\Livewire\Pages\Purchasing\Concerns\AuthorizesPurchasingPages;
 use App\Models\Company;
 use App\Models\Product;
-use App\Models\ProductBarcode;
-use App\Models\ProductUnit;
 use App\Models\Purchase;
 use App\Models\TaxRate;
 use App\Models\Vendor;
@@ -47,6 +45,7 @@ use App\Services\Purchasing\PurchaseDocumentRules;
 use App\Services\Purchasing\PurchaseDraftBuilder;
 use App\Services\Purchasing\PurchaseFormConfirmation;
 use App\Services\Purchasing\PurchaseProductSelection;
+use App\Services\Search\ProductCodeMatch;
 use App\Support\Tenancy\CompanyContext;
 use Brick\Math\BigDecimal;
 use Brick\Math\Exception\MathException;
@@ -646,58 +645,11 @@ class PurchaseForm extends Component
         }
 
         $term = $raw;
-        $company = Company::where('id', $this->pageCompanyId)->firstOrFail();
-
-        // 1. Try exact barcode
-        $barcode = ProductBarcode::with(['product.productUnits.unit', 'unit'])
-            ->where('company_id', $company->id)
-            ->whereHas('product', fn ($q) => $q->where('company_id', $company->id)
-                ->where('active', true)
-                ->where('product_type', Product::TYPE_STOCK)
-                ->where('track_stock', true))
-            ->where('barcode', $term)
-            ->first();
-
-        $product = null;
-        $productUnit = null;
-
-        if ($barcode !== null) {
-            $product = $barcode->product;
-            if ($barcode->unit_id !== null) {
-                // Must strictly find active unit in same company for this product
-                $productUnit = ProductUnit::where('company_id', $company->id)
-                    ->where('product_id', $product->id)
-                    ->where('unit_id', $barcode->unit_id)
-                    ->where('active', true)
-                    ->whereHas('unit', fn ($u) => $u->where('company_id', $company->id)->where('active', true))
-                    ->first();
-
-                // Reject missing, inactive or foreign unit rather than fallback!
-                if ($productUnit === null) {
-                    $this->addError('barcodeSearch', __('workflow.barcode_unit_mismatch'));
-
-                    return;
-                }
-            } else {
-                $productUnit = null;
-            }
-        } else {
-            // 2. Try SKU exact match
-            $product = Product::with(['productUnits.unit'])
-                ->where('company_id', $company->id)
-                ->where('active', true)
-                ->where('product_type', Product::TYPE_STOCK)
-                ->where('track_stock', true)
-                ->where('sku', $term)
-                ->first();
-
-            if ($product !== null) {
-                $productUnit = null;
-            }
-        }
-
+        $match = ProductCodeMatch::scan($this->pageCompanyId, $term, stockOnly: true);
+        $product = $match->product;
+        $productUnit = $match->unit;
         if ($product === null) {
-            $this->addError('barcodeSearch', __('workflow.product_not_found'));
+            $this->addError('barcodeSearch', __($match->invalidUnit ? 'workflow.barcode_unit_mismatch' : 'workflow.product_not_found'));
 
             return;
         }

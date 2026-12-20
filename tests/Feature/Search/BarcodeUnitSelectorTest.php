@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Search;
 
+use App\Livewire\Pages\Inventory\OpeningStockForm;
+use App\Livewire\Pages\Inventory\StockAdjustmentForm;
+use App\Livewire\Pages\Inventory\StockTransferForm;
 use App\Livewire\Pages\Purchasing\PurchaseForm;
 use App\Livewire\Pages\Sales\InvoiceForm;
 use App\Livewire\Pages\Sales\QuotationForm;
@@ -84,6 +87,33 @@ final class BarcodeUnitSelectorTest extends Phase5DTestCase
         $this->expiryProduct->update(['sku' => 'OIL-CARTON']);
 
         $this->assertSame([], $this->items('OIL-CARTON'));
+        foreach ([InvoiceForm::class, QuotationForm::class, PurchaseForm::class] as $component) {
+            $form = Livewire::test($component);
+            $untouched = $form->get('lines');
+            $form->call('scanCameraBarcode', 'OIL-CARTON')
+                ->assertReturned(['ok' => false, 'message' => __('workflow.product_not_found')])
+                ->assertHasErrors('barcodeSearch');
+            $this->assertSame($untouched, $form->get('lines'));
+        }
+    }
+
+    public function test_inventory_rechecks_a_stale_carton_without_replacing_the_previous_selection(): void
+    {
+        foreach ([OpeningStockForm::class, StockAdjustmentForm::class, StockTransferForm::class] as $component) {
+            $this->carton->update(['active' => true]);
+            $form = Livewire::test($component)
+                ->call('selectProduct', $this->product->id, $this->carton->id)->assertReturned(true)
+                ->assertSet('unit_id', $this->carton->unit_id)
+                ->call('selectProduct', $this->expiryProduct->id)->assertReturned(true);
+            $previous = $form->get('unit_id');
+            $this->carton->update(['active' => false]);
+            $form->call('selectProduct', $this->product->id, $this->carton->id)
+                ->assertReturned(false)->assertSet('unit_id', $previous)
+                ->assertSet('product_id', $this->expiryProduct->id)
+                ->call('scanCameraBarcode', 'OIL-CARTON')
+                ->assertReturned(['ok' => false, 'message' => __('refinement.invalid_unit')])
+                ->assertSet('product_id', $this->expiryProduct->id);
+        }
     }
 
     public function test_foreign_barcodes_and_foreign_units_are_never_resolved(): void

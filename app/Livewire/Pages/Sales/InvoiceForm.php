@@ -34,8 +34,6 @@ use App\Livewire\Concerns\ValidatesSalesLineAmounts;
 use App\Models\Company;
 use App\Models\Customer;
 use App\Models\Product;
-use App\Models\ProductBarcode;
-use App\Models\ProductUnit;
 use App\Models\SalesInvoice;
 use App\Models\TaxRate;
 use App\Models\Warehouse;
@@ -43,6 +41,7 @@ use App\Services\Money\CurrencyMinorUnitsResolver;
 use App\Services\Money\EligibleMoneyAccounts;
 use App\Services\Sales\SalesActorGuard;
 use App\Services\Sales\SalesProductSelection;
+use App\Services\Search\ProductCodeMatch;
 use App\Support\InvoiceConfirmation;
 use App\Support\Tenancy\CompanyContext;
 use Brick\Math\BigDecimal;
@@ -524,52 +523,11 @@ class InvoiceForm extends Component
             $this->cancelPreview();
         }
 
-        $company = Company::where('id', $this->pageCompanyId)->firstOrFail();
-
-        // 1. Try exact barcode
-        $barcode = ProductBarcode::with(['product.productUnits', 'unit'])
-            ->where('company_id', $company->id)
-            ->whereHas('product', fn ($q) => $q->where('company_id', $company->id)->where('active', true))
-            ->where('barcode', $term)
-            ->first();
-
-        $product = null;
-        $productUnit = null;
-
-        if ($barcode !== null) {
-            $product = $barcode->product;
-            if ($barcode->unit_id !== null) {
-                $productUnit = ProductUnit::where('company_id', $company->id)
-                    ->where('product_id', $product->id)
-                    ->where('unit_id', $barcode->unit_id)
-                    ->where('active', true)
-                    ->whereHas('unit', fn ($u) => $u->where('company_id', $company->id)->where('active', true))
-                    ->first();
-
-                // Reject missing, inactive or foreign unit rather than fallback!
-                if ($productUnit === null) {
-                    $this->addError('barcodeSearch', __('workflow.barcode_unit_mismatch'));
-
-                    return;
-                }
-            } else {
-                $productUnit = null;
-            }
-        } else {
-            // 2. Try SKU exact match
-            $product = Product::with('productUnits')
-                ->where('company_id', $company->id)
-                ->where('active', true)
-                ->where('sku', $term)
-                ->first();
-
-            if ($product !== null) {
-                $productUnit = null;
-            }
-        }
-
+        $match = ProductCodeMatch::scan($this->pageCompanyId, $term, stockOnly: false);
+        $product = $match->product;
+        $productUnit = $match->unit;
         if ($product === null) {
-            $this->addError('barcodeSearch', __('workflow.product_not_found'));
+            $this->addError('barcodeSearch', __($match->invalidUnit ? 'workflow.barcode_unit_mismatch' : 'workflow.product_not_found'));
 
             return;
         }
