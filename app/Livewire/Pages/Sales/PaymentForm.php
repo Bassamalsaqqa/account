@@ -20,6 +20,7 @@ use App\Services\Money\EligibleMoneyAccounts;
 use App\Services\Money\LinkedPaymentSource;
 use App\Services\Money\MoneyActorGuard;
 use App\Services\Money\PaymentAllocationPreview;
+use App\Services\Money\PaymentBookPreview;
 use App\Services\Sales\SalesInvoiceFinancialSummaryBatch;
 use App\Support\Tenancy\CompanyContext;
 use Brick\Math\BigDecimal;
@@ -268,7 +269,7 @@ class PaymentForm extends Component
         $this->recalculateAllocations();
     }
 
-    private function readOpenRows(): void
+    private function readOpenRows(?PaymentBookPreview $book = null): void
     {
         $invoices = $this->allocationDocuments()
             ->orderBy('issue_date')->orderBy('id')
@@ -278,6 +279,7 @@ class PaymentForm extends Component
         $this->allocations = [];
 
         foreach ($invoices as $inv) {
+            $book?->invoice($inv);
             $outstanding = $balances[(int) $inv->id];
             if ($outstanding->isPositive()) {
                 $this->allocations[] = [
@@ -299,6 +301,7 @@ class PaymentForm extends Component
         $openingItems = $this->openingDocuments()->orderBy('opening_date')->orderBy('id')->get();
         $openingBalances = OpeningTradeItem::calculateOutstandingBatch($openingItems);
         foreach ($openingItems as $item) {
+            $book?->opening($item);
             $outstanding = $openingBalances[(int) $item->id];
             if ($outstanding->isPositive()) {
                 $this->allocations[] = [

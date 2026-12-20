@@ -37,6 +37,7 @@ return [
     'rate' => 'Enter the rate for this account',
     'amount_error' => 'Enter an amount above zero.',
     'allocation_error' => 'Enter a valid amount.',
+    'relief_too_small' => 'Part of this split rounds to zero at the original rate. Change the amounts or choose a different bill.',
     'rate_too_small' => 'At this rate, all or part of the payment rounds to zero in the base currency. Check the rate and amounts.',
     'rate_error' => 'Enter a valid exchange rate above zero.',
     'account_error' => 'Choose an available account.',

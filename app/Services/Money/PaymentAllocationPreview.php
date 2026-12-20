@@ -69,7 +69,15 @@ enum PaymentAllocationPreview: string
                 $settled = $target;
             }
 
-            return $remaining->isZero() || MoneyValues::base($used->plus($remaining), $rate)->isGreaterThan($settled);
+            if ($remaining->isZero()) {
+                return true;
+            }
+            if ($this === self::VendorPayment) {
+                // The payable advance also has its own currency posting line.
+                MoneyValues::base($remaining, $rate);
+            }
+
+            return MoneyValues::base($used->plus($remaining), $rate)->isGreaterThan($settled);
         } catch (InvalidArgumentException) {
             return false;
         }

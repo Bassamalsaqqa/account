@@ -19,6 +19,7 @@ use App\Models\Purchase;
 use App\Models\Vendor;
 use App\Services\Money\LinkedPaymentSource;
 use App\Services\Money\PaymentAllocationPreview;
+use App\Services\Money\PaymentBookPreview;
 use App\Services\Purchasing\PurchasePayablePosition;
 use App\Support\Tenancy\CompanyContext;
 use Brick\Math\BigDecimal;
@@ -242,10 +243,11 @@ class PaymentForm extends Component
     /** @param  iterable<Purchase>  $documents
      * @return array<int, BigDecimal>
      */
-    private function allocationBalances(iterable $documents): array
+    private function allocationBalances(iterable $documents, ?PaymentBookPreview $book = null): array
     {
         $balances = [];
         foreach (PurchasePayablePosition::forPurchases($documents) as $id => $position) {
+            $book?->purchase($position);
             $balances[$id] = $position->outstanding;
         }
 
@@ -284,13 +286,13 @@ class PaymentForm extends Component
         $this->recalculateAllocations();
     }
 
-    private function readOpenRows(): void
+    private function readOpenRows(?PaymentBookPreview $book = null): void
     {
         $purchases = $this->allocationDocuments()
             ->orderByRaw('CASE WHEN due_date IS NOT NULL THEN 0 ELSE 1 END, due_date ASC, purchase_date ASC, id ASC')
             ->get();
 
-        $balances = $this->allocationBalances($purchases);
+        $balances = $this->allocationBalances($purchases, $book);
         $this->allocations = [];
 
         foreach ($purchases as $purchase) {
@@ -316,6 +318,7 @@ class PaymentForm extends Component
         $openingItems = $this->openingDocuments()->orderBy('opening_date')->orderBy('id')->get();
         $openingBalances = OpeningTradeItem::calculateOutstandingBatch($openingItems);
         foreach ($openingItems as $item) {
+            $book?->opening($item);
             $outstanding = $openingBalances[(int) $item->id];
             if ($outstanding->isPositive()) {
                 $this->allocations[] = [

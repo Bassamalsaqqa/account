@@ -14,6 +14,7 @@ use App\Services\Money\CurrencyMinorUnitsResolver;
 use App\Services\Money\EligibleMoneyAccounts;
 use App\Services\Money\MoneyValues;
 use App\Services\Money\PaymentAllocationPreview;
+use App\Services\Money\PaymentBookPreview;
 use App\Support\Tenancy\CompanyContext;
 use Brick\Math\BigDecimal;
 use Brick\Math\Exception\NumberFormatException;
@@ -263,7 +264,7 @@ trait UpdatesPaymentAccount
     }
 
     /** @return list<int> Stable control indexes in fresh settlement order. */
-    private function reloadStandaloneRows(string $field): array
+    private function reloadStandaloneRows(string $field, ?PaymentBookPreview $book = null): array
     {
         $this->authorizeBalanceShortcut();
         $previous = $this->allocations;
@@ -275,7 +276,7 @@ trait UpdatesPaymentAccount
             $previous[$index]['outstanding'] = '0';
         }
 
-        $this->readOpenRows();
+        $this->readOpenRows($book);
         $order = [];
         foreach ($this->allocations as $fresh) {
             // A reversed payment can reopen an older bill. Keep the typed split in its
@@ -330,7 +331,8 @@ trait UpdatesPaymentAccount
             throw ValidationException::withMessages(['amount' => __('payment_entry.amount_error')]);
         }
 
-        $order = $this->reloadStandaloneRows($field);
+        $book = new PaymentBookPreview($this->pageCompanyId, self::ALLOCATION_PREVIEW);
+        $order = $this->reloadStandaloneRows($field, $book);
         // Validate the entire split before replacing any manual allocation.
         $next = $this->allocations;
         $remaining = $amount;
@@ -373,6 +375,9 @@ trait UpdatesPaymentAccount
         [$allocations] = $this->paymentSplit($next, $field);
         if (! self::ALLOCATION_PREVIEW->canSettle($allocations, $remaining, $rate)) {
             throw ValidationException::withMessages(['exchange_rate' => __('payment_entry.rate_too_small')]);
+        }
+        if (! $book->canApply($next)) {
+            throw ValidationException::withMessages(['allocations' => __('payment_entry.relief_too_small')]);
         }
         $this->allocations = $next;
         $this->calculatePaymentPreview();
