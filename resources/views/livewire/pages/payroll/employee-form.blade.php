@@ -1,7 +1,8 @@
 <div class="mx-auto max-w-3xl space-y-3" data-entry-form>
-    <x-payment-entry-header :title="$publicId ? __('payroll.edit_employee') : __('payroll.create_employee')"
-        :back-href="$publicId ? route('employees.show', $publicId) : route('employees.index')"
-        :back-label="$publicId ? __('payroll.back_employee') : __('payroll.employees')" />
+    @include('livewire.pages.payroll.partials.header', [
+        'title' => $publicId ? __('payroll.edit_employee') : __('payroll.create_employee'),
+        'backEmployee' => $publicId,
+    ])
 
     <form data-entry-start="name" wire:submit="save" novalidate class="space-y-3 rounded-card border border-border bg-surface p-4 sm:p-5">
         <x-form-attention />

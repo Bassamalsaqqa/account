@@ -351,6 +351,7 @@ class ExpenseForm extends Component
             'vendors' => $vendors,
             'accounts' => $this->settlementAccounts()->get(),
             'currencyChanged' => $this->priorCurrency !== null && $this->priorCurrency !== $this->currencyCode,
+            'canViewExpenses' => $this->canMoney('money.expense.view'),
             'canLandedCost' => $this->canMoney('purchasing.cost.view') && $this->canMoney('purchasing.landed_cost.manage'),
         ]);
     }

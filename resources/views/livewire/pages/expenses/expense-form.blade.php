@@ -1,5 +1,7 @@
 <div class="mx-auto max-w-4xl space-y-3" data-entry-form>
-    <x-payment-entry-header :title="__('expenses.create_expense')" :back-href="route('expenses.index')" :back-label="__('expenses.expenses')" />
+    <x-payment-entry-header :title="__('expenses.create_expense')"
+        :back-href="$canViewExpenses ? route('expenses.index') : route('dashboard')"
+        :back-label="$canViewExpenses ? __('expenses.expenses') : __('dashboard.home')" />
 
     <form data-entry-start="amount"
           x-data="{ uploading: false, uploadProgress: 0, uploadFailed: false, discardingUpload: false }"

@@ -35,6 +35,12 @@ class EmployeeAdvanceForm extends Component
     public bool $checkRecorded = false;
 
     #[Locked]
+    public bool $loadedSalaryCurrency = false;
+
+    #[Locked]
+    public bool $reviewRequired = false;
+
+    #[Locked]
     public string $requestKey;
 
     #[Url(as: 'employee')]
@@ -94,6 +100,7 @@ class EmployeeAdvanceForm extends Component
                 $this->employeeId = $emp->id;
                 if ($this->canMoney('payroll.salary.view') && $emp->salary_currency_code) {
                     $this->currencyCode = $emp->salary_currency_code;
+                    $this->loadedSalaryCurrency = true;
                 }
             }
         }
@@ -107,6 +114,9 @@ class EmployeeAdvanceForm extends Component
             return;
         }
 
+        if ($this->priorCurrency !== null && $this->loadedSalaryCurrency && $this->canMoney('payroll.salary.view')) {
+            $this->loadedSalaryCurrency = false;
+        }
         $this->resetValidation('exchangeRate');
         $this->resetExchangeRate();
         $this->updatedPaymentMethod();
@@ -130,10 +140,30 @@ class EmployeeAdvanceForm extends Component
         }
     }
 
+    private function checkDraftAccess(): void
+    {
+        if (! $this->loadedSalaryCurrency || $this->canMoney('payroll.salary.view')) {
+            return;
+        }
+
+        $this->loadedSalaryCurrency = false;
+        $this->currencyCode = app(CompanyContext::class)->company()->base_currency_code;
+        $this->exchangeRate = '1';
+        $this->moneyAccountId = $this->drawnMoneyAccountId = null;
+        $this->reviewRequired = true;
+    }
+
+    public function reviewAdvance(): void
+    {
+        $this->authorizeMoney('payroll.advance.manage');
+        $this->reviewRequired = false;
+    }
+
     public function save(): void
     {
         $this->authorizeMoney('payroll.advance.manage');
-        if ($this->checkRecorded) {
+        $this->checkDraftAccess();
+        if ($this->checkRecorded || $this->reviewRequired) {
             return;
         }
 
@@ -230,6 +260,7 @@ class EmployeeAdvanceForm extends Component
             ]);
         }
 
+        $this->checkDraftAccess();
         $employees = Employee::where('company_id', $this->pageCompanyId)
             ->select(app(PayrollReadService::class)->identityColumns())
             ->where('active', true)

@@ -54,6 +54,9 @@ class SalaryEntryForm extends Component
     public bool $loadedSalaryDefaults = false;
 
     #[Locked]
+    public bool $loadedSalaryCurrency = false;
+
+    #[Locked]
     public bool $reviewRequired = false;
 
     public string $baseSalary = '';
@@ -69,6 +72,8 @@ class SalaryEntryForm extends Component
 
     private bool $hadAdvanceSelection = false;
 
+    private bool $hadSalaryCurrency = false;
+
     private bool $hadSalaryDefaults = false;
 
     private bool $currencySelected = false;
@@ -81,6 +86,7 @@ class SalaryEntryForm extends Component
 
     public function hydrate(): void
     {
+        $this->hadSalaryCurrency = $this->loadedSalaryCurrency;
         $this->hadSalaryDefaults = $this->loadedSalaryDefaults;
         $this->hadAdvanceSelection = $this->advanceAllocations !== [];
         $this->priorEmployeeId = $this->employeeId;
@@ -111,6 +117,7 @@ class SalaryEntryForm extends Component
                 $this->employeeId = $emp->id;
                 if ($this->canMoney('payroll.salary.view') && $emp->salary_currency_code) {
                     $this->currencyCode = $emp->salary_currency_code;
+                    $this->loadedSalaryCurrency = true;
                 }
                 if ($this->canMoney('payroll.salary.view') && $emp->default_salary) {
                     $this->baseSalary = SalesMoneyFormatter::formatMoneyInput((string) $emp->default_salary);
@@ -124,9 +131,12 @@ class SalaryEntryForm extends Component
 
     // Livewire stages every field before running the updated hooks. A typed value
     // takes priority over an employee default in either order of the same request.
-    public function updatingCurrencyCode(): void
+    public function updatingCurrencyCode(string $value): void
     {
         $this->currencySelected = true;
+        if ($value !== $this->currencyCode) {
+            $this->loadedSalaryCurrency = false;
+        }
     }
 
     public function updatingBaseSalary(): void
@@ -140,7 +150,7 @@ class SalaryEntryForm extends Component
             return;
         }
 
-        $this->advanceAllocations = [];
+        $this->resetAdvances();
         $this->resetValidation(['employeeId', 'advanceAllocations.*', 'salary']);
         if ($this->loadedSalaryDefaults && ! $this->salarySelected) {
             $this->baseSalary = '';
@@ -150,6 +160,7 @@ class SalaryEntryForm extends Component
             $employee = Employee::where('company_id', $this->pageCompanyId)->find($this->employeeId);
             if (! $this->currencySelected && $employee?->salary_currency_code) {
                 $this->currencyCode = $employee->salary_currency_code;
+                $this->loadedSalaryCurrency = true;
             }
             if (! $this->salarySelected && $employee?->default_salary
                 && ($employee->salary_currency_code === null || $this->currencyCode === $employee->salary_currency_code)) {
@@ -173,6 +184,14 @@ class SalaryEntryForm extends Component
         } else {
             $this->exchangeRate = '';
         }
+        $this->resetAdvances();
+    }
+
+    private function resetAdvances(): void
+    {
+        // Livewire applies the whole batch before the first updated hook. This
+        // includes a first allocation that was not present at hydration time.
+        $this->hadAdvanceSelection = $this->hadAdvanceSelection || $this->advanceAllocations !== [];
         $this->advanceAllocations = [];
     }
 
@@ -185,12 +204,15 @@ class SalaryEntryForm extends Component
     public function save(): void
     {
         $this->authorizeMoney('payroll.salary.post');
-        if ($this->reviewRequired || $this->hadSalaryDefaults || $this->loadedSalaryDefaults
-            || $this->hadAdvanceSelection || $this->advanceAllocations !== []) {
-            $this->checkDraftAccess();
-            if ($this->reviewRequired) {
-                return;
-            }
+        $this->checkDraftAccess();
+        // The operator has not yet seen the recalculation if Save was in
+        // the same request as a change of employee or currency.
+        if ($this->hadAdvanceSelection && $this->advanceAllocations === []
+            && ($this->priorEmployeeId !== $this->employeeId || $this->priorCurrency !== $this->currencyCode)) {
+            $this->reviewRequired = true;
+        }
+        if ($this->reviewRequired) {
+            return;
         }
 
         if ($this->currencyCode === app(CompanyContext::class)->company()->base_currency_code) {
@@ -270,15 +292,19 @@ class SalaryEntryForm extends Component
             $this->advanceAllocations = [];
             $this->resetValidation('advanceAllocations.*');
         }
-        if (! $canReadSalary && ($this->hadSalaryDefaults || $this->loadedSalaryDefaults)) {
+        $inheritedSalary = $this->hadSalaryDefaults || $this->loadedSalaryDefaults;
+        if (! $canReadSalary && ($inheritedSalary || $this->hadSalaryCurrency || $this->loadedSalaryCurrency)) {
             $this->reviewRequired = true;
             $this->currencyCode = app(CompanyContext::class)->company()->base_currency_code;
             $this->exchangeRate = '1';
-            $this->baseSalary = '';
-            $this->bonus = '0';
-            $this->deduction = '0';
+            if ($inheritedSalary) {
+                $this->baseSalary = '';
+                $this->bonus = '0';
+                $this->deduction = '0';
+            }
             $this->advanceAllocations = [];
             $this->loadedSalaryDefaults = false;
+            $this->loadedSalaryCurrency = false;
         }
 
         return $canReadAdvances;
