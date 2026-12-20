@@ -12,6 +12,7 @@ use App\Models\OpeningTradeItem;
 use App\Models\VendorPayment;
 use App\Services\Money\CurrencyMinorUnitsResolver;
 use App\Services\Money\EligibleMoneyAccounts;
+use App\Services\Money\MoneyValues;
 use App\Services\Money\PaymentAllocationPreview;
 use App\Support\Tenancy\CompanyContext;
 use Brick\Math\BigDecimal;
@@ -20,6 +21,7 @@ use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use InvalidArgumentException;
 use Livewire\Attributes\Locked;
 
 trait UpdatesPaymentAccount
@@ -313,21 +315,50 @@ trait UpdatesPaymentAccount
         }
 
         $this->validate([
-            'amount' => ['required', 'string', 'regex:/^\d+(?:\.\d{1,6})?$/D'],
+            'amount' => ['required', 'string', 'regex:/^\d{1,14}(?:\.\d{1,6})?$/D'],
+            'exchange_rate' => ['required', 'string', 'regex:/^\d{1,10}(?:\.\d{1,10})?$/D'],
             ...$this->allocationRules(),
         ]);
+        if (! BigDecimal::of($this->exchange_rate)->isPositive()) {
+            throw ValidationException::withMessages(['exchange_rate' => __('payment_entry.rate_error')]);
+        }
+        try {
+            MoneyValues::amount($this->amount, $this->currency_code);
+        } catch (InvalidArgumentException) {
+            throw ValidationException::withMessages(['amount' => __('payment_entry.amount_error')]);
+        }
+
         $order = $this->reloadStandaloneRows($field);
         // Validate the entire split before replacing any manual allocation.
         $next = $this->allocations;
         $remaining = BigDecimal::of($this->amount);
+        $sameCurrencyTotal = BigDecimal::zero();
         foreach ($next as $index => $row) {
-            if ($row['document_currency_code'] === $this->currency_code) {
+            [$applied, $paid] = $this->allocationAmounts($row);
+            if ($applied->isGreaterThan($row['outstanding'])) {
+                throw ValidationException::withMessages(['allocations' => __('money.allocation_above_due')]);
+            }
+            $sameCurrency = $row['document_currency_code'] === $this->currency_code;
+            if ($applied->isPositive()) {
+                try {
+                    MoneyValues::amount($applied, $row['document_currency_code']);
+                    if (! $sameCurrency) {
+                        MoneyValues::amount($paid, $this->currency_code);
+                    }
+                } catch (InvalidArgumentException) {
+                    throw ValidationException::withMessages(['allocations' => __('payment_entry.allocation_error')]);
+                }
+            }
+            if ($sameCurrency) {
+                $sameCurrencyTotal = $sameCurrencyTotal->plus($applied);
                 $next[$index]['allocated_amount'] = '0.00';
             } else {
                 // The user chose both parts of this conversion. Only the remaining cash can be assigned.
-                [, $paid] = $this->allocationAmounts($row);
                 $remaining = $remaining->minus($paid);
             }
+        }
+        if ($sameCurrencyTotal->isGreaterThan($remaining)) {
+            throw ValidationException::withMessages(['allocations' => __('money.allocation_above_payment')]);
         }
         foreach ($order as $index) {
             $row = $next[$index];
@@ -338,7 +369,7 @@ trait UpdatesPaymentAccount
             }
         }
         $this->allocations = $next;
-        $this->recalculateAllocations();
+        $this->calculatePaymentPreview();
     }
 
     /** Recheck every visible due together. Keep both editable amounts even when a row has closed. */
