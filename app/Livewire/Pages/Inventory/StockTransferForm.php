@@ -128,7 +128,7 @@ class StockTransferForm extends Component
             'lot_id' => ['nullable', 'integer', Rule::exists('inventory_lots', 'id')->where('company_id', $company->id)],
             'movement_date' => ['required', 'date'],
             'reason' => ['nullable', 'string', 'max:500'],
-        ]);
+        ], StockFormFeedback::messages(), StockFormFeedback::fields());
 
         /** @var Product $product */
         $product = Product::where('company_id', $company->id)->where('id', $validated['product_id'])->firstOrFail();
@@ -171,7 +171,10 @@ class StockTransferForm extends Component
             $this->successMessage = __('inventory.transfer_success');
             $this->errorMessage = null;
         } catch (\Throwable $e) {
-            $this->errorMessage = $e->getMessage();
+            [$field, $this->errorMessage] = StockFormFeedback::failure($e);
+            if ($field !== null) {
+                $this->addError($field, $this->errorMessage);
+            }
         }
     }
 
@@ -190,14 +193,7 @@ class StockTransferForm extends Component
             ->where('active', true)
             ->where('track_stock', true);
 
-        $products = (clone $productsQuery)->orderBy('name_ar')->orderBy('id')->limit(25)->get();
-        if ($this->product_id && ! $products->contains('id', $this->product_id)) {
-            $selected = Product::where('company_id', $company->id)->where('id', $this->product_id)->first();
-            if ($selected) {
-                $products->prepend($selected);
-            }
-        }
-
+        $products = $productsQuery->orderBy('name_ar')->orderBy('id')->limit(25)->get(['id', 'name_ar', 'name_en', 'sku']);
         $warehouses = Warehouse::where('company_id', $company->id)
             ->where('active', true)
             ->orderBy('name_ar')
@@ -206,6 +202,10 @@ class StockTransferForm extends Component
         $selectedProduct = $this->product_id
             ? Product::with(['baseUnit', 'productUnits.unit'])->where('company_id', $company->id)->find($this->product_id)
             : null;
+
+        if ($selectedProduct && ! $products->contains('id', $selectedProduct->id)) {
+            $products->prepend($selectedProduct);
+        }
 
         $availableUnits = collect();
         $availableLots = collect();
@@ -228,6 +228,7 @@ class StockTransferForm extends Component
         }
 
         return view('livewire.pages.inventory.stock-transfer-form', [
+            'canBrowseStock' => auth()->user()->hasAnyPermission(['inventory.stock.view', 'inventory.product.manage']),
             'products' => $products,
             'warehouses' => $warehouses,
             'selectedProduct' => $selectedProduct,

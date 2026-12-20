@@ -1,152 +1,161 @@
-<div class="space-y-6">
-    <!-- Header -->
-    <div class="flex items-center justify-between">
-        <div>
-            <h1 class="text-xl font-extrabold text-text-primary flex items-center gap-2.5">
-                <x-icon name="receipt" class="w-6 h-6 text-primary" />
-                <span>{{ __('inventory.stock_movements') }}</span>
-            </h1>
-            <p class="text-xs text-text-secondary mt-1">{{ __('inventory.stock_movements_subtitle') }}</p>
-        </div>
+<div class="space-y-4">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+        <h1 class="text-xl font-extrabold text-text-primary">{{ __('stock_workflow.movements') }}</h1>
+        <a href="{{ route('inventory.overview') }}" class="touch-action inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline">
+            <x-icon name="arrow-right" class="h-4 w-4 rtl:rotate-0 ltr:rotate-180" />
+            {{ __('stock_workflow.current') }}
+        </a>
     </div>
+    <p class="text-sm text-text-secondary">{{ __('stock_workflow.movement_hint') }}</p>
 
-    <!-- Filters Bar -->
-    <x-refinement-filters :active-count="(int) filled($productFilter) + (int) filled($warehouseFilter) + (int) filled($typeFilter) + (int) filled($fromDate) + (int) filled($toDate)">
-
-
-        @php
-            $selectedProd = $productFilter ? $products->firstWhere('id', (int) $productFilter) : null;
-            $prodLabel = $selectedProd ? $selectedProd->name() : '';
-            $prodOptions = $products->map(fn($p) => [
-                'id' => (string) $p->id,
-                'label' => $p->name(),
-                'sublabel' => $p->sku,
-            ])->values()->all();
-        @endphp
-        <div class="min-w-[200px] flex-1">
+    <x-refinement-filters :active-count="(int) filled($warehouseFilter) + (int) filled($typeFilter) + (int) filled($fromDate) + (int) filled($toDate)">
+        <x-slot:search>
+            @php
+                $selectedProduct = $productFilter ? $products->firstWhere('id', (int) $productFilter) : null;
+            @endphp
             <x-searchable-combobox
                 id="stock-movement-product-filter"
                 type="product"
                 context="inventory"
                 wire-model="productFilter"
-                :selected-id="$productFilter"
-                :selected-label="$prodLabel"
-                :options="$prodOptions"
-                :placeholder="__('inventory.all_products')"
+                :selected-id="$selectedProduct?->id"
+                :selected-label="$selectedProduct?->name() ?? ''"
+                :options="$products->map(fn ($p) => ['id' => (string) $p->id, 'label' => $p->name(), 'sublabel' => $p->sku])->values()->all()"
+                :placeholder="__('inventory.search_products_placeholder')"
                 :aria-label="__('inventory.all_products')"
             />
+        </x-slot:search>
+
+        <x-select-input id="stock-movements-warehouse" aria-label="{{ __('inventory.all_warehouses') }}" wire:model.live="warehouseFilter" class="min-w-0 w-full">
+            <option value="">{{ __('inventory.all_warehouses') }}</option>
+            @foreach ($warehouses as $warehouse)
+                <option value="{{ $warehouse->id }}">{{ $warehouse->name() }}</option>
+            @endforeach
+        </x-select-input>
+        <x-select-input id="stock-movements-type" aria-label="{{ __('inventory.all_movement_types') }}" wire:model.live="typeFilter" class="min-w-0 w-full">
+            <option value="">{{ __('inventory.all_movement_types') }}</option>
+            @foreach ($movementTypes as $type)
+                <option value="{{ $type }}">{{ __('inventory.type_'.$type) }}</option>
+            @endforeach
+        </x-select-input>
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2 md:col-span-2">
+            <label for="stock-movements-from-date" class="grid min-w-0 gap-1 text-sm text-text-secondary">
+                {{ __('inventory.date_from') }}
+                <x-text-input id="stock-movements-from-date" type="date" wire:model.live="fromDate" dir="ltr" class="min-w-0 w-full tabular-nums" />
+            </label>
+            <label for="stock-movements-to-date" class="grid min-w-0 gap-1 text-sm text-text-secondary">
+                {{ __('inventory.date_to') }}
+                <x-text-input id="stock-movements-to-date" type="date" wire:model.live="toDate" dir="ltr" class="min-w-0 w-full tabular-nums" />
+            </label>
         </div>
-        <select aria-label="{{ __('inventory.all_warehouses') }}" wire:model.live="warehouseFilter" class="min-h-11 w-full h-11 px-2 rounded-control border border-border text-sm bg-surface">
-                    <option value="">{{ __('inventory.all_warehouses') }}</option>
-                    @foreach ($warehouses as $w)
-                        <option value="{{ $w->id }}">{{ app()->getLocale() === 'en' ? ($w->name_en ?: $w->name_ar) : $w->name_ar }}</option>
-                    @endforeach
-                </select>
-        <select aria-label="{{ __('inventory.all_movement_types') }}" wire:model.live="typeFilter" class="min-h-11 w-full h-11 px-2 rounded-control border border-border text-sm bg-surface">
-                    <option value="">{{ __('inventory.all_movement_types') }}</option>
-                    @foreach ($movementTypes as $type)
-                        <option value="{{ $type }}">{{ __('inventory.type_' . $type) }}</option>
-                    @endforeach
-                </select>
-        <label for="stock-movements-from-date" class="grid gap-1 text-sm text-text-secondary">{{ __('inventory.date_from') }}<input id="stock-movements-from-date" aria-label="{{ __('inventory.date_from') }}" type="date" wire:model.live="fromDate" dir="ltr" class="min-h-11 w-full h-11 px-2 rounded-control border border-border text-sm bg-surface font-mono" /></label>
-        <label for="stock-movements-to-date" class="grid gap-1 text-sm text-text-secondary">{{ __('inventory.date_to') }}<input id="stock-movements-to-date" aria-label="{{ __('inventory.date_to') }}" type="date" wire:model.live="toDate" dir="ltr" class="min-h-11 w-full h-11 px-2 rounded-control border border-border text-sm bg-surface font-mono" /></label>
+        <button type="button" wire:click="resetFilters" wire:loading.attr="disabled" class="touch-action self-end justify-self-start text-sm font-semibold text-primary hover:underline">{{ __('stock_workflow.reset') }}</button>
     </x-refinement-filters>
 
-    <!-- Ledger Table -->
     <x-card padding="p-0">
-        <div class="overflow-x-auto">
-            <table class="data-table data-table--responsive w-full text-xs text-right rtl:text-right ltr:text-left">
-                <thead class="bg-surface-soft border-b border-border text-text-secondary font-bold select-none">
-                    <tr>
-                        <th class="p-3.5">{{ __('inventory.movement_date') }}</th>
-                        <th class="p-3.5">{{ __('inventory.movement_type') }}</th>
-                        <th class="p-3.5">{{ __('inventory.product') }}</th>
-                        <th class="p-3.5">{{ __('inventory.warehouse') }}</th>
-                        <th class="p-3.5 text-center">{{ __('inventory.lot_number') }}</th>
-                        <th class="p-3.5 text-center">{{ __('inventory.quantity_delta') }}</th>
-                        @if ($canViewCost)
-                            <th class="p-3.5 text-center">{{ __('inventory.unit_cost') }}</th>
-                            <th class="p-3.5 text-center">{{ __('inventory.value_delta') }}</th>
-                            <th class="p-3.5 text-center">{{ __('inventory.average_cost_after') }}</th>
-                        @endif
-                        <th class="p-3.5">{{ __('inventory.reason') }}</th>
-                        <th class="p-3.5">{{ __('inventory.actor') }}</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-border">
-                    @forelse ($movements as $m)
-                        @php($whName = app()->getLocale() === 'en' ? ($m->warehouse?->name_en ?: $m->warehouse?->name_ar) : $m->warehouse?->name_ar)
-                        <tr wire:key="movement-row-{{ $m->id }}" data-row-surface x-data="{ expanded: false }" :data-expanded="expanded ? 'true' : 'false'" class="hover:bg-surface-soft/60 transition-colors">
-                            <td class="td-secondary p-3.5 font-mono text-text-secondary" data-label="{{ __('inventory.movement_date') }}" dir="ltr">
-                                {{ $m->movement_date }}
-                            </td>
-                            <td class="td-secondary p-3.5" data-label="{{ __('inventory.movement_type') }}">
-                                <x-badge variant="{{ $m->isInbound() ? 'success' : 'alert' }}">
-                                    {{ __('inventory.type_' . $m->movement_type) }}
-                                </x-badge>
-                            </td>
-                            <td class="td-primary p-3.5 font-bold text-text-primary">
-                                <div class="flex items-center gap-2 min-w-0">
-                                    @if ($m->product)
-                                        <a href="{{ route('products.show', $m->product->public_id) }}" data-row-link class="touch-action hover:text-primary transition-colors truncate">
-                                            {{ $m->product->name() }}
-                                        </a>
-                                    @else
-                                        <span class="text-text-muted">—</span>
-                                    @endif
-                                    <span class="lg:hidden shrink-0">
-                                        <x-badge variant="{{ $m->isInbound() ? 'success' : 'alert' }}">
-                                            {{ __('inventory.type_' . $m->movement_type) }}
-                                        </x-badge>
-                                    </span>
-                                </div>
-                                <div class="lg:hidden font-normal text-xs text-text-secondary truncate mt-0.5">
-                                    <bdi dir="ltr">{{ $m->movement_date }}</bdi>@if($whName) &middot; {{ $whName }}@endif
-                                </div>
-                            </td>
-                            <td class="td-secondary p-3.5 text-text-secondary" data-label="{{ __('inventory.warehouse') }}">
-                                {{ $whName }}
-                            </td>
-                            <td class="td-secondary p-3.5 text-center font-mono text-xs text-text-muted" data-label="{{ __('inventory.lot_number') }}" dir="ltr">
-                                {{ $m->lot?->lot_number ?? ($m->lot_id ? '#' . $m->lot_id : '—') }}
-                            </td>
-                            <td class="td-end p-3.5 text-center font-mono font-bold tabular-nums {{ $m->isInbound() ? 'text-success' : 'text-danger' }}">
-                                <div class="inline-flex items-center gap-2">
-                                    <bdi dir="ltr">{{ $m->isInbound() ? '+' : '' }}{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayQuantity($m->quantity_delta_base) }}</bdi>
-                                    <x-row-details-toggle />
-                                </div>
-                            </td>
-                            @if ($canViewCost)
-                                <td class="td-secondary p-3.5 text-center font-mono tabular-nums text-text-secondary" data-label="{{ __('inventory.unit_cost') }}" dir="ltr">
-                                    {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($m->unit_cost_base) }}
-                                </td>
-                                <td class="td-secondary p-3.5 text-center font-mono font-bold tabular-nums text-text-primary" data-label="{{ __('inventory.value_delta') }}" dir="ltr">
-                                    {{ $m->value_delta_base }}
-                                </td>
-                                <td class="td-secondary p-3.5 text-center font-mono tabular-nums text-text-muted" data-label="{{ __('inventory.average_cost_after') }}" dir="ltr">
-                                    {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($m->average_cost_after) }}
-                                </td>
+        <ul class="divide-y divide-border" aria-label="{{ __('stock_workflow.movements') }}">
+            @forelse ($movements as $m)
+                @php
+                    $origin = $origins[$m->id] ?? null;
+                    $inbound = $m->isInbound();
+                    $typeLabel = match ($m->source_type) {
+                        'sales_invoice_void', 'sales_return_void', 'purchase_void', 'purchase_return_void' => __('stock_workflow.'.$m->source_type),
+                        default => __('inventory.type_'.$m->movement_type),
+                    };
+                    $baseUnit = $m->product?->baseUnit?->name();
+                    $transfer = $transferWarehouses[$m->inventory_operation_id] ?? [];
+                @endphp
+                <li wire:key="movement-row-{{ $m->id }}" class="min-w-0 px-3 py-2 text-sm [overflow-wrap:anywhere] sm:px-4">
+                    <div data-row-surface class="grid grid-cols-[minmax(0,1fr)_fit-content(48%)] items-center gap-x-3 gap-y-1 lg:grid-cols-[minmax(0,2fr)_minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1.25fr)]">
+                        <div class="min-w-0">
+                            @if ($m->product)
+                                <a id="movement-product-{{ $m->public_id }}" data-restore-focus @if (!$origin) data-row-link @endif
+                                   href="{{ route('products.show', $m->product->public_id) }}"
+                                   class="inline-flex min-h-11 items-center font-bold text-text-primary hover:text-primary hover:underline lg:min-h-9">
+                                    {{ $m->product->name() }}
+                                </a>
+                            @else
+                                <span>{{ __('stock_workflow.unavailable_product') }}</span>
                             @endif
-                            <td class="td-secondary p-3.5 text-text-secondary lg:max-w-xs lg:truncate" data-label="{{ __('inventory.reason') }}">
-                                {{ $m->reason ?? '—' }}
-                            </td>
-                            <td class="td-secondary p-3.5 text-text-muted text-xs" data-label="{{ __('inventory.actor') }}">
-                                {{ $m->user?->name ?? __('inventory.system') }}
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="{{ $canViewCost ? 11 : 8 }}" class="p-8 text-center text-text-muted">
-                                {{ __('inventory.no_movements_recorded') }}
-                            </td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
-
+                            <p class="text-sm text-text-secondary">
+                                <bdi dir="ltr" class="tabular-nums">{{ $m->movement_date->toDateString() }}</bdi>
+                                @if ($m->warehouse) · {{ $m->warehouse->name() }} @endif
+                            </p>
+                        </div>
+                        <div class="col-start-1 min-w-0 lg:col-start-auto">
+                            <span class="font-semibold">{{ $typeLabel }}</span>
+                            @if ($m->lot_id)
+                                <div class="text-text-secondary">
+                                    <bdi dir="ltr" class="font-mono">{{ $m->lot?->lot_number ?? __('inventory.lot_prefix').$m->lot_id }}</bdi>
+                                    @if ($m->lot?->expiry_date)
+                                        · <bdi dir="ltr" class="tabular-nums">{{ $m->lot->expiry_date->toDateString() }}</bdi>
+                                    @else
+                                        · {{ __('inventory.lot_unknown_expiry') }}
+                                    @endif
+                                </div>
+                            @endif
+                        </div>
+                        <div class="col-start-2 row-start-1 min-w-0 text-end lg:col-start-auto lg:row-start-auto">
+                            <span class="block text-sm text-text-secondary">{{ __($inbound ? 'stock_workflow.in' : 'stock_workflow.out') }}</span>
+                            <bdi dir="ltr" class="font-mono font-bold tabular-nums {{ $inbound ? 'text-success' : 'text-text-primary' }}">{{ $inbound ? '+' : '' }}{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayQuantity($m->quantity_delta_base) }}</bdi>
+                            {{ $baseUnit }}
+                        </div>
+                        @if ($origin)
+                            <a id="movement-source-{{ $m->public_id }}" data-row-link data-restore-focus href="{{ $origin['url'] }}"
+                               class="inline-flex min-h-11 min-w-0 flex-wrap items-center justify-end gap-x-1 justify-self-end text-end text-sm font-semibold text-primary hover:underline lg:min-h-9">
+                                {{ __('stock_workflow.open_source') }}
+                                <bdi dir="ltr" class="tabular-nums">{{ $origin['number'] }}</bdi>
+                            </a>
+                        @endif
+                    </div>
+                    <details class="mt-1">
+                        <summary class="min-h-11 w-fit cursor-pointer content-center text-sm font-semibold text-primary focus-visible:outline-2 focus-visible:outline-primary lg:min-h-9">
+                            {{ __('stock_workflow.details') }}
+                            <span class="sr-only">{{ $m->product?->name() }} · {{ $typeLabel }}</span>
+                        </summary>
+                        <dl class="grid gap-3 border-t border-border py-3 sm:grid-cols-2 lg:grid-cols-3">
+                            @if (isset($transfer['transfer_out'], $transfer['transfer_in']))
+                                <div>
+                                    <dt class="text-text-secondary">{{ __('stock_workflow.from') }}</dt>
+                                    <dd>{{ $transfer['transfer_out'] }}</dd>
+                                </div>
+                                <div>
+                                    <dt class="text-text-secondary">{{ __('stock_workflow.to') }}</dt>
+                                    <dd>{{ $transfer['transfer_in'] }}</dd>
+                                </div>
+                            @endif
+                            @if ($m->unit && $m->unit_id !== $m->product?->base_unit_id && $m->source_quantity !== null)
+                                <div>
+                                    <dt class="text-text-secondary">{{ __('stock_workflow.entered') }}</dt>
+                                    <dd><bdi dir="ltr" class="font-mono tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayQuantity($m->source_quantity) }}</bdi> {{ $m->unit->name() }}</dd>
+                                </div>
+                            @endif
+                            @if ($m->reason && ($origin || !array_key_exists($m->id, $origins)))
+                                <div>
+                                    <dt class="text-text-secondary">{{ __('inventory.reason') }}</dt>
+                                    <dd><bdi>{{ $m->reason }}</bdi></dd>
+                                </div>
+                            @endif
+                            <div>
+                                <dt class="text-text-secondary">{{ __('inventory.actor') }}</dt>
+                                <dd>{{ $m->user?->name ?? __('stock_workflow.system') }}</dd>
+                            </div>
+                            @if ($canViewCost)
+                                @foreach (['unit_cost' => $m->unit_cost_base, 'value_delta' => $m->value_delta_base, 'average_cost_after' => $m->average_cost_after] as $label => $amount)
+                                    <div>
+                                        <dt class="text-text-secondary">{{ __('inventory.'.$label) }}</dt>
+                                        <dd><bdi dir="ltr" class="font-mono tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($amount) }} {{ $company->base_currency_code }}</bdi></dd>
+                                    </div>
+                                @endforeach
+                            @endif
+                        </dl>
+                    </details>
+                </li>
+            @empty
+                <li class="p-6 text-center text-sm text-text-secondary">{{ __('stock_workflow.no_movements') }}</li>
+            @endforelse
+        </ul>
         @if ($movements->count() > 0 || $movements->currentPage() > 1)
-            <div class="p-4 border-t border-border">
+            <div class="border-t border-border p-3">
                 <x-table-pagination :paginator="$movements" />
             </div>
         @endif

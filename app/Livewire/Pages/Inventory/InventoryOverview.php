@@ -8,27 +8,34 @@ use App\Domain\Inventory\Services\StockQuantityBreakdown;
 use App\Domain\Inventory\ValueObjects\Quantity;
 use App\Domain\Sales\Formatters\SalesMoneyFormatter;
 use App\Livewire\Concerns\HasTablePageSize;
+use App\Livewire\Pages\Inventory\Concerns\AuthorizesInventoryPages;
 use App\Models\InventoryBalance;
 use App\Models\InventoryCostState;
 use App\Models\User;
 use App\Models\Warehouse;
+use App\Services\Search\SearchableSelectorService;
 use App\Support\Tenancy\CompanyContext;
 use Brick\Math\BigDecimal;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 #[Layout('layouts.app')]
 class InventoryOverview extends Component
 {
+    use AuthorizesInventoryPages;
     use HasTablePageSize;
     use WithPagination;
 
+    #[Url]
     public string $search = '';
 
+    #[Url(as: 'warehouse')]
     public ?int $selectedWarehouseId = null;
 
+    #[Url(as: 'stock')]
     public string $stockFilter = 'all';
 
     public function updatedSearch(): void
@@ -46,15 +53,26 @@ class InventoryOverview extends Component
         $this->resetPage();
     }
 
-    public function render(CompanyContext $context): View
+    public function resetFilters(): void
     {
-        $company = $context->company();
+        $this->reset(['search', 'selectedWarehouseId', 'stockFilter']);
+        $this->resetPage();
+    }
 
+    public function mount(CompanyContext $context): void
+    {
+        abort_unless(auth()->check() && $context->hasCompany(), 403);
+        $this->pageCompanyId = $context->companyId();
+    }
+
+    public function render(): View
+    {
         /** @var User $user */
         $user = auth()->user();
-        if (! $user->hasAnyPermission(['inventory.stock.view', 'inventory.product.manage'])) {
-            abort(403);
-        }
+        abort_unless(auth()->check(), 403);
+        $company = $this->authorizeInventoryReadOnly(
+            $user->hasPermissionTo('inventory.stock.view') ? 'inventory.stock.view' : 'inventory.product.manage'
+        );
 
         $canViewCost = $user->hasPermissionTo('inventory.cost.view');
         $canAdjust = $user->hasPermissionTo('inventory.stock.adjust');
@@ -79,7 +97,7 @@ class InventoryOverview extends Component
             ->whereHas('product', function ($q) {
                 $q->where('active', true)->where('track_stock', true);
                 if (trim($this->search) !== '') {
-                    $term = '%'.trim($this->search).'%';
+                    $term = '%'.SearchableSelectorService::escapeLike(trim($this->search)).'%';
                     $q->where(function ($sub) use ($term) {
                         $sub->where('name_ar', 'like', $term)
                             ->orWhere('name_en', 'like', $term)

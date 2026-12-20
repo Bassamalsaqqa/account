@@ -77,10 +77,9 @@ class StockAdjustmentForm extends Component
         $this->movement_date = now($company->timezone)->toDateString();
         $this->formIdempotencyKey = (string) Str::ulid();
 
-        $defaultWarehouse = Warehouse::where('company_id', $company->id)->where('is_default', true)->first();
-        if ($defaultWarehouse) {
-            $this->warehouse_id = $defaultWarehouse->id;
-        }
+        $warehouses = Warehouse::where('company_id', $company->id)->where('active', true)
+            ->orderByDesc('is_default')->limit(2)->get(['id', 'is_default']);
+        $this->warehouse_id = $warehouses->count() === 1 ? $warehouses->first()->id : $warehouses->firstWhere('is_default', true)?->id;
     }
 
     public function updatedProductId(): void
@@ -147,7 +146,7 @@ class StockAdjustmentForm extends Component
             'expiry_date' => ['nullable', 'date'],
             'reason' => ['required', 'string', 'max:500'],
             'movement_date' => ['required', 'date'],
-        ], [], ['reason' => __('inventory.reason')]);
+        ], StockFormFeedback::messages(), StockFormFeedback::fields());
 
         /** @var Product $product */
         $product = Product::where('company_id', $company->id)->where('id', $validated['product_id'])->firstOrFail();
@@ -212,7 +211,10 @@ class StockAdjustmentForm extends Component
             $this->successMessage = __('inventory.adjustment_success');
             $this->errorMessage = null;
         } catch (\Throwable $e) {
-            $this->errorMessage = $e->getMessage();
+            [$field, $this->errorMessage] = StockFormFeedback::failure($e);
+            if ($field !== null) {
+                $this->addError($field, $this->errorMessage);
+            }
         }
     }
 
@@ -235,14 +237,7 @@ class StockAdjustmentForm extends Component
             ->where('active', true)
             ->where('track_stock', true);
 
-        $products = (clone $productsQuery)->orderBy('name_ar')->orderBy('id')->limit(25)->get();
-        if ($this->product_id && ! $products->contains('id', $this->product_id)) {
-            $selected = Product::where('company_id', $company->id)->where('id', $this->product_id)->first();
-            if ($selected) {
-                $products->prepend($selected);
-            }
-        }
-
+        $products = $productsQuery->orderBy('name_ar')->orderBy('id')->limit(25)->get(['id', 'name_ar', 'name_en', 'sku']);
         $warehouses = Warehouse::where('company_id', $company->id)
             ->where('active', true)
             ->orderBy('is_default', 'desc')
@@ -252,6 +247,10 @@ class StockAdjustmentForm extends Component
         $selectedProduct = $this->product_id
             ? Product::with(['baseUnit', 'productUnits.unit'])->where('company_id', $company->id)->find($this->product_id)
             : null;
+
+        if ($selectedProduct && ! $products->contains('id', $selectedProduct->id)) {
+            $products->prepend($selectedProduct);
+        }
 
         $availableUnits = collect();
         $availableLots = collect();
@@ -277,6 +276,7 @@ class StockAdjustmentForm extends Component
         }
 
         return view('livewire.pages.inventory.stock-adjustment-form', [
+            'canBrowseStock' => auth()->user()->hasAnyPermission(['inventory.stock.view', 'inventory.product.manage']),
             'products' => $products,
             'warehouses' => $warehouses,
             'selectedProduct' => $selectedProduct,

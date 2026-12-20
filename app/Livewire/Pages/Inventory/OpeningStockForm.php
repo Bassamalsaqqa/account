@@ -7,6 +7,7 @@ namespace App\Livewire\Pages\Inventory;
 use App\Actions\Inventory\PostOpeningStockAction;
 use App\Application\Inventory\InventoryFormAvailability;
 use App\Domain\Inventory\ValueObjects\Quantity;
+use App\Domain\Sales\Formatters\SalesMoneyFormatter;
 use App\Livewire\Concerns\HandlesSearchableSelectors;
 use App\Livewire\Pages\Inventory\Concerns\AuthorizesInventoryPages;
 use App\Livewire\Pages\Inventory\Concerns\HandlesInventoryDraftControls;
@@ -81,16 +82,16 @@ class OpeningStockForm extends Component
         $this->formIdempotencyKey = (string) Str::ulid();
         $this->reason = __('inventory.default_opening_stock_reason');
 
-        $defaultWarehouse = Warehouse::where('company_id', $company->id)->where('is_default', true)->first();
-        if ($defaultWarehouse) {
-            $this->warehouse_id = $defaultWarehouse->id;
-        }
+        $warehouses = Warehouse::where('company_id', $company->id)->where('active', true)
+            ->orderByDesc('is_default')->limit(2)->get(['id', 'is_default']);
+        $this->warehouse_id = $warehouses->count() === 1 ? $warehouses->first()->id : $warehouses->firstWhere('is_default', true)?->id;
     }
 
     public function updatedProductId(): void
     {
         $this->lot_number = '';
         $this->expiry_date = '';
+        $this->unit_cost_base = '';
 
         $company = $this->authorizeInventoryContext();
         if ($this->product_id) {
@@ -103,7 +104,7 @@ class OpeningStockForm extends Component
                 /** @var User $user */
                 $user = auth()->user();
                 if ($user->hasPermissionTo('inventory.cost.view') && $product->default_purchase_cost_base !== null) {
-                    $this->unit_cost_base = (string) $product->default_purchase_cost_base;
+                    $this->unit_cost_base = SalesMoneyFormatter::formatMoneyInput((string) $product->default_purchase_cost_base);
                 }
             }
         } else {
@@ -130,7 +131,7 @@ class OpeningStockForm extends Component
             'expiry_date' => ['nullable', 'date'],
             'movement_date' => ['required', 'date'],
             'reason' => ['nullable', 'string', 'max:500'],
-        ]);
+        ], StockFormFeedback::messages(), StockFormFeedback::fields());
 
         /** @var Product $product */
         $product = Product::where('company_id', $company->id)->where('id', $validated['product_id'])->firstOrFail();
@@ -170,7 +171,10 @@ class OpeningStockForm extends Component
             $this->successMessage = __('inventory.opening_stock_success');
             $this->errorMessage = null;
         } catch (\Throwable $e) {
-            $this->errorMessage = $e->getMessage();
+            [$field, $this->errorMessage] = StockFormFeedback::failure($e);
+            if ($field !== null) {
+                $this->addError($field, $this->errorMessage);
+            }
         }
     }
 
@@ -186,14 +190,7 @@ class OpeningStockForm extends Component
             ->where('active', true)
             ->where('track_stock', true);
 
-        $products = (clone $productsQuery)->orderBy('name_ar')->orderBy('id')->limit(25)->get();
-        if ($this->product_id && ! $products->contains('id', $this->product_id)) {
-            $selected = Product::where('company_id', $company->id)->where('id', $this->product_id)->first();
-            if ($selected) {
-                $products->prepend($selected);
-            }
-        }
-
+        $products = $productsQuery->orderBy('name_ar')->orderBy('id')->limit(25)->get(['id', 'name_ar', 'name_en', 'sku']);
         $warehouses = Warehouse::where('company_id', $company->id)
             ->where('active', true)
             ->orderBy('is_default', 'desc')
@@ -203,6 +200,10 @@ class OpeningStockForm extends Component
         $selectedProduct = $this->product_id
             ? Product::with(['baseUnit', 'productUnits.unit'])->where('company_id', $company->id)->find($this->product_id)
             : null;
+
+        if ($selectedProduct && ! $products->contains('id', $selectedProduct->id)) {
+            $products->prepend($selectedProduct);
+        }
 
         $availableUnits = collect();
         if ($selectedProduct) {
@@ -219,6 +220,7 @@ class OpeningStockForm extends Component
         }
 
         return view('livewire.pages.inventory.opening-stock-form', [
+            'canBrowseStock' => auth()->user()->hasAnyPermission(['inventory.stock.view', 'inventory.product.manage']),
             'products' => $products,
             'warehouses' => $warehouses,
             'selectedProduct' => $selectedProduct,
