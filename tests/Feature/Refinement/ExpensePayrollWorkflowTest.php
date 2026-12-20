@@ -61,6 +61,26 @@ final class ExpensePayrollWorkflowTest extends Phase7TestCase
         $this->assertSame($before, PostingBatch::count());
     }
 
+    #[DataProvider('outgoingForms')]
+    public function test_a_batched_bank_choice_for_a_check_cannot_be_replaced_with_the_first_eligible_account(string $component): void
+    {
+        $bank = app(CreateMoneyAccountAction::class)->execute($this->company, $this->owner, [
+            'account_type' => 'bank', 'currency_code' => 'USD', 'name_ar' => 'بنك المحل',
+        ]);
+        $params = $component === ExpenseForm::class ? [] : ['employee' => $this->employee->public_id];
+        $batch = ['paymentMethod' => 'check', 'drawnMoneyAccountId' => $bank->id];
+        foreach ([$batch, array_reverse($batch, true)] as $changes) {
+            Livewire::test($component, $params)->set('currencyCode', 'USD')
+                ->set('paymentMethod', 'cash')->set('moneyAccountId', $this->usdCashAccount->id)
+                ->update([], $changes)->assertSetStrict('drawnMoneyAccountId', $bank->id)
+                ->assertSetStrict('moneyAccountId', null)
+                ->update([], ['moneyAccountId' => null, 'paymentMethod' => 'bank'])
+                ->assertSetStrict('moneyAccountId', null)->assertSetStrict('drawnMoneyAccountId', null)
+                ->update([], ['paymentMethod' => 'check', 'drawnMoneyAccountId' => $this->usdCashAccount->id])
+                ->assertSetStrict('drawnMoneyAccountId', null);
+        }
+    }
+
     public function test_salary_preview_separates_payment_and_remainder_without_moving_money(): void
     {
         $entry = $this->salary();

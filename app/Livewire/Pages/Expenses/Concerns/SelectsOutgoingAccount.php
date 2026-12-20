@@ -12,6 +12,20 @@ trait SelectsOutgoingAccount
 {
     private ?string $priorCurrency = null;
 
+    private bool $choseAccount = false;
+
+    private bool $choseCheckBank = false;
+
+    public function updatingMoneyAccountId(): void
+    {
+        $this->choseAccount = true;
+    }
+
+    public function updatingDrawnMoneyAccountId(): void
+    {
+        $this->choseCheckBank = true;
+    }
+
     public function hydrateSelectsOutgoingAccount(): void
     {
         $this->priorCurrency = $this->currencyCode;
@@ -33,10 +47,15 @@ trait SelectsOutgoingAccount
             $this->authorizeMoney('money.check.outgoing.manage');
         }
 
-        // A transfer and an outgoing check can use the same eligible bank.
-        $selected = $this->moneyAccountId ?? $this->drawnMoneyAccountId;
+        // All the batch's inputs are present before updated* callbacks run.
+        // Explicit choices, even an empty one, take priority over a previous method's bank.
+        $explicit = $check ? $this->choseCheckBank : $this->choseAccount;
+        $selected = $check ? $this->drawnMoneyAccountId : $this->moneyAccountId;
+        if (! $explicit && $selected === null) {
+            $selected = $check ? $this->moneyAccountId : $this->drawnMoneyAccountId;
+        }
         $eligible = $this->settlementAccounts()->pluck('id');
-        $accountId = $eligible->containsStrict($selected) ? $selected : $eligible->first();
+        $accountId = $eligible->containsStrict($selected) ? $selected : ($explicit ? null : $eligible->first());
         $this->moneyAccountId = $check ? null : $accountId;
         $this->drawnMoneyAccountId = $check ? $accountId : null;
         $this->resetValidation(['moneyAccountId', 'drawnMoneyAccountId', 'checkNumber', 'dueDate', 'paymentMethod']);
