@@ -1198,7 +1198,7 @@ export function searchableCombobox(config) {
                     break;
                 case 'Tab':
                     if (this.open && this.overlayMode !== 'sheet') {
-                        if (!this.automaticHighlight && this.activeIndex >= 0 && this.items[this.activeIndex]) {
+                        if (this.onSelect !== 'quickAddProduct' && !this.automaticHighlight && this.activeIndex >= 0 && this.items[this.activeIndex]) {
                             this.selectItem(this.items[this.activeIndex]);
                         } else {
                             this.closeOverlay({ restoreFocus: false });

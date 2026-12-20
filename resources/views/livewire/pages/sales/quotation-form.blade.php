@@ -100,6 +100,10 @@
 
         <div class="border-t border-border pt-3">
             <div class="entry-grid grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <div class="col-span-full empty:hidden">
+                @include('livewire.partials.sales-currency-review', ['allowEnteredPrices' => true])
+                @error('currency_code') <p role="alert" class="text-sm text-danger">{{ $message }}</p> @enderror
+            </div>
             <!-- Currency -->
             <div class="col-span-1">
                 <label for="quotation-currency-code" class="block text-sm font-semibold text-text-primary mb-1.5">

@@ -12,6 +12,25 @@ use InvalidArgumentException;
 
 final class ImmediateSettlementPreview
 {
+    /** @param array<string, mixed> $settlement */
+    public function cashExcess(string $grandTotal, string $documentCurrency, array $settlement, string $paymentCurrency): ?string
+    {
+        $tender = $settlement['amount'] ?? '';
+        if ($paymentCurrency !== $documentCurrency || ($settlement['mode'] ?? null) !== 'full'
+            || ($settlement['payment_method'] ?? null) !== 'cash' || ! is_string($tender)
+            || ! preg_match('/^\d+(?:\.\d{1,6})?$/D', $tender)) {
+            return null;
+        }
+        try {
+            $total = MoneyValues::amount($grandTotal, $documentCurrency);
+            $difference = MoneyValues::amount($tender, $paymentCurrency)->minus($total);
+
+            return $difference->isPositive() ? SalesMoneyFormatter::formatMoneyInput($difference) : null;
+        } catch (InvalidArgumentException|MathException) {
+            return null;
+        }
+    }
+
     /**
      * @param  array<string, mixed>  $settlement
      * @return array{remaining_balance: ?string, remaining_exact: ?string, error: ?string, error_field: ?string}

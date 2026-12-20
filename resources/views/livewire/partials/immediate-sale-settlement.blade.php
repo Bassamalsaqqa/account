@@ -4,7 +4,9 @@
         $company = app(\App\Support\Tenancy\CompanyContext::class)->company();
         $isBasePayment = $paymentCurrency === $company->base_currency_code;
         $isSameCurrency = $paymentCurrency === $currency_code;
-        $showCreditHelp = $isSameCurrency && ($settlement['mode'] ?? null) === 'full';
+        $excess = $documentTotalsValid ? app(\App\Services\Sales\ImmediateSettlementPreview::class)
+            ->cashExcess($previewGrandTotal, $currency_code, $settlement, $paymentCurrency) : null;
+        $showCreditHelp = $isSameCurrency && ($settlement['mode'] ?? null) === 'full' && ($settlement['payment_method'] ?? null) !== 'cash';
     @endphp
     <fieldset class="@container min-w-0 space-y-3 border-t border-border pt-2" :disabled="saving || documentBusy">
         <legend class="px-1 text-base font-bold text-text-primary">{{ __('fin1.title') }}</legend>
@@ -32,7 +34,25 @@
                            @elseif ($showCreditHelp) aria-describedby="settlement-credit-help" @endif
                            class="min-h-11 lg:min-h-9.5 w-full rounded-control border border-border-control bg-canvas px-3 text-base font-mono font-bold tabular-nums text-start focus:ring-2 focus:ring-primary" />
                     @error('settlement.amount') <p id="settlement-amount-error" class="mt-1 text-sm text-danger">{{ $message }}</p> @enderror
-                    @if ($showCreditHelp)
+                    @if ($excess !== null)
+                        <fieldset data-cash-excess class="mt-3 space-y-1">
+                            <legend class="text-sm font-semibold">{{ __('sales.choose_excess') }}</legend>
+                            @foreach (['change' => __('sales.give_change'), 'credit' => __('sales.keep_credit')] as $choice => $label)
+                                <label class="flex min-h-11 cursor-pointer items-center gap-2 rounded-control px-2 text-sm font-medium hover:bg-surface-soft focus-within:ring-2 focus-within:ring-primary">
+                                    <input type="radio" name="cash-excess" wire:model.live="cashExcess" value="{{ $choice }}" class="accent-primary" />
+                                    <span class="flex-1">{{ $label }}</span>
+                                    <bdi dir="ltr" class="text-base font-bold tabular-nums {{ $choice === 'change' ? 'text-success' : '' }}">{{ $excess }} {{ $currency_code }}</bdi>
+                                </label>
+                            @endforeach
+                            @error('cashExcess') <p role="alert" class="text-sm text-danger">{{ $message }}</p> @enderror
+                            @if ($cashExcess !== '')
+                                <p role="status" class="text-sm text-text-secondary">
+                                    {{ __('sales.record_receipt') }}
+                                    <bdi dir="ltr" class="font-bold tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::formatMoneyInput($cashExcess === 'change' ? $previewGrandTotal : $settlement['amount']) }} {{ $currency_code }}</bdi>
+                                </p>
+                            @endif
+                        </fieldset>
+                    @elseif ($showCreditHelp)
                         <p id="settlement-credit-help" class="mt-1 text-sm text-text-secondary">{{ __('sales.invoice_excess_credit') }}</p>
                     @endif
                 </div>

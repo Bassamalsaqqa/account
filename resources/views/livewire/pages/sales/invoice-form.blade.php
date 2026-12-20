@@ -77,6 +77,9 @@
     @if ($previewError)
         <div role="alert" class="rounded-card border border-danger/30 bg-danger/10 p-3 text-xs text-danger font-medium flex items-center justify-between">
             <span>{{ $previewError }}</span>
+            @if ($invoice && $draftConflict)
+                <a class="touch-action font-bold underline" href="{{ route('invoices.show', $invoice->public_id) }}">{{ __('workflow.open') }}</a>
+            @endif
             <button type="button" wire:click="$set('previewError', null)" aria-label="{{ __('workflow.close') }}" class="min-h-11 min-w-11 text-danger font-bold cursor-pointer">×</button>
         </div>
     @endif
@@ -92,14 +95,16 @@
             @include('livewire.partials.trade-item-search', [
                 'prefix' => 'invoice',
                 'context' => 'sales',
-                'searchHint' => __('sales.search_products_hint'),
+                'searchHint' => __('sales.find_product'),
                 'searchLabel' => __('sales.search_products'),
             ])
             <p data-row-mutation-status data-retry-label="{{ __('workflow.retry_after_line_update') }}" data-busy-label="{{ __('workflow.updating_lines') }}" role="status" class="text-sm text-text-secondary empty:hidden"></p>
 
-            @unless ($hideStarter)
+            @if ($hideStarter || !$lines)
+                <x-draft-operation-feedback />
+            @else
                 @include('livewire.pages.sales.partials.invoice-lines')
-            @endunless
+            @endif
 
             @include('livewire.pages.sales.partials.invoice-defaults')
             @include('livewire.pages.sales.partials.invoice-discount')
@@ -184,14 +189,11 @@
             @include('livewire.partials.immediate-sale-settlement')
 
             @if (! $showPreview)
-                {{-- Reuse the queue-aware mobile controls in flow at desktop widths. --}}
                 <div id="invoice-actions" tabindex="-1"
-                     class="[&>.mobile-document-actions]:block lg:[&>.mobile-document-actions]:rounded-control lg:[&>.mobile-document-actions]:shadow-none
-                            lg:[&>.mobile-document-actions>div>div:first-child]:hidden lg:[&>.mobile-document-actions>div>div:last-child]:w-full lg:[&_button]:flex-1"
                      @if ($canPost)
                          @focus.self="$nextTick(() => $el.querySelector('[data-mobile-confirm]')?.focus())"
                      @endif>
-                    <x-document-mobile-actions :total="$previewGrandTotal" :currency="$currency_code" :valid="$documentTotalsValid" :can-confirm="$canPost" :confirm-label="__('commands.review_post')" />
+                    <x-document-mobile-actions integrated :empty-label="($hideStarter || !$lines) ? __('sales.choose_item') : null" :total="$previewGrandTotal" :currency="$currency_code" :valid="$documentTotalsValid" :can-confirm="$canPost" :confirm-label="__('commands.review_post')" />
                 </div>
             @endif
         </section>

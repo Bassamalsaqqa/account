@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Ux0;
 
 use App\Livewire\Pages\Sales\InvoiceForm;
+use App\Livewire\Pages\Sales\QuotationForm;
 use App\Models\Customer;
 use App\Models\ProductBarcode;
 use App\Models\SalesInvoice;
@@ -51,7 +52,8 @@ final class CompactSaleTest extends Phase5ETestCase
             ->assertSetStrict('settlement.amount', '85.00')
             ->set('settlement.amount', '100.00')
             ->assertSee(__('sales.invoice_received'))
-            ->assertSee(__('sales.invoice_excess_credit'))
+            ->assertSee(__('sales.give_change'))->assertSee(__('sales.keep_credit'))
+            ->assertSee('15.00 ILS')
             ->assertDontSeeHtml('id="settlement-invoice_amount"');
 
         $key = $form->get('lines.0.row_key');
@@ -80,6 +82,7 @@ final class CompactSaleTest extends Phase5ETestCase
         $form->set('customer_id', $customer->id)
             ->set('warehouse_id', $this->warehouse->id)
             ->set('settlement.money_account_id', (string) $this->ilsCashAccount->id)
+            ->set('cashExcess', 'credit')
             ->call('save', true)->assertHasNoErrors()
             ->assertSet('showPreview', true)
             ->assertSetStrict('previewData.settlement.unallocated_payment_amount', '15.000000')
@@ -102,7 +105,8 @@ final class CompactSaleTest extends Phase5ETestCase
             ->set('settlement.amount', '20.00')
             ->assertSeeHtml('id="settlement-prospective-summary"')
             ->assertSee('65.00 ILS')
-            ->assertDontSee(__('sales.invoice_excess_credit'));
+            ->assertDontSee(__('sales.invoice_excess_credit'))
+            ->assertDontSee(__('sales.give_change'));
     }
 
     public function test_exact_scan_and_quick_create_return_to_the_same_cart_with_distinct_row_keys(): void
@@ -168,8 +172,11 @@ final class CompactSaleTest extends Phase5ETestCase
 
     public function test_draft_and_confirmation_controls_use_only_the_actors_permissions(): void
     {
+        $this->unit->update(['default_sale_price_base' => '42.50']);
+        $customer = Customer::create(['company_id' => $this->company->id, 'name_ar' => 'المحل',
+            'name_en' => 'Shop', 'created_by' => $this->owner->id]);
         foreach ([false, true] as $canPost) {
-            $grants = ['sales.invoice.create', 'customers.view'];
+            $grants = ['sales.invoice.view', 'sales.invoice.create', 'customers.view'];
             if ($canPost) {
                 $grants[] = 'sales.invoice.post';
             }
@@ -190,6 +197,54 @@ final class CompactSaleTest extends Phase5ETestCase
             $this->assertSame(1, $xpath->query("//*[@data-mobile-actions]//button[contains(concat(' ',normalize-space(@class),' '), ' bg-primary ')]")->length);
             $this->assertSame((int) $canPost, $xpath->query('//button[@data-mobile-confirm]')->length);
             $this->assertSame($canPost ? 2 : 1, $xpath->query('//*[@data-mobile-actions]//button')->length);
+            $form->set('customer_id', $customer->id)->call('saveDraft')->assertHasNoErrors()->assertRedirect();
+            $this->assertTrue(SalesInvoice::latest('id')->firstOrFail()->isDraft());
+            if (! $canPost) {
+                Livewire::test(InvoiceForm::class)->call('saveAndConfirm')->assertForbidden();
+            }
+        }
+    }
+
+    public function test_selecting_a_customer_cannot_reinterpret_prices_and_manual_switch_requires_review(): void
+    {
+        $this->unit->update(['default_sale_price_base' => '42.50']);
+        $customer = Customer::create(['company_id' => $this->company->id, 'name_ar' => 'التجارة',
+            'name_en' => 'Trade', 'default_currency_code' => 'USD', 'created_by' => $this->owner->id]);
+        foreach ([InvoiceForm::class, QuotationForm::class] as $component) {
+            Livewire::test($component)->set('customer_id', $customer->id)->assertSet('currency_code', 'USD');
+            $form = Livewire::test($component)->call('quickAddProduct', $this->product->id, $this->unit->id)
+                ->set('lines.0.quantity', '2')->set('customer_id', $customer->id)
+                ->assertSetStrict('currency_code', 'ILS')->assertSetStrict('lines.0.unit_price', '42.50')
+                ->assertSee(__('sales.currency_kept', ['currency' => 'ILS', 'preferred' => 'USD']))
+                ->set('currency_code', 'USD')->set('exchange_rate', '3.5')
+                ->call('saveDraft')->assertHasErrors('currency_code')
+                ->call('applyCataloguePrices')->assertHasNoErrors()
+                ->assertSetStrict('lines.0.unit_price', '12.14')->assertSetStrict('lines.0.quantity', '2')
+                ->assertSetStrict('lines.0.product_unit_id', $this->unit->id);
+            $form->set('lines.0.unit_price', '14.25')->set('currency_code', 'ILS')
+                ->assertSetStrict('lines.0.unit_price', '14.25')->call('acceptEnteredPrices')
+                ->assertSetStrict('lines.0.unit_price', '14.25')->call('saveDraft')->assertHasNoErrors()->assertRedirect();
+        }
+    }
+
+    public function test_clerk_cannot_accept_an_unreviewed_foreign_price_as_a_manual_price(): void
+    {
+        $this->unit->update(['default_sale_price_base' => '42.50']);
+        $this->activate($this->customActor(['sales.invoice.view', 'sales.invoice.create', 'customers.view']));
+        Livewire::test(InvoiceForm::class)->call('quickAddProduct', $this->product->id, $this->unit->id)
+            ->set('currency_code', 'USD')->set('exchange_rate', '3.5')
+            ->assertDontSeeHtml('wire:click="acceptEnteredPrices"')->call('acceptEnteredPrices')->assertForbidden();
+    }
+
+    public function test_switching_back_after_editing_a_line_does_not_skip_price_review(): void
+    {
+        $this->unit->update(['default_sale_price_base' => '42.50']);
+        foreach ([InvoiceForm::class, QuotationForm::class] as $component) {
+            Livewire::test($component)->call('quickAddProduct', $this->product->id, $this->unit->id)
+                ->set('currency_code', 'USD')->set('exchange_rate', '3.5')
+                ->set('lines.0.unit_price', '14.25')->set('currency_code', 'ILS')
+                ->call('saveDraft')->assertHasErrors('currency_code')
+                ->call('applyCataloguePrices')->assertHasNoErrors()->assertSetStrict('lines.0.unit_price', '42.50');
         }
     }
 }

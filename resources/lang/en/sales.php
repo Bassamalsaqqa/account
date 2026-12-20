@@ -1,6 +1,19 @@
 <?php
 
 return [
+    'currency_kept' => 'Item prices are still in :currency. The customer prefers :preferred.',
+    'price_currency_changed' => 'Currency changed. Check each price before saving in :to.',
+    'check_prices' => 'Review the prices after changing currency.',
+    'refresh_prices' => 'Use catalogue prices at the current rate',
+    'accept_prices' => 'Keep these amounts in :currency',
+    'some_prices_missing' => 'Some items have no price. Review the amounts or switch back to the previous currency.',
+    'choose_excess' => 'What should happen to the extra cash?',
+    'give_change' => 'Give back to customer',
+    'keep_credit' => 'Keep as customer credit',
+    'record_receipt' => 'Receipt amount',
+    'choose_item' => 'Choose an item',
+    'find_product' => 'Name or barcode',
+    'draft_changed_elsewhere' => 'This draft changed. Open it and check the customer and items before confirming.',
     'customer_tabs' => 'Customer details',
     'delete_draft' => 'Delete draft',
     'delete_draft_confirm' => 'Delete this draft and its items? This cannot be undone. Stock and payments will stay unchanged.',

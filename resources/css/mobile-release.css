@@ -12,6 +12,10 @@
 /* Match the shell's lg utilities even when the browser uses a larger default font. */
 @media (width < 64rem) {
     .mobile-bottom-nav { display: grid; }
+    /* Keep one lower bar while editing. The top menu still provides navigation. */
+    :root:has(.business-app #app-main [data-mobile-actions]) { --mobile-nav-height: 0px; }
+    .business-app:has(#app-main [data-mobile-actions]) .mobile-bottom-nav { display: none; }
+    .business-app #app-main .mobile-document-actions { padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); }
     .business-app #app-main :is(input, select, textarea) { scroll-margin-block: 8px; }
     .business-app .ai-launcher { position: static; margin-inline-start: auto; margin-block-end: 12px; width: fit-content; min-height: 44px; padding: 8px 14px; }
     .mobile-keyboard-open .mobile-bottom-nav, .mobile-keyboard-open .business-app .ai-launcher { display: none; }
@@ -24,3 +28,7 @@
     .mobile-actions-inline [data-mobile-actions] { position: static !important; }
 }
 @media (width >= 64rem) { :root { --mobile-nav-height: 0px; } }
+
+.product-picker [role="combobox"]:placeholder-shown:not([aria-busy="true"]) {
+    padding-inline: .75rem;
+}

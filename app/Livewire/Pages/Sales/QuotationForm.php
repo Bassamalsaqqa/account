@@ -23,6 +23,7 @@ use App\Livewire\Concerns\HandlesDocumentLineIdentity;
 use App\Livewire\Concerns\HandlesSearchableSelectors;
 use App\Livewire\Concerns\QuickPartyCreate;
 use App\Livewire\Concerns\QuickProductCreate;
+use App\Livewire\Concerns\ReviewsSalesCurrency;
 use App\Livewire\Concerns\ValidatesSalesHeaderDiscount;
 use App\Livewire\Concerns\ValidatesSalesLineAmounts;
 use App\Models\Company;
@@ -58,6 +59,7 @@ class QuotationForm extends Component
     use HandlesSearchableSelectors;
     use QuickPartyCreate;
     use QuickProductCreate;
+    use ReviewsSalesCurrency;
     use ValidatesSalesHeaderDiscount;
     use ValidatesSalesLineAmounts;
 
@@ -66,6 +68,11 @@ class QuotationForm extends Component
         return $this->quotation !== null && $this->quotation->currency_code === $this->currency_code
             ? $this->quotation->resolvedCurrencyMinorUnits()
             : null;
+    }
+
+    private function manualPricePermission(): ?string
+    {
+        return null;
     }
 
     protected function quickProductFormPermission(): string
@@ -348,6 +355,7 @@ class QuotationForm extends Component
 
     public function updatedCustomerId(): void
     {
+        $this->customerCurrencyHint = null;
         $this->authorizeQuoteAction();
         if ($this->customer_id !== null) {
             $customer = Customer::where('company_id', $this->pageCompanyId)
@@ -356,6 +364,12 @@ class QuotationForm extends Component
             if ($customer !== null) {
                 $previousCurrency = $this->currency_code;
                 $newCurrency = $customer->default_currency_code ?? app(CompanyContext::class)->company()->base_currency_code;
+                if ($newCurrency !== $previousCurrency && $this->hasEnteredItems()) {
+                    // A preference must never redenominate an existing cart.
+                    $this->customerCurrencyHint = $newCurrency;
+
+                    return;
+                }
                 if ($newCurrency !== $previousCurrency && $this->discount_scope === 'line'
                     && collect($this->persistedLineDiscounts)->contains(fn ($discount) => ! BigDecimal::of((string) $discount['discount_value'])->isZero())) {
                     $this->addError('currency_code', __('sales.currency_change_legacy_discount'));
@@ -392,6 +406,9 @@ class QuotationForm extends Component
             return;
         }
 
+        if ($changed) {
+            $this->requirePriceReviewOnCurrencyChange();
+        }
         if ($changed && $this->discount_type === 'fixed') {
             $this->discount_value = '0';
         }
@@ -728,6 +745,11 @@ class QuotationForm extends Component
         $this->ensureLineIdentities();
         $this->documentTotalsValid = false;
         $company = app(CompanyContext::class)->company();
+        if ($this->pricesNeedReview()) {
+            $this->invalidatePreviewTotals();
+
+            return;
+        }
         if (! $this->salesLineAmountsAreExact()) {
             return;
         }
@@ -847,6 +869,12 @@ class QuotationForm extends Component
         $this->authorizeQuoteAction();
         $company = app(CompanyContext::class)->company();
         $user = auth()->user();
+
+        if ($this->pricesNeedReview()) {
+            $this->addError('currency_code', __('sales.check_prices'));
+
+            return null;
+        }
 
         if ($this->currency_code === $company->base_currency_code) {
             $this->exchange_rate = '1.0000000000';

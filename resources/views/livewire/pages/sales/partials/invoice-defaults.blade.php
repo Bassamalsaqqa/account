@@ -67,3 +67,4 @@
         </div>
     @endif
 </div>
+@include('livewire.partials.sales-currency-review', ['allowEnteredPrices' => $canChangePrice])
