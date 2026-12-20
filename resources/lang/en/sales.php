@@ -11,6 +11,7 @@ return [
     'give_change' => 'Give back to customer',
     'keep_credit' => 'Keep as customer credit',
     'record_receipt' => 'Receipt amount',
+    'saved_for_review' => 'Draft saved. You can review it here. Only someone with editing access can change it.',
     'choose_item' => 'Choose an item',
     'find_product' => 'Name or barcode',
     'draft_changed_elsewhere' => 'This draft changed. Open it and check the customer and items before confirming.',

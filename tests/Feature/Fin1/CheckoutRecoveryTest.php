@@ -137,4 +137,37 @@ final class CheckoutRecoveryTest extends TestCase
         $this->assertTrue($invoice->fresh()->isDraft());
         $this->assertDatabaseCount('customer_payments', 0);
     }
+
+    public function test_zero_rounded_discount_intent_is_part_of_the_draft_revision(): void
+    {
+        $invoice = app(CreateSalesInvoiceDraftAction::class)->execute($this->company, $this->owner, [
+            'customer_id' => $this->customer->id, 'currency_code' => 'ILS',
+            'exchange_rate' => '1', 'issue_date' => now($this->company->timezone)->toDateString(),
+            'lines' => [['item_description' => 'One', 'quantity' => '1', 'unit_price' => '0.01']],
+        ]);
+        $first = Livewire::test(InvoiceForm::class, ['publicId' => $invoice->public_id]);
+        Livewire::test(InvoiceForm::class, ['publicId' => $invoice->public_id])
+            ->call('toggleDiscountControl')->set('discount_type', 'percent')->set('discount_value', '40')
+            ->call('saveDraft')->assertHasNoErrors()->assertRedirect();
+        $saved = $invoice->fresh();
+        $this->assertSame('percent', $saved->discount_type);
+        $this->assertSame('0.010000', $saved->grand_total_currency);
+        $first->set('lines.0.unit_price', '100.00')->call('recalculate')->assertSetStrict('previewGrandTotal', '100.00')
+            ->call('saveAndConfirm')->assertSetStrict('draftConflict', true)->assertNoRedirect();
+        $this->assertTrue($invoice->fresh()->isDraft());
+        $this->assertSame('0.010000', $invoice->fresh()->grand_total_currency);
+    }
+
+    public function test_noncanonical_currency_cannot_turn_tender_into_credit(): void
+    {
+        Livewire::test(InvoiceForm::class)
+            ->set('customer_id', $this->customer->id)
+            ->set('currency_code', 'ils')->set('exchange_rate', '1')
+            ->set('lines.0.item_description', 'Sale')->set('lines.0.unit_price', '85.00')
+            ->set('settlement.mode', 'full')
+            ->set('settlement.amount', '100.00')->set('settlement.payment_currency_amount', '85.00')
+            ->call('saveAndConfirm')->assertHasErrors('currency_code');
+        $this->assertDatabaseCount('sales_invoices', 0);
+        $this->assertDatabaseCount('customer_payments', 0);
+    }
 }

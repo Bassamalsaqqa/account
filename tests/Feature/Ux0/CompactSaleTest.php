@@ -247,4 +247,40 @@ final class CompactSaleTest extends Phase5ETestCase
                 ->call('applyCataloguePrices')->assertHasNoErrors()->assertSetStrict('lines.0.unit_price', '42.50');
         }
     }
+
+    public function test_warehouse_stock_is_available_while_a_foreign_exchange_rate_is_missing(): void
+    {
+        $this->unit->update(['default_sale_price_base' => '42.50']);
+        Livewire::test(InvoiceForm::class)
+            ->call('quickAddProduct', $this->product->id, $this->unit->id)
+            ->set('currency_code', 'USD')->assertSetStrict('exchange_rate', '')
+            ->set('warehouse_id', $this->warehouse->id)
+            ->assertSet('lines.0.product_id', $this->product->id)->assertSetStrict('documentTotalsValid', false)
+            ->call('applyCataloguePrices')->assertHasErrors('exchange_rate');
+    }
+
+    public function test_create_and_post_without_edit_can_review_credit_but_not_rewrite_the_saved_invoice(): void
+    {
+        $this->createAndPostPurchase();
+        $this->unit->update(['default_sale_price_base' => '42.50']);
+        $customer = Customer::create(['company_id' => $this->company->id, 'name_ar' => 'المحل', 'name_en' => 'Shop',
+            'created_by' => $this->owner->id]);
+        $this->activate($this->customActor(['sales.invoice.view', 'sales.invoice.create', 'sales.invoice.post',
+            'customers.view', 'money.receipt.create', 'money.receipt.allocate']));
+        $form = Livewire::test(InvoiceForm::class)->call('quickAddProduct', $this->product->id, $this->unit->id)
+            ->set('lines.0.quantity', '2')->set('customer_id', $customer->id)
+            ->set('warehouse_id', $this->warehouse->id)->set('settlement.mode', 'full')
+            ->set('settlement.money_account_id', (string) $this->ilsCashAccount->id)
+            ->set('settlement.amount', '100.00')->set('cashExcess', 'credit')
+            ->call('saveAndConfirm')->assertStatus(200)->assertHasNoErrors()
+            ->assertSet('showPreview', true)
+            ->assertSetStrict('previewData.settlement.unallocated_payment_amount', '15.000000');
+        $saved = SalesInvoice::sole();
+        $this->assertTrue($saved->isDraft());
+        $this->assertDatabaseCount('customer_payments', 0);
+        Livewire::test(InvoiceForm::class, ['publicId' => $saved->public_id])->assertForbidden();
+        $form->call('confirmPost')->assertRedirect(route('invoices.show', $saved->public_id));
+        $this->assertTrue($saved->fresh()->isPosted());
+        $this->assertDatabaseCount('customer_payments', 1);
+    }
 }

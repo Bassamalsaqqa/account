@@ -76,7 +76,7 @@ final class SalesProductSelection
      * @param  array<int, array{product_id: int, product_unit_id: ?int}>  $lines
      * @return array<int, ?string>
      */
-    public function availableQuantities(array $lines, string $exchangeRate, ?int $warehouseId): array
+    public function availableQuantities(array $lines, ?int $warehouseId): array
     {
         if ($lines === []) {
             return [];
@@ -95,7 +95,6 @@ final class SalesProductSelection
 
         $availability = [];
         $stockSelections = [];
-        $rate = null;
         foreach ($lines as $index => $line) {
             $product = $products->get($line['product_id']);
             $units = $unitsByProduct->get($line['product_id'], collect());
@@ -112,7 +111,6 @@ final class SalesProductSelection
                 });
             }
 
-            $rate ??= $this->positiveRate($exchangeRate);
             $availability[$index] = null;
             if ($product->track_stock) {
                 $stockSelections[$index] = $unit;

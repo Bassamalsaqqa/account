@@ -188,7 +188,7 @@ trait HandlesInvoiceSettlement
     /** Normalize UI references only; monetary strings are validated by the canonical command.
      * @return array<string, mixed>
      */
-    private function settlementChoice(string $savedTotal): array
+    private function settlementChoice(string $savedTotal, string $savedCurrency): array
     {
         $this->validate(['settlement.mode' => ['required', 'in:unpaid,full,partial']]);
         if ($this->settlement['mode'] === 'unpaid') {
@@ -209,14 +209,14 @@ trait HandlesInvoiceSettlement
             'settlement.exchange_rate' => ['required', 'string', 'regex:/^\d+(\.\d{1,10})?$/'],
         ];
 
-        if ($this->settlement['mode'] === 'partial' && $paymentCurrency === $this->currency_code) {
+        if ($this->settlement['mode'] === 'partial' && $paymentCurrency === $savedCurrency) {
             $this->settlement['invoice_amount'] = $this->settlement['amount'];
         }
         if ($this->settlement['mode'] === 'partial') {
             $rules['settlement.invoice_amount'] = ['required', 'string', 'regex:/^\d+(\.\d{1,6})?$/'];
         }
 
-        $isCrossCurrency = $paymentCurrency !== $this->currency_code;
+        $isCrossCurrency = $paymentCurrency !== $savedCurrency;
         if ($isCrossCurrency) {
             $rules['settlement.payment_currency_amount'] = ['required', 'string', 'regex:/^\d+(\.\d{1,6})?$/'];
         } else {
@@ -240,7 +240,7 @@ trait HandlesInvoiceSettlement
         $choice = array_intersect_key($this->settlement, array_flip(['mode', 'payment_method', 'amount', 'exchange_rate']));
         // The canonical receipt records only money kept. A cash decision is
         // meaningful only for the just-saved invoice and the current account.
-        if (app(ImmediateSettlementPreview::class)->cashExcess($savedTotal, $this->currency_code, $this->settlement, $paymentCurrency) !== null) {
+        if (app(ImmediateSettlementPreview::class)->cashExcess($savedTotal, $savedCurrency, $this->settlement, $paymentCurrency) !== null) {
             $this->validate(['cashExcess' => ['required', 'in:change,credit']], [
                 'cashExcess.required' => __('sales.choose_excess'),
                 'cashExcess.in' => __('sales.choose_excess'),

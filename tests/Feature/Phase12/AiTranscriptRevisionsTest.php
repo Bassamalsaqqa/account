@@ -147,7 +147,9 @@ class AiTranscriptRevisionsTest extends TestCase
             ->assertRedirect(route('invoices.create', ['assistant' => $prepared]));
         Livewire::withQueryParams(['assistant' => $prepared])->test(InvoiceForm::class)
             ->assertSet('currency_code', 'USD')->assertSet('exchange_rate', '3.6500000000')
-            ->assertSet('lines.0.quantity', '5')->assertSet('lines.0.unit_price', '80');
+            ->assertSet('lines.0.quantity', '5')->assertSet('lines.0.unit_price', '80')
+            ->assertSet('previousCurrencyCode', 'USD')->set('currency_code', 'ILS')
+            ->call('saveDraft')->assertHasErrors('currency_code')->assertSet('lines.0.unit_price', '80');
         $this->noBusinessWrites();
     }
 

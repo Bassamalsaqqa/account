@@ -63,7 +63,9 @@ use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 class InvoiceForm extends Component
 {
     use AdjustsDocumentQuantity;
-    use AiUnsavedForm;
+    use AiUnsavedForm {
+        applyAiEditResult as private applyAiEditResultToForm;
+    }
     use CameraBarcodeScan;
     use FindsEmptyDocumentLine;
     use HandlesDocumentLineIdentity;
@@ -136,6 +138,9 @@ class InvoiceForm extends Component
 
     #[Locked]
     public bool $isEditing = false;
+
+    #[Locked]
+    public bool $confirmationOnly = false;
 
     public ?int $customer_id = null;
 
@@ -381,6 +386,7 @@ class InvoiceForm extends Component
 
         if (! $this->isEditing) {
             $this->mountAiInput('sales');
+            $this->previousCurrencyCode = $this->currency_code;
             if ($this->customer_id !== null && $this->aiFormToken === null) {
                 $this->updatedCustomerId();
             }
@@ -389,6 +395,18 @@ class InvoiceForm extends Component
         $this->syncSettlementDefaults();
         $this->ensureLineIdentities();
         $this->recalculate();
+    }
+
+    /** @param array<string, mixed> $result */
+    protected function applyAiEditResult(array $result): void
+    {
+        $this->applyAiEditResultToForm($result);
+        if ($this->currency_code !== $this->previousCurrencyCode) {
+            $this->requirePriceReviewOnCurrencyChange();
+            $this->previousCurrencyCode = $this->currency_code;
+            $this->syncSettlementDefaults('currency_code');
+            $this->recalculate();
+        }
     }
 
     public function hydrate(): void
@@ -886,7 +904,7 @@ class InvoiceForm extends Component
             }
         }
 
-        $availability = app(SalesProductSelection::class)->availableQuantities($selections, $this->exchange_rate, $this->warehouse_id);
+        $availability = app(SalesProductSelection::class)->availableQuantities($selections, $this->warehouse_id);
         foreach ($availability as $index => $quantity) {
             $this->lines[$index]['available_quantity'] = $quantity;
         }
@@ -1116,7 +1134,7 @@ class InvoiceForm extends Component
         $this->validate([
             'customer_id' => ['required', 'integer', Rule::exists('customers', 'id')->where('company_id', $company->id)],
             'warehouse_id' => ['nullable', 'integer', Rule::exists('warehouses', 'id')->where('company_id', $company->id)],
-            'currency_code' => ['required', 'string', 'size:3'],
+            'currency_code' => ['required', 'string', 'regex:/^[A-Z]{3}$/D'],
             'exchange_rate' => ['required', 'string', 'regex:/^\d+(\.\d{1,10})?$/'],
             'issue_date' => ['required', 'date'],
             'due_date' => ['nullable', 'date', 'after_or_equal:issue_date'],
@@ -1194,6 +1212,14 @@ class InvoiceForm extends Component
         ] + $this->headerDiscountInput();
 
         $currentDigest = $this->computePayloadDigest();
+        $reviewOnly = ! $this->isEditing && $andPost && ! $user->hasPermissionTo('sales.invoice.edit_draft');
+        if ($reviewOnly) {
+            // A creator with no edit grant must be able to fix tender before saving.
+            $this->recalculate();
+            if ($this->documentTotalsValid) {
+                $this->settlementChoice($this->previewGrandTotal, $this->currency_code);
+            }
+        }
 
         try {
             if ($this->isEditing && $this->invoice !== null) {
@@ -1229,6 +1255,7 @@ class InvoiceForm extends Component
                 $this->sentDocumentDiscount = $this->sentDocumentDiscount || isset($payload['discount_type']);
                 $this->discardAiInput();
                 $this->isEditing = true;
+                $this->confirmationOnly = $reviewOnly;
                 $this->quickProductDocumentId = (int) $this->invoice->id;
                 if (! $this->invoice->wasRecentlyCreated && $andPost) {
                     // A replayed create can now point at someone else's edited draft.
@@ -1259,7 +1286,7 @@ class InvoiceForm extends Component
         // save(true) creates authenticated server preview, displays reviewed panel, posts NO history.
         $this->previewError = null;
         $this->recalculate();
-        $choice = $this->settlementChoice((string) $this->invoice->grand_total_currency);
+        $choice = $this->settlementChoice((string) $this->invoice->grand_total_currency, $this->invoice->currency_code);
 
         try {
             $this->settlementPreview = $choice['mode'] !== 'unpaid';
@@ -1419,6 +1446,15 @@ class InvoiceForm extends Component
         abort_unless(auth()->check() && $context->hasCompany() && $context->companyId() === $this->pageCompanyId, 403);
         $user = auth()->user();
         try {
+            if ($this->confirmationOnly) {
+                app(SalesActorGuard::class)->authorizeReadOnly($this->pageCompanyId, $user, [
+                    'sales.invoice.view', 'sales.invoice.create', 'sales.invoice.post',
+                    ...($this->settlementPreview ? ['money.receipt.create', 'money.receipt.allocate'] : []),
+                ]);
+                abort_unless($this->invoice !== null && (int) $this->invoice->company_id === $this->pageCompanyId, 403);
+
+                return view('livewire.pages.sales.saved-invoice-review');
+            }
             $company = app(SalesActorGuard::class)->authorizeReadOnly(
                 $this->pageCompanyId,
                 $user,

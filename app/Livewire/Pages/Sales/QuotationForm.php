@@ -841,7 +841,7 @@ class QuotationForm extends Component
 
         $this->validate([
             'customer_id' => ['required', 'integer', Rule::exists('customers', 'id')->where('company_id', $company->id)],
-            'currency_code' => ['required', 'string', 'size:3'],
+            'currency_code' => ['required', 'string', 'regex:/^[A-Z]{3}$/D'],
             'exchange_rate' => ['required', 'numeric', 'gt:0'],
             'issue_date' => ['required', 'date'],
             'expiry_date' => ['nullable', 'date', 'after_or_equal:issue_date'],

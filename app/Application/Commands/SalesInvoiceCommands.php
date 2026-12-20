@@ -706,6 +706,13 @@ class SalesInvoiceCommands
             'customer_id' => (int) $invoice->customer_id,
             'warehouse_id' => $invoice->warehouse_id ? (int) $invoice->warehouse_id : null,
             'currency_code' => (string) $invoice->currency_code,
+            // A discount can round to zero now and still change a subsequent edit.
+            'currency_minor_units' => $invoice->currency_minor_units,
+            'discount_type' => $invoice->discount_type,
+            'discount_value' => $invoice->discount_value,
+            'discount_scope' => $invoice->discount_scope,
+            'discount_basis' => $invoice->discount_basis,
+            'discount_calculation_version' => $invoice->discount_calculation_version,
             'exchange_rate' => (string) $invoice->exchange_rate,
             'issue_date' => $issueDate,
             'due_date' => $dueDate,
