@@ -8,7 +8,11 @@
     $foreign = $currency_code !== $company->base_currency_code;
 @endphp
 
-<div class="space-y-2 sm:space-y-3">
+{{-- A previous response can clear wire:dirty while a newer edit is still pending. --}}
+<div class="space-y-2 sm:space-y-3"
+     @if ($fromDocument)
+         x-effect="previewCurrent = $wire.paymentPreviewInputs.every(([field, value]) => String($wire.$get(field) ?? '') === value)"
+     @endif>
     <div class="entry-grid grid grid-cols-1 gap-2 sm:gap-3 {{ $fromDocument ? 'sm:grid-cols-2' : 'md:grid-cols-[1fr_1.25fr_1fr]' }}">
         @if ($fromDocument)
             <section class="col-span-full">
@@ -102,12 +106,16 @@
         </div>
     </div>
 
-    @if ($sourceAllocation !== null)
+    @if ($fromDocument && $money_account_id && ! $sourceOpen)
+        @unless ($errors->has('allocations'))
+            <p x-cloak x-show="previewCurrent" class="text-sm font-semibold text-danger" role="alert">{{ __('money.payment_source_closed') }}</p>
+        @endunless
+    @elseif ($sourceAllocation !== null && $accounts->contains('id', $money_account_id))
         <div role="status" aria-atomic="true">
             <h2 class="mb-1 text-sm font-semibold text-text-primary">{{ __('payment_entry.this_invoice') }}</h2>
             <x-payment-source-summary :area="$area" :allocation="$sourceAllocation" :number="$sourceNumber"
                                       :currency="$sourceAllocation['document_currency_code'] ?? $currency_code"
-                                      :unallocated="$unallocatedAmount" :payment-currency="$currency_code" />
+                                      :unallocated="$unallocatedAmount" :payment-currency="$currency_code" :valid="$previewValid" />
         </div>
     @endif
 

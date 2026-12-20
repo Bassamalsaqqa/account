@@ -38,9 +38,13 @@
                         @if ($opening) {{ __('accounting.opening_balance') }} @endif
                         <bdi dir="ltr" class="font-mono font-semibold">{{ $alloc[$documentNumber] }}</bdi>
                     </span>
-                    <span class="text-text-secondary wrap-anywhere">
+                    <span @if ($fromDocument) x-cloak x-show="previewCurrent" @endif class="text-text-secondary wrap-anywhere">
                         {{ __('payment_entry.due') }}
-                        <bdi dir="ltr" class="font-mono tabular-nums text-text-primary">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::formatMoneyInput($alloc['outstanding']) }} {{ $code }}</bdi>
+                        @if (! $sourceOpen && $alloc === $sourceAllocation)
+                            {{ __('money.unavailable') }}
+                        @else
+                            <bdi dir="ltr" class="font-mono tabular-nums text-text-primary">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::formatMoneyInput($alloc['outstanding']) }} {{ $code }}</bdi>
+                        @endif
                     </span>
                 </div>
                 <div class="grid items-end gap-2 sm:grid-cols-2">
@@ -52,7 +56,11 @@
                         <div class="min-w-0">
                             <label for="{{ $id }}" class="mb-1 block text-sm font-semibold text-text-primary">{{ $label }} (<bdi dir="ltr">{{ $unit }}</bdi>)</label>
                             <input id="{{ $id }}" type="text" inputmode="decimal" dir="ltr"
-                                   wire:model.blur="{{ $model }}" wire:change="recalculateAllocations"
+                                   @if ($fromDocument)
+                                       wire:model="{{ $model }}" wire:change="$refresh"
+                                   @else
+                                       wire:model.blur="{{ $model }}" wire:change="recalculateAllocations"
+                                   @endif
                                    @error($model) aria-invalid="true" aria-describedby="{{ $id }}-error" @enderror
                                    class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-canvas text-base lg:text-sm font-mono tabular-nums focus:border-primary focus:ring-1 focus:ring-primary"
                                    :disabled="documentBusy || saving" />
@@ -66,8 +74,8 @@
                         </button>
                     @endif
                 </div>
-                @if (($code !== $company->base_currency_code || $currency_code !== $company->base_currency_code) && isset($alloc['preview_fx']))
-                    <p class="text-sm text-text-secondary">{{ __('money.fx_preview') }}
+                @if ($previewValid && ($code !== $company->base_currency_code || $currency_code !== $company->base_currency_code) && isset($alloc['preview_fx']))
+                    <p @if ($fromDocument) x-cloak x-show="previewCurrent" @endif class="text-sm text-text-secondary">{{ __('money.fx_preview') }}
                         <bdi dir="ltr" class="font-mono tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($alloc['preview_fx'], $company->base_currency_code) }} {{ $company->base_currency_code }}</bdi>
                     </p>
                 @endif
@@ -77,8 +85,8 @@
                 <p class="text-sm text-text-secondary">{{ $area === 'sales' ? __('sales.no_open_invoices', ['currency' => $currency_code]) : __('purchasing.no_open_purchases') }}</p>
             @endunless
         @endforelse
-        @if ($allocations && ! $errors->has('allocations.*'))
-            <p class="flex flex-wrap justify-between gap-1 border-t border-border pt-2 text-sm text-text-secondary" role="status">
+        @if ($allocations && $previewValid && ! $errors->has('allocations.*'))
+            <p @if ($fromDocument) x-cloak x-show="previewCurrent" @endif class="flex flex-wrap justify-between gap-1 border-t border-border pt-2 text-sm text-text-secondary" role="status">
                 {{ $area === 'sales' ? __('sales.allocated_total') : __('purchasing.allocated') }}
                 <bdi dir="ltr" class="font-mono font-semibold tabular-nums text-text-primary">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::formatMoneyInput($allocatedTotal) }} {{ $currency_code }}</bdi>
             </p>

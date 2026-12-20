@@ -10,6 +10,7 @@ use App\Services\Money\CurrencyMinorUnitsResolver;
 use App\Services\Money\EligibleMoneyAccounts;
 use App\Support\Tenancy\CompanyContext;
 use Brick\Math\BigDecimal;
+use Brick\Math\Exception\NumberFormatException;
 use Closure;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Locked;
@@ -23,6 +24,12 @@ trait UpdatesPaymentAccount
     public bool $invalidPaymentSource = false;
 
     public bool $showPartyBalance = false;
+
+    /** @var list<array{string, string}> Exact editable values behind the last rendered linked preview. */
+    #[Locked]
+    public array $paymentPreviewInputs = [];
+
+    private bool $paymentSourceRead = false;
 
     private bool $accountSelected = false;
 
@@ -175,16 +182,102 @@ trait UpdatesPaymentAccount
         }
     }
 
-    private function previewAmount(): string
+    public function recalculateAllocations(): void
     {
         $this->validate([
             'exchange_rate' => ['nullable', 'string', 'regex:/^\d+(?:\.\d{1,10})?$/D'],
             ...$this->allocationRules(),
         ]);
-        $amount = trim($this->amount);
+        $this->calculatePaymentPreview();
+    }
 
-        return preg_match('/^\d+(?:\.\d{1,6})?$/D', $amount) && BigDecimal::of($amount)->isPositive()
-            ? $amount : '0.00';
+    private function calculatePaymentPreview(): void
+    {
+        $amount = trim($this->amount);
+        $preview = self::ALLOCATION_PREVIEW->calculate(
+            preg_match('/^\d+(?:\.\d{1,6})?$/D', $amount) && BigDecimal::of($amount)->isPositive() ? $amount : '0.00',
+            trim($this->exchange_rate),
+            $this->allocations,
+            $this->currency_code
+        );
+        $this->allocations = $preview['allocations'];
+        $this->allocatedTotal = $preview['allocated'];
+        $this->unallocatedAmount = $preview['unallocated'];
+    }
+
+    /**
+     * Run after render authorization, never before the posting action resolves a retry.
+     * Reuse a fresh load on mount/account changes. Otherwise read just the linked document.
+     */
+    private function prepareLinkedPreview(string $field, ?int $source): bool
+    {
+        if ($source === null) {
+            return true;
+        }
+
+        $this->paymentPreviewInputs = [
+            ['amount', $this->amount],
+            ['money_account_id', (string) $this->money_account_id],
+            ['exchange_rate', $this->exchange_rate],
+        ];
+        $index = collect($this->allocations)->search(fn ($row) => ($row[$field] ?? null) === $source);
+        if ($index === false) {
+            return false;
+        }
+
+        $automatic = $this->allocations[$index]['document_currency_code'] === $this->currency_code;
+        if (! $automatic) {
+            foreach ($this->allocations as $i => $row) {
+                $this->paymentPreviewInputs[] = ["allocations.$i.allocated_amount", (string) ($row['allocated_amount'] ?? '')];
+                if ($row['document_currency_code'] !== $this->currency_code) {
+                    $this->paymentPreviewInputs[] = ["allocations.$i.payment_currency_amount", (string) ($row['payment_currency_amount'] ?? '')];
+                }
+            }
+        }
+
+        $previous = BigDecimal::of($this->allocations[$index]['outstanding']);
+        if ($this->paymentSourceRead) {
+            return $previous->isPositive();
+        }
+        $due = $this->allocationDocuments()->find($source)?->calculateOutstanding();
+        if ($due === null || ! $due->isPositive()) {
+            // Do not turn a closed source into an advance, or erase a retry payload.
+            return false;
+        }
+        if (! $due->isEqualTo($previous)) {
+            $this->allocations[$index]['outstanding'] = (string) $due;
+            if ($automatic) {
+                $this->reapplySourceAllocation();
+                if (preg_match('/^(?:\s*|\d+(?:\.\d{1,10})?)$/D', $this->exchange_rate)) {
+                    $this->calculatePaymentPreview();
+                }
+            }
+        }
+
+        return true;
+    }
+
+    private function linkedPreviewValid(): bool
+    {
+        if ($this->getErrorBag()->hasAny(['amount', 'allocations', 'allocations.*', 'exchange_rate', 'money_account_id'])
+            || ! preg_match('/^\d+(?:\.\d{1,6})?$/D', $this->amount) || ! BigDecimal::of($this->amount)->isPositive()
+            || ! preg_match('/^\d+(?:\.\d{1,10})?$/D', $this->exchange_rate) || ! BigDecimal::of($this->exchange_rate)->isPositive()) {
+            return false;
+        }
+
+        try {
+            foreach ($this->allocations as $row) {
+                [$applied] = $this->allocationAmounts($row);
+                if ($applied->isGreaterThan($row['outstanding'])) {
+                    return false;
+                }
+            }
+        } catch (NumberFormatException|ValidationException) {
+            // A half-entered pair is editable, but cannot support a settlement preview.
+            return false;
+        }
+
+        return ! BigDecimal::of($this->unallocatedAmount)->isNegative();
     }
 
     /** Return true when the existing draft rows still apply to this account. */
@@ -240,6 +333,7 @@ trait UpdatesPaymentAccount
                     break;
                 }
                 $this->allocations[$index]['outstanding'] = (string) $due;
+                $this->paymentSourceRead = true;
                 if (! $due->isPositive()) {
                     break;
                 }
@@ -260,6 +354,7 @@ trait UpdatesPaymentAccount
         }
 
         $this->amount = SalesMoneyFormatter::formatMoneyInput($remaining);
+        $this->paymentSourceRead = true;
         foreach ($this->allocations as $index => $row) {
             if ($row[$field] === $source) {
                 $this->allocations[$index]['outstanding'] = (string) $remaining;
@@ -275,6 +370,14 @@ trait UpdatesPaymentAccount
     public function updatedExchangeRate(): void
     {
         $this->recalculateAllocations();
+    }
+
+    public function updatedAllocations(): void
+    {
+        // A linked draft edit can reach the server with another action before blur.
+        if ($this->paymentPreviewInputs !== []) {
+            $this->recalculateAllocations();
+        }
     }
 
     /** Only a linked payment in the document's currency has an automatic allocation. */

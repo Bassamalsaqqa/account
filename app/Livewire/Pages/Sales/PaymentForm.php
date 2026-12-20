@@ -39,6 +39,8 @@ class PaymentForm extends Component
     use HandlesSearchableSelectors;
     use UpdatesPaymentAccount;
 
+    private const ALLOCATION_PREVIEW = PaymentAllocationPreview::Receipt;
+
     public ?int $customer_id = null;
 
     public ?int $money_account_id = null;
@@ -230,6 +232,7 @@ class PaymentForm extends Component
 
     public function loadOpenInvoices(): void
     {
+        $this->paymentSourceRead = true;
         if ($this->customer_id === null || $this->money_account_id === null
             || ! auth()->user()->hasPermissionTo('money.receipt.allocate')) {
             $this->allocations = [];
@@ -443,19 +446,6 @@ class PaymentForm extends Component
             ->where('status', SalesInvoice::STATUS_POSTED);
     }
 
-    public function recalculateAllocations(): void
-    {
-        $preview = PaymentAllocationPreview::Receipt->calculate(
-            $this->previewAmount(),
-            trim($this->exchange_rate),
-            $this->allocations,
-            $this->currency_code
-        );
-        $this->allocations = $preview['allocations'];
-        $this->allocatedTotal = $preview['allocated'];
-        $this->unallocatedAmount = $preview['unallocated'];
-    }
-
     public function save(PostCustomerPaymentAction $postAction): mixed
     {
         $company = app(CompanyContext::class)->company();
@@ -556,6 +546,8 @@ class PaymentForm extends Component
             return null;
         }
 
+        // Keep the exact submitted allocation available for a retry.
+        $this->paymentSourceRead = true;
         session()->flash('success', __('sales.posted_successfully'));
 
         if ($this->isModal) {
@@ -584,6 +576,7 @@ class PaymentForm extends Component
         }
         $accounts = app(EligibleMoneyAccounts::class)->query((int) $company->id)->reorder('sort_order')->orderBy('id')->get();
 
+        $sourceOpen = $this->prepareLinkedPreview('sales_invoice_id', $this->sourceInvoiceId);
         $this->redactFxPreview();
         if (! $user->hasPermissionTo('sales.invoice.view')) {
             $this->sourceInvoicePublicId = null;
@@ -601,6 +594,10 @@ class PaymentForm extends Component
             'company' => $company,
             'customers' => $customers,
             'accounts' => $accounts,
+            'fromDocument' => $this->sourceInvoiceId !== null,
+            'sourceOpen' => $sourceOpen,
+            'previewValid' => $this->sourceInvoiceId === null
+                || ($sourceOpen && $accounts->contains('id', $this->money_account_id) && $this->linkedPreviewValid()),
             'canViewBalance' => $canViewBalance,
             'canAllocate' => $user->hasPermissionTo('money.receipt.allocate'),
             'paymentAmountMinimum' => $this->paymentAmountMinimum(),

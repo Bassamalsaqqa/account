@@ -1,8 +1,11 @@
 <p wire:loading role="status" class="text-sm font-semibold text-primary">{{ __('refinement.working') }}</p>
 <div class="flex flex-wrap items-center justify-end gap-2 bg-surface">
-    @if (! $invalidPaymentSource && $money_account_id && ! $errors->hasAny(['amount', 'allocations', 'allocations.*', 'exchange_rate']))
-        <div role="status" aria-atomic="true" wire:dirty.remove wire:target="amount,money_account_id,exchange_rate,allocations" class="me-auto basis-full sm:basis-auto text-sm font-semibold wrap-anywhere">
-            @if (\App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive($unallocatedAmount))
+    @if (! $invalidPaymentSource && $money_account_id && $sourceOpen && ! $errors->hasAny(['amount', 'allocations', 'allocations.*', 'exchange_rate']))
+        <div role="status" aria-atomic="true"
+             @if ($fromDocument) x-cloak x-show="previewCurrent"
+             @else wire:dirty.remove wire:target="amount,money_account_id,exchange_rate,allocations" @endif
+             class="me-auto basis-full sm:basis-auto text-sm font-semibold wrap-anywhere">
+            @if ($previewValid && \App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive($unallocatedAmount))
                 {{ __('payment_entry.'.$area.'.advance') }}
                 <bdi dir="ltr" class="font-mono tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::formatMoneyInput($unallocatedAmount) }} {{ $currency_code }}</bdi>
             @elseif (\App\Domain\Sales\Formatters\SalesMoneyFormatter::isNegative($unallocatedAmount))

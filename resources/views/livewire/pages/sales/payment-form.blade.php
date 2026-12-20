@@ -5,7 +5,7 @@
     $canViewSource = $sourceInvoicePublicId && auth()->user()?->hasPermissionTo('sales.invoice.view');
 @endphp
 <div data-entry-form class="{{ $isModal ? 'space-y-5' : 'max-w-4xl mx-auto space-y-3 sm:space-y-6 pb-6' }}" x-data="{
-        saving: false, documentBusy: false, operationFailed: false,
+        saving: false, documentBusy: false, operationFailed: false, previewCurrent: false,
         run(method, args = [], terminal = false) {
             if (this.saving || window.isDocumentBlocked($wire)) return;
             if (terminal &amp;&amp; [...this.$el.querySelectorAll('[role=dialog]')].some(el => el.getClientRects().length > 0)) return;
@@ -39,7 +39,6 @@
             'partyContext' => 'receipt',
             'partyId' => $customer_id,
             'parties' => $customers,
-            'fromDocument' => $sourceInvoiceId !== null,
             'sourceNumber' => $isModal && $canViewSource ? $sourceInvoiceNumber : null,
             'amountMinimum' => $paymentAmountMinimum,
             'dateLabel' => __('sales.date'),

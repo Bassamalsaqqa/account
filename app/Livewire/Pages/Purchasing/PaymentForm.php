@@ -39,6 +39,8 @@ class PaymentForm extends Component
     use HandlesSearchableSelectors;
     use UpdatesPaymentAccount;
 
+    private const ALLOCATION_PREVIEW = PaymentAllocationPreview::VendorPayment;
+
     public ?int $vendor_id = null;
 
     public ?int $money_account_id = null;
@@ -248,6 +250,7 @@ class PaymentForm extends Component
 
     public function loadOpenPurchases(): void
     {
+        $this->paymentSourceRead = true;
         if ($this->vendor_id === null || $this->money_account_id === null) {
             $this->allocations = [];
             $this->recalculateAllocations();
@@ -454,19 +457,6 @@ class PaymentForm extends Component
             ->where('status', Purchase::STATUS_POSTED);
     }
 
-    public function recalculateAllocations(): void
-    {
-        $preview = PaymentAllocationPreview::VendorPayment->calculate(
-            $this->previewAmount(),
-            trim($this->exchange_rate),
-            $this->allocations,
-            $this->currency_code
-        );
-        $this->allocations = $preview['allocations'];
-        $this->allocatedTotal = $preview['allocated'];
-        $this->unallocatedAmount = $preview['unallocated'];
-    }
-
     public function save(PostVendorPaymentAction $postAction): mixed
     {
         $company = $this->authorizePurchasing('purchasing.cost.view');
@@ -569,6 +559,8 @@ class PaymentForm extends Component
             return null;
         }
 
+        // Keep the exact submitted allocation available for a retry.
+        $this->paymentSourceRead = true;
         session()->flash('success', __('purchasing.payment_posted_successfully'));
 
         if ($this->isModal) {
@@ -610,6 +602,7 @@ class PaymentForm extends Component
         $accounts = $this->eligibleMoneyAccounts()->reorder('sort_order')->orderBy('id')->get();
 
         $user = auth()->user();
+        $sourceOpen = $this->prepareLinkedPreview('purchase_id', $this->sourcePurchaseId);
         $this->redactFxPreview();
         if (! $user->hasPermissionTo('purchasing.purchase.view')) {
             $this->sourcePurchasePublicId = null;
@@ -627,6 +620,10 @@ class PaymentForm extends Component
             'company' => $company,
             'vendors' => $vendors,
             'accounts' => $accounts,
+            'fromDocument' => $this->sourcePurchaseId !== null,
+            'sourceOpen' => $sourceOpen,
+            'previewValid' => $this->sourcePurchaseId === null
+                || ($sourceOpen && $accounts->contains('id', $this->money_account_id) && $this->linkedPreviewValid()),
             'canViewBalance' => $canViewBalance,
             'partyBalances' => $partyBalances,
             'paymentAmountMinimum' => $this->paymentAmountMinimum(),

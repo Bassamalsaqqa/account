@@ -6,7 +6,9 @@ namespace Tests\Feature\BusinessWorkflow;
 
 use App\Actions\Accounting\PostOpeningTradeItemAction;
 use App\Actions\Company\CreateCompanyAction;
+use App\Actions\Purchasing\ReverseVendorPaymentAction;
 use App\Actions\Sales\CreateMoneyAccountAction;
+use App\Actions\Sales\ReverseCustomerPaymentAction;
 use App\Livewire\Pages\Purchasing\PaymentForm as SupplierPayment;
 use App\Livewire\Pages\Sales\PaymentForm as Collection;
 use App\Models\Currency;
@@ -78,14 +80,19 @@ final class PaymentEntryTest extends Phase6TestCase
             app()->setLocale($locale);
             $this->withSession(['locale' => $locale]);
             $credit = __("refinement.extra_payment.$side", [], $locale);
-            $page = Livewire::test($form, $link)
-                ->assertSeeHtml('wire:model="amount"')->assertSeeHtml('@input.debounce.300ms')
+            $page = Livewire::test($form, $link);
+            $pageAccount = $page->get('money_account_id');
+            $page->assertSeeHtml('wire:model="amount"')->assertSeeHtml('@input.debounce.300ms')
                 ->assertDontSeeHtml('wire:model.live.blur="amount"')
-                ->assertSeeHtml('wire:dirty.remove wire:target="amount,money_account_id"')
+                ->assertSeeHtml('x-show="previewCurrent"')->assertSeeHtml('x-show="!previewCurrent"')
+                ->assertDontSeeHtml('wire:dirty.remove wire:target="amount,money_account_id"')
                 ->assertSee(__('refinement.updating_balance', [], $locale))
                 ->set('amount', '100')->assertHasNoErrors()->assertSetStrict('allocatedTotal', '100.00')
                 ->assertSeeHtmlInOrder(['>170.00 ILS<', '>100.00 ILS<', '>70.00 ILS<'])->assertDontSee($credit)
                 ->set('amount', '190.25')->assertSetStrict('unallocatedAmount', '20.25')
+                ->assertSetStrict('paymentPreviewInputs', [
+                    ['amount', '190.25'], ['money_account_id', (string) $pageAccount], ['exchange_rate', '1.0000000000'],
+                ])
                 ->assertSeeHtmlInOrder(['>0.00 ILS<', '>20.25 ILS<', $credit]);
 
             foreach (['', '0', '-1', '1e2', '1.1234567'] as $invalid) {
@@ -104,6 +111,114 @@ final class PaymentEntryTest extends Phase6TestCase
     }
 
     #[DataProvider('sides')]
+    public function test_linked_previews_recheck_partial_settlement_closure_and_reversal_without_switching_accounts(bool $collection): void
+    {
+        $this->travelTo(Carbon::parse('2026-10-06 12:00:00', 'UTC'));
+        $document = $collection ? $this->invoice('ILS', '1') : $this->createAndPostPurchase();
+        $form = $collection ? Collection::class : SupplierPayment::class;
+        $link = [$collection ? 'invoice_id' : 'purchase_id' => $document->id];
+        $side = $collection ? 'sales' : 'purchasing';
+        $pages = [];
+        foreach (['ar', 'en'] as $locale) {
+            app()->setLocale($locale);
+            $this->withSession(['locale' => $locale]);
+            $pages[$locale] = Livewire::test($form, $link)->set('amount', '120')->assertSee('20.00 ILS');
+        }
+
+        Livewire::test($form, $link)->set('amount', '60')->call('save')->assertHasNoErrors();
+        foreach ($pages as $locale => $page) {
+            app()->setLocale($locale);
+            $this->withSession(['locale' => $locale]);
+            $page->set('amount', '40')->assertHasNoErrors()
+                ->assertSeeHtmlInOrder(['>40.00 ILS<', '>40.00 ILS<', '>0.00 ILS<'])
+                ->assertDontSee('60.00 ILS')->assertDontSee('20.00 ILS')
+                ->set('amount', '45.25')->assertSetStrict('allocatedTotal', '40.00')
+                ->assertSee('5.25 ILS')->assertSee(__("payment_entry.$side.advance", [], $locale));
+        }
+
+        Livewire::test($form, $link)->call('save')->assertHasNoErrors();
+        foreach ($pages as $locale => $page) {
+            app()->setLocale($locale);
+            $this->withSession(['locale' => $locale]);
+            $page->set('amount', '45')->assertSee(__('money.payment_source_closed', [], $locale))
+                ->assertDontSee('40.00 ILS')->assertDontSee(__("payment_entry.$side.advance", [], $locale))
+                ->assertDontSee(__("refinement.extra_payment.$side", [], $locale));
+        }
+
+        if ($collection) {
+            app(ReverseCustomerPaymentAction::class)->execute(CustomerPayment::oldest('id')->firstOrFail(), $this->owner, 'Correction', '2026-10-06');
+        } else {
+            app(ReverseVendorPaymentAction::class)->execute(VendorPayment::oldest('id')->firstOrFail(), $this->owner, 'Correction', '2026-10-06');
+        }
+        foreach ($pages as $locale => $page) {
+            app()->setLocale($locale);
+            $this->withSession(['locale' => $locale]);
+            $page->set('amount', '55')->assertHasNoErrors()
+                ->assertSeeHtmlInOrder(['>60.00 ILS<', '>55.00 ILS<', '>5.00 ILS<'])
+                ->assertDontSee(__('money.payment_source_closed', [], $locale))
+                ->assertSetStrict('unallocatedAmount', '0.00');
+        }
+        $this->assertDatabaseCount($collection ? 'customer_payments' : 'vendor_payments', 2);
+    }
+
+    #[DataProvider('sides')]
+    public function test_foreign_previews_require_both_valid_amounts_and_preserve_edits_after_another_payment(bool $collection): void
+    {
+        $this->travelTo(Carbon::parse('2026-10-06 12:00:00', 'UTC'));
+        $document = $collection ? $this->invoice('ILS', '1') : $this->createAndPostPurchase();
+        $form = $collection ? Collection::class : SupplierPayment::class;
+        $link = [$collection ? 'invoice_id' : 'purchase_id' => $document->id];
+        $side = $collection ? 'sales' : 'purchasing';
+        $pages = [];
+        foreach (['ar', 'en'] as $locale) {
+            app()->setLocale($locale);
+            $this->withSession(['locale' => $locale]);
+            $page = Livewire::test($form, $link)->set('money_account_id', $this->usdCashAccount->id)
+                ->set('amount', '12.50')->set('exchange_rate', '3.50')
+                ->set('allocations.0.allocated_amount', '35.00')->set('allocations.0.payment_currency_amount', '10.00')
+                ->assertSeeHtml('wire:model="allocations.0.allocated_amount"')
+                ->assertSeeHtml('wire:model="allocations.0.payment_currency_amount"')
+                ->assertSeeHtmlInOrder(['>100.00 ILS<', '>35.00 ILS<', '>65.00 ILS<', '>2.50 USD<'])
+                ->assertSetStrict('paymentPreviewInputs', [
+                    ['amount', '12.50'], ['money_account_id', (string) $this->usdCashAccount->id], ['exchange_rate', '3.50'],
+                    ['allocations.0.allocated_amount', '35.00'], ['allocations.0.payment_currency_amount', '10.00'],
+                ]);
+
+            foreach (['allocated_amount', 'payment_currency_amount'] as $field) {
+                foreach (['', '0', '-1', '1.2.3'] as $invalid) {
+                    $page->set('allocations.0.'.$field, $invalid)->assertSee(__('money.unavailable'))
+                        ->assertDontSee('65.00 ILS')->assertDontSee('2.50 USD')
+                        ->assertDontSee(__("payment_entry.$side.advance"))->assertDontSee(__('money.fx_preview'));
+                }
+                $page->set('allocations.0.'.$field, $field === 'allocated_amount' ? '35.00' : '10.00')
+                    ->assertSee('65.00 ILS')->assertSee('2.50 USD');
+            }
+            $pages[$locale] = $page;
+        }
+        Livewire::test($form, $link)->set('amount', '60')->call('save')->assertHasNoErrors();
+        foreach ($pages as $locale => $page) {
+            app()->setLocale($locale);
+            $this->withSession(['locale' => $locale]);
+            $page->set('allocations.0.payment_currency_amount', '10.25')->assertHasNoErrors()
+                ->assertSetStrict('allocations.0.allocated_amount', '35.00')
+                ->assertSeeHtmlInOrder(['>40.00 ILS<', '>35.00 ILS<', '>5.00 ILS<', '>2.25 USD<'])
+                ->set('allocations.0.allocated_amount', '41')->assertSee(__('money.unavailable', [], $locale))
+                ->assertDontSee('2.25 USD')->assertDontSee(__('money.fx_preview', [], $locale))
+                ->set('allocations.0.allocated_amount', '35')->assertSee('2.25 USD');
+        }
+
+        Livewire::test($form, $link)->call('save')->assertHasNoErrors();
+        foreach ($pages as $locale => $page) {
+            app()->setLocale($locale);
+            $this->withSession(['locale' => $locale]);
+            $page->set('allocations.0.allocated_amount', '30')->assertSee(__('money.payment_source_closed'))
+                ->assertDontSee('40.00 ILS')->assertDontSee('2.25 USD')->assertDontSee(__('money.fx_preview'))
+                ->assertDontSee(__("payment_entry.$side.advance"));
+        }
+        $this->assertDatabaseCount($collection ? 'customer_payments' : 'vendor_payments', 2);
+    }
+
+    #[DataProvider('sides')]
     public function test_an_immediate_submit_validates_the_latest_linked_amount_in_the_same_request(bool $collection): void
     {
         $document = $collection ? $this->invoice('ILS', '1') : $this->createAndPostPurchase();
@@ -118,6 +233,15 @@ final class PaymentEntryTest extends Phase6TestCase
             ->assertSetStrict('allocatedTotal', '49.25')->assertSee('50.75 ILS')
             ->assertSetStrict('idempotency_key', $key);
         $this->assertDatabaseCount($collection ? 'customer_payments' : 'vendor_payments', 0);
+
+        // Replay the original 70 allocation even though only 30 is now due.
+        $snapshot = $page->__get('snapshot');
+        $edits = ['amount' => '70.00', 'payment_date' => '2026-10-06'];
+        $page->update($submit, $edits)->assertHasNoErrors()->assertRedirect();
+        $page->__set('snapshot', $snapshot);
+        $page->update($submit, $edits)->assertHasNoErrors()->assertRedirect();
+        $this->assertDatabaseCount($collection ? 'customer_payments' : 'vendor_payments', 1);
+        $this->assertTrue($document->refresh()->calculateOutstanding()->isEqualTo('30'));
     }
 
     #[DataProvider('sides')]
@@ -206,7 +330,14 @@ final class PaymentEntryTest extends Phase6TestCase
             ->call('recalculateAllocations')->set('showPartyBalance', true)
             ->assertSetStrict('allocations.0.preview_fx', null)->assertDontSee(__('money.fx_preview'))
             ->assertDontSeeHtml('data-party-balance')->assertViewHas('partyBalances', []);
+        $linked = Livewire::test($collection ? Collection::class : SupplierPayment::class, [
+            $collection ? 'invoice_id' : 'purchase_id' => $document->id,
+        ])->set('money_account_id', $this->ilsCashAccount->id)->set('amount', '35')
+            ->set('allocations.0.allocated_amount', '10')->set('allocations.0.payment_currency_amount', '35')
+            ->assertSetStrict('allocations.0.preview_fx', null)->assertDontSee(__('money.fx_preview'))
+            ->assertDontSeeHtml('data-party-balance')->assertSee('90.00 USD');
         $actor->roles->firstOrFail()->revokePermissionTo($permission);
+        $linked->set('amount', '50')->assertForbidden();
         $page->call('save')->assertForbidden();
         $this->assertSame(0, $collection ? CustomerPayment::count() : VendorPayment::count());
     }

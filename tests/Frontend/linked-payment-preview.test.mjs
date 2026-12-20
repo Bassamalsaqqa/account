@@ -61,3 +61,80 @@ test('a detached amount or a blocked payment never dispatches a delayed preview'
     form.debounceElapsed();
     assert.deepEqual(form.calls, []);
 });
+
+function previewMatches(inputs, draft) {
+    const guard = template.match(/x-effect="(previewCurrent = [^"]+)"/);
+    assert.ok(guard, 'the shared preview must check returned values independently of wire:dirty');
+    const context = {
+        previewCurrent: false,
+        $wire: {
+            paymentPreviewInputs: inputs,
+            $get: field => draft[field],
+        },
+    };
+    vm.runInNewContext(guard[1], context);
+    return context.previewCurrent;
+}
+
+test('a late credit response stays hidden after another keystroke or account change', () => {
+    const draft = { amount: '120', money_account_id: '5', exchange_rate: '1.0000000000' };
+    const earlier = Object.entries(draft);
+    assert.equal(previewMatches(earlier, draft), true);
+    draft.amount = '40';
+    assert.equal(previewMatches(earlier, draft), false);
+    const latest = Object.entries(draft);
+    assert.equal(previewMatches(latest, draft), true);
+    draft.money_account_id = 6;
+    assert.equal(previewMatches(latest, draft), false);
+    draft.money_account_id = 5;
+    assert.equal(previewMatches(latest, draft), true);
+});
+
+test('neither side of a foreign pair nor a rate edit can reuse the previous preview before blur', () => {
+    const draft = {
+        amount: '12.50', money_account_id: '8', exchange_rate: '3.6000000000',
+        'allocations.0.allocated_amount': '40.000000',
+        'allocations.0.payment_currency_amount': '11.35',
+        'allocations.1.allocated_amount': '0.00',
+    };
+    const earlier = Object.entries(draft);
+    for (const [field, value] of earlier) {
+        for (const changed of ['', '-', value + '1']) {
+            assert.equal(previewMatches(earlier, { ...draft, [field]: changed }), false, field);
+        }
+    }
+    assert.equal(previewMatches(earlier, draft), true);
+});
+
+for (const area of ['sales', 'purchasing']) {
+    test(`${area} keeps Enter in the input and submits the latest draft once from the keyboard`, () => {
+        const page = readFileSync(new URL(`../../resources/views/livewire/pages/${area}/payment-form.blade.php`, import.meta.url), 'utf8');
+        const handler = name => page.split(name + '="')[1].split('"')[0].replaceAll('&amp;', '&');
+        const form = mount();
+        const saves = [];
+        form.state.$el.querySelectorAll = () => [];
+        form.state.window.enqueueDocumentOperation = async (wire, action) => {
+            saves.push([action, wire.amount]);
+            form.busy(wire.$id);
+        };
+        const editor = vm.runInContext('(' + handler('x-data') + ')', form.state);
+        form.state.run = editor.run.bind({ ...editor, $el: form.state.$el });
+        form.input('120');
+        form.debounceElapsed();
+        form.input('40');
+        let prevented = false;
+        form.state.$event = { target: { tagName: 'INPUT' }, preventDefault() { prevented = true; } };
+        vm.runInContext(handler('@keydown.enter'), form.state);
+        assert.equal(prevented, true);
+        assert.deepEqual(saves, []);
+        form.state.$event.target.tagName = 'BUTTON';
+        prevented = false;
+        vm.runInContext(handler('@keydown.enter'), form.state);
+        assert.equal(prevented, false);
+        vm.runInContext(handler('@submit.prevent'), form.state);
+        vm.runInContext(handler('@submit.prevent'), form.state);
+        form.debounceElapsed();
+        assert.deepEqual(form.calls, ['120']);
+        assert.deepEqual(saves, [['save', '40']]);
+    });
+}
