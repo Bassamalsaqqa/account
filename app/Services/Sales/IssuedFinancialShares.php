@@ -21,6 +21,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use InvalidArgumentException;
 
 final class IssuedFinancialShares
@@ -32,6 +33,11 @@ final class IssuedFinancialShares
      */
     public function create(Company $company, User $actor, string $type, int $id, ?Carbon $expires, ?string $password, ?string $requestKey, array $scope, ?int $lifetimeDays = null): array
     {
+        // Only the server-side manager supplies this object. Keep the wire scope and retry hash unchanged.
+        $review = $scope[FinancialShareReview::class] ?? null;
+        if ($review instanceof FinancialShareReview) {
+            unset($scope[FinancialShareReview::class]);
+        }
         $options = Validator::make($scope, ['locale' => ['nullable', 'in:ar,en'], 'from' => ['nullable', 'date_format:Y-m-d'],
             'to' => array_filter(['nullable', 'date_format:Y-m-d', isset($scope['from']) ? 'after_or_equal:from' : null])])->validate();
         if (array_diff(array_keys($scope), ['locale', 'from', 'to']) !== []) {
@@ -61,7 +67,7 @@ final class IssuedFinancialShares
         }
         $intentHash = hash('sha256', app(IssuedDocumentContent::class)->canonical($intent));
 
-        return app(TenantWriteAccess::class)->transaction((int) $company->id, function () use ($company, $actor, $type, $id, $expires, $password, $requestKey, $options, $intentHash, $statement, $lifetimeDays, $expiryPolicy): array {
+        return app(TenantWriteAccess::class)->transaction((int) $company->id, function () use ($company, $actor, $type, $id, $expires, $password, $requestKey, $options, $intentHash, $statement, $lifetimeDays, $expiryPolicy, $review): array {
             $policy = app(FinancialSharePolicy::class);
             $policy->authorize((int) $company->id, $actor, $type); // Company-first lock serializes retries/issuance/lifecycle.
             $company = Company::findOrFail($company->id);
@@ -89,6 +95,13 @@ final class IssuedFinancialShares
             $data = new DocumentData($data->type, $data->locale, $data->company, $data->customer,
                 $data->document + ['issued_at' => $issuedAt->toIso8601String(), 'timezone' => $company->timezone],
                 $data->lines, $data->statement, $data->presentation);
+            // Compare the exact document being sealed under the company lock. Retries above recover their saved copy.
+            if ($review instanceof FinancialShareReview) {
+                $current = FinancialShareReview::fingerprint($company, $actor, $type, $id, $requestKey, $options, $data);
+                if ($review->proof === null || ! hash_equals($current, $review->proof)) {
+                    throw ValidationException::withMessages(['reviewProof' => __('financial_documents.review_changed')]);
+                }
+            }
             $sealed = app(IssuedDocumentContent::class)->seal($data);
             $packet = DB::selectOne('SELECT @@max_allowed_packet AS packet_limit');
             // Include token, metadata, SQL and protocol overhead before attempting a large INSERT.

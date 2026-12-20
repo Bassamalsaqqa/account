@@ -5,6 +5,8 @@ declare(strict_types=1);
 return [
     'preview_print' => 'معاينة وطباعة',
     'review' => 'معاينة المستند للمشاركة',
+    'review_changed' => 'تغيّر المستند. راجعه قبل إنشاء الرابط.',
+    'review_updated' => 'معاينة المستند المحدّث',
     'close_review' => 'إغلاق المعاينة',
     'refresh_preview' => 'تحديث المعاينة',
     'issued_copy' => 'النسخة المحفوظة لهذا الرابط',

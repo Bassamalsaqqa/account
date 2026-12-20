@@ -5,6 +5,8 @@ declare(strict_types=1);
 return [
     'preview_print' => 'Preview and print',
     'review' => 'Preview shared document',
+    'review_changed' => 'The document changed. Review it before creating a link.',
+    'review_updated' => 'Review updated document',
     'close_review' => 'Close preview',
     'refresh_preview' => 'Refresh preview',
     'issued_copy' => 'Saved copy for this link',

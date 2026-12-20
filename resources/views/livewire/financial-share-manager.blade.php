@@ -6,6 +6,9 @@
         ->flatten()
         ->unique()
         ->values();
+    if ($reviewRequired && ! $generalErrors->contains(__('financial_documents.review_changed'))) {
+        $generalErrors->prepend(__('financial_documents.review_changed'));
+    }
 @endphp
 <section class="rounded-card border border-border bg-surface p-4 sm:p-5 space-y-4 shadow-xs" x-data="financialShareControls($wire)">
     <div class="flex flex-wrap items-center justify-between gap-2">
@@ -14,7 +17,7 @@
             <button type="button" wire:click="toggleReview" wire:loading.attr="disabled"
                     aria-expanded="{{ $reviewing ? 'true' : 'false' }}" aria-controls="{{ $shareScope }}-preview"
                     class="touch-action inline-flex items-center justify-center min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-surface hover:bg-surface-soft focus-visible:ring-2 focus-visible:ring-primary text-sm font-semibold text-primary disabled:opacity-50">
-                {{ $reviewing ? __('financial_documents.close_review') : __('financial_documents.review') }}
+                {{ $reviewRequired ? __('financial_documents.review_updated') : ($reviewing ? __('financial_documents.close_review') : __('financial_documents.review')) }}
             </button>
         @elseif($previewError)
             <button type="button" wire:click="$refresh" wire:loading.attr="disabled"
@@ -210,7 +213,7 @@
                 @error('expiryDays')<p id="{{ $shareScope }}-expiry-days-error" role="alert" aria-live="assertive" class="text-xs font-semibold text-danger mt-1">{{ $message }}</p>@enderror
             </div>
             <div class="sm:col-span-2 flex flex-wrap items-center gap-3 pt-1">
-                <button type="submit" wire:loading.attr="disabled" @disabled(!$preview && !$selected) class="min-h-11 lg:min-h-10 px-5 rounded-control bg-primary hover:bg-primary-hover font-bold text-white text-sm shadow-xs transition disabled:opacity-50 cursor-pointer">
+                <button type="submit" wire:loading.attr="disabled" @disabled($reviewRequired || (!$preview && !$selected)) class="min-h-11 lg:min-h-10 px-5 rounded-control bg-primary hover:bg-primary-hover font-bold text-white text-sm shadow-xs transition disabled:opacity-50 cursor-pointer">
                     {{ __('sharing.create') }}
                 </button>
                 <span role="status" aria-live="polite" wire:loading wire:target="create" class="text-xs text-text-secondary font-medium flex items-center gap-1.5">
@@ -231,7 +234,7 @@
                         <span>{{ $locale === 'en' ? 'English' : 'العربية' }}</span>
                     </div>
                 </div>
-                <button type="button" wire:click="create" wire:loading.attr="disabled" @disabled(!$preview)
+                <button type="button" wire:click="create" wire:loading.attr="disabled" @disabled($reviewRequired || !$preview)
                         class="min-h-11 lg:min-h-10 px-4 rounded-control bg-primary hover:bg-primary-hover font-bold text-white text-sm shadow-xs transition flex items-center gap-2 cursor-pointer disabled:opacity-50">
                     <x-icon name="plus" class="w-4 h-4" aria-hidden="true" wire:loading.remove wire:target="create" />
                     <span wire:loading wire:target="create" class="inline-block w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
@@ -298,7 +301,7 @@
                         @error('password')<p id="{{ $shareScope }}-password-error" role="alert" aria-live="assertive" class="text-xs font-semibold text-danger mt-1">{{ $message }}</p>@enderror
                     </div>
                     <div class="sm:col-span-2 flex items-center gap-3 pt-1">
-                        <button type="submit" wire:loading.attr="disabled" @disabled(!$preview && !$selected) class="min-h-11 lg:min-h-9.5 px-4 rounded-control bg-surface hover:bg-surface-soft border border-border-control font-bold text-text-primary text-sm transition disabled:opacity-50 cursor-pointer">
+                        <button type="submit" wire:loading.attr="disabled" @disabled($reviewRequired || (!$preview && !$selected)) class="min-h-11 lg:min-h-9.5 px-4 rounded-control bg-surface hover:bg-surface-soft border border-border-control font-bold text-text-primary text-sm transition disabled:opacity-50 cursor-pointer">
                             {{ __('sharing.create') }}
                         </button>
                     </div>
