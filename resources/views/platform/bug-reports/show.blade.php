@@ -24,6 +24,13 @@
 @endphp
 
 <div class="space-y-6">
+    @if($canManage && $triageUnsaved)
+        <div role="alert" class="rounded-control border border-warning/30 bg-warning-bg p-4 text-sm text-warning">
+            <p>{{ __('diagnostics.triage_unsaved') }}</p>
+            <a href="#triage" class="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">{{ __('platform.bug_report_triage_heading') }}</a>
+        </div>
+    @endif
+
     <div>
         <a href="{{ route('platform.bug-reports.index') }}" class="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-text-secondary hover:text-primary">
             <x-icon name="chevron" class="w-4 h-4 rtl:rotate-180" />
@@ -136,7 +143,7 @@
     </section>
 
     @if($canManage)
-        <section class="rounded-card border border-border bg-surface p-6 shadow-panel space-y-4">
+        <section id="triage" tabindex="-1" class="scroll-mt-20 rounded-card border border-border bg-surface p-6 shadow-panel space-y-4">
             <h2 class="text-base font-bold text-text-primary">{{ __('platform.bug_report_triage_heading') }}</h2>
 
             @if($errors->any())

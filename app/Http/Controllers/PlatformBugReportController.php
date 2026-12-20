@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Application\Diagnostics\PlatformBugReportService;
+use App\Http\Middleware\EnsurePlatformAccess;
 use App\Models\BugReport;
 use App\Support\TablePageSize;
 use Illuminate\Contracts\View\View;
@@ -39,9 +40,18 @@ final class PlatformBugReportController extends Controller
     public function show(Request $request, string $publicRef, PlatformBugReportService $service): View
     {
         $details = $service->viewDetail($publicRef, (int) $request->user()->id);
+        $session = $request->session();
+        $unsaved = $request->isMethod('GET') && ! $session->has('url.intended')
+            && $session->get(EnsurePlatformAccess::UNSAVED_TRIAGE) === [
+                'actor' => $request->user()->getAuthIdentifier(), 'ref' => $publicRef,
+            ];
+        if ($unsaved) {
+            $session->forget(EnsurePlatformAccess::UNSAVED_TRIAGE);
+        }
 
         return view('platform.bug-reports.show', $details + [
             'statuses' => BugReport::STATUSES,
+            'triageUnsaved' => $unsaved,
         ]);
     }
 
