@@ -46,6 +46,73 @@ class SettingsTrustTest extends TestCase
         ]);
     }
 
+    public function test_audit_dates_use_the_verified_company_day_for_display_and_both_limits(): void
+    {
+        foreach ([
+            '2026-12-18 21:59:59' => 'just before local day',
+            '2026-12-18 22:00:00' => 'local midnight',
+            '2026-12-19 21:59:59' => 'last local minute',
+            '2026-12-19 22:00:00' => 'following midnight',
+        ] as $utc => $summary) {
+            AuditEvent::create(['event_key' => 'salary_payment.posted', 'summary' => $summary, 'created_at' => $utc]);
+        }
+
+        Livewire::actingAs($this->owner)->test(SettingsIndex::class)
+            ->call('setSection', 'audit')
+            ->set('timezone', 'America/New_York')
+            ->set('auditFrom', '2026-12-19')->set('auditUntil', '2026-12-19')
+            ->call('applyAuditFilters')
+            ->assertSee('local midnight')->assertSee('last local minute')
+            ->assertSee('2026-12-19 00:00')->assertSee('2026-12-19 23:59')
+            ->assertDontSee('just before local day')->assertDontSee('following midnight');
+    }
+
+    public function test_audit_labels_help_find_work_without_replacing_the_original_evidence(): void
+    {
+        AuditEvent::create(['event_key' => 'salary_payment.posted', 'summary' => 'posted specimen']);
+        AuditEvent::create(['event_key' => 'salaryXpayment.posted', 'summary' => 'similar spelling']);
+        AuditEvent::create(['event_key' => 'salary_payment.reversed', 'summary' => 'reversed specimen']);
+        AuditEvent::create(['event_key' => 'older.activity', 'summary' => 'historical specimen']);
+
+        foreach (['ar' => 'صرف راتب', 'en' => 'Salary paid'] as $locale => $label) {
+            app()->setLocale($locale);
+            $audit = Livewire::actingAs($this->owner)->test(SettingsIndex::class)->call('setSection', 'audit')
+                ->assertSee($label)->assertSee('salary_payment.posted')
+                ->assertSee('older.activity')->assertSee('historical specimen');
+            $audit->set('auditGroup', 'salary_payment')->call('applyAuditFilters')
+                ->assertSee('posted specimen')->assertSee('reversed specimen')
+                ->assertDontSee('similar spelling')->assertDontSee('historical specimen');
+            $audit->set('auditEvent', 'salary_payment.re')->call('applyAuditFilters')
+                ->assertSee('reversed specimen')->assertDontSee('posted specimen');
+            $audit->set('auditGroup', 'invented')->call('applyAuditFilters')
+                ->assertHasErrors('auditGroup')->assertDontSee('reversed specimen');
+            $audit->call('clearAuditFilters')->assertHasNoErrors()
+                ->assertSee('posted specimen')->assertSee('historical specimen');
+        }
+    }
+
+    public function test_audit_translations_have_the_same_groups_and_actions(): void
+    {
+        foreach (['groups', 'actions'] as $key) {
+            $ar = trans('audit.'.$key, [], 'ar');
+            $en = trans('audit.'.$key, [], 'en');
+            $this->assertIsArray($ar);
+            $this->assertIsArray($en);
+            $this->assertEqualsCanonicalizing(array_keys($ar), array_keys($en));
+        }
+
+        foreach (array_keys(trans('audit.actions')) as $action) {
+            $this->assertArrayHasKey(explode('.', $action)[0], trans('audit.groups'));
+        }
+    }
+
+    public function test_assistant_setup_belongs_below_the_settings_heading(): void
+    {
+        $html = Livewire::actingAs($this->owner)->test(SettingsIndex::class)
+            ->call('setSection', 'ai')->assertSee(__('ai_product.title'))->html();
+        $this->assertSame(1, preg_match_all('/<h1\b/i', $html));
+    }
+
     private function member(array $permissions, string $roleName = 'A2 Restricted'): User
     {
         $user = User::factory()->create(['last_active_company_id' => $this->company->id]);

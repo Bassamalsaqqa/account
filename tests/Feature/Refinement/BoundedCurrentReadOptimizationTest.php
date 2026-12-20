@@ -37,6 +37,8 @@ use App\Exceptions\NoActiveCompanyException;
 use App\Livewire\Pages\Customers\CustomerDetail;
 use App\Livewire\Pages\Payroll\EmployeeDetail;
 use App\Livewire\Pages\Purchasing\PaymentIndex as PurchasingPaymentIndex;
+use App\Livewire\Pages\Sales\InvoiceDetail;
+use App\Livewire\Pages\Sales\InvoiceIndex;
 use App\Livewire\Pages\Sales\PaymentForm as SalesPaymentForm;
 use App\Models\Company;
 use App\Models\CompanyCurrency;
@@ -68,6 +70,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 use Livewire\Livewire;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
 use Tests\TestCase;
@@ -362,6 +365,59 @@ class BoundedCurrentReadOptimizationTest extends TestCase
         }
 
         $this->activate($this->owner, $this->company);
+    }
+
+    /** @return array<string, array{string, string, string}> */
+    public static function invoiceReturnCases(): array
+    {
+        return [
+            'only a partial return' => ['1', '0', 'partially_returned'],
+            'all returned without money' => ['2', '0', 'fully_returned'],
+            'partial payment and return' => ['1', '25.00', 'partially_returned'],
+            'payment and return settle balance' => ['1', '100.00', 'settled_after_return'],
+            'credit remains after return' => ['1', '150.00', 'credit'],
+        ];
+    }
+
+    #[DataProvider('invoiceReturnCases')]
+    public function test_return_status_in_lists_and_detail_never_calls_a_return_a_payment(
+        string $quantity,
+        string $paid,
+        string $expected,
+    ): void {
+        $invoice = $this->createSalesInvoice();
+        if ($paid !== '0') {
+            app(PostCustomerPaymentAction::class)->execute($this->company, $this->owner, [
+                'customer_id' => $this->customer->id,
+                'money_account_id' => $this->ilsCash->id,
+                'payment_date' => '2026-10-02',
+                'payment_method' => 'cash',
+                'amount' => $paid,
+                'exchange_rate' => '1.0000000000',
+                'idempotency_key' => 'return-status',
+                'allocations' => [['sales_invoice_id' => $invoice->id, 'allocated_amount' => $paid]],
+            ]);
+        }
+        $draft = app(CreateSalesReturnDraftAction::class)->execute($this->company, $this->owner, [
+            'sales_invoice_id' => $invoice->id,
+            'issue_date' => '2026-10-03',
+            'lines' => [['sales_invoice_line_id' => $invoice->lines()->firstOrFail()->id, 'quantity' => $quantity]],
+        ]);
+        app(PostSalesReturnAction::class)->execute($draft, $this->owner);
+
+        foreach (['ar', 'en'] as $lang) {
+            app()->setLocale($lang);
+            $status = __('sales.'.$expected);
+            $register = Livewire::actingAs($this->owner)->test(InvoiceIndex::class)
+                ->assertSee($status)->assertSee(__('sales.returned_amount'));
+            if ($paid !== '0') {
+                $register->assertSee(__('sales.paid_amount'))->assertSee($paid.' ILS');
+            }
+            Livewire::actingAs($this->owner)->test(InvoiceDetail::class, ['publicId' => $invoice->public_id])
+                ->assertViewHas('paymentStatus', $expected)->assertSee($status);
+            Livewire::actingAs($this->owner)->test(CustomerDetail::class, ['publicId' => $this->customer->public_id])
+                ->set('activeTab', 'invoices')->assertSee($status);
+        }
     }
 
     public function test_sales_invoice_batch_exact_parity_across_all_ar_lifecycle_and_fx_cases(): void
