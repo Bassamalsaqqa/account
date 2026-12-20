@@ -26,7 +26,7 @@ Defaults skip migrations and bootstraps; pass `--run-migrations`, `--run-purchas
 
 - Match exact source/build identity, migration state, full business-row/schema fingerprints, and file/`.htaccess` checksums (`0755` dirs, `0644` files; restricted backups `0700`/`0600`; never `777`).
 - Run all six read-only domain reconciliations across every company (`0 failed`, inspect findings):
-  - `php artisan reconciliation:run --force` (or individual CLIs: `accounting:reconcile`, `inventory:reconcile`, `sales:reconcile`, `payables:reconcile`, `money:reconcile`, `phase7:reconcile`).
+  - Run `php artisan reconciliation:run --force`. For individual commands, follow the [command guide](RECONCILIATION_OPERATIONAL_GUIDE.md), including `inventory:reconcile --all` for all companies.
 - Verify authenticated AR/EN dashboard, Settings, reports, Sales/Purchasing creation, API/feature flags, and fresh logs via authorized bypass (no live financial writes or billable AI calls).
 - After warming caches, verify the effective environment is `production` and debug is off. With an authorized maintenance bypass, read the rendered Livewire script URL and runtime update URL (`data-update-uri`). Require GET and HEAD to return 200 for the script and 404 for both sibling files `livewire.min.js.map` and `livewire.csp.min.js.map`. POST a harmless component refresh to the update URL with the session, CSRF token and snapshot. Require 200 with a valid component snapshot and refreshed HTML.
 - Verify live HTTPS delivery of Vite manifest CSS/JS and `/manifest.webmanifest` (`Content-Type: application/manifest+json`, served from public root, not `/build/`).
@@ -34,8 +34,8 @@ Defaults skip migrations and bootstraps; pass `--run-migrations`, `--run-purchas
 
 ### Mobile V1 compatibility before reopening
 
-- Android `19f04eb` and `257313f` omit the idempotency header on product PUT. Deployed `4430e39d` already returned 422 `MISSING_IDEMPOTENCY_KEY` for this path. For authorized **keyed** flat updates, the old server could apply changes. The candidate accepts matching display echoes as no-ops and returns 409 `CATALOG_CHANGED` for changed supported fields.
-- Route edits to the web until a compatible client can refresh exact originals and submit a stable key per operation with either `catalog_edit` (unit ID and previous/value pairs for changed fields) or `sale_price_change` (unit ID, previous and price). On conflict refresh and review again. Never add a key to force a flat edit, infer originals from rounded values or bypass permissions.
+- Verify current product edits with a stable key and exact originals. Use `catalog_edit` with unit and previous/value pairs, or `sale_price_change` with unit, previous price and replacement. A conflict requires a fresh read and review. Product creation uses its own key and the selected bootstrap unit.
+- Older Android clients `19f04eb` and `257313f` omit the PUT key and receive 422. Route these users to web editing. A flat display echo is a no-op. A changed legacy payload receives 409. Never infer originals from rounded amounts or add a key to bypass review.
 
 ## 4. Explicit Reopening Gate
 
