@@ -4514,9 +4514,11 @@ final class ReportRegistry
         if (! is_callable($callback)) {
             throw new \LogicException('Invalid report query registration.');
         }
-        $result = $snapshot !== null && $this->usesPostedPurchaseLines($key)
-            ? $query->execute($company, $filters, snapshot: $snapshot)
-            : $callback($company, $filters);
+        $result = match (true) {
+            $snapshot !== null && $this->usesPostedPurchaseLines($key) => $query->execute($company, $filters, snapshot: $snapshot),
+            $key === 'payroll.salary-history' => $query->execute($company, $filters, salaryOnly: true),
+            default => $callback($company, $filters),
+        };
         if (! $result instanceof ReportResult) {
             throw new \LogicException('Invalid report result.');
         }
