@@ -1,4 +1,7 @@
 <div class="merchant-home flex min-w-0 flex-col gap-5">
+    @if (session()->has('success'))
+        <p role="status" class="text-sm font-semibold text-success">{{ session('success') }}</p>
+    @endif
     @php
         $canSell = auth()->user()->can('sales.invoice.create');
         $canBuy = auth()->user()->can('purchasing.purchase.create') && auth()->user()->can('purchasing.cost.view');

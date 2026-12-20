@@ -12,6 +12,7 @@ use App\Livewire\Pages\Expenses\ExpenseDetail;
 use App\Livewire\Pages\Expenses\ExpenseForm;
 use App\Livewire\Pages\Payroll\EmployeeAdvanceForm;
 use App\Livewire\Pages\Payroll\EmployeeDetail;
+use App\Livewire\Pages\Payroll\EmployeeForm;
 use App\Livewire\Pages\Payroll\SalaryEntryForm;
 use App\Livewire\Pages\Payroll\SalaryPaymentForm;
 use App\Models\Check;
@@ -310,6 +311,15 @@ final class ExpensePayrollWorkflowTest extends Phase7TestCase
             ->assertSee(__('payroll.salary_restricted'))->assertDontSeeHtml('wire:submit');
         $this->assertSame(0, SalaryPayment::count());
         $this->assertSame($before, PostingBatch::count());
+    }
+
+    public function test_manage_only_employee_creation_has_an_accessible_confirmation(): void
+    {
+        $this->activate($this->customActor(['employees.manage']));
+        Livewire::test(EmployeeForm::class)->set('name', 'New employee')->set('code', 'EMP-NEW')
+            ->call('save')->assertHasNoErrors()->assertRedirect(route('dashboard'));
+        $this->assertDatabaseHas('employees', ['company_id' => $this->company->id, 'code' => 'EMP-NEW']);
+        $this->get(route('dashboard'))->assertOk()->assertSee(__('payroll.employee_saved'));
     }
 
     public static function staffWithoutDetailAccess(): array

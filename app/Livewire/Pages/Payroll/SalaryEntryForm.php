@@ -7,7 +7,7 @@ namespace App\Livewire\Pages\Payroll;
 use App\Actions\Payroll\PostSalaryEntryAction;
 use App\Domain\Sales\Formatters\SalesMoneyFormatter;
 use App\Exceptions\IdempotencyConflictException;
-use App\Livewire\Pages\Money\Concerns\AuthorizesMoneyPages;
+use App\Livewire\Pages\Payroll\Concerns\CompletesPayrollForms;
 use App\Livewire\Pages\Payroll\Concerns\PreviewsAllocations;
 use App\Models\CompanyCurrency;
 use App\Models\Employee;
@@ -29,7 +29,7 @@ use Livewire\Component;
 #[Layout('layouts.app')]
 class SalaryEntryForm extends Component
 {
-    use AuthorizesMoneyPages;
+    use CompletesPayrollForms;
     use PreviewsAllocations;
 
     #[Locked]
@@ -53,6 +53,9 @@ class SalaryEntryForm extends Component
     #[Locked]
     public bool $loadedSalaryDefaults = false;
 
+    #[Locked]
+    public bool $reviewRequired = false;
+
     public string $baseSalary = '';
 
     public string $bonus = '0.00';
@@ -64,6 +67,10 @@ class SalaryEntryForm extends Component
     /** @var array<int, string> */
     public array $advanceAllocations = [];
 
+    private bool $hadAdvanceSelection = false;
+
+    private bool $hadSalaryDefaults = false;
+
     private bool $currencySelected = false;
 
     private bool $salarySelected = false;
@@ -74,6 +81,8 @@ class SalaryEntryForm extends Component
 
     public function hydrate(): void
     {
+        $this->hadSalaryDefaults = $this->loadedSalaryDefaults;
+        $this->hadAdvanceSelection = $this->advanceAllocations !== [];
         $this->priorEmployeeId = $this->employeeId;
         $this->priorCurrency = $this->currencyCode;
     }
@@ -167,9 +176,23 @@ class SalaryEntryForm extends Component
         $this->advanceAllocations = [];
     }
 
+    public function reviewSalary(): void
+    {
+        $this->authorizeMoney('payroll.salary.post');
+        $this->reviewRequired = false;
+    }
+
     public function save(): void
     {
         $this->authorizeMoney('payroll.salary.post');
+        if ($this->reviewRequired || $this->hadSalaryDefaults || $this->loadedSalaryDefaults
+            || $this->hadAdvanceSelection || $this->advanceAllocations !== []) {
+            $this->checkDraftAccess();
+            if ($this->reviewRequired) {
+                return;
+            }
+        }
+
         if ($this->currencyCode === app(CompanyContext::class)->company()->base_currency_code) {
             $this->exchangeRate = '1';
         }
@@ -228,9 +251,7 @@ class SalaryEntryForm extends Component
                 'idempotency_key' => $this->requestKey,
             ]);
 
-            $emp = Employee::where('company_id', $this->pageCompanyId)->select(['id', 'public_id'])->findOrFail($this->employeeId);
-            session()->flash('success', __('payroll.entry_success'));
-            $this->redirect(route('employees.show', $emp->public_id), navigate: true);
+            $this->finishForEmployee((int) $this->employeeId, 'payroll.entry_success');
         } catch (IdempotencyConflictException) {
             $this->addError('salary', __('payroll.review_previous'));
         } catch (\InvalidArgumentException|MathException|ModelNotFoundException) {
@@ -238,17 +259,19 @@ class SalaryEntryForm extends Component
         }
     }
 
-    public function render(): View
+    private function checkDraftAccess(): bool
     {
-        $this->authorizeMoney('payroll.salary.post');
-
         $canReadSalary = $this->canMoney('payroll.salary.view');
         $canReadAdvances = $this->canMoney('employees.view') && ($canReadSalary || $this->canMoney('payroll.advance.manage'));
-        if (! $canReadAdvances) {
+        // Check both the displayed draft and the submitted fields. A batched update
+        // may already have cleared the old allocations before save() runs.
+        if (! $canReadAdvances && ($this->hadAdvanceSelection || $this->advanceAllocations !== [])) {
+            $this->reviewRequired = true;
             $this->advanceAllocations = [];
             $this->resetValidation('advanceAllocations.*');
         }
-        if ($this->loadedSalaryDefaults && ! $canReadSalary) {
+        if (! $canReadSalary && ($this->hadSalaryDefaults || $this->loadedSalaryDefaults)) {
+            $this->reviewRequired = true;
             $this->currencyCode = app(CompanyContext::class)->company()->base_currency_code;
             $this->exchangeRate = '1';
             $this->baseSalary = '';
@@ -257,6 +280,15 @@ class SalaryEntryForm extends Component
             $this->advanceAllocations = [];
             $this->loadedSalaryDefaults = false;
         }
+
+        return $canReadAdvances;
+    }
+
+    public function render(): View
+    {
+        $this->authorizeMoney('payroll.salary.post');
+
+        $canReadAdvances = $this->checkDraftAccess();
         $employees = Employee::where('company_id', $this->pageCompanyId)->select(app(PayrollReadService::class)->identityColumns())
             ->where('active', true)
             ->orderBy('name')

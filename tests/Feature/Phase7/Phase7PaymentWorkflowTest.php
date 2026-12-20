@@ -92,6 +92,9 @@ final class Phase7PaymentWorkflowTest extends Phase7TestCase
         $role->givePermissionTo('money.check.outgoing.manage');
         if ($view) {
             $role->givePermissionTo('money.check.view');
+            if ($component === ExpenseForm::class) {
+                $role->givePermissionTo('money.expense.view');
+            }
         }
         if ($component === SalaryPaymentForm::class) {
             $entry = app(PostSalaryEntryAction::class)->execute($this->company, $this->owner, ['employee_id' => $this->employee->id, 'period_start' => '2026-10-01', 'period_end' => '2026-10-31', 'recognition_date' => '2026-10-01', 'currency_code' => 'USD', 'exchange_rate' => '3.5', 'base_salary' => '100', 'idempotency_key' => 'ui-salary']);

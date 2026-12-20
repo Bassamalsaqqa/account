@@ -7,7 +7,7 @@ namespace App\Livewire\Pages\Payroll;
 use App\Actions\Payroll\CreateEmployeeAction;
 use App\Actions\Payroll\UpdateEmployeeAction;
 use App\Domain\Sales\Formatters\SalesMoneyFormatter;
-use App\Livewire\Pages\Money\Concerns\AuthorizesMoneyPages;
+use App\Livewire\Pages\Payroll\Concerns\CompletesPayrollForms;
 use App\Models\CompanyCurrency;
 use App\Models\Employee;
 use App\Services\Payroll\PayrollReadService;
@@ -23,7 +23,7 @@ use Livewire\Component;
 #[Layout('layouts.app')]
 class EmployeeForm extends Component
 {
-    use AuthorizesMoneyPages;
+    use CompletesPayrollForms;
 
     #[Locked]
     public ?string $publicId = null;
@@ -133,7 +133,7 @@ class EmployeeForm extends Component
                 $employee = app(CreateEmployeeAction::class)->execute(app(CompanyContext::class)->company(), auth()->user(), $data);
             }
 
-            $this->redirect(route('employees.show', $employee->public_id), navigate: true);
+            $this->finishForEmployee($employee, 'payroll.employee_saved');
         } catch (MathException) {
             $this->addError('defaultSalary', __('payroll.review_default_salary'));
         } catch (\InvalidArgumentException) {

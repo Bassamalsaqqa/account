@@ -35,7 +35,7 @@ class ExpenseForm extends Component
     use WithFileUploads;
 
     #[Locked]
-    public bool $checkRecorded = false;
+    public ?string $completionMessage = null;
 
     #[Locked]
     public string $requestKey;
@@ -132,7 +132,7 @@ class ExpenseForm extends Component
     public function save(): void
     {
         $this->authorizeMoney('money.expense.manage');
-        if ($this->checkRecorded) {
+        if ($this->completionMessage !== null) {
             return;
         }
 
@@ -260,8 +260,8 @@ class ExpenseForm extends Component
                 $expense = Expense::where('company_id', $company->id)->where('check_id', $check->id)->sole();
                 $attachmentOwned = $attachmentPath !== null && $expense->attachment_path === $attachmentPath;
 
-                if (! $this->canMoney('money.check.view')) {
-                    $this->checkRecorded = true;
+                if (! $this->canMoney('money.check.view') || ! $this->canMoney('money.expense.view')) {
+                    $this->completionMessage = 'money.check_recorded';
 
                     return;
                 }
@@ -297,6 +297,12 @@ class ExpenseForm extends Component
             }
             $attachmentOwned = $attachmentPath !== null && $expense->attachment_path === $attachmentPath;
 
+            if (! $this->canMoney('money.expense.view')) {
+                $this->completionMessage = 'expenses.created_successfully';
+
+                return;
+            }
+
             session()->flash('success', __('expenses.created_successfully'));
             $this->redirect(route('expenses.show', $expense->public_id), navigate: true);
         } catch (IdempotencyConflictException) {
@@ -315,8 +321,9 @@ class ExpenseForm extends Component
     public function render(): View
     {
         $this->authorizeMoney('money.expense.manage');
-        if ($this->checkRecorded) {
-            return view('livewire.pages.money.check-recorded', [
+        if ($this->completionMessage !== null) {
+            return view('livewire.pages.money.payment-recorded', [
+                'message' => $this->completionMessage,
                 'createRoute' => 'expenses.create',
                 'createLabel' => __('expenses.create_expense'),
             ]);

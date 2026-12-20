@@ -8,7 +8,7 @@ use App\Actions\Money\IssueCheckAction;
 use App\Actions\Payroll\PostSalaryPaymentAction;
 use App\Exceptions\IdempotencyConflictException;
 use App\Livewire\Pages\Expenses\Concerns\SelectsOutgoingAccount;
-use App\Livewire\Pages\Money\Concerns\AuthorizesMoneyPages;
+use App\Livewire\Pages\Payroll\Concerns\CompletesPayrollForms;
 use App\Livewire\Pages\Payroll\Concerns\PreviewsAllocations;
 use App\Models\CompanyCurrency;
 use App\Models\Employee;
@@ -30,7 +30,7 @@ use Livewire\Component;
 #[Layout('layouts.app')]
 class SalaryPaymentForm extends Component
 {
-    use AuthorizesMoneyPages;
+    use CompletesPayrollForms;
     use PreviewsAllocations;
     use SelectsOutgoingAccount;
 
@@ -156,7 +156,7 @@ class SalaryPaymentForm extends Component
     public function save(): void
     {
         $this->authorizeMoney('payroll.salary.pay');
-        if ($this->checkRecorded) {
+        if ($this->checkRecorded || ! $this->canMoney('payroll.salary.view')) {
             return;
         }
 
@@ -258,9 +258,7 @@ class SalaryPaymentForm extends Component
                 'idempotency_key' => $this->requestKey,
             ]);
 
-            $emp = Employee::withTrashed()->where('company_id', $this->pageCompanyId)->select(['id', 'public_id'])->findOrFail($this->employeeId);
-            session()->flash('success', __('payroll.payment_success'));
-            $this->redirect(route('employees.show', $emp->public_id), navigate: true);
+            $this->finishForEmployee((int) $this->employeeId, 'payroll.payment_success');
         } catch (IdempotencyConflictException) {
             $this->addError('payment', __('payroll.review_previous'));
         } catch (\InvalidArgumentException|MathException|ModelNotFoundException) {
@@ -272,7 +270,7 @@ class SalaryPaymentForm extends Component
     {
         $this->authorizeMoney('payroll.salary.pay');
         if ($this->checkRecorded) {
-            return view('livewire.pages.money.check-recorded', [
+            return view('livewire.pages.money.payment-recorded', [
                 'createRoute' => 'payroll.salary-payments.create',
                 'createLabel' => __('payroll.create_salary_payment'),
             ]);

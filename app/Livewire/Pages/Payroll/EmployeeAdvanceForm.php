@@ -8,7 +8,7 @@ use App\Actions\Money\IssueCheckAction;
 use App\Actions\Payroll\PostEmployeeAdvanceAction;
 use App\Exceptions\IdempotencyConflictException;
 use App\Livewire\Pages\Expenses\Concerns\SelectsOutgoingAccount;
-use App\Livewire\Pages\Money\Concerns\AuthorizesMoneyPages;
+use App\Livewire\Pages\Payroll\Concerns\CompletesPayrollForms;
 use App\Models\CompanyCurrency;
 use App\Models\Employee;
 use App\Rules\PayrollExchangeRate;
@@ -28,7 +28,7 @@ use Livewire\Component;
 #[Layout('layouts.app')]
 class EmployeeAdvanceForm extends Component
 {
-    use AuthorizesMoneyPages;
+    use CompletesPayrollForms;
     use SelectsOutgoingAccount;
 
     #[Locked]
@@ -212,9 +212,7 @@ class EmployeeAdvanceForm extends Component
                 'idempotency_key' => $this->requestKey,
             ]);
 
-            $emp = Employee::where('company_id', $this->pageCompanyId)->select(['id', 'public_id'])->findOrFail($this->employeeId);
-            session()->flash('success', __('payroll.advance_success'));
-            $this->redirect(route('employees.show', $emp->public_id), navigate: true);
+            $this->finishForEmployee((int) $this->employeeId, 'payroll.advance_success');
         } catch (IdempotencyConflictException) {
             $this->addError('payment', __('payroll.review_previous'));
         } catch (\InvalidArgumentException|MathException|ModelNotFoundException) {
@@ -226,7 +224,7 @@ class EmployeeAdvanceForm extends Component
     {
         $this->authorizeMoney('payroll.advance.manage');
         if ($this->checkRecorded) {
-            return view('livewire.pages.money.check-recorded', [
+            return view('livewire.pages.money.payment-recorded', [
                 'createRoute' => 'payroll.advances.create',
                 'createLabel' => __('payroll.create_advance'),
             ]);
