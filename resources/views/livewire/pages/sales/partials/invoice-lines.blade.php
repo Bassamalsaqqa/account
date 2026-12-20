@@ -1,4 +1,4 @@
-<div class="document-entry-lines @container" style="--entry-columns: {{ $taxes->isNotEmpty() ? 'minmax(0, 2.4fr) minmax(64px, 1fr) minmax(160px, 1.5fr) minmax(80px, 1.2fr) minmax(80px, 1.2fr) minmax(64px, 1fr) 44px' : 'minmax(0, 2.4fr) minmax(64px, 1fr) minmax(160px, 1.5fr) minmax(80px, 1.2fr) minmax(64px, 1fr) 44px' }}">
+<div class="document-entry-lines @container" style="--entry-columns: minmax(0, 2fr) minmax(4.25rem, 1fr) 10rem minmax(5rem, 1fr) {{ $taxes->isNotEmpty() ? 'minmax(5rem, 1fr)' : '' }} minmax(7.5rem, 1.5fr)">
 @foreach ($lines as $index => $line)
     @php
         $selectedProduct = !empty($line['product_id']) ? $selectedProducts->get($line['product_id']) : null;
@@ -9,39 +9,40 @@
         if ($needsUnitRecovery) {
             $unitDescriptions[] = $unitInputId.'-hint';
         }
+        $productError = $errors->has("lines.{$index}.product_id");
+        $productLabel = $selectedProduct ? $selectedProduct->displayName() . ($selectedProduct->sku ? ' (' . $selectedProduct->sku . ')' : '') : '';
+        $descText = trim((string) ($line['item_description'] ?? ''));
+        $hasCustomDescription = $descText !== '' && $descText !== trim((string) $selectedProduct?->displayName());
+        $descAutoOpen = $errors->has("lines.{$index}.item_description") || $hasCustomDescription
+            || (! $selectedProduct && $line['row_key'] === $descriptionRowKey);
     @endphp
-    <article wire:key="inv-line-{{ $line['row_key'] }}" data-document-row="{{ $line['row_key'] }}" class="document-entry-row">
-        <div class="document-entry-field min-w-0">
-            <div class="flex flex-wrap items-baseline gap-x-2 mb-1">
-                <label for="invoice-line-{{ $line['row_key'] }}-product-id" class="text-sm font-semibold text-text-secondary">
-                    {{ __('sales.product') }} <bdi dir="ltr">#{{ $index + 1 }}</bdi>
-                </label>
-                @if ($selectedProduct)
-                    <bdi class="min-w-0 wrap-anywhere text-sm font-semibold lg:hidden">{{ $selectedProduct->displayName() }}</bdi>
-                @endif
-            </div>
-            <div class="entry-product-fields">
-            @php
-                $productLabel = $selectedProduct ? $selectedProduct->displayName() . ($selectedProduct->sku ? ' (' . $selectedProduct->sku . ')' : '') : '';
-                $descText = trim((string) ($line['item_description'] ?? ''));
-                $hasCustomDescription = ($selectedProduct === null && $descText !== '') || ($selectedProduct !== null && $descText !== '' && $descText !== trim((string) $selectedProduct->displayName()));
-                $descAutoOpen = $errors->has("lines.{$index}.item_description") || $hasCustomDescription;
-            @endphp
-            <x-searchable-combobox
-                id="invoice-line-{{ $line['row_key'] }}-product-id"
-                type="product"
-                context="sales"
-                :row-key="$line['row_key']"
-                :selected-id="$line['product_id'] ?? null"
-                :selected-label="$productLabel"
-                on-select="selectProduct"
-                :extra-args="[$line['row_key']]"
-                compact
-                :placeholder="__('sales.product')"
-                :aria-label="__('sales.product') . ' ' . ($index + 1)"
-                :has-error="$errors->has('lines.'.$index.'.product_id')"
-            />
-            @error('lines.'.$index.'.product_id') <span id="invoice-line-{{ $line['row_key'] }}-product-id-error" role="alert" class="text-danger text-xs block">{{ $message }}</span> @enderror
+    <article wire:key="inv-line-{{ $line['row_key'] }}" data-document-row="{{ $line['row_key'] }}"
+             class="document-entry-row grid-cols-2! @md:grid-cols-[minmax(0,1fr)_10rem_minmax(0,1fr)]! @2xl:grid-cols-[var(--entry-columns)]!">
+        <div class="document-entry-field min-w-0 col-span-full! @2xl:col-auto!">
+            <details wire:key="inv-product-{{ $line['row_key'] }}" data-entry-disclosure
+                     data-auto-open="{{ $productError ? '1' : '0' }}" @if ($productError) open @endif>
+                <summary class="cursor-pointer wrap-anywhere rounded-control text-base font-semibold text-text-primary hover:text-primary focus-visible:ring-2 focus-visible:ring-primary">
+                    <bdi>{{ $selectedProduct?->displayName() ?? __('sales.product') }}</bdi>
+                    @if ($selectedProduct?->sku)
+                        <bdi dir="ltr" class="text-xs font-normal text-text-secondary">{{ $selectedProduct->sku }}</bdi>
+                    @endif
+                </summary>
+                <x-searchable-combobox
+                    id="invoice-line-{{ $line['row_key'] }}-product-id"
+                    type="product"
+                    context="sales"
+                    :row-key="$line['row_key']"
+                    :selected-id="$line['product_id'] ?? null"
+                    :selected-label="$productLabel"
+                    on-select="selectProduct"
+                    :extra-args="[$line['row_key']]"
+                    compact
+                    :placeholder="__('sales.product')"
+                    :aria-label="__('sales.product') . ' ' . ($index + 1)"
+                    :has-error="$errors->has('lines.'.$index.'.product_id')"
+                />
+                @error('lines.'.$index.'.product_id') <span id="invoice-line-{{ $line['row_key'] }}-product-id-error" role="alert" class="text-danger text-xs block">{{ $message }}</span> @enderror
+            </details>
             @include('livewire.partials.line-description-toggle', [
                 'rowKey' => $line['row_key'],
                 'index' => $index,
@@ -63,13 +64,11 @@
             @endphp
             @if($hasLegacyDiscount)
                 <div class="mt-1">
-                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 text-xs font-medium">
-                        <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-warning border border-border text-xs font-medium">
                         {{ __('sales.legacy_discount_badge', ['value' => $line['discount_value'] . ($line['discount_type'] === 'percent' ? '%' : ' ' . $currency_code)]) }}
                     </span>
                 </div>
             @endif
-            </div>
         </div>
 
         <div class="document-entry-field min-w-0 col-span-2 @xs:col-span-1"><span class="block text-xs font-semibold text-text-secondary mb-1">{{ __('sales.unit') }}</span>
@@ -115,8 +114,8 @@
             />
             @error('lines.'.$index.'.quantity') <span id="invoice-line-{{ $line['row_key'] }}-quantity-error" role="alert" class="text-danger text-xs block mt-1">{{ $message }}</span> @enderror
             @if (!empty($line['available_quantity']))
-                <div class="text-xs text-text-secondary wrap-anywhere" dir="ltr">
-                    {{ __('sales.available') }}: <span class="font-bold">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayQuantity($line['available_quantity']) }}</span>
+                <div class="text-xs text-text-secondary wrap-anywhere">
+                    {{ __('sales.available') }}: <span class="font-bold tabular-nums" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayQuantity($line['available_quantity']) }}</span>
                 </div>
             @endif
         </div>
@@ -130,8 +129,8 @@
                    min="0"
                    dir="ltr"
                    @if (! $canChangePrice) readonly title="{{ __('sales.price_permission_required') }}" @endif
-                   class="w-full min-h-11 lg:min-h-9.5 px-2 rounded-control border border-border-control bg-canvas text-base lg:text-sm font-mono tabular-nums {{ ! $canChangePrice ? 'opacity-70 bg-slate-100 cursor-not-allowed' : '' }}"  :disabled="documentBusy || saving"/>
-<x-customer-last-price :price="$lastCustomerPrices[$line['product_id'] ?? 0] ?? null" /> @error('lines.'.$index.'.unit_price') <span id="invoice-line-{{ $line['row_key'] }}-unit-price-error" role="alert" class="text-danger text-xs block">{{ $message }}</span> @enderror
+                   class="w-full min-h-11 lg:min-h-9.5 px-2 rounded-control border border-border-control bg-canvas text-base lg:text-sm font-mono tabular-nums {{ ! $canChangePrice ? 'bg-surface-soft cursor-not-allowed' : '' }}"  :disabled="documentBusy || saving"/>
+            <x-customer-last-price :price="$lastCustomerPrices[$line['product_id'] ?? 0] ?? null" /> @error('lines.'.$index.'.unit_price') <span id="invoice-line-{{ $line['row_key'] }}-unit-price-error" role="alert" class="text-danger text-xs block">{{ $message }}</span> @enderror
         </div>
 
         @if ($taxes->isNotEmpty())
@@ -149,22 +148,20 @@
             </div>
         @endif
 
-        <div class="document-entry-field min-w-0" dir="ltr"><span class="block text-xs font-semibold text-text-secondary mb-1">{{ __('sales.total') }}</span>
-            <div class="pt-1.5">
-                {{ $documentTotalsValid ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($line['line_total'] ?? '0', $currency_code) : '—' }}
+        <div class="document-entry-field col-span-full flex min-w-0 items-center justify-between gap-1 @md:col-span-2 @2xl:col-auto">
+            <div class="min-w-0">
+                <span class="block text-xs font-semibold text-text-secondary mb-1">{{ __('sales.total') }}</span>
+                <bdi dir="ltr" class="block wrap-anywhere font-mono text-base font-bold tabular-nums">
+                    {{ $documentTotalsValid ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($line['line_total'] ?? '0', $currency_code) : '—' }}
+                </bdi>
             </div>
-        </div>
-
-        <div class="document-entry-field min-w-0">
-            @if (count($lines) > 1)
-                <button type="button"
-                        wire:click="removeLine('{{ $line['row_key'] }}')"
-                        title="{{ __('sales.remove_line') }}"
-                        aria-label="{{ __('sales.remove_line') }} {{ $index + 1 }}"
-                        class="min-h-11 min-w-11 lg:min-h-9.5 lg:min-w-9.5 inline-flex items-center justify-center rounded-control text-danger hover:bg-danger/10 hover:text-danger-hover transition-colors p-1 cursor-pointer" wire:loading.attr="disabled" wire:target="removeLine" :disabled="documentBusy || saving">
-                    <x-icon name="trash" class="w-5 h-5" />
-                </button>
-            @endif
+            <button type="button"
+                    wire:click="removeLine('{{ $line['row_key'] }}')"
+                    title="{{ __('sales.remove_line') }}"
+                    aria-label="{{ __('sales.remove_line') }} {{ $index + 1 }}"
+                    class="min-h-11 min-w-11 lg:min-h-9.5 lg:min-w-9.5 inline-flex shrink-0 items-center justify-center rounded-control text-danger hover:bg-danger/10 hover:text-danger-hover transition-colors p-1 cursor-pointer" wire:loading.attr="disabled" wire:target="removeLine" :disabled="documentBusy || saving">
+                <x-icon name="trash" class="w-5 h-5" />
+            </button>
         </div>
     </article>
 @endforeach

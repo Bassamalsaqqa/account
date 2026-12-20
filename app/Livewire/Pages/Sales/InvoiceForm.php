@@ -168,6 +168,9 @@ class InvoiceForm extends Component
      */
     public array $lines = [];
 
+    #[Locked]
+    public ?string $descriptionRowKey = null;
+
     // Preview totals
     public string $previewSubtotal = '0.00';
 
@@ -724,10 +727,17 @@ class InvoiceForm extends Component
         return true;
     }
 
-    public function addLine(): void
+    public function addLine(bool $forDescription = false): void
     {
         if ($this->showPreview) {
             $this->cancelPreview();
+        }
+
+        // A description-only item can use the starter already reserved for search and scans.
+        if ($forDescription && ($emptyIndex = $this->firstTrulyEmptyLineIndex($this->lines)) !== null) {
+            $this->descriptionRowKey = $this->lineRowKey($emptyIndex);
+
+            return;
         }
 
         $this->lines[] = [
@@ -745,6 +755,9 @@ class InvoiceForm extends Component
             'tax_amount' => '0.00',
             'line_total' => '0.00',
         ];
+        if ($forDescription) {
+            $this->descriptionRowKey = $this->lineRowKey(array_key_last($this->lines));
+        }
         $this->invalidatePreviewTotals();
     }
 
@@ -1650,6 +1663,13 @@ class InvoiceForm extends Component
         }
 
         return view('livewire.pages.sales.invoice-form', [
+            // Leave the keyed backing row intact. Never filter or reindex a draft for display.
+            'hideStarter' => ! $this->isEditing && $this->aiFormToken === null
+                && count($this->lines) === 1 && $this->firstTrulyEmptyLineIndex($this->lines) === 0
+                && ($this->lines[0]['row_key'] ?? null) !== $this->descriptionRowKey
+                && $this->lines[0]['quantity'] === '1' && $this->lines[0]['unit_price'] === '0.00'
+                && $this->lines[0]['discount_value'] === '0' && empty($this->lines[0]['product_unit_id'])
+                && ! $this->getErrorBag()->has('lines.0.*'),
             'baseCurrencyCode' => $company->base_currency_code,
             'selectedCustomer' => $selectedCustomer,
             'currencies' => $currencies,

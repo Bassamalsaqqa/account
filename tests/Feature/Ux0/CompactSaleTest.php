@@ -1,0 +1,195 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Ux0;
+
+use App\Livewire\Pages\Sales\InvoiceForm;
+use App\Models\Customer;
+use App\Models\ProductBarcode;
+use App\Models\SalesInvoice;
+use DOMDocument;
+use DOMXPath;
+use Livewire\Livewire;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Feature\Phase5E\Phase5ETestCase;
+
+final class CompactSaleTest extends Phase5ETestCase
+{
+    /** @return list<array{string}> */
+    public static function locales(): array
+    {
+        return [['ar'], ['en']];
+    }
+
+    #[DataProvider('locales')]
+    public function test_two_units_and_receipt_keep_the_existing_credit_and_draft_workflow(string $locale): void
+    {
+        $this->owner->update(['locale' => $locale]);
+        session()->put('locale', $locale);
+        app()->setLocale($locale);
+        $this->unit->update(['default_sale_price_base' => '42.50']);
+        $customer = Customer::create([
+            'company_id' => $this->company->id,
+            'name_ar' => 'بقالة الندى',
+            'name_en' => 'Nada Grocery',
+            'default_currency_code' => 'ILS',
+            'status' => 'active',
+            'created_by' => $this->owner->id,
+        ]);
+
+        $form = Livewire::test(InvoiceForm::class)
+            ->assertSet('settlement.mode', 'unpaid')
+            ->assertSee(__('sales.invoice_empty'))
+            ->assertDontSeeHtml('data-document-total')
+            ->call('quickAddProduct', $this->product->id, $this->unit->id)
+            ->assertReturned(true)
+            ->set('lines.0.quantity', '2')
+            ->call('recalculate')
+            ->assertSetStrict('previewGrandTotal', '85.00')
+            ->set('settlement.mode', 'full')
+            ->assertSetStrict('settlement.amount', '85.00')
+            ->set('settlement.amount', '100.00')
+            ->assertSee(__('sales.invoice_received'))
+            ->assertSee(__('sales.invoice_excess_credit'))
+            ->assertDontSeeHtml('id="settlement-invoice_amount"');
+
+        $key = $form->get('lines.0.row_key');
+        $html = $form->html(false);
+        $this->assertSame(1, substr_count($html, 'data-mobile-actions'));
+        $this->assertSame(1, substr_count($html, 'data-row-mutation-action @click="handleSaveDraft()"'));
+        $this->assertSame(1, substr_count($html, "enqueueDocumentOperation(\$wire, 'saveAndConfirm')"));
+        $this->assertSame(1, substr_count($html, 'id="invoice-line-'.$key.'-quantity"'));
+        $this->assertSame(1, substr_count($html, 'id="settlement-amount"'));
+        $this->assertSame(1, substr_count($html, 'id="settlement-mode-partial"'));
+        $this->assertSame(1, substr_count($html, 'id="settlement-mode-unpaid"'));
+        $this->assertSame(1, substr_count($html, 'id="settlement-mode-full"'));
+        $form->assertSeeHtmlInOrder([
+            'id="invoice-product-search"', 'data-document-row="'.$key.'"',
+            'id="invoice-optional-details"', 'data-document-total', 'id="settlement-mode-unpaid"',
+            'id="settlement-amount"', 'id="invoice-actions"',
+        ]);
+
+        // A missing customer must not destroy the cart or reinterpret the receipt amount.
+        $form->call('saveAndConfirm')->assertHasErrors('customer_id')
+            ->assertSet('lines.0.row_key', $key)
+            ->assertSetStrict('lines.0.quantity', '2')
+            ->assertSetStrict('settlement.amount', '100.00');
+        $this->assertDatabaseCount('sales_invoices', 0);
+
+        $form->set('customer_id', $customer->id)
+            ->set('warehouse_id', $this->warehouse->id)
+            ->set('settlement.money_account_id', (string) $this->ilsCashAccount->id)
+            ->call('save', true)->assertHasNoErrors()
+            ->assertSet('showPreview', true)
+            ->assertSetStrict('previewData.settlement.unallocated_payment_amount', '15.000000')
+            ->assertSetStrict('previewData.settlement.outstanding_invoice_amount', '0.000000')
+            ->assertDontSeeHtml('id="invoice-actions"')
+            ->assertSeeHtml('wire:click.prevent="cancelPreview"')
+            ->call('cancelPreview')
+            ->assertSetStrict('settlement.amount', '100.00')
+            ->assertSeeHtml('id="invoice-actions"');
+
+        $draft = SalesInvoice::sole();
+        $this->assertTrue($draft->isDraft());
+        $this->assertDatabaseCount('customer_payments', 0);
+        Livewire::test(InvoiceForm::class, ['publicId' => $draft->public_id])
+            ->assertCount('lines', 1)
+            ->assertSet('lines.0.product_unit_id', $this->unit->id)
+            ->assertSetStrict('previewGrandTotal', '85.00')
+            ->assertSeeHtml('data-touch-stepper')
+            ->set('settlement.mode', 'partial')
+            ->set('settlement.amount', '20.00')
+            ->assertSeeHtml('id="settlement-prospective-summary"')
+            ->assertSee('65.00 ILS')
+            ->assertDontSee(__('sales.invoice_excess_credit'));
+    }
+
+    public function test_exact_scan_and_quick_create_return_to_the_same_cart_with_distinct_row_keys(): void
+    {
+        ProductBarcode::create([
+            'company_id' => $this->company->id, 'product_id' => $this->product->id,
+            'unit_id' => $this->unit->unit_id, 'barcode' => 'COMPACT-01', 'type' => 'code128', 'is_primary' => true,
+        ]);
+        $form = Livewire::test(InvoiceForm::class);
+        $starter = $form->get('lines.0.row_key');
+        $form->call('scanCameraBarcode', 'COMPACT-01')
+            ->assertHasNoErrors()->assertSet('lines.0.row_key', $starter)
+            ->assertSet('lines.0.product_unit_id', $this->unit->id)
+            ->set('lines.0.quantity', '2')
+            ->set('lines.0.unit_price', '42.50')
+            ->set('notes', 'Deliver tomorrow')
+            ->call('openQuickProductModal')->call('closeQuickProductModal')
+            ->assertSet('showQuickProductModal', false)->assertCount('lines', 1)
+            ->call('openQuickProductModal')
+            ->set('quick_product_name_ar', 'صنف جديد')
+            ->set('quick_product_sku', 'COMPACT-02')
+            ->set('quick_product_base_unit_id', $this->unit->unit_id)
+            ->call('saveQuickProduct')->assertHasNoErrors()
+            ->assertDispatched('quick-product-created')
+            ->assertSet('showQuickProductModal', false)
+            ->assertCount('lines', 2)
+            ->assertSet('lines.0.row_key', $starter)
+            ->assertSetStrict('lines.0.quantity', '2')
+            ->assertSetStrict('lines.0.unit_price', '42.50')
+            ->assertSet('notes', 'Deliver tomorrow');
+        $created = $form->get('lines.1.row_key');
+        $this->assertNotSame($starter, $created);
+        $form->call('removeLine', $starter)
+            ->assertSet('lines.0.row_key', $created)
+            ->assertSeeHtml('id="invoice-line-'.$created.'-quantity"')
+            ->assertDontSeeHtml('id="invoice-line-'.$starter.'-quantity"')
+            ->call('removeLine', $created)
+            ->assertCount('lines', 0)
+            ->assertSee(__('sales.invoice_empty'))
+            ->call('quickAddProduct', $this->product->id)
+            ->assertReturned(true)->assertCount('lines', 1)
+            ->assertSeeHtml('data-touch-stepper');
+        $this->assertDatabaseCount('sales_invoices', 0);
+    }
+
+    public function test_description_only_items_reuse_the_starter_and_remain_visible_when_zero_priced(): void
+    {
+        $form = Livewire::test(InvoiceForm::class);
+        $starter = $form->get('lines.0.row_key');
+        $form->call('addLine', true)
+            ->assertCount('lines', 1)
+            ->assertSet('descriptionRowKey', $starter)
+            ->assertSeeHtml('id="invoice-line-'.$starter.'-item-description"')
+            ->set('lines.0.item_description', 'Delivery')
+            ->call('recalculate')
+            ->assertSet('documentTotalsValid', true)
+            ->assertSeeHtml('data-document-row="'.$starter.'"')
+            ->call('quickAddProduct', $this->product->id)
+            ->assertCount('lines', 2)
+            ->assertSet('lines.0.item_description', 'Delivery')
+            ->assertSet('lines.1.product_id', $this->product->id);
+    }
+
+    public function test_draft_and_confirmation_controls_use_only_the_actors_permissions(): void
+    {
+        foreach ([false, true] as $canPost) {
+            $grants = ['sales.invoice.create', 'customers.view'];
+            if ($canPost) {
+                $grants[] = 'sales.invoice.post';
+            }
+            $this->activate($this->customActor($grants));
+            $form = Livewire::test(InvoiceForm::class)
+                ->call('quickAddProduct', $this->product->id)
+                ->assertReturned(true)
+                ->assertDontSeeHtml('wire:click="openQuickProductModal"')
+                ->assertDontSeeHtml('wire:click="openQuickCustomerModal"')
+                ->assertDontSeeHtml('wire:click="toggleDiscountControl"')
+                ->assertDontSeeHtml('id="settlement-mode-full"')
+                ->assertDontSee(__('sales.describe_unlisted_item'));
+            $document = new DOMDocument;
+            $document->loadHTML($form->html(false), LIBXML_NOERROR | LIBXML_NOWARNING);
+            $xpath = new DOMXPath($document);
+            $this->assertSame(1, $xpath->query("//input[contains(@id, '-unit-price') and @readonly]")->length);
+            $this->assertSame(1, $xpath->query('//*[@data-mobile-actions]')->length);
+            $this->assertSame(1, $xpath->query("//*[@data-mobile-actions]//button[contains(concat(' ',normalize-space(@class),' '), ' bg-primary ')]")->length);
+            $this->assertSame((int) $canPost, $xpath->query('//button[@data-mobile-confirm]')->length);
+            $this->assertSame($canPost ? 2 : 1, $xpath->query('//*[@data-mobile-actions]//button')->length);
+        }
+    }
+}

@@ -67,6 +67,13 @@ class AdaptiveComboboxAndLineIdentityTest extends Phase5ETestCase
             $this->assertIsString($rowKey);
             $this->assertNotSame('', $rowKey);
 
+            if ($componentClass === InvoiceForm::class) {
+                $component->assertDontSeeHtml('data-document-row=')
+                    ->call('quickAddProduct', $this->product->id)
+                    ->assertReturned(true)
+                    ->assertSet('lines.0.row_key', $rowKey);
+            }
+
             $html = $component->html();
             $this->assertStringContainsString('wire:key="'.$desktopPrefix.$rowKey.'"', $html);
             $this->assertSame(1, substr_count($html, 'wire:key="'.$desktopPrefix.$rowKey.'"'));
