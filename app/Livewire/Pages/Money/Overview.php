@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Livewire\Pages\Money;
 
 use App\Domain\Money\Queries\MoneyActivityQuery;
-use App\Domain\Money\Queries\MoneyBalanceQuery;
 use App\Domain\Money\Queries\MoneyDailySummaryQuery;
 use App\Domain\Money\Queries\MoneySourceLinksQuery;
 use App\Livewire\Pages\Money\Concerns\AuthorizesMoneyPages;
@@ -59,7 +58,6 @@ class Overview extends Component
         abort_unless($cash || $bank || $checks || $access['money.transfer.view'], 403);
         $company = app(CompanyContext::class)->company();
         $types = array_values(array_filter([$cash ? 'cash' : null, $bank ? 'bank' : null]));
-        $accounts = app(MoneyBalanceQuery::class)->forTypes($company, $types);
         $checkSummary = [];
         if ($checks) {
             $outstandingChecks = Check::where('company_id', $this->pageCompanyId)->whereNotIn('status', ['cleared', 'returned', 'cancelled']);
@@ -77,9 +75,8 @@ class Overview extends Component
             $this->addError('date', __('money.daily_date_invalid'));
         }
 
-        $dailySummaries = $types !== []
-            ? app(MoneyDailySummaryQuery::class)->forTypes($company, $types, $selectedDate)
-            : [];
+        ['accounts' => $accounts, 'dailySummaries' => $dailySummaries] = app(MoneyDailySummaryQuery::class)
+            ->overview($company, $types, $selectedDate);
 
         // Fetching identifiable checks requires a fresh source permission decision.
         $dueSoon = isset($outstandingChecks) ? $outstandingChecks

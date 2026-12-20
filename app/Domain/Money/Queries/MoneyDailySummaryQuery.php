@@ -16,30 +16,50 @@ use InvalidArgumentException;
 
 final class MoneyDailySummaryQuery
 {
+    use ReadsMoneyAccounts;
+
+    /**
+     * The current balance includes later postings. The selected day ends at its own cutoff
+     * and still applies source visibility. Only the authorized account identities are shared.
+     *
+     * @param  list<string>  $types
+     * @return array{accounts: list<array<string, mixed>>, dailySummaries: list<array<string, mixed>>}
+     */
+    public function overview(Company $company, array $types, string $date): array
+    {
+        if ($types === []) {
+            return ['accounts' => [], 'dailySummaries' => []];
+        }
+        $company = $this->forDay($company, $types, $date);
+        $accounts = $this->accountsForTypes($company, $types);
+
+        return [
+            'accounts' => $this->balanceRows($company, $accounts),
+            'dailySummaries' => $this->buildSummaries($company, $accounts, $date),
+        ];
+    }
+
     /**
      * @param  list<string>  $types
      * @return list<array<string, mixed>>
      */
     public function forTypes(Company $company, array $types, string $date): array
     {
-        app(MoneyActorGuard::class)->authorizeAccountTypes((int) $company->id, $types);
-        app(SalesDocumentRules::class)->date($date);
-
+        $company = $this->forDay($company, $types, $date);
         if ($types === []) {
             return [];
         }
 
-        $company = Company::whereKey($company->id)->where('status', 'active')->firstOrFail();
+        return $this->buildSummaries($company, $this->accountsForTypes($company, $types), $date);
+    }
 
-        $accounts = MoneyAccount::withTrashed()
-            ->where('company_id', $company->id)
-            ->whereIn('account_type', $types)
-            ->with('ledgerAccount.parent')
-            ->orderBy('sort_order')
-            ->orderBy('id')
-            ->get();
+    /** @param list<string> $types */
+    private function forDay(Company $company, array $types, string $date): Company
+    {
+        app(MoneyActorGuard::class)->authorizeAccountTypes((int) $company->id, $types);
+        app(SalesDocumentRules::class)->date($date);
 
-        return $this->buildSummaries($company, $accounts, $date);
+        return $types === [] ? $company : Company::whereKey($company->id)->where('status', 'active')->firstOrFail();
     }
 
     /**
@@ -63,7 +83,9 @@ final class MoneyDailySummaryQuery
 
         $account->loadMissing('ledgerAccount.parent');
 
-        $summaries = $this->buildSummaries($company, collect([$account]), $date);
+        $accounts = collect([$account]);
+        $this->assertLedgerProvenance($company, $accounts);
+        $summaries = $this->buildSummaries($company, $accounts, $date);
 
         if ($summaries === []) {
             throw new InvalidArgumentException('Account summary not available.');
@@ -80,18 +102,6 @@ final class MoneyDailySummaryQuery
     {
         if ($accounts->isEmpty()) {
             return [];
-        }
-
-        foreach ($accounts as $account) {
-            $ledger = $account->ledgerAccount;
-            $parent = $ledger?->parent;
-            $expectedParent = $account->account_type === 'cash' ? 'cash_control' : 'bank_control';
-            if ($ledger === null || (int) $ledger->company_id !== (int) $company->id || $ledger->is_control
-                || $ledger->account_type !== 'asset' || $ledger->normal_balance !== 'debit'
-                || $parent === null || (int) $parent->company_id !== (int) $company->id
-                || ! $parent->is_control || $parent->system_key !== $expectedParent || $parent->account_type !== 'asset' || $parent->normal_balance !== 'debit') {
-                throw new InvalidArgumentException('Invalid money account ledger provenance.');
-            }
         }
 
         $ledgerAccountIds = $accounts->pluck('ledger_account_id');
