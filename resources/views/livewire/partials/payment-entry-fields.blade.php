@@ -2,7 +2,8 @@
     $prefix = $area.'-payment-'.$this->getId();
     $partyField = $partyType.'_id';
     $partyLabel = __($area.'.'.$partyType);
-    $partyName = $partyId ? $parties->firstWhere('id', $partyId)?->displayName() : null;
+    $selectedParty = $partyId ? $parties->firstWhere('id', $partyId) : null;
+    $partyName = $selectedParty?->displayName();
     $methods = ['cash' => __($area.'.cash'), 'bank_transfer' => __($area.'.bank_transfer')];
     $foreign = $currency_code !== $company->base_currency_code;
 @endphp
@@ -47,7 +48,7 @@
 
         <div>
             <label for="{{ $prefix }}-amount" class="block text-sm font-semibold text-text-primary mb-1.5">
-                {{ __($area.'.payment_amount') }} (<bdi dir="ltr">{{ $currency_code }}</bdi>) <span class="text-danger">*</span>
+                {{ __('payment_entry.'.$area.'.amount') }} (<bdi dir="ltr">{{ $currency_code }}</bdi>) <span class="text-danger">*</span>
             </label>
             <div class="flex flex-wrap items-stretch gap-2">
                 <input id="{{ $prefix }}-amount"
@@ -58,16 +59,18 @@
                        required
                        min="{{ $amountMinimum }}"
                        dir="ltr"
-                       class="min-w-0 grow basis-28 min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-canvas text-base lg:text-sm font-mono tabular-nums font-bold text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden text-start"
+                       class="min-w-0 grow basis-32 min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-canvas text-xl font-mono tabular-nums font-bold text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden text-start"
                        inputmode="decimal"
                        :disabled="documentBusy || saving"/>
-                <button type="button"
-                        @click="run('useFullBalance')"
-                        :disabled="saving || window.isDocumentBlocked($wire)"
-                        wire:loading.attr="disabled"
-                        class="min-h-11 lg:min-h-9.5 px-2 inline-flex items-center justify-center rounded-control bg-surface-soft hover:bg-primary-50 text-sm font-bold text-primary border border-border-control disabled:opacity-50 transition-colors cursor-pointer">
-                    {{ __('refinement.full_balance') }}
-                </button>
+                @if ($selectedParty?->status === 'active' && ! $selectedParty->deleted_at && $money_account_id && ($simplePayment || $sourceAllocation === null))
+                    <button type="button"
+                            @click="run('useFullBalance')"
+                            :disabled="saving || window.isDocumentBlocked($wire)"
+                            wire:loading.attr="disabled"
+                            class="min-h-11 lg:min-h-9.5 px-2 inline-flex items-center justify-center rounded-control bg-surface-soft hover:bg-primary-50 text-sm font-bold text-primary border border-border-control disabled:opacity-50 transition-colors cursor-pointer">
+                        {{ __('payment_entry.'.($fromDocument ? 'full_invoice' : 'open_total')) }}
+                    </button>
+                @endif
             </div>
             <x-payment-currency-notice :cleared="$amountClearedForCurrency && $amount === ''" :currency="$currency_code" />
             @error('amount') <span id="{{ $prefix }}-amount-error" role="alert" class="text-danger text-sm mt-1 block">{{ $message }}</span> @enderror
@@ -76,7 +79,7 @@
         <div>
             <x-payment-money-account id="{{ $prefix }}-money_account_id"
                                      :accounts="$accounts" :selected="$money_account_id"
-                                     :label="__($area.'.money_account')" :placeholder="__($area.'.select_money_account')" />
+                                     :label="__('payment_entry.'.$area.'.account')" :placeholder="__($area.'.select_money_account')" />
             @if ($fromDocument)
                 <p id="{{ $prefix }}-payment_method" class="mt-1 text-sm text-text-secondary">
                     {{ __($area.'.payment_method') }}: {{ $money_account_id === null ? '—' : ($methods[$payment_method] ?? '—') }}
@@ -87,9 +90,37 @@
     </div>
 
     @if ($sourceAllocation !== null)
-        <x-payment-source-summary :allocation="$sourceAllocation" :number="$sourceNumber"
-                                  :currency="$sourceAllocation['document_currency_code'] ?? $currency_code"
-                                  :unallocated="$unallocatedAmount" :payment-currency="$currency_code" />
+        <div role="status" aria-atomic="true">
+            <h2 class="mb-1 text-sm font-semibold text-text-primary">{{ __('payment_entry.this_invoice') }}</h2>
+            <x-payment-source-summary :allocation="$sourceAllocation" :number="$sourceNumber"
+                                      :currency="$sourceAllocation['document_currency_code'] ?? $currency_code"
+                                      :unallocated="$unallocatedAmount" :payment-currency="$currency_code" />
+        </div>
+    @endif
+
+    @if ($canViewBalance)
+        <div data-party-balance>
+            <button type="button" wire:click="$toggle('showPartyBalance')" wire:loading.attr="disabled"
+                    :disabled="documentBusy || saving" aria-expanded="{{ $showPartyBalance ? 'true' : 'false' }}"
+                    aria-controls="{{ $prefix }}-balance"
+                    class="inline-flex min-h-11 lg:min-h-9.5 items-center gap-2 rounded-control text-start text-sm font-semibold text-primary focus-visible:ring-2 focus-visible:ring-primary">
+                {{ __('payment_entry.'.$area.'.balance') }}
+                <span aria-hidden="true">{{ $showPartyBalance ? '−' : '+' }}</span>
+            </button>
+            <div id="{{ $prefix }}-balance" role="status" aria-atomic="true">
+                @if ($showPartyBalance)
+                    @forelse ($partyBalances as $code => $balance)
+                        @php $net = \Brick\Math\BigDecimal::of($balance); @endphp
+                        <p class="flex flex-wrap justify-between gap-1 text-sm text-text-secondary">
+                            {{ $net->isZero() ? __('payment_entry.settled') : __('payment_entry.'.$area.'.'.($net->isNegative() ? 'credit' : 'due')) }}
+                            <bdi dir="ltr" class="font-mono font-semibold tabular-nums text-text-primary wrap-anywhere">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($net->abs(), $code) }} {{ $code }}</bdi>
+                        </p>
+                    @empty
+                        <p class="text-sm text-text-secondary">{{ __('payment_entry.settled') }}</p>
+                    @endforelse
+                @endif
+            </div>
+        </div>
     @endif
 
     <div @class([
@@ -100,7 +131,7 @@
         @if ($foreign)
             <div wire:key="{{ $prefix }}-fx">
                 <label for="{{ $prefix }}-exchange_rate" class="block text-sm font-semibold text-text-primary mb-1.5">
-                    {{ __($area.'.exchange_rate') }} <span class="text-danger">*</span>
+                    {{ __('payment_entry.rate') }} (<bdi dir="ltr">{{ $currency_code }} → {{ $company->base_currency_code }}</bdi>) <span class="text-danger">*</span>
                 </label>
                 <input id="{{ $prefix }}-exchange_rate"
                        type="number"
@@ -151,7 +182,7 @@
                     {{ __($area.'.payment_method') }} <span class="text-danger">*</span>
                 </label>
                 <select id="{{ $prefix }}-payment_method"
-                        wire:model="payment_method"
+                        wire:model.live="payment_method"
                         @error('payment_method') aria-invalid="true" aria-describedby="{{ $prefix }}-payment_method-error" @enderror
                         required
                         class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-canvas text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden"

@@ -1,0 +1,39 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    'sales' => [
+        'title' => 'Collect from a customer',
+        'amount' => 'How much did you receive?',
+        'account' => 'Received into',
+        'balance' => 'Customer balance before this receipt',
+        'due' => 'Total the customer owes',
+        'credit' => 'Credit for the customer',
+        'advance' => 'Customer credit for later',
+        'submit' => 'Record receipt',
+    ],
+    'purchasing' => [
+        'title' => 'Pay a supplier',
+        'amount' => 'How much did you pay?',
+        'account' => 'Paid from',
+        'balance' => 'Supplier balance before this payment',
+        'due' => 'Total owed to the supplier',
+        'credit' => 'Credit with the supplier',
+        'advance' => 'Advance to the supplier',
+        'submit' => 'Record supplier payment',
+    ],
+    'this_invoice' => 'This invoice only',
+    'full_invoice' => 'Full invoice balance',
+    'open_total' => 'Total open amounts',
+    'apply' => 'Apply to open documents (optional)',
+    'due' => 'Due',
+    'settled' => 'Nothing owed',
+    'rate' => 'Enter the rate for this account',
+    'amount_error' => 'Enter an amount above zero.',
+    'allocation_error' => 'Enter a valid amount.',
+    'rate_error' => 'Enter a valid exchange rate above zero.',
+    'account_error' => 'Choose an available account.',
+    'check_error' => 'Use Checks to record a check.',
+    'invalid_source' => 'This invoice is unavailable. Reopen it from the invoice list.',
+];

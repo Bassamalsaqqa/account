@@ -6,6 +6,7 @@ namespace App\Livewire\Concerns;
 
 use App\Domain\Sales\Formatters\SalesMoneyFormatter;
 use App\Models\MoneyAccount;
+use App\Services\Money\EligibleMoneyAccounts;
 use App\Support\Tenancy\CompanyContext;
 use Brick\Math\BigDecimal;
 use Closure;
@@ -17,16 +18,131 @@ trait UpdatesPaymentAccount
     #[Locked]
     public bool $amountClearedForCurrency = false;
 
+    #[Locked]
+    public bool $invalidPaymentSource = false;
+
+    public bool $showPartyBalance = false;
+
+    private bool $accountSelected = false;
+
+    private bool $unsupportedMethod = false;
+
+    private bool $partyChanged = false;
+
+    private function paymentLinkId(string $key): ?int
+    {
+        // Keep a malformed document link distinct from a standalone entry.
+        return request()->has($key) ? (int) filter_var(request($key), FILTER_VALIDATE_INT) : null;
+    }
+
+    private function changingPaymentParty(mixed $value, ?int $current, ?int $source): void
+    {
+        $this->partyChanged = (string) $value !== (string) $current;
+        // A document entry has a read-only party. It must never become a standalone advance.
+        abort_if($source !== null && $this->partyChanged, 403);
+    }
+
+    public function updatingMoneyAccountId(): void
+    {
+        // Livewire assigns the entire batch before running any updated* hook.
+        $this->accountSelected = true;
+    }
+
+    public function updatingPaymentMethod(mixed $value): void
+    {
+        $this->unsupportedMethod = ! in_array($value, ['cash', 'bank_transfer'], true);
+    }
+
+    public function updatedPaymentMethod(): void
+    {
+        if ($this->accountSelected || $this->unsupportedMethod) {
+            return;
+        }
+
+        $type = $this->payment_method === 'bank_transfer' ? MoneyAccount::TYPE_BANK : MoneyAccount::TYPE_CASH;
+        $account = app(EligibleMoneyAccounts::class)->query($this->pageCompanyId, $type)
+            ->reorder()
+            ->orderByRaw('id = ? desc', [$this->money_account_id])
+            ->orderByRaw('currency_code = ? desc', [$this->currency_code])
+            ->orderByRaw('currency_code = ? desc', [app(CompanyContext::class)->company()->base_currency_code])
+            ->orderBy('sort_order')->orderBy('id')->first();
+        if ($account?->id !== $this->money_account_id) {
+            $this->money_account_id = $account?->id;
+            $this->updatedMoneyAccountId();
+        }
+    }
+
+    /** @return array<string, string> */
+    protected function messages(): array
+    {
+        return [
+            'amount.*' => __('payment_entry.amount_error'),
+            'exchange_rate.*' => __('payment_entry.rate_error'),
+            'money_account_id.*' => __('payment_entry.account_error'),
+            'payment_method.in' => __('payment_entry.check_error'),
+            'allocations.*.allocated_amount.regex' => __('payment_entry.allocation_error'),
+            'allocations.*.payment_currency_amount.regex' => __('payment_entry.allocation_error'),
+        ];
+    }
+
+    private function ensureValidPaymentSource(): void
+    {
+        if ($this->invalidPaymentSource) {
+            throw ValidationException::withMessages(['allocations' => __('payment_entry.invalid_source')]);
+        }
+    }
+
+    private function redactFxPreview(): void
+    {
+        if (! auth()->user()->hasPermissionTo('reports.financial.view')) {
+            foreach ($this->allocations as $index => $row) {
+                $this->allocations[$index]['preview_fx'] = null;
+            }
+        }
+    }
+
+    public function dehydrateUpdatesPaymentAccount(): void
+    {
+        // A renderless party search can also carry pending amount or rate edits.
+        $this->redactFxPreview();
+    }
+
+    /** @return array<string, list<string>> */
+    private function allocationRules(): array
+    {
+        // Blank edits are zero. Preserve the original decimal strings for posting.
+        $decimal = ['nullable', 'string', 'regex:/^(?:\s*|-?\d+(?:\.\d{1,6})?)$/D'];
+
+        return [
+            'allocations.*.allocated_amount' => $decimal,
+            'allocations.*.payment_currency_amount' => $decimal,
+        ];
+    }
+
+    private function previewAmount(): string
+    {
+        $this->validate([
+            'exchange_rate' => ['nullable', 'string', 'regex:/^\d+(?:\.\d{1,10})?$/D'],
+            ...$this->allocationRules(),
+        ]);
+        $amount = trim($this->amount);
+
+        return preg_match('/^\d+(?:\.\d{1,6})?$/D', $amount) && BigDecimal::of($amount)->isPositive()
+            ? $amount : '0.00';
+    }
+
     /** Return true when the existing draft rows still apply to this account. */
     private function applyPaymentAccount(MoneyAccount $account, string $field, ?int $source): bool
     {
         $sameCurrency = $this->currency_code === $account->currency_code;
         if (! $sameCurrency) {
-            $this->amountClearedForCurrency = ! in_array(trim($this->amount), ['', '0.00'], true);
+            $this->amountClearedForCurrency = $this->amountClearedForCurrency || ! in_array(trim($this->amount), ['', '0.00'], true);
             $this->amount = '';
         }
         $this->currency_code = $account->currency_code;
-        $this->payment_method = $account->account_type === MoneyAccount::TYPE_BANK ? 'bank_transfer' : 'cash';
+        if (! $this->unsupportedMethod) {
+            $this->payment_method = $account->account_type === MoneyAccount::TYPE_BANK ? 'bank_transfer' : 'cash';
+        }
         // An account switch always requires a fresh foreign rate, even within one currency.
         $this->exchange_rate = $this->currency_code === app(CompanyContext::class)->company()->base_currency_code ? '1.0000000000' : '';
 

@@ -6,6 +6,7 @@ namespace App\Livewire\Pages\Sales;
 
 use App\Actions\Sales\PostCustomerPaymentAction;
 use App\Domain\Sales\Formatters\SalesMoneyFormatter;
+use App\Domain\Sales\Queries\CustomerBalanceQuery;
 use App\Exceptions\IdempotencyConflictException;
 use App\Livewire\Concerns\HandlesSearchableSelectors;
 use App\Livewire\Concerns\UpdatesPaymentAccount;
@@ -50,6 +51,7 @@ class PaymentForm extends Component
 
     public string $amount = '0.00';
 
+    #[Locked]
     public string $currency_code = 'ILS';
 
     public string $exchange_rate = '1.0000000000';
@@ -71,7 +73,7 @@ class PaymentForm extends Component
      *     document_currency_code: string,
      *     payment_currency_amount?: string,
      *     invoice_exchange_rate: string,
-     *     preview_fx: string,
+     *     preview_fx: ?string,
      * }>
      */
     public array $allocations = [];
@@ -80,6 +82,7 @@ class PaymentForm extends Component
 
     public string $unallocatedAmount = '0.00';
 
+    #[Locked]
     public string $idempotency_key = '';
 
     #[Locked]
@@ -105,16 +108,12 @@ class PaymentForm extends Component
 
     public function mount(CompanyContext $context, ?int $customer_id = null, ?int $invoice_id = null): void
     {
-        $customer_id ??= request()->integer('customer_id') ?: null;
-        $invoice_id ??= request()->integer('invoice_id') ?: null;
+        $customer_id ??= $this->paymentLinkId('customer_id');
+        $invoice_id ??= $this->paymentLinkId('invoice_id');
         $this->idempotency_key = (string) Str::ulid();
         $company = $context->company();
         $this->pageCompanyId = (int) $company->id;
-        $user = auth()->user();
-
-        if (! $user->hasPermissionTo('money.receipt.create')) {
-            abort(403, 'Unauthorized.');
-        }
+        $user = app(MoneyActorGuard::class)->authorize($this->pageCompanyId, 'money.receipt.create');
 
         $this->customer_id = $customer_id;
         $this->document_locale = $company->isLanguageEnabled(app()->getLocale()) ? app()->getLocale() : $company->default_locale;
@@ -134,7 +133,10 @@ class PaymentForm extends Component
         }
 
         if ($invoice_id !== null) {
-            $inv = SalesInvoice::where('company_id', $company->id)->where('status', SalesInvoice::STATUS_POSTED)->find($invoice_id);
+            $inv = SalesInvoice::where('company_id', $company->id)
+                ->where('status', SalesInvoice::STATUS_POSTED)
+                ->when($customer_id !== null, fn ($query) => $query->where('customer_id', $customer_id))
+                ->find($invoice_id);
             if ($inv !== null && ($due = $inv->calculateOutstanding())->isPositive()) {
                 $this->sourceInvoiceId = (int) $inv->id;
                 if ($user->hasPermissionTo('sales.invoice.view')) {
@@ -157,17 +159,29 @@ class PaymentForm extends Component
             }
         }
 
+        if ($invoice_id !== null && $this->sourceInvoiceId === null) {
+            $this->invalidPaymentSource = true;
+            $this->customer_id = null;
+
+            return;
+        }
+
         // A foreign settlement needs today's explicit rate, not the invoice's historical rate.
         $this->exchange_rate = $this->currency_code === $company->base_currency_code ? '1.0000000000' : '';
         $this->loadOpenInvoices();
     }
 
+    public function updatingCustomerId(mixed $value): void
+    {
+        $this->changingPaymentParty($value, $this->customer_id, $this->sourceInvoiceId);
+    }
+
     public function updatedCustomerId(): void
     {
-        $this->sourceInvoiceId = null;
-        $this->sourceInvoicePublicId = null;
-        $this->sourceInvoiceNumber = null;
-        $this->loadOpenInvoices();
+        if ($this->partyChanged) {
+            $this->showPartyBalance = false;
+            $this->loadOpenInvoices();
+        }
     }
 
     public function updatedMoneyAccountId(): void
@@ -282,7 +296,8 @@ class PaymentForm extends Component
             return;
         }
 
-        $remaining = BigDecimal::of($this->amount ?: '0');
+        $this->validate(['amount' => ['required', 'string', 'regex:/^\d+(?:\.\d{1,6})?$/D']]);
+        $remaining = BigDecimal::of($this->amount);
 
         foreach ($this->allocations as $idx => $alloc) {
             if ($alloc['document_currency_code'] !== $this->currency_code) {
@@ -464,36 +479,22 @@ class PaymentForm extends Component
 
     public function recalculateAllocations(): void
     {
-        $this->validate($this->allocationRules());
-        $cleanAmount = trim((string) $this->amount);
-        $isValidAmount = preg_match('/^\d+(?:\.\d{1,6})?$/D', $cleanAmount) === 1 && BigDecimal::of($cleanAmount)->isPositive();
-        $safeAmount = $isValidAmount ? $cleanAmount : '0.00';
-        $preview = app(ReceiptPreview::class)->calculate($safeAmount, $this->exchange_rate, $this->allocations, $this->currency_code);
+        $preview = app(ReceiptPreview::class)->calculate(
+            $this->previewAmount(),
+            trim($this->exchange_rate),
+            $this->allocations,
+            $this->currency_code
+        );
         $this->allocations = $preview['allocations'];
         $this->allocatedTotal = $preview['allocated'];
         $this->unallocatedAmount = $preview['unallocated'];
     }
 
-    /** @return array<string, list<string>> */
-    private function allocationRules(): array
-    {
-        // Blank edits are zero; nonblank input must be an exact decimal before preview or posting.
-        $decimal = ['nullable', 'string', 'regex:/^(?:\s*|-?\d+(?:\.\d{1,6})?)$/D'];
-
-        return [
-            'allocations.*.allocated_amount' => $decimal,
-            'allocations.*.payment_currency_amount' => $decimal,
-        ];
-    }
-
     public function save(PostCustomerPaymentAction $postAction): mixed
     {
         $company = app(CompanyContext::class)->company();
-        $user = auth()->user();
-
-        if (! $user->hasPermissionTo('money.receipt.create')) {
-            abort(403, 'Unauthorized.');
-        }
+        $user = app(MoneyActorGuard::class)->authorize($this->pageCompanyId, 'money.receipt.create');
+        $this->ensureValidPaymentSource();
 
         if ($this->currency_code === $company->base_currency_code) {
             $this->exchange_rate = '1.0000000000';
@@ -504,8 +505,8 @@ class PaymentForm extends Component
             'money_account_id' => ['required', 'integer', Rule::exists('money_accounts', 'id')->where('company_id', $company->id)],
             'payment_method' => ['required', 'string', 'in:cash,bank_transfer'],
             'payment_date' => ['required', 'date'],
-            'amount' => ['required', 'numeric', 'gt:0'],
-            'exchange_rate' => ['required', 'numeric', 'gt:0'],
+            'amount' => ['required', 'regex:/^\d+(?:\.\d{1,6})?$/D', 'numeric', 'gt:0'],
+            'exchange_rate' => ['required', 'regex:/^\d+(?:\.\d{1,10})?$/D', 'numeric', 'gt:0'],
             'reference_number' => ['nullable', 'string', 'max:100'],
             'notes' => ['nullable', 'string'],
             ...$this->allocationRules(),
@@ -610,7 +611,7 @@ class PaymentForm extends Component
 
     public function render(CompanyContext $context): View
     {
-        app(MoneyActorGuard::class)->authorize($this->pageCompanyId, 'money.receipt.create');
+        $user = app(MoneyActorGuard::class)->authorize($this->pageCompanyId, 'money.receipt.create');
         $company = $context->company();
         $customersQuery = Customer::where('company_id', $company->id)->where('status', 'active');
         $customers = (clone $customersQuery)->orderBy('name_ar')->orderBy('id')->limit(25)->get();
@@ -622,10 +623,25 @@ class PaymentForm extends Component
         }
         $accounts = app(EligibleMoneyAccounts::class)->query((int) $company->id)->reorder('sort_order')->orderBy('id')->get();
 
+        $this->redactFxPreview();
+        if (! $user->hasPermissionTo('sales.invoice.view')) {
+            $this->sourceInvoicePublicId = null;
+            $this->sourceInvoiceNumber = null;
+        }
+        $canViewBalance = $this->customer_id !== null && $customers->contains('id', $this->customer_id)
+            && $user->hasPermissionTo('customers.view');
+        $partyBalances = [];
+        if ($canViewBalance && $this->showPartyBalance) {
+            $balances = app(CustomerBalanceQuery::class)->execute([$this->customer_id]);
+            $partyBalances = array_map(fn ($row) => $row['outstanding'], $balances[$this->customer_id] ?? []);
+        }
+
         return view('livewire.pages.sales.payment-form', [
             'company' => $company,
             'customers' => $customers,
             'accounts' => $accounts,
+            'canViewBalance' => $canViewBalance,
+            'partyBalances' => $partyBalances,
         ]);
     }
 }

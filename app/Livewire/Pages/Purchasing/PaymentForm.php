@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Livewire\Pages\Purchasing;
 
 use App\Actions\Purchasing\PostVendorPaymentAction;
+use App\Domain\Purchasing\Queries\VendorBalanceQuery;
 use App\Domain\Sales\Formatters\SalesMoneyFormatter;
 use App\Exceptions\IdempotencyConflictException;
 use App\Livewire\Concerns\HandlesSearchableSelectors;
@@ -51,6 +52,7 @@ class PaymentForm extends Component
 
     public string $amount = '0.00';
 
+    #[Locked]
     public string $currency_code = 'ILS';
 
     public string $exchange_rate = '1.0000000000';
@@ -82,6 +84,7 @@ class PaymentForm extends Component
 
     public string $unallocatedAmount = '0.00';
 
+    #[Locked]
     public string $idempotency_key = '';
 
     #[Locked]
@@ -110,8 +113,8 @@ class PaymentForm extends Component
         $this->pageCompanyId = (int) $context->companyId();
         $company = $this->authorizePurchasingReadOnly(['purchasing.cost.view', 'money.vendor_payment.create']);
 
-        $vendor_id ??= request()->integer('vendor_id') ?: null;
-        $purchase_id ??= request()->integer('purchase_id') ?: null;
+        $vendor_id ??= $this->paymentLinkId('vendor_id');
+        $purchase_id ??= $this->paymentLinkId('purchase_id');
 
         $this->idempotency_key = (string) Str::ulid();
 
@@ -138,6 +141,7 @@ class PaymentForm extends Component
         if ($purchase_id !== null) {
             $purchase = Purchase::where('company_id', $company->id)
                 ->where('status', Purchase::STATUS_POSTED)
+                ->when($vendor_id !== null, fn ($query) => $query->where('vendor_id', $vendor_id))
                 ->find($purchase_id);
 
             if ($purchase !== null && ($position = $purchase->payablePosition())->hasOutstanding()) {
@@ -165,6 +169,13 @@ class PaymentForm extends Component
             }
         }
 
+        if ($purchase_id !== null && $this->sourcePurchaseId === null) {
+            $this->invalidPaymentSource = true;
+            $this->vendor_id = null;
+
+            return;
+        }
+
         // Foreign settlement FX is explicit operator intent, never a stale default.
         $this->exchange_rate = $this->currency_code === $company->base_currency_code ? '1.0000000000' : '';
         $this->refreshDocumentLocale();
@@ -182,13 +193,17 @@ class PaymentForm extends Component
         }
     }
 
+    public function updatingVendorId(mixed $value): void
+    {
+        $this->changingPaymentParty($value, $this->vendor_id, $this->sourcePurchaseId);
+    }
+
     public function updatedVendorId(): void
     {
-        $this->sourcePurchaseId = null;
-        $this->sourcePurchasePublicId = null;
-        $this->sourcePurchaseNumber = null;
-        $this->refreshDocumentLocale();
-        $this->loadOpenPurchases();
+        if ($this->partyChanged) {
+            $this->showPartyBalance = false;
+            $this->loadOpenPurchases();
+        }
     }
 
     private function refreshDocumentLocale(): void
@@ -309,7 +324,8 @@ class PaymentForm extends Component
             return;
         }
 
-        $remaining = BigDecimal::of($this->amount !== '' ? $this->amount : '0');
+        $this->validate(['amount' => ['required', 'string', 'regex:/^\d+(?:\.\d{1,6})?$/D']]);
+        $remaining = BigDecimal::of($this->amount);
 
         foreach ($this->allocations as $idx => $alloc) {
             if ($alloc['document_currency_code'] !== $this->currency_code) {
@@ -488,40 +504,23 @@ class PaymentForm extends Component
 
     public function recalculateAllocations(): void
     {
-        $this->validate($this->allocationRules());
-        $cleanAmount = trim((string) $this->amount);
-        $isValidAmount = preg_match('/^\d+(?:\.\d{1,6})?$/D', $cleanAmount) === 1 && BigDecimal::of($cleanAmount)->isPositive();
-        $safeAmount = $isValidAmount ? $cleanAmount : '0.00';
         $preview = app(VendorPaymentPreview::class)->calculate(
-            $safeAmount,
-            $this->exchange_rate,
+            $this->previewAmount(),
+            trim($this->exchange_rate),
             $this->allocations,
             $this->currency_code
         );
-
         $this->allocations = $preview['allocations'];
         $this->allocatedTotal = $preview['allocated'];
         $this->unallocatedAmount = $preview['unallocated'];
     }
 
-    /** @return array<string, list<string>> */
-    private function allocationRules(): array
+    public function save(PostVendorPaymentAction $postAction): mixed
     {
-        // Blank edits are zero; nonblank input must be an exact decimal before preview or posting.
-        $decimal = ['nullable', 'string', 'regex:/^(?:\s*|-?\d+(?:\.\d{1,6})?)$/D'];
-
-        return [
-            'allocations.*.allocated_amount' => $decimal,
-            'allocations.*.payment_currency_amount' => $decimal,
-        ];
-    }
-
-    public function save(PostVendorPaymentAction $postAction, CompanyContext $context): mixed
-    {
-        $this->pageCompanyId = $context->companyId();
         $company = $this->authorizePurchasing('purchasing.cost.view');
         $this->authorizePurchasing('money.vendor_payment.create');
         $user = auth()->user();
+        $this->ensureValidPaymentSource();
 
         if ($this->currency_code === $company->base_currency_code) {
             $this->exchange_rate = '1.0000000000';
@@ -532,8 +531,8 @@ class PaymentForm extends Component
             'money_account_id' => ['required', 'integer', Rule::exists('money_accounts', 'id')->where('company_id', $company->id)],
             'payment_method' => ['required', 'string', 'in:cash,bank_transfer'],
             'payment_date' => ['required', 'date'],
-            'amount' => ['required', 'numeric', 'gt:0'],
-            'exchange_rate' => ['required', 'numeric', 'gt:0'],
+            'amount' => ['required', 'regex:/^\d+(?:\.\d{1,6})?$/D', 'numeric', 'gt:0'],
+            'exchange_rate' => ['required', 'regex:/^\d+(?:\.\d{1,10})?$/D', 'numeric', 'gt:0'],
             'document_locale' => ['required', 'string', 'in:ar,en'],
             'reference_number' => ['nullable', 'string', 'max:100'],
             'notes' => ['nullable', 'string'],
@@ -668,10 +667,26 @@ class PaymentForm extends Component
         $minorUnits = (int) Currency::findOrFail($this->currency_code)->getAttribute('minor_units');
         $paymentAmountMinimum = (string) BigDecimal::one()->dividedBy(BigDecimal::of(10)->power($minorUnits), $minorUnits);
 
+        $user = auth()->user();
+        $this->redactFxPreview();
+        if (! $user->hasPermissionTo('purchasing.purchase.view')) {
+            $this->sourcePurchasePublicId = null;
+            $this->sourcePurchaseNumber = null;
+        }
+        $canViewBalance = $this->vendor_id !== null && $vendors->contains('id', $this->vendor_id)
+            && $user->hasPermissionTo('vendors.view');
+        $partyBalances = [];
+        if ($canViewBalance && $this->showPartyBalance) {
+            $balances = app(VendorBalanceQuery::class)->execute([$this->vendor_id]);
+            $partyBalances = array_map(fn ($row) => $row['balance'], $balances[$this->vendor_id] ?? []);
+        }
+
         return view('livewire.pages.purchasing.payment-form', [
             'company' => $company,
             'vendors' => $vendors,
             'accounts' => $accounts,
+            'canViewBalance' => $canViewBalance,
+            'partyBalances' => $partyBalances,
             'paymentAmountMinimum' => $paymentAmountMinimum,
         ]);
     }
