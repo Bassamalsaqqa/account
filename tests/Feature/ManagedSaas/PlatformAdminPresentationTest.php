@@ -6,6 +6,7 @@ namespace Tests\Feature\ManagedSaas;
 
 use App\Actions\Company\CreateCompanyAction;
 use App\Application\Platform\PlatformAccess;
+use App\Application\Platform\PlatformSessionProof;
 use App\Models\Company;
 use App\Models\PlatformAuditEvent;
 use App\Models\PlatformOperatorGrant;
@@ -89,6 +90,25 @@ final class PlatformAdminPresentationTest extends TestCase
             $response->assertSee('aria-expanded="false"', false);
             $response->assertSee(__('platform.breadcrumb_platform'));
         }
+    }
+
+    public function test_operator_can_sign_out_next_to_profile_in_both_navigation_menus_without_company_access(): void
+    {
+        $this->grant->forceFill(['permissions' => ['support.bug_reports.view']])->save();
+        foreach (['ar', 'en'] as $locale) {
+            $response = $this->withSession(['locale' => $locale])->get(route('platform.bug-reports.index'))->assertOk();
+            $page = HTMLDocument::createFromString($response->getContent(), LIBXML_NOERROR, 'UTF-8');
+            foreach (['#platform-sidebar', '#platform-mobile-drawer'] as $menu) {
+                $form = $page->querySelector($menu.' a[href="'.route('profile').'"] + form[method="POST"][action="'.route('logout').'"]');
+                $this->assertNotNull($form);
+                $this->assertSame(csrf_token(), $form->querySelector('input[type="hidden"][name="_token"]')?->getAttribute('value'));
+                $this->assertSame(__('app.logout', [], $locale), trim($form->querySelector('button[type="submit"]')->textContent));
+            }
+        }
+
+        $this->post(route('logout'))->assertRedirect()->assertSessionMissing(PlatformSessionProof::KEY);
+        $this->assertGuest();
+        $this->get(route('platform.bug-reports.index'))->assertRedirect(route('login'));
     }
 
     public function test_platform_directory_renders_summary_counts_and_company_rows(): void
@@ -325,6 +345,10 @@ final class PlatformAdminPresentationTest extends TestCase
             'reason' => 'Synthetic troubleshooting authorization',
             'current_password' => 'password',
         ])->assertRedirect(route('dashboard'));
+
+        $this->get(route('platform.index'))->assertForbidden()
+            ->assertSee('action="'.route('platform.support.end').'"', false)
+            ->assertDontSee('action="'.route('logout').'"', false);
 
         foreach (['ar', 'en'] as $locale) {
             $response = $this->withSession(['locale' => $locale])

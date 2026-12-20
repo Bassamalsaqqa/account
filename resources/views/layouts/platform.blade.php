@@ -37,7 +37,7 @@
     @endphp
 
     <!-- Fixed Desktop Sidebar (width 264px, matching the tenant workspace) -->
-    <aside id="platform-sidebar" class="hidden lg:flex lg:flex-col lg:w-[264px] lg:fixed lg:inset-y-0 lg:start-0 lg:z-30 bg-surface border-e border-border" aria-label="{{ __('platform.title') }}">
+    <aside id="platform-sidebar" class="hidden lg:flex lg:flex-col lg:w-[264px] lg:fixed lg:inset-y-0 lg:start-0 lg:z-30 overflow-y-auto bg-surface border-e border-border" aria-label="{{ __('platform.title') }}">
         <!-- Control Plane Identity -->
         <div class="min-h-[80px] flex items-center gap-3 px-4 border-b border-border/70 shrink-0">
             <div class="grid place-items-center text-primary shrink-0">
@@ -50,7 +50,7 @@
         </div>
 
         <!-- Desktop Navigation Groups -->
-        <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-6" aria-label="{{ __('platform.title') }}">
+        <nav class="flex-1 min-h-24 overflow-y-auto px-3 py-4 space-y-6" aria-label="{{ __('platform.title') }}">
             <!-- Core Group -->
             @if($hasCompanyNavigation)
                 <div class="space-y-1">
@@ -109,6 +109,7 @@
                 <x-icon name="settings" class="w-4 h-4 shrink-0 text-text-muted" />
                 <span>{{ __('platform.profile') }}</span>
             </a>
+            @include('platform.logout')
             <button type="button" data-report-problem-trigger class="w-full flex items-center gap-2.5 min-h-11 px-2.5 py-2 rounded-control text-sm font-semibold text-text-secondary hover:bg-surface-soft hover:text-text-primary transition-colors cursor-pointer text-start">
                 <x-icon name="help" class="w-4 h-4 shrink-0 text-text-muted" />
                 <span>{{ __('diagnostics.report_problem') }}</span>
@@ -129,7 +130,7 @@
 
     <!-- Mobile Navigation Drawer (<dialog> Modal Sheet) -->
     <dialog aria-label="{{ __('platform.title') }}" id="platform-mobile-drawer" style="display: none;" class="fixed inset-0 z-50 p-0 m-0 h-full max-h-none w-full max-w-none bg-black/40 backdrop-blur-xs backdrop:bg-black/40 border-0 outline-none">
-        <div id="platform-drawer-content" class="w-[264px] max-w-[85vw] h-full bg-surface shadow-xl flex flex-col outline-none ms-0 me-auto">
+        <div id="platform-drawer-content" class="w-[264px] max-w-[85vw] h-full max-h-dvh overflow-y-auto bg-surface shadow-xl flex flex-col outline-none ms-0 me-auto">
             <!-- Drawer Header -->
             <div class="h-16 flex items-center justify-between px-4 border-b border-border/70 shrink-0">
                 <div class="flex items-center gap-2.5 min-w-0">
@@ -147,7 +148,7 @@
             </div>
 
             <!-- Drawer Navigation -->
-            <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-6" aria-label="{{ __('platform.title') }}">
+            <nav class="flex-1 min-h-24 overflow-y-auto px-3 py-4 space-y-6" aria-label="{{ __('platform.title') }}">
                 @if($hasCompanyNavigation)
                     <div class="space-y-1">
                         <span class="px-2.5 text-xs font-semibold text-text-muted block mb-1.5">{{ __('platform.nav_core') }}</span>
@@ -204,6 +205,7 @@
                     <x-icon name="settings" class="w-5 h-5 shrink-0 text-text-muted" />
                     <span>{{ __('platform.profile') }}</span>
                 </a>
+                @include('platform.logout')
                 <button type="button" data-report-problem-trigger onclick="document.getElementById('platform-drawer-close')?.click()" class="w-full flex min-h-11 items-center gap-3 px-3 rounded-control text-sm font-semibold text-text-secondary hover:bg-surface-soft hover:text-text-primary transition-colors cursor-pointer text-start">
                     <x-icon name="help" class="w-5 h-5 shrink-0 text-text-muted" />
                     <span>{{ __('diagnostics.report_problem') }}</span>
@@ -299,7 +301,8 @@
 
     <!-- Client Script for Drawer Lifecycle -->
     <script>
-        document.addEventListener('DOMContentLoaded', function () {
+        // Password confirmation can replace the body after DOMContentLoaded.
+        (function () {
             const drawer = document.getElementById('platform-mobile-drawer');
             const openBtn = document.getElementById('platform-drawer-open');
             const closeBtn = document.getElementById('platform-drawer-close');
@@ -311,6 +314,7 @@
                 drawer.style.display = 'flex';
                 drawer.showModal();
                 openBtn.setAttribute('aria-expanded', 'true');
+                window.addEventListener('resize', closeOnDesktop);
                 closeBtn.focus();
             });
 
@@ -333,18 +337,19 @@
             });
 
             drawer.addEventListener('close', function () {
+                window.removeEventListener('resize', closeOnDesktop);
                 drawer.style.display = 'none';
                 openBtn.setAttribute('aria-expanded', 'false');
                 if (openBtn.getClientRects().length) openBtn.focus();
                 else document.getElementById('platform-main').focus();
             });
 
-            window.addEventListener('resize', function () {
+            function closeOnDesktop() {
                 if (window.innerWidth >= 1024 && drawer.open) {
                     closeDrawer();
                 }
-            });
-        });
+            }
+        })();
     </script>
 
     <x-problem-reporter />
