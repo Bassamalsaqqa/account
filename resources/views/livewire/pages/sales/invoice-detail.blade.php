@@ -64,10 +64,12 @@
                 @endif
 
                 @if ($canEditDraft && auth()->user()->hasRole('Owner') && $invoice->quotation_id === null)
-                    <button type="button" wire:click="deleteDraft" wire:confirm="{{ __('sales.delete_draft_confirm') }}" wire:loading.attr="disabled"
-                            class="app-button min-h-11 lg:min-h-9.5 px-3 py-1.5 rounded-control bg-surface border border-border-control text-sm font-semibold text-danger hover:bg-danger-bg focus-visible:ring-2 focus-visible:ring-primary cursor-pointer">
-                        {{ __('sales.delete_draft') }}
-                    </button>
+                    <x-document-options draft>
+                        <button type="button" wire:click="deleteDraft" wire:confirm="{{ __('sales.delete_draft_confirm') }}" wire:loading.attr="disabled"
+                                class="app-button min-h-11 lg:min-h-9.5 px-3 py-1.5 rounded-control bg-surface border border-border-control text-sm font-semibold text-danger hover:bg-danger-bg focus-visible:ring-2 focus-visible:ring-primary cursor-pointer">
+                            {{ __('sales.delete_draft') }}
+                        </button>
+                    </x-document-options>
                 @endif
                 @error('deleteDraft') <p role="alert" class="text-sm text-danger">{{ $message }}</p> @enderror
 

@@ -43,10 +43,12 @@
             <!-- Action Buttons -->
             <div class="flex flex-wrap items-center gap-2">
                 @if($purchase->isPosted() && $withCost && auth()->user()->can('purchasing.purchase.void'))
-                    @if(auth()->user()->can('purchasing.purchase.create') && auth()->user()->can('purchasing.purchase.edit_draft'))
-                        <button type="button" wire:click="openCorrection('edit')" class="touch-action bg-surface text-text-primary hover:bg-surface-soft text-sm font-bold"><x-icon name="edit" class="inline size-4" /> {{ __('corrections.edit') }}</button>
-                    @endif
-                    <button type="button" wire:click="openCorrection('delete')" class="touch-action bg-surface text-danger hover:bg-danger-bg text-sm font-bold">{{ __('corrections.delete') }}</button>
+                    <x-document-options>
+                        @if(auth()->user()->can('purchasing.purchase.create') && auth()->user()->can('purchasing.purchase.edit_draft'))
+                            <button type="button" wire:click="openCorrection('edit')" class="touch-action bg-surface text-text-primary hover:bg-surface-soft text-sm font-bold"><x-icon name="edit" class="inline size-4" /> {{ __('corrections.edit') }}</button>
+                        @endif
+                        <button type="button" wire:click="openCorrection('delete')" class="touch-action bg-surface text-danger hover:bg-danger-bg text-sm font-bold">{{ __('corrections.delete') }}</button>
+                    </x-document-options>
                 @endif
                 @if($canPost)
                     <button type="button" wire:click="post" wire:loading.attr="disabled" wire:target="post"
@@ -74,10 +76,12 @@
                     </a>
                 @endif
                 @if($purchase->isDraft() && auth()->user()->hasRole('Owner') && auth()->user()->can('purchasing.purchase.edit_draft') && auth()->user()->can('purchasing.cost.view'))
-                    <button type="button" wire:click="deleteDraft" wire:confirm="{{ __('purchase_draft_delete.confirm') }}" wire:loading.attr="disabled"
-                            class="app-button min-h-11 lg:min-h-9.5 px-3 py-1.5 rounded-control bg-surface border border-border-control text-sm font-semibold text-danger hover:bg-danger-bg focus-visible:ring-2 focus-visible:ring-primary cursor-pointer">
-                        {{ __('purchase_draft_delete.delete') }}
-                    </button>
+                    <x-document-options draft>
+                        <button type="button" wire:click="deleteDraft" wire:confirm="{{ __('purchase_draft_delete.confirm') }}" wire:loading.attr="disabled"
+                                class="app-button min-h-11 lg:min-h-9.5 px-3 py-1.5 rounded-control bg-surface border border-border-control text-sm font-semibold text-danger hover:bg-danger-bg focus-visible:ring-2 focus-visible:ring-primary cursor-pointer">
+                            {{ __('purchase_draft_delete.delete') }}
+                        </button>
+                    </x-document-options>
                 @endif
                 @error('deleteDraft') <p role="alert" class="text-sm text-danger">{{ $message }}</p> @enderror
                 @if($canCreatePurchase)

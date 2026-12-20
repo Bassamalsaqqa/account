@@ -66,7 +66,7 @@ class PurchaseIndex extends Component
 
     public function openPaymentModal(int $purchaseId): void
     {
-        $company = $this->authorizePurchasing('money.vendor_payment.create');
+        $company = $this->authorizePurchasingReadOnly(['purchasing.purchase.view', 'money.vendor_payment.create', 'purchasing.cost.view']);
         Purchase::where('company_id', $company->id)
             ->where('status', Purchase::STATUS_POSTED)->findOrFail($purchaseId);
         $this->payingPurchaseId = $purchaseId;
@@ -115,7 +115,7 @@ class PurchaseIndex extends Component
     public function mount(CompanyContext $context): void
     {
         $this->pageCompanyId = $context->companyId();
-        $this->authorizePurchasing('purchasing.purchase.view');
+        $this->authorizePurchasingReadOnly('purchasing.purchase.view');
     }
 
     public function updatedSearch(): void
@@ -135,7 +135,7 @@ class PurchaseIndex extends Component
 
     public function render(): View
     {
-        $company = $this->authorizePurchasing('purchasing.purchase.view');
+        $company = $this->authorizePurchasingReadOnly('purchasing.purchase.view');
         $withCost = auth()->user()->hasPermissionTo('purchasing.cost.view');
         $fields = ['id', 'public_id', 'company_id', 'vendor_id', 'purchase_date', 'purchase_number', 'vendor_invoice_number', 'status', 'currency_code', 'currency_minor_units'];
         if ($withCost) {
@@ -163,7 +163,6 @@ class PurchaseIndex extends Component
         if ($this->canReadVendorFinancials()) {
             $postedPurchases = $purchases->getCollection()->filter(fn ($p) => $p->status === Purchase::STATUS_POSTED);
             if ($postedPurchases->isNotEmpty()) {
-                $postedPurchases->load(['returns', 'paymentAllocations.vendorPayment']);
                 $payablePositions = PurchasePayablePosition::forPurchases($postedPurchases);
             }
         }
@@ -173,6 +172,10 @@ class PurchaseIndex extends Component
             'payablePositions' => $payablePositions,
             'vendors' => Vendor::where('company_id', $company->id)->orderBy('name_ar')->get(['id', 'name_ar', 'name_en']),
             'withCost' => $withCost,
+            'canPay' => $withCost && auth()->user()->can('money.vendor_payment.create'),
+            'canEditDraft' => $withCost && auth()->user()->can('purchasing.purchase.edit_draft'),
+            'canPostPurchase' => $withCost && auth()->user()->can('purchasing.purchase.post'),
+            'canPrint' => auth()->user()->can('purchasing.document.pdf'),
             'canViewVendor' => auth()->user()->hasPermissionTo('vendors.view'),
             'canCreate' => $withCost && auth()->user()->hasPermissionTo('purchasing.purchase.create'),
         ]);

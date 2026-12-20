@@ -506,3 +506,20 @@ tbody tr:has(a[href]):hover,
         justify-content: space-between;
     }
 }
+
+.trade-register-link { display: block; overflow-wrap: anywhere; }
+.trade-register .trade-register-status { font-weight: 600; }
+@media (width < 64rem) {
+    .trade-register-link { display: flex; min-height: 44px; flex-direction: column; justify-content: center; }
+    .data-table.trade-register tbody .trade-register-status { grid-row: auto; grid-column: 1; font-size: 0.875rem; }
+    .data-table.trade-register tbody td.table-actions--inline { grid-column: 2; justify-self: end; }
+    .data-table.trade-register tbody td.td-end { align-self: start; }
+    .data-table.trade-register tbody .row-action { border: 0; padding-inline: 0.5rem; }
+    .data-table.trade-register tbody .row-action:last-child:not(.text-primary) .row-action-label {
+        position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
+    }
+}
+@container merchant-list (width < 20rem) {
+    .data-table.trade-register tbody td.td-end { text-align: start; }
+    .data-table.trade-register tbody td.table-actions--inline { grid-column: 1 / -1; }
+}

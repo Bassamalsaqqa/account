@@ -1,6 +1,15 @@
 <?php
 
 return [
+    'collect' => 'قبض',
+    'find_purchase' => 'رقم الفاتورة أو اسم المورّد',
+    'customer_credit' => 'رصيد للزبون',
+    'vendor_credit' => 'رصيد لنا عند المورّد',
+    'find_invoice' => 'رقم الفاتورة أو اسم الزبون',
+    'unpaid' => 'غير مسددة',
+    'due' => 'المتبقي',
+    'correct_invoice' => 'تصحيح الفاتورة',
+    'draft_options' => 'خيارات المسودة',
     'filters' => 'الفلاتر',
     'active_filters' => 'الفلاتر المفعلة',
     'status_filters' => 'التصفية حسب الحالة',

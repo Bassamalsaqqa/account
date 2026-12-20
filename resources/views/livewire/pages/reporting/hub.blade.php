@@ -74,7 +74,7 @@
                 class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-px overflow-hidden rounded-card border border-border bg-border">
                 @foreach ($directory as $key => $report)
                     <li data-report="{{ $key }}" data-group="{{ $report['group'] }}" class="min-w-0 bg-surface">
-                        <a href="{{ route('reports.show', ['reportKey' => $key]) }}"
+                        <a id="return-report-{{ $key }}" data-restore-focus href="{{ route('reports.show', ['reportKey' => $key]) }}"
                            class="flex h-full min-h-12 items-center gap-3 px-4 py-3 lg:py-2.5 hover:bg-surface-soft focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary">
                             <x-icon :name="$icons[$report['group']] ?? 'chart'" class="size-5 shrink-0 text-primary" aria-hidden="true" />
                             <span class="min-w-0 flex-1 wrap-anywhere">

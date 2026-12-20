@@ -24,3 +24,30 @@ document.addEventListener('click', event => {
         link.click();
     }
 });
+
+// Keep a return target on this history entry only. Never retain a link URL,
+// form field, search string, label or business amount.
+document.addEventListener('click', event => {
+    if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const link = event.target instanceof Element && event.target.closest('a[data-restore-focus]');
+    if (!link || !link.id || link.target === '_blank' || link.hasAttribute('download')) return;
+    if (new URL(link.href, location.href).origin !== location.origin) return;
+    try {
+        history.replaceState({ ...history.state, rowReturn: { id: link.id, top: window.scrollY } }, '');
+    } catch {
+        // History can be unavailable in embedded browsers.
+    }
+});
+
+window.addEventListener('pageshow', event => {
+    if (!event.persisted && performance.getEntriesByType('navigation')[0]?.type !== 'back_forward') return;
+    const target = history.state?.rowReturn;
+    if (!target || typeof target.id !== 'string' || !Number.isFinite(target.top)) return;
+    // Let native restoration and the report directory finish applying their filters.
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+        const link = document.getElementById(target.id);
+        if (!link?.hasAttribute('data-restore-focus') || !link.getClientRects().length) return;
+        link.focus({ preventScroll: true });
+        window.scrollTo({ top: target.top, behavior: 'instant' });
+    }));
+});

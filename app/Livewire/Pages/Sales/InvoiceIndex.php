@@ -9,10 +9,12 @@ use App\Application\Commands\SalesInvoiceCommands;
 use App\Exceptions\NoActiveCompanyException;
 use App\Livewire\Concerns\HasTablePageSize;
 use App\Models\Customer;
+use App\Models\CustomerPaymentAllocation;
 use App\Models\SalesInvoice;
+use App\Models\SalesReturn;
+use App\Services\Sales\SalesInvoiceFinancialSummaryBatch;
 use App\Support\InvoiceConfirmation;
 use App\Support\Tenancy\CompanyContext;
-use Brick\Math\BigDecimal;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
@@ -135,23 +137,24 @@ class InvoiceIndex extends Component
 
         $canCreate = $user->hasPermissionTo('sales.invoice.create');
 
-        $query = SalesInvoice::with(['customer', 'allocations' => fn ($q) => $q->active(),
-            'returns' => fn ($q) => $q->where('status', 'posted')])
-            ->where('company_id', $company->id);
+        $query = SalesInvoice::where('company_id', $company->id)
+            ->select(['id', 'company_id', 'public_id', 'customer_id', 'quotation_id', 'invoice_number',
+                'issue_date', 'status', 'grand_total_currency', 'currency_code', 'currency_minor_units'])
+            ->with(['customer' => fn ($q) => $q->where('company_id', $company->id)
+                ->select(['id', 'public_id', 'name_ar', 'name_en'])]);
 
-        if (trim($this->search) !== '') {
-            $term = trim($this->search);
-            $query->where(function (Builder $q) use ($term) {
-                $q->where('invoice_number', 'like', "%{$term}%")
-                    ->orWhereHas('customer', function (Builder $cQ) use ($term) {
-                        $cQ->where('name_ar', 'like', "%{$term}%")
-                            ->orWhere('name_en', 'like', "%{$term}%")
-                            ->orWhere('code', 'like', "%{$term}%");
-                    });
-            });
+        $term = trim($this->search);
+        if ($term !== '') {
+            $query->where(fn ($q) => $q->where('invoice_number', 'like', "%{$term}%")
+                ->orWhereHas('customer', fn ($customer) => $customer->where('company_id', $company->id)
+                    ->where(fn ($names) => $names->where('name_ar', 'like', "%{$term}%")
+                        ->orWhere('name_en', 'like', "%{$term}%")
+                        ->orWhere('code', 'like', "%{$term}%"))));
         }
 
-        if ($this->statusFilter !== 'all') {
+        if ($this->statusFilter === 'outstanding') {
+            $this->onlyOutstanding($query);
+        } elseif ($this->statusFilter !== 'all') {
             $query->where('status', $this->statusFilter);
         }
 
@@ -160,36 +163,41 @@ class InvoiceIndex extends Component
         }
 
         $invoices = $query->orderByDesc('created_at')->orderByDesc('id')->paginate($this->tablePageSize());
-        // Request-local list projection only. Canonical posting/payment checks still read fresh state.
-        $summaries = [];
-        foreach ($invoices as $invoice) {
-            $total = BigDecimal::of($invoice->grand_total_currency);
-            $outstanding = BigDecimal::zero();
-            if ($invoice->isPosted()) {
-                $outstanding = $total;
-                foreach ($invoice->allocations as $allocation) {
-                    $outstanding = $outstanding->minus($allocation->allocated_amount);
-                }
-                foreach ($invoice->returns as $return) {
-                    $outstanding = $outstanding->minus($return->grand_total_currency);
-                }
-            }
-            $summaries[$invoice->id] = ['outstanding' => $outstanding, 'status' => match (true) {
-                ! $invoice->isPosted() => SalesInvoice::PAYMENT_STATUS_UNPAID,
-                $outstanding->isNegative() => SalesInvoice::PAYMENT_STATUS_CREDIT,
-                $outstanding->isZero() => SalesInvoice::PAYMENT_STATUS_PAID,
-                $outstanding->isEqualTo($total) => SalesInvoice::PAYMENT_STATUS_UNPAID,
-                default => SalesInvoice::PAYMENT_STATUS_PARTIALLY_PAID,
-            }];
-        }
-        $customers = Customer::where('company_id', $company->id)->orderBy('name_ar')->get();
+        $batch = app(SalesInvoiceFinancialSummaryBatch::class)->summarize($invoices, (int) $company->id);
+        $summaries = array_map(static fn (array $summary) => [
+            'outstanding' => $summary['outstanding'],
+            'status' => $summary['payment_status'],
+        ], $batch);
+        $customers = Customer::where('company_id', $company->id)->orderBy('name_ar')->get(['id', 'name_ar', 'name_en']);
 
         return view('livewire.pages.sales.invoice-index', [
             'invoices' => $invoices,
             'customers' => $customers,
             'canCreate' => $canCreate,
+            'canViewCustomer' => $user->can('customers.view'),
+            'canCollect' => $user->can('money.receipt.create') && $user->can('money.receipt.allocate'),
+            'canEditDraft' => $user->can('sales.invoice.edit_draft'),
+            'canPostDraft' => $user->can('sales.invoice.edit_draft') && $user->can('sales.invoice.post'),
+            'canPrint' => $user->can('sales.document.pdf'),
             'company' => $company,
             'summaries' => $summaries,
         ]);
+    }
+
+    /** @param Builder<SalesInvoice> $query */
+    private function onlyOutstanding(Builder $query): void
+    {
+        // Apply the same exact relief as the batch projection before pagination.
+        $paid = CustomerPaymentAllocation::query()->active()
+            ->whereColumn('company_id', 'sales_invoices.company_id')
+            ->whereColumn('sales_invoice_id', 'sales_invoices.id')
+            ->selectRaw('COALESCE(SUM(allocated_amount), 0)')->toBase();
+        $returned = SalesReturn::query()->where('status', SalesReturn::STATUS_POSTED)
+            ->whereColumn('company_id', 'sales_invoices.company_id')
+            ->whereColumn('sales_invoice_id', 'sales_invoices.id')
+            ->selectRaw('COALESCE(SUM(grand_total_currency), 0)')->toBase();
+        $query->where('status', SalesInvoice::STATUS_POSTED)
+            ->whereRaw("sales_invoices.grand_total_currency > ({$paid->toSql()}) + ({$returned->toSql()})",
+                [...$paid->getBindings(), ...$returned->getBindings()]);
     }
 }
