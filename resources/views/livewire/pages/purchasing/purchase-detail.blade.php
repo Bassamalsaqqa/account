@@ -93,7 +93,7 @@
                 @if(auth()->user()?->can('purchasing.purchase.view'))
                     <x-document-actions route-name="pdf.purchase" :parameters="['publicId' => $document['public_id']]" :permissions="['purchasing.document.pdf']" />
                 @endif
-                <a href="{{ route('purchases.index') }}" class="touch-action px-3 py-1.5 rounded-control bg-surface-soft border border-border-control text-text-primary hover:bg-surface text-sm font-bold transition-colors">
+                <a href="{{ $registerBack }}" class="touch-action px-3 py-1.5 rounded-control bg-surface-soft border border-border-control text-text-primary hover:bg-surface text-sm font-bold transition-colors">
                     {{ __('sales.back') }}
                 </a>
             </div>

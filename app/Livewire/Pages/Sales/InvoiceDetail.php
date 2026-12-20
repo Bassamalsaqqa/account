@@ -15,6 +15,7 @@ use App\Models\SalesInvoice;
 use App\Services\Sales\SalesActorGuard;
 use App\Support\InvoiceConfirmation;
 use App\Support\Tenancy\CompanyContext;
+use App\Support\TradeRegisterReturn;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Layout;
@@ -77,8 +78,12 @@ class InvoiceDetail extends Component
         $this->showPaymentModal = false;
     }
 
+    #[Locked]
+    public string $registerBack;
+
     public function mount(string $publicId, CompanyContext $context): void
     {
+        $this->registerBack = TradeRegisterReturn::sales($publicId);
         $company = $context->company();
         $user = auth()->user();
 

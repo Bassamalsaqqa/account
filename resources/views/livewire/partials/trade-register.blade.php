@@ -104,6 +104,9 @@
                                     @endif
                                 @elseif ($document->isPosted() && $due?->isPositive() && ($sales ? $canCollect : $canPay))
                                     <x-row-action :href="$sales ? route('payments.create', ['invoice_id' => $document->id]) : route('vendor-payments.create', ['purchase_id' => $document->id])"
+                                                  id="collect-trade-{{ $document->public_id }}"
+                                                  data-dialog-fallback="return-trade-{{ $document->public_id }}"
+                                                  data-dialog-empty="{{ $sales ? 'invoices-search' : 'purchases-search' }}"
                                                   wire:click.prevent="openPaymentModal({{ $document->id }})" wire:loading.attr="disabled"
                                                   :label="$sales ? __('refinement_lists.collect') : __('purchasing.pay')" icon="money" tone="primary" />
                                 @endif

@@ -25,11 +25,19 @@ export function restoreDialogReturnTarget(saved, doc = document, frame = request
         if (!trigger && saved.trigger.dataset?.dialogFallback) {
             trigger = doc.getElementById(saved.trigger.dataset.dialogFallback);
         }
+        // The last matching row can leave an outstanding-only register entirely.
+        if (!trigger && saved.trigger.dataset?.dialogEmpty) {
+            trigger = doc.getElementById(saved.trigger.dataset.dialogEmpty);
+        }
         if (!trigger?.isConnected || (saved.root && !saved.root.contains(trigger)) ||
             trigger.disabled || trigger.getAttribute('aria-disabled') === 'true' ||
             trigger.closest('[inert]') || !trigger.getClientRects().length) return;
         if (doc.activeElement !== doc.body && doc.activeElement !== saved.trigger && doc.activeElement !== trigger) return;
-        trigger.focus({preventScroll: true});
+        if (trigger.id === saved.trigger.dataset?.dialogEmpty) {
+            trigger.focus();
+        } else {
+            trigger.focus({preventScroll: true});
+        }
     }));
 }
 

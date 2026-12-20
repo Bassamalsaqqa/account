@@ -100,7 +100,7 @@
 
                 <x-document-actions route-name="pdf.invoice" :parameters="['publicId' => $invoice->public_id]" :permissions="['sales.document.pdf', 'sales.invoice.view']" />
 
-                <a href="{{ route('invoices.index') }}"
+                <a href="{{ $registerBack }}"
                    class="touch-action px-3 py-1.5 rounded-control bg-surface-soft border border-border-control text-text-primary hover:bg-surface text-sm font-bold transition-colors">
                     {{ __('sales.back') }}
                 </a>

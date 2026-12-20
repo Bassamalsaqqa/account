@@ -420,6 +420,26 @@ class BoundedCurrentReadOptimizationTest extends TestCase
         }
     }
 
+    public function test_invoice_link_back_remembers_only_filters_from_the_local_register(): void
+    {
+        $invoice = $this->createSalesInvoice();
+        $query = ['q' => 'A & B', 'status' => 'outstanding', 'customer' => $this->customer->id, 'per_page' => 100, 'page' => 2];
+        $index = route('invoices.index');
+        $origin = route('invoices.index', $query + ['company' => 155, 'from' => 'not-a-filter']);
+        $detail = route('invoices.show', $invoice->public_id);
+
+        $this->actingAs($this->owner)->from($origin)->get($detail)->assertOk()
+            ->assertSee(route('invoices.index', $query).'#return-trade-'.$invoice->public_id)
+            ->assertDontSee('not-a-filter');
+        $this->from('https://other.invalid/invoices?q=external')->get($detail)->assertOk()
+            ->assertSee('href="'.e($index).'"', false)
+            ->assertDontSee('q=external');
+
+        Livewire::actingAs($this->owner)->test(InvoiceIndex::class)
+            ->assertSee('data-dialog-fallback="return-trade-'.$invoice->public_id.'"', false)
+            ->assertSee('data-dialog-empty="invoices-search"', false);
+    }
+
     public function test_sales_invoice_batch_exact_parity_across_all_ar_lifecycle_and_fx_cases(): void
     {
         $postPay = app(PostCustomerPaymentAction::class);

@@ -8,7 +8,7 @@
     $foreign = $currency_code !== $company->base_currency_code;
 @endphp
 
-<div class="space-y-2 sm:space-y-3 border-b border-border pb-4">
+<div class="space-y-2 sm:space-y-3">
     <div class="entry-grid grid grid-cols-1 gap-2 sm:gap-3 {{ $fromDocument ? 'sm:grid-cols-2' : 'md:grid-cols-[1fr_1.25fr_1fr]' }}">
         @if ($fromDocument)
             <section class="col-span-full">
@@ -138,8 +138,8 @@
 
     <div @class([
         'entry-grid grid gap-3',
-        'grid-cols-[repeat(auto-fit,minmax(min(100%,9.5rem),1fr))]' => $fromDocument && ! $foreign,
-        'grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))]' => ! $fromDocument || $foreign,
+        'grid-cols-[repeat(auto-fit,minmax(min(100%,9.5rem),1fr))]' => ! $foreign,
+        'grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))]' => $foreign,
     ])>
         @if ($foreign)
             <div wire:key="{{ $prefix }}-fx">

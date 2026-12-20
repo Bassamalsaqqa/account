@@ -68,3 +68,21 @@ test('settlement returns focus to the document balance when Pay disappears', () 
     f.flush();
     assert.equal(f.doc.activeElement, f.replacement);
 });
+
+test('settling the last outstanding row returns focus to the register search', () => {
+    const f = fixture();
+    f.trigger.dataset = {dialogFallback: 'return-trade-1', dialogEmpty: 'invoices-search'};
+    f.doc.getElementById = id => id === 'invoices-search' ? f.replacement : null;
+    restoreDialogReturnTarget(f.saved, f.doc, f.frame);
+    f.flush();
+    assert.equal(f.doc.activeElement, f.replacement);
+});
+
+test('return to the updated row before falling back to a register control', () => {
+    const f = fixture();
+    f.trigger.dataset = {dialogFallback: 'return-trade-1', dialogEmpty: 'invoices-search'};
+    f.doc.getElementById = id => id === 'return-trade-1' ? f.replacement : null;
+    restoreDialogReturnTarget(f.saved, f.doc, f.frame);
+    f.flush();
+    assert.equal(f.doc.activeElement, f.replacement);
+});
