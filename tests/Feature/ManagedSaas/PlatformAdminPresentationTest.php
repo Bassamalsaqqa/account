@@ -14,11 +14,13 @@ use App\Support\Tenancy\CompanyContext;
 use Dom\HTMLDocument;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
+use Tests\Support\ReviewsSupportOwner;
 use Tests\TestCase;
 
 final class PlatformAdminPresentationTest extends TestCase
 {
     use RefreshDatabase;
+    use ReviewsSupportOwner;
 
     private User $operator;
 
@@ -155,6 +157,7 @@ final class PlatformAdminPresentationTest extends TestCase
             ->assertSeeText(__('platform.members'))
             ->assertDontSee(route('platform.companies.subscription.show', $this->company->public_id))
             ->assertDontSee(route('platform.support.start', $this->company->public_id))
+            ->assertDontSee('name="owner_review"', false)
             ->assertDontSee('name="current_password"', false)
             ->assertDontSee($this->owner->email);
     }
@@ -174,8 +177,10 @@ final class PlatformAdminPresentationTest extends TestCase
             $this->assertStringContainsString($this->owner->name, $form->textContent);
             $this->assertNotNull($form->querySelector('input[name="current_password"][type="password"][required]'));
 
-            $this->from($companyUrl)->post($supportUrl, ['reason' => $reason, 'current_password' => 'Incorrect-secret-42'])
-                ->assertSessionHasErrors('current_password');
+            $this->from($companyUrl)->post($supportUrl, [
+                'owner_review' => $form->querySelector('input[name="owner_review"]')?->getAttribute('value'),
+                'reason' => $reason, 'current_password' => 'Incorrect-secret-42',
+            ])->assertSessionHasErrors('current_password');
             $retry = $this->get($companyUrl)->assertOk()->assertDontSee('Incorrect-secret-42');
             $page = HTMLDocument::createFromString($retry->getContent(), LIBXML_NOERROR, 'UTF-8');
             $this->assertSame($reason, $page->querySelector('details[open] input[name="reason"]')?->getAttribute('value'));
@@ -316,6 +321,7 @@ final class PlatformAdminPresentationTest extends TestCase
     {
         // Start impersonation
         $this->post(route('platform.support.start', $this->company->public_id), [
+            'owner_review' => $this->reviewSupportOwner($this->company),
             'reason' => 'Synthetic troubleshooting authorization',
             'current_password' => 'password',
         ])->assertRedirect(route('dashboard'));

@@ -18,6 +18,7 @@ return [
     'expired' => 'The support session ended or your access expired. Your operator account is unchanged.',
     'already_active' => 'End your current support session first.',
     'owner_unavailable' => 'Support requires exactly one active owner for this company.',
+    'review_owner' => 'Support did not start. Check the company and current owner, then try again.',
     'disabled_controls' => 'Impersonation mode active.',
     'audit' => 'Impersonation Context',
 ];

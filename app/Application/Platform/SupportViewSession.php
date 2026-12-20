@@ -25,34 +25,47 @@ final class SupportViewSession
 {
     public const string KEY = 'platform_support_view';
 
+    public static function ownerReview(Request $request, int $companyId, int $ownerId): string
+    {
+        return hash_hmac('sha256', json_encode([
+            'platform-support-owner-v1', $request->session()->token(), $request->user()->getAuthIdentifier(),
+            $companyId, $ownerId,
+        ], JSON_THROW_ON_ERROR), (string) config('app.key'));
+    }
+
     public function start(Request $request, string $companyPublicId, string $reason, #[SensitiveParameter] string $password): void
     {
         if ($request->session()->has(self::KEY)) {
             throw ValidationException::withMessages(['reason' => __('support.already_active')]);
         }
-        $operator = $request->user();
-        if (! $operator instanceof User) {
-            throw new AuthorizationException;
-        }
-        $state = DB::transaction(fn (): array => $this->createState($operator, $companyPublicId, $reason, $password));
+        $state = DB::transaction(fn (): array => $this->createState($request, $companyPublicId, $reason, $password));
         // No target login, remember token, membership, password or user preference is modified.
         $request->session()->regenerate(true);
         $request->session()->put(self::KEY, $state);
     }
 
     /** @return array<string, mixed> */
-    private function createState(User $operator, string $companyPublicId, string $reason, #[SensitiveParameter] string $password): array
+    private function createState(Request $request, string $companyPublicId, string $reason, #[SensitiveParameter] string $password): array
     {
+        $operator = $request->user();
+        if (! $operator instanceof User) {
+            throw new AuthorizationException;
+        }
         $company = Company::where('public_id', $companyPublicId)->where('status', 'active')->lockForUpdate()->firstOrFail();
         $grant = app(PlatformAccess::class)->authorize('company.impersonate', true);
-        if (! app(PlatformSessionProof::class)->confirmPassword($operator, $password)) {
-            throw ValidationException::withMessages(['current_password' => __('auth.password')]);
-        }
         $members = CompanyUser::where('company_id', $company->id)->where('status', 'active')->where('is_owner', true)->lockForUpdate()->get();
         if ($members->count() !== 1) {
             throw ValidationException::withMessages(['reason' => __('support.owner_unavailable')]);
         }
         $target = User::whereKey($members->first()->user_id)->firstOrFail();
+        // Check the reviewed identity under the membership lock before confirmation rotates the session.
+        $review = $request->post('owner_review');
+        if (! is_string($review) || ! hash_equals(self::ownerReview($request, $company->id, $target->id), $review)) {
+            throw ValidationException::withMessages(['owner_review' => __('support.review_owner')]);
+        }
+        if (! app(PlatformSessionProof::class)->confirmPassword($operator, $password)) {
+            throw ValidationException::withMessages(['current_password' => __('auth.password')]);
+        }
         $startedAt = now()->timestamp;
         $state = ['operator_id' => (int) $operator->id, 'company_id' => (int) $company->id, 'company_public_id' => $company->public_id,
             'target_user_id' => (int) $target->id, 'access_mode' => 'owner', 'grant_revision' => (int) $grant->revision, 'started_at' => $startedAt,

@@ -12,6 +12,7 @@
         $value = $submittedOperation === $operation ? old($key, $fallback) : $fallback;
         return is_scalar($value) || $value === null ? $value : $fallback;
     };
+    $selectedChargeId = (string) $oldFor('payment', 'charge_id', $outstandingCharges[0]->id ?? '');
     $canBrowse = in_array('company.read', request()->attributes->get('platform_permissions', []), true);
     $companyName = app()->getLocale() === 'en' ? ($company->name_en ?: $company->name_ar) : $company->name_ar;
 @endphp
@@ -509,7 +510,7 @@
                  x-data="{
                     review: false,
                     saving: false,
-                    selectedChargeId: @js((string) $oldFor('payment', 'charge_id', $outstandingCharges[0]->id ?? '')),
+                    selectedChargeId: @js($selectedChargeId),
                     charges: {
                         @foreach($charges as $c)
                             '{{ $c->id }}': {
@@ -551,6 +552,8 @@
                 @if(count($outstandingCharges) > 0)
                     <form method="POST" action="{{ route('platform.companies.subscription.update', [$company->public_id, 'payment']) }}" class="space-y-4 p-4">
                         @csrf
+                        <input type="hidden" name="charge_page" value="{{ $charges->currentPage() }}">
+                        <input type="hidden" name="charge_page_size" value="{{ $charges->perPage() }}">
                         <input type="hidden" name="request_key" value="{{ $oldFor('payment', 'request_key', $requestKey) }}">
                         <input type="hidden" name="expected_revision" value="{{ $oldFor('payment', 'expected_revision', $subscription->revision) }}">
                         <input type="hidden" name="currency" :value="currency">
@@ -572,7 +575,7 @@
                                             class="min-h-11 w-full rounded-control border border-border-control bg-surface px-3.5 text-sm text-text-primary focus:border-primary focus:ring-primary/20"
                                             required>
                                         @foreach($outstandingCharges as $oc)
-                                            <option value="{{ $oc->id }}" dir="ltr">
+                                            <option value="{{ $oc->id }}" dir="ltr" @selected((string) $oc->id === $selectedChargeId)>
                                                 #{{ $oc->id }} ({{ $oc->starts_on }} → {{ $oc->ends_before }}) — {{ __('subscriptions.outstanding_amount') }}: {{ $exactMoney($oc->outstanding) }} {{ $oc->currency }}
                                             </option>
                                         @endforeach

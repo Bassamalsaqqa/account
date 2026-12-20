@@ -25,11 +25,13 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
+use Tests\Support\ReviewsSupportOwner;
 use Tests\TestCase;
 
 final class PlatformImpersonationSessionTest extends TestCase
 {
     use RefreshDatabase;
+    use ReviewsSupportOwner;
 
     private User $operator;
 
@@ -49,7 +51,11 @@ final class PlatformImpersonationSessionTest extends TestCase
         $grant->forceFill(['user_id' => $this->operator->id, 'active' => true, 'permissions' => PlatformAccess::PERMISSIONS, 'revision' => 1])->save();
         $this->assertInstanceOf(DatabaseSessionHandler::class, session()->driver()->getHandler());
         $this->post('/login', ['email' => $this->operator->email, 'password' => 'password'])->assertRedirect();
-        $this->post(route('platform.support.start', $this->company->public_id), ['reason' => 'Synthetic database session verification', 'current_password' => 'password'])->assertRedirect(route('dashboard'));
+        $this->withCookie(session()->getName(), session()->getId());
+        $this->post(route('platform.support.start', $this->company->public_id), [
+            'owner_review' => $this->reviewSupportOwner($this->company),
+            'reason' => 'Synthetic database session verification', 'current_password' => 'password',
+        ])->assertRedirect(route('dashboard'));
         $this->assertDatabaseHas('sessions', ['id' => session()->getId(), 'user_id' => $this->operator->id]);
         // HTTP tests must carry the rotated browser cookie; memory-only requests hide this requirement.
         $this->withCookie(session()->getName(), session()->getId());

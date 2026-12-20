@@ -6,6 +6,7 @@ namespace App\Http\Middleware;
 
 use App\Application\Platform\PlatformAccess;
 use App\Application\Platform\PlatformReauthenticationRequired;
+use App\Support\TablePageSize;
 use Closure;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\Request;
@@ -51,7 +52,21 @@ final class RequirePlatformBillingPassword
             'actor' => (int) $request->user()->getAuthIdentifier(), 'company' => $company,
             'at' => now()->timestamp, 'input' => $input,
         ]);
-        $request->session()->put('url.intended', route('platform.companies.subscription.show', $company));
+        $destination = ['publicId' => $company];
+        if ($input['form_operation'] === 'payment') {
+            // Restore only the charge list. The GET also clamps the page to this company's current history.
+            $size = TablePageSize::resolve($request->post('charge_page_size'));
+            $page = filter_var($request->post('charge_page'), FILTER_VALIDATE_INT, [
+                'options' => ['min_range' => 1, 'max_range' => intdiv(PHP_INT_MAX, $size)],
+            ]);
+            if ($page !== false && $page > 1) {
+                $destination['page'] = $page;
+            }
+            if ($size !== TablePageSize::DEFAULT) {
+                $destination['per_page'] = $size;
+            }
+        }
+        $request->session()->put('url.intended', route('platform.companies.subscription.show', $destination));
 
         return redirect()->route('password.confirm');
     }

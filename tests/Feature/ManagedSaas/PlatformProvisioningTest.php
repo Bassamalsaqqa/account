@@ -23,13 +23,14 @@ class PlatformProvisioningTest extends TestCase
 {
     use RefreshDatabase;
 
-    private function signIn(): User
+    /** @param list<string> $permissions */
+    private function signIn(array $permissions = ['company.read', 'company.provision', 'audit.read']): User
     {
         Http::preventStrayRequests();
         $user = User::factory()->create();
         $user->forceFill(['two_factor_secret' => Crypt::encrypt('synthetic-secret'), 'two_factor_confirmed_at' => now(), 'two_factor_recovery_codes' => Crypt::encrypt(json_encode(['synthetic-recovery']))])->save();
         $grant = new PlatformOperatorGrant;
-        $grant->forceFill(['user_id' => $user->id, 'active' => true, 'permissions' => ['company.read', 'company.provision', 'audit.read'], 'revision' => 1])->save();
+        $grant->forceFill(['user_id' => $user->id, 'active' => true, 'permissions' => $permissions, 'revision' => 1])->save();
         $this->withSession(['login.id' => $user->id])->post('/two-factor-challenge', ['recovery_code' => 'synthetic-recovery'])->assertRedirect();
         $this->withSession(['auth.password_confirmed_at' => now()->timestamp]);
 
@@ -51,6 +52,22 @@ class PlatformProvisioningTest extends TestCase
         $this->assertDatabaseCount('platform_audit_events', 2);
     }
 
+    public function test_provision_only_operator_reaches_success_without_company_read_access(): void
+    {
+        $operator = $this->signIn(['company.provision']);
+        $payload = $this->payload();
+        $response = $this->post(route('platform.companies.store'), $payload)
+            ->assertRedirect(route('platform.companies.create'));
+
+        $this->get($response->headers->get('Location'))->assertOk()->assertViewIs('platform.create')
+            ->assertSeeText(__('platform.created'))->assertDontSee($payload['password'])
+            ->assertDontSee($payload['request_key'])->assertDontSee('href="'.route('platform.index').'"', false);
+        $this->assertAuthenticatedAs($operator);
+        $this->assertDatabaseCount('companies', 1);
+        $this->assertDatabaseHas('platform_audit_events', ['actor_user_id' => $operator->id, 'event_key' => 'company.provisioned']);
+        $this->get(route('platform.companies.show', DB::table('companies')->value('public_id')))->assertForbidden();
+    }
+
     public function test_atomic_provision_replay_and_changed_payload_preserve_identity_and_ai_off(): void
     {
         $operator = $this->signIn();
@@ -59,6 +76,7 @@ class PlatformProvisioningTest extends TestCase
         $second = $this->post('/platform/companies', $payload)->assertRedirect();
         $this->assertSame($first->headers->get('Location'), $second->headers->get('Location'));
         $this->assertDatabaseCount('companies', 1);
+        $first->assertRedirect(route('platform.companies.show', DB::table('companies')->value('public_id')));
         $this->assertDatabaseCount('company_user', 1);
         $this->assertDatabaseCount('platform_provisioning_requests', 1);
         $this->assertDatabaseCount('ai_company_policies', 0);

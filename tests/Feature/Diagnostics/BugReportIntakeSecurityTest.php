@@ -28,11 +28,13 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 use RuntimeException;
+use Tests\Support\ReviewsSupportOwner;
 use Tests\TestCase;
 
 final class BugReportIntakeSecurityTest extends TestCase
 {
     use RefreshDatabase;
+    use ReviewsSupportOwner;
 
     private User $owner;
 
@@ -240,6 +242,7 @@ final class BugReportIntakeSecurityTest extends TestCase
 
         $this->post('/login', ['email' => $operator->email, 'password' => 'password'])->assertRedirect();
         $this->post(route('platform.support.start', $this->company->public_id), [
+            'owner_review' => $this->reviewSupportOwner($this->company),
             'reason' => 'Investigate invoice rendering issue',
             'current_password' => 'password',
         ])->assertRedirect(route('dashboard'));
@@ -271,6 +274,7 @@ final class BugReportIntakeSecurityTest extends TestCase
 
         $this->post('/login', ['email' => $operator->email, 'password' => 'password'])->assertRedirect();
         $this->post(route('platform.support.start', $this->company->public_id), [
+            'owner_review' => $this->reviewSupportOwner($this->company),
             'reason' => 'Reproduce crash cleanly',
             'current_password' => 'password',
         ])->assertRedirect(route('dashboard'));

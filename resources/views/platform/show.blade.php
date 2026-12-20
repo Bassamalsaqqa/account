@@ -3,7 +3,7 @@
 @php
     $permissions = request()->attributes->get('platform_permissions', []);
     $companyName = app()->getLocale() === 'en' ? ($company->name_en ?: $company->name_ar) : $company->name_ar;
-    $supportError = $errors->hasAny(['reason', 'current_password']);
+    $supportError = $errors->hasAny(['owner_review', 'reason', 'current_password']);
 @endphp
 
 @section('breadcrumb')
@@ -82,6 +82,10 @@
                 <form method="POST" action="{{ route('platform.support.start', $company->public_id) }}"
                       class="grid gap-4 border-t border-border p-4 text-sm sm:grid-cols-2" aria-describedby="support-warning">
                     @csrf
+                    <input type="hidden" name="owner_review" value="{{ \App\Application\Platform\SupportViewSession::ownerReview(request(), $company->id, $companyOwner->id) }}">
+                    @error('owner_review')
+                        <p role="alert" tabindex="-1" autofocus class="sm:col-span-2 scroll-mt-20 font-semibold text-danger">{{ $message }}</p>
+                    @enderror
                     <div class="min-w-0">
                         <p class="text-text-secondary">{{ __('platform.name') }}</p>
                         <p class="font-bold wrap-anywhere"><bdi>{{ $companyName }}</bdi></p>

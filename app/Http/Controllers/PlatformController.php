@@ -110,8 +110,11 @@ final class PlatformController extends Controller
     public function store(Request $request, ProvisionCompany $provision): RedirectResponse
     {
         $company = $provision->execute($request->all());
+        $destination = in_array('company.read', $request->attributes->get('platform_permissions', []), true)
+            ? redirect()->route('platform.companies.show', $company->public_id)
+            : redirect()->route('platform.companies.create');
 
-        return redirect()->route('platform.companies.show', $company->public_id)->with('platform_success', __('platform.created'));
+        return $destination->with('platform_success', __('platform.created'));
     }
 
     public function audit(): View

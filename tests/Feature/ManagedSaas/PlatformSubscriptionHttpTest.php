@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
+use Livewire\Volt\Volt;
 use RuntimeException;
 use Tests\TestCase;
 
@@ -650,7 +651,7 @@ final class PlatformSubscriptionHttpTest extends TestCase
         }
     }
 
-    public function test_payment_selection_and_empty_state_are_explicitly_scoped_to_the_history_page(): void
+    private function createHistoryWithOnlyOldestChargeUnpaid(): int
     {
         $this->post($this->actionEndpoint('configure'), $this->configPayload())->assertRedirect();
         $oldest = DB::table('platform_subscription_charges')->first();
@@ -661,18 +662,76 @@ final class PlatformSubscriptionHttpTest extends TestCase
                 'amount' => '0', 'currency' => 'ILS', 'starts_on' => '2026-01-01', 'ends_before' => '2026-02-01', 'created_at' => now(),
             ]);
         }
+
+        return (int) $oldest->id;
+    }
+
+    public function test_payment_selection_and_empty_state_are_explicitly_scoped_to_the_history_page(): void
+    {
+        $oldestId = $this->createHistoryWithOnlyOldestChargeUnpaid();
         foreach (['en', 'ar'] as $locale) {
             $this->withSession(['locale' => $locale])->get($this->showEndpoint())->assertOk()
                 ->assertViewHas('charges', fn ($charges) => $charges->perPage() === 50 && $charges->count() === 50 && $charges->total() === 51)
                 ->assertSee(__('subscriptions.no_outstanding_charges', [], $locale))
                 ->assertSee(__('subscriptions.charges_page_help', [], $locale));
             $this->get($this->showEndpoint().'?page=2')->assertOk()
-                ->assertSee('value="'.$oldest->id.'"', false)
+                ->assertSee('value="'.$oldestId.'"', false)
                 ->assertDontSee(__('subscriptions.no_outstanding_charges', [], $locale));
             $this->get($this->showEndpoint().'?per_page=100')->assertOk()
                 ->assertViewHas('charges', fn ($charges) => $charges->perPage() === 100 && $charges->count() === 51)
-                ->assertSee('value="'.$oldest->id.'"', false)
+                ->assertSee('value="'.$oldestId.'"', false)
                 ->assertDontSee(__('subscriptions.no_outstanding_charges', [], $locale));
         }
+    }
+
+    public function test_payment_confirmation_restores_the_charge_page_and_unsaved_selection_without_writing(): void
+    {
+        $oldestId = $this->createHistoryWithOnlyOldestChargeUnpaid();
+        foreach (['en' => 'page=2', 'ar' => 'per_page=100'] as $locale => $query) {
+            $destination = url($this->showEndpoint()).'?'.$query;
+            $response = $this->withSession(['locale' => $locale])->get($destination.'&receipts_page=2&unrelated=discard')->assertOk();
+            $page = HTMLDocument::createFromString($response->getContent(), LIBXML_NOERROR, 'UTF-8');
+            $form = $page->querySelector('form[action$="/payment"]');
+            $this->assertNotNull($form);
+            $payment = [
+                'charge_id' => (string) $oldestId, 'amount' => '12.34', 'currency' => 'ILS',
+                'received_on' => '2026-01-10', 'reference' => 'Unsaved payment',
+                'current_password' => 'must-never-be-retained', 'unrelated' => 'discard',
+            ];
+            foreach (['request_key', 'expected_revision', 'charge_page', 'charge_page_size'] as $field) {
+                $payment[$field] = $form->querySelector('input[type="hidden"][name="'.$field.'"]')?->getAttribute('value');
+                $this->assertNotEmpty($payment[$field]);
+            }
+            $this->withSession(['auth.password_confirmed_at' => now()->subMinutes(16)->timestamp])
+                ->post($form->getAttribute('action'), $payment)->assertRedirect(route('password.confirm'))
+                ->assertSessionHas('url.intended', $destination);
+            $pending = session(RequirePlatformBillingPassword::PENDING);
+            $this->assertArrayNotHasKey('current_password', $pending['input']);
+            $this->assertArrayNotHasKey('unrelated', $pending['input']);
+            Volt::test('pages.auth.confirm-password')->set('password', 'password')
+                ->call('confirmPassword')->assertHasNoErrors()->assertRedirect($destination);
+
+            $restored = $this->get($destination)->assertOk()->assertSessionMissing(RequirePlatformBillingPassword::PENDING)
+                ->assertDontSee('must-never-be-retained')->assertSee("amount: '12.34'", false);
+            $page = HTMLDocument::createFromString($restored->getContent(), LIBXML_NOERROR, 'UTF-8');
+            $form = $page->querySelector('details[open] form[action$="/payment"]');
+            $this->assertNotNull($form);
+            $this->assertNotNull($form->querySelector('select[name="charge_id"] option[value="'.$oldestId.'"][selected]'));
+            $this->assertSame($payment['request_key'], $form->querySelector('input[name="request_key"]')?->getAttribute('value'));
+            $this->assertSame($payment['reference'], $form->querySelector('input[name="reference"]')?->getAttribute('value'));
+            $this->assertDatabaseCount('platform_subscription_payments', 0);
+            $this->assertDatabaseCount('platform_billing_requests', 1);
+        }
+    }
+
+    public function test_payment_confirmation_discards_invalid_pagination_and_unrelated_query_parameters(): void
+    {
+        $this->travel(16)->minutes();
+        foreach (['-1', '999999999999999999999999999', ['2']] as $invalid) {
+            $this->post($this->actionEndpoint('payment').'?page=2&per_page=100&receipts_page=3', [
+                'charge_page' => $invalid, 'charge_page_size' => '500', 'return_to' => '/unrelated',
+            ])->assertRedirect(route('password.confirm'))->assertSessionHas('url.intended', url($this->showEndpoint()));
+        }
+        $this->assertDatabaseCount('platform_subscription_payments', 0);
     }
 }
