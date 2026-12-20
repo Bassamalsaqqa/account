@@ -425,6 +425,32 @@ final class PaymentEntryTest extends Phase6TestCase
         }
     }
 
+    public function test_supplier_auto_preserves_manual_split_when_posting_visits_opening_item_first(): void
+    {
+        $this->travelTo(Carbon::parse('2026-10-06 12:00:00', 'UTC'));
+        $doc = $this->createAndPostPurchase([
+            'currency_code' => 'USD', 'exchange_rate' => '3.50',
+            'lines' => [['quantity' => '1', 'unit_cost' => '0.03']],
+        ]);
+        $opening = app(PostOpeningTradeItemAction::class)->execute(
+            company: $this->company, side: OpeningTradeItem::SIDE_VENDOR, partyId: $doc->vendor_id,
+            openingDate: '2026-09-10', amount: '0.03', currencyCode: 'USD', exchangeRate: '3.50',
+            actor: $this->owner, idempotencyKey: 'supplier-opening',
+        );
+        Livewire::test(SupplierPayment::class, ['vendor_id' => $doc->vendor_id])
+            ->set('money_account_id', $this->usdCashAccount->id)
+            ->assertSetStrict('allocations.0.purchase_id', $doc->id)
+            ->assertSetStrict('allocations.1.opening_trade_item_id', $opening->id)
+            ->set('amount', '0.04')->set('exchange_rate', '0.00004')
+            ->set('allocations.0.allocated_amount', '0.02')->set('allocations.1.allocated_amount', '0.02')
+            ->call('autoAllocate')->assertHasErrors('exchange_rate')
+            ->assertSetStrict('allocations.0.allocated_amount', '0.02')
+            ->assertSetStrict('allocations.1.allocated_amount', '0.02')
+            ->set('exchange_rate', '3.50')->call('save')->assertHasNoErrors()->assertRedirect();
+        $this->assertTrue($doc->refresh()->calculateOutstanding()->isEqualTo('0.01'));
+        $this->assertTrue($opening->refresh()->calculateOutstanding()->isEqualTo('0.01'));
+    }
+
     #[DataProvider('sides')]
     public function test_auto_allocate_checks_the_base_value_of_the_whole_payment_and_each_new_leg(bool $collection): void
     {

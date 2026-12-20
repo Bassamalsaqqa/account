@@ -5,11 +5,34 @@ declare(strict_types=1);
 namespace Tests\Unit;
 
 use App\Services\Money\PaymentAllocationPreview;
+use Brick\Math\BigDecimal;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class PaymentAllocationPreviewTest extends TestCase
 {
+    public function test_cumulative_base_amounts_follow_the_typed_posting_order_even_across_a_digit_boundary(): void
+    {
+        $rate = BigDecimal::of('0.00004');
+        foreach (PaymentAllocationPreview::cases() as $service) {
+            $receipt = $service === PaymentAllocationPreview::Receipt;
+            $kind = $receipt ? 'sales_invoice' : 'purchase';
+            $key = $kind.'_id';
+            $rows = [
+                ['kind' => $kind, $key => 9, 'allocated_amount' => '0.03'],
+                ['kind' => $kind, $key => 10, 'allocated_amount' => '0.01'],
+            ];
+            // Posting visits #10 first. Its 0.01 rounds to zero despite a positive whole payment.
+            self::assertFalse($service->canSettle($rows, BigDecimal::zero(), $rate));
+            $rows[0]['allocated_amount'] = '0.01';
+            $rows[1]['allocated_amount'] = '0.03';
+            self::assertTrue($service->canSettle($rows, BigDecimal::zero(), $rate));
+            $rows[1]['payment_currency_amount'] = '0.01';
+            $rows[0]['payment_currency_amount'] = '0.03';
+            self::assertFalse($service->canSettle($rows, BigDecimal::zero(), $rate));
+        }
+    }
+
     public static function bills(): iterable
     {
         foreach (['JOD', 'KWD', 'BHD', 'OMR'] as $currency) {
