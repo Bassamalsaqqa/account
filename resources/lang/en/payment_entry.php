@@ -17,6 +17,8 @@ return [
         'submit' => 'Record receipt',
     ],
     'purchasing' => [
+        'settlement_only' => 'Inactive supplier. Apply the full payment to open bills.',
+        'excess' => 'Excess payment not allowed',
         'title' => 'Pay a supplier',
         'amount' => 'How much did you pay?',
         'account' => 'Paid from',

@@ -34,6 +34,9 @@
           @keydown.enter="if ($event.target.tagName === 'INPUT') $event.preventDefault()"
           novalidate @submit.prevent="run('save', [], true)" class="{{ $isModal ? 'space-y-5' : 'bg-surface rounded-card border border-border shadow-xs p-3 sm:p-6 space-y-4 sm:space-y-6' }}">
 
+        @if ($settlementOnly)
+            <p role="status" class="text-sm font-semibold text-text-secondary">{{ __('payment_entry.purchasing.settlement_only') }}</p>
+        @endif
         @include('livewire.partials.payment-entry-fields', [
             'partyType' => 'vendor',
             'partyContext' => 'payment',

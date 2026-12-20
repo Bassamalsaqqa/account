@@ -318,6 +318,10 @@ final class PaymentEntryTest extends Phase6TestCase
         $bill = $this->createAndPostPurchase();
         $this->vendor->update(['status' => 'inactive']);
         $this->vendor->delete();
+        Livewire::test(SupplierPayment::class, ['purchase_id' => $bill->id])
+            ->set('amount', '101.00')->assertSee(__('payment_entry.purchasing.excess'))
+            ->assertDontSee(__('refinement.extra_payment.purchasing'))
+            ->assertDontSee(__('payment_entry.purchasing.advance'));
         $page = Livewire::test(SupplierPayment::class, ['vendor_id' => $bill->vendor_id])
             ->set('amount', '101.00')->call('autoAllocate')->assertOk()->assertHasNoErrors()
             ->assertSetStrict('unallocatedAmount', '1.00')

@@ -1,4 +1,4 @@
-@props(['area', 'allocation', 'number', 'currency', 'unallocated', 'paymentCurrency', 'valid'])
+@props(['area', 'allocation', 'number', 'currency', 'unallocated', 'paymentCurrency', 'valid', 'settlementOnly' => false])
 
 <section aria-label="{{ __('refinement.payment_summary') }}" class="rounded-control bg-surface-soft p-2 sm:p-4 space-y-2">
     @if ($allocation !== null)
@@ -31,7 +31,7 @@
     @if ($valid && \Brick\Math\BigDecimal::of($unallocated)->isPositive())
         <p x-cloak x-show="previewCurrent" class="text-sm text-text-secondary wrap-anywhere">
             <bdi dir="ltr" class="font-mono font-semibold tabular-nums text-text-primary">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::formatMoneyInput($unallocated) }} {{ $paymentCurrency }}</bdi>
-            {{ __('refinement.extra_payment.'.$area) }}
+            {{ $settlementOnly ? __('payment_entry.purchasing.excess') : __('refinement.extra_payment.'.$area) }}
         </p>
     @endif
     @endif

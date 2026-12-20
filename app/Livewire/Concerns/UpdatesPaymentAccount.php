@@ -260,32 +260,34 @@ trait UpdatesPaymentAccount
             ->where('status', OpeningTradeItem::STATUS_POSTED);
     }
 
-    private function reloadStandaloneRows(string $field): void
+    /** @return list<int> Stable control indexes in fresh settlement order. */
+    private function reloadStandaloneRows(string $field): array
     {
         $this->authorizeBalanceShortcut();
         $previous = $this->allocations;
-        $this->readOpenRows();
-
-        $fresh = [];
         $key = static fn (array $row): string => isset($row['opening_trade_item_id'])
             ? 'opening:'.$row['opening_trade_item_id'] : 'document:'.$row[$field];
-        foreach ($this->allocations as $row) {
-            $fresh[$key($row)] = $row;
-        }
-        // Existing controls keep their index. Never move a typed amount to a different bill.
+        $positions = [];
         foreach ($previous as $index => $row) {
-            $id = $key($row);
-            if (isset($fresh[$id])) {
-                $previous[$index] = array_replace($fresh[$id], array_intersect_key(
-                    $row, ['allocated_amount' => true, 'payment_currency_amount' => true]
-                ));
-                unset($fresh[$id]);
-            } else {
-                $previous[$index]['outstanding'] = '0';
-            }
+            $positions[$key($row)] = $index;
+            $previous[$index]['outstanding'] = '0';
         }
-        $this->allocations = [...$previous, ...array_values($fresh)];
+
+        $this->readOpenRows();
+        $order = [];
+        foreach ($this->allocations as $fresh) {
+            // A reversed payment can reopen an older bill. Keep the typed split in its
+            // existing control, but let Auto allocate use the same priority as a new form.
+            $index = $positions[$key($fresh)] ?? count($previous);
+            $previous[$index] = array_replace($fresh, array_intersect_key(
+                $previous[$index] ?? [], ['allocated_amount' => true, 'payment_currency_amount' => true]
+            ));
+            $order[] = $index;
+        }
+        $this->allocations = $previous;
         $this->paymentSourceRead = true;
+
+        return $order;
     }
 
     private function availableBalance(string $field): BigDecimal
@@ -314,19 +316,22 @@ trait UpdatesPaymentAccount
             'amount' => ['required', 'string', 'regex:/^\d+(?:\.\d{1,6})?$/D'],
             ...$this->allocationRules(),
         ]);
-        $this->reloadStandaloneRows($field);
+        $order = $this->reloadStandaloneRows($field);
         $remaining = BigDecimal::of($this->amount);
-        foreach ($this->allocations as $row) {
-            if ($row['document_currency_code'] !== $this->currency_code) {
+        foreach ($this->allocations as $index => $row) {
+            if ($row['document_currency_code'] === $this->currency_code) {
+                $this->allocations[$index]['allocated_amount'] = '0.00';
+            } else {
                 // The user chose both parts of this conversion. Only the remaining cash can be assigned.
                 [, $paid] = $this->allocationAmounts($row);
                 $remaining = $remaining->minus($paid);
             }
         }
-        foreach ($this->allocations as $index => $row) {
-            if ($row['document_currency_code'] === $this->currency_code) {
-                $applied = $remaining->isPositive() ? BigDecimal::min($remaining, $row['outstanding']) : BigDecimal::zero();
-                $this->allocations[$index]['allocated_amount'] = $applied->isZero() ? '0.00' : (string) $applied;
+        foreach ($order as $index) {
+            $row = $this->allocations[$index];
+            if ($row['document_currency_code'] === $this->currency_code && $remaining->isPositive()) {
+                $applied = BigDecimal::min($remaining, $row['outstanding']);
+                $this->allocations[$index]['allocated_amount'] = (string) $applied;
                 $remaining = $remaining->minus($applied);
             }
         }

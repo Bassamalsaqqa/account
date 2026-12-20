@@ -416,12 +416,22 @@ class PaymentForm extends Component
         }
     }
 
+    /** @return Builder<Vendor> */
+    private function paymentVendors(): Builder
+    {
+        return Vendor::withTrashed()->where('company_id', $this->pageCompanyId)
+            ->where(function ($query): void {
+                $query->where(fn ($active) => $active->where('status', 'active')->whereNull('deleted_at'))
+                    ->orWhereHas('purchases', fn ($purchase) => $purchase->where('status', Purchase::STATUS_POSTED));
+            });
+    }
+
     private function authorizeBalanceShortcut(): void
     {
         $this->authorizeVendorPaymentAction();
         $account = $this->eligibleMoneyAccounts()->find($this->money_account_id);
         abort_unless($account !== null && $account->currency_code === $this->currency_code, 403);
-        abort_unless(Vendor::where('company_id', $this->pageCompanyId)->where('status', 'active')->whereKey($this->vendor_id)->exists(), 403);
+        abort_unless($this->paymentVendors()->whereKey($this->vendor_id)->exists(), 403);
     }
 
     /** @return Builder<Purchase> */
@@ -571,12 +581,7 @@ class PaymentForm extends Component
         }
 
         $company = $context->company();
-        $vendorsQuery = Vendor::withTrashed()->where('company_id', $this->pageCompanyId)
-            ->where(function ($query): void {
-                $query->where(fn ($active) => $active->where('status', 'active')->whereNull('deleted_at'))
-                    ->orWhereHas('purchases', fn ($purchase) => $purchase->where('status', Purchase::STATUS_POSTED));
-            });
-        $vendors = (clone $vendorsQuery)->orderBy('name_ar')->orderBy('id')->limit(25)->get();
+        $vendors = $this->paymentVendors()->orderBy('name_ar')->orderBy('id')->limit(25)->get();
         if ($this->vendor_id && ! $vendors->contains('id', $this->vendor_id)) {
             $selected = Vendor::withTrashed()->where('company_id', $this->pageCompanyId)->where('id', $this->vendor_id)->first();
             if ($selected) {
@@ -585,6 +590,7 @@ class PaymentForm extends Component
         }
         $accounts = $this->eligibleMoneyAccounts()->reorder('sort_order')->orderBy('id')->get();
 
+        $payee = $this->vendor_id ? $vendors->find($this->vendor_id) : null;
         $sourceOpen = $this->preparePaymentPreview('purchase_id', $this->sourcePurchaseId);
         $this->redactFxPreview();
         $canViewBalance = $this->vendor_id !== null && $vendors->contains('id', $this->vendor_id)
@@ -598,6 +604,7 @@ class PaymentForm extends Component
         return view('livewire.pages.purchasing.payment-form', [
             'company' => $company,
             'vendors' => $vendors,
+            'settlementOnly' => $payee !== null && (! $payee->active || $payee->trashed()),
             'accounts' => $accounts,
             'fromDocument' => $this->sourcePurchaseId !== null,
             'sourceOpen' => $sourceOpen,

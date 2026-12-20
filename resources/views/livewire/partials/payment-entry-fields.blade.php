@@ -115,7 +115,7 @@
             <h2 class="mb-1 text-sm font-semibold text-text-primary">{{ __('payment_entry.this_invoice') }}</h2>
             <x-payment-source-summary :area="$area" :allocation="$sourceAllocation" :number="$sourceNumber"
                                       :currency="$sourceAllocation['document_currency_code'] ?? $currency_code"
-                                      :unallocated="$unallocatedAmount" :payment-currency="$currency_code" :valid="$previewValid" />
+                                      :settlement-only="$settlementOnly ?? false" :unallocated="$unallocatedAmount" :payment-currency="$currency_code" :valid="$previewValid" />
         </div>
     @endif
 
