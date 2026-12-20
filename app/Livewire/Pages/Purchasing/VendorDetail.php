@@ -48,7 +48,7 @@ class VendorDetail extends Component
     public function mount(string $publicId, CompanyContext $context): void
     {
         $this->pageCompanyId = (int) $context->companyId();
-        $company = $this->authorizePurchasing('vendors.view');
+        $company = $this->authorizePurchasingReadOnly('vendors.view');
 
         $this->vendor = Vendor::withTrashed()
             ->where('company_id', $company->id)
@@ -74,7 +74,7 @@ class VendorDetail extends Component
 
     public function render(CompanyContext $context, VendorStatementQuery $statementQuery): View
     {
-        $company = $this->authorizePurchasing('vendors.view');
+        $company = $this->authorizePurchasingReadOnly('vendors.view');
         $user = auth()->user();
 
         $this->vendor = Vendor::withTrashed()->where('company_id', $company->id)->findOrFail($this->vendor->id);
@@ -152,6 +152,8 @@ class VendorDetail extends Component
 
         return view('livewire.pages.purchasing.vendor-detail', [
             'canManage' => $canManage,
+            'canOpenBalance' => $this->vendor->active && ! $this->vendor->trashed() && $canManage && $canViewCost
+                && $user->hasPermissionTo('settings.accounting.manage'),
             'withCost' => $withCost,
             'canViewCost' => $canViewCost,
             'canViewPurchases' => $canViewPurchases,

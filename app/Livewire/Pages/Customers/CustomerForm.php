@@ -7,10 +7,12 @@ namespace App\Livewire\Pages\Customers;
 use App\Livewire\Concerns\HandlesBilingualPartyName;
 use App\Models\Customer;
 use App\Services\Sales\CustomerCatalogService;
+use App\Services\Sales\SalesActorGuard;
 use App\Support\Tenancy\CompanyContext;
 use Illuminate\Contracts\View\View;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 #[Layout('layouts.app')]
@@ -18,8 +20,13 @@ class CustomerForm extends Component
 {
     use HandlesBilingualPartyName;
 
+    #[Locked]
+    public int $pageCompanyId;
+
+    #[Locked]
     public ?Customer $customer = null;
 
+    #[Locked]
     public bool $isEditing = false;
 
     public ?string $name_ar = null;
@@ -60,12 +67,8 @@ class CustomerForm extends Component
 
     public function mount(CompanyContext $context, ?string $publicId = null): void
     {
-        $company = $context->company();
-        $user = auth()->user();
-
-        if (! $user->hasPermissionTo('customers.manage')) {
-            abort(403, 'Unauthorized.');
-        }
+        $this->pageCompanyId = (int) $context->companyId();
+        $company = app(SalesActorGuard::class)->authorizeReadOnly($this->pageCompanyId, auth()->user() ?? abort(403), 'customers.manage');
 
         if ($publicId !== null) {
             $this->customer = Customer::where('company_id', $company->id)
@@ -99,14 +102,10 @@ class CustomerForm extends Component
         $this->initPinnedPrimaryNameLocale($this->name_ar, $this->name_en);
     }
 
-    public function save(CompanyContext $context): mixed
+    public function save(): mixed
     {
-        $company = $context->company();
-        $user = auth()->user();
-
-        if (! $user->hasPermissionTo('customers.manage')) {
-            abort(403, 'Unauthorized.');
-        }
+        $user = auth()->user() ?? abort(403);
+        $company = app(SalesActorGuard::class)->authorizeReadOnly($this->pageCompanyId, $user, 'customers.manage');
 
         $enabledCurrencies = $company->currencies()->where('enabled', true)->pluck('currency_code')->all();
 
@@ -173,27 +172,22 @@ class CustomerForm extends Component
             'updated_by' => $user->id,
         ];
 
-        if ($this->isEditing && $this->customer !== null) {
-            $this->customer = app(CustomerCatalogService::class)->save($company, $user, $payload, $this->customer->id);
+        $customer = app(CustomerCatalogService::class)->save($company, $user, $payload, $this->customer?->id);
+        session()->flash('success', __($this->isEditing ? 'sales.updated_successfully' : 'sales.created_successfully'));
 
-            session()->flash('success', __('sales.updated_successfully'));
-
-            return redirect()->route('customers.show', $this->customer->public_id);
-        }
-
-        $customer = app(CustomerCatalogService::class)->save($company, $user, $payload);
-
-        session()->flash('success', __('sales.created_successfully'));
-
-        return redirect()->route('customers.show', $customer->public_id);
+        return redirect()->route($user->hasPermissionTo('customers.view') ? 'customers.show' : 'customers.edit', $customer->public_id);
     }
 
-    public function render(CompanyContext $context): View
+    public function render(): View
     {
-        $company = $context->company();
+        $user = auth()->user() ?? abort(403);
+        $company = app(SalesActorGuard::class)->authorizeReadOnly($this->pageCompanyId, $user, 'customers.manage');
+        $canView = $user->hasPermissionTo('customers.view');
         $currencies = $company->currencies()->where('enabled', true)->get();
 
         return view('livewire.pages.customers.customer-form', [
+            'canView' => $canView,
+            'canOpenBalance' => ! $canView && $this->customer?->active && $user->hasPermissionTo('settings.accounting.manage'),
             'currencies' => $currencies,
             'baseCurrency' => $company->base_currency_code,
             'partyNameState' => $this->resolvePartyNameState($this->name_ar, $this->name_en, $this->getErrorBag()),

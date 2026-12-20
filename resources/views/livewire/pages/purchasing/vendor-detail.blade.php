@@ -1,14 +1,14 @@
-<div class="space-y-6">
+<div class="space-y-5 [overflow-wrap:anywhere]">
     @if($canStatement)
         <div class="flex justify-end"><x-document-actions route-name="pdf.vendor-statement" :parameters="['publicId' => $vendor->public_id, 'from' => $statementFrom, 'to' => $statementTo]" :permissions="['purchasing.document.pdf']" /></div>
     @endif
     <!-- Top Action / Info Banner -->
-    <div class="bg-surface rounded-card border border-border shadow-xs p-6 space-y-4">
+    <div class="bg-surface rounded-card border border-border shadow-xs p-4 sm:p-6 space-y-4">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div>
-                <div class="flex items-center gap-3">
+            <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-3">
                     <h1 class="text-2xl font-bold tracking-tight text-text-primary">
-                        {{ $vendor->displayName() }}
+                        <bdi>{{ $vendor->displayName() }}</bdi>
                     </h1>
                     @if ($vendor->status === 'active')
                         <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-success-bg text-success">
@@ -46,25 +46,25 @@
             </div>
 
             <!-- Header Quick Actions -->
-            <div class="flex flex-wrap items-center gap-2">
+            <div class="flex min-w-0 flex-wrap items-center gap-2">
                 <a href="{{ route('vendors.index') }}" class="touch-action px-3 py-1.5 text-sm text-text-secondary hover:text-text-primary">
                     {{ __('purchasing.back') }}
                 </a>
                 @if ($canManage)
                     <a href="{{ route('vendors.edit', $vendor->public_id) }}"
-                       class="touch-action px-3 py-1.5 rounded-control border border-border text-xs font-bold text-text-secondary hover:bg-surface-soft transition-colors">
+                       class="touch-action px-3 py-1.5 rounded-control border border-border text-sm font-bold text-text-secondary hover:bg-surface-soft transition-colors">
                         {{ __('purchasing.edit_vendor_button') }}
                     </a>
                 @endif
                 @if ($vendor->status === 'active' && $canCreatePurchase)
                     <a href="{{ route('purchases.create', ['vendor_id' => $vendor->id]) }}"
-                       class="touch-action px-3 py-1.5 rounded-control bg-primary text-white text-xs font-bold hover:bg-primary-hover transition-colors shadow-xs">
+                       class="touch-action px-3 py-1.5 rounded-control bg-primary text-white text-sm font-bold hover:bg-primary-hover transition-colors shadow-xs">
                         + {{ __('purchasing.new_purchase') }}
                     </a>
                 @endif
                 @if ($vendor->status === 'active' && $canCreatePayment)
                     <a href="{{ route('vendor-payments.create', ['vendor_id' => $vendor->id]) }}"
-                       class="touch-action px-3 py-1.5 rounded-control bg-success text-white text-xs font-bold hover:opacity-90 transition-opacity shadow-xs">
+                       class="touch-action px-3 py-1.5 rounded-control text-primary text-sm font-bold hover:bg-surface-soft">
                         + {{ __('purchasing.new_vendor_payment') }}
                     </a>
                 @endif
@@ -75,29 +75,16 @@
             <p role="status" class="p-3 rounded-control bg-success-bg text-success text-sm font-bold">{{ session('success') }}</p>
         @endif
 
-        @if ($withCost && ! empty($currencyBalances))
-            <!-- Financial Summary KPI Cards -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-4 border-t border-border">
-                @foreach ($currencyBalances as $curr => $b)
-                    @php
-                        $bal = \Brick\Math\BigDecimal::of($b['balance']);
-                        $isPayable = $bal->isPositive();
-                        $isCredit = $bal->isNegative();
-                    @endphp
-                    <div class="p-4 rounded-control bg-canvas border border-border col-span-1 sm:col-span-2 lg:col-span-4">
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-border pb-2">
-                            <span class="text-xs font-bold uppercase tracking-wider text-text-primary">{{ $curr }}</span>
-                            <div class="text-sm font-extrabold" dir="ltr">
-                                @if ($isPayable)
-                                    <span class="text-danger">{{ __('purchasing.net_payable') }}: {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($b['balance'], $curr) }} {{ $curr }}</span>
-                                @elseif ($isCredit)
-                                    <span class="text-success">{{ __('purchasing.net_credit') }}: {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney((string) $bal->abs(), $curr) }} {{ $curr }}</span>
-                                @else
-                                    <span class="text-text-muted">{{ __('purchasing.settled') }}: 0.00 {{ $curr }}</span>
-                                @endif
-                            </div>
+        @if ($withCost)
+            <div class="space-y-3 border-t border-border pt-3">
+                @forelse ($currencyBalances as $curr => $b)
+                    @php $position = \Brick\Math\BigDecimal::of($b['balance']); @endphp
+                    <div>
+                        <div class="flex flex-wrap items-baseline justify-between gap-x-3">
+                            <span class="text-base font-semibold">{{ __('parties.vendor_balance.'.$position->getSign()) }}</span>
+                            <bdi dir="ltr" class="text-2xl font-bold tabular-nums {{ $position->isPositive() ? 'text-danger' : 'text-text-primary' }}">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($position->abs(), $curr) }} {{ $curr }}</bdi>
                         </div>
-                        <div class="grid grid-cols-1 gap-2 pt-2 text-sm [overflow-wrap:anywhere] sm:grid-cols-3 lg:grid-cols-1">
+                        <div class="grid grid-cols-1 gap-2 pt-2 text-sm [overflow-wrap:anywhere] sm:grid-cols-3">
                             <div class="flex flex-wrap items-baseline justify-between gap-x-2">
                                 <span class="text-text-secondary text-sm">{{ __('purchasing.purchases') }}</span>
                                 <span class="font-semibold tabular-nums" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($b['purchased'], $curr) }}</span>
@@ -112,8 +99,17 @@
                             </div>
                         </div>
                     </div>
-                @endforeach
+                @empty
+                    <p class="text-base font-semibold">{{ __('parties.vendor_balance.0') }}</p>
+                @endforelse
             </div>
+        @endif
+
+        @if ($canOpenBalance)
+            <a href="{{ route('accounting.opening-balances.trade', ['vendor' => $vendor->public_id]) }}"
+               class="touch-action max-w-full text-primary text-sm text-center hover:bg-surface-soft">
+                {{ __('parties.vendor_opening') }}
+            </a>
         @endif
     </div>
 
@@ -384,11 +380,12 @@
             @if ($statementData !== null)
             @forelse ($statementData['currencies'] as $currKey => $s)
                 <div class="bg-surface rounded-card border border-border p-6 space-y-6">
-                    <div class="flex items-center justify-between border-b border-border pb-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
                         <h2 class="text-lg font-bold text-text-primary">{{ __('purchasing.statement') }} ({{ $currKey }})</h2>
                         <div class="text-xs text-text-secondary">
-                            {{ __('purchasing.outstanding_balance') }}:
-                            <span class="font-mono font-bold" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($s['closing_balance'], $currKey) }} {{ $currKey }}</span>
+                            @php $closing = \Brick\Math\BigDecimal::of($s['closing_balance']); @endphp
+                            {{ __('sales.closing_balance') }} · {{ __('parties.vendor_balance.'.$closing->getSign()) }}
+                            <bdi class="tabular-nums font-bold" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($closing->abs(), $currKey) }} {{ $currKey }}</bdi>
                         </div>
                     </div>
 

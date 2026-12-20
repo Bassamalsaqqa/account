@@ -29,27 +29,39 @@
         ],
     ];
     $primaryNameField = $nameFields[$primaryNameLocale];
+    if (! $isEditing) {
+        $primaryNameField['label'] = __('parties.required_name');
+    }
     $secondaryNameField = $nameFields[$secondaryNameLocale];
     $translationToggleLabel = $secondaryNameLocale === 'en' ? __('sales.add_english_name') : __('sales.add_arabic_name');
 @endphp
 
-<div data-entry-form class="max-w-7xl mx-auto space-y-6" x-data="{ showAdvanced: {{ ($isEditing || $hasAdvanced) ? 'true' : 'false' }} }">
+<div data-entry-form class="max-w-7xl mx-auto space-y-4 [overflow-wrap:anywhere]" x-data="{ showAdvanced: {{ ($isEditing || $hasAdvanced) ? 'true' : 'false' }} }">
     <!-- Header -->
-    <div class="flex items-center justify-between gap-4">
+    <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
             <h1 class="text-2xl font-bold tracking-tight text-text-primary">
                 {{ $isEditing ? __('sales.edit_customer') : __('sales.new_customer') }}
             </h1>
             @if ($isEditing)
-                <p class="text-xs text-text-secondary mt-1">{{ $customer->displayName() }}</p>
+                <p class="text-xs text-text-secondary mt-1"><bdi>{{ $customer->displayName() }}</bdi></p>
             @endif
         </div>
 
-        <a href="{{ $isEditing ? route('customers.show', $customer->public_id) : route('customers.index') }}"
+        <a href="{{ ! $canView ? route('dashboard') : ($isEditing ? route('customers.show', $customer->public_id) : route('customers.index')) }}"
            class="min-h-11 lg:min-h-9.5 inline-flex items-center px-3 rounded-control border border-border-control bg-surface text-sm font-semibold text-text-secondary hover:bg-surface-soft hover:text-text-primary transition-colors">
-            {{ __('sales.back') }}
+            {{ __($canView ? 'sales.back' : 'app.nav_dashboard') }}
         </a>
     </div>
+
+    @if (session()->has('success'))
+        <p role="status" class="text-sm font-semibold text-success">{{ session('success') }}</p>
+    @endif
+    @if ($canOpenBalance)
+        <a wire:dirty.remove href="{{ route('accounting.opening-balances.trade', ['customer' => $customer->public_id]) }}"
+           class="touch-action text-sm text-primary">{{ __('parties.customer_opening') }}</a>
+    @endif
+    <x-form-attention />
 
     <!-- Form Card -->
     <form @unless($isEditing) data-entry-start="name" @endunless
@@ -57,32 +69,28 @@
           novalidate
           class="bg-surface rounded-card border border-border shadow-xs p-4 sm:p-6 space-y-6">
 
-        <!-- Basic Info Section -->
         <div>
-            <div class="pb-2 border-b border-border">
-                <h2 class="text-sm font-bold text-text-primary">
-                    {{ __('sales.customer_details') }}
-                </h2>
-            </div>
-
-            <div class="entry-grid grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
+            <div class="entry-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_auto] items-end gap-3">
                 <!-- Primary Name -->
                 @include('livewire.partials.party-name-input', ['field' => $primaryNameField])
 
                 <!-- Phone -->
                 <div>
                     <label for="customer-phone" class="block text-sm font-bold text-text-primary mb-1">
-                        {{ __('sales.phone') }} <span class="text-xs font-normal text-text-muted">({{ __('sales.optional') }})</span>
+                        {{ __('parties.mobile_optional') }}
                     </label>
-                    <input id="customer-phone" inputmode="tel" autocomplete="tel" @error('phone') aria-invalid="true" aria-describedby="customer-phone-error" @enderror type="text"
+                    <input id="customer-phone" inputmode="tel" autocomplete="tel" @error('phone') aria-invalid="true" aria-describedby="customer-phone-error" @enderror type="tel" maxlength="50"
                            wire:model="phone"
                            dir="ltr"
                            class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-canvas text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden text-start" />
                     @error('phone') <span id="customer-phone-error" role="alert" class="text-danger text-xs mt-1 block">{{ $message }}</span> @enderror
                 </div>
+                <x-primary-button type="submit" wire:loading.attr="disabled" class="self-end sm:col-span-2 lg:col-span-1 whitespace-normal! py-2">
+                    {{ __('workflow.save_customer') }}
+                </x-primary-button>
             </div>
 
-            <details id="customer-name-translation" class="entry-options mt-3" @if ($partyNameState['show_translation']) open @endif>
+            <details data-entry-disclosure id="customer-name-translation" class="entry-options mt-3" @if ($partyNameState['show_translation']) open @endif>
                 <summary class="min-h-11 py-2.5 cursor-pointer text-sm font-semibold">{{ $translationToggleLabel }}</summary>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3">
                     @include('livewire.partials.party-name-input', ['field' => $secondaryNameField])
@@ -292,18 +300,6 @@
                     </div>
                 </div>
             </div>
-        </div>
-
-        <!-- Buttons -->
-        <div class="flex flex-wrap items-center justify-end gap-3 pt-4 border-t border-border">
-            <a href="{{ $isEditing ? route('customers.show', $customer->public_id) : route('customers.index') }}"
-               class="touch-action min-h-11 lg:min-h-9.5 inline-flex items-center justify-center px-4 rounded-control border border-border-control text-sm font-semibold text-text-secondary hover:bg-surface-soft transition-colors">
-                {{ __('sales.cancel') }}
-            </a>
-            <button type="submit"
-                    class="min-h-11 lg:min-h-9.5 inline-flex items-center justify-center px-5 rounded-control bg-primary text-white text-sm font-bold hover:bg-primary-hover transition-colors shadow-sm cursor-pointer">
-                {{ __('workflow.save_customer') }}
-            </button>
         </div>
     </form>
 </div>

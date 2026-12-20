@@ -24,6 +24,9 @@ class VendorForm extends Component
     #[Locked]
     public ?int $vendorId = null;
 
+    #[Locked]
+    public ?string $vendorPublicId = null;
+
     public ?string $name_ar = null;
 
     public ?string $name_en = null;
@@ -72,10 +75,11 @@ class VendorForm extends Component
     public function mount(CompanyContext $context, ?string $publicId = null): void
     {
         $this->pageCompanyId = $context->companyId();
-        $company = $this->authorizePurchasing('vendors.manage');
+        $company = $this->authorizePurchasingReadOnly('vendors.manage');
         if ($publicId !== null) {
             $vendor = Vendor::where('company_id', $company->id)->where('public_id', $publicId)->firstOrFail();
             $this->vendorId = $vendor->id;
+            $this->vendorPublicId = $vendor->public_id;
             foreach (self::FIELDS as $field) {
                 $this->{$field} = $vendor->{$field};
             }
@@ -110,12 +114,20 @@ class VendorForm extends Component
 
     public function render(): View
     {
-        $company = $this->authorizePurchasing('vendors.manage');
+        $company = $this->authorizePurchasingReadOnly('vendors.manage');
+        $user = auth()->user();
+        $canView = $user->hasPermissionTo('vendors.view');
+        $openingParty = null;
+        if (! $canView && $this->vendorId !== null && $user->hasPermissionTo('settings.accounting.manage') && $user->hasPermissionTo('purchasing.cost.view')) {
+            $openingParty = Vendor::where('company_id', $company->id)->whereKey($this->vendorId)
+                ->where('status', 'active')->value('public_id');
+        }
 
         return view('livewire.pages.purchasing.vendor-form', [
             'currencies' => $company->currencies()->where('enabled', true)->get(),
             'locales' => $company->languages()->where('enabled', true)->get(),
-            'canView' => auth()->user()->hasPermissionTo('vendors.view'),
+            'canView' => $canView,
+            'openingParty' => $openingParty,
             'companyDefaultCurrencyCode' => $company->base_currency_code,
             'companyDefaultLocale' => $company->default_locale,
             'partyNameState' => $this->resolvePartyNameState($this->name_ar, $this->name_en, $this->getErrorBag()),

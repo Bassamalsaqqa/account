@@ -158,6 +158,7 @@ class CustomerDetail extends Component
             'defaultCurr' => $defaultCurr,
             'baseCurrency' => $company->base_currency_code,
             'canManage' => $canManage,
+            'canOpenBalance' => $this->customer->active && $canManage && in_array('settings.accounting.manage', $permissions, true),
             'canInvoice' => $canInvoice,
             'canQuote' => $canQuote,
             'canPayment' => $canPayment,

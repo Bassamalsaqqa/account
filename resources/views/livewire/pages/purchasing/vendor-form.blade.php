@@ -24,27 +24,41 @@
         ],
     ];
     $primaryNameField = $nameFields[$primaryNameLocale];
+    if (! $vendorId) {
+        $primaryNameField['label'] = __('parties.required_name');
+    }
     $secondaryNameField = $nameFields[$secondaryNameLocale];
     $translationToggleLabel = $secondaryNameLocale === 'en' ? __('purchasing.add_english_name') : __('purchasing.add_arabic_name');
 @endphp
 
-<div data-entry-form class="max-w-7xl mx-auto space-y-5" x-data="{ showAdvanced: {{ ($vendorId || $hasAdvanced) ? 'true' : 'false' }} }">
-    <header class="flex items-center justify-between gap-3">
+<div data-entry-form class="max-w-7xl mx-auto space-y-4 [overflow-wrap:anywhere]" x-data="{ showAdvanced: {{ ($vendorId || $hasAdvanced) ? 'true' : 'false' }} }">
+    <header class="flex flex-wrap items-center justify-between gap-3">
         <h1 class="text-xl sm:text-2xl font-bold text-text-primary">{{ __($vendorId ? 'purchasing.edit_vendor' : 'purchasing.create_vendor') }}</h1>
-        @if ($canView)<a href="{{ route('vendors.index') }}" class="min-h-11 lg:min-h-9.5 inline-flex items-center px-3 rounded-control border border-border-control bg-surface text-sm font-semibold text-text-secondary hover:bg-surface-soft hover:text-text-primary transition-colors">{{ __('purchasing.back') }}</a>@endif
+        <a href="{{ ! $canView ? route('dashboard') : ($vendorId ? route('vendors.show', $vendorPublicId) : route('vendors.index')) }}"
+           class="min-h-11 lg:min-h-9.5 inline-flex items-center px-3 rounded-control border border-border-control bg-surface text-sm font-semibold text-text-secondary hover:bg-surface-soft hover:text-text-primary transition-colors">
+            {{ __($canView ? 'purchasing.back' : 'app.nav_dashboard') }}
+        </a>
     </header>
     @if (session()->has('success'))<p role="status" class="p-3 rounded-control bg-success-bg text-success text-sm">{{ session('success') }}</p>@endif
+    @if ($openingParty)
+        <a wire:dirty.remove href="{{ route('accounting.opening-balances.trade', ['vendor' => $openingParty]) }}"
+           class="touch-action text-sm text-primary">{{ __('parties.vendor_opening') }}</a>
+    @endif
+    <x-form-attention />
     <form @unless($vendorId) data-entry-start="name" @endunless
           wire:submit="save"
           novalidate
           class="space-y-4">
-        <fieldset class="p-4 sm:p-5 bg-surface border border-border rounded-card">
-            <legend class="px-2 text-sm font-bold">{{ __('purchasing.identity_section') }}</legend>
-            <div class="entry-grid grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <fieldset class="min-w-0 p-4 sm:p-5 bg-surface border border-border rounded-card">
+            <legend class="sr-only">{{ __('purchasing.identity_section') }}</legend>
+            <div class="entry-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_auto] items-end gap-3">
                 <x-purchasing.field :name="$primaryNameField['name']" :label="$primaryNameField['label']" :direction="$primaryNameField['direction']" />
-                <x-purchasing.field name="phone" :label="__('purchasing.phone')" type="tel" direction="ltr" :maxlength="64" />
+                <x-purchasing.field name="phone" :label="__('parties.mobile_optional')" type="tel" direction="ltr" :maxlength="64" />
+                <x-primary-button type="submit" wire:loading.attr="disabled" class="self-end sm:col-span-2 lg:col-span-1 whitespace-normal! py-2">
+                    {{ __('purchasing.save_vendor') }}
+                </x-primary-button>
             </div>
-            <details id="vendor-name-translation" class="entry-options mt-3" @if ($partyNameState['show_translation']) open @endif>
+            <details data-entry-disclosure id="vendor-name-translation" class="entry-options mt-3" @if ($partyNameState['show_translation']) open @endif>
                 <summary class="min-h-11 py-2.5 cursor-pointer text-sm font-semibold">{{ $translationToggleLabel }}</summary>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3">
                     <x-purchasing.field :name="$secondaryNameField['name']" :label="$secondaryNameField['label']" :direction="$secondaryNameField['direction']" />
@@ -120,12 +134,6 @@
                     <legend class="px-2 text-sm font-bold">{{ __('purchasing.notes') }}</legend>
                     <x-purchasing.field name="notes" :label="__('purchasing.notes')" type="textarea" :maxlength="4000" />
                 </fieldset>
-        </div>
-        <div class="flex flex-wrap items-center justify-end gap-3 pt-4 border-t border-border">
-            @if ($canView)
-                <a href="{{ route('vendors.index') }}" class="min-h-11 lg:min-h-9.5 inline-flex items-center justify-center px-4 rounded-control border border-border-control text-sm font-semibold text-text-secondary hover:bg-surface-soft transition-colors">{{ __('purchasing.cancel') }}</a>
-            @endif
-            <button type="submit" wire:loading.attr="disabled" class="min-h-11 lg:min-h-9.5 inline-flex items-center justify-center px-5 rounded-control bg-primary text-white text-sm font-bold hover:bg-primary-hover disabled:opacity-50 cursor-pointer">{{ __('purchasing.save_vendor') }}</button>
         </div>
     </form>
 </div>
