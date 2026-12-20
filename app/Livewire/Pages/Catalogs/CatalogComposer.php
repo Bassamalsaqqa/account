@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Livewire\Pages\Catalogs;
 
+use App\Domain\Sales\Formatters\SalesMoneyFormatter;
 use App\Livewire\Concerns\HasTablePageSize;
 use App\Models\Catalog;
 use App\Models\Company;
@@ -18,6 +19,7 @@ use App\Services\Catalogs\CatalogRenderer;
 use App\Services\Catalogs\CatalogService;
 use App\Services\Sales\ShareExpiry;
 use App\Support\Tenancy\CompanyContext;
+use Brick\Math\Exception\RoundingNecessaryException;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
@@ -25,6 +27,7 @@ use Illuminate\Support\Str;
 use InvalidArgumentException;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -36,6 +39,16 @@ class CatalogComposer extends Component
 
     #[Locked]
     public ?int $companyId = null;
+
+    #[Locked]
+    public bool $listing = false;
+
+    #[Url(as: 'q', except: '')]
+    public string $catalogSearch = '';
+
+    /** @var array<string, int|string> */
+    #[Locked]
+    public array $returnFilters = [];
 
     #[Locked]
     public ?int $catalogId = null;
@@ -162,8 +175,17 @@ class CatalogComposer extends Component
         $this->authorizeFresh('catalogs.view');
         $this->authorizeSelectionFresh();
 
+        $this->listing = request()->routeIs('catalogs.index');
+        if ($this->listing) {
+            return;
+        }
+
+        $this->returnFilters = $this->listFilters(request()->integer('catalogPage', 1));
+
         if ($publicId !== null && $publicId !== '') {
             $this->loadCatalog($publicId);
+        } else {
+            $this->companyTimezone = $this->resolveCompanyTimezone();
         }
     }
 
@@ -180,6 +202,7 @@ class CatalogComposer extends Component
             $this->authorizeFresh('catalogs.show_prices');
         }
 
+        $this->listing = false;
         $this->catalogId = (int) $catalog->id;
         $this->publicId = (string) $catalog->public_id;
         $this->status = (string) $catalog->status;
@@ -218,10 +241,13 @@ class CatalogComposer extends Component
                 'name_en' => $item->name_en,
                 'description_ar' => $item->description_ar,
                 'description_en' => $item->description_en,
-                'custom_price' => $item->custom_price !== null ? (string) $item->custom_price : null,
+                'custom_price' => $item->custom_price !== null ? SalesMoneyFormatter::formatMoneyInput($item->custom_price) : null,
             ];
         }
 
+        $this->resetErrorBag();
+        $this->closeShare();
+        $this->showPreviewModal = false;
         $this->hasUnsavedChanges = false;
         $this->previewHash = null;
         $this->previewRevision = null;
@@ -246,23 +272,14 @@ class CatalogComposer extends Component
         $this->linkAccessPassword = null;
 
         if (auth()->user()->hasPermissionTo('catalogs.share')) {
-            $share = PublicShare::where('company_id', $this->companyId)
-                ->where('subject_type', 'product_catalog')
+            $this->hasExistingShare = PublicShare::where('company_id', $this->companyId)
+                ->where('subject_type', CatalogService::SUBJECT)
                 ->where('subject_id', $catalog->id)
                 ->where('is_active', true)
                 ->whereNull('revoked_at')
-                ->orderByDesc('id')
-                ->first();
-
-            $this->hasExistingShare = ($share !== null);
-
-            if ($share !== null && $share->isValid() && $this->status === 'active') {
-                try {
-                    $result = app(CatalogService::class)->share($catalog->id);
-                    $this->url = $result['url'];
-                } catch (\Throwable) {
-                    $this->url = null;
-                }
+                ->exists();
+            if ($this->hasExistingShare && $this->status === 'active') {
+                $this->recoverExistingLink();
             }
         }
     }
@@ -271,6 +288,10 @@ class CatalogComposer extends Component
     {
         $this->authorizeFresh('catalogs.view');
 
+        $this->listing = false;
+        $this->resetErrorBag();
+        $this->closeShare();
+        $this->showPreviewModal = false;
         $this->catalogId = null;
         $this->publicId = null;
         $this->draftRevision = null;
@@ -338,12 +359,28 @@ class CatalogComposer extends Component
         $this->resetPage('productPage');
     }
 
+    public function updatedCatalogSearch(): void
+    {
+        $this->resetPage('catalogPage');
+    }
+
+    /** @return array<string, int|string> */
+    private function listFilters(int $page): array
+    {
+        return array_filter([
+            'q' => mb_substr($this->catalogSearch, 0, 120),
+            'catalogPage' => $page > 1 ? $page : null,
+            'per_page' => $this->tablePageSize() !== 50 ? $this->tablePageSize() : null,
+        ], static fn ($value) => $value !== null && $value !== '');
+    }
+
     public function addProduct(int $productId): void
     {
         $this->authorizeFresh('catalogs.manage');
         $this->authorizeSelectionFresh();
         $this->assertClientBounds();
 
+        $this->resetErrorBag('items');
         if (count($this->items) >= CatalogService::MAX_ITEMS) {
             $this->addError('items', __('catalogs.product_limit_reached'));
 
@@ -405,6 +442,7 @@ class CatalogComposer extends Component
         $this->authorizeFresh('catalogs.manage');
 
         if (isset($this->items[$index])) {
+            $this->resetErrorBag(['items', 'items.*']);
             unset($this->items[$index]);
             $this->items = array_values($this->items);
             $this->invalidatePreview();
@@ -416,6 +454,7 @@ class CatalogComposer extends Component
         $this->authorizeFresh('catalogs.manage');
 
         if ($index > 0 && isset($this->items[$index], $this->items[$index - 1])) {
+            $this->resetErrorBag('items.*');
             $prev = $this->items[$index - 1];
             $this->items[$index - 1] = $this->items[$index];
             $this->items[$index] = $prev;
@@ -429,6 +468,7 @@ class CatalogComposer extends Component
         $this->authorizeFresh('catalogs.manage');
 
         if ($index < count($this->items) - 1 && isset($this->items[$index], $this->items[$index + 1])) {
+            $this->resetErrorBag('items.*');
             $next = $this->items[$index + 1];
             $this->items[$index + 1] = $this->items[$index];
             $this->items[$index] = $next;
@@ -467,6 +507,23 @@ class CatalogComposer extends Component
             'items.*.description_ar' => 'nullable|string|max:2000',
             'items.*.description_en' => 'nullable|string|max:2000',
             'items.*.custom_price' => ['nullable', 'string', 'regex:/^\d{1,14}(?:\.\d{1,6})?$/D'],
+        ], [
+            'headers.name_ar.required' => __('catalog_workflow.name_required'),
+            'items.*.custom_price.regex' => __('catalog_workflow.price_invalid'),
+        ], [
+            'headers.name_ar' => __('catalogs.name_ar'),
+            'headers.name_en' => __('catalogs.name_en'),
+            'headers.description_ar' => __('catalogs.description_ar'),
+            'headers.description_en' => __('catalogs.description_en'),
+            'headers.currency_code' => __('catalogs.currency'),
+            'headers.tax_basis' => __('catalogs.tax_basis'),
+            'items.*.unit_id' => __('catalogs.unit'),
+            'items.*.image_id' => __('catalogs.image'),
+            'items.*.name_ar' => __('catalogs.custom_name_ar'),
+            'items.*.name_en' => __('catalogs.custom_name_en'),
+            'items.*.description_ar' => __('catalogs.custom_description_ar'),
+            'items.*.description_en' => __('catalogs.custom_description_en'),
+            'items.*.custom_price' => __('catalogs.custom_price'),
         ]);
 
         $sanitizedItems = [];
@@ -491,6 +548,9 @@ class CatalogComposer extends Component
                 $this->draftRevision
             );
 
+            if ($this->catalogId === null) {
+                $this->dispatch('catalog-created', href: route('catalogs.edit', ['publicId' => $catalog->public_id, ...$this->returnFilters]));
+            }
             $this->catalogId = (int) $catalog->id;
             $this->publicId = (string) $catalog->public_id;
             $this->draftRevision = (int) $catalog->draft_revision;
@@ -503,9 +563,12 @@ class CatalogComposer extends Component
             $this->newLinkRequestKey = null;
             $this->priceAcknowledged = false;
 
+            $this->dispatch('catalog-saved');
             session()->flash('success', __('catalogs.draft_saved'));
         } catch (InvalidArgumentException $e) {
-            $this->addError('general', $e->getMessage());
+            $this->catalogError($e);
+        } catch (ModelNotFoundException) {
+            $this->addError('items', __('catalog_workflow.check_selection'));
         } catch (\Throwable) {
             $this->addError('general', __('catalogs.unexpected_error'));
         }
@@ -526,7 +589,7 @@ class CatalogComposer extends Component
         }
 
         if ($this->hasUnsavedChanges) {
-            $this->addError('general', __('catalogs.stale_preview_error'));
+            $this->addError('general', __('catalog_workflow.save_first'));
 
             return;
         }
@@ -541,7 +604,11 @@ class CatalogComposer extends Component
             $this->priceAcknowledged = false;
             $this->showPreviewModal = true;
         } catch (InvalidArgumentException $e) {
-            $this->addError('general', $e->getMessage());
+            $this->catalogError($e);
+        } catch (RoundingNecessaryException) {
+            $this->addError('items', __('catalog_workflow.price_precision'));
+        } catch (ModelNotFoundException) {
+            $this->addError('items', __('catalog_workflow.check_selection'));
         } catch (\Throwable) {
             $this->addError('general', __('catalogs.unexpected_error'));
         }
@@ -594,7 +661,7 @@ class CatalogComposer extends Component
 
             session()->flash('success', __('catalogs.published_successfully'));
         } catch (InvalidArgumentException $e) {
-            $this->addError('general', $e->getMessage());
+            $this->catalogError($e);
         } catch (\Throwable) {
             $this->addError('general', __('catalogs.unexpected_error'));
         }
@@ -643,10 +710,76 @@ class CatalogComposer extends Component
 
             session()->flash('success', __('catalogs.state_updated'));
         } catch (InvalidArgumentException $e) {
-            $this->addError('general', $e->getMessage());
+            $this->addError('general', __('catalogs.access_unavailable'));
         } catch (\Throwable) {
             $this->addError('general', __('catalogs.unexpected_error'));
         }
+    }
+
+    private function catalogError(InvalidArgumentException $error): void
+    {
+        [$field, $message] = match ($error->getMessage()) {
+            'Catalog draft changed; reload before saving.' => ['general', __('catalog_workflow.stale_draft')],
+            'Priced catalogs require an enabled Company currency.' => ['headers.currency_code', __('catalogs.select_currency')],
+            'Specify the price tax basis before publishing.' => ['headers.tax_basis', __('catalog_workflow.tax_required')],
+            'Catalog Unit is not configured for this Product.' => ['items', __('catalog_workflow.check_selection')],
+            'Catalog exceeds the publication budget.' => ['items', __('catalog_workflow.too_large')],
+            __('catalogs.price_ack_required') => ['general', __('catalogs.price_ack_required')],
+            'Catalog preview is stale.', 'Catalog content or media changed since preview.', __('catalogs.stale_preview_error') => ['general', __('catalogs.stale_preview_error')],
+            default => ['general', __('catalog_workflow.check_selection')],
+        };
+        $this->addError($field, $message);
+    }
+
+    public function openShare(): void
+    {
+        $this->authorizeFresh('catalogs.share');
+        $this->closeShare();
+        if ($this->catalogId === null || $this->status !== 'active') {
+            $this->addError('general', __('catalogs.access_requires_active'));
+
+            return;
+        }
+
+        $this->recoverExistingLink();
+        $this->showShareModal = true;
+    }
+
+    private function recoverExistingLink(): void
+    {
+        $this->url = null;
+        $id = $this->catalogId;
+        if ($id === null) {
+            return;
+        }
+
+        try {
+            $this->url = DB::transaction(static function () use ($id): ?string {
+                // Hold the company lock through the existing recovery checks. A missing or
+                // expired link must never reach the service's first-time issuance branch.
+                if (app(CatalogBrowserShare::class)->existingUrl($id) === null) {
+                    return null;
+                }
+
+                return app(CatalogService::class)->share($id)['url'];
+            });
+        } catch (\Throwable) {
+            $this->addError('share', __('catalogs.access_unavailable'));
+        }
+    }
+
+    public function closeShare(): void
+    {
+        $this->showShareModal = false;
+        $this->editingLinkAccess = false;
+        $this->sharePassword = null;
+        $this->shareExpires = null;
+        $this->linkAccessPassword = null;
+        $this->linkAccessExpires = null;
+        $this->expectedState = null;
+        $this->showQrModal = false;
+        $this->qr = null;
+        $this->resetErrorBag(['share', 'sharePassword', 'shareExpires', 'linkAccess', 'linkAccessPassword', 'linkAccessExpires']);
     }
 
     public function createOrRecoverLink(): void
@@ -657,8 +790,8 @@ class CatalogComposer extends Component
             'sharePassword' => ['nullable', 'string', 'min:8', 'max:128'],
             'shareExpires' => ['nullable', 'date_format:Y-m-d'],
         ], [
-            'sharePassword.min' => __('catalogs.access_password_invalid'),
-            'sharePassword.max' => __('catalogs.access_password_invalid'),
+            'sharePassword.min' => __('catalog_workflow.password_length'),
+            'sharePassword.max' => __('catalog_workflow.password_length'),
             'shareExpires.date_format' => __('catalogs.access_expiry_invalid'),
         ]);
 
@@ -682,11 +815,11 @@ class CatalogComposer extends Component
             $this->hasExistingShare = true;
             $this->editingLinkAccess = false;
             $this->showShareModal = true;
-            session()->flash('success', __('catalogs.link_created'));
+            session()->flash('success', __('catalog_workflow.link_ready'));
         } catch (InvalidArgumentException $e) {
             $this->showShareModal = true;
             $this->addError('share', $e->getMessage() === 'Catalog link is retired; explicitly issue a New Link.'
-                ? __('catalogs.link_retired_notice') : $e->getMessage());
+                ? __('catalogs.link_retired_notice') : __('catalogs.access_unavailable'));
         } catch (\Throwable) {
             $this->showShareModal = true;
             $this->addError('share', __('catalogs.unexpected_error'));
@@ -716,7 +849,7 @@ class CatalogComposer extends Component
             $this->editingLinkAccess = true;
             $this->showShareModal = true;
         } catch (InvalidArgumentException $e) {
-            $this->addError('linkAccess', $e->getMessage());
+            $this->addError('linkAccess', __('catalogs.access_unavailable'));
         } catch (\Throwable $e) {
             if ($e instanceof ModelNotFoundException) {
                 throw $e;
@@ -729,7 +862,7 @@ class CatalogComposer extends Component
     {
         $this->editingLinkAccess = false;
         $this->linkAccessPassword = null;
-        $this->resetErrorBag('linkAccess');
+        $this->resetErrorBag(['linkAccess', 'linkAccessPassword', 'linkAccessExpires']);
     }
 
     public function updateLinkAccess(): void
@@ -805,7 +938,7 @@ class CatalogComposer extends Component
 
     public function openNewLink(): void
     {
-        $this->resetErrorBag('newLink');
+        $this->resetErrorBag(['newLink', 'newLinkPassword', 'newLinkExpires']);
         $this->authorizeFresh('catalogs.share');
         $this->authorizeFresh('catalogs.publish');
         $this->authorizeSelectionFresh();
@@ -835,7 +968,7 @@ class CatalogComposer extends Component
         $this->showNewLinkModal = false;
         $this->newLinkPassword = null;
         $this->newLinkExpires = null;
-        $this->resetErrorBag('newLink');
+        $this->resetErrorBag(['newLink', 'newLinkPassword', 'newLinkExpires']);
     }
 
     public function issueNewLink(): void
@@ -864,8 +997,8 @@ class CatalogComposer extends Component
             'newLinkPassword' => ['nullable', 'string', 'min:8', 'max:128'],
             'newLinkExpires' => ['nullable', 'date_format:Y-m-d'],
         ], [
-            'newLinkPassword.min' => __('catalogs.access_password_invalid'),
-            'newLinkPassword.max' => __('catalogs.access_password_invalid'),
+            'newLinkPassword.min' => __('catalog_workflow.password_length'),
+            'newLinkPassword.max' => __('catalog_workflow.password_length'),
             'newLinkExpires.date_format' => __('catalogs.access_expiry_invalid'),
         ]);
 
@@ -897,7 +1030,7 @@ class CatalogComposer extends Component
 
             session()->flash('success', __('catalogs.new_link_created'));
         } catch (InvalidArgumentException $e) {
-            $this->addError('newLink', $e->getMessage());
+            $this->addError('newLink', __('catalogs.access_unavailable'));
         } catch (\Throwable) {
             $this->addError('newLink', __('catalogs.unexpected_error'));
         }
@@ -940,7 +1073,7 @@ class CatalogComposer extends Component
             $this->qr = app(CatalogRenderer::class)->generateQrDataUri($this->url);
             $this->showQrModal = true;
         } catch (InvalidArgumentException $e) {
-            $this->addError('general', $e->getMessage());
+            $this->addError('share', __('catalogs.access_stale'));
         } catch (\Throwable) {
             $this->addError('general', __('catalogs.unexpected_error'));
         }
@@ -973,6 +1106,7 @@ class CatalogComposer extends Component
     private function invalidatePreview(): void
     {
         $this->hasUnsavedChanges = true;
+        $this->showPreviewModal = false;
         $this->previewHash = null;
         $this->previewRevision = null;
         $this->previewPayload = null;
@@ -983,7 +1117,8 @@ class CatalogComposer extends Component
 
     private function assertClientBounds(): void
     {
-        abort_unless(array_is_list($this->items) && count($this->items) <= CatalogService::MAX_ITEMS && strlen($this->productSearch) <= 120, 422);
+        abort_unless(array_is_list($this->items) && count($this->items) <= CatalogService::MAX_ITEMS
+            && mb_strlen($this->productSearch) <= 120 && mb_strlen($this->catalogSearch) <= 120, 422);
         abort_unless($this->newLinkPassword === null || strlen($this->newLinkPassword) <= 128, 422);
         abort_unless($this->newLinkExpires === null || strlen($this->newLinkExpires) <= 10, 422);
         abort_unless($this->sharePassword === null || strlen($this->sharePassword) <= 128, 422);
@@ -1031,6 +1166,31 @@ class CatalogComposer extends Component
         }
     }
 
+    private function catalogList(bool $canManage, bool $canShowPrices): View
+    {
+        $term = trim($this->catalogSearch);
+        $catalogs = Catalog::where('company_id', $this->companyId)
+            ->select(['id', 'public_id', 'name_ar', 'name_en', 'status', 'updated_at'])
+            ->when($term !== '', fn ($query) => $query->where(fn ($names) => $names
+                ->where('name_ar', 'like', "%{$term}%")->orWhere('name_en', 'like', "%{$term}%")))
+            ->orderByDesc('created_at')->orderByDesc('id')
+            ->paginate($this->tablePageSize(), ['*'], 'catalogPage');
+
+        // The list may show the name, but opening a priced draft or publication requires price access.
+        $restricted = $canShowPrices ? [] : Catalog::where('company_id', $this->companyId)
+            ->whereIn('id', $catalogs->pluck('id')->all())
+            ->where(fn ($query) => $query->where('show_prices', true)->orWhereNotNull('published_payload->currency_code'))
+            ->pluck('id')->all();
+
+        return view('livewire.pages.catalogs.catalog-list', [
+            'canManage' => $canManage,
+            'catalogs' => $catalogs,
+            'restricted' => $restricted,
+            'filters' => $this->listFilters($catalogs->currentPage()),
+            'timezone' => app(CompanyContext::class)->company()->timezone,
+        ]);
+    }
+
     public function render(): View
     {
         $this->authorizeSelectionFresh();
@@ -1044,8 +1204,32 @@ class CatalogComposer extends Component
         $canRevoke = $user->hasPermissionTo('catalogs.revoke');
         $canShowPrices = $user->hasPermissionTo('catalogs.show_prices');
 
-        $browserShareUrl = $canShare && $this->catalogId !== null
-            ? app(CatalogBrowserShare::class)->existingUrl($this->catalogId) : null;
+        if ($this->listing) {
+            return $this->catalogList($canManage, $canShowPrices);
+        }
+
+        $browserShareUrl = null;
+        $linkSummary = null;
+        if ($canShare && $this->catalogId !== null) {
+            // Read the URL and its protection under the same company lock. Neither read issues a link.
+            $id = $this->catalogId;
+            [$browserShareUrl, $linkSummary] = DB::transaction(function () use ($id): array {
+                $url = app(CatalogBrowserShare::class)->existingUrl($id);
+                $settings = $url && $this->showShareModal && ! $this->editingLinkAccess
+                    ? app(CatalogService::class)->linkSettings($id) : null;
+
+                return [$url, $settings];
+            });
+        }
+        if ($browserShareUrl !== null) {
+            $this->hasExistingShare = true;
+        }
+        if ($this->url !== $browserShareUrl) {
+            // Never silently switch an open sharing dialog or QR to a replacement link.
+            $this->url = null;
+            $this->qr = null;
+            $this->showQrModal = false;
+        }
 
         $selectedProductIds = array_column($this->items, 'product_id');
         $selectedProductsMeta = [];
@@ -1055,7 +1239,7 @@ class CatalogComposer extends Component
         if ($selectedProductIds !== []) {
             $products = Product::where('company_id', $this->companyId)
                 ->whereIn('id', $selectedProductIds)
-                ->select(['id', 'public_id', 'sku', 'name_ar', 'name_en', 'description_ar', 'description_en', 'base_unit_id'])
+                ->select(['id', 'sku', 'name_ar', 'name_en', 'active'])
                 ->get()
                 ->keyBy('id');
 
@@ -1065,8 +1249,7 @@ class CatalogComposer extends Component
                     'sku' => (string) $p->sku,
                     'name_ar' => (string) $p->name_ar,
                     'name_en' => (string) $p->name_en,
-                    'description_ar' => (string) $p->description_ar,
-                    'description_en' => (string) $p->description_en,
+                    'active' => (bool) $p->active,
                 ];
             }
 
@@ -1118,6 +1301,7 @@ class CatalogComposer extends Component
 
         $availableQuery = Product::where('company_id', $this->companyId)
             ->where('active', true)
+            ->with('baseUnit:id,company_id,name_ar,name_en')
             ->select(['id', 'public_id', 'sku', 'name_ar', 'name_en', 'base_unit_id']);
 
         if (trim($this->productSearch) !== '') {
@@ -1125,16 +1309,14 @@ class CatalogComposer extends Component
             $availableQuery->where(function ($q) use ($term): void {
                 $q->where('sku', 'like', "%{$term}%")
                     ->orWhere('name_ar', 'like', "%{$term}%")
-                    ->orWhere('name_en', 'like', "%{$term}%");
+                    ->orWhere('name_en', 'like', "%{$term}%")
+                    ->orWhereHas('barcodes', fn ($barcodes) => $barcodes->where('company_id', $this->companyId)->where('barcode', $term));
             });
         }
 
-        $availableProducts = $availableQuery->orderByDesc('id')->paginate($this->tablePageSize(), ['*'], 'productPage');
-
-        $sidebarCatalogs = Catalog::where('company_id', $this->companyId)
-            ->select(['id', 'public_id', 'name_ar', 'name_en', 'status', 'draft_revision', 'published_revision', 'published_at'])
-            ->orderByDesc('id')
-            ->paginate($this->tablePageSize(), ['*'], 'catalogPage');
+        $availableProducts = $canManage
+            ? $availableQuery->orderByDesc('id')->paginate($this->tablePageSize(), ['*'], 'productPage')
+            : null;
 
         $currencies = CompanyCurrency::where('company_id', $this->companyId)
             ->where('enabled', true)
@@ -1142,7 +1324,7 @@ class CatalogComposer extends Component
             ->all();
 
         $previewImages = [];
-        foreach ($this->previewPayload['items'] ?? [] as $position => $item) {
+        foreach ($this->showPreviewModal ? ($this->previewPayload['items'] ?? []) : [] as $position => $item) {
             if (isset($item['media'])) {
                 $previewImages[$position] = app(ApprovedCatalogMedia::class)->render($item['media'], (int) $this->companyId, (int) $item['product_id']);
             }
@@ -1150,6 +1332,7 @@ class CatalogComposer extends Component
 
         return view('livewire.pages.catalogs.catalog-composer', [
             'browserShareUrl' => $browserShareUrl,
+            'linkSummary' => $linkSummary,
             'canManage' => $canManage,
             'canPublish' => $canPublish,
             'canShare' => $canShare,
@@ -1159,7 +1342,6 @@ class CatalogComposer extends Component
             'selectableUnitsByProduct' => $selectableUnitsByProduct,
             'selectableImagesByProduct' => $selectableImagesByProduct,
             'availableProducts' => $availableProducts,
-            'sidebarCatalogs' => $sidebarCatalogs,
             'currencies' => $currencies,
             'previewImages' => $previewImages,
         ]);
