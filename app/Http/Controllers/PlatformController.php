@@ -78,13 +78,26 @@ final class PlatformController extends Controller
             ->where('roles.company_id', $company->id)->where('model_has_roles.company_id', $company->id)
             ->where('model_has_roles.model_type', User::class)->whereIn('model_has_roles.model_id', $members->pluck('id'))
             ->select(['model_has_roles.model_id', 'roles.name'])->get()->groupBy('model_id');
+        $roleLabels = __('settings.roles_labels');
         foreach ($members as $member) {
-            $member->role_names = $roles->get($member->id, collect())->pluck('name')->implode(', ');
+            $member->role_names = $roles->get($member->id, collect())->pluck('name')
+                ->map(static fn (string $role) => $roleLabels[$role] ?? $role)
+                ->implode(app()->getLocale() === 'ar' ? '، ' : ', ');
         }
         $aiEnabled = (bool) DB::table('ai_company_policies')->where('company_id', $company->id)->value('enabled');
         $health = DB::table('platform_company_health')->where('company_id', $company->id)->first();
 
-        return view('platform.show', compact('company', 'members', 'aiEnabled', 'health', 'companyOwner'));
+        // Directory filters are independent of the members paginator on this page.
+        $query = request()->query('directory_q');
+        $page = request()->integer('directory_page');
+        $size = TablePageSize::resolve(request()->query('directory_size'));
+        $directoryUrl = route('platform.index', array_filter([
+            'q' => is_string($query) && mb_strlen($query) <= 100 ? $query : null,
+            'page' => $page > 1 ? $page : null,
+            'per_page' => $size !== TablePageSize::DEFAULT ? $size : null,
+        ], static fn ($value) => $value !== null)).'#company-'.rawurlencode($company->public_id);
+
+        return view('platform.show', compact('company', 'members', 'aiEnabled', 'health', 'companyOwner', 'directoryUrl'));
     }
 
     public function create(): View

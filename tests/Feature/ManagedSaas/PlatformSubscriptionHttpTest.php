@@ -10,6 +10,7 @@ use App\Models\Company;
 use App\Models\PlatformAuditEvent;
 use App\Models\PlatformOperatorGrant;
 use App\Models\User;
+use Dom\HTMLDocument;
 use Exception;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -91,6 +92,92 @@ final class PlatformSubscriptionHttpTest extends TestCase
             $response->assertSee($this->company->public_id);
             $response->assertSee(__('subscriptions.title', [], $locale));
         }
+    }
+
+    public function test_setup_then_past_grace_preview_distinguishes_plan_changes_from_access_in_both_locales(): void
+    {
+        config(['subscriptions.enforcement_enabled' => false]);
+        $initial = $this->get($this->showEndpoint())->assertOk()
+            ->assertSeeText(__('subscriptions.first_charge'))
+            ->assertDontSee($this->actionEndpoint('renew'))
+            ->assertDontSee($this->actionEndpoint('payment'));
+        $page = HTMLDocument::createFromString($initial->getContent(), LIBXML_NOERROR, 'UTF-8');
+        $this->assertNotNull($page->querySelector('main details[open] form[action$="/configure"] option[value="0"][selected]'));
+        $this->post($this->actionEndpoint('configure'), $this->configPayload([
+            'starts_on' => '2020-01-01', 'renews_on' => '2020-02-01', 'fee' => '125.210001',
+        ]))->assertRedirect($this->showEndpoint());
+
+        foreach (['ar', 'en'] as $locale) {
+            $response = $this->withSession(['locale' => $locale])->get($this->showEndpoint())->assertOk()
+                ->assertSeeTextInOrder([__('subscriptions.status_read_only'), __('subscriptions.enforcement_preview'), '125.210001', '2020-02-01'])
+                ->assertSeeText(__('subscriptions.payment_desc'))
+                ->assertSeeText(__('subscriptions.renew_desc'))
+                ->assertDontSeeText(__('subscriptions.restricted_now'));
+            $page = HTMLDocument::createFromString($response->getContent(), LIBXML_NOERROR, 'UTF-8');
+            $this->assertCount(3, $page->querySelectorAll('main details[name="subscription-task"]:not([open]) > summary'));
+            $amounts = $page->querySelectorAll('#charges li dd bdi[dir="ltr"]');
+            $this->assertCount(3, $amounts);
+            $this->assertSame('125.210001 ILS', $amounts->item(0)->textContent);
+            $this->assertSame('0.00 ILS', $amounts->item(1)->textContent);
+            $this->assertSame('125.210001 ILS', $amounts->item(2)->textContent);
+            foreach (['configure', 'renew', 'payment'] as $operation) {
+                $form = $page->querySelector('main details form[method="POST"][action$="/'.$operation.'"]');
+                $this->assertNotNull($form);
+                $this->assertNotNull($form->querySelector('input[name="_token"]'));
+                $this->assertNotNull($form->querySelector('input[name="request_key"]'));
+                $this->assertNotNull($form->querySelector('input[name="expected_revision"][value="1"]'));
+                $this->assertCount(1, $form->querySelectorAll('button[type="submit"]'));
+                $this->assertNotNull($form->querySelector('[hidden][x-ref="reviewPanel"] button[type="submit"]'));
+                $this->assertStringContainsString($this->company->public_id, $form->textContent);
+            }
+        }
+        $this->assertDatabaseCount('platform_subscription_charges', 1);
+        $this->assertDatabaseCount('platform_subscription_payments', 0);
+    }
+
+    public function test_grace_deadline_uses_the_company_calendar_without_claiming_a_restriction(): void
+    {
+        $renewal = now($this->company->timezone)->startOfDay();
+        $this->post($this->actionEndpoint('configure'), $this->configPayload([
+            'starts_on' => $renewal->copy()->subMonthNoOverflow()->toDateString(),
+            'renews_on' => $renewal->toDateString(),
+        ]))->assertRedirect();
+        $deadline = $renewal->copy()->addDays(7)->toDateString();
+        foreach (['ar', 'en'] as $locale) {
+            $this->withSession(['locale' => $locale])->get($this->showEndpoint())->assertOk()
+                ->assertSeeTextInOrder([$deadline, __('subscriptions.enforcement_preview')])
+                ->assertDontSeeText(__('subscriptions.restricted_now'));
+        }
+    }
+
+    public function test_only_the_failed_renewal_reopens_with_its_original_request_and_error(): void
+    {
+        $this->post($this->actionEndpoint('configure'), $this->configPayload())->assertRedirect();
+        $key = (string) Str::uuid();
+        $this->from($this->showEndpoint())->post($this->actionEndpoint('renew'), [
+            'request_key' => $key, 'expected_revision' => 1, 'renews_on' => '2026-01-25',
+            'notes' => 'Synthetic renewal draft',
+        ])->assertSessionHasErrors('renews_on');
+
+        $response = $this->get($this->showEndpoint())->assertOk();
+        $page = HTMLDocument::createFromString($response->getContent(), LIBXML_NOERROR, 'UTF-8');
+        $this->assertCount(1, $page->querySelectorAll('main details[open]'));
+        $form = $page->querySelector('main details[open] form[action$="/renew"]');
+        $this->assertNotNull($form);
+        $this->assertSame($key, $form->querySelector('input[name="request_key"]')?->getAttribute('value'));
+        $this->assertNotNull($form->querySelector('input[aria-invalid="true"][aria-describedby="renew_new_date-error"]'));
+        $this->assertSame('Synthetic renewal draft', $form->querySelector('textarea[name="notes"]')?->textContent);
+        $this->assertDatabaseCount('platform_subscription_charges', 1);
+    }
+
+    public function test_billing_only_operator_sees_company_context_without_directory_or_support_links(): void
+    {
+        $this->operatorGrant->forceFill(['permissions' => ['subscription.manage']])->save();
+        $response = $this->get($this->showEndpoint())->assertOk()->assertSeeText($this->company->public_id);
+        $page = HTMLDocument::createFromString($response->getContent(), LIBXML_NOERROR, 'UTF-8');
+        $this->assertNull($page->querySelector('a[href="'.route('platform.index').'"]'));
+        $this->assertNull($page->querySelector('a[href="'.route('platform.companies.show', $this->company->public_id).'"]'));
+        $this->assertNull($page->querySelector('form[action$="/support"]'));
     }
 
     public function test_operator_without_subscription_manage_permission_is_forbidden(): void
