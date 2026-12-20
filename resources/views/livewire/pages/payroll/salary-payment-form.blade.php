@@ -4,7 +4,7 @@
     @if (! $canReadSalary)
         <p role="status" class="rounded-control border border-border bg-surface p-4 text-sm">{{ __('payroll.salary_restricted') }}</p>
     @else
-        <form data-entry-start="first" wire:submit="save" novalidate class="space-y-4 rounded-card border border-border bg-surface p-4 sm:p-5">
+        <x-payroll-form data-entry-start="first">
             <x-form-attention />
             <div class="grid gap-3 sm:grid-cols-2">
                 @include('livewire.pages.payroll.partials.employee', ['prefix' => 'salary-payment'])
@@ -33,6 +33,6 @@
 
             @include('livewire.pages.expenses.partials.outgoing-payment', ['prefix' => 'salary-payment'])
             @include('livewire.pages.payroll.partials.notes-and-save', ['prefix' => 'salary-payment', 'submitLabel' => __('payroll.record_payment')])
-        </form>
+        </x-payroll-form>
     @endif
 </div>

@@ -9,7 +9,7 @@
             </x-primary-button>
         </x-card>
     @else
-        <form data-entry-start="amount" wire:submit="save" novalidate class="space-y-4 rounded-card border border-border bg-surface p-4 sm:p-5">
+        <x-payroll-form data-entry-start="amount">
             <x-form-attention />
             <div class="grid gap-3 sm:grid-cols-2">
                 <div>
@@ -36,6 +36,6 @@
             </div>
             @include('livewire.pages.expenses.partials.outgoing-payment', ['prefix' => 'employee-advance'])
             @include('livewire.pages.payroll.partials.notes-and-save', ['prefix' => 'employee-advance', 'submitLabel' => __('payroll.create_advance')])
-        </form>
+        </x-payroll-form>
     @endif
 </div>

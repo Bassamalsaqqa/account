@@ -138,6 +138,7 @@ return [
     'review_employee' => 'Check the employee details and use a unique code.',
     'review_reversal' => 'Check the reversal date and any linked payments.',
     'reduce_deductions' => 'Deductions and advances exceed earnings.',
+    'retry_calculation' => 'Retry calculation',
     'saving' => 'Saving…',
     'actions' => 'Actions',
     'advance_excess' => 'Enter no more than the remaining advance.',

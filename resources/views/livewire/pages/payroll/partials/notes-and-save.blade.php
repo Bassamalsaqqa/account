@@ -6,7 +6,13 @@
     @error('notes') <span id="{{ $prefix }}-notes-error" role="alert" class="text-sm text-danger">{{ $message }}</span> @enderror
 </div>
 <div class="flex flex-wrap items-center justify-end gap-3 border-t border-border pt-3">
-    <x-primary-button wire:loading.attr="disabled" wire:target="save" class="min-h-11 w-full sm:w-auto">
+    <span x-cloak x-show="calculation === 'pending'" role="status" class="text-sm text-text-secondary">
+        {{ __('refinement.updating_balance') }}
+    </span>
+    <x-secondary-button x-cloak x-show="calculation === 'failed'" wire:click="$refresh" class="min-h-11">
+        {{ __('payroll.retry_calculation') }}
+    </x-secondary-button>
+    <x-primary-button x-bind:disabled="calculation !== 'ready'" wire:loading.attr="disabled" wire:target="save" class="min-h-11 w-full sm:w-auto">
         <span wire:loading.remove wire:target="save">{{ $submitLabel }}</span>
         <span wire:loading wire:target="save" role="status">{{ __('payroll.saving') }}</span>
     </x-primary-button>
