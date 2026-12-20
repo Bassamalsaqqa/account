@@ -20,6 +20,8 @@ return [
     'confirm_password' => 'أكّد كلمة المرور للمتابعة',
     'continue' => 'متابعة',
     'choose_company' => 'اختر المنشأة',
+    'current_company' => 'المنشأة الحالية',
+    'switch_company' => 'تبديل المنشأة',
     'company_id' => 'معرّف المنشأة',
     'open_company' => 'فتح',
     'no_company' => 'اطلب من المسؤول يعطيك صلاحية الدخول، أو سجّل الدخول بحساب ثاني.',

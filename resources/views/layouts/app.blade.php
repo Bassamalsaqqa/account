@@ -59,6 +59,13 @@
         $companyLabel = $activeCompany?->displayName() ?? __('app.app_name');
         $englishEnabled = $englishEnabled ?? ($activeCompany ? $activeCompany->isLanguageEnabled('en') : true);
         $isSupportView = app(\App\Application\Platform\SupportViewContext::class)->active();
+        $userActiveCompanies = ! $isSupportView && auth()->check()
+            ? auth()->user()->activeCompanies->whereStrict('status', 'active')
+            : collect();
+        $canSwitchCompany = $userActiveCompanies->count() > 1;
+        $companyDetail = $activeCompany && $canSwitchCompany
+            ? (\App\Support\Tenancy\CompanyChoiceLabels::forCompanies($userActiveCompanies)[$activeCompany->id]['detail'] ?? null)
+            : null;
     @endphp
 
     <!-- Mobile Drawer Overlay -->
@@ -100,25 +107,25 @@
                 </div>
             </div>
 
-            <!-- Active Company Pill -->
-            @php
-                $sidebarContext = app(\App\Support\Tenancy\CompanyContext::class);
-                $sidebarCompany = $sidebarContext->hasCompany() ? $sidebarContext->company() : null;
-                $userActiveCompanies = auth()->check() ? auth()->user()->activeCompanies : collect();
-            @endphp
-            <div class="mt-3 px-3 py-2 rounded-control bg-surface-soft flex items-center justify-between gap-2 text-xs text-text-secondary border border-border/50"
+            <div class="mt-3 rounded-control bg-surface-soft px-3 py-2 text-xs text-text-secondary"
                  :class="sidebarCollapsed ? 'lg:hidden' : ''">
-                <div class="flex items-center gap-2 min-w-0">
-                    <x-icon name="store" class="w-4 h-4 text-primary shrink-0" />
-                    @if($sidebarCompany)
-                        <span class="truncate font-bold text-text-primary">{{ $sidebarCompany->displayName() }}</span>
+                <div class="flex min-w-0 items-start gap-2">
+                    <x-icon name="store" class="mt-0.5 size-4 shrink-0 text-primary" />
+                    @if($activeCompany)
+                        <div class="min-w-0 [overflow-wrap:anywhere]">
+                            <span @class(['sr-only' => ! $canSwitchCompany])>{{ __('auth.current_company') }}</span>
+                            <bdi class="block font-bold text-text-primary">{{ $companyLabel }}</bdi>
+                            @if($companyDetail)
+                                <bdi dir="ltr" class="block font-mono tabular-nums">{{ $companyDetail }}</bdi>
+                            @endif
+                        </div>
                     @else
-                        <span class="truncate text-text-muted">{{ __('settings.no_active_company') }}</span>
+                        <span class="text-text-muted">{{ __('settings.no_active_company') }}</span>
                     @endif
                 </div>
-                @if (! $isSupportView && $userActiveCompanies->count() > 1)
-                    <a href="{{ route('companies.select') }}" aria-current="{{ request()->routeIs('companies.select') ? 'page' : 'false' }}" class="inline-flex items-center justify-center text-sm text-primary hover:underline font-bold shrink-0">
-                        {{ __('settings.activate') }}
+                @if ($canSwitchCompany)
+                    <a href="{{ route('companies.select') }}" class="inline-flex min-h-9 items-center gap-1 ps-6 text-sm font-semibold text-primary hover:underline">
+                        {{ __('auth.switch_company') }}
                     </a>
                 @endif
             </div>
@@ -145,7 +152,7 @@
                         <span :class="sidebarCollapsed ? 'lg:hidden' : ''">{{ __('app.nav_dashboard') }}</span>
                     </div>
                 </a>
-                @if($sidebarCompany && app(\App\Application\Reporting\Presentation\ReportRegistry::class)->hasVisible($sidebarCompany))
+                @if($activeCompany && app(\App\Application\Reporting\Presentation\ReportRegistry::class)->hasVisible($activeCompany))
                     <a href="{{ route('reports.index') }}" @if($softNavigationFromReadPage) wire:navigate @endif aria-current="{{ request()->routeIs('reports.*') ? 'page' : 'false' }}"
                        :class="sidebarCollapsed ? 'lg:justify-center lg:px-0' : ''"
                        title="{{ __('reports.title') }}" aria-label="{{ __('reports.title') }}"
@@ -484,7 +491,7 @@
 
             <!-- System -->
             @php
-                $canSettingsNav = $sidebarCompany && $navActor->can('view', $sidebarCompany);
+                $canSettingsNav = $activeCompany && $navActor->can('view', $activeCompany);
                 $canPlatformNav = \App\Models\PlatformOperatorGrant::query()->where('user_id', auth()->id())->where('active', true)->whereJsonContains('permissions', 'company.read')->exists();
                 $systemActive = request()->routeIs('settings.*', 'profile', 'platform.*');
             @endphp
@@ -570,8 +577,14 @@
             </button>
 
             <a href="{{ route('dashboard') }}" @if($softNavigationFromReadPage) wire:navigate @endif title="{{ $companyLabel }}"
-               class="flex min-w-0 items-center text-sm font-bold text-text-primary hover:text-primary">
-                <span class="truncate">{{ $companyLabel }}</span>
+               class="flex min-w-0 flex-col items-start justify-center text-sm font-bold text-text-primary hover:text-primary">
+                @if($activeCompany)
+                    <span class="sr-only">{{ __('auth.current_company') }}</span>
+                @endif
+                <bdi class="max-w-full truncate">{{ $companyLabel }}</bdi>
+                @if($companyDetail)
+                    <bdi dir="ltr" class="max-w-full font-mono text-xs font-medium leading-tight text-text-secondary tabular-nums [overflow-wrap:anywhere]">{{ $companyDetail }}</bdi>
+                @endif
             </a>
         </div>
 

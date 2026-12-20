@@ -2,14 +2,7 @@
     {{-- activeCompanies checks the membership. Switching also requires an active company. --}}
     @php
         $companies = auth()->user()->activeCompanies->whereStrict('status', 'active');
-        $choiceKey = static fn ($company) => implode('|', [
-            \Illuminate\Support\Str::squish($company->displayName()),
-            $company->base_currency_code,
-            $company->timezone,
-        ]);
-        $idSuffix = static fn ($company) => substr($company->public_id, -6);
-        $choiceCounts = $companies->countBy($choiceKey);
-        $suffixCounts = $companies->countBy($idSuffix);
+        $labels = \App\Support\Tenancy\CompanyChoiceLabels::forCompanies($companies);
     @endphp
     <h1 class="text-xl font-bold text-text-primary">
         {{ $companies->isEmpty() ? __('settings.no_active_company') : __('auth.choose_company') }}
@@ -26,11 +19,10 @@
                         <span class="mt-1 block text-sm text-text-secondary">
                             <bdi dir="ltr">{{ $company->base_currency_code }}</bdi> · <bdi dir="ltr">{{ $company->timezone }}</bdi>
                         </span>
-                        @if ($choiceCounts[$choiceKey($company)] > 1)
-                            @php($suffix = $idSuffix($company))
+                        @if ($reference = $labels[$company->id]['reference'] ?? null)
                             <span class="mt-1 block text-sm text-text-secondary">
                                 {{ __('auth.company_id') }}
-                                <bdi dir="ltr" class="font-mono tabular-nums">{{ $suffixCounts[$suffix] > 1 ? $company->public_id : '…'.$suffix }}</bdi>
+                                <bdi dir="ltr" class="font-mono tabular-nums">{{ $reference }}</bdi>
                             </span>
                         @endif
                     </span>

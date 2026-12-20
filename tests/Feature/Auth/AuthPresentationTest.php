@@ -225,6 +225,57 @@ final class AuthPresentationTest extends TestCase
         }
     }
 
+    /** @return iterable<string, array{string, string}> */
+    public static function companyNames(): iterable
+    {
+        foreach (['ar', 'en'] as $locale) {
+            foreach (['suffix', 'collision', 'currency', 'timezone', 'unavailable'] as $case) {
+                yield $locale.' '.$case => [$locale, $case];
+            }
+        }
+    }
+
+    #[DataProvider('companyNames')]
+    public function test_the_workspace_keeps_the_active_company_identifiable(string $locale, string $case): void
+    {
+        $user = User::factory()->create();
+        $names = ['name_ar' => 'متجر الأدوات', 'name_en' => 'Tool Shop'];
+        $active = app(CreateCompanyAction::class)->execute($user, $names + [
+            'base_currency_code' => 'ILS', 'timezone' => 'Asia/Hebron', 'default_locale' => $locale,
+        ]);
+        $suffix = substr($active->public_id, -6);
+        $other = Company::factory()->create($names + [
+            'public_id' => '01J00000000000000000'.($case === 'collision' ? $suffix : 'ABC123'),
+            'base_currency_code' => $case === 'currency' ? 'USD' : 'ILS',
+            'timezone' => $case === 'timezone' ? 'Asia/Amman' : 'Asia/Hebron',
+            'status' => $case === 'unavailable' ? 'inactive' : 'active',
+        ]);
+        $user->companies()->attach($other->id);
+        $foreign = Company::factory()->create($names + ['public_id' => '01J00000000000000001'.$suffix]);
+        $page = $this->actingAs($user)->withSession(['locale' => $locale, 'active_company_id' => $active->id])
+            ->get(route('dashboard'))->assertOk()->assertDontSee($foreign->public_id)->assertDontSee($other->public_id);
+        $dom = $this->xpath($page->getContent());
+        $expected = match ($case) {
+            'suffix' => '…'.$suffix,
+            'collision' => $active->public_id,
+            'currency' => 'ILS',
+            'timezone' => 'Asia/Hebron',
+            default => null,
+        };
+        foreach (['//aside[@id="app-sidebar"]', '//header[contains(@class, "app-topbar")]'] as $selector) {
+            $area = $dom->evaluate('normalize-space('.$selector.')');
+            $this->assertStringContainsString($names['name_'.$locale], $area);
+            $this->assertStringContainsString($locale === 'ar' ? 'المنشأة الحالية' : 'Current company', $area);
+            if ($expected) {
+                $this->assertSame(1, $dom->query($selector.'//bdi[@dir="ltr" and text()="'.$expected.'"]')->length);
+            } else {
+                $this->assertStringNotContainsString('…'.$suffix, $area);
+            }
+        }
+        $switch = $dom->evaluate('normalize-space(//aside//a[@href="'.route('companies.select').'"])');
+        $this->assertSame($expected ? ($locale === 'ar' ? 'تبديل المنشأة' : 'Switch company') : '', $switch);
+    }
+
     #[DataProvider('locales')]
     public function test_a_company_that_cannot_be_opened_is_not_offered_to_an_active_member(string $locale): void
     {
