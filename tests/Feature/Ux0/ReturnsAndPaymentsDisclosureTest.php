@@ -472,7 +472,7 @@ final class ReturnsAndPaymentsDisclosureTest extends Phase5ETestCase
             ->assertForbidden();
 
         // Receipt form without sales.invoice.view redacts source invoice link while still allowing receipt entry.
-        $receiptCashier = $this->customActor(['money.receipt.create']);
+        $receiptCashier = $this->customActor(['money.receipt.create', 'money.receipt.allocate']);
         $this->activate($receiptCashier);
         $cashierForm = Livewire::actingAs($receiptCashier)
             ->test(SalesPaymentForm::class, ['invoice_id' => $invoice->id])
@@ -599,6 +599,13 @@ final class ReturnsAndPaymentsDisclosureTest extends Phase5ETestCase
                     str_contains($classes, 'min-h-11') || str_contains($classes, 'min-h-[44px]'),
                     'Missing 44px mobile touch height on '.$id
                 );
+            }
+            if (preg_match('/^(sales|purchasing)-payment-.+-amount$/D', $id)) {
+                // The primary amount is intentionally larger than auxiliary fields at both sizes.
+                $this->assertContains('text-xl', explode(' ', $classes));
+                $this->assertContains('tabular-nums', explode(' ', $classes));
+
+                continue;
             }
             $this->assertStringContainsString('text-base', $classes, 'Missing 16px mobile font floor on '.$id);
             $this->assertStringContainsString('lg:text-sm', $classes, 'Missing 14px desktop font class on '.$id);
