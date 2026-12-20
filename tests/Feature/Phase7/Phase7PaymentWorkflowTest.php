@@ -157,7 +157,8 @@ final class Phase7PaymentWorkflowTest extends Phase7TestCase
         $operator->roles()->sole()->givePermissionTo(['money.check.outgoing.manage', 'money.check.view']);
         $this->actingAs($operator);
         $before = PostingBatch::count();
-        $form = Livewire::test(ExpenseForm::class)
+        $form = Livewire::test(ExpenseForm::class)->assertSeeHtml('href="'.route('dashboard').'"')
+            ->assertDontSeeHtml('href="'.route('expenses.index').'"')
             ->set('categoryId', $this->operatingCategory->id)->set('description', 'Utilities')
             ->set('payeeName', 'Provider')->set('expenseDate', '2026-10-02')->set('amount', '50')
             ->set('currencyCode', 'USD')->set('exchangeRate', '3.5')->set('paymentMethod', $method);

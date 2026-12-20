@@ -144,6 +144,85 @@ final class ExpensePayrollWorkflowTest extends Phase7TestCase
         $this->assertSame($before, PostingBatch::count());
     }
 
+    public static function refreshOrder(): array
+    {
+        return [[false], [true]];
+    }
+
+    #[DataProvider('refreshOrder')]
+    public function test_inherited_currency_is_reviewed_after_access_changes_even_with_a_manual_salary(bool $refresh): void
+    {
+        $actor = $this->customActor(['employees.view', 'payroll.salary.view', 'payroll.salary.post']);
+        $this->activate($actor);
+        $before = PostingBatch::count();
+        $page = Livewire::test(SalaryEntryForm::class)->update([], ['employeeId' => $this->employee->id, 'baseSalary' => '88.03'])
+            ->assertSet('loadedSalaryDefaults', false)->assertSet('currencyCode', 'USD')->set('exchangeRate', '3.5')
+            ->set('recognitionDate', '2026-10-31')->set('periodStart', '2026-10-01')->set('periodEnd', '2026-10-31');
+        $actor->roles()->sole()->revokePermissionTo('payroll.salary.view');
+        if ($refresh) {
+            $page->call('$refresh');
+        }
+        $page->call('save')->assertNoRedirect()->assertSet('reviewRequired', true)
+            ->assertSet('currencyCode', 'ILS')->assertSet('exchangeRate', '1')
+            ->assertSet('baseSalary', '88.03')->assertDontSeeHtml('wire:submit="save"');
+        $this->assertSame(0, SalaryEntry::count());
+        $this->assertSame($before, PostingBatch::count());
+    }
+
+    public static function advanceUpdates(): array
+    {
+        return [[false, true], [true, true], [false, false], [true, false]];
+    }
+
+    #[DataProvider('advanceUpdates')]
+    public function test_first_advance_in_batched_currency_change_cannot_be_silently_dropped(bool $currencyFirst, bool $revoke): void
+    {
+        $advance = app(PostEmployeeAdvanceAction::class)->execute($this->company, $this->owner, [
+            'employee_id' => $this->employee->id, 'advance_date' => '2026-10-02',
+            'currency_code' => 'USD', 'amount' => '40.00', 'exchange_rate' => '3.5',
+            'payment_method' => 'cash', 'money_account_id' => $this->usdCashAccount->id, 'idempotency_key' => 'batch-advance',
+        ]);
+        $actor = $this->customActor(['employees.view', 'payroll.advance.manage', 'payroll.salary.post']);
+        $this->activate($actor);
+        $page = Livewire::test(SalaryEntryForm::class, ['employee' => $this->employee->public_id])
+            ->set('currencyCode', 'USD')->set('exchangeRate', '3.5')->set('baseSalary', '100')
+            ->set('recognitionDate', '2026-10-31')->set('periodStart', '2026-10-01')->set('periodEnd', '2026-10-31');
+        $before = PostingBatch::count();
+        if ($revoke) {
+            $actor->roles()->sole()->revokePermissionTo('payroll.advance.manage');
+        }
+        $batch = ['currencyCode' => 'ILS', 'advanceAllocations.'.$advance->id => '40.00'];
+        $page->update([['method' => 'save', 'params' => []]], $currencyFirst ? $batch : array_reverse($batch, true))
+            ->assertNoRedirect()->assertSet('reviewRequired', true)->assertSet('advanceAllocations', [])
+            ->assertDontSeeHtml('wire:submit="save"');
+        $this->assertSame(0, SalaryEntry::count());
+        $this->assertSame($before, PostingBatch::count());
+    }
+
+    #[DataProvider('refreshOrder')]
+    public function test_advance_cannot_spend_in_an_inherited_currency_after_salary_access_changes(bool $refresh): void
+    {
+        $actor = $this->customActor(['employees.view', 'payroll.salary.view', 'payroll.advance.manage']);
+        $this->activate($actor);
+        $before = PostingBatch::count();
+        $page = Livewire::test(EmployeeAdvanceForm::class, ['employee' => $this->employee->public_id])
+            ->assertSet('currencyCode', 'USD')->set('exchangeRate', '3.5')
+            ->set('amount', '80.03')->set('advanceDate', '2026-10-18')
+            ->set('moneyAccountId', $this->usdCashAccount->id);
+        $actor->roles()->sole()->revokePermissionTo('payroll.salary.view');
+        if ($refresh) {
+            $page->call('$refresh');
+        }
+        $page->call('save')->assertNoRedirect()->assertSet('reviewRequired', true)
+            ->assertSet('currencyCode', 'ILS')->assertSet('exchangeRate', '1')
+            ->assertSet('amount', '80.03')->assertSet('moneyAccountId', null)
+            ->assertDontSeeHtml('wire:submit="save"');
+        $this->assertSame($before, PostingBatch::count());
+        $page->call('reviewAdvance')->assertSeeHtml('wire:submit="save"')
+            ->set('moneyAccountId', $this->cashAccount->id)->call('save')->assertHasNoErrors();
+        $this->assertSame($before + 1, PostingBatch::count());
+    }
+
     public function test_a_salary_typed_alongside_an_employee_is_not_replaced_with_the_default(): void
     {
         $batch = ['baseSalary' => '321.09', 'employeeId' => $this->employee->id];
@@ -316,7 +395,8 @@ final class ExpensePayrollWorkflowTest extends Phase7TestCase
     public function test_manage_only_employee_creation_has_an_accessible_confirmation(): void
     {
         $this->activate($this->customActor(['employees.manage']));
-        Livewire::test(EmployeeForm::class)->set('name', 'New employee')->set('code', 'EMP-NEW')
+        Livewire::test(EmployeeForm::class)->assertSeeHtml('href="'.route('dashboard').'"')
+            ->assertDontSeeHtml('href="'.route('employees.index').'"')->set('name', 'New employee')->set('code', 'EMP-NEW')
             ->call('save')->assertHasNoErrors()->assertRedirect(route('dashboard'));
         $this->assertDatabaseHas('employees', ['company_id' => $this->company->id, 'code' => 'EMP-NEW']);
         $this->get(route('dashboard'))->assertOk()->assertSee(__('payroll.employee_saved'));
@@ -339,6 +419,8 @@ final class ExpensePayrollWorkflowTest extends Phase7TestCase
         $this->activate($operator);
         $before = PostingBatch::count();
         $page = Livewire::test($component, ['employee' => $this->employee->public_id])
+            ->assertSeeHtml('href="'.route('dashboard').'"')
+            ->assertDontSeeHtml('href="'.route('employees.show', $this->employee->public_id).'"')
             ->set('currencyCode', 'USD')->set('exchangeRate', '3.5');
         if ($component === SalaryEntryForm::class) {
             $page->set('baseSalary', '100')->set('periodStart', '2026-10-01')
