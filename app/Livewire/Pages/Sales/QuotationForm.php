@@ -566,6 +566,8 @@ class QuotationForm extends Component
         }
 
         if (! $this->hasPriceExchangeRate()) {
+            $this->addError('quickProduct', __('fin1.invalid_exchange_rate'));
+
             return false;
         }
 

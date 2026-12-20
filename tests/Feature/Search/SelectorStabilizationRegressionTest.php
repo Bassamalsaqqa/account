@@ -392,7 +392,10 @@ final class SelectorStabilizationRegressionTest extends TestCase
             ->set('exchange_rate', '')
             ->call('quickAddProduct', $stockA->id)
             ->assertReturned(false)
-            ->assertHasErrors(['quickProduct']);
+            ->assertHasErrors(['quickProduct', 'exchange_rate'])
+            ->set('exchange_rate', '3.5600000000')
+            ->assertHasNoErrors(['quickProduct', 'exchange_rate'])
+            ->call('quickAddProduct', $stockA->id)->assertReturned(true);
     }
 
     public function test_read_only_render_and_selector_skip_for_update_locks_while_enforcing_live_revocation(): void

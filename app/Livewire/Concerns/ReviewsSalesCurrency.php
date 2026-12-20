@@ -89,8 +89,10 @@ trait ReviewsSalesCurrency
     {
         if (preg_match('/^\d{1,14}(?:\.\d{1,10})?$/D', $this->exchange_rate)
             && BigDecimal::of($this->exchange_rate)->isPositive()) {
-            if ($this->getErrorBag()->first('exchange_rate') === __('fin1.invalid_exchange_rate')) {
-                $this->resetErrorBag('exchange_rate');
+            foreach (['exchange_rate', 'quickProduct'] as $field) {
+                if ($this->getErrorBag()->first($field) === __('fin1.invalid_exchange_rate')) {
+                    $this->resetErrorBag($field);
+                }
             }
 
             return true;
