@@ -1237,7 +1237,21 @@ export function searchableCombobox(config) {
 
         async selectItem(item) {
             if (this.isBlocked() || this.syncing || !item) return;
-            if (!this.items.some(candidate => String(candidate.id) === String(item.id))) return;
+
+            // Different searches can return the same product with different units.
+            const productUnitId = item.meta?.matched_product_unit_id;
+            if (!this.items.some(candidate => String(candidate.id) === String(item.id)
+                && candidate.meta?.matched_unit_id === item.meta?.matched_unit_id
+                && candidate.meta?.matched_product_unit_id === productUnitId)) return;
+
+            // A unit-specific barcode must never request the product's default unit.
+            const hasUnit = item.meta?.matched_unit_id != null || productUnitId != null;
+            if (hasUnit && (!Number.isSafeInteger(productUnitId) || productUnitId <= 0)) {
+                this.failed = true;
+                this.searchFailed = true;
+                this.loadMoreFailed = false;
+                return;
+            }
 
             this.clearOverlayInteraction();
             this.invalidateIntent();
@@ -1276,7 +1290,7 @@ export function searchableCombobox(config) {
                     const success = await this.$wire[this.onSelect](
                         ...this.extraArgs,
                         parseInt(item.id, 10),
-                        item.meta?.matched_product_unit_id || null
+                        productUnitId ?? null
                     );
                     if (currentToken !== selectionToken) {
                         return;
