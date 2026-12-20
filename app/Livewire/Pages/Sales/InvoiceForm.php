@@ -974,7 +974,7 @@ class InvoiceForm extends Component
 
             return;
         }
-        if (! $this->salesLineAmountsAreExact() || ! $this->hasPriceExchangeRate(showError: $this->exchange_rate !== '')) {
+        if (! $this->salesLineAmountsAreExact(editing: true) || ! $this->hasPriceExchangeRate(showError: $this->exchange_rate !== '')) {
             $this->invalidatePreviewTotals();
 
             return;

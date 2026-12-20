@@ -88,7 +88,13 @@
                 id="quote-line-{{ $key }}-quantity"
                 :aria-label="__('sales.quantity') . ' ' . ($index + 1)"
             />
-            @error('lines.'.$index.'.quantity') <span id="quote-line-{{ $key }}-quantity-error" role="alert" class="text-danger text-xs block mt-1">{{ $message }}</span> @enderror
+            @error('lines.'.$index.'.quantity')
+                <span id="quote-line-{{ $key }}-quantity-error" role="alert" class="text-danger text-xs block mt-1">{{ $message }}</span>
+            @else
+                @if (\App\Support\SalesLineInput::incomplete($line['quantity']))
+                    <span role="status" class="mt-1 block text-xs text-text-secondary">{{ __('sales.finish_quantity') }}</span>
+                @endif
+            @enderror
             @if (isset($line['available_quantity']))
                 <div class="text-xs text-text-secondary wrap-anywhere">
                     {{ __('sales.available') }} <bdi class="font-bold tabular-nums" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayQuantity($line['available_quantity']) }}</bdi>
@@ -105,7 +111,13 @@
                    min="0"
                    dir="ltr"
                    class="w-full min-h-11 lg:min-h-9.5 px-2 rounded-control border border-border-control bg-canvas text-base lg:text-sm font-mono tabular-nums"  :disabled="documentBusy || saving"/>
-            @error('lines.'.$index.'.unit_price') <span id="quotation-line-{{ $key }}-price-error" role="alert" class="text-danger text-xs block">{{ $message }}</span> @enderror
+            @error('lines.'.$index.'.unit_price')
+                <span id="quotation-line-{{ $key }}-price-error" role="alert" class="text-danger text-xs block">{{ $message }}</span>
+            @else
+                @if (\App\Support\SalesLineInput::incomplete($line['unit_price']))
+                    <span role="status" class="mt-1 block text-xs text-text-secondary">{{ __('sales.finish_unit_price') }}</span>
+                @endif
+            @enderror
             <x-customer-last-price :price="$lastCustomerPrices[$line['product_id'] ?? 0] ?? null" />
         </div>
 

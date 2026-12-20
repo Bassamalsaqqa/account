@@ -112,7 +112,13 @@
                 id="invoice-line-{{ $line['row_key'] }}-quantity"
                 :aria-label="__('sales.quantity') . ' ' . ($index + 1)"
             />
-            @error('lines.'.$index.'.quantity') <span id="invoice-line-{{ $line['row_key'] }}-quantity-error" role="alert" class="text-danger text-xs block mt-1">{{ $message }}</span> @enderror
+            @error('lines.'.$index.'.quantity')
+                <span id="invoice-line-{{ $line['row_key'] }}-quantity-error" role="alert" class="text-danger text-xs block mt-1">{{ $message }}</span>
+            @else
+                @if (\App\Support\SalesLineInput::incomplete($line['quantity']))
+                    <span role="status" class="mt-1 block text-xs text-text-secondary">{{ __('sales.finish_quantity') }}</span>
+                @endif
+            @enderror
             @if (!empty($line['available_quantity']))
                 <div class="text-xs text-text-secondary wrap-anywhere">
                     {{ __('sales.available') }}: <span class="font-bold tabular-nums" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayQuantity($line['available_quantity']) }}</span>
@@ -130,7 +136,14 @@
                    dir="ltr"
                    @if (! $canChangePrice) readonly title="{{ __('sales.price_permission_required') }}" @endif
                    class="w-full min-h-11 lg:min-h-9.5 px-2 rounded-control border border-border-control bg-canvas text-base lg:text-sm font-mono tabular-nums {{ ! $canChangePrice ? 'bg-surface-soft cursor-not-allowed' : '' }}"  :disabled="documentBusy || saving"/>
-            <x-customer-last-price :price="$lastCustomerPrices[$line['product_id'] ?? 0] ?? null" /> @error('lines.'.$index.'.unit_price') <span id="invoice-line-{{ $line['row_key'] }}-unit-price-error" role="alert" class="text-danger text-xs block">{{ $message }}</span> @enderror
+            <x-customer-last-price :price="$lastCustomerPrices[$line['product_id'] ?? 0] ?? null" />
+            @error('lines.'.$index.'.unit_price')
+                <span id="invoice-line-{{ $line['row_key'] }}-unit-price-error" role="alert" class="text-danger text-xs block">{{ $message }}</span>
+            @else
+                @if (\App\Support\SalesLineInput::incomplete($line['unit_price']))
+                    <span role="status" class="mt-1 block text-xs text-text-secondary">{{ __('sales.finish_unit_price') }}</span>
+                @endif
+            @enderror
         </div>
 
         @if ($taxes->isNotEmpty())

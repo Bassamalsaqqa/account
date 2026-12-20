@@ -5,11 +5,12 @@ declare(strict_types=1);
 namespace App\Livewire\Concerns;
 
 use App\Support\QuantityStep;
+use App\Support\SalesLineInput;
 
 trait ValidatesSalesLineAmounts
 {
     /** Recheck preview syntax without dismissing stock, lot or posting errors. */
-    private function salesLineAmountsAreExact(): bool
+    private function salesLineAmountsAreExact(bool $editing = false): bool
     {
         $errors = $this->getErrorBag();
         $message = __('commands.exact_string_required');
@@ -20,7 +21,9 @@ trait ValidatesSalesLineAmounts
                 $key = "lines.{$index}.{$field}";
                 $value = $line[$field];
                 if (! is_string($value) || preg_match('/^\d{1,14}(?:\.\d{1,6})?$/D', $value) !== 1) {
-                    $this->addError($key, $message);
+                    if (! $editing || $field === 'discount_value' || ! SalesLineInput::incomplete($value)) {
+                        $this->addError($key, $message);
+                    }
                     $valid = false;
 
                     continue;

@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'finish_quantity' => 'Enter the quantity.',
+    'finish_unit_price' => 'Enter the unit price.',
     'currency_kept' => 'Item prices are still in :currency. The customer prefers :preferred.',
     'price_currency_changed' => 'Check prices in :to at the current exchange rate.',
     'check_prices' => 'Review the prices after changing currency.',
