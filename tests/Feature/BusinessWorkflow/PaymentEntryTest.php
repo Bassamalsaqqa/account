@@ -312,6 +312,60 @@ final class PaymentEntryTest extends Phase6TestCase
         $this->assertDatabaseCount('customer_payments', 1);
     }
 
+    public function test_historical_supplier_can_settle_a_bill_but_cannot_receive_an_advance(): void
+    {
+        $this->travelTo(Carbon::parse('2026-10-06 12:00:00', 'UTC'));
+        $bill = $this->createAndPostPurchase();
+        $this->vendor->update(['status' => 'inactive']);
+        $this->vendor->delete();
+        $page = Livewire::test(SupplierPayment::class, ['vendor_id' => $bill->vendor_id])
+            ->set('amount', '101.00')->call('autoAllocate')->assertOk()->assertHasNoErrors()
+            ->assertSetStrict('unallocatedAmount', '1.00')
+            ->assertSee(__('payment_entry.purchasing.settlement_only'))
+            ->assertDontSee(__('payment_entry.purchasing.advance'))
+            ->call('save')->assertHasErrors('amount');
+        $this->assertDatabaseCount('vendor_payments', 0);
+        $this->assertTrue($bill->refresh()->calculateOutstanding()->isEqualTo('100'));
+        $page->call('useFullBalance')->assertHasNoErrors()->assertSetStrict('amount', '100.00')
+            ->call('autoAllocate')->assertSetStrict('unallocatedAmount', '0.00')
+            ->call('save')->assertHasNoErrors();
+        $this->assertTrue($bill->refresh()->calculateOutstanding()->isZero());
+        $this->assertDatabaseCount('vendor_payments', 1);
+    }
+
+    #[DataProvider('sides')]
+    public function test_reopened_documents_recover_priority_without_moving_a_manual_split(bool $collection): void
+    {
+        $this->travelTo(Carbon::parse('2026-10-06 12:00:00', 'UTC'));
+        [$first, $second] = $this->twoOpenDocuments($collection);
+        $form = $collection ? Collection::class : SupplierPayment::class;
+        $party = $collection ? ['customer_id' => $first->customer_id] : ['vendor_id' => $first->vendor_id];
+        $key = $collection ? 'sales_invoice_id' : 'purchase_id';
+        Livewire::test($form, [$collection ? 'invoice_id' : 'purchase_id' => $first->id])
+            ->call('save')->assertHasNoErrors();
+        $page = Livewire::test($form, $party)->assertCount('allocations', 1)
+            ->assertSetStrict("allocations.0.$key", $second->id)
+            ->set('allocations.0.allocated_amount', '31.25');
+
+        if ($collection) {
+            app(ReverseCustomerPaymentAction::class)->execute(CustomerPayment::sole(), $this->owner, 'Correction', '2026-10-06');
+        } else {
+            app(ReverseVendorPaymentAction::class)->execute(VendorPayment::sole(), $this->owner, 'Correction', '2026-10-06');
+        }
+        $page->call('useFullBalance')->assertHasNoErrors()
+            ->assertSetStrict('amount', '180.00')->assertSetStrict('allocations.0.allocated_amount', '31.25')
+            ->assertSetStrict("allocations.0.$key", $second->id);
+        foreach ([Livewire::test($form, $party), $page] as $entry) {
+            $entry->set('amount', '100.00')->call('autoAllocate')->assertHasNoErrors();
+            $byId = array_column($entry->get('allocations'), 'allocated_amount', $key);
+            $this->assertTrue(BigDecimal::of($byId[$first->id])->isEqualTo('100'));
+            $this->assertTrue(BigDecimal::of($byId[$second->id])->isZero());
+        }
+        $page->call('save')->assertHasNoErrors();
+        $this->assertTrue($first->refresh()->calculateOutstanding()->isZero());
+        $this->assertTrue($second->refresh()->calculateOutstanding()->isEqualTo('80'));
+    }
+
     #[DataProvider('sides')]
     public function test_standalone_auto_allocation_skips_an_invoice_settled_while_the_form_is_open(bool $collection): void
     {
