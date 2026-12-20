@@ -23,9 +23,9 @@ Use `php artisan route:list` in an isolated checkout to see the enabled routes. 
 
 | Entry | Verify on a disposable business |
 |---|---|
-| Login, MFA, recovery, company selection | Confirm the right user and workspace. Test expired sessions, an invalid challenge and a retry. Preserve disabled signup and switching. |
+| Login, MFA, recovery, company selection | Confirm the right user and workspace. Test expired sessions, an invalid challenge and a retry. Keep signup disabled. Switch only between authorized workspaces. |
 | Dashboard, menus and assistant | Check dates, reporting basis and authorized actions. A clerk must never receive protected totals in HTML, JSON or a component snapshot. Closed panels must not read records. |
-| Invoices, quotations and purchases | Start with party, date, warehouse and currency visible. Test exact barcode and unit, item creation, inline quantity, tax, one applicable discount, missing FX, draft retry and stale edits. Enter in search cannot post. Confirm against the saved revision. |
+| Invoices, quotations and purchases | Check party, date and currency. Verify the warehouse on invoices and purchases. Check issue date, expiry and language on quotations. Test exact barcode and unit, item creation, inline quantity, tax, one applicable discount, missing FX, draft retry and stale edits. Enter in search cannot post. Confirm against the saved revision. |
 | Sale and purchase returns | Use a posted source and remaining quantity. For staged purchases select transit or one receipt. Check expiry allocations, unknown expiry policy, reversal authority, original valuation and warehouse. |
 | Lists, details and corrections | Open the row directly. Return to the prior filter, page, scroll and focus. Separate edits, draft deletion and posted corrections. Recheck permission after opening a menu. |
 | Customers, suppliers and opening debt | Search by phone and either name. Show owed and credit directions by currency. Return to the selected party. Reconcile the opening item with the statement without creating a trade document. |

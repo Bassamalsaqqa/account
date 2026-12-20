@@ -7,6 +7,8 @@ Arabic-first, bilingual invoicing, inventory and double-entry accounting for sho
 
 ## Current status
 
+**b1.6** is the release candidate for Android **1.4.15 (21)**. Verify the server update before distributing that client. In particular, test creating a product, losing the reply and repeating the same command against a disposable company.
+
 The verified baseline is [b1.5](https://github.com/Bassamalsaqqa/account/commit/9fcea74361470aeabd02a8ff7429ac1bd6ccabcb), paired with [Android 1.4.14 (20)](https://github.com/Bassamalsaqqa/small-trader-android/commit/14f5e2ffe12d73b40fe2b525ff2a71f95542a27f). `VERSION` describes the source. Match the deployed release identity and asset manifests to the private release receipt before relying on a running version. An unstamped build displays “Build unverified”.
 
 The baseline allowed authorized online mobile sales and recovery. Offline capture and subscription enforcement stayed off. Mobile document discounts, exclusive shift close, voice and WhatsApp remain on hold. A cash count records an observation and leaves the shift open. [Acceptance](https://github.com/Bassamalsaqqa/account/issues/112) still requires merchants and approved devices.

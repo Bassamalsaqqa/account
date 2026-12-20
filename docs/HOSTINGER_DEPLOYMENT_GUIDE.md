@@ -36,13 +36,12 @@ Keep the Laravel root **outside** `public_html`. `bin/deploy.sh` requires `PUBLI
    /opt/alt/php84/usr/bin/php artisan key:generate
    ```
 5. **Migrations:** Complete [mobile authority migration preflight](SETUP_AND_OPERATIONS_GUIDE.md#mobile-authority-migration-preflight) if pending, then run `/opt/alt/php84/usr/bin/php artisan migrate --force`.
-6. **Qualified Artifacts:** On the final clean accepted revision, run `npm run build`, then `php bin/release-identity.php --write --expected-code=<accepted-full-SHA>`. Transfer its complete `public/build` and private `bootstrap/cache/release.json` together; never overlay hashed chunks. Source maps are refused before maintenance.
+6. Prepare the [verified source, build and identity](#update) before deploying.
 7. **Bootstrap User & Deploy:**
    ```bash
    /opt/alt/php84/usr/bin/php artisan app:create-user --name="<Full Name>" --email="<email>" --locale=ar
-   chmod +x bin/deploy.sh
-   RELEASE_EXPECTED_CODE=<accepted-full-SHA> PHP_BIN=/opt/alt/php84/usr/bin/php ./bin/deploy.sh
    ```
+   Deploy with the [update command](#update).
    `bin/deploy.sh` leaves **maintenance mode held**. Only reopen after passing [Controlled Release Checklist](CONTROLLED_RELEASE_CHECKLIST.md) and explicit Owner authorization: `/opt/alt/php84/usr/bin/php artisan up`.
 8. **Cron (`* * * * *` in hPanel):**
    ```bash
@@ -52,16 +51,29 @@ Keep the Laravel root **outside** `public_html`. `bin/deploy.sh` requires `PUBLI
 ## 3. Standard Update & Safe Rollback
 
 ### Update
-Follow pre-change backup, fingerprint, and maintenance rules in [Controlled Release Checklist](CONTROLLED_RELEASE_CHECKLIST.md), checkout the exact accepted release commit (never blind `git pull`), transfer its matching `public/build`, complete [mobile authority migration preflight](SETUP_AND_OPERATIONS_GUIDE.md#mobile-authority-migration-preflight) if needed, and run:
+
+1. Follow the [maintenance, backup and fingerprint checklist](CONTROLLED_RELEASE_CHECKLIST.md) and [restore rehearsal](PHASE_10_BACKUP_RESTORE_RUNBOOK.md). Record the MariaDB version, isolation level and capture time. Keep key custody separate. Complete the [mobile authority preflight](SETUP_AND_OPERATIONS_GUIDE.md#mobile-authority-migration-preflight) before any approved DDL.
+2. Set `RELEASE_EXPECTED_CODE` to the approved full commit ID in both environments. Build on a clean local checkout of that commit.
 
 ```bash
-cd /home/u556956644/domains/palsync.net/accounting
-RELEASE_EXPECTED_CODE=<accepted-full-SHA> PHP_BIN=/opt/alt/php84/usr/bin/php ./bin/deploy.sh
+test -n "$RELEASE_EXPECTED_CODE" &&
+test "$(git rev-parse HEAD)" = "$RELEASE_EXPECTED_CODE" &&
+test -z "$(git status --porcelain)" &&
+npm run build &&
+php bin/release-identity.php --write --expected-code="$RELEASE_EXPECTED_CODE"
 ```
 
-After the final clean source commit and `npm run build`, generate artifact identity with `php bin/release-identity.php --write --expected-code=<accepted-full-SHA>`. Transfer its private `bootstrap/cache/release.json` alongside the matching build. Deployment checks source/version/assets before mutation and cached identity before publication. `VERSION` advances the web release independently of Android; unstamped development builds show “Build unverified”. Never generate identity from the latest remote revision or reuse stale metadata on rollback.
+3. With writers stopped, check out the exact accepted commit on the server. Stage the matching private `bootstrap/cache/release.json` and complete `public/build`. Replace the build directory as a unit. Reject source maps, leftover chunks or mismatched identity. An unstamped development build displays “Build unverified”.
+4. Run from the existing application root with the same approved ID. The script verifies source, version and assets before mutation. Leave maintenance held through the [reopening checks](CONTROLLED_RELEASE_CHECKLIST.md#4-explicit-reopening-gate).
 
-Before each release, capture and verify a fresh coherent recovery point for the deployed revision, including SQL, matching source and complete build, configuration, public media and private files. Keep key custody separate and complete the isolated restoration in the [Backup & Restore Runbook](PHASE_10_BACKUP_RESTORE_RUNBOOK.md). Record a timestamped MariaDB version and session isolation settings with the capture.
+```bash
+cd /home/u556956644/domains/palsync.net/accounting &&
+test -n "$RELEASE_EXPECTED_CODE" &&
+test "$(git rev-parse HEAD)" = "$RELEASE_EXPECTED_CODE" &&
+RELEASE_EXPECTED_CODE="$RELEASE_EXPECTED_CODE" PHP_BIN=/opt/alt/php84/usr/bin/php ./bin/deploy.sh
+```
+
+Use the verified predecessor's own build and matching identity for rollback. Never reuse another release's identity.
 
 Defaults skip migrations and bootstraps; pass `--run-migrations`, `--run-purchasing-bootstrap`, `--run-documents-bootstrap`, or `--run-bootstrap` only for explicitly reviewed releases. `bin/deploy.sh` preserves live `.htaccess` byte-for-byte (requiring `x-httpd-alt-php84` and `application/manifest+json` for `.webmanifest`), atomically swaps `public_html/account/build`, and leaves maintenance held until `/opt/alt/php84/usr/bin/php artisan up`.
 

@@ -13,7 +13,7 @@ Use the [governing scoreboard](https://github.com/Bassamalsaqqa/account/issues/1
 
 ## Operator, subscription, settlement and interface history
 
-The [milestone manifest](milestones.sha256) preserves the October platform access correction, manual billing decisions and original acceptance, FIN-1 posting review and 7 November correction handoff at the b1.5 revision. For active instructions use [support and billing](../PLATFORM_SUPPORT_VIEW.md), [workflow rules](../UI_WORKFLOW_RULES.md) and [reopening](../CONTROLLED_RELEASE_CHECKLIST.md).
+The [milestone manifest](milestones.sha256) preserves the October platform access correction, manual billing decisions and original acceptance, FIN-1 posting review the November 7 handoff and the mobile contract correction and V1/V2 review evidence at b1.5. For active instructions use [support and billing](../PLATFORM_SUPPORT_VIEW.md), [workflow rules](../UI_WORKFLOW_RULES.md) and [reopening](../CONTROLLED_RELEASE_CHECKLIST.md).
 
 ```bash
 root=$(git rev-parse --show-toplevel)

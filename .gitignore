@@ -32,3 +32,4 @@ Thumbs.db
 /screenshots/
 /.agent-tmp/
 /*.log
+/.venv/

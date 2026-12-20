@@ -1,6 +1,6 @@
 # Controlled Release & Reopening Checklist
 
-Operational procedure only — **not** evidence that a release, backup, restore, or reconciliation has occurred.
+Record the approved source, build, restoration and checks in the private release receipt.
 
 Run the clean-source qualification runner for the accepted commit; its PHPUnit inventory includes the offline recovery inspector harness. This is local evidence, not proof of a live restore.
 
@@ -14,11 +14,7 @@ Run the clean-source qualification runner for the accepted commit; its PHPUnit i
 
 ## 2. Deployment Preparation (`bin/deploy.sh`)
 
-Complete [mobile authority migration preflight](SETUP_AND_OPERATIONS_GUIDE.md#mobile-authority-migration-preflight) before any release DDL if pending, then run under Hostinger PHP 8.4:
-
-```bash
-PHP_BIN=/opt/alt/php84/usr/bin/php ./bin/deploy.sh
-```
+Follow the [Hostinger update sequence](HOSTINGER_DEPLOYMENT_GUIDE.md#update) for the qualified build, identity and exact source check. Keep maintenance held. Complete the [mobile authority preflight](SETUP_AND_OPERATIONS_GUIDE.md#mobile-authority-migration-preflight) before any approved DDL.
 
 Defaults skip migrations and bootstraps; pass `--run-migrations`, `--run-purchasing-bootstrap`, `--run-documents-bootstrap`, or `--run-bootstrap` (`--skip-migrate` retained) only for reviewed scope. The script backs up and validates live `.htaccess` (requiring `application/manifest+json` and Alt-PHP 8.4 handler without overwriting), stages and atomically swaps `public/build`, and leaves **maintenance held**.
 
