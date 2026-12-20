@@ -10,6 +10,8 @@ use App\Actions\Sales\PostCustomerPaymentAction;
 use App\Actions\Sales\PostSalesInvoiceAction;
 use App\Livewire\FinancialShareManager;
 use App\Livewire\Pages\Sales\CustomerStatementView;
+use App\Livewire\Pages\Sales\InvoiceDetail;
+use App\Livewire\Pages\Sales\ReturnDetail;
 use App\Models\Customer;
 use App\Models\PublicShare;
 use App\Models\SalesInvoice;
@@ -180,16 +182,25 @@ class CustomerStatementShareConsolidationTest extends Phase5ETestCase
             ->call('$refresh')->assertSee('200.00 ILS')->assertSet('url', null);
     }
 
-    public function test_legacy_parent_share_bar_and_dead_actions_are_removed_and_all_three_permissions_gate_manager(): void
+    public static function documentParents(): array
     {
-        $reflection = new ReflectionClass(CustomerStatementView::class);
+        return [[CustomerStatementView::class], [InvoiceDetail::class], [ReturnDetail::class]];
+    }
+
+    #[DataProvider('documentParents')]
+    public function test_only_the_review_manager_issues_and_revokes_financial_links(string $component): void
+    {
+        $reflection = new ReflectionClass($component);
         foreach (['createShareLink', 'revokeShareLink'] as $deadMethod) {
             $this->assertFalse($reflection->hasMethod($deadMethod), "Legacy method {$deadMethod} should be removed.");
         }
-        foreach (['shareUrl', 'shareExpiryDays', 'sharePassword'] as $deadProperty) {
+        foreach (['shareUrl', 'shareExpiryDays', 'sharePassword', 'showShareModal'] as $deadProperty) {
             $this->assertFalse($reflection->hasProperty($deadProperty), "Legacy property {$deadProperty} should be removed.");
         }
+    }
 
+    public function test_legacy_parent_share_bar_and_dead_actions_are_removed_and_all_three_permissions_gate_manager(): void
+    {
         $customer = $this->createCustomer();
         $this->createPostedInvoice($customer);
 

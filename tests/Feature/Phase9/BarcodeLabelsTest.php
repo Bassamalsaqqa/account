@@ -484,6 +484,23 @@ class BarcodeLabelsTest extends Phase5ETestCase
         $labels->call('confirmPrint')->assertForbidden();
     }
 
+    public function test_download_after_closing_the_preview_keeps_the_reviewed_carton_size(): void
+    {
+        $this->partialMock(BarcodeLabelService::class, fn ($service) => $service->shouldNotReceive('pdf'));
+        $labels = Livewire::test(BarcodeLabels::class)
+            ->call('selectBarcode', $this->cartonBarcode->id)->call('preview')
+            ->assertSet('showPreviewModal', true)->call('closePreview')->assertSet('showPreviewModal', false);
+
+        $this->cartonProductUnit->update(['conversion_to_base' => '6']);
+        for ($attempt = 0; $attempt < 2; $attempt++) {
+            $labels->call('downloadPdf')->assertSee(__('catalog_workflow.labels_changed'))
+                ->assertSet('quantities.'.$this->cartonBarcode->id, 1);
+            $this->assertArrayNotHasKey('download', $labels->effects);
+        }
+
+        $labels->call('preview')->assertSet('showPreviewModal', true)->assertSet('errorMessage', null);
+    }
+
     public function test_download_cannot_silently_replace_a_reviewed_barcode(): void
     {
         $this->partialMock(BarcodeLabelService::class, fn ($service) => $service->shouldNotReceive('pdf'));

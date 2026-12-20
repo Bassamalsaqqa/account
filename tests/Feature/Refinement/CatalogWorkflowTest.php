@@ -226,6 +226,28 @@ class CatalogWorkflowTest extends Phase5ETestCase
         $this->assertSame($before, PublicShare::sole()->getRawOriginal());
     }
 
+    public function test_timezone_change_while_editing_a_password_cannot_extend_a_legacy_grant(): void
+    {
+        $this->travelTo(now('UTC')->setDate(2026, 10, 15));
+        $this->company->update(['timezone' => 'Asia/Hebron']);
+        $catalog = $this->publish($this->draft());
+        $grant = app(CatalogService::class)->share($catalog->id)['share'];
+        $grant->update(['access_profile' => 'catalog_v1', 'expires_at' => '2026-10-23 22:30:00']);
+        $before = $grant->fresh()->getRawOriginal();
+        $page = Livewire::test(CatalogComposer::class, ['publicId' => $catalog->public_id])
+            ->call('openLinkAccess')->assertSet('linkAccessExpires', '2026-10-24');
+        $this->company->update(['timezone' => 'UTC']);
+
+        $page->update([['method' => 'updateLinkAccess', 'params' => []]], ['linkAccessPassword' => 'new-password'])
+            ->assertHasErrors('linkAccess')->assertSet('editingLinkAccess', false)->assertSet('linkAccessPassword', null);
+        $this->assertSame($before, $grant->fresh()->getRawOriginal());
+        Livewire::test(CatalogComposer::class, ['publicId' => $catalog->public_id])
+            ->call('openLinkAccess')->assertSet('linkAccessExpires', '2026-10-23')
+            ->set('linkAccessPassword', 'new-password')->call('updateLinkAccess')->assertHasNoErrors();
+        $this->assertSame($before['expires_at'], $grant->fresh()->getRawOriginal('expires_at'));
+        $this->assertNotNull($grant->fresh()->password_hash);
+    }
+
     public function test_legacy_expiries_in_the_same_repeated_hebron_hour_include_their_different_offsets(): void
     {
         $this->company->update(['timezone' => 'Asia/Hebron']);

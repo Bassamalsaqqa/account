@@ -110,7 +110,13 @@ final class ReviewedDisclosureTest extends Phase5ETestCase
         $this->assertSame($numbers, DB::table('document_sequences')->orderBy('id')->get()->toJson());
     }
 
-    public function test_changed_quotation_lines_with_the_same_total_block_issuance_and_an_unchanged_copy_can_be_reissued(): void
+    public static function previewInterruptions(): array
+    {
+        return ['direct issue' => [false], 'draft then history' => [true]];
+    }
+
+    #[DataProvider('previewInterruptions')]
+    public function test_changed_quotation_lines_with_the_same_total_block_issuance_and_an_unchanged_copy_can_be_reissued(bool $interrupted): void
     {
         $quote = app(CreateQuotationAction::class)->execute($this->company, $this->owner, [
             'customer_id' => $this->customer()->id, 'issue_date' => '2026-03-15',
@@ -123,11 +129,17 @@ final class ReviewedDisclosureTest extends Phase5ETestCase
         ])->call('toggleReview')->assertViewHas('reviewHtml', fn ($html) => str_contains($html, 'Original line'));
 
         $quote->transition(Quotation::STATUS_DRAFT, $this->owner);
+        if ($interrupted) {
+            $page->call('$refresh')->assertViewHas('preview', null)->assertSet('reviewing', false);
+        }
         app(UpdateQuotationAction::class)->execute($quote, $this->owner, [
             'lines' => [['item_description' => 'Replacement line', 'quantity' => '2', 'unit_price' => '50']],
         ]);
         $quote->transition(Quotation::STATUS_SENT, $this->owner);
 
+        if ($interrupted) {
+            $page->call('loadHistory')->assertViewHas('reviewHtml', null);
+        }
         $page->call('create')->assertHasErrors('share')->assertSee('100.00 ILS')->assertSet('url', null);
         $this->assertIssuances(0);
         $page->call('toggleReview')->assertViewHas('reviewHtml', fn ($html) => str_contains($html, 'Replacement line'))
