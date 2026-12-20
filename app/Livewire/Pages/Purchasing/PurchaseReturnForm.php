@@ -7,6 +7,7 @@ namespace App\Livewire\Pages\Purchasing;
 use App\Actions\Purchasing\CreatePurchaseReturnDraftAction;
 use App\Actions\Purchasing\PostPurchaseReturnAction;
 use App\Actions\Purchasing\UpdatePurchaseReturnDraftAction;
+use App\Domain\Inventory\Exceptions\InsufficientStockException;
 use App\Domain\Inventory\Exceptions\InvalidInventoryMovementException;
 use App\Domain\Inventory\Exceptions\InvalidQuantityException;
 use App\Domain\Inventory\Exceptions\InvalidUnitConversionException;
@@ -23,6 +24,7 @@ use App\Models\Warehouse;
 use App\Services\Purchasing\PurchaseReturnAmounts;
 use App\Services\Purchasing\PurchaseReturnValidationException;
 use App\Services\Purchasing\StagedReturnAvailability;
+use App\Services\Sales\DocumentDescription;
 use App\Support\DocumentIdentity;
 use App\Support\QuantityStep;
 use App\Support\Tenancy\CompanyContext;
@@ -31,6 +33,7 @@ use Brick\Math\RoundingMode;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 use Livewire\Attributes\Layout;
@@ -94,7 +97,11 @@ class PurchaseReturnForm extends Component
     /**
      * @var list<array{
      *     purchase_line_id: int,
+     *     source_line: int,
      *     item_description: string,
+     *     line_total: ?string,
+     *     available_quantity: string,
+     *     quantity_step: string,
      *     product_sku: string,
      *     unit_name: string,
      *     purchased_quantity: string,
@@ -178,91 +185,7 @@ class PurchaseReturnForm extends Component
         $today = Carbon::now($company->timezone)->toDateString();
         $this->return_date = $today >= $this->purchaseDate ? $today : $this->purchaseDate;
 
-        $this->initializeSource($purchase);
-        $this->lines = [];
-        $purchaseLineIds = $purchase->lines->pluck('id')->all();
-        $priorReturnsByLine = empty($purchaseLineIds) ? collect() : DB::table('purchase_return_lines')
-            ->join('purchase_returns', 'purchase_return_lines.purchase_return_id', '=', 'purchase_returns.id')
-            ->where('purchase_returns.company_id', $company->id)
-            ->where('purchase_returns.status', PurchaseReturn::STATUS_POSTED)
-            ->whereIn('purchase_return_lines.purchase_line_id', $purchaseLineIds)
-            ->select('purchase_return_lines.purchase_line_id', DB::raw('SUM(purchase_return_lines.quantity) as total_returned'))
-            ->groupBy('purchase_return_lines.purchase_line_id')
-            ->pluck('total_returned', 'purchase_line_id');
-
-        $allLotIds = $purchase->lines->flatMap(fn ($l) => $l->lots->pluck('id'))->all();
-        $priorReturnsByLot = empty($allLotIds) ? collect() : DB::table('purchase_return_allocations')
-            ->join('purchase_returns', 'purchase_return_allocations.purchase_return_id', '=', 'purchase_returns.id')
-            ->where('purchase_returns.company_id', $company->id)
-            ->where('purchase_returns.status', PurchaseReturn::STATUS_POSTED)
-            ->whereIn('purchase_return_allocations.purchase_line_lot_id', $allLotIds)
-            ->select('purchase_return_allocations.purchase_line_lot_id', DB::raw('SUM(purchase_return_allocations.quantity) as total_returned'))
-            ->groupBy('purchase_return_allocations.purchase_line_lot_id')
-            ->pluck('total_returned', 'purchase_line_lot_id');
-
-        $allCreatedInventoryLotIds = $purchase->lines
-            ->flatMap(fn ($l) => $l->lots->pluck('created_inventory_lot_id'))
-            ->filter()
-            ->unique()
-            ->all();
-
-        $lotBalancesByLotId = $this->staged || empty($allCreatedInventoryLotIds) ? collect() : InventoryLotBalance::where('company_id', $company->id)
-            ->where('warehouse_id', $purchase->warehouse_id)
-            ->whereIn('lot_id', $allCreatedInventoryLotIds)
-            ->pluck('quantity_base', 'lot_id');
-
-        foreach ($purchase->lines as $line) {
-            $prior = (string) ($priorReturnsByLine[$line->id] ?? '0');
-            $origQty = BigDecimal::of((string) $line->quantity);
-            $priorQty = BigDecimal::of($prior);
-            $remQty = $origQty->minus($priorQty);
-
-            $allocations = [];
-            if ($line->product->track_expiry) {
-                foreach ($line->lots as $lot) {
-                    $lotPrior = (string) ($priorReturnsByLot[$lot->id] ?? '0');
-                    $lotOrig = BigDecimal::of((string) $lot->quantity);
-                    $lotPriorQty = BigDecimal::of($lotPrior);
-                    $lotRem = $lotOrig->minus($lotPriorQty);
-
-                    $lotBalanceBase = (string) ($lotBalancesByLotId[$lot->created_inventory_lot_id] ?? '0');
-
-                    $ratio = BigDecimal::of((string) $line->unit_conversion_ratio);
-                    $onHand = $ratio->isPositive()
-                        ? (string) BigDecimal::of($lotBalanceBase)->dividedBy($ratio, 4, RoundingMode::DOWN)
-                        : '0';
-
-                    $allocations[] = [
-                        'original_stock_movement_id' => (int) $lot->stock_movement_id,
-                        'purchase_line_lot_id' => (int) $lot->id,
-                        'inventory_lot_id' => (int) $lot->created_inventory_lot_id,
-                        'lot_number' => $lot->lot_number,
-                        'expiry_date' => $lot->expiry_date?->format('Y-m-d'),
-                        'original_quantity' => (string) $lotOrig,
-                        'prior_returned_quantity' => (string) $lotPriorQty,
-                        'remaining_quantity' => (string) $lotRem,
-                        'available_quantity' => $onHand,
-                        'quantity' => '',
-                    ];
-                }
-            }
-
-            $this->lines[] = [
-                'purchase_line_id' => (int) $line->id,
-                'item_description' => $line->item_description,
-                'product_sku' => $line->product_sku,
-                'unit_name' => app()->getLocale() === 'en' ? ($line->unit_name_en ?? $line->unit_name_ar) : $line->unit_name_ar,
-                'purchased_quantity' => (string) $origQty,
-                'prior_returned_quantity' => (string) $priorQty,
-                'remaining_quantity' => (string) $remQty,
-                'quantity_step' => QuantityStep::forUnit($line->productUnit->unit, [(string) $origQty, (string) $remQty]),
-                'return_quantity' => '',
-                'track_expiry' => (bool) $line->product->track_expiry,
-                'allocations' => $allocations,
-            ];
-        }
-
-        $this->recalculateTotals();
+        $this->loadPurchaseLines($purchase);
     }
 
     private function initEdit(string $returnPublicId): void
@@ -293,49 +216,15 @@ class PurchaseReturnForm extends Component
         $this->reason = $return->reason ?? '';
         $this->notes = $return->notes ?? '';
 
-        $existingLinesByPurchaseLine = $return->lines->keyBy('purchase_line_id');
+        $this->loadPurchaseLines($purchase, $return);
+    }
 
+    private function loadPurchaseLines(Purchase $purchase, ?PurchaseReturn $return = null): void
+    {
+        $existingLinesByPurchaseLine = $return?->lines->keyBy('purchase_line_id') ?? collect();
         $this->initializeSource($purchase, $return);
         $this->lines = [];
-        $purchaseLineIds = $purchase->lines->pluck('id')->all();
-        $priorReturnsByLine = empty($purchaseLineIds) ? collect() : DB::table('purchase_return_lines')
-            ->join('purchase_returns', 'purchase_return_lines.purchase_return_id', '=', 'purchase_returns.id')
-            ->where('purchase_returns.company_id', $company->id)
-            ->where('purchase_returns.status', PurchaseReturn::STATUS_POSTED)
-            ->where('purchase_returns.id', '!=', $return->id)
-            ->whereIn('purchase_return_lines.purchase_line_id', $purchaseLineIds)
-            ->select('purchase_return_lines.purchase_line_id', DB::raw('SUM(purchase_return_lines.quantity) as total_returned'))
-            ->groupBy('purchase_return_lines.purchase_line_id')
-            ->pluck('total_returned', 'purchase_line_id');
-
-        $allLotIds = $purchase->lines->flatMap(fn ($l) => $l->lots->pluck('id'))->all();
-        $priorReturnsByLot = empty($allLotIds) ? collect() : DB::table('purchase_return_allocations')
-            ->join('purchase_returns', 'purchase_return_allocations.purchase_return_id', '=', 'purchase_returns.id')
-            ->where('purchase_returns.company_id', $company->id)
-            ->where('purchase_returns.status', PurchaseReturn::STATUS_POSTED)
-            ->where('purchase_returns.id', '!=', $return->id)
-            ->whereIn('purchase_return_allocations.purchase_line_lot_id', $allLotIds)
-            ->select('purchase_return_allocations.purchase_line_lot_id', DB::raw('SUM(purchase_return_allocations.quantity) as total_returned'))
-            ->groupBy('purchase_return_allocations.purchase_line_lot_id')
-            ->pluck('total_returned', 'purchase_line_lot_id');
-
-        $allCreatedInventoryLotIds = $purchase->lines
-            ->flatMap(fn ($l) => $l->lots->pluck('created_inventory_lot_id'))
-            ->filter()
-            ->unique()
-            ->all();
-
-        $lotBalancesByLotId = $this->staged || empty($allCreatedInventoryLotIds) ? collect() : InventoryLotBalance::where('company_id', $company->id)
-            ->where('warehouse_id', $purchase->warehouse_id)
-            ->whereIn('lot_id', $allCreatedInventoryLotIds)
-            ->pluck('quantity_base', 'lot_id');
-
         foreach ($purchase->lines as $line) {
-            $prior = (string) ($priorReturnsByLine[$line->id] ?? '0');
-            $origQty = BigDecimal::of((string) $line->quantity);
-            $priorQty = BigDecimal::of($prior);
-            $remQty = $origQty->minus($priorQty);
-
             /** @var PurchaseReturnLine|null $draftLine */
             $draftLine = $existingLinesByPurchaseLine->get($line->id);
             $draftQty = $draftLine !== null ? (string) $draftLine->quantity : '';
@@ -344,18 +233,6 @@ class PurchaseReturnForm extends Component
             if ($line->product->track_expiry) {
                 $draftAllocByLotId = $draftLine !== null ? $draftLine->allocations->keyBy('purchase_line_lot_id') : collect();
                 foreach ($line->lots as $lot) {
-                    $lotPrior = (string) ($priorReturnsByLot[$lot->id] ?? '0');
-                    $lotOrig = BigDecimal::of((string) $lot->quantity);
-                    $lotPriorQty = BigDecimal::of($lotPrior);
-                    $lotRem = $lotOrig->minus($lotPriorQty);
-
-                    $lotBalanceBase = (string) ($lotBalancesByLotId[$lot->created_inventory_lot_id] ?? '0');
-
-                    $ratio = BigDecimal::of((string) $line->unit_conversion_ratio);
-                    $onHand = $ratio->isPositive()
-                        ? (string) BigDecimal::of($lotBalanceBase)->dividedBy($ratio, 4, RoundingMode::DOWN)
-                        : '0';
-
                     /** @var PurchaseReturnAllocation|null $existingAlloc */
                     $existingAlloc = $draftAllocByLotId->get($lot->id);
                     $allocQty = $existingAlloc !== null ? (string) $existingAlloc->quantity : '';
@@ -366,10 +243,10 @@ class PurchaseReturnForm extends Component
                         'inventory_lot_id' => (int) $lot->created_inventory_lot_id,
                         'lot_number' => $lot->lot_number,
                         'expiry_date' => $lot->expiry_date?->format('Y-m-d'),
-                        'original_quantity' => (string) $lotOrig,
-                        'prior_returned_quantity' => (string) $lotPriorQty,
-                        'remaining_quantity' => (string) $lotRem,
-                        'available_quantity' => $onHand,
+                        'original_quantity' => (string) $lot->quantity,
+                        'prior_returned_quantity' => '0',
+                        'remaining_quantity' => (string) $lot->quantity,
+                        'available_quantity' => '0',
                         'quantity' => $allocQty,
                     ];
                 }
@@ -377,13 +254,16 @@ class PurchaseReturnForm extends Component
 
             $this->lines[] = [
                 'purchase_line_id' => (int) $line->id,
-                'item_description' => $line->item_description,
+                'source_line' => (int) $line->line_number,
+                'line_total' => null,
+                'item_description' => DocumentDescription::choose($line->item_description, $line->product_name_ar, $line->product_name_en, app()->getLocale()),
                 'product_sku' => $line->product_sku,
-                'unit_name' => app()->getLocale() === 'en' ? ($line->unit_name_en ?? $line->unit_name_ar) : $line->unit_name_ar,
-                'purchased_quantity' => (string) $origQty,
-                'prior_returned_quantity' => (string) $priorQty,
-                'remaining_quantity' => (string) $remQty,
-                'quantity_step' => QuantityStep::forUnit($line->productUnit->unit, [(string) $origQty, (string) $remQty]),
+                'unit_name' => app()->getLocale() === 'en' ? ($line->unit_name_en ?: $line->unit_name_ar) : ($line->unit_name_ar ?: $line->unit_name_en),
+                'purchased_quantity' => (string) $line->quantity,
+                'prior_returned_quantity' => '0',
+                'remaining_quantity' => '0',
+                'available_quantity' => '0',
+                'quantity_step' => QuantityStep::forUnit($line->productUnit->unit, [(string) $line->quantity]),
                 'return_quantity' => $draftQty,
                 'track_expiry' => (bool) $line->product->track_expiry,
                 'allocations' => $allocations,
@@ -466,15 +346,11 @@ class PurchaseReturnForm extends Component
         $this->warehouseName = $availability['warehouse_name'] ?? '';
         $this->receiptDate = $availability['receipt_date'] ?? null;
         $this->sourceReady = $availability !== null;
-        $units = $purchase->lines()->where('company_id', $purchase->company_id)->with('productUnit.unit')->get()->keyBy('id');
         foreach ($this->lines as $index => $line) {
             $cap = $availability['lines'][$line['purchase_line_id']] ?? null;
             $remaining = $cap['quantity'] ?? '0';
             $this->lines[$index]['remaining_quantity'] = $remaining;
-            $this->lines[$index]['quantity_step'] = QuantityStep::forUnit(
-                $units->get($line['purchase_line_id'])?->productUnit?->unit,
-                [$line['purchased_quantity'], $remaining]
-            );
+            $this->lines[$index]['available_quantity'] = $remaining;
             foreach ($line['allocations'] as $key => $allocation) {
                 $this->lines[$index]['allocations'][$key]['available_quantity'] = $cap['lots'][$allocation['purchase_line_lot_id']] ?? '0';
             }
@@ -601,7 +477,7 @@ class PurchaseReturnForm extends Component
                 $q->where('company_id', $company->id)
                     ->where('status', Purchase::STATUS_POSTED);
             })
-            ->with(['productUnit.unit', 'product.baseUnit'])
+            ->with(['productUnit.unit', 'product.baseUnit', 'lots'])
             ->first();
 
         if ($sourceLine === null) {
@@ -717,7 +593,7 @@ class PurchaseReturnForm extends Component
                 $q->where('company_id', $company->id)
                     ->where('status', Purchase::STATUS_POSTED);
             })
-            ->with(['productUnit.unit', 'product.baseUnit'])
+            ->with(['productUnit.unit', 'product.baseUnit', 'lots'])
             ->first();
 
         if ($sourceLine === null) {
@@ -748,9 +624,8 @@ class PurchaseReturnForm extends Component
 
     private function freshCapacity(int $index, PurchaseLine $sourceLine): ?BigDecimal
     {
-        $company = app(CompanyContext::class)->company();
+        $purchase = Purchase::where('company_id', $this->pageCompanyId)->whereKey($this->purchaseId)->firstOrFail();
         if ($this->staged) {
-            $purchase = Purchase::where('company_id', $company->id)->whereKey($this->purchaseId)->firstOrFail();
             if (! $this->refreshAvailability($purchase)) {
                 $this->resetCalculatedTotals();
                 $this->addError('return_source', __('staged_return.choose'));
@@ -761,59 +636,92 @@ class PurchaseReturnForm extends Component
             return BigDecimal::of($this->lines[$index]['remaining_quantity']);
         }
 
-        // Recalculate fresh authorized returnable DB cap - do not trust client remaining_quantity
-        $alreadyReturned = (string) DB::table('purchase_return_lines')
-            ->join('purchase_returns', 'purchase_return_lines.purchase_return_id', '=', 'purchase_returns.id')
-            ->where('purchase_returns.company_id', $company->id)
-            ->where('purchase_returns.status', PurchaseReturn::STATUS_POSTED)
-            ->where('purchase_return_lines.purchase_line_id', $sourceLine->id)
-            ->sum('purchase_return_lines.quantity');
+        $this->refreshLimits($purchase, collect([$sourceLine->id => $sourceLine]), $this->priorLines([$sourceLine->id]));
 
-        $origQty = BigDecimal::of((string) $sourceLine->quantity);
-        $priorQty = BigDecimal::of($alreadyReturned ?: '0');
-        $freshMaxReturnable = $origQty->minus($priorQty);
-        if ($freshMaxReturnable->isNegative()) {
-            $freshMaxReturnable = BigDecimal::zero();
-        }
+        return BigDecimal::of($this->lines[$index]['available_quantity']);
+    }
 
-        $warehouseId = Purchase::where('company_id', $company->id)->whereKey($this->purchaseId)->value('warehouse_id');
-        $stockBase = (string) (InventoryBalance::where('company_id', $company->id)
-            ->where('product_id', $sourceLine->product_id)->where('warehouse_id', $warehouseId)->value('quantity_base') ?? '0');
-        $ratio = BigDecimal::of((string) $sourceLine->unit_conversion_ratio);
-        if ($sourceLine->stock_movement_id !== null && $ratio->isPositive()) {
-            $stockUnits = BigDecimal::of($stockBase)->dividedBy($ratio, 6, RoundingMode::DOWN);
-            $freshMaxReturnable = BigDecimal::min($freshMaxReturnable, BigDecimal::max('0', $stockUnits));
-        }
-        if ($sourceLine->lots->isNotEmpty() && $ratio->isPositive()) {
-            $lotCapacity = BigDecimal::zero();
-            $lineLotIds = $sourceLine->lots->pluck('id')->all();
-            $priorLots = empty($lineLotIds) ? collect() : DB::table('purchase_return_allocations')
-                ->join('purchase_returns', 'purchase_return_allocations.purchase_return_id', '=', 'purchase_returns.id')
-                ->where('purchase_returns.company_id', $company->id)->where('purchase_returns.status', PurchaseReturn::STATUS_POSTED)
-                ->whereIn('purchase_return_allocations.purchase_line_lot_id', $lineLotIds)
-                ->select('purchase_return_allocations.purchase_line_lot_id', DB::raw('SUM(purchase_return_allocations.quantity) as total_returned'))
-                ->groupBy('purchase_return_allocations.purchase_line_lot_id')
-                ->pluck('total_returned', 'purchase_line_lot_id');
+    /**
+     * @param  list<int>  $ids
+     * @return Collection<int, Collection<int, PurchaseReturnLine>>
+     */
+    private function priorLines(array $ids): Collection
+    {
+        return PurchaseReturnLine::where('company_id', $this->pageCompanyId)
+            ->whereIn('purchase_line_id', $ids)
+            ->when($this->returnId !== null, fn ($q) => $q->where('purchase_return_id', '!=', $this->returnId))
+            ->whereHas('purchaseReturn', fn ($q) => $q->where('company_id', $this->pageCompanyId)
+                ->where('purchase_id', $this->purchaseId)->where('status', PurchaseReturn::STATUS_POSTED))
+            ->get()->groupBy('purchase_line_id');
+    }
 
-            $createdLotIds = $sourceLine->lots->pluck('created_inventory_lot_id')->filter()->unique()->all();
-            $lotBalances = empty($createdLotIds) ? collect() : InventoryLotBalance::where('company_id', $company->id)
-                ->where('warehouse_id', $warehouseId)
-                ->whereIn('lot_id', $createdLotIds)
-                ->pluck('quantity_base', 'lot_id');
+    /**
+     * Keep a purchase line's unreturned quantity separate from stock available
+     * for confirmation. A draft does not reserve the stock or its lots.
+     *
+     * @param  Collection<int, PurchaseLine>  $sources
+     * @param  Collection<int, Collection<int, PurchaseReturnLine>>  $prior
+     */
+    private function refreshLimits(Purchase $purchase, Collection $sources, Collection $prior): void
+    {
+        $lotIds = $sources->flatMap(fn ($source) => $source->lots->pluck('id'));
+        $lotReturns = $lotIds->isEmpty() ? collect() : DB::table('purchase_return_allocations as a')
+            ->join('purchase_returns as r', 'a.purchase_return_id', '=', 'r.id')
+            ->where('r.company_id', $purchase->company_id)->where('a.company_id', $purchase->company_id)
+            ->where('r.purchase_id', $purchase->id)->where('r.status', PurchaseReturn::STATUS_POSTED)
+            ->whereIn('a.purchase_line_lot_id', $lotIds)
+            ->selectRaw('a.purchase_line_lot_id, SUM(a.quantity) as returned')
+            ->groupBy('a.purchase_line_lot_id')->pluck('returned', 'purchase_line_lot_id');
 
-            foreach ($sourceLine->lots as $originalLot) {
-                $priorLot = (string) ($priorLots[$originalLot->id] ?? '0');
-                $lotRemaining = BigDecimal::max('0', BigDecimal::of((string) $originalLot->quantity)->minus($priorLot));
-                $lotBase = (string) ($lotBalances[$originalLot->created_inventory_lot_id] ?? '0');
-                $lotAvailable = BigDecimal::max('0', BigDecimal::of($lotBase)->dividedBy($ratio, 6, RoundingMode::DOWN));
-                $lotCapacity = $lotCapacity->plus(BigDecimal::min($lotRemaining, $lotAvailable));
+        $balances = $this->staged ? collect() : InventoryBalance::where('company_id', $purchase->company_id)
+            ->where('warehouse_id', $purchase->warehouse_id)->whereIn('product_id', $sources->pluck('product_id'))
+            ->pluck('quantity_base', 'product_id');
+        $lotBalances = $this->staged || $lotIds->isEmpty() ? collect() : InventoryLotBalance::where('company_id', $purchase->company_id)
+            ->where('warehouse_id', $purchase->warehouse_id)
+            ->whereIn('lot_id', $sources->flatMap(fn ($source) => $source->lots->pluck('created_inventory_lot_id')))
+            ->pluck('quantity_base', 'lot_id');
+
+        foreach ($this->lines as $idx => $line) {
+            $source = $sources->get($line['purchase_line_id']);
+            if (! $source) {
+                continue;
             }
-            $freshMaxReturnable = BigDecimal::min($freshMaxReturnable, $lotCapacity);
+            $this->lines[$idx]['line_total'] = null;
+            $returned = BigDecimal::zero();
+            foreach ($prior->get($source->id, []) as $previous) {
+                $returned = $returned->plus($previous->quantity);
+            }
+            $remaining = BigDecimal::max('0', BigDecimal::of($source->quantity)->minus($returned));
+            $this->lines[$idx]['prior_returned_quantity'] = (string) $returned;
+            $ratio = BigDecimal::of($source->unit_conversion_ratio);
+            $available = $this->staged ? BigDecimal::min($remaining, $line['remaining_quantity']) : $remaining;
+            if (! $this->staged && $source->stock_movement_id !== null && $ratio->isPositive()) {
+                $stock = BigDecimal::of($balances->get($source->product_id, '0'))->dividedBy($ratio, 6, RoundingMode::DOWN);
+                $available = BigDecimal::min($remaining, BigDecimal::max('0', $stock));
+            }
+            $lots = $source->lots->keyBy('id');
+            $lotCapacity = BigDecimal::zero();
+            foreach ($line['allocations'] as $key => $allocation) {
+                $lot = $lots->get($allocation['purchase_line_lot_id']);
+                if (! $lot) {
+                    continue;
+                }
+                $previous = (string) $lotReturns->get($lot->id, '0');
+                $left = BigDecimal::max('0', BigDecimal::of($lot->quantity)->minus($previous));
+                $stock = $this->staged ? BigDecimal::of($allocation['available_quantity'])
+                    : ($ratio->isPositive() ? BigDecimal::of($lotBalances->get($lot->created_inventory_lot_id, '0'))->dividedBy($ratio, 6, RoundingMode::DOWN) : BigDecimal::zero());
+                $this->lines[$idx]['allocations'][$key]['prior_returned_quantity'] = $previous;
+                $this->lines[$idx]['allocations'][$key]['remaining_quantity'] = (string) $left;
+                $this->lines[$idx]['allocations'][$key]['available_quantity'] = (string) $stock;
+                $lotCapacity = $lotCapacity->plus(BigDecimal::min($left, BigDecimal::max('0', $stock)));
+            }
+            if ($lots->isNotEmpty()) {
+                $available = BigDecimal::min($available, $lotCapacity);
+            }
+            $this->lines[$idx]['remaining_quantity'] = (string) ($this->staged ? $available : $remaining)->toScale(6);
+            $this->lines[$idx]['available_quantity'] = (string) $available->toScale(6);
+            $this->lines[$idx]['quantity_step'] = QuantityStep::forUnit($source->productUnit->unit, [(string) $source->quantity, (string) $remaining, (string) $available]);
         }
-        $this->lines[$index]['remaining_quantity'] = (string) $freshMaxReturnable;
-        $this->lines[$index]['prior_returned_quantity'] = (string) $priorQty;
-
-        return $freshMaxReturnable;
     }
 
     public function recalculate(): void
@@ -823,9 +731,9 @@ class PurchaseReturnForm extends Component
 
     public function updated(string $property): void
     {
-        if (str_starts_with($property, 'lines.') && (str_ends_with($property, '.return_quantity') || ($this->staged && str_ends_with($property, '.quantity')))) {
+        if (str_starts_with($property, 'lines.') && (str_ends_with($property, '.return_quantity') || str_ends_with($property, '.quantity'))) {
             $this->resetErrorBag($property);
-            if ($this->staged && str_contains($property, '.allocations.')) {
+            if (str_contains($property, '.allocations.')) {
                 $this->resetErrorBag(strstr($property, '.allocations.', true).'.return_quantity');
             }
             $this->recalculateTotals();
@@ -850,6 +758,7 @@ class PurchaseReturnForm extends Component
 
         if ($purchase === null) {
             $this->resetTotals();
+            $this->addError('save', __('return_workflow.unavailable'));
 
             return;
         }
@@ -861,6 +770,7 @@ class PurchaseReturnForm extends Component
             return;
         }
 
+        $this->resetErrorBag(['save', 'lines', 'lines.*.return_quantity', 'lines.*.allocations.*.quantity']);
         $this->currencyCode = (string) $purchase->currency_code;
 
         $priorReturnsQuery = DB::table('purchase_returns')
@@ -898,15 +808,12 @@ class PurchaseReturnForm extends Component
         $sourceLines = PurchaseLine::where('company_id', $company->id)
             ->where('purchase_id', $this->purchaseId)
             ->whereIn('id', $sourceLineIds)
+            ->with(['lots', 'productUnit.unit'])
             ->get()
             ->keyBy('id');
 
-        $allPriorReturnLines = PurchaseReturnLine::where('company_id', $company->id)
-            ->whereIn('purchase_line_id', $sourceLines->keys())
-            ->when($this->returnId !== null, fn ($q) => $q->where('purchase_return_id', '!=', $this->returnId))
-            ->whereHas('purchaseReturn', fn ($q) => $q->where('company_id', $company->id)->where('status', PurchaseReturn::STATUS_POSTED))
-            ->get()
-            ->groupBy('purchase_line_id');
+        $allPriorReturnLines = $this->priorLines($sourceLines->keys()->all());
+        $this->refreshLimits($purchase, $sourceLines, $allPriorReturnLines);
 
         $returnSubtotal = BigDecimal::zero();
         $returnDiscount = BigDecimal::zero();
@@ -916,7 +823,15 @@ class PurchaseReturnForm extends Component
 
         $calculator = app(PurchaseReturnAmounts::class);
 
-        foreach ($this->lines as $line) {
+        $returnRecord = $this->returnId !== null
+            ? PurchaseReturn::where('company_id', $company->id)->where('id', $this->returnId)->first()
+            : null;
+        /** @var int|null $frozenPrecision */
+        $frozenPrecision = $returnRecord?->getAttribute('currency_minor_units')
+            ?? $purchase->getAttribute('currency_minor_units');
+
+        foreach ($this->lines as $idx => $line) {
+            $field = "lines.{$idx}.return_quantity";
             $qtyStr = trim((string) $line['return_quantity']);
             if ($qtyStr === '' || $qtyStr === '0') {
                 continue;
@@ -924,6 +839,7 @@ class PurchaseReturnForm extends Component
 
             if (preg_match('/^\d{1,12}(?:\.\d{1,6})?$/D', $qtyStr) !== 1) {
                 $this->returnCalculationError = __('purchasing.invalid_return_quantity');
+                $this->addError($field, $this->returnCalculationError);
                 $this->resetCalculatedTotals();
 
                 return;
@@ -933,6 +849,7 @@ class PurchaseReturnForm extends Component
                 $qty = BigDecimal::of($qtyStr);
             } catch (\Throwable) {
                 $this->returnCalculationError = __('purchasing.invalid_return_quantity');
+                $this->addError($field, $this->returnCalculationError);
                 $this->resetCalculatedTotals();
 
                 return;
@@ -946,26 +863,22 @@ class PurchaseReturnForm extends Component
             $sourceLine = $sourceLines->get($purchaseLineId);
             if ($sourceLine === null) {
                 $this->returnCalculationError = __('refinement.source_line_not_found');
+                $this->addError($field, $this->returnCalculationError);
                 $this->resetCalculatedTotals();
 
                 return;
             }
 
             $priorLinesForLine = $allPriorReturnLines->get($sourceLine->id, collect());
-            $priorQty = BigDecimal::zero();
-            foreach ($priorLinesForLine as $prev) {
-                $priorQty = $priorQty->plus($prev->quantity);
-            }
-            $serverMaxReturnable = BigDecimal::max('0', BigDecimal::of((string) $sourceLine->quantity)->minus($priorQty));
-
+            $serverMaxReturnable = BigDecimal::of($line['remaining_quantity']);
             if ($this->staged) {
-                $serverMaxReturnable = BigDecimal::min($serverMaxReturnable, $line['remaining_quantity']);
                 $allocated = BigDecimal::zero();
-                foreach ($line['allocations'] as $allocation) {
+                foreach ($line['allocations'] as $key => $allocation) {
                     $value = trim((string) $allocation['quantity']);
                     if ($value !== '' && (preg_match('/^\d{1,12}(?:\.\d{1,6})?$/D', $value) !== 1
                         || BigDecimal::of($value)->isGreaterThan($allocation['available_quantity']))) {
                         $this->returnCalculationError = __('purchasing.allocation_quantity_exceeds_lot');
+                        $this->addError("lines.{$idx}.allocations.{$key}.quantity", $this->returnCalculationError);
                         $this->resetCalculatedTotals();
 
                         return;
@@ -976,6 +889,7 @@ class PurchaseReturnForm extends Component
                 }
                 if ($line['track_expiry'] && ! $allocated->isEqualTo($qty)) {
                     $this->returnCalculationError = __('purchasing.lot_allocation_mismatch');
+                    $this->addError($field, $this->returnCalculationError);
                     $this->resetCalculatedTotals();
 
                     return;
@@ -984,18 +898,13 @@ class PurchaseReturnForm extends Component
 
             if ($qty->isGreaterThan($serverMaxReturnable)) {
                 $this->returnCalculationError = __('purchasing.return_quantity_exceeds_remaining');
+                $this->addError($field, $this->returnCalculationError);
                 $this->resetCalculatedTotals();
 
                 return;
             }
 
             try {
-                $returnRecord = $this->returnId !== null
-                    ? PurchaseReturn::where('company_id', $company->id)->where('id', $this->returnId)->first()
-                    : null;
-                /** @var int|null $frozenPrecision */
-                $frozenPrecision = $returnRecord?->getAttribute('currency_minor_units')
-                    ?? $purchase->getAttribute('currency_minor_units');
                 $lineAmounts = $calculator->calculateLine(
                     $sourceLine,
                     $qty,
@@ -1003,6 +912,7 @@ class PurchaseReturnForm extends Component
                     $purchase->currency_code,
                     $frozenPrecision
                 );
+                $this->lines[$idx]['line_total'] = (string) $lineAmounts['total'];
                 $returnSubtotal = $returnSubtotal->plus($lineAmounts['subtotal']);
                 $returnDiscount = $returnDiscount->plus($lineAmounts['discount']);
                 $returnTax = $returnTax->plus($lineAmounts['tax']);
@@ -1010,6 +920,7 @@ class PurchaseReturnForm extends Component
                 $hasPositiveReturn = true;
             } catch (\Throwable) {
                 $this->returnCalculationError = __('purchasing.return_calculation_failed');
+                $this->addError($field, $this->returnCalculationError);
                 $this->resetCalculatedTotals();
 
                 return;
@@ -1081,8 +992,8 @@ class PurchaseReturnForm extends Component
             return;
         }
 
+        $this->recalculateTotals();
         if ($this->staged) {
-            $this->recalculateTotals();
             if ($this->receiptDate !== null && $this->return_date < $this->receiptDate) {
                 $this->addError('return_date', __('return_origin.before_receipt'));
 
@@ -1097,6 +1008,10 @@ class PurchaseReturnForm extends Component
             }
         }
 
+        if ($this->preReturnTotal === null) {
+            return;
+        }
+
         $actionLines = [];
         foreach ($this->lines as $idx => $line) {
             $qtyStr = trim($line['return_quantity']);
@@ -1104,13 +1019,12 @@ class PurchaseReturnForm extends Component
                 continue;
             }
 
-            try {
-                $qty = BigDecimal::of($qtyStr);
-            } catch (\Exception $e) {
-                $this->addError("lines.{$idx}.return_quantity", __('purchasing.invalid_line_amounts'));
+            if (preg_match('/^\d{1,12}(?:\.\d{1,6})?$/D', $qtyStr) !== 1) {
+                $this->addError("lines.{$idx}.return_quantity", __('purchasing.invalid_return_quantity'));
 
                 return;
             }
+            $qty = BigDecimal::of($qtyStr);
 
             if (! $qty->isPositive()) {
                 continue;
@@ -1119,6 +1033,7 @@ class PurchaseReturnForm extends Component
             $rem = BigDecimal::of($line['remaining_quantity']);
             if ($qty->isGreaterThan($rem)) {
                 $this->addError("lines.{$idx}.return_quantity", __('purchasing.return_quantity_exceeds_remaining'));
+                $this->addError('save', __('purchasing.return_quantity_exceeds_remaining'));
 
                 return;
             }
@@ -1137,13 +1052,12 @@ class PurchaseReturnForm extends Component
                         continue;
                     }
 
-                    try {
-                        $aQty = BigDecimal::of($aQtyStr);
-                    } catch (\Exception $e) {
-                        $this->addError("lines.{$idx}.allocations.{$aIdx}.quantity", __('purchasing.invalid_line_amounts'));
+                    if (preg_match('/^\d{1,12}(?:\.\d{1,6})?$/D', $aQtyStr) !== 1) {
+                        $this->addError("lines.{$idx}.allocations.{$aIdx}.quantity", __('purchasing.invalid_return_quantity'));
 
                         return;
                     }
+                    $aQty = BigDecimal::of($aQtyStr);
 
                     if ($this->staged && $aQty->isGreaterThan($alloc['available_quantity'])) {
                         $this->addError("lines.{$idx}.allocations.{$aIdx}.quantity", __('purchasing.allocation_quantity_exceeds_lot'));
@@ -1174,14 +1088,14 @@ class PurchaseReturnForm extends Component
             $actionLines[] = $lineData;
         }
 
-        if ($this->staged && $this->returnCalculationError !== null) {
+        if ($this->returnCalculationError !== null) {
             $this->addError('save', $this->returnCalculationError);
 
             return;
         }
 
         if (empty($actionLines)) {
-            $this->addError('lines', __('purchasing.at_least_one_return_line_required'));
+            $this->addError('lines.0.return_quantity', __('return_workflow.enter_quantity'));
 
             return;
         }
@@ -1212,6 +1126,7 @@ class PurchaseReturnForm extends Component
                 ]);
             }
         } catch (PurchaseReturnValidationException $e) {
+            $this->recalculateTotals();
             $this->addError('save', __($e->translationKey, $e->translationParams));
             if (preg_match('/for (?:purchase )?line \[(\d+)\]/', $e->getMessage(), $matches)) {
                 $failedLineId = (int) $matches[1];
@@ -1264,13 +1179,25 @@ class PurchaseReturnForm extends Component
         if ($confirm) {
             try {
                 app(PostPurchaseReturnAction::class)->execute($return, auth()->user());
-            } catch (InvalidArgumentException|\DomainException|ModelNotFoundException|InvalidInventoryMovementException|InvalidUnitConversionException|InvalidQuantityException $exception) {
-                $this->addError('save', __('purchasing.return_integrity_failed'));
+            } catch (InvalidArgumentException|\DomainException|ModelNotFoundException|InvalidInventoryMovementException|InvalidUnitConversionException|InvalidQuantityException|InsufficientStockException $exception) {
+                $this->recalculateTotals();
+                $this->addError('save', match (true) {
+                    $exception instanceof PurchaseReturnValidationException => __($exception->translationKey, $exception->translationParams),
+                    $exception instanceof InsufficientStockException => __('return_workflow.stock_changed'),
+                    default => __('return_workflow.confirm_failed'),
+                });
+                if ($exception instanceof InsufficientStockException) {
+                    foreach ($this->lines as $idx => $line) {
+                        if (filled($line['return_quantity']) && BigDecimal::of(trim($line['return_quantity']))->isGreaterThan($line['available_quantity'])) {
+                            $this->addError("lines.{$idx}.return_quantity", __('return_workflow.stock_changed'));
+                        }
+                    }
+                }
 
                 return;
             }
         }
-        session()->flash('success', __($confirm ? 'purchasing.purchase_return_posted' : 'purchasing.purchase_return_saved'));
+        session()->flash('success', __($confirm ? 'return_workflow.confirmed' : 'return_workflow.saved'));
         $this->redirect(route('purchase-returns.show', $return->public_id), navigate: true);
     }
 }

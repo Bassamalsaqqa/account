@@ -6,22 +6,52 @@ namespace App\Livewire\Pages\Sales;
 
 use App\Actions\Sales\PostSalesReturnAction;
 use App\Actions\Sales\VoidSalesReturnAction;
+use App\Domain\Inventory\Exceptions\InsufficientStockException;
+use App\Domain\Inventory\Exceptions\InvalidInventoryMovementException;
+use App\Domain\Inventory\Exceptions\InvalidQuantityException;
+use App\Domain\Inventory\Exceptions\InvalidUnitConversionException;
 use App\Livewire\Concerns\CorrectsTradeDocument;
 use App\Models\PublicShare;
 use App\Models\SalesReturn;
 use App\Services\Sales\PublicShareService;
+use App\Services\Sales\SalesActorGuard;
 use App\Support\Tenancy\CompanyContext;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 
 #[Layout('layouts.app')]
 class ReturnDetail extends Component
 {
+    use CorrectsTradeDocument {
+        previewCorrection as private previewTradeCorrection;
+    }
+
+    public function previewCorrection(): void
+    {
+        $this->resetValidation();
+        $this->correctionPreview = null;
+        $this->correctionReason = trim($this->correctionReason);
+        if (mb_strlen($this->correctionReason) < 3 || mb_strlen($this->correctionReason) > 500
+            || ! preg_match('/[\p{L}\p{N}]/u', $this->correctionReason)) {
+            $this->addError('reason', __('return_workflow.specific_reason'));
+
+            return;
+        }
+
+        $this->previewTradeCorrection();
+    }
+
     public SalesReturn $return;
 
-    use CorrectsTradeDocument;
+    public function boot(): void
+    {
+        if (isset($this->return)) {
+            app(SalesActorGuard::class)->authorizeReadOnly((int) $this->return->company_id, auth()->user(), 'sales.return.view');
+        }
+    }
 
     protected function correctionPublicId(): string
     {
@@ -70,11 +100,12 @@ class ReturnDetail extends Component
             abort(403, 'Unauthorized.');
         }
 
+        $this->resetErrorBag('post');
         try {
             $this->return = $postAction->execute($this->return, $user);
-            session()->flash('success', __('sales.posted_successfully'));
-        } catch (\InvalidArgumentException $e) {
-            session()->flash('error', $e->getMessage());
+            session()->flash('success', __('return_workflow.confirmed'));
+        } catch (\InvalidArgumentException|\DomainException|ModelNotFoundException|InvalidInventoryMovementException|InvalidQuantityException|InvalidUnitConversionException $e) {
+            $this->addError('post', __('return_workflow.confirm_failed'));
         }
     }
 
@@ -85,11 +116,18 @@ class ReturnDetail extends Component
             abort(403, 'Unauthorized.');
         }
 
+        $this->voidReason = trim($this->voidReason);
         $this->validate([
-            'voidReason' => ['required', 'string', 'min:3', 'max:255'],
-        ]);
+            'voidReason' => ['required', 'string', 'min:3', 'max:255', 'regex:/[\p{L}\p{N}]/u'],
+        ], [], ['voidReason' => __('sales.void_reason')]);
 
-        $this->return = $voidAction->execute($this->return, $user, $this->voidReason);
+        try {
+            $this->return = $voidAction->execute($this->return, $user, $this->voidReason);
+        } catch (\InvalidArgumentException|\DomainException|InvalidInventoryMovementException|InsufficientStockException $e) {
+            $this->addError('voidReason', __('return_workflow.void_failed'));
+
+            return;
+        }
         $this->showVoidModal = false;
         session()->flash('success', __('sales.voided_successfully'));
     }
@@ -132,12 +170,19 @@ class ReturnDetail extends Component
     public function render(): View
     {
         $user = auth()->user();
+        $this->return->loadMissing([
+            'customer', 'salesInvoice',
+            'lines.invoiceLine' => fn ($query) => $query->where('company_id', $this->return->company_id)
+                ->where('sales_invoice_id', $this->return->sales_invoice_id)->select(['id', 'line_number']),
+        ]);
         $canPost = $user->hasPermissionTo('sales.return.post') && $this->return->status === SalesReturn::STATUS_DRAFT;
         $canVoid = $user->hasPermissionTo('sales.return.void') && $this->return->status === SalesReturn::STATUS_POSTED;
         $canShare = $user->hasPermissionTo('sales.document.share') && $this->return->status === SalesReturn::STATUS_POSTED;
 
         return view('livewire.pages.sales.return-detail', [
             'canPost' => $canPost,
+            'canEdit' => $this->return->isDraft() && $user->can('sales.return.manage') && $user->can('sales.return.create') && $user->can('sales.invoice.view'),
+            'canDiscard' => $this->return->isDraft() && $user->can('sales.return.manage'),
             'canVoid' => $canVoid,
             'canShare' => $canShare,
         ]);

@@ -56,7 +56,10 @@ class ReturnIndex extends Component
 
         $canCreate = $user->hasPermissionTo('sales.return.create');
 
-        $query = SalesReturn::with(['customer', 'salesInvoice'])
+        $query = SalesReturn::with([
+            'customer' => fn ($query) => $query->withTrashed()->where('company_id', $company->id),
+            'salesInvoice' => fn ($query) => $query->where('company_id', $company->id)->select(['id', 'public_id', 'invoice_number']),
+        ])
             ->where('company_id', $company->id);
 
         if (trim($this->search) !== '') {
@@ -74,7 +77,7 @@ class ReturnIndex extends Component
             });
         }
 
-        if ($this->statusFilter !== 'all') {
+        if (in_array($this->statusFilter, [SalesReturn::STATUS_DRAFT, SalesReturn::STATUS_POSTED, SalesReturn::STATUS_VOID], true)) {
             $query->where('status', $this->statusFilter);
         }
 
@@ -89,7 +92,10 @@ class ReturnIndex extends Component
             'returns' => $returns,
             'customers' => $customers,
             'canCreate' => $canCreate,
-            'company' => $company,
+            'canViewParty' => $user->can('customers.view'),
+            'canViewSource' => $user->can('sales.invoice.view'),
+            'canEdit' => $canCreate && $user->can('sales.return.manage') && $user->can('sales.invoice.view'),
+            'canVoid' => $user->can('sales.return.void'),
         ]);
     }
 }
