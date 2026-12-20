@@ -1,4 +1,4 @@
-<div class="entry-grid grid grid-cols-12 gap-3 @md:grid-cols-2 @2xl:grid-cols-[minmax(0,1fr)_6rem_10rem_10rem]">
+<div class="entry-grid grid grid-cols-12 gap-y-3 gap-x-[min(0.75rem,5%)] @md:grid-cols-2 @2xl:grid-cols-[minmax(0,1fr)_6rem_10rem_10rem]">
     <!-- Warehouse -->
     <div class="col-span-12 @[18rem]:col-span-7 @md:col-span-1">
         <label for="invoice-warehouse-id" class="block text-sm font-semibold text-text-primary mb-1.5">

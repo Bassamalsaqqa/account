@@ -1,5 +1,5 @@
 <div class="border-t border-border pt-3">
-    <div class="entry-grid grid grid-cols-12 sm:grid-cols-2 {{ $currency_code !== $baseCurrencyCode ? '@xl:grid-cols-3' : '' }} gap-3 sm:gap-4">
+    <div class="entry-grid grid grid-cols-12 sm:grid-cols-2 {{ $currency_code !== $baseCurrencyCode ? '@xl:grid-cols-3' : '' }} gap-y-3 gap-x-[min(0.75rem,5%)] sm:gap-4">
         <div class="col-span-12 min-[360px]:col-span-7 sm:col-span-1">
             <label for="purchase-warehouse" class="block text-sm font-semibold text-text-primary mb-1.5">
                 {{ __('purchasing.receiving_warehouse') }} <span class="text-danger">*</span>

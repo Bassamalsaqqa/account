@@ -144,7 +144,7 @@
             @elseif ($activeSection === 'localization')
                 <!-- 2. Localization & Timezone Form -->
                 <div class="bg-surface border border-border rounded-card p-[min(1.25rem,5vw)] sm:p-6 shadow-panel max-w-2xl space-y-5 wrap-anywhere
-                    [&_button]:max-w-full [&_button]:whitespace-normal! [&_button]:wrap-anywhere lg:[&_:focus]:scroll-mt-[72px]">
+                    lg:[&_:focus]:scroll-mt-[72px]">
                     <div class="flex items-center justify-between gap-3 pb-3 border-b border-border">
                         <h2 class="text-base md:text-lg font-bold text-text-primary">{{ __('settings.card_localization_title') }}</h2>
                     </div>

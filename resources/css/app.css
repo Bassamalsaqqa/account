@@ -315,7 +315,7 @@ input[type='radio']:focus {
     .app-locale-switch svg { display: none; }
     .app-quick-add-panel { position: fixed; inset-inline: 8px; top: 56px; width: auto; }
 }
-.app-button { white-space: nowrap; touch-action: manipulation; }
+.app-button { max-width: 100%; white-space: normal; overflow-wrap: anywhere; touch-action: manipulation; }
 .app-button > svg { width: 1.125rem; height: 1.125rem; flex-shrink: 0; }
 .document-summary-card { min-width: 0; }
 .document-summary-card .num { max-width: 100%; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
