@@ -426,6 +426,37 @@ final class PaymentEntryTest extends Phase6TestCase
     }
 
     #[DataProvider('sides')]
+    public function test_auto_allocate_checks_the_base_value_of_the_whole_payment_and_each_new_leg(bool $collection): void
+    {
+        [, , $page] = $this->documentsWithSecondInUsd($collection, bothUsd: true);
+        $page->set('money_account_id', $this->usdCashAccount->id)
+            ->set('amount', '25.00')
+            ->set('allocations.1.allocated_amount', '25.00')
+            ->set('exchange_rate', '0.00000001')
+            ->call('autoAllocate')->assertHasErrors('exchange_rate')
+            ->assertSetStrict('allocations.0.allocated_amount', '0.00')
+            ->assertSetStrict('allocations.1.allocated_amount', '25.00');
+
+        // Both manual legs can settle. The proposed 100 + 0.01 leaves no base value on the second.
+        $page->set('amount', '100.01')->set('exchange_rate', '0.00001')
+            ->set('allocations.0.allocated_amount', '50.00')
+            ->set('allocations.1.allocated_amount', '50.01')
+            ->call('autoAllocate')->assertHasErrors('exchange_rate')
+            ->assertSetStrict('allocations.0.allocated_amount', '50.00')
+            ->assertSetStrict('allocations.1.allocated_amount', '50.01');
+
+        // A positive advance needs base value too, even when both full bills can settle.
+        $page->set('amount', '200.01')->call('autoAllocate')->assertHasErrors('exchange_rate')
+            ->assertSetStrict('allocations.0.allocated_amount', '50.00')
+            ->assertSetStrict('allocations.1.allocated_amount', '50.01');
+
+        // At the half-up threshold the second leg is exactly one millionth in base.
+        $page->set('amount', '100.01')->set('exchange_rate', '0.00005')->call('autoAllocate')->assertHasNoErrors();
+        $this->assertTrue(BigDecimal::of($page->get('allocations.0.allocated_amount'))->isEqualTo(100));
+        $this->assertTrue(BigDecimal::of($page->get('allocations.1.allocated_amount'))->isEqualTo('0.01'));
+    }
+
+    #[DataProvider('sides')]
     public function test_auto_allocate_preserves_the_newer_usd_bill_after_an_invalid_rate_blur_or_bundled_edit(bool $collection): void
     {
         [$older, $newer, $page] = $this->documentsWithSecondInUsd($collection, bothUsd: true);
@@ -438,7 +469,7 @@ final class PaymentEntryTest extends Phase6TestCase
             ->assertSetStrict('allocations.0.allocated_amount', '0.00')
             ->assertSetStrict('allocations.1.allocated_amount', '25.00');
 
-        foreach (['', '0', '3.12345678901'] as $invalid) {
+        foreach (['', '0', '3.12345678901', '0.00000001'] as $invalid) {
             $page->update([['method' => 'autoAllocate', 'params' => []]], ['exchange_rate' => $invalid])
                 ->assertHasErrors('exchange_rate')->assertSetStrict('exchange_rate', $invalid)
                 ->assertSetStrict('idempotency_key', $key)

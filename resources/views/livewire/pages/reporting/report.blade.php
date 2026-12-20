@@ -49,7 +49,7 @@
             $period = $result->filters['period'] ?? null;
             $cutoff = $result->meta['as_of_date'] ?? null;
             $current = $definition['current'] && !$cutoff;
-            $bothDates = in_array($result->reportType, ['payroll.summary','payroll.statement'], true);
+            $bothDates = in_array($result->reportType, ['payroll.summary', 'payroll.statement', 'payroll.salary-history'], true);
             $page = $result->pagination;
             $note = match ($result->reportType) {
                 'sales.summary' => 'sales_note',

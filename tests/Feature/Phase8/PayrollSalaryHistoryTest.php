@@ -14,18 +14,40 @@ use App\Actions\Payroll\ReverseSalaryPaymentAction;
 use App\Application\Reporting\Exceptions\InvalidReportFilterException;
 use App\Application\Reporting\Presentation\ReportRegistry;
 use App\Application\Reporting\Presentation\ReportSummary;
+use App\Livewire\Pages\Reporting\ReportView;
 use App\Models\Employee;
 use App\Models\EmployeeAdvance;
 use App\Models\SalaryEntry;
 use App\Models\User;
 use App\Support\Tenancy\CompanyContext;
 use Illuminate\Auth\Access\AuthorizationException;
+use Livewire\Livewire;
 
 final class PayrollSalaryHistoryTest extends Phase8TestCase
 {
     private const HISTORY = 'payroll.salary-history';
 
     private const STATEMENT = 'payroll.statement';
+
+    public function test_salary_activity_period_and_cutoff_stay_visible_when_only_the_start_changes(): void
+    {
+        foreach (['ar', 'en'] as $locale) {
+            app()->setLocale($locale);
+            $page = Livewire::withQueryParams(['filters' => ['preset' => 'custom', 'to' => '2026-10-05'] + $this->filters()])
+                ->test(ReportView::class, ['reportKey' => self::HISTORY]);
+            foreach (['2026-09-01', '2026-10-01'] as $from) {
+                $page->set('filters.from', $from)->call('applyFilters')->assertHasNoErrors();
+                $scope = strip_tags(str($page->html())->after('<dl data-report-scope')->before('</dl>')->toString());
+                $this->assertStringContainsString(__('reports.scope_period'), $scope);
+                $this->assertStringContainsString("$from — 2026-10-05", $scope);
+                $this->assertStringContainsString(__('reports.scope_cutoff'), $scope);
+                $this->assertSame(2, substr_count($scope, '2026-10-05'));
+                parse_str((string) parse_url($page->viewData('exportUrl'), PHP_URL_QUERY), $query);
+                $this->assertSame($from, $query['filters']['from']);
+                $this->assertSame('2026-10-05', $query['filters']['to']);
+            }
+        }
+    }
 
     public function test_advance_and_its_reversal_appear_only_on_the_statement_and_its_csv(): void
     {
