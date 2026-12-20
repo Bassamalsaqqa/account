@@ -337,19 +337,29 @@ final class PaymentEntryTest extends Phase6TestCase
         $this->assertDatabaseCount('vendor_payments', 1);
     }
 
-    #[DataProvider('sides')]
-    public function test_incomplete_foreign_split_does_not_erase_the_local_amount_on_auto_allocate(bool $collection): void
+    private function documentsWithSecondInUsd(bool $collection, bool $bothUsd = false): array
     {
         $this->travelTo(Carbon::parse('2026-10-06 12:00:00', 'UTC'));
-        $local = $collection ? $this->invoice('ILS', '1') : $this->createAndPostPurchase();
-        $foreign = $collection
+        $currency = $bothUsd ? 'USD' : 'ILS';
+        $rate = $bothUsd ? '3.60' : '1';
+        $first = $collection ? $this->invoice($currency, $rate)
+            : $this->createAndPostPurchase(['currency_code' => $currency, 'exchange_rate' => $rate]);
+        $second = $collection
             ? app(PostSalesInvoiceAction::class)->execute(app(CreateSalesInvoiceDraftAction::class)->execute($this->company, $this->owner, [
-                'customer_id' => $local->customer_id, 'currency_code' => 'USD', 'exchange_rate' => '3.50', 'issue_date' => '2026-10-02',
+                'customer_id' => $first->customer_id, 'currency_code' => 'USD', 'exchange_rate' => '3.50', 'issue_date' => '2026-10-02',
                 'lines' => [['product_id' => null, 'item_description' => 'Service', 'quantity' => '1', 'unit_price' => '100']],
             ]), $this->owner)
             : $this->createAndPostPurchase(['currency_code' => 'USD', 'exchange_rate' => '3.50', 'purchase_date' => '2026-10-02']);
-        $page = $collection ? Livewire::test(Collection::class, ['customer_id' => $local->customer_id])
-            : Livewire::test(SupplierPayment::class, ['vendor_id' => $local->vendor_id]);
+        $page = $collection ? Livewire::test(Collection::class, ['customer_id' => $first->customer_id])
+            : Livewire::test(SupplierPayment::class, ['vendor_id' => $first->vendor_id]);
+
+        return [$first, $second, $page];
+    }
+
+    #[DataProvider('sides')]
+    public function test_incomplete_foreign_split_does_not_erase_the_local_amount_on_auto_allocate(bool $collection): void
+    {
+        [$local, $foreign, $page] = $this->documentsWithSecondInUsd($collection);
         $page->set('amount', '100.00')->assertSetStrict('allocations.0.document_currency_code', 'ILS')
             ->assertSetStrict('allocations.1.document_currency_code', 'USD')
             ->set('allocations.0.allocated_amount', '65.00')
@@ -363,6 +373,87 @@ final class PaymentEntryTest extends Phase6TestCase
             ->assertSetStrict('unallocatedAmount', '0.00')->call('save')->assertHasNoErrors();
         $this->assertTrue($local->refresh()->calculateOutstanding()->isEqualTo('35'));
         $this->assertTrue($foreign->refresh()->calculateOutstanding()->isEqualTo('90'));
+    }
+
+    #[DataProvider('sides')]
+    public function test_auto_allocate_rejects_invalid_foreign_amounts_without_turning_a_correction_into_an_advance(bool $collection): void
+    {
+        [$local, $foreign, $page] = $this->documentsWithSecondInUsd($collection);
+        $key = $page->get('idempotency_key');
+        $page->set('amount', '100.00')->set('allocations.0.allocated_amount', '65.00');
+        $auto = [['method' => 'autoAllocate', 'params' => []]];
+        foreach ([['10.00', '350.00'], ['101.00', '30.00'], ['10.001', '30.00'], ['10.00', '30.001'], ['10.00', '35.01']] as [$debt, $paid]) {
+            $page->update($auto, ['allocations.1.allocated_amount' => $debt, 'allocations.1.payment_currency_amount' => $paid])
+                ->assertHasErrors('allocations')->assertSetStrict('idempotency_key', $key)
+                ->assertSetStrict('allocations.0.allocated_amount', '65.00')
+                ->assertSetStrict('allocations.1.allocated_amount', $debt)
+                ->assertSetStrict('allocations.1.payment_currency_amount', $paid);
+        }
+        $page->set('allocations.1.payment_currency_amount', '350.00')->call('autoAllocate')->assertHasErrors('allocations')
+            ->assertSetStrict('allocations.0.allocated_amount', '65.00');
+        $this->assertDatabaseCount($collection ? 'customer_payments' : 'vendor_payments', 0);
+
+        $page->update([['method' => 'save', 'params' => []]], ['allocations.1.payment_currency_amount' => '35.00'])
+            ->assertHasNoErrors()->assertRedirect();
+        $payment = $collection ? CustomerPayment::sole() : VendorPayment::sole();
+        $this->assertSame($key, $payment->idempotency_key);
+        $this->assertSame('0.000000', $payment->unallocated_amount);
+        $this->assertTrue($local->refresh()->calculateOutstanding()->isEqualTo('35'));
+        $this->assertTrue($foreign->refresh()->calculateOutstanding()->isEqualTo('90'));
+    }
+
+    #[DataProvider('sides')]
+    public function test_auto_allocate_preserves_the_split_when_a_foreign_due_shrinks_or_closes(bool $collection): void
+    {
+        [, $foreign, $page] = $this->documentsWithSecondInUsd($collection);
+        $page->set('amount', '100.00')->set('allocations.0.allocated_amount', '45.00')
+            ->set('allocations.1.allocated_amount', '10.00')->set('allocations.1.payment_currency_amount', '35.00');
+        $page->call('autoAllocate')->assertHasNoErrors()->assertSetStrict('unallocatedAmount', '0.00')
+            ->assertSetStrict('allocations.1.allocated_amount', '10.00')
+            ->assertSetStrict('allocations.1.payment_currency_amount', '35.00')
+            ->set('allocations.0.allocated_amount', '45.00');
+        foreach ([['95.00', '5'], ['5.00', '0']] as [$amount, $due]) {
+            Livewire::test($collection ? Collection::class : SupplierPayment::class, [
+                $collection ? 'invoice_id' : 'purchase_id' => $foreign->id,
+            ])->set('exchange_rate', '3.50')->set('amount', $amount)->call('save')->assertHasNoErrors();
+
+            $page->call('autoAllocate')->assertHasErrors('allocations')
+                ->assertSetStrict('allocations.0.allocated_amount', '45.00')
+                ->assertSetStrict('allocations.1.allocated_amount', '10.00')
+                ->assertSetStrict('allocations.1.payment_currency_amount', '35.00');
+            $this->assertTrue(BigDecimal::of($page->get('allocations.1.outstanding'))->isEqualTo($due));
+        }
+    }
+
+    #[DataProvider('sides')]
+    public function test_auto_allocate_preserves_the_newer_usd_bill_after_an_invalid_rate_blur_or_bundled_edit(bool $collection): void
+    {
+        [$older, $newer, $page] = $this->documentsWithSecondInUsd($collection, bothUsd: true);
+        $history = $collection ? 'invoice_exchange_rate' : 'purchase_exchange_rate';
+        $key = $page->get('idempotency_key');
+        $page->set('money_account_id', $this->usdCashAccount->id)->set('amount', '25.00')
+            ->set('allocations.1.allocated_amount', '25.00')
+            ->set('exchange_rate', '3.12345678901')->assertHasErrors('exchange_rate')
+            ->call('autoAllocate')->assertHasErrors('exchange_rate')
+            ->assertSetStrict('allocations.0.allocated_amount', '0.00')
+            ->assertSetStrict('allocations.1.allocated_amount', '25.00');
+
+        foreach (['', '0', '3.12345678901'] as $invalid) {
+            $page->update([['method' => 'autoAllocate', 'params' => []]], ['exchange_rate' => $invalid])
+                ->assertHasErrors('exchange_rate')->assertSetStrict('exchange_rate', $invalid)
+                ->assertSetStrict('idempotency_key', $key)
+                ->assertSetStrict('allocations.0.allocated_amount', '0.00')
+                ->assertSetStrict('allocations.1.allocated_amount', '25.00')
+                ->assertSetStrict("allocations.0.$history", $older->exchange_rate)
+                ->assertSetStrict("allocations.1.$history", $newer->exchange_rate);
+        }
+        $page->set('exchange_rate', '3.75')->call('save')->assertHasNoErrors()->assertRedirect();
+        $payment = $collection ? CustomerPayment::sole() : VendorPayment::sole();
+        $allocation = $payment->allocations()->sole();
+        $this->assertSame('3.7500000000', $allocation->payment_exchange_rate);
+        $this->assertSame('3.5000000000', $allocation->{$history});
+        $this->assertTrue($older->refresh()->calculateOutstanding()->isEqualTo('100'));
+        $this->assertTrue($newer->refresh()->calculateOutstanding()->isEqualTo('75'));
     }
 
     #[DataProvider('sides')]
