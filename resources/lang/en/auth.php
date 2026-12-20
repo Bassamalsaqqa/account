@@ -20,6 +20,7 @@ return [
     'confirm_password' => 'Confirm your password to continue',
     'continue' => 'Continue',
     'choose_company' => 'Choose a company',
+    'company_id' => 'Company ID',
     'open_company' => 'Open',
     'no_company' => 'Ask your administrator to give you access, or log in with another account.',
 ];

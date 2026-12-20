@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Auth;
 
 use App\Actions\Company\CreateCompanyAction;
+use App\Models\Company;
 use App\Models\User;
 use DOMDocument;
 use DOMXPath;
@@ -182,6 +183,46 @@ final class AuthPresentationTest extends TestCase
             $this->assertStringContainsString(__('auth.open_company'), $dom->evaluate('string('.$form.'/button)'));
         }
         $this->assertNull($user->fresh()->last_active_company_id);
+    }
+
+    #[DataProvider('locales')]
+    public function test_only_identical_visible_company_choices_show_a_distinct_public_id(string $locale): void
+    {
+        $user = User::factory()->create();
+        $name = $locale === 'ar' ? 'متجر الأدوات' : 'Tool Shop';
+        $company = Company::factory()->state([
+            'name_'.$locale => $name,
+            'base_currency_code' => 'ILS',
+            'timezone' => 'Asia/Hebron',
+        ]);
+        $first = $company->create(['public_id' => '01J00000000000000000ABC123']);
+        $second = $company->create(['public_id' => '01J00000000000000001ABC123']);
+        $third = $company->create(['public_id' => '01J00000000000000002DEF456']);
+        $different = $company->create(['public_id' => '01J00000000000000003GHJ789', 'base_currency_code' => 'USD']);
+        // An inaccessible company must affect neither the visible labels nor the ID suffixes.
+        $foreign = $company->create(['public_id' => '01J00000000000000004DEF456', 'base_currency_code' => 'USD']);
+        $user->companies()->attach([$first->id, $second->id, $third->id, $different->id]);
+
+        $page = $this->actingAs($user)->withSession(['locale' => $locale])->get(route('companies.select'))
+            ->assertOk()->assertDontSee($foreign->public_id);
+        $dom = $this->xpath($page->getContent());
+        $label = $locale === 'ar' ? 'معرّف المنشأة' : 'Company ID';
+        $this->assertSame(4, $dom->query('//form[@action="'.route('company.switch').'"]')->length);
+        foreach ([$first, $second, $third, $different] as $choice) {
+            $button = '//form[input[@name="public_id" and @value="'.$choice->public_id.'"]]/button';
+            $text = $dom->evaluate('normalize-space('.$button.')');
+            $this->assertStringContainsString($name, $text);
+            if ($choice === $different) {
+                $this->assertStringNotContainsString($label, $text);
+
+                continue;
+            }
+
+            $this->assertStringContainsString($label, $text);
+            // Matching suffixes must still identify the exact company being opened.
+            $reference = $choice === $third ? '…DEF456' : $choice->public_id;
+            $this->assertSame(1, $dom->query($button.'//bdi[@dir="ltr" and text()="'.$reference.'"]')->length);
+        }
     }
 
     #[DataProvider('locales')]

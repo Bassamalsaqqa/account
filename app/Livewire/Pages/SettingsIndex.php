@@ -203,13 +203,14 @@ class SettingsIndex extends Component
         $this->successMessage = null;
     }
 
-    protected function ensurePasswordIsConfirmed(?string $returnSection = null): bool
+    /** @param  'data'|'security'|'users'  $returnSection */
+    protected function ensurePasswordIsConfirmed(string $returnSection): bool
     {
         $confirmedAt = (int) session('auth.password_confirmed_at', 0);
         $timeout = (int) config('auth.password_timeout', 10800);
 
         if ($confirmedAt <= 0 || (time() - $confirmedAt) >= $timeout) {
-            session()->put('url.intended', route('settings.index', $returnSection === 'data' ? ['section' => 'data'] : []));
+            session()->put('url.intended', route('settings.index', ['section' => $returnSection]));
             $this->errorMessage = __('settings.password_confirmation_required');
             $this->redirect(route('password.confirm'));
 
@@ -476,7 +477,7 @@ class SettingsIndex extends Component
         $company = $this->verifiedCompany($context);
         $this->authorize('update', $company);
 
-        if (! $this->ensurePasswordIsConfirmed()) {
+        if (! $this->ensurePasswordIsConfirmed('security')) {
             return;
         }
 
@@ -495,6 +496,7 @@ class SettingsIndex extends Component
     {
         $this->authorize('create', CompanyUser::class);
         $company = $this->verifiedCompany($context);
+        $this->resetMessages();
 
         $validated = $this->validate([
             'new_user_name' => ['required', 'string', 'max:255'],
@@ -551,7 +553,7 @@ class SettingsIndex extends Component
 
         // Destructive account deactivation (or modifying an Owner) requires recent password confirmation
         if ($membership->status === 'active' || $membership->is_owner) {
-            if (! $this->ensurePasswordIsConfirmed()) {
+            if (! $this->ensurePasswordIsConfirmed('users')) {
                 return;
             }
         }
@@ -602,7 +604,7 @@ class SettingsIndex extends Component
 
         // Changing a membership to or from Owner requires recent password confirmation
         if ($membership->is_owner || $newRoleName === 'Owner') {
-            if (! $this->ensurePasswordIsConfirmed()) {
+            if (! $this->ensurePasswordIsConfirmed('users')) {
                 return;
             }
         }
