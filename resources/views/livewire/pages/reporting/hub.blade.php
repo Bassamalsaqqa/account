@@ -1,7 +1,19 @@
 <div class="space-y-4">
-    <x-page-heading :title="__('reports.title')" />
+    <x-page-heading :title="__('reports.title')">
+        @if ($directory && $dates)
+            <x-slot:description>
+                {{ __('reports.scope_period') }}
+                <bdi dir="ltr" class="font-mono tabular-nums">{{ implode(' – ', array_unique($dates)) }}</bdi>
+            </x-slot:description>
+        @endif
+    </x-page-heading>
 
-    @if ($directory)
+    @if ($directory && $errors->has('dates'))
+        <p role="alert" class="text-sm font-semibold text-danger">{{ $errors->first('dates') }}</p>
+        <a class="touch-action inline-flex items-center font-semibold text-primary hover:underline" href="{{ route('reports.index') }}">
+            {{ __('reports.use_default_dates') }}
+        </a>
+    @elseif ($directory)
         @php
             $icons = [
                 'sales' => 'receipt', 'customers' => 'users', 'purchases' => 'cart', 'vendors' => 'truck',
@@ -84,15 +96,21 @@
                     @php($lastSection = $section)
                     <li data-report="{{ $key }}" data-group="{{ $report['group'] }}"
                         @if ($key === 'inventory.low-stock') data-aliases="{{ __('reports.stock_search') }}" @endif
+                        @if ($key === 'money.receipts') data-aliases="{{ __('reports.receipts_search') }}" @endif
                         class="min-w-0 bg-surface">
-                        <a id="return-report-{{ $key }}" data-restore-focus href="{{ route('reports.show', ['reportKey' => $key]) }}"
+                        <a id="return-report-{{ $key }}" data-restore-focus href="{{ $report['url'] }}"
                            class="flex h-full min-h-12 items-center gap-3 px-4 py-2 lg:py-1.5 hover:bg-surface-soft focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary">
                             @if ($section === 'common')
                                 <x-icon :name="$icons[$report['group']] ?? 'chart'" class="size-5 shrink-0 text-primary" aria-hidden="true" />
                             @endif
                             <span class="min-w-0 flex-1 wrap-anywhere">
                                 <span class="block text-base font-bold leading-snug text-text-primary">{{ $report['question'] }}</span>
-                                <span class="mt-0.5 block text-sm text-text-secondary">{{ $report['title'] }}</span>
+                                <span class="mt-0.5 block text-sm text-text-secondary">
+                                    {{ $report['title'] }}
+                                    @if ($dates && $report['basis'] !== 'period')
+                                        · {{ $report['basis'] === 'current' ? __('reports.scope_now') : __('reports.at_period_end') }}
+                                    @endif
+                                </span>
                             </span>
                             <span aria-hidden="true" class="size-2 shrink-0 -rotate-45 border-b-2 border-e-2 border-text-secondary rtl:rotate-45"></span>
                         </a>

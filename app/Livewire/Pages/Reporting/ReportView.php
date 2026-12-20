@@ -7,6 +7,7 @@ namespace App\Livewire\Pages\Reporting;
 use App\Application\Reporting\DTO\ReportFilters;
 use App\Application\Reporting\DTO\ReportPeriod;
 use App\Application\Reporting\Exceptions\ReportingException;
+use App\Application\Reporting\Presentation\ReportDateNavigation;
 use App\Application\Reporting\Presentation\ReportFilterOptions;
 use App\Application\Reporting\Presentation\ReportPresentationPolicy;
 use App\Application\Reporting\Presentation\ReportPresenter;
@@ -35,6 +36,10 @@ final class ReportView extends Component
     #[Locked]
     public array $appliedFilters = [];
 
+    /** @var array{from:string,to:string}|null */
+    #[Locked]
+    public ?array $directoryDates = null;
+
     /** @var array<string,mixed> */
     public array $filters = [];
 
@@ -53,6 +58,9 @@ final class ReportView extends Component
         $this->filters['per_page'] = TablePageSize::resolve($this->filters['per_page'] ?? 50);
         $this->normalizePeriodState();
         $this->appliedFilters = $this->filters;
+        $this->directoryDates = ReportDateNavigation::resume(
+            $definition, $this->appliedFilters, request()->query('directory'), app(CompanyContext::class)->company()->timezone,
+        );
     }
 
     public function updatedFiltersPreset(mixed $value): void
@@ -242,6 +250,9 @@ final class ReportView extends Component
         if ($this->applying || $this->paging) {
             if (! $this->getErrorBag()->any()) {
                 $this->appliedFilters = $this->filters;
+                if ($this->applying) {
+                    $this->directoryDates = ReportDateNavigation::resume($definition, $this->appliedFilters, $this->directoryDates, $company->timezone);
+                }
             }
             if ($result !== null) {
                 $this->dispatch($this->paging ? 'report-page-changed' : 'report-applied');
@@ -254,11 +265,23 @@ final class ReportView extends Component
         $exportUrl = $result === null ? null : route('reports.export', [
             'reportKey' => $this->reportKey, 'filters' => ReportScope::exportFilters($this->appliedFilters, $result),
         ]);
+        $receiptsUrl = null;
+        if ($result?->reportType === 'sales.summary'
+            && (empty($result->filters['customer_id']) || isset($options['customer_id']))
+            && $registry->allows($company, 'money.receipts')) {
+            $receiptsUrl = route('reports.show', ['reportKey' => 'money.receipts', 'filters' => [
+                'preset' => ReportPeriod::PRESET_CUSTOM,
+                'from' => $result->filters['period']['start_date'],
+                'to' => $result->filters['period']['end_date'],
+                'customer_id' => $result->filters['customer_id'],
+                'currency_code' => $result->filters['currency_code'],
+            ]]);
+        }
 
         // Totals, links and selectors come from separate reads. Never combine
         // projections from before and after a change of authority.
         abort_unless($authority === $guard->readPermissions($company, $actor), 403);
 
-        return view('livewire.pages.reporting.report', compact('result', 'columns', 'totals', 'definition', 'options', 'title', 'question', 'scope', 'pending', 'exportUrl', 'missing', 'company', 'sourceLinks'));
+        return view('livewire.pages.reporting.report', compact('result', 'columns', 'totals', 'definition', 'options', 'title', 'question', 'scope', 'pending', 'exportUrl', 'receiptsUrl', 'missing', 'company', 'sourceLinks'));
     }
 }

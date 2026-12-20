@@ -122,11 +122,11 @@
                     @if ($data['receipts_url'])
                         <a data-home-receipts href="{{ $data['receipts_url'] }}" wire:navigate
                            class="touch-action inline-flex items-center gap-2 font-semibold text-primary hover:underline">
-                            {{ __('dashboard.receipts_question') }}
+                            {{ __('reports.questions.money_receipts') }}
                             <x-icon name="arrow-right" class="size-4 rtl:rotate-180" aria-hidden="true" />
                         </a>
                     @endif
-                    <a href="{{ route('reports.index') }}" wire:navigate
+                    <a data-home-reports href="{{ route('reports.index', ['from' => $data['period']['start_date'], 'to' => $data['period']['end_date']]) }}" wire:navigate
                        class="touch-action inline-flex items-center gap-2 font-semibold text-primary hover:underline">
                         {{ __('reports.title') }}
                     </a>

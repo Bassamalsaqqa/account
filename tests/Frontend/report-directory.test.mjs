@@ -32,6 +32,28 @@ const sales = ['sales.summary', 'كم بعنا؟ ملخص المبيعات'];
 const prices = ['sales.price-history', 'بأي أسعار بعنا؟ سجل أسعار البيع'];
 const receipts = ['money.receipts', 'كم قبضنا من العملاء؟ مقبوضات العملاء'];
 
+test('Home and formal customer receipt questions find only the permitted receipt link', () => {
+    for (const [locale, home, formal, dated] of [
+        ['ar', 'كم قبضنا من الزبائن؟', 'كم قبضنا من العملاء؟', 'قديش قبضنا من الزبائن اليوم؟'],
+        ['en', 'How much did customers pay?', 'How much did we collect from customers?', 'How much did customers pay yesterday?'],
+    ]) {
+        const labels = readFileSync(new URL(`../../resources/lang/${locale}/reports.php`, import.meta.url), 'utf8');
+        const question = labels.match(/'money_receipts' => '([^']+)'/u)[1];
+        const aliases = labels.match(/'receipts_search' => '([^']+)'/u)?.[1];
+        const { search, component, query } = directory([sales, ['money.receipts', question, aliases]]);
+        for (const text of [home, formal]) {
+            assert.deepEqual(search(text), ['money.receipts'], text);
+            assert.deepEqual(search(text, 'sales'), []);
+            assert.deepEqual(directory([sales]).search(text), []);
+        }
+        assert.deepEqual(search(dated), []);
+        query.value = home;
+        component.filter(); // pageshow after Back restores the search field
+        assert.equal(component.count, 1);
+        assert.equal(query.value, home);
+    }
+});
+
 test('Palestinian question words match a whole leading word and preserve the rest of the question', () => {
     const { search } = directory([sales, prices, receipts]);
     for (const text of ['قديش بعنا', '  أدّيش بِعْنَا؟ ', 'إديش بعنا', 'قـديش، بعنا', 'كم بعنا?']) {

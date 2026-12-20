@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 return [
     'home' => 'Dashboard',
-    'receipts_question' => 'How much did customers pay?',
     'recent_in_period' => 'Recent sales invoices in this period',
     'today_invoices' => 'Today’s sales invoices',
     'shop_activity' => 'Shop activity',
