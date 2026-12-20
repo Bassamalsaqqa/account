@@ -17,6 +17,8 @@ use App\Livewire\Pages\Purchasing\VendorIndex;
 use App\Models\Customer;
 use App\Models\OpeningTradeItem;
 use App\Models\Vendor;
+use App\Services\Search\GlobalSearch;
+use App\Services\Search\SearchableSelectorService;
 use App\Support\Tenancy\CompanyContext;
 use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -63,6 +65,13 @@ final class PartyEntryAndOpeningTest extends TradeTestCase
             $page->set('search', $term)->assertSee(route($side.'s.show', $party->public_id));
         }
         $page->set('search', '%')->assertDontSee(route($side.'s.show', $party->public_id));
+        $party->update(['phone' => '059-123 4567']);
+        $page->set('search', '٠٥٩١٢٣٤')->assertSee(route($side.'s.show', $party->public_id));
+        $matches = app(GlobalSearch::class)->search('۰۵۹ ۱۲۳-۴۵');
+        $this->assertContains($party->public_id, array_column($matches[$side] ?? [], 'public_id'));
+        $items = app(SearchableSelectorService::class)->search($this->company, $this->owner, $side, '٠٥٩١٢٣٤');
+        $this->assertContains((string) $party->id, array_column($items['items'], 'id'));
+        $page->set('search', '05%123')->assertDontSee(route($side.'s.show', $party->public_id));
     }
 
     #[DataProvider('parties')]

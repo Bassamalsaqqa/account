@@ -109,6 +109,27 @@ final class MerchantReadHttpTest extends TestCase
             ->assertOk()->assertJsonPath('sale_price', '1.234567')->assertJsonPath('units.0.sale_price', '1.234567');
     }
 
+    public function test_mobile_party_lookup_compares_digits_and_preserves_customer_prefixes(): void
+    {
+        $this->customer->update(['phone' => '059-123 4567']);
+        $this->vendor->update(['phone' => '٠٥٩ (١٢٣) ۴۵۶۷']);
+        $base = "/api/mobile/v1/companies/{$this->company->public_id}";
+        foreach (['customers' => $this->customer, 'suppliers' => $this->vendor] as $key => $party) {
+            foreach (['٠٥٩١٢٣٤', '059 123-45', '۰۵۹۱۲۳۴۵'] as $input) {
+                $this->getJson($base.'/'.$key.'?'.http_build_query(['search' => $input]))
+                    ->assertOk()->assertJsonCount(1, $key)
+                    ->assertJsonPath($key.'.0.id', $party->public_id)
+                    ->assertJsonPath($key.'.0.phone', $party->phone);
+            }
+            $this->getJson($base.'/'.$key.'?'.http_build_query(['search' => '059%45']))
+                ->assertOk()->assertJsonCount(0, $key);
+            $this->getJson($base.'/'.$key.'?'.http_build_query(['search' => '059-999']))
+                ->assertOk()->assertJsonCount(0, $key);
+        }
+        $this->getJson($base.'/customers?search=1234567')->assertOk()->assertJsonCount(0, 'customers');
+        $this->getJson($base.'/suppliers?search=1234567')->assertOk()->assertJsonCount(1, 'suppliers');
+    }
+
     public function test_party_detail_routes_read_persisted_entities(): void
     {
         $this->getJson("/api/mobile/v1/companies/{$this->company->public_id}/customers/{$this->customer->public_id}")
