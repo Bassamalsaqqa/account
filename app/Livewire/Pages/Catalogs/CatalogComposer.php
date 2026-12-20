@@ -241,7 +241,7 @@ class CatalogComposer extends Component
                 'name_en' => $item->name_en,
                 'description_ar' => $item->description_ar,
                 'description_en' => $item->description_en,
-                'custom_price' => $item->custom_price !== null ? SalesMoneyFormatter::formatMoneyInput($item->custom_price) : null,
+                'custom_price' => $item->custom_price !== null ? SalesMoneyFormatter::formatMoneyInput((string) $item->custom_price) : null,
             ];
         }
 
@@ -1066,8 +1066,8 @@ class CatalogComposer extends Component
 
         try {
             abort_if($this->catalogId === null, 403);
-            $current = app(CatalogService::class)->share($this->catalogId);
-            if (! hash_equals($current['url'], $this->url)) {
+            $current = app(CatalogBrowserShare::class)->existingUrl($this->catalogId);
+            if ($current === null || ! hash_equals($current, $this->url)) {
                 throw new InvalidArgumentException(__('catalogs.access_stale'));
             }
             $this->qr = app(CatalogRenderer::class)->generateQrDataUri($this->url);

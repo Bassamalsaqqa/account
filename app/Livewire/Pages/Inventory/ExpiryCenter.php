@@ -149,7 +149,7 @@ class ExpiryCenter extends Component
         $this->errorMessage = null;
         $this->disposingLotBalanceId = $lb->id;
         $this->disposingLotBalance = $lb;
-        $this->disposalQuantity = SalesMoneyFormatter::displayQuantity($lb->quantity_base);
+        $this->disposalQuantity = SalesMoneyFormatter::displayQuantity((string) $lb->quantity_base);
         $this->disposalReason = __('inventory.default_disposal_reason');
         $this->disposalDate = now($company->timezone)->toDateString();
         $this->formIdempotencyKey = (string) Str::ulid();

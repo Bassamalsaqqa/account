@@ -39,7 +39,10 @@ final class MoneyMovementSourceReadTest extends Phase6TestCase
                     DB::flushQueryLog();
                 }
 
-                $this->assertCount($canReadVendor ? 4 : 3, $reads);
+                // One active membership query, one direct/role union, plus the fresh vendor actor when permitted.
+                $this->assertCount($canReadVendor ? 3 : 2, $reads);
+                $this->assertCount(1, $reads->filter(fn ($sql) => str_contains($sql, 'model_has_roles')
+                    && str_contains($sql, 'model_has_permissions') && str_contains(strtolower($sql), 'union')));
                 foreach (['company_user', 'companies', 'model_has_permissions', 'model_has_roles', 'users'] as $table) {
                     $expected = $table === 'users' && ! $canReadVendor ? 0 : 1;
                     $this->assertCount($expected, $reads->filter(fn ($sql) => str_contains($sql, "`{$table}`")), $table);

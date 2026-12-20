@@ -31,7 +31,7 @@ class BarcodeLabels extends Component
     /**
      * Preserve unfinished edits. Only positive whole counts can reach the sheet.
      *
-     * @var array<int, int|string|null>
+     * @var array<array-key, mixed>
      */
     public array $quantities = [];
 

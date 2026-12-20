@@ -81,11 +81,12 @@ class CatalogWorkflowTest extends Phase5ETestCase
 
     public function test_replacement_hides_the_previous_link_and_qr_until_the_new_link_is_reviewed(): void
     {
+        config(['app.url' => 'https://accounting.test']);
         $catalog = $this->publish($this->draft());
         $service = app(CatalogService::class);
         $first = $service->share($catalog->id);
         $editor = Livewire::test(CatalogComposer::class, ['publicId' => $catalog->public_id])
-            ->call('openShare')->assertSee($first['url'])->call('showQr')->assertSet('showQrModal', true);
+            ->call('openShare')->assertSee($first['url'])->call('showQr')->assertHasNoErrors()->assertSet('showQrModal', true);
 
         $next = $service->newLink($catalog->id, 'replace-'.$catalog->public_id);
         $editor->call('$refresh')->assertSet('url', null)->assertSet('qr', null)
@@ -93,6 +94,22 @@ class CatalogWorkflowTest extends Phase5ETestCase
             ->assertSee(__('catalog_workflow.changed_link'))
             ->call('openShare')->assertSee($next['url'])->assertDontSee($first['url']);
         $this->assertSame(2, PublicShare::count());
+    }
+
+    public function test_old_qr_action_cannot_renew_access_after_a_separate_revocation(): void
+    {
+        config(['app.url' => 'https://accounting.test']);
+        $catalog = $this->publish($this->draft());
+        $service = app(CatalogService::class);
+        $first = $service->share($catalog->id);
+        $editor = Livewire::test(CatalogComposer::class, ['publicId' => $catalog->public_id])
+            ->call('openShare')->assertSee($first['url']);
+
+        $service->state($catalog->id, 'revoked');
+        $editor->call('showQr')->assertSet('url', null)->assertSet('qr', null)
+            ->assertSet('showQrModal', false)->assertDontSee($first['url']);
+        $this->assertSame(1, PublicShare::count());
+        $this->assertFalse($first['share']->fresh()->isValid());
     }
 
     public function test_password_gate_and_revocation_keep_private_data_out_of_public_html(): void

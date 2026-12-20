@@ -467,7 +467,7 @@ final class FinancialShareManager extends Component
             }
         }
 
-        $message = __('sharing.message', [], $preview?->locale ?? app()->getLocale());
+        $message = __('sharing.message', [], $preview->locale ?? app()->getLocale());
         $shareMessage = $this->url === null ? null : $message."\n".$this->url;
 
         return view('livewire.financial-share-manager', [
