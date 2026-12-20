@@ -109,7 +109,8 @@
                         </summary>
                         <p class="mb-3 text-sm">{{ $check->status === 'cleared' ? __('check_transfer.undo_cleared') : __('check_transfer.undo') }}</p>
                         <div class="flex flex-wrap gap-3">
-                            <x-danger-button type="button" wire:click="recordTransition('return')" wire:confirm="{{ __('check_transfer.return_confirm') }}"
+                            <x-danger-button type="button" wire:click="recordTransition('return')"
+                                wire:confirm="{{ $check->status === 'cleared' ? __('check_transfer.return_cleared_confirm') : __('check_transfer.return_confirm') }}"
                                 wire:loading.attr="disabled">{{ __('money.return') }}</x-danger-button>
                             @if ($check->status !== 'cleared')
                                 <x-danger-button type="button" wire:click="recordTransition('cancel')" wire:confirm="{{ __('check_transfer.cancel_confirm') }}"

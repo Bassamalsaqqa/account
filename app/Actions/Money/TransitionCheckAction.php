@@ -27,6 +27,7 @@ use App\Services\Sales\SalesDocumentRules;
 use Brick\Math\BigDecimal;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use InvalidArgumentException;
 
 final class TransitionCheckAction implements MoneyEventOwner
@@ -39,7 +40,7 @@ final class TransitionCheckAction implements MoneyEventOwner
     }
 
     /** @param array<string, mixed> $data */
-    public function execute(Check $check, User $actor, array $data): CheckEvent
+    public function execute(Check $check, User $actor, array $data, ?string $reviewedStatus = null): CheckEvent
     {
         $key = ReceiptRequestValues::key($data['idempotency_key']);
         $type = (string) $data['event_type'];
@@ -58,7 +59,7 @@ final class TransitionCheckAction implements MoneyEventOwner
         }
         $hash = hash('sha256', json_encode($intent, JSON_THROW_ON_ERROR));
 
-        return app(TenantWriteAccess::class)->transaction((int) $check->company_id, function () use ($check, $actor, $key, $type, $date, $intent, $hash): CheckEvent {
+        return app(TenantWriteAccess::class)->transaction((int) $check->company_id, function () use ($check, $actor, $key, $type, $date, $intent, $hash, $reviewedStatus): CheckEvent {
             $company = Company::lockForUpdate()->findOrFail($check->company_id);
             if ((int) auth()->id() !== (int) $actor->id) {
                 throw new AuthorizationException('Actor mismatch.');
@@ -84,6 +85,10 @@ final class TransitionCheckAction implements MoneyEventOwner
                 app(CheckHistory::class)->validate($check);
 
                 return $existing;
+            }
+            // A matching replay has already changed the status. Only a new event needs the reviewed state.
+            if ($reviewedStatus !== null && $check->status !== $reviewedStatus) {
+                throw ValidationException::withMessages(['check' => __('check_transfer.status_changed')]);
             }
             app(CheckHistory::class)->validate($check);
             $events = $check->events()->lockForUpdate()->get();

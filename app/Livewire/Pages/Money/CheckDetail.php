@@ -36,6 +36,9 @@ class CheckDetail extends Component
     #[Locked]
     public string $requestKey;
 
+    #[Locked]
+    public string $reviewedStatus = '';
+
     public string $eventDate = '';
 
     public ?int $bankId = null;
@@ -96,7 +99,7 @@ class CheckDetail extends Component
             app(TransitionCheckAction::class)->execute($check, auth()->user(), [
                 'event_type' => $type, 'event_date' => $this->eventDate, 'idempotency_key' => $this->requestKey,
                 'money_account_id' => $type === 'deposit' ? $this->bankId : null, 'exchange_rate' => $this->rate, 'notes' => $this->notes,
-            ]);
+            ], reviewedStatus: $this->reviewedStatus);
             $this->requestKey = (string) Str::uuid();
         } catch (IdempotencyConflictException) {
             $this->addError('check', __('check_transfer.transition_conflict'));
@@ -108,6 +111,8 @@ class CheckDetail extends Component
     public function render(): View
     {
         [$check, $adapter] = $this->instrument();
+        // Bind the next confirmation to the status that determines the displayed consequences.
+        $this->reviewedStatus = $check->status;
         $events = $check->events()->where('company_id', $this->pageCompanyId)->get();
         $canManage = $this->canMoney('money.check.'.$check->direction.'.manage');
         $canUndo = false;

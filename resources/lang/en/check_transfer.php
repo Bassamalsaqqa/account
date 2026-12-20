@@ -63,7 +63,9 @@ return [
     'undo' => 'Both actions reverse the linked transaction. Keep the reason within 500 characters.',
     'undo_cleared' => 'Returning this check reverses both the bank deposit settlement and the customer payment.',
     'return_confirm' => 'Mark this check as returned and reverse the linked transaction?',
+    'return_cleared_confirm' => 'Return this check and reverse both the bank settlement and the customer receipt?',
     'cancel_confirm' => 'Cancel this check and reverse the linked transaction?',
+    'status_changed' => 'The check status changed. Your request was not applied. Review the new status before trying again.',
     'transition_conflict' => 'A change was already recorded. Check the history before trying again.',
     'transition_failed' => 'Check the date and the latest check status. Make sure the bank, rate and linked transaction allow this change.',
 ];
