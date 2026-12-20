@@ -243,6 +243,53 @@ final class ExpensePayrollWorkflowTest extends Phase7TestCase
         $this->assertSame($before + 1, PostingBatch::count());
     }
 
+    public static function inheritedSalaryChanges(): array
+    {
+        return [
+            'amount first' => [false, '321.09', 'ILS'],
+            'employee first' => [true, '321.09', 'ILS'],
+            'new employee default' => [true, null, 'ILS'],
+            'changed default in same currency' => [false, null, 'USD'],
+        ];
+    }
+
+    #[DataProvider('inheritedSalaryChanges')]
+    public function test_save_waits_for_review_of_new_employee_defaults_in_the_same_request(bool $employeeFirst, ?string $typed, string $currency): void
+    {
+        $other = $this->employee->replicate(['public_id', 'code']);
+        $other->public_id = (string) Str::ulid();
+        $other->code = 'EMP-002';
+        $other->name = 'Second employee';
+        $other->salary_currency_code = $currency;
+        $other->default_salary = '150.00';
+        $other->save();
+
+        $before = PostingBatch::count();
+        $page = Livewire::test(SalaryEntryForm::class, ['employee' => $this->employee->public_id])
+            ->assertSet('currencyCode', 'USD')->set('exchangeRate', '3.5')
+            ->set('recognitionDate', '2026-10-31')->set('periodStart', '2026-10-01')->set('periodEnd', '2026-10-31');
+        $key = $page->get('requestKey');
+        $changes = ['employeeId' => $other->id];
+        if ($typed !== null) {
+            $changes['baseSalary'] = $typed;
+        }
+        $page->update([['method' => 'save', 'params' => []]], $employeeFirst ? $changes : array_reverse($changes, true))
+            ->assertNoRedirect()->assertSet('reviewRequired', true)->assertSee(__('payroll.access_changed'))
+            ->assertSet('currencyCode', $currency)->assertSet('baseSalary', $typed ?? '150.00')
+            ->assertDontSeeHtml('wire:submit="save"')->call('save')->assertNoRedirect()
+            ->call('reviewSalary')->assertSet('reviewRequired', false)->assertSet('requestKey', $key)
+            ->assertSeeHtml('wire:submit="save"');
+        $this->assertSame(0, SalaryEntry::count());
+        $this->assertSame($before, PostingBatch::count());
+
+        $page->call('save')->assertHasNoErrors()->assertRedirect();
+        $posted = SalaryEntry::sole();
+        $this->assertSame($other->id, $posted->employee_id);
+        $this->assertSame($currency, $posted->currency_code);
+        $this->assertSame(($typed ?? '150.00').'0000', $posted->base_salary);
+        $this->assertSame($before + 1, PostingBatch::count());
+    }
+
     public function test_a_salary_typed_alongside_an_employee_is_not_replaced_with_the_default(): void
     {
         $batch = ['baseSalary' => '321.09', 'employeeId' => $this->employee->id];

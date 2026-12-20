@@ -6,6 +6,8 @@ Run the clean-source qualification runner for the accepted commit; its PHPUnit i
 
 ## 1. Before Any Source or Asset Change
 
+For the b1.5 cutover, check any reported product creation with a lost reply against the catalog first. Android code 20 used a new key per attempt and b1.5 stored no create receipt. Search by name, unit and barcode before entering a missing product. Preserve possible duplicates for owner review.
+
 1. Obtain Owner authorization and exact accepted release identity (pin deployed SHA, replacement SHA, build digest, and rollback artifact externally). Stage replacement `public/build` privately.
 2. Establish a coherent off-host recovery point (SQL + code/build + public media + private files + config + separate `APP_KEY`/`APP_PREVIOUS_KEYS` custody) with completeness manifest and ciphertext SHA-256. Local archives do not prove off-host recovery.
 3. Using the **currently deployed code**, enter maintenance (`artisan down --render="errors.503" --retry=60`) or preserve existing maintenance/bypass ownership, and verify unauthenticated 503 response. Stop on failure.
@@ -37,7 +39,7 @@ Defaults skip migrations and bootstraps; pass `--run-migrations`, `--run-purchas
 
 On failure hold or restore maintenance and stop all writers. **The prior release has reopened. The old rollback window to `4430e39d` has expired.** For a future release, consider only its independently verified immediate predecessor, with explicit approval before reopening and proven unchanged economic history. Compare full pre-change fingerprints including purchase hashes, payments, catalog rows and command receipts. Only then restore matching code/build and release metadata against the retained database and repeat verification.
 
-New paid purchase hashes bind the explicit cash account or automatic selection (null). The old code computes only the unbound hash and can reject a genuine retry. It also ignores `product_update` receipts and can reapply a flat write. If service has reopened, any write was accepted or the evidence is incomplete, keep writes held and roll forward a compatible fix. Preserve the accepted database, original keys, payloads and receipts. Verify replay on an isolated copy and repeat all six reconciliations and release checks. Never replace accepted history with an older database or reopen automatically.
+For b1.6 the only rollback candidate is the verified b1.5 build. It cannot replay new product creates or distinguish every new expense date intent. Earlier builds also lack purchase cash-account binding and product update receipts. If service has reopened, any write was accepted or the evidence is incomplete, keep writes held and roll forward a compatible fix. Preserve the accepted database, original keys, payloads and receipts. Verify replay on an isolated copy and repeat all six reconciliations and release checks. Never replace accepted history with an older database or reopen automatically.
 
 Only after all gates pass and the Owner authorizes reopening, run
 

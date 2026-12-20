@@ -207,8 +207,13 @@ class SalaryEntryForm extends Component
         $this->checkDraftAccess();
         // The operator has not yet seen the recalculation if Save was in
         // the same request as a change of employee or currency.
-        if ($this->hadAdvanceSelection && $this->advanceAllocations === []
-            && ($this->priorEmployeeId !== $this->employeeId || $this->priorCurrency !== $this->currencyCode)) {
+        $employeeChanged = $this->priorEmployeeId !== $this->employeeId;
+        $currencyChanged = $this->priorCurrency !== $this->currencyCode;
+        $inheritedTerms = $employeeChanged && ($this->loadedSalaryDefaults
+            || ($currencyChanged && $this->loadedSalaryCurrency && ! $this->currencySelected));
+        $lostAdvance = $this->hadAdvanceSelection && $this->advanceAllocations === []
+            && ($employeeChanged || $currencyChanged);
+        if ($inheritedTerms || $lostAdvance) {
             $this->reviewRequired = true;
         }
         if ($this->reviewRequired) {
