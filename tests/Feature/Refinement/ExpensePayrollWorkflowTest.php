@@ -295,6 +295,57 @@ final class ExpensePayrollWorkflowTest extends Phase7TestCase
         }
     }
 
+    public function test_salary_payment_stops_if_entry_access_is_lost_before_submit(): void
+    {
+        $entry = $this->salary();
+        $operator = $this->customActor(['employees.view', 'payroll.salary.view', 'payroll.salary.pay']);
+        $this->activate($operator);
+        $before = PostingBatch::count();
+        $page = Livewire::test(SalaryPaymentForm::class, ['employee' => $this->employee->public_id])
+            ->set('currencyCode', 'USD')->set('exchangeRate', '3.5')->set('paymentDate', '2026-10-02')
+            ->set('moneyAccountId', $this->usdCashAccount->id)->set('entryAllocations.'.$entry->id, '24.50')
+            ->assertSee('75.50 USD');
+        $operator->roles()->sole()->revokePermissionTo('payroll.salary.view');
+        $page->call('save')->assertNoRedirect()->assertSet('entryAllocations', [])
+            ->assertSee(__('payroll.salary_restricted'))->assertDontSeeHtml('wire:submit');
+        $this->assertSame(0, SalaryPayment::count());
+        $this->assertSame($before, PostingBatch::count());
+    }
+
+    public static function staffWithoutDetailAccess(): array
+    {
+        return [
+            [SalaryEntryForm::class, 'payroll.salary.post'],
+            [EmployeeAdvanceForm::class, 'payroll.advance.manage'],
+            [SalaryPaymentForm::class, 'payroll.salary.pay'],
+        ];
+    }
+
+    #[DataProvider('staffWithoutDetailAccess')]
+    public function test_payroll_operator_without_employee_detail_can_finish(string $component, string $permission): void
+    {
+        $entry = $component === SalaryPaymentForm::class ? $this->salary() : null;
+        $operator = $this->customActor([$permission, 'payroll.salary.view']);
+        $this->activate($operator);
+        $before = PostingBatch::count();
+        $page = Livewire::test($component, ['employee' => $this->employee->public_id])
+            ->set('currencyCode', 'USD')->set('exchangeRate', '3.5');
+        if ($component === SalaryEntryForm::class) {
+            $page->set('baseSalary', '100')->set('periodStart', '2026-10-01')
+                ->set('periodEnd', '2026-10-31')->set('recognitionDate', '2026-10-01');
+        } else {
+            $page->set('moneyAccountId', $this->usdCashAccount->id);
+            if ($entry !== null) {
+                $page->set('entryAllocations.'.$entry->id, '50')->set('paymentDate', '2026-10-02');
+            } else {
+                $page->set('advanceDate', '2026-10-02')->set('amount', '40');
+            }
+        }
+        $page->call('save')->assertHasNoErrors()->assertRedirect(route('dashboard'));
+        $this->assertSame($before + 1, PostingBatch::count());
+        $this->get(route('dashboard'))->assertOk();
+    }
+
     private function salary(): SalaryEntry
     {
         return app(PostSalaryEntryAction::class)->execute($this->company, $this->owner, [
