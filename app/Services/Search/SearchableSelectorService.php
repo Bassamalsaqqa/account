@@ -341,7 +341,7 @@ final class SearchableSelectorService
         $foldedNameAr = $useArabicFold ? ArabicSearchNormalizer::sqlFoldColumn('name_ar') : null;
         $foldedBizAr = $useArabicFold ? ArabicSearchNormalizer::sqlFoldColumn('business_name_ar') : null;
 
-        $query->where(function (Builder $q) use ($rawLike, $useArabicFold, $foldedLike, $foldedNameAr, $foldedBizAr) {
+        $query->where(function (Builder $q) use ($term, $rawLike, $useArabicFold, $foldedLike, $foldedNameAr, $foldedBizAr) {
             $q->where('name_ar', 'LIKE', $rawLike)
                 ->orWhere('name_en', 'LIKE', $rawLike)
                 ->orWhere('business_name_ar', 'LIKE', $rawLike)
@@ -349,6 +349,7 @@ final class SearchableSelectorService
                 ->orWhere('code', 'LIKE', $rawLike)
                 ->orWhere('phone', 'LIKE', $rawLike)
                 ->orWhere('tax_number', 'LIKE', $rawLike);
+            ArabicSearchNormalizer::orWherePhoneDigits($q, $term);
 
             if ($useArabicFold && $foldedNameAr !== null && $foldedBizAr !== null) {
                 $q->orWhereRaw("{$foldedNameAr} LIKE ?", [$foldedLike])

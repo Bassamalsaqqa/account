@@ -64,6 +64,40 @@ final class ArabicSearchNormalizer
         return str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $term);
     }
 
+    /**
+     * Add phone matching inside an existing OR group. Keep the stored number
+     * and the original literal match. Only phone-shaped queries need this work.
+     *
+     * @template TModel of \Illuminate\Database\Eloquent\Model
+     *
+     * @param  Builder<TModel>  $group
+     */
+    public static function orWherePhoneDigits(Builder $group, string $term, bool $prefixOnly = false): void
+    {
+        if (! preg_match('/\A[0-9٠-٩۰-۹ +().-]+\z/u', $term)) {
+            return;
+        }
+
+        $separators = [' ', '+', '-', '.', '(', ')'];
+        $equivalents = array_combine(mb_str_split('٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹'), str_split('01234567890123456789'));
+        $digits = strtr(str_replace($separators, '', $term), $equivalents);
+        if (strlen($digits) < 3) {
+            return;
+        }
+
+        // All expression fragments are fixed. Only the bound pattern comes from input.
+        $phone = 'phone';
+        foreach ($separators as $separator) {
+            $phone = "REPLACE({$phone}, '{$separator}', '')";
+        }
+        foreach ($equivalents as $from => $to) {
+            if (str_contains($digits, $to)) {
+                $phone = "REPLACE({$phone}, '{$from}', '{$to}')";
+            }
+        }
+        $group->orWhereRaw("{$phone} LIKE ?", [($prefixOnly ? '' : '%').$digits.'%']);
+    }
+
     public static function sqlFoldColumn(string $column, ?string $driver = null): string
     {
         if (preg_match('/^[a-z_][a-z0-9_]*(?:\.[a-z_][a-z0-9_]*)?$/D', $column) !== 1) {
@@ -115,7 +149,7 @@ final class ArabicSearchNormalizer
             ? array_map(static fn (string $col): string => self::sqlFoldColumn($col), $arabicFoldCols)
             : [];
 
-        $query->where(function (Builder $q) use ($rawLike, $plainCols, $useArabicFold, $foldedLike, $foldedSqlCols, $extraClause): void {
+        $query->where(function (Builder $q) use ($term, $rawLike, $plainCols, $useArabicFold, $foldedLike, $foldedSqlCols, $extraClause): void {
             foreach ($plainCols as $index => $col) {
                 if (preg_match('/^[a-z_][a-z0-9_]*(?:\.[a-z_][a-z0-9_]*)?$/D', $col) !== 1) {
                     throw new \InvalidArgumentException("Unsafe SQL column identifier [{$col}].");
@@ -127,6 +161,9 @@ final class ArabicSearchNormalizer
                 }
             }
 
+            if (in_array('phone', $plainCols, true)) {
+                self::orWherePhoneDigits($q, $term);
+            }
             if ($useArabicFold) {
                 foreach ($foldedSqlCols as $expr) {
                     $q->orWhereRaw("{$expr} LIKE ?", [$foldedLike]);

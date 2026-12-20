@@ -94,7 +94,7 @@ final class GlobalSearch
 
         // 1. Customer
         if ($user->hasPermissionTo('customers.view')) {
-            $customerResults = $this->searchCustomers($companyId, $likePattern, $isArabic);
+            $customerResults = $this->searchCustomers($companyId, $term);
             if (! empty($customerResults)) {
                 $results['customer'] = $customerResults;
             }
@@ -102,7 +102,7 @@ final class GlobalSearch
 
         // 2. Vendor
         if ($user->hasPermissionTo('vendors.view')) {
-            $vendorResults = $this->searchVendors($companyId, $likePattern, $isArabic);
+            $vendorResults = $this->searchVendors($companyId, $term);
             if (! empty($vendorResults)) {
                 $results['vendor'] = $vendorResults;
             }
@@ -154,17 +154,13 @@ final class GlobalSearch
     /**
      * @return list<array{category: string, public_id: string, title: string, subtitle: string, status: string, url: string}>
      */
-    private function searchCustomers(int $companyId, string $likePattern, bool $isArabic): array
+    private function searchCustomers(int $companyId, string $term): array
     {
-        $customers = Customer::where('company_id', $companyId)
-            ->where(function (Builder $q) use ($likePattern) {
-                $q->where('name_ar', 'like', $likePattern)
-                    ->orWhere('name_en', 'like', $likePattern)
-                    ->orWhere('business_name_ar', 'like', $likePattern)
-                    ->orWhere('business_name_en', 'like', $likePattern)
-                    ->orWhere('phone', 'like', $likePattern)
-                    ->orWhere('code', 'like', $likePattern);
-            })
+        $query = Customer::where('company_id', $companyId);
+        ArabicSearchNormalizer::applySearchTerms($query, $term,
+            ['name_ar', 'name_en', 'business_name_ar', 'business_name_en', 'phone', 'code'],
+            ['name_ar', 'business_name_ar']);
+        $customers = $query
             ->select(['id', 'public_id', 'company_id', 'name_ar', 'name_en', 'code', 'status'])
             ->orderByRaw('COALESCE(name_ar, name_en) ASC')
             ->orderBy('id')
@@ -186,17 +182,13 @@ final class GlobalSearch
     /**
      * @return list<array{category: string, public_id: string, title: string, subtitle: string, status: string, url: string}>
      */
-    private function searchVendors(int $companyId, string $likePattern, bool $isArabic): array
+    private function searchVendors(int $companyId, string $term): array
     {
-        $vendors = Vendor::where('company_id', $companyId)
-            ->where(function (Builder $q) use ($likePattern) {
-                $q->where('name_ar', 'like', $likePattern)
-                    ->orWhere('name_en', 'like', $likePattern)
-                    ->orWhere('business_name_ar', 'like', $likePattern)
-                    ->orWhere('business_name_en', 'like', $likePattern)
-                    ->orWhere('phone', 'like', $likePattern)
-                    ->orWhere('code', 'like', $likePattern);
-            })
+        $query = Vendor::where('company_id', $companyId);
+        ArabicSearchNormalizer::applySearchTerms($query, $term,
+            ['name_ar', 'name_en', 'business_name_ar', 'business_name_en', 'phone', 'code'],
+            ['name_ar', 'business_name_ar']);
+        $vendors = $query
             ->select(['id', 'public_id', 'company_id', 'name_ar', 'name_en', 'code', 'status'])
             ->orderByRaw('COALESCE(name_ar, name_en) ASC')
             ->orderBy('id')

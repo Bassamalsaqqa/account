@@ -21,6 +21,7 @@ use App\Models\SalesInvoice;
 use App\Models\User;
 use App\Services\Money\CurrencyMinorUnitsResolver;
 use App\Services\Sales\CustomerCatalogService;
+use App\Services\Search\ArabicSearchNormalizer;
 use App\Support\Mobile\Receipt\NativeCommandReceiptManager;
 use App\Support\Mobile\Receipt\NativeWriteContextResolver;
 use App\Support\Mobile\SettlementTargetsReader;
@@ -153,12 +154,13 @@ final class CustomerController extends Controller
             ->where('status', 'active');
 
         if ($search !== null) {
-            $escapedSearch = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $search);
-            $query->where(function ($q) use ($escapedSearch): void {
+            $escapedSearch = ArabicSearchNormalizer::escapeLike($search);
+            $query->where(function ($q) use ($search, $escapedSearch): void {
                 $q->where('name_ar', 'like', "{$escapedSearch}%")
                     ->orWhere('name_en', 'like', "{$escapedSearch}%")
                     ->orWhere('code', 'like', "{$escapedSearch}%")
                     ->orWhere('phone', 'like', "{$escapedSearch}%");
+                ArabicSearchNormalizer::orWherePhoneDigits($q, $search, prefixOnly: true);
             });
         }
 
