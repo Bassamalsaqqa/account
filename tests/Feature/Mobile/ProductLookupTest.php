@@ -137,10 +137,16 @@ final class ProductLookupTest extends TestCase
         return $raw;
     }
 
-    private function createProductWithBaseUnit(string $sku, string $price = '10.000000', bool $active = true, bool $trackStock = true): Product
-    {
-        return CompanyScope::executeWithoutScope(function () use ($sku, $price, $active, $trackStock): Product {
+    private function createProductWithBaseUnit(
+        string $sku,
+        string $price = '10.000000',
+        bool $active = true,
+        bool $trackStock = true,
+        ?string $publicId = null
+    ): Product {
+        return CompanyScope::executeWithoutScope(function () use ($sku, $price, $active, $trackStock, $publicId): Product {
             $product = Product::create([
+                'public_id' => $publicId,
                 'company_id' => $this->company->id,
                 'sku' => $sku,
                 'name_ar' => 'منتج '.$sku,
@@ -307,6 +313,59 @@ final class ProductLookupTest extends TestCase
         }
     }
 
+    public function test_paged_search_and_warehouse_lookup_return_products_by_public_id_with_different_stock_scopes(): void
+    {
+        // Reverse insertion order and put a non-match between the two literal prefix matches.
+        $last = $this->createProductWithBaseUnit('OIL_A', publicId: '01JCV8X9M8ZZZZZZZZZZZZZZZZ');
+        $this->createProductWithBaseUnit('OIL-B', publicId: '01JCV8X9M7J2K3M4N5P6Q7R8S9');
+        $first = $this->createProductWithBaseUnit('OIL_Z', publicId: '01JCV8X9M6A1B2C3D4E5F6G7H8');
+        foreach ([[$this->warehouseMain, '1.250000'], [$this->warehouseBranch, '0.375000']] as [$warehouse, $quantity]) {
+            InventoryBalance::create([
+                'company_id' => $this->company->id,
+                'product_id' => $last->id,
+                'warehouse_id' => $warehouse->id,
+                'quantity_base' => $quantity,
+            ]);
+        }
+
+        $token = $this->issueToken();
+        $base = "/api/mobile/v1/companies/{$this->company->public_id}/products";
+        $search = "{$base}?limit=1&search=OIL_";
+        $page = $this->withToken($token)->getJson($search)->assertOk()
+            ->assertJsonPath('company_id', $this->company->public_id)
+            ->assertJsonCount(1, 'products')
+            ->assertJsonPath('products.0.id', $first->public_id)
+            ->assertJsonPath('has_more', true)
+            ->assertJsonPath('next_cursor', $first->public_id)
+            ->assertJsonMissingPath('lookup_context');
+
+        $cursor = $page->json('next_cursor');
+        $snapshot = $page->json('catalog_snapshot_version');
+        $this->assertNotEmpty($snapshot);
+        $this->withToken($token)->getJson("{$search}&cursor={$cursor}&catalog_snapshot_version={$snapshot}")
+            ->assertOk()
+            ->assertJsonPath('catalog_snapshot_version', $snapshot)
+            ->assertJsonCount(1, 'products')
+            ->assertJsonPath('products.0.id', $last->public_id)
+            ->assertJsonPath('products.0.available_quantity', '1.625000')
+            ->assertJsonPath('has_more', false)
+            ->assertJsonPath('next_cursor', null)
+            ->assertJsonMissingPath('lookup_context');
+
+        $warehouseId = $this->warehouseBranch->public_id;
+        $lookup = $this->withToken($token)
+            ->getJson("{$base}?ids={$last->public_id}%2C{$first->public_id}&warehouse_id={$warehouseId}")
+            ->assertOk()
+            ->assertJsonPath('company_id', $this->company->public_id)
+            ->assertJsonPath('lookup_context.warehouse_id', $warehouseId)
+            ->assertJsonPath('lookup_context.requested_ids', [$last->public_id, $first->public_id])
+            ->assertJsonPath('products.1.available_quantity', '0.375000')
+            ->assertJsonMissingPath('catalog_snapshot_version')
+            ->assertJsonMissingPath('next_cursor')
+            ->assertJsonMissingPath('has_more');
+        $this->assertSame([$first->public_id, $last->public_id], array_column($lookup->json('products'), 'id'));
+    }
+
     public function test_lookup_query_validation_rejects_malformed_duplicate_array_conflicting_and_incomplete_params(): void
     {
         $token = $this->issueToken();
@@ -388,7 +447,8 @@ final class ProductLookupTest extends TestCase
             $this->withHeader('Authorization', "Bearer {$token}")
                 ->getJson("{$base}?{$qs}")
                 ->assertStatus(422)
-                ->assertJsonPath('error.code', 'VALIDATION_FAILED');
+                ->assertJsonPath('error.code', 'VALIDATION_FAILED')
+                ->assertJsonMissingPath('products');
         }
     }
 
@@ -679,7 +739,12 @@ final class ProductLookupTest extends TestCase
     {
         $product = $this->createProductWithBaseUnit('SKU-AUTH-01');
         $token = $this->issueToken();
-        $uri = "/api/mobile/v1/companies/{$this->company->public_id}/products?ids={$product->public_id}&warehouse_id={$this->warehouseMain->public_id}";
+        $base = "/api/mobile/v1/companies/{$this->company->public_id}/products";
+        $uri = "{$base}?ids={$product->public_id}&warehouse_id={$this->warehouseMain->public_id}";
+
+        $this->getJson($uri)->assertUnauthorized()
+            ->assertJsonPath('error.code', 'UNAUTHENTICATED')
+            ->assertJsonMissingPath('products');
 
         // Existing ProductPolicy + WarehousePolicy compatible roles succeed without extra grants
         foreach (['Cashier', 'Sales', 'Warehouse', 'Viewer', 'Manager'] as $roleName) {
@@ -689,7 +754,8 @@ final class ProductLookupTest extends TestCase
 
             $this->withHeader('Authorization', "Bearer {$token}")
                 ->getJson($uri)
-                ->assertOk();
+                ->assertOk()
+                ->assertJsonPath('products.0.id', $product->public_id);
         }
 
         // Revoking role/permissions immediately denies subsequent lookup on the same active token
@@ -698,10 +764,12 @@ final class ProductLookupTest extends TestCase
         $this->user->syncPermissions([]);
         app(PermissionRegistrar::class)->forgetCachedPermissions();
 
-        $this->withHeader('Authorization', "Bearer {$token}")
-            ->getJson($uri)
-            ->assertStatus(403)
-            ->assertJsonPath('error.code', 'FORBIDDEN');
+        foreach ([$uri, "{$base}?search=SKU-AUTH&limit=1"] as $requestUri) {
+            $this->withToken($token)->getJson($requestUri)
+                ->assertStatus(403)
+                ->assertJsonPath('error.code', 'FORBIDDEN')
+                ->assertJsonMissingPath('products');
+        }
 
         // Re-grant role (restore team ID after MobileAuthenticate cleared CompanyContext), then suspend company membership -> immediate 403 FORBIDDEN_TENANT_MISMATCH
         setPermissionsTeamId($this->company->id);

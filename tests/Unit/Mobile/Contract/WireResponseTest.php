@@ -113,6 +113,23 @@ final class WireResponseTest extends TestCase
         $this->assertFalse(WireResponse::accepts($fixture, 'customer-directory-response'));
     }
 
+    public function test_lookup_products_must_be_a_distinct_subset_of_requested_ids(): void
+    {
+        $lookup = json_decode((string) file_get_contents(base_path('docs/integration/mobile-v1/fixtures/golden-product-lookup.json')), flags: JSON_THROW_ON_ERROR);
+
+        // Missing products may be omitted and the result order can differ from the request.
+        $lookup->lookup_context->requested_ids = array_reverse($lookup->lookup_context->requested_ids);
+        $this->assertTrue(WireResponse::accepts($lookup, 'product-catalog-response'));
+
+        // Two different rows with the same requested ID.
+        $lookup->products[1]->id = $lookup->products[0]->id;
+        $this->assertFalse(WireResponse::accepts($lookup, 'product-catalog-response'));
+
+        // A distinct, well-formed ULID outside the requested set.
+        $lookup->products[1]->id = '01JCV8X9M9ABCDEFGHJKMNPQRS';
+        $this->assertFalse(WireResponse::accepts($lookup, 'product-catalog-response'));
+    }
+
     public function test_product_catalog_oneof_accepts_lookup_and_rejects_hybrid_or_malformed_envelopes(): void
     {
         $legacy = json_decode((string) file_get_contents(base_path('docs/integration/mobile-v1/fixtures/golden-product-catalog.json')));

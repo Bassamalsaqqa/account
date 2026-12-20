@@ -33,7 +33,23 @@ final class WireResponse
 {
     public static function accepts(mixed $value, string $schema): bool
     {
-        return self::matches($value, json_decode(file_get_contents(base_path('docs/integration/mobile-v1/schemas/'.$schema.'.json')), true, 512, JSON_THROW_ON_ERROR));
+        $definition = json_decode(file_get_contents(base_path('docs/integration/mobile-v1/schemas/'.$schema.'.json')), true, 512, JSON_THROW_ON_ERROR);
+        if (! self::matches($value, $definition)) {
+            return false;
+        }
+
+        if ($schema === 'product-catalog-response' && isset($value->lookup_context)) {
+            // Each requested ID may be returned at most once. Missing products are omitted.
+            $remaining = array_fill_keys($value->lookup_context->requested_ids, true);
+            foreach ($value->products as $product) {
+                if (! isset($remaining[$product->id])) {
+                    return false;
+                }
+                unset($remaining[$product->id]);
+            }
+        }
+
+        return true;
     }
 
     /** @param array<string, mixed> $schema */
