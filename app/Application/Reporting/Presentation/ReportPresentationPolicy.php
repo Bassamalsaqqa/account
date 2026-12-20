@@ -20,9 +20,9 @@ final class ReportPresentationPolicy
     public function definition(Company $company, array $definition): array
     {
         $guard = app(ReportingGuard::class);
-        $guard->authorize($company);
+        $permissions = $guard->readPermissions($company);
         if (in_array($definition['key'], ['money.balances', 'money.cash', 'money.bank', 'money.movements'], true)) {
-            $types = array_values(array_filter(['cash', 'bank'], static fn (string $type): bool => $guard->allows($company, 'money.'.$type.'.view')));
+            $types = array_values(array_filter(['cash', 'bank'], static fn (string $type): bool => in_array('money.'.$type.'.view', $permissions, true)));
             $definition['both_account_types'] = count($types) === 2;
             if (isset($definition['options']['grouping'])) {
                 $definition['options']['grouping'] = $types;
