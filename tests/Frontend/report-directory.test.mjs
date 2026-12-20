@@ -13,7 +13,7 @@ function directory(entries) {
     }));
     const component = runInNewContext('(' + data.replace(/\{\{[^}]+\}\}/u, String(list.length)) + ')');
     const query = { value: '', focus() { this.focused = true; } };
-    const group = { value: '', options: { namedItem: id => ({ text: id.replace('report-group-', '') }) } };
+    const group = { value: '', options: { namedItem: id => ({ text: id.replace('report-group-', '') + ' (12)' }) } };
     component.$refs = { query, group, list: { children: list } };
 
     function search(text, category = '') {
@@ -46,6 +46,8 @@ test('Palestinian question words match a whole leading word and preserve the res
 test('group and permission limits survive a dialect search, and reset restores focus', () => {
     const { search, component, group, query } = directory([sales, prices, receipts]);
     assert.deepEqual(search('قديش بعنا', 'money'), []);
+    assert.deepEqual(search('قديش قبضنا 12؟'), []);
+    assert.deepEqual(search('money'), ['money.receipts']);
     assert.deepEqual(directory([prices, receipts]).search('قديش بعنا'), []);
     assert.equal(component.filtered, true);
     component.clear();

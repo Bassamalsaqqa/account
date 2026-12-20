@@ -25,7 +25,8 @@
                 let found = 0
                 for (const item of this.$refs.list.children) {
                     const matches = !group.value || group.value === item.dataset.group
-                    const text = this.fold(item.textContent + ' ' + item.dataset.report + ' ' + group.options.namedItem('report-group-' + item.dataset.group).text)
+                    const category = group.options.namedItem('report-group-' + item.dataset.group).text.replace(/\s+\(\d+\)$/u, '')
+                    const text = this.fold(item.textContent + ' ' + item.dataset.report + ' ' + category)
                     item.hidden = !matches || !terms.every(term => text.includes(term))
                     if (!item.hidden) found++
                 }
