@@ -116,7 +116,11 @@ class QuotationForm extends Component
 
     public ?Quotation $quotation = null;
 
+    #[Locked]
     public bool $isEditing = false;
+
+    #[Locked]
+    public ?string $descriptionRowKey = null;
 
     public ?int $customer_id = null;
 
@@ -160,12 +164,16 @@ class QuotationForm extends Component
     public array $lines = [];
 
     // Preview totals
+    #[Locked]
     public string $previewSubtotal = '0.00';
 
+    #[Locked]
     public string $previewDiscountTotal = '0.00';
 
+    #[Locked]
     public string $previewTaxTotal = '0.00';
 
+    #[Locked]
     public string $previewGrandTotal = '0.00';
 
     #[Locked]
@@ -244,8 +252,8 @@ class QuotationForm extends Component
                     'product_id' => $line->product_id,
                     'product_unit_id' => $line->product_unit_id,
                     'item_description' => $line->item_description,
-                    'quantity' => (string) $line->quantity,
-                    'unit_price' => (string) $line->unit_price,
+                    'quantity' => SalesMoneyFormatter::displayQuantity($line->quantity),
+                    'unit_price' => SalesMoneyFormatter::formatMoneyInput($line->unit_price),
                     'discount_type' => $dType,
                     'discount_value' => (string) ($line->discount_value ?? '0'),
                     'tax_rate_id' => $line->tax_rate_id,
@@ -280,22 +288,7 @@ class QuotationForm extends Component
             $this->terms = $company->documentSettings?->getAttribute('quotation_terms_'.$this->document_locale);
             $this->include_product_images = (bool) $company->documentSettings?->show_product_images_on_quotes;
 
-            $this->lines = [
-                [
-                    'product_id' => null,
-                    'product_unit_id' => null,
-                    'item_description' => '',
-                    'quantity' => '1',
-                    'unit_price' => '0.00',
-                    'discount_type' => 'none',
-                    'discount_value' => '0',
-                    'tax_rate_id' => null,
-                    'subtotal' => '0.00',
-                    'discount_amount' => '0.00',
-                    'tax_amount' => '0.00',
-                    'line_total' => '0.00',
-                ],
-            ];
+            $this->appendBlankLine();
         }
 
         $this->recalculate();
@@ -623,11 +616,27 @@ class QuotationForm extends Component
         return true;
     }
 
-    public function addLine(): void
+    public function addLine(bool $forDescription = false): void
     {
         $this->authorizeQuoteAction();
+        if ($forDescription && ($empty = $this->firstTrulyEmptyLineIndex($this->lines)) !== null) {
+            $this->descriptionRowKey = $this->lineRowKey($empty);
+
+            return;
+        }
+
+        $rowKey = $this->appendBlankLine();
+        if ($forDescription) {
+            $this->descriptionRowKey = $rowKey;
+        }
+        $this->invalidatePreviewTotals();
+    }
+
+    private function appendBlankLine(): string
+    {
+        $rowKey = $this->newUiIdentityKey();
         $this->lines[] = [
-            'row_key' => $this->newUiIdentityKey(),
+            'row_key' => $rowKey,
             'product_id' => null,
             'product_unit_id' => null,
             'item_description' => '',
@@ -641,7 +650,8 @@ class QuotationForm extends Component
             'tax_amount' => '0.00',
             'line_total' => '0.00',
         ];
-        $this->invalidatePreviewTotals();
+
+        return $rowKey;
     }
 
     public function removeLine(int|string $lineRef): void
@@ -651,8 +661,12 @@ class QuotationForm extends Component
         if ($index === null) {
             return;
         }
+        if ($this->descriptionRowKey === $this->lineRowKey($index)) {
+            $this->descriptionRowKey = null;
+        }
         unset($this->lines[$index]);
         $this->lines = array_values($this->lines);
+        $this->resetErrorBag(['lines', 'lines.*']);
         $this->recalculate();
     }
 
@@ -693,11 +707,7 @@ class QuotationForm extends Component
             return false;
         }
 
-        $selected = app(SalesProductSelection::class)->select($productId, $productUnitId, $this->exchange_rate, null);
-        $this->lines[$index] = $this->preserveLineRowKey($index, array_merge($this->lines[$index], $selected));
-        $this->recalculate();
-
-        return true;
+        return $this->replaceSelection($index, $productId, $productUnitId, 'product_id');
     }
 
     public function changeUnit(int|string $lineRef, int $productUnitId): void
@@ -711,9 +721,40 @@ class QuotationForm extends Component
         if ($productId === null || ! $this->hasPriceExchangeRate()) {
             return;
         }
-        $selected = app(SalesProductSelection::class)->select($productId, $productUnitId, $this->exchange_rate, null);
-        $this->lines[$index] = $this->preserveLineRowKey($index, array_merge($this->lines[$index], $selected));
+        $this->replaceSelection($index, $productId, $productUnitId, 'product_unit_id');
+    }
+
+    private function replaceSelection(int $index, int $productId, ?int $productUnitId, string $field): bool
+    {
+        $line = $this->lines[$index];
+        $recoverUnit = isset($line['id']) && ($line['product_id'] ?? null) === $productId && empty($line['product_unit_id']);
+        $key = $recoverUnit ? "lines.{$index}.product_unit_id" : "lines.{$index}.{$field}";
+        $this->resetErrorBag($key);
+        if ($recoverUnit && $productUnitId === null) {
+            $this->addError($key, __('sales.draft_unit_invalid'));
+
+            return false;
+        }
+
+        $selection = app(SalesProductSelection::class);
+        try {
+            // Restoring a missing unit must preserve the customer's quoted price and description.
+            $selected = $recoverUnit && $productUnitId !== null
+                ? $selection->restoreDraftUnit($productId, $productUnitId, $line['quantity'], null)
+                : $selection->select($productId, $productUnitId, $this->exchange_rate, null);
+        } catch (\InvalidArgumentException|MathException|ModelNotFoundException|InvalidMoneyException|InvalidQuantityException|InvalidUnitConversionException $exception) {
+            $this->addError($key, $exception instanceof InvalidQuantityException
+                ? __('sales.draft_unit_quantity_mismatch')
+                : __($field === 'product_unit_id' ? 'sales.draft_unit_invalid' : 'commands.code_validation_failed'));
+
+            return false;
+        }
+
+        $this->resetErrorBag(["lines.{$index}.product_id", "lines.{$index}.product_unit_id"]);
+        $this->lines[$index] = $this->preserveLineRowKey($index, array_merge($line, $selected));
         $this->recalculate();
+
+        return true;
     }
 
     #[Locked]
@@ -868,16 +909,25 @@ class QuotationForm extends Component
         }
 
         $this->validate([
-            'customer_id' => ['required', 'integer', Rule::exists('customers', 'id')->where('company_id', $company->id)],
+            'customer_id' => ['required', 'integer', Rule::exists('customers', 'id')->where('company_id', $company->id)->where('status', 'active')],
             'currency_code' => ['required', 'string', 'regex:/^[A-Z]{3}$/D'],
             'exchange_rate' => ['required', 'numeric', 'gt:0'],
-            'issue_date' => ['required', 'date'],
-            'expiry_date' => ['nullable', 'date', 'after_or_equal:issue_date'],
+            'document_locale' => ['required', Rule::in(['ar', 'en']), Rule::exists('company_languages', 'locale')->where('company_id', $company->id)->where('enabled', true)],
+            'issue_date' => ['required', 'date_format:Y-m-d'],
+            'expiry_date' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:issue_date'],
             'lines' => ['required', 'array', 'min:1'],
             'lines.*.item_description' => ['required', 'string', 'max:255'],
             'lines.*.quantity' => ['required', 'numeric', 'gt:0'],
             'lines.*.unit_price' => ['required', 'numeric', 'gte:0'],
         ]);
+
+        foreach ($this->lines as $index => $line) {
+            if (isset($line['id']) && ! empty($line['product_id']) && empty($line['product_unit_id'])) {
+                $this->addError("lines.{$index}.product_unit_id", __('sales.draft_select_unit_to_continue'));
+
+                return null;
+            }
+        }
 
         $headerDiscountIntent = $this->resolveAndValidateHeaderDiscountForSave($company);
         if ($headerDiscountIntent === null) {
@@ -974,13 +1024,20 @@ class QuotationForm extends Component
                 ->whereIn('id', $selectedProductIds)->get()->keyBy('id')
             : collect();
         abort_unless($selectedProducts->count() === count($selectedProductIds), 404);
-        $lastCustomerPrices = $this->customer_id !== null && count($selectedProductIds) <= 100
+        $lastCustomerPrices = $selectedCustomer !== null && $this->customer_id !== null && $selectedProductIds !== [] && count($selectedProductIds) <= 100
             && app(ReportingGuard::class)->allows($company, ['reports.sales.view', 'sales.invoice.view'], $user)
             ? app(CustomerLastPriceQuery::class)->execute($company, $user, $this->customer_id, array_map('intval', $selectedProductIds)) : [];
 
         $taxes = TaxRate::where('company_id', $company->id)->where('active', true)->get();
 
         return view('livewire.pages.sales.quotation-form', [
+            // Keep the starter keyed for scans and manual entry, without mounting a second picker.
+            'hideStarter' => ! $this->isEditing && count($this->lines) === 1
+                && $this->firstTrulyEmptyLineIndex($this->lines) === 0
+                && ($this->lines[0]['row_key'] ?? null) !== $this->descriptionRowKey
+                && $this->lines[0]['quantity'] === '1' && $this->lines[0]['unit_price'] === '0.00'
+                && $this->lines[0]['discount_value'] === '0' && empty($this->lines[0]['product_unit_id'])
+                && ! $this->getErrorBag()->has('lines.0.*'),
             'selectedCustomer' => $selectedCustomer,
             'currencies' => $currencies,
             'selectedProducts' => $selectedProducts,
