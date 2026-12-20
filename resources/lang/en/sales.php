@@ -2,7 +2,7 @@
 
 return [
     'currency_kept' => 'Item prices are still in :currency. The customer prefers :preferred.',
-    'price_currency_changed' => 'Currency changed. Check each price before saving in :to.',
+    'price_currency_changed' => 'Check prices in :to at the current exchange rate.',
     'check_prices' => 'Review the prices after changing currency.',
     'refresh_prices' => 'Use catalogue prices at the current rate',
     'accept_prices' => 'Keep these amounts in :currency',

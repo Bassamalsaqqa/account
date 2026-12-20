@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Fin1;
 
+use App\Actions\Sales\CreateMoneyAccountAction;
 use App\Actions\Sales\CreateSalesInvoiceDraftAction;
 use App\Livewire\Pages\Sales\InvoiceForm;
 use App\Models\Customer;
+use App\Models\CustomerPayment;
 use App\Models\SalesInvoice;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
@@ -84,6 +86,54 @@ final class CheckoutRecoveryTest extends TestCase
         }
         $this->assertTrue($invoice->fresh()->isDraft());
         $this->assertDatabaseCount('customer_payments', 0);
+    }
+
+    public function test_customer_selection_preserves_an_entered_foreign_check_and_empty_manual_cash(): void
+    {
+        $other = Customer::create(['company_id' => $this->company->id, 'name_ar' => 'محل الندى',
+            'default_currency_code' => 'ILS', 'created_by' => $this->owner->id]);
+        $invoice = $this->draft();
+        $form = Livewire::test(InvoiceForm::class, ['publicId' => $invoice->public_id])
+            ->set('settlement.mode', 'full')->set('settlement.amount', '')
+            ->set('customer_id', $other->id)
+            ->assertSetStrict('settlement.amount', '')->assertSetStrict('automaticPaymentAmount', false)
+            ->set('settlement.payment_method', 'check')->set('settlement.currency_code', 'USD')
+            ->set('settlement.exchange_rate', '3.4')->set('settlement.amount', '25.00')
+            ->set('settlement.payment_currency_amount', '25.00')
+            ->set('settlement.check_number', 'SYNTHETIC-USD')->set('settlement.bank_name', 'Bank')
+            ->set('customer_id', $this->customer->id)
+            ->assertSetStrict('settlement.currency_code', 'USD')
+            ->assertSetStrict('settlement.amount', '25.00')->assertSetStrict('settlement.exchange_rate', '3.4')
+            ->assertSetStrict('settlement.payment_currency_amount', '25.00')
+            ->assertSetStrict('settlement.check_number', 'SYNTHETIC-USD')
+            ->assertSetStrict('settlement.bank_name', 'Bank');
+        $form->call('save', true)->assertHasNoErrors()->assertSet('showPreview', true)
+            ->call('confirmPost')->assertRedirect(route('invoices.show', $invoice->public_id));
+        $this->assertDatabaseHas('customer_payments', ['currency_code' => 'USD', 'amount' => '25.000000',
+            'customer_id' => $this->customer->id, 'payment_method' => 'check']);
+        $this->assertDatabaseHas('customer_payment_allocations', ['sales_invoice_id' => $invoice->id, 'allocated_amount' => '85.000000']);
+    }
+
+    public function test_explicit_bank_in_a_batch_receives_the_payment_in_either_update_order(): void
+    {
+        $bank = fn (string $name) => app(CreateMoneyAccountAction::class)->execute($this->company, $this->owner, [
+            'account_type' => 'bank', 'name_ar' => $name, 'currency_code' => 'ILS',
+        ]);
+        $default = $bank('البنك الأول');
+        $chosen = $bank('البنك الثاني');
+        $batch = ['settlement.payment_method' => 'bank_transfer', 'settlement.money_account_id' => (string) $chosen->id,
+            'settlement.amount' => '85.00'];
+        foreach ([$batch, array_reverse($batch, true)] as $updates) {
+            $invoice = $this->draft();
+            Livewire::test(InvoiceForm::class, ['publicId' => $invoice->public_id])
+                ->set('settlement.mode', 'full')->update([], $updates)
+                ->assertSetStrict('settlement.money_account_id', (string) $chosen->id)
+                ->call('save', true)->assertHasNoErrors()->assertSet('showPreview', true)
+                ->call('confirmPost')->assertRedirect(route('invoices.show', $invoice->public_id));
+            $this->assertDatabaseHas('customer_payment_allocations', ['sales_invoice_id' => $invoice->id, 'allocated_amount' => '85.000000']);
+        }
+        $this->assertDatabaseMissing('customer_payments', ['money_account_id' => $default->id]);
+        $this->assertSame(2, CustomerPayment::where('money_account_id', $chosen->id)->where('amount', '85')->count());
     }
 
     public function test_blank_due_date_survives_edit_and_save(): void

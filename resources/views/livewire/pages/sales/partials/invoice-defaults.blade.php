@@ -59,7 +59,6 @@
             <input id="invoice-exchange-rate" @error('exchange_rate') aria-invalid="true" aria-describedby="invoice-exchange-rate-error" @enderror type="number" inputmode="decimal"
                    step="0.0000000001"
                    wire:model.blur="exchange_rate"
-                   wire:change="recalculate"
                    dir="ltr"
                    required
                    class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-canvas text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden font-mono tabular-nums"  :disabled="documentBusy || saving"/>

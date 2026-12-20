@@ -370,25 +370,28 @@ class QuotationForm extends Component
                 }
                 $previousCurrency = $this->currency_code;
                 $newCurrency = $customer->default_currency_code ?? app(CompanyContext::class)->company()->base_currency_code;
-                if ($newCurrency !== $previousCurrency && $this->hasEnteredItems()) {
+                if ($newCurrency === $previousCurrency) {
+                    return;
+                }
+                if ($this->hasEnteredItems()) {
                     // A preference must never redenominate an existing cart.
                     $this->customerCurrencyHint = $newCurrency;
 
                     return;
                 }
-                if ($newCurrency !== $previousCurrency && $this->discount_scope === 'line'
+                if ($this->discount_scope === 'line'
                     && collect($this->persistedLineDiscounts)->contains(fn ($discount) => ! BigDecimal::of((string) $discount['discount_value'])->isZero())) {
                     $this->addError('currency_code', __('sales.currency_change_legacy_discount'));
                 } else {
                     $this->currency_code = $newCurrency;
-                    if ($newCurrency !== $previousCurrency && $this->discount_type === 'fixed') {
+                    if ($this->discount_type === 'fixed') {
                         $this->discount_value = '0';
                     }
                     $this->previousCurrencyCode = $this->currency_code;
                     $company = app(CompanyContext::class)->company();
                     if ($this->currency_code === $company->base_currency_code) {
                         $this->exchange_rate = '1.0000000000';
-                    } elseif ($previousCurrency !== $this->currency_code) {
+                    } else {
                         $this->exchange_rate = '';
                     }
                     $this->recalculate();
@@ -403,7 +406,12 @@ class QuotationForm extends Component
     {
         $this->authorizeQuoteAction();
         $changed = $this->currency_code !== $this->previousCurrencyCode;
-        if ($changed && $this->discount_scope === 'line'
+        if (! $changed) {
+            $this->recalculate();
+
+            return;
+        }
+        if ($this->discount_scope === 'line'
             && collect($this->persistedLineDiscounts)->contains(fn ($discount) => ! BigDecimal::of((string) $discount['discount_value'])->isZero())) {
             $this->currency_code = $this->previousCurrencyCode;
             $this->recalculate();
@@ -412,10 +420,8 @@ class QuotationForm extends Component
             return;
         }
 
-        if ($changed) {
-            $this->requirePriceReviewOnCurrencyChange();
-        }
-        if ($changed && $this->discount_type === 'fixed') {
+        $this->requirePriceReviewOnCurrencyChange();
+        if ($this->discount_type === 'fixed') {
             $this->discount_value = '0';
         }
 
@@ -718,19 +724,6 @@ class QuotationForm extends Component
         $this->ensureLineIdentities();
         $this->documentTotalsValid = false;
         $company = app(CompanyContext::class)->company();
-        if ($this->pricesNeedReview()) {
-            $this->invalidatePreviewTotals();
-
-            return;
-        }
-        if (! $this->salesLineAmountsAreExact() || ! $this->hasPriceExchangeRate(showError: $this->exchange_rate !== '')) {
-            $this->invalidatePreviewTotals();
-
-            return;
-        }
-        $lineCalculator = app(SalesLineCalculator::class);
-        $totalsCalculator = app(SalesDocumentTotalsCalculator::class);
-
         try {
             $document = $this->quotation;
             $minorUnits = $document !== null && $document->currency_code === $this->currency_code
@@ -744,6 +737,19 @@ class QuotationForm extends Component
 
             return;
         }
+        if ($this->pricesNeedReview()) {
+            $this->invalidatePreviewTotals();
+
+            return;
+        }
+        if (! $this->salesLineAmountsAreExact() || ! $this->hasPriceExchangeRate(showError: $this->exchange_rate !== '')) {
+            $this->invalidatePreviewTotals();
+
+            return;
+        }
+        $lineCalculator = app(SalesLineCalculator::class);
+        $totalsCalculator = app(SalesDocumentTotalsCalculator::class);
+
         $baseMinorUnits = app(CurrencyMinorUnitsResolver::class)->resolve($company->base_currency_code);
         $fx = BigDecimal::of($this->exchange_rate);
 

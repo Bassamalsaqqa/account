@@ -38,10 +38,21 @@ trait HandlesInvoiceSettlement
 
     private bool $editingPaymentAmount = false;
 
+    private bool $editingPaymentAccount = false;
+
+    private bool $editingCheckCurrency = false;
+
     public function updatingSettlement(mixed $value, ?string $key = null): void
     {
         // Livewire assigns the whole batch before any updated* callbacks. A
         // customer or mode callback must not replace cash entered in that batch.
+        if ($key === 'money_account_id' || $key === null) {
+            $this->editingPaymentAccount = true;
+            $this->defaultSettlementAccountId = null;
+        }
+        if ($key === 'currency_code' || $key === null) {
+            $this->editingCheckCurrency = true;
+        }
         if ($key === 'amount' || $key === null) {
             $this->editingPaymentAmount = true;
             $this->automaticPaymentAmount = false;
@@ -142,12 +153,12 @@ trait HandlesInvoiceSettlement
         $method = $this->settlement['payment_method'] ?? 'cash';
         if ($method === 'check') {
             $this->settlement['money_account_id'] = '';
-            if ($initial || $changedProperty === 'settlement.payment_method' || $changedProperty === 'currency_code') {
+            if (! $this->editingCheckCurrency && ($initial || $changedProperty === 'settlement.payment_method' || $changedProperty === 'currency_code')) {
                 $this->settlement['currency_code'] = $preferredCurrency;
             }
         } else {
             $automatic = (int) ($this->settlement['money_account_id'] ?? 0) === ($this->defaultSettlementAccountId ?? 0);
-            if ($initial || $changedProperty === 'settlement.payment_method' || ($changedProperty === 'currency_code' && $automatic)) {
+            if (! $this->editingPaymentAccount && ($initial || $changedProperty === 'settlement.payment_method' || ($changedProperty === 'currency_code' && $automatic))) {
                 $account = app(EligibleMoneyAccounts::class)->query($this->pageCompanyId, $method === 'bank_transfer' ? 'bank' : 'cash')
                     ->reorder()->orderByRaw('currency_code = ? desc', [$preferredCurrency])
                     ->orderByRaw('currency_code = ? desc', [$company->base_currency_code])

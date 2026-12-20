@@ -2,7 +2,7 @@
 
 return [
     'currency_kept' => 'أسعار الأصناف بعملة :currency. عملة الزبون المفضّلة :preferred.',
-    'price_currency_changed' => 'تغيّرت العملة. راجع الأسعار قبل الحفظ بعملة :to.',
+    'price_currency_changed' => 'راجع الأسعار بعملة :to حسب سعر الصرف الحالي.',
     'check_prices' => 'راجع الأسعار بعد تغيير العملة.',
     'refresh_prices' => 'استخدم أسعار الأصناف بسعر الصرف الحالي',
     'accept_prices' => 'اعتماد الأرقام المدخلة بعملة :currency',

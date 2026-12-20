@@ -6,6 +6,7 @@ namespace App\Livewire\Concerns;
 
 use App\Services\Sales\SalesActorGuard;
 use App\Services\Sales\SalesProductSelection;
+use App\Support\Tenancy\CompanyContext;
 use Brick\Math\BigDecimal;
 use Livewire\Attributes\Locked;
 
@@ -34,10 +35,28 @@ trait ReviewsSalesCurrency
         $this->customerCurrencyHint = null;
         // Returning to the original currency is safe only for the original prices.
         $this->originalPrices ??= $this->priceDigest((string) $this->previousCurrencyCode);
-        if (! $this->hasEnteredItems() || $this->originalPrices === $this->priceDigest($this->currency_code)) {
-            $this->originalPrices = null;
-        }
         $this->resetErrorBag('currency_code');
+    }
+
+    public function updatingExchangeRate(): void
+    {
+        if ($this->previousCurrencyCode === app(CompanyContext::class)->company()->base_currency_code
+            || ! $this->hasPriceExchangeRate(showError: false)) {
+            return;
+        }
+
+        foreach ($this->lines as $line) {
+            if (! empty($line['product_id'])) {
+                $this->originalPrices ??= $this->priceDigest((string) $this->previousCurrencyCode);
+
+                return;
+            }
+        }
+    }
+
+    public function updatedExchangeRate(): void
+    {
+        $this->recalculate();
     }
 
     private function priceDigest(string $currency): string
@@ -47,12 +66,19 @@ trait ReviewsSalesCurrency
             $line['item_description'], $line['unit_price'],
         ], $this->lines);
 
-        return hash('sha256', json_encode([$currency, $prices], JSON_THROW_ON_ERROR));
+        $rate = $currency === app(CompanyContext::class)->company()->base_currency_code
+            ? '1'
+            : ($this->hasPriceExchangeRate(showError: false)
+                ? (string) BigDecimal::of($this->exchange_rate)->stripTrailingZeros()
+                : null);
+
+        return hash('sha256', json_encode([$currency, $rate, $prices], JSON_THROW_ON_ERROR));
     }
 
     private function pricesNeedReview(): bool
     {
-        if ($this->originalPrices !== null && ! $this->hasEnteredItems()) {
+        if ($this->originalPrices !== null && (! $this->hasEnteredItems()
+            || $this->originalPrices === $this->priceDigest($this->currency_code))) {
             $this->originalPrices = null;
         }
 

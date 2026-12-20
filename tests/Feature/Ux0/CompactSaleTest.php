@@ -236,6 +236,35 @@ final class CompactSaleTest extends Phase5ETestCase
             ->assertDontSeeHtml('wire:click="acceptEnteredPrices"')->call('acceptEnteredPrices')->assertForbidden();
     }
 
+    public function test_clerk_cannot_keep_a_stale_catalogue_price_after_an_exchange_correction(): void
+    {
+        $this->unit->update(['default_sale_price_base' => '42.50']);
+        $this->activate($this->customActor(['sales.invoice.view', 'sales.invoice.create', 'customers.view']));
+        Livewire::test(InvoiceForm::class)->call('quickAddProduct', $this->product->id, $this->unit->id)
+            ->set('currency_code', 'USD')->set('exchange_rate', '3.50')
+            ->call('applyCataloguePrices')->set('exchange_rate', '')
+            ->assertSet('documentTotalsValid', false)->set('exchange_rate', '3.5000')
+            ->assertSet('documentTotalsValid', true)->set('exchange_rate', '4')
+            ->assertSet('documentTotalsValid', false)->assertSetStrict('lines.0.unit_price', '12.14')
+            ->assertDontSeeHtml('wire:click="acceptEnteredPrices"')->call('acceptEnteredPrices')->assertForbidden();
+    }
+
+    public function test_exchange_correction_requires_new_catalogue_review_without_silent_repricing(): void
+    {
+        $this->unit->update(['default_sale_price_base' => '42.50']);
+        foreach ([InvoiceForm::class, QuotationForm::class] as $component) {
+            $form = Livewire::test($component)->call('quickAddProduct', $this->product->id, $this->unit->id)
+                ->set('currency_code', 'USD')->set('exchange_rate', '3.50')
+                ->call('applyCataloguePrices')->assertHasNoErrors()
+                ->assertSetStrict('lines.0.unit_price', '12.14');
+            $form->set('exchange_rate', '3.5000')->call('recalculate')->assertSet('documentTotalsValid', true)
+                ->set('exchange_rate', '4.00')->call('recalculate')->assertSet('documentTotalsValid', false)
+                ->assertSetStrict('lines.0.unit_price', '12.14')
+                ->call('applyCataloguePrices')->assertHasNoErrors()
+                ->assertSetStrict('lines.0.unit_price', '10.63')->assertSet('documentTotalsValid', true);
+        }
+    }
+
     public function test_switching_back_after_editing_a_line_does_not_skip_price_review(): void
     {
         $this->unit->update(['default_sale_price_base' => '42.50']);
@@ -338,8 +367,14 @@ final class CompactSaleTest extends Phase5ETestCase
             ->assertSet('isEditing', false);
         $this->assertDatabaseCount('sales_invoices', 0);
         $this->assertDatabaseCount('customer_payments', 0);
-        $form->set('settlement.amount', '85.00')->call('saveAndConfirm')->assertHasNoErrors()->assertRedirect();
-        $this->assertTrue(SalesInvoice::sole()->isPosted());
+        $form->set('settlement.amount', '85.00');
+        $lostAcknowledgement = clone $form;
+        $form->call('saveAndConfirm')->assertHasNoErrors()->assertRedirect();
+        $saved = SalesInvoice::sole();
+        $this->assertTrue($saved->isPosted());
+        $lostAcknowledgement->call('saveAndConfirm')->assertRedirect(route('invoices.show', $saved->public_id));
+        $this->assertDatabaseCount('sales_invoices', 1);
+        $this->assertDatabaseCount('customer_payment_allocations', 1);
         $this->assertDatabaseCount('customer_payments', 1);
     }
 }
