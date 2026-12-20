@@ -6,6 +6,7 @@ namespace Tests\Feature\Refinement;
 
 use App\Actions\Payroll\PostEmployeeAdvanceAction;
 use App\Actions\Payroll\PostSalaryEntryAction;
+use App\Actions\Payroll\PostSalaryPaymentAction;
 use App\Actions\Sales\CreateMoneyAccountAction;
 use App\Livewire\Pages\Expenses\ExpenseDetail;
 use App\Livewire\Pages\Expenses\ExpenseForm;
@@ -15,6 +16,7 @@ use App\Livewire\Pages\Payroll\SalaryEntryForm;
 use App\Livewire\Pages\Payroll\SalaryPaymentForm;
 use App\Models\Check;
 use App\Models\Expense;
+use App\Models\MoneyAccount;
 use App\Models\PostingBatch;
 use App\Models\SalaryEntry;
 use App\Models\SalaryPayment;
@@ -128,11 +130,10 @@ final class ExpensePayrollWorkflowTest extends Phase7TestCase
                 default => '',
             });
         if ($component === SalaryPaymentForm::class) {
-            $page->assertSet('moneyAccountId', match ($currency) {
-                'USD' => $this->usdCashAccount->id,
-                'ILS' => $this->ilsCashAccount->id,
-                default => $this->jodCashAccount->id,
-            })->assertSet('entryAllocations', []);
+            // Company setup also provisions an ILS till before this fixture's named cash accounts.
+            $account = MoneyAccount::where('company_id', $this->company->id)->where('account_type', 'cash')
+                ->where('is_active', true)->where('currency_code', $currency)->orderBy('id')->firstOrFail();
+            $page->assertSet('moneyAccountId', $account->id)->assertSet('entryAllocations', []);
         } elseif ($currency !== 'USD') {
             $page->assertSet('baseSalary', '')->assertSet('loadedSalaryDefaults', false);
         }
@@ -218,6 +219,32 @@ final class ExpensePayrollWorkflowTest extends Phase7TestCase
             ->assertSee('30.25 USD')->assertSee(__('expenses.check_restricted'))
             ->assertDontSee('PRIVATE-CHECK')->assertDontSee('Private bank')->assertDontSee($check->public_id)
             ->assertDontSeeHtml('wire:click="openReversalReview"');
+    }
+
+    public function test_retrying_a_paid_advance_or_salary_as_a_check_keeps_the_draft_and_reports_the_previous_payment(): void
+    {
+        $entry = $this->salary();
+        foreach ([EmployeeAdvanceForm::class, SalaryPaymentForm::class] as $form) {
+            $page = Livewire::test($form, ['employee' => $this->employee->public_id])
+                ->set('currencyCode', 'USD')->set('exchangeRate', '3.5');
+            $key = $page->get('requestKey');
+            $data = ['employee_id' => $this->employee->id, 'amount' => '20.00', 'payment_method' => 'cash',
+                'currency_code' => 'USD', 'exchange_rate' => '3.5', 'money_account_id' => $this->usdCashAccount->id, 'idempotency_key' => $key];
+            if ($form === EmployeeAdvanceForm::class) {
+                $page->set('advanceDate', '2026-10-02')->set('amount', '20.00');
+                app(PostEmployeeAdvanceAction::class)->execute($this->company, $this->owner, $data + ['advance_date' => '2026-10-02']);
+            } else {
+                $page->set('paymentDate', '2026-10-02')->set('entryAllocations.'.$entry->id, '20.00');
+                app(PostSalaryPaymentAction::class)->execute($this->company, $this->owner, $data + ['payment_date' => '2026-10-02',
+                    'allocations' => [['salary_entry_id' => $entry->id, 'allocated_amount' => '20.00']]]);
+            }
+            $before = PostingBatch::count();
+            $page->set('paymentMethod', 'check')->set('checkNumber', 'Retry-27')->set('dueDate', '2026-10-05')
+                ->call('save')->assertHasErrors('payment')->assertSee(__('payroll.review_previous'))
+                ->assertSet('requestKey', $key)->assertSet('checkNumber', 'Retry-27')->assertNoRedirect();
+            $this->assertSame(0, Check::count());
+            $this->assertSame($before, PostingBatch::count());
+        }
     }
 
     private function salary(): SalaryEntry

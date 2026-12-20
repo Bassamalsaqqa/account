@@ -6,6 +6,7 @@ namespace App\Livewire\Pages\Payroll;
 
 use App\Actions\Money\IssueCheckAction;
 use App\Actions\Payroll\PostEmployeeAdvanceAction;
+use App\Exceptions\IdempotencyConflictException;
 use App\Livewire\Pages\Expenses\Concerns\SelectsOutgoingAccount;
 use App\Livewire\Pages\Money\Concerns\AuthorizesMoneyPages;
 use App\Models\CompanyCurrency;
@@ -214,7 +215,9 @@ class EmployeeAdvanceForm extends Component
             $emp = Employee::where('company_id', $this->pageCompanyId)->select(['id', 'public_id'])->findOrFail($this->employeeId);
             session()->flash('success', __('payroll.advance_success'));
             $this->redirect(route('employees.show', $emp->public_id), navigate: true);
-        } catch (\InvalidArgumentException|MathException|ModelNotFoundException $e) {
+        } catch (IdempotencyConflictException) {
+            $this->addError('payment', __('payroll.review_previous'));
+        } catch (\InvalidArgumentException|MathException|ModelNotFoundException) {
             $this->addError('payment', __('payroll.review_advance'));
         }
     }

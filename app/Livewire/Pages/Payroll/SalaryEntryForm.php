@@ -6,6 +6,7 @@ namespace App\Livewire\Pages\Payroll;
 
 use App\Actions\Payroll\PostSalaryEntryAction;
 use App\Domain\Sales\Formatters\SalesMoneyFormatter;
+use App\Exceptions\IdempotencyConflictException;
 use App\Livewire\Pages\Money\Concerns\AuthorizesMoneyPages;
 use App\Livewire\Pages\Payroll\Concerns\PreviewsAllocations;
 use App\Models\CompanyCurrency;
@@ -230,7 +231,9 @@ class SalaryEntryForm extends Component
             $emp = Employee::where('company_id', $this->pageCompanyId)->select(['id', 'public_id'])->findOrFail($this->employeeId);
             session()->flash('success', __('payroll.entry_success'));
             $this->redirect(route('employees.show', $emp->public_id), navigate: true);
-        } catch (\InvalidArgumentException|MathException|ModelNotFoundException $e) {
+        } catch (IdempotencyConflictException) {
+            $this->addError('salary', __('payroll.review_previous'));
+        } catch (\InvalidArgumentException|MathException|ModelNotFoundException) {
             $this->addError('salary', __('payroll.review_salary'));
         }
     }

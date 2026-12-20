@@ -126,6 +126,7 @@ return [
     'job_and_salary' => 'Job details, salary and notes',
     'job_and_notes' => 'Job details and notes',
     'no_match' => 'No employees match these filters.',
+    'review_previous' => 'This request was already used. Check the employee’s history before trying again.',
     'review_advance' => 'Check the employee, advance amount and payment account.',
     'review_payment' => 'Check the payment date and the amount remaining on each salary.',
     'review_salary' => 'Check the salary period, deductions and advances.',
