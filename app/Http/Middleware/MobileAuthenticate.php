@@ -109,9 +109,14 @@ final class MobileAuthenticate
 
         // 5. Scope-Before-Return: tenant and company context verification
         $companyId = $request->route('companyId');
-        if ($companyId !== null && is_string($companyId)) {
-            /** @var Company|null $company */
-            $company = Company::where('public_id', $companyId)->first();
+        // Legacy company-bound sessions still need the same active membership checks.
+        // Staff/device tokens remain neutral until a company route is requested.
+        $boundSession = $request->routeIs('mobile.v1.session.current') && $token->company_id !== null;
+        if (is_string($companyId) || $boundSession) {
+            $company = $boundSession
+                ? Company::find($token->company_id)
+                : Company::where('public_id', $companyId)->first();
+            $companyId ??= $company?->public_id;
 
             if ($company === null || $company->status !== 'active') {
                 return MobileApiBoundary::buildErrorResponse(

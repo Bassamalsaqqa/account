@@ -38,12 +38,8 @@ final class SessionController extends Controller
             );
         }
 
-        if ($company !== null) {
-            setPermissionsTeamId($company->id);
-        }
-
-        $roles = $user->roles()->pluck('name')->all();
-        $permissions = $user->getAllPermissions()->pluck('name')->all();
+        $roles = $company ? $user->roles()->pluck('name')->all() : [];
+        $permissions = $company ? $user->getAllPermissions()->pluck('name')->all() : [];
 
         return response()->json([
             'user' => [
