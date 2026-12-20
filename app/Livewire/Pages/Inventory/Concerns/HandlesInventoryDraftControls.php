@@ -4,19 +4,30 @@ declare(strict_types=1);
 
 namespace App\Livewire\Pages\Inventory\Concerns;
 
+use App\Domain\Inventory\Exceptions\InvalidUnitConversionException;
+use App\Livewire\Pages\Inventory\StockFormFeedback;
 use App\Models\Company;
 use App\Models\Product;
 use App\Models\ProductUnit;
 use App\Models\Unit;
 use App\Services\Search\ProductCodeMatch;
 use Brick\Math\BigDecimal;
+use Illuminate\Support\Collection;
+use Livewire\Attributes\Locked;
+use Throwable;
 
 trait HandlesInventoryDraftControls
 {
+    /** @var array{product_id: int, base_unit_id: int, conversions: array<int, string>}|null */
+    #[Locked]
+    public ?array $unitReview = null;
+
     /**
      * Authorize active company context, membership, and inventory permissions.
      */
     abstract protected function authorizeInventoryContext(): Company;
+
+    abstract protected function resetProductFields(?Product $product): void;
 
     /**
      * Handle camera barcode scan for selecting product and unit on draft inventory forms.
@@ -64,18 +75,7 @@ trait HandlesInventoryDraftControls
         if ($unit === null) {
             return ['ok' => false, 'message' => __('refinement.invalid_unit')];
         }
-        $targetUnitId = (int) $unit->unit_id;
-
-        // 4. Set product_id and trigger updatedProductId() to reset lot/expiry and initialize defaults
-        if ($this->product_id !== (int) $product->id) {
-            $this->product_id = (int) $product->id;
-            $this->updatedProductId();
-        }
-
-        // 5. If specific target unit was resolved from barcode, apply it over default base unit
-        if ($targetUnitId > 0) {
-            $this->unit_id = $targetUnitId;
-        }
+        $this->applyProductSelection($product, (int) $unit->unit_id);
 
         return [
             'ok' => true,
@@ -92,50 +92,130 @@ trait HandlesInventoryDraftControls
         $company = $this->authorizeInventoryContext();
 
         if ($productId === null || $productId === '' || $productId === 0) {
-            $this->product_id = null;
-            $this->unit_id = null;
-            if (property_exists($this, 'lot_id')) {
-                $this->lot_id = null;
-            }
-            if (property_exists($this, 'lot_number')) {
-                $this->lot_number = '';
-            }
-            if (property_exists($this, 'expiry_date')) {
-                $this->expiry_date = '';
-            }
-            if (property_exists($this, 'unit_cost_base')) {
-                $this->unit_cost_base = '';
-            }
+            $this->applyProductSelection(null, null);
 
             return true;
         }
 
-        /** @var Product|null $product */
-        $product = Product::where('company_id', $company->id)
-            ->where('active', true)
-            ->where('track_stock', true)
-            ->where('product_type', Product::TYPE_STOCK)
-            ->find((int) $productId);
-
+        $product = $this->draftProduct($company, (int) $productId);
         if ($product === null) {
             return false;
         }
 
-        $units = ProductCodeMatch::units($product);
-        $unit = $productUnitId === null || $productUnitId === ''
-            ? $units->where('is_base', true)->first()
-            : $units->whereKey((int) $productUnitId)->first();
-        if ($unit === null) {
+        if ($productUnitId === null || $productUnitId === '') {
+            // Ordinary selection targets the declared base, even on a legacy product
+            // missing its base mapping. Posting still requires a healthy mapping.
+            $unitId = ProductCodeMatch::units($product)->where('is_base', true)->value('unit_id');
+            if ($unitId === null && ! $product->productUnits()->where('unit_id', $product->base_unit_id)->exists()) {
+                $unitId = $product->baseUnit()->where('company_id', $company->id)->where('active', true)->value('id');
+            }
+        } else {
+            $unitId = ProductCodeMatch::units($product)->whereKey((int) $productUnitId)->value('unit_id');
+        }
+        if ($unitId === null) {
             return false;
         }
-        $targetUnitId = (int) $unit->unit_id;
 
-        $this->product_id = (int) $product->id;
-        $this->unit_id = $targetUnitId;
-        $this->updatedProductId();
-        $this->unit_id = $targetUnitId;
+        $this->applyProductSelection($product, (int) $unitId);
 
         return true;
+    }
+
+    public function updatedProductId(): void
+    {
+        $company = $this->authorizeInventoryContext();
+        if ($this->product_id !== null && $this->product_id === ($this->unitReview['product_id'] ?? null)) {
+            return;
+        }
+
+        $product = $this->product_id ? $this->draftProduct($company, $this->product_id) : null;
+        $this->applyProductSelection($product, $product?->base_unit_id);
+    }
+
+    private function draftProduct(Company $company, int $productId): ?Product
+    {
+        return Product::where('company_id', $company->id)
+            ->where('active', true)
+            ->where('track_stock', true)
+            ->where('product_type', Product::TYPE_STOCK)
+            ->find($productId);
+    }
+
+    private function applyProductSelection(?Product $product, ?int $unitId): void
+    {
+        if ($product === null || $this->unitReview === null
+            || $this->unitReview['product_id'] !== (int) $product->id
+            || $this->unitReview['base_unit_id'] !== (int) $product->base_unit_id) {
+            $this->resetProductFields($product);
+            $this->resetErrorBag(['product_id', 'unit_cost_base', 'lot_id', 'lot_number', 'expiry_date']);
+        }
+
+        $this->product_id = $product?->id;
+        $this->unit_id = $unitId;
+        $this->unitReview = null;
+        if ($this->getErrorBag()->has('unit_id')) {
+            $this->resetErrorBag('unit_id');
+            $this->errorMessage = null;
+        }
+    }
+
+    /** @return Collection<int, Unit> */
+    private function inventoryUnitOptions(?Product $product): Collection
+    {
+        if ($product === null) {
+            return collect();
+        }
+
+        $units = [];
+        if ($product->baseUnit !== null) {
+            $units[$product->base_unit_id] = $product->baseUnit;
+        }
+        $conversions = [];
+        foreach ($product->productUnits as $mapping) {
+            if ($mapping->unit !== null && $mapping->active && $mapping->unit->active) {
+                $units[$mapping->unit_id] = $mapping->unit;
+                $conversions[$mapping->unit_id] = (string) $mapping->conversion_to_base;
+            }
+        }
+
+        // The deferred select may first reach the server with save. Pin all options
+        // shown on selection. Unrelated renders can invalidate, never renew, review.
+        if ($this->unitReview === null) {
+            $this->unitReview = [
+                'product_id' => (int) $product->id,
+                'base_unit_id' => (int) $product->base_unit_id,
+                'conversions' => $conversions,
+            ];
+        } else {
+            $this->unitReview['conversions'] = $this->unitReview['base_unit_id'] === (int) $product->base_unit_id
+                ? array_intersect_assoc($this->unitReview['conversions'], $conversions)
+                : [];
+        }
+
+        return collect(array_values($units));
+    }
+
+    /** @return array{base_unit_id: int, conversion_to_base: string} */
+    private function reviewedUnit(): array
+    {
+        $review = $this->unitReview;
+        $unitId = $this->unit_id;
+        if ($review === null || $review['product_id'] !== $this->product_id
+            || $unitId === null || ! isset($review['conversions'][$unitId])) {
+            throw new InvalidUnitConversionException('Select the product again to review the unit.');
+        }
+
+        return ['base_unit_id' => $review['base_unit_id'], 'conversion_to_base' => $review['conversions'][$unitId]];
+    }
+
+    private function reportEntryFailure(Throwable $error): void
+    {
+        [$field, $this->errorMessage] = $error instanceof InvalidUnitConversionException
+            ? ['unit_id', __('stock_workflow.review_unit')]
+            : StockFormFeedback::failure($error);
+        if ($field !== null) {
+            $this->addError($field, $this->errorMessage);
+        }
     }
 
     /**
@@ -162,12 +242,7 @@ trait HandlesInventoryDraftControls
             return;
         }
 
-        /** @var Product|null $product */
-        $product = Product::where('company_id', $company->id)
-            ->where('active', true)
-            ->where('track_stock', true)
-            ->where('product_type', Product::TYPE_STOCK)
-            ->find($this->product_id);
+        $product = $this->draftProduct($company, $this->product_id);
 
         if ($product === null) {
             $this->addError('quantity', __('refinement.barcode_not_found'));

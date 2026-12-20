@@ -39,6 +39,7 @@ class PostOpeningStockAction implements StockEventOwner
     ) {}
 
     /**
+     * @param  array{base_unit_id: int, conversion_to_base: string}|null  $reviewedUnit
      * @return array{movement: StockMovement, batch: ?PostingBatch}
      */
     public function execute(
@@ -54,6 +55,7 @@ class PostOpeningStockAction implements StockEventOwner
         ?string $expiryDate = null,
         ?string $movementDate = null,
         ?string $reason = null,
+        ?array $reviewedUnit = null,
     ): array {
         // 1. Require matching company context — no auto-activation
         $context = app(CompanyContext::class);
@@ -87,6 +89,7 @@ class PostOpeningStockAction implements StockEventOwner
             $expiryDate,
             $movementDate,
             $reason,
+            $reviewedUnit,
         ): array {
             // Locked company check
             /** @var Company $lockedCompany */
@@ -129,6 +132,9 @@ class PostOpeningStockAction implements StockEventOwner
                 reason: $reason ?? 'Opening Stock Balance',
             );
 
+            if ($reviewedUnit !== null) {
+                $this->inventoryService->assertReviewedUnit($movementCommand, $reviewedUnit);
+            }
             $movements = $this->recordStock($this->inventoryService, $movementCommand);
             /** @var StockMovement $movement */
             $movement = $movements[0];

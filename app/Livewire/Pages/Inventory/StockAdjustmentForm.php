@@ -14,7 +14,6 @@ use App\Livewire\Pages\Inventory\Concerns\HandlesInventoryDraftControls;
 use App\Models\Company;
 use App\Models\InventoryLot;
 use App\Models\Product;
-use App\Models\ProductUnit;
 use App\Models\StockMovement;
 use App\Models\User;
 use App\Models\Warehouse;
@@ -82,24 +81,12 @@ class StockAdjustmentForm extends Component
         $this->warehouse_id = $warehouses->count() === 1 ? $warehouses->first()->id : $warehouses->firstWhere('is_default', true)?->id;
     }
 
-    public function updatedProductId(): void
+    protected function resetProductFields(?Product $product): void
     {
         $this->lot_id = null;
         $this->lot_number = '';
         $this->expiry_date = '';
-
-        $company = $this->authorizeInventory('inventory.stock.adjust');
-        if ($this->product_id) {
-            $product = Product::where('company_id', $company->id)->where('active', true)->where('track_stock', true)->find($this->product_id);
-            if ($product) {
-                $unitValid = $this->unit_id && ($this->unit_id === $product->base_unit_id || ProductUnit::where('company_id', $company->id)->where('product_id', $product->id)->where('unit_id', $this->unit_id)->where('active', true)->exists());
-                if (! $unitValid) {
-                    $this->unit_id = $product->base_unit_id;
-                }
-            }
-        } else {
-            $this->unit_id = null;
-        }
+        $this->unit_cost_base = '';
     }
 
     public function updatedWarehouseId(): void
@@ -204,6 +191,7 @@ class StockAdjustmentForm extends Component
                 lotNumber: ! empty($validated['lot_number']) ? $validated['lot_number'] : null,
                 expiryDate: ! empty($validated['expiry_date']) ? $validated['expiry_date'] : null,
                 movementDate: $validated['movement_date'],
+                reviewedUnit: $this->reviewedUnit(),
             );
 
             $this->reset(['quantity', 'unit_cost_base', 'lot_id', 'lot_number', 'expiry_date', 'reason']);
@@ -211,10 +199,7 @@ class StockAdjustmentForm extends Component
             $this->successMessage = __('inventory.adjustment_success');
             $this->errorMessage = null;
         } catch (\Throwable $e) {
-            [$field, $this->errorMessage] = StockFormFeedback::failure($e);
-            if ($field !== null) {
-                $this->addError($field, $this->errorMessage);
-            }
+            $this->reportEntryFailure($e);
         }
     }
 
@@ -252,27 +237,14 @@ class StockAdjustmentForm extends Component
             $products->prepend($selectedProduct);
         }
 
-        $availableUnits = collect();
+        $availableUnits = $this->inventoryUnitOptions($selectedProduct);
         $availableLots = collect();
 
-        if ($selectedProduct) {
-            $unitsList = [];
-            if ($selectedProduct->baseUnit !== null) {
-                $unitsList[] = $selectedProduct->baseUnit;
-            }
-            foreach ($selectedProduct->productUnits as $pu) {
-                if ($pu->unit !== null) {
-                    $unitsList[] = $pu->unit;
-                }
-            }
-            $availableUnits = collect($unitsList)->unique('id')->values();
-
-            if ($selectedProduct->track_expiry && $this->warehouse_id) {
-                $availableLots = app(AvailableLotQuery::class)->get($company->id, $selectedProduct->id, $this->warehouse_id);
-                $referenceDate = preg_match('/\A\d{4}-\d{2}-\d{2}\z/', $this->movement_date) === 1
-                    ? $this->movement_date : now($company->timezone)->toDateString();
-                $availableLots = $availableLots->filter(fn ($balance) => $balance->lot?->expiry_date === null || $balance->lot->expiry_date->toDateString() >= $referenceDate);
-            }
+        if ($selectedProduct?->track_expiry && $this->warehouse_id) {
+            $availableLots = app(AvailableLotQuery::class)->get($company->id, $selectedProduct->id, $this->warehouse_id);
+            $referenceDate = preg_match('/\A\d{4}-\d{2}-\d{2}\z/', $this->movement_date) === 1
+                ? $this->movement_date : now($company->timezone)->toDateString();
+            $availableLots = $availableLots->filter(fn ($balance) => $balance->lot?->expiry_date === null || $balance->lot->expiry_date->toDateString() >= $referenceDate);
         }
 
         return view('livewire.pages.inventory.stock-adjustment-form', [

@@ -14,7 +14,6 @@ use App\Livewire\Pages\Inventory\Concerns\AuthorizesInventoryPages;
 use App\Livewire\Pages\Inventory\Concerns\HandlesInventoryDraftControls;
 use App\Models\Company;
 use App\Models\Product;
-use App\Models\ProductUnit;
 use App\Models\User;
 use App\Models\Warehouse;
 use App\Services\Inventory\InventoryMovementService;
@@ -80,21 +79,9 @@ class StockTransferForm extends Component
         }
     }
 
-    public function updatedProductId(): void
+    protected function resetProductFields(?Product $product): void
     {
         $this->lot_id = null;
-        $company = $this->authorizeInventory('inventory.stock.transfer');
-        if ($this->product_id) {
-            $product = Product::where('company_id', $company->id)->where('active', true)->where('track_stock', true)->find($this->product_id);
-            if ($product) {
-                $unitValid = $this->unit_id && ($this->unit_id === $product->base_unit_id || ProductUnit::where('company_id', $company->id)->where('product_id', $product->id)->where('unit_id', $this->unit_id)->where('active', true)->exists());
-                if (! $unitValid) {
-                    $this->unit_id = $product->base_unit_id;
-                }
-            }
-        } else {
-            $this->unit_id = null;
-        }
     }
 
     public function updatedSourceWarehouseId(): void
@@ -164,17 +151,14 @@ class StockTransferForm extends Component
                 reason: $validated['reason'] ?: __('inventory.default_transfer_reason'),
             );
 
-            $movementService->transfer($command);
+            $movementService->transfer($command, reviewedUnit: $this->reviewedUnit());
 
             $this->reset(['quantity', 'lot_id', 'reason']);
             $this->formIdempotencyKey = (string) Str::ulid();
             $this->successMessage = __('inventory.transfer_success');
             $this->errorMessage = null;
         } catch (\Throwable $e) {
-            [$field, $this->errorMessage] = StockFormFeedback::failure($e);
-            if ($field !== null) {
-                $this->addError($field, $this->errorMessage);
-            }
+            $this->reportEntryFailure($e);
         }
     }
 
@@ -207,24 +191,11 @@ class StockTransferForm extends Component
             $products->prepend($selectedProduct);
         }
 
-        $availableUnits = collect();
+        $availableUnits = $this->inventoryUnitOptions($selectedProduct);
         $availableLots = collect();
 
-        if ($selectedProduct) {
-            $unitsList = [];
-            if ($selectedProduct->baseUnit !== null) {
-                $unitsList[] = $selectedProduct->baseUnit;
-            }
-            foreach ($selectedProduct->productUnits as $pu) {
-                if ($pu->unit !== null) {
-                    $unitsList[] = $pu->unit;
-                }
-            }
-            $availableUnits = collect($unitsList)->unique('id')->values();
-
-            if ($selectedProduct->track_expiry && $this->source_warehouse_id) {
-                $availableLots = app(AvailableLotQuery::class)->get($company->id, $selectedProduct->id, $this->source_warehouse_id);
-            }
+        if ($selectedProduct?->track_expiry && $this->source_warehouse_id) {
+            $availableLots = app(AvailableLotQuery::class)->get($company->id, $selectedProduct->id, $this->source_warehouse_id);
         }
 
         return view('livewire.pages.inventory.stock-transfer-form', [

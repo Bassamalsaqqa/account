@@ -59,6 +59,7 @@ return [
     'positive' => 'Enter a quantity greater than zero.',
     'non_negative' => 'Enter a cost of zero or more.',
     'quantity_precision' => 'Check the quantity and the decimals allowed for this unit.',
+    'review_unit' => 'The unit or pack size changed or is unavailable. Select the product again and check the quantity.',
     'insufficient' => 'Not enough stock. Check the warehouse, lot and quantity.',
     'conflict' => 'This entry was already used. Check stock movements before recording another.',
     'failure' => 'Could not confirm the change. Check the entry and stock movements before trying again.',

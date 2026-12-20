@@ -39,6 +39,7 @@ class AdjustStockAction implements StockEventOwner
     ) {}
 
     /**
+     * @param  array{base_unit_id: int, conversion_to_base: string}|null  $reviewedUnit
      * @return array{movement: StockMovement, batch: ?PostingBatch}
      */
     public function execute(
@@ -56,6 +57,7 @@ class AdjustStockAction implements StockEventOwner
         ?string $lotNumber = null,
         ?string $expiryDate = null,
         ?string $movementDate = null,
+        ?array $reviewedUnit = null,
     ): array {
         if (! in_array($type, [
             StockMovement::TYPE_ADJUSTMENT_INCREASE,
@@ -116,6 +118,7 @@ class AdjustStockAction implements StockEventOwner
             $lotNumber,
             $expiryDate,
             $movementDate,
+            $reviewedUnit,
         ): array {
             // Locked company check
             /** @var Company $lockedCompany */
@@ -159,6 +162,9 @@ class AdjustStockAction implements StockEventOwner
                 reason: $reason,
             );
 
+            if ($reviewedUnit !== null) {
+                $this->inventoryService->assertReviewedUnit($movementCommand, $reviewedUnit);
+            }
             $movements = $this->recordStock($this->inventoryService, $movementCommand);
             /** @var StockMovement $movement */
             $movement = $movements[0];

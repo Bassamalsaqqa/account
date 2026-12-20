@@ -13,7 +13,6 @@ use App\Livewire\Pages\Inventory\Concerns\AuthorizesInventoryPages;
 use App\Livewire\Pages\Inventory\Concerns\HandlesInventoryDraftControls;
 use App\Models\Company;
 use App\Models\Product;
-use App\Models\ProductUnit;
 use App\Models\User;
 use App\Models\Warehouse;
 use App\Support\Tenancy\CompanyContext;
@@ -87,29 +86,13 @@ class OpeningStockForm extends Component
         $this->warehouse_id = $warehouses->count() === 1 ? $warehouses->first()->id : $warehouses->firstWhere('is_default', true)?->id;
     }
 
-    public function updatedProductId(): void
+    protected function resetProductFields(?Product $product): void
     {
         $this->lot_number = '';
         $this->expiry_date = '';
-        $this->unit_cost_base = '';
-
-        $company = $this->authorizeInventoryContext();
-        if ($this->product_id) {
-            $product = Product::where('company_id', $company->id)->where('active', true)->where('track_stock', true)->find($this->product_id);
-            if ($product) {
-                $unitValid = $this->unit_id && ($this->unit_id === $product->base_unit_id || ProductUnit::where('company_id', $company->id)->where('product_id', $product->id)->where('unit_id', $this->unit_id)->where('active', true)->exists());
-                if (! $unitValid) {
-                    $this->unit_id = $product->base_unit_id;
-                }
-                /** @var User $user */
-                $user = auth()->user();
-                if ($user->hasPermissionTo('inventory.cost.view') && $product->default_purchase_cost_base !== null) {
-                    $this->unit_cost_base = SalesMoneyFormatter::formatMoneyInput((string) $product->default_purchase_cost_base);
-                }
-            }
-        } else {
-            $this->unit_id = null;
-        }
+        $this->unit_cost_base = $product?->default_purchase_cost_base !== null && auth()->user()->hasPermissionTo('inventory.cost.view')
+            ? SalesMoneyFormatter::formatMoneyInput((string) $product->default_purchase_cost_base)
+            : '';
     }
 
     public function save(CompanyContext $context, PostOpeningStockAction $action): void
@@ -164,6 +147,7 @@ class OpeningStockForm extends Component
                 expiryDate: ! empty($validated['expiry_date']) ? $validated['expiry_date'] : null,
                 movementDate: $validated['movement_date'],
                 reason: $validated['reason'] ?: __('inventory.default_opening_stock_reason'),
+                reviewedUnit: $this->reviewedUnit(),
             );
 
             $this->reset(['quantity', 'unit_cost_base', 'lot_number', 'expiry_date']);
@@ -171,10 +155,7 @@ class OpeningStockForm extends Component
             $this->successMessage = __('inventory.opening_stock_success');
             $this->errorMessage = null;
         } catch (\Throwable $e) {
-            [$field, $this->errorMessage] = StockFormFeedback::failure($e);
-            if ($field !== null) {
-                $this->addError($field, $this->errorMessage);
-            }
+            $this->reportEntryFailure($e);
         }
     }
 
@@ -205,19 +186,7 @@ class OpeningStockForm extends Component
             $products->prepend($selectedProduct);
         }
 
-        $availableUnits = collect();
-        if ($selectedProduct) {
-            $unitsList = [];
-            if ($selectedProduct->baseUnit !== null) {
-                $unitsList[] = $selectedProduct->baseUnit;
-            }
-            foreach ($selectedProduct->productUnits as $pu) {
-                if ($pu->unit !== null) {
-                    $unitsList[] = $pu->unit;
-                }
-            }
-            $availableUnits = collect($unitsList)->unique('id')->values();
-        }
+        $availableUnits = $this->inventoryUnitOptions($selectedProduct);
 
         return view('livewire.pages.inventory.opening-stock-form', [
             'canBrowseStock' => auth()->user()->hasAnyPermission(['inventory.stock.view', 'inventory.product.manage']),
