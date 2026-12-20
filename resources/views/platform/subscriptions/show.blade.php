@@ -518,7 +518,7 @@
                 <div role="alert" class="space-y-2 px-4 py-3 text-sm">
                     <p>{{ __('subscriptions.stale_revision') }}</p>
                     <a data-review-charges class="inline-flex min-h-11 items-center font-semibold text-primary underline"
-                       href="{{ route('platform.companies.subscription.show', ['publicId' => $company->public_id, 'page' => $charges->currentPage(), 'per_page' => $charges->perPage()]) }}#charges">
+                       href="{{ route('platform.companies.subscription.show', ['publicId' => $company->public_id, 'page' => $charges->currentPage(), 'per_page' => $charges->perPage()]) }}">
                         {{ __('subscriptions.review_current_charges') }}
                     </a>
                 </div>
