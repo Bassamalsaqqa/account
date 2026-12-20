@@ -22,11 +22,8 @@ final class ReportingGuard
         return auth()->user();
     }
 
-    /** One fresh authority evaluation plus its finite permission names; no cached grant.
-     * @param  list<string>|string  $requiredPermissions
-     * @return list<string>
-     */
-    public function readPermissions(Company $company, ?User $actor = null, array|string $requiredPermissions = []): array
+    /** Verify current membership only. Each protected source must check its own permission. */
+    public function requireMember(Company $company, ?User $actor = null): User
     {
         $context = app(CompanyContext::class);
         $authenticated = auth()->user();
@@ -44,6 +41,17 @@ final class ReportingGuard
 
         setPermissionsTeamId($company->id);
         $authenticated->unsetRelation('roles')->unsetRelation('permissions');
+
+        return $authenticated;
+    }
+
+    /** One fresh authority evaluation plus its finite permission names; no cached grant.
+     * @param  list<string>|string  $requiredPermissions
+     * @return list<string>
+     */
+    public function readPermissions(Company $company, ?User $actor = null, array|string $requiredPermissions = []): array
+    {
+        $authenticated = $this->requireMember($company, $actor);
         $permissions = $this->permissionNames($authenticated);
         foreach (is_array($requiredPermissions) ? $requiredPermissions : [$requiredPermissions] as $permission) {
             if (! in_array($permission, $permissions, true)) {
