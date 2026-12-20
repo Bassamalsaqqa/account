@@ -59,15 +59,30 @@ trait ReviewsSalesCurrency
         return $this->originalPrices !== null;
     }
 
+    private function hasPriceExchangeRate(bool $showError = true): bool
+    {
+        if (preg_match('/^\d{1,14}(?:\.\d{1,10})?$/D', $this->exchange_rate)
+            && BigDecimal::of($this->exchange_rate)->isPositive()) {
+            if ($this->getErrorBag()->first('exchange_rate') === __('fin1.invalid_exchange_rate')) {
+                $this->resetErrorBag('exchange_rate');
+            }
+
+            return true;
+        }
+        if ($showError) {
+            $this->addError('exchange_rate', __('fin1.invalid_exchange_rate'));
+        }
+
+        return false;
+    }
+
     public function applyCataloguePrices(): void
     {
         $this->authorizePriceReview();
         if (! $this->pricesNeedReview()) {
             return;
         }
-        if (! preg_match('/^\d{1,14}(?:\.\d{1,10})?$/D', $this->exchange_rate) || ! BigDecimal::of($this->exchange_rate)->isPositive()) {
-            $this->addError('exchange_rate', __('fin1.invalid_exchange_rate'));
-
+        if (! $this->hasPriceExchangeRate()) {
             return;
         }
         $prices = app(SalesProductSelection::class)->suggestedPrices($this->lines, $this->exchange_rate);

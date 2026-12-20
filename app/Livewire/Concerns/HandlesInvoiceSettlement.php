@@ -7,7 +7,9 @@ namespace App\Livewire\Concerns;
 use App\Services\Money\EligibleMoneyAccounts;
 use App\Services\Sales\ImmediateSettlementPreview;
 use App\Support\Tenancy\CompanyContext;
+use Brick\Math\BigDecimal;
 use Carbon\Carbon;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Locked;
 
 trait HandlesInvoiceSettlement
@@ -236,6 +238,11 @@ trait HandlesInvoiceSettlement
         }
 
         $this->validate($rules, [], collect(array_keys($rules))->mapWithKeys(fn ($key) => [$key => __('fin1.'.str_replace('settlement.', '', $key))])->all());
+
+        if (! $isCrossCurrency && $this->settlement['mode'] === 'full'
+            && BigDecimal::of($this->settlement['amount'])->isLessThan($savedTotal)) {
+            throw ValidationException::withMessages(['settlement.amount' => __('fin1.full_payment_short')]);
+        }
 
         $choice = array_intersect_key($this->settlement, array_flip(['mode', 'payment_method', 'amount', 'exchange_rate']));
         // The canonical receipt records only money kept. A cash decision is

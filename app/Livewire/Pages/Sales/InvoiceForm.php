@@ -36,6 +36,7 @@ use App\Models\Customer;
 use App\Models\Product;
 use App\Models\SalesInvoice;
 use App\Models\TaxRate;
+use App\Models\User;
 use App\Models\Warehouse;
 use App\Services\Money\CurrencyMinorUnitsResolver;
 use App\Services\Money\EligibleMoneyAccounts;
@@ -54,6 +55,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
@@ -448,6 +450,12 @@ class InvoiceForm extends Component
         if ($this->customer_id !== null) {
             $customer = Customer::where('company_id', app(CompanyContext::class)->companyId())->find($this->customer_id);
             if ($customer !== null) {
+                // Livewire assigns the entire batch before running update hooks.
+                // The currency hook must see the last reviewed currency even when
+                // a customer and currency arrive in the same request.
+                if ($this->currency_code !== $this->previousCurrencyCode) {
+                    return;
+                }
                 $previousCurrency = $this->currency_code;
                 $newCurrency = $customer->default_currency_code ?? app(CompanyContext::class)->company()->base_currency_code;
                 if ($newCurrency !== $previousCurrency && $this->hasEnteredItems()) {
@@ -551,7 +559,11 @@ class InvoiceForm extends Component
             return;
         }
 
-        // Canonical product selection BEFORE matching existing row to resolve concrete effective product_unit_id
+        if (! $this->hasPriceExchangeRate()) {
+            return;
+        }
+
+        // Resolve the effective unit before matching a row.
         try {
             $selected = app(SalesProductSelection::class)->select(
                 (int) $product->id,
@@ -670,6 +682,10 @@ class InvoiceForm extends Component
         if ($product === null) {
             $this->addError('quickProduct', __('workflow.product_not_found'));
 
+            return false;
+        }
+
+        if (! $this->hasPriceExchangeRate()) {
             return false;
         }
 
@@ -819,7 +835,7 @@ class InvoiceForm extends Component
             ->where('active', true)
             ->first();
 
-        if (! $product) {
+        if (! $product || ! $this->hasPriceExchangeRate()) {
             return false;
         }
 
@@ -868,6 +884,11 @@ class InvoiceForm extends Component
                 return;
             }
         } else {
+            if (! $this->hasPriceExchangeRate()) {
+                $this->dispatch('invoice-draft-unit-rejected', rowKey: $this->lineRowKey($index));
+
+                return;
+            }
             $selected = $selection->select($productId, $productUnitId, $this->exchange_rate, $this->warehouse_id);
         }
 
@@ -928,7 +949,9 @@ class InvoiceForm extends Component
 
             return;
         }
-        if (! $this->salesLineAmountsAreExact()) {
+        if (! $this->salesLineAmountsAreExact() || ! $this->hasPriceExchangeRate(showError: $this->exchange_rate !== '')) {
+            $this->invalidatePreviewTotals();
+
             return;
         }
         $lineCalculator = app(SalesLineCalculator::class);
@@ -942,12 +965,13 @@ class InvoiceForm extends Component
             $this->currency_minor_units = $minorUnits;
         } catch (\InvalidArgumentException) {
             $this->currency_minor_units = null;
+            $this->invalidatePreviewTotals();
             $this->addError('currency_code', __('commands.code_validation_failed'));
 
             return;
         }
         $baseMinorUnits = app(CurrencyMinorUnitsResolver::class)->resolve($company->base_currency_code);
-        $fx = BigDecimal::of($this->exchange_rate ?: '1.0');
+        $fx = BigDecimal::of($this->exchange_rate);
 
         $lineTaxIds = array_map(static fn (array $line): int|false => filter_var($line['tax_rate_id'] ?? null, FILTER_VALIDATE_INT), $this->lines);
         $taxIds = array_values(array_unique(array_filter($lineTaxIds)));
@@ -1121,6 +1145,11 @@ class InvoiceForm extends Component
             }
         }
 
+        if (! $this->salesLineAmountsAreExact()) {
+            $this->invalidatePreviewTotals();
+
+            return null;
+        }
         if ($this->pricesNeedReview()) {
             $this->addError('currency_code', __('sales.check_prices'));
 
@@ -1213,11 +1242,11 @@ class InvoiceForm extends Component
 
         $currentDigest = $this->computePayloadDigest();
         $reviewOnly = ! $this->isEditing && $andPost && ! $user->hasPermissionTo('sales.invoice.edit_draft');
-        if ($reviewOnly) {
-            // A creator with no edit grant must be able to fix tender before saving.
+        $createdPreview = null;
+        if ($andPost) {
             $this->recalculate();
-            if ($this->documentTotalsValid) {
-                $this->settlementChoice($this->previewGrandTotal, $this->currency_code);
+            if (! $this->documentTotalsValid) {
+                return null;
             }
         }
 
@@ -1240,13 +1269,20 @@ class InvoiceForm extends Component
                 $key = $this->createRequestKey ?? (string) Str::uuid();
                 $this->createRequestKey = $key;
 
-                $this->invoice = DB::transaction(function () use ($commands, $company, $user, $payload, $key): SalesInvoice {
+                $this->invoice = DB::transaction(function () use ($commands, $company, $user, $payload, $key, $reviewOnly, &$createdPreview): SalesInvoice {
                     if ($this->aiFormToken !== null && $this->aiFormKey !== null) {
                         app(AiDraftProvenance::class)->source($company, $user, $this->aiFormToken, session()->getId(), $this->aiFormKey, 'sales', $this->aiFormRevision);
                     }
                     $created = $commands->create($company, $user, $payload, $key);
                     if ($this->aiDraftSourceId !== null) {
                         app(AiDraftProvenance::class)->recordSales($company, $user, $this->aiDraftSourceId, $created, $payload, $key);
+                    }
+
+                    // A creator without draft-edit permission cannot fix tender on
+                    // a saved invoice. Keep their entry editable on any payment
+                    // error by obtaining the canonical review before committing.
+                    if ($reviewOnly && $created->wasRecentlyCreated) {
+                        $createdPreview = $this->postingReview($created, $user, $commands);
                     }
 
                     return $created;
@@ -1263,6 +1299,8 @@ class InvoiceForm extends Component
                 }
             }
             $this->draftRevision = $commands->draftRevision($this->invoice);
+        } catch (ValidationException $error) {
+            throw $error;
         } catch (ConflictHttpException) {
             $this->cancelPreview();
             $this->draftConflict = true;
@@ -1283,16 +1321,10 @@ class InvoiceForm extends Component
             return redirect()->route('invoices.show', $this->invoice->public_id);
         }
 
-        // save(true) creates authenticated server preview, displays reviewed panel, posts NO history.
+        // A review authorizes no posting until its token and revision are rechecked.
         $this->previewError = null;
-        $this->recalculate();
-        $choice = $this->settlementChoice((string) $this->invoice->grand_total_currency, $this->invoice->currency_code);
-
         try {
-            $this->settlementPreview = $choice['mode'] !== 'unpaid';
-            $preview = $this->settlementPreview
-                ? app(ImmediateSaleCommands::class)->preview($this->invoice, $user, $choice)
-                : $commands->preview($this->invoice, $user);
+            $preview = $createdPreview ?? $this->postingReview($this->invoice, $user, $commands);
             if (($preview['draft_revision'] ?? null) !== $this->draftRevision) {
                 $this->cancelPreview();
                 $this->draftConflict = true;
@@ -1305,6 +1337,8 @@ class InvoiceForm extends Component
             $this->executeKey = (string) Str::uuid();
             $this->previewDigest = $this->settlementDigest();
             $this->showPreview = true;
+        } catch (ValidationException $error) {
+            throw $error;
         } catch (\Throwable $e) {
             $message = $this->resolveUserErrorMessage($e);
             $this->showPreview = false;
@@ -1312,6 +1346,17 @@ class InvoiceForm extends Component
         }
 
         return null;
+    }
+
+    /** @return array<string, mixed> */
+    private function postingReview(SalesInvoice $invoice, User $user, SalesInvoiceCommands $commands): array
+    {
+        $choice = $this->settlementChoice((string) $invoice->grand_total_currency, $invoice->currency_code);
+        $this->settlementPreview = $choice['mode'] !== 'unpaid';
+
+        return $this->settlementPreview
+            ? app(ImmediateSaleCommands::class)->preview($invoice, $user, $choice)
+            : $commands->preview($invoice, $user);
     }
 
     public function confirmPost(SalesInvoiceCommands $commands): mixed

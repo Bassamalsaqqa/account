@@ -283,4 +283,63 @@ final class CompactSaleTest extends Phase5ETestCase
         $this->assertTrue($saved->fresh()->isPosted());
         $this->assertDatabaseCount('customer_payments', 1);
     }
+
+    public function test_customer_and_currency_in_one_request_preserve_price_review_in_either_order(): void
+    {
+        $this->unit->update(['default_sale_price_base' => '42.50']);
+        $customer = Customer::create(['company_id' => $this->company->id, 'name_ar' => 'المحل', 'name_en' => 'Shop',
+            'default_currency_code' => 'ILS', 'created_by' => $this->owner->id]);
+        $updates = ['customer_id' => $customer->id, 'currency_code' => 'ILS'];
+        foreach ([InvoiceForm::class, QuotationForm::class] as $component) {
+            foreach ([$updates, array_reverse($updates, true)] as $batch) {
+                $form = Livewire::test($component)->set('currency_code', 'USD')->set('exchange_rate', '3.50')
+                    ->call('quickAddProduct', $this->product->id, $this->unit->id)
+                    ->set('lines.0.unit_price', '42.50')->set('discount_type', 'fixed')->set('discount_value', '5')
+                    ->call('recalculate')->assertSet('documentTotalsValid', true);
+                $form->update([], $batch)
+                    ->assertSetStrict('currency_code', 'ILS')->assertSet('documentTotalsValid', false)
+                    ->assertSetStrict('discount_value', '0')->assertSetStrict('lines.0.unit_price', '42.50')
+                    ->call('saveDraft')->assertHasErrors('currency_code')
+                    ->call('applyCataloguePrices')->assertSet('documentTotalsValid', true);
+            }
+        }
+    }
+
+    public function test_foreign_rate_is_required_before_a_price_dependent_selection(): void
+    {
+        $this->unit->update(['default_sale_price_base' => '42.50']);
+        foreach ([InvoiceForm::class, QuotationForm::class] as $component) {
+            $form = Livewire::test($component)->call('quickAddProduct', $this->product->id, $this->unit->id)
+                ->set('currency_code', 'USD')->assertSetStrict('exchange_rate', '');
+            $form->call('changeUnit', 0, $this->unit->id)->assertHasErrors('exchange_rate')
+                ->assertSetStrict('lines.0.unit_price', '42.50')
+                ->call('selectProduct', 0, $this->product->id, $this->unit->id)->assertHasErrors('exchange_rate')
+                ->assertSet('lines.0.product_unit_id', $this->unit->id)
+                ->call('quickAddProduct', $this->product->id, $this->unit->id)->assertHasErrors('exchange_rate')
+                ->assertCount('lines', 1)->set('exchange_rate', '3.50')->call('applyCataloguePrices')
+                ->assertHasNoErrors()->assertSetStrict('lines.0.unit_price', '12.14');
+        }
+    }
+
+    public function test_creator_without_edit_can_correct_a_short_payment_before_any_draft_is_saved(): void
+    {
+        $this->createAndPostPurchase();
+        $this->unit->update(['default_sale_price_base' => '42.50']);
+        $customer = Customer::create(['company_id' => $this->company->id, 'name_ar' => 'المحل', 'name_en' => 'Shop',
+            'created_by' => $this->owner->id]);
+        $this->activate($this->customActor(['sales.invoice.view', 'sales.invoice.create', 'sales.invoice.post',
+            'customers.view', 'money.receipt.create', 'money.receipt.allocate']));
+        $form = Livewire::test(InvoiceForm::class)->call('quickAddProduct', $this->product->id, $this->unit->id)
+            ->set('lines.0.quantity', '2')->set('customer_id', $customer->id)
+            ->set('warehouse_id', $this->warehouse->id)->set('settlement.mode', 'full')
+            ->set('settlement.money_account_id', (string) $this->ilsCashAccount->id)
+            ->set('settlement.amount', '75.00')->call('saveAndConfirm')
+            ->assertHasErrors('settlement.amount')->assertSetStrict('settlement.amount', '75.00')
+            ->assertSet('isEditing', false);
+        $this->assertDatabaseCount('sales_invoices', 0);
+        $this->assertDatabaseCount('customer_payments', 0);
+        $form->set('settlement.amount', '85.00')->call('saveAndConfirm')->assertHasNoErrors()->assertRedirect();
+        $this->assertTrue(SalesInvoice::sole()->isPosted());
+        $this->assertDatabaseCount('customer_payments', 1);
+    }
 }

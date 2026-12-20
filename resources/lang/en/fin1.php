@@ -18,6 +18,7 @@ return [
     'unallocated_payment_amount' => 'Unapplied receipt credit', 'check_control' => 'Checks in hand',
     'atomic_help' => 'Final confirmation posts the invoice, receipt and allocation together. A check remains received, not cleared.',
     'posted_with_payment' => 'Invoice and receipt posted together. Receipt details and the remaining balance are available on this invoice.',
+    'full_payment_short' => 'The amount is below the invoice total. Correct it or choose partial payment.',
     'invalid_amount' => 'Enter a valid positive payment amount.',
     'invalid_invoice_amount' => 'Enter a valid positive invoice amount.',
     'invalid_payment_currency_amount' => 'Enter a valid positive applied payment amount.',

@@ -170,4 +170,26 @@ final class CheckoutRecoveryTest extends TestCase
         $this->assertDatabaseCount('sales_invoices', 0);
         $this->assertDatabaseCount('customer_payments', 0);
     }
+
+    public function test_invalid_quantity_invalidates_both_automatic_tender_and_manual_change_decision(): void
+    {
+        $invoice = $this->draft();
+        foreach (['bank_transfer', 'cash'] as $method) {
+            $form = Livewire::test(InvoiceForm::class, ['publicId' => $invoice->public_id])
+                ->set('settlement.payment_method', $method)->set('settlement.mode', 'full')
+                ->assertSetStrict('settlement.amount', '85.00');
+            if ($method === 'cash') {
+                $form->set('settlement.amount', '100.00')->set('cashExcess', 'change');
+            }
+            $form->set('lines.0.quantity', '000000000000001')->call('recalculate')
+                ->assertSet('documentTotalsValid', false)->assertSetStrict('cashExcess', '')
+                ->assertSetStrict('settlement.amount', $method === 'cash' ? '100.00' : '')
+                ->call('saveAndConfirm')->assertHasErrors('lines.0.quantity')->assertSet('showPreview', false);
+            $this->assertTrue($invoice->fresh()->isDraft());
+            $this->assertDatabaseCount('customer_payments', 0);
+            $form->set('lines.0.quantity', '1')->call('recalculate')->assertSet('documentTotalsValid', true)
+                ->assertSetStrict('settlement.amount', $method === 'cash' ? '100.00' : '42.50')
+                ->assertSetStrict('cashExcess', '');
+        }
+    }
 }

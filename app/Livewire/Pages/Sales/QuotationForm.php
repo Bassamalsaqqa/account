@@ -362,6 +362,12 @@ class QuotationForm extends Component
                 ->where('status', 'active')
                 ->find($this->customer_id);
             if ($customer !== null) {
+                // Livewire assigns the entire batch before running update hooks.
+                // The currency hook must see the last reviewed currency even when
+                // a customer and currency arrive in the same request.
+                if ($this->currency_code !== $this->previousCurrencyCode) {
+                    return;
+                }
                 $previousCurrency = $this->currency_code;
                 $newCurrency = $customer->default_currency_code ?? app(CompanyContext::class)->company()->base_currency_code;
                 if ($newCurrency !== $previousCurrency && $this->hasEnteredItems()) {
@@ -456,7 +462,11 @@ class QuotationForm extends Component
             return;
         }
 
-        // Canonical product selection BEFORE matching existing row to resolve concrete effective product_unit_id
+        if (! $this->hasPriceExchangeRate()) {
+            return;
+        }
+
+        // Resolve the effective unit before matching a row.
         try {
             $selected = app(SalesProductSelection::class)->select(
                 (int) $product->id,
@@ -553,6 +563,10 @@ class QuotationForm extends Component
         if ($product === null) {
             $this->addError('quickProduct', __('workflow.product_not_found'));
 
+            return false;
+        }
+
+        if (! $this->hasPriceExchangeRate()) {
             return false;
         }
 
@@ -669,7 +683,7 @@ class QuotationForm extends Component
             ->where('active', true)
             ->first();
 
-        if (! $product) {
+        if (! $product || ! $this->hasPriceExchangeRate()) {
             return false;
         }
 
@@ -688,7 +702,7 @@ class QuotationForm extends Component
             return;
         }
         $productId = $this->lines[$index]['product_id'] ?? null;
-        if ($productId === null) {
+        if ($productId === null || ! $this->hasPriceExchangeRate()) {
             return;
         }
         $selected = app(SalesProductSelection::class)->select($productId, $productUnitId, $this->exchange_rate, null);
@@ -709,7 +723,9 @@ class QuotationForm extends Component
 
             return;
         }
-        if (! $this->salesLineAmountsAreExact()) {
+        if (! $this->salesLineAmountsAreExact() || ! $this->hasPriceExchangeRate(showError: $this->exchange_rate !== '')) {
+            $this->invalidatePreviewTotals();
+
             return;
         }
         $lineCalculator = app(SalesLineCalculator::class);
@@ -723,12 +739,13 @@ class QuotationForm extends Component
             $this->currency_minor_units = $minorUnits;
         } catch (\InvalidArgumentException) {
             $this->currency_minor_units = null;
+            $this->invalidatePreviewTotals();
             $this->addError('currency_code', __('commands.code_validation_failed'));
 
             return;
         }
         $baseMinorUnits = app(CurrencyMinorUnitsResolver::class)->resolve($company->base_currency_code);
-        $fx = BigDecimal::of($this->exchange_rate ?: '1.0');
+        $fx = BigDecimal::of($this->exchange_rate);
 
         $lineTaxIds = array_map(static fn (array $line): int|false => filter_var($line['tax_rate_id'] ?? null, FILTER_VALIDATE_INT), $this->lines);
         $taxIds = array_values(array_unique(array_filter($lineTaxIds)));
@@ -829,6 +846,11 @@ class QuotationForm extends Component
         $company = app(CompanyContext::class)->company();
         $user = auth()->user();
 
+        if (! $this->salesLineAmountsAreExact()) {
+            $this->invalidatePreviewTotals();
+
+            return null;
+        }
         if ($this->pricesNeedReview()) {
             $this->addError('currency_code', __('sales.check_prices'));
 
