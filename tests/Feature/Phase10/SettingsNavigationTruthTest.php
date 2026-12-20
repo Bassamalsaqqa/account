@@ -103,7 +103,8 @@ class SettingsNavigationTruthTest extends TestCase
             $this->assertSame(1, $xpath->query('//header//*[@id="account-options"]//a[@href="'.route('profile').'"]')->length);
             $company = $xpath->query('//header//a[@href="'.route('dashboard').'"]')->item(0);
             $this->assertInstanceOf(\DOMElement::class, $company);
-            $this->assertSame($this->company->displayName(), trim($company->textContent));
+            $this->assertSame(__('auth.current_company'), $xpath->evaluate('normalize-space(./span[@class="sr-only"])', $company));
+            $this->assertSame($this->company->displayName(), $xpath->evaluate('normalize-space(./bdi[1])', $company));
             $this->assertSame($this->company->displayName(), $company->getAttribute('title'));
         }
     }

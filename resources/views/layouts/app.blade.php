@@ -114,7 +114,7 @@
                     @if($activeCompany)
                         <div class="min-w-0 [overflow-wrap:anywhere]">
                             <span @class(['sr-only' => ! $canSwitchCompany])>{{ __('auth.current_company') }}</span>
-                            <bdi class="block font-bold text-text-primary">{{ $companyLabel }}</bdi>
+                            <bdi class="line-clamp-2 font-bold text-text-primary" title="{{ $companyLabel }}">{{ $companyLabel }}</bdi>
                             @if($companyDetail)
                                 <bdi dir="ltr" class="block font-mono tabular-nums">{{ $companyDetail }}</bdi>
                             @endif
