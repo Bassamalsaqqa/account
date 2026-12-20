@@ -8,6 +8,7 @@ use App\Support\Diagnostics\SafeErrorLogger;
 use App\Support\Mobile\Contract\ContractConstants;
 use App\Support\Mobile\Contract\Exceptions\CanonicalSerializationException;
 use App\Support\Mobile\Contract\StrictJsonParser;
+use App\Support\Mobile\Receipt\Exceptions\MobileEventMembershipDeniedException;
 use App\Support\Tenancy\CompanyContext;
 use Closure;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -257,6 +258,7 @@ final class MobileV2ApiBoundary
         'MOBILE_API_DISABLED',
         'UNAUTHENTICATED',
         'FORBIDDEN',
+        'SALE_PERMISSION_DENIED',
         'FORBIDDEN_TENANT_MISMATCH',
         'NOT_FOUND',
         'METHOD_NOT_ALLOWED',
@@ -326,7 +328,7 @@ final class MobileV2ApiBoundary
             'MOBILE_API_DISABLED' => 'The mobile API is currently disabled.',
             'UNAUTHENTICATED' => 'Authentication required or token expired.',
             'FORBIDDEN_TENANT_MISMATCH' => 'User does not possess active authorized membership in the requested company context.',
-            'FORBIDDEN' => 'Action is unauthorized.',
+            'FORBIDDEN', 'SALE_PERMISSION_DENIED' => 'Action is unauthorized.',
             'FINANCIAL_AUTHORITY_UNRESOLVED' => 'Financial authority is unresolved on Mobile V2.',
             'NOT_FOUND' => 'The requested resource was not found.',
             'METHOD_NOT_ALLOWED' => 'The requested HTTP method is not allowed for this route.',
@@ -459,6 +461,14 @@ final class MobileV2ApiBoundary
                 code: 'CONFLICT',
                 message: self::defaultMessageForCode('CONFLICT', 409),
                 status: 409
+            );
+        }
+
+        if ($e instanceof MobileEventMembershipDeniedException) {
+            return self::buildErrorResponse(
+                code: 'FORBIDDEN_TENANT_MISMATCH',
+                status: 403,
+                details: ['requested_company_id' => request()->route('companyId')]
             );
         }
 

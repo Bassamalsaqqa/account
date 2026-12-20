@@ -25,6 +25,7 @@ use App\Support\Mobile\Receipt\Exceptions\IllegalStateException;
 use App\Support\Mobile\Receipt\Exceptions\MobileEventAuthenticationException;
 use App\Support\Mobile\Receipt\Exceptions\MobileEventDuplicatePayloadException;
 use App\Support\Mobile\Receipt\Exceptions\MobileEventForeignScopeException;
+use App\Support\Mobile\Receipt\Exceptions\MobileEventMembershipDeniedException;
 use App\Support\Mobile\Receipt\Exceptions\OnlineSaleBusinessRejectionException;
 use App\Support\Mobile\Receipt\Exceptions\SecurityException;
 use App\Support\Tenancy\CompanyContext;
@@ -239,14 +240,20 @@ final class MobileEventReceiptManager
                             ->lockForUpdate()
                             ->first();
 
+                        $activeExecutor = $this->getExecutor();
                         if ($receipt !== null) {
-                            // SCOPE CHECK FIRST: Actor and device mismatch returns generic error without digest oracle
                             if ((int) $receipt->actor_id !== (int) $user->id || $receipt->device_id !== $device->device_id) {
+                                // A caller missing execute grants must see the same denial as for an unused key.
+                                // Even with grants, never compare a foreign digest or proceed to execution.
+                                if ($representation === 'v2_online_sale_intent' && $activeExecutor instanceof NativeOnlineCashFinancialExecutionAdapter) {
+                                    $activeExecutor->authorize($company, $user, $device, 'execute', $decodedPayload);
+                                }
+
                                 throw new MobileEventForeignScopeException('Event scope does not match authorized actor and device context.');
                             }
 
                             // Replay authority check (default deny denies replay as well)
-                            $this->getExecutor()->authorize($company, $user, $device, 'replay', $decodedPayload);
+                            $activeExecutor->authorize($company, $user, $device, 'replay', $decodedPayload);
 
                             // DIGEST CHECK: Mismatched payload returns 409 Conflict
                             if (! hash_equals($receipt->payload_digest, $payloadDigest)
@@ -269,7 +276,6 @@ final class MobileEventReceiptManager
                         }
 
                         // 8. If receipt does not exist: authorize and execute financial adapter
-                        $activeExecutor = $this->getExecutor();
                         $activeExecutor->authorize($company, $user, $device, 'execute', $decodedPayload);
 
                         $suffix = hash('sha256', $user->id.'|'.$device->device_id.'|'.$clientEventId);
@@ -668,7 +674,7 @@ final class MobileEventReceiptManager
             ->first();
 
         if ($membership === null) {
-            throw new MobileEventForeignScopeException('User does not possess active authorized membership in the requested company.');
+            throw new MobileEventMembershipDeniedException('User does not possess active authorized membership in the requested company.');
         }
 
         // 1. Lock & revalidate user (principal)
