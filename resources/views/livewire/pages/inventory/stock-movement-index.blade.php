@@ -129,10 +129,10 @@
                                     <dd><bdi dir="ltr" class="font-mono tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayQuantity($m->source_quantity) }}</bdi> {{ $m->unit->name() }}</dd>
                                 </div>
                             @endif
-                            @if ($m->reason && ($origin || !array_key_exists($m->id, $origins)))
+                            @if (isset($movementReasons[$m->id]))
                                 <div>
                                     <dt class="text-text-secondary">{{ __('inventory.reason') }}</dt>
-                                    <dd><bdi>{{ $m->reason }}</bdi></dd>
+                                    <dd><bdi>{{ $movementReasons[$m->id] }}</bdi></dd>
                                 </div>
                             @endif
                             <div>

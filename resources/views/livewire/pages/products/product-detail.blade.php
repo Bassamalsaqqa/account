@@ -330,10 +330,11 @@
                                 </td>
                                 <td class="td-primary p-3.5">
                                     @if (isset($movementSources[$m->id]))
-                                        <a href="{{ $movementSources[$m->id] }}" data-row-link
+                                        <a href="{{ $movementSources[$m->id]['url'] }}" data-row-link
                                            class="touch-action text-primary underline! underline-offset-4 hover:text-primary-hover focus-visible:ring-2 focus-visible:ring-primary">
                                             {{ $movementLabel }}
                                             <span class="sr-only">{{ __('products.source') }}</span>
+                                            <bdi dir="ltr" class="tabular-nums">{{ $movementSources[$m->id]['number'] }}</bdi>
                                         </a>
                                     @else
                                         <span class="font-semibold">{{ $movementLabel }}</span>
@@ -362,8 +363,8 @@
                                         <bdi dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($m->value_delta_base) }}</bdi>
                                     </td>
                                 @endif
-                                <td class="td-secondary p-3.5 text-text-muted lg:truncate lg:max-w-xs" data-label="{{ __('inventory.reason') }}" title="{{ $m->reason }}">
-                                    {{ $m->reason ?? '—' }}
+                                <td class="td-secondary p-3.5 text-text-muted lg:truncate lg:max-w-xs" data-label="{{ __('inventory.reason') }}" title="{{ $movementReasons[$m->id] ?? '' }}">
+                                    <bdi>{{ $movementReasons[$m->id] ?? '—' }}</bdi>
                                 </td>
                             </tr>
                         @empty

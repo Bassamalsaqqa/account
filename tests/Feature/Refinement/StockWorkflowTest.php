@@ -11,6 +11,7 @@ use App\Livewire\Pages\Inventory\OpeningStockForm;
 use App\Livewire\Pages\Inventory\StockAdjustmentForm;
 use App\Livewire\Pages\Inventory\StockMovementIndex;
 use App\Livewire\Pages\Inventory\StockTransferForm;
+use App\Livewire\Pages\Products\ProductDetail;
 use App\Models\ProductBarcode;
 use App\Models\ProductUnit;
 use App\Models\StockMovement;
@@ -55,7 +56,13 @@ final class StockWorkflowTest extends PositionTestCase
             ->assertSeeHtml('href="'.route('inventory.adjustments.create').'"')
             ->assertDontSeeHtml('href="'.route('inventory.opening-stock.create').'"')
             ->assertDontSee(__('stock_workflow.company_value'));
+        Livewire::withQueryParams(['tab' => 'movements'])
+            ->test(ProductDetail::class, ['publicId' => $this->product->public_id])
+            ->assertViewHas('movementSources', [])->assertViewHas('movementReasons', [])
+            ->assertDontSeeHtml([$purchaseUrl, $returnUrl, $purchase->purchase_number, $return->return_number]);
         Livewire::test(StockMovementIndex::class)
+            ->assertViewHas('movementReasons', [])
+            ->assertViewHas('movements', fn ($rows) => $rows->every(fn (StockMovement $movement) => ! array_intersect(['unit_cost_base', 'value_delta_base', 'average_cost_after'], array_keys($movement->getAttributes()))))
             ->assertDontSeeHtml([$purchaseUrl, $returnUrl, $purchase->public_id, $return->public_id])
             ->assertDontSee(__('inventory.unit_cost'))->assertDontSee('13.57')->assertDontSee('135.70');
 

@@ -7,6 +7,7 @@ namespace App\Livewire\Pages\Products;
 use App\Domain\Inventory\Services\StockQuantityBreakdown;
 use App\Domain\Purchasing\Queries\ProductPurchaseHistoryQuery;
 use App\Livewire\Concerns\HasTablePageSize;
+use App\Livewire\Pages\Inventory\Concerns\ResolvesStockDocuments;
 use App\Models\InventoryBalance;
 use App\Models\InventoryCostState;
 use App\Models\InventoryLotBalance;
@@ -17,7 +18,6 @@ use App\Support\Tenancy\CompanyContext;
 use Brick\Math\BigDecimal;
 use Illuminate\Contracts\View\View;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -27,6 +27,7 @@ use Livewire\WithPagination;
 class ProductDetail extends Component
 {
     use HasTablePageSize;
+    use ResolvesStockDocuments;
     use WithPagination;
 
     private const TABS = ['overview', 'warehouses', 'lots', 'movements', 'units', 'barcodes', 'images', 'purchase_history'];
@@ -148,6 +149,8 @@ class ProductDetail extends Component
             $purchaseHistory = app(ProductPurchaseHistoryQuery::class)->paginate($this->product, $company->id, $this->tablePageSize());
         }
 
+        [$movementSources, $movementReasons] = $this->stockDocuments($movements->items(), (int) $company->id, $user);
+
         return view('livewire.pages.products.product-detail', [
             'canReceiveStock' => $this->product->active && $this->product->track_stock && $user->hasPermissionTo('purchasing.purchase.create') && $canViewPurchasingCost,
             'product' => $this->product,
@@ -157,7 +160,8 @@ class ProductDetail extends Component
             'warehouseBreakdowns' => $warehouseBreakdowns,
             'lots' => $lots,
             'movements' => $movements,
-            'movementSources' => $this->movementSources($company->id, $user, $movements->items()),
+            'movementSources' => $movementSources,
+            'movementReasons' => $movementReasons,
             'costState' => $costState,
             'canViewCost' => $canViewCost,
             'canManageProduct' => $canManageProduct,
@@ -167,58 +171,5 @@ class ProductDetail extends Component
             'purchaseHistory' => $purchaseHistory,
             'company' => $company,
         ]);
-    }
-
-    /**
-     * Resolve only the current page's document identities. A void changes the
-     * direction of a movement, but its source is still the original document.
-     *
-     * @param  array<int, StockMovement>  $movements
-     * @return array<int, string>
-     */
-    private function movementSources(int $companyId, User $user, array $movements): array
-    {
-        $sources = [];
-        foreach ($movements as $movement) {
-            $type = match ($movement->source_type) {
-                'sales_invoice_void' => 'sales_invoice',
-                'sales_return_void' => 'sales_return',
-                'purchase_void' => 'purchase',
-                'purchase_return_void' => 'purchase_return',
-                default => $movement->source_type,
-            };
-            $sources[$type][$movement->id] = (int) $movement->source_id;
-        }
-
-        $links = [];
-        foreach ([
-            'sales_invoice' => ['sales_invoices', 'sales.invoice.view', 'invoices.show'],
-            'sales_return' => ['sales_returns', 'sales.return.view', 'returns.show'],
-            'purchase' => ['purchases', 'purchasing.purchase.view', 'purchases.show'],
-            'purchase_return' => ['purchase_returns', 'purchasing.purchase.view', 'purchase-returns.show'],
-            'goods_receipt' => ['goods_receipt_notes', 'purchasing.purchase.view', 'purchases.show'],
-        ] as $type => [$table, $permission, $route]) {
-            $ids = $sources[$type] ?? [];
-            if ($ids === [] || ! $user->hasPermissionTo($permission)) {
-                continue;
-            }
-
-            $query = DB::table($table)->where($table.'.company_id', $companyId)
-                ->whereIn($table.'.id', array_unique(array_values($ids)));
-            $target = $table;
-            if ($type === 'goods_receipt') {
-                $query->join('purchases', 'purchases.id', '=', 'goods_receipt_notes.purchase_id')
-                    ->where('purchases.company_id', $companyId);
-                $target = 'purchases';
-            }
-            $found = $query->pluck($target.'.public_id', $table.'.id');
-            foreach ($ids as $movementId => $id) {
-                if (isset($found[$id])) {
-                    $links[$movementId] = route($route, ['publicId' => $found[$id]]);
-                }
-            }
-        }
-
-        return $links;
     }
 }
