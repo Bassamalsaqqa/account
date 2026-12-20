@@ -96,6 +96,58 @@ class CatalogWorkflowTest extends Phase5ETestCase
         $this->assertSame(2, PublicShare::count());
     }
 
+    public function test_old_link_cannot_open_the_access_editor_for_a_replacement_even_without_a_refresh(): void
+    {
+        $catalog = $this->publish($this->draft());
+        $service = app(CatalogService::class);
+        $first = $service->share($catalog->id);
+        $stale = Livewire::test(CatalogComposer::class, ['publicId' => $catalog->public_id])
+            ->call('openShare')->assertSee($first['url']);
+
+        $replacement = $service->newLink($catalog->id, 'replacement', 'other-operator');
+        $before = $replacement['share']->getRawOriginal();
+        $stale->call('openLinkAccess')->assertHasErrors('linkAccess')->assertSet('editingLinkAccess', false)
+            ->assertSet('expectedState', null)->assertSet('url', null)
+            ->assertDontSee($replacement['url'])->assertSee(__('catalog_workflow.changed_link'));
+        $this->assertSame($before, $replacement['share']->fresh()->getRawOriginal());
+        $stale->call('openShare')->assertSee($replacement['url'])
+            ->call('openLinkAccess')->assertHasNoErrors()->assertSet('editingLinkAccess', true);
+    }
+
+    public function test_a_first_issue_request_can_only_recover_its_own_link(): void
+    {
+        $catalog = $this->publish($this->draft());
+        $service = app(CatalogService::class);
+        $first = Livewire::test(CatalogComposer::class, ['publicId' => $catalog->public_id])->call('openShare');
+        $second = Livewire::test(CatalogComposer::class, ['publicId' => $catalog->public_id])->call('openShare');
+
+        $first->call('createOrRecoverLink')->assertHasNoErrors();
+        $url = $first->get('url');
+        $this->assertNotEmpty($url);
+        $first->call('createOrRecoverLink')->assertHasNoErrors()->assertSet('url', $url);
+        $second->call('createOrRecoverLink')->assertHasErrors('share')
+            ->assertSet('url', null)->assertDontSee($url);
+        $replacement = $service->newLink($catalog->id, 'separate-operator');
+        $first->call('createOrRecoverLink')->assertHasErrors('share')->assertSet('url', null)
+            ->assertDontSee($replacement['url'])->assertDontSee($url);
+        $this->assertSame(2, PublicShare::count());
+        $this->assertTrue($replacement['share']->fresh()->isValid());
+    }
+
+    public function test_legacy_expiries_in_the_same_repeated_hebron_hour_include_their_different_offsets(): void
+    {
+        $this->company->update(['timezone' => 'Asia/Hebron']);
+        $catalog = $this->publish($this->draft());
+        $grant = app(CatalogService::class)->share($catalog->id)['share'];
+        foreach (['22:30:00' => '+03:00', '23:30:00' => '+02:00'] as $time => $offset) {
+            $grant->update(['access_profile' => 'catalog_v1', 'expires_at' => '2026-10-23 '.$time]);
+            Livewire::test(CatalogComposer::class, ['publicId' => $catalog->public_id])
+                ->call('openLinkAccess')->assertHasNoErrors()
+                ->assertSee('2026-10-24 01:30:00 '.$offset)->assertSee('Asia/Hebron');
+            $this->assertSame('2026-10-23 '.$time, $grant->fresh()->getRawOriginal('expires_at'));
+        }
+    }
+
     public function test_old_qr_action_cannot_renew_access_after_a_separate_revocation(): void
     {
         config(['app.url' => 'https://accounting.test']);

@@ -441,6 +441,19 @@ class BarcodeLabelsTest extends Phase5ETestCase
             ->call('downloadPdf')->assertSet('errorMessage', __('labels.invalid_selection'));
     }
 
+    public function test_reviewed_label_cannot_remain_printable_after_the_carton_conversion_changes(): void
+    {
+        $labels = Livewire::test(BarcodeLabels::class)
+            ->call('selectBarcode', $this->cartonBarcode->id)
+            ->call('preview')->assertSet('showPreviewModal', true)->assertSeeHtml('contentWindow.print()');
+        $before = $labels->get('previewHtml');
+        $this->cartonProductUnit->update(['conversion_to_base' => '6']);
+        $labels->call('$refresh')->assertSet('showPreviewModal', false)->assertSet('previewHtml', null)
+            ->assertDontSeeHtml('contentWindow.print()')->assertSet('quantities.'.$this->cartonBarcode->id, 1)
+            ->call('preview')->assertSet('showPreviewModal', true);
+        $this->assertNotSame($before, $labels->get('previewHtml'));
+    }
+
     public function test_livewire_component_selection_survives_filters_and_downloads_pdf(): void
     {
         Livewire::test(BarcodeLabels::class)
