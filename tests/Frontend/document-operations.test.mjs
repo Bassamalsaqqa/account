@@ -145,14 +145,29 @@ test('an unresolved save shows guidance without releasing the queue or triggerin
         timeout = fn;
         return 1;
     }, () => { timeout = undefined; });
-    panel.$nextTick = fn => fn();
-    panel.$el = {isConnected: false};
+    const ticks = [], frames = [], scrolls = [];
+    let laidOut = false;
+    panel.$nextTick = fn => ticks.push(fn);
+    window.requestAnimationFrame = fn => frames.push(fn);
+    panel.$el = {
+        isConnected: true,
+        getClientRects: () => laidOut ? [{}] : [],
+        scrollIntoView: options => scrolls.push(options),
+    };
     panel.init();
     const save = enqueueDocumentOperation(wire, 'saveDraft');
     assert.equal(panel.waiting, false);
     panel.queueState({id: 'another', busy: false});
     timeout();
     assert.equal(panel.waiting, true);
+    // The tick can run while x-show still has display:none. Scrolling then has no effect.
+    assert.equal(frames.length, 0);
+    ticks.shift()();
+    assert.deepEqual(scrolls, []);
+    laidOut = true;
+    assert.equal(frames.length, 1);
+    frames.shift()();
+    assert.deepEqual(scrolls, [{block: 'center', behavior: 'instant'}]);
     assert.equal(isDocumentBusy(wire), true);
     assert.equal(isDocumentBlocked(wire), false);
     assert.deepEqual(calls, ['saveDraft']);
@@ -161,6 +176,20 @@ test('an unresolved save shows guidance without releasing the queue or triggerin
     assert.equal(panel.waiting, false);
     assert.equal(timeout, undefined);
     assert.deepEqual(calls, ['saveDraft']);
+
+    // Recovery may settle before Alpine hides the panel, or the form may disappear.
+    const recovery = recovering => panel.queueState({id: wire.$id, busy: false, blocked: true, recovering});
+    for (const race of ['settled', 'hidden', 'detached']) {
+        recovery(true);
+        timeout();
+        ticks.shift()();
+        if (race === 'settled') recovery(false);
+        laidOut = race !== 'hidden';
+        panel.$el.isConnected = race !== 'detached';
+        frames.shift()();
+        assert.equal(scrolls.length, 1, race);
+        recovery(false);
+    }
 });
 test('unresolved request times out truthfully; recovery waits for its late response and never replays',async()=>{
     const {wire,calls}=fixture('never-settles');let finish;let requests=0;

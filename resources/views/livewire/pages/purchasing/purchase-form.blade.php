@@ -61,6 +61,25 @@
           purchaseBlocked(action) {
               return this.saving || this.documentBlocked || (!!this.retryAction && this.retryAction !== action);
           },
+          purchaseQueueState(detail) {
+              if (detail.id !== $wire.$id) return;
+              const reviewed = this.documentBlocked && !detail.blocked && this.retryAction;
+              const quantityStopped = !this.sentAction && this.documentBusy && !detail.busy && detail.blocked && detail.failedTargets?.length;
+              this.documentBusy = detail.busy;
+              this.documentBlocked = detail.blocked;
+              this.flushPendingPreview();
+              if (reviewed || quantityStopped) this.showPurchaseRecovery();
+          },
+          showPurchaseRecovery() {
+              // Alpine reveals x-show on the first frame. Measure after that frame and any Livewire morph.
+              requestAnimationFrame(() => requestAnimationFrame(() => {
+                  if (this.saving || this.documentBusy || (!this.retryAction && !this.documentBlocked)) return;
+                  const panel = $wire.$el.querySelector(this.retryAction ? '#purchase-retry' : '#purchase-retry + [role=alert]');
+                  if (!panel?.getClientRects().length) return;
+                  if (this.retryAction) panel.focus({ preventScroll: true });
+                  panel.scrollIntoView({ block: 'center', behavior: 'instant' });
+              }));
+          },
           submitPurchase(action) {
               if (this.purchaseBlocked(action) || !this.canEdit()) return;
               clearTimeout(this.previewTimer);
@@ -70,8 +89,8 @@
                   .then(() => { this.sentAction = this.retryAction = null; })
                   .catch(() => {
                       this.retryAction = this.sentAction;
-                      // Blocked steps already have queue feedback. A full queue rejects before dispatch.
-                      if (!this.retryAction && !this.documentBlocked) this.showLineRetry();
+                      if (this.retryAction) this.showPurchaseRecovery();
+                      else if (!this.documentBlocked) this.showLineRetry();
                   })
                   .finally(() => { this.saving = false; this.flushPendingPreview(); });
           }
@@ -86,7 +105,7 @@
           }
       })"
       @document-row-mutation-settled.window="if ($event.detail.id === $wire.$id) { edited = true; flushPendingPreview(); }"
-      @document-operation-state.window="if ($event.detail.id === $wire.$id) { documentBusy = $event.detail.busy; documentBlocked = $event.detail.blocked; flushPendingPreview(); }"
+      @document-operation-state.window="purchaseQueueState($event.detail)"
       @focusin="if (!$event.target.closest('[role=dialog]')) lastField = $event.target.closest('[data-document-row]') ? $event.target : null"
       @pageshow.window="if ($event.persisted && document.activeElement === document.body && lastField?.isConnected) lastField.focus({ preventScroll: true })"
       @beforeunload.window="if (edited || $wire.showQuickProductModal || $wire.showQuickVendorModal) { $event.preventDefault(); $event.returnValue = true; }"
@@ -103,7 +122,6 @@
     </header>
 
     <div id="purchase-retry" x-cloak x-show="retryAction" tabindex="-1" role="alert"
-         x-effect="if (retryAction) $nextTick(() => $el.focus())"
          class="rounded-control border border-warning/30 bg-warning-bg p-3 text-sm text-warning">
         <p x-show="retryAction === 'saveDraft'">{{ __('purchase_entry.retry_unchanged', ['action' => __('mobile.save_draft')]) }}</p>
         <p x-show="retryAction === 'saveAndConfirm'">{{ __('purchase_entry.retry_unchanged', ['action' => __('purchasing.post_purchase')]) }}</p>

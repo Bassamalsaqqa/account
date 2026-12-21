@@ -101,6 +101,24 @@ for (const [control, action, binding] of [
         const other = action === 'saveDraft' ? 'saveAndConfirm' : 'saveDraft';
         const [draftDisabled, confirmDisabled] = [...template.matchAll(/x-bind:disabled="([^"]+)"/g)].map(match => match[1]);
         const calls = [];
+        const frames = [];
+        const recovery = [];
+        context.requestAnimationFrame = fn => frames.push(fn);
+        let shown = false;
+        const panel = name => ({
+            getClientRects: () => shown ? [{}] : [],
+            focus: () => recovery.push('focus ' + name),
+            scrollIntoView: ({ block, behavior }) => recovery.push([name, block, behavior]),
+        });
+        const checkRecovery = name => {
+            shown = false;
+            frames.splice(0).forEach(fn => fn());
+            shown = true; // Alpine's x-show has now run.
+            frames.splice(0).forEach(fn => fn());
+            const expected = name === 'retry' ? ['focus retry'] : [];
+            if (name) expected.push([name, 'center', 'instant']);
+            assert.deepEqual(recovery.splice(0), expected);
+        };
         const lineStatus = { dataset: { retryLabel: 'Wait for items' }, textContent: '' };
         const option = { disabled: false };
         const select = { value: '42', selectedOptions: [option], focus() {}, reportValidity() {} };
@@ -111,6 +129,8 @@ for (const [control, action, binding] of [
             $el: {
                 querySelector: selector => ({
                     '#purchase-warehouse': select,
+                    '#purchase-retry': panel('retry'),
+                    '#purchase-retry + [role=alert]': panel('review'),
                     '[data-row-mutation-status]': lineStatus,
                 })[selector] ?? null,
                 hasAttribute: name => template.split('x-data=')[0].includes(name),
@@ -154,6 +174,7 @@ for (const [control, action, binding] of [
         assert.equal(evaluate(notice), null);
         assertEditorsLocked(true);
         await pending;
+        checkRecovery('retry');
         assertEditorsLocked(true);
         assert.equal(isDocumentBlocked(wire), true);
         assert.equal(evaluate(notice), action);
@@ -163,6 +184,7 @@ for (const [control, action, binding] of [
         assert.equal(stepper.shouldShowRecoveryCard(), false);
         assert.equal(stepper.recovering, true);
         await assert.rejects(resyncDocumentQueue(wire, true), /no longer available/);
+        checkRecovery();
         assert.equal(evaluate(notice), action, 'check purchases even if the review cannot refresh');
         assertEditorsLocked(true);
         assert.equal(evaluate(draftDisabled), true);
@@ -172,6 +194,9 @@ for (const [control, action, binding] of [
 
         reviewUnavailable = false;
         await resyncDocumentQueue(wire, true);
+        checkRecovery('retry');
+        evaluate(queueState, { id: wire.$id, busy: false, blocked: false });
+        checkRecovery();
         assert.equal(assistantHidden(), true, 'refresh cannot resolve an unknown purchase result');
         assert.equal(evaluate(notice), action);
         assertEditorsLocked(true);
@@ -194,9 +219,12 @@ for (const [control, action, binding] of [
 
         await submit();
         assert.equal(evaluate(notice), action, 'a second interruption keeps the original action');
+        checkRecovery('retry');
         await resyncDocumentQueue(wire, true);
+        checkRecovery('retry');
         assert.equal(evaluate(disabled), true);
         await submit();
+        checkRecovery();
         assert.deepEqual(calls, [42, 42, 42]);
         assert.equal(state.sentAction, null);
         assertEditorsLocked(false);
@@ -217,6 +245,7 @@ for (const [control, action, binding] of [
         assertEditorsLocked(false);
         await queued;
         await refused;
+        checkRecovery('review');
         assert.equal(state.documentBlocked, true);
         assert.equal(assistantHidden(), false, 'a refused step never sent the purchase');
         assert.equal(evaluate(notice), null);
@@ -232,6 +261,7 @@ for (const [control, action, binding] of [
 
         context.window.enqueueDocumentOperation = async () => { throw new Error('Document queue full'); };
         await submit();
+        checkRecovery();
         assert.equal(lineStatus.textContent, lineStatus.dataset.retryLabel);
         assert.equal(evaluate(notice), null);
         assert.equal(assistantHidden(), false);

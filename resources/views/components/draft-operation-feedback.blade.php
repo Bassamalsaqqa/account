@@ -13,7 +13,11 @@
             if (this.busy || this.recovering) {
                 this.timer ??= setTimeout(() => {
                     this.delayed = true;
-                    this.$nextTick(() => { if (this.delayed && this.$el.isConnected) this.$el.scrollIntoView({block: 'nearest'}); });
+                    // Alpine can defer x-show until the next animation frame.
+                    this.$nextTick(() => window.requestAnimationFrame(() => {
+                        if (!this.delayed || !this.$el.isConnected || !this.$el.getClientRects().length) return;
+                        this.$el.scrollIntoView({ block: 'center', behavior: 'instant' });
+                    }));
                 }, 30000);
             } else {
                 clearTimeout(this.timer);
