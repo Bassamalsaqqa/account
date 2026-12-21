@@ -77,8 +77,9 @@ for (const [control, action, binding] of [
     test(control + ' retries the original warehouse after recovery disables its option', async t => {
         const { state, context, messageCreated } = mount();
         const wire = context.$wire;
+        let cameraStops = 0;
         const evaluate = (source, detail = {}) => vm.runInNewContext('with (state) { ' + source + ' }',
-            { ...context, state, $event: { repeat: false, detail } });
+            { ...context, state, $event: { repeat: false, detail, stopImmediatePropagation: () => cameraStops++ } });
         const warehouse = details.match(/<select id="purchase-warehouse"[\s\S]*?<\/select>/)[0];
         const disabled = warehouse.match(/:disabled="([^"]+)"/)[1];
         const hint = details.match(/id="purchase-warehouse-hint"[^>]*x-show="([^"]+)"/)[1].replace('@js($warehouse_id)', '42');
@@ -90,6 +91,12 @@ for (const [control, action, binding] of [
         assert.match(template, /id="purchase-retry"[^>]*>[\s\S]*?route\('purchases\.index'\)[\s\S]*?purchase_entry\.check_purchases[\s\S]*?<\/div>/);
         assert.doesNotMatch(template, /camera\.network_error/);
         assert.match(template, /<x-draft-operation-feedback \/>/);
+        const locks = [...template.matchAll(/<fieldset\b[^>]*:disabled="([^"]+)"/g)].map(match => match[1]);
+        const assertEditorsLocked = locked => assert.deepEqual(locks.map(expr => evaluate(expr)), [locked, locked]);
+        const camera = template.match(/@mobile-camera-open\.window\.capture="([^"]+)"/)?.[1] ?? 'undefined';
+        const addProduct = template.match(/@keydown\.window\.prevent\.alt\.n="([^"]+)"/)[1];
+        let productFocus = 0;
+        context.document.getElementById = () => ({ focus: () => productFocus++ });
         const queueState = template.match(/@document-operation-state\.window="([^"]+)"/)[1];
         const other = action === 'saveDraft' ? 'saveAndConfirm' : 'saveDraft';
         const [draftDisabled, confirmDisabled] = [...template.matchAll(/x-bind:disabled="([^"]+)"/g)].map(match => match[1]);
@@ -141,7 +148,13 @@ for (const [control, action, binding] of [
         };
 
         assert.equal(assistantHidden(), false);
-        await submit();
+        assertEditorsLocked(false);
+        const pending = submit();
+        assert.equal(state.sentAction, action);
+        assert.equal(evaluate(notice), null);
+        assertEditorsLocked(true);
+        await pending;
+        assertEditorsLocked(true);
         assert.equal(isDocumentBlocked(wire), true);
         assert.equal(evaluate(notice), action);
         assert.equal(assistantHidden(), true);
@@ -151,6 +164,7 @@ for (const [control, action, binding] of [
         assert.equal(stepper.recovering, true);
         await assert.rejects(resyncDocumentQueue(wire, true), /no longer available/);
         assert.equal(evaluate(notice), action, 'check purchases even if the review cannot refresh');
+        assertEditorsLocked(true);
         assert.equal(evaluate(draftDisabled), true);
         assert.equal(evaluate(confirmDisabled), true);
         await submit();
@@ -160,6 +174,11 @@ for (const [control, action, binding] of [
         await resyncDocumentQueue(wire, true);
         assert.equal(assistantHidden(), true, 'refresh cannot resolve an unknown purchase result');
         assert.equal(evaluate(notice), action);
+        assertEditorsLocked(true);
+        evaluate(addProduct);
+        evaluate(camera);
+        assert.equal(cameraStops, 1, 'mobile scan cannot reopen the camera after review');
+        assert.equal(productFocus, 0, 'Alt+N cannot reopen search after review');
         assert.equal(option.disabled, true);
         assert.equal(evaluate(disabled), true);
         assert.equal(evaluate(hint), false);
@@ -180,6 +199,11 @@ for (const [control, action, binding] of [
         await submit();
         assert.deepEqual(calls, [42, 42, 42]);
         assert.equal(state.sentAction, null);
+        assertEditorsLocked(false);
+        evaluate(addProduct);
+        evaluate(camera);
+        assert.equal(cameraStops, 1, 'known validation permits scanning again');
+        assert.equal(productFocus, 1, 'known validation permits editing again');
         assert.equal(assistantHidden(), false, 'validation leaves the assistant available for corrections');
         assert.equal(evaluate(notice), null);
         assert.equal(evaluate(disabled), false);
@@ -189,12 +213,15 @@ for (const [control, action, binding] of [
         // Creating a message is not sending it. A failed earlier step rejects the queued save.
         messageCreated(action);
         const refused = assert.rejects(enqueueQuantityStep(wire, 0, 'up'), /Quantity rejected/);
-        await submit();
+        const queued = submit();
+        assertEditorsLocked(false);
+        await queued;
         await refused;
         assert.equal(state.documentBlocked, true);
         assert.equal(assistantHidden(), false, 'a refused step never sent the purchase');
         assert.equal(evaluate(notice), null);
         assert.equal(stepper.shouldShowRecoveryCard(), true);
+        assertEditorsLocked(false);
         assert.deepEqual(calls, [42, 42, 42]);
         await resyncDocumentQueue(wire, true);
         assert.equal(state.documentBlocked, false);

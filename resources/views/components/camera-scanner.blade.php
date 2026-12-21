@@ -11,6 +11,7 @@
     })"
      x-id="['camera-modal', 'camera-modal-title', 'camera-modal-desc', 'camera-live-status']"
      @mobile-camera-open.window="open()"
+     x-effect="if (typeof sentAction !== 'undefined' && sentAction && isOpen) close()"
      class="inline-block">
 
     <!-- Open Camera Button (Touch Target >= 44px) -->

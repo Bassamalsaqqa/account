@@ -48,6 +48,7 @@
         ariaLabel: @js($ariaLabel)
     })"
     @if($rowKey) wire:key="cb-{{ $rowKey }}" @endif
+    x-effect="if (typeof sentAction !== 'undefined' && sentAction && open) closeOverlay()"
     wire:ignore.self
 >
     <span

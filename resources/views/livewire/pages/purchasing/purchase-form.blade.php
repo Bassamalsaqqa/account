@@ -92,7 +92,8 @@
       @beforeunload.window="if (edited || $wire.showQuickProductModal || $wire.showQuickVendorModal) { $event.preventDefault(); $event.returnValue = true; }"
       @keydown.window.prevent.ctrl.s="if (!$event.repeat) handleSaveDraft()"
       @keydown.window.prevent.meta.s="if (!$event.repeat) handleSaveDraft()"
-      @keydown.window.prevent.alt.n="if (!$event.repeat && canEdit()) document.getElementById('purchase-product-search')?.focus()">
+      @mobile-camera-open.window.capture="if (sentAction) $event.stopImmediatePropagation()"
+      @keydown.window.prevent.alt.n="if (!$event.repeat && !sentAction && canEdit()) document.getElementById('purchase-product-search')?.focus()">
     <header class="flex items-center justify-between gap-3">
         <h1 class="text-xl sm:text-2xl font-bold tracking-tight">{{ __($publicId ? 'purchasing.edit_purchase' : 'purchasing.new_purchase') }}</h1>
         <a href="{{ $publicId && auth()->user()->can('purchasing.purchase.view') ? route('purchases.show', $publicId) : route('purchases.index') }}"
@@ -145,65 +146,70 @@
                  class="@container min-w-0 rounded-card border border-border bg-surface p-3 sm:p-4 space-y-3
                         [&_#purchase-scan_[data-row-mutation-action]]:border [&_#purchase-scan_[data-row-mutation-action]]:border-border-control
                         [&_#purchase-scan_[data-row-mutation-action]]:bg-surface [&_#purchase-scan_[data-row-mutation-action]]:text-primary">
-            @include('livewire.partials.trade-item-search', [
-                'prefix' => 'purchase',
-                'context' => 'purchasing',
-                'searchHint' => __('sales.find_product'),
-                'searchLabel' => __('purchasing.search_products'),
-            ])
+            {{-- Keep the sent values locked through review, but allow recovery of a step that failed before dispatch. --}}
+            <fieldset wire:ignore.self :disabled="!!sentAction" class="min-w-0 space-y-3">
+                @include('livewire.partials.trade-item-search', [
+                    'prefix' => 'purchase',
+                    'context' => 'purchasing',
+                    'searchHint' => __('sales.find_product'),
+                    'searchLabel' => __('purchasing.search_products'),
+                ])
 
-            <p data-row-mutation-status data-retry-label="{{ __('workflow.retry_after_line_update') }}" data-busy-label="{{ __('workflow.updating_lines') }}"
-               wire:loading.attr="aria-busy" wire:target="selectProduct,quickAddProduct,saveQuickProduct,scanCameraBarcode"
-               role="status" class="text-sm text-text-secondary empty:hidden"></p>
-            @include('livewire.pages.purchasing.partials.purchase-lines')
-            @include('livewire.pages.purchasing.partials.purchase-details')
+                <p data-row-mutation-status data-retry-label="{{ __('workflow.retry_after_line_update') }}" data-busy-label="{{ __('workflow.updating_lines') }}"
+                   wire:loading.attr="aria-busy" wire:target="selectProduct,quickAddProduct,saveQuickProduct,scanCameraBarcode"
+                   role="status" class="text-sm text-text-secondary empty:hidden"></p>
+                @include('livewire.pages.purchasing.partials.purchase-lines')
+                @include('livewire.pages.purchasing.partials.purchase-details')
+            </fieldset>
         </section>
 
         <section wire:key="purchase-summary" aria-label="{{ __('purchasing.purchase_summary') }}"
                  class="min-w-0 rounded-card border border-border bg-surface p-3 sm:p-4 space-y-3 wrap-anywhere">
-            <div>
-                @php
-                    $vendorLabel = $selectedVendor?->displayName() ?? '';
-                @endphp
-                <div class="flex flex-wrap items-baseline gap-x-2 mb-1">
-                    <label for="purchase-vendor" class="text-sm font-bold text-text-primary">
-                        {{ __('purchasing.vendor') }} <span class="text-danger">*</span>
-                    </label>
-                    @if ($selectedVendor)
-                        <bdi class="min-w-0 wrap-anywhere text-sm font-semibold text-text-primary">{{ $vendorLabel }}</bdi>
-                    @endif
+            <fieldset wire:ignore.self :disabled="!!sentAction" class="min-w-0 space-y-3">
+                <div>
+                    @php
+                        $vendorLabel = $selectedVendor?->displayName() ?? '';
+                    @endphp
+                    <div class="flex flex-wrap items-baseline gap-x-2 mb-1">
+                        <label for="purchase-vendor" class="text-sm font-bold text-text-primary">
+                            {{ __('purchasing.vendor') }} <span class="text-danger">*</span>
+                        </label>
+                        @if ($selectedVendor)
+                            <bdi class="min-w-0 wrap-anywhere text-sm font-semibold text-text-primary">{{ $vendorLabel }}</bdi>
+                        @endif
+                    </div>
+                    <div class="party-picker">
+                        <x-searchable-combobox
+                            id="purchase-vendor"
+                            type="vendor"
+                            context="purchasing"
+                            wire-model="vendor_id"
+                            :selected-id="$vendor_id"
+                            :selected-label="$vendorLabel"
+                            :placeholder="__('purchasing.select_vendor')"
+                            :aria-label="__('purchasing.vendor')"
+                            :has-error="$errors->has('vendor_id')"
+                            required
+                        />
+                        @if ($canManageVendors)
+                            <button type="button" id="purchase-create-vendor" wire:click="openQuickVendorModal" class="party-create-button" aria-haspopup="dialog" wire:loading.attr="disabled" wire:target="openQuickVendorModal" :disabled="documentBusy || saving">
+                                + {{ __('workflow.quick_vendor') }}
+                            </button>
+                        @endif
+                    </div>
+                    @error('vendor_id') <span id="purchase-vendor-error" role="alert" class="text-danger text-xs mt-1 block">{{ $message }}</span> @enderror
                 </div>
-                <div class="party-picker">
-                    <x-searchable-combobox
-                        id="purchase-vendor"
-                        type="vendor"
-                        context="purchasing"
-                        wire-model="vendor_id"
-                        :selected-id="$vendor_id"
-                        :selected-label="$vendorLabel"
-                        :placeholder="__('purchasing.select_vendor')"
-                        :aria-label="__('purchasing.vendor')"
-                        :has-error="$errors->has('vendor_id')"
-                        required
-                    />
-                    @if ($canManageVendors)
-                        <button type="button" id="purchase-create-vendor" wire:click="openQuickVendorModal" class="party-create-button" aria-haspopup="dialog" wire:loading.attr="disabled" wire:target="openQuickVendorModal" :disabled="documentBusy || saving">
-                            + {{ __('workflow.quick_vendor') }}
-                        </button>
-                    @endif
-                </div>
-                @error('vendor_id') <span id="purchase-vendor-error" role="alert" class="text-danger text-xs mt-1 block">{{ $message }}</span> @enderror
-            </div>
 
-            @include('livewire.pages.purchasing.partials.purchase-totals')
+                @include('livewire.pages.purchasing.partials.purchase-totals')
 
-            @if ($canPay)
-                <div class="[&_fieldset]:border-0 [&_fieldset]:shadow-none [&_fieldset]:bg-surface [&_fieldset]:px-0 [&_fieldset]:pb-0
-                            [&_legend]:px-0 [&_fieldset_.grid.gap-3]:grid-cols-1 sm:[&_fieldset_.grid.gap-3]:grid-cols-2 xl:[&_fieldset_.grid.gap-3]:grid-cols-1
-                            [&_fieldset_label:has(input)]:px-2 [&_fieldset_label:has(input:checked)]:border-primary">
-                    @include('livewire.partials.immediate-purchase-settlement')
-                </div>
-            @endif
+                @if ($canPay)
+                    <div class="[&_fieldset]:border-0 [&_fieldset]:shadow-none [&_fieldset]:bg-surface [&_fieldset]:px-0 [&_fieldset]:pb-0
+                                [&_legend]:px-0 [&_fieldset_.grid.gap-3]:grid-cols-1 sm:[&_fieldset_.grid.gap-3]:grid-cols-2 xl:[&_fieldset_.grid.gap-3]:grid-cols-1
+                                [&_fieldset_label:has(input)]:px-2 [&_fieldset_label:has(input:checked)]:border-primary">
+                        @include('livewire.partials.immediate-purchase-settlement')
+                    </div>
+                @endif
+            </fieldset>
             @if ($showPreview && ! empty($previewData['settlement']))
                 @include('livewire.partials.immediate-purchase-review', ['review' => $previewData['settlement'], 'purchaseCurrencyScale' => $currency_minor_units ?? 2])
             @endif

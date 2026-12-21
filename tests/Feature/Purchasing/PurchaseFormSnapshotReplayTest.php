@@ -300,6 +300,20 @@ final class PurchaseFormSnapshotReplayTest extends Phase5ETestCase
         $link = $html->querySelector('#purchase-retry a[target="_blank"][rel~="noopener"]');
         $this->assertSame(route('purchases.index'), $link?->getAttribute('href'));
         $this->assertNull($link?->closest('fieldset'));
+        $cart = $html->querySelector('#line-unit_cost-0')?->closest('fieldset');
+        $summary = $html->querySelector('#purchase-vendor')?->closest('fieldset');
+        $this->assertSame('!!sentAction', $cart?->getAttribute(':disabled'));
+        $this->assertSame('!!sentAction', $summary?->getAttribute(':disabled'));
+        $this->assertNotNull($cart?->querySelector('#purchase-product-search'));
+        $this->assertNotNull($cart?->querySelector('[data-touch-stepper] #line-quantity-0'));
+        $this->assertNotNull($cart?->querySelector('#purchase-currency'));
+        $this->assertNotNull($summary?->querySelector('#purchase-settlement-mode-unpaid'));
+        foreach (['#purchase-retry + [role="alert"] button', '[data-mobile-actions]'] as $selector) {
+            $control = $html->querySelector($selector);
+            $this->assertNotNull($control, $selector);
+            $this->assertNull($control->closest('fieldset'));
+        }
+
         $form->call('saveDraft')->assertHasErrors(['warehouse_id'])
             ->assertSet('warehouse_id', $warehouse->id)
             ->assertSeeHtml('<option value="'.$warehouse->id.'" disabled selected>'.$warehouse->displayName().'</option>')
