@@ -111,6 +111,91 @@ final class PurchaseFormSnapshotReplayTest extends Phase5ETestCase
         $this->assertSame($effects, $this->effects());
     }
 
+    /** @return list<array{string}> */
+    public static function locales(): array
+    {
+        return [['ar'], ['en']];
+    }
+
+    private function useLocale(string $locale): void
+    {
+        $this->owner->update(['locale' => $locale]);
+        session()->put('locale', $locale);
+        app()->setLocale($locale);
+    }
+
+    #[DataProvider('locales')]
+    public function test_supplier_becomes_unavailable_before_save_or_after_preview(string $locale): void
+    {
+        $this->useLocale($locale);
+        $message = $locale === 'ar'
+            ? 'هذا المورد غير متاح. اختر موردًا نشطًا.'
+            : 'This supplier is unavailable. Choose an active supplier.';
+        $form = $this->form(false, false);
+        $this->vendor->update(['status' => 'inactive']);
+        $form->call('saveDraft')->assertHasErrors(['vendor_id'])->assertSee($message)
+            ->assertSet('lines.0.quantity', '2');
+        $this->assertDatabaseCount('purchases', 0);
+
+        $this->vendor->update(['status' => 'active']);
+        $form->set('vendor_id', null)->set('vendor_id', $this->vendor->id)->call('save', true)
+            ->assertHasNoErrors()->assertSet('showPreview', true);
+        $effects = $this->effects();
+        $this->vendor->update(['status' => 'inactive']);
+        $form->call('confirmPost')->assertSet('showPreview', false)->assertSet('confirmationToken', null)
+            ->assertSet('previewError', $message)->assertSee($message)
+            ->assertDontSee(__('commands.code_customer_inactive'));
+        $this->assertSame($effects, $this->effects());
+    }
+
+    /** @return list<array{string, string, string}> */
+    public static function vendorPaymentErrors(): array
+    {
+        $language = 'Explicit vendor payment document language must be enabled.';
+        $allocation = 'Cannot allocate payment to purchase [987654] belonging to another vendor.';
+
+        return [
+            ['ar', $language, 'اختر لغة مفعّلة لسند صرف المورد.'],
+            ['en', $language, 'Choose an enabled document language for the supplier payment.'],
+            ['ar', $allocation, 'فشل التحقق من صحة بيانات المعاملة.'],
+            ['en', $allocation, 'Transaction validation failed.'],
+        ];
+    }
+
+    #[DataProvider('vendorPaymentErrors')]
+    public function test_vendor_payment_failures_do_not_claim_an_inactive_party(string $locale, string $reason, string $message): void
+    {
+        $this->useLocale($locale);
+        $form = $this->form(false, true);
+        $this->mock(PostVendorPaymentAction::class, function ($mock) use ($reason): void {
+            $mock->shouldReceive('execute')->once()->andThrow(new \InvalidArgumentException($reason));
+        });
+
+        $form->call('saveAndConfirm')->assertSet('previewError', $message)->assertSee($message)
+            ->assertDontSee($reason)->assertDontSee(__('commands.code_customer_inactive'))
+            ->assertDontSee(__('purchasing.vendor_unavailable'));
+        $this->assertSame('draft', Purchase::sole()->status);
+        $this->assertDatabaseCount('vendor_payments', 0);
+        $this->assertDatabaseCount('stock_movements', 0);
+    }
+
+    #[DataProvider('locales')]
+    public function test_translated_draft_integrity_error_does_not_blame_the_warehouse_or_supplier(string $locale): void
+    {
+        $this->useLocale($locale);
+        $form = $this->form(false, false);
+        // Simulate a mismatched derived total after save, leaving the editable revision intact.
+        app()->beforeResolving(ImmediatePurchaseCommands::class, static function (): void {
+            DB::table('purchases')->where('id', Purchase::sole()->id)->update(['grand_total_currency' => '51.00']);
+        });
+
+        $form->call('save', true)->assertSet('showPreview', false)
+            ->assertSet('previewError', __('purchasing.post_integrity_failed'))
+            ->assertSee(__('purchasing.post_integrity_failed'))->assertDontSee(__('commands.code_warehouse_inactive'))
+            ->assertDontSee(__('purchasing.vendor_unavailable'));
+        $this->assertDatabaseCount('posting_batches', 0);
+    }
+
     public function test_unpaid_direct_preview_reports_the_reviewed_amount_without_assuming_a_payment(): void
     {
         $form = $this->form(false, false);

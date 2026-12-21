@@ -40,7 +40,7 @@
                 <thead>
                     <tr class="border-b border-border bg-surface-soft text-text-muted font-bold text-xs uppercase tracking-wider">
                         <th class="py-3 px-4 text-start">{{ __('sales.code') }}</th>
-                        <th class="py-3 px-4 text-start">{{ __('sales.customer') }}</th>
+                        <th class="py-3 px-4 text-start">{{ __('sales.invoice_customer') }}</th>
                         <th class="py-3 px-4 text-start">{{ __('sales.phone') }}</th>
                         <th class="py-3 px-4 text-start">{{ __('sales.currency') }}</th>
                         <th class="py-3 px-4 text-start">{{ __('parties.balance') }}</th>

@@ -10,7 +10,7 @@ return [
     'purchase_number' => 'Purchase number',
     'received_lots' => 'Received lots',
     'lots_must_be_complete' => 'Allocate the full line quantity to receiving lots before posting.',
-    'post_integrity_failed' => 'The purchase cannot be posted. Check active vendor, warehouse, products, units, taxes, amounts and receiving lots; edit and save the draft again.',
+    'post_integrity_failed' => 'The purchase could not be confirmed. Check the supplier, warehouse, products, units, taxes, amounts and receiving details. Save the draft again.',
     'positive_post_total_required' => 'A posted purchase must have a positive supplier total.',
     // Purchase drafts (Phase 5B)
     'purchases' => 'Purchase Invoices',
@@ -30,6 +30,8 @@ return [
     'vendor_invoice_number' => 'Supplier Invoice Number',
     'receiving_warehouse' => 'Receiving Warehouse',
     'select_warehouse' => 'Select warehouse',
+    'vendor_unavailable' => 'This supplier is unavailable. Choose an active supplier.',
+    'payment_language_unavailable' => 'Choose an enabled document language for the supplier payment.',
     'select_vendor' => 'Select supplier',
     'currency' => 'Currency',
     'exchange_rate' => 'Exchange Rate',
@@ -99,14 +101,14 @@ return [
 
     // Vendor fields
     'name' => 'Name',
-    'vendor_name_ar' => 'Vendor Name (Arabic)',
-    'vendor_name_en' => 'Vendor Name (English)',
+    'vendor_name_ar' => 'Supplier name (Arabic)',
+    'vendor_name_en' => 'Supplier name (English)',
     'add_english_name' => 'Add English name',
     'add_arabic_name' => 'Add Arabic name',
     'at_least_one_name_required' => 'At least one name is required (Arabic or English)',
     'advanced_details' => 'Additional details',
     'hide_advanced_details' => 'Hide additional details',
-    'vendor_code' => 'Vendor Code',
+    'vendor_code' => 'Supplier code',
     'vendor_number' => 'Vendor Number',
     'business_name_ar' => 'Business Name (Arabic)',
     'business_name_en' => 'Business Name (English)',
@@ -135,27 +137,27 @@ return [
     'preferences_section' => 'Preferences',
 
     // Vendor index
-    'add_vendor' => 'Add Vendor',
+    'add_vendor' => 'Add supplier',
     'search_vendors' => 'Search vendors...',
     'all_vendors' => 'All suppliers',
     'active_vendors' => 'Active suppliers',
     'inactive_vendors' => 'Inactive suppliers',
-    'no_vendors_found' => 'No vendors found.',
+    'no_vendors_found' => 'No suppliers found.',
     'no_vendors_match' => 'No vendors match your search.',
 
     // Vendor form
-    'create_vendor' => 'Add New Vendor',
-    'edit_vendor' => 'Edit Vendor',
-    'save_vendor' => 'Save Vendor',
+    'create_vendor' => 'New supplier',
+    'edit_vendor' => 'Edit supplier',
+    'save_vendor' => 'Save supplier',
 
     // Vendor detail
-    'vendor_details' => 'Vendor Details',
+    'vendor_details' => 'Supplier details',
     'edit_vendor_button' => 'Edit',
 
     // Purchase settings
     'default_payment_terms_days' => 'Default Payment Terms (days)',
     'default_receiving_warehouse' => 'Default Receiving Warehouse',
-    'warn_duplicate_vendor_invoice' => 'Warn on Duplicate Vendor Invoice Number',
+    'warn_duplicate_vendor_invoice' => 'Warn about duplicate supplier invoice numbers',
     'warn_duplicate_vendor_invoice_hint' => 'Shows a warning when a vendor invoice number has already been used.',
     'no_default_warehouse' => 'No default warehouse',
     'save_settings' => 'Save Settings',
@@ -173,8 +175,8 @@ return [
     'vendor_payment_sequence_type' => 'Vendor Payments',
 
     // Success / error messages
-    'created_successfully' => 'Vendor created successfully.',
-    'updated_successfully' => 'Vendor updated successfully.',
+    'created_successfully' => 'Supplier created.',
+    'updated_successfully' => 'Supplier updated.',
     'settings_saved_successfully' => 'Purchase settings saved successfully.',
     'invalid_warehouse' => 'The selected warehouse is invalid or does not belong to this company.',
     'invalid_purchase_tax_account' => 'The purchase tax account is invalid or outside the required hierarchy.',
@@ -326,7 +328,7 @@ return [
     'raw_unit_cost' => 'Raw Unit Cost',
     'last_purchased_hint' => 'Last purchased: :price :currency / :unit (:date)',
     'no_price_history' => 'No previous purchase history for this product.',
-    'no_supplied_products' => 'No products purchased from this vendor yet.',
+    'no_supplied_products' => 'No products purchased from this supplier yet.',
     'view_product_detail' => 'View Product Details',
     'view_purchase_detail' => 'View Purchase Invoice',
     'landed_cost' => 'Landed Cost',
@@ -353,7 +355,7 @@ return [
     'physical_return_permission' => 'You need stock transfer permission to restore goods to the receiving warehouse.',
     'physical_return_provenance' => 'The original physical receipt and stock transfer could not be verified.',
     'physical_return_valuation' => 'Voiding this return would change the value of unrelated stock.',
-    'void_blocked_active_payments' => 'Reverse the linked vendor payments first (:count).',
+    'void_blocked_active_payments' => 'Reverse the linked supplier payments first (:count).',
     'void_blocked_linked_returns' => 'Void the linked purchase returns first (:count).',
     'void_blocked_locked_landed_costs' => 'Locked landed costs prevent this correction (:count).',
     'void_blocked_insufficient_stock' => 'Not enough stock for product :product_id.',

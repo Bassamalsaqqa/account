@@ -30,6 +30,8 @@ return [
     'vendor_invoice_number' => 'رقم فاتورة المورد',
     'receiving_warehouse' => 'مستودع الاستلام',
     'select_warehouse' => 'اختر المستودع',
+    'vendor_unavailable' => 'هذا المورد غير متاح. اختر موردًا نشطًا.',
+    'payment_language_unavailable' => 'اختر لغة مفعّلة لسند صرف المورد.',
     'select_vendor' => 'اختر المورد',
     'currency' => 'العملة',
     'exchange_rate' => 'سعر الصرف',

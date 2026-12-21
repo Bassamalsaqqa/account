@@ -557,15 +557,23 @@ class PurchasingFoundationTest extends TestCase
         $this->owner->update(['locale' => $locale]);
         app()->setLocale($locale);
         $vendor = $this->vendor();
-        Livewire::test(VendorIndex::class)->assertSee(__('purchasing.add_vendor'))->assertSee($vendor->displayName());
-        Livewire::test(VendorForm::class)->assertSee(__('purchasing.tax_number'))->assertSee(__('purchasing.save_vendor'));
+        Livewire::test(VendorIndex::class)->assertSee($locale === 'ar' ? 'إضافة مورد' : 'Add supplier')
+            ->assertSee($vendor->displayName())->assertDontSee('Add Vendor');
+        $form = Livewire::test(VendorForm::class)->assertSee(__('purchasing.tax_number'))
+            ->assertSee($locale === 'ar' ? 'إضافة مورد جديد' : 'New supplier')
+            ->assertSee($locale === 'ar' ? 'حفظ المورد' : 'Save supplier')
+            ->assertDontSee('Save Vendor');
         Livewire::test(VendorDetail::class, ['publicId' => $vendor->public_id])->assertSee(__('purchasing.vendor_details'));
         Livewire::test(PurchaseSettingsForm::class)->assertSee(__('purchasing.warn_duplicate_vendor_invoice'));
         $response = $this->get('/vendors');
         $response->assertOk()->assertSee('dir="'.($locale === 'ar' ? 'rtl' : 'ltr').'"', false);
         $response->assertDontSee('cogs_total_base')->assertDontSee('average_cost_base')->assertDontSee('outstanding_balance');
         if ($locale === 'ar') {
-            Livewire::test(VendorForm::class)->assertDontSee('Save Vendor')->assertDontSee('Preferred Document Language');
+            $form->assertDontSee('Save supplier')->assertDontSee('Preferred Document Language');
+        } else {
+            $form->assertSee('Supplier code')->assertDontSee('Vendor Code');
+            Livewire::test(VendorForm::class, ['publicId' => $vendor->public_id])
+                ->assertSee('Edit supplier')->assertDontSee('Edit Vendor');
         }
         $this->assertArrayHasKey('settings.purchases.manage', array_fill_keys(CompanyRoleService::PERMISSIONS, true));
     }

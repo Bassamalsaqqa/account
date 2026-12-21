@@ -10,6 +10,9 @@ use App\Actions\Purchasing\PostPurchaseAction;
 use App\Actions\Sales\CreateSalesInvoiceDraftAction;
 use App\Actions\Sales\CreateSalesReturnDraftAction;
 use App\Actions\Sales\PostSalesInvoiceAction;
+use App\Livewire\GlobalSearch;
+use App\Livewire\Pages\Customers\CustomerForm;
+use App\Livewire\Pages\Customers\CustomerIndex;
 use App\Livewire\Pages\Purchasing\PaymentForm as VendorPaymentForm;
 use App\Livewire\Pages\Purchasing\PaymentIndex as VendorPaymentIndex;
 use App\Livewire\Pages\Purchasing\PurchaseForm;
@@ -271,6 +274,27 @@ final class ReturnsAndPaymentsDisclosureTest extends Phase5ETestCase
     }
 
     #[DataProvider('locales')]
+    public function test_party_directory_forms_and_global_search_use_the_same_terms(string $locale): void
+    {
+        $this->setUiLocale($locale);
+        $arabic = $locale === 'ar';
+        $this->customer->update(['code' => 'PARTY-C']);
+        $this->vendor->update(['code' => 'PARTY-S']);
+
+        Livewire::test(CustomerIndex::class)
+            ->assertSee($arabic ? 'دليل الزبائن' : 'Customer Directory')
+            ->assertSee($arabic ? 'رمز الزبون' : 'Customer Code')
+            ->assertDontSee('دليل العملاء');
+        Livewire::test(CustomerForm::class)
+            ->assertSee($arabic ? 'زبون جديد' : 'New Customer')->assertDontSee('عميل جديد');
+        Livewire::test(GlobalSearch::class)->call('open')->set('query', 'PARTY')
+            ->assertSeeHtml('<span>'.($arabic ? 'الزبائن' : 'Customers').'</span>')
+            ->assertSeeHtml('<span>'.($arabic ? 'الموردون' : 'Suppliers').'</span>')
+            ->assertSee('PARTY-C')->assertSee('PARTY-S')
+            ->assertDontSeeHtml('<span>Vendors</span>')->assertDontSeeHtml('<span>العملاء</span>');
+    }
+
+    #[DataProvider('locales')]
     public function test_payment_search_hints_match_receipt_and_supplier_payment_fields(string $locale): void
     {
         $this->setUiLocale($locale);
@@ -374,7 +398,8 @@ final class ReturnsAndPaymentsDisclosureTest extends Phase5ETestCase
             ->set('customer_id', null)
             ->set('amount', '10.00')
             ->call('save')
-            ->assertHasErrors(['customer_id']);
+            ->assertHasErrors(['customer_id'])
+            ->assertSee($locale === 'ar' ? 'حقل الزبون مطلوب.' : 'The customer field is required.');
         $partyErrHtml = $partyErr->html(false);
         $this->assertSame(1, $this->xpath($partyErrHtml)->query('//*[@data-has-error="1"]')->length);
         $this->assertErrorLinked($partyErrHtml, 'sales-payment-'.$partyErr->id().'-customer_id');
@@ -463,7 +488,8 @@ final class ReturnsAndPaymentsDisclosureTest extends Phase5ETestCase
             ->set('vendor_id', null)
             ->set('amount', '10.00')
             ->call('save')
-            ->assertHasErrors(['vendor_id']);
+            ->assertHasErrors(['vendor_id'])
+            ->assertSee($locale === 'ar' ? 'حقل المورد مطلوب.' : 'The supplier field is required.');
         $partyErrHtml = $partyErr->html(false);
         $this->assertSame(1, $this->xpath($partyErrHtml)->query('//*[@data-has-error="1"]')->length);
         $this->assertErrorLinked($partyErrHtml, 'purchasing-payment-'.$partyErr->id().'-vendor_id');

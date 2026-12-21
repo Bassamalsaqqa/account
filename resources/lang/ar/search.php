@@ -6,7 +6,7 @@ return [
     'title' => 'البحث العام',
     'open_search' => 'فتح البحث السريع',
     'close_search' => 'إغلاق البحث',
-    'search_placeholder' => 'ابحث عن عميل، مورد، صنف، فاتورة، شيك...',
+    'search_placeholder' => 'ابحث عن زبون، مورد، صنف، فاتورة، شيك...',
     'clear_search' => 'مسح البحث',
     'quick_search' => 'بحث سريع',
     'shortcut' => 'Ctrl + K',
@@ -23,7 +23,7 @@ return [
 
     // Categories
     'categories' => [
-        'customer' => 'العملاء',
+        'customer' => 'الزبائن',
         'vendor' => 'الموردون',
         'product' => 'الأصناف',
         'invoice' => 'فواتير المبيعات',

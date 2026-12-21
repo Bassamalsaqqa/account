@@ -246,7 +246,7 @@ return [
         'cost_price' => 'cost price',
 
         // Parties (Vendors / Customers)
-        'vendor_id' => 'vendor',
+        'vendor_id' => 'supplier',
         'customer_id' => 'customer',
         'opening_balance' => 'opening balance',
         'credit_limit' => 'credit limit',

@@ -1459,6 +1459,13 @@ class PurchaseForm extends Component
             } else {
                 $purchase = app(CreatePurchaseDraftAction::class)->fromForm($company, auth()->user(), $data, $this->confirmationRequestIdentity, $andPost);
             }
+        } catch (ModelNotFoundException $exception) {
+            if ($exception->getModel() !== Vendor::class) {
+                throw $exception;
+            }
+            $this->addError('vendor_id', __('purchasing.vendor_unavailable'));
+
+            return null;
         } catch (\InvalidArgumentException|MathException|InvalidMoneyException|InvalidQuantityException|InvalidUnitConversionException|ValidationException $exception) {
             if ($exception instanceof ValidationException) {
                 $emptyCart = $this->lines === [] || $this->hideStarter();
@@ -1984,6 +1991,10 @@ class PurchaseForm extends Component
 
         report($e);
 
+        if ($e instanceof ModelNotFoundException && $e->getModel() === Vendor::class) {
+            return __('purchasing.vendor_unavailable');
+        }
+
         $msg = strtolower($e->getMessage());
 
         if (str_contains($msg, 'outgoing check requires an active bank account')
@@ -2013,14 +2024,16 @@ class PurchaseForm extends Component
             if (str_contains($msg, 'token') || str_contains($msg, 'expired') || str_contains($msg, 'stale')) {
                 return __('commands.preview_expired');
             }
+            // PurchaseDraftIntegrity already translates this multi-field warning.
+            if ($e->getMessage() === __('purchasing.post_integrity_failed')
+                || str_contains($msg, 'post_integrity_failed') || str_contains($msg, 'integrity')) {
+                return __('purchasing.post_integrity_failed');
+            }
+            if ($msg === 'explicit vendor payment document language must be enabled.') {
+                return __('purchasing.payment_language_unavailable');
+            }
             if (str_contains($msg, 'warehouse')) {
                 return __('commands.code_warehouse_inactive');
-            }
-            if (str_contains($msg, 'vendor')) {
-                return __('commands.code_customer_inactive');
-            }
-            if (str_contains($msg, 'post_integrity_failed') || str_contains($msg, 'integrity')) {
-                return __('purchasing.post_integrity_failed');
             }
             if (str_contains($msg, 'positive_post_total_required')) {
                 return __('purchasing.positive_post_total_required');

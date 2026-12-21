@@ -16,7 +16,7 @@ return [
     'balance_inverse' => 'Reverse the document total',
 
     'graph_too_large' => 'Too many related records to review here. Open the related records first.',
-    'payment' => 'Vendor payment',
+    'payment' => 'Supplier payment',
     'config_changed' => 'Current item units or tax settings prevent an exact replacement. Review the original first.',
     'options' => 'Correct or void',
     'edit' => 'Edit', 'delete' => 'Void', 'reason' => 'Reason', 'date' => 'Correction date',

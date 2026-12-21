@@ -2,7 +2,7 @@
     @php
         $route = $sales ? 'returns' : 'purchase-returns';
         $searchLabel = __($sales ? 'return_workflow.find_sale' : 'return_workflow.find_purchase');
-        $partyLabel = __($sales ? 'sales.customer' : 'purchasing.vendor');
+        $partyLabel = __($sales ? 'sales.invoice_customer' : 'purchasing.vendor');
     @endphp
     <header class="flex flex-wrap items-center justify-between gap-2">
         <h1 class="text-2xl font-bold">
