@@ -64,7 +64,7 @@
             <div class="grid grid-cols-1 gap-4 pt-3">
                 <div>
                     <label for="purchasing-payment-{{ $this->getId() }}-reference_number" class="block text-sm font-semibold text-text-primary mb-1.5">
-                        {{ __('purchasing.vendor_invoice_number') }} / {{ __('purchasing.payment_number') }}
+                        {{ __('purchasing_documents.reference') }}
                     </label>
                     <input id="purchasing-payment-{{ $this->getId() }}-reference_number"
                            type="text"

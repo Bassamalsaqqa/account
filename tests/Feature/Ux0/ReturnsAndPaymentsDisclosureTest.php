@@ -319,6 +319,33 @@ final class ReturnsAndPaymentsDisclosureTest extends Phase5ETestCase
         }
     }
 
+    public function test_payment_registers_find_party_codes_and_references_but_not_linked_invoice_numbers(): void
+    {
+        $this->customer->update(['code' => 'CUSTOMER-824']);
+        $this->vendor->update(['code' => 'SUPPLIER-315']);
+        $purchase = $this->createAndPostPurchase(['vendor_invoice_number' => 'BILL-629']);
+        $invoice = $this->createPostedInvoice();
+        Livewire::test(SalesPaymentForm::class, ['invoice_id' => $invoice->id])
+            ->set('reference_number', 'INCOMING-738')->call('save')->assertHasNoErrors();
+        Livewire::test(VendorPaymentForm::class, ['purchase_id' => $purchase->id])
+            ->set('reference_number', 'OUTGOING-941')->call('save')->assertHasNoErrors();
+
+        $cases = [
+            [SalesPaymentIndex::class, CustomerPayment::sole(), 'CUSTOMER-824', 'INCOMING-738', [$invoice->invoice_number]],
+            [VendorPaymentIndex::class, VendorPayment::sole(), 'SUPPLIER-315', 'OUTGOING-941', [$purchase->purchase_number, 'BILL-629']],
+        ];
+        foreach ($cases as [$index, $payment, $code, $reference, $invoiceNumbers]) {
+            $register = Livewire::test($index);
+            foreach ([$code, $reference, $payment->payment_number] as $term) {
+                $register->set('search', $term)
+                    ->assertViewHas('payments', fn ($rows) => $rows->getCollection()->pluck('id')->all() === [$payment->id]);
+            }
+            foreach ($invoiceNumbers as $number) {
+                $register->set('search', $number)->assertViewHas('payments', fn ($rows) => $rows->total() === 0);
+            }
+        }
+    }
+
     #[DataProvider('locales')]
     public function test_invoice_and_purchase_pickers_keep_the_party_term_in_quick_create(string $locale): void
     {
@@ -444,6 +471,8 @@ final class ReturnsAndPaymentsDisclosureTest extends Phase5ETestCase
         $this->assertSame(1, $xpath->query('//*[@data-entry-form]//form[@novalidate]')->length);
         $party = $locale === 'ar' ? 'المورد' : 'Supplier';
         $hint = $locale === 'ar' ? 'اختر المورد' : 'Select supplier';
+        $this->assertSame($locale === 'ar' ? 'المرجع' : 'Reference',
+            $xpath->evaluate("normalize-space(//label[@for='purchasing-payment-{$wireId}-reference_number'])"));
         $field = "purchasing-payment-{$wireId}-vendor_id";
         $this->assertSame($party.' *', $xpath->evaluate("normalize-space(//label[@for='$field'])"));
         $this->assertSame(1, $xpath->query("//input[@id='$field' and @aria-label='$party' and not(ancestor::details)]")->length);

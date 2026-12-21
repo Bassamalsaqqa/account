@@ -1390,6 +1390,8 @@ class PurchaseForm extends Component
             $this->authorizePurchasing('purchasing.purchase.post');
         }
 
+        $this->resetErrorBag(['warehouse_id', 'document_locale']);
+
         // A completed save redirects to the document. Editing or posting it
         // requires opening its current revision, even after a lost response.
         if ($this->draftSubmitted) {
@@ -1459,14 +1461,13 @@ class PurchaseForm extends Component
             } else {
                 $purchase = app(CreatePurchaseDraftAction::class)->fromForm($company, auth()->user(), $data, $this->confirmationRequestIdentity, $andPost);
             }
-        } catch (ModelNotFoundException $exception) {
-            if ($exception->getModel() !== Vendor::class) {
+        } catch (ModelNotFoundException|\InvalidArgumentException|MathException|InvalidMoneyException|InvalidQuantityException|InvalidUnitConversionException|ValidationException $exception) {
+            if ($this->addPurchaseHeaderError($exception) !== null) {
+                return null;
+            }
+            if ($exception instanceof ModelNotFoundException) {
                 throw $exception;
             }
-            $this->addError('vendor_id', __('purchasing.vendor_unavailable'));
-
-            return null;
-        } catch (\InvalidArgumentException|MathException|InvalidMoneyException|InvalidQuantityException|InvalidUnitConversionException|ValidationException $exception) {
             if ($exception instanceof ValidationException) {
                 $emptyCart = $this->lines === [] || $this->hideStarter();
                 foreach ($exception->errors() as $key => $messages) {
@@ -1981,6 +1982,33 @@ class PurchaseForm extends Component
         return $choice;
     }
 
+    private function addPurchaseHeaderError(\Throwable $exception): ?string
+    {
+        $error = match (true) {
+            $exception instanceof ModelNotFoundException => match ($exception->getModel()) {
+                Vendor::class => ['vendor_id', __('purchasing.vendor_unavailable')],
+                Warehouse::class => ['warehouse_id', __('purchasing.receiving_warehouse_required')],
+                default => null,
+            },
+            $exception instanceof \InvalidArgumentException => match ($exception->getMessage()) {
+                'Document language must be enabled for this company.' => ['document_locale', __('purchasing.document_language_unavailable')],
+                'Explicit vendor payment document language must be enabled.' => ['document_locale', __('purchasing.payment_language_unavailable')],
+                'Direct-receipt purchase bills cannot use an in-transit warehouse.' => ['warehouse_id', __('purchasing.direct_warehouse_required')],
+                'Staged purchase bills must use an in-transit warehouse.' => ['warehouse_id', __('purchasing.transit_warehouse_required')],
+                __('purchasing.receiving_warehouse_required') => ['warehouse_id', __('purchasing.receiving_warehouse_required')],
+                default => null,
+            },
+            default => null,
+        };
+        if ($error === null) {
+            return null;
+        }
+        [$field, $message] = $error;
+        $this->addError($field, $message);
+
+        return $message;
+    }
+
     protected function resolveUserErrorMessage(\Throwable $e): string
     {
         if ($e instanceof AuthorizationException
@@ -1991,8 +2019,9 @@ class PurchaseForm extends Component
 
         report($e);
 
-        if ($e instanceof ModelNotFoundException && $e->getModel() === Vendor::class) {
-            return __('purchasing.vendor_unavailable');
+        $headerError = $this->addPurchaseHeaderError($e);
+        if ($headerError !== null) {
+            return $headerError;
         }
 
         $msg = strtolower($e->getMessage());
@@ -2028,12 +2057,6 @@ class PurchaseForm extends Component
             if ($e->getMessage() === __('purchasing.post_integrity_failed')
                 || str_contains($msg, 'post_integrity_failed') || str_contains($msg, 'integrity')) {
                 return __('purchasing.post_integrity_failed');
-            }
-            if ($msg === 'explicit vendor payment document language must be enabled.') {
-                return __('purchasing.payment_language_unavailable');
-            }
-            if (str_contains($msg, 'warehouse')) {
-                return __('commands.code_warehouse_inactive');
             }
             if (str_contains($msg, 'positive_post_total_required')) {
                 return __('purchasing.positive_post_total_required');

@@ -6,12 +6,14 @@ namespace Tests\Feature\Purchasing;
 
 use App\Actions\Purchasing\CreatePurchaseDraftAction;
 use App\Actions\Purchasing\DeletePurchaseDraftAction;
+use App\Actions\Purchasing\EnsureCompanyInTransitWarehouseAction;
 use App\Actions\Purchasing\PostVendorPaymentAction;
 use App\Actions\Purchasing\UpdatePurchaseDraftAction;
 use App\Application\Commands\ImmediatePurchaseCommands;
 use App\Livewire\Pages\Purchasing\PurchaseForm;
 use App\Models\Purchase;
 use App\Models\User;
+use App\Models\Warehouse;
 use App\Services\Purchasing\PurchaseDraftBuilder;
 use App\Services\Purchasing\PurchaseFormConfirmation;
 use Illuminate\Support\Facades\DB;
@@ -146,6 +148,115 @@ final class PurchaseFormSnapshotReplayTest extends Phase5ETestCase
             ->assertSet('previewError', $message)->assertSee($message)
             ->assertDontSee(__('commands.code_customer_inactive'));
         $this->assertSame($effects, $this->effects());
+    }
+
+    #[DataProvider('locales')]
+    public function test_direct_purchase_rejects_active_transit_warehouse_without_posting(string $locale): void
+    {
+        $this->useLocale($locale);
+        $transit = app(EnsureCompanyInTransitWarehouseAction::class)->execute($this->company, $this->owner);
+        $this->assertTrue($transit->active && $transit->is_transit);
+        $message = $locale === 'ar'
+            ? 'للاستلام المباشر، اختر مستودعًا غير مستودع البضائع بالطريق.'
+            : 'For direct receipt, choose a warehouse other than the in-transit warehouse.';
+        $form = $this->form(false, true)->set('warehouse_id', $transit->id)
+            ->call('save', true)->assertHasNoErrors()->assertSet('showPreview', true);
+        $draft = Purchase::sole();
+        $this->assertFalse($draft->is_staged);
+        $effects = $this->effects();
+
+        $form->call('confirmPost')->assertHasErrors(['warehouse_id'])
+            ->assertSet('showPreview', false)->assertSet('confirmationToken', null)
+            ->assertSet('previewError', $message)->assertSee($message)
+            ->assertSeeHtml('aria-describedby="purchase-warehouse-error"')
+            ->assertDontSee(__('commands.code_warehouse_inactive'))
+            ->assertSet('warehouse_id', $transit->id)->assertSet('lines.0.quantity', '2');
+        $this->assertSame($effects, $this->effects());
+
+        $form->set('warehouse_id', $this->warehouse->id)->call('save', true)
+            ->assertHasNoErrors()->assertSet('showPreview', true)->assertSet('previewError', null);
+        $this->assertSame($draft->id, Purchase::sole()->id);
+        $this->assertSame('draft', $draft->refresh()->status);
+        $this->assertDatabaseCount('stock_movements', 0);
+        $this->assertDatabaseCount('posting_batches', 0);
+        $this->assertDatabaseCount('vendor_payments', 0);
+    }
+
+    #[DataProvider('locales')]
+    public function test_unavailable_receiving_warehouse_before_save_and_after_preview(string $locale): void
+    {
+        $this->useLocale($locale);
+        $warehouse = Warehouse::create([
+            'company_id' => $this->company->id, 'code' => 'RECEIVING',
+            'name_ar' => 'مستودع الاستلام', 'name_en' => 'Receiving', 'active' => true,
+        ]);
+        $form = $this->form(false, false)->set('warehouse_id', $warehouse->id);
+        $effects = $this->effects();
+        $warehouse->update(['active' => false]);
+        $form->call('saveDraft')->assertHasErrors(['warehouse_id'])
+            ->assertSee(__('purchasing.receiving_warehouse_required'))->assertSet('lines.0.quantity', '2');
+        $this->assertSame($effects, $this->effects());
+
+        $warehouse->update(['active' => true]);
+        $form->call('save', true)->assertHasNoErrors()->assertSet('showPreview', true);
+        $effects = $this->effects();
+        $warehouse->update(['active' => false]);
+        $form->call('confirmPost')->assertHasErrors(['warehouse_id'])
+            ->assertSet('showPreview', false)->assertSet('confirmationToken', null)
+            ->assertSet('previewError', __('purchasing.receiving_warehouse_required'));
+        $this->assertSame($effects, $this->effects());
+    }
+
+    /** @return list<array{string, bool}> */
+    public static function languageChanges(): array
+    {
+        return [['ar', false], ['en', false], ['ar', true], ['en', true]];
+    }
+
+    #[DataProvider('languageChanges')]
+    public function test_disabled_document_language_reopens_details_before_save_and_after_preview(string $locale, bool $afterPreview): void
+    {
+        $this->useLocale($locale);
+        $message = $locale === 'ar'
+            ? 'اختر لغة مفعّلة لهذه الفاتورة.'
+            : 'Choose an enabled language for this purchase.';
+        $form = $this->form(false, true)->set('document_locale', 'en')
+            ->assertSeeHtml('aria-expanded="false" aria-controls="extendedDetailsDrawer"');
+        if ($afterPreview) {
+            $form->call('save', true)->assertHasNoErrors()->assertSet('showPreview', true);
+            $this->assertSame('en', Purchase::sole()->document_locale);
+        }
+        $effects = $this->effects();
+
+        // English can be disabled after the request's interface language was resolved.
+        // Arabic remains enabled. Both paths use the real company language check.
+        $action = $afterPreview ? ImmediatePurchaseCommands::class : CreatePurchaseDraftAction::class;
+        app()->beforeResolving($action, function (): void {
+            $this->company->languages()->where('locale', 'en')->where('enabled', true)->update(['enabled' => false]);
+        });
+
+        $form->call($afterPreview ? 'confirmPost' : 'saveDraft')->assertHasErrors(['document_locale'])
+            ->assertSet('showPreview', false)->assertSet('confirmationToken', null)
+            ->assertSet('previewError', $afterPreview ? $message : null)->assertSee($message)
+            ->assertDontSee(__('purchasing.invalid_draft'))
+            ->assertSeeHtml('aria-expanded="true" aria-controls="extendedDetailsDrawer"')
+            ->assertSeeHtml('aria-describedby="purchase-locale-error"')
+            ->assertSeeHtml('<option value="en" disabled>')
+            ->assertSet('document_locale', 'en')->assertSet('lines.0.quantity', '2');
+        $this->assertSame($effects, $this->effects());
+
+        $draftId = $form->get('savedDraftPublicId');
+        $form->set('document_locale', 'ar')->call('save', true)
+            ->assertHasNoErrors()->assertSet('showPreview', true)->assertSet('previewError', null);
+        $draft = Purchase::sole();
+        if ($afterPreview) {
+            $this->assertSame($draftId, $draft->public_id);
+        }
+        $this->assertSame('ar', $draft->document_locale);
+        $this->assertSame('draft', $draft->status);
+        $this->assertDatabaseCount('stock_movements', 0);
+        $this->assertDatabaseCount('posting_batches', 0);
+        $this->assertDatabaseCount('vendor_payments', 0);
     }
 
     /** @return list<array{string, string, string}> */

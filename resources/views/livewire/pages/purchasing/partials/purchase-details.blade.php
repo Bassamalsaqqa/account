@@ -91,6 +91,9 @@
             {{ __('purchasing.document_language') }}
         </label>
         <select id="purchase-locale" wire:model="document_locale" @error('document_locale') aria-invalid="true" aria-describedby="purchase-locale-error" @enderror class="w-full min-h-11 lg:min-h-9.5 px-2.5 border border-border-control bg-surface rounded-control text-base lg:text-sm" :disabled="documentBusy || saving">
+            @if (in_array($document_locale, ['ar', 'en'], true) && ! $languages->contains('locale', $document_locale))
+                <option value="{{ $document_locale }}" disabled>{{ __('purchasing.locale_'.$document_locale) }}</option>
+            @endif
             @foreach($languages as $language)
                 <option value="{{ $language->locale }}">{{ __('purchasing.locale_'.$language->locale) }}</option>
             @endforeach
