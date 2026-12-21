@@ -126,6 +126,17 @@ final class TradeEntrySimplificationTest extends Phase5ETestCase
         $this->assertSame(1, $fxXpath->query("//input[@id='quotation-exchange-rate' and not(ancestor::details)]")->length);
     }
 
+    public function test_arabic_purchase_payment_keeps_the_invoice_term_through_confirmation(): void
+    {
+        $this->setUiLocale('ar');
+        $invoice = __('purchasing_documents.invoice');
+        $this->assertSame('فاتورة الشراء', $invoice);
+        Livewire::test(PurchaseForm::class)->assertSee(__('purchase_settlement.title'));
+        foreach (['title', 'correct_fields', 'review', 'atomic_help', 'posted_with_payment'] as $key) {
+            $this->assertStringContainsString($invoice, __("purchase_settlement.{$key}"), $key);
+        }
+    }
+
     #[DataProvider('locales')]
     public function test_edit_drafts_auto_open_populated_secondary_details_and_purchase_omits_redundant_draft_banner(string $locale): void
     {
