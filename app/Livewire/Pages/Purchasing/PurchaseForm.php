@@ -2184,7 +2184,23 @@ class PurchaseForm extends Component
                 }
             }
         }
-        $except = $this->publicId === null ? null : Purchase::where('company_id', $company->id)->where('public_id', $this->publicId)->value('id');
+        $editingPurchase = $this->publicId === null ? null : Purchase::where('company_id', $company->id)
+            ->where('public_id', $this->publicId)->firstOrFail(['id', 'is_staged']);
+        $staged = $editingPurchase?->isStaged() ?? false;
+
+        // Keep the current local label for recovery, even if the warehouse became inactive.
+        $candidates = Warehouse::where('company_id', $company->id)
+            ->where(fn ($query) => $query->where('active', true)->where('is_transit', $staged)
+                ->orWhere('id', $this->warehouse_id))
+            ->get(['id', 'name_ar', 'name_en', 'active', 'is_transit']);
+        $warehouses = $candidates->where('active', true)->where('is_transit', $staged);
+        $unavailableWarehouse = null;
+        $warehouseTypeMismatch = false;
+        if ($this->warehouse_id !== null && ! $warehouses->contains('id', $this->warehouse_id)) {
+            $selected = $candidates->firstWhere('id', $this->warehouse_id);
+            $unavailableWarehouse = $selected?->displayName() ?? __('purchasing.warehouse_unavailable');
+            $warehouseTypeMismatch = $selected?->active && $selected->is_transit !== $staged;
+        }
 
         $lastPriceHints = [];
         if ($this->vendor_id !== null && auth()->check() && auth()->user()->can('purchasing.cost.view')) {
@@ -2241,13 +2257,16 @@ class PurchaseForm extends Component
             'baseCurrencyCode' => $company->base_currency_code,
             'selectedProducts' => $selectedProducts,
             'selectedVendor' => $selectedVendor,
-            'warehouses' => Warehouse::where('company_id', $company->id)->where('active', true)->get(),
+            'warehouses' => $warehouses,
+            'unavailableWarehouse' => $unavailableWarehouse,
+            'warehouseTypeMismatch' => $warehouseTypeMismatch,
+            'staged' => $staged,
             'currencies' => $company->currencies()->where('enabled', true)->get(),
             'languages' => $company->languages()->where('enabled', true)->get(),
             'taxes' => TaxRate::where('company_id', $company->id)->where('active', true)->get(),
             'unitOptions' => $unitOptions,
             'expiryLines' => $expiryLines,
-            'duplicateWarning' => app(DuplicateVendorInvoice::class)->exists($company->id, $this->vendor_id, $this->vendor_invoice_number, $except),
+            'duplicateWarning' => app(DuplicateVendorInvoice::class)->exists($company->id, $this->vendor_id, $this->vendor_invoice_number, $editingPurchase?->id),
             'lastPriceHints' => $lastPriceHints,
             'canManageVendors' => auth()->user()->can('vendors.manage'),
             'canPost' => $canPost,

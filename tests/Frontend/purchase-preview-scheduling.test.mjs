@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import { enqueueDocumentOperation, isDocumentBlocked, resyncDocumentQueue } from '../../resources/js/document-operations.js';
 
 const template = readFileSync(new URL('../../resources/views/livewire/pages/purchasing/purchase-form.blade.php', import.meta.url), 'utf8');
 const expression = template.match(/x-data="([\s\S]*?)"\n/)[1];
@@ -63,6 +64,45 @@ for (const action of ['draft', 'confirm']) {
         assert.equal(form.state.saving, false);
         assert.equal(form.state.previewPending, false);
         assert.equal(form.commits, 1);
+    });
+}
+
+for (const [control, action, binding] of [
+    ['Save Draft', 'saveDraft', /x-on:click="([^"]+)" aria-keyshortcuts="Control\+s Meta\+s"/],
+    ['Ctrl+S', 'saveDraft', /@keydown\.window\.prevent\.ctrl\.s="([^"]+)"/],
+    ['Cmd+S', 'saveDraft', /@keydown\.window\.prevent\.meta\.s="([^"]+)"/],
+    ['Confirm', 'saveAndConfirm', /data-mobile-confirm\b[^>]*x-on:click="([^"]+)"/],
+]) {
+    test(control + ' retries the original warehouse after recovery disables its option', async () => {
+        const { state, context } = mount();
+        const wire = context.$wire;
+        const calls = [];
+        const option = { disabled: false };
+        const select = { value: '42', selectedOptions: [option], focus() {}, reportValidity() {} };
+        Object.assign(context.window, { enqueueDocumentOperation, isDocumentBlocked });
+        Object.assign(wire, {
+            warehouse_id: 42,
+            $el: { querySelector: selector => selector === '#purchase-warehouse' ? select : null },
+            async [action]() {
+                calls.push(this.warehouse_id);
+                if (calls.length === 1) throw new Error('Response lost');
+            },
+            async $refresh() { option.disabled = true; },
+        });
+        const handler = template.match(binding)[1];
+        const submit = async () => {
+            vm.runInNewContext('with (state) { ' + handler + ' }', { ...context, state, $event: { repeat: false } });
+            await new Promise(resolve => setImmediate(resolve));
+        };
+
+        await submit();
+        assert.equal(isDocumentBlocked(wire), true);
+        await resyncDocumentQueue(wire, true);
+        assert.equal(option.disabled, true);
+        assert.deepEqual(calls, [42]);
+        await submit();
+        assert.deepEqual(calls, [42, 42]);
+        assert.equal(state.operationFailed, false);
     });
 }
 

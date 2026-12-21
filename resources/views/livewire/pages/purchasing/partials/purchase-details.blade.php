@@ -4,13 +4,38 @@
             <label for="purchase-warehouse" class="block text-sm font-semibold text-text-primary mb-1.5">
                 {{ __('purchasing.receiving_warehouse') }} <span class="text-danger">*</span>
             </label>
-            <select id="purchase-warehouse" @error('warehouse_id') aria-invalid="true" aria-describedby="purchase-warehouse-error" @enderror wire:model="warehouse_id" required class="w-full min-h-11 lg:min-h-9.5 px-3 border border-border-control bg-canvas rounded-control text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden" :disabled="documentBusy || saving">
-                <option value="">{{ __('purchasing.select_warehouse') }}</option>
+            @php
+                $warehouseHint = null;
+                if ($warehouses->isEmpty()) {
+                    $warehouseHint = __($staged ? 'purchasing.no_transit_warehouse' : 'purchasing.no_direct_warehouse');
+                } elseif ($warehouseTypeMismatch) {
+                    $warehouseHint = __($staged ? 'purchasing.transit_warehouse_required' : 'purchasing.direct_warehouse_required');
+                } elseif ($unavailableWarehouse !== null) {
+                    $warehouseHint = __('purchasing.receiving_warehouse_required');
+                }
+            @endphp
+            <select id="purchase-warehouse"
+                @error('warehouse_id') aria-invalid="true" aria-describedby="purchase-warehouse-error"
+                @else
+                    @if ($warehouseHint !== null) aria-describedby="purchase-warehouse-hint" @endif
+                @enderror
+                wire:model="warehouse_id" required class="w-full min-h-11 lg:min-h-9.5 px-3 border border-border-control bg-canvas rounded-control text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden" :disabled="documentBusy || saving">
+                <option value="" disabled @selected($warehouse_id === null)>{{ __('purchasing.select_warehouse') }}</option>
+                @if ($unavailableWarehouse !== null)
+                    <option value="{{ $warehouse_id }}" disabled selected>{{ $unavailableWarehouse }}</option>
+                @endif
                 @foreach($warehouses as $warehouse)
-                    <option value="{{ $warehouse->id }}">{{ $warehouse->displayName() }}</option>
+                    <option value="{{ $warehouse->id }}" @selected($warehouse_id === $warehouse->id)>{{ $warehouse->displayName() }}</option>
                 @endforeach
             </select>
-            @error('warehouse_id') <span id="purchase-warehouse-error" role="alert" class="text-danger text-xs mt-1 block">{{ $message }}</span> @enderror
+            @error('warehouse_id')
+                <span id="purchase-warehouse-error" role="alert" class="text-danger text-xs mt-1 block">{{ $message }}</span>
+            @else
+                @if ($warehouseHint !== null)
+                    <span id="purchase-warehouse-hint" role="status" class="text-danger text-xs mt-1 block"
+                        x-show="$wire.warehouse_id == @js($warehouse_id)">{{ $warehouseHint }}</span>
+                @endif
+            @enderror
         </div>
 
         <div class="col-span-12 min-[360px]:col-span-5 sm:col-span-1">
