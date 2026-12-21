@@ -1,6 +1,7 @@
-<div data-entry-form class="space-y-4 pb-4"
+<div data-entry-form data-document-save-review class="space-y-4 pb-4"
       x-data="{
-          saving: false, documentBusy: false, operationFailed: false,
+          saving: false, documentBusy: false, documentBlocked: false,
+          sentAction: null, retryAction: null,
           edited: false, lastField: null,
           previewTimer: null, previewRevision: 0, previewPending: false, removePreviewInterceptor: null,
           init() {
@@ -13,6 +14,9 @@
                   });
                   const rev = this.previewRevision;
                   onSend(() => {
+                      // A failed quantity step can stop a queued save before it is sent.
+                      const write = [...message.actions].find(action => ['saveDraft', 'saveAndConfirm'].includes(action.name));
+                      if (write && !this.sentAction) this.sentAction = write.name;
                       // A renderless lookup can carry edits but cannot redraw their totals.
                       if ([...message.actions].some(action => action.name === 'searchSelector')) return;
                       if (this.previewRevision === rev) {
@@ -44,21 +48,31 @@
               if (this.saving || window.isDocumentBlocked($wire) || $wire.showQuickVendorModal || $wire.showQuickProductModal) return false;
               if ([...document.querySelectorAll('[role=dialog]')].some(el => el.getClientRects().length)) return false;
               if ($wire.$el?.dataset?.rowMutationBusy !== 'true') return true;
+              this.showLineRetry();
+              return false;
+          },
+          showLineRetry() {
               const status = $wire.$el.querySelector('[data-row-mutation-status]');
               if (status) status.textContent = status.dataset.retryLabel;
-              return false;
           },
           handleSaveDraft() {
               this.submitPurchase('saveDraft');
           },
+          purchaseBlocked(action) {
+              return this.saving || this.documentBlocked || (!!this.retryAction && this.retryAction !== action);
+          },
           submitPurchase(action) {
-              if (!this.canEdit()) return;
+              if (this.purchaseBlocked(action) || !this.canEdit()) return;
               clearTimeout(this.previewTimer);
               this.previewPending = false;
               this.saving = true;
-              this.operationFailed = false;
               window.enqueueDocumentOperation($wire, action)
-                  .catch(() => { this.operationFailed = true; })
+                  .then(() => { this.sentAction = this.retryAction = null; })
+                  .catch(() => {
+                      this.retryAction = this.sentAction;
+                      // Blocked steps already have queue feedback. A full queue rejects before dispatch.
+                      if (!this.retryAction && !this.documentBlocked) this.showLineRetry();
+                  })
                   .finally(() => { this.saving = false; this.flushPendingPreview(); });
           }
       }"
@@ -72,7 +86,7 @@
           }
       })"
       @document-row-mutation-settled.window="if ($event.detail.id === $wire.$id) { edited = true; flushPendingPreview(); }"
-      @document-operation-state.window="if ($event.detail.id === $wire.$id) { documentBusy = $event.detail.busy; flushPendingPreview(); }"
+      @document-operation-state.window="if ($event.detail.id === $wire.$id) { documentBusy = $event.detail.busy; documentBlocked = $event.detail.blocked; flushPendingPreview(); }"
       @focusin="if (!$event.target.closest('[role=dialog]')) lastField = $event.target.closest('[data-document-row]') ? $event.target : null"
       @pageshow.window="if ($event.persisted && document.activeElement === document.body && lastField?.isConnected) lastField.focus({ preventScroll: true })"
       @beforeunload.window="if (edited || $wire.showQuickProductModal || $wire.showQuickVendorModal) { $event.preventDefault(); $event.returnValue = true; }"
@@ -87,17 +101,30 @@
         </a>
     </header>
 
-    <p x-cloak x-show="operationFailed" role="alert" class="text-sm text-danger">{{ __('camera.network_error') }}</p>
+    <div id="purchase-retry" x-cloak x-show="retryAction" tabindex="-1" role="alert"
+         x-effect="if (retryAction) $nextTick(() => $el.focus())"
+         class="rounded-control border border-warning/30 bg-warning-bg p-3 text-sm text-warning">
+        <p x-show="retryAction === 'saveDraft'">{{ __('purchase_entry.retry_unchanged', ['action' => __('mobile.save_draft')]) }}</p>
+        <p x-show="retryAction === 'saveAndConfirm'">{{ __('purchase_entry.retry_unchanged', ['action' => __('purchasing.post_purchase')]) }}</p>
+        @can('purchasing.purchase.view')
+            <a href="{{ route('purchases.index') }}" target="_blank" rel="noopener"
+               class="inline-flex min-h-11 items-center font-semibold underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-primary lg:min-h-9.5">
+                {{ __('purchase_entry.check_purchases') }}
+            </a>
+        @else
+            <p class="font-semibold">{{ __('purchase_entry.ask_to_check') }}</p>
+        @endcan
+    </div>
     <x-draft-operation-feedback />
-    @include('livewire.ai.unsaved-notice')
-    <x-form-attention :focus="$focusFormErrors" wire:key="purchase-form-attention-{{ (int) $focusFormErrors }}" />
+    @include('livewire.ai.unsaved-notice', ['aiNoticeWhen' => '!saving && !retryAction'])
+    <x-form-attention x-show="!retryAction" :focus="$focusFormErrors" wire:key="purchase-form-attention-{{ (int) $focusFormErrors }}" />
     @if($duplicateWarning)<p role="status" class="p-3 bg-warning-bg text-warning text-sm rounded-control">{{ __('purchasing.duplicate_vendor_invoice') }}</p>@endif
     @if ($receivingStock)
         <p role="status" class="text-sm text-text-secondary">{{ __('quick_product.receive_help') }}</p>
     @endif
 
     @if ($previewError)
-        <div role="alert" tabindex="-1" @if (! $errors->any()) data-form-attention @endif class="p-3 text-sm text-danger bg-danger-bg border border-danger/20 rounded-control">
+        <div x-show="!retryAction" role="alert" tabindex="-1" @if (! $errors->any()) data-form-attention @endif class="p-3 text-sm text-danger bg-danger-bg border border-danger/20 rounded-control">
             {{ $previewError }}
         </div>
     @endif
@@ -182,7 +209,7 @@
             @endif
 
             @if ($canPost && ! $cartEmpty)
-                <p class="text-sm text-text-secondary">{{ __('purchase_entry.confirm_hint') }}</p>
+                <p x-show="!retryAction" class="text-sm text-text-secondary">{{ __('purchase_entry.confirm_hint') }}</p>
             @endif
 
             {{-- One action bar. Both commands must flush queued steps and resume deferred purchase previews on failure. --}}
@@ -203,12 +230,12 @@
                     <div class="flex max-w-full flex-wrap gap-2 lg:w-full [&_button]:min-h-11 [&_button]:max-w-full [&_button]:px-2 [&_button]:whitespace-normal! [&_button]:wrap-anywhere lg:[&_button]:flex-1 lg:[&_button]:min-h-9.5">
                         <x-dynamic-component :component="$canPost ? 'secondary-button' : 'primary-button'"
                             type="button" data-row-mutation-action x-on:click="handleSaveDraft()" aria-keyshortcuts="Control+s Meta+s"
-                            x-bind:disabled="saving || window.isDocumentBlocked($wire)" wire:loading.attr="disabled" wire:target="saveDraft,saveAndConfirm">
+                            x-bind:disabled="purchaseBlocked('saveDraft')">
                             {{ __('mobile.save_draft') }}
                         </x-dynamic-component>
                         @if ($canPost)
                             <x-primary-button type="button" data-mobile-confirm data-row-mutation-action x-on:click="submitPurchase('saveAndConfirm')"
-                                x-bind:disabled="saving || window.isDocumentBlocked($wire)" wire:loading.attr="disabled" wire:target="saveDraft,saveAndConfirm">
+                                x-bind:disabled="purchaseBlocked('saveAndConfirm')">
                                 {{ __('purchasing.post_purchase') }}
                             </x-primary-button>
                         @endif

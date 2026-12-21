@@ -314,6 +314,7 @@ export function touchQuantityStepper(wire, config = {}) {
         failed: false,
         ownFailed: false,
         primaryRecovery: false,
+        waitingForRequest: false,
         recovering: false,
         optimisticQty: null,
         confirmedQty: null,
@@ -332,7 +333,7 @@ export function touchQuantityStepper(wire, config = {}) {
             return meta;
         },
         shouldShowRecoveryCard() {
-            if (!this.failed) return false;
+            if (!this.failed || this.waitingForRequest) return false;
             const state = stateFor(wire);
             const meta = this.syncMeta();
             const key = target => JSON.stringify([target.rowKey || Number(target.index), target.field || 'quantity']);
@@ -411,10 +412,18 @@ export function touchQuantityStepper(wire, config = {}) {
         onOperationState(detail) {
             if (!detail || detail.id == null || detail.id !== wire?.$id) return;
             const meta = this.syncMeta();
+            this.waitingForRequest = Boolean(detail.busy);
             this.recovering = Boolean(detail.recovering);
             if (detail.blocked) {
-                this.failed = true;
                 const targets = Array.isArray(detail.failedTargets) ? detail.failedTargets : [];
+                const method = queues.get(keyFor(wire))?.failed[0]?.method;
+                // Keep the stepper locked, but leave a save-only failure to the form's review control.
+                if (!targets.length && ['saveDraft', 'saveAndConfirm'].includes(method)
+                    && wire.$el?.hasAttribute?.('data-document-save-review')) {
+                    this.recovering = true;
+                    return;
+                }
+                this.failed = true;
                 const matched = targets.some(target => {
                     if ((target.field || 'quantity') !== field) return false;
                     if (meta.rowKey && target.rowKey) return target.rowKey === meta.rowKey;

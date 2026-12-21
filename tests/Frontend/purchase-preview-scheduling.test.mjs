@@ -2,9 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
-import { enqueueDocumentOperation, isDocumentBlocked, resyncDocumentQueue } from '../../resources/js/document-operations.js';
+import { enqueueDocumentOperation, enqueueQuantityStep, isDocumentBlocked, resyncDocumentQueue, touchQuantityStepper } from '../../resources/js/document-operations.js';
 
 const template = readFileSync(new URL('../../resources/views/livewire/pages/purchasing/purchase-form.blade.php', import.meta.url), 'utf8');
+const details = readFileSync(new URL('../../resources/views/livewire/pages/purchasing/partials/purchase-details.blade.php', import.meta.url), 'utf8');
 const expression = template.match(/x-data="([\s\S]*?)"\n/)[1];
 
 function mount() {
@@ -73,36 +74,140 @@ for (const [control, action, binding] of [
     ['Cmd+S', 'saveDraft', /@keydown\.window\.prevent\.meta\.s="([^"]+)"/],
     ['Confirm', 'saveAndConfirm', /data-mobile-confirm\b[^>]*x-on:click="([^"]+)"/],
 ]) {
-    test(control + ' retries the original warehouse after recovery disables its option', async () => {
-        const { state, context } = mount();
+    test(control + ' retries the original warehouse after recovery disables its option', async t => {
+        const { state, context, messageCreated } = mount();
         const wire = context.$wire;
+        const evaluate = (source, detail = {}) => vm.runInNewContext('with (state) { ' + source + ' }',
+            { ...context, state, $event: { repeat: false, detail } });
+        const warehouse = details.match(/<select id="purchase-warehouse"[\s\S]*?<\/select>/)[0];
+        const disabled = warehouse.match(/:disabled="([^"]+)"/)[1];
+        const hint = details.match(/id="purchase-warehouse-hint"[^>]*x-show="([^"]+)"/)[1].replace('@js($warehouse_id)', '42');
+        const notice = template.match(/id="purchase-retry"[^>]*x-show="([^"]+)"/)?.[1] ?? 'null';
+        const aiNotice = readFileSync(new URL('../../resources/views/livewire/ai/unsaved-notice.blade.php', import.meta.url), 'utf8');
+        const visibleWhen = template.match(/@include\('livewire\.ai\.unsaved-notice', \['aiNoticeWhen' => '([^']+)'\]\)/)?.[1];
+        assert.match(aiNotice, /x-show="\{\{ \$aiNoticeWhen \}\}"/);
+        const assistantHidden = () => !evaluate(visibleWhen ?? 'true');
+        assert.match(template, /id="purchase-retry"[^>]*>[\s\S]*?route\('purchases\.index'\)[\s\S]*?purchase_entry\.check_purchases[\s\S]*?<\/div>/);
+        assert.doesNotMatch(template, /camera\.network_error/);
+        assert.match(template, /<x-draft-operation-feedback \/>/);
+        const queueState = template.match(/@document-operation-state\.window="([^"]+)"/)[1];
+        const other = action === 'saveDraft' ? 'saveAndConfirm' : 'saveDraft';
+        const [draftDisabled, confirmDisabled] = [...template.matchAll(/x-bind:disabled="([^"]+)"/g)].map(match => match[1]);
         const calls = [];
+        const lineStatus = { dataset: { retryLabel: 'Wait for items' }, textContent: '' };
         const option = { disabled: false };
         const select = { value: '42', selectedOptions: [option], focus() {}, reportValidity() {} };
+        let reviewUnavailable = true;
         Object.assign(context.window, { enqueueDocumentOperation, isDocumentBlocked });
         Object.assign(wire, {
-            warehouse_id: 42,
-            $el: { querySelector: selector => selector === '#purchase-warehouse' ? select : null },
-            async [action]() {
-                calls.push(this.warehouse_id);
-                if (calls.length === 1) throw new Error('Response lost');
+            $id: control, warehouse_id: 42, lines: [{ quantity: '2' }],
+            $el: {
+                querySelector: selector => ({
+                    '#purchase-warehouse': select,
+                    '[data-row-mutation-status]': lineStatus,
+                })[selector] ?? null,
+                hasAttribute: name => template.split('x-data=')[0].includes(name),
             },
-            async $refresh() { option.disabled = true; },
+            async [action]() {
+                messageCreated(action)();
+                calls.push(this.warehouse_id);
+                if (calls.length < 3) throw new Error('Response lost');
+                return null; // Known validation response without a redirect.
+            },
+            async [other]() { calls.push(other); },
+            async $refresh() {
+                messageCreated('$refresh')();
+                if (reviewUnavailable) throw new Error('Form no longer available');
+                option.disabled = true;
+            },
+            async batchStepQuantity() { throw new Error('Quantity rejected'); },
         });
-        const handler = template.match(binding)[1];
+        const stepper = touchQuantityStepper(wire, { index: 0 });
+        const previousWindow = globalThis.window;
+        t.after(() => {
+            if (previousWindow === undefined) delete globalThis.window;
+            else globalThis.window = previousWindow;
+        });
+        globalThis.window = {
+            dispatchEvent({ detail }) {
+                evaluate(queueState, detail);
+                stepper.onOperationState(detail);
+            },
+        };
         const submit = async () => {
-            vm.runInNewContext('with (state) { ' + handler + ' }', { ...context, state, $event: { repeat: false } });
+            evaluate(template.match(binding)[1]);
+            assert.equal(assistantHidden(), true, 'hide the unsaved claim and corrections during submission or recovery');
             await new Promise(resolve => setImmediate(resolve));
         };
 
+        assert.equal(assistantHidden(), false);
         await submit();
         assert.equal(isDocumentBlocked(wire), true);
-        await resyncDocumentQueue(wire, true);
-        assert.equal(option.disabled, true);
-        assert.deepEqual(calls, [42]);
+        assert.equal(evaluate(notice), action);
+        assert.equal(assistantHidden(), true);
+        assert.equal(evaluate(disabled), true);
+        assert.equal(stepper.failed, false);
+        assert.equal(stepper.shouldShowRecoveryCard(), false);
+        assert.equal(stepper.recovering, true);
+        await assert.rejects(resyncDocumentQueue(wire, true), /no longer available/);
+        assert.equal(evaluate(notice), action, 'check purchases even if the review cannot refresh');
+        assert.equal(evaluate(draftDisabled), true);
+        assert.equal(evaluate(confirmDisabled), true);
         await submit();
-        assert.deepEqual(calls, [42, 42]);
-        assert.equal(state.operationFailed, false);
+        assert.deepEqual(calls, [42]);
+
+        reviewUnavailable = false;
+        await resyncDocumentQueue(wire, true);
+        assert.equal(assistantHidden(), true, 'refresh cannot resolve an unknown purchase result');
+        assert.equal(evaluate(notice), action);
+        assert.equal(option.disabled, true);
+        assert.equal(evaluate(disabled), true);
+        assert.equal(evaluate(hint), false);
+        assert.equal(evaluate(draftDisabled), action !== 'saveDraft');
+        assert.equal(evaluate(confirmDisabled), action !== 'saveAndConfirm');
+        if (action === 'saveAndConfirm') {
+            evaluate(template.match(/@keydown\.window\.prevent\.ctrl\.s="([^"]+)"/)[1]);
+            evaluate(template.match(/@keydown\.window\.prevent\.meta\.s="([^"]+)"/)[1]);
+        } else {
+            evaluate(template.match(/data-mobile-confirm\b[^>]*x-on:click="([^"]+)"/)[1]);
+        }
+        assert.deepEqual(calls, [42], 'review and the other action must not resubmit');
+
+        await submit();
+        assert.equal(evaluate(notice), action, 'a second interruption keeps the original action');
+        await resyncDocumentQueue(wire, true);
+        assert.equal(evaluate(disabled), true);
+        await submit();
+        assert.deepEqual(calls, [42, 42, 42]);
+        assert.equal(state.sentAction, null);
+        assert.equal(assistantHidden(), false, 'validation leaves the assistant available for corrections');
+        assert.equal(evaluate(notice), null);
+        assert.equal(evaluate(disabled), false);
+        assert.equal(evaluate(hint), true);
+        assert.equal(state.purchaseBlocked(other), false);
+
+        // Creating a message is not sending it. A failed earlier step rejects the queued save.
+        messageCreated(action);
+        const refused = assert.rejects(enqueueQuantityStep(wire, 0, 'up'), /Quantity rejected/);
+        await submit();
+        await refused;
+        assert.equal(state.documentBlocked, true);
+        assert.equal(assistantHidden(), false, 'a refused step never sent the purchase');
+        assert.equal(evaluate(notice), null);
+        assert.equal(stepper.shouldShowRecoveryCard(), true);
+        assert.deepEqual(calls, [42, 42, 42]);
+        await resyncDocumentQueue(wire, true);
+        assert.equal(state.documentBlocked, false);
+        assert.equal(stepper.shouldShowRecoveryCard(), false);
+        assert.equal(evaluate(notice), null);
+        assert.equal(lineStatus.textContent, '', 'no stale retry alert after quantity review');
+        assert.deepEqual(calls, [42, 42, 42], 'review must not replay the queued save');
+
+        context.window.enqueueDocumentOperation = async () => { throw new Error('Document queue full'); };
+        await submit();
+        assert.equal(lineStatus.textContent, lineStatus.dataset.retryLabel);
+        assert.equal(evaluate(notice), null);
+        assert.equal(assistantHidden(), false);
     });
 }
 

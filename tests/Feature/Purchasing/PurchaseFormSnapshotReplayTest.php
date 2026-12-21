@@ -20,6 +20,7 @@ use App\Models\Warehouse;
 use App\Services\Purchasing\PurchaseDraftBuilder;
 use App\Services\Purchasing\PurchaseFormConfirmation;
 use App\Support\Tenancy\CompanyContext;
+use Dom\HTMLDocument;
 use Illuminate\Support\Facades\DB;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
@@ -290,7 +291,15 @@ final class PurchaseFormSnapshotReplayTest extends Phase5ETestCase
         $effects = $this->effects();
         $warehouse->update(['active' => false]);
         $form->refresh()->assertSeeHtml('aria-describedby="purchase-warehouse-hint"')
+            ->assertSee($locale === 'ar' ? 'قبل أي تعديل' : 'before making changes')
+            ->assertSee(__('purchase_entry.retry_unchanged', ['action' => __('mobile.save_draft')]))
+            ->assertSee(__('purchase_entry.retry_unchanged', ['action' => __('purchasing.post_purchase')]))
+            ->assertSee(__('purchase_entry.check_purchases'))->assertDontSee(__('purchase_entry.ask_to_check'))
             ->assertSee(__('purchasing.receiving_warehouse_required'))->assertDontSee(__('purchasing.direct_warehouse_required'));
+        $html = HTMLDocument::createFromString($form->html(false), LIBXML_NOERROR);
+        $link = $html->querySelector('#purchase-retry a[target="_blank"][rel~="noopener"]');
+        $this->assertSame(route('purchases.index'), $link?->getAttribute('href'));
+        $this->assertNull($link?->closest('fieldset'));
         $form->call('saveDraft')->assertHasErrors(['warehouse_id'])
             ->assertSet('warehouse_id', $warehouse->id)
             ->assertSeeHtml('<option value="'.$warehouse->id.'" disabled selected>'.$warehouse->displayName().'</option>')
@@ -305,6 +314,13 @@ final class PurchaseFormSnapshotReplayTest extends Phase5ETestCase
             ->assertSet('showPreview', false)->assertSet('confirmationToken', null)
             ->assertSet('previewError', __('purchasing.receiving_warehouse_required'));
         $this->assertSame($effects, $this->effects());
+
+        Role::where('company_id', $this->company->id)->where('name', 'Owner')->sole()
+            ->revokePermissionTo('purchasing.purchase.view');
+        $this->owner->unsetRelation('roles')->unsetRelation('permissions');
+        $form->refresh()->assertSee(__('purchase_entry.ask_to_check'))->assertDontSee(__('purchase_entry.check_purchases'));
+        $restricted = HTMLDocument::createFromString($form->html(false), LIBXML_NOERROR);
+        $this->assertNull($restricted->querySelector('#purchase-retry a'));
     }
 
     /** @return list<array{string, bool}> */
@@ -491,7 +507,11 @@ final class PurchaseFormSnapshotReplayTest extends Phase5ETestCase
         $form->refresh()->assertSet('warehouse_id', $warehouse->id)
             ->assertSeeHtml('<option value="'.$warehouse->id.'" disabled selected>'.$warehouse->displayName().'</option>')
             ->assertSee(__('purchasing.receiving_warehouse_required'))
-            ->call($action)->assertHasNoErrors()->assertRedirect($redirect);
+            ->assertSee(__('purchase_entry.retry_unchanged', ['action' => __($action === 'saveDraft' ? 'mobile.save_draft' : 'purchasing.post_purchase')]))
+            ->assertSee(__('purchase_entry.check_purchases'))
+            ->assertSet('lines.0.quantity', '2')->assertSet('lines.0.unit_cost', '25.125');
+        $this->assertSame($effects, $this->effects());
+        $form->call($action)->assertHasNoErrors()->assertRedirect($redirect);
         $this->assertSame($effects, $this->effects());
 
         $form->snapshot = $snapshot;

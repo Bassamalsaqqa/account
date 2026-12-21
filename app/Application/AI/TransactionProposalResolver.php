@@ -69,20 +69,33 @@ final class TransactionProposalResolver
             } else {
                 $origins['exchange_rate'] = 'spoken';
             }
+            $warehouses = Warehouse::where('company_id', $company->id)->where('active', true)
+                ->when($purchase, fn ($query) => $query->where('is_transit', false));
             $warehouse = null;
+            $warehouseQuestions = [];
             if ($proposal['warehouse'] !== null || isset($choices['warehouse'])) {
-                $warehouse = $this->entity(Warehouse::where('company_id', $company->id)->where('active', true),
-                    $proposal['warehouse'], ['name_ar', 'name_en', 'code'], 'warehouse', $choices, $questions);
-                $origins['warehouse_id'] = 'spoken';
+                $warehouse = $this->entity($warehouses, $proposal['warehouse'], ['name_ar', 'name_en', 'code'],
+                    'warehouse', $choices, $warehouseQuestions);
+                if ($purchase && $proposal['warehouse'] !== null && $warehouse === null && ($warehouseQuestions[0]['candidates'] ?? []) === []) {
+                    // Offer the same bounded receiving list on both the question and its answer.
+                    $warehouseQuestions = [];
+                    $warehouse = $this->entity($warehouses, null, ['name_ar', 'name_en', 'code'], 'warehouse', $choices, $warehouseQuestions);
+                }
+                if ($purchase && isset($choices['warehouse']) && $warehouse !== null && $warehouse->id !== $choices['warehouse']) {
+                    // A previously ambiguous name may now have just one different match.
+                    throw new AssistantUnavailable('choice_invalid');
+                }
+                $origins['warehouse_id'] = $purchase && isset($choices['warehouse']) && $warehouse !== null ? 'resolved_choice' : 'spoken';
             } else {
                 try {
                     $warehouse = $purchase ? app(PurchaseDocumentRules::class)->warehouse($company, null)
-                        : Warehouse::where('company_id', $company->id)->where('active', true)->where('is_default', true)->first();
+                        : (clone $warehouses)->where('is_default', true)->first();
                     $origins['warehouse_id'] = 'company_default';
                 } catch (Throwable) {
                     $unresolved[] = 'warehouse_id';
                 }
             }
+            $questions = [...$questions, ...$warehouseQuestions];
             $date = $this->date($proposal['date'], $company);
             $due = $proposal['due_date'] === null
                 ? ($purchase ? app(PurchaseDocumentRules::class)->defaultDueDate($company, $date) : null)
@@ -112,9 +125,8 @@ final class TransactionProposalResolver
                 $barcode = $product === null || $line['product'] === null ? null
                     : ProductBarcode::where('company_id', $company->id)->where('product_id', $product->id)
                         ->where('barcode', app(SalesProposalSchema::class)->normalizeDigits($line['product']))->first();
-                if ($product?->track_stock && $warehouse === null) {
-                    $this->entity(Warehouse::where('company_id', $company->id)->where('active', true), null,
-                        ['name_ar', 'name_en', 'code'], 'warehouse', [], $questions);
+                if ($product?->track_stock && $warehouse === null && (! $purchase || $warehouseQuestions === [])) {
+                    $this->entity($warehouses, null, ['name_ar', 'name_en', 'code'], 'warehouse', [], $questions);
                 }
                 $unit = null;
                 if ($product !== null) {

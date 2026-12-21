@@ -6,6 +6,7 @@ namespace App\Application\AI;
 
 use App\Models\Company;
 use App\Models\User;
+use App\Models\Warehouse;
 
 final class AiFormEditing
 {
@@ -21,6 +22,14 @@ final class AiFormEditing
         $data = $state['data'];
         if ($data['lifecycle'] === 'handoff') {
             $data['payload'] = $data['resolved']['payload'];
+        }
+        // A cached proposal can predate a warehouse change. Never substitute a default on adoption.
+        if ($intent === 'purchase' && ($data['lifecycle'] === 'handoff' || isset($data['payload']['warehouse_id']))) {
+            $warehouseId = $data['payload']['warehouse_id'] ?? null;
+            if (! is_int($warehouseId) || ! Warehouse::where('company_id', $company->id)->whereKey($warehouseId)
+                ->where('active', true)->where('is_transit', false)->exists()) {
+                throw new AssistantUnavailable('proposal_stale');
+            }
         }
         $data['lifecycle'] = 'editing';
         $data['payload_hash'] = $this->hash($data['payload']);
