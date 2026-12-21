@@ -78,7 +78,8 @@ final class AssistantDeterministicClassifier
             'قديش اشترينا اليوم', 'how much did we buy today' => 'مشتريات اليوم',
             'قديش اشترينا مبارح', 'how much did we buy yesterday' => 'مشتريات أمس',
             'شو النا عند الزباين' => 'أرصدة الزبائن',
-            'قديش علينا للموردين' => 'أرصدة الموردين',
+            'قديش علينا للموردين', 'شو علينا للموردين' => 'أرصدة الموردين',
+            'شو ناقص بالمحل' => 'المخزون المنخفض اليوم',
             default => $clean,
         };
         $arNorm = $this->normalizeArabic($clean);

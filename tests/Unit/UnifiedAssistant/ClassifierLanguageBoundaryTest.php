@@ -26,15 +26,22 @@ class ClassifierLanguageBoundaryTest extends TestCase
             'قديش بعنا اليوم؟' => 'sales.summary',
             'شو إلنا عند الزباين؟' => 'customers.balances',
             'قديش علينا للموردين؟' => 'vendors.balances',
+            'شو علينا للموردين؟' => 'vendors.balances',
+            'شو ناقص بالمحل؟' => 'inventory.low-stock',
         ] as $text => $key) {
             $result = $this->classifier->classify($text);
             $this->assertSame('plan', $result['kind'] ?? null, $text);
             $this->assertSame($key, $result['plan']->reportKey);
-            if ($key === 'sales.summary') {
+            if ($key === 'sales.summary' || $key === 'inventory.low-stock') {
                 $this->assertSame(ReportPeriod::PRESET_TODAY, $result['plan']->filters['preset']);
+            } else {
+                $this->assertSame([], $result['plan']->filters);
             }
         }
         $this->assertNull($this->classifier->classify('شو إلنا عند الزباين في نابلس؟'));
+        $this->assertNull($this->classifier->classify('شو علينا للموردين بالدولار؟'));
+        $this->assertNull($this->classifier->classify('شو ناقص بالمحل مبارح؟'));
+        $this->assertSame('unsupported', $this->classifier->classifyTurn('شو علينا للموردين وقديش قبضنا؟')['reason']);
     }
 
     /**

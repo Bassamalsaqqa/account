@@ -9,6 +9,7 @@ use App\Actions\Sales\CreateSalesInvoiceDraftAction;
 use App\Actions\Sales\CreateSalesReturnDraftAction;
 use App\Actions\Sales\PostSalesInvoiceAction;
 use App\Actions\Sales\PostSalesReturnAction;
+use App\Application\AI\AiGovernance;
 use App\Application\AI\AssistantReportSummary;
 use App\Application\AI\AssistantTurnContext;
 use App\Application\AI\AssistantTurnService;
@@ -288,6 +289,7 @@ class AccountingTurnAcceptanceTest extends TestCase
         foreach ([
             'قديش بعنا اليوم؟' => 'sales.summary',
             'شو إلنا عند الزباين؟' => 'customers.balances',
+            'شو ناقص بالمحل؟' => 'inventory.low-stock',
         ] as $question => $key) {
             $result = app(AssistantTurnService::class)->run(
                 $this->company, $this->owner, $question, (string) Str::uuid(), 'summary-'.$key
@@ -296,15 +298,28 @@ class AccountingTurnAcceptanceTest extends TestCase
             $this->assertSame($key, $result['reports'][0]['report_key']);
             $this->assertSame(0, $result['model_calls']);
         }
-        // Supplier balances are deliberately absent from this company's allowlist.
-        try {
-            app(AssistantTurnService::class)->run(
-                $this->company, $this->owner, 'قديش علينا للموردين؟', (string) Str::uuid(), 'summary-denied'
-            );
-            $this->fail('An unapproved supplier report must be denied.');
-        } catch (AssistantUnavailable $e) {
-            $this->assertSame('question_disabled', $e->reason);
+        foreach (['قديش علينا للموردين؟', 'شو علينا للموردين؟'] as $question) {
+            try {
+                app(AssistantTurnService::class)->run(
+                    $this->company, $this->owner, $question, (string) Str::uuid(), 'summary-denied'
+                );
+                $this->fail('An unapproved supplier report must be denied.');
+            } catch (AssistantUnavailable $e) {
+                $this->assertSame('question_disabled', $e->reason);
+            }
         }
+        $settings = $this->aiPolicy->settings;
+        $settings['questions']['allowed_reports'][] = 'vendors.balances';
+        app(AiGovernance::class)->updatePolicy($this->company, $this->owner, [
+            ...$this->aiPolicy->only(['enabled', 'personal_credentials_enabled', 'follow_up_enabled', 'workflow_mode', 'speech_method']),
+            'settings' => $settings,
+        ], $this->aiPolicy->revision);
+        $result = app(AssistantTurnService::class)->run(
+            $this->company, $this->owner, 'شو علينا للموردين؟', (string) Str::uuid(), 'summary-vendors'
+        );
+        $this->assertSame('answer', $result['status']);
+        $this->assertSame('vendors.balances', $result['reports'][0]['report_key']);
+        $this->assertSame(0, $result['model_calls']);
         Http::assertNothingSent();
     }
 
