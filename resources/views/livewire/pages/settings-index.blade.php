@@ -240,7 +240,7 @@
                                     </label>
 
                                     <div class="flex items-center gap-2">
-                                        <label for="base_{{ $code }}" class="min-h-11 inline-flex items-center gap-2 text-sm font-semibold text-text-secondary {{ $isBaseCurrencyLocked ? 'cursor-not-allowed opacity-60' : 'cursor-pointer' }}">
+                                        <label for="base_{{ $code }}" class="min-h-11 inline-flex items-center gap-2 text-sm font-semibold {{ $isBaseCurrencyLocked ? 'cursor-not-allowed text-text-muted' : 'cursor-pointer text-text-secondary' }}">
                                             <input type="radio" id="base_{{ $code }}" name="base_curr" value="{{ $code }}"
                                                    wire:model.live="base_currency" @checked($base_currency === $code)
                                                    {{ $isBaseCurrencyLocked ? 'disabled' : '' }}
