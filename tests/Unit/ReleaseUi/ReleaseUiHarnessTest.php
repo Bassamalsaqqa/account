@@ -629,6 +629,18 @@ PHP;
         }
     }
 
+    public function test_seed_and_server_share_one_ephemeral_app_key(): void
+    {
+        $source = file_get_contents(dirname(__DIR__, 3).'/tests/Support/ReleaseUi/serve.php');
+        $this->assertIsString($source);
+
+        // The seeder can encrypt fixture values that the web server must decrypt.
+        $parts = explode('$seedProcess =', $source, 2);
+        $this->assertCount(2, $parts);
+        $this->assertStringContainsString("\$env['APP_KEY'] = 'base64:'.base64_encode(random_bytes(32));", $parts[0]);
+        $this->assertStringContainsString("'APP_KEY' => \$env['APP_KEY']", $parts[1]);
+    }
+
     public function test_integration_serve_starts_and_cleanup_stops_on_disposable_fixture(): void
     {
         // This test verifies the complete serve.php → cleanup.php lifecycle

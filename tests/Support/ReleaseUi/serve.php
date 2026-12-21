@@ -88,6 +88,8 @@ PHP;
     ReleaseUiSession::writeSecureFile($stateDir, 'seeder.php', $seederCode);
 
     $env = $schema->environment();
+    // Seed and serve encrypted fixtures with the same per-run key.
+    $env['APP_KEY'] = 'base64:'.base64_encode(random_bytes(32));
     $env['SESSION_DRIVER'] = 'database';
     $env['CACHE_STORE'] = 'array';
     foreach (DisposableMariaDbSchema::testSettings() as $k => $v) {
@@ -119,10 +121,7 @@ PHP;
         fclose($sock);
     }
 
-    // 6. Generate ephemeral APP_KEY
-    $ephemeralKey = 'base64:'.base64_encode(random_bytes(32));
-
-    // 7. Launch web server process via Symfony Process (Foreground Supervisor)
+    // 6. Prepare the web server environment
     $serverScript = __DIR__.'/router.php';
     $readinessToken = bin2hex(random_bytes(32));
 
@@ -130,7 +129,7 @@ PHP;
         'APP_NAME' => 'SmallTraderAccounting',
         'RELEASE_UI_READINESS_TOKEN' => $readinessToken,
         'APP_ENV' => 'local',
-        'APP_KEY' => $ephemeralKey,
+        'APP_KEY' => $env['APP_KEY'],
         'APP_DEBUG' => 'false',
         'APP_URL' => "http://127.0.0.1:{$port}",
         'LOG_CHANNEL' => 'stack',
@@ -153,6 +152,7 @@ PHP;
         'HOME' => getenv('HOME') ?: sys_get_temp_dir(),
     ];
 
+    // 7. Launch web server process via Symfony Process (Foreground Supervisor)
     $serverProcess = new Process(
         [PHP_BINARY, '-S', "127.0.0.1:{$port}", $serverScript],
         $root.'/public',
