@@ -453,11 +453,13 @@ export function searchableCombobox(config) {
 
         ensureOverlayPlacement() {
             const panel = this.$refs?.overlayPanel;
-            if (!panel || !this.$el || typeof this.$el.closest !== 'function') {
+            const trigger = this.$refs?.searchInput;
+            if (!panel || typeof trigger?.closest !== 'function') {
                 return;
             }
-            const modalHost = this.$el.closest('[role="dialog"][aria-modal="true"]');
-            if (modalHost && panel.parentElement !== modalHost) {
+            // In a teleported sheet, Alpine's $el can be inside the panel's own dialog.
+            const modalHost = trigger.closest('[role="dialog"][aria-modal="true"]');
+            if (modalHost && modalHost !== panel && panel.parentElement !== modalHost) {
                 modalHost.appendChild(panel);
                 this._movedOverlayToModal = true;
             }
@@ -1404,14 +1406,19 @@ export function searchableCombobox(config) {
             this.searchFailed = false;
             this.loadMoreFailed = false;
             this.lastSearchedQuery = undefined;
-            this.syncing = true;
-
-            this.$dispatch('combobox-cleared', { id: this.id });
             if (typeof this.$nextTick === 'function') {
-                this.$nextTick(() => {
-                    this.focusTrigger();
-                });
+                this.$nextTick(() => this.focusTrigger());
             }
+
+            // A quick-add query has no document selection to clear.
+            if (this.onSelect === 'quickAddProduct' && this.resetAfterSelect && !this.wireModel && prevId === null) {
+                this.automaticHighlight = false;
+                this.liveAnnouncement = '';
+                return;
+            }
+
+            this.syncing = true;
+            this.$dispatch('combobox-cleared', { id: this.id });
 
             try {
                 if (this.onSelect && this.$wire && typeof this.$wire[this.onSelect] === 'function') {
