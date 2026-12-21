@@ -332,7 +332,7 @@ trait HandlesInventoryDraftControls
 
             $this->quantity = $formatted;
             $this->resetErrorBag('quantity');
-        } catch (\Throwable) {
+        } catch (Throwable) {
             $this->addError('quantity', __('refinement.exact_string_required'));
         }
     }
