@@ -167,7 +167,6 @@ return [
     'scan_barcode_or_sku' => 'إضافة بالباركود أو رمز الصنف',
     'scan_barcode_hint' => 'امسح أو اكتب الرمز، ثم اضغط Enter',
     'search_products' => 'ابحث عن صنف',
-    'search_products_hint' => 'اسم الصنف أو رمزه أو الباركود الكامل',
     'product_search_help' => 'صفِّ قوائم الأصناف أدناه. الأصناف المضافة للفاتورة تبقى محددة.',
     'products_searching' => 'جارٍ البحث عن الأصناف…',
     'no_matching_products' => 'لا توجد أصناف نشطة مطابقة. جرّب اسماً أو رمزاً آخر.',

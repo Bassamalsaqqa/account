@@ -121,7 +121,7 @@
             @include('livewire.partials.trade-item-search', [
                 'prefix' => 'purchase',
                 'context' => 'purchasing',
-                'searchHint' => __('purchase_entry.search_hint'),
+                'searchHint' => __('sales.find_product'),
                 'searchLabel' => __('purchasing.search_products'),
             ])
 

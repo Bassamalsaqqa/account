@@ -80,7 +80,7 @@
             @include('livewire.partials.trade-item-search', [
                 'prefix' => 'quotation',
                 'context' => 'quotation',
-                'searchHint' => __('sales.search_products_hint'),
+                'searchHint' => __('sales.find_product'),
                 'searchLabel' => __('sales.search_products'),
             ])
             <p data-row-mutation-status data-retry-label="{{ __('workflow.retry_after_line_update') }}" data-busy-label="{{ __('workflow.updating_lines') }}" role="status" class="text-sm text-text-secondary empty:hidden"></p>

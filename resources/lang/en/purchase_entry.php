@@ -1,7 +1,6 @@
 <?php
 
 return [
-    'search_hint' => 'Name, SKU or barcode',
     'choose_product' => 'Choose a product',
     'deducted' => 'Amount deducted',
     'confirm_hint' => 'Confirming adds all quantities to stock and locks this purchase. Save a draft if more goods are due.',

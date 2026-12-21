@@ -28,7 +28,3 @@
     .mobile-actions-inline [data-mobile-actions] { position: static !important; }
 }
 @media (width >= 64rem) { :root { --mobile-nav-height: 0px; } }
-
-.product-picker [role="combobox"]:placeholder-shown:not([aria-busy="true"]) {
-    padding-inline: .75rem;
-}

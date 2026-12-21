@@ -4,7 +4,7 @@ return [
     'find' => 'Quotation number or customer',
     'all_statuses' => 'All statuses',
     'customer' => 'Customer',
-    'select_customer' => 'Choose a customer',
+    'select_customer' => 'Search…',
     'new_customer' => 'New customer',
     'all_customers' => 'All customers',
     'describe' => 'Add an item by description',
