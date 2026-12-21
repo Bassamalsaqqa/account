@@ -27,7 +27,7 @@
                 </div>
                 <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-text-secondary">
                     <span class="inline-flex items-center gap-1.5">
-                        {{ __('sales.customer') }}:
+                        {{ __('sales.invoice_customer') }}:
                         <a href="{{ route('customers.show', $invoice->customer->public_id) }}" class="touch-action font-bold text-text-primary hover:text-primary border-border-control/40">
                             {{ $invoice->customer->displayName() }}
                         </a>

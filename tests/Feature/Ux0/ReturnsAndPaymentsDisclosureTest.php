@@ -11,8 +11,12 @@ use App\Actions\Sales\CreateSalesInvoiceDraftAction;
 use App\Actions\Sales\CreateSalesReturnDraftAction;
 use App\Actions\Sales\PostSalesInvoiceAction;
 use App\Livewire\Pages\Purchasing\PaymentForm as VendorPaymentForm;
+use App\Livewire\Pages\Purchasing\PaymentIndex as VendorPaymentIndex;
+use App\Livewire\Pages\Purchasing\PurchaseForm;
 use App\Livewire\Pages\Purchasing\PurchaseReturnForm;
+use App\Livewire\Pages\Sales\InvoiceForm;
 use App\Livewire\Pages\Sales\PaymentForm as SalesPaymentForm;
+use App\Livewire\Pages\Sales\PaymentIndex as SalesPaymentIndex;
 use App\Livewire\Pages\Sales\ReturnForm as SalesReturnForm;
 use App\Models\Customer;
 use App\Models\CustomerPayment;
@@ -267,6 +271,50 @@ final class ReturnsAndPaymentsDisclosureTest extends Phase5ETestCase
     }
 
     #[DataProvider('locales')]
+    public function test_payment_search_hints_match_receipt_and_supplier_payment_fields(string $locale): void
+    {
+        $this->setUiLocale($locale);
+        $arabic = $locale === 'ar';
+        $cases = [
+            [
+                SalesPaymentIndex::class,
+                $arabic ? 'رقم سند القبض أو المرجع أو اسم الزبون أو رمزه' : 'Receipt number, reference, customer name or code',
+                $arabic ? 'اختر الزبون' : 'Select Customer',
+            ],
+            [
+                VendorPaymentIndex::class,
+                $arabic ? 'رقم سند الصرف أو المرجع أو اسم المورّد أو رمزه' : 'Payment number, reference, supplier name or code',
+                $arabic ? 'اختر المورد' : 'Select supplier',
+            ],
+        ];
+
+        foreach ($cases as [$index, $hint, $filter]) {
+            $xpath = $this->xpath(Livewire::test($index)->html(false));
+            $this->assertSame(1, $xpath->query("//input[@placeholder='$hint' and @aria-label='$hint']")->length);
+            $this->assertSame(1, $xpath->query("//select[@aria-label='$filter']/option[@value='' and normalize-space(.)='$filter']")->length);
+        }
+    }
+
+    #[DataProvider('locales')]
+    public function test_invoice_and_purchase_pickers_keep_the_party_term_in_quick_create(string $locale): void
+    {
+        $this->setUiLocale($locale);
+        $arabic = $locale === 'ar';
+
+        Livewire::test(InvoiceForm::class)
+            ->assertSeeHtml('aria-label="'.($arabic ? 'الزبون' : 'Customer').'"')
+            ->call('openQuickCustomerModal')
+            ->assertSeeHtml('>'.($arabic ? 'زبون جديد' : 'New Customer').'</h3>')
+            ->assertSee($arabic ? 'حفظ الزبون' : 'Save Customer');
+        Livewire::test(PurchaseForm::class)
+            ->assertSeeHtml('aria-label="'.($arabic ? 'المورد' : 'Supplier').'"')
+            ->assertSeeHtml('data-placeholder="'.($arabic ? 'اختر المورد' : 'Select supplier').'"')
+            ->call('openQuickVendorModal')
+            ->assertSeeHtml('>'.($arabic ? 'مورد جديد' : 'New supplier').'</h3>')
+            ->assertSee($arabic ? 'حفظ المورد' : 'Save supplier');
+    }
+
+    #[DataProvider('locales')]
     public function test_sales_receipt_form_discloses_optional_reference_and_notes_with_accessible_errors_and_locale(string $locale): void
     {
         $this->setUiLocale($locale);
@@ -280,7 +328,12 @@ final class ReturnsAndPaymentsDisclosureTest extends Phase5ETestCase
         $xpath = $this->xpath($html);
 
         $this->assertSame(1, $xpath->query('//*[@data-entry-form]//form[@novalidate]')->length);
-        $this->assertSame(1, $xpath->query("//input[@id='sales-payment-{$wireId}-customer_id' and not(ancestor::details)]")->length);
+        $party = $locale === 'ar' ? 'الزبون' : 'Customer';
+        $hint = $locale === 'ar' ? 'اختر الزبون' : 'Select Customer';
+        $field = "sales-payment-{$wireId}-customer_id";
+        $this->assertSame($party.' *', $xpath->evaluate("normalize-space(//label[@for='$field'])"));
+        $this->assertSame(1, $xpath->query("//input[@id='$field' and @aria-label='$party' and not(ancestor::details)]")->length);
+        $this->assertSame($hint, $xpath->evaluate("string(//*[@data-combobox-id='$field']/@data-placeholder)"));
         $this->assertSame(1, $xpath->query("//select[@id='sales-payment-{$wireId}-money_account_id' and not(ancestor::details)]")->length);
         $this->assertSame(1, $xpath->query("//select[@id='sales-payment-{$wireId}-payment_method' and not(ancestor::details)]")->length);
         $this->assertSame(1, $xpath->query("//input[@id='sales-payment-{$wireId}-payment_date' and not(ancestor::details)]")->length);
@@ -309,6 +362,7 @@ final class ReturnsAndPaymentsDisclosureTest extends Phase5ETestCase
         $this->assertSame(1, $modalXpath->query("//details[@id='sales-payment-{$modalId}-optional-details' and @data-auto-open='0' and not(@open)]")->length);
         $this->assertStringContainsString($invoice->invoice_number, $modalHtml);
         $this->assertSame(1, $modalXpath->query('//section//p[@data-payment-party and not(ancestor::*[@hidden]) and not(ancestor::details)]')->length);
+        $this->assertSame($party.':', $modalXpath->evaluate('normalize-space(//p[@data-payment-party]/span)'));
         $this->assertStringContainsString($this->customer->displayName(), $modalXpath->query('//p[@data-payment-party]')->item(0)->textContent);
         $this->assertPaymentEntryOrder($modalXpath, "sales-payment-{$modalId}", null, 'ILS');
         $this->assertSame(1, $modalXpath->query('//form//input[@inputmode="decimal"]')->length);
@@ -363,7 +417,12 @@ final class ReturnsAndPaymentsDisclosureTest extends Phase5ETestCase
         $xpath = $this->xpath($html);
 
         $this->assertSame(1, $xpath->query('//*[@data-entry-form]//form[@novalidate]')->length);
-        $this->assertSame(1, $xpath->query("//input[@id='purchasing-payment-{$wireId}-vendor_id' and not(ancestor::details)]")->length);
+        $party = $locale === 'ar' ? 'المورد' : 'Supplier';
+        $hint = $locale === 'ar' ? 'اختر المورد' : 'Select supplier';
+        $field = "purchasing-payment-{$wireId}-vendor_id";
+        $this->assertSame($party.' *', $xpath->evaluate("normalize-space(//label[@for='$field'])"));
+        $this->assertSame(1, $xpath->query("//input[@id='$field' and @aria-label='$party' and not(ancestor::details)]")->length);
+        $this->assertSame($hint, $xpath->evaluate("string(//*[@data-combobox-id='$field']/@data-placeholder)"));
         $this->assertSame(1, $xpath->query("//select[@id='purchasing-payment-{$wireId}-money_account_id' and not(ancestor::details)]")->length);
         $this->assertSame(1, $xpath->query("//select[@id='purchasing-payment-{$wireId}-payment_method' and not(ancestor::details)]")->length);
         $this->assertSame(1, $xpath->query("//input[@id='purchasing-payment-{$wireId}-payment_date' and not(ancestor::details)]")->length);
@@ -392,6 +451,7 @@ final class ReturnsAndPaymentsDisclosureTest extends Phase5ETestCase
         $this->assertSame(1, $modalXpath->query("//details[@id='purchasing-payment-{$modalId}-optional-details' and @data-auto-open='0' and not(@open)]")->length);
         $this->assertStringContainsString($purchase->purchase_number, $modalHtml);
         $this->assertSame(1, $modalXpath->query('//section//p[@data-payment-party and not(ancestor::*[@hidden]) and not(ancestor::details)]')->length);
+        $this->assertSame($party.':', $modalXpath->evaluate('normalize-space(//p[@data-payment-party]/span)'));
         $this->assertStringContainsString($this->vendor->displayName(), $modalXpath->query('//p[@data-payment-party]')->item(0)->textContent);
         $this->assertPaymentEntryOrder($modalXpath, "purchasing-payment-{$modalId}", null, 'ILS');
         $this->assertSame(1, $modalXpath->query('//form//input[@inputmode="decimal"]')->length);

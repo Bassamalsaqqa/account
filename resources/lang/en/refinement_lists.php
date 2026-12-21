@@ -2,6 +2,8 @@
 
 return [
     'collect' => 'Collect',
+    'find_receipt' => 'Receipt number, reference, customer name or code',
+    'find_supplier_payment' => 'Payment number, reference, supplier name or code',
     'find_purchase' => 'Bill number or supplier',
     'customer_credit' => 'Customer credit',
     'vendor_credit' => 'Credit with supplier',

@@ -1,7 +1,7 @@
 @php
     $prefix = $area.'-payment-'.$this->getId();
     $partyField = $partyType.'_id';
-    $partyLabel = __($area.'.'.$partyType);
+    $partyLabel = __($area === 'sales' ? 'sales.invoice_customer' : 'purchasing.vendor');
     $selectedParty = $partyId ? $parties->firstWhere('id', $partyId) : null;
     $partyName = $selectedParty?->displayName();
     $methods = ['cash' => __($area.'.cash'), 'bank_transfer' => __($area.'.bank_transfer')];

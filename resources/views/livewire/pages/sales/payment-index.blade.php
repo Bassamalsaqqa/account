@@ -24,9 +24,9 @@
     <!-- Filters & Search Bar -->
     <x-refinement-filters :active-count="(int) filled($customerFilter) + (int) filled($accountFilter)">
         <x-slot:search>
-            <input aria-label="{{ __('sales.search') }}" type="text"
+            <input aria-label="{{ __('refinement_lists.find_receipt') }}" type="text"
                    wire:model.live.debounce.300ms="search"
-                   placeholder="{{ __('sales.search') }}"
+                   placeholder="{{ __('refinement_lists.find_receipt') }}"
                    class="min-h-11 w-full min-w-0 rounded-control border border-border bg-surface px-3 py-2 text-sm focus:border-primary focus:ring-primary" />
         </x-slot:search>
 
@@ -51,7 +51,7 @@
                 <thead>
                     <tr class="border-b border-border bg-surface-soft text-text-muted font-bold text-xs uppercase tracking-wider">
                         <th class="py-3 px-4 text-start">{{ __('sales.payment_number') }}</th>
-                        <th class="py-3 px-4 text-start">{{ __('sales.customer') }}</th>
+                        <th class="py-3 px-4 text-start">{{ __('sales.invoice_customer') }}</th>
                         <th class="py-3 px-4 text-start">{{ __('sales.money_account') }}</th>
                         <th class="py-3 px-4 text-start">{{ __('sales.payment_method') }}</th>
                         <th class="py-3 px-4 text-start">{{ __('sales.date') }}</th>
@@ -82,7 +82,7 @@
                                     {{ $pmt->customer->displayName() }} &middot; <bdi dir="ltr">{{ $pmt->payment_date->toDateString() }}</bdi>
                                 </div>
                             </td>
-                            <td class="td-secondary py-3 px-4" data-label="{{ __('sales.customer') }}">
+                            <td class="td-secondary py-3 px-4" data-label="{{ __('sales.invoice_customer') }}">
                                 <a href="{{ route('customers.show', $pmt->customer->public_id) }}" class="touch-action font-bold text-text-primary hover:text-primary">
                                     {{ $pmt->customer->displayName() }}
                                 </a>

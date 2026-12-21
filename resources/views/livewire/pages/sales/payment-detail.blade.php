@@ -18,7 +18,7 @@
                     @endif
                 </div>
                 <div class="text-sm text-text-secondary mt-1">
-                    {{ __('sales.customer') }}:
+                    {{ __('sales.invoice_customer') }}:
                     <a href="{{ route('customers.show', $payment->customer->public_id) }}" class="touch-action font-bold text-text-primary hover:text-primary">
                         {{ $payment->customer->displayName() }}
                     </a>

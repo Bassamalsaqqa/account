@@ -24,9 +24,9 @@
     <!-- Filters & Search Bar -->
     <x-refinement-filters :active-count="(int) filled($vendorFilter) + (int) filled($accountFilter)">
         <x-slot:search>
-            <input aria-label="{{ __('purchasing.search_purchases') }}" type="text"
+            <input aria-label="{{ __('refinement_lists.find_supplier_payment') }}" type="text"
                    wire:model.live.debounce.300ms="search"
-                   placeholder="{{ __('purchasing.search_purchases') }}"
+                   placeholder="{{ __('refinement_lists.find_supplier_payment') }}"
                    class="min-h-11 w-full min-w-0 rounded-control border border-border bg-surface px-3 py-2 text-sm focus:border-primary focus:ring-primary" />
         </x-slot:search>
 

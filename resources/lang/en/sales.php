@@ -209,7 +209,7 @@ return [
     'no_returns_found' => 'No sales returns found',
 
     // Customer Payments / Receipts
-    'customer_payments' => 'Customer payments',
+    'customer_payments' => 'Customer receipts',
     'customer_payment' => 'Customer Receipt',
     'new_payment' => 'New Customer Receipt',
     'payment_details' => 'Customer Receipt Details',
