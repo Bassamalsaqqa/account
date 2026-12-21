@@ -179,9 +179,9 @@
     </section>
     @if($withCost)
         <section class="bg-surface border border-border rounded-card overflow-hidden">
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-px bg-border">
+            <div class="@container/summary grid grid-cols-2 md:grid-cols-4 gap-px bg-border">
                 @foreach(['subtotal_currency' => 'subtotal', 'discount_total_currency' => 'discount', 'tax_total_currency' => 'tax', 'grand_total_currency' => 'total'] as $field => $label)
-                    <div class="bg-surface p-3.5 sm:p-4">
+                    <div class="document-summary-card bg-surface p-3.5 sm:p-4">
                         <span class="text-xs font-medium text-text-secondary block">{{ __('purchasing.'.$label) }}</span>
                         <p class="font-bold mt-1 text-text-primary tabular-nums {{ $field === 'grand_total_currency' ? 'text-primary' : '' }}">
                             <bdi dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($document[$field], $document['currency_code'], $document['currency_minor_units']) }} {{ $document['currency_code'] }}</bdi>
@@ -190,7 +190,7 @@
                 @endforeach
             </div>
             @if(!empty($document['total_landed_cost_base']) && \Brick\Math\BigDecimal::of($document['total_landed_cost_base'])->isPositive())
-                <div class="border-t border-border px-4 py-3 bg-surface-soft flex flex-wrap justify-between items-center gap-2 text-sm">
+                <div class="border-t border-border px-4 py-3 bg-surface-soft flex flex-wrap justify-between items-center gap-2 text-sm wrap-anywhere">
                     <span class="font-semibold text-text-secondary">{{ __('purchasing.total_landed_cost') }}</span>
                     <p class="font-bold text-text-primary tabular-nums" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($document['total_landed_cost_base'], $document['base_currency_code']) }} {{ $document['base_currency_code'] }}</p>
                 </div>

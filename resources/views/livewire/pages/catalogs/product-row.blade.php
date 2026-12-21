@@ -26,7 +26,7 @@
             <bdi dir="ltr" class="font-mono text-sm text-text-secondary tabular-nums">{{ $meta['sku'] ?? '' }}</bdi>
         </div>
         @if($canManage)
-            <div class="flex gap-1">
+            <div class="flex min-w-0 flex-wrap gap-1">
                 @foreach(['up', 'down', 'remove'] as $action)
                     @php
                         $method = match ($action) { 'up' => 'moveItemUp', 'down' => 'moveItemDown', default => 'removeItem' };
@@ -35,7 +35,7 @@
                     <button type="button" wire:click="{{ $method }}({{ $idx }})" wire:loading.attr="disabled"
                         @disabled(($action === 'up' && $idx === 0) || ($action === 'down' && $idx === count($items) - 1))
                         title="{{ $label }}" aria-label="{{ $label }} · {{ $name }}"
-                        class="inline-flex min-w-11 cursor-pointer items-center justify-center rounded-control hover:bg-surface-soft {{ $action === 'remove' ? 'text-danger' : 'text-text-secondary' }}">
+                        class="inline-flex min-w-[44px] cursor-pointer items-center justify-center rounded-control hover:bg-surface-soft {{ $action === 'remove' ? 'text-danger' : 'text-text-secondary' }}">
                         <x-icon :name="$action === 'remove' ? 'trash' : 'chevron-down'" class="size-5 {{ $action === 'up' ? 'rotate-180' : '' }}" />
                     </button>
                 @endforeach

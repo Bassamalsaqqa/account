@@ -227,7 +227,7 @@
                                 'USD' => ['name' => __('settings.currency_usd_name'), 'symbol' => '$'],
                                 'JOD' => ['name' => __('settings.currency_jod_name'), 'symbol' => 'د.أ'],
                             ] as $code => $info)
-                                <div class="py-3 flex flex-wrap items-center justify-between gap-3">
+                                <div class="py-3 flex flex-wrap items-center justify-between gap-3 wrap-anywhere">
                                     <label for="curr_{{ $code }}" class="min-h-11 inline-flex items-center gap-3 text-sm font-bold text-text-primary cursor-pointer">
                                         <x-checkbox id="curr_{{ $code }}"
                                                     wire:model="currencies_enabled.{{ $code }}"
@@ -239,12 +239,12 @@
                                         </span>
                                     </label>
 
-                                    <div class="flex items-center gap-2">
+                                    <div class="flex min-w-0 flex-wrap items-center gap-2">
                                         <label for="base_{{ $code }}" class="min-h-11 inline-flex items-center gap-2 text-sm font-semibold {{ $isBaseCurrencyLocked ? 'cursor-not-allowed text-text-muted' : 'cursor-pointer text-text-secondary' }}">
                                             <input type="radio" id="base_{{ $code }}" name="base_curr" value="{{ $code }}"
                                                    wire:model.live="base_currency" @checked($base_currency === $code)
                                                    {{ $isBaseCurrencyLocked ? 'disabled' : '' }}
-                                                   class="size-4.5 text-primary accent-primary focus:ring-primary {{ $isBaseCurrencyLocked ? 'cursor-not-allowed' : 'cursor-pointer' }}" />
+                                                   class="size-4.5 shrink-0 text-primary accent-primary focus:ring-primary {{ $isBaseCurrencyLocked ? 'cursor-not-allowed' : 'cursor-pointer' }}" />
                                             <span>{{ __('settings.status_base_currency') }}</span>
                                         </label>
                                         @if ($isBaseCurrencyLocked && $base_currency === $code)

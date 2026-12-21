@@ -674,10 +674,14 @@ final class PlatformSubscriptionHttpTest extends TestCase
     {
         $oldestId = $this->createHistoryWithOnlyOldestChargeUnpaid();
         foreach (['en', 'ar'] as $locale) {
-            $this->withSession(['locale' => $locale])->get($this->showEndpoint())->assertOk()
+            $response = $this->withSession(['locale' => $locale])->get($this->showEndpoint())->assertOk()
                 ->assertViewHas('charges', fn ($charges) => $charges->perPage() === 50 && $charges->count() === 50 && $charges->total() === 51)
                 ->assertSee(__('subscriptions.no_outstanding_charges', [], $locale))
                 ->assertSee(__('subscriptions.charges_page_help', [], $locale));
+            $page = HTMLDocument::createFromString($response->getContent(), LIBXML_NOERROR, 'UTF-8');
+            $link = $page->querySelector('details p a[href="#charges"].inline-flex.min-h-11');
+            $this->assertSame(__('subscriptions.charges_heading', [], $locale), $link?->textContent);
+            $this->assertNotNull($page->getElementById('charges'));
             $this->get($this->showEndpoint().'?page=2')->assertOk()
                 ->assertSee('value="'.$oldestId.'"', false)
                 ->assertDontSee(__('subscriptions.no_outstanding_charges', [], $locale));

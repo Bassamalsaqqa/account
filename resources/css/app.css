@@ -317,8 +317,12 @@ input[type='radio']:focus {
 }
 .app-button { max-width: 100%; white-space: normal; overflow-wrap: anywhere; touch-action: manipulation; }
 .app-button > svg { width: 1.125rem; height: 1.125rem; flex-shrink: 0; }
-.document-summary-card { min-width: 0; }
-.document-summary-card .num { max-width: 100%; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.document-summary-card { min-width: 0; overflow-wrap: anywhere; }
+.document-summary-card .num { max-width: 100%; font-variant-numeric: tabular-nums; }
+/* The same amount band can sit inside a padded header or span a full section. */
+@container summary (width < 16rem) {
+    .document-summary-card { grid-column: 1 / -1; padding-inline: min(0.875rem, 5cqi); }
+}
 .app-inline-panel { box-shadow: var(--shadow-panel); }
 :is(.business-app, .platform-admin) :is(input, select, textarea)[aria-invalid='true'] {
     border-color: var(--color-danger);

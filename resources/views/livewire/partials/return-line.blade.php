@@ -40,7 +40,7 @@
     <div class="min-w-0 space-y-1">
         <label for="{{ $quantityId }}" class="block text-sm font-semibold">{{ __('refinement.return_quantity') }} <bdi>{{ $unit }}</bdi></label>
         <div class="flex flex-wrap items-start gap-x-2">
-            <div dir="ltr">
+            <div dir="ltr" class="min-w-0 max-w-full">
                 <x-touch-quantity-stepper :index="$idx" field="return_quantity"
                     :step="$line['quantity_step']" :allows-fraction="$line['quantity_step'] !== '1'"
                     :max="$available" :id="$quantityId"

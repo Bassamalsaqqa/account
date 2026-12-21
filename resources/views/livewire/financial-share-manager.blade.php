@@ -225,7 +225,7 @@
     @else
         {{-- Standard Documents: One-click Quick Action --}}
         @if(! $url)
-            <div class="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-control bg-surface-soft border border-border">
+            <div class="flex flex-wrap items-center justify-between gap-3 py-3.5 px-[min(0.875rem,14px)] rounded-control bg-surface-soft border border-border wrap-anywhere">
                 <div class="space-y-0.5 min-w-0">
                     <p class="text-sm font-semibold text-text-primary">{{ filled($password) ? __('financial_documents.password_required') : __('financial_documents.password_free') }}</p>
                     <div class="text-xs text-text-muted flex flex-wrap items-center gap-2">
@@ -235,7 +235,7 @@
                     </div>
                 </div>
                 <button type="button" wire:click="create" wire:loading.attr="disabled" @disabled($reviewRequired || !$preview)
-                        class="min-h-11 lg:min-h-10 px-4 rounded-control bg-primary hover:bg-primary-hover font-bold text-white text-sm shadow-xs transition flex items-center gap-2 cursor-pointer disabled:opacity-50">
+                        class="min-h-11 lg:min-h-10 min-w-0 max-w-full px-[min(1rem,10%)] rounded-control bg-primary hover:bg-primary-hover font-bold text-white text-sm shadow-xs transition flex flex-wrap items-center justify-center gap-2 cursor-pointer disabled:opacity-50">
                     <x-icon name="plus" class="w-4 h-4" aria-hidden="true" wire:loading.remove wire:target="create" />
                     <span wire:loading wire:target="create" class="inline-block w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
                     <span>{{ __('sharing.create') }}</span>

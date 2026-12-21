@@ -12,6 +12,7 @@ use App\Models\ProductBarcode;
 use App\Models\ProductUnit;
 use App\Models\Unit;
 use App\Services\Inventory\ProductCatalogService;
+use Dom\HTMLDocument;
 use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 use Tests\Feature\Phase5E\Phase5ETestCase;
@@ -137,7 +138,12 @@ class DocumentTouchControlsTest extends Phase5ETestCase
         $this->assertStringContainsString('aria-describedby="custom-qty-0-error"', $html);
         $this->assertStringContainsString('inputmode="decimal"', $html);
         $this->assertStringContainsString(':readonly="pending > 0"', $html);
-        $this->assertStringContainsString('min-h-[44px] min-w-[44px]', $html);
+
+        $page = HTMLDocument::createFromString($html, LIBXML_NOERROR, 'UTF-8');
+        $controls = '[data-touch-stepper].max-w-full > .max-w-full';
+        $this->assertCount(2, $page->querySelectorAll($controls.' > button.shrink-0[class~="min-h-[44px]"][class~="min-w-[44px]"]'));
+        $this->assertNotNull($page->querySelector($controls.' > input#custom-qty-0.min-w-0[dir="ltr"]'));
+
         // Safe JS encoding via @js / Js::from escapes quotes and angle brackets; no raw inline controller
         $this->assertStringNotContainsString('optimisticQty', $html);
         $this->assertStringNotContainsString('<script>', $html);

@@ -562,7 +562,7 @@
                         </span>
                     </summary>
                     @if ($charges->hasPages())
-                        <p class="px-4 pb-3 text-sm text-text-secondary">{{ __('subscriptions.charges_page_help') }} <a href="#charges" class="font-semibold text-primary underline">{{ __('subscriptions.charges_heading') }}</a></p>
+                        <p class="px-4 pb-3 text-sm text-text-secondary">{{ __('subscriptions.charges_page_help') }} <a href="#charges" class="inline-flex min-h-11 max-w-full items-center wrap-anywhere font-semibold text-primary underline">{{ __('subscriptions.charges_heading') }}</a></p>
                     @elseif(count($outstandingCharges) === 0)
                         <a href="#charges" class="inline-flex min-h-11 items-center px-4 pb-3 text-sm font-semibold text-primary underline">{{ __('subscriptions.charges_heading') }}</a>
                     @endif

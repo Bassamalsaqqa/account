@@ -279,7 +279,7 @@
                 {{-- Isolated Paper Sheet Viewport --}}
                 <div x-ref="viewport"
                      class="bg-slate-100 rounded-xl border border-border p-3 sm:p-4 @max-[16rem]/preview:px-[8px] overflow-auto shadow-inner flex min-h-[460px] max-h-[800px]">
-                    <div class="relative m-auto bg-surface rounded-xs shadow-md border border-slate-300 overflow-hidden shrink-0 transition-colors duration-150"
+                    <div class="relative m-auto bg-surface rounded-xs shadow-md ring-1 ring-slate-300 overflow-hidden shrink-0 transition-colors duration-150"
                          :style="'width: ' + scaledW + 'px; height: ' + scaledH + 'px;'">
                         <iframe
                             x-ref="frame"

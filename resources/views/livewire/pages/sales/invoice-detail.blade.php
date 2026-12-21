@@ -11,7 +11,7 @@
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div class="min-w-0 space-y-1.5">
                 <div class="flex flex-wrap items-center gap-2.5">
-                    <h1 class="text-2xl font-bold tracking-tight text-text-primary tabular-nums whitespace-nowrap">
+                    <h1 class="text-2xl font-bold tracking-tight text-text-primary tabular-nums min-w-0 wrap-anywhere">
                         @if($invoice->invoice_number)
                             <bdi dir="ltr">{{ $invoice->invoice_number }}</bdi>
                         @else
@@ -214,7 +214,7 @@
         </div>
 
         <!-- Totals Footer -->
-        <div class="p-6 bg-surface-soft/40 border-t border-border flex flex-col md:flex-row justify-between gap-6 text-xs">
+        <div class="p-6 bg-surface-soft/40 border-t border-border flex flex-col md:flex-row justify-between gap-6 text-xs wrap-anywhere">
             <div class="space-y-3 max-w-md">
                 @if ($invoice->terms)
                     <div>
@@ -237,21 +237,21 @@
             </div>
 
             <div class="w-full md:w-64 space-y-2">
-                <div class="flex justify-between py-1 border-b border-border/50">
+                <div class="flex flex-wrap justify-between gap-x-1 py-1 border-b border-border/50">
                     <span class="text-text-secondary">{{ __('sales.subtotal') }}:</span>
                     <span class="tabular-nums font-bold text-text-primary" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($invoice->subtotal, $invoice->currency_code) }} {{ $invoice->currency_code }}</span>
                 </div>
                 @if (\App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive($invoice->discount_total))
-                    <div class="flex justify-between py-1 border-b border-border/50">
+                    <div class="flex flex-wrap justify-between gap-x-1 py-1 border-b border-border/50">
                         <span class="text-text-secondary">{{ __('sales.discount') }}:</span>
                         <bdi class="tabular-nums font-bold" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney(\Brick\Math\BigDecimal::of($invoice->discount_total)->negated(), $invoice->currency_code) }} {{ $invoice->currency_code }}</bdi>
                     </div>
                 @endif
-                <div class="flex justify-between py-1 border-b border-border/50">
+                <div class="flex flex-wrap justify-between gap-x-1 py-1 border-b border-border/50">
                     <span class="text-text-secondary">{{ __('sales.tax') }}:</span>
                     <span class="tabular-nums font-bold text-text-primary" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($invoice->tax_total, $invoice->currency_code) }} {{ $invoice->currency_code }}</span>
                 </div>
-                <div class="flex justify-between py-2 border-t border-border text-base font-extrabold text-text-primary">
+                <div class="flex flex-wrap justify-between gap-x-1 py-2 border-t border-border text-base font-extrabold text-text-primary">
                     <span>{{ __('sales.grand_total') }}:</span>
                     <span class="tabular-nums text-primary" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($invoice->grand_total, $invoice->currency_code) }} {{ $invoice->currency_code }}</span>
                 </div>
