@@ -88,11 +88,35 @@ test('English titles, keys and questions remain searchable without navigating', 
     assert.deepEqual(search('how much did we sell today?'), []);
 });
 
-test('a stock question reaches only a permitted report and date words are never discarded', () => {
-    const stock = ['inventory.low-stock', 'ما الذي نحتاج لطلبه للمحل؟', 'شو لازم نطلب للمحل'];
-    const { search } = directory([stock, sales, receipts]);
-    assert.deepEqual(search('شو لازم نطلب للمحل؟'), ['inventory.low-stock']);
-    assert.deepEqual(search('شو لازم نطلب', 'money'), []);
-    assert.deepEqual(search('شو لازم نطلب بكرا؟'), []);
-    assert.deepEqual(directory([receipts]).search('شو لازم نطلب'), []);
-});
+const arabic = readFileSync(new URL('../../resources/lang/ar/reports.php', import.meta.url), 'utf8');
+const registry = readFileSync(new URL('../../app/Application/Reporting/Presentation/ReportRegistry.php', import.meta.url), 'utf8');
+
+function arabicEntry(key, aliasKey) {
+    const field = (source, name) => source.split(`'${name}' => '`)[1]?.split("'")[0];
+    const question = field(arabic, key.replace('.', '_'));
+    const title = field(registry.split(`'${key}' => [`)[1], 'name_ar');
+    assert.ok(question && title, key);
+    return [key, `${question} ${title}`, field(arabic, aliasKey)];
+}
+
+const stock = arabicEntry('inventory.low-stock', 'stock_search');
+const customers = arabicEntry('customers.balances', 'customer_balances_search');
+const vendors = arabicEntry('vendors.balances', 'vendor_balances_search');
+
+for (const [entry, questions] of [
+    [stock, ['شو لازم نطلب', 'شو لازم نطلب للمحل', 'شو ناقص بالمحل']],
+    [customers, ['شو إلنا عند الزباين']],
+    [vendors, ['قديش علينا للموردين', 'شو علينا للموردين']],
+]) {
+    test(`Palestinian questions match only the permitted ${entry[0]} link without date qualifiers`, () => {
+        const links = [stock, customers, vendors, sales, receipts];
+        const { search } = directory(links);
+        const restricted = directory(links.filter(link => link !== entry));
+        for (const question of questions) {
+            assert.deepEqual(search(question + '؟'), [entry[0]], question);
+            assert.deepEqual(search(question, 'money'), []);
+            assert.deepEqual(search(question + ' بكرا؟'), []);
+            assert.deepEqual(restricted.search(question), []);
+        }
+    });
+}

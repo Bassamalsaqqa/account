@@ -75,6 +75,20 @@ final class ReportDateNavigationTest extends Phase8TestCase
         }
     }
 
+    public function test_arabic_search_aliases_are_attached_to_their_own_report_links(): void
+    {
+        app()->setLocale('ar');
+        $html = HTMLDocument::createFromString(Livewire::test(ReportHub::class)->html(false), LIBXML_NOERROR, 'UTF-8');
+        foreach ([
+            'inventory.low-stock' => 'stock_search',
+            'customers.balances' => 'customer_balances_search',
+            'vendors.balances' => 'vendor_balances_search',
+        ] as $key => $alias) {
+            $link = $html->querySelector('[data-report="'.$key.'"]');
+            $this->assertSame(__('reports.'.$alias), $link?->getAttribute('data-aliases'), $key);
+        }
+    }
+
     public function test_invalid_directory_dates_require_a_reset_and_standalone_reports_keep_their_defaults(): void
     {
         foreach ([

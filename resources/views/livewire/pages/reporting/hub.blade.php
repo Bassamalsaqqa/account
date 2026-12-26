@@ -19,6 +19,14 @@
                 'sales' => 'receipt', 'customers' => 'users', 'purchases' => 'cart', 'vendors' => 'truck',
                 'inventory' => 'box', 'money' => 'bank', 'expenses' => 'money', 'payroll' => 'users', 'profit' => 'chart',
             ];
+            $searchAliases = [
+                'inventory.low-stock' => 'stock_search',
+                'money.receipts' => 'receipts_search',
+            ];
+            if (app()->isLocale('ar')) {
+                $searchAliases['customers.balances'] = 'customer_balances_search';
+                $searchAliases['vendors.balances'] = 'vendor_balances_search';
+            }
         @endphp
         <div class="space-y-3" x-data="{
             count: {{ count($directory) }},
@@ -95,8 +103,7 @@
                     @endif
                     @php($lastSection = $section)
                     <li data-report="{{ $key }}" data-group="{{ $report['group'] }}"
-                        @if ($key === 'inventory.low-stock') data-aliases="{{ __('reports.stock_search') }}" @endif
-                        @if ($key === 'money.receipts') data-aliases="{{ __('reports.receipts_search') }}" @endif
+                        @if (isset($searchAliases[$key])) data-aliases="{{ __('reports.'.$searchAliases[$key]) }}" @endif
                         class="min-w-0 bg-surface">
                         <a id="return-report-{{ $key }}" data-restore-focus href="{{ $report['url'] }}"
                            class="flex h-full min-h-12 items-center gap-3 px-4 py-2 lg:py-1.5 hover:bg-surface-soft focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary">
