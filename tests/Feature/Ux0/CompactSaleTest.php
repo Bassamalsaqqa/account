@@ -257,11 +257,24 @@ final class CompactSaleTest extends Phase5ETestCase
                 ->set('currency_code', 'USD')->set('exchange_rate', '3.50')
                 ->call('applyCataloguePrices')->assertHasNoErrors()
                 ->assertSetStrict('lines.0.unit_price', '12.14');
-            $form->set('exchange_rate', '3.5000')->call('recalculate')->assertSet('documentTotalsValid', true)
-                ->set('exchange_rate', '4.00')->call('recalculate')->assertSet('documentTotalsValid', false)
+            // A rate edit alone must update the preview before another action.
+            $form->assertSeeHtml('wire:model.live.blur="exchange_rate"')
+                ->set('exchange_rate', '3.5000')->assertSet('documentTotalsValid', true)
+                ->assertSeeHtml('data-document-total')
+                ->set('exchange_rate', '4.00')->assertSet('documentTotalsValid', false)
                 ->assertSetStrict('lines.0.unit_price', '12.14')
+                ->assertSee(__('sales.price_currency_changed', ['to' => 'USD']))
+                ->assertDontSeeHtml('data-document-total')->assertSee(__('mobile.total_unavailable_short'))
+                ->set('exchange_rate', '0')->call('applyCataloguePrices')->assertHasErrors('exchange_rate')
+                ->set('exchange_rate', '4.00')->assertHasNoErrors('exchange_rate')
+                ->assertSet('documentTotalsValid', false)
                 ->call('applyCataloguePrices')->assertHasNoErrors()
-                ->assertSetStrict('lines.0.unit_price', '10.63')->assertSet('documentTotalsValid', true);
+                ->assertSetStrict('lines.0.unit_price', '10.63')->assertSet('documentTotalsValid', true)
+                ->assertSee('10.63 USD');
+
+            // A save bundled with the next rate edit must still require review.
+            $form->update([['method' => 'saveDraft', 'params' => []]], ['exchange_rate' => '3.75'])
+                ->assertHasErrors(['currency_code' => __('sales.check_prices')]);
         }
     }
 
