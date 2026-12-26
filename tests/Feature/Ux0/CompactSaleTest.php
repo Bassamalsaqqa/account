@@ -257,8 +257,8 @@ final class CompactSaleTest extends Phase5ETestCase
                 ->set('currency_code', 'USD')->set('exchange_rate', '3.50')
                 ->call('applyCataloguePrices')->assertHasNoErrors()
                 ->assertSetStrict('lines.0.unit_price', '12.14');
-            // A rate edit alone must update the preview before another action.
-            $form->assertSeeHtml('wire:model.live.blur="exchange_rate"')
+            // Commit each native change, even when a pending restore makes blur look clean.
+            $form->assertSeeHtml('wire:model.lazy="exchange_rate"')
                 ->set('exchange_rate', '3.5000')->assertSet('documentTotalsValid', true)
                 ->assertSeeHtml('data-document-total')
                 ->set('exchange_rate', '4.00')->assertSet('documentTotalsValid', false)
@@ -275,6 +275,32 @@ final class CompactSaleTest extends Phase5ETestCase
             // A save bundled with the next rate edit must still require review.
             $form->update([['method' => 'saveDraft', 'params' => []]], ['exchange_rate' => '3.75'])
                 ->assertHasErrors(['currency_code' => __('sales.check_prices')]);
+        }
+    }
+
+    public function test_exchange_restoration_clears_only_resolved_price_review_errors(): void
+    {
+        $this->unit->update(['default_sale_price_base' => '42.50']);
+        foreach ([InvoiceForm::class, QuotationForm::class] as $component) {
+            $form = Livewire::test($component)->call('quickAddProduct', $this->product->id, $this->unit->id)
+                ->set('currency_code', 'USD')->set('exchange_rate', '3.50')->call('applyCataloguePrices')
+                ->call('saveDraft')->assertHasErrors('customer_id')
+                ->set('exchange_rate', '4.00')->call('saveDraft')
+                ->assertHasErrors(['currency_code' => __('sales.check_prices')])
+                ->set('exchange_rate', '3.5000')->assertHasNoErrors('currency_code')
+                ->assertDontSee(__('sales.check_prices'))->assertSeeHtml('data-document-total')
+                ->assertHasErrors('customer_id')->assertSetStrict('lines.0.unit_price', '12.14');
+
+            // Returning to the same rate cannot approve a changed set of lines.
+            $form->set('exchange_rate', '4.00')->assertSet('documentTotalsValid', false)
+                ->assertSee(__('sales.price_currency_changed', ['to' => 'USD']))
+                ->assertDontSeeHtml('data-document-total')->assertSee(__('mobile.total_unavailable_short'))
+                ->call('addLine')->call('applyCataloguePrices')
+                ->assertHasErrors(['currency_code' => __('sales.some_prices_missing')])
+                ->set('exchange_rate', '3.50')->assertSet('documentTotalsValid', false)
+                ->assertHasErrors(['currency_code' => __('sales.some_prices_missing')])
+                ->call('removeLine', 1)->assertHasNoErrors('currency_code')
+                ->assertSet('documentTotalsValid', true)->assertSee('12.14 USD');
         }
     }
 

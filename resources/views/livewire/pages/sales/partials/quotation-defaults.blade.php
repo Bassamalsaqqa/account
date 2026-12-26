@@ -38,7 +38,7 @@
                 {{ __('sales.exchange_rate') }} <span class="text-danger">*</span>
             </label>
             <input id="quotation-exchange-rate" type="number" inputmode="decimal" step="0.0000000001" dir="ltr" required
-                   wire:model.live.blur="exchange_rate"
+                   wire:model.lazy="exchange_rate"
                    @error('exchange_rate') aria-invalid="true" aria-describedby="quotation-exchange-rate-error" @enderror
                    class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-canvas text-base lg:text-sm font-mono tabular-nums focus:border-primary focus:ring-1 focus:ring-primary" :disabled="documentBusy || saving" />
             @error('exchange_rate') <span id="quotation-exchange-rate-error" role="alert" class="text-danger text-sm mt-1 block">{{ $message }}</span> @enderror

@@ -85,6 +85,16 @@ trait ReviewsSalesCurrency
         if ($this->originalPrices !== null && (! $this->hasEnteredItems()
             || $this->originalPrices === $this->priceDigest($this->currency_code))) {
             $this->originalPrices = null;
+
+            // A blocked save or catalogue refresh can share this field with other errors.
+            $errors = $this->getErrorBag();
+            if ($errors->has('currency_code')) {
+                $previous = $errors->get('currency_code');
+                $errors->forget('currency_code');
+                foreach (array_diff($previous, [__('sales.check_prices'), __('sales.some_prices_missing')]) as $message) {
+                    $errors->add('currency_code', $message);
+                }
+            }
         }
 
         return $this->originalPrices !== null;
