@@ -29,7 +29,7 @@
     }"
     @document-operation-state.window="queueState($event.detail)"
     x-cloak x-show="blocked || delayed" role="alert" class="rounded-control border border-danger/30 bg-danger-bg p-3 text-sm text-danger space-y-2">
-    <p x-show="waiting">{{ __('mobile.operation_waiting') }}</p>
+    <div x-show="waiting">{{ $waiting ?? __('mobile.operation_waiting') }}</div>
     <p x-show="!waiting">{{ __('mobile.operation_review') }}</p>
     <button type="button" x-show="!waiting" @click="window.resyncDocumentQueue($wire, true).catch(() => {})" :disabled="busy || recovering"
             class="min-h-11 rounded-control border border-danger px-3 py-2 font-semibold disabled:opacity-50">

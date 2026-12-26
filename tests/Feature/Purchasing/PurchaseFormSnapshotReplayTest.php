@@ -300,6 +300,16 @@ final class PurchaseFormSnapshotReplayTest extends Phase5ETestCase
         $link = $html->querySelector('#purchase-retry a[target="_blank"][rel~="noopener"]');
         $this->assertSame(route('purchases.index'), $link?->getAttribute('href'));
         $this->assertNull($link?->closest('fieldset'));
+        $waiting = '#purchase-retry + [role="alert"] [x-show="waiting"]';
+        $sent = $waiting.' [x-show="sentAction"]';
+        $lookup = $html->querySelector($sent.' a[target="_blank"][rel~="noopener"][rel~="noreferrer"]');
+        $this->assertNotNull($lookup);
+        $this->assertSame(route('purchases.index'), $lookup->getAttribute('href'));
+        $this->assertSame(__('purchase_entry.check_purchases'), trim($lookup->textContent));
+        $this->assertNull($lookup->closest('fieldset'));
+        $this->assertSame(__('purchase_entry.save_waiting'), $html->querySelector($sent.' p')?->textContent);
+        $this->assertSame(__('purchase_entry.update_waiting'), $html->querySelector($waiting.' [x-show="!sentAction"]')?->textContent);
+        $form->assertDontSee(__('mobile.operation_waiting'));
         $cart = $html->querySelector('#line-unit_cost-0')?->closest('fieldset');
         $summary = $html->querySelector('#purchase-vendor')?->closest('fieldset');
         $this->assertSame('!!sentAction', $cart?->getAttribute(':disabled'));
@@ -335,6 +345,12 @@ final class PurchaseFormSnapshotReplayTest extends Phase5ETestCase
         $form->refresh()->assertSee(__('purchase_entry.ask_to_check'))->assertDontSee(__('purchase_entry.check_purchases'));
         $restricted = HTMLDocument::createFromString($form->html(false), LIBXML_NOERROR);
         $this->assertNull($restricted->querySelector('#purchase-retry a'));
+        $this->assertNull($restricted->querySelector($waiting.' a'));
+        foreach (['#purchase-retry', $sent] as $panel) {
+            $notice = $restricted->querySelector($panel);
+            $this->assertNotNull($notice);
+            $this->assertStringContainsString(__('purchase_entry.ask_to_check'), $notice->textContent);
+        }
     }
 
     /** @return list<array{string, bool}> */

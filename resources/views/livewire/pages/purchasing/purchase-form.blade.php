@@ -1,6 +1,6 @@
 <div data-entry-form data-document-save-review class="space-y-4 pb-4"
       x-data="{
-          saving: false, documentBusy: false, documentBlocked: false,
+          saving: false, documentBusy: false, documentBlocked: false, documentRecovering: false,
           sentAction: null, retryAction: null,
           edited: false, lastField: null,
           previewTimer: null, previewRevision: 0, previewPending: false, removePreviewInterceptor: null,
@@ -67,6 +67,7 @@
               const quantityStopped = !this.sentAction && this.documentBusy && !detail.busy && detail.blocked && detail.failedTargets?.length;
               this.documentBusy = detail.busy;
               this.documentBlocked = detail.blocked;
+              this.documentRecovering = detail.recovering;
               this.flushPendingPreview();
               if (reviewed || quantityStopped) this.showPurchaseRecovery();
           },
@@ -121,20 +122,21 @@
         </a>
     </header>
 
-    <div id="purchase-retry" x-cloak x-show="retryAction" tabindex="-1" role="alert"
+    <div id="purchase-retry" x-cloak x-show="saving || documentRecovering ? null : retryAction" tabindex="-1" role="alert"
          class="rounded-control border border-warning/30 bg-warning-bg p-3 text-sm text-warning">
         <p x-show="retryAction === 'saveDraft'">{{ __('purchase_entry.retry_unchanged', ['action' => __('mobile.save_draft')]) }}</p>
         <p x-show="retryAction === 'saveAndConfirm'">{{ __('purchase_entry.retry_unchanged', ['action' => __('purchasing.post_purchase')]) }}</p>
-        @can('purchasing.purchase.view')
-            <a href="{{ route('purchases.index') }}" target="_blank" rel="noopener"
-               class="inline-flex min-h-11 items-center font-semibold underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-primary lg:min-h-9.5">
-                {{ __('purchase_entry.check_purchases') }}
-            </a>
-        @else
-            <p class="font-semibold">{{ __('purchase_entry.ask_to_check') }}</p>
-        @endcan
+        @include('livewire.pages.purchasing.partials.purchase-lookup')
     </div>
-    <x-draft-operation-feedback />
+    <x-draft-operation-feedback>
+        <x-slot:waiting>
+            <div x-show="sentAction">
+                <p>{{ __('purchase_entry.save_waiting') }}</p>
+                @include('livewire.pages.purchasing.partials.purchase-lookup')
+            </div>
+            <p x-show="!sentAction">{{ __('purchase_entry.update_waiting') }}</p>
+        </x-slot:waiting>
+    </x-draft-operation-feedback>
     @include('livewire.ai.unsaved-notice', ['aiNoticeWhen' => '!saving && !retryAction'])
     <x-form-attention x-show="!retryAction" :focus="$focusFormErrors" wire:key="purchase-form-attention-{{ (int) $focusFormErrors }}" />
     @if($duplicateWarning)<p role="status" class="p-3 bg-warning-bg text-warning text-sm rounded-control">{{ __('purchasing.duplicate_vendor_invoice') }}</p>@endif

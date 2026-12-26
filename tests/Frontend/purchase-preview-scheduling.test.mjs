@@ -68,6 +68,32 @@ for (const action of ['draft', 'confirm']) {
     });
 }
 
+test('waiting offers purchase lookup only for a dispatched save until its reply arrives', async () => {
+    const { state, messageCreated, finishSave } = mount();
+    const feedback = readFileSync(new URL('../../resources/views/components/draft-operation-feedback.blade.php', import.meta.url), 'utf8');
+    const slot = template.match(/<x-draft-operation-feedback>\s*<x-slot:waiting>([\s\S]*?)<\/x-slot:waiting>\s*<\/x-draft-operation-feedback>/)?.[1];
+    assert.ok(slot, 'purchase-specific delayed guidance');
+    assert.match(feedback, /<div x-show="waiting">\{\{ \$waiting \?\? __\('mobile\.operation_waiting'\) \}\}<\/div>/);
+    const partial = readFileSync(new URL('../../resources/views/livewire/pages/purchasing/partials/purchase-lookup.blade.php', import.meta.url), 'utf8');
+    assert.match(partial, /@can\('purchasing\.purchase\.view'\)[\s\S]*?route\('purchases\.index'\)[\s\S]*?purchase_entry\.check_purchases[\s\S]*?@else[\s\S]*?purchase_entry\.ask_to_check/);
+    const lookup = slot.match(/<div x-show="([^"]+)">[\s\S]*?purchase_entry\.save_waiting[\s\S]*?purchase-lookup/)[1];
+    const pending = slot.match(/<p x-show="([^"]+)">.*purchase_entry\.update_waiting/)[1];
+    const shown = () => [lookup, pending].map(expr => !!vm.runInNewContext(expr, state));
+
+    state.handleSaveDraft();
+    messageCreated('batchStepQuantity')();
+    const send = messageCreated('saveDraft');
+    assert.deepEqual(shown(), [false, true], 'a queued save has not been sent');
+    send();
+    assert.deepEqual(shown(), [true, false]);
+    assert.equal(state.purchaseBlocked('saveDraft'), true);
+    assert.equal(state.purchaseBlocked('saveAndConfirm'), true);
+    finishSave();
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(state.sentAction, null);
+    assert.equal(state.saving, false);
+});
+
 for (const [control, action, binding] of [
     ['Save Draft', 'saveDraft', /x-on:click="([^"]+)" aria-keyshortcuts="Control\+s Meta\+s"/],
     ['Ctrl+S', 'saveDraft', /@keydown\.window\.prevent\.ctrl\.s="([^"]+)"/],
@@ -88,9 +114,8 @@ for (const [control, action, binding] of [
         const visibleWhen = template.match(/@include\('livewire\.ai\.unsaved-notice', \['aiNoticeWhen' => '([^']+)'\]\)/)?.[1];
         assert.match(aiNotice, /x-show="\{\{ \$aiNoticeWhen \}\}"/);
         const assistantHidden = () => !evaluate(visibleWhen ?? 'true');
-        assert.match(template, /id="purchase-retry"[^>]*>[\s\S]*?route\('purchases\.index'\)[\s\S]*?purchase_entry\.check_purchases[\s\S]*?<\/div>/);
+        assert.match(template, /id="purchase-retry"[^>]*>[\s\S]*?@include\('livewire\.pages\.purchasing\.partials\.purchase-lookup'\)\s*<\/div>\s*<x-draft-operation-feedback>/);
         assert.doesNotMatch(template, /camera\.network_error/);
-        assert.match(template, /<x-draft-operation-feedback \/>/);
         const locks = [...template.matchAll(/<fieldset\b[^>]*:disabled="([^"]+)"/g)].map(match => match[1]);
         const assertEditorsLocked = locked => assert.deepEqual(locks.map(expr => evaluate(expr)), [locked, locked]);
         const camera = template.match(/@mobile-camera-open\.window\.capture="([^"]+)"/)?.[1] ?? 'undefined';
@@ -183,7 +208,10 @@ for (const [control, action, binding] of [
         assert.equal(stepper.failed, false);
         assert.equal(stepper.shouldShowRecoveryCard(), false);
         assert.equal(stepper.recovering, true);
-        await assert.rejects(resyncDocumentQueue(wire, true), /no longer available/);
+        const review = assert.rejects(resyncDocumentQueue(wire, true), /no longer available/);
+        const noticeDuringReview = evaluate(notice);
+        await review;
+        assert.equal(noticeDuringReview, null, 'do not suggest retry while reviewing');
         checkRecovery();
         assert.equal(evaluate(notice), action, 'check purchases even if the review cannot refresh');
         assertEditorsLocked(true);
@@ -217,7 +245,9 @@ for (const [control, action, binding] of [
         }
         assert.deepEqual(calls, [42], 'review and the other action must not resubmit');
 
-        await submit();
+        const retry = submit();
+        assert.equal(evaluate(notice), null, 'do not suggest retry while resubmitting');
+        await retry;
         assert.equal(evaluate(notice), action, 'a second interruption keeps the original action');
         checkRecovery('retry');
         await resyncDocumentQueue(wire, true);
