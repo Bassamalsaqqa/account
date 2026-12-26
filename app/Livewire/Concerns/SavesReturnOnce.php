@@ -1,0 +1,137 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Livewire\Concerns;
+
+use App\Application\Platform\TenantWriteAccess;
+use App\Models\CommandReceipt;
+use App\Models\PurchaseReturn;
+use App\Models\SalesReturn;
+use App\Services\Sales\SalesActorGuard;
+use Closure;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+use Livewire\Attributes\Locked;
+
+trait SavesReturnOnce
+{
+    #[Locked]
+    public string $returnRequestId = '';
+
+    #[Locked]
+    public int $returnActorId = 0;
+
+    #[Locked]
+    public ?string $returnDraftRevision = null;
+
+    private function beginReturnRequest(SalesReturn|PurchaseReturn|null $draft = null): void
+    {
+        $this->returnRequestId = (string) Str::ulid();
+        $this->returnActorId = (int) auth()->id();
+        $this->returnDraftRevision = $draft === null ? null : $this->returnRevision($draft);
+    }
+
+    private function returnRevision(SalesReturn|PurchaseReturn $draft): string
+    {
+        // Both canonical draft editors replace lines, including within the same timestamp.
+        return hash('sha256', json_encode([
+            $draft->id, $draft->reason, $draft->notes,
+            $draft instanceof SalesReturn ? $draft->issue_date->toDateString() : $draft->return_date->toDateString(),
+            $draft->lines->modelKeys(),
+        ], JSON_THROW_ON_ERROR));
+    }
+
+    /**
+     * @template T of SalesReturn|PurchaseReturn
+     *
+     * @param  class-string<T>  $model
+     * @param  array<mixed>  $header
+     * @param  Closure(): ?T  $save
+     * @return T|null
+     */
+    private function saveReturnOnce(string $model, ?string $draftId, bool $confirm, array $header, Closure $save): SalesReturn|PurchaseReturn|null
+    {
+        abort_unless(Str::isUlid($this->returnRequestId), 409);
+        abort_unless($this->returnActorId === (int) auth()->id(), 403);
+
+        // Include entered quantities and lot choices, never mutable caps or calculated totals.
+        $lines = [];
+        foreach ($this->lines as $line) {
+            $lines[] = [
+                Arr::only($line, ['sales_invoice_line_id', 'purchase_line_id', 'return_quantity', 'track_expiry']),
+                array_map(fn (array $lot) => Arr::only($lot, [
+                    'original_stock_movement_id', 'purchase_line_lot_id', 'inventory_lot_id', 'quantity',
+                ]), $line['allocations'] ?? []),
+            ];
+        }
+        $intent = [$draftId, $confirm, $header, $lines];
+        $sale = $model === SalesReturn::class;
+        $key = [
+            'company_id' => $this->pageCompanyId,
+            'user_id' => $this->returnActorId,
+            'action' => $sale ? 'sales.return.save' : 'purchase.return.save',
+            'idempotency_key' => $this->returnRequestId,
+        ];
+
+        return app(TenantWriteAccess::class)->transaction($this->pageCompanyId, function () use ($sale, $key, $model, $draftId, $confirm, $intent, $save) {
+            // Take the same company lock as the canonical writers before checking for a receipt.
+            $permissions = $sale ? ['sales.return.create'] : ['purchasing.purchase.view', 'purchasing.return.manage', 'purchasing.cost.view'];
+            if ($sale && $confirm) {
+                $permissions[] = 'sales.return.post';
+            }
+            if ($sale && $draftId !== null) {
+                array_push($permissions, 'sales.return.view', 'sales.return.manage', 'sales.invoice.view');
+            }
+            foreach ($permissions as $permission) {
+                app(SalesActorGuard::class)->lockAndAuthorize($this->pageCompanyId, auth()->user(), $permission);
+            }
+
+            $receipt = CommandReceipt::where($key)->lockForUpdate()->first();
+            $conflict = fn (string $message) => ValidationException::withMessages([
+                $sale ? 'lines' : 'save' => __($message),
+            ]);
+            if ($receipt !== null || $draftId !== null) {
+                // For creation the form ULID is also the resulting document's public ID.
+                $current = $model::where('company_id', $this->pageCompanyId)
+                    ->where('public_id', $draftId ?? $this->returnRequestId)->lockForUpdate()->first();
+                if ($current === null || $current->isVoid()) {
+                    throw $conflict('return_workflow.save_failed');
+                }
+                if ($receipt !== null) {
+                    if (! hash_equals($receipt->request_hash, $this->returnDigest($intent, $current))) {
+                        throw $conflict($current->isPosted() ? 'platform.retry_changed' : 'workflow.saved_draft_changed');
+                    }
+                    if ($confirm && ! $current->isPosted()) {
+                        throw $conflict('return_workflow.confirm_failed');
+                    }
+
+                    return $current;
+                }
+                if (! $current->isDraft() || $this->returnDraftRevision !== $this->returnRevision($current)) {
+                    throw $conflict('workflow.saved_draft_changed');
+                }
+            }
+
+            $return = $save();
+            if ($return !== null) {
+                CommandReceipt::create($key + ['request_hash' => $this->returnDigest($intent, $return)]);
+                if ($confirm && $return->isDraft()) {
+                    // Posting failed. Only the corrected edit may submit a new intention.
+                    $this->beginReturnRequest($return);
+                }
+            }
+
+            return $return;
+        });
+    }
+
+    /** @param array<mixed> $intent */
+    private function returnDigest(array $intent, SalesReturn|PurchaseReturn $return): string
+    {
+        return hash('sha256', json_encode([
+            $intent, $return->status, $return->isDraft() ? $this->returnRevision($return) : null,
+        ], JSON_THROW_ON_ERROR));
+    }
+}

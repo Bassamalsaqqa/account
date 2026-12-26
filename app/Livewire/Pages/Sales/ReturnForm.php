@@ -9,6 +9,7 @@ use App\Actions\Sales\PostSalesReturnAction;
 use App\Domain\Inventory\Exceptions\InvalidInventoryMovementException;
 use App\Domain\Inventory\Exceptions\InvalidQuantityException;
 use App\Domain\Inventory\Exceptions\InvalidUnitConversionException;
+use App\Livewire\Concerns\SavesReturnOnce;
 use App\Models\Company;
 use App\Models\SalesInvoice;
 use App\Models\SalesInvoiceLine;
@@ -30,10 +31,13 @@ use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
+use Symfony\Component\Uid\Ulid;
 
 #[Layout('layouts.app')]
 class ReturnForm extends Component
 {
+    use SavesReturnOnce;
+
     #[Locked]
     public int $pageCompanyId;
 
@@ -117,9 +121,10 @@ class ReturnForm extends Component
             abort_unless($user->can('sales.return.manage') && $user->can('sales.return.view') && $user->can('sales.invoice.view'), 403);
             $draft = SalesReturn::where('company_id', $company->id)->where('public_id', $publicId)->firstOrFail();
             abort_unless($draft->isDraft(), 422);
+            $this->beginReturnRequest($draft);
             $this->draftPublicId = $draft->public_id;
             $this->sales_invoice_id = $draft->sales_invoice_id;
-            $quantities = $draft->lines()->pluck('quantity', 'sales_invoice_line_id');
+            $quantities = $draft->lines->pluck('quantity', 'sales_invoice_line_id');
             $this->loadInvoiceLines($quantities->keys()->all());
             $this->issue_date = $draft->issue_date->format('Y-m-d');
             $this->reason = $draft->reason;
@@ -133,6 +138,7 @@ class ReturnForm extends Component
             return;
         }
 
+        $this->beginReturnRequest();
         if ($invoice_id !== null) {
             $this->sales_invoice_id = $invoice_id;
             $this->loadInvoiceLines(rememberOrigin: $user->can('sales.invoice.view'));
@@ -708,6 +714,35 @@ class ReturnForm extends Component
             'lines.required' => __('sales.all_items_returned'),
         ], ['reason' => __('sales.return_reason'), 'issue_date' => __('sales.date')]);
 
+        $return = $this->saveReturnOnce(SalesReturn::class, $this->draftPublicId, $andPost,
+            [$this->sales_invoice_id, $this->issue_date, $this->reason, $this->notes],
+            fn () => $this->persistReturn($company, $andPost, $createAction, $postAction));
+        if ($return === null) {
+            return null;
+        }
+
+        $destination = $user->can('sales.return.view')
+            ? route('returns.show', $return->public_id)
+            : $this->backUrl();
+        if ($andPost && $return->isDraft()) {
+            if (! $user->can('sales.return.view') || ! $user->can('sales.return.manage') || ! $user->can('sales.invoice.view')) {
+                return redirect()->to($destination)->with('error', __('return_workflow.confirm_failed'));
+            }
+            $this->draftPublicId = $return->public_id;
+            $this->recalculateTotals();
+            $this->addError('lines', __('return_workflow.confirm_failed'));
+
+            return null;
+        }
+
+        session()->flash('success', __($andPost ? 'return_workflow.confirmed' : 'return_workflow.saved'));
+
+        return redirect()->to($destination);
+    }
+
+    private function persistReturn(Company $company, bool $andPost, CreateSalesReturnDraftAction $createAction, PostSalesReturnAction $postAction): ?SalesReturn
+    {
+        $user = auth()->user();
         $this->recalculateTotals();
         if ($this->getErrorBag()->isNotEmpty()) {
             return null;
@@ -741,7 +776,7 @@ class ReturnForm extends Component
 
         $existing = $this->draftPublicId === null ? null : SalesReturn::where('company_id', $company->id)->where('public_id', $this->draftPublicId)->firstOrFail();
         try {
-            $return = $createAction->execute($company, $user, $payload, $existing);
+            $return = $createAction->execute($company, $user, $payload, $existing, new Ulid($this->returnRequestId));
         } catch (\InvalidArgumentException|InvalidQuantityException|ModelNotFoundException $e) {
             $this->recalculateTotals();
             if ($this->getErrorBag()->isEmpty()) {
@@ -751,28 +786,15 @@ class ReturnForm extends Component
             return null;
         }
 
-        $destination = $user->can('sales.return.view')
-            ? route('returns.show', $return->public_id)
-            : $this->backUrl();
         if ($andPost) {
             try {
-                $return = $postAction->execute($return, $user);
-                session()->flash('success', __('return_workflow.confirmed'));
-            } catch (\InvalidArgumentException|\DomainException|ModelNotFoundException|InvalidInventoryMovementException|InvalidQuantityException|InvalidUnitConversionException $e) {
-                if (! $user->can('sales.return.view') || ! $user->can('sales.return.manage') || ! $user->can('sales.invoice.view')) {
-                    return redirect()->to($destination)->with('error', __('return_workflow.confirm_failed'));
-                }
-                $this->draftPublicId = $return->public_id;
-                $this->recalculateTotals();
-                $this->addError('lines', __('return_workflow.confirm_failed'));
-
-                return null;
+                return $postAction->execute($return, $user);
+            } catch (\InvalidArgumentException|\DomainException|ModelNotFoundException|InvalidInventoryMovementException|InvalidQuantityException|InvalidUnitConversionException) {
+                return $return;
             }
-        } else {
-            session()->flash('success', __('return_workflow.saved'));
         }
 
-        return redirect()->to($destination);
+        return $return;
     }
 
     private function backUrl(): string

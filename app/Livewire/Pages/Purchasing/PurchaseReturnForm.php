@@ -11,7 +11,9 @@ use App\Domain\Inventory\Exceptions\InsufficientStockException;
 use App\Domain\Inventory\Exceptions\InvalidInventoryMovementException;
 use App\Domain\Inventory\Exceptions\InvalidQuantityException;
 use App\Domain\Inventory\Exceptions\InvalidUnitConversionException;
+use App\Livewire\Concerns\SavesReturnOnce;
 use App\Livewire\Pages\Purchasing\Concerns\AuthorizesPurchasingPages;
+use App\Models\Company;
 use App\Models\GoodsReceiptNote;
 use App\Models\InventoryBalance;
 use App\Models\InventoryLotBalance;
@@ -39,11 +41,13 @@ use InvalidArgumentException;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
+use Symfony\Component\Uid\Ulid;
 
 #[Layout('layouts.app')]
 class PurchaseReturnForm extends Component
 {
     use AuthorizesPurchasingPages;
+    use SavesReturnOnce;
 
     #[Locked]
     public string $mode = 'create';
@@ -155,6 +159,9 @@ class PurchaseReturnForm extends Component
 
         if ($isCreate) {
             $this->initCreate($publicId);
+            if (! $this->staged) {
+                $this->beginReturnRequest();
+            }
         } else {
             $this->initEdit($publicId);
         }
@@ -217,6 +224,9 @@ class PurchaseReturnForm extends Component
         $this->notes = $return->notes ?? '';
 
         $this->loadPurchaseLines($purchase, $return);
+        if (! $this->staged) {
+            $this->beginReturnRequest($return);
+        }
     }
 
     private function loadPurchaseLines(Purchase $purchase, ?PurchaseReturn $return = null): void
@@ -992,24 +1002,41 @@ class PurchaseReturnForm extends Component
             return;
         }
 
+        $return = $this->staged
+            ? $this->persistReturn($company, $confirm)
+            : $this->saveReturnOnce(PurchaseReturn::class, $this->returnPublicId, $confirm,
+                [$this->purchaseId, $this->return_date, trim($this->reason), trim($this->notes)],
+                fn () => $this->persistReturn($company, $confirm));
+        if ($return === null || ($confirm && $return->isDraft())) {
+            return;
+        }
+        if ($this->staged) {
+            $this->useSavedDraft($return);
+        }
+        session()->flash('success', __($confirm ? 'return_workflow.confirmed' : 'return_workflow.saved'));
+        $this->redirect(route('purchase-returns.show', $return->public_id), navigate: true);
+    }
+
+    private function persistReturn(Company $company, bool $confirm): ?PurchaseReturn
+    {
         $this->recalculateTotals();
         if ($this->staged) {
             if ($this->receiptDate !== null && $this->return_date < $this->receiptDate) {
                 $this->addError('return_date', __('return_origin.before_receipt'));
 
-                return;
+                return null;
             }
             if (! $this->sourceReady || $this->preReturnTotal === null) {
                 if (! $this->getErrorBag()->has('return_source')) {
                     $this->addError('return_source', __('staged_return.choose'));
                 }
 
-                return;
+                return null;
             }
         }
 
         if ($this->preReturnTotal === null) {
-            return;
+            return null;
         }
 
         $actionLines = [];
@@ -1022,7 +1049,7 @@ class PurchaseReturnForm extends Component
             if (preg_match('/^\d{1,12}(?:\.\d{1,6})?$/D', $qtyStr) !== 1) {
                 $this->addError("lines.{$idx}.return_quantity", __('purchasing.invalid_return_quantity'));
 
-                return;
+                return null;
             }
             $qty = BigDecimal::of($qtyStr);
 
@@ -1035,7 +1062,7 @@ class PurchaseReturnForm extends Component
                 $this->addError("lines.{$idx}.return_quantity", __('purchasing.return_quantity_exceeds_remaining'));
                 $this->addError('save', __('purchasing.return_quantity_exceeds_remaining'));
 
-                return;
+                return null;
             }
 
             $lineData = [
@@ -1055,14 +1082,14 @@ class PurchaseReturnForm extends Component
                     if (preg_match('/^\d{1,12}(?:\.\d{1,6})?$/D', $aQtyStr) !== 1) {
                         $this->addError("lines.{$idx}.allocations.{$aIdx}.quantity", __('purchasing.invalid_return_quantity'));
 
-                        return;
+                        return null;
                     }
                     $aQty = BigDecimal::of($aQtyStr);
 
                     if ($this->staged && $aQty->isGreaterThan($alloc['available_quantity'])) {
                         $this->addError("lines.{$idx}.allocations.{$aIdx}.quantity", __('purchasing.allocation_quantity_exceeds_lot'));
 
-                        return;
+                        return null;
                     }
 
                     if ($aQty->isPositive()) {
@@ -1079,7 +1106,7 @@ class PurchaseReturnForm extends Component
                 if (! $allocSum->isEqualTo($qty)) {
                     $this->addError("lines.{$idx}.return_quantity", __('purchasing.lot_allocation_mismatch'));
 
-                    return;
+                    return null;
                 }
 
                 $lineData['allocations'] = $lineAllocations;
@@ -1091,13 +1118,13 @@ class PurchaseReturnForm extends Component
         if ($this->returnCalculationError !== null) {
             $this->addError('save', $this->returnCalculationError);
 
-            return;
+            return null;
         }
 
         if (empty($actionLines)) {
             $this->addError('lines.0.return_quantity', __('return_workflow.enter_quantity'));
 
-            return;
+            return null;
         }
 
         try {
@@ -1110,7 +1137,7 @@ class PurchaseReturnForm extends Component
                     'notes' => trim($this->notes) !== '' ? trim($this->notes) : null,
                     'lines' => $actionLines,
                     ...($this->staged ? ['return_source' => $this->returnSource] : []),
-                ]);
+                ], $this->staged ? null : new Ulid($this->returnRequestId));
             } else {
                 $action = app(UpdatePurchaseReturnDraftAction::class);
                 $return = PurchaseReturn::where('company_id', $company->id)
@@ -1138,7 +1165,7 @@ class PurchaseReturnForm extends Component
                 }
             }
 
-            return;
+            return null;
         } catch (InvalidArgumentException $e) {
             $msg = match (true) {
                 str_starts_with($e->getMessage(), 'Requested return quantity') => __('purchasing.return_quantity_exceeds_remaining'),
@@ -1169,17 +1196,14 @@ class PurchaseReturnForm extends Component
                 }
             }
 
-            return;
+            return null;
         }
 
-        // A failed confirmation retries this same draft rather than creating another one.
-        $this->mode = 'edit';
-        $this->returnId = (int) $return->id;
-        $this->returnPublicId = $return->public_id;
         if ($confirm) {
             try {
-                app(PostPurchaseReturnAction::class)->execute($return, auth()->user());
+                return app(PostPurchaseReturnAction::class)->execute($return, auth()->user());
             } catch (InvalidArgumentException|\DomainException|ModelNotFoundException|InvalidInventoryMovementException|InvalidUnitConversionException|InvalidQuantityException|InsufficientStockException $exception) {
+                $this->useSavedDraft($return);
                 $this->recalculateTotals();
                 $this->addError('save', match (true) {
                     $exception instanceof PurchaseReturnValidationException => __($exception->translationKey, $exception->translationParams),
@@ -1194,10 +1218,17 @@ class PurchaseReturnForm extends Component
                     }
                 }
 
-                return;
+                return $return;
             }
         }
-        session()->flash('success', __($confirm ? 'return_workflow.confirmed' : 'return_workflow.saved'));
-        $this->redirect(route('purchase-returns.show', $return->public_id), navigate: true);
+
+        return $return;
+    }
+
+    private function useSavedDraft(PurchaseReturn $return): void
+    {
+        $this->mode = 'edit';
+        $this->returnId = (int) $return->id;
+        $this->returnPublicId = $return->public_id;
     }
 }

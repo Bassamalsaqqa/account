@@ -20,6 +20,7 @@ use Brick\Math\BigDecimal;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
+use Symfony\Component\Uid\Ulid;
 
 class CreateSalesReturnDraftAction
 {
@@ -35,9 +36,9 @@ class CreateSalesReturnDraftAction
      *     }>
      * }  $data
      */
-    public function execute(Company $company, User $user, array $data, ?SalesReturn $existing = null): SalesReturn
+    public function execute(Company $company, User $user, array $data, ?SalesReturn $existing = null, ?Ulid $requestId = null): SalesReturn
     {
-        return app(TenantWriteAccess::class)->transaction((int) $company->id, function () use ($company, $user, $data, $existing): SalesReturn {
+        return app(TenantWriteAccess::class)->transaction((int) $company->id, function () use ($company, $user, $data, $existing, $requestId): SalesReturn {
             // Lock company FOR UPDATE
             Company::where('id', $company->id)->lockForUpdate()->firstOrFail();
             app(SalesActorGuard::class)->lockAndAuthorize((int) $company->id, $user, 'sales.return.create');
@@ -157,7 +158,7 @@ class CreateSalesReturnDraftAction
             }
 
             $attributes = [
-                'public_id' => (string) Str::ulid(),
+                'public_id' => (string) ($requestId ?? Str::ulid()),
                 'company_id' => $company->id,
                 'return_number' => 'DRAFT-'.Str::random(8),
                 'sales_invoice_id' => $invoice->id,

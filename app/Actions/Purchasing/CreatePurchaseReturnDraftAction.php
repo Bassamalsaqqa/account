@@ -30,6 +30,7 @@ use Brick\Math\BigDecimal;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Carbon;
 use InvalidArgumentException;
+use Symfony\Component\Uid\Ulid;
 
 final class CreatePurchaseReturnDraftAction
 {
@@ -52,9 +53,9 @@ final class CreatePurchaseReturnDraftAction
      *     }>
      * }  $data
      */
-    public function execute(Company $company, User $actor, array $data): PurchaseReturn
+    public function execute(Company $company, User $actor, array $data, ?Ulid $requestId = null): PurchaseReturn
     {
-        return app(TenantWriteAccess::class)->transaction((int) $company->id, function () use ($company, $actor, $data): PurchaseReturn {
+        return app(TenantWriteAccess::class)->transaction((int) $company->id, function () use ($company, $actor, $data, $requestId): PurchaseReturn {
             Company::where('id', $company->id)->lockForUpdate()->firstOrFail();
             $guard = app(SalesActorGuard::class);
             $guard->lockAndAuthorize((int) $company->id, $actor, 'purchasing.return.manage');
@@ -111,6 +112,7 @@ final class CreatePurchaseReturnDraftAction
 
             /** @var PurchaseReturn $return */
             $return = PurchaseReturn::create([
+                'public_id' => $requestId?->toBase32(),
                 'company_id' => $company->id,
                 'purchase_id' => $purchase->id,
                 'vendor_id' => $purchase->vendor_id,

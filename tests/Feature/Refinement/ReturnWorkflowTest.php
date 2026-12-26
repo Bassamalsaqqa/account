@@ -15,17 +15,193 @@ use App\Livewire\Pages\Sales\ReturnDetail;
 use App\Livewire\Pages\Sales\ReturnForm;
 use App\Livewire\Pages\Sales\ReturnIndex;
 use App\Models\Customer;
+use App\Models\InventoryBalance;
+use App\Models\LedgerAccount;
 use App\Models\Product;
 use App\Models\PurchaseReturn;
 use App\Models\SalesInvoice;
 use App\Models\SalesReturn;
 use App\Models\Unit;
+use App\Services\Accounting\AccountingReconciliationService;
+use App\Services\Accounting\Phase7ReconciliationService;
+use App\Services\Inventory\InventoryReconciliationService;
 use App\Services\Inventory\ProductCatalogService;
+use App\Services\Money\MoneyReconciliationService;
+use App\Services\Purchasing\PayablesReconciliationService;
+use App\Services\Sales\SalesReconciliationService;
+use Illuminate\Support\Facades\DB;
+use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Feature\Phase5E\Phase5ETestCase;
 
 final class ReturnWorkflowTest extends Phase5ETestCase
 {
+    /** @return array<string, array{bool}> */
+    public static function returnKinds(): array
+    {
+        return ['sale' => [true], 'purchase' => [false]];
+    }
+
+    #[DataProvider('returnKinds')]
+    public function test_original_snapshot_replay_posts_one_partial_return_and_one_set_of_effects(bool $sale): void
+    {
+        $source = $sale ? $this->invoice() : $this->createAndPostPurchase();
+        $this->assertSame('100.000000', $source->grand_total_currency);
+        $this->assertSame('ILS', $source->currency_code);
+        $this->assertSame($sale ? '5.000000' : '10.000000', $source->lines()->sole()->quantity);
+        $form = $sale ? Livewire::test(ReturnForm::class, ['invoice_id' => $source->id])
+            : Livewire::test(PurchaseReturnForm::class, ['publicId' => $source->public_id]);
+        $form->set('lines.0.return_quantity', '1');
+        $snapshot = $form->snapshot;
+        $confirm = $sale ? ['save', true] : ['saveAndConfirm'];
+        $form->call(...$confirm)->assertHasNoErrors();
+        $return = $sale ? SalesReturn::sole() : PurchaseReturn::sole();
+        $destination = route($sale ? 'returns.show' : 'purchase-returns.show', $return->public_id);
+        $form->assertRedirect($destination);
+        $this->assertTrue($return->isPosted());
+        $this->assertNotNull($return->return_number);
+        $this->assertNotNull($return->posting_batch_id);
+        $this->assertSame('1.000000', $return->lines()->sole()->quantity);
+        $this->assertSame($sale ? '20.000000' : '10.000000', $return->grand_total_currency);
+        $this->assertSame($sale ? '80.000000' : '90.000000', (string) $source->calculateOutstanding());
+        $account = LedgerAccount::where('company_id', $this->company->id)
+            ->where('system_key', $sale ? 'accounts_receivable' : 'accounts_payable')->sole();
+        $entry = $return->postingBatch->lines()->where('ledger_account_id', $account->id)->sole();
+        $this->assertSame($sale ? '20.000000' : '10.000000', $sale ? $entry->credit_base : $entry->debit_base);
+        $journal = $return->postingBatch->lines();
+        $this->assertSame($sale ? '30.000000' : '10.000000', $journal->sum('debit_base'));
+        $this->assertSame($journal->sum('debit_base'), $journal->sum('credit_base'));
+        $this->assertSame($sale ? '6.000000' : '9.000000', InventoryBalance::where('product_id', $this->product->id)->sole()->quantity_base);
+        $this->assertDatabaseCount('posting_batches', $sale ? 3 : 2);
+        $this->assertDatabaseCount('stock_movements', $sale ? 3 : 2);
+        $this->assertSame($sale ? '1.000000' : '-1.000000', DB::table('stock_movements')->latest('id')->value('quantity_delta_base'));
+        $effects = $this->returnEffects();
+
+        // Repeat the same confirmation after a lost response.
+        $form->snapshot = $snapshot;
+        $form->call(...$confirm)->assertHasNoErrors();
+        $this->assertDatabaseCount($return->getTable(), 1);
+        $this->assertSame($effects, $this->returnEffects());
+        $form->assertRedirect($destination);
+    }
+
+    #[DataProvider('returnKinds')]
+    public function test_changed_replay_is_rejected_but_a_new_form_can_return_another_unit(bool $sale): void
+    {
+        $source = $sale ? $this->invoice() : $this->createAndPostPurchase();
+        $newForm = fn () => $sale ? Livewire::test(ReturnForm::class, ['invoice_id' => $source->id])
+            : Livewire::test(PurchaseReturnForm::class, ['publicId' => $source->public_id]);
+        $form = $newForm()->set('lines.0.return_quantity', '1');
+        $snapshot = $form->snapshot;
+        $confirm = $sale ? ['save', true] : ['saveAndConfirm'];
+        $form->call(...$confirm)->assertHasNoErrors();
+        $effects = $this->returnEffects();
+        $form->snapshot = $snapshot;
+        $form->set('lines.0.return_quantity', '2')->call(...$confirm)
+            ->assertHasErrors($sale ? 'lines' : 'save')->assertSee(__('platform.retry_changed'));
+        $this->assertSame($effects, $this->returnEffects());
+        $form->snapshot = $snapshot;
+        $form->call(...($sale ? ['save', false] : ['saveDraft']))->assertHasErrors($sale ? 'lines' : 'save');
+        $this->assertSame($effects, $this->returnEffects());
+
+        $remaining = $sale ? 'lines.0.max_returnable' : 'lines.0.remaining_quantity';
+        $newForm()->assertSet($remaining, $sale ? '4.000000' : '9.000000')
+            ->set('lines.0.return_quantity', '1')->call(...$confirm)->assertHasNoErrors();
+        $returns = ($sale ? SalesReturn::query() : PurchaseReturn::query())->where('status', 'posted')->get();
+        $this->assertCount(2, $returns);
+        $this->assertCount(2, $returns->pluck('return_number')->unique());
+        $this->assertCount(2, $returns->pluck('posting_batch_id')->unique());
+        $this->assertSame(array_fill(0, 2, $sale ? '20.000000' : '10.000000'), $returns->pluck('grand_total_currency')->all());
+        $newForm()->assertSet($remaining, $sale ? '3.000000' : '8.000000');
+        $this->assertSame($sale ? '7.000000' : '8.000000', InventoryBalance::where('product_id', $this->product->id)->sole()->quantity_base);
+        $this->assertDatabaseCount('stock_movements', $sale ? 4 : 3);
+        $this->assertDatabaseCount('posting_batches', $sale ? 4 : 3);
+        $this->assertSame($sale ? '60.000000' : '80.000000', (string) $source->calculateOutstanding());
+
+        $this->assertTrue(app(AccountingReconciliationService::class)->reconcile($this->company)->isHealthy);
+        $this->assertTrue(app(InventoryReconciliationService::class)->auditCompany($this->company)->isHealthy);
+        $this->assertTrue(app(SalesReconciliationService::class)->reconcile($this->company)->isHealthy);
+        $this->assertTrue(app(PayablesReconciliationService::class)->reconcile($this->company)->isHealthy);
+        $this->assertTrue(app(MoneyReconciliationService::class)->reconcile($this->company)->isHealthy);
+        $this->assertTrue(app(Phase7ReconciliationService::class)->reconcile($this->company)->isHealthy);
+    }
+
+    #[DataProvider('returnKinds')]
+    public function test_replay_recovers_the_posted_result_even_when_remaining_quantity_has_fallen_below_the_request(bool $sale): void
+    {
+        $form = $this->partialReturnForm($sale)->set('lines.0.return_quantity', $sale ? '4' : '8');
+        $snapshot = $form->snapshot;
+        $confirm = $sale ? ['save', true] : ['saveAndConfirm'];
+        $form->call(...$confirm)->assertHasNoErrors();
+        $effects = $this->returnEffects();
+        $return = $sale ? SalesReturn::sole() : PurchaseReturn::sole();
+        $form->snapshot = $snapshot;
+        $form->call(...$confirm)->assertHasNoErrors()
+            ->assertRedirect(route($sale ? 'returns.show' : 'purchase-returns.show', $return->public_id));
+        $this->assertSame($effects, $this->returnEffects());
+    }
+
+    #[DataProvider('returnKinds')]
+    public function test_old_create_and_edit_snapshots_cannot_overwrite_or_post_a_later_edit(bool $sale): void
+    {
+        $form = $this->partialReturnForm($sale);
+        $original = $form->snapshot;
+        $save = $sale ? ['save', false] : ['saveDraft'];
+        $confirm = $sale ? ['save', true] : ['saveAndConfirm'];
+        $form->call(...$save)->assertHasNoErrors();
+        $return = $sale ? SalesReturn::sole() : PurchaseReturn::sole();
+        $effects = $this->returnEffects();
+        $form->snapshot = $original;
+        $form->call(...$save)->assertHasNoErrors();
+        $this->assertSame($effects, $this->returnEffects());
+
+        $edit = fn () => Livewire::test($sale ? ReturnForm::class : PurchaseReturnForm::class, ['publicId' => $return->public_id]);
+        $stale = $edit();
+        $edit()->set('lines.0.return_quantity', '2')->call(...$save)->assertHasNoErrors();
+        $effects = $this->returnEffects();
+        $form->snapshot = $original;
+        $form->call(...$confirm)->assertHasErrors($sale ? 'lines' : 'save');
+        $stale->call(...$confirm)->assertHasErrors($sale ? 'lines' : 'save');
+        $this->assertSame($effects, $this->returnEffects());
+        $this->assertTrue($return->refresh()->isDraft());
+        $this->assertSame('2.000000', $return->lines()->sole()->quantity);
+    }
+
+    #[DataProvider('returnKinds')]
+    public function test_confirming_the_same_saved_partial_return_twice_recovers_the_original_posting(bool $sale): void
+    {
+        $this->partialReturnForm($sale)->call(...($sale ? ['save', false] : ['saveDraft']))->assertHasNoErrors();
+        $return = $sale ? SalesReturn::sole() : PurchaseReturn::sole();
+        $edit = Livewire::test($sale ? ReturnForm::class : PurchaseReturnForm::class, ['publicId' => $return->public_id]);
+        $snapshot = $edit->snapshot;
+        $confirm = $sale ? ['save', true] : ['saveAndConfirm'];
+        $edit->call(...$confirm)->assertHasNoErrors();
+        $this->assertTrue($return->refresh()->isPosted());
+        $effects = $this->returnEffects();
+        $edit->snapshot = $snapshot;
+        $edit->call(...$confirm)->assertHasNoErrors()
+            ->assertRedirect(route($sale ? 'returns.show' : 'purchase-returns.show', $return->public_id));
+        $this->assertSame($effects, $this->returnEffects());
+    }
+
+    /** @return Testable<ReturnForm|PurchaseReturnForm> */
+    private function partialReturnForm(bool $sale): Testable
+    {
+        $form = $sale ? Livewire::test(ReturnForm::class, ['invoice_id' => $this->invoice()->id])
+            : Livewire::test(PurchaseReturnForm::class, ['publicId' => $this->createAndPostPurchase()->public_id]);
+
+        return $form->set('lines.0.return_quantity', '1');
+    }
+
+    /** @return array<string, string> */
+    private function returnEffects(): array
+    {
+        return collect(['sales_returns', 'sales_return_lines', 'purchase_returns', 'purchase_return_lines',
+            'purchase_return_allocations', 'inventory_balances', 'posting_batches', 'posting_lines', 'stock_movements', 'command_receipts', 'document_sequences'])
+            ->mapWithKeys(fn (string $table): array => [$table => DB::table($table)->orderBy('id')->get()->toJson()])->all();
+    }
+
     public function test_stale_sale_keeps_input_refreshes_limits_and_retries_on_the_same_invoice(): void
     {
         $invoice = $this->invoice();
@@ -137,6 +313,7 @@ final class ReturnWorkflowTest extends Phase5ETestCase
         $form = Livewire::test(PurchaseReturnForm::class, ['publicId' => $purchase->public_id])
             ->set('lines.0.return_quantity', '8');
 
+        $original = $form->snapshot;
         $this->invoice(stocked: true);
         $form->call('saveAndConfirm')->assertHasErrors('save')
             ->assertSet('mode', 'edit')->assertSet('lines.0.return_quantity', '8')
@@ -145,7 +322,13 @@ final class ReturnWorkflowTest extends Phase5ETestCase
 
         $draft = PurchaseReturn::where('purchase_id', $purchase->id)->sole();
         $this->assertTrue($draft->isDraft());
-        $form->assertSet('returnPublicId', $draft->public_id)
+        $retry = $form->snapshot;
+        $effects = $this->returnEffects();
+        $form->snapshot = $original;
+        $form->call('saveAndConfirm')->assertHasErrors('save');
+        $this->assertSame($effects, $this->returnEffects());
+        $form->snapshot = $retry;
+        $form->call('$refresh')->assertSet('returnPublicId', $draft->public_id)
             ->call('returnFullRemaining', 0)->assertHasNoErrors()
             ->call('saveAndConfirm')->assertHasNoErrors();
         $this->assertTrue($draft->refresh()->isPosted());
