@@ -167,6 +167,9 @@ class InvoiceForm extends Component
     #[Locked]
     public int $pageCompanyId;
 
+    #[Locked]
+    public int $pageActorId = 0;
+
     /**
      * @var list<array{
      *     id?: ?int,
@@ -270,6 +273,7 @@ class InvoiceForm extends Component
         $company = $context->company();
         $this->pageCompanyId = (int) $company->id;
         $user = auth()->user();
+        $this->pageActorId = (int) $user->id;
 
         $this->createRequestKey = (string) Str::uuid();
         $this->updateRequestKey = (string) Str::uuid();
@@ -413,6 +417,8 @@ class InvoiceForm extends Component
 
     public function hydrate(): void
     {
+        abort_unless(auth()->id() === $this->pageActorId, 403);
+
         $this->ensureLineIdentities();
     }
 
