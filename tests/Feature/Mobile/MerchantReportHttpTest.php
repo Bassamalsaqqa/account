@@ -530,6 +530,80 @@ final class MerchantReportHttpTest extends TestCase
             ->assertJsonPath('error.code', 'VALIDATION_FAILED');
     }
 
+    public function test_home_and_shift_use_only_the_mapped_drawer_and_leave_both_accounts_in_treasury(): void
+    {
+        // Company creation already provisioned a cash account before the store drawer.
+        $other = MoneyAccount::where('company_id', $this->company->id)
+            ->where('account_type', MoneyAccount::TYPE_CASH)->where('currency_code', 'ILS')
+            ->whereKeyNot($this->cashAccount->id)->sole();
+        app(PostOpeningBalancesAction::class)->execute($this->company, now(), [
+            ['account_id' => $other->ledger_account_id, 'amount' => '100'],
+            ['account_id' => $this->cashAccount->ledger_account_id, 'amount' => '200'],
+        ], postedBy: $this->owner);
+
+        CompanyMobileSetting::whereKey($this->company->id)->update(['approved_cash_account_id' => null]);
+        $this->assertDrawerBalance(null);
+        $treasury = $this->withHeaders($this->authHeader())
+            ->getJson("/api/mobile/v1/companies/{$this->company->public_id}/reports/treasury")
+            ->assertOk()->assertJsonCount(2, 'cash_accounts');
+        $balances = collect($treasury->json('cash_accounts'))->pluck('balance_currency', 'public_id');
+        $this->assertSame('100.000000', $balances[$other->public_id]);
+        $this->assertSame('200.000000', $balances[$this->cashAccount->public_id]);
+
+        CompanyMobileSetting::whereKey($this->company->id)->update(['approved_cash_account_id' => $this->cashAccount->id]);
+        $this->assertDrawerBalance('200.00');
+    }
+
+    public function test_home_and_shift_distinguish_an_empty_drawer_from_invalid_mappings(): void
+    {
+        $usd = $this->createUsdCashAccount();
+        $inactive = app(CreateMoneyAccountAction::class)->execute($this->company, $this->owner, [
+            'account_type' => MoneyAccount::TYPE_CASH, 'currency_code' => 'ILS',
+            'name_ar' => 'صندوق غير نشط', 'is_active' => false,
+        ]);
+
+        $this->assertDrawerBalance('0.00');
+        foreach ([$inactive, $this->bankAccount, $usd] as $invalid) {
+            CompanyMobileSetting::whereKey($this->company->id)->update(['approved_cash_account_id' => $invalid->id]);
+            $this->assertDrawerBalance(null);
+        }
+    }
+
+    public function test_home_and_shift_reject_a_drawer_from_another_company_of_the_same_owner(): void
+    {
+        $context = app(CompanyContext::class);
+        $context->clear();
+        $other = app(CreateCompanyAction::class)->execute($this->owner, ['name_ar' => 'شركة أخرى', 'base_currency_code' => 'ILS']);
+        $context->setCompany($other, $this->owner);
+        $drawer = MoneyAccount::where('company_id', $other->id)->where('account_type', MoneyAccount::TYPE_CASH)->sole();
+        $context->setCompany($this->company, $this->owner);
+        CompanyMobileSetting::whereKey($this->company->id)->update(['approved_cash_account_id' => $drawer->id]);
+
+        $this->assertDrawerBalance(null);
+    }
+
+    public function test_home_and_shift_reject_an_inactive_drawer_ledger(): void
+    {
+        $this->cashAccount->ledgerAccount()->update(['active' => false]);
+        $this->assertDrawerBalance(null);
+    }
+
+    public function test_home_and_shift_leave_the_drawer_null_when_the_balance_read_fails(): void
+    {
+        $this->cashAccount->ledgerAccount()->update(['normal_balance' => 'credit']);
+        $this->assertDrawerBalance(null);
+    }
+
+    private function assertDrawerBalance(?string $expected): void
+    {
+        $base = "/api/mobile/v1/companies/{$this->company->public_id}";
+        $this->withHeaders($this->authHeader())->getJson($base.'/home')->assertOk()
+            ->assertJsonStructure(['cash_in_drawer'])->assertJsonPath('cash_in_drawer', $expected)
+            ->assertJsonPath('business_info.default_currency', 'ILS');
+        $this->withHeaders($this->authHeader())->getJson($base.'/reports/shift-summary')->assertOk()
+            ->assertJsonStructure(['expected_cash'])->assertJsonPath('expected_cash', $expected);
+    }
+
     public function test_shift_summary_returns_null_metrics_when_no_cash_account_configured(): void
     {
         CompanyMobileSetting::where('company_id', $this->company->id)->update([

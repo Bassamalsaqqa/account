@@ -21,6 +21,7 @@ use App\Models\User;
 use App\Models\VendorPayment;
 use App\Services\Audit\AuditService;
 use App\Services\Money\CurrencyMinorUnitsResolver;
+use App\Support\Mobile\ApprovedCashDrawer;
 use App\Support\Tenancy\CompanyContext;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
@@ -64,7 +65,7 @@ final class ReportController extends Controller
         $yesterday = now($companyTimezone)->subDay()->toDateString();
 
         // Resolve approved cash drawer account
-        $approvedCashAccount = $this->resolveApprovedCashAccount($company, $baseCurrency);
+        $approvedCashAccount = ApprovedCashDrawer::resolve($company);
 
         // 1. Opening cash from canonical money ledger (as of start of day); never trust client float or invent zero on error
         $openingFloat = null;
@@ -72,12 +73,7 @@ final class ReportController extends Controller
             try {
                 app(CompanyContext::class)->setCompany($company, $user);
                 $openingBalances = $moneyBalanceQuery->forReport($company, 'cash', $yesterday);
-                foreach ($openingBalances as $row) {
-                    if ($row['public_id'] === $approvedCashAccount->public_id && ($row['currency_balance_available'] ?? false) && isset($row['balance_currency'])) {
-                        $openingFloat = BigDecimal::of((string) $row['balance_currency']);
-                        break;
-                    }
-                }
+                $openingFloat = ApprovedCashDrawer::balance($approvedCashAccount, $openingBalances);
             } catch (Throwable) {
                 $openingFloat = null;
             }
@@ -115,12 +111,7 @@ final class ReportController extends Controller
             try {
                 app(CompanyContext::class)->setCompany($company, $user);
                 $currentBalances = $moneyBalanceQuery->forReport($company, 'cash');
-                foreach ($currentBalances as $row) {
-                    if ($row['public_id'] === $approvedCashAccount->public_id && ($row['currency_balance_available'] ?? false) && isset($row['balance_currency'])) {
-                        $expectedCash = BigDecimal::of((string) $row['balance_currency']);
-                        break;
-                    }
-                }
+                $expectedCash = ApprovedCashDrawer::balance($approvedCashAccount, $currentBalances);
             } catch (Throwable) {
                 $expectedCash = null;
             }
@@ -550,29 +541,6 @@ final class ReportController extends Controller
             'Content-Type' => 'application/json',
             'Cache-Control' => 'no-store, no-cache, must-revalidate, private',
         ]);
-    }
-
-    private function resolveApprovedCashAccount(Company $company, string $baseCurrency): ?MoneyAccount
-    {
-        $setting = CompanyMobileSetting::where('company_id', $company->id)->first();
-        if ($setting?->approved_cash_account_id) {
-            /** @var MoneyAccount|null $ca */
-            $ca = MoneyAccount::where('id', $setting->approved_cash_account_id)
-                ->where('company_id', $company->id)
-                ->where('account_type', MoneyAccount::TYPE_CASH)
-                ->where('currency_code', $baseCurrency)
-                ->where('is_active', true)
-                ->with('ledgerAccount')
-                ->first();
-            if ($ca !== null) {
-                $ledger = $ca->ledgerAccount;
-                if ($ledger !== null && (int) $ledger->company_id === (int) $company->id && $ledger->active && ! empty(trim((string) $ledger->code))) {
-                    return $ca;
-                }
-            }
-        }
-
-        return null;
     }
 
     /**

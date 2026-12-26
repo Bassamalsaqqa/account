@@ -10,7 +10,6 @@ use App\Domain\Sales\Queries\CustomerBalanceQuery;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\MobileApiBoundary;
 use App\Models\Company;
-use App\Models\CompanyMobileSetting;
 use App\Models\Customer;
 use App\Models\InventoryBalance;
 use App\Models\MoneyAccount;
@@ -21,6 +20,7 @@ use App\Models\Vendor;
 use App\Services\Money\CurrencyMinorUnitsResolver;
 use App\Services\Money\ReceivablePositionAsOf;
 use App\Services\Purchasing\VendorFinancialRead;
+use App\Support\Mobile\ApprovedCashDrawer;
 use App\Support\Mobile\InvoiceRead;
 use App\Support\Tenancy\CompanyContext;
 use Brick\Math\BigDecimal;
@@ -86,50 +86,16 @@ final class HomeController extends Controller
             $salesTodayTotal = (string) BigDecimal::of((string) $todayInvoices->sales_total)->toScale($cmu, RoundingMode::HALF_UP);
         }
 
-        // 2. Cash in drawer from approved cash drawer account or base currency cash accounts (null if unauthorized or unavailable)
+        // 2. Only the approved drawer belongs here. Treasury lists all accounts.
         $cashInDrawer = null;
         if ($user->hasPermissionTo('money.cash.view')) {
             try {
                 app(CompanyContext::class)->setCompany($company, $user);
-                $setting = CompanyMobileSetting::where('company_id', $company->id)->first();
-                $approvedCashAccountId = $setting?->approved_cash_account_id;
-                $approvedCashAccount = null;
-                if ($approvedCashAccountId !== null) {
-                    $approvedCashAccount = MoneyAccount::where('id', $approvedCashAccountId)
-                        ->where('company_id', $company->id)
-                        ->where('account_type', 'cash')
-                        ->where('is_active', true)
-                        ->first();
-                }
-
-                $cashAccounts = $moneyBalanceQuery->forType($company, 'cash');
-                $drawerTotal = BigDecimal::zero();
-                $foundValidAccount = false;
-
-                foreach ($cashAccounts as $account) {
-                    if (! ($account['is_active'] ?? false)) {
-                        continue;
-                    }
-
-                    $matches = $approvedCashAccount !== null
-                        ? ($account['public_id'] === $approvedCashAccount->public_id)
-                        : ($account['currency_code'] === $baseCurrency);
-
-                    if ($matches) {
-                        if (! ($account['currency_balance_available'] ?? false) || ! isset($account['balance_currency'])) {
-                            // If balance is unavailable or unconvertible, do NOT invent zero
-                            $drawerTotal = null;
-                            $foundValidAccount = false;
-                            break;
-                        }
-
-                        $drawerTotal = $drawerTotal->plus(BigDecimal::of((string) $account['balance_currency']));
-                        $foundValidAccount = true;
-                    }
-                }
-
-                if ($foundValidAccount && $drawerTotal !== null) {
-                    $cashInDrawer = (string) $drawerTotal->toScale($cmu, RoundingMode::HALF_UP);
+                $drawer = ApprovedCashDrawer::resolve($company);
+                if ($drawer !== null) {
+                    $rows = $moneyBalanceQuery->forType($company, MoneyAccount::TYPE_CASH);
+                    $balance = ApprovedCashDrawer::balance($drawer, $rows);
+                    $cashInDrawer = $balance !== null ? (string) $balance->toScale($cmu, RoundingMode::HALF_UP) : null;
                 }
             } catch (Throwable) {
                 $cashInDrawer = null;
