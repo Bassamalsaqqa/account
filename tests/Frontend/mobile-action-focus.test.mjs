@@ -61,6 +61,49 @@ function fixture({width = 390, barHeight = 125, keyboardHeight = 0, offsetTop = 
     };
 }
 
+function salesButton({direction, keyboard = true, sales = true, container = ''} = {}) {
+    const f = fixture({barHeight: 45, direction});
+    f.field.matches = selector => keyboard && selector === 'button:focus-visible';
+    f.field.closest = selector => selector.split(', ').some(part =>
+        (sales && part === '[data-preview-rate]') || part === container);
+    const start = f.scroll();
+    let top = 623;
+    f.field.getBoundingClientRect = () => {
+        const y = top - (f.scroll() - start);
+        return {top: y, bottom: y + 44, height: 44, left: 33, right: 357};
+    };
+    f.flush();
+    assert.equal(f.scroll(), start);
+    return {...f, showReview(height) {
+        top += height;
+        f.controller.schedule();
+        f.flush();
+    }};
+}
+
+test('a current price review keeps keyboard focus on Add discount above the mobile actions', () => {
+    for (const [direction, height] of [['rtl', 132], ['ltr', 171]]) {
+        const f = salesButton({direction});
+        f.showReview(height);
+        assert.equal(f.page.activeElement, f.field);
+        assert.equal(f.field.getBoundingClientRect().bottom, f.bar.getBoundingClientRect().top - 8);
+        const settled = f.scroll();
+        f.showReview(0);
+        assert.equal(f.scroll(), settled);
+    }
+});
+
+test('pointer, other pages, navigation, actions and overlay buttons do not scroll the page', () => {
+    for (const options of [{keyboard: false}, {sales: false},
+        ...['nav', '.mobile-bottom-nav', '[data-mobile-actions]', 'dialog', '[role="dialog"]', '[popover]', '[data-combobox-overlay]']
+            .map(container => ({container}))]) {
+        const f = salesButton(options);
+        const start = f.scroll();
+        f.showReview(171);
+        assert.equal(f.scroll(), start);
+    }
+});
+
 test('Tab to the reported date geometry clears a wrapped 125px bar fully', () => {
     const f = fixture();
     f.flush();

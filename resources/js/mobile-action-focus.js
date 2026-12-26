@@ -59,17 +59,21 @@ export function mobileActionFocus(browser = window, page = document) {
         const header = page.querySelector('.app-topbar');
         const top = Math.max(viewportTop, header?.getBoundingClientRect().bottom ?? 0);
         const field = page.activeElement;
-        const editable = field?.matches('input, select, textarea, [contenteditable="true"]') &&
+        // A price review can move a keyboard-focused sales button after Tab has finished.
+        const salesButton = activeBars.length > 0 && field?.matches('button:focus-visible') &&
+            field.closest('[data-preview-rate]') &&
+            !field.closest('[data-mobile-actions], nav, .mobile-bottom-nav, [data-combobox-overlay]');
+        const keepVisible = (salesButton || field?.matches('input, select, textarea, [contenteditable="true"]')) &&
             main?.contains(field) && !field.closest('dialog, [role="dialog"], [popover]') &&
             field.getClientRects().length;
-        const requiredSpace = editable ? Math.max(60, field.getBoundingClientRect().height + 16) : 60;
+        const requiredSpace = keepVisible ? Math.max(60, field.getBoundingClientRect().height + 16) : 60;
         const cramped = mobile && viewportBottom - top - navHeight - barHeight < requiredSpace;
         root.classList.toggle('mobile-actions-inline', cramped);
         const clearance = mobile ? inset + navHeight + (cramped ? 0 : barHeight) : 0;
         root.style.setProperty('--mobile-action-clearance', `${clearance}px`);
 
         // Dialogs and top-layer pickers have their own bounded scrolling/focus rules.
-        if (!mobile || !editable) return;
+        if (!mobile || !keepVisible) return;
         const rect = field.getBoundingClientRect();
         let bottom = Math.min(viewportBottom, navRect?.top ?? viewportBottom);
         if (!cramped) for (const bar of activeBars) {

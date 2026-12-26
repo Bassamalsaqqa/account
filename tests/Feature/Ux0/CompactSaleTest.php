@@ -279,8 +279,19 @@ final class CompactSaleTest extends Phase5ETestCase
                 ->assertSeeHtml('data-preview-rate="4.00"')
                 ->assertSetStrict('lines.0.unit_price', '12.14')
                 ->assertSee(__('sales.price_currency_changed', ['to' => 'USD']))
-                ->assertDontSeeHtml('data-document-total')->assertSee(__('mobile.total_unavailable_short'))
-                ->set('exchange_rate', '0')->call('applyCataloguePrices')->assertHasErrors('exchange_rate')
+                ->assertDontSeeHtml('data-document-total')->assertSee(__('mobile.total_unavailable_short'));
+
+            // A superseded response must not insert a visible review above the focused discount button.
+            $document->loadHTML($form->html(false), LIBXML_NOERROR | LIBXML_NOWARNING);
+            $xpath = new DOMXPath($document);
+            $review = "//section[@x-cloak and @x-show='previewCurrent']";
+            $this->assertSame(1, $xpath->query($review."//*[@role='status']")->length);
+            foreach (['applyCataloguePrices', 'acceptEnteredPrices'] as $action) {
+                $this->assertSame(1, $xpath->query($review."//button[@*[name()='wire:click' and .='{$action}']]")->length);
+            }
+            $this->assertSame(0, $xpath->query($review.'//input')->length);
+
+            $form->set('exchange_rate', '0')->call('applyCataloguePrices')->assertHasErrors('exchange_rate')
                 ->set('exchange_rate', '4.00')->assertHasNoErrors('exchange_rate')
                 ->assertSet('documentTotalsValid', false)
                 ->call('applyCataloguePrices')->assertHasNoErrors()
