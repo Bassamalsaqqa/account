@@ -15,6 +15,7 @@ use App\Models\Product;
 use App\Models\ProductUnit;
 use App\Models\Unit;
 use App\Models\Warehouse;
+use App\Services\Sales\SalesProductSelection;
 use App\Support\Tenancy\CompanyContext;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -164,6 +165,32 @@ final class InvoiceAvailabilityTest extends TestCase
         $this->assertLessThanOrEqual(6, $queries[2]);
     }
 
+    public function test_warehouse_refresh_preserves_prices_with_a_zero_foreign_rate(): void
+    {
+        $base = $this->createProduct('Stock');
+        $line = $this->line($this->alternate($base));
+        $this->balance($base, $this->warehouse, '8.000001');
+        $form = new InvoiceForm;
+        $form->currency_code = 'USD';
+        $form->exchange_rate = '0';
+        $form->warehouse_id = $this->warehouse->id;
+        $form->lines = [$line];
+
+        $form->updatedWarehouseId();
+
+        $this->assertSame([$line + ['available_quantity' => '2.285714']], $form->lines);
+        $this->assertSame('0', $form->exchange_rate);
+    }
+
+    public function test_price_selection_rejects_a_nonpositive_rate(): void
+    {
+        $selected = $this->alternate($this->createProduct('Stock'));
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('A positive exchange rate is required.');
+        app(SalesProductSelection::class)->select($selected->product_id, $selected->id, '0', $this->warehouse->id);
+    }
+
     #[DataProvider('invalidSelections')]
     public function test_warehouse_refresh_preserves_refusals(string $problem, string $exception, string $message): void
     {
@@ -181,7 +208,6 @@ final class InvoiceAvailabilityTest extends TestCase
             'no default' => $base->update(['is_default_sale' => false]),
             'duplicate default' => $selected->update(['is_default_sale' => true]),
             'no context' => app(CompanyContext::class)->clear(),
-            'nonpositive rate' => $form->exchange_rate = '0',
         };
 
         $form->lines = [['product_id' => $base->product_id, 'product_unit_id' => $selected->id]];
@@ -202,7 +228,6 @@ final class InvoiceAvailabilityTest extends TestCase
             'no default' => ['no default', InvalidArgumentException::class, 'Exactly one active default sales unit is required.'],
             'duplicate default' => ['duplicate default', InvalidArgumentException::class, 'Exactly one active default sales unit is required.'],
             'no context' => ['no context', NoActiveCompanyException::class, 'An active company context is required'],
-            'nonpositive rate' => ['nonpositive rate', InvalidArgumentException::class, 'A positive exchange rate is required.'],
         ];
     }
 
