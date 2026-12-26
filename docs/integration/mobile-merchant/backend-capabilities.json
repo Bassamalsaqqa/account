@@ -148,7 +148,12 @@
       "route_name": "mobile.v1.home",
       "action_class": "App\\Http\\Controllers\\Api\\Mobile\\V1\\HomeController::show",
       "permissions_required": [],
-      "tested_in": "Tests\\Unit\\Mobile\\MerchantAdaptersAndCoverageTest::test_home_dashboard_structure_and_types",
+      "tested_in": "Tests\\Feature\\Mobile\\MerchantReportHttpTest::test_home_and_shift_use_only_the_mapped_drawer_and_leave_both_accounts_in_treasury",
+      "balance_rules": {
+        "cash_in_drawer": "Required. With money.cash.view, use only the approved active cash account in the company base currency with a valid active company ledger, as in shift summary. The balance is a signed decimal string at currency precision. A string such as \"0.00\" means a known zero. Return null for denied access, missing or invalid mapping or unavailable balance. Never sum treasury accounts or substitute zero.",
+        "total_receivables": "Sum positive outstanding amounts for active customers in the company base currency only. Return null without customers.view or on balance read failure.",
+        "total_payables": "Sum positive balances for active vendors in the company base currency only. Return null if vendors.view or vendor financial read authority is missing, or if the balance read fails."
+      },
       "request_schema": {},
       "request_example": {},
       "response_schema": { "$ref": "contract/schemas/home-response.json" },
@@ -253,6 +258,60 @@
         ],
         "laravel_sync_status": "جاهز للمزامنة مع نظام الحسابات (Laravel API v1/v2)"
       }
+    },
+    {
+      "id": "products.store",
+      "domain": "products",
+      "status": "implemented",
+      "method": "POST",
+      "path": "/api/mobile/v1/companies/{companyId}/products",
+      "route_name": "mobile.v1.products.store",
+      "action_class": "App\\Http\\Controllers\\Api\\Mobile\\V1\\ProductController::store",
+      "permissions_required": ["inventory.product.manage"],
+      "tested_in": "Tests\\Feature\\Mobile\\ProductCreationTest",
+      "request_headers": {
+        "Idempotency-Key": "Use a fresh UUID for each new command. The server accepts 1 to 128 printable ASCII characters after trimming.",
+        "X-Product-Create-Recovery": "Omit on first submission. For an uncertain result send exactly one v1 value, one original Idempotency-Key and no X-Idempotency-Key. Retry the identical UTF-8 body in the same company, actor and device scope with current permissions."
+      },
+      "request_schema": {
+        "name_ar": { "type": "string", "maxLength": 255 },
+        "name_en": { "type": "string", "maxLength": 255 },
+        "barcode": { "type": "string", "maxLength": 128 },
+        "base_unit_id": { "type": "string", "description": "Active same-company unit public ULID from bootstrap." },
+        "price_ils": { "type": ["string", "null"] },
+        "cost_ils": { "type": ["string", "null"] }
+      },
+      "request_rules": "Android sends both names (at least one nonblank), barcode, base_unit_id and price_ils. Send nonnegative decimal strings with up to 14 whole digits and two decimal places. Supplying either cost field, even null, requires inventory.cost.view. Omit cost without permission.",
+      "request_example": {"barcode":"001234","base_unit_id":"01JCV8X9M2NQW3TYZ4R5S6789B","name_ar":"","name_en":"Tea","price_ils":"12.50"},
+      "response_schema": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "sku": { "type": "string" },
+        "price_ils": { "type": ["string", "null"] },
+        "stock_count": { "type": "string", "const": "0.0000" }
+      },
+      "response_example": { "id": "01JCV8X9M2NQW3TYZ4R5S6789C", "name": "Tea", "sku": "M-01JCV8X9M2NQW3TYZ4R5S6789D", "price_ils": "12.50", "stock_count": "0.0000" },
+      "success": "An initial request or recovery can create the product (201). Equivalent normalized intent replays the original snapshot (200). Changed intent under a completed key returns 409 IDEMPOTENCY_KEY_CONFLICT. Creation posts no stock or journal. Read the warehouse catalog for availability.",
+      "recovery": {
+        "rejection": "Only opted-in recovery can persist a confirmed input or catalog rejection. Product effects roll back and the rejected receipt has no entity. A late original without opt-in or different body bytes reaching this receipt return 409 IDEMPOTENCY_KEY_CONFLICT. Exact recovery replays the same 422. Success and rejection receipts echo Idempotency-Key and add X-Idempotent-Replay: true on replay.",
+        "verification": "Require HTTP 422 JSON with one matching Idempotency-Key header, no contradictory key or company echoes, no conflict_evidence and the exact error below. Match company_id and idempotency_key to the pending command and request_sha256 to lowercase SHA-256 of its raw UTF-8 bytes. The example assumes the compact request_example above without a newline and a duplicate barcode.",
+        "error_example": {
+          "error": {
+            "code": "PRODUCT_CREATE_REJECTED",
+            "message": "Product creation was rejected.",
+            "details": {
+              "version": "v1",
+              "command_type": "product_create",
+              "status": "rejected",
+              "company_id": "01JCV8X9M2NQW3TYZ4R5S6789A",
+              "idempotency_key": "00000000-0000-4000-8000-000000000001",
+              "request_sha256": "18bc3b4cd7de9b1312d428e58c308917e7777890c32a7316d109eadc0a1edf47"
+            }
+          }
+        },
+        "correction": "After a lost reply, require verified rejection before correcting the command. Submit the correction with a fresh key and no recovery header. Keep the original pending if proof is missing or mismatched, including ordinary 422 VALIDATION_FAILED from older servers, conflicts, access errors and lost replies."
+      },
+      "compatibility_instructions": "Older clients without opt-in retain ordinary validation without a rejected receipt. Non-recovery requests still accept X-Idempotency-Key as a fallback. The server also accepts name as an Arabic alias, optional sku and legacy default_sale_price_base and default_purchase_cost_base with up to six decimal places if all digits after cents are zero. Omitted units use the first active company unit. Android always selects a public unit."
     },
     {
       "id": "products.show",
