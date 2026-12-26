@@ -20,6 +20,7 @@ use App\Services\Inventory\ProductCatalogService;
 use App\Services\Money\CurrencyMinorUnitsResolver;
 use App\Support\Mobile\CatalogSnapshot;
 use App\Support\Mobile\ProductCreationInput;
+use App\Support\Mobile\ProductCreationRejected;
 use App\Support\Mobile\Receipt\NativeCommandReceiptManager;
 use App\Support\Mobile\Receipt\NativeWriteContextResolver;
 use App\Support\Mobile\WireResponse;
@@ -923,11 +924,30 @@ final class ProductController extends Controller
             );
         }
 
+        $recovery = $request->headers->has('X-Product-Create-Recovery');
+        if ($recovery && ($request->headers->all('X-Product-Create-Recovery') !== ['v1']
+            || $request->headers->all('Idempotency-Key') !== [$idempotencyKey]
+            || $request->headers->has('X-Idempotency-Key'))) {
+            return MobileApiBoundary::buildErrorResponse(code: 'VALIDATION_FAILED', message: 'Invalid product recovery headers.', status: 422);
+        }
+
         try {
-            $input = ProductCreationInput::fromJson((string) $request->getContent());
+            $raw = (string) $request->getContent();
+            $digest = $recovery ? hash('sha256', $raw) : null;
+            $fields = ProductCreationInput::fieldsFromJson($raw);
             $permissions = ['inventory.product.manage'];
-            if (array_key_exists('default_purchase_cost_base', $input)) {
+            if (array_key_exists('cost_ils', $fields) || array_key_exists('default_purchase_cost_base', $fields)) {
                 $permissions[] = 'inventory.cost.view';
+            }
+
+            try {
+                $input = ProductCreationInput::validate($fields);
+            } catch (ValidationException $e) {
+                // A phone can send invalid text. Keep ambiguous legacy aliases out of recovery.
+                if (! $recovery || array_diff(array_keys($fields), ['name_ar', 'name_en', 'barcode', 'base_unit_id', 'price_ils', 'cost_ils'])) {
+                    throw $e;
+                }
+                $input = null;
             }
 
             $result = app(NativeCommandReceiptManager::class)->execute(
@@ -937,9 +957,12 @@ final class ProductController extends Controller
                 device: $request->attributes->get('mobile_device'),
                 commandType: 'product_create',
                 idempotencyKey: $idempotencyKey,
-                canonicalPayload: $input,
+                canonicalPayload: $input ?? ['request_sha256' => $digest],
                 requiredPermissions: $permissions,
-                executor: function (Company $company, User $user) use ($input, $catalogService): array {
+                executor: function (Company $company, User $user) use ($input, $catalogService, $recovery): array {
+                    if ($input === null) {
+                        throw ProductCreationRejected::withMessages(['product' => 'Invalid product input.']);
+                    }
                     app(CompanyContext::class)->setCompany($company, $user);
 
                     $units = Unit::where('company_id', $company->id)->where('active', true);
@@ -950,24 +973,32 @@ final class ProductController extends Controller
                     $unit = $units->orderBy('id')->lockForUpdate()->first();
                     if ($unit === null || ! preg_match(self::ULID_PATTERN, (string) $unit->public_id)
                         || ($publicId !== null && $unit->public_id !== $publicId)) {
-                        throw ValidationException::withMessages(['base_unit_id' => 'Refresh the catalog and select an active unit.']);
+                        throw ProductCreationRejected::withMessages(['base_unit_id' => 'Refresh the catalog and select an active unit.']);
                     }
 
                     $barcode = $input['barcode'];
                     unset($input['barcode']);
                     $input['base_unit_id'] = $unit->id;
                     // V1 catalog reads require a nonempty SKU even when the phone omits it.
+                    $requestedSku = $input['sku'];
                     $input['sku'] ??= 'M-'.Str::ulid();
                     try {
                         $product = $catalogService->createProduct($company, $input, (int) $user->id);
-                    } catch (UniqueConstraintViolationException) {
-                        throw ValidationException::withMessages(['sku' => 'This SKU is already in use. Enter a different SKU.']);
+                    } catch (UniqueConstraintViolationException $e) {
+                        if ($recovery && ($requestedSku === null || ! Product::withTrashed()->where('company_id', $company->id)
+                            ->where('sku', $requestedSku)->lockForUpdate()->exists())) {
+                            throw $e;
+                        }
+                        throw ProductCreationRejected::withMessages(['sku' => 'This SKU is already in use. Enter a different SKU.']);
                     }
                     if ($barcode !== null) {
                         try {
                             $catalogService->addBarcode($product, $barcode, (int) $unit->id, true);
-                        } catch (UniqueConstraintViolationException) {
-                            throw ValidationException::withMessages(['barcode' => 'This barcode is already in use. Enter a different barcode.']);
+                        } catch (UniqueConstraintViolationException $e) {
+                            if ($recovery && ! ProductBarcode::where('company_id', $company->id)->where('barcode', $barcode)->lockForUpdate()->exists()) {
+                                throw $e;
+                            }
+                            throw ProductCreationRejected::withMessages(['barcode' => 'This barcode is already in use. Enter a different barcode.']);
                         }
                     }
 
@@ -985,7 +1016,8 @@ final class ProductController extends Controller
                             'stock_count' => '0.0000',
                         ],
                     ];
-                }
+                },
+                productRecoveryDigest: $digest,
             );
         } catch (ValidationException $e) {
             return MobileApiBoundary::buildErrorResponse(
@@ -1003,6 +1035,16 @@ final class ProductController extends Controller
         $headers = ['Cache-Control' => 'no-store', 'Idempotency-Key' => $idempotencyKey];
         if ($result['outcome'] === 'replay') {
             $headers['X-Idempotent-Replay'] = 'true';
+        }
+
+        if ($result['receipt']->status === 'rejected') {
+            return MobileApiBoundary::buildErrorResponse(
+                code: 'PRODUCT_CREATE_REJECTED',
+                message: 'Product creation was rejected.',
+                status: 422,
+                details: $result['snapshot'],
+                headers: $headers,
+            );
         }
 
         return response()->json($result['snapshot'], $result['status'], $headers);

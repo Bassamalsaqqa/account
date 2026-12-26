@@ -14,6 +14,7 @@ use App\Support\Tenancy\CompanyContext;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
+use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Component\Process\Process;
 use Tests\Support\EnforcesDisposableDatabaseOwnership;
 use Tests\Support\StrictBarrier;
@@ -32,7 +33,11 @@ final class ProductCreationConcurrencyTest extends TestCase
         }
     }
 
-    public function test_matching_posts_contending_for_the_company_lock_share_one_product_and_receipt(): void
+    #[TestWith([false, false, false])]
+    #[TestWith([false, true, false])]
+    #[TestWith([true, false, true])]
+    #[TestWith([true, true, true])]
+    public function test_contending_product_posts_converge_on_one_outcome(bool $retryA, bool $retryB, bool $reject): void
     {
         $schema = $this->enterIsolatedDisposableSchema();
         Currency::updateOrCreate(['code' => 'ILS'], ['name' => 'Shekel', 'symbol' => 'ILS', 'minor_units' => 2, 'active' => true]);
@@ -46,10 +51,16 @@ final class ProductCreationConcurrencyTest extends TestCase
             'token_hash' => hash('sha256', $token), 'device_id' => $device, 'user_id' => $actor->id,
             'company_id' => $company->id, 'password_epoch' => $actor->refresh()->mobilePasswordEpoch(), 'expires_at' => now()->addHour(),
         ]);
+        $unit = Unit::firstOrFail();
+        if ($reject) {
+            $unit->update(['active' => false]);
+        }
         $http = [
             'method' => 'POST', 'uri' => "/api/mobile/v1/companies/{$company->public_id}/products",
             'headers' => ['Authorization' => 'Bearer '.$token, 'Idempotency-Key' => (string) Str::uuid(), 'Content-Type' => 'application/json'],
-            'body' => ['name_ar' => 'شاي', 'barcode' => '00123', 'price_ils' => '7.50', 'base_unit_id' => Unit::firstOrFail()->public_id],
+            'body' => json_encode([
+                'barcode' => '00123', 'base_unit_id' => $unit->public_id, 'name_ar' => 'شاي', 'name_en' => '', 'price_ils' => '7.50',
+            ], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE),
         ];
 
         $directory = sys_get_temp_dir().'/mobile_receipt_race_'.bin2hex(random_bytes(12));
@@ -58,6 +69,9 @@ final class ProductCreationConcurrencyTest extends TestCase
         try {
             foreach (['worker-a', 'worker-b'] as $slot) {
                 $input = ['mode' => 'http', 'http' => $http];
+                if ($slot === 'worker-a' ? $retryA : $retryB) {
+                    $input['http']['headers']['X-Product-Create-Recovery'] = 'v1';
+                }
                 if ($slot === 'worker-a') {
                     $input += ['hold_lock_table' => 'companies', 'wait_for_file' => 'release-holder'];
                 }
@@ -87,6 +101,24 @@ final class ProductCreationConcurrencyTest extends TestCase
             foreach ($workers as $worker) {
                 $this->assertSame(0, $worker->wait(), $worker->getErrorOutput());
                 $results[] = json_decode($worker->getOutput(), true, flags: JSON_THROW_ON_ERROR);
+            }
+            if ($reject) {
+                $this->assertSame([422, $retryB ? 422 : 409], array_column($results, 'status'));
+                $this->assertSame('PRODUCT_CREATE_REJECTED', $results[0]['body']['error']['code']);
+                $this->assertSame(hash('sha256', $http['body']), $results[0]['body']['error']['details']['request_sha256']);
+                if ($retryB) {
+                    $this->assertSame('true', $results[1]['headers']['X-Idempotent-Replay']);
+                    $this->assertEquals($results[0]['body'], $results[1]['body']);
+                } else {
+                    $this->assertSame('IDEMPOTENCY_KEY_CONFLICT', $results[1]['body']['error']['code']);
+                }
+                $this->assertDatabaseCount('native_command_receipts', 1);
+                $this->assertDatabaseHas('native_command_receipts', ['status' => 'rejected', 'entity_id' => null]);
+                foreach (['products', 'product_units', 'product_barcodes'] as $table) {
+                    $this->assertDatabaseCount($table, 0);
+                }
+
+                return;
             }
             $this->assertSame([201, 200], array_column($results, 'status'));
             $this->assertSame('true', $results[1]['headers']['X-Idempotent-Replay']);

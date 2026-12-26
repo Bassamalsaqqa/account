@@ -243,6 +243,135 @@ final class ProductCreationTest extends TestCase
         $this->postJson($this->url, ['name' => 'Second', 'sku' => 'TWO', 'barcode' => '002'], $headers)->assertCreated();
     }
 
+    public function test_recovery_seals_barcode_rejection_after_rollback_and_binds_exact_android_bytes(): void
+    {
+        $unit = Unit::firstOrFail()->public_id;
+        $this->postJson($this->url, ['name' => 'First', 'barcode' => '001'], ['Idempotency-Key' => 'first'])->assertCreated();
+        $key = (string) Str::uuid();
+        $headers = ['Idempotency-Key' => $key];
+        $retry = $headers + ['X-Product-Create-Recovery' => 'v1'];
+        // CatalogCreation.bytes() sorts keys, emits UTF-8 directly and uses two-place money strings.
+        $body = ['barcode' => '001', 'base_unit_id' => $unit, 'cost_ils' => '8.75', 'name_ar' => 'قهوة', 'name_en' => '', 'price_ils' => '19.90'];
+        $raw = json_encode($body, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+        $this->postJson($this->url, $body, $headers, JSON_UNESCAPED_UNICODE)->assertUnprocessable()
+            ->assertJsonPath('error.code', 'VALIDATION_FAILED')->assertJsonMissingPath('error.details.request_sha256');
+        $this->assertDatabaseCount('native_command_receipts', 1);
+
+        $proof = [
+            'version' => 'v1', 'command_type' => 'product_create', 'status' => 'rejected',
+            'company_id' => $this->company->public_id, 'idempotency_key' => $key, 'request_sha256' => hash('sha256', $raw),
+        ];
+        $expected = ['error' => ['code' => 'PRODUCT_CREATE_REJECTED', 'message' => 'Product creation was rejected.', 'details' => $proof]];
+        $this->postJson($this->url, $body, $retry, JSON_UNESCAPED_UNICODE)->assertUnprocessable()
+            ->assertHeader('Idempotency-Key', $key)->assertExactJson($expected);
+        $receipt = NativeCommandReceipt::where('idempotency_key', $key)->sole();
+        $this->assertSame('rejected', $receipt->status);
+        $this->assertNull($receipt->entity_id);
+        $this->assertNull($receipt->entity_public_id);
+        $this->assertSame(['request_sha256' => $proof['request_sha256']], $receipt->payload);
+        $this->assertEquals($proof, $receipt->response_snapshot);
+        $this->postJson($this->url, $body, $retry, JSON_UNESCAPED_UNICODE)->assertUnprocessable()
+            ->assertHeader('X-Idempotent-Replay', 'true')->assertExactJson($expected);
+        // JSON escaping changes the bytes even though the parsed command is identical.
+        $this->postJson($this->url, $body, $retry)->assertConflict()->assertJsonMissingPath('error.details');
+        foreach ([$headers, $retry] as $attempt) {
+            $this->postJson($this->url, ['barcode' => '002'] + $body, $attempt)->assertConflict()
+                ->assertJsonPath('error.code', 'IDEMPOTENCY_KEY_CONFLICT');
+        }
+        foreach (['products', 'product_units', 'product_barcodes'] as $table) {
+            $this->assertDatabaseCount($table, 1);
+        }
+        $this->assertDatabaseCount('native_command_receipts', 2);
+        $this->assertDatabaseCount('posting_batches', 0);
+        $this->assertDatabaseCount('stock_movements', 0);
+    }
+
+    public function test_recovery_replays_success_before_unit_validation_and_blocks_late_original_after_reactivation(): void
+    {
+        $unit = Unit::firstOrFail();
+        $body = ['barcode' => '', 'base_unit_id' => $unit->public_id, 'name_ar' => '', 'name_en' => 'Rice', 'price_ils' => '0.00'];
+        $first = ['Idempotency-Key' => 'accepted'];
+        $next = ['Idempotency-Key' => 'rejected'];
+        $retry = ['X-Product-Create-Recovery' => 'v1'];
+        $created = $this->postJson($this->url, $body, $first)->assertCreated();
+        $unit->update(['active' => false]);
+        $this->postJson($this->url, $body, $first + $retry)->assertOk()->assertExactJson($created->json());
+        $this->postJson($this->url, ['price_ils' => '0.01'] + $body, $first + $retry)->assertConflict();
+        $this->postJson($this->url, $body, $next + $retry)->assertUnprocessable()->assertJsonPath('error.code', 'PRODUCT_CREATE_REJECTED');
+        $unit->update(['active' => true]);
+        $this->postJson($this->url, $body, $next)->assertConflict()->assertJsonMissingPath('error.details');
+        $this->postJson($this->url, $body, $next + $retry)->assertUnprocessable()->assertJsonPath('error.code', 'PRODUCT_CREATE_REJECTED');
+        $this->postJson($this->url, $body, ['Idempotency-Key' => 'reviewed'] + $retry)->assertCreated();
+        $this->assertDatabaseCount('products', 2);
+        $this->assertDatabaseCount('native_command_receipts', 3);
+    }
+
+    public function test_rejected_key_does_not_cross_company_boundaries(): void
+    {
+        $unit = Unit::firstOrFail();
+        $unit->update(['active' => false]);
+        $body = ['name_en' => 'Rice', 'base_unit_id' => $unit->public_id];
+        $retry = ['Idempotency-Key' => 'shared', 'X-Product-Create-Recovery' => 'v1'];
+        $this->postJson($this->url, $body, $retry)->assertUnprocessable()
+            ->assertJsonPath('error.details.company_id', $this->company->public_id);
+        $other = app(CreateCompanyAction::class)->execute($this->owner, ['name_ar' => 'متجر آخر', 'base_currency_code' => 'ILS']);
+        $url = "/api/mobile/v1/companies/{$other->public_id}/products";
+        $this->postJson($url, $body, $retry)->assertForbidden()->assertJsonMissingPath('error.details.request_sha256');
+        $this->useDevice($this->owner, $other);
+        $this->postJson($url, ['name_en' => 'Rice'], $retry)->assertCreated();
+        $this->assertDatabaseHas('products', ['company_id' => $other->id, 'name_en' => 'Rice']);
+        $this->assertDatabaseCount('native_command_receipts', 2);
+    }
+
+    public function test_recovery_requires_current_grants_and_same_scope_even_for_invalid_android_text(): void
+    {
+        $staff = User::factory()->create();
+        $staff->companies()->attach($this->company->id, ['status' => 'active', 'is_owner' => false]);
+        $staff->givePermissionTo(['inventory.product.manage', 'inventory.cost.view']);
+        $this->useDevice($staff);
+        $body = ['barcode' => '', 'base_unit_id' => Unit::firstOrFail()->public_id, 'cost_ils' => '0.00', 'name_ar' => '', 'name_en' => "Tea\nBag", 'price_ils' => '0.00'];
+        $retry = ['Idempotency-Key' => 'bad-name', 'X-Product-Create-Recovery' => 'v1'];
+        $this->postJson($this->url, $body, $retry)->assertUnprocessable()->assertJsonPath('error.code', 'PRODUCT_CREATE_REJECTED');
+        app(CompanyContext::class)->setCompany($this->company, $staff);
+        $staff->revokePermissionTo('inventory.cost.view');
+        foreach (['bad-name', 'fresh'] as $key) {
+            $this->postJson($this->url, $body, ['Idempotency-Key' => $key] + $retry)->assertForbidden()->assertJsonMissingPath('error.details');
+        }
+        app(CompanyContext::class)->setCompany($this->company, $staff);
+        $staff->givePermissionTo('inventory.cost.view');
+        $staff->revokePermissionTo('inventory.product.manage');
+        $this->postJson($this->url, $body, $retry)->assertForbidden()->assertJsonMissingPath('error.details');
+        app(CompanyContext::class)->setCompany($this->company, $staff);
+        $staff->givePermissionTo('inventory.product.manage');
+        $this->useDevice($staff);
+        $this->postJson($this->url, $body, $retry)->assertForbidden()->assertJsonMissingPath('error.details');
+        $this->useDevice($this->owner);
+        $this->postJson($this->url, $body, $retry)->assertForbidden()->assertJsonMissingPath('error.details');
+        $this->assertDatabaseCount('products', 0);
+        $this->assertDatabaseCount('native_command_receipts', 1);
+    }
+
+    public function test_ambiguous_requests_and_receipt_failure_never_supply_proof_or_consume_the_key(): void
+    {
+        $headers = ['Idempotency-Key' => 'unconfirmed', 'X-Product-Create-Recovery' => 'v1'];
+        $body = ['name_en' => 'Tea', 'base_unit_id' => (string) Str::ulid()];
+        $server = $this->transformHeadersToServerVars($headers + ['Content-Type' => 'application/json']);
+        $this->call('POST', $this->url, server: $server, content: '{"name":"A","name":"B"}')
+            ->assertUnprocessable()->assertJsonPath('error.code', 'VALIDATION_FAILED');
+        foreach (['X-Product-Create-Recovery' => 'v2', 'X-Idempotency-Key' => 'other'] as $field => $value) {
+            $this->postJson($this->url, $body, [$field => $value] + $headers)->assertUnprocessable()
+                ->assertJsonMissingPath('error.details.request_sha256');
+        }
+        NativeCommandReceiptManager::$failBeforeReceiptInsertForTesting = true;
+        try {
+            $this->postJson($this->url, $body, $headers)->assertStatus(500)->assertJsonMissingPath('error.details');
+        } finally {
+            NativeCommandReceiptManager::$failBeforeReceiptInsertForTesting = false;
+        }
+        $this->assertDatabaseCount('native_command_receipts', 0);
+        $this->postJson($this->url, ['name_en' => 'Tea'], $headers)->assertCreated();
+    }
+
     public function test_receipt_failure_rolls_back_the_whole_create_and_the_same_key_can_retry(): void
     {
         $headers = ['Idempotency-Key' => 'rollback'];

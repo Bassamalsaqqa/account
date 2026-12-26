@@ -12,9 +12,11 @@ use App\Models\MobileDevice;
 use App\Models\NativeCommandReceipt;
 use App\Models\User;
 use App\Support\Mobile\NativeAdmissionGuard;
+use App\Support\Mobile\ProductCreationRejected;
 use Closure;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
+use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
 final class NativeCommandReceiptManager
@@ -46,7 +48,8 @@ final class NativeCommandReceiptManager
         array $canonicalPayload,
         array $requiredPermissions,
         Closure $executor,
-        array|Closure $legacyHashes = []
+        array|Closure $legacyHashes = [],
+        ?string $productRecoveryDigest = null,
     ): array {
         if ($token === null || $device === null) {
             throw new AuthenticationException('Native bearer token and mobile device are mandatory.');
@@ -74,7 +77,8 @@ final class NativeCommandReceiptManager
             $requestHash,
             $requiredPermissions,
             $executor,
-            $legacyHashes
+            $legacyHashes,
+            $productRecoveryDigest
         ): array {
             // 1. Mandatory NativeAdmissionGuard: Company -> Membership -> User -> Device -> Token + Fresh Permissions
             $admission = $this->admissionGuard->lockAndAuthorize(
@@ -99,12 +103,29 @@ final class NativeCommandReceiptManager
                 ->lockForUpdate()
                 ->first();
 
+            $proof = $commandType === 'product_create' && $productRecoveryDigest !== null ? [
+                'version' => 'v1', 'command_type' => $commandType, 'status' => 'rejected',
+                'company_id' => $lockedCompany->public_id, 'idempotency_key' => $trimmedKey, 'request_sha256' => $productRecoveryDigest,
+            ] : null;
             if ($existing !== null) {
-                return $this->handleExistingReceipt($existing, $commandType, $lockedActor, $lockedDevice, $requestHash, $trimmedKey, $legacyHashes);
+                return $this->handleExistingReceipt($existing, $commandType, $lockedActor, $lockedDevice, $requestHash, $trimmedKey, $legacyHashes, $proof);
             }
 
-            // 3. Fresh execution: invoke domain executor closure under active lock and transaction
-            $executionResult = $executor($lockedCompany, $lockedActor, $lockedDevice, $lockedToken);
+            // 3. Keep admission and the company lock outside the product savepoint.
+            $status = 'completed';
+            if ($proof === null) {
+                $executionResult = $executor($lockedCompany, $lockedActor, $lockedDevice, $lockedToken);
+            } else {
+                try {
+                    $executionResult = DB::transaction(fn () => $executor($lockedCompany, $lockedActor, $lockedDevice, $lockedToken));
+                } catch (ProductCreationRejected) {
+                    // No product effects survive. Use a distinct hash so older servers cannot replay this as a success.
+                    $status = 'rejected';
+                    $canonicalPayload = ['request_sha256' => $productRecoveryDigest];
+                    $requestHash = hash('sha256', json_encode($canonicalPayload, JSON_THROW_ON_ERROR));
+                    $executionResult = ['status' => 422, 'snapshot' => $proof];
+                }
+            }
 
             if (app()->environment('testing') && self::$failBeforeReceiptInsertForTesting) {
                 throw new \RuntimeException('Injected failure before native receipt persistence.');
@@ -123,7 +144,7 @@ final class NativeCommandReceiptManager
                 'entity_type' => $executionResult['entity_type'] ?? null,
                 'entity_id' => $executionResult['entity_id'] ?? null,
                 'entity_public_id' => $executionResult['entity_public_id'] ?? null,
-                'status' => 'completed',
+                'status' => $status,
             ]);
 
             return [
@@ -138,6 +159,7 @@ final class NativeCommandReceiptManager
 
     /**
      * @param  list<string>|(Closure(NativeCommandReceipt): list<string>)  $legacyHashes
+     * @param  array<string, string>|null  $proof
      * @return array{outcome: 'replay', status: int, snapshot: array<string, mixed>, receipt: NativeCommandReceipt}
      */
     private function handleExistingReceipt(
@@ -147,7 +169,8 @@ final class NativeCommandReceiptManager
         MobileDevice $lockedDevice,
         string $requestHash,
         string $trimmedKey,
-        array|Closure $legacyHashes = []
+        array|Closure $legacyHashes,
+        ?array $proof,
     ): array {
         if ($existing->command_type !== $commandType) {
             throw new IdempotencyConflictException("Idempotency key [{$trimmedKey}] was previously committed for a different command type.");
@@ -156,6 +179,21 @@ final class NativeCommandReceiptManager
         // Cross-actor or cross-device replay => 403 Forbidden
         if ((int) $existing->actor_id !== (int) $lockedActor->id || (string) $existing->device_id !== (string) $lockedDevice->device_id) {
             throw new AuthorizationException('Idempotency key replay across different actors or devices is forbidden.');
+        }
+
+        if ($commandType === 'product_create' && $existing->status === 'rejected') {
+            if ($proof === null || $existing->entity_type !== null || $existing->entity_id !== null || $existing->entity_public_id !== null) {
+                throw new IdempotencyConflictException('Product creation key is closed.');
+            }
+            $snapshot = $existing->response_snapshot;
+            ksort($snapshot);
+            ksort($proof);
+            if ($snapshot !== $proof || $existing->payload !== ['request_sha256' => $proof['request_sha256']]
+                || ! hash_equals($existing->request_hash, hash('sha256', json_encode($existing->payload, JSON_THROW_ON_ERROR)))) {
+                throw new IdempotencyConflictException('Product creation key is closed.');
+            }
+
+            return ['outcome' => 'replay', 'status' => 422, 'snapshot' => $proof, 'receipt' => $existing];
         }
 
         // Payload mismatch => 409 Conflict

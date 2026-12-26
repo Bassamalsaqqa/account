@@ -20,13 +20,8 @@ final class ProductCreationInput
         'price_ils', 'cost_ils', 'default_sale_price_base', 'default_purchase_cost_base',
     ];
 
-    /**
-     * Hash only caller intent in a fixed order. Resolve defaults and generate a SKU
-     * in the receipt executor so a retry never depends on mutable catalog state.
-     *
-     * @return array{name_ar: ?string, name_en: ?string, sku: ?string, barcode: ?string, base_unit_id: ?string, default_sale_price_base: ?string, default_purchase_cost_base?: ?string}
-     */
-    public static function fromJson(string $json): array
+    /** @return array<string, mixed> */
+    public static function fieldsFromJson(string $json): array
     {
         try {
             $object = StrictJsonParser::parse($json);
@@ -36,7 +31,19 @@ final class ProductCreationInput
         if (! $object instanceof StrictJsonObject || array_diff(array_keys($object->properties), self::FIELDS)) {
             throw ValidationException::withMessages(['product' => 'Send only product names, SKU, barcode, base unit, price and cost.']);
         }
-        $fields = $object->toNative();
+
+        return $object->toNative();
+    }
+
+    /**
+     * Hash only caller intent in a fixed order. Resolve defaults and generate a SKU
+     * in the receipt executor so a retry never depends on mutable catalog state.
+     *
+     * @param  array<string, mixed>  $fields
+     * @return array{name_ar: ?string, name_en: ?string, sku: ?string, barcode: ?string, base_unit_id: ?string, default_sale_price_base: ?string, default_purchase_cost_base?: ?string}
+     */
+    public static function validate(array $fields): array
+    {
         $unit = null;
         if (array_key_exists('base_unit_id', $fields)) {
             $unit = $fields['base_unit_id'];
