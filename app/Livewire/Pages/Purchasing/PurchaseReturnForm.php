@@ -7,6 +7,7 @@ namespace App\Livewire\Pages\Purchasing;
 use App\Actions\Purchasing\CreatePurchaseReturnDraftAction;
 use App\Actions\Purchasing\PostPurchaseReturnAction;
 use App\Actions\Purchasing\UpdatePurchaseReturnDraftAction;
+use App\Application\Platform\TenantWriteAccess;
 use App\Domain\Inventory\Exceptions\InsufficientStockException;
 use App\Domain\Inventory\Exceptions\InvalidInventoryMovementException;
 use App\Domain\Inventory\Exceptions\InvalidQuantityException;
@@ -27,6 +28,7 @@ use App\Services\Purchasing\PurchaseReturnAmounts;
 use App\Services\Purchasing\PurchaseReturnValidationException;
 use App\Services\Purchasing\StagedReturnAvailability;
 use App\Services\Sales\DocumentDescription;
+use App\Services\Sales\SalesActorGuard;
 use App\Support\DocumentIdentity;
 use App\Support\QuantityStep;
 use App\Support\Tenancy\CompanyContext;
@@ -37,6 +39,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use InvalidArgumentException;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
@@ -159,9 +162,7 @@ class PurchaseReturnForm extends Component
 
         if ($isCreate) {
             $this->initCreate($publicId);
-            if (! $this->staged) {
-                $this->beginReturnRequest();
-            }
+            $this->beginReturnRequest();
         } else {
             $this->initEdit($publicId);
         }
@@ -224,9 +225,7 @@ class PurchaseReturnForm extends Component
         $this->notes = $return->notes ?? '';
 
         $this->loadPurchaseLines($purchase, $return);
-        if (! $this->staged) {
-            $this->beginReturnRequest($return);
-        }
+        $this->beginReturnRequest($return);
     }
 
     private function loadPurchaseLines(Purchase $purchase, ?PurchaseReturn $return = null): void
@@ -1002,16 +1001,22 @@ class PurchaseReturnForm extends Component
             return;
         }
 
-        $return = $this->staged
-            ? $this->persistReturn($company, $confirm)
-            : $this->saveReturnOnce(PurchaseReturn::class, $this->returnPublicId, $confirm,
-                [$this->purchaseId, $this->return_date, trim($this->reason), trim($this->notes)],
-                fn () => $this->persistReturn($company, $confirm));
+        $header = [$this->purchaseId, $this->return_date, trim($this->reason), trim($this->notes)];
+        if ($this->staged) {
+            $header[] = $this->returnSource;
+        }
+        $deferPosting = $this->staged && $confirm;
+        $return = $this->saveReturnOnce(PurchaseReturn::class, $this->returnPublicId, $confirm, $header,
+            fn () => $this->persistReturn($company, $confirm && ! $deferPosting), $deferPosting);
+        if ($deferPosting && $return?->isDraft()) {
+            $return = $this->postStagedDraft($return);
+        }
+        if ($this->staged && $return?->isDraft()) {
+            $this->useSavedDraft($return);
+            $this->beginReturnRequest($return);
+        }
         if ($return === null || ($confirm && $return->isDraft())) {
             return;
-        }
-        if ($this->staged) {
-            $this->useSavedDraft($return);
         }
         session()->flash('success', __($confirm ? 'return_workflow.confirmed' : 'return_workflow.saved'));
         $this->redirect(route('purchase-returns.show', $return->public_id), navigate: true);
@@ -1137,7 +1142,7 @@ class PurchaseReturnForm extends Component
                     'notes' => trim($this->notes) !== '' ? trim($this->notes) : null,
                     'lines' => $actionLines,
                     ...($this->staged ? ['return_source' => $this->returnSource] : []),
-                ], $this->staged ? null : new Ulid($this->returnRequestId));
+                ], new Ulid($this->returnRequestId));
             } else {
                 $action = app(UpdatePurchaseReturnDraftAction::class);
                 $return = PurchaseReturn::where('company_id', $company->id)
@@ -1199,30 +1204,51 @@ class PurchaseReturnForm extends Component
             return null;
         }
 
-        if ($confirm) {
-            try {
-                return app(PostPurchaseReturnAction::class)->execute($return, auth()->user());
-            } catch (InvalidArgumentException|\DomainException|ModelNotFoundException|InvalidInventoryMovementException|InvalidUnitConversionException|InvalidQuantityException|InsufficientStockException $exception) {
-                $this->useSavedDraft($return);
-                $this->recalculateTotals();
-                $this->addError('save', match (true) {
-                    $exception instanceof PurchaseReturnValidationException => __($exception->translationKey, $exception->translationParams),
-                    $exception instanceof InsufficientStockException => __('return_workflow.stock_changed'),
-                    default => __('return_workflow.confirm_failed'),
-                });
-                if ($exception instanceof InsufficientStockException) {
-                    foreach ($this->lines as $idx => $line) {
-                        if (filled($line['return_quantity']) && BigDecimal::of(trim($line['return_quantity']))->isGreaterThan($line['available_quantity'])) {
-                            $this->addError("lines.{$idx}.return_quantity", __('return_workflow.stock_changed'));
-                        }
+        return $confirm ? $this->postReturn($return) : $return;
+    }
+
+    private function postStagedDraft(PurchaseReturn $draft): PurchaseReturn
+    {
+        // The draft commits independently. Recheck it under the company lock before posting.
+        $revision = $this->returnRevision($draft);
+
+        return app(TenantWriteAccess::class)->transaction($this->pageCompanyId, function () use ($draft, $revision) {
+            $guard = app(SalesActorGuard::class);
+            $guard->lockAndAuthorize($this->pageCompanyId, auth()->user(), 'purchasing.purchase.view');
+            if ($this->returnSource !== 'transit') {
+                $guard->lockAndAuthorize($this->pageCompanyId, auth()->user(), 'inventory.stock.transfer');
+            }
+            $current = PurchaseReturn::where('company_id', $this->pageCompanyId)->lockForUpdate()->findOrFail($draft->id);
+            if ($current->isVoid() || $revision !== $this->returnRevision($current)) {
+                throw ValidationException::withMessages(['save' => __('workflow.saved_draft_changed')]);
+            }
+
+            return $current->isPosted() ? $current : $this->postReturn($current);
+        }, attempts: 3);
+    }
+
+    private function postReturn(PurchaseReturn $return): PurchaseReturn
+    {
+        try {
+            return app(PostPurchaseReturnAction::class)->execute($return, auth()->user());
+        } catch (InvalidArgumentException|\DomainException|ModelNotFoundException|InvalidInventoryMovementException|InvalidUnitConversionException|InvalidQuantityException|InsufficientStockException $exception) {
+            $this->useSavedDraft($return);
+            $this->recalculateTotals();
+            $this->addError('save', match (true) {
+                $exception instanceof PurchaseReturnValidationException => __($exception->translationKey, $exception->translationParams),
+                $exception instanceof InsufficientStockException => __('return_workflow.stock_changed'),
+                default => __('return_workflow.confirm_failed'),
+            });
+            if ($exception instanceof InsufficientStockException) {
+                foreach ($this->lines as $idx => $line) {
+                    if (filled($line['return_quantity']) && BigDecimal::of(trim($line['return_quantity']))->isGreaterThan($line['available_quantity'])) {
+                        $this->addError("lines.{$idx}.return_quantity", __('return_workflow.stock_changed'));
                     }
                 }
-
-                return $return;
             }
-        }
 
-        return $return;
+            return $return;
+        }
     }
 
     private function useSavedDraft(PurchaseReturn $return): void

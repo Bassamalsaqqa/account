@@ -40,6 +40,8 @@ trait SavesReturnOnce
             $draft->id, $draft->reason, $draft->notes,
             $draft instanceof SalesReturn ? $draft->issue_date->toDateString() : $draft->return_date->toDateString(),
             $draft->lines->modelKeys(),
+            ...($draft instanceof PurchaseReturn && $draft->getAttribute('origin_goods_receipt_note_id') !== null
+                ? [$draft->getAttribute('origin_goods_receipt_note_id'), $draft->getAttribute('origin_warehouse_id')] : []),
         ], JSON_THROW_ON_ERROR));
     }
 
@@ -72,7 +74,7 @@ trait SavesReturnOnce
      * @param  Closure(): ?T  $save
      * @return T|null
      */
-    private function saveReturnOnce(string $model, ?string $draftId, bool $confirm, array $header, Closure $save): SalesReturn|PurchaseReturn|null
+    private function saveReturnOnce(string $model, ?string $draftId, bool $confirm, array $header, Closure $save, bool $deferPosting = false): SalesReturn|PurchaseReturn|null
     {
         abort_unless(Str::isUlid($this->returnRequestId), 409);
         abort_unless($this->returnActorId === (int) auth()->id(), 403);
@@ -91,7 +93,7 @@ trait SavesReturnOnce
             'idempotency_key' => $this->returnRequestId,
         ];
 
-        return app(TenantWriteAccess::class)->transaction($this->pageCompanyId, function () use ($sale, $key, $model, $draftId, $confirm, $intent, $save) {
+        return app(TenantWriteAccess::class)->transaction($this->pageCompanyId, function () use ($sale, $key, $model, $draftId, $confirm, $intent, $save, $deferPosting) {
             // Take the same company lock as the canonical writers before checking for a receipt.
             $permissions = $sale ? ['sales.return.create'] : ['purchasing.purchase.view', 'purchasing.return.manage', 'purchasing.cost.view'];
             if ($sale && $confirm) {
@@ -116,10 +118,10 @@ trait SavesReturnOnce
                     throw $conflict('return_workflow.save_failed');
                 }
                 if ($receipt !== null) {
-                    if (! hash_equals($receipt->request_hash, $this->returnDigest($intent, $current))) {
+                    if (! hash_equals($receipt->request_hash, $this->returnDigest($intent, $current, $deferPosting))) {
                         throw $conflict($current->isPosted() ? 'platform.retry_changed' : 'workflow.saved_draft_changed');
                     }
-                    if ($confirm && ! $current->isPosted()) {
+                    if ($confirm && ! $deferPosting && ! $current->isPosted()) {
                         throw $conflict('return_workflow.confirm_failed');
                     }
 
@@ -132,8 +134,8 @@ trait SavesReturnOnce
 
             $return = $save();
             if ($return !== null) {
-                CommandReceipt::create($key + ['request_hash' => $this->returnDigest($intent, $return)]);
-                if ($confirm && $return->isDraft()) {
+                CommandReceipt::create($key + ['request_hash' => $this->returnDigest($intent, $return, $deferPosting)]);
+                if ($confirm && ! $deferPosting && $return->isDraft()) {
                     // Posting failed. Only the corrected edit may submit a new intention.
                     $this->beginReturnRequest($return);
                 }
@@ -144,8 +146,13 @@ trait SavesReturnOnce
     }
 
     /** @param array<mixed> $intent */
-    private function returnDigest(array $intent, SalesReturn|PurchaseReturn $return): string
+    private function returnDigest(array $intent, SalesReturn|PurchaseReturn $return, bool $deferPosting): string
     {
+        if ($deferPosting) {
+            // The receipt precedes posting. Only the exact saved revision can resume or replay it.
+            return hash('sha256', json_encode([$intent, $this->returnRevision($return)], JSON_THROW_ON_ERROR));
+        }
+
         return hash('sha256', json_encode([
             $intent, $return->status, $return->isDraft() ? $this->returnRevision($return) : null,
         ], JSON_THROW_ON_ERROR));
