@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\Mobile\V1;
 
 use App\Actions\Sales\PostCustomerPaymentAction;
+use App\Application\Reporting\Security\ReportingGuard;
 use App\Domain\Inventory\Exceptions\IdempotencyConflictException;
 use App\Domain\Sales\Queries\CustomerBalanceQuery;
 use App\Domain\Sales\Queries\CustomerStatementQuery;
@@ -857,7 +858,7 @@ final class CustomerController extends Controller
         /** @var User $user */
         $user = $request->attributes->get('mobile_user');
 
-        if (! $this->canReadCustomers($user, $company)) {
+        if (! app(ReportingGuard::class)->allows($company, ['customers.view', 'sales.statement.view'], $user)) {
             return MobileApiBoundary::buildErrorResponse(
                 code: 'FORBIDDEN',
                 message: 'Action is unauthorized. Missing required customer permissions.',
@@ -891,10 +892,10 @@ final class CustomerController extends Controller
         try {
             app(CompanyContext::class)->setCompany($company, $user);
             $result = $statementQuery->execute($customer, is_string($fromDate) ? $fromDate : null, is_string($toDate) ? $toDate : null);
-        } catch (Throwable $e) {
+        } catch (Throwable) {
             return MobileApiBoundary::buildErrorResponse(
                 code: 'VALIDATION_FAILED',
-                message: 'Statement generation failed: '.$e->getMessage(),
+                message: 'Statement generation failed.',
                 status: 422
             );
         }

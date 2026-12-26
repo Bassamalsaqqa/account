@@ -149,6 +149,30 @@ final class SessionSecurityAndRevalidationTest extends TestCase
         return $raw;
     }
 
+    public function test_mobile_sessions_list_is_private_to_the_account_and_excludes_revoked_devices(): void
+    {
+        config(['mobile.merchant_api_enabled' => true]);
+        $current = (string) Str::uuid();
+        $token = $this->issueToken($current);
+        $second = (string) Str::uuid();
+        $this->issueToken($second);
+        $revoked = MobileDevice::create([
+            'device_id' => (string) Str::uuid(), 'user_id' => $this->user->id, 'device_name' => 'Revoked', 'revoked_at' => now(),
+        ]);
+        $foreign = MobileDevice::create([
+            'device_id' => (string) Str::uuid(), 'user_id' => User::factory()->create()->id, 'device_name' => 'Other account',
+        ]);
+
+        $url = '/api/mobile/v1/sessions';
+        $this->getJson($url)->assertUnauthorized()->assertJsonMissingPath('devices');
+        $this->withToken($token)->getJson($url)
+            ->assertOk()->assertJsonCount(2, 'devices')
+            ->assertJsonPath('devices.0.device_id', $second)->assertJsonPath('devices.0.is_current', false)
+            ->assertJsonPath('devices.1.device_id', $current)->assertJsonPath('devices.1.is_current', true)
+            ->assertDontSee($foreign->device_id)->assertDontSee($revoked->device_id)
+            ->assertJsonMissingPath('devices.1.token_hash')->assertJsonMissingPath('devices.1.password_epoch');
+    }
+
     public function test_mobile_current_session_rechecks_the_bound_company_and_grants(): void
     {
         config(['mobile.merchant_api_enabled' => true]);
