@@ -958,8 +958,9 @@
       "path": "/api/mobile/v1/companies/{companyId}/reports/shift-summary",
       "route_name": "mobile.v1.reports.shift_summary",
       "action_class": "App\\Http\\Controllers\\Api\\Mobile\\V1\\ReportController::shiftSummary",
-      "permissions_required": ["reports.financial"],
-      "tested_in": "Tests\\Unit\\Mobile\\MerchantAdaptersAndCoverageTest",
+      "permissions_required": ["reports.financial.view"],
+      "tested_in": "Tests\\Feature\\Mobile\\MerchantReportHttpTest",
+      "shift_review": "GET with X-Shift-Review: v1 adds approved_cash_account_id, the public ULID of the drawer used for this summary or null. Require a known drawer and balance before submitting. Never substitute the bootstrap account. Without the header the legacy shape is unchanged.",
       "request_schema": {},
       "request_example": {},
       "response_schema": {
@@ -997,8 +998,16 @@
       "path": "/api/mobile/v1/companies/{companyId}/reports/shift-close",
       "route_name": "mobile.v1.reports.shift_close",
       "action_class": "App\\Http\\Controllers\\Api\\Mobile\\V1\\ReportController::shiftClose",
-      "permissions_required": ["reports.financial"],
+      "permissions_required": ["reports.financial.view"],
       "tested_in": "Tests\\Feature\\Mobile\\MerchantReportHttpTest",
+      "shift_review": {
+        "request": "Use the original Idempotency-Key and JSON fields shift_review (submit_v1, verify_v1 or verify_legacy_v1), reviewed_cash (decimal string), cash_account_id (public ULID), shift_date (YYYY-MM-DD in company time), currency, currency_minor_units (integer), and optional notes. Trim only the two edges using Laravel Str::trim, preserve interior marks and use null for an empty result. Omit both legacy count fields so older servers reject verification.",
+        "submit": "For new observations, submit_v1 requires the reviewed date, base currency, precision and current approved drawer under lock. Existing explicit-account requests without review fields retain their original meaning.",
+        "verify": "verify_v1 never records a count. Use the exact saved fields even after reassignment or midnight. An exact existing observation for the same company, actor and device returns the usual 200 receipt with its original date.",
+        "legacy": "Use verify_legacy_v1 only for saved commands from the old undated client. It never records a count. A scoped matching undated original returns the actual recorded shift_date even if it arrived after midnight. Reviewed receipts remain date-bound. Only legacy verification accepts a saved decimal with more than 14 integer digits, subject to the same currency precision and 64 KiB body limit. Absence proof always uses the saved date.",
+        "activation": "Drain all old server writers and in-flight requests before enabling review. Once a rejection receipt is accepted, retain the key protection on every writer, including during rollback. Never revert to a server that ignores sealed keys.",
+        "absence": "A missing verification or stale review can return HTTP 200 with version v1, status not_recorded, company_id, idempotency_key, cash_account_id, shift_date, reviewed_cash, currency, currency_minor_units and notes (null if absent). This closes the key permanently against delayed submissions, including legacy requests. Only release pending work on an exact receipt or matching closed-key proof. Keep all other outcomes pending. Review again and use a new key for an intentional new count."
+      },
       "request_schema": {
         "counted_cash": { "type": "string", "pattern": "^\\d+(\\.\\d{1,4})?$", "required": true },
         "notes": { "type": ["string", "null"], "maxLength": 1000 },

@@ -16,6 +16,7 @@ use App\Models\MobileAccessToken;
 use App\Models\MobileDevice;
 use App\Models\MobileShiftClosure;
 use App\Models\MoneyAccount;
+use App\Models\NativeCommandReceipt;
 use App\Models\SalesInvoice;
 use App\Models\User;
 use App\Models\VendorPayment;
@@ -119,6 +120,7 @@ final class ReportController extends Controller
 
         return response()->json([
             'company_id' => $company->public_id,
+            ...($request->header('X-Shift-Review') === 'v1' ? ['approved_cash_account_id' => $approvedCashAccount?->public_id] : []),
             'shift_date' => $today,
             'currency' => $baseCurrency,
             'currency_minor_units' => $cmu,
@@ -130,6 +132,7 @@ final class ReportController extends Controller
             'expected_cash' => $expectedCash !== null ? (string) $expectedCash->toScale($cmu, RoundingMode::HALF_UP) : null,
             'sales_count' => $salesCount,
         ], 200, [
+            'Vary' => 'X-Shift-Review',
             'Content-Type' => 'application/json',
             'Cache-Control' => 'no-store, no-cache, must-revalidate, private',
         ]);
@@ -177,7 +180,27 @@ final class ReportController extends Controller
             );
         }
 
-        $countedInput = $request->input('counted_cash', $request->input('counted_physical_cash'));
+        // A legacy server must reject all review modes before it can record anything.
+        $mode = $request->input('shift_review');
+        $date = $request->input('shift_date');
+        if ($request->hasAny(['shift_review', 'reviewed_cash'])) {
+            $baseCurrency = $request->input('currency');
+            $cmu = $request->input('currency_minor_units');
+            if (! in_array($mode, ['submit_v1', 'verify_v1', 'verify_legacy_v1'], true)
+                || $request->hasAny(['counted_cash', 'counted_physical_cash'])
+                || ! is_string($request->input('cash_account_id'))
+                || ! is_string($date) || preg_match('/\A(\d{4})-(\d{2})-(\d{2})\z/', $date, $parts) !== 1
+                || ! checkdate((int) $parts[2], (int) $parts[3], (int) $parts[1])
+                || ! is_string($baseCurrency) || preg_match('/\A[A-Z]{3}\z/', $baseCurrency) !== 1
+                || ! is_int($cmu) || $cmu < 0 || $cmu > CurrencyMinorUnitsResolver::MAX_SUPPORTED_MINOR_UNITS) {
+                return MobileApiBoundary::buildErrorResponse('VALIDATION_FAILED', 'Invalid cash count review.', 422);
+            }
+            $countedInput = $request->input('reviewed_cash');
+        } else {
+            $baseCurrency = (string) $company->base_currency_code;
+            $cmu = $minorUnitsResolver->resolve($baseCurrency, $company);
+            $countedInput = $request->input('counted_cash', $request->input('counted_physical_cash'));
+        }
         if ($countedInput === null || ! is_string($countedInput)) {
             return MobileApiBoundary::buildErrorResponse(
                 code: 'VALIDATION_FAILED',
@@ -186,14 +209,13 @@ final class ReportController extends Controller
             );
         }
 
-        $baseCurrency = (string) $company->base_currency_code;
-        $cmu = $minorUnitsResolver->resolve($baseCurrency, $company);
-        $companyTimezone = (string) ($company->timezone ?? config('app.timezone', 'UTC'));
-        $today = now($companyTimezone)->toDateString();
-
         $strCounted = trim($countedInput);
         $maxDecimals = $cmu;
-        $pattern = $maxDecimals > 0 ? '/^\d{1,14}(\.\d{1,'.$maxDecimals.'})?$/' : '/^\d{1,14}$/';
+        // Old clients persisted oversized amounts before the server rejected them. Only
+        // legacy verification may seal such a key, still bounded by the mobile body limit.
+        $whole = $mode === 'verify_legacy_v1' ? '(?:0|[1-9][0-9]*+)' : '[0-9]{1,14}';
+        $fraction = $maxDecimals > 0 ? '(?:\.[0-9]{1,'.$maxDecimals.'})?' : '';
+        $pattern = '/\A'.$whole.$fraction.'\z/';
         if (preg_match($pattern, $strCounted) !== 1) {
             return MobileApiBoundary::buildErrorResponse(
                 code: 'VALIDATION_FAILED',
@@ -203,6 +225,7 @@ final class ReportController extends Controller
         }
         $counted = BigDecimal::of($strCounted);
 
+        // TrimStrings and ConvertEmptyStringsToNull already canonicalized Unicode edges.
         $rawNotes = $request->input('notes');
         $notes = null;
         if ($rawNotes !== null) {
@@ -255,7 +278,10 @@ final class ReportController extends Controller
             $notes,
             $baseCurrency,
             $cmu,
-            $today,
+            $mode,
+            $date,
+            $strCounted,
+            $minorUnitsResolver,
             $moneyBalanceQuery
         ): JsonResponse {
             // 1. Lock company (tenant root)
@@ -315,38 +341,55 @@ final class ReportController extends Controller
                 );
             }
 
-            // 6. Lock approved/explicit cash account and verify ledger provenance
-            $lockedCashAccount = null;
-            if ($explicitAccountId !== null) {
-                $lockedCashAccount = MoneyAccount::where('company_id', $company->id)
-                    ->where('public_id', $explicitAccountId)
-                    ->where('account_type', MoneyAccount::TYPE_CASH)
-                    ->where('currency_code', $baseCurrency)
-                    ->where('is_active', true)
-                    ->with('ledgerAccount')
-                    ->lockForUpdate()
-                    ->first();
-            } else {
-                $setting = CompanyMobileSetting::where('company_id', $company->id)->lockForUpdate()->first();
-                if ($setting?->approved_cash_account_id) {
-                    $lockedCashAccount = MoneyAccount::where('id', $setting->approved_cash_account_id)
-                        ->where('company_id', $company->id)
-                        ->where('account_type', MoneyAccount::TYPE_CASH)
-                        ->where('currency_code', $baseCurrency)
-                        ->where('is_active', true)
-                        ->with('ledgerAccount')
-                        ->lockForUpdate()
-                        ->first();
-                }
+            // Check existing idempotency record under lock
+            $existing = MobileShiftClosure::withoutGlobalScopes()
+                ->where('company_id', $company->id)
+                ->where('idempotency_key', $idempotencyKey)
+                ->lockForUpdate()
+                ->first();
+
+            // The legacy command and all review modes share the same company lock and key.
+            // Keep negative receipts separate from unrelated native command keys.
+            $receiptKey = 'shift-review:v1:'.hash('sha256', strtolower($idempotencyKey));
+            $rejected = NativeCommandReceipt::where('company_id', $company->id)
+                ->where('idempotency_key', $receiptKey)->lockForUpdate()->first();
+            $prior = $existing ?? $rejected;
+            if ($prior !== null && ((int) $prior->actor_id !== (int) $lockedUser->id || $prior->device_id !== $lockedDevice->device_id)) {
+                return MobileApiBoundary::buildErrorResponse('FORBIDDEN', 'Cash count is scoped to the original actor and device.', 403);
             }
 
-            $lockedLedger = $lockedCashAccount?->ledgerAccount;
-            if ($lockedCashAccount === null || $lockedLedger === null || (int) $lockedLedger->company_id !== (int) $company->id || ! $lockedLedger->active || empty(trim((string) $lockedLedger->code))) {
-                return MobileApiBoundary::buildErrorResponse(
-                    code: 'VALIDATION_FAILED',
-                    message: 'An approved company cash account with active ledger provenance is required for shift close.',
-                    status: 422
-                );
+            if ($mode === null && $rejected !== null) {
+                return MobileApiBoundary::buildErrorResponse('IDEMPOTENCY_CONFLICT', 'This cash count key is closed.', 409);
+            }
+
+            $approvedId = null;
+            if ($explicitAccountId === null || ($mode === 'submit_v1' && $prior === null)) {
+                $approvedId = CompanyMobileSetting::whereKey($company->id)->lockForUpdate()->first()?->approved_cash_account_id;
+            }
+
+            // Existing observations are immutable. Reviewed replays use their original
+            // drawer, date and currency even if the current assignment has changed.
+            $account = MoneyAccount::where('company_id', $company->id)
+                ->where('account_type', MoneyAccount::TYPE_CASH);
+            if ($mode !== null) {
+                $account->withTrashed();
+            }
+            $lockedCashAccount = ($explicitAccountId === null
+                ? $account->whereKey($approvedId)
+                : $account->where('public_id', $explicitAccountId))->lockForUpdate()->first();
+            if ($lockedCashAccount === null || ($explicitAccountId !== null && $lockedCashAccount->public_id !== $explicitAccountId)) {
+                return MobileApiBoundary::buildErrorResponse('VALIDATION_FAILED', 'Invalid cash account.', 422);
+            }
+
+            // Keep legacy ledger validation. Reviewed historical receipts need no current balance or active ledger.
+            if ($mode === null || ($mode === 'submit_v1' && $prior === null)) {
+                $ledger = $lockedCashAccount->ledgerAccount()->lockForUpdate()->first();
+                if ($mode === null && (! $lockedCashAccount->is_active || $lockedCashAccount->currency_code !== $baseCurrency)) {
+                    return MobileApiBoundary::buildErrorResponse('VALIDATION_FAILED', 'Invalid cash account.', 422);
+                }
+                if ($ledger === null || (int) $ledger->company_id !== (int) $company->id || ! $ledger->active || empty(trim((string) $ledger->code))) {
+                    return MobileApiBoundary::buildErrorResponse('VALIDATION_FAILED', 'An active cash drawer and ledger are required.', 422);
+                }
             }
 
             // Payload digest
@@ -355,31 +398,25 @@ final class ReportController extends Controller
                 'cash_account_id' => (string) $lockedCashAccount->public_id,
                 'notes' => $notes,
             ];
-            $requestHash = hash('sha256', json_encode($payloadForDigest, JSON_THROW_ON_ERROR));
-
-            // Check existing idempotency record under lock
-            $existing = MobileShiftClosure::withoutGlobalScopes()
-                ->where('company_id', $company->id)
-                ->where('idempotency_key', $idempotencyKey)
-                ->lockForUpdate()
-                ->first();
+            // Legacy writes had no date on the wire. Distinguish them in the immutable
+            // hash so a caller cannot bypass a reviewed date by selecting legacy verification.
+            $legacyHash = hash('sha256', json_encode($payloadForDigest, JSON_THROW_ON_ERROR));
+            $requestHash = $legacyHash;
+            if ($mode === 'submit_v1' || $mode === 'verify_v1') {
+                $requestHash = hash('sha256', json_encode($payloadForDigest + [
+                    'shift_review' => 'v1', 'shift_date' => $date, 'currency' => $baseCurrency, 'currency_minor_units' => $cmu,
+                ], JSON_THROW_ON_ERROR));
+            }
 
             if ($existing !== null) {
-                // Scope check: must match original actor and device
-                if ((int) $existing->actor_id !== (int) $lockedUser->id || (string) ($existing->device_id ?? '') !== (string) $lockedDevice->device_id) {
-                    return MobileApiBoundary::buildErrorResponse(
-                        code: 'FORBIDDEN',
-                        message: 'Idempotent replay is scoped to original actor and device.',
-                        status: 403
-                    );
-                }
-
-                if ($existing->request_hash !== $requestHash) {
-                    return MobileApiBoundary::buildErrorResponse(
-                        code: 'IDEMPOTENCY_CONFLICT',
-                        message: 'A different payload was previously submitted with this idempotency key.',
-                        status: 409
-                    );
+                $matches = $existing->request_hash === $requestHash
+                    || ($mode === 'verify_v1' && $existing->request_hash === $legacyHash);
+                if (! $matches || ($mode !== null && (
+                    $existing->idempotency_key !== $idempotencyKey
+                    || ($mode !== 'verify_legacy_v1' && $existing->shift_date->format('Y-m-d') !== $date)
+                    || $existing->currency_code !== $baseCurrency || $existing->currency_minor_units !== $cmu
+                ))) {
+                    return MobileApiBoundary::buildErrorResponse('IDEMPOTENCY_CONFLICT', 'Another cash count uses this key.', 409);
                 }
 
                 return response()->json([
@@ -402,11 +439,29 @@ final class ReportController extends Controller
                 ]);
             }
 
+            // Resolve the business date after admission, never from a pre-lock clock.
+            $observedAt = now();
+            $today = $observedAt->copy()->setTimezone((string) ($lockedCompany->timezone ?? config('app.timezone', 'UTC')))->toDateString();
+            if ($mode !== null) {
+                $stale = $mode !== 'submit_v1' || $rejected !== null || $today !== $date
+                    || (int) $approvedId !== (int) $lockedCashAccount->id || $lockedCashAccount->trashed() || ! $lockedCashAccount->is_active
+                    || $baseCurrency !== $lockedCompany->base_currency_code || $lockedCashAccount->currency_code !== $baseCurrency
+                    || $cmu !== $minorUnitsResolver->resolveFreshForCompany($lockedCompany, $baseCurrency);
+                if ($stale) {
+                    return $this->sealMissingCount($lockedCompany, $lockedUser, $lockedDevice, $receiptKey, $rejected, [
+                        'version' => 'v1', 'status' => 'not_recorded', 'company_id' => $lockedCompany->public_id,
+                        'idempotency_key' => $idempotencyKey, 'cash_account_id' => $lockedCashAccount->public_id,
+                        'shift_date' => $date, 'reviewed_cash' => $strCounted, 'currency' => $baseCurrency,
+                        'currency_minor_units' => $cmu, 'notes' => $notes,
+                    ]);
+                }
+            }
+
             // Expected drawer cash must come from canonical CURRENT MoneyBalanceQuery for exact approved account
             $expectedCash = null;
             try {
-                app(CompanyContext::class)->setCompany($company, $lockedUser);
-                $currentBalances = $moneyBalanceQuery->forReport($company, 'cash');
+                app(CompanyContext::class)->setCompany($lockedCompany, $lockedUser);
+                $currentBalances = $moneyBalanceQuery->forReport($lockedCompany, 'cash');
                 foreach ($currentBalances as $row) {
                     if ($row['public_id'] === $lockedCashAccount->public_id && ($row['currency_balance_available'] ?? false) && isset($row['balance_currency'])) {
                         $expectedCash = BigDecimal::of((string) $row['balance_currency']);
@@ -455,7 +510,7 @@ final class ReportController extends Controller
                     'name' => (string) $lockedUser->name,
                     'email' => (string) $lockedUser->email,
                 ],
-                'closed_at' => now(),
+                'closed_at' => $observedAt,
             ]);
 
             app(AuditService::class)->log(
@@ -497,6 +552,34 @@ final class ReportController extends Controller
                 'Cache-Control' => 'no-store, no-cache, must-revalidate, private',
             ]);
         });
+    }
+
+    /**
+     * Under the shift writer's company lock, close the key before confirming absence.
+     * Only the digest is stored. The reply reflects the caller's exact verified inputs.
+     *
+     * @param  array<string, mixed>  $proof
+     */
+    private function sealMissingCount(
+        Company $company,
+        User $actor,
+        MobileDevice $device,
+        string $receiptKey,
+        ?NativeCommandReceipt $prior,
+        array $proof
+    ): JsonResponse {
+        $digest = hash('sha256', json_encode($proof, JSON_THROW_ON_ERROR));
+        if ($prior === null) {
+            NativeCommandReceipt::create([
+                'company_id' => $company->id, 'actor_id' => $actor->id, 'device_id' => $device->device_id,
+                'command_type' => 'shift_review_v1', 'idempotency_key' => $receiptKey, 'status' => 'rejected',
+                'request_hash' => $digest, 'payload' => [], 'response_snapshot' => [],
+            ]);
+        } elseif ($prior->command_type !== 'shift_review_v1' || $prior->status !== 'rejected' || $prior->request_hash !== $digest) {
+            return MobileApiBoundary::buildErrorResponse('IDEMPOTENCY_CONFLICT', 'This cash count key is closed.', 409);
+        }
+
+        return response()->json($proof);
     }
 
     /**
