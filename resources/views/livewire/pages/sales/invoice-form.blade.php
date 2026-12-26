@@ -87,7 +87,8 @@
     <x-form-attention />
     @include('livewire.ai.unsaved-notice')
 
-    <div wire:key="invoice-workspace" class="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(21rem,33%)]">
+    <div wire:key="invoice-workspace" @include('livewire.partials.sales-preview-attributes')
+         class="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(21rem,33%)]">
         <section wire:key="invoice-cart" aria-label="{{ __('sales.invoice_details') }}"
                  class="@container min-w-0 rounded-card border border-border bg-surface p-3 sm:p-4 space-y-3
                         [&_#invoice-scan_[data-row-mutation-action]]:border [&_#invoice-scan_[data-row-mutation-action]]:border-border-control
@@ -182,9 +183,9 @@
                 @error('customer_id') <span id="invoice-customer-id-error" role="alert" class="text-danger text-xs mt-1 block">{{ $message }}</span> @enderror
             </div>
 
-            <div class="space-y-1 text-sm">
+            <x-sales-preview class="space-y-1 text-sm">
                 @include('livewire.pages.sales.partials.invoice-totals')
-            </div>
+            </x-sales-preview>
 
             @include('livewire.partials.immediate-sale-settlement')
 

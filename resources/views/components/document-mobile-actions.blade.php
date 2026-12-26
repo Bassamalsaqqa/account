@@ -7,13 +7,15 @@
     <div class="mx-auto flex max-w-lg flex-wrap items-center justify-between gap-2">
         <div @class(['min-w-20 flex-1' , 'lg:hidden' => $integrated])>
             <span class="block text-xs text-text-secondary">{{ __('mobile.grand_total') }}</span>
-            @if ($valid)
-                <bdi data-document-total class="block wrap-anywhere tabular-nums text-xl font-bold text-text-primary" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($total, $currency) }} {{ $currency }}</bdi>
-            @elseif ($emptyLabel)
-                <span class="text-sm font-semibold text-text-primary">{{ $emptyLabel }}</span>
-            @else
-                <span role="status" title="{{ __('camera.totals_unavailable') }}" class="text-xs text-text-secondary">{{ __('mobile.total_unavailable_short') }}</span>
-            @endif
+            <x-sales-preview>
+                @if ($valid)
+                    <bdi data-document-total class="block wrap-anywhere tabular-nums text-xl font-bold text-text-primary" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($total, $currency) }} {{ $currency }}</bdi>
+                @elseif ($emptyLabel)
+                    <span class="text-sm font-semibold text-text-primary">{{ $emptyLabel }}</span>
+                @else
+                    <span role="status" title="{{ __('camera.totals_unavailable') }}" class="text-xs text-text-secondary">{{ __('mobile.total_unavailable_short') }}</span>
+                @endif
+            </x-sales-preview>
         </div>
         <div @class(['flex max-w-full flex-wrap gap-2 wrap-anywhere', 'lg:w-full lg:[&_button]:flex-1' => $integrated])>
             <button type="button" @class(['min-h-11 lg:min-h-9.5 rounded-control border px-2 text-sm font-semibold focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50', 'border-border-control bg-surface text-text-primary hover:bg-canvas' => $canConfirm, 'border-primary bg-primary text-white hover:bg-primary-hover' => ! $canConfirm])

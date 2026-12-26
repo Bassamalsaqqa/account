@@ -5,7 +5,7 @@ return [
     'finish_unit_price' => 'أدخل سعر الوحدة.',
     'currency_kept' => 'أسعار الأصناف بعملة :currency. عملة الزبون المفضّلة :preferred.',
     'price_currency_changed' => 'راجع الأسعار بعملة :to حسب سعر الصرف الحالي.',
-    'check_prices' => 'راجع الأسعار بعد تغيير العملة.',
+    'check_prices' => 'راجع الأسعار قبل الحفظ.',
     'refresh_prices' => 'استخدم أسعار الأصناف بسعر الصرف الحالي',
     'accept_prices' => 'اعتماد الأرقام المدخلة بعملة :currency',
     'some_prices_missing' => 'لا يتوفر سعر لكل الأصناف. راجع الأسعار أو عُد إلى العملة السابقة.',

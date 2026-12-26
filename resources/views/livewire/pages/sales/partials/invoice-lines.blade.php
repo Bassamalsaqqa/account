@@ -164,7 +164,7 @@
         <div class="document-entry-field col-span-full flex min-w-0 items-center justify-between gap-1 @md:col-span-2 @2xl:col-auto">
             <div class="min-w-0">
                 <span class="block text-xs font-semibold text-text-secondary mb-1">{{ __('sales.total') }}</span>
-                <bdi dir="ltr" class="block wrap-anywhere font-mono text-base font-bold tabular-nums">
+                <bdi dir="ltr" x-bind:style="previewVisibility" class="block wrap-anywhere font-mono text-base font-bold tabular-nums">
                     {{ $documentTotalsValid ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($line['line_total'] ?? '0', $currency_code) : '—' }}
                 </bdi>
             </div>

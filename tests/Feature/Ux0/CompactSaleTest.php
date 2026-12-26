@@ -261,7 +261,22 @@ final class CompactSaleTest extends Phase5ETestCase
             $form->assertSeeHtml('wire:model.lazy="exchange_rate"')
                 ->set('exchange_rate', '3.5000')->assertSet('documentTotalsValid', true)
                 ->assertSeeHtml('data-document-total')
-                ->set('exchange_rate', '4.00')->assertSet('documentTotalsValid', false)
+                ->assertSeeHtml('data-preview-rate="3.5000"')
+                ->assertSeeHtml('data-preview-currency="USD"')
+                ->assertSee(__('refinement.updating_balance'));
+
+            // Both document totals and the line sum share the current preview guard. Actions stay outside.
+            $document = new DOMDocument;
+            $document->loadHTML($form->html(false), LIBXML_NOERROR | LIBXML_NOWARNING);
+            $xpath = new DOMXPath($document);
+            $guard = "//*[@*[name()='x-bind:style' and .='previewVisibility']]";
+            $this->assertSame(2, $xpath->query($guard.'//*[@data-document-total]')->length);
+            $this->assertSame(1, $xpath->query('//*[@data-mobile-actions]'.$guard.'//*[@data-document-total]')->length);
+            $this->assertSame(1, $xpath->query('//*[@data-document-row]'.$guard)->length);
+            $this->assertSame(0, $xpath->query($guard.'//button')->length);
+
+            $form->set('exchange_rate', '4.00')->assertSet('documentTotalsValid', false)
+                ->assertSeeHtml('data-preview-rate="4.00"')
                 ->assertSetStrict('lines.0.unit_price', '12.14')
                 ->assertSee(__('sales.price_currency_changed', ['to' => 'USD']))
                 ->assertDontSeeHtml('data-document-total')->assertSee(__('mobile.total_unavailable_short'))

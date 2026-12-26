@@ -71,7 +71,8 @@
     @endif
 
     {{-- Only the explicit draft button and shortcuts enter the operation queue. Enter belongs to the picker or scanner. --}}
-    <form wire:key="quotation-workspace" novalidate @submit.prevent="$event.stopPropagation()"
+    <form wire:key="quotation-workspace" @include('livewire.partials.sales-preview-attributes')
+          novalidate @submit.prevent="$event.stopPropagation()"
           class="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(21rem,33%)]">
         <section wire:key="quotation-cart" aria-label="{{ __('sales.quotation_details') }}"
                  class="@container min-w-0 rounded-card border border-border bg-surface p-3 sm:p-4 space-y-3
@@ -137,14 +138,16 @@
             </div>
 
             @include('livewire.pages.sales.partials.quotation-discount')
-            @if ($documentTotalsValid)
-                @include('livewire.pages.sales.partials.quotation-totals', [
-                    'subtotal' => $previewSubtotal, 'discount' => $previewDiscountTotal, 'tax' => $previewTaxTotal,
-                    'total' => $previewGrandTotal, 'currency' => $currency_code, 'scope' => $discount_scope, 'preview' => true,
-                ])
-            @else
-                <p role="status" class="text-sm text-text-secondary">{{ $hideStarter || !$lines ? __('quotation.choose_item') : __('camera.totals_unavailable') }}</p>
-            @endif
+            <x-sales-preview>
+                @if ($documentTotalsValid)
+                    @include('livewire.pages.sales.partials.quotation-totals', [
+                        'subtotal' => $previewSubtotal, 'discount' => $previewDiscountTotal, 'tax' => $previewTaxTotal,
+                        'total' => $previewGrandTotal, 'currency' => $currency_code, 'scope' => $discount_scope, 'preview' => true,
+                    ])
+                @else
+                    <p role="status" class="text-sm text-text-secondary">{{ $hideStarter || !$lines ? __('quotation.choose_item') : __('camera.totals_unavailable') }}</p>
+                @endif
+            </x-sales-preview>
             <span wire:loading wire:target="saveDraft" role="status" class="text-sm text-text-secondary">{{ __('quotation.saving') }}</span>
             <div class="[&_[data-mobile-actions]]:block! lg:[&_[data-mobile-actions]>div>div:first-child]:hidden">
                 <x-document-mobile-actions integrated :empty-label="($hideStarter || !$lines) ? __('quotation.choose_item') : null"

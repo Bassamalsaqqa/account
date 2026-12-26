@@ -5,7 +5,7 @@ return [
     'finish_unit_price' => 'Enter the unit price.',
     'currency_kept' => 'Item prices are still in :currency. The customer prefers :preferred.',
     'price_currency_changed' => 'Check prices in :to at the current exchange rate.',
-    'check_prices' => 'Review the prices after changing currency.',
+    'check_prices' => 'Review prices before saving.',
     'refresh_prices' => 'Use catalogue prices at the current rate',
     'accept_prices' => 'Keep these amounts in :currency',
     'some_prices_missing' => 'Some items have no price. Review the amounts or switch back to the previous currency.',
