@@ -44,6 +44,27 @@ trait SavesReturnOnce
     }
 
     /**
+     * Sales restore the original sold lots at posting. Only purchase returns carry lot choices.
+     *
+     * @param  array{sales_invoice_line_id: int, return_quantity: string}|array{
+     *     purchase_line_id: int, return_quantity: string, track_expiry: bool,
+     *     allocations: list<array{
+     *         original_stock_movement_id: int, purchase_line_lot_id: ?int, inventory_lot_id: ?int, quantity: string
+     *     }>
+     * }  $line
+     * @return array{array<string, int|string|bool>, list<array<string, int|string|null>>}
+     */
+    private function returnLineIntent(array $line): array
+    {
+        return [
+            Arr::only($line, ['sales_invoice_line_id', 'purchase_line_id', 'return_quantity', 'track_expiry']),
+            array_map(fn (array $lot) => Arr::only($lot, [
+                'original_stock_movement_id', 'purchase_line_lot_id', 'inventory_lot_id', 'quantity',
+            ]), $line['allocations'] ?? []),
+        ];
+    }
+
+    /**
      * @template T of SalesReturn|PurchaseReturn
      *
      * @param  class-string<T>  $model
@@ -59,12 +80,7 @@ trait SavesReturnOnce
         // Include entered quantities and lot choices, never mutable caps or calculated totals.
         $lines = [];
         foreach ($this->lines as $line) {
-            $lines[] = [
-                Arr::only($line, ['sales_invoice_line_id', 'purchase_line_id', 'return_quantity', 'track_expiry']),
-                array_map(fn (array $lot) => Arr::only($lot, [
-                    'original_stock_movement_id', 'purchase_line_lot_id', 'inventory_lot_id', 'quantity',
-                ]), $line['allocations'] ?? []),
-            ];
+            $lines[] = $this->returnLineIntent($line);
         }
         $intent = [$draftId, $confirm, $header, $lines];
         $sale = $model === SalesReturn::class;
