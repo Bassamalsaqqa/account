@@ -81,10 +81,11 @@
                        inputmode="decimal"
                        :disabled="documentBusy || saving"/>
                 @if (($area !== 'sales' || $canAllocate) && $selectedParty?->status === 'active' && ! $selectedParty->deleted_at && $money_account_id && ($simplePayment || $sourceAllocation === null))
+                    {{-- A delayed amount preview must not blur the next Tab stop. --}}
                     <button type="button"
-                            @click="run('useFullBalance')"
+                            @click="if (!documentBusy &amp;&amp; !$el.hasAttribute('aria-disabled')) run('useFullBalance')"
                             :disabled="saving || window.isDocumentBlocked($wire)"
-                            wire:loading.attr="disabled"
+                            wire:loading.attr="{{ $simplePayment ? 'aria-disabled' : 'disabled' }}"
                             class="min-h-11 lg:min-h-9.5 px-2 inline-flex items-center justify-center rounded-control bg-surface-soft hover:bg-primary-50 text-sm font-bold text-primary border border-border-control disabled:opacity-50 transition-colors cursor-pointer">
                         {{ __('payment_entry.'.($fromDocument ? 'full_invoice' : 'open_total')) }}
                     </button>

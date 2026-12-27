@@ -119,6 +119,7 @@ final class PaymentEntryTest extends Phase6TestCase
             $pageAccount = $page->get('money_account_id');
             $paymentDay = $page->get('payment_date');
             $page->assertSeeHtml('wire:model="amount"')->assertSeeHtml('@input.debounce.300ms')
+                ->assertSeeHtml('wire:loading.attr="aria-disabled"')
                 ->assertDontSeeHtml('wire:model.live.blur="amount"')
                 ->assertSeeHtml('x-show="previewCurrent"')->assertSeeHtml('x-show="!previewCurrent"')
                 ->assertDontSeeHtml('wire:dirty.remove wire:target="amount,money_account_id"')

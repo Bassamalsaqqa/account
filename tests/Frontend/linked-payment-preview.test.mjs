@@ -39,6 +39,20 @@ test('a linked preview uses the latest local edit and ignores other forms', () =
     assert.deepEqual(form.calls, ['100']);
 });
 
+test('the full balance shortcut rejects activation during a preview and repeated clicks while busy', () => {
+    const button = template.match(/<button [^>]*useFullBalance[^>]*>/)[0];
+    const click = button.match(/@click="([^"]+)"/)[1].replaceAll('&amp;', '&');
+    const { state, calls } = mount();
+    state.$el.hasAttribute = name => name === 'aria-disabled';
+    state.run = method => { calls.push(method); state.documentBusy = true; };
+    vm.runInContext(click, state);
+    assert.deepEqual(calls, []);
+    state.$el.hasAttribute = () => false;
+    vm.runInContext(click, state);
+    vm.runInContext(click, state);
+    assert.deepEqual(calls, ['useFullBalance']);
+});
+
 test('an immediate save consumes the pending edit even if it finishes before the debounce', () => {
     const form = mount();
     form.input('100');
