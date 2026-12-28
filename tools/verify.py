@@ -21,6 +21,9 @@ def decision(run, messages):
         return "pending"
     if run["conclusion"] == "success":
         return "passed"
+    # A refused rerun can conceal a real failure on a previous attempt.
+    if run.get("run_attempt") != 1:
+        return "failed"
     if run["conclusion"] in {"failure", "startup_failure"} and any(
         phrase in message.lower()
         for message in messages
@@ -61,7 +64,7 @@ def main():
         if run["head_sha"] != sha or run["head_branch"] != branch or run["event"] != "push":
             sys.exit("Unexpected workflow identity.")
     messages = []
-    if run["conclusion"] in {"failure", "startup_failure"}:
+    if run.get("run_attempt") == 1 and run["conclusion"] in {"failure", "startup_failure"}:
         jobs = api(f"actions/runs/{run['id']}/attempts/{run['run_attempt']}/jobs")["jobs"]
         # Do not trust annotations emitted by test code or retry a started job.
         if len(jobs) == 1 and not jobs[0]["steps"]:

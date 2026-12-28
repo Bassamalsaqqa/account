@@ -5,6 +5,7 @@ umask 077
 [[ $EUID != 0 && ! -e .env && ! -e .env.testing && ! -e bootstrap/cache/config.php ]]
 head=$(git rev-parse HEAD)
 [[ -z $(git status --porcelain) ]]
+python3 -B tools/test_verify.py
 python3 tools/validate-mobile-contract.py
 python3 -O tools/validate-mobile-contract.py
 base=${MARIADB_BASE:-/usr}
