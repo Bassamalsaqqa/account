@@ -6,4 +6,4 @@ For trusted work only, run `python3 tools/verify.py "$(git rev-parse HEAD)"` in 
 
 Use the versions and locked dependencies listed in the workflow. Use an isolated Python environment and a fresh checkout without application or signing secrets. The local result does not change GitHub status or authorize a release.
 
-Web requires Linux with MariaDB client and server tools. Set MARIADB_BASE to a nonstandard installation prefix containing bin and sbin if needed. Each run creates a fresh loopback-only test database. Its directory is printed at startup. Keep the results and remove obsolete logs after review.
+Web requires Linux with MariaDB client and server tools. Set MARIADB_BASE to a nonstandard installation prefix containing bin and sbin if needed. Each run requires 127.0.0.1:3342 free for its own disposable MariaDB. If occupied, leave the existing service untouched and use an isolated worker. Its directory is printed at startup. Keep the results and remove obsolete logs after review.

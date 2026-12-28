@@ -213,6 +213,20 @@ $testRunner->runTest('Passes database configuration check when valid test loopba
     putenv('PHASE8_TEST_DB_USERNAME=test_runner');
     putenv('PHASE8_TEST_DB_PASSWORD=secret');
 
+    foreach (['PHASE8_TEST_DB_PORT' => '49451', 'PHASE8_TEST_DB_HOST' => 'localhost'] as $key => $invalid) {
+        $original = getenv($key);
+        putenv("$key=$invalid");
+        try {
+            $runner->checkDisposableDatabaseConfiguration();
+            throw new RuntimeException("Unexpectedly admitted $key=$invalid");
+        } catch (QualificationRefusalException $e) {
+            assertEquals(AccountQualificationRunner::EXIT_REFUSAL_DATABASE, $e->getCode());
+            assertTrue(str_contains($e->getMessage(), $key));
+        } finally {
+            putenv("$key=$original");
+        }
+    }
+
     $config = $runner->checkDisposableDatabaseConfiguration();
     assertEquals('127.0.0.1', $config['PHASE8_TEST_DB_HOST']);
     assertEquals('3342', $config['PHASE8_TEST_DB_PORT']);

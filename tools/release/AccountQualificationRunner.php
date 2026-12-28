@@ -671,8 +671,8 @@ final class AccountQualificationRunner
         }
 
         $host = getenv('PHASE8_TEST_DB_HOST');
-        if ($host === false || ! in_array($host, ['127.0.0.1', 'localhost', '::1'], true)) {
-            throw new QualificationRefusalException('PHASE8_TEST_DB_HOST must be a local loopback address (127.0.0.1, localhost, or ::1).', self::EXIT_REFUSAL_DATABASE);
+        if ($host !== '127.0.0.1') {
+            throw new QualificationRefusalException('PHASE8_TEST_DB_HOST must be a local loopback address (127.0.0.1).', self::EXIT_REFUSAL_DATABASE);
         }
 
         $port = getenv('PHASE8_TEST_DB_PORT');
@@ -682,6 +682,10 @@ final class AccountQualificationRunner
 
         if ((int) $port === 3353) {
             throw new QualificationRefusalException('Forbidden: cannot run tests against persistent development preview database on port 3353.', self::EXIT_REFUSAL_DATABASE);
+        }
+
+        if ($port !== '3342') {
+            throw new QualificationRefusalException('PHASE8_TEST_DB_PORT must be 3342 for owned disposable fixtures.', self::EXIT_REFUSAL_DATABASE);
         }
 
         $username = getenv('PHASE8_TEST_DB_USERNAME');

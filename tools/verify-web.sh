@@ -38,10 +38,18 @@ trap 'exit 130' INT HUP TERM
 mkdir "$TMPDIR" "$work/data"
 export PHASE8_ALLOW_DISPOSABLE_DB=1 PHASE8_TEST_DB_HOST=127.0.0.1 PHASE8_TEST_DB_USERNAME=test_runner
 PHASE8_TEST_DB_PASSWORD=$(openssl rand -hex 32)
-PHASE8_TEST_DB_PORT=$(python3 -c 'import socket
-with socket.socket() as s:
-    s.bind(("127.0.0.1", 0))
-    print(s.getsockname()[1])')
+# Non-transactional fixtures require this exact disposable endpoint.
+PHASE8_TEST_DB_PORT=3342
+python3 - "$PHASE8_TEST_DB_PORT" <<'PYTHON'
+import socket
+import sys
+
+with socket.socket() as sock:
+    try:
+        sock.bind(("127.0.0.1", int(sys.argv[1])))
+    except OSError as exc:
+        sys.exit(f"Disposable QA port {sys.argv[1]} unavailable: {exc}")
+PYTHON
 export PHASE8_TEST_DB_PASSWORD PHASE8_TEST_DB_PORT
 "$base/bin/mariadb-install-db" --no-defaults --basedir="$base" --datadir="$work/data" \
   --auth-root-authentication-method=socket --skip-test-db >"$work/init.log"
