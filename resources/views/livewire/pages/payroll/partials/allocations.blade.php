@@ -34,12 +34,12 @@
                         @endif
                         <p class="text-xs text-text-secondary">
                             {{ $payment ? __('payroll.net_payable') : __('payroll.original_amount') }}
-                            <bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($payment ? $pos['net_payable'] : $pos['original_amount']) }} {{ $currencyCode }}</bdi>
+                            <bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($payment ? $pos['net_payable'] : $pos['original_amount']) }} {{ $currencyCode }}</bdi>
                         </p>
                     </td>
                     <td class="wrap-anywhere">
                         <span class="sm:hidden">{{ $remainingLabel }}</span>
-                        <bdi dir="ltr" class="font-mono font-bold tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($remaining) }} {{ $currencyCode }}</bdi>
+                        <bdi dir="ltr" class="font-mono font-bold tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($remaining) }} {{ $currencyCode }}</bdi>
                     </td>
                     <td class="min-w-0 sm:w-2/5">
                         <label for="{{ $inputId }}" class="mb-1 block font-semibold sm:sr-only">
@@ -65,7 +65,7 @@
                             @elseif ($payment && $pos['after_payment'] !== null && filled($entryAllocations[$record->id] ?? null))
                                 <p role="status" class="mt-1 text-sm text-text-secondary">
                                     {{ __('payroll.after_payment') }}
-                                    <bdi dir="ltr" class="font-mono font-semibold tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($pos['after_payment']) }} {{ $currencyCode }}</bdi>
+                                    <bdi dir="ltr" class="font-mono font-semibold tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($pos['after_payment']) }} {{ $currencyCode }}</bdi>
                                 </p>
                             @endif
                         @enderror

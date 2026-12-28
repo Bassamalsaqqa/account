@@ -214,12 +214,12 @@
         <dl class="space-y-1 text-sm">
             <div class="flex flex-wrap justify-between gap-x-3 gap-y-1">
                 <dt>{{ __('purchase_settlement.outstanding_purchase_amount') }}</dt>
-                <dd class="font-mono tabular-nums"><bdi dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($settlementBalance['remaining'] ?? null) }} {{ $currency_code }}</bdi></dd>
+                <dd class="font-mono tabular-nums"><bdi dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($settlementBalance['remaining'] ?? null) }} {{ $currency_code }}</bdi></dd>
             </div>
             @if (isset($settlementBalance['credit']))
                 <div class="flex flex-wrap justify-between gap-x-3 gap-y-1">
                     <dt>{{ __('purchase_settlement.unallocated_payment_amount') }}</dt>
-                    <dd class="font-mono tabular-nums"><bdi dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($settlementBalance['credit']) }} {{ $paymentCurrency }}</bdi></dd>
+                    <dd class="font-mono tabular-nums"><bdi dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($settlementBalance['credit']) }} {{ $paymentCurrency }}</bdi></dd>
                 </div>
             @endif
         </dl>

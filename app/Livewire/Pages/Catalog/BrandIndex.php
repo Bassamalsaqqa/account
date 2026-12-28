@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Livewire\Pages\Catalog;
 
 use App\Application\Platform\TenantWriteAccess;
+use App\Livewire\Concerns\HasCatalogFeedback;
 use App\Livewire\Concerns\HasTablePageSize;
 use App\Models\Brand;
 use App\Models\Company;
@@ -24,6 +25,7 @@ use Livewire\WithPagination;
 #[Layout('layouts.app')]
 class BrandIndex extends Component
 {
+    use HasCatalogFeedback;
     use HasTablePageSize;
     use WithPagination;
 
@@ -41,10 +43,6 @@ class BrandIndex extends Component
     public string $name_en = '';
 
     public bool $active = true;
-
-    public ?string $successMessage = null;
-
-    public ?string $errorMessage = null;
 
     public bool $showModal = false;
 
@@ -71,16 +69,19 @@ class BrandIndex extends Component
 
     public function openCreateModal(): void
     {
+        $this->resetCatalogFeedback();
+
         $this->authorizeManager();
 
-        $this->reset(['editingId', 'name_ar', 'name_en', 'errorMessage', 'successMessage']);
-        $this->resetErrorBag();
+        $this->reset(['editingId', 'name_ar', 'name_en']);
         $this->active = true;
         $this->showModal = true;
     }
 
     public function openEditModal(int $id): void
     {
+        $this->resetCatalogFeedback();
+
         $this->authorizeManager();
 
         /** @var Brand $brand */
@@ -88,8 +89,6 @@ class BrandIndex extends Component
             ->where('id', $id)
             ->firstOrFail();
 
-        $this->resetErrorBag();
-        $this->reset(['errorMessage', 'successMessage']);
         $this->editingId = $brand->id;
         $this->name_ar = (string) $brand->name_ar;
         $this->name_en = (string) ($brand->name_en ?? '');
@@ -99,14 +98,17 @@ class BrandIndex extends Component
 
     public function closeModal(): void
     {
+        $this->resetCatalogFeedback();
+
         $this->authorizeManager();
         $this->showModal = false;
         $this->reset(['editingId', 'name_ar', 'name_en']);
-        $this->resetErrorBag();
     }
 
     public function save(): void
     {
+        $this->resetCatalogFeedback();
+
         $this->name_ar = trim($this->name_ar);
         $this->name_en = trim($this->name_en);
 
@@ -154,6 +156,10 @@ class BrandIndex extends Component
             });
         } catch (AuthorizationException $e) {
             abort(403);
+        } catch (\Throwable $e) {
+            $this->catalogFailure($e);
+
+            return;
         }
 
         $this->successMessage = __('inventory.brand_saved_success');
@@ -163,6 +169,8 @@ class BrandIndex extends Component
 
     public function toggleActive(int $id): void
     {
+        $this->resetCatalogFeedback();
+
         try {
             $newActive = app(TenantWriteAccess::class)->transaction((int) $this->lockedCompanyId, function () use ($id) {
                 /** @var User $actor */
@@ -186,6 +194,10 @@ class BrandIndex extends Component
             });
         } catch (AuthorizationException $e) {
             abort(403);
+        } catch (\Throwable $e) {
+            $this->catalogFailure($e);
+
+            return;
         }
 
         $this->successMessage = $newActive

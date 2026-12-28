@@ -3,10 +3,6 @@
 @php
     use App\Domain\Sales\Formatters\SalesMoneyFormatter;
 
-    $exactMoney = static function (string $value): string {
-        $decimal = \Brick\Math\BigDecimal::of($value)->strippedOfTrailingZeros();
-        return SalesMoneyFormatter::format($decimal, scale: max(2, $decimal->getScale()));
-    };
     $submittedOperation = old('form_company_public_id') === $company->public_id ? old('form_operation') : null;
     $oldFor = static function (string $operation, string $key, mixed $fallback = null) use ($submittedOperation): mixed {
         $value = $submittedOperation === $operation ? old($key, $fallback) : $fallback;
@@ -92,7 +88,7 @@
                 </div>
                 <div class="min-w-0">
                     <dt>{{ __('subscriptions.fee') }}</dt>
-                    <dd class="wrap-anywhere text-lg font-bold text-text-primary"><bdi class="font-mono tabular-nums" dir="ltr">{{ $exactMoney($subscription->fee) }} {{ $subscription->currency }}</bdi></dd>
+                    <dd class="wrap-anywhere text-lg font-bold text-text-primary"><bdi class="font-mono tabular-nums" dir="ltr">{{ SalesMoneyFormatter::displayDecisionMoney($subscription->fee) }} {{ $subscription->currency }}</bdi></dd>
                 </div>
                 <div>
                     <dt>{{ __('subscriptions.renews_on') }}</dt>
@@ -489,7 +485,7 @@
                             <p class="font-bold"><bdi>{{ $companyName }}</bdi> <bdi dir="ltr" class="font-mono text-xs break-all">{{ $company->public_id }}</bdi></p>
                             <p class="font-bold text-sm text-text-primary">{{ __('subscriptions.renew_title') }}</p>
                             <p>{{ __('subscriptions.new_renews_on') }} <strong class="font-mono tabular-nums" dir="ltr" x-text="newDate"></strong></p>
-                            <p>{{ __('subscriptions.new_charge') }} <strong class="font-mono tabular-nums" dir="ltr">{{ $exactMoney($subscription->fee) }} {{ $subscription->currency }}</strong></p>
+                            <p>{{ __('subscriptions.new_charge') }} <strong class="font-mono tabular-nums" dir="ltr">{{ SalesMoneyFormatter::displayDecisionMoney($subscription->fee) }} {{ $subscription->currency }}</strong></p>
                             <p class="text-text-secondary">{{ __('subscriptions.renew_desc') }}</p>
                         </div>
 
@@ -597,7 +593,7 @@
                                             @endif
                                             @foreach($outstandingCharges as $oc)
                                                 <option value="{{ $oc->id }}" dir="ltr" @selected((string) $oc->id === $selectedChargeId)>
-                                                    #{{ $oc->id }} ({{ $oc->starts_on }} → {{ $oc->ends_before }}) — {{ __('subscriptions.outstanding_amount') }}: {{ $exactMoney($oc->outstanding) }} {{ $oc->currency }}
+                                                    #{{ $oc->id }} ({{ $oc->starts_on }} → {{ $oc->ends_before }}) — {{ __('subscriptions.outstanding_amount') }}: {{ SalesMoneyFormatter::displayDecisionMoney($oc->outstanding) }} {{ $oc->currency }}
                                                 </option>
                                             @endforeach
                                         </select>
@@ -775,7 +771,7 @@
                                     <div class="flex flex-wrap justify-between gap-x-2 sm:block">
                                         <dt class="text-text-secondary">{{ __('subscriptions.'.$label) }}</dt>
                                         <dd class="font-mono tabular-nums wrap-anywhere {{ $field === 'outstanding' ? 'font-bold' : '' }}">
-                                            <bdi dir="ltr">{{ $exactMoney($charge->$field) }} {{ $charge->currency }}</bdi>
+                                            <bdi dir="ltr">{{ SalesMoneyFormatter::displayDecisionMoney($charge->$field) }} {{ $charge->currency }}</bdi>
                                         </dd>
                                     </div>
                                 @endforeach
@@ -798,7 +794,7 @@
                 @foreach($payments as $payment)
                     <div class="min-w-0 wrap-anywhere px-4 py-3 text-sm">
                         <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-                            <strong class="font-mono tabular-nums" dir="ltr">{{ $exactMoney($payment->amount) }} {{ $payment->currency }}</strong>
+                            <strong class="font-mono tabular-nums" dir="ltr">{{ SalesMoneyFormatter::displayDecisionMoney($payment->amount) }} {{ $payment->currency }}</strong>
                             <span>{{ __('subscriptions.charge_id') }} <bdi dir="ltr" class="font-mono tabular-nums">{{ $payment->charge_id }}</bdi></span>
                             <bdi class="font-mono tabular-nums text-text-secondary" dir="ltr">{{ $payment->received_on }}</bdi>
                         </div>

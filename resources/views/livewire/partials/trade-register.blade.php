@@ -73,7 +73,7 @@
                             @if ($hasBalance)
                                 <div class="font-bold" data-trade-balance>
                                     {{ $credit ? __('refinement_lists.'.($sales ? 'customer_credit' : 'vendor_credit')) : __('refinement_lists.due') }}
-                                    <bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($credit ?? $due, $currency) }} {{ $currency }}</bdi>
+                                    <bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($credit ?? $due) }} {{ $currency }}</bdi>
                                 </div>
                             @endif
                             <div @class(['text-sm text-text-secondary' => $hasBalance, 'font-bold' => !$hasBalance])>

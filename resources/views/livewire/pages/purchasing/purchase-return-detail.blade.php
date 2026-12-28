@@ -25,7 +25,7 @@
                     @if($withCost)
                         <div>
                             <dt class="text-xs text-text-secondary">{{ __('purchasing.unit_cost') }}</dt>
-                            <dd><bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($line['unit_cost'], $document['currency_code']) }}</bdi></dd>
+                            <dd><bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($line['unit_cost']) }}</bdi></dd>
                         </div>
                         <div>
                             <dt class="text-xs text-text-secondary">{{ __('purchasing.line_discount') }}</dt>

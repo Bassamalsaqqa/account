@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
+import { enqueueDocumentOperation, resyncDocumentQueue } from '../../resources/js/document-operations.js';
 import {
     isPwaConfigured,
     isPwaEligible,
@@ -641,5 +642,90 @@ test('disabled and unsupported deployments never register a worker', async () =>
         const win = createMockWindow(options);
         assert.equal(await registerServiceWorker(win), null);
         assert.equal(win.registeredSw, null);
+    }
+});
+
+test('an unresolved payment blocks worker activation and reload even after the form disappears', async () => {
+    const win = createMockWindow();
+    await registerServiceWorker(win);
+    const sent = [];
+    const bar = showUpdateNotification(win, { postMessage: message => sent.push(message) });
+    let fail;
+    const wire = {
+        $id: 'payment',
+        save: () => new Promise((_, reject) => { fail = reject; }),
+        $refresh: async () => {},
+    };
+    const saving = enqueueDocumentOperation(wire, 'save');
+    bar.children[1].click();
+    assert.equal(sent.length, 0);
+    fail(new Error('response lost'));
+    await assert.rejects(saving, /response lost/);
+    bar.children[1].click();
+    assert.equal(sent.length, 0);
+    assert.match(bar.children[0].textContent, /تأكد/);
+    await resyncDocumentQueue(wire, true);
+    win.triggerSw('controllerchange');
+    assert.equal(win.location.reloaded, false);
+    bar.children[1].click();
+    assert.deepEqual(sent, [{ type: 'SKIP_WAITING' }]);
+    win.triggerSw('controllerchange');
+    assert.equal(win.location.reloaded, true);
+});
+
+test('entry, allocation and billing forms protect direct reload and delayed activation', async () => {
+    for (const marker of ['[data-entry-form]', '[data-pwa-protect]', 'input[name="request_key"]']) {
+        const win = createMockWindow();
+        await registerServiceWorker(win);
+        let mounted = true;
+        win.document.querySelector = selector => mounted && selector.includes(marker) ? {} : null;
+        const direct = showUpdateNotification(win);
+        direct.children[1].click();
+        assert.equal(win.location.reloaded, false, marker);
+        direct.children[2].click();
+
+        let posts = 0;
+        const bar = showUpdateNotification(win, { postMessage() { posts++; } });
+        bar.children[1].click();
+        assert.equal(posts, 0);
+        mounted = false;
+        bar.children[1].click();
+        assert.equal(posts, 1);
+        mounted = true;
+        win.triggerSw('controllerchange');
+        mounted = false;
+        win.triggerSw('controllerchange');
+        assert.equal(win.location.reloaded, false, marker);
+        bar.children[1].click();
+        assert.equal(win.location.reloaded, true);
+    }
+});
+
+test('new activity cancels earlier consent even if recovery finishes before controllerchange', async () => {
+    for (const flag of ['busy', 'blocked', 'recovering']) {
+        const win = createMockWindow();
+        await registerServiceWorker(win);
+        const bar = showUpdateNotification(win, { postMessage() {} });
+        bar.children[1].click();
+        win.trigger('document-operation-state', { detail: { [flag]: true } });
+        win.trigger('document-operation-state', { detail: { [flag]: false } });
+        win.triggerSw('controllerchange');
+        assert.equal(win.location.reloaded, false, flag);
+    }
+});
+
+test('a failed activation only falls back to reload when consent remains safe', async () => {
+    for (const change of ['none', 'entry', 'operation']) {
+        const win = createMockWindow();
+        await registerServiceWorker(win);
+        const bar = showUpdateNotification(win, {
+            postMessage() {
+                if (change === 'entry') win.document.querySelector = () => ({});
+                if (change === 'operation') win.trigger('document-operation-state', { detail: { busy: true } });
+                throw new Error('worker unavailable');
+            },
+        });
+        bar.children[1].click();
+        assert.equal(win.location.reloaded, change === 'none', change);
     }
 });

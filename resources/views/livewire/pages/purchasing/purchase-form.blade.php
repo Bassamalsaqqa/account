@@ -158,7 +158,7 @@
     @php
         $cartEmpty = $hideStarter || ! $lines;
         $displayTotal = $documentTotalsValid && ! $cartEmpty
-            ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($totals['total'] ?? null, $currency_code)
+            ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($totals['total'] ?? null)
             : '—';
     @endphp
     <div wire:key="purchase-workspace" class="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(22rem,35%)]">
@@ -231,7 +231,7 @@
                 @endif
             </fieldset>
             @if ($showPreview && ! empty($previewData['settlement']))
-                @include('livewire.partials.immediate-purchase-review', ['review' => $previewData['settlement'], 'purchaseCurrencyScale' => $currency_minor_units ?? 2])
+                @include('livewire.partials.immediate-purchase-review', ['review' => $previewData['settlement']])
             @endif
 
             @if ($canPost && ! $cartEmpty)

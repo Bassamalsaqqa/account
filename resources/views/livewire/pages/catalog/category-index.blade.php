@@ -9,7 +9,9 @@
         @endif
     </x-page-heading>
 
-    <x-catalog-feedback :success-message="$successMessage" :error-message="$errorMessage" />
+    @unless ($showModal)
+        <x-catalog-feedback :success-message="$successMessage" :error-message="$errorMessage" />
+    @endunless
 
     <x-card padding="p-0">
         <div class="hidden lg:block overflow-x-auto">
@@ -134,6 +136,7 @@
     <!-- Create/Edit Modal -->
     @if ($showModal)
         <x-dialog-shell :title="$editingId ? __('inventory.edit_category') : __('inventory.add_category')" title-id="category-modal-title" close-action="$set('showModal', false)" save-target="save" max-width="max-w-md">
+            <x-catalog-feedback :success-message="$successMessage" :error-message="$errorMessage" />
             <div class="space-y-3 text-sm">
                 <div>
                     <label for="category-name-ar" class="block font-bold text-text-secondary mb-1">{{ __('inventory.category_name_ar') }} *</label>

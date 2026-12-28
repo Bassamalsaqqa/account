@@ -606,6 +606,22 @@ class PurchaseDraftTest extends TestCase
         app(CreatePurchaseDraftAction::class)->execute($this->company, $this->owner, $this->payload());
     }
 
+    public function test_draft_cost_below_one_cent_is_visible_only_to_cost_viewers(): void
+    {
+        $this->company->currencies()->updateOrCreate(['currency_code' => 'JOD'], ['enabled' => true, 'is_base' => false]);
+        $purchase = $this->create([
+            'currency_code' => 'JOD', 'exchange_rate' => '5',
+            'lines' => [['product_id' => $this->product->id, 'quantity' => '2000', 'unit_cost' => '0.0005']],
+        ]);
+        Livewire::test(PurchaseDetail::class, ['publicId' => $purchase->public_id])
+            ->assertSeeHtml('>0.0005</bdi>');
+        $this->assertSame('0.000500', (string) $purchase->lines()->sole()->unit_cost);
+
+        $this->customActor(['purchasing.purchase.view']);
+        Livewire::test(PurchaseDetail::class, ['publicId' => $purchase->public_id])
+            ->assertDontSee('0.0005')->assertDontSee('unit_cost');
+    }
+
     public function test_read_only_cost_redaction_covers_livewire_html_state_and_dto(): void
     {
         $purchase = $this->create(['lines' => [['product_id' => $this->product->id, 'quantity' => '1', 'unit_cost' => '8765.43']]]);

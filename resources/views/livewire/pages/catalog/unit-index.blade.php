@@ -9,7 +9,9 @@
         @endif
     </x-page-heading>
 
-    <x-catalog-feedback :success-message="$successMessage" :error-message="$errorMessage" />
+    @unless ($showModal)
+        <x-catalog-feedback :success-message="$successMessage" :error-message="$errorMessage" />
+    @endunless
 
     <x-card padding="p-0">
         <div class="hidden lg:block overflow-x-auto">
@@ -136,13 +138,7 @@
     <!-- Create/Edit Modal -->
     @if ($showModal)
         <x-dialog-shell :title="$editingId ? __('inventory.edit_unit') : __('inventory.add_unit')" title-id="unit-modal-title" close-action="$set('showModal', false)" save-target="save" max-width="max-w-md">
-            @if ($errorMessage)
-                <div role="alert" class="p-3 rounded-control bg-danger-bg border border-danger/30 text-danger text-xs font-semibold flex items-center justify-between">
-                    <span>{{ $errorMessage }}</span>
-                    <button aria-label="{{ __('inventory.close') }}" wire:loading.attr="disabled" type="button" wire:click="$set('errorMessage', null)" class="touch-action text-danger hover:opacity-75">&times;</button>
-                </div>
-            @endif
-
+            <x-catalog-feedback :success-message="$successMessage" :error-message="$errorMessage" />
             <div class="space-y-3 text-sm">
                 <div>
                     <label for="unit-code" class="block font-bold text-text-secondary mb-1">{{ __('inventory.unit_code_label') }} *</label>

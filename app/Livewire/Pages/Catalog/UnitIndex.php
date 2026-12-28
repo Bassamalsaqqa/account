@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Livewire\Pages\Catalog;
 
 use App\Application\Platform\TenantWriteAccess;
+use App\Domain\Inventory\Exceptions\InvalidInventoryMovementException;
+use App\Livewire\Concerns\HasCatalogFeedback;
 use App\Livewire\Concerns\HasTablePageSize;
 use App\Models\Unit;
 use App\Models\User;
@@ -19,6 +21,7 @@ use Livewire\WithPagination;
 #[Layout('layouts.app')]
 class UnitIndex extends Component
 {
+    use HasCatalogFeedback;
     use HasTablePageSize;
     use WithPagination;
 
@@ -40,27 +43,27 @@ class UnitIndex extends Component
 
     public bool $active = true;
 
-    public ?string $successMessage = null;
-
-    public ?string $errorMessage = null;
-
     public bool $showModal = false;
 
     public function openCreateModal(): void
     {
+        $this->resetCatalogFeedback();
+
         /** @var User $user */
         $user = auth()->user();
         if (! $user->hasPermissionTo('inventory.product.manage')) {
             abort(403);
         }
 
-        $this->reset(['editingId', 'code', 'name_ar', 'name_en', 'symbol_ar', 'symbol_en', 'allow_fractions', 'decimal_places', 'active', 'errorMessage', 'successMessage']);
+        $this->reset(['editingId', 'code', 'name_ar', 'name_en', 'symbol_ar', 'symbol_en', 'allow_fractions', 'decimal_places', 'active']);
         $this->active = true;
         $this->showModal = true;
     }
 
     public function openEditModal(int $id, CompanyContext $context): void
     {
+        $this->resetCatalogFeedback();
+
         /** @var User $user */
         $user = auth()->user();
         if (! $user->hasPermissionTo('inventory.product.manage')) {
@@ -85,6 +88,8 @@ class UnitIndex extends Component
 
     public function save(CompanyContext $context, ProductCatalogService $catalogService): void
     {
+        $this->resetCatalogFeedback();
+
         /** @var User $user */
         $user = auth()->user();
         if (! $user->hasPermissionTo('inventory.product.manage')) {
@@ -133,8 +138,10 @@ class UnitIndex extends Component
 
             $this->successMessage = __('inventory.unit_saved_success');
             $this->showModal = false;
+        } catch (InvalidInventoryMovementException) {
+            $this->errorMessage = __('inventory.cannot_deactivate_unit_in_use');
         } catch (\Throwable $e) {
-            $this->errorMessage = $e->getMessage();
+            $this->catalogFailure($e);
         }
     }
 

@@ -181,19 +181,19 @@
             </div>
             <div>
                 <span class="text-text-muted block text-xs">{{ __('commands.subtotal') }}</span>
-                <span class="font-bold font-mono text-text-primary break-all" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($subtotal, $currencyCode) }}</span>
+                <span class="font-bold font-mono text-text-primary break-all" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($subtotal) }}</span>
             </div>
             <div>
                 <span class="text-text-muted block text-xs">{{ __('commands.discount_total') }} / {{ __('commands.tax_total') }}</span>
                 <span class="font-bold font-mono text-text-primary break-all" dir="ltr">
-                    <span class="text-danger">-{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($discountTotal, $currencyCode) }}</span> /
-                    <span>+{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($taxTotal, $currencyCode) }}</span>
+                    <span class="text-danger">-{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($discountTotal) }}</span> /
+                    <span>+{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($taxTotal) }}</span>
                 </span>
             </div>
             <div>
                 <span class="text-text-muted block text-xs">{{ __('commands.grand_total') }}</span>
                 <span class="font-bold font-mono text-primary text-sm break-all" dir="ltr">
-                    {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($grandTotal, $currencyCode) }} {{ $currencyCode }}
+                    {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($grandTotal) }} {{ $currencyCode }}
                 </span>
             </div>
         </div>
@@ -284,8 +284,8 @@
                             </td>
                             <td class="py-2 px-3 text-text-muted">{{ $unitName ?: '—' }}</td>
                             <td class="py-2 px-3 font-mono break-all" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayQuantity($quantity) }}</td>
-                            <td class="py-2 px-3 font-mono break-all" dir="ltr">{{ $unitPrice !== '' ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($unitPrice, $currencyCode) : '—' }}</td>
-                            <td class="py-2 px-3 font-mono font-bold text-end break-all" dir="ltr">{{ $lineTotal !== '' ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($lineTotal, $currencyCode) : '—' }}</td>
+                            <td class="py-2 px-3 font-mono break-all" dir="ltr">{{ $unitPrice !== '' ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($unitPrice) : '—' }}</td>
+                            <td class="py-2 px-3 font-mono font-bold text-end break-all" dir="ltr">{{ $lineTotal !== '' ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($lineTotal) : '—' }}</td>
                         </tr>
                     @empty
                         <tr>

@@ -5,7 +5,7 @@
         ? ($line->unit_name_en ?: $line->unit_name_ar)
         : ($line->unit_name_ar ?: $line->unit_name_en);
     $quantity = \App\Domain\Sales\Formatters\SalesMoneyFormatter::formatQuantity($line->quantity);
-    $price = \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($line->unit_price, $currency);
+    $price = \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($line->unit_price);
 @endphp
 <td class="td-primary py-2.5 px-4">
     <div class="font-bold text-text-primary">{{ $line->item_description }}</div>

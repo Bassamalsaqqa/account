@@ -160,12 +160,12 @@
                 <dl class="grid grid-cols-2 md:grid-cols-5 gap-3 text-sm">
                     <div><dt class="text-xs text-text-secondary">{{ __('purchasing.quantity') }}</dt><dd><bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::formatQuantity($line['quantity']) }}</bdi> {{ $line['unit_name'] }}</dd></div>
                     @if($withCost)
-                        <div><dt class="text-xs text-text-secondary">{{ __('purchasing.unit_cost') }}</dt><dd><bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($line['unit_cost'], $document['currency_code']) }}</bdi></dd></div>
-                        @foreach(['line_discount', 'line_tax', 'line_total'] as $field)<div><dt class="text-xs text-text-secondary">{{ __('purchasing.'.$field) }}</dt><dd><bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($line[$field], $document['currency_code'], $document['currency_minor_units']) }}</bdi></dd></div>@endforeach
+                        <div><dt class="text-xs text-text-secondary">{{ __('purchasing.unit_cost') }}</dt><dd><bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($line['unit_cost']) }}</bdi></dd></div>
+                        @foreach(['line_discount', 'line_tax', 'line_total'] as $field)<div><dt class="text-xs text-text-secondary">{{ __('purchasing.'.$field) }}</dt><dd><bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($line[$field]) }}</bdi></dd></div>@endforeach
                         @if(!empty($line['landed_cost_allocated_base']) && \Brick\Math\BigDecimal::of($line['landed_cost_allocated_base'])->isPositive())
-                            <div><dt class="text-xs text-text-secondary">{{ __('purchasing.landed_cost') }}</dt><dd><bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($line['landed_cost_allocated_base'], $document['base_currency_code']) }} {{ $document['base_currency_code'] }}</bdi></dd></div>
+                            <div><dt class="text-xs text-text-secondary">{{ __('purchasing.landed_cost') }}</dt><dd><bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($line['landed_cost_allocated_base']) }} {{ $document['base_currency_code'] }}</bdi></dd></div>
                             @if(!empty($line['inventory_unit_cost_base']))
-                                <div><dt class="text-xs text-text-secondary">{{ __('purchasing.inventory_unit_cost') }}</dt><dd><bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($line['inventory_unit_cost_base'], $document['base_currency_code']) }} {{ $document['base_currency_code'] }}</bdi></dd></div>
+                                <div><dt class="text-xs text-text-secondary">{{ __('purchasing.inventory_unit_cost') }}</dt><dd><bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($line['inventory_unit_cost_base']) }} {{ $document['base_currency_code'] }}</bdi></dd></div>
                             @endif
                         @endif
                     @endif
@@ -184,7 +184,7 @@
                     <div class="document-summary-card bg-surface p-3.5 sm:p-4">
                         <span class="text-xs font-medium text-text-secondary block">{{ __('purchasing.'.$label) }}</span>
                         <p class="font-bold mt-1 text-text-primary tabular-nums {{ $field === 'grand_total_currency' ? 'text-primary' : '' }}">
-                            <bdi dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($document[$field], $document['currency_code'], $document['currency_minor_units']) }} {{ $document['currency_code'] }}</bdi>
+                            <bdi dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($document[$field]) }} {{ $document['currency_code'] }}</bdi>
                         </p>
                     </div>
                 @endforeach
@@ -192,7 +192,7 @@
             @if(!empty($document['total_landed_cost_base']) && \Brick\Math\BigDecimal::of($document['total_landed_cost_base'])->isPositive())
                 <div class="border-t border-border px-4 py-3 bg-surface-soft flex flex-wrap justify-between items-center gap-2 text-sm wrap-anywhere">
                     <span class="font-semibold text-text-secondary">{{ __('purchasing.total_landed_cost') }}</span>
-                    <p class="font-bold text-text-primary tabular-nums" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($document['total_landed_cost_base'], $document['base_currency_code']) }} {{ $document['base_currency_code'] }}</p>
+                    <p class="font-bold text-text-primary tabular-nums" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($document['total_landed_cost_base']) }} {{ $document['base_currency_code'] }}</p>
                 </div>
             @endif
         </section>
@@ -203,7 +203,7 @@
                 <h2 class="font-bold text-sm text-text-primary">{{ __('purchasing.landed_costs') }}</h2>
                 @if(!empty($document['total_landed_cost_base']) && \Brick\Math\BigDecimal::of($document['total_landed_cost_base'])->isPositive())
                     <span class="text-xs font-semibold text-text-secondary">
-                        {{ __('purchasing.total_landed_cost') }}: <bdi dir="ltr" class="tabular-nums font-bold text-text-primary">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($document['total_landed_cost_base'], $document['base_currency_code']) }} {{ $document['base_currency_code'] }}</bdi>
+                        {{ __('purchasing.total_landed_cost') }}: <bdi dir="ltr" class="tabular-nums font-bold text-text-primary">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($document['total_landed_cost_base']) }} {{ $document['base_currency_code'] }}</bdi>
                     </span>
                 @endif
             </div>
@@ -235,7 +235,7 @@
                             </div>
                             <div class="flex items-center gap-3">
                                 <span class="font-bold text-sm text-text-primary tabular-nums" dir="ltr">
-                                    {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($allocatedBase, $document['base_currency_code']) }} {{ $document['base_currency_code'] }}
+                                    {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($allocatedBase) }} {{ $document['base_currency_code'] }}
                                 </span>
                                 @if($canManageLanded)
                                     <button type="button" wire:click="removeLandedCost({{ $expenseId }})" wire:confirm="{{ __('purchasing.remove_landed_cost') }}?" class="app-button min-h-11 lg:min-h-8.5 px-2.5 py-1 rounded-control border border-border-control bg-surface text-danger hover:bg-danger-bg font-semibold transition-colors cursor-pointer" wire:loading.attr="disabled" wire:target="removeLandedCost">
@@ -259,7 +259,7 @@
                                     <option value="">-- {{ __('purchasing.select_expense') }} --</option>
                                     @foreach($availableExpenses as $availExp)
                                         <option value="{{ $availExp->id }}">
-                                            {{ $availExp->expense_number }} - {{ $availExp->description }} ({{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($availExp->amount, $availExp->currency_code) }} {{ $availExp->currency_code }})
+                                            {{ $availExp->expense_number }} - {{ $availExp->description }} ({{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($availExp->amount) }} {{ $availExp->currency_code }})
                                         </option>
                                     @endforeach
                                 </select>

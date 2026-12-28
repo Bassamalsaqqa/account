@@ -10,6 +10,17 @@ use PHPUnit\Framework\TestCase;
 
 final class SalesMoneyFormatterTest extends TestCase
 {
+    public function test_decision_values_preserve_significant_digits_without_changing_ordinary_display(): void
+    {
+        self::assertSame('0.00', SalesMoneyFormatter::displayMoney('0.000500'));
+        self::assertSame('0.0005', SalesMoneyFormatter::displayDecisionMoney('0.000500'));
+        self::assertSame('0.00', SalesMoneyFormatter::displayDecisionMoney('0.000000'));
+        self::assertSame('1.23', SalesMoneyFormatter::displayDecisionMoney('1.230'));
+        self::assertSame('-0.004', SalesMoneyFormatter::displayDecisionMoney('-0.004000'));
+        self::assertSame('10,000.000001', SalesMoneyFormatter::displayDecisionMoney('10000.000001'));
+        self::assertSame('—', SalesMoneyFormatter::displayDecisionMoney(null));
+    }
+
     #[DataProvider('moneyDisplayCases')]
     public function test_display_money_enforces_two_decimal_policy_across_currencies(
         ?string $amount,

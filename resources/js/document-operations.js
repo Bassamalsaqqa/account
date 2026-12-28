@@ -42,6 +42,13 @@ export function isDocumentBusy(wire) {
     return Boolean(state && (state.active || state.jobs.length));
 }
 export function isDocumentBlocked(wire) { return Boolean(queues.get(keyFor(wire))?.blocked); }
+// A queue can outlive its modal after a transport failure.
+export function hasUnresolvedDocumentOperations() {
+    for (const state of queues.values()) {
+        if (state.active || state.jobs.length || state.blocked || state.recoveryPromise) return true;
+    }
+    return false;
+}
 function seal(state) {
     const job = state.open;
     if (!job) return;

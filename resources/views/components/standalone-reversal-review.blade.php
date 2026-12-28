@@ -1,12 +1,12 @@
 @if($this->reversalReview)
-<x-dialog-shell :title="__('standalone.title')" close-action="closeReversalReview" save-target="confirmReversalReview" max-width="max-w-2xl">
+<x-dialog-shell data-pwa-protect :title="__('standalone.title')" close-action="closeReversalReview" save-target="confirmReversalReview" max-width="max-w-2xl">
     <p class="text-sm text-text-secondary">{{ __('standalone.effect_'.$this->reversalReview['kind']) }}</p>
     @error('review')<p role="alert" class="text-sm text-danger">{{ $message }}</p>@enderror
     @foreach($this->reversalReview['rows'] as $row)
         <dl class="grid grid-cols-2 gap-2 rounded-control bg-surface-soft p-3 text-sm">
             @foreach($row as $field => $value)
                 <dt class="text-text-secondary">{{ __('standalone.fields.'.$field) }}</dt>
-                <dd class="text-end break-words"><bdi dir="ltr" class="tabular-nums">{{ in_array($field, ['amount','net_payable','from_amount','to_amount','allocated_amount','payment_currency_amount','allocated_base']) ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($value) : $value }}</bdi></dd>
+                <dd class="text-end break-words"><bdi dir="ltr" class="tabular-nums">{{ in_array($field, ['amount','net_payable','from_amount','to_amount','allocated_amount','payment_currency_amount','allocated_base']) ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($value) : $value }}</bdi></dd>
             @endforeach
         </dl>
     @endforeach

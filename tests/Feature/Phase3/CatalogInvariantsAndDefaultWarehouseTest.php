@@ -10,6 +10,8 @@ use App\Domain\Inventory\DTO\StockMovementLineCommand;
 use App\Domain\Inventory\Exceptions\HistoricalConversionLockedException;
 use App\Domain\Inventory\Services\UnitConversionService;
 use App\Domain\Inventory\ValueObjects\Quantity;
+use App\Livewire\Pages\Catalog\BrandIndex;
+use App\Livewire\Pages\Catalog\CategoryIndex;
 use App\Livewire\Pages\Catalog\UnitIndex;
 use App\Livewire\Pages\Catalog\WarehouseIndex;
 use App\Livewire\Pages\Products\ProductForm;
@@ -23,6 +25,7 @@ use App\Models\Unit;
 use App\Models\User;
 use App\Models\Warehouse;
 use App\Services\Inventory\InventoryMovementService;
+use App\Services\Inventory\ProductCatalogService;
 use App\Support\Tenancy\CompanyContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
@@ -248,6 +251,47 @@ class CatalogInvariantsAndDefaultWarehouseTest extends TestCase
 
         $product->refresh();
         $this->assertTrue((bool) $product->track_expiry);
+    }
+
+    public function test_warehouse_retry_replaces_the_modal_error_with_only_the_success_notice(): void
+    {
+        $error = __('inventory.cannot_deactivate_default_warehouse');
+        $form = Livewire::test(WarehouseIndex::class)->call('openEditModal', $this->warehouse->id)
+            ->set('active', false)->call('save')->assertSet('showModal', true)
+            ->assertSet('successMessage', null)->assertSet('errorMessage', $error);
+        $document = new \DOMDocument;
+        $document->loadHTML($form->html(false), LIBXML_NOERROR | LIBXML_NOWARNING);
+        $xpath = new \DOMXPath($document);
+        $this->assertSame(1, $xpath->query('//*[@role="dialog"]//*[@role="alert"]')->length);
+        $this->assertSame(1, substr_count($form->html(false), $error));
+
+        $form->set('active', true)->call('save')->assertHasNoErrors()
+            ->assertSet('showModal', false)->assertSet('errorMessage', null)
+            ->assertDontSee($error)->assertSee(__('inventory.warehouse_saved_success'));
+        $this->assertTrue((bool) $this->warehouse->refresh()->active);
+    }
+
+    public function test_new_catalog_attempt_clears_previous_outcomes_before_validation(): void
+    {
+        foreach ([BrandIndex::class, CategoryIndex::class, UnitIndex::class, WarehouseIndex::class] as $component) {
+            Livewire::test($component)->call('openCreateModal')
+                ->set('successMessage', 'previous success')->set('errorMessage', 'previous error')
+                ->call('save')->assertHasErrors('name_ar')->assertSet('showModal', true)
+                ->assertSet('successMessage', null)->assertSet('errorMessage', null)
+                ->assertDontSee('previous success')->assertDontSee('previous error');
+        }
+    }
+
+    public function test_unit_service_errors_are_redacted_and_cleared_on_cancel(): void
+    {
+        $this->mock(ProductCatalogService::class, function ($mock): void {
+            $mock->shouldReceive('updateUnit')->once()->andThrow(new \RuntimeException('internal database details'));
+        });
+        Livewire::test(UnitIndex::class)->call('openEditModal', $this->unitPiece->id)
+            ->call('save')->assertSet('showModal', true)->assertSet('successMessage', null)
+            ->assertSet('errorMessage', __('inventory.catalog_change_failed'))
+            ->assertDontSee('internal database details')
+            ->set('showModal', false)->assertSet('errorMessage', null);
     }
 
     public function test_cannot_deactivate_or_unset_sole_default_warehouse(): void

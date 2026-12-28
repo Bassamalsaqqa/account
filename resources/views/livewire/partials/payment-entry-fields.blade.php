@@ -136,7 +136,7 @@
                         @php $net = \Brick\Math\BigDecimal::of($balance); @endphp
                         <p class="flex flex-wrap justify-between gap-1 text-sm text-text-secondary">
                             {{ $net->isZero() ? __('payment_entry.settled') : __('payment_entry.'.$area.'.'.($net->isNegative() ? 'credit' : 'due')) }}
-                            <bdi dir="ltr" class="font-mono font-semibold tabular-nums text-text-primary wrap-anywhere">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($net->abs(), $code) }} {{ $code }}</bdi>
+                            <bdi dir="ltr" class="font-mono font-semibold tabular-nums text-text-primary wrap-anywhere">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($net->abs()) }} {{ $code }}</bdi>
                         </p>
                     @empty
                         <p class="text-sm text-text-secondary">{{ __('payment_entry.settled') }}</p>

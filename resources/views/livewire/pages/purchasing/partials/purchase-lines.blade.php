@@ -105,7 +105,7 @@
 
                 <div class="min-w-0">
                     <span class="block text-xs font-semibold text-text-secondary mb-1">{{ __('purchasing.line_total') }}</span>
-                    <output class="block min-h-11 lg:min-h-9.5 py-2 px-2 text-sm font-bold bg-surface-soft rounded-control text-end tabular-nums wrap-anywhere"><bdi dir="ltr">{{ isset($line['preview_total']) ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($line['preview_total'], $currency_code, $currency_minor_units ?? 2) : '—' }}</bdi></output>
+                    <output class="block min-h-11 lg:min-h-9.5 py-2 px-2 text-sm font-bold bg-surface-soft rounded-control text-end tabular-nums wrap-anywhere"><bdi dir="ltr">{{ isset($line['preview_total']) ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($line['preview_total']) : '—' }}</bdi></output>
                 </div>
             </div>
         @endunless

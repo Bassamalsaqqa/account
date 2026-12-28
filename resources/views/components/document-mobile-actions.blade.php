@@ -9,7 +9,7 @@
             <span class="block text-xs text-text-secondary">{{ __('mobile.grand_total') }}</span>
             <x-sales-preview>
                 @if ($valid)
-                    <bdi data-document-total class="block wrap-anywhere tabular-nums text-xl font-bold text-text-primary" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($total, $currency) }} {{ $currency }}</bdi>
+                    <bdi data-document-total class="block wrap-anywhere tabular-nums text-xl font-bold text-text-primary" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($total) }} {{ $currency }}</bdi>
                 @elseif ($emptyLabel)
                     <span class="text-sm font-semibold text-text-primary">{{ $emptyLabel }}</span>
                 @else

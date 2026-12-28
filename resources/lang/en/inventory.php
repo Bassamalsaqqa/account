@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'catalog_change_failed' => 'We could not confirm this change. Check the list before trying again.',
+    'warehouse_change_blocked' => 'Check the stock balance and default warehouse. A warehouse in transit cannot be the default.',
     'stock_quantity' => 'Quantity on hand',
     'stock_status' => 'Stock status',
     'expired_lot_use_expiry_center' => 'This lot has expired. Use the Expiry Center to dispose of it.',

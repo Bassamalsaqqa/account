@@ -21,7 +21,7 @@
                         @if ($value === null)
                             {{ __('money.unavailable') }}
                         @else
-                            <bdi dir="ltr" class="font-mono tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($value) }} {{ $currency }}</bdi>
+                            <bdi dir="ltr" class="font-mono tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($value) }} {{ $currency }}</bdi>
                         @endif
                     </span>
                 </dd>
@@ -30,7 +30,7 @@
     </dl>
     @if ($valid && \Brick\Math\BigDecimal::of($unallocated)->isPositive())
         <p x-cloak x-show="previewCurrent" class="text-sm text-text-secondary wrap-anywhere">
-            <bdi dir="ltr" class="font-mono font-semibold tabular-nums text-text-primary">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($unallocated) }} {{ $paymentCurrency }}</bdi>
+            <bdi dir="ltr" class="font-mono font-semibold tabular-nums text-text-primary">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($unallocated) }} {{ $paymentCurrency }}</bdi>
             {{ $settlementOnly ? __('payment_entry.purchasing.excess') : __('refinement.extra_payment.'.$area) }}
         </p>
     @endif

@@ -12,7 +12,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
             <span class="text-text-secondary">{{ __('purchasing.subtotal') }}</span>
             <bdi dir="ltr" class="font-semibold tabular-nums">
-                {{ $showTotals ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($totals['subtotal'] ?? null, $currency_code) : '—' }} {{ $currency_code }}
+                {{ $showTotals ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($totals['subtotal'] ?? null) : '—' }} {{ $currency_code }}
             </bdi>
         </div>
     @endunless
@@ -58,13 +58,13 @@
     @if ($hasDiscount)
         <div class="flex flex-wrap items-center justify-between gap-2 text-text-secondary">
             <span>{{ __($discount_scope === 'line' ? 'purchasing.manual_discount' : 'purchase_entry.deducted') }}</span>
-            <bdi dir="ltr" class="font-semibold tabular-nums">−{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($totals['discount'], $currency_code) }} {{ $currency_code }}</bdi>
+            <bdi dir="ltr" class="font-semibold tabular-nums">−{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($totals['discount']) }} {{ $currency_code }}</bdi>
         </div>
     @endif
     @if (! $cartEmpty && ($taxes->isNotEmpty() || $hasTax))
         <div class="flex flex-wrap items-center justify-between gap-2 text-text-secondary">
             <span>{{ __('purchasing.tax') }}</span>
-            <bdi dir="ltr" class="font-semibold tabular-nums">{{ $showTotals ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($totals['tax'] ?? null, $currency_code) : '—' }} {{ $currency_code }}</bdi>
+            <bdi dir="ltr" class="font-semibold tabular-nums">{{ $showTotals ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($totals['tax'] ?? null) : '—' }} {{ $currency_code }}</bdi>
         </div>
     @endif
     <div class="flex flex-wrap items-baseline justify-between gap-2 pt-2 border-t border-border">

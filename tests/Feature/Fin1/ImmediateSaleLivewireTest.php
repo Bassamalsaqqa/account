@@ -8,6 +8,7 @@ use App\Actions\Sales\CreateMoneyAccountAction;
 use App\Actions\Sales\CreateSalesInvoiceDraftAction;
 use App\Livewire\Pages\Sales\InvoiceForm;
 use App\Livewire\Pages\Sales\PaymentDetail;
+use App\Models\Currency;
 use App\Models\CustomerPayment;
 use App\Models\MoneyAccount;
 use App\Models\SalesInvoice;
@@ -41,6 +42,31 @@ final class ImmediateSaleLivewireTest extends TestCase
     private function form(SalesInvoice $invoice): Testable
     {
         return Livewire::test(InvoiceForm::class, ['publicId' => $invoice->public_id]);
+    }
+
+    public function test_cash_change_credit_and_partial_debt_cannot_look_like_zero(): void
+    {
+        Currency::firstOrCreate(['code' => 'KWD'], ['name' => 'Kuwaiti Dinar', 'symbol' => 'KD', 'minor_units' => 3, 'active' => true]);
+        $this->company->currencies()->updateOrCreate(['currency_code' => 'KWD'], ['enabled' => true, 'is_base' => false]);
+        $account = app(CreateMoneyAccountAction::class)->execute($this->company, $this->owner, [
+            'account_type' => 'cash', 'name_ar' => 'صندوق كويتي', 'currency_code' => 'KWD',
+        ]);
+        $invoice = app(CreateSalesInvoiceDraftAction::class)->execute($this->company, $this->owner, [
+            'customer_id' => $this->customer->id, 'currency_code' => 'KWD', 'exchange_rate' => '10',
+            'issue_date' => '2026-10-29', 'document_locale' => 'en',
+            'lines' => [['item_description' => 'Test item', 'quantity' => '1', 'unit_price' => '1.230']],
+        ]);
+
+        $form = $this->form($invoice)->set('settlement.mode', 'full')
+            ->set('settlement.money_account_id', (string) $account->id)
+            ->set('settlement.exchange_rate', '10')->set('settlement.amount', '1.234')
+            ->assertSeeHtmlInOrder(['data-cash-excess', '>0.004 KWD<', '>0.004 KWD<'])
+            ->set('cashExcess', 'credit')->assertSee('1.234 KWD')
+            ->assertSetStrict('settlement.amount', '1.234');
+        $form->set('settlement.mode', 'partial')->set('settlement.amount', '1.226')
+            ->assertSeeHtmlInOrder(['settlement-prospective-summary', '0.004 KWD'])
+            ->set('settlement.amount', 'invalid')->assertDontSee('0.004 KWD');
+        $this->assertDatabaseCount('customer_payments', 0);
     }
 
     public function test_unpaid_is_the_default_and_keeps_the_existing_two_step_workflow(): void

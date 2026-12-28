@@ -110,7 +110,7 @@
                 ],
                 [
                     'label' => __('purchasing.unallocated_amount'),
-                    'value' => $payment->unallocated_amount,
+                    'raw_value' => \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($payment->unallocated_amount),
                     'currency' => $payment->currency_code,
                     'variant' => \Brick\Math\BigDecimal::of((string) $payment->unallocated_amount)->isPositive() ? 'default' : 'muted',
                 ],
@@ -129,7 +129,7 @@
 
     <!-- Apply Advance Section (Credit Form) -->
     @if ($showCreditForm)
-        <form wire:submit="applyCredit" class="bg-surface p-4 sm:p-5 rounded-card space-y-4">
+        <form wire:submit="applyCredit" data-pwa-protect class="bg-surface p-4 sm:p-5 rounded-card space-y-4">
             <div class="flex items-center justify-between pb-2 border-b border-border">
                 <h2 class="font-bold text-sm text-text-primary">
                     {{ __('purchasing.apply_advance') }} ({{ $payment->currency_code }})
@@ -137,7 +137,7 @@
                 <div class="text-sm text-text-secondary">
                     {{ __('purchasing.unallocated_advance') }}:
                     <span class="font-bold text-info" dir="ltr">
-                        {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($payment->unallocated_amount, $payment->currency_code) }} {{ $payment->currency_code }}
+                        {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($payment->unallocated_amount) }} {{ $payment->currency_code }}
                     </span>
                 </div>
             </div>
@@ -168,7 +168,7 @@
                         </div>
                         <div>
                             <span class="text-text-muted block text-sm uppercase">{{ __('purchasing.outstanding_balance') }}</span>
-                            <span class="font-mono font-bold text-danger" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($purchase['outstanding'], $purchase['currency']) }} {{ $purchase['currency'] }}</span>
+                            <span class="font-mono font-bold text-danger" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($purchase['outstanding']) }} {{ $purchase['currency'] }}</span>
                         </div>
                         <div class="space-y-1">
                             <label for="vendor-credit-amount-{{ $purchase['id'] }}" class="block text-sm text-text-muted uppercase">{{ __('purchasing.allocated') }}</label>

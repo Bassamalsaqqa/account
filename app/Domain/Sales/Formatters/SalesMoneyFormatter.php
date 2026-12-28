@@ -24,6 +24,18 @@ final class SalesMoneyFormatter
         return self::format($amount, scale: 2);
     }
 
+    /** Keep every significant digit when an operator must approve or allocate this amount. */
+    public static function displayDecisionMoney(string|int|BigDecimal|null $amount): string
+    {
+        if ($amount === null || $amount === '' || ! preg_match('/^-?\d+(?:\.\d+)?$/D', (string) $amount)) {
+            return self::displayMoney($amount);
+        }
+
+        $decimal = BigDecimal::of($amount)->strippedOfTrailingZeros();
+
+        return self::format($decimal, scale: max(2, $decimal->getScale()));
+    }
+
     public static function displayQuantity(string|int|BigDecimal|null $quantity): string
     {
         if ($quantity === null || $quantity === '') {

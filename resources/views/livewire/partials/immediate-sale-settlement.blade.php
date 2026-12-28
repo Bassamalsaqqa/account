@@ -46,14 +46,14 @@
                                 <label class="flex min-h-11 cursor-pointer items-center gap-2 rounded-control px-2 text-sm font-medium hover:bg-surface-soft">
                                     <input type="radio" name="cash-excess" wire:model.live="cashExcess" value="{{ $choice }}" class="accent-primary" />
                                     <span class="flex-1">{{ $label }}</span>
-                                    <bdi dir="ltr" x-bind:style="previewVisibility" class="text-base font-bold tabular-nums {{ $choice === 'change' ? 'text-success' : '' }}">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($excess) }} {{ $currency_code }}</bdi>
+                                    <bdi dir="ltr" x-bind:style="previewVisibility" class="text-base font-bold tabular-nums {{ $choice === 'change' ? 'text-success' : '' }}">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($excess) }} {{ $currency_code }}</bdi>
                                 </label>
                             @endforeach
                             @error('cashExcess') <p role="alert" class="text-sm text-danger">{{ $message }}</p> @enderror
                             @if ($cashExcess !== '')
                                 <p role="status" class="text-sm text-text-secondary">
                                     {{ __('sales.record_receipt') }}
-                                    <bdi dir="ltr" x-bind:style="previewVisibility" class="font-bold tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($cashExcess === 'change' ? $previewGrandTotal : $settlement['amount']) }} {{ $currency_code }}</bdi>
+                                    <bdi dir="ltr" x-bind:style="previewVisibility" class="font-bold tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($cashExcess === 'change' ? $previewGrandTotal : $settlement['amount']) }} {{ $currency_code }}</bdi>
                                 </p>
                             @endif
                         </fieldset>
@@ -188,7 +188,7 @@
                         </span>
                         <span class="font-mono text-base font-bold tabular-nums wrap-anywhere text-text-primary" dir="ltr" x-bind:style="previewVisibility">
                             @if ($prospectiveRemainingBalance !== null)
-                                {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($prospectiveRemainingBalance) }} {{ $currency_code }}
+                                {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($prospectiveRemainingBalance) }} {{ $currency_code }}
                             @else
                                 —
                             @endif

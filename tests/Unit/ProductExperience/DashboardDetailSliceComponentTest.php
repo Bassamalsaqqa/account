@@ -60,18 +60,18 @@ final class DashboardDetailSliceComponentTest extends TestCase
         $this->assertStringContainsString('dir="ltr"', $html);
     }
 
-    public function test_source_payment_summary_subtracts_exact_amounts_before_display_rounding(): void
+    public function test_source_payment_summary_preserves_exact_decision_amounts(): void
     {
         $html = Blade::render(
             '<x-payment-source-summary area="sales" :allocation="$allocation" number="INV-1" currency="JOD" unallocated="1.005000" payment-currency="ILS" :valid="true" />',
             ['allocation' => ['outstanding' => '1000.005000', 'allocated_amount' => '0.004000']]
         );
 
-        $this->assertStringContainsString('1,000.01 JOD', $html);
-        $this->assertStringContainsString('0.00 JOD', $html);
-        $this->assertStringContainsString('1,000.00 JOD', $html);
-        $this->assertStringContainsString('1.01 ILS', $html);
-        $this->assertStringNotContainsString('0.004000', $html);
+        $this->assertStringContainsString('1,000.005 JOD', $html);
+        $this->assertStringContainsString('0.004 JOD', $html);
+        $this->assertStringContainsString('1,000.001 JOD', $html);
+        $this->assertStringContainsString('1.005 ILS', $html);
+        $this->assertStringNotContainsString('>0.00 JOD<', $html);
     }
 
     public function test_invalid_source_payment_keeps_applied_and_remaining_amounts_unavailable(): void

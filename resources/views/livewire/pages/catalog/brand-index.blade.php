@@ -7,7 +7,9 @@
         </button>
     </x-page-heading>
 
-    <x-catalog-feedback :success-message="$successMessage" :error-message="$errorMessage" />
+    @unless ($showModal)
+        <x-catalog-feedback :success-message="$successMessage" :error-message="$errorMessage" />
+    @endunless
 
     <div class="relative max-w-md">
         <x-text-input id="brands-search" type="search" dir="auto" class="w-full px-10!"
@@ -124,6 +126,7 @@
     <!-- Create/Edit Modal -->
     @if ($showModal)
         <x-dialog-shell :title="$editingId ? __('inventory.edit_brand') : __('inventory.add_brand')" title-id="brand-modal-title" close-action="closeModal" save-target="save" max-width="max-w-md">
+            <x-catalog-feedback :success-message="$successMessage" :error-message="$errorMessage" />
             <div class="space-y-3 text-sm">
                 <div>
                     <label for="brand-name-ar" class="block font-bold text-text-secondary mb-1">

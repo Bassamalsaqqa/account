@@ -87,7 +87,7 @@
                                 <bdi dir="ltr" class="font-mono font-semibold tabular-nums">{{ $target['number'] }}</bdi>
                                 <p class="text-sm text-text-secondary">
                                     {{ __('check_transfer.document_due') }}
-                                    <bdi dir="ltr" class="font-mono font-semibold tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($target['outstanding']) }} {{ $target['currency'] }}</bdi>
+                                    <bdi dir="ltr" class="font-mono font-semibold tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($target['outstanding']) }} {{ $target['currency'] }}</bdi>
                                 </p>
                             </div>
                             @foreach ($sameCurrency ? ['document'] : ['document', 'payment'] as $part)

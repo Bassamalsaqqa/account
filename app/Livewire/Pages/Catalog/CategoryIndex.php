@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Livewire\Pages\Catalog;
 
 use App\Application\Platform\TenantWriteAccess;
+use App\Livewire\Concerns\HasCatalogFeedback;
 use App\Livewire\Concerns\HasTablePageSize;
 use App\Models\Product;
 use App\Models\ProductCategory;
@@ -19,6 +20,7 @@ use Livewire\WithPagination;
 #[Layout('layouts.app')]
 class CategoryIndex extends Component
 {
+    use HasCatalogFeedback;
     use HasTablePageSize;
     use WithPagination;
 
@@ -34,27 +36,27 @@ class CategoryIndex extends Component
 
     public bool $active = true;
 
-    public ?string $successMessage = null;
-
-    public ?string $errorMessage = null;
-
     public bool $showModal = false;
 
     public function openCreateModal(): void
     {
+        $this->resetCatalogFeedback();
+
         /** @var User $user */
         $user = auth()->user();
         if (! $user->hasPermissionTo('inventory.product.manage')) {
             abort(403);
         }
 
-        $this->reset(['editingId', 'name_ar', 'name_en', 'parent_id', 'sort_order', 'active', 'errorMessage', 'successMessage']);
+        $this->reset(['editingId', 'name_ar', 'name_en', 'parent_id', 'sort_order', 'active']);
         $this->active = true;
         $this->showModal = true;
     }
 
     public function openEditModal(int $id, CompanyContext $context): void
     {
+        $this->resetCatalogFeedback();
+
         /** @var User $user */
         $user = auth()->user();
         if (! $user->hasPermissionTo('inventory.product.manage')) {
@@ -76,6 +78,8 @@ class CategoryIndex extends Component
 
     public function save(CompanyContext $context): void
     {
+        $this->resetCatalogFeedback();
+
         /** @var User $user */
         $user = auth()->user();
         if (! $user->hasPermissionTo('inventory.product.manage')) {
@@ -105,24 +109,31 @@ class CategoryIndex extends Component
             'active' => (bool) $validated['active'],
         ];
 
-        app(TenantWriteAccess::class)->transaction((int) $company->id, function () use ($company, $data): void {
-            if ($this->editingId !== null) {
-                ProductCategory::where('company_id', $company->id)
-                    ->where('id', $this->editingId)
-                    ->update($data);
-                $this->successMessage = __('inventory.category_saved_success');
-            } else {
-                $data['company_id'] = $company->id;
-                ProductCategory::create($data);
-                $this->successMessage = __('inventory.category_saved_success');
-            }
-        });
+        try {
+            app(TenantWriteAccess::class)->transaction((int) $company->id, function () use ($company, $data): void {
+                if ($this->editingId !== null) {
+                    ProductCategory::where('company_id', $company->id)
+                        ->where('id', $this->editingId)
+                        ->update($data);
+                } else {
+                    $data['company_id'] = $company->id;
+                    ProductCategory::create($data);
+                }
+            });
+        } catch (\Throwable $e) {
+            $this->catalogFailure($e);
 
+            return;
+        }
+
+        $this->successMessage = __('inventory.category_saved_success');
         $this->showModal = false;
     }
 
     public function deleteCategory(int $id, CompanyContext $context): void
     {
+        $this->resetCatalogFeedback();
+
         /** @var User $user */
         $user = auth()->user();
         if (! $user->hasPermissionTo('inventory.product.manage')) {

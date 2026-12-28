@@ -11,7 +11,7 @@
                         @if ($amount === null)
                             —
                         @else
-                            <bdi dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($amount, $currencyCode) }} {{ $currencyCode }}</bdi>
+                            <bdi dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($amount) }} {{ $currencyCode }}</bdi>
                         @endif
                     </dd>
                 </div>
@@ -20,7 +20,7 @@
         <div class="flex flex-wrap gap-x-4 gap-y-1 text-sm text-text-secondary">
             @foreach (['sales.discount' => $returnDiscount, 'sales.tax' => $returnTax] as $label => $amount)
                 @if (\App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive($amount))
-                    <span>{{ __($label) }} <bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($amount, $currencyCode) }} {{ $currencyCode }}</bdi></span>
+                    <span>{{ __($label) }} <bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($amount) }} {{ $currencyCode }}</bdi></span>
                 @endif
             @endforeach
             <p>{{ __('return_workflow.value_basis') }}</p>

@@ -370,6 +370,23 @@ final class ImmediatePurchaseSettlementTest extends TestCase
         $this->assertSame($check->id, $result['payment']->check_id);
     }
 
+    public function test_three_decimal_purchase_debt_survives_payment_preview_and_invalid_edits(): void
+    {
+        $this->company->currencies()->updateOrCreate(['currency_code' => 'JOD'], ['enabled' => true, 'is_base' => false]);
+        $cash = app(CreateMoneyAccountAction::class)->execute($this->company, $this->owner, [
+            'account_type' => 'cash', 'name_ar' => 'صندوق دينار', 'currency_code' => 'JOD',
+        ]);
+        $draft = $this->draft('JOD', '5', [['product_id' => $this->standardProduct->id, 'quantity' => '1', 'unit_cost' => '1.234']]);
+        Livewire::test(PurchaseForm::class, ['publicId' => $draft->public_id])
+            ->set('settlement.mode', 'partial')
+            ->set('settlement.money_account_id', (string) $cash->id)
+            ->set('settlement.exchange_rate', '5')->set('settlement.amount', '1.230')
+            ->assertSetStrict('settlement.amount', '1.230')
+            ->assertSeeHtml('>0.004 JOD<')
+            ->set('settlement.amount', 'invalid')->assertDontSee('0.004 JOD');
+        $this->assertDatabaseCount('vendor_payments', 0);
+    }
+
     public function test_form_previews_remaining_balance_for_each_mode_before_saving(): void
     {
         $cashUsd = app(CreateMoneyAccountAction::class)->execute($this->company, $this->owner, [
