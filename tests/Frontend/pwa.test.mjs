@@ -708,14 +708,16 @@ test('lost payment reply keeps the child reachable until a successful status che
         respond(callback) { finish = callback; }, succeed() {}, fail() {},
     });
     assert.equal(modal.isSaving, true);
-    const close = () => dismiss.call(modal, { hasUnresolvedDocumentOperations, isDocumentBusy }, { $id: 'parent' });
+    // Alpine resolves $el to the element handling the event, including the header button.
+    const headerButton = { contains: () => false, querySelector: () => null };
+    const close = (origin = modal.$el) => dismiss.call({ ...modal, $el: origin }, { hasUnresolvedDocumentOperations, isDocumentBusy }, { $id: 'parent' });
     await assert.rejects(enqueueDocumentOperation(child, 'save'), /reply lost/);
     // Livewire finishes a network failure without calling legacy succeed or fail.
     finish();
     assert.equal(modal.isSaving, false);
     for (const event of ['@keydown.escape.window.stop.prevent', '@click.self', '@dialog-close.stop', '@click']) {
         assert.ok(shell.includes(event + '="dismiss()"'));
-        assert.equal(close(), undefined);
+        assert.equal(close(event === '@click' ? headerButton : modal.$el), undefined);
     }
     assert.equal(focused, 4);
     assert.equal(hasUnresolvedDocumentOperations({ contains: () => false }), false);

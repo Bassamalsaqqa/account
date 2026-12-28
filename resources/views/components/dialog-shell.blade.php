@@ -17,9 +17,11 @@
 
 <div x-data="{
         returnTarget: null,
+        dialogElement: null,
         isSaving: false,
         saveTarget: '{{ $saveTarget }}',
         init() {
+            this.dialogElement = this.$el;
             this.returnTarget = window.captureDialogReturnTarget?.(this.$el);
             this.$nextTick(() => {
                 const target = this.$refs.firstInput || [...this.$el.querySelectorAll('input:not([type=hidden]):not([disabled]), select:not([disabled]), textarea:not([disabled]), [autofocus]')].find(el => el.getClientRects().length && !el.closest('details:not([open])'));
@@ -27,7 +29,7 @@
             });
             if (typeof Livewire !== 'undefined' && this.saveTarget) {
                 this._cleanupCommit = Livewire.hook('commit', ({ component, commit, respond }) => {
-                    if (component.id === $wire?.$id || this.$el.contains(component.el)) {
+                    if (component.id === $wire?.$id || this.dialogElement.contains(component.el)) {
                         const calls = commit.calls || [];
                         if (calls.some(c => c.method === this.saveTarget)) {
                             this.isSaving = true;
@@ -41,11 +43,11 @@
             }
         },
         dismiss() {
-            if (window.hasUnresolvedDocumentOperations?.(this.$el)) {
-                this.$el.querySelector('[data-operation-review]')?.focus();
+            if (window.hasUnresolvedDocumentOperations?.(this.dialogElement)) {
+                this.dialogElement.querySelector('[data-operation-review]')?.focus();
                 return;
             }
-            if (this.isSaving || this.$el.querySelector('[data-entry-form][aria-busy=true]')) return;
+            if (this.isSaving || this.dialogElement.querySelector('[data-entry-form][aria-busy=true]')) return;
             if (typeof saving !== 'undefined' && saving) return;
             @if($saveTarget)
                 if (window.isDocumentBusy && window.isDocumentBusy($wire)) return;
