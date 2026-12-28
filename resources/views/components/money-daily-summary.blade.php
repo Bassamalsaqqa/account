@@ -29,7 +29,7 @@
                 @foreach($summaries as $summaryIdx => $summary)
                     <tr wire:key="daily-sum-{{ $summary['public_id'] ?? $summaryIdx }}" data-row-surface x-data="{ expanded: false }" :data-expanded="expanded ? 'true' : 'false'">
                         <td class="td-primary px-4 py-3 text-start font-medium">
-                            <a href="{{ route('money.accounts.show', $summary['public_id']) }}" data-row-link class="touch-action font-semibold text-primary hover:underline focus:ring-2 focus:ring-primary truncate block">{{ $summary['name'] }}</a>
+                            <a href="{{ route('money.accounts.show', $summary['public_id']) }}" data-row-link class="touch-action font-semibold text-primary hover:underline focus:ring-2 focus:ring-primary truncate flex items-center">{{ $summary['name'] }}</a>
                             @if(!$summary['is_available'])
                                 <bdi dir="ltr" class="font-mono text-xs text-text-secondary">{{ $summary['currency_code'] }}</bdi>
                             @endif

@@ -148,7 +148,7 @@ tbody tr:has(a[href]):hover,
     }
 }
 
-.data-table tbody :is(td, th):not(:has(input, textarea, select)) > .block {
+.data-table tbody :is(td, th):not(:has(input, textarea, select)) > .block:not(.touch-action) {
     display: inline;
     margin-inline-end: 0.375rem;
 }
