@@ -41,19 +41,25 @@ trait ReviewsTradeDrafts
                     ->whereIn('id', $rows->keys())->where('status', 'draft')
                     ->with($query->getModel() instanceof Purchase ? ['lines.lots', 'landedCostAllocations'] : ['lines'])
                     ->get();
+                $revision = $this->revisionReader($query->getModel());
                 foreach ($drafts as $draft) {
                     // Even at READ COMMITTED, never attach a newer revision to an older displayed row.
                     if (array_diff_assoc($rows[$draft->id]->getAttributes(), $draft->getAttributes()) !== []) {
                         continue;
                     }
-                    $this->reviewedDrafts[$draft->public_id] = $draft instanceof Purchase
-                        ? ($purchases ??= app(PurchaseDraftBuilder::class))->postingRevision($draft)
-                        : ($sales ??= app(SalesInvoiceCommands::class))->draftRevision($draft);
+                    $this->reviewedDrafts[$draft->public_id] = $revision($draft);
                 }
             }
 
             return [$page, $requested];
         });
+    }
+
+    private function revisionReader(Purchase|SalesInvoice $model): \Closure
+    {
+        return $model instanceof Purchase
+            ? app(PurchaseDraftBuilder::class)->postingRevision(...)
+            : app(SalesInvoiceCommands::class)->draftRevision(...);
     }
 
     private function reviewedDraftMatches(string $publicId, ?string $revision): bool
