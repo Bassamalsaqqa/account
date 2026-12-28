@@ -115,9 +115,9 @@
                     @foreach ($data['statement']['currencies'] as $currency => $group)
                         <h2 class="font-bold">{{ $currency }}</h2>
                         <div class="overflow-x-auto" tabindex="0" role="region" aria-label="{{ __('sales.public_share') }}"><table class="w-full text-sm text-start tabular-nums"><thead><tr><th>{{ __('sales.date') }}</th><th>{{ __('sales.number') }}</th><th>{{ __('sales.debit') }}</th><th>{{ __('sales.credit') }}</th><th>{{ __('sales.running_balance') }}</th></tr></thead><tbody>
-                        @foreach ($group['entries'] as $entry)<tr class="border-b border-border"><td class="p-2" dir="ltr">{{ $entry['date'] }}</td><td class="p-2" dir="ltr">{{ $entry['number'] }}</td><td class="p-2" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($entry['debit']) }}</td><td class="p-2" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($entry['credit']) }}</td><td class="p-2" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($entry['balance']) }}</td></tr>@endforeach
+                        @foreach ($group['entries'] as $entry)<tr class="border-b border-border"><td class="p-2 whitespace-nowrap" dir="ltr">{{ $entry['date'] }}</td><td class="p-2 whitespace-nowrap" dir="ltr">{{ $entry['number'] }}</td><td class="p-2 whitespace-nowrap" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($entry['debit']) }}</td><td class="p-2 whitespace-nowrap" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($entry['credit']) }}</td><td class="p-2 whitespace-nowrap" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($entry['balance']) }}</td></tr>@endforeach
                         </tbody></table></div>
-                        <p>{{ __('sales.closing_balance') }}: <span dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($group['closing_balance']) }} {{ $currency }}</span></p>
+                        <p>{{ __('sales.closing_balance') }}: <span class="inline-block max-w-full overflow-x-auto whitespace-nowrap align-bottom tabular-nums" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($group['closing_balance']) }} {{ $currency }}</span></p>
                     @endforeach
                 @else
                 <!-- Lines Table -->
@@ -137,32 +137,32 @@
                         <tbody class="divide-y divide-slate-100">
                             @foreach ($lines as $idx => $line)
                                 <tr>
-                                    <td class="py-2.5 px-3 text-slate-400">{{ $idx + 1 }}</td>
-                                    <td class="py-2.5 px-3 font-bold text-text-primary">
+                                    <td class="py-2.5 px-3 text-text-secondary">{{ $idx + 1 }}</td>
+                                    <td class="py-2.5 px-3 min-w-36 font-bold text-text-primary">
                                         @if(isset($line['image']))
                                             <img src="{{ $line['image'] }}" alt="" class="h-16 w-16 object-contain" />
                                         @endif
                                         {{ $line['item_description'] }}
                                     </td>
-                                    <td class="py-2.5 px-3 font-mono" dir="ltr">
+                                    <td class="py-2.5 px-3 whitespace-nowrap font-mono" dir="ltr">
                                         {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::formatQuantity($line['quantity']) }}
                                     </td>
-                                    <td class="py-2.5 px-3 font-mono" dir="ltr">
+                                    <td class="py-2.5 px-3 whitespace-nowrap font-mono" dir="ltr">
                                         {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($line['unit_price']) }}
                                     </td>
-                                    <td class="py-2.5 px-3 font-mono text-danger" dir="ltr">
+                                    <td class="py-2.5 px-3 whitespace-nowrap font-mono text-danger" dir="ltr">
                                         @php
                                             $disc = $line['discount'] ?? ($line['discount_amount'] ?? '0');
                                         @endphp
                                         {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive($disc) ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($disc) : '—' }}
                                     </td>
-                                    <td class="py-2.5 px-3 font-mono" dir="ltr">
+                                    <td class="py-2.5 px-3 whitespace-nowrap font-mono" dir="ltr">
                                         @php
                                             $tax = $line['tax'] ?? ($line['tax_amount'] ?? '0');
                                         @endphp
                                         {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive($tax) ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($tax) : '—' }}
                                     </td>
-                                    <td class="py-2.5 px-3 font-mono font-bold text-end" dir="ltr">
+                                    <td class="py-2.5 px-3 whitespace-nowrap font-mono font-bold text-end" dir="ltr">
                                         {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($line['total'] ?? ($line['line_total'] ?? '0')) }}
                                     </td>
                                 </tr>
@@ -174,21 +174,21 @@
                 <!-- Totals Section -->
                 <div class="flex justify-end pt-4 border-t border-border">
                     <div class="w-full sm:w-64 space-y-2 text-xs">
-                        <div class="flex justify-between py-1 border-b border-slate-100">
+                        <div class="flex flex-wrap gap-x-2 justify-between py-1 border-b border-slate-100">
                             <span class="text-text-secondary">{{ __('sales.subtotal') }}:</span>
-                            <span class="font-mono font-bold" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($doc['subtotal']) }} {{ $doc['currency_code'] }}</span>
+                            <span class="max-w-full overflow-x-auto whitespace-nowrap font-mono font-bold" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($doc['subtotal']) }} {{ $doc['currency_code'] }}</span>
                         </div>
-                        <div class="flex justify-between py-1 border-b border-slate-100">
+                        <div class="flex flex-wrap gap-x-2 justify-between py-1 border-b border-slate-100">
                             <span class="text-text-secondary">{{ __('sales.discount') }}:</span>
-                            <span class="font-mono text-danger font-bold" dir="ltr">-{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($doc['discount_total']) }} {{ $doc['currency_code'] }}</span>
+                            <span class="max-w-full overflow-x-auto whitespace-nowrap font-mono text-danger font-bold" dir="ltr">-{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($doc['discount_total']) }} {{ $doc['currency_code'] }}</span>
                         </div>
-                        <div class="flex justify-between py-1 border-b border-slate-100">
+                        <div class="flex flex-wrap gap-x-2 justify-between py-1 border-b border-slate-100">
                             <span class="text-text-secondary">{{ __('sales.tax') }}:</span>
-                            <span class="font-mono font-bold" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($doc['tax_total']) }} {{ $doc['currency_code'] }}</span>
+                            <span class="max-w-full overflow-x-auto whitespace-nowrap font-mono font-bold" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($doc['tax_total']) }} {{ $doc['currency_code'] }}</span>
                         </div>
-                        <div class="flex justify-between py-2 border-t border-border text-base font-extrabold text-text-primary">
+                        <div class="flex flex-wrap gap-x-2 justify-between py-2 border-t border-border text-base font-extrabold text-text-primary">
                             <span>{{ __('sales.grand_total') }}:</span>
-                            <span class="font-mono text-info" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($doc['grand_total']) }} {{ $doc['currency_code'] }}</span>
+                            <span class="max-w-full overflow-x-auto whitespace-nowrap font-mono text-info" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($doc['grand_total']) }} {{ $doc['currency_code'] }}</span>
                         </div>
                     </div>
                 </div>
@@ -216,7 +216,7 @@
     </div>
 
     <!-- Public Footer -->
-    <div class="text-center text-xs text-slate-400 mt-8">
+    <div class="text-center text-xs text-text-secondary mt-8">
         {{ __('app.app_name') }} &copy; {{ date('Y') }}
     </div>
 </body>
