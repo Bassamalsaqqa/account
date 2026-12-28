@@ -89,9 +89,14 @@ fi
 # shellcheck disable=SC2016 # PHP reads argv.
 php -r '
   $report = json_decode(file_get_contents($argv[1]), true, 512, JSON_THROW_ON_ERROR);
-  if ($report["commit"] !== $argv[2] || $report["full_release_qualified"] !== true
+  if ($report["commit"] !== $argv[2] || $report["passed"] !== true
+      || $report["coverage"]["full_inventory_completed"] !== true || $report["full_release_qualified"] !== true
       || $report["verdict"] !== "FULL_QUALIFICATION_PASSED") {
       fwrite(STDERR, "Incomplete or mismatched qualification report.\n");
       exit(1);
   }
+  // Retain the verdict and counts in the job log without environment or filesystem details.
+  unset($report["totals"]["failure_messages"]);
+  $fields = ["commit", "passed", "full_release_qualified", "verdict", "coverage", "totals"];
+  echo "Qualification receipt ", json_encode(array_intersect_key($report, array_flip($fields)), JSON_THROW_ON_ERROR), PHP_EOL;
 ' "$work/results/qualification-summary.json" "$head"
