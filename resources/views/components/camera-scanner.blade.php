@@ -17,7 +17,7 @@
     <!-- Open Camera Button (Touch Target >= 44px) -->
     <button type="button"
             @click="open()"
-            class="{{ $buttonClass ?? 'min-h-[44px] min-w-[44px] px-3.5 py-2 inline-flex items-center justify-center gap-2 rounded-control border border-border bg-surface text-text-primary text-sm font-semibold hover:bg-surface-soft hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-colors' }}"
+            class="{{ $buttonClass ?? 'min-h-[44px] min-w-[44px] px-3.5 py-2 inline-flex items-center justify-center gap-2 rounded-control border border-border-control bg-surface text-text-primary text-sm font-semibold hover:bg-surface-soft hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-colors' }}"
             title="{{ $buttonLabel ?? __('camera.scan_camera') }}"
             aria-label="{{ $buttonLabel ?? __('camera.scan_camera') }}"
             aria-haspopup="dialog"
@@ -207,7 +207,7 @@
                             <button type="button"
                                     x-show="lastScannedCode"
                                     @click="scanAgain()"
-                                    class="min-h-[44px] min-w-[44px] px-3.5 py-2 border border-border bg-surface text-text-primary text-sm font-semibold rounded-control hover:bg-surface-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                                    class="min-h-[44px] min-w-[44px] px-3.5 py-2 border border-border-control bg-surface text-text-primary text-sm font-semibold rounded-control hover:bg-surface-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                                 {{ __('camera.scan_again') }}
                             </button>
 
