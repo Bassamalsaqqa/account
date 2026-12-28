@@ -340,6 +340,7 @@ input[type='radio']:focus {
     .app-button, [data-combobox-overlay] [role="option"],
     :is(#platform-sidebar, .platform-admin header, [role="dialog"], dialog) :is(button, a, summary) { min-height: 44px; }
     :is(.business-app, .platform-admin, .guest-app) :is(button, [role="button"]) { min-width: 44px; }
+    .platform-admin header nav a { min-width: 44px; display: inline-flex; align-items: center; justify-content: center; }
     :is(.app-topbar, .app-sidebar-shell, #global-search-dialog) :is(button, a, summary) {
         min-width: 44px;
         min-height: 44px;
