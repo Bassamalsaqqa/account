@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
-import { enqueueDocumentOperation, resyncDocumentQueue } from '../../resources/js/document-operations.js';
+import { enqueueDocumentOperation, guardDocumentResponse, hasUnresolvedDocumentOperations, isDocumentBusy, resyncDocumentQueue } from '../../resources/js/document-operations.js';
 import {
     isPwaConfigured,
     isPwaEligible,
@@ -643,6 +643,93 @@ test('disabled and unsupported deployments never register a worker', async () =>
         assert.equal(await registerServiceWorker(win), null);
         assert.equal(win.registeredSw, null);
     }
+});
+
+test('interrupted body reads reject both save and status check without replay', async () => {
+    let saves = 0, cancelled = 0;
+    const wire = {
+        $id: 'interrupted-payment', key: 'original',
+        save() { saves++; return interrupted(); },
+        $refresh() { return interrupted(); },
+    };
+    async function interrupted() {
+        const response = new Response(new ReadableStream({
+            start(controller) { controller.error(new Error('connection lost after headers')); },
+        }));
+        let rejected = false;
+        guardDocumentResponse({
+            request: {
+                messages: new Set([{ component: { id: wire.$id } }]),
+                cancel() { cancelled++; rejected = true; },
+            },
+            onResponse(callback) { callback({ response }); },
+        });
+        assert.equal(response.ok, true);
+        assert.equal(await response.text(), '');
+        if (rejected) throw Error('cancelled');
+    }
+    await assert.rejects(enqueueDocumentOperation(wire, 'save'), /cancelled/);
+    await assert.rejects(resyncDocumentQueue(wire, true), /cancelled/);
+    assert.equal(cancelled, 2);
+    assert.equal(hasUnresolvedDocumentOperations(), true);
+    wire.$refresh = async () => assert.equal(wire.key, 'original');
+    await resyncDocumentQueue(wire, true);
+    assert.equal(saves, 1);
+    assert.equal(hasUnresolvedDocumentOperations(), false);
+});
+
+test('lost payment reply keeps the child reachable until a successful status check', async () => {
+    const shell = fs.readFileSync('resources/views/components/dialog-shell.blade.php', 'utf8');
+    const body = shell.split('dismiss() {')[1].split('{{ $wireClose }}')[0]
+        .replace(/@if\([^)]*\)|@endif/g, '');
+    const dismiss = new Function('window', '$wire', body + 'return true;');
+    const win = createMockWindow();
+    await registerServiceWorker(win);
+    const sent = [];
+    const bar = showUpdateNotification(win, { postMessage: message => sent.push(message) });
+    let writes = 0, checks = 0, focused = 0;
+    const child = {
+        $id: 'child-receipt', $el: {},
+        async save() { writes++; throw Error('reply lost'); },
+        async $refresh() { if (++checks === 1) throw Error('still offline'); },
+    };
+    const modal = { $el: {
+        contains: node => node === child.$el,
+        querySelector: selector => selector === '[data-operation-review]' ? { focus: () => focused++ } : null,
+    }};
+    const init = shell.split('init() {')[1].split('dismiss() {')[0].trim().replace(/},$/, '');
+    let commit, finish;
+    Object.assign(modal, { saveTarget: 'save', $nextTick() {} });
+    new Function('window', 'Livewire', '$wire', init).call(modal, {}, {
+        hook(name, callback) { assert.equal(name, 'commit'); commit = callback; },
+    }, { $id: 'parent' });
+    commit({
+        component: { id: child.$id, el: child.$el }, commit: { calls: [{ method: 'save' }] },
+        respond(callback) { finish = callback; }, succeed() {}, fail() {},
+    });
+    assert.equal(modal.isSaving, true);
+    const close = () => dismiss.call(modal, { hasUnresolvedDocumentOperations, isDocumentBusy }, { $id: 'parent' });
+    await assert.rejects(enqueueDocumentOperation(child, 'save'), /reply lost/);
+    // Livewire finishes a network failure without calling legacy succeed or fail.
+    finish();
+    assert.equal(modal.isSaving, false);
+    for (const event of ['@keydown.escape.window.stop.prevent', '@click.self', '@dialog-close.stop', '@click']) {
+        assert.ok(shell.includes(event + '="dismiss()"'));
+        assert.equal(close(), undefined);
+    }
+    assert.equal(focused, 4);
+    assert.equal(hasUnresolvedDocumentOperations({ contains: () => false }), false);
+    await assert.rejects(enqueueDocumentOperation(child, 'save'), /blocked/);
+    await assert.rejects(resyncDocumentQueue(child, true), /still offline/);
+    assert.equal(close(), undefined);
+    bar.children[1].click();
+    assert.deepEqual(sent, []);
+    await Promise.all([resyncDocumentQueue(child, true), resyncDocumentQueue(child, true)]);
+    assert.equal(checks, 2);
+    assert.equal(writes, 1);
+    assert.equal(close(), true);
+    bar.children[1].click();
+    assert.deepEqual(sent, [{ type: 'SKIP_WAITING' }]);
 });
 
 test('an unresolved payment blocks worker activation and reload even after the form disappears', async () => {

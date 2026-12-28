@@ -26,13 +26,12 @@
                 target?.focus();
             });
             if (typeof Livewire !== 'undefined' && this.saveTarget) {
-                this._cleanupCommit = Livewire.hook('commit', ({ component, commit, succeed, fail }) => {
+                this._cleanupCommit = Livewire.hook('commit', ({ component, commit, respond }) => {
                     if (component.id === $wire?.$id || this.$el.contains(component.el)) {
                         const calls = commit.calls || [];
                         if (calls.some(c => c.method === this.saveTarget)) {
                             this.isSaving = true;
-                            succeed(() => { this.isSaving = false; });
-                            fail(() => { this.isSaving = false; });
+                            respond(() => { this.isSaving = false; });
                         }
                     }
                 });
@@ -42,6 +41,10 @@
             }
         },
         dismiss() {
+            if (window.hasUnresolvedDocumentOperations?.(this.$el)) {
+                this.$el.querySelector('[data-operation-review]')?.focus();
+                return;
+            }
             if (this.isSaving || this.$el.querySelector('[data-entry-form][aria-busy=true]')) return;
             if (typeof saving !== 'undefined' && saving) return;
             @if($saveTarget)

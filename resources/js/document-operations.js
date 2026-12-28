@@ -43,8 +43,9 @@ export function isDocumentBusy(wire) {
 }
 export function isDocumentBlocked(wire) { return Boolean(queues.get(keyFor(wire))?.blocked); }
 // A queue can outlive its modal after a transport failure.
-export function hasUnresolvedDocumentOperations() {
+export function hasUnresolvedDocumentOperations(scope = null) {
     for (const state of queues.values()) {
+        if (scope && !scope.contains(state.wire.$el)) continue;
         if (state.active || state.jobs.length || state.blocked || state.recoveryPromise) return true;
     }
     return false;
@@ -471,8 +472,28 @@ export function touchQuantityStepper(wire, config = {}) {
         },
     };
 }
+// Livewire 4.4.13 catches fetch failures but reads the body outside that catch.
+// Cancel only the affected document request so pending actions reject normally.
+export function guardDocumentResponse({ request, onResponse }) {
+    if (![...request.messages].some(({ component }) => queues.has(component.id))) return;
+    onResponse(({ response }) => {
+        if (response.headers.has('X-Livewire-Stream')) return;
+        const read = response.text.bind(response);
+        response.text = async () => {
+            try { return await read(); }
+            catch {
+                request.cancel();
+                return ''; // Livewire checks cancellation immediately after reading.
+            }
+        };
+    });
+}
+
 if (typeof window !== 'undefined') {
-    Object.assign(window, {enqueueDocumentOperation, enqueueQuantityStep, isDocumentBusy, isDocumentBlocked, resyncDocumentQueue, flushQuantityBatch, stepExactString, touchQuantityStepper});
+    const guardRequests = () => window.Livewire?.interceptRequest?.(guardDocumentResponse);
+    if (window.Livewire) guardRequests();
+    else if (typeof document !== 'undefined') document.addEventListener('livewire:init', guardRequests, { once: true });
+    Object.assign(window, {hasUnresolvedDocumentOperations, enqueueDocumentOperation, enqueueQuantityStep, isDocumentBusy, isDocumentBlocked, resyncDocumentQueue, flushQuantityBatch, stepExactString, touchQuantityStepper});
     const register = () => {
         if (window.Alpine && typeof window.Alpine.data === 'function') {
             window.Alpine.data('touchQuantityStepper', touchQuantityStepper);
