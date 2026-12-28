@@ -10,7 +10,7 @@
         ])>
             <dt class="text-text-secondary">{{ __('sales.'.$label) }}</dt>
             <dd class="font-bold text-text-primary">
-                <bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney((string) $aging[$bucket], $currency) }} {{ $currency }}</bdi>
+                <bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney((string) $aging[$bucket]) }} {{ $currency }}</bdi>
             </dd>
         </div>
     @endforeach

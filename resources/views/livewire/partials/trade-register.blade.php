@@ -97,8 +97,8 @@
                                     @if ($canEditDraft)
                                         <x-row-action :href="route($sales ? 'invoices.edit' : 'purchases.edit', $document->public_id)" :label="__('workflow.edit')" icon="edit" tone="primary" />
                                     @endif
-                                    @if ($sales ? $canPostDraft : $canPostPurchase)
-                                        <x-row-action :href="$detailHref" wire:click.prevent="{{ $sales ? 'postInvoice' : 'postPurchase' }}('{{ $document->public_id }}')"
+                                    @if (($sales ? $canPostDraft : $canPostPurchase) && isset($reviewedDrafts[$document->public_id]))
+                                        <x-row-action :href="$detailHref" wire:click.prevent="{{ $sales ? 'postInvoice' : 'postPurchase' }}('{{ $document->public_id }}', '{{ $reviewedDrafts[$document->public_id] }}')"
                                                       wire:confirm="{{ $sales ? __('sales.confirm_post_invoice') : __('purchasing.post_confirmation') }}" wire:loading.attr="disabled"
                                                       :label="$sales ? __('sales.confirm') : __('purchasing.post_purchase')" icon="check-circle" tone="primary" />
                                     @endif

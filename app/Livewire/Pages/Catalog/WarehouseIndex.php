@@ -4,11 +4,10 @@ declare(strict_types=1);
 
 namespace App\Livewire\Pages\Catalog;
 
-use App\Application\Platform\TenantWriteAccess;
 use App\Domain\Inventory\Exceptions\InvalidInventoryMovementException;
+use App\Livewire\Concerns\AuthorizesCatalogManagement;
 use App\Livewire\Concerns\HasCatalogFeedback;
 use App\Livewire\Concerns\HasTablePageSize;
-use App\Models\Company;
 use App\Models\CompanyInventorySettings;
 use App\Models\StockMovement;
 use App\Models\User;
@@ -25,6 +24,7 @@ use Livewire\WithPagination;
 #[Layout('layouts.app')]
 class WarehouseIndex extends Component
 {
+    use AuthorizesCatalogManagement;
     use HasCatalogFeedback;
     use HasTablePageSize;
     use WithPagination;
@@ -134,24 +134,22 @@ class WarehouseIndex extends Component
         ];
 
         try {
-            if ($this->editingId !== null) {
-                $catalogService->updateWarehouse($company, $this->editingId, $data);
-            } else {
-                app(TenantWriteAccess::class)->transaction((int) $company->id, function () use ($company, $data, $user) {
-                    Company::where('id', $company->id)->lockForUpdate()->firstOrFail();
-                    if ($data['is_default']) {
-                        Warehouse::where('company_id', $company->id)->update(['is_default' => false]);
-                    }
-                    $data['company_id'] = $company->id;
-                    $data['created_by'] = $user->id;
-                    $warehouse = Warehouse::create($data);
-                    if ($data['is_default']) {
-                        CompanyInventorySettings::where('company_id', $company->id)->update([
-                            'default_warehouse_id' => $warehouse->id,
-                        ]);
-                    }
-                });
-            }
+            $this->catalogTransaction(function () use ($company, $catalogService, $data, $user): void {
+                if ($this->editingId !== null) {
+                    $catalogService->updateWarehouse($company, $this->editingId, $data);
+
+                    return;
+                }
+                if ($data['is_default']) {
+                    Warehouse::where('company_id', $company->id)->update(['is_default' => false]);
+                }
+                $warehouse = Warehouse::create($data + ['company_id' => $company->id, 'created_by' => $user->id]);
+                if ($data['is_default']) {
+                    CompanyInventorySettings::where('company_id', $company->id)->update([
+                        'default_warehouse_id' => $warehouse->id,
+                    ]);
+                }
+            });
 
             $this->successMessage = __('inventory.warehouse_saved_success');
             $this->showModal = false;
@@ -178,9 +176,7 @@ class WarehouseIndex extends Component
 
         $company = $context->company();
 
-        app(TenantWriteAccess::class)->transaction((int) $company->id, function () use ($company, $id) {
-            Company::where('id', $company->id)->lockForUpdate()->firstOrFail();
-
+        $this->catalogTransaction(function () use ($company, $id) {
             /** @var Warehouse $warehouse */
             $warehouse = Warehouse::where('company_id', $company->id)->where('id', $id)->lockForUpdate()->firstOrFail();
 

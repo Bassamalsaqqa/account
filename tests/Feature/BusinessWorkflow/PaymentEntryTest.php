@@ -13,9 +13,11 @@ use App\Actions\Sales\CreateSalesReturnDraftAction;
 use App\Actions\Sales\PostSalesInvoiceAction;
 use App\Actions\Sales\PostSalesReturnAction;
 use App\Actions\Sales\ReverseCustomerPaymentAction;
+use App\Livewire\Pages\Customers\CustomerDetail;
 use App\Livewire\Pages\Purchasing\PaymentDetail as SupplierPaymentDetail;
 use App\Livewire\Pages\Purchasing\PaymentForm as SupplierPayment;
 use App\Livewire\Pages\Purchasing\PurchaseIndex;
+use App\Livewire\Pages\Purchasing\VendorDetail;
 use App\Livewire\Pages\Sales\InvoiceIndex;
 use App\Livewire\Pages\Sales\PaymentDetail as CollectionDetail;
 use App\Livewire\Pages\Sales\PaymentForm as Collection;
@@ -39,6 +41,48 @@ final class PaymentEntryTest extends Phase6TestCase
     public static function sides(): array
     {
         return ['collection' => [true], 'supplier' => [false]];
+    }
+
+    #[DataProvider('sides')]
+    public function test_reversed_advance_and_partial_allocation_have_no_active_amounts(bool $collection): void
+    {
+        $this->travelTo(Carbon::parse('2026-10-06 12:00:00', 'UTC'));
+        $document = $collection ? $this->invoice('ILS', '1') : $this->createAndPostPurchase();
+        $form = $collection ? Collection::class : SupplierPayment::class;
+        $detail = $collection ? CollectionDetail::class : SupplierPaymentDetail::class;
+        $party = $collection ? ['customer_id' => $document->customer_id] : ['vendor_id' => $document->vendor_id];
+        $link = [$collection ? 'invoice_id' : 'purchase_id' => $document->id];
+
+        foreach ([[$party, '7.25', '0.00', '7.25'], [$link, '115.25', '100.00', '15.25']] as [$params, $amount, $allocated, $unused]) {
+            Livewire::test($form, $params)->set('amount', $amount)->call('save')->assertHasNoErrors();
+            $payment = $collection ? CustomerPayment::latest('id')->firstOrFail() : VendorPayment::latest('id')->firstOrFail();
+            $args = ['publicId' => $payment->public_id];
+            Livewire::test($detail, $args)->assertSeeHtmlInOrder([">$amount</bdi>", ">$allocated</bdi>", ">$unused</bdi>"]);
+
+            if ($collection) {
+                app(ReverseCustomerPaymentAction::class)->execute($payment, $this->owner, 'Correction', '2026-10-06');
+            } else {
+                app(ReverseVendorPaymentAction::class)->execute($payment, $this->owner, 'Correction', '2026-10-06');
+            }
+            Livewire::test($detail, $args)->assertSee(__('money.original_amount'))
+                ->assertSeeHtmlInOrder([">$amount</bdi>", '>0.00</bdi>', '>0.00</bdi>'])
+                ->assertSee($params === $party ? __('money.no_allocations') : '100.00 ILS');
+            $this->assertTrue($document->refresh()->calculateOutstanding()->isEqualTo('100'));
+        }
+    }
+
+    #[DataProvider('sides')]
+    public function test_statements_preserve_exact_transaction_running_and_closing_amounts(bool $collection): void
+    {
+        $this->travelTo(Carbon::parse('2026-10-06 12:00:00', 'UTC'));
+        $document = $collection ? $this->invoice('JOD', '5', '1.234') : $this->createAndPostPurchase([
+            'purchase_date' => '2026-10-01', 'currency_code' => 'JOD', 'exchange_rate' => '5',
+            'lines' => [['quantity' => '1', 'unit_cost' => '1.234']],
+        ]);
+        $party = $collection ? $document->customer : $document->vendor;
+        $statement = Livewire::test($collection ? CustomerDetail::class : VendorDetail::class, ['publicId' => $party->public_id])
+            ->set('activeTab', 'statement')->assertSee('1.234 JOD');
+        $this->assertGreaterThanOrEqual(3, substr_count($statement->html(false), '1.234'));
     }
 
     #[DataProvider('sides')]

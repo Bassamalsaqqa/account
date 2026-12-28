@@ -51,7 +51,7 @@
                                     </a>
                                     @if ($pmt->is_reversed)
                                         <span class="lg:hidden px-2 py-0.5 rounded-full text-xs font-sans font-bold shrink-0 bg-danger-bg text-danger">
-                                            {{ __('sales.voided') }}
+                                            {{ __('money.reversed') }}
                                         </span>
                                     @else
                                         <span class="lg:hidden px-2 py-0.5 rounded-full text-xs font-sans font-bold shrink-0 bg-success-bg text-success">
@@ -88,7 +88,7 @@
                             <td class="td-secondary py-3 px-4" data-label="{{ __('sales.status') }}">
                                 @if ($pmt->is_reversed)
                                     <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-danger-bg text-danger">
-                                        {{ __('sales.voided') }}
+                                        {{ __('money.reversed') }}
                                     </span>
                                 @else
                                     <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-success-bg text-success">

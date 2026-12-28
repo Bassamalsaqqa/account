@@ -24,11 +24,11 @@ final class SalesMoneyFormatterTest extends TestCase
         self::assertSame('Restricted', SalesMoneyFormatter::displayDecisionMoney('Restricted'));
     }
 
-    public function test_document_lines_keep_ordinary_invoice_display_and_exact_quoted_prices(): void
+    public function test_invoice_and_quote_line_prices_preserve_precision_beyond_ordinary_display(): void
     {
-        self::assertSame('3.12', SalesMoneyFormatter::displayDocumentLine('3.123000', 'sales_invoice'));
-        self::assertSame('3.123', SalesMoneyFormatter::displayDocumentLine('3.123000', 'quotation'));
-        self::assertSame('0.004', SalesMoneyFormatter::displayDocumentLine('0.004000', 'sales_invoice'));
+        self::assertSame('3.12', SalesMoneyFormatter::displayMoney('3.123000', 'JOD'));
+        self::assertSame('3.123', SalesMoneyFormatter::displayDecisionMoney('3.123000'));
+        self::assertSame('0.004', SalesMoneyFormatter::displayDecisionMoney('0.004000'));
     }
 
     #[DataProvider('moneyDisplayCases')]

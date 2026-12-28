@@ -7,6 +7,7 @@ namespace Tests\Feature\Phase5C;
 use App\Actions\Company\CreateCompanyAction;
 use App\Actions\Purchasing\CreatePurchaseDraftAction;
 use App\Actions\Purchasing\PostPurchaseAction;
+use App\Actions\Purchasing\UpdatePurchaseDraftAction;
 use App\Domain\Accounting\Exceptions\ImmutableRecordException;
 use App\Domain\Inventory\DTO\StockMovementCommand;
 use App\Domain\Inventory\DTO\StockMovementLineCommand;
@@ -904,6 +905,33 @@ class PurchasePostingTest extends TestCase
         } catch (AuthorizationException) {
             $this->assertSame($before, $this->state());
         }
+    }
+
+    public function test_register_and_detail_reject_same_total_purchase_edits_before_any_posting_effects(): void
+    {
+        $draft = $this->create();
+        $id = $draft->public_id;
+        $register = Livewire::test(PurchaseIndex::class);
+        $detail = Livewire::test(PurchaseDetail::class, ['publicId' => $id]);
+        $revision = $register->get('reviewedDrafts')[$id];
+        $detail->assertSet('reviewedDraftRevision', $revision);
+        app(UpdatePurchaseDraftAction::class)->execute($draft, $this->owner, [
+            'vendor_id' => $this->vendor->id, 'warehouse_id' => $this->warehouse->id, 'purchase_date' => '2026-10-04',
+            'due_date' => null, 'currency_code' => 'ILS', 'exchange_rate' => '1', 'document_locale' => 'ar',
+            'lines' => [['product_id' => $this->product->id, 'quantity' => '5', 'unit_cost' => '20']],
+        ]);
+
+        $before = $this->state();
+        $register->call('postPurchase', $id, $revision)->assertSee(__('workflow.review_changed_draft'));
+        $detail->call('post')->assertHasErrors('post')->assertSee(__('workflow.review_changed_draft'));
+        $register->call('postPurchase', $id)->assertSee(__('workflow.review_changed_draft'));
+        $this->assertSame($before, $this->state());
+
+        $fresh = $register->get('reviewedDrafts')[$id];
+        $this->assertNotSame($revision, $fresh);
+        $register->call('postPurchase', $id, $fresh)->assertHasNoErrors();
+        $this->assertTrue($draft->refresh()->isPosted());
+        $this->assertDatabaseCount('stock_movements', 1);
     }
 
     public function test_posted_reader_omits_sensitive_cost_and_provenance_and_stale_component_cannot_post(): void

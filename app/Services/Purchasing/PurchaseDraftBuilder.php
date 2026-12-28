@@ -439,6 +439,13 @@ final class PurchaseDraftBuilder
         }
     }
 
+    public function postingRevision(Purchase $purchase): string
+    {
+        return hash('sha256', json_encode([
+            $this->revision($purchase), $purchase->grand_total_currency, $purchase->grand_total_base, $purchase->is_staged,
+        ], JSON_THROW_ON_ERROR));
+    }
+
     /** Every draft save replaces the line rows, even when their public identities survive. */
     public function revision(Purchase $purchase): string
     {

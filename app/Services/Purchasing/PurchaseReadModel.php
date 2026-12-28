@@ -14,14 +14,22 @@ use Illuminate\Support\Facades\DB;
 final class PurchaseReadModel
 {
     /** @return array<string, mixed> */
-    public function detail(Purchase $purchase, bool $withCost): array
+    public function detail(Purchase $purchase, bool $withCost, bool $includePostingRevision = false): array
     {
-        return DB::transaction(function () use ($purchase, $withCost): array {
+        return DB::transaction(function () use ($purchase, $withCost, $includePostingRevision): array {
             abort_unless(auth()->check(), 403);
             app(SalesActorGuard::class)->lockAndAuthorize((int) $purchase->company_id, auth()->user(), 'purchasing.purchase.view');
             $purchase = Purchase::where('company_id', $purchase->company_id)->whereKey($purchase->id)->firstOrFail();
 
-            return $this->buildDetail($purchase, $withCost && auth()->user()->hasPermissionTo('purchasing.cost.view'));
+            $withCost = $withCost && auth()->user()->hasPermissionTo('purchasing.cost.view');
+            $data = $this->buildDetail($purchase, $withCost);
+            // Bind the same read as the displayed lines, before releasing the company lock.
+            if ($includePostingRevision && $withCost && $purchase->isDraft() && auth()->user()->can('purchasing.purchase.post')) {
+                $purchase->load(['lines.lots', 'landedCostAllocations']);
+                $data['posting_revision'] = app(PurchaseDraftBuilder::class)->postingRevision($purchase);
+            }
+
+            return $data;
         });
     }
 

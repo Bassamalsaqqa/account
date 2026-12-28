@@ -29,6 +29,7 @@ use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Component;
+use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
 #[Layout('layouts.app')]
@@ -38,6 +39,9 @@ class PurchaseDetail extends Component
 
     #[Locked]
     public string $publicId;
+
+    #[Locked]
+    public ?string $reviewedDraftRevision = null;
 
     public ?int $selectedExpenseId = null;
 
@@ -149,6 +153,12 @@ class PurchaseDetail extends Component
 
     public function render(): View
     {
+        // Keep the visible vendor, landed costs and line revision in one authorized read.
+        return DB::transaction(fn () => $this->detailView());
+    }
+
+    private function detailView(): View
+    {
         $company = $this->authorizePurchasing('purchasing.purchase.view');
         $purchase = Purchase::where('company_id', $company->id)->where('public_id', $this->publicId)->firstOrFail();
         $withCost = auth()->user()->hasPermissionTo('purchasing.cost.view');
@@ -198,15 +208,19 @@ class PurchaseDetail extends Component
             }
         }
 
+        $document = app(PurchaseReadModel::class)->detail($purchase, $withCost, includePostingRevision: true);
+        $this->reviewedDraftRevision = $document['posting_revision'] ?? null;
+        unset($document['posting_revision']);
+
         return view('livewire.pages.purchasing.purchase-detail', [
             'correctionHistory' => DB::table('purchase_correction_receipts')->where('company_id', $company->id)->where(fn ($q) => $q->where('purchase_id', $purchase->id)->orWhere('replacement_id', $purchase->id))->first(),
-            'document' => app(PurchaseReadModel::class)->detail($purchase, $withCost),
+            'document' => $document,
             'withCost' => $withCost,
             'purchase' => $purchase,
             'payablePosition' => $payablePosition,
             'canPayVendor' => $canPayVendor,
             'canEdit' => $purchase->isDraft() && auth()->user()->hasPermissionTo('purchasing.purchase.edit_draft'),
-            'canPost' => $purchase->isDraft() && auth()->user()->hasPermissionTo('purchasing.purchase.post'),
+            'canPost' => $this->reviewedDraftRevision !== null,
             'canCreateReturn' => $purchase->isPosted() && $withCost && auth()->user()->hasPermissionTo('purchasing.return.manage'),
             'canCreatePurchase' => $withCost && auth()->user()->hasPermissionTo('purchasing.purchase.create'),
             'duplicateWarning' => app(DuplicateVendorInvoice::class)->exists($company->id, $purchase->vendor_id, $purchase->vendor_invoice_number, $purchase->id),
@@ -283,9 +297,18 @@ class PurchaseDetail extends Component
         $company = $this->authorizePurchasing('purchasing.purchase.post');
         $this->authorizePurchasing('purchasing.cost.view');
         $purchase = Purchase::where('company_id', $company->id)->where('public_id', $this->publicId)->firstOrFail();
+        $this->resetErrorBag('post');
+        if ($this->reviewedDraftRevision === null || ! $purchase->isDraft()) {
+            $this->addError('post', __('workflow.review_changed_draft'));
+
+            return;
+        }
+
         try {
-            app(PostPurchaseAction::class)->execute($purchase, auth()->user());
+            app(PostPurchaseAction::class)->execute($purchase, auth()->user(), $this->reviewedDraftRevision);
             session()->flash('success', __('purchasing.purchase_posted'));
+        } catch (ConflictHttpException) {
+            $this->addError('post', __('workflow.review_changed_draft'));
         } catch (\Throwable $exception) {
             $this->addError('post', $this->resolveUserErrorMessage($exception));
         }

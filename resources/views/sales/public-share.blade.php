@@ -148,7 +148,7 @@
                                         {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::formatQuantity($line['quantity']) }}
                                     </td>
                                     <td class="py-2.5 px-3 font-mono" dir="ltr">
-                                        {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDocumentLine($line['unit_price'], $docType) }}
+                                        {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($line['unit_price']) }}
                                     </td>
                                     <td class="py-2.5 px-3 font-mono text-danger" dir="ltr">
                                         @php
@@ -163,7 +163,7 @@
                                         {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive($tax) ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($tax) : '—' }}
                                     </td>
                                     <td class="py-2.5 px-3 font-mono font-bold text-end" dir="ltr">
-                                        {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDocumentLine($line['total'] ?? ($line['line_total'] ?? '0'), $docType) }}
+                                        {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($line['total'] ?? ($line['line_total'] ?? '0')) }}
                                     </td>
                                 </tr>
                             @endforeach

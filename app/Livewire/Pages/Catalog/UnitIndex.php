@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Livewire\Pages\Catalog;
 
-use App\Application\Platform\TenantWriteAccess;
 use App\Domain\Inventory\Exceptions\InvalidInventoryMovementException;
+use App\Livewire\Concerns\AuthorizesCatalogManagement;
 use App\Livewire\Concerns\HasCatalogFeedback;
 use App\Livewire\Concerns\HasTablePageSize;
 use App\Models\Unit;
@@ -22,6 +22,7 @@ use Livewire\WithPagination;
 #[Layout('layouts.app')]
 class UnitIndex extends Component
 {
+    use AuthorizesCatalogManagement;
     use HasCatalogFeedback;
     use HasTablePageSize;
     use WithPagination;
@@ -137,13 +138,13 @@ class UnitIndex extends Component
         ];
 
         try {
-            if ($this->editingId !== null) {
-                $catalogService->updateUnit($company, $this->editingId, $data);
-            } else {
-                $data['company_id'] = $company->id;
-                app(TenantWriteAccess::class)->transaction((int) $company->id,
-                    fn () => Unit::create($data));
-            }
+            $this->catalogTransaction(function () use ($company, $catalogService, $data): void {
+                if ($this->editingId !== null) {
+                    $catalogService->updateUnit($company, $this->editingId, $data);
+                } else {
+                    Unit::create($data + ['company_id' => $company->id]);
+                }
+            });
 
             $this->successMessage = __('inventory.unit_saved_success');
             $this->showModal = false;

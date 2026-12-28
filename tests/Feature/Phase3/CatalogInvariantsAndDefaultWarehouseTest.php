@@ -32,6 +32,7 @@ use App\Support\Tenancy\CompanyContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 use Livewire\Livewire;
+use Spatie\Permission\Models\Role;
 use Tests\Support\InventoryPrimitiveFixture;
 use Tests\TestCase;
 
@@ -65,6 +66,81 @@ class CatalogInvariantsAndDefaultWarehouseTest extends TestCase
         $this->warehouse = Warehouse::where('company_id', $this->company->id)->where('is_default', true)->firstOrFail();
         $this->unitPiece = Unit::where('company_id', $this->company->id)->where('code', 'piece')->firstOrFail();
         $this->unitBox = Unit::where('company_id', $this->company->id)->where('code', 'box')->firstOrFail();
+    }
+
+    public function test_catalog_creation_forms_cannot_follow_a_company_switch_in_another_tab(): void
+    {
+        $forms = [];
+        foreach ([CategoryIndex::class, UnitIndex::class, WarehouseIndex::class] as $component) {
+            $form = Livewire::test($component)->call('openCreateModal')->set('name_ar', 'عنصر من نافذة قديمة');
+            if ($component !== CategoryIndex::class) {
+                $form->set('code', 'oldtab');
+            }
+            $forms[] = $form;
+        }
+
+        app(CompanyContext::class)->clear();
+        $other = app(CreateCompanyAction::class)->execute($this->user, [
+            'name_ar' => 'شركة ثانية', 'base_currency_code' => 'ILS',
+        ]);
+        app(CompanyContext::class)->setCompany($other, $this->user);
+        session(['active_company_id' => $other->id]);
+        setPermissionsTeamId($other->id);
+
+        foreach ($forms as $form) {
+            $form->call('save')->assertForbidden();
+        }
+        foreach (['product_categories', 'units', 'warehouses'] as $table) {
+            $this->assertDatabaseMissing($table, ['name_ar' => 'عنصر من نافذة قديمة']);
+        }
+    }
+
+    public function test_catalog_editors_recheck_permission_before_the_next_interaction(): void
+    {
+        $forms = [];
+        foreach ([CategoryIndex::class, UnitIndex::class, WarehouseIndex::class] as $component) {
+            $forms[] = Livewire::test($component);
+        }
+        Role::where('company_id', $this->company->id)->where('name', 'Owner')->firstOrFail()
+            ->revokePermissionTo('inventory.product.manage');
+        foreach ($forms as $form) {
+            $form->call('openCreateModal')->assertForbidden();
+        }
+    }
+
+    public function test_category_delete_rechecks_product_assignments_inside_the_write(): void
+    {
+        $category = ProductCategory::create(['company_id' => $this->company->id, 'name_ar' => 'مواد غذائية']);
+        $page = Livewire::test(CategoryIndex::class);
+        $product = Product::create([
+            'company_id' => $this->company->id, 'category_id' => $category->id, 'name_ar' => 'حليب',
+            'sku' => 'MILK', 'base_unit_id' => $this->unitPiece->id, 'product_type' => Product::TYPE_STOCK,
+            'track_stock' => true, 'track_expiry' => false, 'active' => true, 'created_by' => $this->user->id,
+        ]);
+        $page->call('deleteCategory', $category->id)->assertSet('successMessage', null)
+            ->assertSet('errorMessage', __('inventory.cannot_delete_category_with_products'));
+        $this->assertNotSoftDeleted($category);
+        $this->assertSame($category->id, $product->refresh()->category_id);
+    }
+
+    public function test_category_delete_rechecks_children_and_rejects_stale_deletion_without_success(): void
+    {
+        $parent = ProductCategory::create(['company_id' => $this->company->id, 'name_ar' => 'رئيسي']);
+        $page = Livewire::test(CategoryIndex::class);
+        $child = ProductCategory::create([
+            'company_id' => $this->company->id, 'name_ar' => 'فرعي', 'parent_id' => $parent->id,
+        ]);
+        $page->call('deleteCategory', $parent->id)
+            ->assertSet('successMessage', null)->assertSet('errorMessage', __('inventory.category_has_children'));
+        $this->assertNotSoftDeleted($parent);
+        $this->assertSame($parent->id, $child->refresh()->parent_id);
+
+        $page->call('deleteCategory', $child->id)->assertSet('successMessage', __('inventory.category_deleted_success'))
+            ->call('deleteCategory', $parent->id)->assertSet('successMessage', __('inventory.category_deleted_success'))
+            ->call('deleteCategory', $parent->id)->assertSet('successMessage', null)
+            ->assertSet('errorMessage', __('inventory.catalog_record_unavailable'));
+        $this->assertSoftDeleted($parent);
+        $this->assertSoftDeleted($child);
     }
 
     public function test_product_creation_provisions_base_unit_row_with_factor_one(): void

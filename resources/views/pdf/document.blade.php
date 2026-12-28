@@ -391,10 +391,10 @@
                             @endif
                         </td>
                         <td class="number" dir="ltr">
-                            {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDocumentLine($line['unit_price'], $data->type) }}
+                            {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($line['unit_price']) }}
                         </td>
                         <td class="number" dir="ltr">
-                            {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDocumentLine($line['total'], $data->type) }}
+                            {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($line['total']) }}
                         </td>
                     </tr>
                 @endforeach

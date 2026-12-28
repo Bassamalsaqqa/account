@@ -98,7 +98,7 @@
             $unallocated = $payment->unallocated_amount;
             $vendorPaymentCards = [
                 [
-                    'label' => __('purchasing.paid_amount'),
+                    'label' => __($payment->is_reversed ? 'money.original_amount' : 'purchasing.paid_amount'),
                     'value' => $payment->amount,
                     'currency' => $payment->currency_code,
                     'variant' => 'primary',
@@ -302,7 +302,11 @@
                     @empty
                         <tr>
                             <td colspan="{{ $canViewFx ? 5 : 4 }}" class="py-6 text-center text-text-muted">
-                                {{ __('purchasing.unallocated_advance') }}: {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($unallocated) }} {{ $payment->currency_code }}
+                                @if ($payment->is_reversed)
+                                    {{ __('money.no_allocations') }}
+                                @else
+                                    {{ __('purchasing.unallocated_advance') }}: {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($unallocated) }} {{ $payment->currency_code }}
+                                @endif
                             </td>
                         </tr>
                     @endforelse
@@ -328,7 +332,7 @@
 
             <div class="w-full md:w-64 space-y-2">
                 <div class="flex justify-between py-1">
-                    <span class="text-text-muted">{{ __('purchasing.total') }}:</span>
+                    <span class="text-text-muted">{{ __($payment->is_reversed ? 'money.original_amount' : 'purchasing.total') }}:</span>
                     <span class="font-mono font-bold text-text-primary" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($payment->amount) }} {{ $payment->currency_code }}</span>
                 </div>
             </div>

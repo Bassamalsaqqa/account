@@ -9,7 +9,7 @@
                     </h1>
                     @if ($payment->is_reversed)
                         <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-sm font-bold bg-danger-bg text-danger">
-                            {{ __('sales.voided') }}
+                            {{ __('money.reversed') }}
                         </span>
                     @else
                         <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-sm font-bold bg-success-bg text-success">
@@ -73,10 +73,9 @@
         <!-- Shared Summary Cards -->
         @php
             $unallocated = $unallocatedAmount ?? $payment->unallocated_amount;
-            $allocatedAmount = \Brick\Math\BigDecimal::of((string) $payment->amount)->minus((string) $unallocated);
             $receiptCards = [
                 [
-                    'label' => __('sales.received_amount'),
+                    'label' => __($payment->is_reversed ? 'money.original_amount' : 'sales.received_amount'),
                     'value' => $payment->amount,
                     'currency' => $payment->currency_code,
                     'variant' => 'success',
@@ -150,6 +149,9 @@
                         <tr wire:key="pmt-alloc-{{ $alloc->id }}" data-row-surface x-data="{ expanded: false }" :data-expanded="expanded ? 'true' : 'false'">
                             <td class="td-primary py-2.5 px-4 font-mono font-bold">
                                 <div class="wrap-anywhere">
+                                    @if ($payment->is_reversed || $alloc->applicationEvent?->reversed_at !== null)
+                                        <span class="font-semibold text-danger">{{ __('money.reversed') }}</span>
+                                    @endif
                                     @if ($alloc->openingTradeItem)
                                         <span>{{ __('accounting.opening_balance') }} — <bdi dir="ltr">{{ $alloc->openingTradeItem->public_id }}</bdi></span>
                                     @elseif ($alloc->salesInvoice && auth()->user()?->hasPermissionTo('sales.invoice.view'))
@@ -189,7 +191,11 @@
                     @empty
                         <tr>
                             <td colspan="{{ $canViewFx ? 4 : 3 }}" class="py-6 text-center text-text-muted">
-                                {{ __('sales.unallocated_amount') }}: {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($unallocated) }} {{ $payment->currency_code }}
+                                @if ($payment->is_reversed)
+                                    {{ __('money.no_allocations') }}
+                                @else
+                                    {{ __('sales.unallocated_amount') }}: {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($unallocated) }} {{ $payment->currency_code }}
+                                @endif
                             </td>
                         </tr>
                     @endforelse
@@ -221,7 +227,7 @@
 
             <div class="w-full md:w-64 space-y-2">
                 <div class="flex justify-between py-1">
-                    <span class="text-text-muted">{{ __('sales.total') }}:</span>
+                    <span class="text-text-muted">{{ __($payment->is_reversed ? 'money.original_amount' : 'sales.total') }}:</span>
                     <span class="font-mono font-bold text-success" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($payment->amount) }} {{ $payment->currency_code }}</span>
                 </div>
             </div>

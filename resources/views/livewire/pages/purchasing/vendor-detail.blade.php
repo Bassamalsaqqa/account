@@ -172,7 +172,7 @@
                                 <td class="td-secondary py-2.5 px-4" data-label="{{ __('purchasing.all_statuses') }}">{{ __('purchasing.' . $purchase->status) }}</td>
                                 <td class="td-end py-2.5 px-4 font-mono text-end font-bold">
                                     <div class="inline-flex items-center gap-2">
-                                        <bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($purchase->grand_total_currency, $purchase->currency_code) }} {{ $purchase->currency_code }}</bdi>
+                                        <bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($purchase->grand_total_currency) }} {{ $purchase->currency_code }}</bdi>
                                         <x-row-details-toggle labelled />
                                     </div>
                                 </td>
@@ -215,7 +215,7 @@
                                 <td class="td-secondary py-2.5 px-4" data-label="{{ __('purchasing.all_statuses') }}">{{ __('purchasing.' . $ret->status) }}</td>
                                 <td class="td-end py-2.5 px-4 font-mono text-end font-bold">
                                     <div class="inline-flex items-center gap-2">
-                                        <bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($ret->grand_total_currency, $ret->currency_code) }} {{ $ret->currency_code }}</bdi>
+                                        <bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($ret->grand_total_currency) }} {{ $ret->currency_code }}</bdi>
                                         <x-row-details-toggle labelled />
                                     </div>
                                 </td>
@@ -265,7 +265,7 @@
                                 <td class="td-secondary py-2.5 px-4" data-label="{{ __('purchasing.money_account') }}">{{ $pmt->moneyAccount?->displayName() ?? '—' }}</td>
                                 <td class="td-end py-2.5 px-4 font-mono font-bold">
                                     <div class="inline-flex items-center gap-2">
-                                        <bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($pmt->amount, $pmt->currency_code) }} {{ $pmt->currency_code }}</bdi>
+                                        <bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($pmt->amount) }} {{ $pmt->currency_code }}</bdi>
                                         <x-row-details-toggle labelled />
                                     </div>
                                 </td>
@@ -314,7 +314,7 @@
                         <div class="text-xs text-text-secondary">
                             @php $closing = \Brick\Math\BigDecimal::of($s['closing_balance']); @endphp
                             {{ __('sales.closing_balance') }} · {{ __('parties.vendor_balance.'.$closing->getSign()) }}
-                            <bdi class="tabular-nums font-bold" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($closing, $currKey) }} {{ $currKey }}</bdi>
+                            <bdi class="tabular-nums font-bold" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($closing) }} {{ $currKey }}</bdi>
                         </div>
                     </div>
 
@@ -335,7 +335,7 @@
                             <tbody class="divide-y divide-border">
                                 <tr class="bg-surface-soft/40 font-semibold">
                                     <td colspan="6" class="py-2 px-3">{{ __('purchasing.opening_balance') }}</td>
-                                    <td class="py-2 px-3 text-end font-mono" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($s['opening_balance'], $currKey) }}</td>
+                                    <td class="py-2 px-3 text-end font-mono" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($s['opening_balance']) }}</td>
                                 </tr>
                                 @foreach ($s['entries'] as $entryIdx => $entry)
                                     <tr wire:key="vdet-stmt-{{ $currKey }}-{{ $entryIdx }}" x-data="{ expanded: false }" :data-expanded="expanded ? 'true' : 'false'">
@@ -348,11 +348,11 @@
                                             </div>
                                         </td>
                                         <td class="td-secondary py-2 px-3" data-label="{{ __('purchasing.description') }}">{{ $entry['description'] }}</td>
-                                        <td class="td-secondary py-2 px-3 text-end font-mono" data-label="{{ __('purchasing.statement_credit') }}" dir="ltr">{{ $entry['credit'] !== '0.00' ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($entry['credit'], $currKey) : '—' }}</td>
-                                        <td class="td-secondary py-2 px-3 text-end font-mono" data-label="{{ __('purchasing.statement_debit') }}" dir="ltr">{{ $entry['debit'] !== '0.00' ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($entry['debit'], $currKey) : '—' }}</td>
+                                        <td class="td-secondary py-2 px-3 text-end font-mono" data-label="{{ __('purchasing.statement_credit') }}" dir="ltr">{{ $entry['credit'] !== '0.00' ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($entry['credit']) : '—' }}</td>
+                                        <td class="td-secondary py-2 px-3 text-end font-mono" data-label="{{ __('purchasing.statement_debit') }}" dir="ltr">{{ $entry['debit'] !== '0.00' ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($entry['debit']) : '—' }}</td>
                                         <td class="td-end py-2 px-3 text-end font-mono font-bold">
                                             <div class="inline-flex items-center gap-2">
-                                                <bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($entry['balance'], $currKey) }}</bdi>
+                                                <bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($entry['balance']) }}</bdi>
                                                 <x-row-details-toggle labelled />
                                             </div>
                                         </td>
@@ -360,9 +360,9 @@
                                 @endforeach
                                 <tr class="bg-surface-soft/60 font-bold border-t-2 border-border">
                                     <td colspan="4" class="py-2 px-3">{{ __('purchasing.total') }}</td>
-                                    <td class="py-2 px-3 text-end font-mono" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($s['total_credits'], $currKey) }}</td>
-                                    <td class="py-2 px-3 text-end font-mono" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($s['total_debits'], $currKey) }}</td>
-                                    <td class="py-2 px-3 text-end font-mono" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($s['closing_balance'], $currKey) }}</td>
+                                    <td class="py-2 px-3 text-end font-mono" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($s['total_credits']) }}</td>
+                                    <td class="py-2 px-3 text-end font-mono" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($s['total_debits']) }}</td>
+                                    <td class="py-2 px-3 text-end font-mono" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($s['closing_balance']) }}</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -376,46 +376,46 @@
                         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-xs">
                             <div class="p-3 rounded-control bg-canvas">
                                 <span class="text-text-muted block text-xs uppercase">{{ __('purchasing.current') }}</span>
-                                <span class="font-mono font-bold text-text-primary mt-1 block" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($s['aging']['current'], $currKey) }}</span>
+                                <span class="font-mono font-bold text-text-primary mt-1 block" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($s['aging']['current']) }}</span>
                             </div>
                             <div class="p-3 rounded-control bg-canvas">
                                 <span class="text-text-muted block text-xs uppercase">{{ __('purchasing.days_1_30') }}</span>
-                                <span class="font-mono font-bold text-text-primary mt-1 block" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($s['aging']['days_1_30'], $currKey) }}</span>
+                                <span class="font-mono font-bold text-text-primary mt-1 block" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($s['aging']['days_1_30']) }}</span>
                             </div>
                             <div class="p-3 rounded-control bg-canvas">
                                 <span class="text-text-muted block text-xs uppercase">{{ __('purchasing.days_31_60') }}</span>
-                                <span class="font-mono font-bold text-text-primary mt-1 block" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($s['aging']['days_31_60'], $currKey) }}</span>
+                                <span class="font-mono font-bold text-text-primary mt-1 block" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($s['aging']['days_31_60']) }}</span>
                             </div>
                             <div class="p-3 rounded-control bg-canvas">
                                 <span class="text-text-muted block text-xs uppercase">{{ __('purchasing.days_61_90') }}</span>
-                                <span class="font-mono font-bold text-text-primary mt-1 block" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($s['aging']['days_61_90'], $currKey) }}</span>
+                                <span class="font-mono font-bold text-text-primary mt-1 block" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($s['aging']['days_61_90']) }}</span>
                             </div>
                             <div class="p-3 rounded-control bg-canvas">
                                 <span class="text-text-muted block text-xs uppercase">{{ __('purchasing.days_90_plus') }}</span>
-                                <span class="font-mono font-bold text-danger mt-1 block" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($s['aging']['days_90_plus'], $currKey) }}</span>
+                                <span class="font-mono font-bold text-danger mt-1 block" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($s['aging']['days_90_plus']) }}</span>
                             </div>
                             <div class="p-3 rounded-control bg-canvas">
                                 <span class="text-text-muted block text-xs uppercase">{{ __('purchasing.unspecified') }}</span>
-                                <span class="font-mono font-bold text-text-primary mt-1 block" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($s['aging']['unspecified'], $currKey) }}</span>
+                                <span class="font-mono font-bold text-text-primary mt-1 block" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($s['aging']['unspecified']) }}</span>
                             </div>
                         </div>
 
                         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs mt-3 pt-3 border-t border-border">
                             <div>
                                 <span class="text-text-muted block text-xs uppercase">{{ __('purchasing.gross_open_purchases') }}</span>
-                                <span class="font-mono font-bold" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($s['aging']['gross_open_purchases'], $currKey) }}</span>
+                                <span class="font-mono font-bold" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($s['aging']['gross_open_purchases']) }}</span>
                             </div>
                             <div>
                                 <span class="text-text-muted block text-xs uppercase">{{ __('purchasing.unapplied_credit') }}</span>
-                                <span class="font-mono font-bold text-info" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($s['aging']['unapplied_credit_position'], $currKey) }}</span>
+                                <span class="font-mono font-bold text-info" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($s['aging']['unapplied_credit_position']) }}</span>
                             </div>
                             <div>
                                 <span class="text-text-muted block text-xs uppercase">{{ __('purchasing.net_payable') }}</span>
-                                <span class="font-mono font-bold text-danger" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($s['aging']['net_payable'], $currKey) }}</span>
+                                <span class="font-mono font-bold text-danger" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($s['aging']['net_payable']) }}</span>
                             </div>
                             <div>
                                 <span class="text-text-muted block text-xs uppercase">{{ __('purchasing.net_credit') }}</span>
-                                <span class="font-mono font-bold text-success" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($s['aging']['net_vendor_credit'], $currKey) }}</span>
+                                <span class="font-mono font-bold text-success" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($s['aging']['net_vendor_credit']) }}</span>
                             </div>
                         </div>
                     </div>

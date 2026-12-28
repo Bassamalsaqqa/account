@@ -144,7 +144,12 @@ class PaymentDetail extends Component
         $user = auth()->user();
         $canReverse = $user->hasPermissionTo('money.receipt.reverse') && ! $this->payment->is_reversed && $this->payment->check_id === null;
 
+        $this->payment->loadMissing(['allocations.salesInvoice', 'allocations.openingTradeItem', 'allocations.applicationEvent']);
         $unallocatedAmount = $this->payment->unallocated_amount;
+        // A reversal extinguishes both the active allocation and the unused credit.
+        $allocatedAmount = $this->payment->is_reversed
+            ? BigDecimal::zero()
+            : BigDecimal::of($this->payment->amount)->minus($unallocatedAmount);
         $canAllocate = $user->hasPermissionTo('money.receipt.allocate') && ! $this->payment->is_reversed
             && BigDecimal::of($unallocatedAmount)->isPositive();
         $openInvoices = [];
@@ -164,6 +169,7 @@ class PaymentDetail extends Component
         return view('livewire.pages.sales.payment-detail', [
             'canReverse' => $canReverse,
             'canAllocate' => $canAllocate,
+            'allocatedAmount' => $allocatedAmount,
             'unallocatedAmount' => $unallocatedAmount,
             'openInvoices' => $openInvoices,
             'singleAllocatedInvoice' => $singleAllocatedInvoice,

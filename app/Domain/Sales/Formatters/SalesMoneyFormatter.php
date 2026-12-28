@@ -22,12 +22,6 @@ final class SalesMoneyFormatter
         return self::displayAmount($amount, exact: true);
     }
 
-    /** Issued invoice lines use the ordinary display. Quotes and settlements need exact figures. */
-    public static function displayDocumentLine(string|int|BigDecimal|null $amount, string $type): string
-    {
-        return self::displayAmount($amount, exact: $type !== 'sales_invoice');
-    }
-
     private static function displayAmount(string|int|BigDecimal|null $amount, bool $exact): string
     {
         if ($amount === null || $amount === '') {

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 return [
+    'review_changed_draft' => 'This draft changed. Refresh and review the party, items and total before confirming.',
     'retry_after_line_update' => 'Wait for items to finish updating, then retry.',
     'updating_lines' => 'Updating items…',
     'open' => 'Open',

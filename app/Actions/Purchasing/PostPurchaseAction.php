@@ -22,6 +22,7 @@ use App\Services\Inventory\InventoryMovementService;
 use App\Services\Posting\AccountingPostingService;
 use App\Services\Purchasing\LandedCostIntegrity;
 use App\Services\Purchasing\PurchaseAcquisitionValue;
+use App\Services\Purchasing\PurchaseDraftBuilder;
 use App\Services\Purchasing\PurchaseDraftIntegrity;
 use App\Services\Purchasing\PurchaseIdentitySnapshot;
 use App\Services\Purchasing\PurchaseInputTaxAccount;
@@ -32,6 +33,7 @@ use App\Services\Sales\DocumentSequenceService;
 use App\Services\Sales\SalesActorGuard;
 use Brick\Math\BigDecimal;
 use InvalidArgumentException;
+use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 
 final class PostPurchaseAction
 {
@@ -45,13 +47,13 @@ final class PostPurchaseAction
         return $this->activePostingScope === $scope;
     }
 
-    public function execute(Purchase $purchase, User $actor): Purchase
+    public function execute(Purchase $purchase, User $actor, ?string $expectedDraftRevision = null): Purchase
     {
         if ($this->activePostingScope !== null) {
             throw new InvalidInventoryMovementException('Canonical Purchase posting cannot be reentered.');
         }
 
-        return app(TenantWriteAccess::class)->transaction((int) $purchase->company_id, function () use ($purchase, $actor): Purchase {
+        return app(TenantWriteAccess::class)->transaction((int) $purchase->company_id, function () use ($purchase, $actor, $expectedDraftRevision): Purchase {
             $guard = app(SalesActorGuard::class);
             $company = $guard->lockAndAuthorize((int) $purchase->company_id, $actor, 'purchasing.purchase.post');
             $guard->lockAndAuthorize((int) $company->id, $actor, 'purchasing.cost.view');
@@ -74,6 +76,13 @@ final class PostPurchaseAction
             $locked->setRelation('lines', $locked->lines()->withoutGlobalScopes()->lockForUpdate()->get());
             foreach ($locked->lines as $line) {
                 $line->setRelation('lots', $line->lots()->withoutGlobalScopes()->lockForUpdate()->get());
+            }
+            if ($expectedDraftRevision !== null) {
+                $locked->setRelation('landedCostAllocations', $locked->landedCostAllocations()
+                    ->where('company_id', $company->id)->lockForUpdate()->get());
+                if (app(PurchaseDraftBuilder::class)->postingRevision($locked) !== $expectedDraftRevision) {
+                    throw new ConflictHttpException(__('workflow.review_changed_draft'));
+                }
             }
             app(PurchaseDraftIntegrity::class)->validate($company, $locked);
             $taxAccounts = [];

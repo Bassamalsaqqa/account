@@ -4,12 +4,10 @@ declare(strict_types=1);
 
 namespace App\Livewire\Pages\Catalog;
 
-use App\Application\Platform\TenantWriteAccess;
 use App\Domain\Inventory\Exceptions\InvalidCategoryParentException;
+use App\Livewire\Concerns\AuthorizesCatalogManagement;
 use App\Livewire\Concerns\HasCatalogFeedback;
 use App\Livewire\Concerns\HasTablePageSize;
-use App\Models\Company;
-use App\Models\Product;
 use App\Models\ProductCategory;
 use App\Models\User;
 use App\Support\Tenancy\CompanyContext;
@@ -23,6 +21,7 @@ use Livewire\WithPagination;
 #[Layout('layouts.app')]
 class CategoryIndex extends Component
 {
+    use AuthorizesCatalogManagement;
     use HasCatalogFeedback;
     use HasTablePageSize;
     use WithPagination;
@@ -117,9 +116,7 @@ class CategoryIndex extends Component
         ];
 
         try {
-            app(TenantWriteAccess::class)->transaction((int) $company->id, function () use ($company, $data): void {
-                // Serialize hierarchy edits even when subscription enforcement is off.
-                Company::whereKey($company->id)->lockForUpdate()->firstOrFail();
+            $this->catalogTransaction(function () use ($company, $data): void {
                 $category = $this->editingId === null
                     ? new ProductCategory(['company_id' => $company->id])
                     : ProductCategory::where('company_id', $company->id)
@@ -156,19 +153,35 @@ class CategoryIndex extends Component
 
         $company = $context->company();
 
-        // Check product references
-        $hasProducts = Product::where('company_id', $company->id)
-            ->where('category_id', $id)
-            ->exists();
+        try {
+            $error = $this->catalogTransaction(function () use ($company, $id): ?string {
+                $category = ProductCategory::where('company_id', $company->id)->whereKey($id)->lockForUpdate()->first();
+                if ($category === null) {
+                    return __('inventory.catalog_record_unavailable');
+                }
+                if ($category->children()->where('company_id', $company->id)->lockForUpdate()->first(['id'])) {
+                    return __('inventory.category_has_children');
+                }
+                if ($category->products()->where('company_id', $company->id)->lockForUpdate()->first(['id'])) {
+                    return __('inventory.cannot_delete_category_with_products');
+                }
+                if (! $category->delete()) {
+                    throw new \RuntimeException('Category deletion was cancelled.');
+                }
 
-        if ($hasProducts) {
-            $this->errorMessage = __('inventory.cannot_delete_category_with_products');
+                return null;
+            });
+        } catch (\Throwable $e) {
+            $this->catalogFailure($e);
 
             return;
         }
 
-        app(TenantWriteAccess::class)->transaction((int) $company->id,
-            fn () => ProductCategory::where('company_id', $company->id)->where('id', $id)->delete());
+        if ($error !== null) {
+            $this->errorMessage = $error;
+
+            return;
+        }
         $this->successMessage = __('inventory.category_deleted_success');
     }
 

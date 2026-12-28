@@ -209,12 +209,12 @@
                                 </td>
                                 <td class="td-end py-2.5 px-3 font-bold">
                                     <div class="inline-flex items-center gap-2">
-                                        <bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($inv->grand_total_currency, $inv->currency_code) }} {{ $inv->currency_code }}</bdi>
+                                        <bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($inv->grand_total_currency) }} {{ $inv->currency_code }}</bdi>
                                         <x-row-details-toggle labelled />
                                     </div>
                                 </td>
                                 <td class="td-secondary py-2.5 px-3 font-bold text-danger" data-label="{{ __('sales.outstanding_amount') }}" dir="ltr">
-                                    {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($invSummary['outstanding'], $inv->currency_code) }} {{ $inv->currency_code }}
+                                    {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($invSummary['outstanding']) }} {{ $inv->currency_code }}
                                 </td>
                                 <td class="table-actions py-2.5 px-3 text-end">
                                     <a href="{{ route('invoices.show', $inv->public_id) }}" class="touch-action text-primary hover:underline font-bold text-xs">
@@ -272,7 +272,7 @@
                                 </td>
                                 <td class="td-end py-2.5 px-3 font-bold">
                                     <div class="inline-flex items-center gap-2">
-                                        <bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($quote->grand_total_currency, $quote->currency_code) }} {{ $quote->currency_code }}</bdi>
+                                        <bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($quote->grand_total_currency) }} {{ $quote->currency_code }}</bdi>
                                         <x-row-details-toggle labelled />
                                     </div>
                                 </td>
@@ -331,7 +331,7 @@
                                 <td class="td-secondary py-2.5 px-3" data-label="{{ __('sales.money_account') }}">{{ $pmt->moneyAccount?->displayName() ?? '—' }}</td>
                                 <td class="td-end py-2.5 px-3 font-bold">
                                     <div class="inline-flex items-center gap-2">
-                                        <bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($pmt->amount, $pmt->currency_code) }} {{ $pmt->currency_code }}</bdi>
+                                        <bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($pmt->amount) }} {{ $pmt->currency_code }}</bdi>
                                         <x-row-details-toggle labelled />
                                     </div>
                                 </td>
@@ -402,7 +402,7 @@
                                 </td>
                                 <td class="td-end py-2.5 px-3 font-bold">
                                     <div class="inline-flex items-center gap-2">
-                                        <bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($ret->grand_total_currency, $ret->currency_code) }} {{ $ret->currency_code }}</bdi>
+                                        <bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($ret->grand_total_currency) }} {{ $ret->currency_code }}</bdi>
                                         <x-row-details-toggle labelled />
                                     </div>
                                 </td>
@@ -462,7 +462,7 @@
                                 @php $closing = \Brick\Math\BigDecimal::of($currencyStatement['closing_balance']); @endphp
                                 <span class="text-text-secondary">{{ __('sales.closing_balance') }} · {{ __('parties.customer_balance.'.$closing->getSign()) }}</span>
                                 <bdi dir="ltr" class="tabular-nums font-bold text-sm {{ $closing->isPositive() ? 'text-danger' : 'text-text-primary' }}">
-                                    {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($closing, $curr) }} {{ $curr }}
+                                    {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($closing) }} {{ $curr }}
                                 </bdi>
                             </div>
                         </div>
@@ -485,7 +485,7 @@
                                     <tr class="bg-surface-soft/40 italic">
                                         <td class="py-2 px-3" colspan="4">{{ __('sales.opening_balance') }}</td>
                                         <td class="py-2 px-3 font-bold" dir="ltr">
-                                            {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($currencyStatement['opening_balance'], $curr) }}
+                                            {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($currencyStatement['opening_balance']) }}
                                         </td>
                                     </tr>
                                     @foreach (($currencyStatement['entries'] ?? []) as $entryIdx => $entry)
@@ -499,14 +499,14 @@
                                                 <div class="lg:hidden text-xs text-text-secondary mt-0.5" dir="ltr">{{ $entry['date'] }}</div>
                                             </td>
                                             <td class="td-secondary py-2 px-3" data-label="{{ __('sales.debit') }}" dir="ltr">
-                                                {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive($entry['debit']) ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($entry['debit'], $curr) : '—' }}
+                                                {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive($entry['debit']) ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($entry['debit']) : '—' }}
                                             </td>
                                             <td class="td-secondary py-2 px-3" data-label="{{ __('sales.credit_col') }}" dir="ltr">
-                                                {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive($entry['credit']) ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($entry['credit'], $curr) : '—' }}
+                                                {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive($entry['credit']) ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($entry['credit']) : '—' }}
                                             </td>
                                             <td class="td-end py-2 px-3 font-bold">
                                                 <div class="inline-flex items-center gap-2">
-                                                    <bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($entry['balance'], $curr) }}</bdi>
+                                                    <bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($entry['balance']) }}</bdi>
                                                     <x-row-details-toggle labelled />
                                                 </div>
                                             </td>
