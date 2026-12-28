@@ -46,6 +46,8 @@ use App\Services\Sales\PublicShareService;
 use App\Services\Sales\SalesReconciliationService;
 use App\Support\Tenancy\CompanyContext;
 use Brick\Math\BigDecimal;
+use Dom\Element;
+use Dom\HTMLDocument;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
@@ -363,7 +365,11 @@ final class RemainingSalesIntegrityTest extends SalesInvoicePostingAndFefoTest
         $this->assertStringNotContainsString('cogs', $json);
         $this->assertStringNotContainsString('App\\Models', $json);
         $this->assertSame('0.001', $result['data']['statement']['currencies']['JOD']['closing_balance']);
-        $this->get('/share/'.$share['raw_token'])->assertOk()->assertSee('0.001 JOD')->assertDontSee('0.00 JOD');
+        $response = $this->get('/share/'.$share['raw_token'])->assertOk()->assertSee('0.001 JOD');
+        // The opening balance and credits are genuinely zero. Only the closing debt must be one fil.
+        $document = HTMLDocument::createFromString($response->getContent(), LIBXML_NOERROR);
+        $closing = $document->querySelectorAll('.grand-total-row td.number');
+        $this->assertSame(['0.001 JOD'], array_map(static fn (Element $cell): string => trim($cell->textContent), iterator_to_array($closing)));
     }
 
     public function test_draft_quantity_and_financial_total_tampering_is_rejected_atomically(): void

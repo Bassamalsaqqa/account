@@ -13,7 +13,9 @@ use App\Models\CompanyUser;
 use App\Models\User;
 use App\Services\Tenancy\CompanyRoleService;
 use App\Support\Tenancy\CompanyContext;
+use Dom\Element;
 use Dom\HTMLDocument;
+use Dom\XPath;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Lang;
 use Livewire\Livewire;
@@ -139,12 +141,12 @@ class SettingsNavigationTruthTest extends TestCase
             $member = $this->createMemberWithPermissions($permissions);
             $this->context->setCompany($this->company, $member);
             $response = $this->actingAs($member)->get(route('dashboard'))->assertOk();
-            $document = new \DOMDocument;
-            $document->loadHTML($response->getContent(), LIBXML_NOERROR | LIBXML_NOWARNING);
-            $xpath = new \DOMXPath($document);
+            // HTML4 parsing treats the arrow in Alpine's @click handler as the end of the tag.
+            $document = HTMLDocument::createFromString($response->getContent(), \Dom\HTML_NO_DEFAULT_NS | LIBXML_NOERROR);
+            $xpath = new XPath($document);
             $links = [];
             foreach ($xpath->query('//aside[@id="app-sidebar"]//a[@href]') as $link) {
-                $this->assertInstanceOf(\DOMElement::class, $link);
+                $this->assertInstanceOf(Element::class, $link);
                 $links[] = $link->getAttribute('href');
             }
             $this->assertEqualsCanonicalizing(array_map(fn ($route) => route($route), $routes), $links, $label);
