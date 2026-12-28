@@ -18,6 +18,7 @@ use App\Support\Tenancy\CompanyContext;
 use Illuminate\Contracts\View\View;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -28,6 +29,7 @@ class WarehouseIndex extends Component
     use HasTablePageSize;
     use WithPagination;
 
+    #[Locked]
     public ?int $editingId = null;
 
     public string $code = '';
@@ -160,7 +162,7 @@ class WarehouseIndex extends Component
                 default => __('inventory.warehouse_change_blocked'),
             };
         } catch (\Throwable $e) {
-            $this->catalogFailure($e);
+            $this->catalogFailure($e, Warehouse::class);
         }
     }
 

@@ -81,7 +81,7 @@
                             </td>
                             <td class="td-end py-3 px-4 font-bold">
                                 <div class="inline-flex items-center gap-2">
-                                    <bdi dir="ltr" class="font-mono tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($pmt->amount, $pmt->currency_code) }} {{ $pmt->currency_code }}</bdi>
+                                    <bdi dir="ltr" class="font-mono tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($pmt->amount) }} {{ $pmt->currency_code }}</bdi>
                                     <x-row-details-toggle labelled />
                                 </div>
                             </td>

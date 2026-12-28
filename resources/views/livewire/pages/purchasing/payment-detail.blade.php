@@ -95,6 +95,7 @@
 
         <!-- Shared Summary Cards -->
         @php
+            $unallocated = $payment->unallocated_amount;
             $vendorPaymentCards = [
                 [
                     'label' => __('purchasing.paid_amount'),
@@ -110,9 +111,9 @@
                 ],
                 [
                     'label' => __('purchasing.unallocated_amount'),
-                    'raw_value' => \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($payment->unallocated_amount),
+                    'value' => $unallocated,
                     'currency' => $payment->currency_code,
-                    'variant' => \Brick\Math\BigDecimal::of((string) $payment->unallocated_amount)->isPositive() ? 'default' : 'muted',
+                    'variant' => \Brick\Math\BigDecimal::of((string) $unallocated)->isPositive() ? 'default' : 'muted',
                 ],
                 [
                     'label' => __('purchasing.payment_date'),
@@ -137,7 +138,7 @@
                 <div class="text-sm text-text-secondary">
                     {{ __('purchasing.unallocated_advance') }}:
                     <span class="font-bold text-info" dir="ltr">
-                        {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($payment->unallocated_amount) }} {{ $payment->currency_code }}
+                        {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($unallocated) }} {{ $payment->currency_code }}
                     </span>
                 </div>
             </div>
@@ -261,9 +262,9 @@
                             <td class="td-end py-2.5 px-4 font-bold">
                                 <div class="inline-flex items-center gap-2">
                                     <div class="text-end">
-                                        <bdi dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($alloc->allocated_amount, $allocationCurrency) }} {{ $allocationCurrency }}</bdi>
-                                        <span class="hidden lg:block text-sm text-text-muted" dir="ltr">{{ __('money.payment_consumed') }}: {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($alloc->payment_currency_amount, $payment->currency_code) }} {{ $payment->currency_code }}</span>
-                                        <span x-show="expanded" x-cloak class="lg:hidden text-sm text-text-muted" dir="ltr">{{ __('money.payment_consumed') }}: {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($alloc->payment_currency_amount, $payment->currency_code) }} {{ $payment->currency_code }}</span>
+                                        <bdi dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($alloc->allocated_amount) }} {{ $allocationCurrency }}</bdi>
+                                        <span class="hidden lg:block text-sm text-text-muted" dir="ltr">{{ __('money.payment_consumed') }}: {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($alloc->payment_currency_amount) }} {{ $payment->currency_code }}</span>
+                                        <span x-show="expanded" x-cloak class="lg:hidden text-sm text-text-muted" dir="ltr">{{ __('money.payment_consumed') }}: {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($alloc->payment_currency_amount) }} {{ $payment->currency_code }}</span>
                                     </div>
                                     <x-row-details-toggle labelled />
                                 </div>
@@ -276,7 +277,7 @@
                                 @endphp
                                 <span class="{{ $isPos ? 'text-danger font-bold' : ($isNeg ? 'text-success font-bold' : 'text-text-muted') }}">
                                     @if (! \App\Domain\Sales\Formatters\SalesMoneyFormatter::isZero($fxVal))
-                                        {{ $isPos ? '+' . \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($fxVal, $payment->base_currency_code) . ' (' . __('purchasing.realized_fx_loss') . ')' : \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($fxVal, $payment->base_currency_code) . ' (' . __('purchasing.realized_fx_gain') . ')' }}
+                                        {{ $isPos ? '+' . \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($fxVal) . ' (' . __('purchasing.realized_fx_loss') . ')' : \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($fxVal) . ' (' . __('purchasing.realized_fx_gain') . ')' }}
                                     @else
                                         —
                                     @endif
@@ -301,7 +302,7 @@
                     @empty
                         <tr>
                             <td colspan="{{ $canViewFx ? 5 : 4 }}" class="py-6 text-center text-text-muted">
-                                {{ __('purchasing.unallocated_advance') }}: {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($payment->amount, $payment->currency_code) }} {{ $payment->currency_code }}
+                                {{ __('purchasing.unallocated_advance') }}: {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($unallocated) }} {{ $payment->currency_code }}
                             </td>
                         </tr>
                     @endforelse
@@ -328,7 +329,7 @@
             <div class="w-full md:w-64 space-y-2">
                 <div class="flex justify-between py-1">
                     <span class="text-text-muted">{{ __('purchasing.total') }}:</span>
-                    <span class="font-mono font-bold text-text-primary" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($payment->amount, $payment->currency_code) }} {{ $payment->currency_code }}</span>
+                    <span class="font-mono font-bold text-text-primary" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($payment->amount) }} {{ $payment->currency_code }}</span>
                 </div>
             </div>
         </div>

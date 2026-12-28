@@ -140,12 +140,12 @@
                             <x-sales-line-cells :line="$line" :currency="$currency" :sku="$line->product_sku" />
                             @foreach (['discount' => $line->line_discount, 'tax' => $line->line_tax] as $label => $value)
                                 <td class="td-secondary tabular-nums" data-label="{{ __('sales.'.$label) }}">
-                                    <bdi dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($value, $currency) }}</bdi>
+                                    <bdi dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($value) }}</bdi>
                                 </td>
                             @endforeach
                             <td class="td-end font-bold text-end">
                                 <div class="flex flex-wrap items-center justify-end gap-1">
-                                    <bdi dir="ltr" class="tabular-nums wrap-anywhere">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($line->line_total, $currency) }}<span class="lg:hidden"> {{ $currency }}</span></bdi>
+                                    <bdi dir="ltr" class="tabular-nums wrap-anywhere">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($line->line_total) }}<span class="lg:hidden"> {{ $currency }}</span></bdi>
                                     <x-row-details-toggle labelled />
                                 </div>
                             </td>

@@ -40,7 +40,7 @@ final class TableDisplayTest extends Phase5ETestCase
         $this->assertSame('280.00', Display::displayMoney('280.001000', 'JOD'));
         $this->assertSame('280.001', Display::format('280.001000', 'JOD'));
         $this->assertSame('9,007,199,254,740,993.13', Display::displayMoney('9007199254740993.125000'));
-        $this->assertSame('0.00', Display::displayMoney('-0.000001'));
+        $this->assertSame('-0.000001', Display::displayMoney('-0.000001'));
         $this->assertSame('1', Display::displayQuantity('1.000000'));
         $this->assertSame('1.25', Display::displayQuantity('1.250000'));
         $this->assertSame('0.000001', Display::displayQuantity('0.000001'));

@@ -33,11 +33,11 @@
                             <td class="td-secondary py-2.5 px-4 text-text-muted" data-label="{{ __('return_workflow.source_line') }}"><bdi dir="ltr" class="tabular-nums">{{ $line->invoiceLine?->line_number ?? '—' }}</bdi></td>
                             <x-sales-line-cells :line="$line" :currency="$return->currency_code" :sku="$line->product_sku" returned />
                             <td class="td-secondary py-2.5 px-4 font-mono" data-label="{{ __('sales.tax') }}" dir="ltr">
-                                {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($line->line_tax, $return->currency_code) }}
+                                {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($line->line_tax) }}
                             </td>
                             <td class="td-end py-2.5 px-4 font-mono font-bold text-end">
                                 <div class="inline-flex items-center gap-2">
-                                    <bdi dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($line->line_total, $return->currency_code) }}<span class="lg:hidden"> {{ $return->currency_code }}</span></bdi>
+                                    <bdi dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($line->line_total) }}<span class="lg:hidden"> {{ $return->currency_code }}</span></bdi>
                                     <x-row-details-toggle labelled />
                                 </div>
                             </td>
@@ -66,15 +66,15 @@
             <div class="w-full md:w-64 space-y-2 wrap-anywhere">
                 <div class="flex justify-between py-1">
                     <span class="text-text-muted">{{ __('sales.subtotal') }}:</span>
-                    <span class="font-mono font-bold" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($return->subtotal, $return->currency_code) }} {{ $return->currency_code }}</span>
+                    <span class="font-mono font-bold" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($return->subtotal) }} {{ $return->currency_code }}</span>
                 </div>
                 <div class="flex justify-between py-1">
                     <span class="text-text-muted">{{ __('sales.tax') }}:</span>
-                    <span class="font-mono font-bold" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($return->tax_total, $return->currency_code) }} {{ $return->currency_code }}</span>
+                    <span class="font-mono font-bold" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($return->tax_total) }} {{ $return->currency_code }}</span>
                 </div>
                 <div class="flex flex-wrap justify-between py-1">
                     <span class="text-text-secondary">{{ __('sales.discount') }}</span>
-                    <bdi dir="ltr" class="font-mono font-bold tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($return->discount_total_currency, $return->currency_code) }} {{ $return->currency_code }}</bdi>
+                    <bdi dir="ltr" class="font-mono font-bold tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($return->discount_total_currency) }} {{ $return->currency_code }}</bdi>
                 </div>
             </div>
         </div>

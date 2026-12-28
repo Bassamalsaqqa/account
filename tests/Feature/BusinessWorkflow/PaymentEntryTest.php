@@ -13,7 +13,11 @@ use App\Actions\Sales\CreateSalesReturnDraftAction;
 use App\Actions\Sales\PostSalesInvoiceAction;
 use App\Actions\Sales\PostSalesReturnAction;
 use App\Actions\Sales\ReverseCustomerPaymentAction;
+use App\Livewire\Pages\Purchasing\PaymentDetail as SupplierPaymentDetail;
 use App\Livewire\Pages\Purchasing\PaymentForm as SupplierPayment;
+use App\Livewire\Pages\Purchasing\PurchaseIndex;
+use App\Livewire\Pages\Sales\InvoiceIndex;
+use App\Livewire\Pages\Sales\PaymentDetail as CollectionDetail;
 use App\Livewire\Pages\Sales\PaymentForm as Collection;
 use App\Models\Currency;
 use App\Models\Customer;
@@ -929,6 +933,45 @@ final class PaymentEntryTest extends Phase6TestCase
         $clerk->roles->sole()->revokePermissionTo('money.receipt.allocate');
         $page->call('save')->assertForbidden();
         $this->assertSame(0, CustomerPayment::count());
+    }
+
+    #[DataProvider('sides')]
+    public function test_three_decimal_register_and_payment_rows_agree_with_available_credit(bool $collection): void
+    {
+        $document = $collection ? $this->invoice('JOD', '5', '1.234') : $this->createAndPostPurchase([
+            'currency_code' => 'JOD', 'exchange_rate' => '5', 'lines' => [['unit_cost' => '1.234', 'quantity' => '1']],
+        ]);
+        Livewire::test($collection ? InvoiceIndex::class : PurchaseIndex::class)
+            ->assertSee('1.234 JOD')->assertDontSee('1.23 JOD');
+
+        $form = $collection ? Collection::class : SupplierPayment::class;
+        $detail = $collection ? CollectionDetail::class : SupplierPaymentDetail::class;
+        Livewire::test($form, [$collection ? 'invoice_id' : 'purchase_id' => $document->id])
+            ->set('money_account_id', $this->jodCashAccount->id)->set('exchange_rate', '5')
+            ->set('amount', '1.238')->assertSetStrict('unallocatedAmount', '0.004')
+            ->call('save')->assertHasNoErrors();
+        $payment = $collection ? CustomerPayment::sole() : VendorPayment::sole();
+        $this->assertSame('0.004000', $payment->unallocated_amount);
+        $this->assertTrue($document->refresh()->calculateOutstanding()->isZero());
+
+        $page = Livewire::test($detail, ['publicId' => $payment->public_id])
+            ->assertSeeHtmlInOrder(['>1.238</bdi>', '>1.234</bdi>', '>0.004</bdi>', '>1.234 JOD</bdi>', '>1.238 JOD</span>'])
+            ->assertDontSee('1.23 JOD')->assertDontSee('1.24 JOD');
+        $this->assertSame(2, substr_count($page->html(false), __('money.payment_consumed').': 1.234 JOD'));
+    }
+
+    #[DataProvider('sides')]
+    public function test_unallocated_payment_shows_the_same_small_credit_in_the_empty_row_and_total(bool $collection): void
+    {
+        $party = $collection ? ['customer_id' => $this->invoice('JOD', '5')->customer_id] : ['vendor_id' => $this->vendor->id];
+        Livewire::test($collection ? Collection::class : SupplierPayment::class, $party)
+            ->set('money_account_id', $this->jodCashAccount->id)->set('exchange_rate', '5')
+            ->set('amount', '0.004')->call('save')->assertHasNoErrors();
+        $payment = $collection ? CustomerPayment::sole() : VendorPayment::sole();
+        $this->assertSame('0.004000', $payment->unallocated_amount);
+        Livewire::test($collection ? CollectionDetail::class : SupplierPaymentDetail::class, ['publicId' => $payment->public_id])
+            ->assertSeeHtmlInOrder(['>0.004</bdi>', '>0.00</bdi>', '>0.004</bdi>', '0.004 JOD', '>0.004 JOD</span>'])
+            ->assertDontSee('0.00 JOD');
     }
 
     #[DataProvider('sides')]

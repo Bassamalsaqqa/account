@@ -187,14 +187,14 @@
                             <td class="td-secondary py-2.5 px-4 text-text-muted" data-label="#">{{ $line->line_number }}</td>
                             <x-sales-line-cells :line="$line" :currency="$invoice->currency_code" :sku="$line->product_sku" />
                             <td class="td-secondary py-2.5 px-4 tabular-nums text-danger" data-label="{{ __('sales.discount') }}" dir="ltr">
-                                {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive($line->discount_amount) ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($line->discount_amount, $invoice->currency_code) : '—' }}
+                                {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive($line->discount_amount) ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($line->discount_amount) : '—' }}
                             </td>
                             <td class="td-secondary py-2.5 px-4 tabular-nums" data-label="{{ __('sales.tax') }}" dir="ltr">
-                                {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive($line->tax_amount) ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($line->tax_amount, $invoice->currency_code) : '—' }}
+                                {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive($line->tax_amount) ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($line->tax_amount) : '—' }}
                             </td>
                             <td class="td-end py-2.5 px-4 tabular-nums font-bold text-end text-text-primary">
                                 <div class="inline-flex items-center gap-2">
-                                    <bdi dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($line->line_total, $invoice->currency_code) }}<span class="lg:hidden"> {{ $invoice->currency_code }}</span></bdi>
+                                    <bdi dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($line->line_total) }}<span class="lg:hidden"> {{ $invoice->currency_code }}</span></bdi>
                                     <x-row-details-toggle labelled />
                                 </div>
                             </td>
@@ -239,21 +239,21 @@
             <div class="w-full md:w-64 space-y-2">
                 <div class="flex flex-wrap justify-between gap-x-1 py-1">
                     <span class="text-text-secondary">{{ __('sales.subtotal') }}:</span>
-                    <span class="tabular-nums font-bold text-text-primary" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($invoice->subtotal, $invoice->currency_code) }} {{ $invoice->currency_code }}</span>
+                    <span class="tabular-nums font-bold text-text-primary" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($invoice->subtotal) }} {{ $invoice->currency_code }}</span>
                 </div>
                 @if (\App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive($invoice->discount_total))
                     <div class="flex flex-wrap justify-between gap-x-1 py-1">
                         <span class="text-text-secondary">{{ __('sales.discount') }}:</span>
-                        <bdi class="tabular-nums font-bold" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney(\Brick\Math\BigDecimal::of($invoice->discount_total)->negated(), $invoice->currency_code) }} {{ $invoice->currency_code }}</bdi>
+                        <bdi class="tabular-nums font-bold" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney(\Brick\Math\BigDecimal::of($invoice->discount_total)->negated()) }} {{ $invoice->currency_code }}</bdi>
                     </div>
                 @endif
                 <div class="flex flex-wrap justify-between gap-x-1 py-1">
                     <span class="text-text-secondary">{{ __('sales.tax') }}:</span>
-                    <span class="tabular-nums font-bold text-text-primary" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($invoice->tax_total, $invoice->currency_code) }} {{ $invoice->currency_code }}</span>
+                    <span class="tabular-nums font-bold text-text-primary" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($invoice->tax_total) }} {{ $invoice->currency_code }}</span>
                 </div>
                 <div class="flex flex-wrap justify-between gap-x-1 py-2 border-t border-border text-base font-extrabold text-text-primary">
                     <span>{{ __('sales.grand_total') }}:</span>
-                    <span class="tabular-nums text-primary" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($invoice->grand_total, $invoice->currency_code) }} {{ $invoice->currency_code }}</span>
+                    <span class="tabular-nums text-primary" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($invoice->grand_total) }} {{ $invoice->currency_code }}</span>
                 </div>
                 {{-- The company base currency is locked only once a posting exists. --}}
                 @if (! $invoice->isDraft() && $invoice->currency_code !== $invoice->company->base_currency_code)
@@ -297,13 +297,13 @@
                                 <td class="td-secondary py-2.5 px-4" data-label="{{ __('sales.date') }}" dir="ltr">{{ $alloc->payment?->payment_date ? $alloc->payment->payment_date->toDateString() : '—' }}</td>
                                 <td class="td-end py-2.5 px-4 font-bold">
                                     <div class="inline-flex items-center gap-2">
-                                        <bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($alloc->payment_currency_amount, $alloc->payment->currency_code) }} {{ $alloc->payment->currency_code }}</bdi>
+                                        <bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($alloc->payment_currency_amount) }} {{ $alloc->payment->currency_code }}</bdi>
                                         <x-row-details-toggle labelled />
                                     </div>
                                 </td>
                                 @if ($canViewFx)
                                 <td class="td-secondary py-2.5 px-4 font-mono" data-label="{{ __('sales.realized_fx') }}" dir="ltr">
-                                    <bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($alloc->realized_fx_gain_loss_base, $invoice->company->base_currency_code) }} {{ $invoice->company->base_currency_code }}</bdi>
+                                    <bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($alloc->realized_fx_gain_loss_base) }} {{ $invoice->company->base_currency_code }}</bdi>
                                 </td>
                                 @endif
                                 <td class="table-actions py-2.5 px-4 text-end">
@@ -355,7 +355,7 @@
                                 <td class="td-secondary py-2.5 px-4" data-label="{{ __('sales.date') }}" dir="ltr">{{ $ret->issue_date ? $ret->issue_date->toDateString() : '—' }}</td>
                                 <td class="td-end py-2.5 px-4 font-bold">
                                     <div class="inline-flex items-center gap-2">
-                                        <bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($ret->grand_total, $ret->currency_code) }} {{ $ret->currency_code }}</bdi>
+                                        <bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($ret->grand_total) }} {{ $ret->currency_code }}</bdi>
                                         <x-row-details-toggle labelled />
                                     </div>
                                 </td>

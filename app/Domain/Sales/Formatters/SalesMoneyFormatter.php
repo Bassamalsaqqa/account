@@ -13,6 +13,23 @@ final class SalesMoneyFormatter
     /** Human-facing amounts only. Stored values, calculations and exports retain their precision. */
     public static function displayMoney(string|int|BigDecimal|null $amount, ?string $currencyCode = null, int $scale = 2): string
     {
+        return self::displayAmount($amount, exact: false);
+    }
+
+    /** Keep every significant digit for prices and amounts being approved or allocated. */
+    public static function displayDecisionMoney(string|int|BigDecimal|null $amount): string
+    {
+        return self::displayAmount($amount, exact: true);
+    }
+
+    /** Issued invoice lines use the ordinary display. Quotes and settlements need exact figures. */
+    public static function displayDocumentLine(string|int|BigDecimal|null $amount, string $type): string
+    {
+        return self::displayAmount($amount, exact: $type !== 'sales_invoice');
+    }
+
+    private static function displayAmount(string|int|BigDecimal|null $amount, bool $exact): string
+    {
         if ($amount === null || $amount === '') {
             return '—';
         }
@@ -20,15 +37,12 @@ final class SalesMoneyFormatter
             return (string) $amount;
         }
 
-        // Shared money display policy: TWO decimals across UI entry and display
-        return self::format($amount, scale: 2);
-    }
-
-    /** Keep every significant digit when an operator must approve or allocate this amount. */
-    public static function displayDecisionMoney(string|int|BigDecimal|null $amount): string
-    {
-        if ($amount === null || $amount === '' || ! preg_match('/^-?\d+(?:\.\d+)?$/D', (string) $amount)) {
-            return self::displayMoney($amount);
+        if (! $exact) {
+            $display = self::format($amount, scale: 2);
+            if ($display !== '0.00' || self::isZero($amount)) {
+                return $display;
+            }
+            // Rounding would hide a nonzero amount and possibly its sign.
         }
 
         $decimal = BigDecimal::of($amount)->strippedOfTrailingZeros();
@@ -131,7 +145,7 @@ final class SalesMoneyFormatter
      */
     public static function formatCurrency(string|int|BigDecimal|null $amount, ?string $currencyCode = null): string
     {
-        return self::format($amount, $currencyCode, scale: 2);
+        return self::displayMoney($amount === null || $amount === '' ? '0' : $amount, $currencyCode);
     }
 
     /**

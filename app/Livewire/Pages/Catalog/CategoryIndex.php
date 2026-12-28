@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Livewire\Pages\Catalog;
 
 use App\Application\Platform\TenantWriteAccess;
+use App\Domain\Inventory\Exceptions\InvalidCategoryParentException;
 use App\Livewire\Concerns\HasCatalogFeedback;
 use App\Livewire\Concerns\HasTablePageSize;
+use App\Models\Company;
 use App\Models\Product;
 use App\Models\ProductCategory;
 use App\Models\User;
@@ -14,6 +16,7 @@ use App\Support\Tenancy\CompanyContext;
 use Illuminate\Contracts\View\View;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -24,6 +27,7 @@ class CategoryIndex extends Component
     use HasTablePageSize;
     use WithPagination;
 
+    #[Locked]
     public ?int $editingId = null;
 
     public string $name_ar = '';
@@ -94,11 +98,14 @@ class CategoryIndex extends Component
             'parent_id' => [
                 'nullable',
                 'integer',
-                Rule::exists('product_categories', 'id')->where('company_id', $company->id),
+                Rule::exists('product_categories', 'id')->where('company_id', $company->id)->withoutTrashed(),
                 Rule::notIn($this->editingId !== null ? [$this->editingId] : []),
             ],
             'sort_order' => ['required', 'integer', 'min:0'],
             'active' => ['required', 'boolean'],
+        ], [
+            'parent_id.exists' => __('inventory.category_invalid_parent'),
+            'parent_id.not_in' => __('inventory.category_invalid_parent'),
         ]);
 
         $data = [
@@ -111,17 +118,24 @@ class CategoryIndex extends Component
 
         try {
             app(TenantWriteAccess::class)->transaction((int) $company->id, function () use ($company, $data): void {
-                if ($this->editingId !== null) {
-                    ProductCategory::where('company_id', $company->id)
-                        ->where('id', $this->editingId)
-                        ->update($data);
-                } else {
-                    $data['company_id'] = $company->id;
-                    ProductCategory::create($data);
+                // Serialize hierarchy edits even when subscription enforcement is off.
+                Company::whereKey($company->id)->lockForUpdate()->firstOrFail();
+                $category = $this->editingId === null
+                    ? new ProductCategory(['company_id' => $company->id])
+                    : ProductCategory::where('company_id', $company->id)
+                        ->whereKey($this->editingId)->lockForUpdate()->firstOrFail();
+
+                // A valid unchanged save succeeds. A missing row or vetoed save never does.
+                if (! $category->fill($data)->save()) {
+                    throw new \RuntimeException('Category save was cancelled.');
                 }
             });
+        } catch (InvalidCategoryParentException) {
+            $this->addError('parent_id', __('inventory.category_invalid_parent'));
+
+            return;
         } catch (\Throwable $e) {
-            $this->catalogFailure($e);
+            $this->catalogFailure($e, ProductCategory::class);
 
             return;
         }

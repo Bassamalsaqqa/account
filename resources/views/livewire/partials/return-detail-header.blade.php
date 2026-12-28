@@ -60,7 +60,7 @@
         @if ($withCost)
             <dl class="min-w-0 wrap-anywhere">
                 <dt class="text-sm text-text-secondary">{{ __('return_workflow.total') }}</dt>
-                <dd class="text-2xl font-bold"><bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($total, $currency) }} {{ $currency }}</bdi></dd>
+                <dd class="text-2xl font-bold"><bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($total) }} {{ $currency }}</bdi></dd>
             </dl>
         @else
             <p class="text-sm text-text-secondary"><bdi dir="ltr">{{ $currency }}</bdi> · {{ __('purchasing.cost_restricted') }}</p>

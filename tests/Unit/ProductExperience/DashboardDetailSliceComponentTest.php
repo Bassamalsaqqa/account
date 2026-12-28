@@ -60,6 +60,18 @@ final class DashboardDetailSliceComponentTest extends TestCase
         $this->assertStringContainsString('dir="ltr"', $html);
     }
 
+    public function test_summary_does_not_round_paid_and_returned_amounts_away_from_the_remaining_debt(): void
+    {
+        $html = Blade::render(
+            '<x-document-summary-cards total="1.238" paid="1.231" returned="0.003" remaining="0.004" currency="JOD" />'
+        );
+
+        foreach (['1.238', '1.231', '0.003', '0.004'] as $amount) {
+            $this->assertStringContainsString('>'.$amount.'</bdi>', $html);
+        }
+        $this->assertStringNotContainsString('>0.00</bdi>', $html);
+    }
+
     public function test_source_payment_summary_preserves_exact_decision_amounts(): void
     {
         $html = Blade::render(

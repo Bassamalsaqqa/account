@@ -169,7 +169,7 @@
                             </div>
                             @if($isPriced && array_key_exists('price', $item))
                                 @if($item['price'] !== null)
-                                    <bdi class="amount" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($item['price']) }} {{ $data['currency_code'] }}</bdi>
+                                    <bdi class="amount" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($item['price']) }} {{ $data['currency_code'] }}</bdi>
                                 @else
                                     <strong>{{ __('catalogs.price_on_request') }}</strong>
                                 @endif

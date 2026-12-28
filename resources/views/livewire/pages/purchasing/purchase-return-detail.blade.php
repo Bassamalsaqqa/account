@@ -29,15 +29,15 @@
                         </div>
                         <div>
                             <dt class="text-xs text-text-secondary">{{ __('purchasing.line_discount') }}</dt>
-                            <dd><bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($line['line_discount'], $document['currency_code'], $document['currency_minor_units']) }}</bdi></dd>
+                            <dd><bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($line['line_discount']) }}</bdi></dd>
                         </div>
                         <div>
                             <dt class="text-xs text-text-secondary">{{ __('purchasing.line_tax') }}</dt>
-                            <dd><bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($line['line_tax'], $document['currency_code'], $document['currency_minor_units']) }}</bdi></dd>
+                            <dd><bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($line['line_tax']) }}</bdi></dd>
                         </div>
                         <div>
                             <dt class="text-xs text-text-secondary">{{ __('purchasing.line_total') }}</dt>
-                            <dd><bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($line['line_total'], $document['currency_code'], $document['currency_minor_units']) }}</bdi></dd>
+                            <dd><bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($line['line_total']) }}</bdi></dd>
                         </div>
                     @endif
                 </dl>
@@ -59,15 +59,15 @@
         <section class="bg-surface rounded-card p-4 grid grid-cols-2 md:grid-cols-3 gap-4 wrap-anywhere">
             <div>
                 <span class="text-xs text-text-secondary">{{ __('purchasing.subtotal') }}</span>
-                <p class="font-bold mt-1"><bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($document['subtotal_currency'], $document['currency_code'], $document['currency_minor_units']) }} {{ $document['currency_code'] }}</bdi></p>
+                <p class="font-bold mt-1"><bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($document['subtotal_currency']) }} {{ $document['currency_code'] }}</bdi></p>
             </div>
             <div>
                 <span class="text-xs text-text-secondary">{{ __('purchasing.discount') }}</span>
-                <p class="font-bold mt-1"><bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($document['discount_total_currency'], $document['currency_code'], $document['currency_minor_units']) }} {{ $document['currency_code'] }}</bdi></p>
+                <p class="font-bold mt-1"><bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($document['discount_total_currency']) }} {{ $document['currency_code'] }}</bdi></p>
             </div>
             <div>
                 <span class="text-xs text-text-secondary">{{ __('purchasing.tax') }}</span>
-                <p class="font-bold mt-1"><bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($document['tax_total_currency'], $document['currency_code'], $document['currency_minor_units']) }} {{ $document['currency_code'] }}</bdi></p>
+                <p class="font-bold mt-1"><bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($document['tax_total_currency']) }} {{ $document['currency_code'] }}</bdi></p>
             </div>
         </section>
     @endif

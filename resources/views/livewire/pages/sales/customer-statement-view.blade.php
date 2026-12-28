@@ -72,13 +72,13 @@
                     </h2>
                     <p class="text-sm text-text-secondary">{{ __('sales.closing_balance') }} · <bdi dir="ltr" class="tabular-nums">{{ $toDate }}</bdi></p>
                 </div>
-                <bdi dir="ltr" class="tabular-nums text-3xl font-bold text-text-primary">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($currencyStatement['closing_balance'], $curr) }} {{ $curr }}</bdi>
+                <bdi dir="ltr" class="tabular-nums text-3xl font-bold text-text-primary">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($currencyStatement['closing_balance']) }} {{ $curr }}</bdi>
             </div>
             <dl class="grid gap-x-4 gap-y-2 border-y border-border py-3 text-sm sm:grid-cols-3">
                 @foreach(['opening_balance', 'total_debits', 'total_credits'] as $field)
                     <div class="flex flex-wrap justify-between gap-1 sm:block min-w-0 [overflow-wrap:anywhere]">
                         <dt class="text-text-secondary">{{ __('purchasing_documents.'.$field) }}</dt>
-                        <dd class="font-semibold text-text-primary"><bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($currencyStatement[$field], $curr) }} {{ $curr }}</bdi></dd>
+                        <dd class="font-semibold text-text-primary"><bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($currencyStatement[$field]) }} {{ $curr }}</bdi></dd>
                     </div>
                 @endforeach
             </dl>
@@ -116,13 +116,13 @@
                                 </td>
                                 @foreach(['debit' => 'debit', 'credit' => 'credit_col'] as $field => $label)
                                     <td class="td-secondary py-2.5 px-3" data-label="{{ __('sales.'.$label) }}">
-                                        <bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($entry[$field], $curr) }}</bdi>
+                                        <bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($entry[$field]) }}</bdi>
                                     </td>
                                 @endforeach
                                 <td class="td-end py-2.5 px-3 font-mono font-bold">
                                     <div class="inline-flex items-center gap-2">
                                         <span class="sr-only">{{ __('sales.running_balance') }}</span>
-                                        <bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($entry['balance'], $curr) }} {{ $curr }}</bdi>
+                                        <bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($entry['balance']) }} {{ $curr }}</bdi>
                                         <x-row-details-toggle />
                                     </div>
                                 </td>

@@ -50,7 +50,7 @@
                     <option value="">-- {{ __('sales.original_invoice') }} --</option>
                     @foreach ($invoices as $inv)
                         <option value="{{ $inv->id }}">
-                            &#x2066;{{ $inv->invoice_number }}&#x2069; · {{ $inv->customer?->displayName() }} · &#x2066;{{ $inv->issue_date?->toDateString() }} · {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($inv->grand_total_currency, $inv->currency_code) }} {{ $inv->currency_code }}&#x2069;
+                            &#x2066;{{ $inv->invoice_number }}&#x2069; · {{ $inv->customer?->displayName() }} · &#x2066;{{ $inv->issue_date?->toDateString() }} · {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($inv->grand_total_currency) }} {{ $inv->currency_code }}&#x2069;
                         </option>
                     @endforeach
                 </select>

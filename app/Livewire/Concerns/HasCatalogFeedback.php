@@ -30,8 +30,16 @@ trait HasCatalogFeedback
         }
     }
 
-    protected function catalogFailure(Throwable $failure): void
+    /** @param  class-string|null  $editingModel */
+    protected function catalogFailure(Throwable $failure, ?string $editingModel = null): void
     {
+        if ($failure instanceof ModelNotFoundException && $editingModel !== null
+            && $failure->getModel() === $editingModel && $this->editingId !== null && $this->showModal) {
+            $this->errorMessage = __('inventory.catalog_record_unavailable');
+
+            return;
+        }
+
         if ($failure instanceof AuthorizationException || $failure instanceof ModelNotFoundException
             || $failure instanceof HttpExceptionInterface || $failure instanceof ValidationException) {
             throw $failure;

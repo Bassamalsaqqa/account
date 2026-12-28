@@ -34,7 +34,7 @@
                             $detailHref = route('purchases.show', $document->public_id);
                             $number = $document->purchase_number;
                             $date = $document->purchase_date;
-                            $position = $payablePositions[$document->id] ?? null;
+                            $position = $withCost ? ($payablePositions[$document->id] ?? null) : null;
                             $due = $position?->outstanding;
                             $credit = $position?->hasCredit() ? $position->credit : null;
                             $status = __('purchasing.'.($position?->status ?? $document->status));
@@ -78,14 +78,14 @@
                             @endif
                             <div @class(['text-sm text-text-secondary' => $hasBalance, 'font-bold' => !$hasBalance])>
                                 @if ($hasBalance || $hasReturn){{ __('sales.total') }}@endif
-                                <bdi dir="ltr" class="tabular-nums">{{ $sales || $withCost ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($document->grand_total_currency, $currency).' '.$currency : $currency }}</bdi>
+                                <bdi dir="ltr" class="tabular-nums">{{ $sales || $withCost ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($document->grand_total_currency).' '.$currency : $currency }}</bdi>
                             </div>
                             @if ($hasReturn)
                                 @foreach (['paid', 'returned'] as $part)
                                     @if ($summary[$part]->isPositive())
                                         <div class="text-sm text-text-secondary">
                                             {{ __('sales.'.$part.'_amount') }}
-                                            <bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($summary[$part], $currency) }} {{ $currency }}</bdi>
+                                            <bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($summary[$part]) }} {{ $currency }}</bdi>
                                         </div>
                                     @endif
                                 @endforeach

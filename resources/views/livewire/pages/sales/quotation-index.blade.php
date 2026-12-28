@@ -75,7 +75,7 @@
                                 @endif
                             </td>
                             <td class="td-end text-end font-bold wrap-anywhere">
-                                <bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($quote->grand_total_currency, $quote->currency_code) }} {{ $quote->currency_code }}</bdi>
+                                <bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($quote->grand_total_currency) }} {{ $quote->currency_code }}</bdi>
                             </td>
                             @if ($canEdit || $canPrint)
                                 <td class="table-actions table-actions--inline text-end">

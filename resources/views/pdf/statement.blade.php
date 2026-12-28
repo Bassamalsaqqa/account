@@ -13,7 +13,7 @@
 @forelse($statement['currencies'] as $currency => $group)
     <h3><span dir="ltr">{{ $currency }}</span></h3>
     @if(isset($group['opening_balance']))
-        <p><strong>{{ __($prefix.'opening_balance') }}</strong> <span class="number" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($group['opening_balance'], $currency) }} {{ $currency }}</span></p>
+        <p><strong>{{ __($prefix.'opening_balance') }}</strong> <span class="number" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($group['opening_balance']) }} {{ $currency }}</span></p>
     @endif
     @if($printControls ?? false)
         <div class="preview-table" role="region" tabindex="0" aria-label="{{ __($prefix.$statementType).' '.$currency }}">
@@ -46,7 +46,7 @@
                         @endif
                     </td>
                     @foreach(['debit', 'credit', 'balance'] as $column)
-                        <td class="number" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($entry[$column], $currency) }}</td>
+                        <td class="number" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($entry[$column]) }}</td>
                     @endforeach
                 </tr>
             @empty
@@ -63,13 +63,13 @@
                 @if(isset($group[$field]))
                     <tr>
                         <td>{{ __('purchasing_documents.'.$field) }}</td>
-                        <td class="number" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($group[$field], $currency) }} {{ $currency }}</td>
+                        <td class="number" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($group[$field]) }} {{ $currency }}</td>
                     </tr>
                 @endif
             @endforeach
             <tr class="grand-total-row">
                 <td>{{ __($prefix.'closing_balance') }}<br>{{ \App\Services\Sales\StatementPresentation::balanceLabel($group['closing_balance'], $vendorStatement) }}</td>
-                <td class="number" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($group['closing_balance'], $currency) }} {{ $currency }}</td>
+                <td class="number" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($group['closing_balance']) }} {{ $currency }}</td>
             </tr>
         </tbody>
     </table>
@@ -81,7 +81,7 @@
                     @if(isset($group['aging'][$bucket]))
                         <tr>
                             <td style="width: 60%;">{{ $vendorStatement ? __('purchasing_documents.'.$bucket) : __('sales.'.\App\Services\Sales\StatementPresentation::CUSTOMER_AGING[$bucket]) }}</td>
-                            <td class="number" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($group['aging'][$bucket], $currency) }} {{ $currency }}</td>
+                            <td class="number" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($group['aging'][$bucket]) }} {{ $currency }}</td>
                         </tr>
                     @endif
                 @endforeach

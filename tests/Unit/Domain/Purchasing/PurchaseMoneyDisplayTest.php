@@ -22,7 +22,7 @@ final class PurchaseMoneyDisplayTest extends TestCase
         return [
             'integer currency' => ['1234.000000', 0, '1,234.00'],
             'two decimals' => ['12.340000', 2, '12.34'],
-            'one fil' => ['0.001000', 3, '0.00'],
+            'one fil' => ['0.001000', 3, '0.001'],
             'historical return' => ['9.833000', 3, '9.83'],
             'four decimals' => ['12.345600', 4, '12.35'],
             'six decimals' => ['-12.345678', 6, '-12.35'],

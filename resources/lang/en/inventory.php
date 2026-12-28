@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'catalog_record_unavailable' => 'This record is no longer available. Close this window and check the list.',
+    'category_invalid_parent' => 'Choose a different parent or no parent. A category cannot be under itself or one of its subcategories.',
     'catalog_change_failed' => 'We could not confirm this change. Check the list before trying again.',
     'warehouse_change_blocked' => 'Check the stock balance and default warehouse. A warehouse in transit cannot be the default.',
     'stock_quantity' => 'Quantity on hand',

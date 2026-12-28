@@ -93,15 +93,15 @@
                             </td>
                             <td class="td-end py-3 px-4 font-bold">
                                 <div class="inline-flex items-center gap-2">
-                                    <bdi dir="ltr" class="font-mono tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($pmt->amount, $pmt->currency_code) }} {{ $pmt->currency_code }}</bdi>
+                                    <bdi dir="ltr" class="font-mono tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($pmt->amount) }} {{ $pmt->currency_code }}</bdi>
                                     <x-row-details-toggle labelled />
                                 </div>
                             </td>
                             <td class="td-secondary py-3 px-4 text-text-secondary" data-label="{{ __('purchasing.allocated') }}" dir="ltr">
-                                <bdi dir="ltr" class="font-mono tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($pmtSummary['allocated'], $pmt->currency_code) }} {{ $pmt->currency_code }}</bdi>
+                                <bdi dir="ltr" class="font-mono tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($pmtSummary['allocated']) }} {{ $pmt->currency_code }}</bdi>
                             </td>
                             <td class="td-secondary py-3 px-4 text-text-secondary" data-label="{{ __('purchasing.unallocated') }}" dir="ltr">
-                                <bdi dir="ltr" class="font-mono tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($pmtSummary['unallocated'], $pmt->currency_code) }} {{ $pmt->currency_code }}</bdi>
+                                <bdi dir="ltr" class="font-mono tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($pmtSummary['unallocated']) }} {{ $pmt->currency_code }}</bdi>
                             </td>
                             <td class="td-secondary py-3 px-4" data-label="{{ __('purchasing.status') }}">
                                 @if ($pmt->is_reversed)

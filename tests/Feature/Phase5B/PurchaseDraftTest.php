@@ -932,6 +932,11 @@ class PurchaseDraftTest extends TestCase
             ['product_id' => $this->product->id, 'quantity' => '1', 'unit_cost' => '0.0005'],
         ]]);
         $this->assertSame('0.002000', $purchase->grand_total_currency);
+        Livewire::test(PurchaseIndex::class)->assertSee('0.002 JOD')->assertDontSee('0.00 JOD')
+            ->assertSeeHtml('wire:click.prevent="postPurchase(');
+        $this->customActor(['purchasing.purchase.view']);
+        Livewire::test(PurchaseIndex::class)->assertSee('JOD')->assertDontSee('0.002')
+            ->assertDontSee('0.00 JOD')->assertDontSeeHtml('wire:click.prevent="postPurchase(');
         $this->assertSame('0.010246', $purchase->grand_total_base);
         $this->assertSame($purchase->grand_total_base, (string) BigDecimal::of($purchase->lines[0]->line_total_base)->plus($purchase->lines[1]->line_total_base));
     }

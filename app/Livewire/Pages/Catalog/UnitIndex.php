@@ -15,6 +15,7 @@ use App\Support\Tenancy\CompanyContext;
 use Illuminate\Contracts\View\View;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -25,6 +26,7 @@ class UnitIndex extends Component
     use HasTablePageSize;
     use WithPagination;
 
+    #[Locked]
     public ?int $editingId = null;
 
     public string $code = '';
@@ -86,6 +88,13 @@ class UnitIndex extends Component
         $this->showModal = true;
     }
 
+    public function updatedAllowFractions(): void
+    {
+        if (! $this->allow_fractions) {
+            $this->resetValidation('decimal_places');
+        }
+    }
+
     public function save(CompanyContext $context, ProductCatalogService $catalogService): void
     {
         $this->resetCatalogFeedback();
@@ -112,7 +121,7 @@ class UnitIndex extends Component
             'symbol_ar' => ['nullable', 'string', 'max:16'],
             'symbol_en' => ['nullable', 'string', 'max:16'],
             'allow_fractions' => ['required', 'boolean'],
-            'decimal_places' => ['required', 'integer', 'min:0', 'max:6'],
+            'decimal_places' => [Rule::excludeIf(! $this->allow_fractions), 'required', 'integer', 'min:0', 'max:6'],
             'active' => ['required', 'boolean'],
         ]);
 
@@ -141,7 +150,7 @@ class UnitIndex extends Component
         } catch (InvalidInventoryMovementException) {
             $this->errorMessage = __('inventory.cannot_deactivate_unit_in_use');
         } catch (\Throwable $e) {
-            $this->catalogFailure($e);
+            $this->catalogFailure($e, Unit::class);
         }
     }
 

@@ -49,7 +49,7 @@
                 <bdi>{{ $preview->customer['name'] }}</bdi>
                 <bdi lang="{{ $preview->locale }}">{{ $preview->locale === 'en' ? 'English' : 'العربية' }}</bdi>
                 @if(isset($preview->document['grand_total']))
-                    <bdi dir="ltr" class="tabular-nums font-bold text-base text-text-primary">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($preview->document['grand_total'], $preview->document['currency_code']) }} {{ $preview->document['currency_code'] }}</bdi>
+                    <bdi dir="ltr" class="tabular-nums font-bold text-base text-text-primary">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($preview->document['grand_total']) }} {{ $preview->document['currency_code'] }}</bdi>
                 @endif
             </div>
             @if($preview->statement !== null)
@@ -64,7 +64,7 @@
                 @forelse($preview->statement['currencies'] as $currency => $group)
                     <p class="flex flex-wrap gap-x-2">
                         {{ \App\Services\Sales\StatementPresentation::balanceLabel($group['closing_balance']) }}
-                        <bdi dir="ltr" class="tabular-nums font-bold text-text-primary">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($group['closing_balance'], $currency) }} {{ $currency }}</bdi>
+                        <bdi dir="ltr" class="tabular-nums font-bold text-text-primary">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($group['closing_balance']) }} {{ $currency }}</bdi>
                     </p>
                 @empty
                     <p>{{ __('sales.no_transactions') }}</p>

@@ -95,6 +95,26 @@ class CatalogComposerTest extends Phase5ETestCase
         $this->assertSame(0, $catalog->fresh()->published_revision);
     }
 
+    public function test_review_and_both_public_templates_share_the_advertised_jod_price(): void
+    {
+        $service = app(CatalogService::class);
+        foreach (['0.004', '1.234'] as $price) {
+            $catalog = $service->save(null, array_replace($this->fields(true), ['currency_code' => 'JOD']), [
+                ['product_id' => $this->product->id, 'unit_id' => $this->unit->unit_id, 'custom_price' => $price],
+            ]);
+            Livewire::test(CatalogComposer::class, ['publicId' => $catalog->public_id])
+                ->call('previewPublication')->assertHasNoErrors()->assertSee($price.' JOD')
+                ->set('priceAcknowledged', true)->call('publish')->assertHasNoErrors();
+            $share = $service->share($catalog->id)['share'];
+            foreach (['ar', 'en'] as $locale) {
+                $data = $service->publicData($share, $locale);
+                $this->assertSame($price.'000', $data['items'][0]['price']);
+                $this->assertStringContainsString('>'.$price.' JOD</bdi>', view('catalogs.public', compact('data'))->render());
+                $this->assertStringContainsString('>'.$price.'</span>', view('pdf.catalog', compact('data'))->render());
+            }
+        }
+    }
+
     public function test_priced_publish_requires_actual_confirmed_projection_ack_and_keeps_zero_price(): void
     {
         $catalog = $this->catalog(true);

@@ -15,10 +15,12 @@ use App\Livewire\Pages\Catalog\CategoryIndex;
 use App\Livewire\Pages\Catalog\UnitIndex;
 use App\Livewire\Pages\Catalog\WarehouseIndex;
 use App\Livewire\Pages\Products\ProductForm;
+use App\Models\Brand;
 use App\Models\Company;
 use App\Models\CompanyInventorySettings;
 use App\Models\InventoryLot;
 use App\Models\Product;
+use App\Models\ProductCategory;
 use App\Models\ProductUnit;
 use App\Models\StockMovement;
 use App\Models\Unit;
@@ -251,6 +253,98 @@ class CatalogInvariantsAndDefaultWarehouseTest extends TestCase
 
         $product->refresh();
         $this->assertTrue((bool) $product->track_expiry);
+    }
+
+    public function test_unit_precision_is_validated_only_while_fractions_are_enabled(): void
+    {
+        $form = Livewire::test(UnitIndex::class)->call('openCreateModal')
+            ->set('code', 'parcel')->set('name_ar', 'طرد')
+            ->set('allow_fractions', true)->set('decimal_places', 7)
+            ->call('save')->assertHasErrors(['decimal_places' => 'max'])
+            ->assertSet('showModal', true)->assertSet('successMessage', null);
+        $form->set('allow_fractions', false)->assertHasNoErrors('decimal_places')
+            ->assertDontSeeHtml('id="unit-decimal-places"')->call('save')->assertHasNoErrors()
+            ->assertSet('showModal', false)->assertSet('errorMessage', null);
+        $unit = Unit::where('code', 'parcel')->sole();
+        $this->assertFalse($unit->allows_fraction);
+        $this->assertSame(0, $unit->decimal_places);
+
+        $form->call('openEditModal', $unit->id)->set('allow_fractions', true)
+            ->set('decimal_places', 6)->call('save')->assertHasNoErrors();
+        $this->assertSame(6, $unit->refresh()->decimal_places);
+    }
+
+    public function test_category_edits_validate_the_current_tree_and_allow_an_unchanged_retry(): void
+    {
+        $root = ProductCategory::create(['company_id' => $this->company->id, 'name_ar' => 'Root']);
+        $child = ProductCategory::create(['company_id' => $this->company->id, 'name_ar' => 'Child']);
+        $leaf = ProductCategory::create(['company_id' => $this->company->id, 'name_ar' => 'Leaf', 'parent_id' => $child->id]);
+        $form = Livewire::test(CategoryIndex::class)->call('openEditModal', $root->id)
+            ->set('name_ar', 'New name')->set('parent_id', $leaf->id);
+
+        // Another editor moves the subtree after the first editor selected a parent.
+        Livewire::test(CategoryIndex::class)->call('openEditModal', $child->id)
+            ->set('parent_id', $root->id)->call('save')->assertHasNoErrors();
+        $form->call('save')->assertHasErrors('parent_id')->assertSee(__('inventory.category_invalid_parent'))
+            ->assertSet('showModal', true)->assertSet('successMessage', null)
+            ->assertSet('parent_id', $leaf->id)->assertSet('name_ar', 'New name')
+            ->assertDontSee('Category hierarchy cycle detected');
+        $this->assertNull($root->refresh()->parent_id);
+        $this->assertSame('Root', $root->name_ar);
+
+        $form->set('parent_id', null)->call('save')->assertHasNoErrors()->assertSet('showModal', false);
+        $this->assertSame('New name', $root->refresh()->name_ar);
+        $form->call('openEditModal', $root->id)->call('save')->assertHasNoErrors()
+            ->assertSet('showModal', false)->assertSet('successMessage', __('inventory.category_saved_success'));
+    }
+
+    public function test_preexisting_cyclic_ancestry_blocks_create_and_edit_without_partial_writes(): void
+    {
+        $a = ProductCategory::create(['company_id' => $this->company->id, 'name_ar' => 'A']);
+        $b = ProductCategory::create(['company_id' => $this->company->id, 'name_ar' => 'B', 'parent_id' => $a->id]);
+        $other = ProductCategory::create(['company_id' => $this->company->id, 'name_ar' => 'Other']);
+        // Simulate a legacy cycle created by an update that skipped model events.
+        ProductCategory::whereKey($a->id)->update(['parent_id' => $b->id]);
+        foreach ([['openCreateModal'], ['openEditModal', $other->id]] as $action) {
+            Livewire::test(CategoryIndex::class)->call(...$action)->set('parent_id', $a->id)
+                ->set('name_ar', 'Blocked')->call('save')->assertHasErrors('parent_id')
+                ->assertSet('showModal', true)->assertSet('successMessage', null);
+        }
+        $this->assertFalse(ProductCategory::where('name_ar', 'Blocked')->exists());
+        $this->assertNull($other->refresh()->parent_id);
+    }
+
+    public function test_deleted_category_and_parent_fail_locally_without_losing_input(): void
+    {
+        $target = ProductCategory::create(['company_id' => $this->company->id, 'name_ar' => 'Target']);
+        $parent = ProductCategory::create(['company_id' => $this->company->id, 'name_ar' => 'Parent']);
+        $form = Livewire::test(CategoryIndex::class)->call('openEditModal', $target->id)
+            ->set('name_ar', 'Keep me')->set('parent_id', $parent->id);
+        $parent->delete();
+        $form->call('save')->assertHasErrors('parent_id')->assertSet('name_ar', 'Keep me');
+        $target->delete();
+        $form->set('parent_id', null)->call('save')->assertSet('showModal', true)
+            ->assertSet('successMessage', null)->assertSet('name_ar', 'Keep me')
+            ->assertSee(__('inventory.catalog_record_unavailable'))->assertDontSee('No query results');
+        $this->assertSame('Target', ProductCategory::withTrashed()->findOrFail($target->id)->name_ar);
+        $this->assertSoftDeleted($target);
+    }
+
+    public function test_other_catalog_editors_keep_the_dialog_open_when_the_record_disappears(): void
+    {
+        $fields = ['company_id' => $this->company->id, 'name_ar' => 'Before'];
+        $records = [
+            BrandIndex::class => Brand::create($fields),
+            WarehouseIndex::class => Warehouse::create($fields + ['code' => 'other']),
+            UnitIndex::class => Unit::create($fields + ['code' => 'other']),
+        ];
+        foreach ($records as $editor => $record) {
+            $form = Livewire::test($editor)->call('openEditModal', $record->id)->set('name_ar', 'Unsaved');
+            $record->delete();
+            $form->call('save')->assertSet('showModal', true)->assertSet('name_ar', 'Unsaved')
+                ->assertSet('successMessage', null)->assertSee(__('inventory.catalog_record_unavailable'))
+                ->assertDontSee('No query results');
+        }
     }
 
     public function test_warehouse_retry_replaces_the_modal_error_with_only_the_success_notice(): void

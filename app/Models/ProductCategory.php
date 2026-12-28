@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Domain\Inventory\Exceptions\InvalidCategoryParentException;
 use App\Support\Tenancy\BelongsToCompany;
-use App\Support\Tenancy\CompanyScope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -53,31 +53,21 @@ class ProductCategory extends Model
         });
 
         static::saving(function (self $category): void {
-            if ($category->parent_id !== null) {
-                if ($category->exists && (int) $category->parent_id === (int) $category->id) {
-                    throw new \InvalidArgumentException('A category cannot be its own parent.');
+            // Validate the full chain on both create and edit, including malformed legacy trees.
+            $visited = $category->exists ? [(int) $category->id => true] : [];
+            $parentId = $category->parent_id;
+            while ($parentId !== null) {
+                if (isset($visited[(int) $parentId])) {
+                    throw new InvalidCategoryParentException('Category hierarchy cycle detected.');
                 }
+                $visited[(int) $parentId] = true;
 
-                $parent = CompanyScope::executeWithoutScope(
-                    fn () => self::find($category->parent_id)
-                );
-
-                if ($parent === null || (int) $parent->company_id !== (int) $category->company_id) {
-                    throw new \InvalidArgumentException("Category parent [{$category->parent_id}] does not belong to the same company.");
+                $parent = self::query()->where('company_id', $category->company_id)
+                    ->lockForUpdate()->find($parentId, ['id', 'parent_id']);
+                if ($parent === null) {
+                    throw new InvalidCategoryParentException("Category parent [{$parentId}] does not belong to the same company.");
                 }
-
-                // Check ancestry cycle
-                if ($category->exists) {
-                    $curr = $parent;
-                    while ($curr && $curr->parent_id !== null) {
-                        if ((int) $curr->parent_id === (int) $category->id) {
-                            throw new \InvalidArgumentException('Category hierarchy cycle detected.');
-                        }
-                        $curr = CompanyScope::executeWithoutScope(
-                            fn () => self::find($curr->parent_id)
-                        );
-                    }
-                }
+                $parentId = $parent->parent_id;
             }
         });
     }

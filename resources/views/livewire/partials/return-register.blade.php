@@ -92,7 +92,7 @@
                                 @endif
                             </td>
                             <td class="td-end text-end">
-                                <bdi dir="ltr" class="wrap-anywhere font-bold tabular-nums">{{ $withCost ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($record->grand_total_currency, $record->currency_code).' '.$record->currency_code : $record->currency_code }}</bdi>
+                                <bdi dir="ltr" class="wrap-anywhere font-bold tabular-nums">{{ $withCost ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($record->grand_total_currency).' '.$record->currency_code : $record->currency_code }}</bdi>
                                 <div class="text-sm {{ $record->isVoid() ? 'text-danger' : 'text-text-secondary' }}">{{ __('return_workflow.'.$record->status) }}</div>
                             </td>
                             @if ($canEdit)

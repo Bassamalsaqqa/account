@@ -157,7 +157,7 @@ class BrandIndex extends Component
         } catch (AuthorizationException $e) {
             abort(403);
         } catch (\Throwable $e) {
-            $this->catalogFailure($e);
+            $this->catalogFailure($e, Brand::class);
 
             return;
         }
