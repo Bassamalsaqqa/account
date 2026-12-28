@@ -29,10 +29,6 @@ tbody tr:has(a[href]):hover,
     opacity: 0; visibility: hidden; transition: opacity 120ms ease, visibility 120ms ease;
     z-index: 50;
 }
-.row-action:hover .row-action-tooltip,
-.row-action:focus-visible .row-action-tooltip {
-    opacity: 1; visibility: visible;
-}
 @media (width >= 64rem) and (pointer: fine) {
     :is(.business-app #app-main, .platform-admin #platform-main) .row-action,
     :is(.business-app #app-main, .platform-admin #platform-main) button.row-action:not(.assistant-icon-button) {
@@ -40,6 +36,7 @@ tbody tr:has(a[href]):hover,
     }
     :is(.business-app #app-main, .platform-admin #platform-main) .row-action:hover { background: var(--color-surface-soft); }
     .row-action-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .row-action:is(:hover, :focus-visible) .row-action-tooltip { opacity: 1; visibility: visible; }
     :is(.business-app #app-main, .platform-admin #platform-main) .data-table td:not(.table-actions) .touch-action {
         display: inline; min-height: 0; min-width: 0; padding: 0; border: 0; background: transparent;
     }
@@ -525,6 +522,7 @@ tbody tr:has(a[href]):hover,
     .data-table.trade-register tbody td.table-actions--inline { grid-column: 2; justify-self: end; }
     .data-table.trade-register tbody td.td-end { align-self: start; }
     .data-table.trade-register tbody .row-action { border: 0; padding-inline: 0.5rem; }
+    .data-table.trade-register tbody .row-action:last-child:not(.text-primary):is(:hover, :focus-visible) .row-action-tooltip { opacity: 1; visibility: visible; }
     .data-table.trade-register tbody .row-action:last-child:not(.text-primary) .row-action-label {
         position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
     }
