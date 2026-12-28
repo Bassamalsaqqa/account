@@ -1,273 +1,161 @@
-<div class="max-w-7xl mx-auto space-y-4 sm:space-y-6">
-    <!-- Header Card -->
-    <div class="bg-surface rounded-card border border-border p-3 sm:p-6">
-        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-            <div>
-                <h1 class="text-2xl font-bold text-text-primary tracking-tight">@lang('labels.title')</h1>
-                <p class="mt-1 text-sm text-text-secondary">@lang('labels.subtitle')</p>
+@php
+    $limit = \App\Services\Inventory\BarcodeLabelService::MAX_TOTAL_LABELS;
+    $missing = count($selectedBarcodes) < count($quantities);
+    $ready = ! $missing && $sheets !== null && $sheets > 0;
+@endphp
+<div class="min-w-0 space-y-4" x-data
+     x-init="if (matchMedia('(min-width: 1024px) and (pointer: fine)').matches) $nextTick(() => document.getElementById('search-input').focus({ preventScroll: true }))">
+    <x-page-heading :title="__('labels.title')">
+        <a href="{{ route('products.index') }}" class="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary hover:underline">
+            <x-icon name="arrow-right" class="size-5 ltr:rotate-180" /> {{ __('catalog_workflow.products_back') }}
+        </a>
+    </x-page-heading>
+    <x-form-attention />
+    @if($errorMessage)
+        <p role="alert" tabindex="-1" x-data x-init="$nextTick(() => $el.focus())" class="rounded-control border border-danger/30 bg-danger-bg p-3 text-sm text-danger">{{ $errorMessage }}</p>
+    @endif
+    <div class="grid items-start gap-4 lg:grid-cols-2">
+        <x-card class="min-w-0 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-x-3">
+                <h2 class="text-lg font-bold">{{ __('catalog_workflow.choose_products') }}</h2>
+                <a href="#selected-labels" class="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary hover:underline">
+                    {{ __('labels.total_distinct') }} <bdi class="font-mono tabular-nums" dir="ltr">{{ count($quantities) }}</bdi>
+                </a>
             </div>
-            <div class="flex flex-wrap items-center gap-4 min-w-0">
-                <!-- Preset Selection -->
-                <div class="flex flex-col min-w-0 w-full sm:w-auto">
-                    <label for="preset-select" class="text-xs font-semibold text-text-secondary mb-1">@lang('labels.sheet_preset')</label>
-                    <select id="preset-select" wire:model.live="preset" class="w-full max-w-full h-11 min-h-[44px] rounded-control border border-border shadow-xs text-sm focus:border-primary focus:ring-primary bg-surface text-text-primary px-3 py-2">
-                        <option value="a4-3x8">@lang('labels.preset_3x8')</option>
-                        <option value="a4-2x7">@lang('labels.preset_2x7')</option>
-                    </select>
-                </div>
-
-                <!-- Language Selection -->
-                <div class="flex flex-col min-w-0 w-full sm:w-auto">
-                    <label for="locale-select" class="text-xs font-semibold text-text-secondary mb-1">@lang('labels.label_language')</label>
-                    <select id="locale-select" wire:model.live="locale" class="w-full max-w-full h-11 min-h-[44px] rounded-control border border-border shadow-xs text-sm focus:border-primary focus:ring-primary bg-surface text-text-primary px-3 py-2">
-                        <option value="ar">@lang('labels.arabic')</option>
-                        <option value="en">@lang('labels.english')</option>
-                    </select>
-                </div>
-            </div>
-        </div>
-
-        <!-- Summary & Actions Bar -->
-        <div class="mt-6 pt-4 border-t border-border flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div class="flex min-w-0 flex-wrap items-center gap-x-6 gap-y-1 text-sm">
-                <div>
-                    <span class="text-text-secondary">@lang('labels.total_distinct'):</span>
-                    <span class="font-bold text-text-primary mx-1"><bdi class="tabular-nums" dir="ltr">{{ $this->distinctBarcodesCount() }} / 100</bdi></span>
-                </div>
-                <div>
-                    <span class="text-text-secondary">@lang('labels.total_labels'):</span>
-                    <span class="font-bold {{ $this->totalLabelsCount() > 500 ? 'text-danger' : 'text-primary' }} mx-1">
-                        <bdi class="tabular-nums" dir="ltr">{{ $this->totalLabelsCount() }} / 500</bdi>
-                    </span>
-                </div>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-2">
-                <button
-                    id="barcode-labels-preview-trigger"
-                    type="button"
-                    wire:click="preview"
-                    wire:loading.attr="disabled"
-                    wire:target="preview"
-                    @disabled(empty($quantities))
-                    class="min-h-[44px] px-3 sm:px-5 py-2.5 bg-surface-soft hover:bg-surface-muted text-primary font-semibold text-sm rounded-control border border-border shadow-xs focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition cursor-pointer"
-                >
-                    <span wire:loading.remove wire:target="preview">@lang('labels.preview')</span>
-                    <span wire:loading wire:target="preview">@lang('labels.loading')</span>
-                </button>
-
-                <button
-                    type="button"
-                    wire:click="downloadPdf"
-                    wire:loading.attr="disabled"
-                    wire:target="downloadPdf"
-                    @disabled(empty($quantities))
-                    class="min-h-[44px] px-3 sm:px-5 py-2.5 bg-primary hover:bg-primary-hover text-white font-semibold text-sm rounded-control shadow-button focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition cursor-pointer"
-                >
-                    <span wire:loading.remove wire:target="downloadPdf">@lang('labels.download_pdf')</span>
-                    <span wire:loading wire:target="downloadPdf">@lang('labels.loading')</span>
-                </button>
-            </div>
-        </div>
-
-        @foreach($errors->all() as $error)<p role="alert" aria-live="assertive" class="text-sm text-danger">{{ $error }}</p>@endforeach
-        @if($errorMessage)
-            <div class="mt-4 p-3 bg-danger-bg border border-danger/30 text-danger text-sm rounded-control" role="alert" aria-live="assertive">
-                {{ $errorMessage }}
-            </div>
-        @endif
-    </div>
-
-    <!-- Main Grid: Available (Search) vs Selected (Quantities) -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <!-- Left/Start Column: Search & Available Barcodes (7 cols) -->
-        <div class="lg:col-span-7 min-w-0 bg-surface shadow rounded-card border border-border p-6 flex flex-col">
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
-                <h2 class="text-lg font-semibold text-text-primary">@lang('labels.available_barcodes')</h2>
-                <div class="w-full sm:w-72">
-                    <label for="search-input" class="sr-only">@lang('labels.search_placeholder')</label>
-                    <input
-                        type="text"
-                        id="search-input"
-                        wire:model.live.debounce.300ms="search"
-                        placeholder="@lang('labels.search_placeholder')"
-                        class="w-full h-11 min-h-[44px] rounded-control border border-border shadow-xs text-sm focus:border-primary focus:ring-primary px-3 py-2"
-                    />
-                </div>
-            </div>
-
-            <!-- Table of Available Barcodes -->
-            <div class="relative overflow-hidden flex-1">
-            <div class="overflow-x-auto">
-                <table class="data-table data-table--responsive min-w-full divide-y divide-border text-sm">
-                    <thead>
-                        <tr class="bg-surface-soft text-text-secondary text-xs uppercase font-medium">
-                            <th scope="col" class="py-3 px-3 text-start">@lang('labels.sku')</th>
-                            <th scope="col" class="py-3 px-3 text-start">@lang('labels.barcode')</th>
-                            <th scope="col" class="py-3 px-3 text-start">@lang('labels.unit')</th>
-                            <th scope="col" class="py-3 px-3 text-end">@lang('labels.actions')</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-border bg-surface">
-                        @forelse($availableBarcodes as $b)
-                            @php
-                                $p = $b->product;
-                                $u = $b->unit;
-                                $isSelected = isset($quantities[$b->id]);
-                                $unitLabel = $u ? ($locale === 'ar' ? ($u->name_ar ?: $u->name_en) : ($u->name_en ?: $u->name_ar)) : ($locale === 'ar' ? 'الأساسية' : 'Base');
-                            @endphp
-                            <tr wire:key="lbl-avail-{{ $b->id }}" class="hover:bg-surface-soft transition">
-                                <td class="td-primary py-3 px-3 font-medium text-text-primary">
-                                    <div><bdi dir="ltr">{{ $p?->sku }}</bdi></div>
-                                    <div class="text-xs text-text-secondary">{{ $locale === 'ar' ? ($p?->name_ar ?: $p?->name_en) : ($p?->name_en ?: $p?->name_ar) }}</div>
-                                    <div class="lg:hidden text-xs text-text-muted mt-0.5"><bdi dir="ltr" class="font-mono">{{ $b->barcode }}</bdi> &middot; {{ $unitLabel }}</div>
-                                </td>
-                                <td class="td-secondary py-3 px-3" data-label="@lang('labels.barcode')">
-                                    <div class="font-mono text-xs text-text-primary" dir="ltr">{{ $b->barcode }}</div>
-                                    <div class="text-xs text-text-muted uppercase">{{ $b->type ?: 'standard' }}</div>
-                                </td>
-                                <td class="td-secondary py-3 px-3 text-text-secondary" data-label="@lang('labels.unit')">
-                                    {{ $unitLabel }}
-                                </td>
-                                <td class="td-end table-actions table-actions--inline py-3 px-3 text-end">
-                                    @if($isSelected)
-                                        <button
-                                            type="button"
-                                            wire:click="removeBarcode({{ $b->id }})"
-                                            wire:loading.attr="disabled"
-                                            class="min-h-[44px] min-w-[44px] inline-flex items-center justify-center px-3 py-1.5 text-xs font-medium text-danger hover:text-danger-hover bg-danger-bg hover:bg-danger/20 rounded-control transition disabled:opacity-50"
-                                            aria-label="@lang('labels.remove') {{ $b->barcode }}"
-                                        >
-                                            @lang('labels.remove')
-                                        </button>
-                                    @else
-                                        <button
-                                            type="button"
-                                            wire:click="selectBarcode({{ $b->id }})"
-                                            wire:loading.attr="disabled"
-                                            class="min-h-[44px] min-w-[44px] inline-flex items-center justify-center px-3 py-1.5 text-xs font-medium text-primary hover:text-primary-hover bg-surface-soft hover:bg-surface-muted border border-border rounded-control transition disabled:opacity-50"
-                                            aria-label="@lang('labels.select') {{ $b->barcode }}"
-                                        >
-                                            + @lang('labels.select')
-                                        </button>
-                                    @endif
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="4" class="py-8 text-center text-text-muted text-sm">
-                                    @lang('labels.empty_search')
-                                </td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
-            </div>
-
-            <div class="mt-4 pt-3 border-t border-border">
+            @include('livewire.pages.catalogs.search', ['searchId' => 'search-input', 'field' => 'search', 'hint' => __('catalog_workflow.product_search')])
+            <ul class="max-h-[min(42dvh,30rem)] divide-y divide-border overflow-y-auto border-y border-border lg:max-h-[55dvh]"
+                wire:loading.class="opacity-60" wire:target="search">
+                @forelse($availableBarcodes as $barcode)
+                    <li class="flex flex-wrap items-center gap-2 py-2 pe-1" wire:key="label-available-{{ $barcode->id }}">
+                        @include('livewire.pages.products.label-product')
+                        @if(array_key_exists($barcode->id, $quantities))
+                            <a href="#qty-{{ $barcode->id }}" class="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-success hover:underline">
+                                <x-icon name="check" class="size-4" /> {{ __('catalog_workflow.added') }}
+                                <span class="sr-only">{{ $barcode->barcode }}</span>
+                            </a>
+                        @else
+                            <x-secondary-button wire:click="selectBarcode({{ $barcode->id }})" wire:loading.attr="disabled"
+                                :aria-label="__('labels.select').' '.$barcode->product?->name().' '.$barcode->barcode">
+                                <x-icon name="plus" class="size-4 text-primary" /> {{ __('labels.select') }}
+                            </x-secondary-button>
+                        @endif
+                    </li>
+                @empty
+                    <li role="status" class="py-5 text-sm text-text-secondary">{{ trim($search) === '' ? __('catalog_workflow.no_barcodes') : __('labels.empty_search') }}</li>
+                @endforelse
+            </ul>
+            @if($availableBarcodes->count() || $availableBarcodes->currentPage() > 1)
                 <x-table-pagination :paginator="$availableBarcodes" />
-            </div>
-        </div>
+            @endif
+        </x-card>
 
-        <!-- Right/End Column: Selected Barcodes & Quantities (5 cols) -->
-        <div class="lg:col-span-5 min-w-0 bg-surface shadow rounded-card border border-border p-6 flex flex-col">
-            <h2 class="text-lg font-semibold text-text-primary mb-4">@lang('labels.selected_barcodes')</h2>
-
-            <div class="relative overflow-hidden flex-1">
-            <div class="overflow-x-auto overflow-y-auto max-h-[550px]">
-                <table class="data-table min-w-full divide-y divide-border text-sm">
-                    <thead>
-                        <tr class="bg-surface-soft text-text-secondary text-xs uppercase font-medium">
-                            <th scope="col" class="py-3 px-3 text-start">@lang('labels.barcode')</th>
-                            <th scope="col" class="py-3 px-3 text-center">@lang('labels.quantity')</th>
-                            <th scope="col" class="py-3 px-3 text-end">@lang('labels.actions')</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-border bg-surface">
-                        @forelse($selectedBarcodes as $sb)
-                            @php
-                                $sp = $sb->product;
-                                $su = $sb->unit;
-                                $qty = $quantities[$sb->id] ?? 1;
-                            @endphp
-                            <tr class="hover:bg-surface-soft transition">
-                                <td class="py-3 px-3">
-                                    <div class="font-medium text-text-primary text-xs"><bdi dir="ltr">{{ $sp?->sku }}</bdi></div>
-                                    <div class="font-mono text-xs text-text-primary" dir="ltr">{{ $sb->barcode }}</div>
-                                    <div class="text-xs text-text-secondary">
-                                        {{ $su ? ($locale === 'ar' ? ($su->name_ar ?: $su->name_en) : ($su->name_en ?: $su->name_ar)) : ($locale === 'ar' ? 'الأساسية' : 'Base') }}
-                                    </div>
-                                </td>
-                                <td class="py-3 px-3 text-center">
-                                    <label for="qty-{{ $sb->id }}" class="sr-only">@lang('labels.quantity') ({{ $sb->barcode }})</label>
-                                    <input
-                                        type="number"
-                                        id="qty-{{ $sb->id }}"
-                                        min="1"
-                                        max="500"
-                                        inputmode="numeric"
-                                        dir="ltr"
-                                        value="{{ $qty }}"
-                                        wire:change="updateQuantity({{ $sb->id }}, $event.target.value)"
-                                        class="w-20 h-11 min-h-[44px] text-center rounded-control border border-border shadow-xs text-sm focus:border-primary focus:ring-primary px-2 py-1 mx-auto"
-                                    />
-                                </td>
-                                <td class="table-actions py-3 px-3 text-end">
-                                    <button
-                                        type="button"
-                                        wire:click="removeBarcode({{ $sb->id }})"
-                                        wire:loading.attr="disabled"
-                                        class="min-h-[44px] min-w-[44px] inline-flex items-center justify-center p-2 text-danger hover:text-danger-hover hover:bg-danger-bg rounded-control transition disabled:opacity-50"
-                                        aria-label="@lang('labels.remove') {{ $sb->barcode }}"
-                                    >
-                                        <svg class="w-5 h-5" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                        </svg>
-                                    </button>
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="3" class="py-8 text-center text-text-muted text-sm">
-                                    @lang('labels.empty_selected')
-                                </td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
+        <x-card id="selected-labels" tabindex="-1" class="min-w-0 scroll-mt-24 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-x-3">
+                <h2 class="text-lg font-bold">{{ __('labels.total_distinct') }}</h2>
+                <bdi dir="ltr" class="font-mono text-sm text-text-secondary tabular-nums">{{ count($quantities) }} / {{ \App\Services\Inventory\BarcodeLabelService::MAX_DISTINCT_BARCODES }}</bdi>
             </div>
+            <ol class="max-h-[44dvh] divide-y divide-border overflow-y-auto border-y border-border">
+                @forelse($quantities as $id => $count)
+                    @php
+                        $barcode = $selectedBarcodes->get($id);
+                        $invalid = ! is_int($count) || $count < 1 || $count > $limit;
+                    @endphp
+                    <li wire:key="selected-label-{{ $id }}" class="flex flex-wrap items-center gap-2 py-2 pe-1">
+                        @if($barcode)
+                            @include('livewire.pages.products.label-product')
+                            <label for="qty-{{ $id }}" class="flex items-center gap-2 text-sm font-semibold">
+                                {{ __('labels.quantity') }}
+                                <span class="sr-only">{{ $barcode->barcode }}</span>
+                                <x-text-input type="text" inputmode="numeric" maxlength="6" autocomplete="off" dir="ltr"
+                                    id="qty-{{ $id }}" wire:model.live.debounce.300ms="quantities.{{ $id }}"
+                                    class="w-20 scroll-mt-24 text-center font-mono tabular-nums"
+                                    aria-invalid="{{ $invalid ? 'true' : 'false' }}" :aria-describedby="$invalid ? 'qty-'.$id.'-error' : null" />
+                            </label>
+                        @else
+                            <p class="flex-1 text-sm text-danger">{{ __('catalog_workflow.unavailable_product') }}</p>
+                        @endif
+                        <button type="button" wire:click="removeBarcode({{ $id }})" wire:loading.attr="disabled"
+                                title="{{ __('labels.remove') }}" aria-label="{{ __('labels.remove') }} {{ $barcode?->barcode }}"
+                                class="inline-flex min-w-11 cursor-pointer items-center justify-center rounded-control text-danger hover:bg-danger-bg">
+                            <x-icon name="trash" />
+                        </button>
+                        @if($invalid && $barcode)
+                            <p class="w-full text-sm font-semibold text-danger" role="alert" id="qty-{{ $id }}-error">{{ __('catalog_workflow.quantity_error') }}</p>
+                        @endif
+                    </li>
+                @empty
+                    <li class="py-5 text-sm text-text-secondary">{{ __('catalog_workflow.labels_empty') }}</li>
+                @endforelse
+            </ol>
+            <div class="grid gap-3 sm:grid-cols-2">
+                <div class="min-w-0 space-y-1">
+                    <x-input-label for="preset-select" :value="__('labels.sheet_preset')" />
+                    <x-select-input id="preset-select" wire:model.live="preset" class="w-full">
+                        <option value="a4-3x8" dir="ltr">A4 · 3 × 8</option>
+                        <option value="a4-2x7" dir="ltr">A4 · 2 × 7</option>
+                    </x-select-input>
+                </div>
+                <div class="min-w-0 space-y-1">
+                    <x-input-label for="locale-select" :value="__('labels.label_language')" />
+                    <x-select-input id="locale-select" wire:model.live="locale" class="w-full">
+                        <option value="ar">{{ __('labels.arabic') }}</option>
+                        <option value="en">{{ __('labels.english') }}</option>
+                    </x-select-input>
+                </div>
             </div>
-        </div>
+            <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-border pt-3" role="status">
+                <strong>{{ __('labels.total_labels') }} <bdi dir="ltr" class="font-mono tabular-nums">{{ $total ?? '—' }} / {{ $limit }}</bdi></strong>
+                @if($ready)
+                    <span>{{ __('catalog_workflow.sheets') }} <bdi dir="ltr" class="font-mono tabular-nums">{{ $sheets }}</bdi></span>
+                @endif
+            </div>
+            @if($total > $limit)
+                <p role="alert" class="text-sm text-danger">{{ __('labels.max_labels_limit') }}</p>
+            @endif
+            <div class="flex flex-wrap gap-2">
+                <x-primary-button id="barcode-labels-preview-trigger" type="button" class="grow whitespace-normal!" wire:click="preview"
+                    wire:loading.attr="disabled" :disabled="! $ready">
+                    <span wire:loading.remove wire:target="preview">{{ __('labels.preview') }}</span>
+                    <span wire:loading wire:target="preview">{{ __('labels.loading') }}</span>
+                </x-primary-button>
+                <x-secondary-button class="grow whitespace-normal!" wire:click="downloadPdf" wire:loading.attr="disabled" :disabled="! $ready">
+                    <x-icon name="pdf" />
+                    <span wire:loading.remove wire:target="downloadPdf">{{ __('labels.download_pdf') }}</span>
+                    <span wire:loading wire:target="downloadPdf">{{ __('labels.loading') }}</span>
+                </x-secondary-button>
+            </div>
+            @if($quantities)
+                <a href="#search-input" class="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary hover:underline">
+                    <x-icon name="plus" class="size-4" /> {{ __('catalog_workflow.more_products') }}
+                </a>
+            @endif
+        </x-card>
     </div>
 
-    <!-- Preview Modal -->
-    @if($showPreviewModal)
+    @if($showPreviewModal && $ready && $this->previewHtml)
         <x-dialog-shell :title="__('labels.preview_modal_title')" title-id="preview-title" close-action="closePreview" max-width="max-w-5xl">
-            <div class="bg-surface-soft rounded-control p-3 border border-border">
-                <iframe
-                    id="labels-preview-frame"
-                    srcdoc="{{ $previewHtml }}"
-                    class="w-full min-h-[350px] sm:min-h-[600px] border border-border bg-white rounded-control"
-                    title="@lang('labels.preview_modal_title')"
-                ></iframe>
+            <div class="min-w-0 space-y-3" x-data="{ failed: false }">
+                <p class="text-sm">{{ __('catalog_workflow.print_help') }}</p>
+                <iframe id="labels-preview-frame" wire:key="label-sheet-{{ $previewFingerprint }}" x-ref="sheet"
+                        srcdoc="{{ $this->previewHtml }}" title="{{ __('labels.preview_modal_title') }}"
+                        class="h-[55dvh] w-full rounded-control border border-border bg-surface"></iframe>
+                <p x-cloak x-show="failed" class="text-sm text-danger" role="alert">{{ __('catalog_workflow.print_error') }}</p>
+                <div class="flex flex-wrap justify-end gap-2">
+                    <x-secondary-button wire:click="closePreview" wire:loading.attr="disabled">{{ __('catalog_workflow.back_selection') }}</x-secondary-button>
+                    <x-primary-button type="button" class="whitespace-normal!" wire:loading.attr="disabled"
+                        x-on:click="failed = false; try {
+                            const frame = $refs.sheet;
+                            if (await $wire.confirmPrint() === true) {
+                                if (frame.isConnected && frame === $refs.sheet && frame.contentDocument?.readyState === 'complete'
+                                    && frame.contentDocument.querySelector('.label-page')) frame.contentWindow.print();
+                                else failed = true;
+                            }
+                        } catch { failed = true }">
+                        <span wire:loading.remove wire:target="confirmPrint">{{ __('catalog_workflow.open_print') }}</span>
+                        <span wire:loading wire:target="confirmPrint">{{ __('labels.loading') }}</span>
+                    </x-primary-button>
+                </div>
             </div>
-            <x-slot:footer>
-                <x-primary-button
-                    type="button"
-                    onclick="document.getElementById('labels-preview-frame')?.contentWindow?.print();"
-                >
-                    @lang('labels.print')
-                </x-primary-button>
-                <x-secondary-button
-                    type="button"
-                    wire:click="closePreview"
-                    wire:loading.attr="disabled"
-                    wire:target="closePreview"
-                >
-                    @lang('labels.close')
-                </x-secondary-button>
-            </x-slot:footer>
         </x-dialog-shell>
     @endif
 </div>

@@ -315,10 +315,14 @@ input[type='radio']:focus {
     .app-locale-switch svg { display: none; }
     .app-quick-add-panel { position: fixed; inset-inline: 8px; top: 56px; width: auto; }
 }
-.app-button { white-space: nowrap; touch-action: manipulation; }
+.app-button { max-width: 100%; white-space: normal; overflow-wrap: anywhere; touch-action: manipulation; }
 .app-button > svg { width: 1.125rem; height: 1.125rem; flex-shrink: 0; }
-.document-summary-card { min-width: 0; }
-.document-summary-card .num { max-width: 100%; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.document-summary-card { min-width: 0; overflow-wrap: anywhere; }
+.document-summary-card .num { max-width: 100%; font-variant-numeric: tabular-nums; }
+/* The same amount band can sit inside a padded header or span a full section. */
+@container summary (width < 16rem) {
+    .document-summary-card { grid-column: 1 / -1; padding-inline: min(0.875rem, 5cqi); }
+}
 .app-inline-panel { box-shadow: var(--shadow-panel); }
 :is(.business-app, .platform-admin) :is(input, select, textarea)[aria-invalid='true'] {
     border-color: var(--color-danger);
@@ -346,6 +350,12 @@ input[type='radio']:focus {
     :is(.business-app #app-main, .platform-admin #platform-main) :is(details > summary, label:has(input:is([type='checkbox'], [type='radio']))) { min-height: 44px; }
     [data-combobox-overlay] :is(input:not([type='checkbox']):not([type='radio']):not([type='hidden']), select, textarea),
     [role="dialog"] :is(input:not([type='checkbox']):not([type='radio']):not([type='hidden']), select, textarea) { min-height: 44px; font-size: 16px; }
+}
+
+/* Keep the amount legible in the full page and in the collection dialog. */
+.business-app #app-main [data-entry-form] input[data-payment-amount][type='number'] {
+    font-size: var(--text-xl);
+    line-height: 1.3;
 }
 
 /* A single bound editor per line, shared by narrow and wide layouts. */

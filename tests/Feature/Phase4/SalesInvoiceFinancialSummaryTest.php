@@ -11,6 +11,7 @@ use App\Actions\Sales\PostCustomerPaymentAction;
 use App\Actions\Sales\PostSalesInvoiceAction;
 use App\Actions\Sales\ReverseCustomerPaymentAction;
 use App\Actions\Sales\VoidSalesInvoiceAction;
+use App\Livewire\Pages\Sales\InvoiceIndex;
 use App\Models\Company;
 use App\Models\Customer;
 use App\Models\CustomerPayment;
@@ -21,6 +22,7 @@ use App\Support\Tenancy\CompanyContext;
 use Brick\Math\BigDecimal;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 final class SalesInvoiceFinancialSummaryTest extends TestCase
@@ -101,6 +103,82 @@ final class SalesInvoiceFinancialSummaryTest extends TestCase
     private function postInvoice(SalesInvoice $invoice): SalesInvoice
     {
         return app(PostSalesInvoiceAction::class)->execute($invoice, $this->user);
+    }
+
+    public function test_settling_the_only_invoice_on_the_last_page_recovers_the_filtered_register(): void
+    {
+        $oldest = $this->postInvoice($this->createDraftInvoice());
+        for ($i = 0; $i < 50; $i++) {
+            $this->postInvoice($this->createDraftInvoice());
+        }
+
+        $filters = ['q' => 'عميل', 'status' => 'outstanding', 'customer' => $this->customer->id, 'page' => 2];
+        $list = Livewire::withQueryParams($filters)->test(InvoiceIndex::class)
+            ->assertSet('paginators.page', 2)
+            ->assertDontSeeHtml('data-trade-clamped-from')
+            ->call('gotoPage', 3)
+            ->assertSet('paginators.page', 2)
+            ->assertSeeHtml('data-trade-clamped-from="3"')
+            ->assertViewHas('invoices', fn ($rows) => $rows->pluck('id')->all() === [$oldest->id])
+            ->call('openPaymentModal', $oldest->id);
+
+        app(PostCustomerPaymentAction::class)->execute($this->company, $this->user, [
+            'customer_id' => $this->customer->id,
+            'money_account_id' => $this->ilsCashAccount->id,
+            'payment_date' => now()->toDateString(),
+            'payment_method' => 'cash',
+            'amount' => '100.00',
+            'exchange_rate' => '1',
+            'idempotency_key' => 'last-page-payment',
+            'allocations' => [['sales_invoice_id' => $oldest->id, 'allocated_amount' => '100.00']],
+        ]);
+
+        $list->dispatch('payment-recorded')->assertSet('payingInvoiceId', null);
+        $back = Livewire::withQueryParams($filters)->test(InvoiceIndex::class);
+        foreach ([$list, $back] as $register) {
+            $register->assertSet('paginators.page', 1)
+                ->assertSet('search', $filters['q'])->assertSet('customerFilter', $this->customer->id)
+                ->assertSet('statusFilter', 'outstanding')
+                ->assertViewHas('invoices', fn ($rows) => $rows->currentPage() === 1 && $rows->count() === 50)
+                ->assertDontSeeHtml('id="return-trade-'.$oldest->public_id.'"')
+                ->assertSeeHtml(['data-trade-page="1"', 'data-trade-clamped-from="2"']);
+        }
+    }
+
+    public function test_unpaid_filter_follows_exact_outstanding_across_receipts_and_reversal(): void
+    {
+        $draft = $this->createDraftInvoice();
+        $partial = $this->postInvoice($this->createDraftInvoice(amount: '125'));
+        $paid = $this->postInvoice($this->createDraftInvoice());
+        $payment = app(PostCustomerPaymentAction::class)->execute($this->company, $this->user, [
+            'customer_id' => $this->customer->id,
+            'money_account_id' => $this->ilsCashAccount->id,
+            'payment_date' => now()->toDateString(),
+            'payment_method' => 'cash',
+            'amount' => '200.00',
+            'exchange_rate' => '1',
+            'idempotency_key' => 'invoice-list-payment',
+            'allocations' => [
+                ['sales_invoice_id' => $partial->id, 'allocated_amount' => '100.00'],
+                ['sales_invoice_id' => $paid->id, 'allocated_amount' => '100.00'],
+            ],
+        ]);
+
+        $list = Livewire::test(InvoiceIndex::class)->set('statusFilter', 'outstanding');
+        $this->assertSame([$partial->id], $list->viewData('invoices')->pluck('id')->all());
+        $this->assertTrue($list->viewData('summaries')[$partial->id]['outstanding']->isEqualTo('25'));
+        $list->assertSeeHtml('href="'.route('invoices.show', $partial->public_id).'"')
+            ->assertDontSeeHtml('href="'.route('invoices.show', $draft->public_id).'"')
+            ->assertSeeHtml('data-restore-focus')
+            ->assertSeeHtmlInOrder([__('refinement_lists.due'), '25.00 ILS', __('sales.total'), '125.00 ILS'])
+            ->assertDontSeeHtml('correction=delete');
+
+        app(ReverseCustomerPaymentAction::class)->execute($payment, $this->user, 'Reversal test');
+        $list->call('$refresh');
+        $this->assertSame([$paid->id, $partial->id], $list->viewData('invoices')->pluck('id')->all());
+        $list->set('search', $paid->invoice_number)->set('customerFilter', $this->customer->id);
+        $this->assertSame([$paid->id], $list->viewData('invoices')->pluck('id')->all());
+        $this->assertTrue($list->viewData('summaries')[$paid->id]['outstanding']->isEqualTo('100'));
     }
 
     public function test_draft_invoice_summary_returns_zero_and_unpaid(): void

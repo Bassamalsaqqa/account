@@ -11,14 +11,25 @@ use App\Domain\Purchasing\DTO\RecordGoodsReceiptCommand;
 use App\Livewire\Pages\Purchasing\PurchaseReturnDetail;
 use App\Livewire\Pages\Purchasing\PurchaseReturnForm;
 use App\Models\GoodsReceiptNote;
+use App\Models\InventoryBalance;
 use App\Models\MobileAccessToken;
 use App\Models\MobileDevice;
 use App\Models\Purchase;
 use App\Models\PurchaseReturn;
+use App\Models\StockMovement;
 use App\Models\User;
+use App\Services\Accounting\AccountingReconciliationService;
+use App\Services\Accounting\Phase7ReconciliationService;
+use App\Services\Inventory\InventoryReconciliationService;
+use App\Services\Money\MoneyReconciliationService;
+use App\Services\Purchasing\PayablesReconciliationService;
+use App\Services\Sales\SalesReconciliationService;
 use Brick\Math\BigDecimal;
+use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Livewire\Livewire;
+use RuntimeException;
 use Spatie\Permission\Models\Role;
 
 final class StagedPurchaseReturnUiTest extends Phase5DTestCase
@@ -60,6 +71,125 @@ final class StagedPurchaseReturnUiTest extends Phase5DTestCase
         );
 
         return [$purchase, $receipt];
+    }
+
+    public function test_lost_receipt_confirmation_response_replays_one_partial_return(): void
+    {
+        [$purchase, $receipt] = $this->stagedPurchaseWithReceipt();
+        $form = Livewire::test(PurchaseReturnForm::class, ['publicId' => $purchase->public_id])
+            ->call('selectSource', $receipt->public_id)
+            ->set('lines.0.return_quantity', '1');
+        $snapshot = $form->snapshot;
+        $movements = StockMovement::count();
+        $batches = DB::table('posting_batches')->count();
+        $form->call('saveAndConfirm')->assertHasNoErrors();
+        $return = PurchaseReturn::sole();
+        $this->assertTrue($return->isPosted());
+        $this->assertSame($receipt->id, (int) $return->origin_goods_receipt_note_id);
+        $this->assertSame('1.000000', $return->lines()->sole()->quantity);
+        $this->assertSame('15.000000', $this->returnAccountNet($return, 'accounts_payable'));
+        $this->assertDatabaseCount('posting_batches', $batches + 1);
+        $this->assertDatabaseCount('stock_movements', $movements + 3); // Transfer out/in and one return issue.
+        $this->assertSame('-1.000000', StockMovement::where('movement_type', StockMovement::TYPE_PURCHASE_RETURN)->sole()->quantity_delta_base);
+        $this->assertSame('2.000000', InventoryBalance::where('warehouse_id', $receipt->warehouse_id)->sole()->quantity_base);
+        $effects = $this->snapshotState();
+
+        // Lose the response and submit the original form again with two units still available.
+        $form->snapshot = $snapshot;
+        $form->call('saveAndConfirm')->assertHasNoErrors();
+        $this->assertDatabaseCount('purchase_returns', 1);
+        $this->assertSame($effects, $this->snapshotState());
+        $form->assertRedirect(route('purchase-returns.show', $return->public_id));
+    }
+
+    public function test_staged_confirmation_rejects_changed_source_or_quantity_but_allows_a_separate_return(): void
+    {
+        [$purchase, $receipt] = $this->stagedPurchaseWithReceipt();
+        $newForm = fn () => Livewire::test(PurchaseReturnForm::class, ['publicId' => $purchase->public_id])
+            ->call('selectSource', $receipt->public_id);
+        $form = $newForm()->set('lines.0.return_quantity', '1');
+        $snapshot = $form->snapshot;
+        $form->call('saveAndConfirm')->assertHasNoErrors();
+        $effects = $this->snapshotState();
+
+        $form->snapshot = $snapshot;
+        $form->set('lines.0.return_quantity', '2')->call('saveAndConfirm')
+            ->assertHasErrors('save')->assertSee(__('platform.retry_changed'));
+        $form->snapshot = $snapshot;
+        $form->call('selectSource', 'transit')->set('lines.0.return_quantity', '1')
+            ->call('saveAndConfirm')->assertHasErrors('save')->assertSee(__('platform.retry_changed'));
+        $this->assertSame($effects, $this->snapshotState());
+
+        $newForm()->set('lines.0.return_quantity', '1')->call('saveAndConfirm')->assertHasNoErrors();
+        $returns = PurchaseReturn::where('status', 'posted')->where('origin_goods_receipt_note_id', $receipt->id)->get();
+        $this->assertCount(2, $returns);
+        $this->assertCount(2, $returns->pluck('return_number')->unique());
+        $this->assertCount(2, $returns->pluck('posting_batch_id')->unique());
+        $this->assertSame('120.000000', (string) $purchase->calculateOutstanding());
+        $this->assertSame('1.000000', InventoryBalance::where('warehouse_id', $receipt->warehouse_id)->sole()->quantity_base);
+        $this->assertSame('7.000000', InventoryBalance::where('warehouse_id', $purchase->warehouse_id)->sole()->quantity_base);
+        $this->assertTrue(app(AccountingReconciliationService::class)->reconcile($this->company)->isHealthy);
+        $this->assertTrue(app(InventoryReconciliationService::class)->auditCompany($this->company)->isHealthy);
+        $this->assertTrue(app(SalesReconciliationService::class)->reconcile($this->company)->isHealthy);
+        $this->assertTrue(app(PayablesReconciliationService::class)->reconcile($this->company)->isHealthy);
+        $this->assertTrue(app(MoneyReconciliationService::class)->reconcile($this->company)->isHealthy);
+        $this->assertTrue(app(Phase7ReconciliationService::class)->reconcile($this->company)->isHealthy);
+    }
+
+    public function test_interrupted_staged_post_keeps_the_draft_and_retries_without_recreating_it(): void
+    {
+        [$purchase, $receipt] = $this->stagedPurchaseWithReceipt();
+        $form = Livewire::test(PurchaseReturnForm::class, ['publicId' => $purchase->public_id])
+            ->call('selectSource', $receipt->public_id)->set('lines.0.return_quantity', '1');
+        $snapshot = $form->snapshot;
+        $before = $this->snapshotState();
+        $interrupt = true;
+        DB::listen(function (QueryExecuted $query) use (&$interrupt) {
+            if ($interrupt && str_starts_with($query->sql, 'insert into `posting_batches`')) {
+                $interrupt = false;
+                throw new RuntimeException('Interrupted posting');
+            }
+        });
+        try {
+            $form->call('saveAndConfirm');
+            $this->fail('Posting was not interrupted.');
+        } catch (RuntimeException $exception) {
+            $this->assertSame('Interrupted posting', $exception->getMessage());
+        }
+        $this->assertDatabaseCount('purchase_returns', 1);
+        $draft = PurchaseReturn::sole();
+        $this->assertTrue($draft->isDraft());
+        $after = $this->snapshotState();
+        foreach (['posting_batches', 'posting_lines', 'stock_movements', 'inventory_balances', 'document_sequences'] as $table) {
+            $this->assertSame($before[$table], $after[$table], $table);
+        }
+        $form->snapshot = $snapshot;
+        $form->call('saveAndConfirm')->assertHasNoErrors()->assertRedirect(route('purchase-returns.show', $draft->public_id));
+        $this->assertTrue($draft->refresh()->isPosted());
+        $this->assertDatabaseCount('purchase_returns', 1);
+    }
+
+    public function test_staged_draft_can_be_confirmed_from_transit_and_replayed_after_exhausting_it(): void
+    {
+        [$purchase] = $this->stagedPurchaseWithReceipt();
+        $form = Livewire::test(PurchaseReturnForm::class, ['publicId' => $purchase->public_id])
+            ->call('selectSource', 'transit')->set('lines.0.return_quantity', '1');
+        $create = $form->snapshot;
+        $form->call('saveDraft')->assertHasNoErrors();
+        $draft = PurchaseReturn::sole();
+        $form->assertSet('returnPublicId', $draft->public_id)->set('lines.0.return_quantity', '7');
+        $confirm = $form->snapshot;
+        $form->call('saveAndConfirm')->assertHasNoErrors();
+        $this->assertTrue($draft->refresh()->isPosted());
+        $this->assertNull($draft->origin_goods_receipt_note_id);
+        $this->assertSame('7.000000', $draft->lines()->sole()->quantity);
+        $effects = $this->snapshotState();
+
+        $form->snapshot = $create;
+        $form->call('saveAndConfirm')->assertHasErrors('save');
+        $form->snapshot = $confirm;
+        $form->call('saveAndConfirm')->assertHasNoErrors()->assertRedirect(route('purchase-returns.show', $draft->public_id));
+        $this->assertSame($effects, $this->snapshotState());
     }
 
     public function test_clerk_can_hand_off_a_physical_draft_without_triggering_a_transfer(): void

@@ -18,6 +18,7 @@ use App\Support\Mobile\Receipt\Exceptions\FinancialExecutionDeniedException;
 use App\Support\Mobile\Receipt\Exceptions\MobileEventAuthenticationException;
 use App\Support\Mobile\Receipt\Exceptions\MobileEventDuplicatePayloadException;
 use App\Support\Mobile\Receipt\Exceptions\MobileEventForeignScopeException;
+use App\Support\Mobile\Receipt\Exceptions\SalePermissionDeniedException;
 use App\Support\Mobile\Receipt\MobileEventReceiptManager;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\JsonResponse;
@@ -125,6 +126,8 @@ final class OnlineCashSaleController extends Controller
                 message: $e->getMessage(),
                 status: 422
             );
+        } catch (SalePermissionDeniedException) {
+            return MobileV2ApiBoundary::buildErrorResponse(code: 'SALE_PERMISSION_DENIED', status: 403);
         } catch (AuthorizationException|FinancialExecutionDeniedException $e) {
             return MobileV2ApiBoundary::buildErrorResponse(
                 code: 'FORBIDDEN',
@@ -209,11 +212,7 @@ final class OnlineCashSaleController extends Controller
                 status: 401
             );
         } catch (MobileEventForeignScopeException $e) {
-            return MobileV2ApiBoundary::buildErrorResponse(
-                code: 'FORBIDDEN',
-                message: $e->getMessage(),
-                status: 403
-            );
+            return MobileV2ApiBoundary::renderException($e);
         } catch (InvalidArgumentException $e) {
             return MobileV2ApiBoundary::buildErrorResponse(
                 code: 'VALIDATION_FAILED',

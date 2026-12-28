@@ -32,9 +32,15 @@ final class AssistantTurnConstraints
         $presets = $this->presets($normalized);
         $comparison = preg_match('/\b(?:compar(?:e|ing|ison|ed)|versus|vs)\b|(?:^|\s)(?:قارن|وقارن|مقارنه)(?:\s|$)/u', $normalized) === 1;
         $previousYear = preg_match('/\b(?:previous|last)\s+year\b|(?:ال)?(?:سنه|عام)\s+(?:ال)?(?:ماضيه?|سابقه?)/u', $normalized) === 1;
-        preg_match_all('/(?<![0-9])([1-9][0-9]{3}-[0-9]{2}-[0-9]{2})(?![0-9])/', $text, $dateMatches);
-        $dates = $dateMatches[1];
-        if ($dates !== [] && count($dates) !== 2) {
+        // Only a pair of complete ISO dates can constrain a custom period. A malformed
+        // or mixed-numeral date alongside a valid pair must not disappear either.
+        $isoDate = '/(?<![\p{L}\p{N}])[1-9][0-9]{3}-[0-9]{2}-[0-9]{2}(?![\p{L}\p{N}])/u';
+        preg_match_all($isoDate, $text, $dateMatches);
+        $dates = $dateMatches[0];
+        if (($dates !== [] && count($dates) !== 2)
+            || preg_match('~(?<![\p{L}\p{N}_-])\p{Nd}{1,4}\s*[-/:]\s*\p{Nd}|\p{Nd}\.\p{Nd}{1,2}\.\p{Nd}~u', preg_replace($isoDate, '', $text) ?? $text)
+            || preg_match('/\b(?:tomorrow|(?:on|last|next)\s+(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)|غدا|بكره|بكرا)\b/u', $normalized)
+            || preg_match('/(?<!\p{L})يوم(?!\p{L})(?!\s+(?:امس|ا?مبارح|البارحه)\b)/u', $normalized)) {
             throw new AssistantUnavailable('question_invalid');
         }
         if ($dates !== []) {
@@ -190,8 +196,8 @@ final class AssistantTurnConstraints
             'this_year' => '/\bthis\s+year\b|هالسنه|هالعام|هذه\s+السنه|هذا\s+العام|(?:السنه|العام)\s+الحالي/u',
             'last_year' => '/\blast\s+year\b|(?:ال)?(?:سنه|عام)\s+(?:ال)?(?:ماضيه?|سابقه?)/u',
             'this_quarter' => '/\bthis\s+quarter\b|هالربع|هذا\s+الربع|الربع\s+الحالي/u',
-            'today' => '/\btoday\b|(?:^|\s)اليوم(?:\s|$)/u',
-            'yesterday' => '/\byesterday\b|(?:^|\s)(?:امس|مبارح|البارحه)(?:\s|$)/u',
+            'today' => '/\btoday\b|(?<![\p{L}\p{N}])و?اليوم(?![\p{L}\p{N}])/u',
+            'yesterday' => '/\byesterday\b|(?<![\p{L}\p{N}])و?(?:امس|الامس|ا?مبارح|البارحه|بارحه)(?![\p{L}\p{N}])/u',
         ];
         $found = [];
         foreach ($patterns as $preset => $pattern) {

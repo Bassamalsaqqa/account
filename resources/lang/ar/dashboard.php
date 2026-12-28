@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 return [
     'home' => 'الرئيسية',
+    'recent_in_period' => 'آخر فواتير البيع في هذه الفترة',
+    'today_invoices' => 'فواتير بيع اليوم',
     'shop_activity' => 'حركة المحل',
     'activity_scope' => 'بالعملة الأساسية · شاملة الضريبة',
     'dates_edited' => 'تغيّرت التواريخ. اضغط «تطبيق» لتحديث المبالغ.',

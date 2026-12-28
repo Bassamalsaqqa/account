@@ -42,11 +42,13 @@ class ExpenseDetail extends Component
         $this->reversalDate = Carbon::now($company->timezone)->toDateString();
     }
 
-    private function executeReviewedreverse(): void
+    protected function applyReviewedReversal(string $kind, int $id): void
     {
         $this->authorizeMoney('money.expense.reverse');
+        abort_unless($kind === 'expense', 403);
 
         $expense = Expense::where('company_id', $this->pageCompanyId)
+            ->whereKey($id)
             ->where('public_id', $this->publicId)
             ->firstOrFail();
 
@@ -64,6 +66,9 @@ class ExpenseDetail extends Component
         $this->validate([
             'reversalReason' => 'required|string|max:500',
             'reversalDate' => 'required|date_format:Y-m-d',
+        ], attributes: [
+            'reversalReason' => __('expenses.reversal_reason'),
+            'reversalDate' => __('money.date'),
         ]);
 
         try {
@@ -76,7 +81,7 @@ class ExpenseDetail extends Component
 
             session()->flash('success', __('expenses.reversed_successfully'));
         } catch (\Exception $e) {
-            $this->addError('reversal', __('money.invalid_request'));
+            $this->addError('reversal', __('expenses.review_reversal'));
         }
     }
 
@@ -107,6 +112,7 @@ class ExpenseDetail extends Component
             'canReverse' => $canReverse,
             'baseCurrencyCode' => app(CompanyContext::class)->company()->base_currency_code,
             'canViewPurchase' => $this->canMoney('purchasing.purchase.view'),
+            'canViewCheck' => $expense->payment_method === Expense::METHOD_CHECK && $this->canMoney('money.check.view'),
             'canViewVendor' => $this->canMoney('vendors.view'),
         ]);
     }

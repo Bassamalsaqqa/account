@@ -7,6 +7,7 @@ use App\Models\Company;
 use App\Models\User;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
@@ -18,6 +19,7 @@ use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Laravel\Fortify\Events\TwoFactorAuthenticationFailed;
+use Laravel\Fortify\LoginRateLimiter;
 use Livewire\Volt\Volt;
 use Tests\TestCase;
 
@@ -218,13 +220,18 @@ class Phase10IdentityRecoveryTest extends TestCase
 
         Notification::assertSentToTimes($user, ResetPassword::class, 1);
 
-        // 2. Immediate second request within 60-second throttle window is rejected
+        $issued = DB::table('password_reset_tokens')->where('email', $user->email)->value('token');
+        $this->assertNotEmpty($issued);
+
+        // The public response stays generic. The broker must keep the original
+        // token valid and must not create a new link or send a second message.
         Volt::test('pages.auth.forgot-password')
             ->set('email', $user->email)
             ->call('sendPasswordResetLink')
-            ->assertHasErrors(['email']);
+            ->assertHasNoErrors()
+            ->assertSeeText(__('passwords.sent'));
 
-        // Notification must NOT be dispatched again
+        $this->assertSame($issued, DB::table('password_reset_tokens')->where('email', $user->email)->value('token'));
         Notification::assertSentToTimes($user, ResetPassword::class, 1);
 
         // 3. Advancing time past the 60-second throttle window permits sending again
@@ -236,6 +243,7 @@ class Phase10IdentityRecoveryTest extends TestCase
             ->assertHasNoErrors();
 
         Notification::assertSentToTimes($user, ResetPassword::class, 2);
+        $this->assertNotSame($issued, DB::table('password_reset_tokens')->where('email', $user->email)->value('token'));
     }
 
     public function test_login_throttling_locks_out_after_maximum_failed_attempts(): void
@@ -245,8 +253,20 @@ class Phase10IdentityRecoveryTest extends TestCase
         ]);
 
         $ip = '198.51.100.42';
-        $throttleKey = Str::transliterate(Str::lower($user->email).'|'.$ip);
-        RateLimiter::clear($throttleKey);
+        $request = Request::create(route('login.store'), 'POST', ['email' => $user->email], server: ['REMOTE_ADDR' => $ip]);
+        $guardLimiter = app(LoginRateLimiter::class);
+        $throttleKey = $guardLimiter->throttleKeyFor($request);
+        $this->assertSame('user:'.$user->getAuthIdentifier().'|'.$ip, $throttleKey);
+
+        $routeLimiter = RateLimiter::limiter(config('fortify.limiters.login'));
+        $this->assertNotNull($routeLimiter);
+        $limit = $routeLimiter($request);
+        $this->assertInstanceOf(Limit::class, $limit);
+        $this->assertSame($throttleKey, $limit->key);
+        $this->assertSame(5, $limit->maxAttempts);
+        $this->assertSame(60, $limit->decaySeconds);
+
+        $guardLimiter->clear($request);
 
         // First 5 attempts fail with credentials error
         for ($i = 1; $i <= 5; $i++) {
@@ -256,11 +276,12 @@ class Phase10IdentityRecoveryTest extends TestCase
                     'password' => 'wrong-pass-attempt-'.$i,
                 ]);
 
-            $response->assertSessionHasErrors('email');
+            $response->assertRedirect()->assertSessionHasErrors('email');
             $this->assertGuest();
         }
 
-        $this->assertTrue(RateLimiter::tooManyAttempts($throttleKey, 5));
+        $this->assertSame(5, $guardLimiter->attempts($request));
+        $this->assertTrue($guardLimiter->tooManyAttempts($request));
 
         // 6th web attempt triggers route RateLimiter lockout returning HTTP 429
         $sixthResponse = $this->withServerVariables(['REMOTE_ADDR' => $ip])
@@ -282,7 +303,8 @@ class Phase10IdentityRecoveryTest extends TestCase
         $jsonResponse->assertStatus(429);
         $this->assertGuest();
 
-        RateLimiter::clear($throttleKey);
+        $this->assertSame(5, $guardLimiter->attempts($request));
+        $guardLimiter->clear($request);
     }
 
     public function test_logout_session_invalidation_and_unauthenticated_state(): void

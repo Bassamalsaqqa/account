@@ -257,15 +257,23 @@ final class CatalogService
         });
     }
 
-    /** @return array{share:PublicShare,url:string} */
-    public function share(int $id, ?string $password = null, ?string $expires = null): array
+    /**
+     * A first-issue request can replay only its own grant. Recovery from a displayed link
+     * must still match that grant. Callers without either proof retain ordinary recovery.
+     *
+     * @return array{share:PublicShare,url:string}
+     */
+    public function share(int $id, ?string $password = null, ?string $expires = null, ?string $requestKey = null, ?string $expectedState = null): array
     {
+        if ($requestKey !== null && ($expectedState !== null || ! preg_match('/^[A-Za-z0-9_.:-]{1,64}$/D', $requestKey))) {
+            throw new InvalidArgumentException('Invalid catalog link request.');
+        }
         if ($password !== null && (strlen($password) < 8 || strlen($password) > 128)) {
             throw new InvalidArgumentException('Invalid catalog password length.');
         }
         Validator::make(['expires' => $expires], ['expires' => 'nullable|date_format:Y-m-d'])->validate();
 
-        return DB::transaction(function () use ($id, $password, $expires): array {
+        return DB::transaction(function () use ($id, $password, $expires, $requestKey, $expectedState): array {
             $company = $this->authorize('catalogs.share');
             app(TenantWriteAccess::class)->assertWritable((int) $company->id);
             $catalog = Catalog::where('company_id', $company->id)->lockForUpdate()->findOrFail($id);
@@ -275,14 +283,18 @@ final class CatalogService
             if (array_key_exists('currency_code', $catalog->published_payload)) {
                 $this->authorize('catalogs.show_prices');
             }
-            $share = $this->activeGrant((int) $company->id, $id);
-            if ($share === null) {
-                if (PublicShare::where('company_id', $company->id)->where('subject_type', self::SUBJECT)->where('subject_id', $id)->exists()) {
-                    throw new InvalidArgumentException('Catalog link is retired; explicitly issue a New Link.');
-                }
+            if ($requestKey !== null) {
+                return $this->issueLink($company, $catalog, $requestKey, $password, $expires, replace: false);
+            }
 
-                return $this->issueLink($company, $catalog, (string) Str::uuid(), $password, $expires);
-            } elseif (($password !== null && ($share->password_hash === null || ! Hash::check($password, $share->password_hash)))
+            $share = $this->activeGrant((int) $company->id, $id);
+            if ($expectedState !== null && ($share === null || ! hash_equals($this->linkState($share, $company->timezone), $expectedState))) {
+                throw new InvalidArgumentException('Catalog access settings changed. Reload before saving.');
+            }
+            if ($share === null) {
+                return $this->issueLink($company, $catalog, (string) Str::uuid(), $password, $expires, replace: false);
+            }
+            if (($password !== null && ($share->password_hash === null || ! Hash::check($password, $share->password_hash)))
                 || ($expires !== null && app(ShareExpiry::class)->catalogLabel($share, $company->timezone) !== $expires)) {
                 throw new InvalidArgumentException('Recovery cannot change existing catalog access settings.');
             }
@@ -317,29 +329,45 @@ final class CatalogService
                 $this->authorize('catalogs.show_prices');
             }
 
-            return $this->issueLink($company, $catalog, $requestKey, $password, $expires);
+            return $this->issueLink($company, $catalog, $requestKey, $password, $expires, replace: true);
         });
     }
 
     /** @return array{share:PublicShare,url:string} */
-    private function issueLink(Company $company, Catalog $catalog, string $requestKey, ?string $password, ?string $expires): array
+    private function issueLink(Company $company, Catalog $catalog, string $requestKey, ?string $password, ?string $expires, bool $replace): array
     {
-        $key = 'catalog-link:'.$requestKey;
+        $key = ($replace ? 'catalog-link:' : 'catalog-first:').$requestKey;
         $intent = hash('sha256', app(IssuedDocumentContent::class)->canonical(['catalog_id' => $catalog->id,
             'publication_hash' => $catalog->published_hash, 'expires' => $expires, 'timezone' => $company->timezone,
             'has_password' => $password !== null]));
         $existing = PublicShare::where('company_id', $company->id)->where('request_key', $key)->lockForUpdate()->first();
         if ($existing !== null) {
-            if ($existing->subject_type !== self::SUBJECT || (int) $existing->subject_id !== (int) $catalog->id
+            if (! hash_equals((string) $existing->request_key, $key)
+                || $existing->subject_type !== self::SUBJECT || (int) $existing->subject_id !== (int) $catalog->id
                 || ! hash_equals((string) $existing->request_hash, $intent) || ! $existing->isValid()
-                || ($existing->password_hash !== null && ($password === null || ! Hash::check($password, $existing->password_hash)))) {
+                || ($password === null && $existing->password_hash !== null)
+                || ($password !== null && ($existing->password_hash === null || ! Hash::check($password, $existing->password_hash)))
+                || app(ShareExpiry::class)->catalogLabel($existing, $company->timezone) !== $expires) {
                 throw new InvalidArgumentException('Catalog link request conflicts or was retired.');
             }
 
             return ['share' => $existing, 'url' => app(ManagedPublicUrl::class)->make('catalog', Crypt::decryptString($existing->encrypted_token))];
         }
+        if (! $replace) {
+            // A different request may have won while this form was open. Even retired
+            // history requires deliberate New Link authority before another issuance.
+            $previous = PublicShare::where('company_id', $company->id)->where('subject_type', self::SUBJECT)
+                ->where('subject_id', $catalog->id)->orderByDesc('id')->lockForUpdate()->first();
+            if ($previous !== null) {
+                throw new InvalidArgumentException($previous->is_active && $previous->revoked_at === null
+                    ? 'Catalog link request conflicts or was retired.'
+                    : 'Catalog link is retired; explicitly issue a New Link.');
+            }
+        }
         $expiry = app(ShareExpiry::class)->catalogDate($expires, $company->timezone);
-        $this->retireGrants($catalog);
+        if ($replace) {
+            $this->retireGrants($catalog);
+        }
         $raw = Str::random(40);
         $grant = PublicShare::create(['company_id' => $company->id, 'subject_type' => self::SUBJECT, 'subject_id' => $catalog->id,
             'token_lookup_hash' => hash('sha256', $raw), 'encrypted_token' => Crypt::encryptString($raw), 'is_active' => true,
@@ -369,9 +397,9 @@ final class CatalogService
     }
 
     /** @return array{expires:?string,has_password:bool,state:string,expires_at:?string,timezone:string,legacy_expiry:bool} */
-    public function linkSettings(int $id): array
+    public function linkSettings(int $id, ?string $expectedState = null): array
     {
-        return DB::transaction(function () use ($id): array {
+        return DB::transaction(function () use ($id, $expectedState): array {
             $company = $this->authorize('catalogs.share');
             $catalog = Catalog::where('company_id', $company->id)->whereKey($id)->firstOrFail();
             if (array_key_exists('currency_code', $catalog->published_payload ?? [])) {
@@ -382,17 +410,36 @@ final class CatalogService
                 throw new InvalidArgumentException('Catalog grant is retired.');
             }
 
-            $expiryPolicy = app(ShareExpiry::class);
+            $settings = $this->linkSummary($grant, $company->timezone);
+            if ($expectedState !== null && ! hash_equals($settings['state'], $expectedState)) {
+                throw new InvalidArgumentException('Catalog access settings changed. Reload before saving.');
+            }
 
-            return ['expires' => $expiryPolicy->catalogLabel($grant, $company->timezone), 'has_password' => $grant->password_hash !== null,
-                'state' => $this->linkState($grant), 'expires_at' => $expiryPolicy->displayInstant($grant->expires_at, $company->timezone),
-                'timezone' => $company->timezone, 'legacy_expiry' => ! $expiryPolicy->catalogDateBoundary($grant, $company->timezone)];
+            return $settings;
         });
     }
 
-    private function linkState(PublicShare $grant): string
+    /**
+     * Project the already authorized grant used for the displayed URL, including expired grants.
+     *
+     * @return array{expires:?string,has_password:bool,state:string,expires_at:?string,timezone:string,legacy_expiry:bool}
+     */
+    public function linkSummary(PublicShare $grant, string $timezone): array
     {
-        return $grant->public_id.':'.hash('sha256', implode('|', [$grant->token_lookup_hash, $grant->password_hash, $grant->expires_at?->timestamp, $grant->is_active ? '1' : '0']));
+        $expiryPolicy = app(ShareExpiry::class);
+
+        return ['expires' => $expiryPolicy->catalogLabel($grant, $timezone), 'has_password' => $grant->password_hash !== null,
+            'state' => $this->linkState($grant, $timezone), 'expires_at' => $expiryPolicy->displayInstant($grant->expires_at, $timezone),
+            'timezone' => $timezone, 'legacy_expiry' => ! $expiryPolicy->catalogDateBoundary($grant, $timezone)];
+    }
+
+    private function linkState(PublicShare $grant, string $timezone): string
+    {
+        // The same instant can mean a different expiry date in a new company timezone.
+        return $grant->public_id.':'.hash('sha256', implode('|', [
+            $grant->token_lookup_hash, $grant->password_hash, $grant->expires_at?->timestamp,
+            $grant->is_active ? '1' : '0', $timezone,
+        ]));
     }
 
     /** Deliberate access edit; blank password preserves protection and the managed URL stays stable. */
@@ -416,7 +463,7 @@ final class CatalogService
             }
             $samePassword = $password === null || ($grant->password_hash !== null && Hash::check($password, $grant->password_hash));
             $sameExpiry = $expires === app(ShareExpiry::class)->catalogLabel($grant, $company->timezone);
-            $currentState = $this->linkState($grant);
+            $currentState = $this->linkState($grant, $company->timezone);
             // Identical retries converge only within the same grant, never after rotation.
             // Pre-correction hashes require an exact match to the current state.
             if (hash_equals(substr($currentState, strlen($grant->public_id) + 1), $expectedState)) {

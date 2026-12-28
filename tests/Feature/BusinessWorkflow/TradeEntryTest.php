@@ -337,7 +337,8 @@ class TradeEntryTest extends TestCase
         // InvoiceForm renders with canManageCustomers = false and denies quick customer creation
         Livewire::test(InvoiceForm::class)
             ->assertSet('canManageCustomers', false)
-            ->assertDontSee('+ '.__('workflow.quick_customer'))
+            ->assertDontSee('+ '.__('sales.invoice_new_customer'))
+            ->assertDontSeeHtml('wire:click="openQuickCustomerModal"')
             ->call('openQuickCustomerModal')
             ->assertForbidden();
 

@@ -76,7 +76,7 @@ final class SalesProductSelection
      * @param  array<int, array{product_id: int, product_unit_id: ?int}>  $lines
      * @return array<int, ?string>
      */
-    public function availableQuantities(array $lines, string $exchangeRate, ?int $warehouseId): array
+    public function availableQuantities(array $lines, ?int $warehouseId): array
     {
         if ($lines === []) {
             return [];
@@ -95,7 +95,6 @@ final class SalesProductSelection
 
         $availability = [];
         $stockSelections = [];
-        $rate = null;
         foreach ($lines as $index => $line) {
             $product = $products->get($line['product_id']);
             $units = $unitsByProduct->get($line['product_id'], collect());
@@ -112,7 +111,6 @@ final class SalesProductSelection
                 });
             }
 
-            $rate ??= $this->positiveRate($exchangeRate);
             $availability[$index] = null;
             if ($product->track_stock) {
                 $stockSelections[$index] = $unit;
@@ -184,6 +182,37 @@ final class SalesProductSelection
         }
 
         return $selected;
+    }
+
+    /**
+     * Refresh a whole document from the selected units or leave every price untouched.
+     * A manual line, missing suggestion or retired unit needs explicit review.
+     *
+     * @param  array<int, array<string, mixed>>  $lines
+     * @return array<int, string>|null
+     */
+    public function suggestedPrices(array $lines, string $exchangeRate): ?array
+    {
+        $companyId = app(CompanyContext::class)->companyId();
+        $products = Product::where('company_id', $companyId)->whereIn('id', array_column($lines, 'product_id'))
+            ->with(['productUnits' => fn ($units) => $units->where('company_id', $companyId)->with('unit')])
+            ->get(['id', 'company_id', 'base_unit_id', 'active', 'default_sale_price_base'])->keyBy('id');
+        $rate = $this->positiveRate($exchangeRate);
+        $rules = app(SalesDocumentRules::class);
+        $prices = [];
+        foreach ($lines as $index => $line) {
+            $product = $products->get((int) ($line['product_id'] ?? 0));
+            if ($product === null || empty($line['product_unit_id'])) {
+                return null;
+            }
+            $unit = $this->availableUnit($product, $product->productUnits, (int) $line['product_unit_id']);
+            if ($unit === null || ($price = $rules->suggestedPrice($product, $unit, $rate)) === null) {
+                return null;
+            }
+            $prices[$index] = (string) $price;
+        }
+
+        return $prices;
     }
 
     private function positiveRate(string $exchangeRate): BigDecimal

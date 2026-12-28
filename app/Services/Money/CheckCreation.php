@@ -20,6 +20,7 @@ use App\Models\MoneyAccount;
 use App\Models\User;
 use App\Models\Vendor;
 use App\Services\Audit\AuditService;
+use App\Services\Phase7\Phase7History;
 use App\Services\Purchasing\PurchaseIdentitySnapshot;
 use App\Services\Sales\ReceiptRequestValues;
 use App\Services\Sales\SalesDocumentRules;
@@ -132,9 +133,25 @@ final class CheckCreation
                 throw new IdempotencyConflictException('Check key already has different business intent.');
             }
             app(CheckHistory::class)->validate($check);
+
+            return $check;
         }
 
-        return $check;
+        // A cash or bank request owns its original key on the source itself.
+        $sourceType = $intent['source_type'] ?? null;
+        if (in_array($sourceType, ['expense', 'employee_advance', 'salary_payment'], true)) {
+            $source = Phase7History::SOURCES[$sourceType];
+            $direct = $source::where('company_id', $intent['company_id'])
+                ->where('idempotency_key', $key)
+                ->whereNull('check_id')
+                ->lockForUpdate()
+                ->first(['id']);
+            if ($direct !== null) {
+                throw new IdempotencyConflictException('Payment key already used with a different payment method.');
+            }
+        }
+
+        return null;
     }
 
     /** @param array<string, mixed> $intent */

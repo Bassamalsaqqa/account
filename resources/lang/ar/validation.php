@@ -247,7 +247,7 @@ return [
 
         // Parties (Vendors / Customers)
         'vendor_id' => 'المورد',
-        'customer_id' => 'العميل',
+        'customer_id' => 'الزبون',
         'opening_balance' => 'الرصيد الافتتاحي',
         'credit_limit' => 'سقف الائتمان',
         'payment_terms_days' => 'مدة السداد (بالأيام)',

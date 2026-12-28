@@ -7,10 +7,12 @@ namespace App\Livewire\Pages\Customers;
 use App\Domain\Sales\Queries\CustomerBalanceQuery;
 use App\Livewire\Concerns\HasTablePageSize;
 use App\Models\Customer;
+use App\Services\Sales\SalesActorGuard;
+use App\Services\Search\ArabicSearchNormalizer;
 use App\Support\Tenancy\CompanyContext;
 use Illuminate\Contracts\View\View;
-use Illuminate\Database\Eloquent\Builder;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -20,6 +22,14 @@ class CustomerIndex extends Component
 {
     use HasTablePageSize;
     use WithPagination;
+
+    #[Locked]
+    public int $pageCompanyId;
+
+    public function mount(CompanyContext $context): void
+    {
+        $this->pageCompanyId = (int) $context->companyId();
+    }
 
     #[Url(as: 'q')]
     public string $search = '';
@@ -37,14 +47,10 @@ class CustomerIndex extends Component
         $this->resetPage();
     }
 
-    public function render(CompanyContext $context): View
+    public function render(): View
     {
-        $company = $context->company();
-        $user = auth()->user();
-
-        if (! $user->hasPermissionTo('customers.view')) {
-            abort(403, 'Unauthorized.');
-        }
+        $user = auth()->user() ?? abort(403);
+        $company = app(SalesActorGuard::class)->authorizeReadOnly($this->pageCompanyId, $user, 'customers.view');
 
         $canManage = $user->hasPermissionTo('customers.manage');
         $canCreateInvoice = $user->hasPermissionTo('sales.invoice.create');
@@ -53,17 +59,9 @@ class CustomerIndex extends Component
         $query = Customer::where('company_id', $company->id);
 
         if (trim($this->search) !== '') {
-            $term = trim($this->search);
-            $query->where(function (Builder $q) use ($term) {
-                $q->where('name_ar', 'like', "%{$term}%")
-                    ->orWhere('name_en', 'like', "%{$term}%")
-                    ->orWhere('business_name_ar', 'like', "%{$term}%")
-                    ->orWhere('business_name_en', 'like', "%{$term}%")
-                    ->orWhere('code', 'like', "%{$term}%")
-                    ->orWhere('phone', 'like', "%{$term}%")
-                    ->orWhere('whatsapp', 'like', "%{$term}%")
-                    ->orWhere('email', 'like', "%{$term}%");
-            });
+            ArabicSearchNormalizer::applySearchTerms($query, trim($this->search),
+                ['name_ar', 'name_en', 'business_name_ar', 'business_name_en', 'code', 'phone', 'whatsapp', 'email'],
+                ['name_ar', 'business_name_ar']);
         }
 
         if ($this->statusFilter === 'active') {
@@ -72,18 +70,17 @@ class CustomerIndex extends Component
             $query->where('status', 'inactive');
         }
 
-        $customers = $query->orderBy('name_ar')->paginate($this->tablePageSize());
+        $customers = $query->orderBy(app()->getLocale() === 'en' ? 'name_en' : 'name_ar')
+            ->orderBy('id')->paginate($this->tablePageSize());
 
         $currencyBalances = app(CustomerBalanceQuery::class)->execute($customers->pluck('id')->all());
-        $balances = [];
         foreach ($customers as $customer) {
             $currency = $customer->default_currency_code ?? $company->base_currency_code;
-            $balances[$customer->id] = $currencyBalances[$customer->id][$currency]['outstanding'] ?? '0.000000';
+            $currencyBalances[$customer->id] ??= [$currency => ['outstanding' => '0.000000', 'invoiced' => '0.000000']];
         }
 
         return view('livewire.pages.customers.customer-index', [
             'customers' => $customers,
-            'balances' => $balances,
             'currencyBalances' => $currencyBalances,
             'canManage' => $canManage,
             'canCreateInvoice' => $canCreateInvoice,

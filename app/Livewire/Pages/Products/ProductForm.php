@@ -42,6 +42,8 @@ class ProductForm extends Component
 
     public ?string $errorMessage = null;
 
+    private ?string $sectionFeedback = null;
+
     // Form fields
     public string $name_ar = '';
 
@@ -114,6 +116,9 @@ class ProductForm extends Component
             abort(403);
         }
         $this->authorizeInlineBrand();
+
+        // Feedback belongs to one request. A later section action can fail independently.
+        $this->reset(['successMessage', 'errorMessage']);
     }
 
     public function mount(CompanyContext $context, ?string $publicId = null): void
@@ -221,6 +226,11 @@ class ProductForm extends Component
         ], [
             'name_ar.required_without' => __('inventory.product_name_required'),
             'name_en.required_without' => __('inventory.product_name_required'),
+            'sku.unique' => __('products.sku_taken'),
+            'base_unit_id.required' => __('products.unit_required'),
+            'suggested_sale_price.regex' => __('products.non_negative'),
+            'suggested_purchase_cost.regex' => __('products.non_negative'),
+            'minimum_stock.regex' => __('products.non_negative'),
         ]);
 
         $data = [
@@ -320,6 +330,7 @@ class ProductForm extends Component
             $this->new_alt_sell = false;
             $this->new_alt_purchase = false;
             $this->successMessage = __('inventory.product_saved_success');
+            $this->sectionFeedback = __('products.unit_saved');
         } catch (\Throwable $e) {
             $this->errorMessage = $e->getMessage();
         }
@@ -337,6 +348,7 @@ class ProductForm extends Component
             $catalogService = app(ProductCatalogService::class);
             $catalogService->removeAlternateUnit($this->product, $productUnitId);
             $this->successMessage = __('inventory.product_saved_success');
+            $this->sectionFeedback = __('products.unit_removed');
         } catch (\Throwable $e) {
             $this->errorMessage = $e->getMessage();
         }
@@ -360,6 +372,8 @@ class ProductForm extends Component
             ],
             'new_barcode_unit_id' => ['nullable', 'integer', Rule::exists('units', 'id')->where('company_id', $company->id)],
             'new_barcode_primary' => ['required', 'boolean'],
+        ], [
+            'new_barcode.unique' => __('products.barcode_taken'),
         ]);
 
         $trimmedBarcode = trim($validated['new_barcode']);
@@ -377,6 +391,7 @@ class ProductForm extends Component
             $this->new_barcode_unit_id = null;
             $this->new_barcode_primary = false;
             $this->successMessage = __('inventory.product_saved_success');
+            $this->sectionFeedback = __('products.barcode_added');
         } catch (\Throwable $e) {
             $this->errorMessage = $e->getMessage();
         }
@@ -394,6 +409,7 @@ class ProductForm extends Component
             $catalogService = app(ProductCatalogService::class);
             $catalogService->removeBarcode($this->product, $barcodeId);
             $this->successMessage = __('inventory.product_saved_success');
+            $this->sectionFeedback = __('products.barcode_removed');
         } catch (\Throwable $e) {
             $this->errorMessage = $e->getMessage();
         }
@@ -668,6 +684,7 @@ class ProductForm extends Component
         }
 
         return view('livewire.pages.products.product-form', [
+            'feedback' => $this->sectionFeedback ?? $this->successMessage,
             'categories' => $categories,
             'brands' => $brands,
             'units' => $units,

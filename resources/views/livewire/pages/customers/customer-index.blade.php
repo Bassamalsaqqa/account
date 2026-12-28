@@ -1,4 +1,4 @@
-<div class="space-y-6">
+<div class="space-y-4 [overflow-wrap:anywhere]">
     <!-- Header -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
@@ -22,28 +22,14 @@
     </div>
 
     <!-- Filters & Search Bar -->
-    <x-refinement-filters :active-count="(int) ($statusFilter !== 'all')">
+    <x-refinement-filters :status="$statusFilter"
+                          :status-options="['all' => __('sales.all'), 'active' => __('sales.active'), 'inactive' => __('sales.inactive')]"
+                          :active-count="(int) ($statusFilter !== 'all')">
         <x-slot:search>
-            <input id="customers-search" aria-label="{{ __('sales.search') }}" type="text"
-                   wire:model.live.debounce.300ms="search"
-                   placeholder="{{ __('sales.search') }}"
-                   class="min-h-11 w-full min-w-0 rounded-control border border-border bg-surface px-3 py-2 text-sm focus:border-primary focus:ring-primary" />
+            <input id="customers-search" type="search" dir="auto" aria-label="{{ __('parties.search') }}"
+                   wire:model.live.debounce.300ms="search" placeholder="{{ __('parties.search') }}"
+                   class="min-h-11 w-full min-w-0 rounded-control border border-border-control bg-surface px-3 py-2 text-base lg:text-sm focus:border-primary focus:ring-1 focus:ring-primary" />
         </x-slot:search>
-        <x-slot:statuses><button wire:loading.attr="disabled" type="button"
-                        wire:click="$set('statusFilter', 'all')" aria-pressed="{{ $statusFilter === 'all' ? 'true' : 'false' }}"
-                        class="touch-action font-semibold transition-colors {{ $statusFilter === 'all' ? 'bg-primary text-white' : 'bg-surface-soft text-text-secondary hover:text-text-primary' }}">
-                    {{ __('sales.all') }}
-                </button>
-        <button wire:loading.attr="disabled" type="button"
-                        wire:click="$set('statusFilter', 'active')" aria-pressed="{{ $statusFilter === 'active' ? 'true' : 'false' }}"
-                        class="touch-action font-semibold transition-colors {{ $statusFilter === 'active' ? 'bg-primary text-white' : 'bg-surface-soft text-text-secondary hover:text-text-primary' }}">
-                    {{ __('sales.active') }}
-                </button>
-        <button wire:loading.attr="disabled" type="button"
-                        wire:click="$set('statusFilter', 'inactive')" aria-pressed="{{ $statusFilter === 'inactive' ? 'true' : 'false' }}"
-                        class="touch-action font-semibold transition-colors {{ $statusFilter === 'inactive' ? 'bg-primary text-white' : 'bg-surface-soft text-text-secondary hover:text-text-primary' }}">
-                    {{ __('sales.inactive') }}
-                </button></x-slot:statuses>
 
     </x-refinement-filters>
 
@@ -54,10 +40,10 @@
                 <thead>
                     <tr class="border-b border-border bg-surface-soft text-text-muted font-bold text-xs uppercase tracking-wider">
                         <th class="py-3 px-4 text-start">{{ __('sales.code') }}</th>
-                        <th class="py-3 px-4 text-start">{{ __('sales.customer') }}</th>
+                        <th class="py-3 px-4 text-start">{{ __('sales.invoice_customer') }}</th>
                         <th class="py-3 px-4 text-start">{{ __('sales.phone') }}</th>
                         <th class="py-3 px-4 text-start">{{ __('sales.currency') }}</th>
-                        <th class="py-3 px-4 text-start">{{ __('sales.outstanding_balance') }}</th>
+                        <th class="py-3 px-4 text-start">{{ __('parties.balance') }}</th>
                         <th class="py-3 px-4 text-start">{{ __('sales.status') }}</th>
                         <th class="py-3 px-4 text-end">{{ __('sales.actions') }}</th>
                     </tr>
@@ -68,9 +54,9 @@
                             <td class="py-3 px-4 font-mono text-xs text-text-muted" dir="ltr">
                                 {{ $customer->code ?? '—' }}
                             </td>
-                            <td class="py-3 px-4">
+                            <td class="table-primary whitespace-normal! py-3 px-4">
                                 <a href="{{ route('customers.show', $customer->public_id) }}" class="touch-action font-bold text-text-primary hover:text-primary transition-colors">
-                                    {{ $customer->displayName() }}
+                                    <bdi>{{ $customer->displayName() }}</bdi>
                                 </a>
                                 @if ($customer->business_name_ar || $customer->business_name_en)
                                     <div class="text-xs text-text-muted">
@@ -84,16 +70,14 @@
                             <td class="py-3 px-4 font-bold text-text-secondary">
                                 {{ $customer->default_currency_code ?? '—' }}
                             </td>
-                            <td class="py-3 px-4 font-bold" dir="ltr">
-                                <span class="{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive((string) ($balances[$customer->id] ?? '0')) ? 'text-danger' : 'text-text-primary' }}">
-                                    {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney((string) ($balances[$customer->id] ?? '0'), $customer->default_currency_code ?? $company->base_currency_code) }}
-                                    <span class="text-text-muted">{{ $customer->default_currency_code ?? $company->base_currency_code }}</span>
-                                    @foreach ($currencyBalances[$customer->id] ?? [] as $currency => $balance)
-                                        @if ($currency !== ($customer->default_currency_code ?? $company->base_currency_code))
-                                            <span class="block text-xs" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($balance['outstanding'], $currency) }} <span class="text-text-muted">{{ $currency }}</span></span>
-                                        @endif
-                                    @endforeach
-                                </span>
+                            <td class="py-3 px-4">
+                                @foreach ($currencyBalances[$customer->id] ?? [] as $currency => $balance)
+                                    @php $position = \Brick\Math\BigDecimal::of($balance['outstanding']); @endphp
+                                    <div class="text-sm">
+                                        <span class="block text-text-secondary">{{ __('parties.customer_balance.'.$position->getSign()) }}</span>
+                                        <bdi dir="ltr" class="font-bold tabular-nums {{ $position->isPositive() ? 'text-danger' : 'text-text-primary' }}">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($position, $currency) }} {{ $currency }}</bdi>
+                                    </div>
+                                @endforeach
                             </td>
                             <td class="py-3 px-4">
                                 @if ($customer->is_active)
@@ -137,16 +121,14 @@
         <div class="lg:hidden divide-y divide-border">
             @forelse ($customers as $customer)
                 @php
-                    $custCurr = $customer->default_currency_code ?? $company->base_currency_code;
-                    $custPrimaryBal = (string) ($balances[$customer->id] ?? '0');
                     $custBizName = ($customer->business_name_ar || $customer->business_name_en)
                         ? (app()->getLocale() === 'ar' ? ($customer->business_name_ar ?? $customer->business_name_en) : ($customer->business_name_en ?? $customer->business_name_ar))
                         : null;
                 @endphp
                 <x-compact-mobile-row wire:key="customer-mobile-{{ $customer->id }}">
                     <x-slot:primary>
-                        <a href="{{ route('customers.show', $customer->public_id) }}" data-row-link class="touch-action font-bold text-text-primary text-sm hover:text-primary truncate">
-                            {{ $customer->displayName() }}
+                        <a href="{{ route('customers.show', $customer->public_id) }}" data-row-link class="touch-action font-bold text-text-primary text-sm hover:text-primary whitespace-normal text-start">
+                            <bdi>{{ $customer->displayName() }}</bdi>
                         </a>
                         @if ($customer->is_active)
                             <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-success-bg text-success shrink-0">
@@ -164,20 +146,16 @@
                         @if ($custBizName && $customer->code) &middot; @endif
                         @if ($customer->code)<bdi dir="ltr" class="font-mono">{{ $customer->code }}</bdi>@endif
                         @if (($custBizName || $customer->code) && ($customer->phone || $customer->whatsapp)) &middot; @endif
-                        @if ($customer->phone || $customer->whatsapp)<bdi dir="ltr" class="font-mono">{{ $customer->phone ?? $customer->whatsapp }}</bdi>@endif
+                        @if ($customer->phone || $customer->whatsapp)<bdi dir="ltr" class="tabular-nums">{{ $customer->phone ?? $customer->whatsapp }}</bdi>@endif
                     </x-slot:subtitle>
 
                     <x-slot:trailing>
-                        <div class="font-bold text-sm tabular-nums {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive($custPrimaryBal) ? 'text-danger' : 'text-text-primary' }}" dir="ltr">
-                            {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($custPrimaryBal, $custCurr) }}
-                            <span class="text-xs text-text-muted">{{ $custCurr }}</span>
-                        </div>
                         @foreach ($currencyBalances[$customer->id] ?? [] as $currency => $balance)
-                            @if ($currency !== $custCurr)
-                                <div class="text-xs font-semibold tabular-nums {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive((string) $balance['outstanding']) ? 'text-danger' : 'text-text-secondary' }}" dir="ltr">
-                                    {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($balance['outstanding'], $currency) }} <span class="text-text-muted">{{ $currency }}</span>
-                                </div>
-                            @endif
+                            @php $position = \Brick\Math\BigDecimal::of($balance['outstanding']); @endphp
+                            <div class="text-sm">
+                                <span class="block text-text-secondary">{{ __('parties.customer_balance.'.$position->getSign()) }}</span>
+                                <bdi dir="ltr" class="font-bold tabular-nums {{ $position->isPositive() ? 'text-danger' : 'text-text-primary' }}">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($position, $currency) }} {{ $currency }}</bdi>
+                            </div>
                         @endforeach
                     </x-slot:trailing>
 

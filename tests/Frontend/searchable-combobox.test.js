@@ -753,7 +753,7 @@ test('pasting a code replaces pending typing with one immediate lookup', async (
     picker.closeOverlay();
 });
 
-test('desktop Tab and Shift+Tab leave the automatic quick-add highlight without committing', async () => {
+test('desktop Tab and Shift+Tab never add even a deliberately highlighted product', async () => {
     for (const shiftKey of [false, true]) {
         const picker = createComponent({ type: 'product', onSelect: 'quickAddProduct', resetAfterSelect: true });
         const added = [];
@@ -770,8 +770,16 @@ test('desktop Tab and Shift+Tab leave the automatic quick-add highlight without 
 
         picker.query = 'Soap';
         await picker.performSearch();
+        picker.handleKeydown({ key: 'ArrowDown', preventDefault() {} });
+        assert.equal(picker.automaticHighlight, false);
+        picker.handleKeydown({ key: 'Tab', shiftKey, preventDefault() { assert.fail('Tab must move focus'); } });
+        assert.deepEqual(added, []);
+        assert.equal(picker.open, false);
+
+        picker.query = 'Soap';
+        await picker.performSearch();
         if (shiftKey) picker.handleKeydown({ key: 'ArrowDown', preventDefault() {} });
-        picker.handleKeydown({ key: shiftKey ? 'Tab' : 'Enter', preventDefault() {} });
+        picker.handleKeydown({ key: 'Enter', preventDefault() {} });
         assert.deepEqual(added, ['7']);
     }
 });

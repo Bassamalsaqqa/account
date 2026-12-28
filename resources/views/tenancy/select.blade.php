@@ -1,51 +1,46 @@
 <x-guest-layout>
-    <div class="space-y-6">
-        <div class="text-center">
-            <div class="w-14 h-14 mx-auto rounded-2xl bg-primary-50 text-primary border border-primary-100 grid place-items-center">
-                <x-icon name="store" class="w-7 h-7" />
-            </div>
-            <h1 class="text-xl font-extrabold text-text-primary tracking-tight mt-4">
-                {{ __('settings.select_company') }}
-            </h1>
-            <p class="text-xs text-text-secondary mt-1">
-                {{ __('settings.select_company_instruction') }}
-            </p>
-        </div>
+    {{-- activeCompanies checks the membership. Switching also requires an active company. --}}
+    @php
+        $companies = auth()->user()->activeCompanies->whereStrict('status', 'active');
+        $labels = \App\Support\Tenancy\CompanyChoiceLabels::forCompanies($companies);
+    @endphp
+    <h1 class="text-xl font-bold text-text-primary">
+        {{ $companies->isEmpty() ? __('settings.no_active_company') : __('auth.choose_company') }}
+    </h1>
 
-        <div class="space-y-2.5">
-            @foreach (auth()->user()->activeCompanies as $company)
-                <form method="POST" action="{{ route('company.switch') }}">
-                    @csrf
-                    <input type="hidden" name="public_id" value="{{ $company->public_id }}" />
-                    <button type="submit" class="w-full p-4 rounded-card border border-border bg-surface hover:bg-surface-blue hover:border-primary transition-colors text-start flex items-center justify-between group shadow-panel cursor-pointer">
-                        <div class="flex items-center gap-3 min-w-0">
-                            <div class="w-9 h-9 rounded-control bg-surface-soft group-hover:bg-primary-50 text-text-secondary group-hover:text-primary grid place-items-center shrink-0 border border-border">
-                                <x-icon name="store" class="w-4 h-4" />
-                            </div>
-                            <div class="min-w-0">
-                                <h3 class="text-xs font-bold text-text-primary group-hover:text-primary truncate">
-                                    {{ $company->displayName() }}
-                                </h3>
-                                <p class="text-xs text-text-muted mt-0.5">
-                                    {{ $company->base_currency_code }} &bull; {{ $company->timezone }}
-                                </p>
-                            </div>
-                        </div>
-                        <span class="text-xs font-bold text-primary opacity-0 group-hover:opacity-100 transition-opacity">
-                            {{ __('settings.activate') }} &rarr;
-                        </span>
-                    </button>
-                </form>
-            @endforeach
-        </div>
-
-        <div class="pt-4 border-t border-border flex items-center justify-center">
-            <form method="POST" action="{{ route('logout') }}">
+    <div class="mt-4 divide-y divide-border">
+        @forelse ($companies as $company)
+            <form method="POST" action="{{ route('company.switch') }}">
                 @csrf
-                <button type="submit" class="text-sm font-bold text-text-muted hover:text-danger transition-colors">
-                    {{ __('settings.sign_out') }}
+                <input type="hidden" name="public_id" value="{{ $company->public_id }}" />
+                <button type="submit" class="group flex w-full cursor-pointer items-center justify-between gap-3 rounded-control px-2 py-3 text-start hover:bg-surface-soft focus-visible:bg-surface-soft">
+                    <span class="min-w-0 [overflow-wrap:anywhere]">
+                        <bdi class="font-bold text-text-primary group-hover:text-primary">{{ $company->displayName() }}</bdi>
+                        <span class="mt-1 block text-sm text-text-secondary">
+                            <bdi dir="ltr">{{ $company->base_currency_code }}</bdi> · <bdi dir="ltr">{{ $company->timezone }}</bdi>
+                        </span>
+                        @if ($reference = $labels[$company->id]['reference'] ?? null)
+                            <span class="mt-1 block text-sm text-text-secondary">
+                                {{ __('auth.company_id') }}
+                                <bdi dir="ltr" class="font-mono tabular-nums">{{ $reference }}</bdi>
+                            </span>
+                        @endif
+                    </span>
+                    <span class="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-primary">
+                        {{ __('auth.open_company') }}
+                        <x-icon name="arrow-right" class="size-4 rtl:rotate-180" aria-hidden="true" />
+                    </span>
                 </button>
             </form>
-        </div>
+        @empty
+            <p class="text-base leading-relaxed text-text-secondary">{{ __('auth.no_company') }}</p>
+        @endforelse
     </div>
+
+    <form method="POST" action="{{ route('logout') }}" class="mt-3 border-t border-border pt-2 text-center">
+        @csrf
+        <button type="submit" class="min-h-11 cursor-pointer rounded-control px-3 text-sm font-semibold text-text-secondary underline underline-offset-4 hover:text-danger">
+            {{ __('settings.sign_out') }}
+        </button>
+    </form>
 </x-guest-layout>

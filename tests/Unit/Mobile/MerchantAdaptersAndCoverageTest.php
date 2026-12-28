@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Mobile;
 
+use App\Models\MoneyAccount;
 use App\Services\Money\CurrencyMinorUnitsResolver;
+use App\Support\Mobile\ApprovedCashDrawer;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use Illuminate\Routing\Route;
@@ -13,6 +15,20 @@ use Tests\TestCase;
 
 final class MerchantAdaptersAndCoverageTest extends TestCase
 {
+    public function test_drawer_balance_requires_available_native_amount_and_preserves_signed_precision(): void
+    {
+        $drawer = new MoneyAccount(['public_id' => 'drawer', 'currency_code' => 'ILS']);
+        $row = [
+            'public_id' => 'drawer', 'currency_code' => 'ILS', 'is_active' => true,
+            'currency_balance_available' => true, 'balance_currency' => '-12.345678',
+        ];
+
+        $this->assertSame('-12.345678', (string) ApprovedCashDrawer::balance($drawer, [$row]));
+        $this->assertNull(ApprovedCashDrawer::balance($drawer, [['currency_balance_available' => false] + $row]));
+        $this->assertNull(ApprovedCashDrawer::balance($drawer, [['balance_currency' => null] + $row]));
+        $this->assertNull(ApprovedCashDrawer::balance($drawer, [['public_id' => 'other'] + $row]));
+    }
+
     public function test_currency_minor_units_resolver_returns_authoritative_values_without_fallback2(): void
     {
         // 3-decimal currencies must NEVER fall back to 2

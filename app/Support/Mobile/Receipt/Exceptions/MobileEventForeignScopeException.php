@@ -7,7 +7,7 @@ namespace App\Support\Mobile\Receipt\Exceptions;
 use RuntimeException;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
-final class MobileEventForeignScopeException extends RuntimeException implements HttpExceptionInterface
+class MobileEventForeignScopeException extends RuntimeException implements HttpExceptionInterface
 {
     public function __construct(string $message = 'Event scope does not match authorized actor and device context.')
     {

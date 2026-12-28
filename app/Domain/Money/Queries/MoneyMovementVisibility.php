@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Domain\Money\Queries;
 
 use App\Services\Phase7\Phase7FinancialRead;
-use App\Services\Purchasing\VendorFinancialRead;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Facades\DB;
@@ -15,7 +14,6 @@ final class MoneyMovementVisibility
 {
     public function visibleBatchIds(int $companyId): Builder
     {
-        $canVendor = app(VendorFinancialRead::class)->allows($companyId);
         $sources = app(Phase7FinancialRead::class)->movementSources($companyId);
         // Inverses inherit the original economic domain, never the generic reversal label.
         $type = "CASE WHEN vb.source_type = 'reversal' THEN original.source_type ELSE vb.source_type END";
@@ -34,7 +32,7 @@ final class MoneyMovementVisibility
                 $join->on('instrument.id', '=', 'event.check_id')->where('instrument.company_id', $companyId);
             })
             ->where('vb.company_id', $companyId)
-            ->where(function (Builder $query) use ($type, $sourceId, $canVendor, $sources): void {
+            ->where(function (Builder $query) use ($type, $sourceId, $sources): void {
                 $query->whereNotIn(DB::raw($type), ['vendor_payment', 'check_event', 'expense', 'employee_advance', 'salary_payment']);
                 $query->orWhere(function (Builder $expenses) use ($type, $sourceId, $sources): void {
                     $expenses->whereRaw("($type) = ?", ['expense'])->whereIn(DB::raw($sourceId), $sources['expenses']);
@@ -45,7 +43,7 @@ final class MoneyMovementVisibility
                 if ($sources['salary']) {
                     $query->orWhereRaw("($type) = ?", ['salary_payment']);
                 }
-                if ($canVendor) {
+                if ($sources['vendor']) {
                     $query->orWhereRaw("($type) = ?", ['vendor_payment']);
                 }
                 $query->orWhere(function (Builder $checks) use ($type, $sources): void {

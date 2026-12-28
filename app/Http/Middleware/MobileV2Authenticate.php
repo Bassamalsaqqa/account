@@ -263,12 +263,7 @@ final class MobileV2Authenticate
 
             // Absence or non-active company returns identical 403 without existence oracle
             if ($company === null || $company->status !== 'active') {
-                return MobileV2ApiBoundary::buildErrorResponse(
-                    code: 'FORBIDDEN_TENANT_MISMATCH',
-                    message: 'User does not possess active authorized membership in the requested company context.',
-                    status: 403,
-                    details: ['requested_company_id' => $routeCompanyId]
-                );
+                return MobileV2ApiBoundary::tenantMismatchResponse($request);
             }
 
             // Verify active membership in company_user (User has no active column; company_user is authoritative)
@@ -277,21 +272,11 @@ final class MobileV2Authenticate
                 ->exists();
 
             if (! $isMember) {
-                return MobileV2ApiBoundary::buildErrorResponse(
-                    code: 'FORBIDDEN_TENANT_MISMATCH',
-                    message: 'User does not possess active authorized membership in the requested company context.',
-                    status: 403,
-                    details: ['requested_company_id' => $routeCompanyId]
-                );
+                return MobileV2ApiBoundary::tenantMismatchResponse($request);
             }
 
             if ($token->company_id !== null && (int) $token->company_id !== (int) $company->id) {
-                return MobileV2ApiBoundary::buildErrorResponse(
-                    code: 'FORBIDDEN_TENANT_MISMATCH',
-                    message: 'User does not possess active authorized membership in the requested company context.',
-                    status: 403,
-                    details: ['requested_company_id' => $routeCompanyId]
-                );
+                return MobileV2ApiBoundary::tenantMismatchResponse($request);
             }
 
             // Sessionless CompanyContext activation

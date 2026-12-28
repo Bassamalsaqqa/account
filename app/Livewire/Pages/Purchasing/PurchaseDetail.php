@@ -20,6 +20,7 @@ use App\Services\Corrections\PurchaseCorrection;
 use App\Services\Purchasing\DuplicateVendorInvoice;
 use App\Services\Purchasing\PurchaseReadModel;
 use App\Support\Tenancy\CompanyContext;
+use App\Support\TradeRegisterReturn;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\DB;
@@ -131,8 +132,12 @@ class PurchaseDetail extends Component
         $this->showPaymentModal = false;
     }
 
+    #[Locked]
+    public string $registerBack;
+
     public function mount(string $publicId, CompanyContext $context): void
     {
+        $this->registerBack = TradeRegisterReturn::purchases($publicId);
         $this->pageCompanyId = $context->companyId();
         $company = $this->authorizePurchasing('purchasing.purchase.view');
         Purchase::where('company_id', $company->id)->where('public_id', $publicId)->firstOrFail();

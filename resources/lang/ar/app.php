@@ -21,12 +21,12 @@ return [
 
     // Navigation groups & items
     'nav_dashboard' => 'الرئيسية',
-    'nav_group_sales_customers' => 'المبيعات والعملاء',
+    'nav_group_sales_customers' => 'المبيعات والزبائن',
     'nav_sales_invoices' => 'فواتير المبيعات',
     'nav_quotes' => 'عروض الأسعار',
     'nav_sales_returns' => 'مردودات المبيعات',
     'nav_customer_payments' => 'سندات القبض',
-    'nav_customers' => 'دليل العملاء',
+    'nav_customers' => 'دليل الزبائن',
     'nav_group_purchasing_inventory' => 'المشتريات والمخزون',
     'nav_purchase_invoices' => 'فواتير الشراء',
     'nav_purchase_returns' => 'مردودات المشتريات',

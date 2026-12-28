@@ -23,7 +23,7 @@
                 :disabled="scanOpen && documentBusy"
                 class="inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-control px-1 text-sm font-semibold text-primary hover:bg-surface-soft disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-primary">
             <x-icon name="barcode" aria-hidden="true" class="size-5" />
-            {{ __('mobile.scan') }}
+            <span class="max-sm:sr-only">{{ __('mobile.scan') }}</span>
         </button>
     </div>
     @error('quickProduct') <span id="{{ $prefix }}-product-search-error" role="alert" class="mt-1 block text-xs text-danger">{{ $message }}</span> @enderror

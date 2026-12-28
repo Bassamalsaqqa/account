@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Phase12;
 
+use App\Actions\Purchasing\EnsureCompanyInTransitWarehouseAction;
+use App\Application\AI\AssistantUnavailable;
 use App\Application\AI\DeterministicTransactionParser;
 use App\Application\AI\TransactionProposalResolver;
 use App\Application\AI\TransactionProposalSchema;
@@ -13,6 +15,7 @@ use App\Models\ProductUnit;
 use App\Models\Purchase;
 use App\Models\SalesInvoice;
 use App\Models\User;
+use App\Models\Warehouse;
 use App\Services\Inventory\ProductCatalogService;
 use App\Services\Purchasing\VendorCatalogService;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -104,6 +107,98 @@ class TransactionProposalResolverTest extends TestCase
         Http::assertNothingSent();
     }
 
+    public function test_direct_purchase_transit_reference_requires_an_eligible_choice_for_a_seller_without_draft_edit(): void
+    {
+        $transit = app(EnsureCompanyInTransitWarehouseAction::class)->execute($this->company, $this->owner);
+        $this->aiProduct->update(['product_type' => Product::TYPE_STOCK, 'track_stock' => true, 'track_expiry' => false]);
+        $this->aiCarton->update(['is_default_purchase' => true]);
+        app(VendorCatalogService::class)->save($this->company, $this->owner, ['name_en' => 'Supplier']);
+        $seller = User::factory()->create();
+        CompanyUser::create(['company_id' => $this->company->id, 'user_id' => $seller->id, 'status' => 'active', 'is_owner' => false]);
+        $role = Role::where('company_id', $this->company->id)->where('name', 'Sales')->firstOrFail();
+        $role->givePermissionTo(['ai.assistant.use', 'ai.purchases.use', 'purchasing.purchase.view', 'purchasing.cost.view',
+            'purchasing.purchase.create', 'purchasing.purchase.post']);
+        $seller->assignRole($role);
+        $this->actingAs($seller);
+        $this->assertTrue($seller->hasPermissionTo('purchasing.purchase.post'));
+        $this->assertFalse($seller->hasPermissionTo('purchasing.purchase.edit_draft'));
+
+        $resolver = app(TransactionProposalResolver::class);
+        $text = 'buy from "Supplier": 2 "carton" "SOAP-3L" at 2.125 ILS';
+        foreach (['WH-TRANSIT', $transit->name_ar] as $reference) {
+            $proposal = $this->proposal($text, $reference);
+            $first = $resolver->resolve($this->company, $seller, $proposal);
+            $this->assertNull($first['payload']['warehouse_id']);
+            $this->assertSame(['warehouse'], array_column($first['questions'], 'path'));
+            $this->assertSame([$this->aiWarehouse->id], array_column($first['questions'][0]['candidates'], 'value'));
+            $refused = $resolver->resolve($this->company, $seller, $proposal, ['warehouse' => $transit->id]);
+            $this->assertNull($refused['payload']['warehouse_id']);
+            $this->assertSame($first['questions'], $refused['questions']);
+            $chosen = $resolver->resolve($this->company, $seller, $proposal, ['warehouse' => $this->aiWarehouse->id]);
+            $this->assertSame([], $chosen['questions']);
+            $this->assertSame($this->aiWarehouse->id, $chosen['payload']['warehouse_id']);
+            $this->assertSame('resolved_choice', $chosen['origins']['warehouse_id']);
+            $this->assertSame('2.125', $chosen['payload']['lines'][0]['unit_cost']);
+            $this->assertSame($first['payload']['lines'], $chosen['payload']['lines']);
+        }
+        $this->assertDatabaseCount('assistant_requests', 0);
+        $this->assertDatabaseCount('ai_purchase_draft_receipts', 0);
+        $this->assertDatabaseCount('purchases', 0);
+        $this->assertDatabaseCount('posting_batches', 0);
+        $this->assertDatabaseCount('stock_movements', 0);
+        Http::assertNothingSent();
+    }
+
+    public function test_direct_purchase_named_matches_stay_bounded_to_matching_receiving_warehouses(): void
+    {
+        $transit = app(EnsureCompanyInTransitWarehouseAction::class)->execute($this->company, $this->owner);
+        $transit->update(['name_en' => 'Receiving Dock']);
+        $this->aiProduct->update(['product_type' => Product::TYPE_STOCK, 'track_stock' => true, 'track_expiry' => false]);
+        $this->aiCarton->update(['is_default_purchase' => true]);
+        app(VendorCatalogService::class)->save($this->company, $this->owner, ['name_en' => 'Supplier']);
+        $ids = [];
+        foreach (['A', 'B'] as $code) {
+            $ids[] = Warehouse::create(['company_id' => $this->company->id, 'code' => 'DOCK-'.$code,
+                'name_ar' => 'رصيف '.$code, 'name_en' => 'Receiving Dock', 'active' => true])->id;
+        }
+        $resolver = app(TransactionProposalResolver::class);
+        $text = 'buy from "Supplier": 2 "carton" "SOAP-3L" at 2 ILS';
+        $proposal = $this->proposal($text, 'Receiving Dock');
+        $first = $resolver->resolve($this->company, $this->owner, $proposal);
+        $this->assertSame($ids, array_column($first['questions'][0]['candidates'], 'value'));
+        $chosen = $resolver->resolve($this->company, $this->owner, $proposal, ['warehouse' => $ids[1]]);
+        $this->assertSame($ids[1], $chosen['payload']['warehouse_id']);
+        $this->assertSame([], $chosen['questions']);
+        $this->assertSame($ids[0], $resolver->resolve($this->company, $this->owner, $this->proposal($text, 'DOCK-A'))['payload']['warehouse_id']);
+
+        $this->aiWarehouse->update(['active' => false]);
+        $missing = $resolver->resolve($this->company, $this->owner, $this->proposal($text));
+        $this->assertSame($ids, array_column($missing['questions'][0]['candidates'], 'value'));
+        $invalid = $resolver->resolve($this->company, $this->owner, $this->proposal($text), ['warehouse' => $transit->id]);
+        $this->assertNull($invalid['payload']['warehouse_id']);
+        $this->assertSame($missing['questions'], $invalid['questions']);
+        Warehouse::where('company_id', $this->company->id)->whereKey($ids[1])->update(['active' => false]);
+        try {
+            $resolver->resolve($this->company, $this->owner, $proposal, ['warehouse' => $ids[1]]);
+            $this->fail('A stale choice must not silently select the other dock.');
+        } catch (AssistantUnavailable $e) {
+            $this->assertSame('choice_invalid', $e->reason);
+        }
+        $this->assertSame(0, Purchase::count());
+        Http::assertNothingSent();
+    }
+
+    public function test_sales_warehouse_lookup_retains_its_existing_active_warehouse_scope(): void
+    {
+        $transit = app(EnsureCompanyInTransitWarehouseAction::class)->execute($this->company, $this->owner);
+        $proposal = $this->proposal('sell to "Ahmed": 5 "carton" "SOAP-3L" at 80 ILS', $transit->code);
+        $result = app(TransactionProposalResolver::class)->resolve($this->company, $this->owner, $proposal);
+        $this->assertSame([], $result['questions']);
+        $this->assertSame($transit->id, $result['payload']['warehouse_id']);
+        $this->assertSame(0, SalesInvoice::count());
+        Http::assertNothingSent();
+    }
+
     public function test_nonbase_currency_requires_fx_without_losing_resolved_identity_or_price(): void
     {
         $result = $this->resolve('sell to "Ahmed": 5 "carton" "SOAP-3L" at 80 USD');
@@ -150,9 +245,16 @@ class TransactionProposalResolverTest extends TestCase
         Http::assertNothingSent();
     }
 
-    private function proposal(string $text): array
+    private function proposal(string $text, ?string $warehouse = null): array
     {
-        return app(TransactionProposalSchema::class)->validate(app(DeterministicTransactionParser::class)->parse($text), $text, 'auto');
+        $proposal = app(DeterministicTransactionParser::class)->parse($text);
+        if ($warehouse !== null) {
+            $proposal['warehouse'] = $warehouse;
+            $proposal['evidence']['warehouse'] = $warehouse;
+            $text .= ' warehouse '.$warehouse;
+        }
+
+        return app(TransactionProposalSchema::class)->validate($proposal, $text, 'auto');
     }
 
     private function resolve(string $text, ?User $actor = null): array

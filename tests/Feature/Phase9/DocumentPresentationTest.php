@@ -77,6 +77,20 @@ class DocumentPresentationTest extends Phase5ETestCase
         $this->assertCount(1, $private->applications);
         $this->assertSame($second->invoice_number, $private->applications[0]['item_description']);
         $this->assertSame('330.000000', $private->applications[0]['payment_currency_amount']);
+
+        $renderer = app(DocumentRenderer::class);
+        $review = $renderer->html($before, reviewOnly: true);
+        $this->assertStringContainsString('100.00 USD', $review);
+        $this->assertStringContainsString('330.00 ILS', $review);
+        $this->assertStringContainsString('660.00 ILS', $review);
+        $this->assertStringNotContainsString($second->invoice_number, $review);
+        $print = $renderer->html($private, printControls: true);
+        $this->assertStringContainsString($second->invoice_number, $print);
+        $this->assertStringContainsString(__('documents.later_applications_private', [], $private->locale), $print);
+        $this->assertStringContainsString('2026-10-04', $print);
+
+        $this->expectException(\InvalidArgumentException::class);
+        $renderer->html($private, reviewOnly: true);
     }
 
     public function test_actual_bilingual_pdf_rendering_preserves_historical_facts_and_writes_no_economics(): void

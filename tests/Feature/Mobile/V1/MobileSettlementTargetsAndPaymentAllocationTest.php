@@ -11,6 +11,7 @@ use App\Actions\Purchasing\CreatePurchaseDraftAction;
 use App\Actions\Purchasing\PostPurchaseAction;
 use App\Actions\Sales\CreateSalesInvoiceDraftAction;
 use App\Actions\Sales\PostSalesInvoiceAction;
+use App\Domain\Sales\Queries\CustomerStatementQuery;
 use App\Models\Company;
 use App\Models\CompanyMobileSetting;
 use App\Models\Currency;
@@ -43,6 +44,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
 use Tests\TestCase;
 
@@ -300,6 +302,113 @@ final class MobileSettlementTargetsAndPaymentAllocationTest extends TestCase
         }
         $report = app(InventoryReconciliationService::class)->auditCompany($this->company);
         $this->assertTrue($report->isHealthy, json_encode($report));
+    }
+
+    /** @param list<string> $permissions */
+    private function statementReader(array $permissions): Role
+    {
+        $reader = User::factory()->create();
+        $this->company->users()->attach($reader->id, ['status' => 'active', 'is_owner' => false]);
+        setPermissionsTeamId($this->company->id);
+        $role = Role::findOrCreate('Statement test reader', 'web');
+        $role->syncPermissions($permissions);
+        $reader->assignRole($role);
+
+        $device = MobileDevice::create([
+            'device_id' => (string) Str::uuid(), 'device_name' => 'Reader', 'user_id' => $reader->id,
+        ]);
+        $token = 'st_m_'.bin2hex(random_bytes(32));
+        MobileAccessToken::create([
+            'token_hash' => hash('sha256', $token),
+            'device_id' => $device->device_id,
+            'user_id' => $reader->id,
+            'company_id' => $this->company->id,
+            'password_epoch' => $reader->refresh()->mobilePasswordEpoch(),
+            'expires_at' => now()->addHour(),
+        ]);
+        $this->withToken($token);
+
+        return $role;
+    }
+
+    public function test_customer_statement_denies_directory_only_before_lookup_without_removing_other_reads(): void
+    {
+        $invoice = $this->createPostedSalesInvoice('12.33');
+        $this->statementReader(['customers.view']);
+        $directory = "/api/mobile/v1/companies/{$this->company->public_id}/customers";
+        $customer = $directory.'/'.$this->customer->public_id;
+
+        $this->getJson($directory)->assertOk()->assertJsonFragment(['id' => $this->customer->public_id]);
+        $this->getJson($customer)->assertOk();
+        $this->getJson($customer.'/settlement-targets')->assertOk()->assertJsonPath('targets.0.target_id', $invoice->public_id);
+        foreach ([$this->customer->public_id, (string) Str::ulid()] as $id) {
+            $this->getJson($directory.'/'.$id.'/statement')
+                ->assertForbidden()->assertJsonPath('error.code', 'FORBIDDEN')
+                ->assertJsonMissingPath('currencies')->assertJsonMissingPath('customer_name')
+                ->assertDontSee($invoice->invoice_number);
+        }
+    }
+
+    public function test_customer_statement_denies_statement_only_without_directory_access(): void
+    {
+        $invoice = $this->createPostedSalesInvoice('12.33');
+        $this->statementReader(['sales.statement.view']);
+        $this->getJson("/api/mobile/v1/companies/{$this->company->public_id}/customers/{$this->customer->public_id}/statement")
+            ->assertForbidden()->assertJsonPath('error.code', 'FORBIDDEN')
+            ->assertJsonMissingPath('currencies')->assertJsonMissingPath('customer_name')
+            ->assertDontSee($invoice->invoice_number);
+    }
+
+    public function test_customer_statement_requires_fresh_read_grants_without_output_permissions(): void
+    {
+        $invoice = $this->createPostedSalesInvoice('12.33');
+        $role = $this->statementReader(['customers.view', 'sales.statement.view']);
+        $url = "/api/mobile/v1/companies/{$this->company->public_id}/customers/{$this->customer->public_id}/statement";
+        $this->getJson($url.'?from_date=2026-03-01&to_date=2026-03-31')
+            ->assertOk()->assertJsonPath('customer_id', $this->customer->public_id)
+            ->assertJsonPath('from_date', '2026-03-01')->assertJsonPath('to_date', '2026-03-31')
+            ->assertJsonCount(1, 'currencies')->assertJsonCount(1, 'currencies.ILS.entries')
+            ->assertJsonPath('currencies.ILS.opening_balance', '0.00')
+            ->assertJsonPath('currencies.ILS.entries.0.number', $invoice->invoice_number)
+            ->assertJsonPath('currencies.ILS.entries.0.debit', '12.33')
+            ->assertJsonPath('currencies.ILS.entries.0.credit', '0.00')
+            ->assertJsonPath('currencies.ILS.entries.0.balance', '12.33')
+            ->assertJsonPath('currencies.ILS.closing_balance', '12.33');
+
+        $role->revokePermissionTo('sales.statement.view');
+        $this->getJson($url)->assertForbidden()->assertJsonPath('error.code', 'FORBIDDEN')
+            ->assertJsonMissingPath('currencies')->assertJsonMissingPath('customer_name')
+            ->assertDontSee($invoice->invoice_number);
+    }
+
+    public function test_customer_statement_scopes_both_company_and_customer(): void
+    {
+        $this->statementReader(['customers.view', 'sales.statement.view']);
+        app(CompanyContext::class)->clear();
+        $other = Company::factory()->create(['status' => 'active']);
+        $owner = User::factory()->create();
+        $other->users()->attach($owner->id, ['status' => 'active', 'is_owner' => true]);
+        app(CompanyContext::class)->setCompany($other, $owner);
+        $foreign = Customer::create([
+            'company_id' => $other->id, 'name_ar' => 'Other customer', 'status' => 'active', 'created_by' => $owner->id,
+        ]);
+
+        $this->getJson("/api/mobile/v1/companies/{$other->public_id}/customers/{$foreign->public_id}/statement")
+            ->assertForbidden()->assertJsonPath('error.code', 'FORBIDDEN_TENANT_MISMATCH')
+            ->assertJsonMissingPath('currencies')->assertJsonMissingPath('customer_name');
+        $this->getJson("/api/mobile/v1/companies/{$this->company->public_id}/customers/{$foreign->public_id}/statement")
+            ->assertNotFound()->assertJsonMissingPath('currencies')->assertDontSee('Other customer');
+    }
+
+    public function test_customer_statement_query_errors_do_not_disclose_internal_details(): void
+    {
+        $this->statementReader(['customers.view', 'sales.statement.view']);
+        $this->mock(CustomerStatementQuery::class)->shouldReceive('execute')->once()
+            ->andThrow(new \RuntimeException('private statement diagnostic'));
+
+        $this->getJson("/api/mobile/v1/companies/{$this->company->public_id}/customers/{$this->customer->public_id}/statement")
+            ->assertUnprocessable()->assertJsonPath('error.code', 'VALIDATION_FAILED')
+            ->assertJsonMissingPath('currencies')->assertDontSee('private statement diagnostic');
     }
 
     // =========================================================================

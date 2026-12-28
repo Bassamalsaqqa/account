@@ -34,8 +34,6 @@ use App\Livewire\Concerns\QuickProductCreate;
 use App\Livewire\Pages\Purchasing\Concerns\AuthorizesPurchasingPages;
 use App\Models\Company;
 use App\Models\Product;
-use App\Models\ProductBarcode;
-use App\Models\ProductUnit;
 use App\Models\Purchase;
 use App\Models\TaxRate;
 use App\Models\Vendor;
@@ -47,6 +45,7 @@ use App\Services\Purchasing\PurchaseDocumentRules;
 use App\Services\Purchasing\PurchaseDraftBuilder;
 use App\Services\Purchasing\PurchaseFormConfirmation;
 use App\Services\Purchasing\PurchaseProductSelection;
+use App\Services\Search\ProductCodeMatch;
 use App\Support\Tenancy\CompanyContext;
 use Brick\Math\BigDecimal;
 use Brick\Math\Exception\MathException;
@@ -318,9 +317,16 @@ class PurchaseForm extends Component
             if ($this->discount_type !== 'none' || ($this->discount_scope === 'document' && ! BigDecimal::of((string) ($this->discount_value ?: '0'))->isZero())) {
                 $this->showDiscountControl = true;
             }
+            // A saved empty split is still unassigned. Only a full, unlabelled
+            // lot can safely resume following the line quantity automatically.
+            $unallocatedProducts = collect($this->lines)->where('lots', [])->pluck('product_id')->unique();
+            $unallocatedExpiry = $unallocatedProducts->isEmpty() ? [] : Product::where('company_id', $company->id)
+                ->whereIn('id', $unallocatedProducts)->where('track_expiry', true)->pluck('id')->all();
             foreach ($this->lines as $index => $line) {
                 $lots = $line['lots'] ?? [];
-                if (count($lots) > 1 || (! empty($lots[0]['lot_number'])) || (! empty($lots[0]['expiry_date'])) || (isset($lots[0]['quantity']) && (string) $lots[0]['quantity'] !== (string) $line['quantity'])) {
+                if (($lots === [] && in_array($line['product_id'], $unallocatedExpiry, true)) || count($lots) > 1
+                    || filled($lots[0]['lot_number'] ?? null) || filled($lots[0]['expiry_date'] ?? null)
+                    || (isset($lots[0]['quantity']) && (string) $lots[0]['quantity'] !== (string) $line['quantity'])) {
                     $this->expandedLotCustomization[$index] = true;
                 }
             }
@@ -385,6 +391,7 @@ class PurchaseForm extends Component
         $company = $this->authorizeForm();
         if ($this->vendor_id !== null) {
             $vendor = app(PurchaseDocumentRules::class)->vendor($company, $this->vendor_id);
+            $this->resetErrorBag('vendor_id');
             if (! $this->currencyManuallySelected && ! $this->currencyUpdatePending) {
                 $this->initializeCurrency($company, app(PurchaseDocumentRules::class)->defaultCurrency($company, $vendor));
             }
@@ -449,6 +456,9 @@ class PurchaseForm extends Component
     public function updated(?string $property = null): void
     {
         $this->focusFormErrors = false;
+        if ($property !== null && preg_match('/^lines\.(\d+)\.(quantity|lots\.)/', $property, $matches)) {
+            $this->resetErrorBag(["lines.{$matches[1]}.lots", $property]);
+        }
         if ($this->showPreview && ! in_array($property, ['showPreview', 'confirmationToken', 'executeKey', 'previewDigest', 'previewData', 'previewError'], true)) {
             $this->cancelPreview();
         }
@@ -537,15 +547,21 @@ class PurchaseForm extends Component
         }
         unset($line);
 
-        foreach ($this->lines as $index => &$line) {
-            if (! empty($line['product_id']) && ! ($this->expandedLotCustomization[$index] ?? false)) {
-                if (count($line['lots'] ?? []) === 1 && empty($line['lots'][0]['lot_number']) && empty($line['lots'][0]['expiry_date'])) {
-                    $line['lots'][0]['quantity'] = (string) $line['quantity'];
-                }
+        $this->syncAutomaticLots();
+        $this->recalculate();
+    }
+
+    // Lots are part of the queued quantity buttons' row identity. Keep that
+    // identity stable between batches, then sync before editing lots or saving.
+    private function syncAutomaticLots(): void
+    {
+        foreach ($this->lines as $index => $line) {
+            if (isset($line['lots'][0]['public_id']) && ! ($this->expandedLotCustomization[$index] ?? false)
+                && count($line['lots']) === 1 && blank($line['lots'][0]['lot_number'] ?? null)
+                && blank($line['lots'][0]['expiry_date'] ?? null) && is_string($line['quantity'] ?? null)) {
+                $this->lines[$index]['lots'][0]['quantity'] = $line['quantity'];
             }
         }
-        unset($line);
-        $this->recalculate();
     }
 
     public function saveAndConfirm(): mixed
@@ -555,6 +571,7 @@ class PurchaseForm extends Component
         if ($this->showQuickVendorModal || $this->showQuickProductModal) {
             return null;
         }
+        $this->syncAutomaticLots();
         try {
             $confirmation = app(PurchaseFormConfirmation::class)->execute(
                 (int) $company->id, auth()->user(), $this->publicId, $this->confirmationRequestIdentity,
@@ -646,58 +663,11 @@ class PurchaseForm extends Component
         }
 
         $term = $raw;
-        $company = Company::where('id', $this->pageCompanyId)->firstOrFail();
-
-        // 1. Try exact barcode
-        $barcode = ProductBarcode::with(['product.productUnits.unit', 'unit'])
-            ->where('company_id', $company->id)
-            ->whereHas('product', fn ($q) => $q->where('company_id', $company->id)
-                ->where('active', true)
-                ->where('product_type', Product::TYPE_STOCK)
-                ->where('track_stock', true))
-            ->where('barcode', $term)
-            ->first();
-
-        $product = null;
-        $productUnit = null;
-
-        if ($barcode !== null) {
-            $product = $barcode->product;
-            if ($barcode->unit_id !== null) {
-                // Must strictly find active unit in same company for this product
-                $productUnit = ProductUnit::where('company_id', $company->id)
-                    ->where('product_id', $product->id)
-                    ->where('unit_id', $barcode->unit_id)
-                    ->where('active', true)
-                    ->whereHas('unit', fn ($u) => $u->where('company_id', $company->id)->where('active', true))
-                    ->first();
-
-                // Reject missing, inactive or foreign unit rather than fallback!
-                if ($productUnit === null) {
-                    $this->addError('barcodeSearch', __('workflow.barcode_unit_mismatch'));
-
-                    return;
-                }
-            } else {
-                $productUnit = null;
-            }
-        } else {
-            // 2. Try SKU exact match
-            $product = Product::with(['productUnits.unit'])
-                ->where('company_id', $company->id)
-                ->where('active', true)
-                ->where('product_type', Product::TYPE_STOCK)
-                ->where('track_stock', true)
-                ->where('sku', $term)
-                ->first();
-
-            if ($product !== null) {
-                $productUnit = null;
-            }
-        }
-
+        $match = ProductCodeMatch::scan($this->pageCompanyId, $term, stockOnly: true);
+        $product = $match->product;
+        $productUnit = $match->unit;
         if ($product === null) {
-            $this->addError('barcodeSearch', __('workflow.product_not_found'));
+            $this->addError('barcodeSearch', __($match->invalidUnit ? 'workflow.barcode_unit_mismatch' : 'workflow.product_not_found'));
 
             return;
         }
@@ -843,8 +813,12 @@ class PurchaseForm extends Component
             'lots' => [],
         ], $selected);
 
+        if ($this->lines === []) {
+            $this->resetErrorBag('lines');
+        }
         if ($emptyIndex !== null) {
             unset($this->expandedLotCustomization[$emptyIndex]);
+            $this->resetErrorBag("lines.{$emptyIndex}.*");
             $this->lines[$emptyIndex] = $newLine;
         } else {
             $this->lines[] = $newLine;
@@ -884,6 +858,7 @@ class PurchaseForm extends Component
         }
         unset($this->lines[$index]);
         $this->lines = array_values($this->lines);
+        $this->resetErrorBag(['lines', 'lines.*']);
 
         $this->expandedLotCustomization = $this->reindexRemovedLineMap($this->expandedLotCustomization, $index);
         $this->expandedRowOptions = $this->reindexRemovedLineMap($this->expandedRowOptions, $index);
@@ -905,8 +880,6 @@ class PurchaseForm extends Component
 
             return false;
         }
-        unset($this->expandedLotCustomization[$index]);
-
         $currentPublicId = $this->lines[$index]['public_id'] ?? null;
         $persisted = $currentPublicId !== null ? ($this->persistedLineDiscounts[$currentPublicId] ?? null) : null;
         $hasPersistedDiscount = $persisted !== null && $persisted['discount_type'] !== 'none' && ! BigDecimal::of((string) ($persisted['discount_value'] ?: '0'))->isZero();
@@ -917,6 +890,8 @@ class PurchaseForm extends Component
 
                 return false;
             }
+            unset($this->expandedLotCustomization[$index]);
+            $this->resetErrorBag("lines.{$index}.*");
             $this->lines[$index] = $this->preserveLineRowKey($index, ['product_id' => null, 'product_unit_id' => null, 'item_description' => '',
                 'quantity' => '1', 'unit_cost' => '0', 'discount_type' => 'none', 'discount_value' => '0', 'tax_rate_id' => null, 'lots' => []]);
             $this->recalculate();
@@ -954,6 +929,11 @@ class PurchaseForm extends Component
             }
         }
 
+        if ($isSameProduct && $isSameUnit && ($this->expandedLotCustomization[$index] ?? false)) {
+            $this->retainLotSelection($index, $selected['unit_cost']);
+
+            return true;
+        }
         if ($isSameProduct && $isSameUnit && $currentPublicId !== null) {
             $selected['public_id'] = $currentPublicId;
             if ($hasPersistedDiscount) {
@@ -964,6 +944,8 @@ class PurchaseForm extends Component
             unset($this->lines[$index]['public_id']);
         }
 
+        unset($this->expandedLotCustomization[$index]);
+        $this->resetErrorBag(["lines.{$index}.*", 'quickProduct']);
         $this->lines[$index] = array_replace($this->lines[$index], $selected, ['lots' => []]);
         $this->recalculate();
 
@@ -985,7 +967,6 @@ class PurchaseForm extends Component
             return;
         }
         abort_unless(isset($this->lines[$index]['product_id']), 422);
-        unset($this->expandedLotCustomization[$index]);
 
         $currentPublicId = $this->lines[$index]['public_id'] ?? null;
         $persisted = $currentPublicId !== null ? ($this->persistedLineDiscounts[$currentPublicId] ?? null) : null;
@@ -997,6 +978,8 @@ class PurchaseForm extends Component
 
                 return;
             }
+            unset($this->expandedLotCustomization[$index]);
+            $this->resetErrorBag("lines.{$index}.lots*");
             $this->lines[$index]['product_unit_id'] = null;
             $this->lines[$index]['lots'] = [];
             unset($this->lines[$index]['public_id']);
@@ -1024,6 +1007,11 @@ class PurchaseForm extends Component
             return;
         }
 
+        if ($isSameUnit && ($this->expandedLotCustomization[$index] ?? false)) {
+            $this->retainLotSelection($index, $selected['unit_cost']);
+
+            return;
+        }
         if ($isSameUnit && $currentPublicId !== null) {
             $selected['public_id'] = $currentPublicId;
             if ($hasPersistedDiscount) {
@@ -1034,31 +1022,27 @@ class PurchaseForm extends Component
             unset($this->lines[$index]['public_id']);
         }
 
+        unset($this->expandedLotCustomization[$index]);
+        $this->resetErrorBag(["lines.{$index}.lots*", "lines.{$index}.product_unit_id"]);
         $this->lines[$index] = array_replace($this->lines[$index], $selected, ['lots' => []]);
         $this->recalculate();
     }
 
+    private function retainLotSelection(int $index, string $suggestedCost): void
+    {
+        $this->resetErrorBag(["lines.{$index}.product_id", "lines.{$index}.product_unit_id"]);
+        // A currency change clears the previous cost. Explicit reselection
+        // can then supply a fresh suggestion without resetting the split.
+        if (blank($this->lines[$index]['unit_cost'] ?? null)) {
+            $this->lines[$index]['unit_cost'] = $suggestedCost;
+            $this->resetErrorBag("lines.{$index}.unit_cost");
+            $this->recalculate();
+        }
+    }
+
     public function customizeLots(int|string $lineRef): void
     {
-        $company = $this->authorizeForm();
-        $index = $this->resolveLineIndex($lineRef);
-        if ($index === null) {
-            return;
-        }
-        $line = $this->lines[$index] ?? [];
-        $product = Product::where('company_id', $company->id)->findOrFail($line['product_id'] ?? null);
-        abort_unless($product->track_expiry, 422);
-
-        $this->expandedLotCustomization[$index] = true;
-        if (empty($this->lines[$index]['lots'])) {
-            $this->lines[$index]['lots'][] = [
-                'lot_key' => $this->newUiIdentityKey(),
-                'product_unit_id' => $line['product_unit_id'],
-                'lot_number' => '',
-                'expiry_date' => null,
-                'quantity' => SalesMoneyFormatter::formatQuantity($line['quantity'] ?: '1'),
-            ];
-        }
+        $this->editLots($lineRef, append: false);
     }
 
     public function resetToAutoLot(int|string $lineRef): void
@@ -1070,26 +1054,42 @@ class PurchaseForm extends Component
         }
         $this->expandedLotCustomization[$index] = false;
         $this->lines[$index]['lots'] = [];
+        $this->resetErrorBag("lines.{$index}.lots*");
     }
 
     public function addLot(int|string $lineRef): void
+    {
+        $this->editLots($lineRef, append: true);
+    }
+
+    private function editLots(int|string $lineRef, bool $append): void
     {
         $company = $this->authorizeForm();
         $index = $this->resolveLineIndex($lineRef);
         if ($index === null) {
             return;
         }
+        $this->syncAutomaticLots();
         $line = $this->lines[$index] ?? [];
         $product = Product::where('company_id', $company->id)->findOrFail($line['product_id'] ?? null);
         abort_unless($product->track_expiry, 422);
         $this->expandedLotCustomization[$index] = true;
+        if (! $append && ! empty($line['lots'])) {
+            $this->dispatch('purchase-lot-edit', field: "lot-{$index}-0-lot_number");
+
+            return;
+        }
+        $this->resetErrorBag("lines.{$index}.lots");
+        $remaining = $this->lotProgress($line)['remaining'];
         $this->lines[$index]['lots'][] = [
             'lot_key' => $this->newUiIdentityKey(),
             'product_unit_id' => $line['product_unit_id'],
             'lot_number' => '',
             'expiry_date' => null,
-            'quantity' => SalesMoneyFormatter::formatQuantity($line['quantity'] ?: '1'),
+            'quantity' => $remaining?->isPositive() ? SalesMoneyFormatter::formatQuantity($remaining) : '',
         ];
+        $lotIndex = array_key_last($this->lines[$index]['lots']);
+        $this->dispatch('purchase-lot-edit', field: "lot-{$index}-{$lotIndex}-lot_number");
     }
 
     public function removeLot(int|string $lineRef, int|string $lotRef): void
@@ -1105,6 +1105,77 @@ class PurchaseForm extends Component
         }
         unset($this->lines[$index]['lots'][$lotIndex]);
         $this->lines[$index]['lots'] = array_values($this->lines[$index]['lots']);
+        $this->resetErrorBag("lines.{$index}.lots*");
+    }
+
+    /**
+     * Progress in this line's purchase unit only. Do not present a partial
+     * sum while a quantity is invalid, or imply any stock has been received.
+     *
+     * @param  array<string, mixed>  $line
+     * @return array{allocated: ?BigDecimal, remaining: ?BigDecimal, invalid: ?string}
+     */
+    private function lotProgress(array $line): array
+    {
+        $field = 'quantity';
+        try {
+            $quantity = Quantity::of($line['quantity'] ?? null)->toBigDecimal();
+            if (! $quantity->isPositive()) {
+                return ['allocated' => null, 'remaining' => null, 'invalid' => $field];
+            }
+            $allocated = BigDecimal::zero();
+            foreach ($line['lots'] ?? [] as $index => $lot) {
+                $field = "lots.{$index}.quantity";
+                $amount = Quantity::of($lot['quantity'] ?? null)->toBigDecimal();
+                if (! $amount->isPositive()) {
+                    return ['allocated' => null, 'remaining' => null, 'invalid' => $field];
+                }
+                $allocated = $allocated->plus($amount);
+            }
+
+            return ['allocated' => $allocated, 'remaining' => $quantity->minus($allocated), 'invalid' => null];
+        } catch (InvalidQuantityException) {
+            return ['allocated' => null, 'remaining' => null, 'invalid' => $field];
+        }
+    }
+
+    /** Keep a partial split editable before an attempted confirmation saves a draft. */
+    private function checkLotInputs(bool $andPost): bool
+    {
+        foreach ($this->lines as $index => $line) {
+            if (! ($this->expandedLotCustomization[$index] ?? false)) {
+                continue;
+            }
+            $this->resetErrorBag("lines.{$index}.lots");
+            $progress = $this->lotProgress($line);
+            $remaining = $progress['remaining'];
+            if ($progress['invalid'] !== null) {
+                $this->addError("lines.{$index}.".$progress['invalid'], __('purchasing.positive_quantity_required'));
+
+                return false;
+            }
+            if ($remaining?->isNegative() || ($andPost && $remaining?->isPositive())) {
+                $this->addError("lines.{$index}.lots", __($remaining->isNegative()
+                    ? 'purchasing.lot_quantity_exceeds_line' : 'purchase_entry.partial'));
+
+                return false;
+            }
+            foreach ($line['lots'] ?? [] as $lotIndex => $lot) {
+                $date = $lot['expiry_date'] ?? null;
+                if ($date === null || $date === '') {
+                    continue;
+                }
+                try {
+                    app(PurchaseDocumentRules::class)->date(is_string($date) ? $date : '');
+                } catch (\InvalidArgumentException) {
+                    $this->addError("lines.{$index}.lots.{$lotIndex}.expiry_date", __('purchase_entry.invalid_date'));
+
+                    return false;
+                }
+            }
+        }
+
+        return true;
     }
 
     #[Locked]
@@ -1113,6 +1184,15 @@ class PurchaseForm extends Component
     public function recalculate(): void
     {
         $this->ensureLineIdentities();
+        // A scan can also fill the empty cart after validation highlighted the search.
+        if (count($this->lines) === 1 && ! empty($this->lines[0]['product_id']) && $this->getErrorBag()->has('quickProduct')) {
+            foreach (['lines', 'lines.0.product_id'] as $field) {
+                if ($this->getErrorBag()->first($field) === $this->getErrorBag()->first('quickProduct')) {
+                    $this->resetErrorBag(['quickProduct', $field]);
+                    break;
+                }
+            }
+        }
         // Livewire hydrates every edit before running the updated hooks. Let the
         // currency hook clear old-currency amounts before any preview is calculated.
         if ($this->currencyUpdatePending) {
@@ -1128,6 +1208,11 @@ class PurchaseForm extends Component
         $this->resetErrorBag('calculation');
         $this->resetErrorBag('exchange_rate');
         $this->resetErrorBag('discount_value');
+        if ($this->lines === []) {
+            $this->clearPurchaseTotals();
+
+            return;
+        }
         $results = [];
         try {
             if ($this->currency_code !== $this->previousCurrencyCode || $this->currency_minor_units === null) {
@@ -1305,6 +1390,8 @@ class PurchaseForm extends Component
             $this->authorizePurchasing('purchasing.purchase.post');
         }
 
+        $this->resetErrorBag(['warehouse_id', 'document_locale']);
+
         // A completed save redirects to the document. Editing or posting it
         // requires opening its current revision, even after a lost response.
         if ($this->draftSubmitted) {
@@ -1346,6 +1433,11 @@ class PurchaseForm extends Component
             }
         }
 
+        $this->syncAutomaticLots();
+        if (! $this->checkLotInputs($andPost)) {
+            return null;
+        }
+
         $choice = ['mode' => 'unpaid'];
         if ($andPost) {
             // A rejected payment must leave the editable draft and its line identities intact.
@@ -1369,11 +1461,25 @@ class PurchaseForm extends Component
             } else {
                 $purchase = app(CreatePurchaseDraftAction::class)->fromForm($company, auth()->user(), $data, $this->confirmationRequestIdentity, $andPost);
             }
-        } catch (\InvalidArgumentException|MathException|InvalidMoneyException|InvalidQuantityException|InvalidUnitConversionException|ValidationException $exception) {
+        } catch (ModelNotFoundException|\InvalidArgumentException|MathException|InvalidMoneyException|InvalidQuantityException|InvalidUnitConversionException|ValidationException $exception) {
+            if ($this->addPurchaseHeaderError($exception) !== null) {
+                return null;
+            }
+            if ($exception instanceof ModelNotFoundException) {
+                throw $exception;
+            }
             if ($exception instanceof ValidationException) {
+                $emptyCart = $this->lines === [] || $this->hideStarter();
                 foreach ($exception->errors() as $key => $messages) {
+                    if ($emptyCart && $key === 'lines.0.item_description') {
+                        // A product selection supplies the starter description.
+                        continue;
+                    }
                     foreach ($messages as $msg) {
                         $this->addError($key, $msg);
+                        if ($emptyCart && in_array($key, ['lines', 'lines.0.product_id'], true)) {
+                            $this->addError('quickProduct', $msg);
+                        }
                     }
                 }
             } else {
@@ -1876,6 +1982,33 @@ class PurchaseForm extends Component
         return $choice;
     }
 
+    private function addPurchaseHeaderError(\Throwable $exception): ?string
+    {
+        $error = match (true) {
+            $exception instanceof ModelNotFoundException => match ($exception->getModel()) {
+                Vendor::class => ['vendor_id', __('purchasing.vendor_unavailable')],
+                Warehouse::class => ['warehouse_id', __('purchasing.receiving_warehouse_required')],
+                default => null,
+            },
+            $exception instanceof \InvalidArgumentException => match ($exception->getMessage()) {
+                'Document language must be enabled for this company.' => ['document_locale', __('purchasing.document_language_unavailable')],
+                'Explicit vendor payment document language must be enabled.' => ['document_locale', __('purchasing.payment_language_unavailable')],
+                'Direct-receipt purchase bills cannot use an in-transit warehouse.' => ['warehouse_id', __('purchasing.direct_warehouse_required')],
+                'Staged purchase bills must use an in-transit warehouse.' => ['warehouse_id', __('purchasing.transit_warehouse_required')],
+                __('purchasing.receiving_warehouse_required') => ['warehouse_id', __('purchasing.receiving_warehouse_required')],
+                default => null,
+            },
+            default => null,
+        };
+        if ($error === null) {
+            return null;
+        }
+        [$field, $message] = $error;
+        $this->addError($field, $message);
+
+        return $message;
+    }
+
     protected function resolveUserErrorMessage(\Throwable $e): string
     {
         if ($e instanceof AuthorizationException
@@ -1885,6 +2018,11 @@ class PurchaseForm extends Component
         }
 
         report($e);
+
+        $headerError = $this->addPurchaseHeaderError($e);
+        if ($headerError !== null) {
+            return $headerError;
+        }
 
         $msg = strtolower($e->getMessage());
 
@@ -1915,13 +2053,9 @@ class PurchaseForm extends Component
             if (str_contains($msg, 'token') || str_contains($msg, 'expired') || str_contains($msg, 'stale')) {
                 return __('commands.preview_expired');
             }
-            if (str_contains($msg, 'warehouse')) {
-                return __('commands.code_warehouse_inactive');
-            }
-            if (str_contains($msg, 'vendor')) {
-                return __('commands.code_customer_inactive');
-            }
-            if (str_contains($msg, 'post_integrity_failed') || str_contains($msg, 'integrity')) {
+            // PurchaseDraftIntegrity already translates this multi-field warning.
+            if ($e->getMessage() === __('purchasing.post_integrity_failed')
+                || str_contains($msg, 'post_integrity_failed') || str_contains($msg, 'integrity')) {
                 return __('purchasing.post_integrity_failed');
             }
             if (str_contains($msg, 'positive_post_total_required')) {
@@ -2017,12 +2151,22 @@ class PurchaseForm extends Component
         return $data;
     }
 
+    private function hideStarter(): bool
+    {
+        return $this->publicId === null && $this->aiFormToken === null
+            && count($this->lines) === 1 && $this->firstTrulyEmptyLineIndex($this->lines, 'unit_cost') === 0
+            && ($this->lines[0]['quantity'] ?? null) === '1' && ($this->lines[0]['unit_cost'] ?? null) === '0'
+            && ($this->lines[0]['discount_value'] ?? null) === '0' && empty($this->lines[0]['product_unit_id'])
+            && ! ($this->expandedRowOptions[0] ?? false);
+    }
+
     public function render(): View
     {
         $company = $this->authorizeFormReadOnly();
         $this->ensureLineIdentities();
         $unitOptions = [];
         $expiryLines = [];
+        $lotProgress = [];
         $selectedProductIds = collect($this->lines)->pluck('product_id')->filter()->unique()->values()->all();
         $selectedProducts = $selectedProductIds !== []
             ? Product::where('company_id', $company->id)->whereIn('id', $selectedProductIds)
@@ -2035,9 +2179,28 @@ class PurchaseForm extends Component
                 $product = $selectedProducts->get($line['product_id']);
                 $expiryLines[$index] = $product->track_expiry;
                 $unitOptions[$index] = $product->productUnits;
+                if ($product->track_expiry && ($this->expandedLotCustomization[$index] ?? false)) {
+                    $lotProgress[$index] = $this->lotProgress($line);
+                }
             }
         }
-        $except = $this->publicId === null ? null : Purchase::where('company_id', $company->id)->where('public_id', $this->publicId)->value('id');
+        $editingPurchase = $this->publicId === null ? null : Purchase::where('company_id', $company->id)
+            ->where('public_id', $this->publicId)->firstOrFail(['id', 'is_staged']);
+        $staged = $editingPurchase?->isStaged() ?? false;
+
+        // Keep the current local label for recovery, even if the warehouse became inactive.
+        $candidates = Warehouse::where('company_id', $company->id)
+            ->where(fn ($query) => $query->where('active', true)->where('is_transit', $staged)
+                ->orWhere('id', $this->warehouse_id))
+            ->get(['id', 'name_ar', 'name_en', 'active', 'is_transit']);
+        $warehouses = $candidates->where('active', true)->where('is_transit', $staged);
+        $unavailableWarehouse = null;
+        $warehouseTypeMismatch = false;
+        if ($this->warehouse_id !== null && ! $warehouses->contains('id', $this->warehouse_id)) {
+            $selected = $candidates->firstWhere('id', $this->warehouse_id);
+            $unavailableWarehouse = $selected?->displayName() ?? __('purchasing.warehouse_unavailable');
+            $warehouseTypeMismatch = $selected?->active && $selected->is_transit !== $staged;
+        }
 
         $lastPriceHints = [];
         if ($this->vendor_id !== null && auth()->check() && auth()->user()->can('purchasing.cost.view')) {
@@ -2088,16 +2251,22 @@ class PurchaseForm extends Component
         $settlementBalance = $canPay ? $this->settlementBalance($selectedAccount?->currency_code, $company->base_currency_code) : null;
 
         return view('livewire.pages.purchasing.purchase-form', [
+            'hideStarter' => $this->hideStarter(),
+            'lotProgress' => $lotProgress,
+            'companyToday' => now($company->timezone)->toDateString(),
             'baseCurrencyCode' => $company->base_currency_code,
             'selectedProducts' => $selectedProducts,
             'selectedVendor' => $selectedVendor,
-            'warehouses' => Warehouse::where('company_id', $company->id)->where('active', true)->get(),
+            'warehouses' => $warehouses,
+            'unavailableWarehouse' => $unavailableWarehouse,
+            'warehouseTypeMismatch' => $warehouseTypeMismatch,
+            'staged' => $staged,
             'currencies' => $company->currencies()->where('enabled', true)->get(),
             'languages' => $company->languages()->where('enabled', true)->get(),
             'taxes' => TaxRate::where('company_id', $company->id)->where('active', true)->get(),
             'unitOptions' => $unitOptions,
             'expiryLines' => $expiryLines,
-            'duplicateWarning' => app(DuplicateVendorInvoice::class)->exists($company->id, $this->vendor_id, $this->vendor_invoice_number, $except),
+            'duplicateWarning' => app(DuplicateVendorInvoice::class)->exists($company->id, $this->vendor_id, $this->vendor_invoice_number, $editingPurchase?->id),
             'lastPriceHints' => $lastPriceHints,
             'canManageVendors' => auth()->user()->can('vendors.manage'),
             'canPost' => $canPost,

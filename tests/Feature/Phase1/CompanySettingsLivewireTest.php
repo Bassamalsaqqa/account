@@ -15,6 +15,7 @@ use Dom\HTMLDocument;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Livewire\Livewire;
+use Livewire\Volt\Volt;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
@@ -67,7 +68,8 @@ class CompanySettingsLivewireTest extends TestCase
             $dom = HTMLDocument::createFromString($page->getContent(), LIBXML_NOERROR, 'UTF-8');
             $this->assertCount(1, $dom->querySelectorAll('[data-settings-menu] [aria-current="page"]'));
             $checks = $dom->querySelectorAll('[data-permission] input[type="checkbox"]');
-            $this->assertGreaterThan(50, $checks->length);
+            $this->assertCount(count(CompanyRoleService::allPermissions()), $checks);
+            $presented = [];
             foreach (CompanyRoleService::allPermissions() as $permission) {
                 $key = 'permissions.'.str_replace('.', '_', $permission);
                 $this->assertTrue(app('translator')->hasForLocale($key, $locale), $key);
@@ -76,11 +78,13 @@ class CompanySettingsLivewireTest extends TestCase
                 $action = $check->getAttribute('wire:click');
                 $this->assertSame(1, preg_match("/^toggleRolePermission\('([^']+)'\)$/D", $action, $matches));
                 $this->assertContains($matches[1], CompanyRoleService::allPermissions());
+                $presented[] = $matches[1];
                 $label = $check->parentElement->textContent;
                 $this->assertStringContainsString(__('permissions.'.str_replace('.', '_', $matches[1])), $label);
                 $this->assertStringNotContainsString($matches[1], $label);
                 $this->assertSame(in_array($matches[1], $before, true), $check->hasAttribute('checked'));
             }
+            $this->assertEqualsCanonicalizing(CompanyRoleService::allPermissions(), $presented);
         }
         $this->assertSame($before, Role::where('company_id', $this->company->id)->where('name', 'Administrator')
             ->sole()->permissions()->orderBy('name')->pluck('name')->all());
@@ -238,13 +242,19 @@ class CompanySettingsLivewireTest extends TestCase
         $component = Livewire::actingAs($this->owner)
             ->test(SettingsIndex::class)
             ->call('setSection', 'users')
-            ->set('new_user_name', 'Impostor Attempt')
+            ->set('new_user_name', 'New Staff')
             ->set('new_user_email', 'already.registered@example.com')
             ->set('new_user_password', 'brand-new-password')
-            ->set('new_user_role', 'Viewer')
-            ->call('createUser');
-
-        $component->assertSet('errorMessage', __('settings.error_user_email_already_registered'));
+            ->set('new_user_role', 'Sales')
+            ->set('new_user_locale', 'en')
+            ->call('createUser')
+            ->assertSet('errorMessage', __('settings.error_user_email_already_registered'))
+            ->assertSeeText(__('settings.error_user_email_already_registered'))
+            ->assertSet('successMessage', null)
+            ->assertSet('new_user_name', 'New Staff')
+            ->assertSet('new_user_email', $existing->email)
+            ->assertSet('new_user_role', 'Sales')
+            ->assertSet('new_user_locale', 'en');
 
         // Verify credentials untouched and no membership created
         $existing->refresh();
@@ -253,6 +263,25 @@ class CompanySettingsLivewireTest extends TestCase
             'company_id' => $this->company->id,
             'user_id' => $existing->id,
         ]);
+
+        $component->set('new_user_email', 'new.staff@example.com')
+            ->call('createUser')
+            ->assertHasNoErrors()
+            ->assertSet('errorMessage', null)
+            ->assertDontSeeText(__('settings.error_user_email_already_registered'))
+            ->assertSeeText(__('settings.user_added_success'))
+            ->assertSet('new_user_password', '');
+        $member = User::where('email', 'new.staff@example.com')->firstOrFail();
+        $this->assertDatabaseHas('company_user', [
+            'company_id' => $this->company->id,
+            'user_id' => $member->id,
+            'status' => 'active',
+        ]);
+
+        $component->call('createUser')
+            ->assertHasErrors(['new_user_email' => 'required'])
+            ->assertSet('successMessage', null)
+            ->assertDontSeeText(__('settings.user_added_success'));
     }
 
     public function test_livewire_unauthorized_viewer_cannot_update_company(): void
@@ -642,7 +671,7 @@ class CompanySettingsLivewireTest extends TestCase
 
         $component->assertRedirect(route('password.confirm'));
         $component->assertSet('errorMessage', __('settings.password_confirmation_required'));
-        $this->assertSame(route('settings.index'), session('url.intended'));
+        $this->assertSame(route('settings.index', ['section' => 'security']), session()->pull('url.intended'));
 
         // Verify DB settings unchanged
         $this->assertDatabaseMissing('company_security_settings', [
@@ -655,14 +684,19 @@ class CompanySettingsLivewireTest extends TestCase
         session(['auth.password_confirmed_at' => time() - 10801]);
         $expiredComponent = Livewire::actingAs($this->owner)
             ->test(SettingsIndex::class)
-            ->set('require_2fa_for_admin', true)
+            ->call('setSection', 'security')
+            ->set('public_share_default_expiry_days', 60)
             ->call('saveSecurity');
 
         $expiredComponent->assertRedirect(route('password.confirm'));
+        $this->confirmPasswordAndReturnToSection('security', 'saveSecurity');
+        $this->assertDatabaseMissing('company_security_settings', [
+            'company_id' => $this->company->id,
+            'public_share_default_expiry_days' => 60,
+        ]);
         $this->assertSame($initialAuditCount, AuditEvent::where('company_id', $this->company->id)->count());
 
-        // 3. With valid confirmation: succeeds
-        session(['auth.password_confirmed_at' => time()]);
+        // 3. The owner explicitly submits again after confirming.
         $validComponent = Livewire::actingAs($this->owner)
             ->test(SettingsIndex::class)
             ->set('require_2fa_for_owner', true)
@@ -704,6 +738,7 @@ class CompanySettingsLivewireTest extends TestCase
 
         $component->assertRedirect(route('password.confirm'));
         $component->assertSet('errorMessage', __('settings.password_confirmation_required'));
+        $this->assertSame(route('settings.index', ['section' => 'users']), session()->pull('url.intended'));
         $this->assertSame('active', $membership->fresh()->status);
         $this->assertSame($initialAuditCount, AuditEvent::where('company_id', $this->company->id)->count());
 
@@ -711,13 +746,15 @@ class CompanySettingsLivewireTest extends TestCase
         session(['auth.password_confirmed_at' => time() - 10801]);
         $expiredComponent = Livewire::actingAs($this->owner)
             ->test(SettingsIndex::class)
+            ->call('setSection', 'users')
             ->call('toggleUserStatus', $membership->id);
 
         $expiredComponent->assertRedirect(route('password.confirm'));
+        $this->confirmPasswordAndReturnToSection('users', 'createUser');
         $this->assertSame('active', $membership->fresh()->status);
+        $this->assertSame($initialAuditCount, AuditEvent::where('company_id', $this->company->id)->count());
 
-        // 3. With valid confirmation: deactivation succeeds
-        session(['auth.password_confirmed_at' => time()]);
+        // 3. The owner explicitly deactivates the member after confirming.
         $validComponent = Livewire::actingAs($this->owner)
             ->test(SettingsIndex::class)
             ->call('toggleUserStatus', $membership->id);
@@ -762,6 +799,7 @@ class CompanySettingsLivewireTest extends TestCase
 
         $component->assertRedirect(route('password.confirm'));
         $component->assertSet('errorMessage', __('settings.password_confirmation_required'));
+        $this->assertSame(route('settings.index', ['section' => 'users']), session()->pull('url.intended'));
         $this->assertFalse($membership->fresh()->is_owner);
         $this->assertSame($initialAuditCount, AuditEvent::where('company_id', $this->company->id)->count());
 
@@ -769,9 +807,11 @@ class CompanySettingsLivewireTest extends TestCase
         session(['auth.password_confirmed_at' => time() - 10801]);
         $expiredComponent = Livewire::actingAs($this->owner)
             ->test(SettingsIndex::class)
+            ->call('setSection', 'users')
             ->call('updateUserRole', $membership->id, 'Owner');
 
         $expiredComponent->assertRedirect(route('password.confirm'));
+        $this->assertSame(route('settings.index', ['section' => 'users']), session('url.intended'));
         $this->assertFalse($membership->fresh()->is_owner);
 
         // 3. Promoting to Owner with valid confirmation succeeds
@@ -814,6 +854,19 @@ class CompanySettingsLivewireTest extends TestCase
 
         $routineComponent->assertHasNoErrors();
         $this->assertTrue($member->fresh()->hasRole('Viewer'));
+    }
+
+    private function confirmPasswordAndReturnToSection(string $section, string $formAction): void
+    {
+        $url = route('settings.index', ['section' => $section]);
+        $this->assertSame($url, session('url.intended'));
+        Volt::test('pages.auth.confirm-password')
+            ->set('password', 'password')
+            ->call('confirmPassword')
+            ->assertHasNoErrors()
+            ->assertRedirect($url);
+
+        $this->get($url)->assertOk()->assertSee('wire:submit="'.$formAction.'"', false);
     }
 
     public function test_non_owner_with_manage_permission_cannot_demote_or_deactivate_owner(): void

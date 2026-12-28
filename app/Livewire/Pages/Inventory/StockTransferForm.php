@@ -14,7 +14,6 @@ use App\Livewire\Pages\Inventory\Concerns\AuthorizesInventoryPages;
 use App\Livewire\Pages\Inventory\Concerns\HandlesInventoryDraftControls;
 use App\Models\Company;
 use App\Models\Product;
-use App\Models\ProductUnit;
 use App\Models\User;
 use App\Models\Warehouse;
 use App\Services\Inventory\InventoryMovementService;
@@ -80,21 +79,9 @@ class StockTransferForm extends Component
         }
     }
 
-    public function updatedProductId(): void
+    protected function resetProductFields(?Product $product): void
     {
         $this->lot_id = null;
-        $company = $this->authorizeInventory('inventory.stock.transfer');
-        if ($this->product_id) {
-            $product = Product::where('company_id', $company->id)->where('active', true)->where('track_stock', true)->find($this->product_id);
-            if ($product) {
-                $unitValid = $this->unit_id && ($this->unit_id === $product->base_unit_id || ProductUnit::where('company_id', $company->id)->where('product_id', $product->id)->where('unit_id', $this->unit_id)->where('active', true)->exists());
-                if (! $unitValid) {
-                    $this->unit_id = $product->base_unit_id;
-                }
-            }
-        } else {
-            $this->unit_id = null;
-        }
     }
 
     public function updatedSourceWarehouseId(): void
@@ -128,7 +115,7 @@ class StockTransferForm extends Component
             'lot_id' => ['nullable', 'integer', Rule::exists('inventory_lots', 'id')->where('company_id', $company->id)],
             'movement_date' => ['required', 'date'],
             'reason' => ['nullable', 'string', 'max:500'],
-        ]);
+        ], StockFormFeedback::messages(), StockFormFeedback::fields());
 
         /** @var Product $product */
         $product = Product::where('company_id', $company->id)->where('id', $validated['product_id'])->firstOrFail();
@@ -164,14 +151,14 @@ class StockTransferForm extends Component
                 reason: $validated['reason'] ?: __('inventory.default_transfer_reason'),
             );
 
-            $movementService->transfer($command);
+            $movementService->transfer($command, reviewedUnit: $this->reviewedUnit());
 
             $this->reset(['quantity', 'lot_id', 'reason']);
             $this->formIdempotencyKey = (string) Str::ulid();
             $this->successMessage = __('inventory.transfer_success');
             $this->errorMessage = null;
         } catch (\Throwable $e) {
-            $this->errorMessage = $e->getMessage();
+            $this->reportEntryFailure($e);
         }
     }
 
@@ -190,14 +177,7 @@ class StockTransferForm extends Component
             ->where('active', true)
             ->where('track_stock', true);
 
-        $products = (clone $productsQuery)->orderBy('name_ar')->orderBy('id')->limit(25)->get();
-        if ($this->product_id && ! $products->contains('id', $this->product_id)) {
-            $selected = Product::where('company_id', $company->id)->where('id', $this->product_id)->first();
-            if ($selected) {
-                $products->prepend($selected);
-            }
-        }
-
+        $products = $productsQuery->orderBy('name_ar')->orderBy('id')->limit(25)->get(['id', 'name_ar', 'name_en', 'sku']);
         $warehouses = Warehouse::where('company_id', $company->id)
             ->where('active', true)
             ->orderBy('name_ar')
@@ -207,27 +187,19 @@ class StockTransferForm extends Component
             ? Product::with(['baseUnit', 'productUnits.unit'])->where('company_id', $company->id)->find($this->product_id)
             : null;
 
-        $availableUnits = collect();
+        if ($selectedProduct && ! $products->contains('id', $selectedProduct->id)) {
+            $products->prepend($selectedProduct);
+        }
+
+        $availableUnits = $this->inventoryUnitOptions($selectedProduct);
         $availableLots = collect();
 
-        if ($selectedProduct) {
-            $unitsList = [];
-            if ($selectedProduct->baseUnit !== null) {
-                $unitsList[] = $selectedProduct->baseUnit;
-            }
-            foreach ($selectedProduct->productUnits as $pu) {
-                if ($pu->unit !== null) {
-                    $unitsList[] = $pu->unit;
-                }
-            }
-            $availableUnits = collect($unitsList)->unique('id')->values();
-
-            if ($selectedProduct->track_expiry && $this->source_warehouse_id) {
-                $availableLots = app(AvailableLotQuery::class)->get($company->id, $selectedProduct->id, $this->source_warehouse_id);
-            }
+        if ($selectedProduct?->track_expiry && $this->source_warehouse_id) {
+            $availableLots = app(AvailableLotQuery::class)->get($company->id, $selectedProduct->id, $this->source_warehouse_id);
         }
 
         return view('livewire.pages.inventory.stock-transfer-form', [
+            'canBrowseStock' => auth()->user()->hasAnyPermission(['inventory.stock.view', 'inventory.product.manage']),
             'products' => $products,
             'warehouses' => $warehouses,
             'selectedProduct' => $selectedProduct,

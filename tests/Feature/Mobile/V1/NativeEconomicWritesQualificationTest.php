@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Mobile\V1;
 
 use App\Actions\Company\CreateCompanyAction;
+use App\Actions\Expenses\PostExpenseAction;
 use App\Actions\Expenses\ReverseExpenseAction;
 use App\Actions\Purchasing\RecordStagedPurchaseBillAction;
 use App\Actions\Sales\CreateMoneyAccountAction;
@@ -866,6 +867,151 @@ final class NativeEconomicWritesQualificationTest extends TestCase
         $this->assertSame('30.000000', $this->product->default_purchase_cost_base);
         $this->assertSame('سلعة تجريبية قابلة للجرد', $this->product->name_ar);
         $this->assertSame('Inventory Tracked Item', $this->product->name_en);
+    }
+
+    private function postDrawerExpense(string $date, string $description, bool $landed = false): Expense
+    {
+        $this->rebindContext();
+
+        return app(PostExpenseAction::class)->execute($this->company, $this->user, [
+            'category_id' => $this->expenseCategory->id,
+            'classification' => $landed ? 'landed_cost' : 'operating',
+            'expense_date' => $date,
+            'description' => $description,
+            'currency_code' => 'ILS',
+            'exchange_rate' => '1',
+            'amount' => $landed ? '987.65' : '12.34',
+            'payment_method' => 'cash',
+            'money_account_id' => $this->cashAccount->id,
+            'idempotency_key' => (string) Str::uuid(),
+        ]);
+    }
+
+    public function test_mobile_expenses_filter_freight_before_limits_and_restore_it_only_with_cost_access(): void
+    {
+        $url = "/api/mobile/v1/companies/{$this->company->public_id}/expenses";
+        $ordinary = $this->postDrawerExpense(now()->toDateString(), 'Electricity');
+        $landed = $this->postDrawerExpense(now()->toDateString(), 'Private freight', true);
+        $this->user->syncRoles([]);
+        $this->user->givePermissionTo('money.expense.view');
+        $this->user->revokePermissionTo('purchasing.cost.view');
+
+        $this->withToken($this->rawToken)->getJson($url.'?limit=1')
+            ->assertOk()->assertJsonPath('expenses.0.id', $ordinary->public_id);
+        $this->withToken($this->rawToken)->getJson($url)
+            ->assertOk()->assertJsonPath('count', 1)->assertJsonCount(1, 'expenses')
+            ->assertDontSee($landed->public_id)->assertDontSee('Private freight')->assertDontSee('987.65');
+
+        $this->rebindContext();
+        $this->user->givePermissionTo('purchasing.cost.view');
+        $this->withToken($this->rawToken)->getJson($url)
+            ->assertOk()->assertJsonPath('count', 2)
+            ->assertJsonPath('expenses.0.id', $landed->public_id)
+            ->assertJsonPath('expenses.0.amount', '987.650000');
+
+        $this->rebindContext();
+        $this->user->revokePermissionTo('money.expense.view');
+        $this->withToken($this->rawToken)->getJson($url)->assertForbidden()->assertDontSee('987.65');
+    }
+
+    public function test_mobile_expenses_use_the_posted_category_in_both_languages(): void
+    {
+        $original = $this->expenseCategory->name_ar;
+        $this->postDrawerExpense(now()->toDateString(), 'Electricity');
+        $this->expenseCategory->update(['name_ar' => 'تعديل', 'name_en' => 'Replacement']);
+
+        $this->withToken($this->rawToken)->getJson("/api/mobile/v1/companies/{$this->company->public_id}/expenses")
+            ->assertOk()->assertJsonPath('expenses.0.category_name', $original)
+            ->assertJsonPath('expenses.0.category_name_en', 'Utilities & Water')
+            ->assertDontSee('Replacement');
+    }
+
+    public function test_mobile_expenses_without_an_explicit_date_keep_the_original_business_day_on_retry(): void
+    {
+        $this->company->update(['timezone' => 'Asia/Hebron']);
+        $this->travelTo(now('UTC')->addDay()->setTime(22, 30));
+        $date = now('Asia/Hebron')->toDateString();
+        $key = 'expense-after-midnight';
+        $url = "/api/mobile/v1/companies/{$this->company->public_id}/expenses";
+        $payload = [
+            'category_id' => $this->expenseCategory->public_id,
+            'amount' => '20.50',
+            'description' => 'Store supplies',
+        ];
+        $first = $this->withHeaders($this->authHeaders($key))->postJson($url, $payload)->assertCreated()->json();
+        $this->assertStringStartsWith($date.'T', $first['posted_at']);
+        $this->assertSame($date, $first['expense_date']);
+        $this->withToken($this->rawToken)->getJson($url.'?filter=shift')
+            ->assertOk()->assertJsonPath('expenses.0.date', $date)->assertJsonPath('expenses.0.id', $first['id']);
+
+        $this->travel(1)->day();
+        $this->withHeaders($this->authHeaders($key))->postJson($url, $payload)
+            ->assertOk()->assertHeader('X-Idempotent-Replay', 'true')->assertExactJson($first);
+        $this->withHeaders($this->authHeaders($key))->postJson($url, $payload + ['expense_date' => now('Asia/Hebron')->toDateString()])
+            ->assertConflict();
+        $this->withHeaders($this->authHeaders($key))->postJson($url, array_replace($payload, ['amount' => '20.51']))
+            ->assertConflict();
+        $this->rebindContext();
+        $this->assertSame(1, Expense::where('company_id', $this->company->id)->count());
+        $this->assertSame($date, Expense::where('company_id', $this->company->id)->sole()->expense_date->toDateString());
+    }
+
+    public function test_an_explicit_expense_date_cannot_be_replayed_as_an_omitted_date(): void
+    {
+        $this->company->update(['timezone' => 'Asia/Hebron']);
+        $this->travelTo(now('UTC')->addDay()->setTime(22, 30));
+        $url = "/api/mobile/v1/companies/{$this->company->public_id}/expenses";
+        $payload = ['category_id' => $this->expenseCategory->public_id, 'amount' => '20.50', 'description' => 'Supplies'];
+        $headers = $this->authHeaders('explicit-day');
+        $this->withHeaders($headers)->postJson($url, $payload + ['expense_date' => now()->toDateString()])->assertCreated();
+        $this->withHeaders($headers)->postJson($url, $payload)->assertConflict();
+    }
+
+    public function test_legacy_expenses_use_the_receipts_original_date_on_a_later_retry(): void
+    {
+        $this->travelTo(now('UTC')->addDay()->setTime(13, 30));
+        $url = "/api/mobile/v1/companies/{$this->company->public_id}/expenses";
+        $payload = ['category_id' => $this->expenseCategory->public_id, 'amount' => '20.50', 'description' => 'Supplies'];
+        $day = now()->toDateString();
+        foreach (['old-default' => $day, 'old-backdated' => now()->subDay()->toDateString()] as $key => $date) {
+            $original = [
+                'actor_id' => (int) $this->user->id, 'device_id' => (string) $this->device->device_id,
+                'category_id' => $payload['category_id'], 'cash_account_id' => null, 'amount' => '20.500000',
+                'currency' => (string) $this->company->base_currency_code, 'description' => $payload['description'],
+                'expense_date' => $date, 'notes' => null,
+            ];
+            NativeCommandReceipt::create([
+                'company_id' => $this->company->id, 'command_type' => 'expense', 'idempotency_key' => $key,
+                'actor_id' => $this->user->id, 'device_id' => $this->device->device_id,
+                'request_hash' => hash('sha256', json_encode($original, JSON_THROW_ON_ERROR)), 'payload' => $original,
+                'response_snapshot' => ['id' => (string) Str::ulid(), 'posted_at' => $date.'T00:00:00Z'],
+                'entity_type' => 'expense', 'status' => 'completed',
+            ]);
+        }
+        $this->travel(1)->day();
+        $this->withHeaders($this->authHeaders('old-default'))->postJson($url, $payload)
+            ->assertOk()->assertHeader('X-Idempotent-Replay', 'true')->assertJsonPath('posted_at', $day.'T00:00:00Z');
+        $this->withHeaders($this->authHeaders('old-backdated'))->postJson($url, $payload)->assertConflict();
+        $this->withHeaders($this->authHeaders('old-default'))->postJson($url, array_replace($payload, ['amount' => '20.51']))
+            ->assertConflict();
+    }
+
+    public function test_mobile_expenses_follow_the_company_business_day_at_midnight(): void
+    {
+        $this->company->update(['timezone' => 'Asia/Hebron']);
+        $this->travelTo(now('UTC')->addDay()->setTime(22, 30));
+        $today = now('Asia/Hebron')->toDateString();
+        $yesterday = now('UTC')->toDateString();
+        $this->assertNotSame($yesterday, $today);
+        $previous = $this->postDrawerExpense($yesterday, 'Before midnight');
+        $current = $this->postDrawerExpense($today, 'After midnight');
+        $url = "/api/mobile/v1/companies/{$this->company->public_id}/expenses";
+        foreach (['today' => $current, 'shift' => $current, 'archive' => $previous] as $filter => $expected) {
+            $this->withToken($this->rawToken)->getJson($url.'?filter='.$filter)
+                ->assertOk()->assertJsonPath('count', 1)->assertJsonPath('shop_today', $today)
+                ->assertJsonPath('expenses.0.id', $expected->public_id)
+                ->assertJsonPath('expenses.0.date', $expected->expense_date->toDateString());
+        }
     }
 
     public function test_expense_lifecycle_replay_and_validations(): void

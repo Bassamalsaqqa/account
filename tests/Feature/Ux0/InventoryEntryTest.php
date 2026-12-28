@@ -52,6 +52,17 @@ final class InventoryEntryTest extends Phase5ETestCase
             $this->assertSame(1, $xpath->query('//select[@id="'.$prefix.'-'.$field.'" and not(ancestor::details)]')->length);
         }
         $this->assertSame(0, $xpath->query('//*[@id="'.$prefix.'-lot-number" or @id="inventory-lot"]')->length);
+        // The entry grid resets min-width, so both steppers need a nonshrinking flex basis.
+        $quantity = '//div[@dir="ltr"]/input[@id="'.$prefix.'-quantity"]';
+        foreach (['preceding' => 'decrease_quantity', 'following' => 'increase_quantity'] as $side => $label) {
+            $button = $xpath->query($quantity.'/'.$side.'-sibling::button[1]')->item(0);
+            $this->assertInstanceOf(DOMElement::class, $button);
+            $this->assertSame(__('refinement.'.$label), $button->getAttribute('aria-label'));
+            $classes = explode(' ', $button->getAttribute('class'));
+            $this->assertContains('shrink-0', $classes);
+            $this->assertContains('basis-[44px]', $classes);
+            $this->assertContains('lg:pointer-fine:basis-9.5', $classes);
+        }
         // Unit selector deduplicates base unit option.
         $this->assertSame(1, $xpath->query('//select[@id="'.$prefix.'-unit-id"]/option[@value="'.$this->product->base_unit_id.'"]')->length);
         // Back link uses RTL-aware arrow icon rather than help fallback or hardcoded ←.

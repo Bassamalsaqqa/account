@@ -19,7 +19,7 @@
     };
 @endphp
 
-<div {{ $attributes->merge(['class' => "grid {$gridColsClass} gap-px bg-border border border-border rounded-card overflow-hidden"]) }}>
+<div {{ $attributes->merge(['class' => "@container/summary grid {$gridColsClass} gap-px bg-border border border-border rounded-card overflow-hidden"]) }}>
     @if ($cards !== null)
         @foreach ($cards as $card)
             @php

@@ -48,7 +48,7 @@ class BarcodeLabelService
      * Prepare validated barcode label items for rendering.
      *
      * @param  array<array-key,mixed>  $quantities  Maps ProductBarcode id => positive count; validate untrusted input.
-     * @return array{labels: list<array{name: string, sku: string, unit: string, conversion: string, code: string, type: string, mpdf_type: string, svg: string}>, locale: string, preset: string}
+     * @return array{labels: list<array{name: string, sku: string, unit: string, conversion: string, code: string, type: string, mpdf_type: string, encoded_code: string, svg: string}>, locale: string, preset: string, fingerprint: string}
      */
     public function prepare(array $quantities, string $locale = 'ar', string $preset = 'a4-3x8'): array
     {
@@ -106,7 +106,6 @@ class BarcodeLabelService
             if (! $actor->hasAnyPermission(['inventory.stock.view', 'inventory.product.manage'])) {
                 throw new AuthorizationException('Product selection authority is required.');
             }
-            $guard->lockAndAuthorize($companyId, $actor, 'inventory.barcode_labels.print');
 
             $barcodeIds = array_keys($validatedQuantities);
             $barcodes = ProductBarcode::query()
@@ -140,6 +139,8 @@ class BarcodeLabelService
                 ->get(['id', 'company_id', 'product_id', 'unit_id', 'conversion_to_base', 'active']);
 
             $labels = [];
+            $fingerprint = hash_init('sha256');
+            hash_update($fingerprint, serialize([$companyId, $locale, $preset]));
 
             foreach ($validatedQuantities as $barcodeId => $count) {
                 /** @var ProductBarcode $barcodeModel */
@@ -226,6 +227,10 @@ class BarcodeLabelService
                     'svg' => $svg,
                 ];
 
+                // Bind the review to each resolved label and its count before expanding copies.
+                hash_update($fingerprint, serialize([
+                    $barcodeId, $product->id, $product->base_unit_id, $resolvedUnitId, $count, $labelData,
+                ]));
                 for ($i = 0; $i < $count; $i++) {
                     $labels[] = $labelData;
                 }
@@ -235,6 +240,7 @@ class BarcodeLabelService
                 'labels' => $labels,
                 'locale' => $locale,
                 'preset' => $preset,
+                'fingerprint' => hash_final($fingerprint),
             ];
         });
     }

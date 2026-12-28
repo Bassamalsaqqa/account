@@ -228,7 +228,9 @@ class MerchantUxBoundedGapsRegressionTest extends Phase6TestCase
         $this->createAndPostReturn($purchase);
 
         $purchaseHtml = Livewire::test(PurchaseIndex::class)->assertStatus(200)->html(false);
-        $this->assertSame(2, substr_count($purchaseHtml, 'href="'.e(route('vendors.show', $this->vendor->public_id)).'"'));
+        // The same responsive row is used on phones and desktops.
+        $this->assertStringContainsString('wire:key="trade-'.$purchase->public_id.'"', $purchaseHtml);
+        $this->assertSame(1, substr_count($purchaseHtml, 'href="'.e(route('vendors.show', $this->vendor->public_id)).'"'));
 
         $returnHtml = Livewire::test(PurchaseReturnIndex::class)->assertStatus(200)->html(false);
         $this->assertSame(2, substr_count($returnHtml, 'href="'.e(route('vendors.show', $this->vendor->public_id)).'"'));

@@ -1,11 +1,11 @@
-<div class="space-y-6">
+<div class="space-y-5 [overflow-wrap:anywhere]">
     <!-- Top Action / Info Banner -->
-    <div class="bg-surface rounded-card border border-border shadow-xs p-6 space-y-4">
+    <div class="bg-surface rounded-card border border-border shadow-xs p-4 sm:p-6 space-y-4">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div>
-                <div class="flex items-center gap-3">
+            <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-3">
                     <h1 class="text-2xl font-bold tracking-tight text-text-primary">
-                        {{ $customer->displayName() }}
+                        <bdi>{{ $customer->displayName() }}</bdi>
                     </h1>
                     @if ($customer->is_active)
                         <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-success-bg text-success">
@@ -43,27 +43,34 @@
             </div>
 
             <!-- Header Quick Actions -->
-            <div class="flex flex-wrap items-center gap-2">
+            <div class="flex min-w-0 flex-wrap items-center gap-2">
+                <a href="{{ route('customers.index') }}" class="touch-action px-3 py-1.5 text-sm text-text-secondary hover:text-text-primary">
+                    {{ __('sales.back') }}
+                </a>
                 @if ($canManage)
                     <a href="{{ route('customers.edit', $customer->public_id) }}"
-                       class="touch-action px-3 py-1.5 rounded-control border border-border text-xs font-bold text-text-secondary hover:bg-surface-soft transition-colors">
+                       class="touch-action px-3 py-1.5 rounded-control border border-border text-sm font-bold text-text-secondary hover:bg-surface-soft transition-colors">
                         {{ __('sales.edit_customer') }}
                     </a>
                 @endif
                 @if ($customer->is_active && $canInvoice)
                     <a href="{{ route('invoices.create', ['customer_id' => $customer->id]) }}"
-                       class="touch-action px-3 py-1.5 rounded-control bg-primary text-white text-xs font-bold hover:bg-primary-hover transition-colors shadow-xs">
+                       class="touch-action px-3 py-1.5 rounded-control bg-primary text-white text-sm font-bold hover:bg-primary-hover transition-colors shadow-xs">
                         + {{ __('sales.new_invoice') }}
                     </a>
                 @endif
                 @if ($customer->is_active && $canPayment)
                     <a href="{{ route('payments.create', ['customer_id' => $customer->id]) }}"
-                       class="touch-action px-3 py-1.5 rounded-control bg-success text-white text-xs font-bold hover:opacity-90 transition-opacity shadow-xs">
+                       class="touch-action px-3 py-1.5 rounded-control text-primary text-sm font-bold hover:bg-surface-soft">
                         + {{ __('sales.new_payment') }}
                     </a>
                 @endif
             </div>
         </div>
+
+        @if (session()->has('success'))
+            <p role="status" class="text-sm font-semibold text-success">{{ session('success') }}</p>
+        @endif
 
         @if ($isOverCreditLimit)
             <div class="p-3 rounded-control bg-warning-bg border border-warning text-warning text-xs font-bold flex items-center gap-2">
@@ -72,107 +79,39 @@
             </div>
         @endif
 
-        <!-- Financial Summary KPI Cards -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t border-border">
-            <div class="p-4 rounded-control bg-canvas border border-border">
-                <div class="text-xs font-bold text-text-muted uppercase tracking-wider">
-                    {{ __('sales.outstanding_balance') }}
+        <div class="space-y-2 border-t border-border pt-3">
+            @foreach ($currencyBalances as $currency => $balance)
+                @php $position = \Brick\Math\BigDecimal::of($balance['outstanding']); @endphp
+                <div class="flex flex-wrap items-baseline justify-between gap-x-3">
+                    <span class="text-base font-semibold">{{ __('parties.customer_balance.'.$position->getSign()) }}</span>
+                    <bdi dir="ltr" class="text-2xl font-bold tabular-nums {{ $position->isPositive() ? 'text-danger' : 'text-text-primary' }}">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($position, $currency) }} {{ $currency }}</bdi>
                 </div>
-                @if (isset($currencyBalances) && count($currencyBalances) > 1)
-                    <div class="mt-1 space-y-1">
-                        @foreach ($currencyBalances as $cCode => $b)
-                            <div class="text-sm font-extrabold {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive($b['outstanding']) ? 'text-danger' : 'text-text-primary' }}" dir="ltr">
-                                {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($b['outstanding'], $cCode) }} {{ $cCode }}
-                            </div>
-                        @endforeach
-                    </div>
-                @else
-                    <div class="text-xl font-extrabold mt-1 {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive($totalOutstanding) ? 'text-danger' : 'text-text-primary' }}" dir="ltr">
-                        {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($totalOutstanding, $defaultCurr) }} {{ $defaultCurr }}
-                    </div>
-                @endif
-            </div>
-
-            <div class="p-4 rounded-control bg-canvas border border-border">
-                <div class="text-xs font-bold text-text-muted uppercase tracking-wider">
-                    {{ __('sales.total') }} {{ __('sales.sales_invoices') }}
-                </div>
-                @if (isset($currencyBalances) && count($currencyBalances) > 1)
-                    <div class="mt-1 space-y-1">
-                        @foreach ($currencyBalances as $cCode => $b)
-                            <div class="text-sm font-extrabold text-text-primary" dir="ltr">
-                                {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($b['invoiced'], $cCode) }} {{ $cCode }}
-                            </div>
-                        @endforeach
-                    </div>
-                @else
-                    <div class="text-xl font-extrabold mt-1 text-text-primary" dir="ltr">
-                        {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($totalInvoiced, $defaultCurr) }} {{ $defaultCurr }}
-                    </div>
-                @endif
-            </div>
-
-            <div class="p-4 rounded-control bg-canvas border border-border">
-                <div class="text-xs font-bold text-text-muted uppercase tracking-wider">
-                    {{ __('sales.credit_limit') }}
-                </div>
-                <div class="text-xl font-extrabold mt-1 text-text-secondary" dir="ltr">
-                    {{ $customer->credit_limit !== null ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($customer->credit_limit, $baseCurrency) . ' ' . $baseCurrency : '—' }}
-                </div>
-            </div>
+            @endforeach
         </div>
+
+        @if ($canOpenBalance)
+            <a href="{{ route('accounting.opening-balances.trade', ['customer' => $customer->public_id]) }}"
+               class="touch-action max-w-full text-primary text-sm text-center hover:bg-surface-soft">
+                {{ __('parties.customer_opening') }}
+            </a>
+        @endif
+
+        <dl class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 border-t border-border text-sm">
+            <div>
+                <dt class="text-text-secondary">{{ __('sales.total') }} {{ __('sales.sales_invoices') }}</dt>
+                @foreach ($currencyBalances as $currency => $balance)
+                    <dd class="font-semibold tabular-nums"><bdi dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($balance['invoiced'], $currency) }} {{ $currency }}</bdi></dd>
+                @endforeach
+            </div>
+            <div>
+                <dt class="text-text-secondary">{{ __('sales.credit_limit') }}</dt>
+                <dd class="font-semibold tabular-nums"><bdi dir="ltr">{{ $customer->credit_limit !== null ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($customer->credit_limit, $baseCurrency) . ' ' . $baseCurrency : '—' }}</bdi></dd>
+            </div>
+        </dl>
     </div>
 
     <!-- Navigation Tabs -->
-    <div role="tablist"
-         aria-label="{{ __('sales.customer_tabs') ?? 'تبويبات العميل' }}"
-         @keydown="window.handleTablistKeydown?.($event, $el)"
-         class="border-b border-border flex items-center gap-2 overflow-x-auto text-xs font-bold">
-        <button type="button" role="tab" id="tab-customer-overview" aria-controls="panel-customer"
-                aria-selected="{{ $activeTab === 'overview' ? 'true' : 'false' }}" tabindex="{{ $activeTab === 'overview' ? '0' : '-1' }}"
-                wire:click="$set('activeTab', 'overview')"
-                class="pb-2.5 px-3 border-b-2 transition-colors cursor-pointer {{ $activeTab === 'overview' ? 'border-primary text-primary' : 'border-transparent text-text-muted hover:text-text-primary' }}">
-            {{ __('sales.tab_overview') }}
-        </button>
-        <button type="button" role="tab" id="tab-customer-invoices" aria-controls="panel-customer"
-                aria-selected="{{ $activeTab === 'invoices' ? 'true' : 'false' }}" tabindex="{{ $activeTab === 'invoices' ? '0' : '-1' }}"
-                wire:click="$set('activeTab', 'invoices')"
-                class="pb-2.5 px-3 border-b-2 transition-colors cursor-pointer {{ $activeTab === 'invoices' ? 'border-primary text-primary' : 'border-transparent text-text-muted hover:text-text-primary' }}">
-            {{ __('sales.tab_invoices') }}
-        </button>
-        <button type="button" role="tab" id="tab-customer-quotations" aria-controls="panel-customer"
-                aria-selected="{{ $activeTab === 'quotations' ? 'true' : 'false' }}" tabindex="{{ $activeTab === 'quotations' ? '0' : '-1' }}"
-                wire:click="$set('activeTab', 'quotations')"
-                class="pb-2.5 px-3 border-b-2 transition-colors cursor-pointer {{ $activeTab === 'quotations' ? 'border-primary text-primary' : 'border-transparent text-text-muted hover:text-text-primary' }}">
-            {{ __('sales.tab_quotations') }}
-        </button>
-        <button type="button" role="tab" id="tab-customer-payments" aria-controls="panel-customer"
-                aria-selected="{{ $activeTab === 'payments' ? 'true' : 'false' }}" tabindex="{{ $activeTab === 'payments' ? '0' : '-1' }}"
-                wire:click="$set('activeTab', 'payments')"
-                class="pb-2.5 px-3 border-b-2 transition-colors cursor-pointer {{ $activeTab === 'payments' ? 'border-primary text-primary' : 'border-transparent text-text-muted hover:text-text-primary' }}">
-            {{ __('sales.tab_payments') }}
-        </button>
-        <button type="button" role="tab" id="tab-customer-returns" aria-controls="panel-customer"
-                aria-selected="{{ $activeTab === 'returns' ? 'true' : 'false' }}" tabindex="{{ $activeTab === 'returns' ? '0' : '-1' }}"
-                wire:click="$set('activeTab', 'returns')"
-                class="pb-2.5 px-3 border-b-2 transition-colors cursor-pointer {{ $activeTab === 'returns' ? 'border-primary text-primary' : 'border-transparent text-text-muted hover:text-text-primary' }}">
-            {{ __('sales.tab_returns') }}
-        </button>
-        @if ($canStatement)
-            <button type="button" role="tab" id="tab-customer-statement" aria-controls="panel-customer"
-                    aria-selected="{{ $activeTab === 'statement' ? 'true' : 'false' }}" tabindex="{{ $activeTab === 'statement' ? '0' : '-1' }}"
-                    wire:click="$set('activeTab', 'statement')"
-                    class="pb-2.5 px-3 border-b-2 transition-colors cursor-pointer {{ $activeTab === 'statement' ? 'border-primary text-primary' : 'border-transparent text-text-muted hover:text-text-primary' }}">
-                {{ __('sales.tab_statement') }}
-            </button>
-        @endif
-        <button type="button" role="tab" id="tab-customer-notes" aria-controls="panel-customer"
-                aria-selected="{{ $activeTab === 'notes' ? 'true' : 'false' }}" tabindex="{{ $activeTab === 'notes' ? '0' : '-1' }}"
-                wire:click="$set('activeTab', 'notes')"
-                class="pb-2.5 px-3 border-b-2 transition-colors cursor-pointer {{ $activeTab === 'notes' ? 'border-primary text-primary' : 'border-transparent text-text-muted hover:text-text-primary' }}">
-            {{ __('sales.tab_notes') }}
-        </button>
-    </div>
+    <x-record-tabs record="customer" :label="__('sales.customer_tabs')" :active="$activeTab" :tabs="$tabs" />
 
     <!-- Tab Contents -->
     <div role="tabpanel" id="panel-customer" aria-labelledby="tab-customer-{{ $activeTab }}" tabindex="0" wire:key="customer-panel-{{ $activeTab }}" wire:loading.class="opacity-70" class="bg-surface rounded-card border border-border shadow-xs p-6">
@@ -241,6 +180,7 @@
                         @forelse ($tabInvoices as $inv)
                             @php
                                 $invSummary = $tabInvoiceSummaries[$inv->id] ?? $inv->calculateFinancialSummary();
+                                $settlementKey = \App\Domain\Sales\Formatters\InvoiceSettlementLabel::key($invSummary);
                             @endphp
                             <tr wire:key="cdet-inv-{{ $inv->id }}" data-row-surface x-data="{ expanded: false }" :data-expanded="expanded ? 'true' : 'false'" class="hover:bg-surface-soft/60">
                                 <td class="td-primary py-2.5 px-3 font-mono font-bold">
@@ -253,7 +193,7 @@
                                         </span>
                                     </div>
                                     <div class="lg:hidden font-sans font-normal text-xs text-text-secondary mt-0.5">
-                                        <bdi dir="ltr">{{ $inv->issue_date ? (is_string($inv->issue_date) ? $inv->issue_date : $inv->issue_date->toDateString()) : '—' }}</bdi> &middot; {{ __('sales.' . $invSummary['payment_status']) }}
+                                        <bdi dir="ltr">{{ $inv->issue_date ? (is_string($inv->issue_date) ? $inv->issue_date : $inv->issue_date->toDateString()) : '—' }}</bdi> &middot; {{ __('sales.' . $settlementKey) }}
                                     </div>
                                 </td>
                                 <td class="td-secondary py-2.5 px-3" data-label="{{ __('sales.date') }}" dir="ltr">{{ $inv->issue_date ? (is_string($inv->issue_date) ? $inv->issue_date : $inv->issue_date->toDateString()) : '—' }}</td>
@@ -264,7 +204,7 @@
                                 </td>
                                 <td class="td-secondary py-2.5 px-3" data-label="{{ __('sales.payment_status') }}">
                                     <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-surface-soft text-text-secondary">
-                                        {{ __('sales.' . $invSummary['payment_status']) }}
+                                        {{ __('sales.' . $settlementKey) }}
                                     </span>
                                 </td>
                                 <td class="td-end py-2.5 px-3 font-bold">
@@ -519,9 +459,10 @@
                                 {{ __('sales.currency') }}: {{ $curr }}
                             </h4>
                             <div class="flex min-w-0 flex-wrap items-baseline gap-1 text-xs [overflow-wrap:anywhere]">
-                                <span class="text-text-muted">{{ __('sales.closing_balance') }}:</span>
-                                <bdi dir="ltr" class="tabular-nums font-bold text-sm {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive($currencyStatement['closing_balance']) ? 'text-danger' : 'text-text-primary' }}">
-                                    {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($currencyStatement['closing_balance'], $curr) }} {{ $curr }}
+                                @php $closing = \Brick\Math\BigDecimal::of($currencyStatement['closing_balance']); @endphp
+                                <span class="text-text-secondary">{{ __('sales.closing_balance') }} · {{ __('parties.customer_balance.'.$closing->getSign()) }}</span>
+                                <bdi dir="ltr" class="tabular-nums font-bold text-sm {{ $closing->isPositive() ? 'text-danger' : 'text-text-primary' }}">
+                                    {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($closing, $curr) }} {{ $curr }}
                                 </bdi>
                             </div>
                         </div>

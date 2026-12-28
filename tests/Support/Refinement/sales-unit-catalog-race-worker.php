@@ -116,7 +116,6 @@ $execute = static function () use ($operation, $company, $actor, $input): array 
             'outcome' => 'ok',
             'availability' => app(SalesProductSelection::class)->availableQuantities(
                 (array) $input['lines'],
-                (string) $input['exchange_rate'],
                 isset($input['warehouse_id']) ? (int) $input['warehouse_id'] : null,
             ),
         ],

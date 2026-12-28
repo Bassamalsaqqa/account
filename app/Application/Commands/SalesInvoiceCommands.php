@@ -33,6 +33,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
+use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Throwable;
 
@@ -127,14 +128,14 @@ class SalesInvoiceCommands
      * @throws InvalidArgumentException
      * @throws AuthorizationException
      */
-    public function update(SalesInvoice $invoice, User $actor, array $payload, string $key): SalesInvoice
+    public function update(SalesInvoice $invoice, User $actor, array $payload, string $key, ?string $expectedDraftRevision = null): SalesInvoice
     {
         $this->validateIdempotencyKey($key);
 
         $canonicalPayload = $this->intent->canonicalize($payload, isUpdate: true);
         $requestHash = $this->intent->canonicalHash($canonicalPayload, (int) $invoice->id);
 
-        return DB::transaction(function () use ($invoice, $actor, $canonicalPayload, $requestHash, $key): SalesInvoice {
+        return DB::transaction(function () use ($invoice, $actor, $canonicalPayload, $requestHash, $key, $expectedDraftRevision): SalesInvoice {
             $context = app(CompanyContext::class);
             if (! $context->hasCompany() || (int) $context->companyId() !== (int) $invoice->company_id) {
                 throw new AuthorizationException("Active company context does not match invoice company [{$invoice->company_id}].");
@@ -144,6 +145,15 @@ class SalesInvoiceCommands
             $this->actorGuard->lockAndAuthorize((int) $invoice->company_id, $actor, 'sales.invoice.edit_draft');
             $this->authorizeApiSession($actor);
             $this->actorGuard->lockAndAuthorize((int) $invoice->company_id, $actor, 'sales.invoice.view');
+
+            // An editor must still be viewing this revision, including on receipt replay.
+            // Company and actor locks precede the draft lock, as in preview and execution.
+            if ($expectedDraftRevision !== null) {
+                $current = SalesInvoice::where('company_id', $invoice->company_id)->lockForUpdate()->findOrFail($invoice->id);
+                if (! $current->isDraft() || $this->draftRevision($current) !== $expectedDraftRevision) {
+                    throw new ConflictHttpException('Invoice draft changed while editing.');
+                }
+            }
 
             $receipt = CommandReceipt::where('company_id', $invoice->company_id)
                 ->where('user_id', $actor->id)
@@ -669,6 +679,12 @@ class SalesInvoiceCommands
         ];
     }
 
+    /** The same economic snapshot used to bind the confirmation preview. */
+    public function draftRevision(SalesInvoice $invoice): string
+    {
+        return $this->computeDraftRevision($invoice, $invoice->lines);
+    }
+
     /**
      * @param  Collection<int, SalesInvoiceLine>  $lines
      */
@@ -690,6 +706,13 @@ class SalesInvoiceCommands
             'customer_id' => (int) $invoice->customer_id,
             'warehouse_id' => $invoice->warehouse_id ? (int) $invoice->warehouse_id : null,
             'currency_code' => (string) $invoice->currency_code,
+            // A discount can round to zero now and still change a subsequent edit.
+            'currency_minor_units' => $invoice->currency_minor_units,
+            'discount_type' => $invoice->discount_type,
+            'discount_value' => $invoice->discount_value,
+            'discount_scope' => $invoice->discount_scope,
+            'discount_basis' => $invoice->discount_basis,
+            'discount_calculation_version' => $invoice->discount_calculation_version,
             'exchange_rate' => (string) $invoice->exchange_rate,
             'issue_date' => $issueDate,
             'due_date' => $dueDate,

@@ -16,7 +16,7 @@ final class ReportSourceNavigation
     public function forRows(Company $company, string $reportKey, ReportResult $result): array
     {
         $guard = app(ReportingGuard::class);
-        $guard->authorize($company);
+        $guard->requireMember($company);
         $definitions = [
             ['field' => 'invoice_id', 'table' => 'sales_invoices', 'route' => 'invoices.show', 'permission' => 'sales.invoice.view'],
             ['field' => 'purchase_id', 'table' => 'purchases', 'route' => 'purchases.show', 'permission' => 'purchasing.purchase.view'],

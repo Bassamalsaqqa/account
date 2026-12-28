@@ -13,6 +13,7 @@ use App\Domain\Inventory\DTO\StockTransferLineCommand;
 use App\Domain\Inventory\Exceptions\IdempotencyConflictException;
 use App\Domain\Inventory\Exceptions\InsufficientStockException;
 use App\Domain\Inventory\Exceptions\InvalidInventoryMovementException;
+use App\Domain\Inventory\Exceptions\InvalidUnitConversionException;
 use App\Domain\Inventory\Exceptions\InventorySecurityException;
 use App\Domain\Inventory\Exceptions\LotAllocationException;
 use App\Domain\Inventory\Services\UnitConversionService;
@@ -990,13 +991,39 @@ class InventoryMovementService
     }
 
     /**
+     * Single-line stock forms call this within the canonical company lock.
+     * Hold current product and mapping rows through the movement and any posting.
+     *
+     * @param  array{base_unit_id: int, conversion_to_base: string}  $reviewedUnit
+     */
+    public function assertReviewedUnit(StockMovementCommand|StockTransferCommand $command, array $reviewedUnit): void
+    {
+        if (count($command->lines) !== 1) {
+            throw new InvalidUnitConversionException('A unit review applies to one stock entry.');
+        }
+
+        $line = $command->lines[0];
+        $baseUnitId = Product::where('company_id', $command->companyId)->whereKey($line->productId)
+            ->lockForUpdate()->value('base_unit_id');
+        $conversion = ProductUnit::where('company_id', $command->companyId)
+            ->where('product_id', $line->productId)->where('unit_id', $line->unitId ?? $baseUnitId)
+            ->lockForUpdate()->value('conversion_to_base');
+
+        if ($baseUnitId === null || (int) $baseUnitId !== $reviewedUnit['base_unit_id']
+            || $conversion === null || ! BigDecimal::of((string) $conversion)->isEqualTo($reviewedUnit['conversion_to_base'])) {
+            throw new InvalidUnitConversionException('Stock unit changed since review.');
+        }
+    }
+
+    /**
      * Record atomic warehouse-to-warehouse stock transfer.
      * Conserves company-wide total stock quantity, value, and average cost.
      * Transfer pairs never modify product cost state at the company level.
      *
+     * @param  array{base_unit_id: int, conversion_to_base: string}|null  $reviewedUnit
      * @return list<StockMovement>
      */
-    public function transfer(StockTransferCommand $command): array
+    public function transfer(StockTransferCommand $command, ?array $reviewedUnit = null): array
     {
         // 1. Enforce active matching company context
         $context = app(CompanyContext::class);
@@ -1018,7 +1045,7 @@ class InventoryMovementService
             throw new AuthorizationException('User does not have permission to transfer stock.');
         }
 
-        return app(TenantWriteAccess::class)->transaction((int) $command->companyId, function () use ($command): array {
+        return app(TenantWriteAccess::class)->transaction((int) $command->companyId, function () use ($command, $reviewedUnit): array {
             // 1. Lock Company row FOR UPDATE and verify active lifecycle
             /** @var Company $company */
             $company = Company::where('id', $command->companyId)->lockForUpdate()->firstOrFail();
@@ -1041,6 +1068,10 @@ class InventoryMovementService
             // 3. Validate source and destination differ
             if ($command->sourceWarehouseId === $command->destinationWarehouseId) {
                 throw new InvalidInventoryMovementException('Source and destination warehouses cannot be the same.');
+            }
+
+            if ($reviewedUnit !== null) {
+                $this->assertReviewedUnit($command, $reviewedUnit);
             }
 
             // 4. Idempotency Check — authoritative operation identity & transfer payload comparison

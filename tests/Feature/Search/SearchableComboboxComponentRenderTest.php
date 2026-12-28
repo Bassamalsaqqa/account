@@ -198,10 +198,17 @@ final class SearchableComboboxComponentRenderTest extends TestCase
             $input = $xpath->query('//input[@role="combobox"]')->item(0);
             $this->assertInstanceOf(\DOMElement::class, $input);
             $inputClasses = preg_split('/\s+/', trim($input->getAttribute('class'))) ?: [];
-            $this->assertContains('ltr:pr-13', $inputClasses);
-            $this->assertContains('rtl:pl-13', $inputClasses);
-            $this->assertContains('lg:ltr:pr-8', $inputClasses);
-            $this->assertContains('lg:rtl:pl-8', $inputClasses);
+            $this->assertSame('auto', $input->getAttribute('dir'));
+            $this->assertContains('px-3', $inputClasses);
+            $this->assertDoesNotMatchRegularExpression('/(?:ltr:pr|rtl:pl)-/', $input->getAttribute('class'));
+
+            // The wrapper keeps the page direction even when the query reverses the input.
+            $field = $input->parentNode;
+            $this->assertInstanceOf(\DOMElement::class, $field);
+            $state = $field->getAttribute(':class');
+            $this->assertStringContainsString("'[&:dir(ltr)>input]:pr-7 [&:dir(rtl)>input]:pl-7': pendingDebounce || searching || syncing", $state);
+            $this->assertStringContainsString("'[&:dir(ltr)>input]:pr-11 [&:dir(rtl)>input]:pl-11 lg:[&:dir(ltr)>input]:pr-8 lg:[&:dir(rtl)>input]:pl-8': isSelected && !pendingDebounce && !searching && !syncing", $state);
+            $this->assertSame(1, $xpath->query('./div[contains(@class, "end-0")]//button', $field)->length);
 
             $buttons = $xpath->query('//button[contains(@aria-label, "'.__('search.clear_search').'")]');
             $this->assertNotFalse($buttons);
@@ -239,10 +246,9 @@ final class SearchableComboboxComponentRenderTest extends TestCase
         $this->assertInstanceOf(\DOMElement::class, $sheetInput);
         $sheetInputClasses = preg_split('/\s+/', trim($sheetInput->getAttribute('class'))) ?: [];
         $this->assertContains('min-h-[44px]', $sheetInputClasses);
-        $this->assertContains('ltr:pr-11', $sheetInputClasses);
-        $this->assertContains('rtl:pl-11', $sheetInputClasses);
-        $this->assertNotContains('ltr:pr-10', $sheetInputClasses);
-        $this->assertNotContains('rtl:pl-10', $sheetInputClasses);
+        $this->assertSame('auto', $sheetInput->getAttribute('dir'));
+        $this->assertContains('px-3', $sheetInputClasses);
+        $this->assertDoesNotMatchRegularExpression('/(?:ltr:pr|rtl:pl)-/', $sheetInput->getAttribute('class'));
 
         $buttons = $xpath->query('//button[contains(@aria-label, "'.__('search.clear_search').'")]');
         $this->assertNotFalse($buttons);
@@ -254,8 +260,10 @@ final class SearchableComboboxComponentRenderTest extends TestCase
         $btnClasses = preg_split('/\s+/', trim($sheetBtn->getAttribute('class'))) ?: [];
         $this->assertContains('min-h-[44px]', $btnClasses);
         $this->assertContains('min-w-[44px]', $btnClasses);
-        $this->assertContains('ltr:right-0', $btnClasses);
-        $this->assertContains('rtl:left-0', $btnClasses);
+        $this->assertContains('end-0', $btnClasses);
+        $field = $sheetInput->parentNode;
+        $this->assertInstanceOf(\DOMElement::class, $field);
+        $this->assertStringContainsString("'[&:dir(ltr)>input]:pr-11 [&:dir(rtl)>input]:pl-11': ".$sheetBtn->getAttribute('x-show'), $field->getAttribute(':class'));
         $this->assertNotContains('min-w-[40px]', $btnClasses);
         $this->assertStringContainsString('@click.stop="clear()"', $html);
     }

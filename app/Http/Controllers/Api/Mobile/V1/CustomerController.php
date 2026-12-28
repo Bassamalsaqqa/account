@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\Mobile\V1;
 
 use App\Actions\Sales\PostCustomerPaymentAction;
+use App\Application\Reporting\Security\ReportingGuard;
 use App\Domain\Inventory\Exceptions\IdempotencyConflictException;
 use App\Domain\Sales\Queries\CustomerBalanceQuery;
 use App\Domain\Sales\Queries\CustomerStatementQuery;
@@ -21,6 +22,7 @@ use App\Models\SalesInvoice;
 use App\Models\User;
 use App\Services\Money\CurrencyMinorUnitsResolver;
 use App\Services\Sales\CustomerCatalogService;
+use App\Services\Search\ArabicSearchNormalizer;
 use App\Support\Mobile\Receipt\NativeCommandReceiptManager;
 use App\Support\Mobile\Receipt\NativeWriteContextResolver;
 use App\Support\Mobile\SettlementTargetsReader;
@@ -153,12 +155,13 @@ final class CustomerController extends Controller
             ->where('status', 'active');
 
         if ($search !== null) {
-            $escapedSearch = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $search);
-            $query->where(function ($q) use ($escapedSearch): void {
+            $escapedSearch = ArabicSearchNormalizer::escapeLike($search);
+            $query->where(function ($q) use ($search, $escapedSearch): void {
                 $q->where('name_ar', 'like', "{$escapedSearch}%")
                     ->orWhere('name_en', 'like', "{$escapedSearch}%")
                     ->orWhere('code', 'like', "{$escapedSearch}%")
                     ->orWhere('phone', 'like', "{$escapedSearch}%");
+                ArabicSearchNormalizer::orWherePhoneDigits($q, $search, prefixOnly: true);
             });
         }
 
@@ -292,8 +295,12 @@ final class CustomerController extends Controller
             ? (string) BigDecimal::of((string) $customer->credit_limit)->toScale(6)
             : null;
 
+        $walkIn = CompanyMobileSetting::where('company_id', $company->id)
+            ->where('walk_in_customer_id', $customer->id)->exists();
+
         return response()->json([
             'id' => (string) $customer->public_id,
+            'is_walk_in' => $walkIn,
             'code' => $customer->code,
             'name' => (string) $customer->displayName(),
             'name_ar' => $customer->name_ar,
@@ -851,7 +858,7 @@ final class CustomerController extends Controller
         /** @var User $user */
         $user = $request->attributes->get('mobile_user');
 
-        if (! $this->canReadCustomers($user, $company)) {
+        if (! app(ReportingGuard::class)->allows($company, ['customers.view', 'sales.statement.view'], $user)) {
             return MobileApiBoundary::buildErrorResponse(
                 code: 'FORBIDDEN',
                 message: 'Action is unauthorized. Missing required customer permissions.',
@@ -885,10 +892,10 @@ final class CustomerController extends Controller
         try {
             app(CompanyContext::class)->setCompany($company, $user);
             $result = $statementQuery->execute($customer, is_string($fromDate) ? $fromDate : null, is_string($toDate) ? $toDate : null);
-        } catch (Throwable $e) {
+        } catch (Throwable) {
             return MobileApiBoundary::buildErrorResponse(
                 code: 'VALIDATION_FAILED',
-                message: 'Statement generation failed: '.$e->getMessage(),
+                message: 'Statement generation failed.',
                 status: 422
             );
         }

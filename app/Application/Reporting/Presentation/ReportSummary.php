@@ -83,6 +83,7 @@ final class ReportSummary
             'payroll.advances' => ['total_outstanding_base', 'outstanding_by_currency', 'active_advance_count'],
             'payroll.payments' => ['total_base_payments', 'currency_totals', 'records_count'],
             'payroll.statement' => ['outstanding_salary_by_currency', 'outstanding_advance_by_currency', 'events_count'],
+            'payroll.salary-history' => ['outstanding_salary_by_currency', 'events_count'],
             default => ['total_price_records'],
         };
     }

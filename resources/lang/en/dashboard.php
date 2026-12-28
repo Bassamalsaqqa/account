@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 return [
     'home' => 'Dashboard',
+    'recent_in_period' => 'Recent sales invoices in this period',
+    'today_invoices' => 'Today’s sales invoices',
     'shop_activity' => 'Shop activity',
     'activity_scope' => 'Base currency · Tax included',
     'dates_edited' => 'Dates changed. Apply them to update the totals.',

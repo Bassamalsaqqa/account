@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace App\Livewire\Pages\Purchasing;
 
+use App\Domain\Purchasing\Queries\VendorBalanceQuery;
 use App\Livewire\Concerns\HasTablePageSize;
 use App\Livewire\Pages\Purchasing\Concerns\AuthorizesPurchasingPages;
 use App\Models\Vendor;
+use App\Services\Search\ArabicSearchNormalizer;
 use App\Support\Tenancy\CompanyContext;
 use Illuminate\Contracts\View\View;
-use Illuminate\Database\Eloquent\Builder;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -25,7 +26,7 @@ class VendorIndex extends Component
     public function mount(CompanyContext $context): void
     {
         $this->pageCompanyId = $context->companyId();
-        $this->authorizePurchasing('vendors.view');
+        $this->authorizePurchasingReadOnly('vendors.view');
     }
 
     #[Url(as: 'q')]
@@ -44,29 +45,22 @@ class VendorIndex extends Component
         $this->resetPage();
     }
 
-    public function render(CompanyContext $context): View
+    public function render(): View
     {
-        $company = $this->authorizePurchasing('vendors.view');
+        $company = $this->authorizePurchasingReadOnly('vendors.view');
         $user = auth()->user();
 
         $canManage = $user->hasPermissionTo('vendors.manage');
         $canCreatePurchase = $user->hasPermissionTo('purchasing.purchase.create') && $user->hasPermissionTo('purchasing.cost.view');
-        $canCreatePayment = $this->canReadVendorFinancials() && $user->hasPermissionTo('money.vendor_payment.create');
+        $withCost = $this->canReadVendorFinancials();
+        $canCreatePayment = $withCost && $user->hasPermissionTo('money.vendor_payment.create');
 
         $query = Vendor::where('company_id', $company->id);
 
         if (trim($this->search) !== '') {
-            $term = trim($this->search);
-            $query->where(function (Builder $q) use ($term) {
-                $q->where('name_ar', 'like', "%{$term}%")
-                    ->orWhere('name_en', 'like', "%{$term}%")
-                    ->orWhere('business_name_ar', 'like', "%{$term}%")
-                    ->orWhere('business_name_en', 'like', "%{$term}%")
-                    ->orWhere('code', 'like', "%{$term}%")
-                    ->orWhere('phone', 'like', "%{$term}%")
-                    ->orWhere('whatsapp', 'like', "%{$term}%")
-                    ->orWhere('email', 'like', "%{$term}%");
-            });
+            ArabicSearchNormalizer::applySearchTerms($query, trim($this->search),
+                ['name_ar', 'name_en', 'business_name_ar', 'business_name_en', 'code', 'phone', 'whatsapp', 'email'],
+                ['name_ar', 'business_name_ar']);
         }
 
         if ($this->statusFilter === 'active') {
@@ -75,10 +69,14 @@ class VendorIndex extends Component
             $query->where('status', 'inactive');
         }
 
-        $vendors = $query->orderBy('name_ar')->paginate($this->tablePageSize());
+        $vendors = $query->orderBy(app()->getLocale() === 'en' ? 'name_en' : 'name_ar')
+            ->orderBy('id')->paginate($this->tablePageSize());
+        $currencyBalances = $withCost ? app(VendorBalanceQuery::class)->execute($vendors->pluck('id')->all()) : [];
 
         return view('livewire.pages.purchasing.vendor-index', [
             'vendors' => $vendors,
+            'withCost' => $withCost,
+            'currencyBalances' => $currencyBalances,
             'canManage' => $canManage,
             'canCreatePurchase' => $canCreatePurchase,
             'canCreatePayment' => $canCreatePayment,

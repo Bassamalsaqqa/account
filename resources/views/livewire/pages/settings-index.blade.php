@@ -7,7 +7,7 @@
     @endif
 
     <!-- Alerts & Feedback -->
-    @if ($successMessage)
+    @if ($successMessage && ! $errorMessage && $errors->isEmpty())
         <div role="status" class="p-3.5 rounded-card bg-success-bg border border-success/25 text-success text-sm font-bold flex items-center justify-between gap-3 shadow-xs">
             <div class="flex items-center gap-2 min-w-0">
                 <x-icon name="check-circle" class="w-4.5 h-4.5 text-success shrink-0" />
@@ -44,16 +44,13 @@
             @if ($activeSection === 'identity')
                 <!-- 1. Company Identity Form -->
                 <div class="bg-surface border border-border rounded-card p-5 sm:p-6 shadow-panel space-y-5">
-                    <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-border">
-                        <div>
-                            <h2 class="text-base md:text-lg font-bold text-text-primary">{{ __('settings.card_company_title') }}</h2>
-                        </div>
-                        @if ($company)
-                            <span class="text-xs font-semibold text-text-muted">{{ $company->displayName() }}</span>
-                        @endif
+                    <div class="space-y-1 border-b border-border pb-3">
+                        <h2 class="text-base md:text-lg font-bold text-text-primary">{{ __('settings.card_company_title') }}</h2>
+                        <p class="text-sm text-text-secondary">{{ __('settings.card_company_desc') }}</p>
+                        <p class="text-sm text-text-secondary">{{ __('settings.plan_help') }}</p>
                     </div>
 
-                    <form wire:submit="saveIdentity" class="space-y-4">
+                    <x-business-settings-form action="saveIdentity" :editable="$canEditBusiness">
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
                                 <x-input-label for="company-name-ar">{{ __('settings.identity_name_ar') }} <span class="text-danger">*</span></x-input-label>
@@ -141,28 +138,22 @@
                                       class="mt-1 w-full text-sm rounded-control border border-border-control bg-surface px-3 py-2 text-text-primary focus:border-primary focus:ring-1 focus:ring-primary/20"></textarea>
                             @error('address_en') <p id="company-address-en-error" role="alert" class="mt-1 text-xs font-semibold text-danger">{{ $message }}</p> @enderror
                         </div>
-
-                        <div class="pt-3 border-t border-border flex justify-end">
-                            <x-primary-button wire:loading.attr="disabled" wire:target="saveIdentity">
-                                <span wire:loading.remove wire:target="saveIdentity">{{ __('settings.save_changes') }}</span>
-                                <span wire:loading wire:target="saveIdentity">{{ __('settings.saving') }}</span>
-                            </x-primary-button>
-                        </div>
-                    </form>
+                    </x-business-settings-form>
                 </div>
 
             @elseif ($activeSection === 'localization')
                 <!-- 2. Localization & Timezone Form -->
-                <div class="bg-surface border border-border rounded-card p-5 sm:p-6 shadow-panel max-w-2xl space-y-5">
+                <div class="bg-surface border border-border rounded-card p-[min(1.25rem,5vw)] sm:p-6 shadow-panel max-w-2xl space-y-5 wrap-anywhere
+                    lg:[&_:focus]:scroll-mt-[72px]">
                     <div class="flex items-center justify-between gap-3 pb-3 border-b border-border">
                         <h2 class="text-base md:text-lg font-bold text-text-primary">{{ __('settings.card_localization_title') }}</h2>
                     </div>
 
-                    <form wire:submit="saveLocalization" class="space-y-4">
-                        <fieldset>
+                    <x-business-settings-form action="saveLocalization" :editable="$canEditBusiness">
+                        <fieldset class="min-w-0">
                             <legend class="block text-sm font-semibold text-text-secondary mb-2">{{ __('settings.company_languages') }}</legend>
                             <div class="divide-y divide-border border border-border rounded-control px-3 bg-surface-soft/50">
-                                <div class="min-h-11 flex items-center justify-between gap-3 py-2">
+                                <div class="min-h-11 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2">
                                     <label for="arabic_enabled" class="flex items-center gap-2.5 text-sm font-bold text-text-primary">
                                         <x-checkbox id="arabic_enabled" checked disabled />
                                         <span>{{ __('settings.locale_ar_label') }}</span>
@@ -170,9 +161,9 @@
                                     <x-badge variant="success">{{ __('settings.always_enabled') }}</x-badge>
                                 </div>
 
-                                <div class="min-h-11 flex items-center justify-between gap-3 py-2">
+                                <div class="min-h-11 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2">
                                     <label for="english_enabled" class="flex items-center gap-2.5 text-sm font-bold text-text-primary cursor-pointer">
-                                        <x-checkbox id="english_enabled" wire:model.live="english_enabled" class="cursor-pointer" />
+                                        <x-checkbox id="english_enabled" wire:model.live="english_enabled" :checked="$english_enabled" class="cursor-pointer" />
                                         <span>{{ __('settings.locale_en_label') }}</span>
                                     </label>
                                     <x-badge :variant="$english_enabled ? 'info' : 'neutral'">
@@ -186,7 +177,7 @@
                             <x-input-label for="localization-default-locale" :value="__('settings.default_company_language')" />
                             <select id="localization-default-locale" wire:model="default_locale"
                                     @error('default_locale') aria-invalid="true" aria-describedby="localization-default-locale-error" @enderror
-                                    class="mt-1 w-full min-h-11 lg:min-h-9.5 text-sm rounded-control border border-border-control px-3 py-2 bg-surface text-text-primary focus:border-primary focus:ring-1 focus:ring-primary/20">
+                                    class="mt-1 min-w-0 w-full min-h-11 lg:min-h-9.5 text-sm rounded-control border border-border-control px-2 sm:px-3 py-2 bg-surface text-text-primary focus:border-primary focus:ring-1 focus:ring-primary/20">
                                 <option value="ar">{{ __('settings.locale_ar_option') }}</option>
                                 @if ($english_enabled)
                                     <option value="en">{{ __('settings.locale_en_option') }}</option>
@@ -199,7 +190,7 @@
                             <x-input-label for="localization-timezone" :value="__('settings.timezone')" />
                             <select id="localization-timezone" wire:model="timezone"
                                     @error('timezone') aria-invalid="true" aria-describedby="localization-timezone-error" @enderror
-                                    class="mt-1 w-full min-h-11 lg:min-h-9.5 text-sm rounded-control border border-border-control px-3 py-2 bg-surface text-text-primary focus:border-primary focus:ring-1 focus:ring-primary/20">
+                                    class="mt-1 min-w-0 w-full min-h-11 lg:min-h-9.5 text-sm rounded-control border border-border-control px-2 sm:px-3 py-2 bg-surface text-text-primary focus:border-primary focus:ring-1 focus:ring-primary/20">
                                 <option value="Asia/Hebron">{{ __('settings.timezone_hebron') }}</option>
                                 <option value="Asia/Jerusalem">{{ __('settings.timezone_jerusalem') }}</option>
                                 <option value="Asia/Amman">{{ __('settings.timezone_amman') }}</option>
@@ -209,14 +200,7 @@
                             </select>
                             @error('timezone') <p id="localization-timezone-error" role="alert" class="mt-1 text-xs font-semibold text-danger">{{ $message }}</p> @enderror
                         </div>
-
-                        <div class="pt-3 border-t border-border flex justify-end">
-                            <x-primary-button wire:loading.attr="disabled" wire:target="saveLocalization">
-                                <span wire:loading.remove wire:target="saveLocalization">{{ __('settings.save_changes') }}</span>
-                                <span wire:loading wire:target="saveLocalization">{{ __('settings.saving') }}</span>
-                            </x-primary-button>
-                        </div>
-                    </form>
+                    </x-business-settings-form>
                 </div>
 
             @elseif ($activeSection === 'currencies')
@@ -236,14 +220,14 @@
                         </div>
                     @endif
 
-                    <form wire:submit="saveCurrencies" class="space-y-4">
+                    <x-business-settings-form action="saveCurrencies" :editable="$canEditBusiness">
                         <div class="divide-y divide-border">
                             @foreach ([
                                 'ILS' => ['name' => __('settings.currency_ils_name'), 'symbol' => '₪'],
                                 'USD' => ['name' => __('settings.currency_usd_name'), 'symbol' => '$'],
                                 'JOD' => ['name' => __('settings.currency_jod_name'), 'symbol' => 'د.أ'],
                             ] as $code => $info)
-                                <div class="py-3 flex flex-wrap items-center justify-between gap-3">
+                                <div class="py-3 flex flex-wrap items-center justify-between gap-3 wrap-anywhere">
                                     <label for="curr_{{ $code }}" class="min-h-11 inline-flex items-center gap-3 text-sm font-bold text-text-primary cursor-pointer">
                                         <x-checkbox id="curr_{{ $code }}"
                                                     wire:model="currencies_enabled.{{ $code }}"
@@ -255,12 +239,12 @@
                                         </span>
                                     </label>
 
-                                    <div class="flex items-center gap-2">
-                                        <label for="base_{{ $code }}" class="min-h-11 inline-flex items-center gap-2 text-sm font-semibold text-text-secondary {{ $isBaseCurrencyLocked ? 'cursor-not-allowed opacity-60' : 'cursor-pointer' }}">
+                                    <div class="flex min-w-0 flex-wrap items-center gap-2">
+                                        <label for="base_{{ $code }}" class="min-h-11 inline-flex items-center gap-2 text-sm font-semibold {{ $isBaseCurrencyLocked ? 'cursor-not-allowed text-text-muted' : 'cursor-pointer text-text-secondary' }}">
                                             <input type="radio" id="base_{{ $code }}" name="base_curr" value="{{ $code }}"
-                                                   wire:model.live="base_currency"
+                                                   wire:model.live="base_currency" @checked($base_currency === $code)
                                                    {{ $isBaseCurrencyLocked ? 'disabled' : '' }}
-                                                   class="size-4.5 text-primary accent-primary focus:ring-primary {{ $isBaseCurrencyLocked ? 'cursor-not-allowed' : 'cursor-pointer' }}" />
+                                                   class="size-4.5 shrink-0 text-primary accent-primary focus:ring-primary {{ $isBaseCurrencyLocked ? 'cursor-not-allowed' : 'cursor-pointer' }}" />
                                             <span>{{ __('settings.status_base_currency') }}</span>
                                         </label>
                                         @if ($isBaseCurrencyLocked && $base_currency === $code)
@@ -270,14 +254,7 @@
                                 </div>
                             @endforeach
                         </div>
-
-                        <div class="pt-3 border-t border-border flex justify-end">
-                            <x-primary-button wire:loading.attr="disabled" wire:target="saveCurrencies">
-                                <span wire:loading.remove wire:target="saveCurrencies">{{ __('settings.save_changes') }}</span>
-                                <span wire:loading wire:target="saveCurrencies">{{ __('settings.saving') }}</span>
-                            </x-primary-button>
-                        </div>
-                    </form>
+                    </x-business-settings-form>
                 </div>
 
             @elseif ($activeSection === 'security')
@@ -287,7 +264,7 @@
                         <h2 class="text-base md:text-lg font-bold text-text-primary">{{ __('settings.card_security_title') }}</h2>
                     </div>
 
-                    <form wire:submit="saveSecurity" class="space-y-4">
+                    <x-business-settings-form action="saveSecurity" :editable="$canEditBusiness">
                         <div class="space-y-3">
                             <p class="text-sm text-text-secondary bg-surface-soft border border-border rounded-control p-3" role="note">{{ __('settings.optional_2fa_help') }}</p>
                             <div>
@@ -314,14 +291,7 @@
                                 <x-icon name="chevron" class="w-3.5 h-3.5 rtl:rotate-180 text-text-muted" />
                             </a>
                         </div>
-
-                        <div class="pt-3 border-t border-border flex justify-end">
-                            <x-primary-button wire:loading.attr="disabled" wire:target="saveSecurity">
-                                <span wire:loading.remove wire:target="saveSecurity">{{ __('settings.save_changes') }}</span>
-                                <span wire:loading wire:target="saveSecurity">{{ __('settings.saving') }}</span>
-                            </x-primary-button>
-                        </div>
-                    </form>
+                    </x-business-settings-form>
                 </div>
 
             @elseif ($activeSection === 'data' && $isCompanyOwner && \Illuminate\Support\Facades\Route::has('settings.company-data.download'))
@@ -376,11 +346,14 @@
                 <div class="space-y-6 max-w-5xl">
                     <!-- Members List (Single Responsive Tree) -->
                     <div class="bg-surface border border-border rounded-card p-5 sm:p-6 shadow-panel space-y-4">
-                        <div class="flex items-center justify-between gap-3">
-                            <h2 class="text-base md:text-lg font-bold text-text-primary">{{ __('settings.card_users_title') }}</h2>
-                            <span class="text-xs font-bold text-text-secondary num">
-                                {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayQuantity($memberships->count()) }} {{ __('settings.usage_users') }}
-                            </span>
+                        <div class="space-y-1">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <h2 class="text-base md:text-lg font-bold text-text-primary">{{ __('settings.card_users_title') }}</h2>
+                                <span class="text-xs font-bold text-text-secondary">
+                                    <bdi dir="ltr" class="font-mono tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayQuantity($memberships->count()) }}</bdi> {{ __('settings.usage_users') }}
+                                </span>
+                            </div>
+                            <p class="text-sm text-text-secondary">{{ __('settings.card_users_desc') }}</p>
                         </div>
 
                         <div class="@container/team border border-border rounded-control overflow-hidden">
@@ -421,17 +394,25 @@
                                                 <span class="text-sm font-bold text-text-primary">{{ __('settings.role_owner') }}</span>
                                             @elseif (auth()->user()?->can('settings.users.manage'))
                                                 <select id="member-role-{{ $m->id }}"
+                                                        wire:key="member-role-{{ $m->id }}-{{ $userRole?->id }}-{{ $errors->has('memberRole.'.$m->id) ? 'denied' : 'current' }}"
                                                         aria-label="{{ __('settings.user_role') }} — {{ $u->name }}"
+                                                        @error('memberRole.'.$m->id) aria-invalid="true" aria-describedby="member-role-error-{{ $m->id }}" @enderror
                                                         wire:change="updateUserRole({{ $m->id }}, $event.target.value)"
                                                         class="w-full min-h-11 lg:min-h-9.5 text-sm py-1.5 px-2.5 rounded-control border border-border-control bg-surface font-medium text-text-primary">
-                                                    @foreach (['Administrator', 'Manager', 'Sales', 'Purchasing', 'Warehouse', 'Cashier', 'Viewer'] as $rName)
-                                                        <option value="{{ $rName }}" {{ $userRole?->name === $rName ? 'selected' : '' }}>
-                                                            {{ __('settings.roles_labels.'.$rName) }}
+                                                    @unless (isset($teamRoles[$userRole?->name]))
+                                                        <option value="" selected disabled>{{ \App\Support\Settings\SettingsLabels::role($userRole?->name) }}</option>
+                                                    @endunless
+                                                    @foreach ($teamRoles as $roleName => $option)
+                                                        <option value="{{ $roleName }}" @selected($userRole?->name === $roleName) @disabled($option['disabled'])>
+                                                            {{ $option['label'] }}
                                                         </option>
                                                     @endforeach
                                                 </select>
+                                                @error('memberRole.'.$m->id)
+                                                    <p id="member-role-error-{{ $m->id }}" role="alert" class="mt-1 text-xs font-semibold text-danger">{{ $message }}</p>
+                                                @enderror
                                             @else
-                                                <span class="text-sm font-medium text-text-secondary">{{ $userRole ? (\Illuminate\Support\Facades\Lang::has('settings.roles_labels.'.$userRole->name) ? __('settings.roles_labels.'.$userRole->name) : $userRole->name) : '—' }}</span>
+                                                <span class="text-sm font-medium text-text-secondary">{{ \App\Support\Settings\SettingsLabels::role($userRole?->name) }}</span>
                                             @endif
                                         </div>
 
@@ -501,8 +482,8 @@
                                         <select id="new-user-role" wire:model="new_user_role"
                                                 @error('new_user_role') aria-invalid="true" aria-describedby="new-user-role-error" @enderror
                                                 class="mt-1 w-full min-h-11 lg:min-h-9.5 text-sm rounded-control border border-border-control px-3 py-2 bg-surface text-text-primary focus:border-primary focus:ring-1 focus:ring-primary/20">
-                                            @foreach (['Administrator', 'Manager', 'Sales', 'Purchasing', 'Warehouse', 'Cashier', 'Viewer'] as $roleOption)
-                                                <option value="{{ $roleOption }}">{{ __('settings.roles_labels.'.$roleOption) }}</option>
+                                            @foreach ($teamRoles as $roleName => $option)
+                                                <option value="{{ $roleName }}" @selected($new_user_role === $roleName) @disabled($option['disabled'])>{{ $option['label'] }}</option>
                                             @endforeach
                                         </select>
                                         @error('new_user_role') <p id="new-user-role-error" role="alert" class="mt-1 text-xs font-semibold text-danger">{{ $message }}</p> @enderror
@@ -534,22 +515,20 @@
                 <!-- 7. Roles & Permissions View -->
                 <div class="space-y-5 max-w-5xl">
                     <div class="bg-surface border border-border rounded-card p-5 sm:p-6 shadow-panel space-y-4">
-                        <div class="flex items-center justify-between gap-3 pb-3 border-b border-border">
+                        <div class="space-y-1 border-b border-border pb-3">
                             <h2 class="text-base md:text-lg font-bold text-text-primary">{{ __('settings.card_roles_title') }}</h2>
+                            <p class="text-sm text-text-secondary">{{ __('settings.card_roles_desc') }}</p>
                         </div>
 
                         <!-- Role Selector Pills -->
                         <div class="flex flex-wrap gap-2 pt-1">
                             @foreach ($roles as $role)
                                 @php $isRoleSelected = $selectedRoleName === $role->name; @endphp
-                                <button type="button" wire:click="selectRole('{{ $role->name }}')"
+                                <button type="button" wire:click="selectRole(@js($role->name))"
                                         aria-pressed="{{ $isRoleSelected ? 'true' : 'false' }}"
                                         class="min-h-11 lg:min-h-9.5 px-3.5 py-2 rounded-control border text-sm font-bold transition-colors cursor-pointer
                                                {{ $isRoleSelected ? 'bg-primary border-primary text-white shadow-xs' : 'bg-surface border-border-control text-text-secondary hover:bg-surface-soft hover:text-text-primary' }}">
-                                    {{ \Illuminate\Support\Facades\Lang::has('settings.roles_labels.'.$role->name) ? __('settings.roles_labels.'.$role->name) : $role->name }}
-                                    @if ($role->name === 'Owner')
-                                        <span class="text-xs opacity-80">({{ __('settings.role_owner') }})</span>
-                                    @endif
+                                    {{ \App\Support\Settings\SettingsLabels::role($role->name) }}
                                 </button>
                             @endforeach
                         </div>
@@ -564,19 +543,13 @@
                         <div class="mt-4 pt-4 border-t border-border space-y-4">
                             <h3 class="text-sm font-bold text-text-primary">
                                 {{ __('settings.role_permissions_for') }}
-                                <span class="text-primary">{{ $selectedRoleName ? (\Illuminate\Support\Facades\Lang::has('settings.roles_labels.'.$selectedRoleName) ? __('settings.roles_labels.'.$selectedRoleName) : $selectedRoleName) : '' }}</span>
+                                <span class="text-primary">{{ \App\Support\Settings\SettingsLabels::role($selectedRoleName) }}</span>
                             </h3>
 
                             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                                 @php
-                                    $groups = [
-                                        __('settings.perm_group_settings') => $allPermissions->filter(fn($p) => str_starts_with($p->name, 'settings.') || str_starts_with($p->name, 'audit.')),
-                                        __('settings.perm_group_sales') => $allPermissions->filter(fn($p) => str_starts_with($p->name, 'sales.')),
-                                        __('settings.perm_group_purchasing') => $allPermissions->filter(fn($p) => str_starts_with($p->name, 'purchasing.')),
-                                        __('settings.perm_group_inventory') => $allPermissions->filter(fn($p) => str_starts_with($p->name, 'inventory.')),
-                                        __('settings.perm_group_parties') => $allPermissions->filter(fn($p) => str_starts_with($p->name, 'customers.') || str_starts_with($p->name, 'vendors.')),
-                                        __('settings.perm_group_money_reports') => $allPermissions->filter(fn($p) => str_starts_with($p->name, 'money.') || str_starts_with($p->name, 'reports.')),
-                                    ];
+                                    $groups = $allPermissions->groupBy(fn ($permission) =>
+                                        \App\Support\Settings\SettingsLabels::permissionGroup($permission->name));
                                 @endphp
 
                                 @foreach ($groups as $groupTitle => $groupPerms)
@@ -614,13 +587,29 @@
                 </div>
 
             @elseif ($activeSection === 'audit')
-                <!-- 8. Audit Log View -->
-                <div class="bg-surface border border-border rounded-card p-5 sm:p-6 shadow-panel space-y-4 max-w-5xl">
-                    <div class="flex items-center justify-between gap-3 pb-3 border-b border-border">
-                        <h2 class="text-base md:text-lg font-bold text-text-primary">{{ __('settings.card_audit_title') }}</h2>
+                @php
+                    $auditActions = trans('audit.actions');
+                @endphp
+                <div class="space-y-4 rounded-card border border-border bg-surface p-3 shadow-panel sm:p-5">
+                    <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-border pb-3">
+                        <h2 class="text-base font-bold md:text-lg">{{ __('settings.card_audit_title') }}</h2>
+                        <span class="text-sm text-text-secondary">{{ __('audit.time', ['zone' => $company->timezone]) }}</span>
                     </div>
 
-                    <form wire:submit="applyAuditFilters" class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+                    <form wire:submit="applyAuditFilters" class="grid grid-cols-1 items-end gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                        <div class="min-w-0">
+                            <x-input-label for="audit-group" :value="__('audit.filter')" />
+                            <select id="audit-group" wire:model="auditGroup"
+                                    aria-invalid="{{ $errors->has('auditGroup') ? 'true' : 'false' }}"
+                                    @error('auditGroup') aria-describedby="audit-group-error" @enderror
+                                    class="mt-1 min-h-11 w-full rounded-control border border-border-control bg-surface px-2.5 py-1 text-base lg:min-h-9.5 lg:text-sm">
+                                <option value="">{{ __('audit.all') }}</option>
+                                @foreach (trans('audit.groups') as $code => $label)
+                                    <option value="{{ $code }}">{{ $label }}</option>
+                                @endforeach
+                            </select>
+                            @error('auditGroup') <p id="audit-group-error" role="alert" class="mt-1 text-xs font-semibold text-danger">{{ $message }}</p> @enderror
+                        </div>
                         <div>
                             <x-input-label for="audit-from" :value="__('settings.audit_from')" />
                             <x-text-input id="audit-from" type="date" wire:model="auditFrom" dir="ltr" class="mt-1 w-full"
@@ -635,17 +624,21 @@
                                           aria-describedby="{{ $errors->has('auditUntil') ? 'audit-until-error' : '' }}" />
                             @error('auditUntil') <p id="audit-until-error" role="alert" class="mt-1 text-xs font-semibold text-danger">{{ $message }}</p> @enderror
                         </div>
-                        <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <x-primary-button type="submit" wire:loading.attr="disabled">{{ __('settings.audit_apply') }}</x-primary-button>
+                            <button type="button" wire:click="clearAuditFilters" wire:loading.attr="disabled"
+                                    class="min-h-11 cursor-pointer px-2 text-sm font-semibold text-primary hover:underline lg:min-h-9">
+                                {{ __('audit.clear') }}
+                            </button>
+                        </div>
+                        <details class="col-span-full text-sm" @if ($auditEvent !== '' || $errors->has('auditEvent')) open @endif>
+                            <summary class="min-h-11 w-fit cursor-pointer py-2.5 font-semibold text-text-secondary lg:min-h-9 lg:py-2">{{ __('audit.advanced') }}</summary>
                             <x-input-label for="audit-event" :value="__('settings.audit_event_prefix')" />
-                            <x-text-input id="audit-event" type="text" wire:model="auditEvent" maxlength="80" dir="ltr" class="mt-1 w-full"
+                            <x-text-input id="audit-event" type="text" wire:model="auditEvent" maxlength="80" dir="ltr" class="mt-1 w-full max-w-md"
                                           :aria-invalid="$errors->has('auditEvent') ? 'true' : 'false'"
                                           aria-describedby="{{ $errors->has('auditEvent') ? 'audit-event-error' : '' }}" />
                             @error('auditEvent') <p id="audit-event-error" role="alert" class="mt-1 text-xs font-semibold text-danger">{{ $message }}</p> @enderror
-                        </div>
-                        <button type="submit" wire:loading.attr="disabled"
-                                class="min-h-11 lg:min-h-9.5 rounded-control border border-primary bg-surface px-4 py-2 text-sm font-bold text-primary hover:bg-primary-50 transition-colors cursor-pointer">
-                            {{ __('settings.audit_apply') }}
-                        </button>
+                        </details>
                     </form>
 
                     <div class="overflow-x-auto">
@@ -660,24 +653,30 @@
                             </thead>
                             <tbody class="divide-y divide-border/60">
                                 @forelse ($auditEvents as $event)
-                                    <tr wire:key="audit-row-{{ $event->id }}" x-data="{ expanded: false }" :data-expanded="expanded ? 'true' : 'false'" class="hover:bg-surface-soft/60 transition-colors">
-                                        <td class="td-secondary py-3 px-3 font-mono text-xs text-text-muted whitespace-nowrap" data-label="{{ __('settings.audit_occurred_at') }}">
-                                            <bdi dir="ltr" class="num">{{ $event->created_at->format('Y-m-d H:i') }}</bdi>
+                                    @php
+                                        $occurred = $event->created_at->copy()->setTimezone($company->timezone)->format('Y-m-d H:i');
+                                        $action = $auditActions[$event->event_key] ?? $event->event_key;
+                                    @endphp
+                                    <tr wire:key="audit-row-{{ $event->id }}" x-data="{ expanded: false }" :data-expanded="expanded ? 'true' : 'false'" class="hover:bg-surface-soft/60">
+                                        <td class="td-secondary whitespace-nowrap px-3 py-3 text-xs text-text-secondary" data-label="{{ __('settings.audit_occurred_at') }}">
+                                            <bdi dir="ltr" class="num">{{ $occurred }}</bdi>
                                         </td>
-                                        <td class="td-primary py-3 px-3 font-bold text-text-primary">
-                                            <div class="truncate">{{ $event->actor?->name ?? __('settings.actor_system') }}</div>
-                                            <div class="lg:hidden font-normal text-xs text-text-secondary truncate mt-0.5">
-                                                <bdi dir="ltr" class="font-mono text-primary">{{ $event->event_key }}</bdi> &middot; <bdi dir="ltr" class="font-mono num">{{ $event->created_at->format('Y-m-d H:i') }}</bdi>
+                                        <td class="td-primary px-3 py-3">
+                                            <div class="wrap-anywhere font-bold lg:hidden"><bdi>{{ $action }}</bdi></div>
+                                            <div class="wrap-anywhere text-sm text-text-secondary"><bdi>{{ $event->actor?->name ?? __('settings.actor_system') }}</bdi></div>
+                                            <bdi dir="ltr" class="num text-xs text-text-secondary lg:hidden">{{ $occurred }}</bdi>
+                                        </td>
+                                        <td class="td-end px-3 py-3">
+                                            <bdi class="hidden wrap-anywhere font-semibold lg:inline">{{ $action }}</bdi>
+                                            <x-row-details-toggle />
+                                        </td>
+                                        <td class="td-secondary px-3 py-3 text-text-secondary" data-label="{{ __('settings.audit_details') }}">
+                                            <div class="min-w-0 space-y-1 wrap-anywhere">
+                                                <bdi>{{ $event->summary }}</bdi>
+                                                @if ($action !== $event->event_key)
+                                                    <bdi dir="ltr" class="block font-mono text-xs text-text-muted">{{ $event->event_key }}</bdi>
+                                                @endif
                                             </div>
-                                        </td>
-                                        <td class="td-end py-3 px-3 font-mono text-xs text-primary">
-                                            <div class="inline-flex items-center gap-2">
-                                                <bdi dir="ltr" class="hidden lg:inline">{{ $event->event_key }}</bdi>
-                                                <x-row-details-toggle />
-                                            </div>
-                                        </td>
-                                        <td class="td-secondary py-3 px-3 text-text-secondary" data-label="{{ __('settings.audit_details') }}">
-                                            {{ $event->summary }}
                                         </td>
                                     </tr>
                                 @empty
@@ -778,6 +777,7 @@
                 </div>
 
             @elseif ($activeSection === 'documents')
+                <p class="text-sm text-text-secondary">{{ __('settings.card_print_desc') }}</p>
                 <livewire:pages.sales.settings.document-settings-form :key="'settings-documents-pane-'.$settingsCompanyId" />
             @endif
 

@@ -3,46 +3,26 @@
 <!-- proprietary-license-notice: Bassamalsaqqa -->
 > **License:** Proprietary. Copyright (c) 2026 Bassamalsaqqa. Original application code reserves all rights; third-party dependencies retain their own licenses. See [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-Multi-tenant, double-entry accounting and inventory system (`التاجر الصغير`) built on Laravel 13, Livewire 4, Tailwind CSS 4, Alpine.js, and MariaDB 10.4+ / MySQL 8.0+ for Hostinger shared hosting (zero Redis, Docker, or Node runtime daemons).
+Arabic-first, bilingual invoicing, inventory and double-entry accounting for shops. The tenant workspace and platform console share Laravel, Livewire and MariaDB. Production runs on shared hosting.
 
-## Current Status
+## Current status
 
-- **Release identity.** `VERSION` identifies the intended web release. Check the deployed `ReleaseIdentity` against the recorded source SHA and asset manifest before relying on a version. An unstamped development build displays `Build unverified`. The verified baseline for this change is [b1.4 at f458c3e1](https://github.com/Bassamalsaqqa/account/commit/f458c3e16516d1bec2f69267642e177001d37fda) from 19 December 2026. Qualification and recovery records remain in private operator custody.
-- **Production scope.** The b1.4 release retained Mobile V1, merchant API and V2, including online sale submission and recovery for authorized merchants. Offline sales and subscription enforcement remained disabled. Verify effective configuration independently of environment templates and the [historical November activation record](docs/integration/mobile-core-activation-20261129.md).
-- **Implemented Core & Rules:** Arabic RTL (primary) / English LTR tenant workspaces, `/platform` control plane (`company.impersonate` support, subscription enforcement OFF), canonical `AccountingPostingService` ledger, Sales/AR, Purchasing/AP (including ADR 0013 zero-cost receipts), FEFO multi-warehouse inventory, Cash/Bank/Checks, Expenses/Payroll, reports/PDF/CSV, Company Data Export V1, and bounded AI read/unsaved-draft tools. Money displays and inputs use **two decimal places** (`BigDecimal` exact storage/FX/quantities; trailing-zero quantity trimming without silent truncation).
-- **Problem Reporting & Operator Grants:** Authenticated tenant and `/platform` shells expose a lazy-loaded problem reporter (`POST /diagnostics/bug-reports`; **no guest reporter**, no automatic capture of form inputs or business data, and no active retention/pruning policy). User-entered notes are stored untrusted (users must omit passwords, party names, amounts, and secrets) and are **omitted** from sanitized agent briefs (`php artisan bugs:brief`). `php artisan platform:operator` grants core platform permissions only; `support.bug_reports.view` and `support.bug_reports.manage` require explicit `--permission=` grants.
-- **Recovery & Mobile Gates:** A 2026-11-25 off-host production snapshot restored in isolation and passed all six reconciliations, proving that captured snapshot only — **not** historical pre-Phase-9 compatibility and **not** independent key-loss/disaster recovery (`bin/recovery-preflight.php` remains inspection-only). Mobile client work is Android-only (`mobile/v1` and authorized `mobile/v2` online core live; offline capture OFF; mobile document discounts are an unimplemented proposal; physical-device acceptance remains unverified; **no iOS app gate**). Cold/warm navigation and selector performance qualification is active. Demand-mounted AI and client bundle splitting remain on **HOLD**.
+Deploy and verify **b1.6** before distributing **Android 1.4.15 (21)**. In a disposable company, retry product creation after a lost reply with the original request and key. Expect one product with the selected unit and no stock change.
 
-## Quick Start & Verification
+Identify the source with `VERSION` and `git rev-parse HEAD`. Match the deployed commit, release metadata and both asset manifests to the private receipt. Unstamped builds show “Build unverified”.
 
-Single authority for local setup, migrations, disposable MariaDB testing, and qualification: **[Setup & Operations Guide](docs/SETUP_AND_OPERATIONS_GUIDE.md)**.
+The previous verified pair, [b1.5](https://github.com/Bassamalsaqqa/account/commit/9fcea74361470aeabd02a8ff7429ac1bd6ccabcb) and [Android 1.4.14 (20)](https://github.com/Bassamalsaqqa/small-trader-android/commit/14f5e2ffe12d73b40fe2b525ff2a71f95542a27f), supported authorized online sales and recovery. Offline capture and subscription enforcement were off.
 
-```bash
-vendor/bin/pint --test && vendor/bin/phpstan analyse --no-progress
-node --test tests/Frontend/*.test.js tests/Frontend/*.test.mjs tests/JavaScript/*.test.mjs
-npm run build
+Mobile document discounts, exclusive shift close, voice and WhatsApp remain on hold. Cash counts record observations and leave shifts open. [Acceptance](https://github.com/Bassamalsaqqa/account/issues/112) still requires merchants and approved devices.
 
-# Focused PHPUnit on isolated disposable MariaDB (never persistent DB)
-APP_ENV=testing PHASE8_ALLOW_DISPOSABLE_DB=1 PHASE8_TEST_DB_HOST=127.0.0.1 \
-PHASE8_TEST_DB_PORT=3306 PHASE8_TEST_DB_USERNAME=test_runner PHASE8_TEST_DB_EMPTY_PASSWORD=1 \
-php tests/Support/run-phase8-disposable.php -- tests/Feature/Phase1/CompanySettingsLivewireTest.php
-```
+## Documentation index
 
-## Documentation Index
-
-| Document | Authority / Scope |
+| Task | Authoritative references |
 |---|---|
-| [AGENTS.md](AGENTS.md) | Agent invariants, exact arithmetic, posting/atomicity, and review gates |
-| [PRODUCT.md](PRODUCT.md) / [DESIGN.md](DESIGN.md) | Product rules, UI constitution, and CSS token authority ([`resources/css/app.css`](resources/css/app.css)) |
-| [UX Route & Workflow Matrix](docs/UX_ROUTE_WORKFLOW_MATRIX.md) | Role redaction boundaries, route archetypes, and verification/HOLD gates |
-| [UI Workflow Rules](docs/UI_WORKFLOW_RULES.md) | Durable tenant/platform UX, RTL, and accessibility rules |
-| [Setup & Operations Guide](docs/SETUP_AND_OPERATIONS_GUIDE.md) | **Single authority** for local install, testing, mobile preflight, and qualification |
-| [Hostinger Deployment Guide](docs/HOSTINGER_DEPLOYMENT_GUIDE.md) | Shared-hosting filesystem layout, `bin/deploy.sh`, cron, and rollback |
-| [Controlled Release Checklist](docs/CONTROLLED_RELEASE_CHECKLIST.md) | Pre/post-maintenance verification and reopening gates |
-| [Backup & Restore Runbook](docs/PHASE_10_BACKUP_RESTORE_RUNBOOK.md) | Off-host custody, `bin/recovery-preflight.php`, and rehearsal sequence |
-| [Reconciliation Operations Guide](docs/RECONCILIATION_OPERATIONAL_GUIDE.md) | Six-domain CLI audits (`reconciliation:run`) and sanitized alerting |
-| [Master Spec](docs/SMALL_TRADER_ACCOUNTING_MASTER_SPEC_v1.0.md) & [Blueprint](docs/ENGINEERING_BLUEPRINT_v1.0.md) | Core accounting/inventory domain specifications and schema architecture |
-| [ADRs (0002–0013)](docs/adr/) & [Mobile V1 ADR](docs/integration/mobile-v1/ADR-0001-mobile-v1-contract.md) | Accepted architecture decisions and frozen Mobile V1 contract |
-| Feature & Integration Contracts | [Platform Support View](docs/PLATFORM_SUPPORT_VIEW.md), [Opening Import](docs/CONTROLLED_OPENING_INVENTORY_IMPORT.md), [Data Export V1](docs/COMPANY_DATA_EXPORT_V1_CONTRACT.md), [Mobile V2 Offline Pilot](docs/integration/mobile-v2-offline-sale-pilot.md), [Mobile Settlement Targets](docs/integration/MOBILE_V1_SETTLEMENT_TARGETS_CONTRACT.md), [Proposed Mobile Discount (NOT IMPLEMENTED)](docs/integration/PROPOSED_DOCUMENT_DISCOUNT_MOBILE_CONTRACT_EXTENSION.md) |
-
-Historical milestone notes and frozen evidence live under `docs/evidence/`, `docs/integration/`, and `.ai/`.
+| Start a local workspace, run tests or qualify a release | [Setup and operations](docs/SETUP_AND_OPERATIONS_GUIDE.md), [performance tools](tools/performance/README.md) |
+| Check a business rule | [Product](PRODUCT.md), [master specification](docs/SMALL_TRADER_ACCOUNTING_MASTER_SPEC_v1.0.md), [engineering blueprint](docs/ENGINEERING_BLUEPRINT_v1.0.md), [decisions](docs/adr/) |
+| Change a screen | [Design](DESIGN.md), [workflow rules](docs/UI_WORKFLOW_RULES.md), [roles and routes](docs/UX_ROUTE_WORKFLOW_MATRIX.md) |
+| Review authority or sensitive operations | [Engineering safeguards](AGENTS.md), [support sessions](docs/PLATFORM_SUPPORT_VIEW.md), [opening inventory](docs/CONTROLLED_OPENING_INVENTORY_IMPORT.md), [company export](docs/COMPANY_DATA_EXPORT_V1_CONTRACT.md) |
+| Check mobile compatibility | [V1 contract](docs/integration/mobile-v1/ADR-0001-mobile-v1-contract.md), [settlements](docs/integration/MOBILE_V1_SETTLEMENT_TARGETS_CONTRACT.md), [V2 pilot](docs/integration/mobile-v2-offline-sale-pilot.md), [discount proposal](docs/integration/PROPOSED_DOCUMENT_DISCOUNT_MOBILE_CONTRACT_EXTENSION.md) |
+| Deploy or restore | [Recovery](docs/PHASE_10_BACKUP_RESTORE_RUNBOOK.md), [Hostinger](docs/HOSTINGER_DEPLOYMENT_GUIDE.md), [release and reopening](docs/CONTROLLED_RELEASE_CHECKLIST.md), [reconciliation](docs/RECONCILIATION_OPERATIONAL_GUIDE.md) |
+| Retrieve prior checks | [Historical evidence](docs/evidence/README.md) |

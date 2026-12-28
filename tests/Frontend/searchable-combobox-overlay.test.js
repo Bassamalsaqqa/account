@@ -243,6 +243,76 @@ test('fallback follows measured keyboard height and returns focus when anchored 
     }
 });
 
+for (const nested of [false, true]) {
+    test(`open sheet search uses the trigger's dialog context ${nested ? 'inside a modal' : 'on the page'}`, async () => {
+        const previousWindow = globalThis.window;
+        const previousDocument = globalThis.document;
+        const comp = makeComponent();
+        const body = {};
+        let moves = 0;
+        const modal = {
+            appendChild(child) {
+                moves++;
+                child.parentElement = this;
+            },
+        };
+        const panel = {
+            parentElement: body,
+            appendChild(child) {
+                if (child === this) throw new DOMException('Cannot append panel to itself', 'HierarchyRequestError');
+            },
+        };
+        const trigger = comp.$refs.searchInput;
+        trigger.closest = () => nested ? modal : null;
+        trigger.getBoundingClientRect = () => ({ top: 98, bottom: 142, left: 16, right: 304, width: 288 });
+        trigger.focus = () => { document.activeElement = trigger; comp.handleFocus(); };
+        comp.$refs.overlayPanel = panel;
+        comp.$refs.sheetInput = {
+            closest: () => panel,
+            focus() { document.activeElement = this; },
+        };
+        const item = { id: 42, label: 'زيت (PRD-OIL-01)' };
+        comp.$wire = { searchSelector: async () => ({ items: [item], has_more: false }) };
+
+        try {
+            globalThis.window = { innerWidth: 320, innerHeight: 240 };
+            globalThis.document = { body, documentElement: { dir: 'rtl' }, getElementById: () => null };
+            comp.open = true;
+            comp.repositionOverlay();
+            assert.equal(comp.overlayMode, 'sheet');
+            // Alpine evaluates the input handler on the teleported sheet, itself a modal.
+            comp.$el = comp.$refs.sheetInput;
+            for (const query of ['PRD-OIL-01', 'زيت']) {
+                comp.query = query;
+                await comp.performSearch();
+                assert.deepEqual(comp.items, [item]);
+                assert.equal(comp.failed, false);
+                assert.equal(comp.searchFailed, false);
+                assert.equal(panel.parentElement, nested ? modal : body);
+                assert.equal(moves, nested ? 1 : 0);
+                assert.equal(document.activeElement, comp.$refs.sheetInput);
+            }
+
+            comp.handleKeydown({ key: 'ArrowDown', preventDefault() {} });
+            assert.equal(comp.activeId, comp.optionId(item));
+            comp.$wire.searchSelector = async () => { throw new Error('503'); };
+            await comp.performSearch();
+            assert.equal(comp.failed, true);
+            assert.equal(comp.searchFailed, true);
+
+            comp.handleKeydown({ key: 'Escape', preventDefault() {}, stopPropagation() {} });
+            assert.equal(comp.open, false);
+            assert.equal(document.activeElement, trigger);
+        } finally {
+            comp.destroy();
+            if (previousWindow === undefined) delete globalThis.window;
+            else globalThis.window = previousWindow;
+            if (previousDocument === undefined) delete globalThis.document;
+            else globalThis.document = previousDocument;
+        }
+    });
+}
+
 test('syncFromServerProps updates morph attributes and row_key without clobbering active search query', () => {
     const comp = makeComponent({ id: 'invoice-desktop-line-1-product-id', extraArgs: ['uuid-old'] });
     comp.$refs.syncBridge = {
@@ -307,6 +377,46 @@ test('clearing a sheet restores the visible trigger, never the hidden sheet inpu
     assert.equal(comp.open, false);
     assert.equal(triggerFocus, 1);
     assert.equal(sheetFocus, 0);
+    comp.destroy();
+});
+
+test('clearing a quick-add sheet discards late results and refocuses without editing the document', async () => {
+    const comp = makeComponent({ onSelect: 'quickAddProduct', resetAfterSelect: true });
+    const calls = [];
+    let finishPage;
+    let focused = false;
+    comp.$refs.searchInput.focus = () => { focused = true; comp.handleFocus(); };
+    comp.$dispatch = event => calls.push(event);
+    comp.$wire = {
+        quickAddProduct: async (...args) => { calls.push(args); return false; },
+        searchSelector: async (_type, query, _id, options) => {
+            if (options.cursor) return new Promise(resolve => { finishPage = resolve; });
+            calls.push(query);
+            return { items: [{ id: 1, label: 'Tea' }], has_more: true, next_cursor: 'page-2' };
+        },
+    };
+    comp.query = 'tea';
+    await comp.performSearch();
+    comp.overlayMode = 'sheet';
+    comp.highlightFromKeyboard(0);
+    const pending = comp.loadMore();
+
+    await comp.clear();
+    finishPage({ items: [{ id: 2, label: 'Green tea' }] });
+    await pending;
+
+    assert.deepEqual(calls, ['tea']);
+    assert.equal(comp.query, '');
+    assert.equal(comp.open, false);
+    assert.equal(focused, true);
+    assert.equal(comp.failed, false);
+    assert.equal(comp.syncing, false);
+    assert.equal(comp.loadingMore, false);
+    assert.deepEqual(comp.items, []);
+    assert.equal(comp.activeId, null);
+    assert.equal(comp.liveAnnouncement, '');
+    assert.equal(comp.hasMore, false);
+    assert.equal(comp.nextCursor, null);
     comp.destroy();
 });
 

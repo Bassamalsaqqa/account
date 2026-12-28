@@ -20,6 +20,7 @@ use App\Models\Vendor;
 use App\Services\Money\CurrencyMinorUnitsResolver;
 use App\Services\Purchasing\VendorCatalogService;
 use App\Services\Purchasing\VendorFinancialRead;
+use App\Services\Search\ArabicSearchNormalizer;
 use App\Support\Mobile\Receipt\NativeCommandReceiptManager;
 use App\Support\Mobile\Receipt\NativeWriteContextResolver;
 use App\Support\Mobile\SettlementTargetsReader;
@@ -78,13 +79,8 @@ final class SupplierController extends Controller
 
         $search = $request->query('search');
         if ($search !== null && is_string($search) && trim($search) !== '') {
-            $term = trim($search);
-            $query->where(function ($q) use ($term): void {
-                $q->where('name_ar', 'like', "%{$term}%")
-                    ->orWhere('name_en', 'like', "%{$term}%")
-                    ->orWhere('code', 'like', "%{$term}%")
-                    ->orWhere('phone', 'like', "%{$term}%");
-            });
+            ArabicSearchNormalizer::applySearchTerms($query, trim($search),
+                ['name_ar', 'name_en', 'code', 'phone'], ['name_ar']);
         }
 
         $records = $query->orderBy('id', 'asc')

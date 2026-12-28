@@ -33,8 +33,8 @@ final class UpdateMoneyAccountAction
                 'name_ar' => ['required', 'string', 'max:255'],
                 'name_en' => ['nullable', 'string', 'max:255'],
                 'bank_name' => ['nullable', 'string', 'max:255'],
-                'account_number' => ['nullable', 'string', 'max:100'],
-                'iban' => ['nullable', 'string', 'max:100'],
+                'account_number' => ['nullable', 'string', 'max:'.MoneyAccount::BANK_IDENTIFIER_LIMIT],
+                'iban' => ['nullable', 'string', 'max:'.MoneyAccount::BANK_IDENTIFIER_LIMIT],
                 'sort_order' => ['required', 'integer', 'min:0'],
                 'is_active' => ['required', 'boolean'],
             ])->validate();

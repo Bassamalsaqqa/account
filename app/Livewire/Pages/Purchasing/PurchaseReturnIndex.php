@@ -91,7 +91,7 @@ class PurchaseReturnIndex extends Component
                         ->orWhere('code', 'like', "%{$term}%"))));
         }
 
-        if (in_array($this->statusFilter, [PurchaseReturn::STATUS_DRAFT, PurchaseReturn::STATUS_POSTED], true)) {
+        if (in_array($this->statusFilter, [PurchaseReturn::STATUS_DRAFT, PurchaseReturn::STATUS_POSTED, PurchaseReturn::STATUS_VOID], true)) {
             $query->where('status', $this->statusFilter);
         }
 
@@ -103,7 +103,10 @@ class PurchaseReturnIndex extends Component
             'returns' => $query->orderByDesc('created_at')->orderByDesc('id')->paginate($this->tablePageSize()),
             'vendors' => Vendor::withTrashed()->where('company_id', $company->id)->orderBy('name_ar')->get(['id', 'name_ar', 'name_en']),
             'withCost' => $withCost,
-            'canViewVendor' => auth()->user()->hasPermissionTo('vendors.view'),
+            'canViewParty' => auth()->user()->hasPermissionTo('vendors.view'),
+            'canViewSource' => true,
+            'canEdit' => $canCreate,
+            'canVoid' => $withCost && auth()->user()->can('purchasing.return.void'),
             'canCreate' => $canCreate,
         ]);
     }

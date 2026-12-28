@@ -6,7 +6,7 @@ return [
     'title' => 'Global Search',
     'open_search' => 'Open quick search',
     'close_search' => 'Close search',
-    'search_placeholder' => 'Search customers, vendors, products, invoices, checks...',
+    'search_placeholder' => 'Search customers, suppliers, products, invoices, checks...',
     'clear_search' => 'Clear search',
     'quick_search' => 'Quick search',
     'shortcut' => 'Ctrl + K',
@@ -24,7 +24,7 @@ return [
     // Categories
     'categories' => [
         'customer' => 'Customers',
-        'vendor' => 'Vendors',
+        'vendor' => 'Suppliers',
         'product' => 'Products',
         'invoice' => 'Sales Invoices',
         'quotation' => 'Quotations',

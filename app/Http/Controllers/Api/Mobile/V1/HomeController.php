@@ -10,9 +10,7 @@ use App\Domain\Sales\Queries\CustomerBalanceQuery;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\MobileApiBoundary;
 use App\Models\Company;
-use App\Models\CompanyMobileSetting;
 use App\Models\Customer;
-use App\Models\CustomerPayment;
 use App\Models\InventoryBalance;
 use App\Models\MoneyAccount;
 use App\Models\Product;
@@ -20,6 +18,10 @@ use App\Models\SalesInvoice;
 use App\Models\User;
 use App\Models\Vendor;
 use App\Services\Money\CurrencyMinorUnitsResolver;
+use App\Services\Money\ReceivablePositionAsOf;
+use App\Services\Purchasing\VendorFinancialRead;
+use App\Support\Mobile\ApprovedCashDrawer;
+use App\Support\Mobile\InvoiceRead;
 use App\Support\Tenancy\CompanyContext;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
@@ -55,6 +57,7 @@ final class HomeController extends Controller
         $user = $request->attributes->get('mobile_user');
 
         setPermissionsTeamId($company->id);
+        $user->unsetRelation('roles')->unsetRelation('permissions');
 
         if (! $user->memberships()->where('company_id', $company->id)->where('status', 'active')->exists()) {
             return MobileApiBoundary::buildErrorResponse(
@@ -76,61 +79,23 @@ final class HomeController extends Controller
             $todayInvoices = SalesInvoice::where('company_id', $company->id)
                 ->where('status', SalesInvoice::STATUS_POSTED)
                 ->where('currency_code', $baseCurrency)
-                ->whereDate('issue_date', $today)
-                ->get(['id', 'grand_total_currency']);
-
-            $salesTodayCount = $todayInvoices->count();
-            $totalSales = BigDecimal::zero();
-            foreach ($todayInvoices as $inv) {
-                $totalSales = $totalSales->plus(BigDecimal::of((string) $inv->grand_total_currency));
-            }
-            $salesTodayTotal = (string) $totalSales->toScale($cmu, RoundingMode::HALF_UP);
+                ->where('issue_date', $today)
+                ->selectRaw('COUNT(*) AS invoice_count, COALESCE(SUM(grand_total_currency), 0) AS sales_total')
+                ->toBase()->first();
+            $salesTodayCount = (int) $todayInvoices->invoice_count;
+            $salesTodayTotal = (string) BigDecimal::of((string) $todayInvoices->sales_total)->toScale($cmu, RoundingMode::HALF_UP);
         }
 
-        // 2. Cash in drawer from approved cash drawer account or base currency cash accounts (null if unauthorized or unavailable)
+        // 2. Only the approved drawer belongs here. Treasury lists all accounts.
         $cashInDrawer = null;
         if ($user->hasPermissionTo('money.cash.view')) {
             try {
                 app(CompanyContext::class)->setCompany($company, $user);
-                $setting = CompanyMobileSetting::where('company_id', $company->id)->first();
-                $approvedCashAccountId = $setting?->approved_cash_account_id;
-                $approvedCashAccount = null;
-                if ($approvedCashAccountId !== null) {
-                    $approvedCashAccount = MoneyAccount::where('id', $approvedCashAccountId)
-                        ->where('company_id', $company->id)
-                        ->where('account_type', 'cash')
-                        ->where('is_active', true)
-                        ->first();
-                }
-
-                $cashAccounts = $moneyBalanceQuery->forType($company, 'cash');
-                $drawerTotal = BigDecimal::zero();
-                $foundValidAccount = false;
-
-                foreach ($cashAccounts as $account) {
-                    if (! ($account['is_active'] ?? false)) {
-                        continue;
-                    }
-
-                    $matches = $approvedCashAccount !== null
-                        ? ($account['public_id'] === $approvedCashAccount->public_id)
-                        : ($account['currency_code'] === $baseCurrency);
-
-                    if ($matches) {
-                        if (! ($account['currency_balance_available'] ?? false) || ! isset($account['balance_currency'])) {
-                            // If balance is unavailable or unconvertible, do NOT invent zero
-                            $drawerTotal = null;
-                            $foundValidAccount = false;
-                            break;
-                        }
-
-                        $drawerTotal = $drawerTotal->plus(BigDecimal::of((string) $account['balance_currency']));
-                        $foundValidAccount = true;
-                    }
-                }
-
-                if ($foundValidAccount && $drawerTotal !== null) {
-                    $cashInDrawer = (string) $drawerTotal->toScale($cmu, RoundingMode::HALF_UP);
+                $drawer = ApprovedCashDrawer::resolve($company);
+                if ($drawer !== null) {
+                    $rows = $moneyBalanceQuery->forType($company, MoneyAccount::TYPE_CASH);
+                    $balance = ApprovedCashDrawer::balance($drawer, $rows);
+                    $cashInDrawer = $balance !== null ? (string) $balance->toScale($cmu, RoundingMode::HALF_UP) : null;
                 }
             } catch (Throwable) {
                 $cashInDrawer = null;
@@ -184,7 +149,7 @@ final class HomeController extends Controller
 
         // 5. Total supplier payables (base currency only, no cross-currency sums, null if unauthorized or error)
         $totalPayables = null;
-        if ($user->hasPermissionTo('vendors.view')) {
+        if ($user->hasPermissionTo('vendors.view') && VendorFinancialRead::matchesPermissions($user->hasPermissionTo(...))) {
             $vendorIds = Vendor::where('company_id', $company->id)
                 ->where('status', 'active')
                 ->pluck('id')
@@ -211,37 +176,17 @@ final class HomeController extends Controller
         // 6. Recent 5 posted sales invoices (using canonical financial summary and immutable frozen snapshots)
         $recentInvoices = [];
         if ($user->hasPermissionTo('sales.invoice.view')) {
-            $recentInvoices = SalesInvoice::where('company_id', $company->id)
+            $invoices = SalesInvoice::where('company_id', $company->id)
                 ->where('status', SalesInvoice::STATUS_POSTED)
-                ->with(['customer' => fn ($q) => $q->where('company_id', $company->id)])
-                ->orderBy('id', 'desc')
+                ->orderByDesc('id')
                 ->limit(5)
-                ->get()
-                ->map(function (SalesInvoice $inv) use ($cmu): array {
-                    $summary = $inv->calculateFinancialSummary();
-                    $paid = $summary['paid'];
-                    $grandTotal = BigDecimal::of((string) $inv->grand_total_currency);
-                    $remaining = $summary['outstanding'];
-
-                    $isPaidInFull = $remaining->isZero() || $remaining->isNegative();
-                    $isPartiallyPaid = $paid->isPositive() && $remaining->isPositive();
-
-                    if ($isPaidInFull) {
-                        $hasCashPayment = $inv->paymentAllocations()
-                            ->whereHas('customerPayment', fn ($q) => $q->where('payment_method', CustomerPayment::METHOD_CASH))
-                            ->exists();
-                        $paymentStatus = $hasCashPayment ? 'PAID_CASH' : 'PAID';
-                    } elseif ($isPartiallyPaid) {
-                        $paymentStatus = 'PARTIAL';
-                    } else {
-                        $paymentStatus = 'ON_CREDIT';
-                    }
-
-                    $snapshot = $inv->customer_snapshot;
-                    $customerName = is_array($snapshot)
-                        ? (string) ($snapshot['name_ar'] ?? $snapshot['name_en'] ?? $snapshot['business_name_ar'] ?? $snapshot['business_name_en'] ?? $snapshot['business_name'] ?? '')
-                        : '';
-
+                ->get(['id', 'public_id', 'company_id', 'invoice_number', 'status', 'customer_snapshot', 'document_locale', 'issue_date', 'currency_code', 'grand_total_currency']);
+            $positions = app(ReceivablePositionAsOf::class)->components($invoices, $today);
+            $recentInvoices = $invoices
+                ->map(function (SalesInvoice $inv) use ($positions, $company, $minorUnitsResolver): array {
+                    $summary = InvoiceRead::amounts($inv, $positions[(int) $inv->id]);
+                    $cmu = $minorUnitsResolver->resolve((string) $inv->currency_code, $company);
+                    $customerName = InvoiceRead::customerName($inv) ?? '';
                     $date = $inv->issue_date instanceof Carbon
                         ? $inv->issue_date->format('Y-m-d')
                         : substr((string) $inv->issue_date, 0, 10);
@@ -251,11 +196,11 @@ final class HomeController extends Controller
                         'invoice_number' => (string) ($inv->invoice_number ?? $inv->public_id),
                         'customer_name' => $customerName,
                         'date' => $date,
-                        'total' => (string) $grandTotal->toScale($cmu, RoundingMode::HALF_UP),
-                        'paid' => (string) $paid->toScale($cmu, RoundingMode::HALF_UP),
-                        'remaining' => (string) $remaining->toScale($cmu, RoundingMode::HALF_UP),
+                        'total' => (string) $summary['grand_total']->toScale($cmu, RoundingMode::HALF_UP),
+                        'paid' => (string) $summary['paid']->toScale($cmu, RoundingMode::HALF_UP),
+                        'remaining' => (string) $summary['remaining']->toScale($cmu, RoundingMode::HALF_UP),
                         'currency' => (string) $inv->currency_code,
-                        'payment_status' => $paymentStatus,
+                        'payment_status' => $summary['payment_status'],
                     ];
                 })
                 ->values()

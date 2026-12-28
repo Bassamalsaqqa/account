@@ -8,6 +8,7 @@ use App\Application\Reporting\DTO\ReportPeriod;
 use App\Application\Reporting\Security\ReportingGuard;
 use App\Domain\Sales\Formatters\SalesMoneyFormatter;
 use App\Models\Company;
+use App\Models\SalesInvoice;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -66,6 +67,31 @@ final class DashboardReports
             }
         } catch (AuthorizationException) {
             // A tenant's check permission is independent of cash/bank visibility.
+        }
+
+        $output['receipts_url'] = $output['activity'] !== [] && $registry->allows($company, 'money.receipts')
+            ? route('reports.show', ['reportKey' => 'money.receipts', 'filters' => ['period' => $period->toArray()]])
+            : null;
+        // These links list documents, including drafts and voids. They never contribute to period totals.
+        $output['recent'] = [];
+        if (in_array('sales.invoice.view', $authority, true)) {
+            $range = $output['activity'] !== [] ? $period : $today;
+            $recent = SalesInvoice::where('company_id', $company->id)
+                ->whereBetween('issue_date', [$range->startDate, $range->endDate])
+                ->orderByDesc('issue_date')->orderByDesc('id')->limit(3)
+                ->get(['public_id', 'invoice_number', 'issue_date', 'status', 'document_locale',
+                    'customer_snapshot', 'grand_total_currency', 'currency_code']);
+            foreach ($recent as $invoice) {
+                $output['recent'][] = [
+                    'public_id' => $invoice->public_id,
+                    'number' => $invoice->invoice_number,
+                    'party' => $invoice->snapshotCustomerName(),
+                    'day' => substr((string) $invoice->issue_date, 0, 10),
+                    'amount' => SalesMoneyFormatter::displayMoney($invoice->grand_total_currency, $invoice->currency_code),
+                    'currency' => $invoice->currency_code,
+                    'status' => $invoice->isPosted() ? 'posted' : ($invoice->isVoid() ? 'voided' : 'draft'),
+                ];
+            }
         }
 
         if ($authority !== $guard->readPermissions($company, auth()->user())) {

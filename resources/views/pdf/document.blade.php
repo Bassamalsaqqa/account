@@ -3,106 +3,16 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    @if($reviewOnly ?? false)
+        <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; base-uri 'none'">
+    @endif
     <title>{{ \Illuminate\Support\Facades\Lang::has('documents.' . $data->type) ? __('documents.' . $data->type) : (\Illuminate\Support\Facades\Lang::has('sales.' . $data->type) ? __('sales.' . $data->type) : $data->type) }} {{ $data->document['number'] ?? '' }}</title>
     @php
         $accentColor = $data->presentation['accent_color'] ?? '#255fd6';
         $template = $data->presentation['template'] ?? 'classic';
     @endphp
     <style>
-        body {
-            font-family: dejavusans, sans-serif;
-            color: #17253c;
-            font-size: 10pt;
-            line-height: 1.4;
-            padding: 16px;
-            margin: 0;
-            background: #ffffff;
-        }
-        h1 { font-size: 18pt; margin: 0 0 4px 0; color: #17253c; }
-        h2 { font-size: 14pt; margin: 0 0 6px 0; color: {{ $accentColor }}; }
-        h3 { font-size: 12pt; margin: 12px 0 6px 0; color: #17253c; }
-        h4 { font-size: 10pt; margin: 8px 0 4px 0; color: #475467; }
-        p { margin: 2px 0; }
-
-        .header-table { width: 100%; border-collapse: collapse; margin-bottom: 14px; table-layout: fixed; }
-        .header-table td { border: none; padding: 2px 4px; vertical-align: top; }
-        .company-logo { max-height: 52px; max-width: 170px; margin-bottom: 6px; }
-
-        .status-badge {
-            display: inline-block;
-            padding: 2px 8px;
-            border-radius: 4px;
-            font-size: 8.5pt;
-            font-weight: bold;
-            margin: 4px 0;
-        }
-        .status-draft { background: #fff5df; color: #a15600; border: 1px solid #f9dfad; }
-        .status-posted { background: #eaf8f0; color: #14804a; border: 1px solid #b7ebd0; }
-        .status-void, .status-voided { background: #fff0ee; color: #b42318; border: 1px solid #fecdca; }
-        .status-reversed { background: #f2f4f7; color: #475467; border: 1px solid #d0d5dd; }
-        .status-default { background: #f2f4f7; color: #334155; border: 1px solid #e2e8f0; }
-
-        .identity-box {
-            background: #f8fafc;
-            border: 1px solid #e4e9f1;
-            border-radius: 6px;
-            padding: 10px 12px;
-            margin-bottom: 14px;
-        }
-
-        table.data-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin: 12px 0;
-            table-layout: fixed;
-        }
-        table.data-table thead { display: table-header-group; }
-        table.data-table th {
-            background: #eef2f7;
-            color: #334155;
-            font-weight: bold;
-            font-size: 9pt;
-            padding: 7px 6px;
-            border-bottom: 2px solid #cbd5e1;
-            text-align: inherit;
-        }
-        table.data-table td {
-            padding: 7px 6px;
-            border-bottom: 1px solid #e2e8f0;
-            font-size: 9.5pt;
-            vertical-align: top;
-            overflow-wrap: anywhere;
-        }
-        table.data-table tr { page-break-inside: avoid; }
-
-        .number, .money { direction: ltr; unicode-bidi: embed; text-align: right; }
-        [dir="rtl"] .number, [dir="rtl"] .money { text-align: left; }
-        .code, .date { direction: ltr; unicode-bidi: embed; }
-
-        table.totals-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin: 12px 0;
-            page-break-inside: avoid;
-        }
-        table.totals-table td {
-            padding: 6px 8px;
-            border-bottom: 1px solid #e2e8f0;
-        }
-        table.totals-table tr.grand-total-row td {
-            border-top: 2px solid #17253c;
-            border-bottom: 2px solid #17253c;
-            font-size: 11pt;
-            font-weight: bold;
-            color: #17253c;
-            background: #f8fafc;
-        }
-        table.totals-table tr.base-amount-row td {
-            font-size: 8.5pt;
-            color: #64748b;
-            border-bottom: none;
-        }
-
+        @include('pdf.document-styles')
         @if ($template === 'modern')
         /* Modern Template Enhancements */
         .header-banner {
@@ -148,23 +58,6 @@
         .terms-block, .notes-block { margin-bottom: 4px; font-size: 7.5pt; }
         @endif
 
-        .terms-container {
-            margin-top: 16px;
-            border-top: 1px solid #e2e8f0;
-            padding-top: 10px;
-        }
-        .terms-block, .notes-block {
-            margin-bottom: 8px;
-            font-size: 8.5pt;
-            color: #475467;
-        }
-        .terms-block strong, .notes-block strong {
-            display: block;
-            color: #17253c;
-            margin-bottom: 2px;
-            font-size: 9pt;
-        }
-
         .footer-qr-table {
             width: 100%;
             border-collapse: collapse;
@@ -176,50 +69,11 @@
             padding: 4px;
             vertical-align: middle;
         }
-        .decorative-footer {
-            font-size: 8pt;
-            color: #64748b;
-            text-align: center;
-            margin-top: 14px;
-            border-top: 1px solid #f1f5f9;
-            padding-top: 6px;
-        }
-
-        .later-applications-section {
-            margin-top: 18px;
-            padding: 10px;
-            background: #fafbfc;
-            border: 1px dashed #cbd5e1;
-            border-radius: 6px;
-            page-break-inside: avoid;
-        }
-        .later-applications-section h4 {
-            margin: 0 0 6px 0;
-            color: #475467;
-            font-size: 9pt;
-        }
-
-        @media print {
-            body { padding: 0; }
-            .print-controls { display: none; }
-        }
-        @media screen and (max-width: 600px) {
-            body { font-size: 9pt; padding: 6px; }
-            td, th { padding: 5px 3px; }
-        }
     </style>
     @includeWhen($printControls ?? false, 'pdf.preview-table-styles')
 </head>
 <body class="template-{{ $template }}">
-    @if($printControls ?? false)
-        <div class="print-controls" style="margin-bottom:16px;">
-            <button id="document-print" type="button" style="min-height:44px;padding:8px 20px;">{{ __('documents.print') }}</button>
-            @foreach($publicLinks ?? [] as $label => $url)
-                <a href="{{ $url }}" style="display:inline-block;min-height:44px;padding:8px 16px;">{{ __('documents.'.$label) }}</a>
-            @endforeach
-            <script nonce="{{ request()->attributes->get('document_csp_nonce', '') }}">document.getElementById('document-print').addEventListener('click', function () { window.print(); });</script>
-        </div>
-    @endif
+    @includeWhen(($printControls ?? false) && !($reviewOnly ?? false), 'pdf.preview-controls')
     @php
         $transDoc = function(string $key) {
             if (\Illuminate\Support\Facades\Lang::has('documents.' . $key)) {
@@ -287,6 +141,9 @@
                 @if(!empty($data->document['currency_code']))
                     <p>{{ $transDoc('currency') }}: <span dir="ltr">{{ $data->document['currency_code'] }}</span></p>
                 @endif
+                @if($data->statement !== null && empty($data->document['from_date']))
+                    <p>{{ __('financial_documents.from_start') }}</p>
+                @endif
                 @foreach(['from_date', 'to_date'] as $dateField)
                     @if(!empty($data->document[$dateField]))<p>{{ $transDoc($dateField) }}: <span dir="ltr">{{ $data->document[$dateField] }}</span></p>@endif
                 @endforeach
@@ -299,12 +156,12 @@
                             'reversed' => 'status-reversed',
                             default => 'status-default',
                         };
-                        $statusKey = 'status_' . $status;
                         $statusText = match($status) {
                             'draft' => $transDoc('status_draft'),
                             'posted' => $transDoc('status_posted'),
                             'void', 'voided' => $transDoc('status_void'),
                             'reversed' => $transDoc('status_reversed'),
+                            'sent', 'accepted', 'rejected', 'expired', 'converted' => $transDoc('status_'.$status),
                             default => $status,
                         };
                     @endphp
@@ -321,14 +178,14 @@
                 @endif
                 @if(!empty($data->document['original_reference']))
                     <p>{{ $transDoc('original_reference') }}: <span class="code" dir="ltr">{{ $data->document['original_reference'] }}</span></p>
-                @elseif(!empty($data->document['reference']))
+                @elseif(filled($data->document['reference'] ?? null))
                     <p>{{ $transDoc('reference') }}: <span class="code" dir="ltr">{{ $data->document['reference'] }}</span></p>
                 @endif
                 @if(!empty($data->document['payment_method']))
                     <p>{{ $transDoc('payment_method') }}: {{ $transDoc('method_' . $data->document['payment_method']) }}</p>
                 @endif
-                @if(!empty($data->document['payment_status']))
-                    <p>{{ $transDoc('current_payment_status') }}: {{ $transDoc($data->document['payment_status']) }}</p>
+                @if($status === 'posted' && !empty($data->document['payment_status']))
+                    <p>{{ (isset($data->document['issued_at']) || ($reviewOnly ?? false)) ? __('financial_documents.issued_payment_status') : $transDoc('current_payment_status') }}: {{ $transDoc($data->document['payment_status']) }}</p>
                 @endif
                 @if(!empty($data->document['money_account']))
                     <p>{{ $transDoc('money_account') }}: {{ $data->document['money_account'] }}</p>
@@ -367,50 +224,7 @@
 
     {{-- Content Section: Statement vs Receipt vs Standard Documents --}}
     @if($data->statement !== null)
-        {{-- Statement Mode --}}
-        @foreach($data->statement['currencies'] as $currency => $group)
-            <h3>{{ $currency }}</h3>
-            @if(isset($group['opening_balance']))
-                <p><strong>{{ $transDoc('opening_balance') }}:</strong> <span class="number" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($group['opening_balance'], $currency) }} {{ $currency }}</span></p>
-            @endif
-            @if($printControls ?? false)
-                <div class="preview-table" role="region" tabindex="0" aria-label="{{ $transDoc($data->type) . ' ' . $currency }}">
-            @endif
-            <table class="data-table">
-                <thead>
-                    <tr>
-                        <th style="width: 18%;">{{ $transDoc('date') }}</th>
-                        <th style="width: 26%;">{{ $transDoc('number') }}</th>
-                        <th style="width: 18%; text-align: right;" class="number">{{ $transDoc('debit') }}</th>
-                        <th style="width: 18%; text-align: right;" class="number">{{ $transDoc('credit') }}</th>
-                        <th style="width: 20%; text-align: right;" class="number">{{ $transDoc('running_balance') }}</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach($group['entries'] as $entry)
-                        <tr>
-                            <td class="date" dir="ltr">{{ $entry['date'] }}</td>
-                            <td class="code" dir="ltr">{{ $entry['number'] }}<br>{{ $transDoc($entry['type'] ?? '') }}</td>
-                            <td class="number" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($entry['debit'], $currency) }}</td>
-                            <td class="number" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($entry['credit'], $currency) }}</td>
-                            <td class="number" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($entry['balance'], $currency) }}</td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
-            @if($printControls ?? false)
-                </div>
-            @endif
-            <p><strong>{{ $transDoc('closing_balance') }}:</strong> <span class="number" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($group['closing_balance'], $currency) }} {{ $currency }}</span></p>
-            @if(isset($group['aging']))
-                <h4>{{ $transDoc('aging') }}</h4>
-                <table class="data-table"><tbody>
-                @foreach($group['aging'] as $bucket => $amount)
-                    <tr><td>{{ $transDoc($bucket) }}</td><td class="number" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($amount) }} {{ $currency }}</td></tr>
-                @endforeach
-                </tbody></table>
-            @endif
-        @endforeach
+        @include('pdf.statement', ['statement' => $data->statement, 'statementType' => $data->type, 'vendorStatement' => false])
     @elseif($data->type === 'customer_payment')
         {{-- Customer Receipt Mode --}}
         @php
@@ -425,7 +239,8 @@
             }
             $hasDualCurrency = false;
             foreach ($publicLines as $line) {
-                if (isset($line['payment_currency_amount']) || isset($line['settlement_base_value'])) {
+                if (isset($line['payment_currency_amount']) || isset($line['settlement_base_value'])
+                    || ($line['currency_code'] ?? $data->document['currency_code']) !== ($line['payment_currency_code'] ?? $data->document['currency_code'])) {
                     $hasDualCurrency = true;
                     break;
                 }
@@ -435,57 +250,47 @@
         @if($printControls ?? false)
             <div class="preview-table" role="region" tabindex="0" aria-label="{{ $transDoc($data->type) }}">
         @endif
-        <table class="data-table">
+        <table class="data-table receipt-lines">
             <thead>
                 <tr>
-                    <th style="width: {{ $hasDualCurrency ? '35%' : '60%' }};">{{ $transDoc('invoice') }}</th>
+                    <th scope="col" style="width: {{ $hasDualCurrency ? '34%' : '60%' }};">{{ $transDoc('invoice') }}</th>
                     @if($hasDualCurrency)
-                        <th style="width: 25%; text-align: right;" class="number">{{ $transDoc('invoice_principal') }}</th>
-                        <th style="width: 20%; text-align: right;" class="number">{{ $transDoc('payment_applied') }}</th>
-                        <th style="width: 20%; text-align: right;" class="number">{{ $transDoc('settlement_base_value') }}</th>
-                    @else
-                        <th style="width: 40%; text-align: right;" class="number">{{ $transDoc('payment_applied') }}</th>
+                        <th scope="col" style="width: 22%;" class="number">{{ $transDoc('invoice_principal') }}</th>
+                    @endif
+                    <th scope="col" style="width: {{ $hasDualCurrency ? '22%' : '40%' }};" class="number">{{ $transDoc('payment_applied') }}</th>
+                    @if($hasDualCurrency)
+                        <th scope="col" style="width: 22%;" class="number">{{ $transDoc('settlement_base_value') }}</th>
                     @endif
                 </tr>
             </thead>
             <tbody>
-                @foreach($publicLines as $line)
+                @forelse($publicLines as $line)
                     @php
                         $principalCurr = $line['currency_code'] ?? $data->document['currency_code'];
-                        $principalAmt = $line['total'] ?? $line['unit_price'] ?? '0';
+                        $principalAmt = $line['total'] ?? $line['unit_price'] ?? null;
                         $paymentCurr = $line['payment_currency_code'] ?? $data->document['currency_code'];
-                        $paymentAmt = $line['payment_currency_amount'] ?? ($line['total'] ?? $line['unit_price'] ?? '0');
-                        $baseCurr = $line['base_currency_code'] ?? ($data->document['base_currency_code'] ?? null);
+                        $paymentAmt = $line['payment_currency_amount'] ?? ($principalCurr === $paymentCurr ? $principalAmt : null);
+                        $baseCurr = $line['base_currency_code'] ?? $data->document['base_currency_code'] ?? null;
                     @endphp
                     <tr>
-                        <td>
-                            <strong>{{ $line['item_description'] }}</strong>
-                        </td>
+                        <td><strong dir="ltr">{{ $line['item_description'] }}</strong></td>
                         @if($hasDualCurrency)
-                            <td class="number">
-                                {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($principalAmt, $principalCurr) }}
-                                <span dir="ltr">{{ $principalCurr }}</span>
-                            </td>
-                            <td class="number">
-                                {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($paymentAmt, $paymentCurr) }}
-                                <span dir="ltr">{{ $paymentCurr }}</span>
-                            </td>
-                            <td class="number">
-                                @if(isset($line['settlement_base_value']))
-                                    {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($line['settlement_base_value'], $baseCurr) }}
-                                    @if($baseCurr)<span dir="ltr">{{ $baseCurr }}</span>@endif
+                            <td class="number" dir="ltr" data-label="{{ $transDoc('invoice_principal') }}">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($principalAmt, $principalCurr) }} {{ $principalCurr }}</td>
+                        @endif
+                        <td class="number" dir="ltr" data-label="{{ $transDoc('payment_applied') }}">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($paymentAmt, $paymentCurr) }} {{ $paymentCurr }}</td>
+                        @if($hasDualCurrency)
+                            <td class="number" dir="ltr" data-label="{{ $transDoc('settlement_base_value') }}">
+                                @if(isset($line['settlement_base_value']) && $baseCurr)
+                                    {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($line['settlement_base_value'], $baseCurr) }} {{ $baseCurr }}
                                 @else
                                     —
                                 @endif
                             </td>
-                        @else
-                            <td class="number">
-                                {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($paymentAmt, $paymentCurr) }}
-                                <span dir="ltr">{{ $paymentCurr }}</span>
-                            </td>
                         @endif
                     </tr>
-                @endforeach
+                @empty
+                    <tr><td colspan="2">{{ __('financial_documents.no_allocations') }}</td></tr>
+                @endforelse
             </tbody>
         </table>
         @if($printControls ?? false)
@@ -497,19 +302,17 @@
             <tbody>
                 <tr class="grand-total-row">
                     <td><strong>{{ $transDoc('payment_amount') }}</strong></td>
-                    <td class="number">
+                    <td class="number" dir="ltr">
                         <strong>
-                            {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($data->document['grand_total'] ?? '0', $data->document['currency_code']) }}
-                            {{ $data->document['currency_code'] }}
+                            {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($data->document['grand_total'] ?? null, $data->document['currency_code']) }} {{ $data->document['currency_code'] }}
                         </strong>
                     </td>
                 </tr>
                 @if(!empty($data->document['amount_base']) && !empty($data->document['base_currency_code']) && $data->document['base_currency_code'] !== ($data->document['currency_code'] ?? null))
                     <tr class="base-amount-row">
                         <td>{{ $transDoc('amount_in_base_currency') }} ({{ $data->document['base_currency_code'] }})</td>
-                        <td class="number">
-                            {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($data->document['amount_base'], $data->document['base_currency_code']) }}
-                            {{ $data->document['base_currency_code'] }}
+                        <td class="number" dir="ltr">
+                            {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($data->document['amount_base'], $data->document['base_currency_code']) }} {{ $data->document['base_currency_code'] }}
                         </td>
                     </tr>
                 @endif
@@ -523,7 +326,7 @@
                 @if($printControls ?? false)
                     <div class="preview-table" role="region" tabindex="0" aria-label="{{ $transDoc('later_applications_private') }}">
                 @endif
-                <table class="data-table" style="margin: 4px 0;">
+                <table class="data-table receipt-lines" style="margin: 4px 0;">
                     <thead>
                         <tr>
                             <th>{{ $transDoc('invoice') }}</th>
@@ -535,23 +338,17 @@
                         @foreach($laterLines as $lLine)
                             @php
                                 $lPrincipalCurr = $lLine['currency_code'] ?? $data->document['currency_code'];
-                                $lPrincipalAmt = $lLine['total'] ?? $lLine['unit_price'] ?? '0';
+                                $lPrincipalAmt = $lLine['total'] ?? $lLine['unit_price'] ?? null;
                                 $lPaymentCurr = $lLine['payment_currency_code'] ?? $data->document['currency_code'];
-                                $lPaymentAmt = $lLine['payment_currency_amount'] ?? ($lLine['total'] ?? $lLine['unit_price'] ?? '0');
+                                $lPaymentAmt = $lLine['payment_currency_amount'] ?? ($lPrincipalCurr === $lPaymentCurr ? $lPrincipalAmt : null);
                             @endphp
                             <tr>
-                                <td>{{ $lLine['item_description'] }}
+                                <td><span class="code" dir="ltr">{{ $lLine['item_description'] }}</span>
                                     @if(isset($lLine['application_date']))<br><span dir="ltr">{{ $lLine['application_date'] }}</span>@endif
-                                    @if(isset($lLine['status']))<br>{{ $transDoc($lLine['status']) }}@endif
+                                    @if(isset($lLine['status']))<br>{{ $transDoc('status_'.$lLine['status']) }}@endif
                                 </td>
-                                <td class="number">
-                                    {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($lPrincipalAmt, $lPrincipalCurr) }}
-                                    <span dir="ltr">{{ $lPrincipalCurr }}</span>
-                                </td>
-                                <td class="number">
-                                    {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($lPaymentAmt, $lPaymentCurr) }}
-                                    <span dir="ltr">{{ $lPaymentCurr }}</span>
-                                </td>
+                                <td class="number" dir="ltr" data-label="{{ $transDoc('invoice_principal') }}">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($lPrincipalAmt, $lPrincipalCurr) }} {{ $lPrincipalCurr }}</td>
+                                <td class="number" dir="ltr" data-label="{{ $transDoc('payment_applied') }}">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($lPaymentAmt, $lPaymentCurr) }} {{ $lPaymentCurr }}</td>
                             </tr>
                         @endforeach
                     </tbody>
@@ -570,9 +367,9 @@
             <thead>
                 <tr>
                     <th style="width: 48%;">{{ $transDoc('product') }}</th>
-                    <th style="width: 16%; text-align: right;" class="number">{{ $transDoc('quantity') }}</th>
-                    <th style="width: 18%; text-align: right;" class="number">{{ $transDoc('unit_price') }}</th>
-                    <th style="width: 18%; text-align: right;" class="number">{{ $transDoc('total') }}</th>
+                    <th style="width: 16%;" class="number">{{ $transDoc('quantity') }}</th>
+                    <th style="width: 18%;" class="number">{{ $transDoc('unit_price') }}</th>
+                    <th style="width: 18%;" class="number">{{ $transDoc('total') }}</th>
                 </tr>
             </thead>
             <tbody>
@@ -582,7 +379,7 @@
                             @if(isset($line['image']))
                                 <img src="{{ $line['image'] }}" alt="" width="50" height="50" style="vertical-align: middle; margin-inline-end: 6px;">
                             @endif
-                            <strong>{{ $line['item_description'] }}</strong>
+                            <strong dir="auto">{!! nl2br(e($line['item_description'])) !!}</strong>
                             @if(!empty($line['sku']))
                                 <br><span class="code" dir="ltr" style="font-size: 8.5pt; color: #64748b;">{{ $line['sku'] }}</span>
                             @endif
@@ -590,13 +387,13 @@
                         <td class="number" dir="ltr">
                             {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::formatQuantity($line['quantity']) }}
                             @if(!empty($line['unit_name']))
-                                <span style="font-size: 8.5pt; color: #475467;">{{ $line['unit_name'] }}</span>
+                                <span dir="auto" style="font-size: 8.5pt; color: #475467;">{{ $line['unit_name'] }}</span>
                             @endif
                         </td>
-                        <td class="number">
+                        <td class="number" dir="ltr">
                             {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($line['unit_price'], $data->document['currency_code']) }}
                         </td>
-                        <td class="number">
+                        <td class="number" dir="ltr">
                             {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($line['total'], $data->document['currency_code']) }}
                         </td>
                     </tr>
@@ -613,37 +410,33 @@
                 @if(isset($data->document['subtotal']))
                     <tr>
                         <td style="width: 60%;">{{ $transDoc('subtotal') }}</td>
-                        <td class="number" style="width: 40%;">
-                            {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($data->document['subtotal'], $data->document['currency_code']) }}
-                            {{ $data->document['currency_code'] }}
+                        <td class="number" dir="ltr" style="width: 40%;">
+                            {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($data->document['subtotal'], $data->document['currency_code']) }} {{ $data->document['currency_code'] }}
                         </td>
                     </tr>
                 @endif
-                @if(isset($data->document['discount_total']) && $data->document['discount_total'] !== '0' && $data->document['discount_total'] !== '0.000000')
+                @if(! \App\Domain\Sales\Formatters\SalesMoneyFormatter::isZero($data->document['discount_total'] ?? null))
                     <tr>
                         <td>{{ $transDoc('discount') }}</td>
-                        <td class="number">
-                            {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($data->document['discount_total'], $data->document['currency_code']) }}
-                            {{ $data->document['currency_code'] }}
+                        <td class="number" dir="ltr">
+                            {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($data->document['discount_total'], $data->document['currency_code']) }} {{ $data->document['currency_code'] }}
                         </td>
                     </tr>
                 @endif
-                @if(isset($data->document['tax_total']) && $data->document['tax_total'] !== '0' && $data->document['tax_total'] !== '0.000000')
+                @if(! \App\Domain\Sales\Formatters\SalesMoneyFormatter::isZero($data->document['tax_total'] ?? null))
                     <tr>
                         <td>{{ $transDoc('tax') }}</td>
-                        <td class="number">
-                            {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($data->document['tax_total'], $data->document['currency_code']) }}
-                            {{ $data->document['currency_code'] }}
+                        <td class="number" dir="ltr">
+                            {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($data->document['tax_total'], $data->document['currency_code']) }} {{ $data->document['currency_code'] }}
                         </td>
                     </tr>
                 @endif
                 @if(isset($data->document['grand_total']))
                     <tr class="grand-total-row">
                         <td><strong>{{ $transDoc('grand_total') }}</strong></td>
-                        <td class="number">
+                        <td class="number" dir="ltr">
                             <strong>
-                                {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($data->document['grand_total'], $data->document['currency_code']) }}
-                                {{ $data->document['currency_code'] }}
+                                {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($data->document['grand_total'], $data->document['currency_code']) }} {{ $data->document['currency_code'] }}
                             </strong>
                         </td>
                     </tr>
@@ -651,9 +444,8 @@
                 @if(!empty($data->document['amount_base']) && !empty($data->document['base_currency_code']) && $data->document['base_currency_code'] !== ($data->document['currency_code'] ?? null))
                     <tr class="base-amount-row">
                         <td>{{ $transDoc('amount_in_base_currency') }} ({{ $data->document['base_currency_code'] }})</td>
-                        <td class="number">
-                            {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($data->document['amount_base'], $data->document['base_currency_code']) }}
-                            {{ $data->document['base_currency_code'] }}
+                        <td class="number" dir="ltr">
+                            {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($data->document['amount_base'], $data->document['base_currency_code']) }} {{ $data->document['base_currency_code'] }}
                         </td>
                     </tr>
                 @endif
@@ -667,14 +459,14 @@
             @if(!empty($data->document['terms']))
                 <div class="terms-block">
                     <strong>{{ $transDoc('terms') }}</strong>
-                    <p>{{ $data->document['terms'] }}</p>
+                    <p dir="auto">{!! nl2br(e($data->document['terms'])) !!}</p>
                 </div>
             @endif
 
             @if(!empty($data->document['notes']))
                 <div class="notes-block">
                     <strong>{{ $transDoc('notes') }}</strong>
-                    <p>{{ $data->document['notes'] }}</p>
+                    <p dir="auto">{!! nl2br(e($data->document['notes'])) !!}</p>
                 </div>
             @endif
 
@@ -690,7 +482,7 @@
 
             @if(!empty($data->presentation['footer']))
                 <div class="decorative-footer">
-                    <p>{{ $data->presentation['footer'] }}</p>
+                    <p dir="auto">{!! nl2br(e($data->presentation['footer'])) !!}</p>
                 </div>
             @endif
         </div>

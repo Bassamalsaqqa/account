@@ -182,6 +182,10 @@ final class PostSalaryPaymentAction implements Phase7EventOwner
                 return $existing->load(['employee', 'allocations', 'postingBatch']);
             }
 
+            if ($paymentMethod !== 'check') {
+                $this->checkPaymentSource->assertDirectPaymentKeyAvailable((int) $lockedCompany->id, 'salary_payment', $idempotencyKey);
+            }
+
             if (! CompanyCurrency::where('company_id', $lockedCompany->id)->where('currency_code', $currencyCode)->where('enabled', true)->exists()) {
                 throw new InvalidArgumentException("Payment currency [{$currencyCode}] is not enabled in this company.");
             }

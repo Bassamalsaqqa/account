@@ -41,6 +41,31 @@ class PurchaseReturnUiTest extends Phase5DTestCase
         $this->assertSame('posted', PurchaseReturn::where('company_id', $this->company->id)->sole()->status);
     }
 
+    public function test_confirmation_replay_distinguishes_lot_choices_at_the_same_return_quantity(): void
+    {
+        $purchase = $this->createAndPostExpiryPurchase([
+            ['lot_number' => 'A', 'expiry_date' => '2027-03-01', 'quantity' => '5'],
+            ['lot_number' => 'B', 'expiry_date' => '2027-04-01', 'quantity' => '5'],
+        ]);
+        $form = Livewire::test(PurchaseReturnForm::class, ['publicId' => $purchase->public_id])
+            ->set('lines.0.return_quantity', '2')
+            ->set('lines.0.allocations.0.quantity', '2');
+        $snapshot = $form->snapshot;
+        $lotId = $form->get('lines.0.allocations.0.purchase_line_lot_id');
+        $form->call('saveAndConfirm')->assertHasNoErrors();
+
+        $form->snapshot = $snapshot;
+        $form->call('saveAndConfirm')->assertHasNoErrors();
+        $form->snapshot = $snapshot;
+        $form->set('lines.0.allocations.0.quantity', '')
+            ->set('lines.0.allocations.1.quantity', '2')
+            ->call('saveAndConfirm')->assertHasErrors('save')->assertSee(__('platform.retry_changed'));
+
+        $return = PurchaseReturn::sole();
+        $this->assertTrue($return->isPosted());
+        $this->assertSame($lotId, $return->allocations()->sole()->purchase_line_lot_id);
+    }
+
     public function test_purchase_return_index_renders_and_filters(): void
     {
         $purchase = $this->createAndPostPurchase([

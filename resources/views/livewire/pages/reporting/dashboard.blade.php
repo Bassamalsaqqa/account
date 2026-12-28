@@ -1,8 +1,13 @@
 <div class="merchant-home flex min-w-0 flex-col gap-5">
+    @if (session()->has('success'))
+        <p role="status" class="text-sm font-semibold text-success">{{ session('success') }}</p>
+    @endif
     @php
         $canSell = auth()->user()->can('sales.invoice.create');
         $canBuy = auth()->user()->can('purchasing.purchase.create') && auth()->user()->can('purchasing.cost.view');
     @endphp
+    @php($canViewReports = !empty($data['activity']) || !empty($data['accounts_url']) || !empty($data['checks']) ||
+        app(\App\Application\Reporting\Presentation\ReportRegistry::class)->hasVisible(app(\App\Support\Tenancy\CompanyContext::class)->company()))
     <x-page-heading :title="__('dashboard.home')">
         @if ($canSell)
             <a href="{{ route('invoices.create') }}" class="home-action home-action-primary">
@@ -31,7 +36,13 @@
                      })
                  ">
             <div class="flex flex-wrap items-center justify-between gap-2 md:grid md:grid-cols-[minmax(0,1fr)_auto_auto] md:gap-y-0">
-                <h2 id="home-activity" class="text-lg font-bold">{{ __('dashboard.shop_activity') }}</h2>
+                <div class="flex flex-wrap items-center gap-x-3">
+                    <h2 id="home-activity" class="text-lg font-bold">{{ __('dashboard.shop_activity') }}</h2>
+                    @if ($preset !== 'today')
+                        <button type="button" wire:click="choosePeriod('today')" wire:loading.attr="disabled" wire:target="choosePeriod,applyPeriod"
+                                class="touch-action text-sm font-semibold text-primary hover:underline">{{ __('dashboard.today') }}</button>
+                    @endif
+                </div>
                 <x-select-input id="home-preset" x-ref="preset" class="max-w-full cursor-pointer font-semibold md:row-span-2"
                                 :aria-label="__('reports.preset')" wire:change="choosePeriod($event.target.value)"
                                 wire:loading.attr="disabled" wire:target="choosePeriod,applyPeriod"
@@ -107,6 +118,19 @@
                         </a>
                     @endforeach
                 </div>
+                <div wire:loading.attr="inert" wire:target="choosePeriod,applyPeriod" class="flex flex-wrap justify-between gap-x-4">
+                    @if ($data['receipts_url'])
+                        <a data-home-receipts href="{{ $data['receipts_url'] }}" wire:navigate
+                           class="touch-action inline-flex items-center gap-2 font-semibold text-primary hover:underline">
+                            {{ __('reports.questions.money_receipts') }}
+                            <x-icon name="arrow-right" class="size-4 rtl:rotate-180" aria-hidden="true" />
+                        </a>
+                    @endif
+                    <a data-home-reports href="{{ route('reports.index', ['from' => $data['period']['start_date'], 'to' => $data['period']['end_date']]) }}" wire:navigate
+                       class="touch-action inline-flex items-center gap-2 font-semibold text-primary hover:underline">
+                        {{ __('reports.title') }}
+                    </a>
+                </div>
             @endif
         </section>
     @endif
@@ -166,8 +190,32 @@
         <p role="status" class="rounded-card border border-border bg-surface p-4 text-sm text-text-secondary">{{ __('dashboard.restricted_notice') }}</p>
     @endif
 
-    @php($canViewReports = app(\App\Application\Reporting\Presentation\ReportRegistry::class)->hasVisible(app(\App\Support\Tenancy\CompanyContext::class)->company()))
-    @if ($canViewReports || auth()->user()->canAny(['sales.invoice.view', 'sales.quote.view', 'purchasing.purchase.view', 'money.expense.view', 'inventory.stock.view', 'inventory.product.manage']))
+    @if (!empty($data['recent']))
+        <section aria-labelledby="recent-invoices" data-home-recent wire:loading.attr="inert" wire:target="choosePeriod,applyPeriod">
+            <h2 id="recent-invoices" class="mb-2 text-lg font-bold">
+                {{ __($data['activity'] ? 'dashboard.recent_in_period' : 'dashboard.today_invoices') }}
+            </h2>
+            <ul class="divide-y divide-border rounded-card border border-border bg-surface">
+                @foreach ($data['recent'] as $row)
+                    <li>
+                        <a id="recent-{{ $row['public_id'] }}" data-restore-focus href="{{ route('invoices.show', $row['public_id']) }}"
+                           class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5 px-3 py-2 hover:bg-surface-soft focus-visible:outline-2 focus-visible:outline-primary">
+                            <span class="min-w-0 wrap-anywhere font-semibold">{{ $row['party'] ?? __('sales.statement_type_invoice') }}</span>
+                            <bdi dir="ltr" class="text-end font-mono font-bold tabular-nums">{{ $row['amount'] }} {{ $row['currency'] }}</bdi>
+                            <span class="flex flex-wrap gap-x-2 text-sm text-text-secondary">
+                                @if ($row['number'])<bdi dir="ltr" class="wrap-anywhere">{{ $row['number'] }}</bdi>@endif
+                                <bdi dir="ltr" class="tabular-nums">{{ $row['day'] }}</bdi>
+                            </span>
+                            <span class="text-end text-sm text-text-secondary">{{ __('sales.'.$row['status']) }}</span>
+                        </a>
+                    </li>
+                @endforeach
+            </ul>
+        </section>
+    @endif
+
+    @php($reportsInMenu = $canViewReports && empty($data['activity']))
+    @if ($reportsInMenu || auth()->user()->canAny(['sales.invoice.view', 'sales.quote.view', 'purchasing.purchase.view', 'money.expense.view', 'inventory.stock.view', 'inventory.product.manage']))
         <nav aria-labelledby="home-shortcuts" class="flex min-w-0 flex-col gap-2">
             <h2 id="home-shortcuts" class="text-lg font-bold">{{ __('dashboard.quick_navigation') }}</h2>
             <div class="grid grid-cols-2 gap-2 sm:grid-cols-3 2xl:grid-cols-6">
@@ -201,7 +249,7 @@
                         <span>{{ __('app.nav_expiry_center') }}</span>
                     </a>
                 @endcanany
-                @if ($canViewReports)
+                @if ($reportsInMenu)
                     <a href="{{ route('reports.index') }}" wire:navigate class="home-shortcut">
                         <x-icon name="chart" aria-hidden="true" />
                         <span>{{ __('reports.title') }}</span>

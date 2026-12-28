@@ -354,6 +354,7 @@ final class MoneyReportScopedReadSecurityTest extends TestCase
         $respReports = $this->withHeaders($reportsActor['headers'])
             ->getJson("/api/mobile/v1/companies/{$this->company->public_id}/home");
         $respReports->assertOk()
+            ->assertJsonStructure(['cash_in_drawer'])
             ->assertJsonPath('cash_in_drawer', null);
 
         // Cash-view actor sees non-null cash_in_drawer

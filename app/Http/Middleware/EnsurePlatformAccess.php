@@ -10,10 +10,13 @@ use App\Application\Platform\PlatformReauthenticationRequired;
 use Closure;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\Response;
 
 final class EnsurePlatformAccess
 {
+    public const string UNSAVED_TRIAGE = 'platform.unsaved_triage';
+
     public function handle(Request $request, Closure $next, string $permission): Response
     {
         try {
@@ -26,7 +29,19 @@ final class EnsurePlatformAccess
             if ($request->expectsJson()) {
                 return response()->json(['message' => __('platform.password_required')], 423);
             }
-            $request->session()->put('url.intended', $request->isMethod('GET') ? $request->fullUrl() : route('platform.index'));
+            if ($request->routeIs('platform.bug-reports.triage')) {
+                $ref = $request->route('publicRef');
+                abort_unless(Str::isUlid($ref), 404);
+
+                // Return to the separately authorized GET. Never retain diagnostic text or replay a write.
+                $destination = route('platform.bug-reports.show', $ref);
+                $request->session()->put(self::UNSAVED_TRIAGE, [
+                    'actor' => $request->user()->getAuthIdentifier(), 'ref' => $ref,
+                ]);
+            } else {
+                $destination = $request->isMethod('GET') ? $request->fullUrl() : route('platform.index');
+            }
+            $request->session()->put('url.intended', $destination);
 
             return redirect()->route('password.confirm');
         } catch (AuthorizationException $e) {

@@ -236,7 +236,6 @@ final class ApplyVendorPaymentCreditAction
         $usedAmount = BigDecimal::of((string) $payment->amount)->minus(BigDecimal::of((string) $payment->unallocated_amount));
         $usedBase = BigDecimal::of((string) $payment->amount_base)->minus(BigDecimal::of((string) $payment->unallocated_amount_base));
         $remaining = BigDecimal::of((string) $payment->unallocated_amount);
-        $minor = in_array($payment->currency_code, ['JOD', 'KWD', 'BHD', 'OMR'], true) ? 3 : 2;
         $prepared = [];
 
         foreach ($intent as $input) {

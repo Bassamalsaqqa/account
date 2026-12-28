@@ -31,14 +31,14 @@
         request_uncertain: @js(__('profile_security.request_uncertain')),
     }
 })" class="space-y-6" aria-labelledby="two-factor-title">
-    <div x-cloak x-show="uncertain" role="alert" class="rounded-control border border-warning bg-warning-bg p-4 text-sm space-y-3">
+    <div x-cloak x-show="uncertain" role="alert" class="rounded-control border border-warning bg-warning-bg p-[min(1rem,5vw)] text-sm space-y-3">
         <p>{{ __('profile_security.request_uncertain') }}</p>
         <button type="button" @click="window.location.reload()" class="min-h-11 px-3 rounded-control border border-border bg-surface font-semibold focus-visible:ring-2 focus-visible:ring-primary">{{ __('profile_security.reload_status') }}</button>
     </div>
 
     <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
                 <h2 id="two-factor-title" class="text-lg font-bold text-text-primary">
                     {{ __('profile_security.title') }}
                 </h2>
@@ -59,17 +59,17 @@
     </header>
 
     {{-- Feedback Alerts --}}
-    <div x-cloak x-show="success" x-transition class="rounded-control border border-success/30 bg-success-bg p-4 text-xs font-semibold text-success flex items-center gap-2.5" aria-live="polite">
+    <div x-cloak x-show="success" x-transition class="rounded-control border border-success/30 bg-success-bg p-[min(1rem,5vw)] text-xs font-semibold text-success flex flex-wrap items-center gap-2.5" aria-live="polite">
         <x-icon name="check-circle" class="w-4 h-4 shrink-0" />
-        <span class="flex-1" x-text="success"></span>
+        <span class="grow basis-32" x-text="success"></span>
         <button type="button" @click="success = null" class="min-h-11 min-w-11 inline-flex items-center justify-center rounded-control text-success hover:opacity-75 shrink-0 cursor-pointer" aria-label="{{ __('workflow.close') }}">
             <x-icon name="close" class="w-4 h-4" />
         </button>
     </div>
 
-    <div x-cloak x-show="error" x-transition class="rounded-control border border-danger/30 bg-danger-bg p-4 text-xs font-semibold text-danger flex items-center gap-2.5" role="alert">
+    <div x-cloak x-show="error" x-transition class="rounded-control border border-danger/30 bg-danger-bg p-[min(1rem,5vw)] text-xs font-semibold text-danger flex flex-wrap items-center gap-2.5" role="alert">
         <x-icon name="close" class="w-4 h-4 shrink-0" />
-        <span class="flex-1" x-text="error"></span>
+        <span class="grow basis-32" x-text="error"></span>
         <button type="button" @click="error = null" class="min-h-11 min-w-11 inline-flex items-center justify-center rounded-control text-danger hover:opacity-75 shrink-0 cursor-pointer" aria-label="{{ __('workflow.close') }}">
             <x-icon name="close" class="w-4 h-4" />
         </button>
@@ -91,7 +91,7 @@
 
     {{-- State 2: Pending Confirmation --}}
     <div x-cloak x-show="status === 'pending'" class="space-y-6">
-        <div class="rounded-card border border-warning/30 bg-warning-bg p-4 text-xs text-text-primary space-y-1">
+        <div class="rounded-card border border-warning/30 bg-warning-bg p-[min(1rem,5vw)] text-xs text-text-primary space-y-1">
             <div class="font-bold text-warning flex items-center gap-1.5">
                 <x-icon name="shield" class="w-4 h-4 text-warning" />
                 <span>{{ __('profile_security.status_pending') }}</span>
@@ -102,14 +102,14 @@
         </div>
 
         <button type="button" @click="loadSetupData($event.currentTarget)" x-bind:disabled="loading || setupLoading || uncertain" class="min-h-11 px-3 rounded-control border border-border bg-surface text-sm font-semibold focus-visible:ring-2 focus-visible:ring-primary">{{ __('profile_security.show_setup') }}</button>
-        <div class="grid gap-6 md:grid-cols-2 items-start">
+        <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,17rem),1fr))] gap-6 items-start">
             {{-- QR Code & Manual Key --}}
             <div class="space-y-4">
-                <div class="border border-border rounded-card p-4 bg-surface-soft/40 space-y-3">
+                <div class="border border-border rounded-card p-[min(1rem,5vw)] bg-surface-soft/40 space-y-3">
                     <h3 class="text-xs font-bold text-text-primary uppercase tracking-wider">
                         {{ __('profile_security.qr_code_title') }}
                     </h3>
-                    <div class="flex items-center justify-center p-3 bg-surface rounded-lg border border-border inline-block shadow-xs max-w-[216px]" x-html="qrSvg" aria-label="{{ __('profile_security.qr_code_title') }}"></div>
+                    <div class="flex items-center justify-center p-3 bg-surface rounded-lg border border-border shadow-xs w-full max-w-[216px] [&_svg]:w-full [&_svg]:h-auto" x-html="qrSvg" aria-label="{{ __('profile_security.qr_code_title') }}"></div>
 
                     <div x-show="secretKey" class="space-y-1 pt-2">
                         <span class="text-xs font-semibold text-text-muted block">
@@ -127,7 +127,7 @@
             </div>
 
             {{-- 6-digit TOTP Confirmation Code Form --}}
-            <div class="border border-border rounded-card p-4 sm:p-5 bg-surface space-y-4">
+            <div class="border border-border rounded-card p-[min(1rem,5vw)] sm:p-5 bg-surface space-y-4">
                 <form @submit.prevent="confirmTwoFactor" class="space-y-4">
                     <div>
                         <x-input-label for="totp_confirmation_code" :value="__('profile_security.confirmation_code_label')" />
@@ -167,9 +167,9 @@
         </p>
 
         {{-- Recovery Codes Management --}}
-        <div class="border border-border rounded-card p-4 sm:p-5 bg-surface space-y-4">
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                <div>
+        <div class="border border-border rounded-card p-[min(1rem,5vw)] sm:p-5 bg-surface space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="grow basis-56">
                     <h3 class="text-sm font-bold text-text-primary">
                         {{ __('profile_security.recovery_codes_title') }}
                     </h3>
@@ -190,12 +190,12 @@
             </div>
 
             {{-- Ephemeral Recovery Codes Display --}}
-            <div x-cloak x-show="showingRecoveryCodes && recoveryCodes.length > 0" x-transition class="mt-4 p-4 rounded-lg bg-surface-soft/60 border border-border space-y-3">
+            <div x-cloak x-show="showingRecoveryCodes && recoveryCodes.length > 0" x-transition class="mt-4 p-[min(1rem,5vw)] rounded-lg bg-surface-soft/60 border border-border space-y-3">
                 <p class="text-xs font-semibold text-danger">
                     {{ __('profile_security.recovery_codes_warning') }}
                 </p>
 
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-xs select-all" dir="ltr">
+                <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-2 font-mono text-xs select-all" dir="ltr">
                     <template x-for="code in recoveryCodes" :key="code">
                         <div class="p-2.5 bg-surface rounded border border-border text-center text-text-primary font-bold shadow-xs tracking-wider" x-text="code"></div>
                     </template>
@@ -233,7 +233,7 @@
          @keydown.escape.window="if (showPasswordModal) { $event.preventDefault(); $event.stopPropagation(); cancelPasswordConfirm(); }">
         <div class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs transition-opacity" @click="if (!confirmingPassword) cancelPasswordConfirm()"></div>
 
-        <div class="relative mb-6 bg-surface rounded-card overflow-hidden shadow-panel border border-border max-w-md mx-auto my-8 p-6 z-10 space-y-4">
+        <div class="relative mb-6 bg-surface rounded-card shadow-panel border border-border max-w-md mx-auto my-8 p-[min(1rem,5vw)] sm:p-6 z-10 space-y-4">
             <div class="flex items-center gap-2">
                 <x-icon name="lock" class="w-5 h-5 text-primary shrink-0" />
                 <h3 id="confirm-password-modal-title" class="text-base font-bold text-text-primary">
@@ -263,7 +263,7 @@
                     </template>
                 </div>
 
-                <div class="flex justify-end gap-3 pt-2">
+                <div class="flex flex-wrap justify-end gap-3 pt-2">
                     <x-secondary-button type="button" @click="cancelPasswordConfirm" x-bind:disabled="confirmingPassword" class="min-h-11">
                         {{ __('profile_security.cancel_button') }}
                     </x-secondary-button>
@@ -288,7 +288,7 @@
          @keydown.escape.window="if (showDisableModal && !showPasswordModal) { $event.preventDefault(); $event.stopPropagation(); closeDisableModal(); }">
         <div class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs transition-opacity" @click="closeDisableModal()"></div>
 
-        <div class="relative mb-6 bg-surface rounded-card overflow-hidden shadow-panel border border-border max-w-md mx-auto my-8 p-6 z-10 space-y-4">
+        <div class="relative mb-6 bg-surface rounded-card shadow-panel border border-border max-w-md mx-auto my-8 p-[min(1rem,5vw)] sm:p-6 z-10 space-y-4">
             <h3 id="confirm-disable-modal-title" class="text-base font-bold text-text-primary">
                 {{ __('profile_security.disable_modal_title') }}
             </h3>
@@ -297,7 +297,7 @@
                 {{ __('profile_security.disable_modal_desc') }}
             </p>
 
-            <div class="flex justify-end gap-3 pt-2">
+            <div class="flex flex-wrap justify-end gap-3 pt-2">
                 <x-secondary-button type="button" x-ref="disableCancelButton" @click="closeDisableModal()" x-bind:disabled="loading || setupLoading || uncertain" class="min-h-11">
                     {{ __('profile_security.cancel_button') }}
                 </x-secondary-button>
@@ -321,7 +321,7 @@
          @keydown.escape.window="if (showRegenerateModal && !showPasswordModal) { $event.preventDefault(); $event.stopPropagation(); closeRegenerateModal(); }">
         <div class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs transition-opacity" @click="closeRegenerateModal()"></div>
 
-        <div class="relative mb-6 bg-surface rounded-card overflow-hidden shadow-panel border border-border max-w-md mx-auto my-8 p-6 z-10 space-y-4">
+        <div class="relative mb-6 bg-surface rounded-card shadow-panel border border-border max-w-md mx-auto my-8 p-[min(1rem,5vw)] sm:p-6 z-10 space-y-4">
             <h3 id="confirm-regenerate-modal-title" class="text-base font-bold text-text-primary">
                 {{ __('profile_security.regenerate_modal_title') }}
             </h3>
@@ -330,7 +330,7 @@
                 {{ __('profile_security.regenerate_modal_desc') }}
             </p>
 
-            <div class="flex justify-end gap-3 pt-2">
+            <div class="flex flex-wrap justify-end gap-3 pt-2">
                 <x-secondary-button type="button" x-ref="regenerateCancelButton" @click="closeRegenerateModal()" x-bind:disabled="loading || setupLoading || uncertain" class="min-h-11">
                     {{ __('profile_security.cancel_button') }}
                 </x-secondary-button>

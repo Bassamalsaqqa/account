@@ -11,7 +11,7 @@
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div class="min-w-0 space-y-1.5">
                 <div class="flex flex-wrap items-center gap-2.5">
-                    <h1 class="text-2xl font-bold tracking-tight text-text-primary tabular-nums whitespace-nowrap">
+                    <h1 class="text-2xl font-bold tracking-tight text-text-primary tabular-nums min-w-0 wrap-anywhere">
                         @if($invoice->invoice_number)
                             <bdi dir="ltr">{{ $invoice->invoice_number }}</bdi>
                         @else
@@ -27,7 +27,7 @@
                 </div>
                 <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-text-secondary">
                     <span class="inline-flex items-center gap-1.5">
-                        {{ __('sales.customer') }}:
+                        {{ __('sales.invoice_customer') }}:
                         <a href="{{ route('customers.show', $invoice->customer->public_id) }}" class="touch-action font-bold text-text-primary hover:text-primary border-border-control/40">
                             {{ $invoice->customer->displayName() }}
                         </a>
@@ -64,10 +64,12 @@
                 @endif
 
                 @if ($canEditDraft && auth()->user()->hasRole('Owner') && $invoice->quotation_id === null)
-                    <button type="button" wire:click="deleteDraft" wire:confirm="{{ __('sales.delete_draft_confirm') }}" wire:loading.attr="disabled"
-                            class="app-button min-h-11 lg:min-h-9.5 px-3 py-1.5 rounded-control bg-surface border border-border-control text-sm font-semibold text-danger hover:bg-danger-bg focus-visible:ring-2 focus-visible:ring-primary cursor-pointer">
-                        {{ __('sales.delete_draft') }}
-                    </button>
+                    <x-document-options draft>
+                        <button type="button" wire:click="deleteDraft" wire:confirm="{{ __('sales.delete_draft_confirm') }}" wire:loading.attr="disabled"
+                                class="app-button min-h-11 lg:min-h-9.5 px-3 py-1.5 rounded-control bg-surface border border-border-control text-sm font-semibold text-danger hover:bg-danger-bg focus-visible:ring-2 focus-visible:ring-primary cursor-pointer">
+                            {{ __('sales.delete_draft') }}
+                        </button>
+                    </x-document-options>
                 @endif
                 @error('deleteDraft') <p role="alert" class="text-sm text-danger">{{ $message }}</p> @enderror
 
@@ -98,7 +100,7 @@
 
                 <x-document-actions route-name="pdf.invoice" :parameters="['publicId' => $invoice->public_id]" :permissions="['sales.document.pdf', 'sales.invoice.view']" />
 
-                <a href="{{ route('invoices.index') }}"
+                <a href="{{ $registerBack }}"
                    class="touch-action px-3 py-1.5 rounded-control bg-surface-soft border border-border-control text-text-primary hover:bg-surface text-sm font-bold transition-colors">
                     {{ __('sales.back') }}
                 </a>
@@ -212,7 +214,7 @@
         </div>
 
         <!-- Totals Footer -->
-        <div class="p-6 bg-surface-soft/40 border-t border-border flex flex-col md:flex-row justify-between gap-6 text-xs">
+        <div class="p-6 bg-surface-soft/40 border-t border-border flex flex-col md:flex-row justify-between gap-6 text-xs wrap-anywhere">
             <div class="space-y-3 max-w-md">
                 @if ($invoice->terms)
                     <div>
@@ -235,21 +237,21 @@
             </div>
 
             <div class="w-full md:w-64 space-y-2">
-                <div class="flex justify-between py-1 border-b border-border/50">
+                <div class="flex flex-wrap justify-between gap-x-1 py-1 border-b border-border/50">
                     <span class="text-text-secondary">{{ __('sales.subtotal') }}:</span>
                     <span class="tabular-nums font-bold text-text-primary" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($invoice->subtotal, $invoice->currency_code) }} {{ $invoice->currency_code }}</span>
                 </div>
                 @if (\App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive($invoice->discount_total))
-                    <div class="flex justify-between py-1 border-b border-border/50">
+                    <div class="flex flex-wrap justify-between gap-x-1 py-1 border-b border-border/50">
                         <span class="text-text-secondary">{{ __('sales.discount') }}:</span>
                         <bdi class="tabular-nums font-bold" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney(\Brick\Math\BigDecimal::of($invoice->discount_total)->negated(), $invoice->currency_code) }} {{ $invoice->currency_code }}</bdi>
                     </div>
                 @endif
-                <div class="flex justify-between py-1 border-b border-border/50">
+                <div class="flex flex-wrap justify-between gap-x-1 py-1 border-b border-border/50">
                     <span class="text-text-secondary">{{ __('sales.tax') }}:</span>
                     <span class="tabular-nums font-bold text-text-primary" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($invoice->tax_total, $invoice->currency_code) }} {{ $invoice->currency_code }}</span>
                 </div>
-                <div class="flex justify-between py-2 border-t border-border text-base font-extrabold text-text-primary">
+                <div class="flex flex-wrap justify-between gap-x-1 py-2 border-t border-border text-base font-extrabold text-text-primary">
                     <span>{{ __('sales.grand_total') }}:</span>
                     <span class="tabular-nums text-primary" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($invoice->grand_total, $invoice->currency_code) }} {{ $invoice->currency_code }}</span>
                 </div>

@@ -7,7 +7,7 @@ namespace App\Livewire\Pages\Payroll;
 use App\Actions\Payroll\CreateEmployeeAction;
 use App\Actions\Payroll\UpdateEmployeeAction;
 use App\Domain\Sales\Formatters\SalesMoneyFormatter;
-use App\Livewire\Pages\Money\Concerns\AuthorizesMoneyPages;
+use App\Livewire\Pages\Payroll\Concerns\CompletesPayrollForms;
 use App\Models\CompanyCurrency;
 use App\Models\Employee;
 use App\Services\Payroll\PayrollReadService;
@@ -23,7 +23,7 @@ use Livewire\Component;
 #[Layout('layouts.app')]
 class EmployeeForm extends Component
 {
-    use AuthorizesMoneyPages;
+    use CompletesPayrollForms;
 
     #[Locked]
     public ?string $publicId = null;
@@ -95,7 +95,13 @@ class EmployeeForm extends Component
             $rules['salaryCurrencyCode'] = 'nullable|string|size:3';
         }
 
-        $this->validate($rules);
+        $this->validate($rules, attributes: [
+            'code' => __('payroll.code'),
+            'jobTitle' => __('payroll.job_title'),
+            'hireDate' => __('payroll.hire_date'),
+            'defaultSalary' => __('payroll.salary'),
+            'salaryCurrencyCode' => __('payroll.salary_currency'),
+        ]);
 
         $data = [
             'name' => $this->name,
@@ -127,9 +133,11 @@ class EmployeeForm extends Component
                 $employee = app(CreateEmployeeAction::class)->execute(app(CompanyContext::class)->company(), auth()->user(), $data);
             }
 
-            $this->redirect(route('employees.show', $employee->public_id), navigate: true);
-        } catch (\InvalidArgumentException|MathException $e) {
-            $this->addError('defaultSalary', __('money.invalid_request'));
+            $this->finishForEmployee($employee, 'payroll.employee_saved');
+        } catch (MathException) {
+            $this->addError('defaultSalary', __('payroll.review_default_salary'));
+        } catch (\InvalidArgumentException) {
+            $this->addError('code', __('payroll.review_employee'));
         }
     }
 

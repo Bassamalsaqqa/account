@@ -33,6 +33,37 @@ use Tests\Feature\Phase5E\Phase5ETestCase;
 
 class ListTouchUsabilityTest extends Phase5ETestCase
 {
+    public function test_status_filters_expose_the_current_choice_and_update_the_correct_list(): void
+    {
+        $lists = [
+            [CustomerIndex::class, 'statusFilter', 'inactive'],
+            [VendorIndex::class, 'statusFilter', 'inactive'],
+            [ProductIndex::class, 'statusFilter', 'inactive'],
+            [ReturnIndex::class, 'statusFilter', 'draft'],
+            [PurchaseReturnIndex::class, 'statusFilter', 'posted'],
+            [ExpenseIndex::class, 'status', 'reversed'],
+            [EmployeeIndex::class, 'status', 'active'],
+        ];
+        foreach (['ar', 'en'] as $locale) {
+            app()->setLocale($locale);
+            foreach ($lists as [$page, $field, $selection]) {
+                $list = Livewire::test($page);
+                foreach ([$selection, $list->get($field)] as $option) {
+                    $list->set($field, $option)->assertHasNoErrors();
+                    $dom = new \DOMDocument;
+                    $dom->loadHTML('<?xml encoding="utf-8" ?>'.$list->html(), LIBXML_NOERROR | LIBXML_NOWARNING);
+                    $path = new \DOMXPath($dom);
+                    $selected = $path->query("//*[@role='group' and @aria-label='".__('refinement_lists.status_filters')."']//button[@aria-pressed='true']");
+                    $this->assertSame(1, $selected->length, $page);
+                    $button = $selected->item(0);
+                    $this->assertSame("\$set('$field', '$option')", $button->getAttribute('wire:click'));
+                    $this->assertSame($field, $button->getAttribute('wire:target'));
+                    $this->assertNotSame('', trim($button->textContent));
+                }
+            }
+        }
+    }
+
     public function test_bilingual_daily_lists_render_without_economic_mutation(): void
     {
         $this->createAndPostPurchase();
@@ -92,6 +123,25 @@ class ListTouchUsabilityTest extends Phase5ETestCase
             ->assertSet('vendorFilter', $this->vendor->id)
             ->set('statusFilter', 'posted')
             ->assertSee($this->vendor->displayName());
+    }
+
+    public function test_purchase_register_clamps_a_stale_page_and_preserves_filters_and_page_size(): void
+    {
+        $purchase = $this->createAndPostPurchase();
+        Livewire::withQueryParams([
+            'q' => $purchase->purchase_number, 'vendor' => $this->vendor->id,
+            'status' => 'posted', 'per_page' => 100, 'page' => 3,
+        ])->test(PurchaseIndex::class)
+            ->assertSet('paginators.page', 1)
+            ->assertSet('search', $purchase->purchase_number)
+            ->assertSet('vendorFilter', $this->vendor->id)->assertSet('statusFilter', 'posted')
+            ->assertViewHas('purchases', fn ($rows) => $rows->currentPage() === 1 && $rows->perPage() === 100)
+            ->assertSeeHtml('id="return-trade-'.$purchase->public_id.'"')
+            ->assertSeeHtml(['data-trade-page="1"', 'data-trade-clamped-from="3"'])
+            ->set('search', 'no-matching-purchase')
+            ->call('gotoPage', 2)
+            ->assertSet('paginators.page', 1)
+            ->assertViewHas('purchases', fn ($rows) => $rows->currentPage() === 1 && $rows->total() === 0);
     }
 
     /** @return array<string, string> */

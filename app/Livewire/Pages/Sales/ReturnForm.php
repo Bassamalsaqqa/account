@@ -6,11 +6,16 @@ namespace App\Livewire\Pages\Sales;
 
 use App\Actions\Sales\CreateSalesReturnDraftAction;
 use App\Actions\Sales\PostSalesReturnAction;
+use App\Domain\Inventory\Exceptions\InvalidInventoryMovementException;
+use App\Domain\Inventory\Exceptions\InvalidQuantityException;
+use App\Domain\Inventory\Exceptions\InvalidUnitConversionException;
+use App\Livewire\Concerns\SavesReturnOnce;
 use App\Models\Company;
 use App\Models\SalesInvoice;
 use App\Models\SalesInvoiceLine;
 use App\Models\SalesReturn;
 use App\Models\SalesReturnLine;
+use App\Services\Sales\DocumentDescription;
 use App\Services\Sales\SalesActorGuard;
 use App\Services\Sales\SalesReturnAmounts;
 use App\Support\DocumentIdentity;
@@ -20,20 +25,27 @@ use Brick\Math\BigDecimal;
 use Carbon\Carbon;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
+use Symfony\Component\Uid\Ulid;
 
 #[Layout('layouts.app')]
 class ReturnForm extends Component
 {
+    use SavesReturnOnce;
+
     #[Locked]
     public int $pageCompanyId;
 
     #[Locked]
     public ?string $draftPublicId = null;
+
+    #[Locked]
+    public ?string $originInvoice = null;
 
     public ?int $sales_invoice_id = null;
 
@@ -46,7 +58,11 @@ class ReturnForm extends Component
     /**
      * @var list<array{
      *     sales_invoice_line_id: int,
+     *     source_line: int,
      *     item_description: string,
+     *     product_sku: ?string,
+     *     quantity_step: string,
+     *     line_total: ?string,
      *     original_quantity: string,
      *     already_returned_quantity: string,
      *     max_returnable: string,
@@ -105,13 +121,14 @@ class ReturnForm extends Component
             abort_unless($user->can('sales.return.manage') && $user->can('sales.return.view') && $user->can('sales.invoice.view'), 403);
             $draft = SalesReturn::where('company_id', $company->id)->where('public_id', $publicId)->firstOrFail();
             abort_unless($draft->isDraft(), 422);
+            $this->beginReturnRequest($draft);
             $this->draftPublicId = $draft->public_id;
             $this->sales_invoice_id = $draft->sales_invoice_id;
-            $this->loadInvoiceLines();
+            $quantities = $draft->lines->pluck('quantity', 'sales_invoice_line_id');
+            $this->loadInvoiceLines($quantities->keys()->all());
             $this->issue_date = $draft->issue_date->format('Y-m-d');
             $this->reason = $draft->reason;
             $this->notes = $draft->notes;
-            $quantities = $draft->lines()->pluck('quantity', 'sales_invoice_line_id');
             foreach ($this->lines as &$line) {
                 $line['return_quantity'] = (string) ($quantities[$line['sales_invoice_line_id']] ?? '0');
             }
@@ -121,9 +138,10 @@ class ReturnForm extends Component
             return;
         }
 
+        $this->beginReturnRequest();
         if ($invoice_id !== null) {
             $this->sales_invoice_id = $invoice_id;
-            $this->loadInvoiceLines();
+            $this->loadInvoiceLines(rememberOrigin: $user->can('sales.invoice.view'));
         }
     }
 
@@ -139,7 +157,8 @@ class ReturnForm extends Component
         }
     }
 
-    public function loadInvoiceLines(): void
+    /** @param  list<int>  $draftLineIds */
+    private function loadInvoiceLines(array $draftLineIds = [], bool $rememberOrigin = false): void
     {
         $this->resetErrorBag();
         if ($this->sales_invoice_id === null) {
@@ -156,12 +175,16 @@ class ReturnForm extends Component
             ->first();
 
         if ($invoice === null || ! $invoice->isPosted()) {
+            $this->addError('sales_invoice_id', __('return_workflow.unavailable'));
             $this->lines = [];
             $this->resetTotals();
 
             return;
         }
 
+        if ($rememberOrigin) {
+            $this->originInvoice = $invoice->public_id;
+        }
         $this->lines = [];
 
         $lineIds = $invoice->lines->pluck('id')->all();
@@ -180,17 +203,20 @@ class ReturnForm extends Component
             $priorQty = BigDecimal::of($alreadyReturned);
             $maxReturnable = $lineQty->minus($priorQty);
 
-            if ($maxReturnable->isPositive()) {
+            if ($maxReturnable->isPositive() || in_array($line->id, $draftLineIds, true)) {
                 $this->lines[] = [
                     'sales_invoice_line_id' => $line->id,
-                    'item_description' => $line->item_description,
+                    'source_line' => $line->line_number,
+                    'item_description' => DocumentDescription::choose($line->item_description, $line->product_name_ar, $line->product_name_en, app()->getLocale()),
+                    'product_sku' => $line->product_sku,
+                    'line_total' => null,
                     'original_quantity' => (string) $lineQty,
                     'already_returned_quantity' => (string) $priorQty,
                     'max_returnable' => (string) $maxReturnable,
                     'return_quantity' => '0',
                     'quantity_step' => QuantityStep::forUnit($line->productUnit?->unit, [(string) $lineQty, (string) $maxReturnable]),
                     'unit_price' => (string) $line->unit_price,
-                    'unit_name' => app()->getLocale() === 'en' ? ($line->unit_name_en ?? $line->unit_name_ar) : $line->unit_name_ar,
+                    'unit_name' => app()->getLocale() === 'en' ? ($line->unit_name_en ?: $line->unit_name_ar) : ($line->unit_name_ar ?: $line->unit_name_en),
                 ];
             }
         }
@@ -482,6 +508,7 @@ class ReturnForm extends Component
             ->first();
 
         if ($invoice === null) {
+            $this->addError('sales_invoice_id', __('return_workflow.unavailable'));
             $this->resetTotals();
 
             return;
@@ -504,6 +531,7 @@ class ReturnForm extends Component
         $preReturn = $origInvoiceTotal->minus(BigDecimal::of($priorReturnsTotal ?: '0'));
         $this->preReturnTotal = (string) $preReturn->toScale(6);
 
+        $this->resetErrorBag('lines');
         $sourceLineIds = [];
         foreach ($this->lines as $line) {
             $sourceLineIds[] = (int) $line['sales_invoice_line_id'];
@@ -538,6 +566,24 @@ class ReturnForm extends Component
 
         foreach ($this->lines as $idx => $line) {
             $this->resetErrorBag("lines.{$idx}.return_quantity");
+            $this->lines[$idx]['line_total'] = null;
+            $sourceLine = $sourceLines->get((int) $line['sales_invoice_line_id']);
+            if ($sourceLine === null) {
+                $message = __('refinement.source_line_not_found');
+                $this->addError("lines.{$idx}.return_quantity", $message);
+                $firstError ??= $message;
+
+                continue;
+            }
+
+            $priorLinesForLine = $allPriorReturnLines->get($sourceLine->id, collect());
+            $priorQty = BigDecimal::zero();
+            foreach ($priorLinesForLine as $prev) {
+                $priorQty = $priorQty->plus($prev->quantity);
+            }
+            $serverMaxReturnable = BigDecimal::max('0', BigDecimal::of($sourceLine->quantity)->minus($priorQty));
+            $this->lines[$idx]['already_returned_quantity'] = (string) $priorQty;
+            $this->lines[$idx]['max_returnable'] = (string) $serverMaxReturnable->toScale(6);
             $qtyStr = trim((string) $line['return_quantity']);
             if ($qtyStr === '' || $qtyStr === '0') {
                 continue;
@@ -565,23 +611,6 @@ class ReturnForm extends Component
                 continue;
             }
 
-            $salesInvoiceLineId = (int) $line['sales_invoice_line_id'];
-            $sourceLine = $sourceLines->get($salesInvoiceLineId);
-            if ($sourceLine === null) {
-                $message = __('refinement.source_line_not_found');
-                $this->addError("lines.{$idx}.return_quantity", $message);
-                $firstError ??= $message;
-
-                continue;
-            }
-
-            $priorLinesForLine = $allPriorReturnLines->get($sourceLine->id, collect());
-            $priorQty = BigDecimal::zero();
-            foreach ($priorLinesForLine as $prev) {
-                $priorQty = $priorQty->plus($prev->quantity);
-            }
-            $serverMaxReturnable = BigDecimal::max('0', BigDecimal::of((string) $sourceLine->quantity)->minus($priorQty));
-
             if ($qty->isGreaterThan($serverMaxReturnable)) {
                 $message = __('sales.return_quantity_exceeds_remaining');
                 $this->addError("lines.{$idx}.return_quantity", $message);
@@ -601,6 +630,7 @@ class ReturnForm extends Component
                     $priorLinesForLine,
                     $invoice
                 );
+                $this->lines[$idx]['line_total'] = (string) $lineAmounts['total'];
                 $returnSubtotal = $returnSubtotal->plus($lineAmounts['subtotal']);
                 $returnDiscount = $returnDiscount->plus($lineAmounts['discount']);
                 $returnTax = $returnTax->plus($lineAmounts['tax']);
@@ -670,35 +700,59 @@ class ReturnForm extends Component
             abort(403, 'Unauthorized to post returns.');
         }
 
+        $this->resetErrorBag();
         $this->validate([
             'sales_invoice_id' => ['required', 'integer', Rule::exists('sales_invoices', 'id')->where('company_id', $company->id)],
             'issue_date' => ['required', 'date'],
             'reason' => ['nullable', 'string', 'max:255'],
             'notes' => ['nullable', 'string'],
-            'lines' => ['required', 'array', 'min:1'],
-        ]);
+            'lines' => ['exclude_if:sales_invoice_id,null', 'required', 'array', 'min:1'],
+        ], [
+            'sales_invoice_id.required' => __('sales.select_return_invoice'),
+            'sales_invoice_id.exists' => __('return_workflow.unavailable'),
+            'issue_date.required' => __('purchasing.return_date_required'),
+            'lines.required' => __('sales.all_items_returned'),
+        ], ['reason' => __('sales.return_reason'), 'issue_date' => __('sales.date')]);
+
+        $return = $this->saveReturnOnce(SalesReturn::class, $this->draftPublicId, $andPost,
+            [$this->sales_invoice_id, $this->issue_date, $this->reason, $this->notes],
+            fn () => $this->persistReturn($company, $andPost, $createAction, $postAction));
+        if ($return === null) {
+            return null;
+        }
+
+        $destination = $user->can('sales.return.view')
+            ? route('returns.show', $return->public_id)
+            : $this->backUrl();
+        if ($andPost && $return->isDraft()) {
+            if (! $user->can('sales.return.view') || ! $user->can('sales.return.manage') || ! $user->can('sales.invoice.view')) {
+                return redirect()->to($destination)->with('error', __('return_workflow.confirm_failed'));
+            }
+            $this->draftPublicId = $return->public_id;
+            $this->recalculateTotals();
+            $this->addError('lines', __('return_workflow.confirm_failed'));
+
+            return null;
+        }
+
+        session()->flash('success', __($andPost ? 'return_workflow.confirmed' : 'return_workflow.saved'));
+
+        return redirect()->to($destination);
+    }
+
+    private function persistReturn(Company $company, bool $andPost, CreateSalesReturnDraftAction $createAction, PostSalesReturnAction $postAction): ?SalesReturn
+    {
+        $user = auth()->user();
+        $this->recalculateTotals();
+        if ($this->getErrorBag()->isNotEmpty()) {
+            return null;
+        }
 
         $dtoLines = [];
         foreach ($this->lines as $idx => $line) {
             $qtyStr = trim((string) $line['return_quantity']);
-            if ($qtyStr === '') {
-                $qtyStr = '0';
-            }
-            if (preg_match('/^\d{1,12}(?:\.\d{1,6})?$/D', $qtyStr) !== 1) {
-                $this->addError("lines.{$idx}.return_quantity", __('sales.invalid_return_quantity'));
-
-                return null;
-            }
-            $qty = BigDecimal::of($qtyStr);
+            $qty = BigDecimal::of($qtyStr === '' ? '0' : $qtyStr);
             if ($qty->isPositive()) {
-                $max = BigDecimal::of((string) $line['max_returnable']);
-                if ($qty->isGreaterThan($max)) {
-                    $this->addError("lines.{$idx}.return_quantity", __('sales.return_quantity_exceeds_remaining'));
-                    $this->addError('lines', __('sales.return_quantity_exceeds_remaining'));
-
-                    return null;
-                }
-
                 $dtoLines[] = [
                     'sales_invoice_line_id' => (int) $line['sales_invoice_line_id'],
                     'quantity' => (string) $qty,
@@ -707,7 +761,7 @@ class ReturnForm extends Component
         }
 
         if (empty($dtoLines)) {
-            $this->addError('lines', 'Please enter a return quantity greater than 0 for at least one item.');
+            $this->addError('lines.0.return_quantity', __('return_workflow.enter_quantity'));
 
             return null;
         }
@@ -722,24 +776,11 @@ class ReturnForm extends Component
 
         $existing = $this->draftPublicId === null ? null : SalesReturn::where('company_id', $company->id)->where('public_id', $this->draftPublicId)->firstOrFail();
         try {
-            $return = $createAction->execute($company, $user, $payload, $existing);
-        } catch (\InvalidArgumentException $e) {
-            $matchedField = false;
-            if (preg_match('/for line \[(\d+)\]/', $e->getMessage(), $matches)) {
-                $failedLineId = (int) $matches[1];
-                foreach ($this->lines as $idx => $l) {
-                    if ((int) $l['sales_invoice_line_id'] === $failedLineId) {
-                        $this->addError("lines.{$idx}.return_quantity", __('sales.return_quantity_exceeds_remaining'));
-                        $matchedField = true;
-                        break;
-                    }
-                }
-            }
-            if (! $matchedField) {
-                $msg = str_contains($e->getMessage(), 'exceeds maximum returnable quantity')
-                    ? __('sales.return_quantity_exceeds_remaining')
-                    : $e->getMessage();
-                $this->addError('lines', $msg);
+            $return = $createAction->execute($company, $user, $payload, $existing, new Ulid($this->returnRequestId));
+        } catch (\InvalidArgumentException|InvalidQuantityException|ModelNotFoundException $e) {
+            $this->recalculateTotals();
+            if ($this->getErrorBag()->isEmpty()) {
+                $this->addError('lines', __('return_workflow.save_failed'));
             }
 
             return null;
@@ -747,19 +788,26 @@ class ReturnForm extends Component
 
         if ($andPost) {
             try {
-                $return = $postAction->execute($return, $user);
-                session()->flash('success', __('sales.posted_successfully'));
-            } catch (\InvalidArgumentException $e) {
-                $this->draftPublicId = $return->public_id;
-                $this->addError('lines', $e->getMessage());
-
-                return null;
+                return $postAction->execute($return, $user);
+            } catch (\InvalidArgumentException|\DomainException|ModelNotFoundException|InvalidInventoryMovementException|InvalidQuantityException|InvalidUnitConversionException) {
+                return $return;
             }
-        } else {
-            session()->flash('success', __('sales.created_successfully'));
         }
 
-        return redirect()->route('returns.show', $return->public_id);
+        return $return;
+    }
+
+    private function backUrl(): string
+    {
+        $user = auth()->user();
+        if ($this->draftPublicId && $user->can('sales.return.view')) {
+            return route('returns.show', $this->draftPublicId);
+        }
+        if ($this->originInvoice && $user->can('sales.invoice.view')) {
+            return route('invoices.show', $this->originInvoice);
+        }
+
+        return route($user->can('sales.return.view') ? 'returns.index' : ($user->can('sales.invoice.view') ? 'invoices.index' : 'dashboard'));
     }
 
     public function render(CompanyContext $context): View
@@ -772,12 +820,14 @@ class ReturnForm extends Component
         $invoices = SalesInvoice::with('customer')
             ->where('company_id', $company->id)
             ->where('status', SalesInvoice::STATUS_POSTED)
-            ->orderByDesc('issue_date')
-            ->get();
+            ->when($this->draftPublicId !== null, fn ($query) => $query->whereKey($this->sales_invoice_id))
+            ->orderByDesc('created_at')->orderByDesc('id')
+            ->get(['id', 'invoice_number', 'customer_id', 'issue_date', 'currency_code', 'grand_total_currency']);
 
         return view('livewire.pages.sales.return-form', [
             'invoices' => $invoices,
             'canPost' => $canPost,
+            'backUrl' => $this->backUrl(),
         ]);
     }
 }

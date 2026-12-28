@@ -17,7 +17,6 @@ use App\Models\Purchase;
 use App\Models\SalesInvoice;
 use App\Models\Vendor;
 use App\Services\Money\EligibleMoneyAccounts;
-use App\Support\Tenancy\CompanyContext;
 use Brick\Math\Exception\MathException;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
@@ -30,6 +29,8 @@ use Livewire\Component;
 class CheckForm extends Component
 {
     use AuthorizesMoneyPages;
+    use CheckTransferRegister;
+    use CheckTransferValues;
 
     #[Locked]
     public string $direction;
@@ -39,6 +40,16 @@ class CheckForm extends Component
 
     #[Locked]
     public bool $checkRecorded = false;
+
+    #[Locked]
+    public bool $amountClearedForCurrency = false;
+
+    #[Locked]
+    public bool $detailsClearedForCurrency = false;
+
+    private string $previousCurrency = '';
+
+    private ?int $previousPartyId = null;
 
     public ?int $partyId = null;
 
@@ -86,17 +97,40 @@ class CheckForm extends Component
         return $company;
     }
 
+    public function updatingPartyId(): void
+    {
+        $this->previousPartyId = $this->partyId;
+    }
+
     public function updatedPartyId(): void
     {
         $this->authorizeForm();
+        if ($this->previousPartyId === $this->partyId) {
+            return;
+        }
+
+        $this->resetValidation('partyId');
         $this->clearAllocationErrors();
         $this->allocations = [];
+    }
+
+    public function updatingCurrency(): void
+    {
+        $this->previousCurrency = $this->currency;
     }
 
     public function updatedCurrency(): void
     {
         $company = $this->authorizeForm();
+        if ($this->previousCurrency === $this->currency) {
+            return;
+        }
+
+        $this->resetValidation(['currency', 'bankId', 'amount', 'rate']);
         $this->clearAllocationErrors();
+        $this->amountClearedForCurrency = filled($this->amount);
+        $this->detailsClearedForCurrency = $this->bankId !== null || $this->allocations !== [];
+        $this->amount = '';
         $this->bankId = null;
         $this->rate = $this->currency === $company->base_currency_code ? '1' : '';
         $this->allocations = [];
@@ -115,12 +149,20 @@ class CheckForm extends Component
 
             return null;
         }
-        if ($this->currency === app(CompanyContext::class)->company()->base_currency_code) {
+        if ($this->currency === $company->base_currency_code) {
             $this->rate = '1';
         }
         $this->validate(['partyId' => 'required|integer', 'date' => 'required|date_format:Y-m-d', 'dueDate' => 'required|date_format:Y-m-d',
             'number' => 'required|string|max:100', 'bankName' => 'required|string|max:200', 'drawer' => 'nullable|string|max:200',
-            'amount' => 'required|string', 'rate' => 'required|string', 'notes' => 'nullable|string|max:2000']);
+            'bankId' => $this->direction === 'outgoing' ? 'required|integer|min:1' : 'nullable',
+            'amount' => ['required', 'string', $this->amountRule($this->currency)],
+            'rate' => ['required', 'string', $this->rateRule($this->currency, $company->base_currency_code)],
+            'notes' => 'nullable|string|max:2000'], [], [
+                'partyId' => __('check_transfer.'.$this->direction.'_party'), 'bankId' => __('money.drawn_bank'),
+                'date' => __('money.date'), 'dueDate' => __('money.due_date'), 'number' => __('money.check_number'),
+                'bankName' => __('money.bank_name'), 'drawer' => __('money.drawer'), 'amount' => __('money.amount'),
+                'rate' => __('money.rate'), 'notes' => __('money.notes'),
+            ]);
         $allocations = $this->resolveAllocations($company);
         if ($allocations === null) {
             return null;
@@ -141,7 +183,7 @@ class CheckForm extends Component
         }
 
         if ($this->canMoney('money.check.view')) {
-            return redirect()->route('money.checks.show', $check->public_id);
+            return redirect()->route('money.checks.show', ['publicId' => $check->public_id] + $this->registerQuery);
         }
 
         $this->checkRecorded = true;
@@ -268,9 +310,10 @@ class CheckForm extends Component
 
     public function render(): View
     {
-        $this->authorizeForm();
+        $company = $this->authorizeForm();
+        $canView = $this->canMoney('money.check.view');
         if ($this->checkRecorded) {
-            return view('livewire.pages.money.check-form');
+            return view('livewire.pages.money.check-form', compact('canView'));
         }
 
         $parties = $this->direction === 'incoming' ? Customer::where('company_id', $this->pageCompanyId)->where('status', 'active')->orderBy('name_ar')->get()
@@ -278,9 +321,9 @@ class CheckForm extends Component
         $targets = $this->partyId === null ? [] : app(SettlementTargetsQuery::class)->forParty($this->pageCompanyId, $this->partyId, $this->direction === 'incoming' ? 'customer' : 'vendor');
 
         return view('livewire.pages.money.check-form', [
-            'baseCurrency' => app(CompanyContext::class)->company()->base_currency_code, 'parties' => $parties, 'targets' => $targets,
+            'canView' => $canView, 'baseCurrency' => $company->base_currency_code, 'parties' => $parties, 'targets' => $targets,
             'recordedCheckUrl' => $this->recordedCheckUrl(),
-            'banks' => app(EligibleMoneyAccounts::class)->query($this->pageCompanyId, 'bank')->where('currency_code', $this->currency)->get(),
+            'banks' => $this->direction === 'outgoing' ? app(EligibleMoneyAccounts::class)->query($this->pageCompanyId, 'bank')->where('currency_code', $this->currency)->get() : collect(),
             'currencies' => CompanyCurrency::where('company_id', $this->pageCompanyId)->where('enabled', true)->pluck('currency_code')]);
     }
 

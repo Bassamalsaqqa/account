@@ -109,6 +109,66 @@ final class MerchantReadHttpTest extends TestCase
             ->assertOk()->assertJsonPath('sale_price', '1.234567')->assertJsonPath('units.0.sale_price', '1.234567');
     }
 
+    public function test_international_party_search_never_expands_into_local_phone_substrings(): void
+    {
+        $base = "/api/mobile/v1/companies/{$this->company->public_id}";
+        foreach (['customers' => $this->customer, 'suppliers' => $this->vendor] as $key => $party) {
+            $party->update(['phone' => '0599-703 015']);
+            $path = $base.'/'.$key.'?'.http_build_query(['search' => '+۹۷۰']);
+            $this->getJson($path)->assertOk()->assertJsonCount(0, $key);
+            $party->update(['phone' => '+٩٧٠-٥٩٩ ٧٠٣ ٠١٥']);
+            $this->getJson($path)->assertOk()->assertJsonCount(1, $key)->assertJsonPath($key.'.0.id', $party->public_id);
+        }
+    }
+
+    public function test_a_short_or_alphanumeric_supplier_code_is_not_lost_to_earlier_partial_matches(): void
+    {
+        $fields = ['company_id' => $this->company->id, 'status' => 'active', 'created_by' => $this->vendor->created_by];
+        $cases = [];
+        foreach (['QA-86', 'AB', '73'] as $code) {
+            Vendor::create($fields + ['code' => 'OLD-'.$code.'-2', 'name_ar' => 'حسان '.$code]);
+            $cases[$code] = Vendor::create($fields + ['code' => $code, 'name_ar' => 'علي '.$code]);
+        }
+        foreach ($cases as $code => $exact) {
+            $this->getJson("/api/mobile/v1/companies/{$this->company->public_id}/suppliers?limit=1&search=".$code)
+                ->assertOk()->assertJsonPath('has_more', true)
+                ->assertJsonCount(1, 'suppliers')->assertJsonPath('suppliers.0.id', $exact->public_id);
+        }
+    }
+
+    public function test_mobile_supplier_limit_keeps_exact_code_and_number_ahead_of_partial_matches(): void
+    {
+        $this->vendor->update(['phone' => '059-412 3087']);
+        $fields = ['company_id' => $this->company->id, 'status' => 'active', 'created_by' => $this->vendor->created_by];
+        $exact = Vendor::create($fields + ['code' => '4123087', 'name_ar' => 'المورّد الأول']);
+        $phone = Vendor::create($fields + ['phone' => '٤١٢-۳۰۸۷', 'name_ar' => 'المورّد الثاني']);
+        $this->getJson("/api/mobile/v1/companies/{$this->company->public_id}/suppliers?limit=2&search=4123087")
+            ->assertOk()->assertJsonCount(2, 'suppliers')
+            ->assertJsonPath('suppliers.0.id', $exact->public_id)
+            ->assertJsonPath('suppliers.1.id', $phone->public_id);
+    }
+
+    public function test_mobile_party_lookup_compares_digits_and_preserves_customer_prefixes(): void
+    {
+        $this->customer->update(['phone' => '059-123 4567']);
+        $this->vendor->update(['phone' => '٠٥٩ (١٢٣) ۴۵۶۷']);
+        $base = "/api/mobile/v1/companies/{$this->company->public_id}";
+        foreach (['customers' => $this->customer, 'suppliers' => $this->vendor] as $key => $party) {
+            foreach (['٠٥٩١٢٣٤', '059 123-45', '۰۵۹۱۲۳۴۵'] as $input) {
+                $this->getJson($base.'/'.$key.'?'.http_build_query(['search' => $input]))
+                    ->assertOk()->assertJsonCount(1, $key)
+                    ->assertJsonPath($key.'.0.id', $party->public_id)
+                    ->assertJsonPath($key.'.0.phone', $party->phone);
+            }
+            $this->getJson($base.'/'.$key.'?'.http_build_query(['search' => '059%45']))
+                ->assertOk()->assertJsonCount(0, $key);
+            $this->getJson($base.'/'.$key.'?'.http_build_query(['search' => '059-999']))
+                ->assertOk()->assertJsonCount(0, $key);
+        }
+        $this->getJson($base.'/customers?search=1234567')->assertOk()->assertJsonCount(0, 'customers');
+        $this->getJson($base.'/suppliers?search=1234567')->assertOk()->assertJsonCount(1, 'suppliers');
+    }
+
     public function test_party_detail_routes_read_persisted_entities(): void
     {
         $this->getJson("/api/mobile/v1/companies/{$this->company->public_id}/customers/{$this->customer->public_id}")

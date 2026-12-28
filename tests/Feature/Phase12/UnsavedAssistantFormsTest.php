@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Phase12;
 
+use App\Actions\Purchasing\EnsureCompanyInTransitWarehouseAction;
 use App\Application\AI\AiFormState;
+use App\Application\AI\AssistantUnavailable;
 use App\Application\AI\TransactionAssistant;
 use App\Livewire\AI\AssistantLauncher;
 use App\Livewire\Pages\Purchasing\PurchaseForm;
@@ -12,6 +14,7 @@ use App\Livewire\Pages\Sales\InvoiceForm;
 use App\Models\AssistantRequest;
 use App\Models\Purchase;
 use App\Models\SalesInvoice;
+use App\Models\Warehouse;
 use App\Services\Purchasing\VendorCatalogService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
@@ -112,6 +115,68 @@ class UnsavedAssistantFormsTest extends TestCase
             ->assertSet('showMoreDetails', true);
         $this->assertSame(0, Purchase::count());
         $this->assertSame(0, DB::table('stock_movements')->count());
+        Http::assertNothingSent();
+    }
+
+    public function test_direct_purchase_clarification_offers_only_receiving_warehouses_and_opens_an_unsaved_form(): void
+    {
+        $transit = app(EnsureCompanyInTransitWarehouseAction::class)->execute($this->company, $this->owner);
+        $this->aiWarehouse->update(['active' => false]);
+        $receiving = Warehouse::create(['company_id' => $this->company->id, 'code' => 'RECEIVE',
+            'name_ar' => 'الاستلام', 'name_en' => 'Receiving', 'active' => true]);
+        $this->aiProduct->update(['product_type' => 'stock', 'track_stock' => true, 'track_expiry' => false]);
+        $this->aiCarton->update(['is_default_purchase' => true]);
+        app(VendorCatalogService::class)->save($this->company, $this->owner, ['name_en' => 'Supplier']);
+
+        $assistant = app(TransactionAssistant::class);
+        $form = (string) Str::uuid();
+        $session = session()->getId();
+        $first = $assistant->prepare($this->company, $this->owner, 'buy from "Supplier": 2 "carton" "SOAP-3L" at 24 ILS',
+            'purchase', $form, (string) Str::uuid(), $session);
+        $this->assertSame('clarifying', $first['state']);
+        $this->assertSame(['warehouse'], array_column($first['questions'], 'path'));
+        $this->assertSame([$receiving->id], array_column($first['questions'][0]['candidates'], 'value'));
+        try {
+            $assistant->clarify($this->company, $this->owner, $first['token'], $session, $form, ['warehouse' => $transit->id]);
+            $this->fail('Transit was never offered for direct receipt.');
+        } catch (AssistantUnavailable $e) {
+            $this->assertSame('choice_invalid', $e->reason);
+        }
+        $next = $assistant->clarify($this->company, $this->owner, $first['token'], $session, $form, ['warehouse' => $receiving->id]);
+        $this->assertSame('handoff', $next['state']);
+        Livewire::withQueryParams(['assistant' => $next['token']])->test(PurchaseForm::class)
+            ->assertSet('warehouse_id', $receiving->id)
+            ->assertSet('lines.0.unit_cost', '24')
+            ->assertSee('Unsaved editable form');
+        $request = AssistantRequest::sole();
+        $this->assertSame('form_ready', $request->status);
+        $this->assertNull($request->purchase_id);
+        $this->assertSame(0, $request->reserved_cost_micros);
+        $this->assertDatabaseCount('purchases', 0);
+        $this->assertDatabaseCount('ai_purchase_draft_receipts', 0);
+        $this->assertDatabaseCount('stock_movements', 0);
+        $this->assertDatabaseCount('posting_batches', 0);
+        Http::assertNothingSent();
+    }
+
+    public function test_direct_purchase_handoff_rechecks_the_warehouse_before_prefilling_unsaved_fields(): void
+    {
+        $this->aiProduct->update(['product_type' => 'stock', 'track_stock' => true, 'track_expiry' => false]);
+        $this->aiCarton->update(['is_default_purchase' => true]);
+        app(VendorCatalogService::class)->save($this->company, $this->owner, ['name_en' => 'Supplier']);
+        $result = $this->handoff('buy from "Supplier": 2 "carton" "SOAP-3L" at 24 ILS', 'purchase');
+        $this->assertSame('handoff', $result['state']);
+        $this->aiWarehouse->update(['is_transit' => true]);
+        Livewire::withQueryParams(['assistant' => $result['token']])->test(PurchaseForm::class)->assertStatus(409);
+        $state = app(AiFormState::class)->read($this->company, $this->owner, $result['token'], session()->getId());
+        $this->assertSame('handoff', $state['data']['lifecycle']);
+        $this->assertSame(0, $state['revision']);
+        $this->assertSame('form_ready', AssistantRequest::sole()->status);
+        $this->assertSame(0, AssistantRequest::sole()->reserved_cost_micros);
+        $this->assertDatabaseCount('purchases', 0);
+        $this->assertDatabaseCount('ai_purchase_draft_receipts', 0);
+        $this->assertDatabaseCount('stock_movements', 0);
+        $this->assertDatabaseCount('posting_batches', 0);
         Http::assertNothingSent();
     }
 

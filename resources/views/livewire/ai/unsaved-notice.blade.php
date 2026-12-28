@@ -1,5 +1,7 @@
 @if ($aiFormToken !== null)
-    <section x-data x-effect="const form = $el.closest('form') || $el.parentElement; const fields = [...$wire.aiChangedFields, ...$wire.aiUnresolvedFields]; for (const input of form.querySelectorAll('input, select, textarea')) { const name = Array.from(input.attributes).find(a => a.name.startsWith('wire:model'))?.value; input.classList.toggle('ring-2', fields.includes(name)); input.classList.toggle('ring-warning', fields.includes(name)); }" aria-label="{{ __('assistant_v2.unsaved') }}" class="space-y-2 rounded-control bg-info-bg p-3 text-sm text-info">
+    <section x-data
+        @isset($aiNoticeWhen) x-show="{{ $aiNoticeWhen }}" @endisset
+        x-effect="const form = $el.closest('form') || $el.parentElement; const fields = [...$wire.aiChangedFields, ...$wire.aiUnresolvedFields]; for (const input of form.querySelectorAll('input, select, textarea')) { const name = Array.from(input.attributes).find(a => a.name.startsWith('wire:model'))?.value; input.classList.toggle('ring-2', fields.includes(name)); input.classList.toggle('ring-warning', fields.includes(name)); }" aria-label="{{ __('assistant_v2.unsaved') }}" class="space-y-2 rounded-control bg-info-bg p-3 text-sm text-info">
         <p class="font-semibold">{{ __('assistant_v2.unsaved') }}</p>
         <p>{{ __('assistant_v2.review_before_save') }}</p>
         @if ($aiUnresolvedFields !== [])

@@ -17,7 +17,8 @@
        @report-page-changed.window="$nextTick(() => $refs.rows?.focus())">
     <header class="space-y-1">
         <div class="flex flex-wrap items-center justify-between gap-2">
-            <a href="{{ route('reports.index') }}" class="touch-action inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline">
+            <a data-report-directory href="{{ route('reports.index', $directoryDates ?? []) }}" wire:loading.attr="inert"
+               class="touch-action inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline">
                 <x-icon name="arrow-right" class="size-4 rotate-180 rtl:rotate-0" aria-hidden="true" />
                 {{ __('reports.title') }}
             </a>
@@ -48,7 +49,7 @@
             $period = $result->filters['period'] ?? null;
             $cutoff = $result->meta['as_of_date'] ?? null;
             $current = $definition['current'] && !$cutoff;
-            $bothDates = in_array($result->reportType, ['payroll.summary','payroll.statement'], true);
+            $bothDates = in_array($result->reportType, ['payroll.summary', 'payroll.statement', 'payroll.salary-history'], true);
             $page = $result->pagination;
             $note = match ($result->reportType) {
                 'sales.summary' => 'sales_note',
@@ -100,6 +101,18 @@
                     @endif
                 </p>
             @endif
+            @isset ($receiptsUrl)
+                <div class="flex flex-wrap items-center gap-x-3">
+                    <a data-report-receipts href="{{ $receiptsUrl }}" wire:loading.attr="inert"
+                       class="touch-action inline-flex items-center gap-2 font-semibold text-primary hover:underline">
+                        {{ __('reports.same_period_receipts') }}
+                        <x-icon name="arrow-right" class="size-4 shrink-0 rtl:rotate-180" aria-hidden="true" />
+                    </a>
+                    @if (!empty($result->filters['warehouse_id']))
+                        <span class="text-sm text-text-secondary">{{ __('reports.receipts_all_warehouses') }}</span>
+                    @endif
+                </div>
+            @endisset
             <section x-ref="rows" tabindex="-1" aria-label="{{ __('reports.scope_rows') }}"
                      class="rounded-card bg-surface border border-border overflow-hidden scroll-mt-24">
                 @if ($result->rows === [])

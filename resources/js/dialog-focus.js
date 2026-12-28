@@ -15,21 +15,42 @@ export function captureDialogReturnTarget(dialog, doc = document) {
     return {trigger, id: trigger.id, root, href: doc.location.href};
 }
 
+function sameDialogLocation(saved, href) {
+    if (href === saved.href) return true;
+    // Paying the only row on the last page can move this register back a page.
+    const {tradePage, tradeClampedFrom} = saved.root?.dataset ?? {};
+    if (!tradeClampedFrom || !saved.trigger.dataset?.dialogEmpty) return false;
+    const before = new URL(saved.href);
+    const after = new URL(href);
+    if (before.searchParams.get('page') !== tradeClampedFrom || (after.searchParams.get('page') ?? '1') !== tradePage) return false;
+    before.searchParams.delete('page');
+    after.searchParams.delete('page');
+    return before.href === after.href;
+}
+
 export function restoreDialogReturnTarget(saved, doc = document, frame = requestAnimationFrame) {
     if (!saved) return;
     // Alpine trap teardown and Livewire's morph finish before this bounded return.
     frame(() => frame(() => {
-        if (doc.location.href !== saved.href || (saved.root && !saved.root.isConnected)) return;
+        if ((saved.root && !saved.root.isConnected) || !sameDialogLocation(saved, doc.location.href)) return;
         let trigger = saved.id ? doc.getElementById(saved.id) : saved.trigger;
         // Settling a document removes its Pay action. Return to its updated balance.
         if (!trigger && saved.trigger.dataset?.dialogFallback) {
             trigger = doc.getElementById(saved.trigger.dataset.dialogFallback);
         }
+        // The last matching row can leave an outstanding-only register entirely.
+        if (!trigger && saved.trigger.dataset?.dialogEmpty) {
+            trigger = doc.getElementById(saved.trigger.dataset.dialogEmpty);
+        }
         if (!trigger?.isConnected || (saved.root && !saved.root.contains(trigger)) ||
             trigger.disabled || trigger.getAttribute('aria-disabled') === 'true' ||
             trigger.closest('[inert]') || !trigger.getClientRects().length) return;
         if (doc.activeElement !== doc.body && doc.activeElement !== saved.trigger && doc.activeElement !== trigger) return;
-        trigger.focus({preventScroll: true});
+        if (trigger.id === saved.trigger.dataset?.dialogEmpty) {
+            trigger.focus();
+        } else {
+            trigger.focus({preventScroll: true});
+        }
     }));
 }
 

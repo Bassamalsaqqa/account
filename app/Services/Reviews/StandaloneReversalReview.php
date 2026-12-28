@@ -39,14 +39,14 @@ final class StandaloneReversalReview
             TransferDetail::class => 'transfer',
             default => $kind,
         };
-        [$model, $permission, $method, $relations] = match ($kind) {
-            'customer' => [CustomerPayment::class, 'money.receipt.reverse', 'reversePayment', ['allocations']],
-            'vendor' => [VendorPayment::class, 'money.vendor_payment.reverse', 'reversePayment', ['allocations']],
-            'expense' => [Expense::class, 'money.expense.reverse', 'reverse', ['landedAllocations']],
-            'transfer' => [MoneyTransfer::class, 'money.transfer.reverse', 'reverse', []],
-            'advance' => [EmployeeAdvance::class, 'payroll.advance.manage', 'reverseAdvance', ['allocations']],
-            'salary' => [SalaryEntry::class, 'payroll.salary.reverse', 'reverseSalaryEntry', ['advanceAllocations', 'paymentAllocations']],
-            'salary_payment' => [SalaryPayment::class, 'payroll.salary.reverse', 'reverseSalaryPayment', ['allocations']],
+        [$model, $permission, $relations] = match ($kind) {
+            'customer' => [CustomerPayment::class, 'money.receipt.reverse', ['allocations']],
+            'vendor' => [VendorPayment::class, 'money.vendor_payment.reverse', ['allocations']],
+            'expense' => [Expense::class, 'money.expense.reverse', ['landedAllocations']],
+            'transfer' => [MoneyTransfer::class, 'money.transfer.reverse', []],
+            'advance' => [EmployeeAdvance::class, 'payroll.advance.manage', ['allocations']],
+            'salary' => [SalaryEntry::class, 'payroll.salary.reverse', ['advanceAllocations', 'paymentAllocations']],
+            'salary_payment' => [SalaryPayment::class, 'payroll.salary.reverse', ['allocations']],
             default => abort(404),
         };
         $guard = app(MoneyActorGuard::class);
@@ -148,7 +148,7 @@ final class StandaloneReversalReview
             }
         }
 
-        return ['actor' => auth()->id(), 'kind' => $kind, 'id' => (int) $record->id, 'method' => $method, 'digest' => hash('sha256', serialize($digest)), 'rows' => $rows, 'blocked' => $blocked, 'recovery' => $recovery];
+        return ['actor' => auth()->id(), 'kind' => $kind, 'id' => (int) $record->id, 'digest' => hash('sha256', serialize($digest)), 'rows' => $rows, 'blocked' => $blocked, 'recovery' => $recovery];
     }
 
     /** @return array<string, string> */

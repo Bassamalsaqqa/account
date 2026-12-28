@@ -6,12 +6,14 @@ namespace App\Livewire\Pages\Payroll;
 
 use App\Actions\Money\IssueCheckAction;
 use App\Actions\Payroll\PostSalaryPaymentAction;
-use App\Livewire\Pages\Money\Concerns\AuthorizesMoneyPages;
+use App\Exceptions\IdempotencyConflictException;
+use App\Livewire\Pages\Expenses\Concerns\SelectsOutgoingAccount;
+use App\Livewire\Pages\Payroll\Concerns\CompletesPayrollForms;
+use App\Livewire\Pages\Payroll\Concerns\PreviewsAllocations;
 use App\Models\CompanyCurrency;
 use App\Models\Employee;
 use App\Rules\PayrollExchangeRate;
 use App\Services\Payroll\PayrollReadService;
-use App\Services\Phase7\Phase7SettlementAccounts;
 use App\Support\Tenancy\CompanyContext;
 use Brick\Math\BigDecimal;
 use Brick\Math\Exception\MathException;
@@ -28,7 +30,9 @@ use Livewire\Component;
 #[Layout('layouts.app')]
 class SalaryPaymentForm extends Component
 {
-    use AuthorizesMoneyPages;
+    use CompletesPayrollForms;
+    use PreviewsAllocations;
+    use SelectsOutgoingAccount;
 
     #[Locked]
     public bool $checkRecorded = false;
@@ -65,6 +69,10 @@ class SalaryPaymentForm extends Component
     /** @var array<int, string> */
     public array $entryAllocations = [];
 
+    private bool $currencySelected = false;
+
+    private ?int $priorEmployeeId = null;
+
     public function mount(?string $employee = null): void
     {
         $this->authorizeMoney('payroll.salary.pay');
@@ -97,36 +105,43 @@ class SalaryPaymentForm extends Component
         $this->updatedCurrencyCode();
     }
 
+    public function hydrate(): void
+    {
+        $this->priorEmployeeId = $this->employeeId;
+    }
+
+    // Livewire stages every field before running the updated hooks. A typed value
+    // takes priority over an employee default in either order of the same request.
+    public function updatingCurrencyCode(): void
+    {
+        $this->currencySelected = true;
+    }
+
     public function updatedEmployeeId(): void
     {
-        $emp = Employee::withTrashed()
-            ->where('company_id', $this->pageCompanyId)
-            ->when(! $this->canMoney('payroll.salary.view'), fn ($q) => $q->select(app(PayrollReadService::class)->identityColumns()))
-            ->find($this->employeeId);
-        if ($emp !== null && $this->canMoney('payroll.salary.view') && $emp->salary_currency_code) {
-            $this->currencyCode = $emp->salary_currency_code;
+        if ($this->employeeId === $this->priorEmployeeId) {
+            return;
+        }
+
+        $this->entryAllocations = [];
+        $this->resetValidation(['employeeId', 'entryAllocations.*', 'payment']);
+        if (! $this->currencySelected && $this->canMoney('payroll.salary.view')) {
+            $currency = Employee::withTrashed()->where('company_id', $this->pageCompanyId)
+                ->whereKey($this->employeeId)->value('salary_currency_code');
+            if ($currency) {
+                $this->currencyCode = $currency;
+            }
         }
         $this->updatedCurrencyCode();
     }
 
-    public function updatedPaymentMethod(): void
-    {
-        if ($this->paymentMethod === 'check') {
-            $this->authorizeMoney('money.check.outgoing.manage');
-            $firstBank = app(Phase7SettlementAccounts::class)->query($this->pageCompanyId, 'bank')->where('currency_code', $this->currencyCode)
-                ->first();
-            $this->drawnMoneyAccountId = $firstBank?->id;
-            $this->moneyAccountId = null;
-        } else {
-            $firstAcc = app(Phase7SettlementAccounts::class)->query($this->pageCompanyId, $this->paymentMethod)->where('currency_code', $this->currencyCode)
-                ->first();
-            $this->moneyAccountId = $firstAcc?->id;
-            $this->drawnMoneyAccountId = null;
-        }
-    }
-
     public function updatedCurrencyCode(): void
     {
+        if ($this->currencyCode === $this->priorCurrency) {
+            return;
+        }
+
+        $this->resetValidation('exchangeRate');
         $company = app(CompanyContext::class)->company();
         if ($this->currencyCode === $company->base_currency_code) {
             $this->exchangeRate = '1';
@@ -134,13 +149,14 @@ class SalaryPaymentForm extends Component
             $this->exchangeRate = '';
         }
         $this->entryAllocations = [];
+        $this->resetValidation(['entryAllocations.*', 'payment']);
         $this->updatedPaymentMethod();
     }
 
     public function save(): void
     {
         $this->authorizeMoney('payroll.salary.pay');
-        if ($this->checkRecorded) {
+        if ($this->checkRecorded || ! $this->canMoney('payroll.salary.view')) {
             return;
         }
 
@@ -150,6 +166,7 @@ class SalaryPaymentForm extends Component
         if ($this->paymentMethod === 'check') {
             $this->authorizeMoney('money.check.outgoing.manage');
         }
+        $this->requireReviewedAccount();
 
         $rules = [
             'employeeId' => ['required', 'integer', Rule::exists('employees', 'id')->where('company_id', $this->pageCompanyId)],
@@ -160,17 +177,15 @@ class SalaryPaymentForm extends Component
             'notes' => 'nullable|string|max:2000',
             'entryAllocations' => 'array',
             'entryAllocations.*' => 'nullable|numeric|gte:0',
+            ...$this->outgoingPaymentRules(),
         ];
 
-        if ($this->paymentMethod === 'check') {
-            $rules['checkNumber'] = 'required|string|max:64';
-            $rules['dueDate'] = 'required|date_format:Y-m-d';
-            $rules['drawnMoneyAccountId'] = ['required', 'integer', Rule::exists('money_accounts', 'id')->where('company_id', $this->pageCompanyId)];
-        } else {
-            $rules['moneyAccountId'] = ['required', 'integer', Rule::exists('money_accounts', 'id')->where('company_id', $this->pageCompanyId)];
-        }
-
-        $this->validate($rules, attributes: ['exchangeRate' => __('validation.attributes.exchange_rate')]);
+        $this->validate($rules, attributes: [
+            ...$this->paymentAttributes(),
+            'employeeId' => __('payroll.employee'),
+            'paymentDate' => __('payroll.payment_date'),
+            'entryAllocations.*' => __('payroll.allocate_payment'),
+        ]);
 
         $allocations = [];
         $totalAmount = BigDecimal::zero();
@@ -237,11 +252,11 @@ class SalaryPaymentForm extends Component
                 'idempotency_key' => $this->requestKey,
             ]);
 
-            $emp = Employee::withTrashed()->where('company_id', $this->pageCompanyId)->select(['id', 'public_id'])->findOrFail($this->employeeId);
-            session()->flash('success', __('payroll.payment_success'));
-            $this->redirect(route('employees.show', $emp->public_id), navigate: true);
-        } catch (\InvalidArgumentException|MathException|ModelNotFoundException $e) {
-            $this->addError('payment', __('money.invalid_request'));
+            $this->finishForEmployee((int) $this->employeeId, 'payroll.payment_success');
+        } catch (IdempotencyConflictException) {
+            $this->addError('payment', __('payroll.review_previous'));
+        } catch (\InvalidArgumentException|MathException|ModelNotFoundException) {
+            $this->addError('payment', __('payroll.review_payment'));
         }
     }
 
@@ -249,7 +264,7 @@ class SalaryPaymentForm extends Component
     {
         $this->authorizeMoney('payroll.salary.pay');
         if ($this->checkRecorded) {
-            return view('livewire.pages.money.check-recorded', [
+            return view('livewire.pages.money.payment-recorded', [
                 'createRoute' => 'payroll.salary-payments.create',
                 'createLabel' => __('payroll.create_salary_payment'),
             ]);
@@ -257,9 +272,19 @@ class SalaryPaymentForm extends Component
 
         $companyId = $this->pageCompanyId;
 
+        if (! $this->canMoney('payroll.salary.view')) {
+            $this->entryAllocations = [];
+            $this->resetValidation('entryAllocations.*');
+
+            return view('livewire.pages.payroll.salary-payment-form', [
+                'canReadSalary' => false,
+                'employees' => collect(),
+            ]);
+        }
+
         $employees = Employee::withTrashed()
             ->where('company_id', $companyId)
-            ->when(! $this->canMoney('payroll.salary.view'), fn ($q) => $q->select(app(PayrollReadService::class)->identityColumns()))
+            ->select(app(PayrollReadService::class)->identityColumns())
             ->where(function ($q) use ($companyId) {
                 $q->where(function ($activeQ) {
                     $activeQ->where('active', true)
@@ -282,42 +307,26 @@ class SalaryPaymentForm extends Component
             ->where('enabled', true)
             ->get();
 
-        $canReadSalary = $this->canMoney('payroll.salary.view');
-        if (! $canReadSalary) {
-            $this->entryAllocations = [];
-        }
         $unpaidEntries = [];
-        if ($this->employeeId !== null && $this->canMoney('payroll.salary.view')) {
-            $emp = Employee::withTrashed()->where('company_id', $this->pageCompanyId)->find($this->employeeId);
-            if ($emp !== null) {
-                $positions = app(PayrollReadService::class)->salaryPositions($emp, auth()->user());
-                $unpaidEntries = array_filter($positions, fn ($p) => $p['is_unpaid'] && $p['currency_code'] === $this->currencyCode);
-            }
+        $employee = $employees->find($this->employeeId);
+        if ($employee !== null) {
+            $positions = app(PayrollReadService::class)->salaryPositions($employee, auth()->user());
+            $unpaidEntries = array_filter($positions, fn ($position) => $position['is_unpaid'] && $position['currency_code'] === $this->currencyCode);
         }
-
-        $accounts = collect();
-        if ($this->paymentMethod === 'check') {
-            $accounts = app(Phase7SettlementAccounts::class)->query($this->pageCompanyId, 'bank')->where('currency_code', $this->currencyCode)
-                ->get();
-        } else {
-            $accounts = app(Phase7SettlementAccounts::class)->query($this->pageCompanyId, $this->paymentMethod)->where('currency_code', $this->currencyCode)
-                ->get();
-        }
-
-        $totalAllocated = BigDecimal::zero();
-        foreach ($this->entryAllocations as $amt) {
-            if (trim((string) $amt) !== '' && is_numeric($amt)) {
-                $totalAllocated = $totalAllocated->plus(BigDecimal::of($amt));
-            }
-        }
+        [$unpaidEntries, $totalAllocated] = $this->previewAllocations(
+            $unpaidEntries, $this->entryAllocations, 'entry', 'remaining_payable'
+        );
 
         return view('livewire.pages.payroll.salary-payment-form', [
             'baseCurrency' => app(CompanyContext::class)->company()->base_currency_code,
             'employees' => $employees,
+            'paymentMethods' => $this->outgoingPaymentMethods(),
             'currencies' => $currencies,
-            'accounts' => $accounts,
+            'accounts' => $this->settlementAccounts()->get(),
+            'currencyChanged' => $this->priorCurrency !== null && $this->priorCurrency !== $this->currencyCode,
             'unpaidEntries' => $unpaidEntries,
-            'totalAllocated' => (string) $totalAllocated,
+            'canReadSalary' => true,
+            'totalAllocated' => $totalAllocated === null ? null : (string) $totalAllocated,
         ]);
     }
 }

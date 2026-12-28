@@ -10,6 +10,8 @@ use App\Actions\Sales\PostCustomerPaymentAction;
 use App\Actions\Sales\PostSalesInvoiceAction;
 use App\Livewire\FinancialShareManager;
 use App\Livewire\Pages\Sales\CustomerStatementView;
+use App\Livewire\Pages\Sales\InvoiceDetail;
+use App\Livewire\Pages\Sales\ReturnDetail;
 use App\Models\Customer;
 use App\Models\PublicShare;
 use App\Models\SalesInvoice;
@@ -80,16 +82,125 @@ class CustomerStatementShareConsolidationTest extends Phase5ETestCase
         return app(PostSalesInvoiceAction::class)->execute($draft, $this->owner);
     }
 
-    public function test_legacy_parent_share_bar_and_dead_actions_are_removed_and_all_three_permissions_gate_manager(): void
+    #[DataProvider('locales')]
+    public function test_statement_actions_share_the_validated_range_and_locale_and_clear_on_invalid_input(string $locale): void
     {
-        $reflection = new ReflectionClass(CustomerStatementView::class);
+        app()->setLocale($locale);
+        $this->owner->update(['locale' => $locale]);
+        $this->activate($this->owner->fresh());
+        $customer = $this->createCustomer();
+        $this->createPostedInvoice($customer);
+        $range = ['from' => '2026-03-01', 'to' => '2026-03-31'];
+        $params = ['publicId' => $customer->public_id] + $range + ['locale' => $locale];
+        $page = Livewire::withQueryParams($range)
+            ->test(CustomerStatementView::class, ['publicId' => $customer->public_id])
+            ->assertSee(__('reports.customer_owes', [], $locale))
+            ->assertSee(__('purchasing_documents.total_debits', [], $locale))
+            ->assertSee('100.00 ILS')
+            ->assertSeeHtml('href="'.e(route('pdf.statement', $params)).'"')
+            ->assertSeeHtml('href="'.e(route('pdf.statement', $params + ['format' => 'print'])).'"');
+
+        $page->set('toDate', '2026-02-28')
+            ->assertHasErrors('toDate')
+            ->assertDontSee(route('pdf.statement', $customer->public_id))
+            ->assertDontSee(__('sales.no_statement_data', [], $locale))
+            ->set('toDate', '2026-03-31')
+            ->assertHasNoErrors()
+            ->assertSeeHtml('href="'.e(route('pdf.statement', $params + ['format' => 'print'])).'"');
+
+        $this->activate($this->customActor(['sales.statement.view', 'sales.document.pdf'], 'LimitedStatement'));
+        Livewire::withQueryParams($range)
+            ->test(CustomerStatementView::class, ['publicId' => $customer->public_id])
+            ->assertOk()->assertSee('100.00 ILS')
+            ->assertDontSee(route('pdf.statement', $customer->public_id))
+            ->assertDontSeeHtml('href="'.e(route('customers.show', $customer->public_id)).'"');
+    }
+
+    public function test_incomplete_parent_period_cannot_silently_expand_the_share_to_all_history(): void
+    {
+        $customer = $this->createCustomer();
+        $this->createPostedInvoice($customer);
+        $page = Livewire::test(FinancialShareManager::class, [
+            'subjectType' => PublicShare::SUBJECT_CUSTOMER_STATEMENT,
+            'subjectId' => $customer->id,
+            'initialFrom' => '2026-03-01', 'initialTo' => '2026-03-31',
+        ])->set('password', 'selected-period-password');
+        $event = 'customer-statement-dates-updated.customer_statement.'.$customer->id;
+        $page->dispatch($event, subjectType: 'customer_statement', subjectId: $customer->id, publicId: $customer->public_id,
+            fromDate: null, toDate: '2026-03-31')
+            ->assertViewHas('preview', null)->assertDontSee('100.00 ILS')
+            ->call('create')->assertHasErrors('share')->assertSet('url', null);
+        $this->assertSame(0, PublicShare::count());
+        $page->dispatch($event, subjectType: 'customer_statement', subjectId: $customer->id, publicId: $customer->public_id,
+            fromDate: '2026-03-01', toDate: '2026-03-31')
+            ->assertHasNoErrors()->assertSet('password', 'selected-period-password')->assertSee('100.00 ILS');
+    }
+
+    public function test_review_uses_the_selected_issued_statement_even_after_the_live_party_and_range_change(): void
+    {
+        $customer = $this->createCustomer('Frozen');
+        $invoice = $this->createPostedInvoice($customer);
+        $page = Livewire::test(FinancialShareManager::class, [
+            'subjectType' => PublicShare::SUBJECT_CUSTOMER_STATEMENT,
+            'subjectId' => $customer->id,
+            'initialFrom' => '2026-03-01', 'initialTo' => '2026-03-31',
+        ])->set('locale', 'ar')->assertViewHas('reviewHtml', null)
+            ->call('toggleReview')->assertSeeHtml('sandbox=""')
+            ->assertViewHas('reviewHtml', fn ($html) => str_contains($html, $invoice->invoice_number) && ! str_contains($html, '<script'))
+            ->assertSet('url', null);
+        $this->assertSame(0, PublicShare::count());
+
+        $page->set('password', 'approved-password')->call('create')->assertHasNoErrors();
+        $id = $page->get('selectedShareId');
+        $url = $page->get('url');
+        $customer->update(['name_ar' => 'اسم جديد', 'name_en' => 'New party name']);
+        $later = $this->createPostedInvoice($customer, '2026-04-05');
+        $page->set('locale', 'en')->set('to', '2026-04-30')
+            ->assertSet('url', null)->assertViewHas('reviewHtml', null)
+            ->call('recover', $id)->call('toggleReview')->assertHasNoErrors()
+            ->assertSet('locale', 'en')->assertSet('to', '2026-04-30')
+            ->assertViewHas('shareMessage', __('sharing.message', [], 'ar')."\n".$url)
+            ->assertViewHas('reviewHtml', function ($html) use ($invoice, $later): bool {
+                $this->assertStringContainsString('dir="rtl"', $html);
+                $this->assertStringContainsString('عميل كشف Frozen', $html);
+                $this->assertStringContainsString('2026-03-31', $html);
+                $this->assertStringContainsString('100.00 ILS', $html);
+                $this->assertStringContainsString($invoice->invoice_number, $html);
+                $this->assertStringNotContainsString($later->invoice_number, $html);
+                $this->assertStringNotContainsString('اسم جديد', $html);
+                $this->assertStringNotContainsString('approved-password', $html);
+
+                return true;
+            });
+        $share = PublicShare::where('public_id', $id)->firstOrFail();
+        $this->assertSame(0, $share->view_count);
+        $share->update(['is_active' => false]);
+        $page->call('$refresh')->assertSet('url', null)->assertSet('selectedShareId', null)
+            ->assertViewHas('reviewHtml', null)->assertViewHas('shareMessage', null)
+            ->assertDontSee('https://wa.me/', false)->assertDontSee($url)
+            ->assertSee(__('financial_documents.refresh_preview'))
+            ->call('$refresh')->assertSee('200.00 ILS')->assertSet('url', null);
+    }
+
+    public static function documentParents(): array
+    {
+        return [[CustomerStatementView::class], [InvoiceDetail::class], [ReturnDetail::class]];
+    }
+
+    #[DataProvider('documentParents')]
+    public function test_only_the_review_manager_issues_and_revokes_financial_links(string $component): void
+    {
+        $reflection = new ReflectionClass($component);
         foreach (['createShareLink', 'revokeShareLink'] as $deadMethod) {
             $this->assertFalse($reflection->hasMethod($deadMethod), "Legacy method {$deadMethod} should be removed.");
         }
-        foreach (['shareUrl', 'shareExpiryDays', 'sharePassword'] as $deadProperty) {
+        foreach (['shareUrl', 'shareExpiryDays', 'sharePassword', 'showShareModal'] as $deadProperty) {
             $this->assertFalse($reflection->hasProperty($deadProperty), "Legacy property {$deadProperty} should be removed.");
         }
+    }
 
+    public function test_legacy_parent_share_bar_and_dead_actions_are_removed_and_all_three_permissions_gate_manager(): void
+    {
         $customer = $this->createCustomer();
         $this->createPostedInvoice($customer);
 

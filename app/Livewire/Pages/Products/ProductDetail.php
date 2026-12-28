@@ -7,18 +7,19 @@ namespace App\Livewire\Pages\Products;
 use App\Domain\Inventory\Services\StockQuantityBreakdown;
 use App\Domain\Purchasing\Queries\ProductPurchaseHistoryQuery;
 use App\Livewire\Concerns\HasTablePageSize;
+use App\Livewire\Pages\Inventory\Concerns\ResolvesStockDocuments;
 use App\Models\InventoryBalance;
 use App\Models\InventoryCostState;
 use App\Models\InventoryLotBalance;
 use App\Models\Product;
 use App\Models\StockMovement;
 use App\Models\User;
-use App\Models\Warehouse;
 use App\Support\Tenancy\CompanyContext;
 use Brick\Math\BigDecimal;
 use Illuminate\Contracts\View\View;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -26,11 +27,15 @@ use Livewire\WithPagination;
 class ProductDetail extends Component
 {
     use HasTablePageSize;
+    use ResolvesStockDocuments;
     use WithPagination;
+
+    private const TABS = ['overview', 'warehouses', 'lots', 'movements', 'units', 'barcodes', 'images', 'purchase_history'];
 
     public Product $product;
 
-    public string $activeTab = 'overview'; // overview, warehouses, lots, movements
+    #[Url(as: 'tab', except: 'overview')]
+    public mixed $activeTab = 'overview';
 
     public function mount(CompanyContext $context, string $publicId): void
     {
@@ -56,7 +61,7 @@ class ProductDetail extends Component
             return;
         }
 
-        if (in_array($tab, ['overview', 'warehouses', 'lots', 'movements', 'units', 'barcodes', 'images', 'purchase_history'], true)) {
+        if (in_array($tab, self::TABS, true)) {
             $this->resetPage('warehousePage');
             $this->resetPage('lotsPage');
             $this->resetPage('movementsPage');
@@ -80,7 +85,9 @@ class ProductDetail extends Component
         $canViewPurchases = $user->hasPermissionTo('purchasing.purchase.view');
         $canViewVendors = $user->hasPermissionTo('vendors.view');
 
-        if ($this->activeTab === 'purchase_history' && ! $canViewPurchasingCost) {
+        if (! in_array($this->activeTab, self::TABS, true)
+            || ($this->activeTab === 'lots' && ! $this->product->track_expiry)
+            || ($this->activeTab === 'purchase_history' && ! $canViewPurchasingCost)) {
             $this->activeTab = 'overview';
         }
 
@@ -115,13 +122,18 @@ class ProductDetail extends Component
             }
         }
 
-        // Movements history (deferred query when tab is active)
+        // Never hydrate movement costs for a quantity-only reader.
+        $movementFields = ['id', 'company_id', 'warehouse_id', 'movement_date', 'movement_type', 'source_type', 'source_id', 'quantity_delta_base', 'reason'];
+        if ($canViewCost) {
+            $movementFields[] = 'unit_cost_base';
+            $movementFields[] = 'value_delta_base';
+        }
         $movements = ($this->activeTab === 'movements')
             ? StockMovement::where('company_id', $company->id)
                 ->where('product_id', $this->product->id)
-                ->with(['warehouse', 'lot', 'user'])
+                ->with('warehouse')
                 ->orderByDesc('id')
-                ->paginate($this->tablePageSize(), ['*'], 'movementsPage')
+                ->paginate($this->tablePageSize(), $movementFields, 'movementsPage')
             : new LengthAwarePaginator([], 0, $this->tablePageSize(), 1);
 
         // Cost state (strictly gated)
@@ -137,6 +149,8 @@ class ProductDetail extends Component
             $purchaseHistory = app(ProductPurchaseHistoryQuery::class)->paginate($this->product, $company->id, $this->tablePageSize());
         }
 
+        [$movementSources, $movementReasons] = $this->stockDocuments($movements->items(), (int) $company->id, $user);
+
         return view('livewire.pages.products.product-detail', [
             'canReceiveStock' => $this->product->active && $this->product->track_stock && $user->hasPermissionTo('purchasing.purchase.create') && $canViewPurchasingCost,
             'product' => $this->product,
@@ -146,6 +160,8 @@ class ProductDetail extends Component
             'warehouseBreakdowns' => $warehouseBreakdowns,
             'lots' => $lots,
             'movements' => $movements,
+            'movementSources' => $movementSources,
+            'movementReasons' => $movementReasons,
             'costState' => $costState,
             'canViewCost' => $canViewCost,
             'canManageProduct' => $canManageProduct,

@@ -13,6 +13,7 @@ use App\Support\Tenancy\CompanyContext;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\DB;
+use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
@@ -29,9 +30,9 @@ class BarcodeLabels extends Component
     public int $lockedCompanyId;
 
     /**
-     * Maps ProductBarcode ID => positive quantity count
+     * Preserve unfinished edits. Only positive whole counts can reach the sheet.
      *
-     * @var array<int, int>
+     * @var array<array-key, mixed>
      */
     public array $quantities = [];
 
@@ -42,11 +43,18 @@ class BarcodeLabels extends Component
     public string $locale = 'ar';
 
     #[Locked]
-    public ?string $previewHtml = null;
+    public ?string $previewFingerprint = null;
 
+    #[Locked]
+    public ?string $reviewedSelection = null;
+
+    #[Locked]
     public bool $showPreviewModal = false;
 
     public ?string $errorMessage = null;
+
+    /** @var array<string, mixed>|null Only the current request holds the prepared labels. */
+    private ?array $preparedPreview = null;
 
     public function mount(?string $search = null): void
     {
@@ -57,9 +65,7 @@ class BarcodeLabels extends Component
 
         $this->lockedCompanyId = (int) $context->companyId();
         $this->locale = app()->getLocale() === 'en' ? 'en' : 'ar';
-        if ($search !== null && $search !== '') {
-            $this->search = trim($search);
-        }
+        $this->search = mb_substr(trim($search ?? request()->string('search')->toString()), 0, 120);
 
         $this->authorizeAccess();
     }
@@ -70,16 +76,27 @@ class BarcodeLabels extends Component
         $this->errorMessage = null;
     }
 
-    public function updatingPreset(string $value): void
+    public function updatedPreset(): void
     {
-        if (! array_key_exists($value, BarcodeLabelService::SUPPORTED_PRESETS)) {
-            $this->preset = 'a4-3x8';
-        }
+        $this->closePreview();
+        $this->errorMessage = null;
     }
 
-    public function updatingLocale(string $value): void
+    public function updatedLocale(): void
     {
-        $this->locale = $value === 'en' ? 'en' : 'ar';
+        $this->closePreview();
+        $this->errorMessage = null;
+    }
+
+    public function updatedQuantities(): void
+    {
+        $this->closePreview();
+        $this->errorMessage = null;
+        foreach ($this->quantities as $id => $count) {
+            if (is_string($count) && preg_match('/^[1-9][0-9]{0,2}$/D', $count)) {
+                $this->quantities[$id] = (int) $count;
+            }
+        }
     }
 
     public function selectBarcode(int $id): void
@@ -104,17 +121,24 @@ class BarcodeLabels extends Component
             return;
         }
 
-        if (! isset($this->quantities[$id])) {
+        if (! array_key_exists($id, $this->quantities)) {
             if (count($this->quantities) >= BarcodeLabelService::MAX_DISTINCT_BARCODES) {
                 $this->errorMessage = __('labels.max_distinct_limit');
 
                 return;
             }
-            if ($this->totalLabelsCount() + 1 > BarcodeLabelService::MAX_TOTAL_LABELS) {
+            $total = $this->totalLabelsCount();
+            if ($total === null) {
+                $this->errorMessage = __('catalog_workflow.quantity_error');
+
+                return;
+            }
+            if ($total >= BarcodeLabelService::MAX_TOTAL_LABELS) {
                 $this->errorMessage = __('labels.max_labels_limit');
 
                 return;
             }
+            $this->closePreview();
             $this->quantities[$id] = 1;
         }
     }
@@ -123,44 +147,33 @@ class BarcodeLabels extends Component
     {
         $this->authorizeAccess();
         $this->errorMessage = null;
-
-        unset($this->quantities[$id]);
+        if (array_key_exists($id, $this->quantities)) {
+            $this->closePreview();
+            unset($this->quantities[$id]);
+        }
     }
 
     public function updateQuantity(int $id, int $count): void
     {
         $this->authorizeAccess();
         $this->errorMessage = null;
-        if (! isset($this->quantities[$id])) {
+        if (! array_key_exists($id, $this->quantities)) {
             $this->selectBarcode($id);
-            if (! isset($this->quantities[$id])) {
+            if (! array_key_exists($id, $this->quantities)) {
                 return;
             }
         }
 
-        if ($count <= 0) {
-            unset($this->quantities[$id]);
-
-            return;
+        if ($this->quantities[$id] !== $count) {
+            $this->closePreview();
+            $this->quantities[$id] = $count;
         }
-
-        $currentCount = $this->quantities[$id];
-        $projectedTotal = $this->totalLabelsCount() - $currentCount + $count;
-
-        if ($projectedTotal > BarcodeLabelService::MAX_TOTAL_LABELS) {
-            $allowed = BarcodeLabelService::MAX_TOTAL_LABELS - ($this->totalLabelsCount() - $currentCount);
-            $this->quantities[$id] = max(1, $allowed);
-            $this->errorMessage = __('labels.max_labels_limit');
-
-            return;
-        }
-
-        $this->quantities[$id] = min(BarcodeLabelService::MAX_TOTAL_LABELS, $count);
     }
 
     public function preview(): void
     {
         $this->authorizeAccess();
+        $this->closePreview();
         $this->errorMessage = null;
 
         if (empty($this->quantities)) {
@@ -169,23 +182,69 @@ class BarcodeLabels extends Component
             return;
         }
 
-        $service = app(BarcodeLabelService::class);
-        try {
-            $prepared = $service->prepare($this->quantities, $this->locale, $this->preset);
-            $this->previewHtml = $service->html($prepared, printControls: true);
-        } catch (\InvalidArgumentException) {
-            $this->errorMessage = __('labels.invalid_selection');
-            $this->previewHtml = null;
-
-            return;
+        $this->preparedPreview = $this->prepareSheet(newReview: true);
+        if ($this->preparedPreview !== null) {
+            $this->reviewedSelection = $this->selectionKey();
+            $this->previewFingerprint = $this->preparedPreview['fingerprint'];
+            $this->showPreviewModal = true;
         }
-        $this->showPreviewModal = true;
+    }
+
+    #[Computed]
+    public function previewHtml(): ?string
+    {
+        return $this->preparedPreview === null ? null : app(BarcodeLabelService::class)->html($this->preparedPreview);
+    }
+
+    public function confirmPrint(): bool
+    {
+        $this->authorizeAccess();
+        if (! $this->showPreviewModal) {
+            return false;
+        }
+
+        $this->preparedPreview = $this->prepareSheet();
+        if ($this->preparedPreview === null) {
+            return false;
+        }
+
+        // The browser already has the reviewed sheet. Leave its iframe intact.
+        $this->skipRender();
+
+        return true;
     }
 
     public function closePreview(): void
     {
+        // PDF download is outside the modal. Keep the reviewed content binding.
         $this->showPreviewModal = false;
-        $this->previewHtml = null;
+        $this->preparedPreview = null;
+    }
+
+    private function selectionKey(): string
+    {
+        // The modal, filters and intermediate edits are independent of sheet identity.
+        return hash('sha256', serialize([$this->quantities, $this->locale, $this->preset]));
+    }
+
+    /** @return array<string, mixed>|null */
+    private function prepareSheet(bool $newReview = false): ?array
+    {
+        try {
+            $prepared = app(BarcodeLabelService::class)->prepare($this->quantities, $this->locale, $this->preset);
+            $sameSelection = $this->reviewedSelection === null || $this->selectionKey() === $this->reviewedSelection;
+            $requireProof = $this->showPreviewModal || ($this->previewFingerprint !== null && $sameSelection);
+            if ($newReview || ! $requireProof || $this->previewFingerprint === $prepared['fingerprint']) {
+                return $prepared;
+            }
+            $this->errorMessage = __('catalog_workflow.labels_changed');
+        } catch (\InvalidArgumentException) {
+            $this->errorMessage = __('labels.invalid_selection');
+        }
+
+        $this->closePreview();
+
+        return null;
     }
 
     public function downloadPdf(): ?StreamedResponse
@@ -197,11 +256,15 @@ class BarcodeLabels extends Component
             abort(422, __('labels.empty_selected'));
         }
 
-        $service = app(BarcodeLabelService::class);
+        $prepared = $this->prepareSheet();
+        if ($prepared === null) {
+            return null;
+        }
+
         try {
-            $prepared = $service->prepare($this->quantities, $this->locale, $this->preset);
-            $pdf = $service->pdf($prepared);
+            $pdf = app(BarcodeLabelService::class)->pdf($prepared);
         } catch (\InvalidArgumentException) {
+            $this->closePreview();
             $this->errorMessage = __('labels.invalid_selection');
 
             return null;
@@ -209,7 +272,15 @@ class BarcodeLabels extends Component
 
         // Reauthorize actor after PDF generation before delivery
         $this->authorizeAccess();
-        abort_unless($prepared === $service->prepare($this->quantities, $this->locale, $this->preset), 409);
+        $verified = $this->prepareSheet();
+        if ($verified === null) {
+            return null;
+        }
+        abort_unless($prepared === $verified, 409);
+        if ($this->showPreviewModal) {
+            $this->preparedPreview = $verified;
+            $this->skipRender();
+        }
 
         $filename = "barcode-labels-{$this->preset}-{$this->locale}.pdf";
 
@@ -230,11 +301,17 @@ class BarcodeLabels extends Component
         );
     }
 
-    public function totalLabelsCount(): int
+    public function totalLabelsCount(): ?int
     {
-        $this->validate(['quantities' => 'array|max:100', 'quantities.*' => 'integer|min:1|max:500']);
+        $total = 0;
+        foreach ($this->quantities as $count) {
+            if (! is_int($count) || $count < 1 || $count > BarcodeLabelService::MAX_TOTAL_LABELS) {
+                return null;
+            }
+            $total += $count;
+        }
 
-        return array_sum($this->quantities);
+        return $total;
     }
 
     public function distinctBarcodesCount(): int
@@ -245,16 +322,25 @@ class BarcodeLabels extends Component
     public function render(): View
     {
         $this->authorizeAccess();
-        $this->validate(['quantities' => 'array|max:100', 'quantities.*' => 'integer|min:1|max:500', 'search' => 'string|max:120', 'locale' => 'in:ar,en', 'preset' => 'in:a4-3x8,a4-2x7']);
+        $this->validate(['quantities' => 'array|max:100', 'search' => 'string|max:120', 'locale' => 'in:ar,en', 'preset' => 'in:a4-3x8,a4-2x7']);
+        foreach ($this->quantities as $id => $count) {
+            abort_unless(is_int($id) && $id > 0 && ($count === null || is_int($count) || (is_string($count) && strlen($count) <= 32)), 422);
+        }
 
-        $query = ProductBarcode::query()
+        if ($this->showPreviewModal) {
+            $this->preparedPreview ??= $this->prepareSheet();
+        }
+
+        $eligible = ProductBarcode::query()
             ->where('company_id', $this->lockedCompanyId)
             ->whereHas('product', fn ($q) => $q->where('active', true)->whereNull('deleted_at'))
             ->with([
                 'product:id,sku,name_ar,name_en,base_unit_id,company_id',
-                'unit:id,name_ar,name_en,symbol_ar,symbol_en,company_id',
+                'product.baseUnit:id,name_ar,name_en,company_id',
+                'unit:id,name_ar,name_en,company_id',
             ]);
 
+        $query = clone $eligible;
         $search = trim($this->search);
         if ($search !== '') {
             $term = '%'.$search.'%';
@@ -268,23 +354,18 @@ class BarcodeLabels extends Component
             });
         }
 
-        $availableBarcodes = $query->paginate($this->tablePageSize());
-
-        $selectedBarcodes = [];
-        if (! empty($this->quantities)) {
-            $selectedBarcodes = ProductBarcode::query()
-                ->where('company_id', $this->lockedCompanyId)
-                ->whereIn('id', array_keys($this->quantities))
-                ->with([
-                    'product:id,sku,name_ar,name_en,base_unit_id,company_id',
-                    'unit:id,name_ar,name_en,symbol_ar,symbol_en,company_id',
-                ])
-                ->get();
-        }
+        $availableBarcodes = $query->orderBy('id')->paginate($this->tablePageSize());
+        $selectedBarcodes = $this->quantities === [] ? collect()
+            : $eligible->whereIn('id', array_keys($this->quantities))->get()->keyBy('id');
+        $total = $this->totalLabelsCount();
+        $perSheet = BarcodeLabelService::SUPPORTED_PRESETS[$this->preset]['per_page'];
 
         return view('livewire.pages.products.barcode-labels', [
             'availableBarcodes' => $availableBarcodes,
             'selectedBarcodes' => $selectedBarcodes,
+            'total' => $total,
+            'sheets' => $total !== null && $total <= BarcodeLabelService::MAX_TOTAL_LABELS
+                ? intdiv($total + $perSheet - 1, $perSheet) : null,
         ]);
     }
 

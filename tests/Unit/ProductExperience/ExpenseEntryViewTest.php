@@ -19,6 +19,19 @@ final class ExpenseEntryViewTest extends TestCase
     }
 
     #[DataProvider('locales')]
+    public function test_expense_back_link_respects_list_access(string $locale): void
+    {
+        app()->setLocale($locale);
+        foreach ([false, true] as $canView) {
+            $xpath = $this->renderExpense(['canViewExpenses' => $canView]);
+            $links = $xpath->query('//*[@data-entry-form]/header/a');
+            $this->assertSame(1, $links->length);
+            $this->assertSame(route($canView ? 'expenses.index' : 'dashboard'), $links->item(0)->getAttribute('href'));
+            $this->assertSame(__($canView ? 'expenses.expenses' : 'dashboard.home'), trim($links->item(0)->textContent));
+        }
+    }
+
+    #[DataProvider('locales')]
     public function test_empty_optional_details_collapse_while_required_facts_remain_visible(string $locale): void
     {
         app()->setLocale($locale);
@@ -103,7 +116,8 @@ final class ExpenseEntryViewTest extends TestCase
         try {
             $html = view('livewire.pages.expenses.expense-form', array_replace([
                 'paymentMethods' => ['cash', 'bank', 'check'],
-                'classification' => 'operating', 'canLandedCost' => false,
+                'classification' => 'operating', 'canLandedCost' => false, 'canViewExpenses' => false,
+                'currencyChanged' => false, 'checkReviewRequired' => false, 'drawnMoneyAccountId' => null,
                 'categories' => collect(), 'currencies' => collect(), 'accounts' => collect(), 'vendors' => collect(),
                 'currencyCode' => 'ILS', 'baseCurrency' => 'ILS', 'paymentMethod' => 'cash',
                 'vendorId' => null, 'payeeName' => '', 'attachment' => null, 'notes' => '',

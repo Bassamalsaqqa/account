@@ -4,14 +4,34 @@ declare(strict_types=1);
 
 namespace App\Services\Money;
 
+use App\Exceptions\IdempotencyConflictException;
 use App\Models\Check;
 use App\Models\LedgerAccount;
 use App\Models\User;
+use App\Services\Phase7\Phase7History;
 use Brick\Math\BigDecimal;
 use InvalidArgumentException;
 
 final class CheckPaymentSource
 {
+    /** @param 'expense'|'employee_advance'|'salary_payment' $sourceType */
+    public function assertDirectPaymentKeyAvailable(int $companyId, string $sourceType, string $key): void
+    {
+        // The check holds the caller's key. Its linked source has a derived key.
+        $source = Phase7History::SOURCES[$sourceType];
+        $table = (new $source)->getTable();
+        $issued = Check::query()
+            ->join($table, $table.'.check_id', '=', 'checks.id')
+            ->where('checks.company_id', $companyId)
+            ->where($table.'.company_id', $companyId)
+            ->where('checks.idempotency_key', $key)
+            ->lockForUpdate()
+            ->first(['checks.id']);
+        if ($issued !== null) {
+            throw new IdempotencyConflictException('Payment key already used with a different payment method.');
+        }
+    }
+
     /** @param array<string, mixed> $data */
     public function instrument(int $companyId, User $actor, array $data, string $direction): Check
     {

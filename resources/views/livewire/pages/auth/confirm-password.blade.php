@@ -31,28 +31,18 @@ new #[Layout('layouts.guest')] class extends Component
 }; ?>
 
 <div>
-    <div class="mb-4 text-sm text-gray-600">
-        {{ __('This is a secure area of the application. Please confirm your password before continuing.') }}
-    </div>
+    <h1 class="mb-4 text-xl font-bold text-text-primary">{{ __('auth.confirm_password') }}</h1>
 
-    <form wire:submit="confirmPassword">
-        <!-- Password -->
-        <div>
-            <x-input-label for="password" :value="__('Password')" />
+    <form wire:submit="confirmPassword" x-data
+          x-init="if (matchMedia('(min-width: 1024px) and (pointer: fine)').matches) $el.elements.password.focus()">
+        <x-input-label for="password" :value="__('Current Password')" />
+        <x-password-input wire:model="password" id="password" class="mt-1 block" name="password" required autocomplete="current-password"
+                          :aria-invalid="$errors->has('password') ? 'true' : 'false'"
+                          :aria-describedby="$errors->has('password') ? 'password-error' : null" />
+        <x-input-error id="password-error" :messages="$errors->get('password')" x-init="$el.closest('form').elements.password.focus()" />
 
-            <x-password-input wire:model="password"
-                          id="password"
-                          class="block mt-1"
-                          name="password"
-                          required autocomplete="current-password" />
-
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
-        </div>
-
-        <div class="flex justify-end mt-4">
-            <x-primary-button>
-                {{ __('Confirm') }}
-            </x-primary-button>
-        </div>
+        <x-primary-button wire:loading.attr="disabled" class="mt-5 w-full">
+            {{ __('auth.continue') }}
+        </x-primary-button>
     </form>
 </div>

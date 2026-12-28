@@ -318,7 +318,7 @@
                     wire:loading.attr="disabled"
                     class="min-h-11 px-5 py-2 rounded-control bg-primary text-white text-sm font-bold hover:bg-primary-hover transition-colors shadow-sm cursor-pointer flex items-center gap-2">
                 <span wire:loading wire:target="{{ $confirmAction }}" class="inline-block w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin" aria-hidden="true"></span>
-                <span>⚡ {{ __('commands.confirm_post') }}</span>
+                <span>{{ __('commands.confirm_post') }}</span>
             </button>
         @else
             <button type="button"
@@ -326,7 +326,7 @@
                     aria-disabled="true"
                     title="{{ __('commands.cannot_confirm_blockers') }}"
                     class="min-h-11 px-5 py-2 rounded-control bg-slate-200 text-slate-500 text-sm font-bold cursor-not-allowed">
-                ⚡ {{ __('commands.confirm_post') }}
+                {{ __('commands.confirm_post') }}
             </button>
         @endif
     </div>

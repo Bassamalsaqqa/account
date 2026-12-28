@@ -16,20 +16,9 @@ import os
 import sys
 from pathlib import Path
 
-# Add paths to bundled libraries (no pip install allowed)
-candidate_dirs = [
-    Path(".ai/delegations/20261009-p9-0/pdf-tools"),
-    Path(".ai/delegations/phase9-implementation/pdf-tools"),
-]
-if os.environ.get("PHASE10_PDFTOOLS_DIR"):
-    candidate_dirs.insert(0, Path(os.environ["PHASE10_PDFTOOLS_DIR"]))
-for p in Path(__file__).resolve().parents:
-    candidate_dirs.append(p / ".ai/delegations/20261009-p9-0/pdf-tools")
-    candidate_dirs.append(p / ".ai/delegations/phase9-implementation/pdf-tools")
-
-for c in candidate_dirs:
-    if c.is_dir() and str(c) not in sys.path:
-        sys.path.insert(0, str(c))
+# An explicit private directory may supply an offline installation.
+if directory := os.environ.get("PHASE10_PDFTOOLS_DIR"):
+    sys.path.insert(0, directory)
 
 try:
     import pymupdf
@@ -37,7 +26,7 @@ try:
     from PIL import Image
 except ImportError as exc:
     print(f"Error importing barcode decoder libraries: {exc}", file=sys.stderr)
-    print("Ensure bundled pdf-tools paths are accessible.", file=sys.stderr)
+    print("Install tools/requirements-qa.txt in the active Python environment.", file=sys.stderr)
     sys.exit(2)
 
 PRESET_GEOMETRY = {

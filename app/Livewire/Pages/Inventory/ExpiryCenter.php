@@ -16,6 +16,7 @@ use App\Models\InventoryLotBalance;
 use App\Models\Product;
 use App\Models\User;
 use App\Models\Warehouse;
+use App\Services\Search\SearchableSelectorService;
 use App\Support\Tenancy\CompanyContext;
 use Brick\Math\BigDecimal;
 use Carbon\Carbon;
@@ -36,8 +37,11 @@ class ExpiryCenter extends Component
 
     public string $warningDays = '30';
 
+    #[Url]
+    public string $search = '';
+
     #[Url(as: 'filter')]
-    public string $timeframeFilter = 'all'; // all, expired, warning, 7, 30, 60, 90, custom
+    public string $timeframeFilter = 'all';
 
     #[Url(as: 'from')]
     public string $customFromDate = '';
@@ -124,7 +128,9 @@ class ExpiryCenter extends Component
     public function saveWarningDays(UpdateExpiryWarningDaysAction $action): void
     {
         $company = $this->authorizeExpiry();
-        $this->validate(['warningDays' => ['required', 'integer', 'min:1', 'max:365']]);
+        $this->successMessage = null;
+        $this->errorMessage = null;
+        $this->validate(['warningDays' => ['required', 'integer', 'min:1', 'max:365']], [], StockFormFeedback::fields());
         $action->execute($company, (int) $this->warningDays, auth()->user());
         $this->successMessage = __('inventory.warning_saved');
     }
@@ -138,9 +144,12 @@ class ExpiryCenter extends Component
             ->with(['lot', 'product', 'warehouse'])
             ->firstOrFail();
 
+        $this->resetValidation();
+        $this->successMessage = null;
+        $this->errorMessage = null;
         $this->disposingLotBalanceId = $lb->id;
         $this->disposingLotBalance = $lb;
-        $this->disposalQuantity = (string) $lb->quantity_base;
+        $this->disposalQuantity = SalesMoneyFormatter::displayQuantity((string) $lb->quantity_base);
         $this->disposalReason = __('inventory.default_disposal_reason');
         $this->disposalDate = now($company->timezone)->toDateString();
         $this->formIdempotencyKey = (string) Str::ulid();
@@ -153,11 +162,13 @@ class ExpiryCenter extends Component
         /** @var User $user */
         $user = auth()->user();
 
+        $this->successMessage = null;
+        $this->errorMessage = null;
         $validated = $this->validate([
             'disposalQuantity' => ['required', 'regex:/\A\d+(\.\d+)?\z/', 'gt:0'],
             'disposalReason' => ['required', 'string', 'max:500'],
             'disposalDate' => ['required', 'date'],
-        ]);
+        ], StockFormFeedback::messages(), StockFormFeedback::fields());
 
         if (! $this->disposingLotBalance) {
             return;
@@ -185,18 +196,35 @@ class ExpiryCenter extends Component
             $this->showDisposalModal = false;
             $this->reset(['disposingLotBalanceId', 'disposingLotBalance', 'disposalQuantity', 'disposalReason']);
             $this->formIdempotencyKey = (string) Str::ulid();
-            $this->successMessage = __('inventory.disposal_success');
+            $this->successMessage = __('stock_workflow.disposed');
             $this->errorMessage = null;
         } catch (\Throwable $e) {
-            $this->errorMessage = $e->getMessage();
+            [$field, $this->errorMessage] = StockFormFeedback::failure($e);
+            if ($field === 'quantity') {
+                $this->addError('disposalQuantity', $this->errorMessage);
+            }
+        }
+    }
+
+    public function updatedShowDisposalModal(): void
+    {
+        if (! $this->showDisposalModal) {
+            $this->errorMessage = null;
+            $this->resetValidation(['disposalQuantity', 'disposalReason', 'disposalDate']);
         }
     }
 
     public function updated(string $property): void
     {
-        if (in_array($property, ['timeframeFilter', 'customFromDate', 'customToDate', 'productFilter', 'warehouseFilter'], true)) {
+        if (in_array($property, ['search', 'timeframeFilter', 'customFromDate', 'customToDate', 'productFilter', 'warehouseFilter'], true)) {
             $this->resetPage();
         }
+    }
+
+    public function resetFilters(): void
+    {
+        $this->reset(['search', 'timeframeFilter', 'customFromDate', 'customToDate', 'productFilter', 'warehouseFilter']);
+        $this->resetPage();
     }
 
     public function render(CompanyContext $context): View
@@ -213,8 +241,19 @@ class ExpiryCenter extends Component
         $query = InventoryLotBalance::where('inventory_lot_balances.company_id', $company->id)
             ->where('inventory_lot_balances.quantity_base', '>', 0)
             ->join('inventory_lots', 'inventory_lot_balances.lot_id', '=', 'inventory_lots.id')
+            ->where('inventory_lots.company_id', $company->id)
+            ->whereColumn('inventory_lots.product_id', 'inventory_lot_balances.product_id')
             ->select('inventory_lot_balances.*')
             ->with(['lot', 'product.baseUnit', 'warehouse']);
+
+        if (trim($this->search) !== '') {
+            $term = '%'.SearchableSelectorService::escapeLike(trim($this->search)).'%';
+            $query->where(fn ($lots) => $lots->where('inventory_lots.lot_number', 'like', $term)
+                ->orWhereHas('product', fn ($products) => $products->where(fn ($product) => $product
+                    ->where('name_ar', 'like', $term)->orWhere('name_en', 'like', $term)
+                    ->orWhere('sku', 'like', $term)
+                    ->orWhereHas('barcodes', fn ($codes) => $codes->where('barcode', 'like', $term)))));
+        }
 
         if ($this->productFilter !== '') {
             $query->where('inventory_lot_balances.product_id', $this->productFilter);
@@ -228,7 +267,9 @@ class ExpiryCenter extends Component
         // Lot expiry is a date-only value: compare calendar days in one timezone.
         $expiryReferenceDate = Carbon::parse($today)->startOfDay();
 
-        if ($this->timeframeFilter === 'warning') {
+        if ($this->timeframeFilter === 'unknown') {
+            $query->whereNull('inventory_lots.expiry_date');
+        } elseif ($this->timeframeFilter === 'warning') {
             $query->whereNotNull('inventory_lots.expiry_date')
                 ->where('inventory_lots.expiry_date', '>=', $today)
                 ->where('inventory_lots.expiry_date', '<=', now($company->timezone)->addDays($savedWarningDays)->toDateString());
@@ -265,7 +306,9 @@ class ExpiryCenter extends Component
         // Exact decimal valuation computation in PHP service layer (strictly gated, no Blade float math)
         $lotValuations = [];
         if ($canViewCost) {
-            $costStates = InventoryCostState::where('company_id', $company->id)->get()->keyBy('product_id');
+            $costStates = InventoryCostState::where('company_id', $company->id)
+                ->whereIn('product_id', $lotBalances->pluck('product_id'))
+                ->get(['product_id', 'average_cost_base'])->keyBy('product_id');
             foreach ($lotBalances as $lb) {
                 $costState = $costStates->get($lb->product_id);
                 if ($costState !== null) {
@@ -278,7 +321,7 @@ class ExpiryCenter extends Component
             }
         }
 
-        $products = Product::where('company_id', $company->id)->where('track_expiry', true)->orderBy('name_ar')->get();
+        $products = Product::where('company_id', $company->id)->where('track_expiry', true)->orderBy('name_ar')->get(['id', 'name_ar', 'name_en', 'sku']);
         $warehouses = Warehouse::where('company_id', $company->id)->orderBy('name_ar')->get();
 
         return view('livewire.pages.inventory.expiry-center', [

@@ -1,6 +1,12 @@
-# Platform Owner Impersonation
+# Platform access, plans and support
 
-Current operational delegation contract (supersedes earlier read-only `support` interpretation; compatibility route/class names retain `support`).
+A company Owner has no platform access by default. An explicit operator grant applies to an existing identity. Password login or confirmation binds the session to the real operator, credentials and current grant. A remembered login alone is insufficient. MFA remains optional. See [setup](SETUP_AND_OPERATIONS_GUIDE.md) for separate diagnostic grants.
+
+## Manual plans
+
+Only a platform operator with `subscription.manage` can record a plan, fee, currency, charge, renewal or receipt. Keep charges and receipts immutable and preserve the audit trail. Review the company before confirming. No gateway is involved.
+
+Renewal is the first unpaid date in company-local time. [Defaults](../config/subscriptions.php) give reminders 14, 7 and 1 days ahead and seven calendar days of grace. An October 29 renewal with that grace becomes read-only November 5 only when both global and company enforcement are enabled. Leave both off. Administrative suspension is independent. Check [the timeline](../app/Application/Platform/SubscriptionTimeline.php) and [write admission](../app/Application/Platform/TenantWriteAccess.php) before changing access.
 
 ## Authority & Session Lifecycle
 

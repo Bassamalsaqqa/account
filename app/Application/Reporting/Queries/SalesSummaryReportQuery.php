@@ -78,14 +78,19 @@ final class SalesSummaryReportQuery
         $activityQuery = TradeEventActivity::salesDocumentActivityQuery($company, $validatedFilters);
 
         // 1. Overall base totals
-        $totalsRow = (clone $activityQuery)->selectRaw('
+        $totalsQuery = (clone $activityQuery)->selectRaw('
             COALESCE(SUM(gross_sales_base), 0) as gross_sales_base,
             COALESCE(SUM(revenue_base), 0) as revenue_base,
             COALESCE(SUM(discounts_base), 0) as discounts_base,
             COALESCE(SUM(returns_base), 0) as returns_base,
             COALESCE(SUM(tax_base), 0) as tax_base,
             COALESCE(SUM(is_issued_invoice), 0) as original_invoice_count
-        ')->first();
+        ');
+        if (! $totalsOnly && $validatedFilters->grouping === null) {
+            // Each event occupies a row, including returns and late reversals.
+            $totalsQuery->selectRaw('COUNT(*) as event_count');
+        }
+        $totalsRow = $totalsQuery->first();
 
         $grossSalesBase = BigDecimal::of((string) ($totalsRow->gross_sales_base ?? '0'));
         $revenueBase = BigDecimal::of((string) ($totalsRow->revenue_base ?? '0'));
@@ -214,7 +219,7 @@ final class SalesSummaryReportQuery
                 ->orderBy('event_type', 'asc')
                 ->orderBy('document_id', 'desc');
 
-            $totalRecords = (clone $detailQuery)->count();
+            $totalRecords = (int) $totalsRow->event_count;
 
             $pagedRows = $detailQuery
                 ->forPage($validatedFilters->page, $validatedFilters->perPage)

@@ -28,7 +28,8 @@ final class PlatformSubscriptionController extends Controller
             && ($pending['company'] ?? null) === $publicId) {
             $request->session()->forget(RequirePlatformBillingPassword::PENDING);
             if (is_int($pending['at'] ?? null) && $pending['at'] <= now()->timestamp && $pending['at'] >= now()->subMinutes(15)->timestamp && is_array($pending['input'] ?? null)) {
-                $request->session()->flashInput($pending['input']);
+                // Restore the draft on this GET only. Reloading must start with the latest terms.
+                $request->session()->now('_old_input', $pending['input']);
             }
         }
 

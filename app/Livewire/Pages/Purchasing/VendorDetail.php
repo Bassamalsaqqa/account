@@ -48,7 +48,7 @@ class VendorDetail extends Component
     public function mount(string $publicId, CompanyContext $context): void
     {
         $this->pageCompanyId = (int) $context->companyId();
-        $company = $this->authorizePurchasing('vendors.view');
+        $company = $this->authorizePurchasingReadOnly('vendors.view');
 
         $this->vendor = Vendor::withTrashed()
             ->where('company_id', $company->id)
@@ -74,7 +74,7 @@ class VendorDetail extends Component
 
     public function render(CompanyContext $context, VendorStatementQuery $statementQuery): View
     {
-        $company = $this->authorizePurchasing('vendors.view');
+        $company = $this->authorizePurchasingReadOnly('vendors.view');
         $user = auth()->user();
 
         $this->vendor = Vendor::withTrashed()->where('company_id', $company->id)->findOrFail($this->vendor->id);
@@ -92,11 +92,15 @@ class VendorDetail extends Component
             $this->authorizePaymentFinancialRead();
         }
 
-        if ($this->activeTab === 'products') {
-            if (! $canViewCost) {
-                $this->activeTab = 'overview';
-            }
-        } elseif (! $withCost && $this->activeTab !== 'overview') {
+        $tabs = array_filter([
+            'overview' => __('purchasing.vendor_details'),
+            'products' => $canViewCost ? __('purchasing.products_and_prices') : null,
+            'purchases' => $withCost && $canViewPurchases ? __('purchasing.purchases') : null,
+            'returns' => $withCost && $canViewPurchases ? __('purchasing.purchase_returns') : null,
+            'payments' => $withCost ? __('purchasing.vendor_payments') : null,
+            'statement' => $canStatement ? __('purchasing.statement').' / '.__('purchasing.aging') : null,
+        ]);
+        if (! isset($tabs[$this->activeTab])) {
             $this->activeTab = 'overview';
         }
 
@@ -152,6 +156,8 @@ class VendorDetail extends Component
 
         return view('livewire.pages.purchasing.vendor-detail', [
             'canManage' => $canManage,
+            'canOpenBalance' => $this->vendor->active && ! $this->vendor->trashed() && $canManage && $canViewCost
+                && $user->hasPermissionTo('settings.accounting.manage'),
             'withCost' => $withCost,
             'canViewCost' => $canViewCost,
             'canViewPurchases' => $canViewPurchases,
@@ -160,6 +166,7 @@ class VendorDetail extends Component
             'canCreatePurchase' => $canCreatePurchase,
             'canCreatePayment' => $canCreatePayment,
             'currencyBalances' => $currencyBalances,
+            'tabs' => $tabs,
             'tabPurchases' => $tabPurchases,
             'tabReturns' => $tabReturns,
             'tabPayments' => $tabPayments,

@@ -68,6 +68,7 @@ class SourceContextContinuityTest extends Phase5ETestCase
     {
         $authorizedUser = $this->customActor([
             'money.receipt.create',
+            'money.receipt.allocate',
             'sales.invoice.view',
         ]);
         $this->activate($authorizedUser);
@@ -85,9 +86,15 @@ class SourceContextContinuityTest extends Phase5ETestCase
 
     public function test_customer_payment_form_ignores_cross_company_or_unauthorized_source_invoice(): void
     {
-        // 1. User without sales.invoice.view must not see source invoice link
+        $createOnly = $this->customActor(['money.receipt.create', 'sales.invoice.view']);
+        $this->activate($createOnly);
+        Livewire::actingAs($createOnly)->test(CustomerPaymentForm::class, ['invoice_id' => $this->invoice->id])
+            ->assertForbidden();
+
+        // The allocation grant allows linked entry. Viewing the original invoice is separate.
         $noViewUser = $this->customActor([
             'money.receipt.create',
+            'money.receipt.allocate',
         ]);
         $this->activate($noViewUser);
 

@@ -45,20 +45,33 @@ final class TradeEntrySimplificationTest extends Phase5ETestCase
         $this->assertSame(0, $xpath->query("//input[@id='invoice-exchange-rate']")->length);
         $this->assertStringNotContainsString('Alt+N', $html);
 
-        // Optional terms/notes and per-line description are collapsed inside native <details> while remaining bound.
+        // The starter is reserved for selection. Only the authorized top search is shown.
+        $this->assertSame(1, $xpath->query("//*[@data-type='product' and @data-combobox-id='invoice-product-search']")->length);
+        $this->assertSame(1, $xpath->query("//*[@data-type='product']")->length);
+        $this->assertSame(0, $xpath->query('//*[@data-document-row]')->length);
+        $this->assertSame(0, $xpath->query('//*[@data-touch-stepper]')->length);
+        $this->assertSame(1, $xpath->query("//input[@id='invoice-barcodeSearch']")->length);
+        $this->assertStringNotContainsString(__('sales.add_line'), $html);
+        $this->assertStringNotContainsString('handleAddLine', $html);
+        $this->assertSame('invoice-product-search', $xpath->evaluate("string((//input[@role='combobox'])[1]/@id)"));
+
+        // Optional terms/notes remain bound even with the disclosure closed.
         $this->assertSame(1, $xpath->query("//details[@id='invoice-optional-details' and not(@open)]")->length);
         $this->assertSame(1, $xpath->query("//details[@id='invoice-optional-details']//textarea[@id='invoice-terms']")->length);
         $this->assertSame(1, $xpath->query("//details[@id='invoice-optional-details']//textarea[@id='invoice-notes']")->length);
 
         $rowKey = $component->get('lines.0.row_key');
-        $this->assertSame(1, $xpath->query("//details[contains(@class,'entry-line-details') and not(@open)]//input[@id='invoice-line-{$rowKey}-item-description']")->length);
-
         // Selecting a product keeps description tucked away; switching to foreign currency reveals exchange rate.
-        $component->call('selectProduct', 0, $this->product->id)
+        $component->call('quickAddProduct', $this->product->id)
+            ->assertReturned(true)
+            ->assertCount('lines', 1)
+            ->assertSet('lines.0.row_key', $rowKey)
             ->set('currency_code', 'USD');
         $fxXpath = $this->xpath($component->html(false));
         $this->assertSame(1, $fxXpath->query("//input[@id='invoice-exchange-rate' and not(ancestor::details)]")->length);
         $this->assertSame(1, $fxXpath->query("//details[contains(@class,'entry-line-details') and not(@open)]")->length);
+        $this->assertSame(1, $fxXpath->query("//details[contains(@class,'entry-line-details') and not(@open)]//input[@id='invoice-line-{$rowKey}-item-description']")->length);
+        $this->assertSame(1, $fxXpath->query("//*[@data-document-row='{$rowKey}']//input[@id='invoice-line-{$rowKey}-quantity' and not(ancestor::details)]")->length);
 
         $customer = Customer::create([
             'company_id' => $this->company->id,
@@ -111,6 +124,17 @@ final class TradeEntrySimplificationTest extends Phase5ETestCase
         $component->set('currency_code', 'USD');
         $fxXpath = $this->xpath($component->html(false));
         $this->assertSame(1, $fxXpath->query("//input[@id='quotation-exchange-rate' and not(ancestor::details)]")->length);
+    }
+
+    public function test_arabic_purchase_payment_keeps_the_invoice_term_through_confirmation(): void
+    {
+        $this->setUiLocale('ar');
+        $invoice = __('purchasing_documents.invoice');
+        $this->assertSame('فاتورة الشراء', $invoice);
+        Livewire::test(PurchaseForm::class)->assertSee(__('purchase_settlement.title'));
+        foreach (['title', 'correct_fields', 'review', 'atomic_help', 'posted_with_payment'] as $key) {
+            $this->assertStringContainsString($invoice, __("purchase_settlement.{$key}"), $key);
+        }
     }
 
     #[DataProvider('locales')]

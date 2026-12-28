@@ -38,11 +38,7 @@ class AssistantTurnService
         $policy = $governance->authorizeUse($company, $actor, 'question');
         $currentInvoice = $recordContext?->isExactInvoiceQuestion($text) ?? false;
         $invoiceClarification = ! $currentInvoice && ($recordContext?->mentionsCurrentInvoice($text) ?? false);
-        try {
-            $classification = app(AssistantDeterministicClassifier::class)->classify($text);
-        } catch (AssistantUnavailable) {
-            $classification = null;
-        }
+        $classification = app(AssistantDeterministicClassifier::class)->classifyTurn($text);
         if (! $currentInvoice && ! $invoiceClarification && ! app(AssistantTurnConstraints::class)->isReadInvoiceQuestion($text)
             && in_array($classification['kind'] ?? null, ['transaction', 'ambiguous_operation'], true)) {
             return ['status' => 'operation_choice', 'reason' => 'intent', 'reports' => [], 'model_calls' => 0,
@@ -54,8 +50,12 @@ class AssistantTurnService
         }
         $prior = $context->read($company, $actor, $sessionId, $conversationToken, $recordContext);
         $local = ($currentInvoice || $invoiceClarification) ? [] : $recordContext?->shortcut($text) ?? $this->localProposal($text, $prior, $company);
+        $clarification = $invoiceClarification ? 'question_unsupported' : null;
         if ($local === null && ($classification['kind'] ?? null) === 'plan') {
             $local = [$this->proposal($classification['plan']->reportKey, $classification['plan']->filters)];
+        } elseif ($local === null && ($classification['kind'] ?? null) === 'clarification') {
+            $local = [];
+            $clarification = $classification['reason'];
         }
         $routes = $local === null ? app(AiProviderRoutes::class)->select($company, $actor, 'question', 'text_structured') : [];
         if ($routes !== []) {
@@ -80,9 +80,9 @@ class AssistantTurnService
 
                 return $this->finish($company, $actor, $request, $sessionId, $result, [], [], $recordContext, 'current_invoice');
             }
-            if ($invoiceClarification) {
+            if ($clarification !== null) {
                 return $this->finish($company, $actor, $request, $sessionId,
-                    ['status' => 'clarification', 'reason' => 'question_unsupported', 'reports' => [], 'model_calls' => 0], [], [], $recordContext);
+                    ['status' => 'clarification', 'reason' => $clarification, 'reports' => [], 'model_calls' => 0], [], [], $recordContext);
             }
             if ($local === null) {
                 $connection = $routes[0] ?? throw new AssistantUnavailable('provider_configuration');

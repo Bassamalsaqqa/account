@@ -5,166 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ __('purchasing_documents.' . ($data['type'] ?? 'purchase')) }} {{ $data['document']['number'] ?? '' }}</title>
     <style>
-        body {
-            font-family: dejavusans, sans-serif;
-            color: #17253c;
-            font-size: 10pt;
-            line-height: 1.4;
-            padding: 16px;
-            margin: 0;
-            background: #ffffff;
-        }
-        h1 { font-size: 18pt; margin: 0 0 4px 0; color: #17253c; }
-        h2 { font-size: 14pt; margin: 0 0 6px 0; color: #1e3a8a; }
-        h3 { font-size: 12pt; margin: 12px 0 6px 0; color: #17253c; }
-        h4 { font-size: 10pt; margin: 8px 0 4px 0; color: #475467; }
-        p { margin: 2px 0; }
-
-        .header-table { width: 100%; border-collapse: collapse; margin-bottom: 14px; table-layout: fixed; }
-        .header-table td { border: none; padding: 2px 4px; vertical-align: top; }
-        .company-logo { max-height: 52px; max-width: 170px; margin-bottom: 6px; }
-
-        .status-badge {
-            display: inline-block;
-            padding: 2px 8px;
-            border-radius: 4px;
-            font-size: 8.5pt;
-            font-weight: bold;
-            margin: 4px 0;
-        }
-        .status-draft { background: #fff5df; color: #a15600; border: 1px solid #f9dfad; }
-        .status-posted { background: #eaf8f0; color: #14804a; border: 1px solid #b7ebd0; }
-        .status-void, .status-voided { background: #fff0ee; color: #b42318; border: 1px solid #fecdca; }
-        .status-reversed { background: #f2f4f7; color: #475467; border: 1px solid #d0d5dd; }
-        .status-quantity-only { background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; }
-        .status-default { background: #f2f4f7; color: #334155; border: 1px solid #e2e8f0; }
-
-        .identity-box {
-            background: #f8fafc;
-            border: 1px solid #e4e9f1;
-            border-radius: 6px;
-            padding: 10px 12px;
-            margin-bottom: 14px;
-        }
-
-        table.data-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin: 12px 0;
-            table-layout: fixed;
-        }
-        table.data-table thead { display: table-header-group; }
-        table.data-table th {
-            background: #eef2f7;
-            color: #334155;
-            font-weight: bold;
-            font-size: 9pt;
-            padding: 7px 6px;
-            border-bottom: 2px solid #cbd5e1;
-            text-align: inherit;
-        }
-        table.data-table td {
-            padding: 7px 6px;
-            border-bottom: 1px solid #e2e8f0;
-            font-size: 9.5pt;
-            vertical-align: top;
-            overflow-wrap: anywhere;
-        }
-        table.data-table tr { page-break-inside: avoid; }
-
-        .number, .money { direction: ltr; unicode-bidi: embed; text-align: right; }
-        [dir="rtl"] .number, [dir="rtl"] .money { text-align: left; }
-        .code, .date { direction: ltr; unicode-bidi: embed; }
-
-        table.totals-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin: 12px 0;
-            page-break-inside: avoid;
-        }
-        table.totals-table td {
-            padding: 6px 8px;
-            border-bottom: 1px solid #e2e8f0;
-        }
-        table.totals-table tr.grand-total-row td {
-            border-top: 2px solid #17253c;
-            border-bottom: 2px solid #17253c;
-            font-size: 11pt;
-            font-weight: bold;
-            color: #17253c;
-            background: #f8fafc;
-        }
-        table.totals-table tr.base-amount-row td {
-            font-size: 8.5pt;
-            color: #64748b;
-            border-bottom: none;
-        }
-
-        .terms-container {
-            margin-top: 16px;
-            border-top: 1px solid #e2e8f0;
-            padding-top: 10px;
-        }
-        .terms-block, .notes-block, .reversal-block {
-            margin-bottom: 8px;
-            font-size: 8.5pt;
-            color: #475467;
-        }
-        .terms-block strong, .notes-block strong, .reversal-block strong {
-            display: block;
-            color: #17253c;
-            margin-bottom: 2px;
-            font-size: 9pt;
-        }
-
-        .decorative-footer {
-            font-size: 8pt;
-            color: #64748b;
-            text-align: center;
-            margin-top: 14px;
-            border-top: 1px solid #f1f5f9;
-            padding-top: 6px;
-        }
-
-        .later-applications-section {
-            margin-top: 18px;
-            padding: 10px;
-            background: #fafbfc;
-            border: 1px dashed #cbd5e1;
-            border-radius: 6px;
-            page-break-inside: avoid;
-        }
-        .later-applications-section h4 {
-            margin: 0 0 6px 0;
-            color: #475467;
-            font-size: 9pt;
-        }
-
-        .lots-list {
-            margin: 4px 0 0 0;
-            padding-inline-start: 16px;
-            font-size: 8.5pt;
-            color: #475467;
-        }
-
-        @media print {
-            body { padding: 0; }
-            .print-controls { display: none; }
-        }
-        @media screen and (max-width: 600px) {
-            body { font-size: 9pt; padding: 6px; }
-            td, th { padding: 5px 3px; }
-        }
+        @include('pdf.document-styles', ['accentColor' => '#1e3a8a'])
     </style>
     @includeWhen($printControls ?? false, 'pdf.preview-table-styles')
 </head>
 <body>
-    @if($printControls ?? false)
-        <div class="print-controls" style="margin-bottom:16px;">
-            <button type="button" onclick="window.print()" style="min-height:44px;padding:8px 20px;font-size:11pt;cursor:pointer;">{{ __('purchasing_documents.print') }}</button>
-        </div>
-    @endif
-
+    @includeWhen($printControls ?? false, 'pdf.preview-controls')
     @php
         $status = $data['document']['status'] ?? null;
         $withCost = (bool) ($data['with_cost'] ?? false);
@@ -233,6 +79,9 @@
                 @if(!empty($data['document']['posted_at']))
                     <p>{{ __('purchasing_documents.posted_at') }}: <span class="date" dir="ltr">{{ $data['document']['posted_at'] }}</span></p>
                 @endif
+                @if($data['statement'] !== null && empty($data['document']['from_date']))
+                    <p>{{ __('financial_documents.from_start') }}</p>
+                @endif
                 @if(!empty($data['document']['from_date']))
                     <p>{{ __('purchasing_documents.from_date') }}: <span class="date" dir="ltr">{{ $data['document']['from_date'] }}</span></p>
                 @endif
@@ -298,89 +147,19 @@
 
     {{-- Content Section: Statement vs Payment vs Commercial Document --}}
     @if($data['statement'] !== null)
-        {{-- Vendor Statement Mode --}}
-        @foreach($data['statement']['currencies'] ?? [] as $currency => $group)
-            <h3>{{ $currency }}</h3>
-            @if(isset($group['opening_balance']))
-                <p><strong>{{ __('purchasing_documents.opening_balance') }}:</strong> <span class="number" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($group['opening_balance']) }} {{ $currency }}</span></p>
-            @endif
-            @if($printControls ?? false)
-                <div class="preview-table" role="region" tabindex="0" aria-label="{{ __('purchasing_documents.' . $type) . ' ' . $currency }}">
-            @endif
-            <table class="data-table">
-                <thead>
-                    <tr>
-                        <th style="width: 16%;">{{ __('purchasing_documents.date') }}</th>
-                        <th style="width: 24%;">{{ __('purchasing_documents.number') }}</th>
-                        <th style="width: 22%;">{{ __('purchasing_documents.product') }}</th>
-                        <th style="width: 12%; text-align: right;" class="number">{{ __('purchasing_documents.debit') }}</th>
-                        <th style="width: 12%; text-align: right;" class="number">{{ __('purchasing_documents.credit') }}</th>
-                        <th style="width: 14%; text-align: right;" class="number">{{ __('purchasing_documents.running_balance') }}</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach($group['entries'] ?? [] as $entry)
-                        <tr>
-                            <td class="date" dir="ltr">{{ $entry['date'] }}</td>
-                            <td class="code" dir="ltr">{{ $entry['number'] }}<br><span style="font-size: 8pt; color: #64748b;">{{ $entry['type'] }}</span></td>
-                            <td>{{ $entry['description'] }}
-                                @if(!empty($entry['reference']))<br><span class="code" dir="ltr" style="font-size: 8pt; color: #64748b;">{{ $entry['reference'] }}</span>@endif
-                            </td>
-                            <td class="number" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($entry['debit']) }}</td>
-                            <td class="number" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($entry['credit']) }}</td>
-                            <td class="number" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($entry['balance']) }}</td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
-            @if($printControls ?? false)
-                </div>
-            @endif
-
-            <table class="totals-table">
-                <tbody>
-                    <tr>
-                        <td style="width: 50%;">{{ __('purchasing_documents.total_debits') }}</td>
-                        <td class="number" style="width: 50%;" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($group['total_debits']) }} {{ $currency }}</td>
-                    </tr>
-                    <tr>
-                        <td>{{ __('purchasing_documents.total_credits') }}</td>
-                        <td class="number" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($group['total_credits']) }} {{ $currency }}</td>
-                    </tr>
-                    <tr class="grand-total-row">
-                        <td><strong>{{ __('purchasing_documents.closing_balance') }}</strong></td>
-                        <td class="number" dir="ltr"><strong>{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($group['closing_balance']) }} {{ $currency }}</strong></td>
-                    </tr>
-                </tbody>
-            </table>
-
-            @if(isset($group['aging']))
-                <h4>{{ __('purchasing_documents.aging') }}</h4>
-                <table class="data-table">
-                    <tbody>
-                        @foreach($group['aging'] as $bucket => $amount)
-                            <tr>
-                                <td style="width: 60%;">{{ \Illuminate\Support\Facades\Lang::has('purchasing_documents.' . $bucket) ? __('purchasing_documents.' . $bucket) : $bucket }}</td>
-                                <td class="number" style="width: 40%;" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($amount) }} {{ $currency }}</td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            @endif
-        @endforeach
-
+        @include('pdf.statement', ['statement' => $data['statement'], 'statementType' => $type, 'vendorStatement' => true])
     @elseif($type === 'vendor_payment')
         {{-- Vendor Payment Mode --}}
         @if($printControls ?? false)
             <div class="preview-table" role="region" tabindex="0" aria-label="{{ __('purchasing_documents.' . $type) }}">
         @endif
-        <table class="data-table">
+        <table class="data-table receipt-lines">
             <thead>
                 <tr>
                     <th style="width: 35%;">{{ __('purchasing_documents.invoice') }}</th>
-                    <th style="width: 20%; text-align: right;" class="number">{{ __('purchasing_documents.purchase_principal') }}</th>
-                    <th style="width: 22%; text-align: right;" class="number">{{ __('purchasing_documents.payment_applied') }}</th>
-                    <th style="width: 23%; text-align: right;" class="number">{{ __('purchasing_documents.settlement_base_value') }}</th>
+                    <th style="width: 20%;" class="number">{{ __('purchasing_documents.purchase_principal') }}</th>
+                    <th style="width: 22%;" class="number">{{ __('purchasing_documents.payment_applied') }}</th>
+                    <th style="width: 23%;" class="number">{{ __('purchasing_documents.settlement_base_value') }}</th>
                 </tr>
             </thead>
             <tbody>
@@ -391,14 +170,14 @@
                         $baseCurr = $line['base_currency_code'] ?? ($data['document']['base_currency_code'] ?? '');
                     @endphp
                     <tr>
-                        <td><strong>{{ $line['item_description'] }}</strong></td>
-                        <td class="number" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($line['allocated_amount']) }} {{ $principalCurr }}</td>
-                        <td class="number" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($line['payment_currency_amount']) }} {{ $paymentCurr }}</td>
-                        <td class="number" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($line['settlement_base_value'], $baseCurr) }} {{ $baseCurr }}</td>
+                        <td><strong dir="ltr">{{ $line['item_description'] }}</strong></td>
+                        <td class="number" dir="ltr" data-label="{{ __('purchasing_documents.purchase_principal') }}">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($line['allocated_amount']) }} {{ $principalCurr }}</td>
+                        <td class="number" dir="ltr" data-label="{{ __('purchasing_documents.payment_applied') }}">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($line['payment_currency_amount']) }} {{ $paymentCurr }}</td>
+                        <td class="number" dir="ltr" data-label="{{ __('purchasing_documents.settlement_base_value') }}">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($line['settlement_base_value'], $baseCurr) }} {{ $baseCurr }}</td>
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="4" style="text-align: center; color: #64748b;">—</td>
+                        <td colspan="4" style="text-align: center;">{{ __('financial_documents.no_allocations') }}</td>
                     </tr>
                 @endforelse
             </tbody>
@@ -440,14 +219,14 @@
                 @if($printControls ?? false)
                     <div class="preview-table" role="region" tabindex="0" aria-label="{{ __('purchasing_documents.later_applications_appendix') }}">
                 @endif
-                <table class="data-table" style="margin: 4px 0;">
+                <table class="data-table receipt-lines" style="margin: 4px 0;">
                     <thead>
                         <tr>
                             <th style="width: 25%;">{{ __('purchasing_documents.invoice') }}</th>
                             <th style="width: 20%;">{{ __('purchasing_documents.application_date') }}</th>
-                            <th style="width: 15%;">{{ __('purchasing_documents.status_posted') }}</th>
-                            <th style="width: 20%; text-align: right;" class="number">{{ __('purchasing_documents.payment_applied') }}</th>
-                            <th style="width: 20%; text-align: right;" class="number">{{ __('purchasing_documents.settlement_base_value') }}</th>
+                            <th style="width: 15%;">{{ __('purchasing.status') }}</th>
+                            <th style="width: 20%;" class="number">{{ __('purchasing_documents.payment_applied') }}</th>
+                            <th style="width: 20%;" class="number">{{ __('purchasing_documents.settlement_base_value') }}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -457,16 +236,16 @@
                                 $appBaseCurr = $app['base_currency_code'] ?? ($data['document']['base_currency_code'] ?? '');
                             @endphp
                             <tr>
-                                <td>{{ $app['item_description'] }}</td>
+                                <td class="code" dir="ltr">{{ $app['item_description'] }}</td>
                                 <td class="date" dir="ltr">{{ $app['application_date'] }}</td>
                                 <td>
-                                    {{ __('purchasing_documents.status_' . ($app['status'] ?? 'posted')) }}
+                                    {{ isset($app['status']) ? __('purchasing_documents.status_'.$app['status']) : '—' }}
                                     @if(!empty($app['reversed_at']))
-                                        <br><span style="font-size: 7.5pt; color: #b42318;">{{ $app['reversed_at'] }}</span>
+                                        <br><span dir="ltr" style="font-size: 8.5pt; color: #b42318;">{{ $app['reversed_at'] }}</span>
                                     @endif
                                 </td>
-                                <td class="number" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($app['payment_currency_amount']) }} {{ $appPayCurr }}</td>
-                                <td class="number" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($app['settlement_base_value'], $appBaseCurr) }} {{ $appBaseCurr }}</td>
+                                <td class="number" dir="ltr" data-label="{{ __('purchasing_documents.payment_applied') }}">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($app['payment_currency_amount']) }} {{ $appPayCurr }}</td>
+                                <td class="number" dir="ltr" data-label="{{ __('purchasing_documents.settlement_base_value') }}">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($app['settlement_base_value'], $appBaseCurr) }} {{ $appBaseCurr }}</td>
                             </tr>
                         @endforeach
                     </tbody>
@@ -488,20 +267,20 @@
                     <th style="width: 5%;">{{ __('purchasing_documents.line_number') }}</th>
                     <th style="width: {{ $withCost ? '35%' : '60%' }};">{{ __('purchasing_documents.product') }}</th>
                     <th style="width: {{ $withCost ? '15%' : '20%' }};">{{ __('purchasing_documents.sku') }}</th>
-                    <th style="width: {{ $withCost ? '15%' : '15%' }}; text-align: right;" class="number">{{ __('purchasing_documents.quantity') }}</th>
+                    <th style="width: {{ $withCost ? '15%' : '15%' }};" class="number">{{ __('purchasing_documents.quantity') }}</th>
                     @if($withCost)
-                        <th style="width: 10%; text-align: right;" class="number">{{ __('purchasing_documents.unit_cost') }}</th>
-                        <th style="width: 10%; text-align: right;" class="number">{{ __('purchasing_documents.discount') }}</th>
-                        <th style="width: 10%; text-align: right;" class="number">{{ __('purchasing_documents.total') }}</th>
+                        <th style="width: 10%;" class="number">{{ __('purchasing_documents.unit_cost') }}</th>
+                        <th style="width: 10%;" class="number">{{ __('purchasing_documents.discount') }}</th>
+                        <th style="width: 10%;" class="number">{{ __('purchasing_documents.total') }}</th>
                     @endif
                 </tr>
             </thead>
             <tbody>
                 @foreach($data['lines'] as $line)
                     <tr>
-                        <td>{{ $line['line_number'] ?? $loop->iteration }}</td>
+                        <td dir="ltr">{{ $line['line_number'] ?? $loop->iteration }}</td>
                         <td>
-                            <strong>{{ $line['item_description'] }}</strong>
+                            <strong dir="auto">{!! nl2br(e($line['item_description'])) !!}</strong>
                             @if(!empty($line['lots']))
                                 <ul class="lots-list">
                                     @foreach($line['lots'] as $lot)
@@ -529,7 +308,7 @@
                         <td class="number" dir="ltr">
                             {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayQuantity($line['quantity']) }}
                             @if(!empty($line['unit_name']))
-                                <span style="font-size: 8.5pt; color: #475467;">{{ $line['unit_name'] }}</span>
+                                <span dir="auto" style="font-size: 8.5pt; color: #475467;">{{ $line['unit_name'] }}</span>
                             @endif
                         </td>
                         @if($withCost)
@@ -608,34 +387,34 @@
             @if(!empty($data['document']['reason']))
                 <div class="notes-block">
                     <strong>{{ __('purchasing_documents.reason') }}</strong>
-                    <p>{{ $data['document']['reason'] }}</p>
+                    <p dir="auto">{!! nl2br(e($data['document']['reason'])) !!}</p>
                 </div>
             @endif
 
             @if(!empty($data['document']['reversal_reason']))
                 <div class="reversal-block">
                     <strong>{{ __('purchasing_documents.reversal_reason') }}</strong>
-                    <p>{{ $data['document']['reversal_reason'] }}</p>
+                    <p dir="auto">{!! nl2br(e($data['document']['reversal_reason'])) !!}</p>
                 </div>
             @endif
 
             @if(!empty($data['document']['notes']))
                 <div class="notes-block">
                     <strong>{{ __('purchasing_documents.notes') }}</strong>
-                    <p>{{ $data['document']['notes'] }}</p>
+                    <p dir="auto">{!! nl2br(e($data['document']['notes'])) !!}</p>
                 </div>
             @endif
 
             @if(!empty($data['document']['terms']))
                 <div class="terms-block">
                     <strong>{{ __('purchasing_documents.terms') }}</strong>
-                    <p>{{ $data['document']['terms'] }}</p>
+                    <p dir="auto">{!! nl2br(e($data['document']['terms'])) !!}</p>
                 </div>
             @endif
 
             @if(!empty($data['presentation']['footer']))
                 <div class="decorative-footer">
-                    <p>{{ $data['presentation']['footer'] }}</p>
+                    <p dir="auto">{!! nl2br(e($data['presentation']['footer'])) !!}</p>
                 </div>
             @endif
         </div>

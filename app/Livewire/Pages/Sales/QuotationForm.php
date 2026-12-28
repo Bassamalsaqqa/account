@@ -23,18 +23,18 @@ use App\Livewire\Concerns\HandlesDocumentLineIdentity;
 use App\Livewire\Concerns\HandlesSearchableSelectors;
 use App\Livewire\Concerns\QuickPartyCreate;
 use App\Livewire\Concerns\QuickProductCreate;
+use App\Livewire\Concerns\ReviewsSalesCurrency;
 use App\Livewire\Concerns\ValidatesSalesHeaderDiscount;
 use App\Livewire\Concerns\ValidatesSalesLineAmounts;
 use App\Models\Company;
 use App\Models\Customer;
 use App\Models\Product;
-use App\Models\ProductBarcode;
-use App\Models\ProductUnit;
 use App\Models\Quotation;
 use App\Models\TaxRate;
 use App\Services\Money\CurrencyMinorUnitsResolver;
 use App\Services\Sales\SalesActorGuard;
 use App\Services\Sales\SalesProductSelection;
+use App\Services\Search\ProductCodeMatch;
 use App\Support\Tenancy\CompanyContext;
 use Brick\Math\BigDecimal;
 use Brick\Math\Exception\MathException;
@@ -58,6 +58,7 @@ class QuotationForm extends Component
     use HandlesSearchableSelectors;
     use QuickPartyCreate;
     use QuickProductCreate;
+    use ReviewsSalesCurrency;
     use ValidatesSalesHeaderDiscount;
     use ValidatesSalesLineAmounts;
 
@@ -66,6 +67,12 @@ class QuotationForm extends Component
         return $this->quotation !== null && $this->quotation->currency_code === $this->currency_code
             ? $this->quotation->resolvedCurrencyMinorUnits()
             : null;
+    }
+
+    /** @return list<string> */
+    private function manualPricePermissions(): array
+    {
+        return [];
     }
 
     protected function quickProductFormPermission(): string
@@ -109,7 +116,11 @@ class QuotationForm extends Component
 
     public ?Quotation $quotation = null;
 
+    #[Locked]
     public bool $isEditing = false;
+
+    #[Locked]
+    public ?string $descriptionRowKey = null;
 
     public ?int $customer_id = null;
 
@@ -153,12 +164,16 @@ class QuotationForm extends Component
     public array $lines = [];
 
     // Preview totals
+    #[Locked]
     public string $previewSubtotal = '0.00';
 
+    #[Locked]
     public string $previewDiscountTotal = '0.00';
 
+    #[Locked]
     public string $previewTaxTotal = '0.00';
 
+    #[Locked]
     public string $previewGrandTotal = '0.00';
 
     #[Locked]
@@ -237,8 +252,8 @@ class QuotationForm extends Component
                     'product_id' => $line->product_id,
                     'product_unit_id' => $line->product_unit_id,
                     'item_description' => $line->item_description,
-                    'quantity' => (string) $line->quantity,
-                    'unit_price' => (string) $line->unit_price,
+                    'quantity' => SalesMoneyFormatter::displayQuantity($line->quantity),
+                    'unit_price' => SalesMoneyFormatter::formatMoneyInput($line->unit_price),
                     'discount_type' => $dType,
                     'discount_value' => (string) ($line->discount_value ?? '0'),
                     'tax_rate_id' => $line->tax_rate_id,
@@ -273,22 +288,7 @@ class QuotationForm extends Component
             $this->terms = $company->documentSettings?->getAttribute('quotation_terms_'.$this->document_locale);
             $this->include_product_images = (bool) $company->documentSettings?->show_product_images_on_quotes;
 
-            $this->lines = [
-                [
-                    'product_id' => null,
-                    'product_unit_id' => null,
-                    'item_description' => '',
-                    'quantity' => '1',
-                    'unit_price' => '0.00',
-                    'discount_type' => 'none',
-                    'discount_value' => '0',
-                    'tax_rate_id' => null,
-                    'subtotal' => '0.00',
-                    'discount_amount' => '0.00',
-                    'tax_amount' => '0.00',
-                    'line_total' => '0.00',
-                ],
-            ];
+            $this->appendBlankLine();
         }
 
         $this->recalculate();
@@ -348,27 +348,43 @@ class QuotationForm extends Component
 
     public function updatedCustomerId(): void
     {
+        $this->customerCurrencyHint = null;
         $this->authorizeQuoteAction();
         if ($this->customer_id !== null) {
             $customer = Customer::where('company_id', $this->pageCompanyId)
                 ->where('status', 'active')
                 ->find($this->customer_id);
             if ($customer !== null) {
+                // Livewire assigns the entire batch before running update hooks.
+                // The currency hook must see the last reviewed currency even when
+                // a customer and currency arrive in the same request.
+                if ($this->currency_code !== $this->previousCurrencyCode) {
+                    return;
+                }
                 $previousCurrency = $this->currency_code;
                 $newCurrency = $customer->default_currency_code ?? app(CompanyContext::class)->company()->base_currency_code;
-                if ($newCurrency !== $previousCurrency && $this->discount_scope === 'line'
+                if ($newCurrency === $previousCurrency) {
+                    return;
+                }
+                if ($this->hasEnteredItems()) {
+                    // A preference must never redenominate an existing cart.
+                    $this->customerCurrencyHint = $newCurrency;
+
+                    return;
+                }
+                if ($this->discount_scope === 'line'
                     && collect($this->persistedLineDiscounts)->contains(fn ($discount) => ! BigDecimal::of((string) $discount['discount_value'])->isZero())) {
                     $this->addError('currency_code', __('sales.currency_change_legacy_discount'));
                 } else {
                     $this->currency_code = $newCurrency;
-                    if ($newCurrency !== $previousCurrency && $this->discount_type === 'fixed') {
+                    if ($this->discount_type === 'fixed') {
                         $this->discount_value = '0';
                     }
                     $this->previousCurrencyCode = $this->currency_code;
                     $company = app(CompanyContext::class)->company();
                     if ($this->currency_code === $company->base_currency_code) {
                         $this->exchange_rate = '1.0000000000';
-                    } elseif ($previousCurrency !== $this->currency_code) {
+                    } else {
                         $this->exchange_rate = '';
                     }
                     $this->recalculate();
@@ -383,7 +399,12 @@ class QuotationForm extends Component
     {
         $this->authorizeQuoteAction();
         $changed = $this->currency_code !== $this->previousCurrencyCode;
-        if ($changed && $this->discount_scope === 'line'
+        if (! $changed) {
+            $this->recalculate();
+
+            return;
+        }
+        if ($this->discount_scope === 'line'
             && collect($this->persistedLineDiscounts)->contains(fn ($discount) => ! BigDecimal::of((string) $discount['discount_value'])->isZero())) {
             $this->currency_code = $this->previousCurrencyCode;
             $this->recalculate();
@@ -392,7 +413,8 @@ class QuotationForm extends Component
             return;
         }
 
-        if ($changed && $this->discount_type === 'fixed') {
+        $this->requirePriceReviewOnCurrencyChange();
+        if ($this->discount_type === 'fixed') {
             $this->discount_value = '0';
         }
 
@@ -430,57 +452,20 @@ class QuotationForm extends Component
 
         $term = $raw;
 
-        $company = Company::where('id', $this->pageCompanyId)->firstOrFail();
-
-        // 1. Try exact barcode
-        $barcode = ProductBarcode::with(['product.productUnits', 'unit'])
-            ->where('company_id', $company->id)
-            ->whereHas('product', fn ($q) => $q->where('company_id', $company->id)->where('active', true))
-            ->where('barcode', $term)
-            ->first();
-
-        $product = null;
-        $productUnit = null;
-
-        if ($barcode !== null) {
-            $product = $barcode->product;
-            if ($barcode->unit_id !== null) {
-                $productUnit = ProductUnit::where('company_id', $company->id)
-                    ->where('product_id', $product->id)
-                    ->where('unit_id', $barcode->unit_id)
-                    ->where('active', true)
-                    ->whereHas('unit', fn ($u) => $u->where('company_id', $company->id)->where('active', true))
-                    ->first();
-
-                // Reject missing, inactive or foreign unit rather than fallback!
-                if ($productUnit === null) {
-                    $this->addError('barcodeSearch', __('workflow.barcode_unit_mismatch'));
-
-                    return;
-                }
-            } else {
-                $productUnit = null;
-            }
-        } else {
-            // 2. Try SKU exact match
-            $product = Product::with('productUnits')
-                ->where('company_id', $company->id)
-                ->where('active', true)
-                ->where('sku', $term)
-                ->first();
-
-            if ($product !== null) {
-                $productUnit = null;
-            }
-        }
-
+        $match = ProductCodeMatch::scan($this->pageCompanyId, $term, stockOnly: false);
+        $product = $match->product;
+        $productUnit = $match->unit;
         if ($product === null) {
-            $this->addError('barcodeSearch', __('workflow.product_not_found'));
+            $this->addError('barcodeSearch', __($match->invalidUnit ? 'workflow.barcode_unit_mismatch' : 'workflow.product_not_found'));
 
             return;
         }
 
-        // Canonical product selection BEFORE matching existing row to resolve concrete effective product_unit_id
+        if (! $this->hasPriceExchangeRate()) {
+            return;
+        }
+
+        // Resolve the effective unit before matching a row.
         try {
             $selected = app(SalesProductSelection::class)->select(
                 (int) $product->id,
@@ -580,6 +565,12 @@ class QuotationForm extends Component
             return false;
         }
 
+        if (! $this->hasPriceExchangeRate()) {
+            $this->addError('quickProduct', __('fin1.invalid_exchange_rate'));
+
+            return false;
+        }
+
         try {
             $selected = app(SalesProductSelection::class)->select(
                 (int) $product->id,
@@ -627,11 +618,27 @@ class QuotationForm extends Component
         return true;
     }
 
-    public function addLine(): void
+    public function addLine(bool $forDescription = false): void
     {
         $this->authorizeQuoteAction();
+        if ($forDescription && ($empty = $this->firstTrulyEmptyLineIndex($this->lines)) !== null) {
+            $this->descriptionRowKey = $this->lineRowKey($empty);
+
+            return;
+        }
+
+        $rowKey = $this->appendBlankLine();
+        if ($forDescription) {
+            $this->descriptionRowKey = $rowKey;
+        }
+        $this->invalidatePreviewTotals();
+    }
+
+    private function appendBlankLine(): string
+    {
+        $rowKey = $this->newUiIdentityKey();
         $this->lines[] = [
-            'row_key' => $this->newUiIdentityKey(),
+            'row_key' => $rowKey,
             'product_id' => null,
             'product_unit_id' => null,
             'item_description' => '',
@@ -645,7 +652,8 @@ class QuotationForm extends Component
             'tax_amount' => '0.00',
             'line_total' => '0.00',
         ];
-        $this->invalidatePreviewTotals();
+
+        return $rowKey;
     }
 
     public function removeLine(int|string $lineRef): void
@@ -655,8 +663,12 @@ class QuotationForm extends Component
         if ($index === null) {
             return;
         }
+        if ($this->descriptionRowKey === $this->lineRowKey($index)) {
+            $this->descriptionRowKey = null;
+        }
         unset($this->lines[$index]);
         $this->lines = array_values($this->lines);
+        $this->resetErrorBag(['lines', 'lines.*']);
         $this->recalculate();
     }
 
@@ -693,15 +705,11 @@ class QuotationForm extends Component
             ->where('active', true)
             ->first();
 
-        if (! $product) {
+        if (! $product || ! $this->hasPriceExchangeRate()) {
             return false;
         }
 
-        $selected = app(SalesProductSelection::class)->select($productId, $productUnitId, $this->exchange_rate, null);
-        $this->lines[$index] = $this->preserveLineRowKey($index, array_merge($this->lines[$index], $selected));
-        $this->recalculate();
-
-        return true;
+        return $this->replaceSelection($index, $productId, $productUnitId, 'product_id');
     }
 
     public function changeUnit(int|string $lineRef, int $productUnitId): void
@@ -712,12 +720,43 @@ class QuotationForm extends Component
             return;
         }
         $productId = $this->lines[$index]['product_id'] ?? null;
-        if ($productId === null) {
+        if ($productId === null || ! $this->hasPriceExchangeRate()) {
             return;
         }
-        $selected = app(SalesProductSelection::class)->select($productId, $productUnitId, $this->exchange_rate, null);
-        $this->lines[$index] = $this->preserveLineRowKey($index, array_merge($this->lines[$index], $selected));
+        $this->replaceSelection($index, $productId, $productUnitId, 'product_unit_id');
+    }
+
+    private function replaceSelection(int $index, int $productId, ?int $productUnitId, string $field): bool
+    {
+        $line = $this->lines[$index];
+        $recoverUnit = isset($line['id']) && ($line['product_id'] ?? null) === $productId && empty($line['product_unit_id']);
+        $key = $recoverUnit ? "lines.{$index}.product_unit_id" : "lines.{$index}.{$field}";
+        $this->resetErrorBag($key);
+        if ($recoverUnit && $productUnitId === null) {
+            $this->addError($key, __('sales.draft_unit_invalid'));
+
+            return false;
+        }
+
+        $selection = app(SalesProductSelection::class);
+        try {
+            // Restoring a missing unit must preserve the customer's quoted price and description.
+            $selected = $recoverUnit
+                ? $selection->restoreDraftUnit($productId, $productUnitId, $line['quantity'], null)
+                : $selection->select($productId, $productUnitId, $this->exchange_rate, null);
+        } catch (\InvalidArgumentException|MathException|ModelNotFoundException|InvalidMoneyException|InvalidQuantityException|InvalidUnitConversionException $exception) {
+            $this->addError($key, $exception instanceof InvalidQuantityException
+                ? __('sales.draft_unit_quantity_mismatch')
+                : __($field === 'product_unit_id' ? 'sales.draft_unit_invalid' : 'commands.code_validation_failed'));
+
+            return false;
+        }
+
+        $this->resetErrorBag(["lines.{$index}.product_id", "lines.{$index}.product_unit_id"]);
+        $this->lines[$index] = $this->preserveLineRowKey($index, array_merge($line, $selected));
         $this->recalculate();
+
+        return true;
     }
 
     #[Locked]
@@ -728,12 +767,6 @@ class QuotationForm extends Component
         $this->ensureLineIdentities();
         $this->documentTotalsValid = false;
         $company = app(CompanyContext::class)->company();
-        if (! $this->salesLineAmountsAreExact()) {
-            return;
-        }
-        $lineCalculator = app(SalesLineCalculator::class);
-        $totalsCalculator = app(SalesDocumentTotalsCalculator::class);
-
         try {
             $document = $this->quotation;
             $minorUnits = $document !== null && $document->currency_code === $this->currency_code
@@ -742,12 +775,26 @@ class QuotationForm extends Component
             $this->currency_minor_units = $minorUnits;
         } catch (\InvalidArgumentException) {
             $this->currency_minor_units = null;
+            $this->invalidatePreviewTotals();
             $this->addError('currency_code', __('commands.code_validation_failed'));
 
             return;
         }
+        if ($this->pricesNeedReview()) {
+            $this->invalidatePreviewTotals();
+
+            return;
+        }
+        if (! $this->salesLineAmountsAreExact(editing: true) || ! $this->hasPriceExchangeRate(showError: $this->exchange_rate !== '')) {
+            $this->invalidatePreviewTotals();
+
+            return;
+        }
+        $lineCalculator = app(SalesLineCalculator::class);
+        $totalsCalculator = app(SalesDocumentTotalsCalculator::class);
+
         $baseMinorUnits = app(CurrencyMinorUnitsResolver::class)->resolve($company->base_currency_code);
-        $fx = BigDecimal::of($this->exchange_rate ?: '1.0');
+        $fx = BigDecimal::of($this->exchange_rate);
 
         $lineTaxIds = array_map(static fn (array $line): int|false => filter_var($line['tax_rate_id'] ?? null, FILTER_VALIDATE_INT), $this->lines);
         $taxIds = array_values(array_unique(array_filter($lineTaxIds)));
@@ -848,21 +895,41 @@ class QuotationForm extends Component
         $company = app(CompanyContext::class)->company();
         $user = auth()->user();
 
+        if (! $this->salesLineAmountsAreExact()) {
+            $this->invalidatePreviewTotals();
+
+            return null;
+        }
+        if ($this->pricesNeedReview()) {
+            $this->addError('currency_code', __('sales.check_prices'));
+
+            return null;
+        }
+
         if ($this->currency_code === $company->base_currency_code) {
             $this->exchange_rate = '1.0000000000';
         }
 
         $this->validate([
-            'customer_id' => ['required', 'integer', Rule::exists('customers', 'id')->where('company_id', $company->id)],
-            'currency_code' => ['required', 'string', 'size:3'],
+            'customer_id' => ['required', 'integer', Rule::exists('customers', 'id')->where('company_id', $company->id)->where('status', 'active')],
+            'currency_code' => ['required', 'string', 'regex:/^[A-Z]{3}$/D'],
             'exchange_rate' => ['required', 'numeric', 'gt:0'],
-            'issue_date' => ['required', 'date'],
-            'expiry_date' => ['nullable', 'date', 'after_or_equal:issue_date'],
+            'document_locale' => ['required', Rule::in(['ar', 'en']), Rule::exists('company_languages', 'locale')->where('company_id', $company->id)->where('enabled', true)],
+            'issue_date' => ['required', 'date_format:Y-m-d'],
+            'expiry_date' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:issue_date'],
             'lines' => ['required', 'array', 'min:1'],
             'lines.*.item_description' => ['required', 'string', 'max:255'],
             'lines.*.quantity' => ['required', 'numeric', 'gt:0'],
             'lines.*.unit_price' => ['required', 'numeric', 'gte:0'],
         ]);
+
+        foreach ($this->lines as $index => $line) {
+            if (isset($line['id']) && ! empty($line['product_id']) && empty($line['product_unit_id'])) {
+                $this->addError("lines.{$index}.product_unit_id", __('sales.draft_select_unit_to_continue'));
+
+                return null;
+            }
+        }
 
         $headerDiscountIntent = $this->resolveAndValidateHeaderDiscountForSave($company);
         if ($headerDiscountIntent === null) {
@@ -959,13 +1026,20 @@ class QuotationForm extends Component
                 ->whereIn('id', $selectedProductIds)->get()->keyBy('id')
             : collect();
         abort_unless($selectedProducts->count() === count($selectedProductIds), 404);
-        $lastCustomerPrices = $this->customer_id !== null && count($selectedProductIds) <= 100
+        $lastCustomerPrices = $selectedCustomer !== null && $selectedProductIds !== [] && count($selectedProductIds) <= 100
             && app(ReportingGuard::class)->allows($company, ['reports.sales.view', 'sales.invoice.view'], $user)
             ? app(CustomerLastPriceQuery::class)->execute($company, $user, $this->customer_id, array_map('intval', $selectedProductIds)) : [];
 
         $taxes = TaxRate::where('company_id', $company->id)->where('active', true)->get();
 
         return view('livewire.pages.sales.quotation-form', [
+            // Keep the starter keyed for scans and manual entry, without mounting a second picker.
+            'hideStarter' => ! $this->isEditing && count($this->lines) === 1
+                && $this->firstTrulyEmptyLineIndex($this->lines) === 0
+                && ($this->lines[0]['row_key'] ?? null) !== $this->descriptionRowKey
+                && $this->lines[0]['quantity'] === '1' && $this->lines[0]['unit_price'] === '0.00'
+                && $this->lines[0]['discount_value'] === '0' && empty($this->lines[0]['product_unit_id'])
+                && ! $this->getErrorBag()->has('lines.0.*'),
             'selectedCustomer' => $selectedCustomer,
             'currencies' => $currencies,
             'selectedProducts' => $selectedProducts,

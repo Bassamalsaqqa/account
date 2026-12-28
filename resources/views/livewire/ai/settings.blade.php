@@ -1,7 +1,6 @@
 <div class="mx-auto max-w-5xl ai-product space-y-6">
     <header>
-        <a href="{{ route('settings.index') }}" class="inline-flex min-h-11 lg:min-h-9 items-center text-sm text-primary">{{ __('app.nav_settings') }}</a>
-        <h1 class="mt-2 text-2xl font-bold">{{ __('ai_product.title') }}</h1>
+        <h2 class="text-lg font-bold text-text-primary">{{ __('ai_product.title') }}</h2>
         <p class="mt-2 max-w-prose text-sm leading-relaxed text-text-secondary">{{ __('ai_product.setup_help') }}</p>
     </header>
     @if ($isOwner)

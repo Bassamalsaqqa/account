@@ -33,13 +33,14 @@
 
     @php
         $platformPermissions = request()->attributes->get('platform_permissions', []);
+        $hasCompanyNavigation = in_array('company.read', $platformPermissions, true) || in_array('company.provision', $platformPermissions, true);
     @endphp
 
     <!-- Fixed Desktop Sidebar (width 264px, matching the tenant workspace) -->
-    <aside id="platform-sidebar" class="hidden lg:flex lg:flex-col lg:w-[264px] lg:fixed lg:inset-y-0 lg:start-0 lg:z-30 bg-surface border-e border-border" aria-label="{{ __('platform.title') }}">
+    <aside id="platform-sidebar" class="hidden lg:flex lg:flex-col lg:w-[264px] lg:fixed lg:inset-y-0 lg:start-0 lg:z-30 overflow-y-auto bg-surface border-e border-border" aria-label="{{ __('platform.title') }}">
         <!-- Control Plane Identity -->
         <div class="min-h-[80px] flex items-center gap-3 px-4 border-b border-border/70 shrink-0">
-            <div class="w-[42px] h-[42px] rounded-card bg-primary text-white grid place-items-center shadow-panel shrink-0">
+            <div class="grid place-items-center text-primary shrink-0">
                 <x-icon name="shield" class="w-6 h-6" />
             </div>
             <div class="min-w-0">
@@ -49,33 +50,35 @@
         </div>
 
         <!-- Desktop Navigation Groups -->
-        <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-6" aria-label="{{ __('platform.title') }}">
+        <nav class="flex-1 min-h-24 overflow-y-auto px-3 py-4 space-y-6" aria-label="{{ __('platform.title') }}">
             <!-- Core Group -->
-            <div class="space-y-1">
-                <span class="px-2.5 text-xs font-semibold uppercase tracking-wider text-text-muted block mb-1.5">{{ __('platform.nav_core') }}</span>
-                @if(in_array('company.read', $platformPermissions, true))
-                    <a href="{{ route('platform.index') }}"
-                       @if(request()->routeIs('platform.index', 'platform.companies.show', 'platform.companies.subscription.*')) aria-current="page" @endif
-                       class="flex items-center gap-2.5 min-h-11 px-3 py-2 rounded-control text-sm font-semibold transition-colors {{ request()->routeIs('platform.index', 'platform.companies.show', 'platform.companies.subscription.*') ? 'bg-primary-50 text-primary font-bold shadow-[inset_3px_0_0_#255fd6] rtl:shadow-[inset_-3px_0_0_#255fd6]' : 'text-text-secondary hover:bg-surface-soft hover:text-text-primary' }}">
-                        <x-icon name="store" class="w-4 h-4 shrink-0" />
-                        <span>{{ __('platform.companies') }}</span>
-                    </a>
-                @endif
+            @if($hasCompanyNavigation)
+                <div class="space-y-1">
+                    <span class="px-2.5 text-xs font-semibold text-text-muted block mb-1.5">{{ __('platform.nav_core') }}</span>
+                    @if(in_array('company.read', $platformPermissions, true))
+                        <a href="{{ route('platform.index') }}"
+                           @if(request()->routeIs('platform.index', 'platform.companies.show', 'platform.companies.subscription.*')) aria-current="page" @endif
+                           class="flex items-center gap-2.5 min-h-11 px-3 py-2 rounded-control text-sm font-semibold transition-colors {{ request()->routeIs('platform.index', 'platform.companies.show', 'platform.companies.subscription.*') ? 'bg-primary-50 text-primary font-bold shadow-[inset_3px_0_0_#255fd6] rtl:shadow-[inset_-3px_0_0_#255fd6]' : 'text-text-secondary hover:bg-surface-soft hover:text-text-primary' }}">
+                            <x-icon name="store" class="w-4 h-4 shrink-0" />
+                            <span>{{ __('platform.companies') }}</span>
+                        </a>
+                    @endif
 
-                @if(in_array('company.provision', $platformPermissions, true))
-                    <a href="{{ route('platform.companies.create') }}"
-                       @if(request()->routeIs('platform.companies.create')) aria-current="page" @endif
-                       class="flex items-center gap-2.5 min-h-11 px-3 py-2 rounded-control text-sm font-semibold transition-colors {{ request()->routeIs('platform.companies.create') ? 'bg-primary-50 text-primary font-bold shadow-[inset_3px_0_0_#255fd6] rtl:shadow-[inset_-3px_0_0_#255fd6]' : 'text-text-secondary hover:bg-surface-soft hover:text-text-primary' }}">
-                        <x-icon name="plus" class="w-4 h-4 shrink-0" />
-                        <span>{{ __('platform.create') }}</span>
-                    </a>
-                @endif
-            </div>
+                    @if(in_array('company.provision', $platformPermissions, true))
+                        <a href="{{ route('platform.companies.create') }}"
+                           @if(request()->routeIs('platform.companies.create')) aria-current="page" @endif
+                           class="flex items-center gap-2.5 min-h-11 px-3 py-2 rounded-control text-sm font-semibold transition-colors {{ request()->routeIs('platform.companies.create') ? 'bg-primary-50 text-primary font-bold shadow-[inset_3px_0_0_#255fd6] rtl:shadow-[inset_-3px_0_0_#255fd6]' : 'text-text-secondary hover:bg-surface-soft hover:text-text-primary' }}">
+                            <x-icon name="plus" class="w-4 h-4 shrink-0" />
+                            <span>{{ __('platform.create') }}</span>
+                        </a>
+                    @endif
+                </div>
+            @endif
 
             <!-- Governance Group -->
             @if(in_array('audit.read', $platformPermissions, true) || in_array('support.bug_reports.view', $platformPermissions, true))
                 <div class="space-y-1">
-                    <span class="px-2.5 text-xs font-semibold uppercase tracking-wider text-text-muted block mb-1.5">{{ __('platform.nav_governance') }}</span>
+                    <span class="px-2.5 text-xs font-semibold text-text-muted block mb-1.5">{{ __('platform.nav_governance') }}</span>
                     @if(in_array('audit.read', $platformPermissions, true))
                         <a href="{{ route('platform.audit') }}"
                            @if(request()->routeIs('platform.audit')) aria-current="page" @endif
@@ -98,14 +101,15 @@
 
         <!-- Sidebar Footer Controls -->
         <div class="p-3 border-t border-border/70 space-y-1 shrink-0">
-            <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-control text-sm font-semibold text-text-secondary hover:bg-surface-soft hover:text-text-primary transition-colors">
+            <a href="{{ route('dashboard') }}" class="flex min-h-9.5 items-center gap-2.5 px-2.5 py-2 rounded-control text-sm font-semibold text-text-secondary hover:bg-surface-soft hover:text-text-primary transition-colors">
                 <x-icon name="dashboard" class="w-4 h-4 shrink-0 text-text-muted" />
                 <span>{{ __('platform.tenant_portal') }}</span>
             </a>
-            <a href="{{ route('profile') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-control text-sm font-semibold text-text-secondary hover:bg-surface-soft hover:text-text-primary transition-colors">
+            <a href="{{ route('profile') }}" class="flex min-h-9.5 items-center gap-2.5 px-2.5 py-2 rounded-control text-sm font-semibold text-text-secondary hover:bg-surface-soft hover:text-text-primary transition-colors">
                 <x-icon name="settings" class="w-4 h-4 shrink-0 text-text-muted" />
                 <span>{{ __('platform.profile') }}</span>
             </a>
+            @include('platform.logout')
             <button type="button" data-report-problem-trigger class="w-full flex items-center gap-2.5 min-h-11 px-2.5 py-2 rounded-control text-sm font-semibold text-text-secondary hover:bg-surface-soft hover:text-text-primary transition-colors cursor-pointer text-start">
                 <x-icon name="help" class="w-4 h-4 shrink-0 text-text-muted" />
                 <span>{{ __('diagnostics.report_problem') }}</span>
@@ -126,14 +130,14 @@
 
     <!-- Mobile Navigation Drawer (<dialog> Modal Sheet) -->
     <dialog aria-label="{{ __('platform.title') }}" id="platform-mobile-drawer" style="display: none;" class="fixed inset-0 z-50 p-0 m-0 h-full max-h-none w-full max-w-none bg-black/40 backdrop-blur-xs backdrop:bg-black/40 border-0 outline-none">
-        <div id="platform-drawer-content" class="w-[264px] max-w-[85vw] h-full bg-surface shadow-xl flex flex-col outline-none ms-0 me-auto">
+        <div id="platform-drawer-content" class="w-[264px] max-w-[85vw] h-full max-h-dvh overflow-y-auto bg-surface shadow-xl flex flex-col outline-none ms-0 me-auto">
             <!-- Drawer Header -->
             <div class="h-16 flex items-center justify-between px-4 border-b border-border/70 shrink-0">
                 <div class="flex items-center gap-2.5 min-w-0">
-                    <div class="w-[42px] h-[42px] rounded-card bg-primary text-white grid place-items-center shadow-panel shrink-0">
+                    <div class="grid place-items-center text-primary shrink-0">
                         <x-icon name="shield" class="w-6 h-6" />
                     </div>
-                    <span class="text-xs font-bold text-text-primary truncate">{{ __('platform.title') }}</span>
+                    <span class="text-sm font-bold text-text-primary">{{ __('platform.title') }}</span>
                 </div>
                 <button type="button"
                         id="platform-drawer-close"
@@ -144,31 +148,33 @@
             </div>
 
             <!-- Drawer Navigation -->
-            <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-6" aria-label="{{ __('platform.title') }}">
-                <div class="space-y-1">
-                    <span class="px-2.5 text-xs font-semibold uppercase tracking-wider text-text-muted block mb-1.5">{{ __('platform.nav_core') }}</span>
-                    @if(in_array('company.read', $platformPermissions, true))
-                        <a href="{{ route('platform.index') }}"
-                           @if(request()->routeIs('platform.index', 'platform.companies.show', 'platform.companies.subscription.*')) aria-current="page" @endif
-                           class="flex min-h-11 items-center gap-3 px-3 rounded-control text-sm font-medium transition-colors {{ request()->routeIs('platform.index', 'platform.companies.show', 'platform.companies.subscription.*') ? 'bg-primary-50 text-primary font-bold shadow-[inset_3px_0_0_#255fd6] rtl:shadow-[inset_-3px_0_0_#255fd6]' : 'text-text-secondary hover:bg-surface-soft hover:text-text-primary' }}">
-                            <x-icon name="store" class="w-5 h-5 shrink-0" />
-                            <span>{{ __('platform.companies') }}</span>
-                        </a>
-                    @endif
+            <nav class="flex-1 min-h-24 overflow-y-auto px-3 py-4 space-y-6" aria-label="{{ __('platform.title') }}">
+                @if($hasCompanyNavigation)
+                    <div class="space-y-1">
+                        <span class="px-2.5 text-xs font-semibold text-text-muted block mb-1.5">{{ __('platform.nav_core') }}</span>
+                        @if(in_array('company.read', $platformPermissions, true))
+                            <a href="{{ route('platform.index') }}"
+                               @if(request()->routeIs('platform.index', 'platform.companies.show', 'platform.companies.subscription.*')) aria-current="page" @endif
+                               class="flex min-h-11 items-center gap-3 px-3 rounded-control text-sm font-medium transition-colors {{ request()->routeIs('platform.index', 'platform.companies.show', 'platform.companies.subscription.*') ? 'bg-primary-50 text-primary font-bold shadow-[inset_3px_0_0_#255fd6] rtl:shadow-[inset_-3px_0_0_#255fd6]' : 'text-text-secondary hover:bg-surface-soft hover:text-text-primary' }}">
+                                <x-icon name="store" class="w-5 h-5 shrink-0" />
+                                <span>{{ __('platform.companies') }}</span>
+                            </a>
+                        @endif
 
-                    @if(in_array('company.provision', $platformPermissions, true))
-                        <a href="{{ route('platform.companies.create') }}"
-                           @if(request()->routeIs('platform.companies.create')) aria-current="page" @endif
-                           class="flex min-h-11 items-center gap-3 px-3 rounded-control text-sm font-medium transition-colors {{ request()->routeIs('platform.companies.create') ? 'bg-primary-50 text-primary font-bold shadow-[inset_3px_0_0_#255fd6] rtl:shadow-[inset_-3px_0_0_#255fd6]' : 'text-text-secondary hover:bg-surface-soft hover:text-text-primary' }}">
-                            <x-icon name="plus" class="w-5 h-5 shrink-0" />
-                            <span>{{ __('platform.create') }}</span>
-                        </a>
-                    @endif
-                </div>
+                        @if(in_array('company.provision', $platformPermissions, true))
+                            <a href="{{ route('platform.companies.create') }}"
+                               @if(request()->routeIs('platform.companies.create')) aria-current="page" @endif
+                               class="flex min-h-11 items-center gap-3 px-3 rounded-control text-sm font-medium transition-colors {{ request()->routeIs('platform.companies.create') ? 'bg-primary-50 text-primary font-bold shadow-[inset_3px_0_0_#255fd6] rtl:shadow-[inset_-3px_0_0_#255fd6]' : 'text-text-secondary hover:bg-surface-soft hover:text-text-primary' }}">
+                                <x-icon name="plus" class="w-5 h-5 shrink-0" />
+                                <span>{{ __('platform.create') }}</span>
+                            </a>
+                        @endif
+                    </div>
+                @endif
 
                 @if(in_array('audit.read', $platformPermissions, true) || in_array('support.bug_reports.view', $platformPermissions, true))
                     <div class="space-y-1">
-                        <span class="px-2.5 text-xs font-semibold uppercase tracking-wider text-text-muted block mb-1.5">{{ __('platform.nav_governance') }}</span>
+                        <span class="px-2.5 text-xs font-semibold text-text-muted block mb-1.5">{{ __('platform.nav_governance') }}</span>
                         @if(in_array('audit.read', $platformPermissions, true))
                             <a href="{{ route('platform.audit') }}"
                                @if(request()->routeIs('platform.audit')) aria-current="page" @endif
@@ -199,6 +205,7 @@
                     <x-icon name="settings" class="w-5 h-5 shrink-0 text-text-muted" />
                     <span>{{ __('platform.profile') }}</span>
                 </a>
+                @include('platform.logout')
                 <button type="button" data-report-problem-trigger onclick="document.getElementById('platform-drawer-close')?.click()" class="w-full flex min-h-11 items-center gap-3 px-3 rounded-control text-sm font-semibold text-text-secondary hover:bg-surface-soft hover:text-text-primary transition-colors cursor-pointer text-start">
                     <x-icon name="help" class="w-5 h-5 shrink-0 text-text-muted" />
                     <span>{{ __('diagnostics.report_problem') }}</span>
@@ -234,7 +241,11 @@
 
                 <!-- Breadcrumb Navigation -->
                 <nav aria-label="{{ __('platform.breadcrumb_label') }}" class="flex items-center gap-1.5 text-xs sm:text-sm font-medium text-text-muted min-w-0 overflow-hidden">
-                    <a href="{{ route('platform.index') }}" class="hover:text-primary transition-colors text-text-secondary font-semibold shrink-0">{{ __('platform.breadcrumb_platform') }}</a>
+                    @if(in_array('company.read', $platformPermissions, true))
+                        <a href="{{ route('platform.index') }}" class="inline-flex min-h-11 items-center font-semibold text-text-secondary hover:text-primary shrink-0">{{ __('platform.breadcrumb_platform') }}</a>
+                    @else
+                        <span class="font-semibold text-text-secondary shrink-0">{{ __('platform.breadcrumb_platform') }}</span>
+                    @endif
                     <div class="flex items-center gap-1.5 min-w-0 overflow-hidden truncate">
                         @yield('breadcrumb')
                     </div>
@@ -290,7 +301,8 @@
 
     <!-- Client Script for Drawer Lifecycle -->
     <script>
-        document.addEventListener('DOMContentLoaded', function () {
+        // Password confirmation can replace the body after DOMContentLoaded.
+        (function () {
             const drawer = document.getElementById('platform-mobile-drawer');
             const openBtn = document.getElementById('platform-drawer-open');
             const closeBtn = document.getElementById('platform-drawer-close');
@@ -302,6 +314,7 @@
                 drawer.style.display = 'flex';
                 drawer.showModal();
                 openBtn.setAttribute('aria-expanded', 'true');
+                window.addEventListener('resize', closeOnDesktop);
                 closeBtn.focus();
             });
 
@@ -324,18 +337,19 @@
             });
 
             drawer.addEventListener('close', function () {
+                window.removeEventListener('resize', closeOnDesktop);
                 drawer.style.display = 'none';
                 openBtn.setAttribute('aria-expanded', 'false');
                 if (openBtn.getClientRects().length) openBtn.focus();
                 else document.getElementById('platform-main').focus();
             });
 
-            window.addEventListener('resize', function () {
+            function closeOnDesktop() {
                 if (window.innerWidth >= 1024 && drawer.open) {
                     closeDrawer();
                 }
-            });
-        });
+            }
+        })();
     </script>
 
     <x-problem-reporter />

@@ -30,16 +30,23 @@ php artisan app:bootstrap-company --email="admin@example.com" --name-ar="شرك�
 
 - Both environment templates default mobile access to OFF. Preserve the approved effective settings, including AI. At the 18 December 2026 release, Mobile V1, merchant access, the V2 API and online sales and recovery were ON for authorized users. Offline sales and subscription enforcement remained OFF.
 - **Local dev server:** `php artisan serve --port=8000` (optional `npm run dev` or `composer dev`). Unstamped dev builds display `Build unverified` alongside `VERSION` (`ReleaseIdentity`).
-- **Platform operator (new isolated local dev ONLY):** `php artisan platform:operator admin@example.com` grants `PlatformAccess::CORE_PERMISSIONS` without diagnostic bug-report triage; add `--permission=support.bug_reports.view` and/or `--permission=support.bug_reports.manage` explicitly when diagnostic access is authorized. Export sanitized briefs via `php artisan bugs:brief` (omits untrusted user-entered free text). Never run `platform:operator` on staging/production without Owner authorization.
+- For local support access, see [operator grants](#operator-grants).
 - **Never run `composer setup` on existing data** (uses `npm install` and runs `migrate --force` against `.env`).
 - **Never run `migrate:fresh`, `migrate:refresh`, `db:wipe`, or destructive reseeding** against persistent data.
 
 ## 3. Testing & Release Qualification
 
-Build frontend assets (`npm run build`) before running feature tests that render layouts. All DB tests MUST target an isolated **test-only loopback MariaDB** server (never production or any persistent application database). The test DB user requires `CREATE`, `DROP`, `ALTER`, `INDEX`, `INSERT`, `SELECT`, `UPDATE`, `DELETE`, and `TRIGGER` grants for temporary schemas (`accounting_p8_tmp_%`).
+Build assets with `npm run build` before feature tests. [QA dependencies](../tools/requirements-qa.txt) include the mobile validators and software barcode decoder. Use Python 3.11 or newer. Keep the virtual environment active when testing. All DB tests MUST target an isolated **test-only loopback MariaDB** server (never production or any persistent application database). The test DB user requires `CREATE`, `DROP`, `ALTER`, `INDEX`, `INSERT`, `SELECT`, `UPDATE`, `DELETE`, and `TRIGGER` grants for temporary schemas (`accounting_p8_tmp_%`).
 
 ```bash
-# Style, static analysis, JS unit tests, and security audits (no DB)
+# QA only. Keep the environment outside the public tree.
+python3 -m venv .venv
+. .venv/bin/activate
+python3 -m pip install -r tools/requirements-qa.txt
+python3 tools/validate-mobile-contract.py
+python3 -O tools/validate-mobile-contract.py
+
+# Style, static analysis, JS unit tests and security audits (no DB)
 vendor/bin/pint --test
 vendor/bin/phpstan analyse --no-progress
 node --test tests/Frontend/*.test.js tests/Frontend/*.test.mjs tests/JavaScript/*.test.mjs
@@ -49,12 +56,15 @@ composer audit && npm audit
 php tests/Deployment/recovery-preflight.php
 
 # Focused PHPUnit on disposable MariaDB (default timeout 900s; set PHASE8_TEST_TIMEOUT up to 14400)
-APP_ENV=testing PHASE8_ALLOW_DISPOSABLE_DB=1 PHASE8_TEST_DB_HOST=127.0.0.1 \
-PHASE8_TEST_DB_PORT=3306 PHASE8_TEST_DB_USERNAME=test_runner PHASE8_TEST_DB_EMPTY_PASSWORD=1 \
-php tests/Support/run-phase8-disposable.php -- tests/Feature/Phase1/CompanySettingsLivewireTest.php
-
-# Synthetic upgrade comparison against a reviewed prior commit SHA
-php tests/Support/rehearse-disposable-migration-upgrade.php "$baseline_sha"
+(
+  export APP_ENV=testing PHASE8_ALLOW_DISPOSABLE_DB=1 PHASE8_TEST_DB_HOST=127.0.0.1
+  export PHASE8_TEST_DB_PORT=3306 PHASE8_TEST_DB_USERNAME=test_runner PHASE8_TEST_DB_EMPTY_PASSWORD=1
+  php tests/Support/run-phase8-disposable.php -- tests/Feature/Phase1/CompanySettingsLivewireTest.php || exit 1
+  # Set baseline_sha only to rehearse a reviewed additive migration chain.
+  if [ -n "${baseline_sha:-}" ]; then
+    php tests/Support/rehearse-disposable-migration-upgrade.php "$baseline_sha"
+  fi
+)
 ```
 
 ### Offline performance evidence (optional developer tooling)
@@ -100,9 +110,15 @@ SHOW GLOBAL VARIABLES LIKE 'explicit_defaults_for_timestamp';
 
 ## 4. Operations, Reconciliation & Release Links
 
-- **Six-Domain Reconciliations:** Run `php artisan reconciliation:run --force` or individual domain CLIs (`accounting:reconcile`, `inventory:reconcile --all`, `sales:reconcile`, `payables:reconcile` [alias `purchasing:reconcile`], `money:reconcile`, `phase7:reconcile` [alias `accounting:reconcile-phase7`]). See [Reconciliation Operations Guide](RECONCILIATION_OPERATIONAL_GUIDE.md).
-- **Backup & recovery:** The 2026-12-18 pre-change backup passed an isolated restore with 373 assertions. All six reconciliations passed for both companies after reopening. Historical compatibility and independent key-loss recovery remain unverified (`bin/recovery-preflight.php` is inspection-only). See [Backup & Restore Runbook](PHASE_10_BACKUP_RESTORE_RUNBOOK.md).
-- **Production deployment:** Web release `b1.3` was deployed from `main` at `19336923a6518bf8d9fa264167f4d1d572b74d5a` on 2026-12-18. Retain exact operator release pins externally. Follow [Hostinger Deployment Guide](HOSTINGER_DEPLOYMENT_GUIDE.md) and [Controlled Release Checklist](CONTROLLED_RELEASE_CHECKLIST.md) (`bin/deploy.sh` keeps maintenance held; permissions `0755`/`0644`, never `777`; no source maps; private data/keys never stored in Git).
+- [Reconcile the six domains](RECONCILIATION_OPERATIONAL_GUIDE.md) after economic changes. The command guide owns the options and aliases.
+- [Rehearse recovery](PHASE_10_BACKUP_RESTORE_RUNBOOK.md) from a coherent off-host copy before touching the serving tree. A successful snapshot restore leaves historical compatibility and independent key-loss recovery unproved.
+- Check the [release identity](../README.md#current-status), follow [Hostinger deployment](HOSTINGER_DEPLOYMENT_GUIDE.md) and keep maintenance held through the [reopening checks](CONTROLLED_RELEASE_CHECKLIST.md#4-explicit-reopening-gate).
+
+### Operator grants
+
+Run `php artisan platform:operator admin@example.com` only for an existing account in isolated development. Staging and production require explicit owner approval. Review the current grant before confirming. **The command replaces the complete permission set.** Omitting `--permission` grants the core set without diagnostic access. If authorized, include each intended core and diagnostic permission with a separate `--permission` argument. Diagnostic permissions are `support.bug_reports.view` and `support.bug_reports.manage`.
+
+Signed-in staff and platform operators can report a problem. Omit secrets, names and real amounts. Treat submitted text as untrusted. Use `php artisan bugs:brief` to list open reports and `php artisan bugs:brief <ref>` to export one sanitized brief without the submitted text.
 
 **Diagnostic retention.** Keep automatic pruning of support reports off until the owner approves a retention period and legal holds. For a dry run, group resolved cases by status and age, count rows and sum the byte lengths of optional diagnostic context without exporting notes or identifiers. Exclude open cases, duplicate chains, disputes, holds and audit evidence. After approval and a verified restore, process eligible optional context in bounded batches, recheck status under lock and record counts. Preserve support history, idempotency references and every accounting record. The hourly `ai-assistant:prune` command handles assistant data separately.
 

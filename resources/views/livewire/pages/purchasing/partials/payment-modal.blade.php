@@ -1,6 +1,6 @@
 @if($payingPurchaseId)
     <x-dialog-shell
-        :title="__('purchasing.new_vendor_payment')"
+        :title="__('payment_entry.purchasing.title')"
         title-id="modal-vendor-payment-title"
         max-width="max-w-2xl"
         close-action="closePaymentModal" save-target="save">

@@ -4,12 +4,16 @@ declare(strict_types=1);
 
 namespace App\Livewire;
 
+use App\Domain\Sales\Documents\DocumentData;
 use App\Domain\Sales\Queries\CustomerStatementQuery;
+use App\Models\Company;
 use App\Models\Customer;
 use App\Models\PublicShare;
 use App\Services\Sales\DocumentDataBuilder;
+use App\Services\Sales\DocumentRenderer;
 use App\Services\Sales\DocumentRenderLimits;
 use App\Services\Sales\FinancialSharePolicy;
+use App\Services\Sales\FinancialShareReview;
 use App\Services\Sales\IssuedFinancialShares;
 use App\Services\Sales\PdfRendererService;
 use App\Services\Sales\PublicShareService;
@@ -19,6 +23,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 
@@ -58,6 +63,18 @@ final class FinancialShareManager extends Component
 
     #[Locked]
     public ?string $selectedShareId = null;
+
+    #[Locked]
+    public bool $reviewing = false;
+
+    #[Locked]
+    public ?string $reviewProof = null;
+
+    #[Locked]
+    public bool $reviewRequired = false;
+
+    #[Locked]
+    public bool $incompleteParentRange = false;
 
     public bool $historyLoaded = false;
 
@@ -132,10 +149,13 @@ final class FinancialShareManager extends Component
 
         $this->from = $nextFrom;
         $this->to = $nextTo;
-        $this->resetValidation(['from', 'to']);
+        $this->resetValidation(['from', 'to', 'share']);
 
-        if ($datesChanged) {
-            $this->clearDisplayedShare();
+        // The statement page requires both dates. Only the standalone sharing form
+        // may deliberately request an open-ended period.
+        $this->incompleteParentRange = $nextFrom === null || $nextTo === null;
+        if ($datesChanged || $this->incompleteParentRange) {
+            $this->clearDisplayedShare(scopeChanged: true);
         }
     }
 
@@ -144,17 +164,17 @@ final class FinancialShareManager extends Component
         if ($property === 'from') {
             $next = is_string($value) ? $this->normalizeDateInput($value) : null;
             if ($next !== $this->normalizeDateInput($this->from)) {
-                $this->clearDisplayedShare();
+                $this->clearDisplayedShare(scopeChanged: true);
             }
         } elseif ($property === 'to') {
             $next = is_string($value) ? $this->normalizeDateInput($value) : null;
             if ($next !== $this->normalizeDateInput($this->to)) {
-                $this->clearDisplayedShare();
+                $this->clearDisplayedShare(scopeChanged: true);
             }
         } elseif ($property === 'locale') {
             $next = is_string($value) ? $value : $this->locale;
             if ($next !== $this->locale) {
-                $this->clearDisplayedShare();
+                $this->clearDisplayedShare(scopeChanged: true);
             }
         } elseif ($property === 'expiryDays') {
             $next = $this->normalizeExpiryDaysInput($value);
@@ -183,6 +203,16 @@ final class FinancialShareManager extends Component
         }
     }
 
+    public function toggleReview(): void
+    {
+        $this->authorizeShare();
+        $this->reviewing = ! $this->reviewing;
+        if ($this->reviewing) {
+            $this->reviewProof = null;
+            $this->resetValidation('share');
+        }
+    }
+
     public function loadHistory(bool $open = true): void
     {
         $this->authorizeShare();
@@ -197,21 +227,38 @@ final class FinancialShareManager extends Component
         DB::transaction(fn () => app(FinancialSharePolicy::class)->authorize($this->companyId, auth()->user(), $this->subjectType));
     }
 
+    private function issuanceLocale(Company $company): string
+    {
+        if ($company->isLanguageEnabled($this->locale)) {
+            return $this->locale;
+        }
+
+        $currentLocale = app()->getLocale();
+
+        return $company->isLanguageEnabled($currentLocale) ? $currentLocale : (string) ($company->default_locale ?: 'ar');
+    }
+
+    /** @return array{locale:string,from:?string,to:?string} */
+    private function scope(): array
+    {
+        return ['locale' => $this->locale, 'from' => $this->from, 'to' => $this->to];
+    }
+
     public function create(): void
     {
         $this->authorizeShare();
+        if ($this->incompleteParentRange) {
+            $this->addError('share', __('sharing.invalid_dates'));
+
+            return;
+        }
 
         $this->from = $this->normalizeDateInput($this->from);
         $this->to = $this->normalizeDateInput($this->to);
         $this->password = $this->password === '' ? null : $this->password;
 
         $company = app(CompanyContext::class)->company();
-        if (! $company->isLanguageEnabled($this->locale)) {
-            $currentLocale = app()->getLocale();
-            $this->locale = $company->isLanguageEnabled($currentLocale)
-                ? $currentLocale
-                : (string) ($company->default_locale ?: 'ar');
-        }
+        $this->locale = $this->issuanceLocale($company);
 
         $this->expiryDays = $this->normalizeExpiryDaysInput($this->expiryDays);
 
@@ -239,9 +286,17 @@ final class FinancialShareManager extends Component
                 null,
                 $this->password,
                 $this->requestKey,
-                ['locale' => $this->locale, 'from' => $this->from, 'to' => $this->to],
-                (int) $this->expiryDays
+                $this->scope(),
+                (int) $this->expiryDays,
+                review: new FinancialShareReview($this->reviewProof),
             );
+        } catch (ValidationException $exception) {
+            if (! isset($exception->errors()['reviewProof'])) {
+                throw $exception;
+            }
+            $this->requireReview();
+
+            return;
         } catch (\InvalidArgumentException) {
             $this->addError('share', __('sharing.issuance_unavailable'));
 
@@ -254,6 +309,8 @@ final class FinancialShareManager extends Component
         $this->qr = null;
         $this->historyLoaded = true;
         $this->requestKey = (string) Str::uuid();
+        $this->reviewProof = null;
+        $this->reviewRequired = false;
     }
 
     public function recover(string $publicId): void
@@ -267,6 +324,9 @@ final class FinancialShareManager extends Component
             app(IssuedFinancialShares::class)->valid($share);
             $this->url = app(PublicShareService::class)->urlFor($share, auth()->user());
             $this->selectedShareId = $publicId;
+            $this->reviewProof = null;
+            $this->reviewRequired = false;
+            $this->resetValidation('share');
         } catch (\InvalidArgumentException|DecryptException) {
             $this->addError('share', __('sharing.issuance_unavailable'));
         }
@@ -294,8 +354,20 @@ final class FinancialShareManager extends Component
         }
     }
 
-    private function clearDisplayedShare(): void
+    private function requireReview(): void
     {
+        $this->clearDisplayedShare();
+        $this->reviewProof = null;
+        $this->reviewRequired = true;
+        $this->addError('share', __('financial_documents.review_changed'));
+    }
+
+    private function clearDisplayedShare(bool $scopeChanged = false): void
+    {
+        if ($scopeChanged) {
+            $this->reviewProof = null;
+        }
+        $this->reviewing = false;
         $this->url = null;
         $this->qr = null;
         $this->selectedShareId = null;
@@ -306,39 +378,95 @@ final class FinancialShareManager extends Component
         return PublicShare::where('company_id', $this->companyId)->where('subject_type', $this->subjectType)->where('subject_id', $this->subjectId)->where('public_id', $publicId)->firstOrFail();
     }
 
+    private function currentPreview(string $companyTimezone): ?DocumentData
+    {
+        if ($this->incompleteParentRange) {
+            return null;
+        }
+
+        $source = app(FinancialSharePolicy::class)->source($this->companyId, $this->subjectType, $this->subjectId);
+        $locale = in_array($this->locale, ['ar', 'en'], true) ? $this->locale : 'ar';
+        $builder = app(DocumentDataBuilder::class);
+        if (! $source instanceof Customer) {
+            // The public document embeds approved images and omits the private applications appendix.
+            return $builder->build($source, forPdf: true, locale: $locale);
+        }
+
+        $dates = Validator::make(['from' => $this->from, 'to' => $this->to], [
+            'from' => ['nullable', 'date_format:Y-m-d'],
+            'to' => array_filter(['nullable', 'date_format:Y-m-d', $this->from !== null ? 'after_or_equal:from' : null]),
+        ]);
+        if ($dates->fails()) {
+            return null;
+        }
+
+        app(DocumentRenderLimits::class)->assertStatementSource($this->companyId, $source->id);
+        $to = $this->to ?? now($companyTimezone)->format('Y-m-d');
+
+        return $builder->statement(app(CustomerStatementQuery::class)->execute($source, $this->from, $to), $locale);
+    }
+
     public function render(): View
     {
         $this->authorizeShare();
         $this->from = $this->normalizeDateInput($this->from);
         $this->to = $this->normalizeDateInput($this->to);
+        $company = app(CompanyContext::class)->company();
+        $companyTimezone = $company->timezone;
         $preview = null;
         $previewError = null;
-        $companyTimezone = app(CompanyContext::class)->company()->timezone;
+        $selected = null;
+        $reviewHtml = null;
+        $unavailableId = null;
+        $issued = app(IssuedFinancialShares::class);
 
-        try {
-            $source = app(FinancialSharePolicy::class)->source($this->companyId, $this->subjectType, $this->subjectId);
-            if ($source instanceof Customer) {
-                $dates = Validator::make(['from' => $this->from, 'to' => $this->to], [
-                    'from' => ['nullable', 'date_format:Y-m-d'],
-                    'to' => array_filter(['nullable', 'date_format:Y-m-d', $this->from !== null ? 'after_or_equal:from' : null]),
-                ]);
-                if ($dates->fails()) {
-                    $preview = null;
-                    $previewError = __('sharing.invalid_dates');
+        if ($this->url !== null && $this->selectedShareId !== null) {
+            try {
+                $selected = $this->managed($this->selectedShareId);
+                if ($selected->access_profile === null) {
+                    // A legacy link has no frozen document to review.
+                    $issued->valid($selected);
                 } else {
-                    app(DocumentRenderLimits::class)->assertStatementSource($this->companyId, $source->id);
-                    $from = is_string($this->from) && preg_match('/^\d{4}-\d{2}-\d{2}$/D', $this->from) ? $this->from : null;
-                    $to = is_string($this->to) && preg_match('/^\d{4}-\d{2}-\d{2}$/D', $this->to) ? $this->to : now($companyTimezone)->format('Y-m-d');
-
-                    $preview = app(DocumentDataBuilder::class)->statement(app(CustomerStatementQuery::class)->execute($source, $from, $to), in_array($this->locale, ['ar', 'en'], true) ? $this->locale : 'ar');
+                    $preview = $issued->content($selected);
                 }
-            } else {
-                $preview = app(DocumentDataBuilder::class)->build($source, locale: in_array($this->locale, ['ar', 'en'], true) ? $this->locale : 'ar');
+            } catch (\Throwable) {
+                $unavailableId = $this->selectedShareId;
+                $selected = null;
+                $this->clearDisplayedShare();
+                $previewError = __('financial_documents.link_unavailable');
             }
-        } catch (\InvalidArgumentException) {
-            // A supported bound/source refusal must not break the private detail screen.
-            $preview = null;
-            $previewError = __('sharing.issuance_unavailable');
+        } else {
+            try {
+                $this->locale = $this->issuanceLocale($company);
+                $preview = $this->currentPreview($companyTimezone);
+                if ($preview === null) {
+                    $previewError = __('sharing.invalid_dates');
+                }
+            } catch (\InvalidArgumentException) {
+                // A bounded refusal must leave the private detail screen and revocation available.
+                $previewError = __('sharing.issuance_unavailable');
+            }
+        }
+
+        if ($this->reviewing && $preview !== null) {
+            try {
+                $reviewHtml = app(DocumentRenderer::class)->html($preview, reviewOnly: true);
+                $this->reviewRequired = false;
+            } catch (\InvalidArgumentException) {
+                if ($selected !== null) {
+                    $unavailableId = $selected->public_id;
+                    $selected = null;
+                    $this->clearDisplayedShare();
+                }
+                $preview = null;
+                $previewError = __('sharing.issuance_unavailable');
+            }
+        }
+        if ($preview === null) {
+            // Losing the reviewed copy cannot make an incidental render a first review.
+            $this->reviewRequired = $this->reviewRequired || $this->reviewing || $this->reviewProof !== null;
+            $this->reviewing = false;
+            $this->reviewProof = null;
         }
 
         $shares = collect();
@@ -353,13 +481,15 @@ final class FinancialShareManager extends Component
                 ->get();
 
             foreach ($shares as $share) {
-                if (! $share->isValid()) {
+                if ($share->public_id === $unavailableId || ! $share->isValid()) {
                     $available[$share->public_id] = false;
 
                     continue;
                 }
                 try {
-                    app(IssuedFinancialShares::class)->valid($share);
+                    if ($share->public_id !== $this->selectedShareId) {
+                        $issued->valid($share);
+                    }
                     $available[$share->public_id] = true;
                 } catch (\Throwable) {
                     $available[$share->public_id] = false;
@@ -367,30 +497,43 @@ final class FinancialShareManager extends Component
             }
         }
 
-        if ($this->url !== null && $this->selectedShareId !== null) {
+        if ($selected !== null || $reviewHtml !== null) {
+            $this->authorizeShare();
+        }
+        if ($selected !== null) {
             try {
-                $selected = PublicShare::where('company_id', $this->companyId)
-                    ->where('subject_type', $this->subjectType)
-                    ->where('subject_id', $this->subjectId)
-                    ->where('public_id', $this->selectedShareId)
-                    ->first();
-
-                if ($selected === null) {
-                    throw new \InvalidArgumentException('Share not found.');
-                }
-
-                app(IssuedFinancialShares::class)->valid($selected);
+                $issued->valid($selected);
             } catch (\Throwable) {
-                $this->clearDisplayedShare();
+                $available[$selected->public_id] = false;
+                $selected = null;
+                $preview = null;
+                $reviewHtml = null;
+                $this->requireReview();
+                $previewError = __('financial_documents.link_unavailable');
             }
         }
 
-        $message = __('sharing.message', [], in_array($this->locale, ['ar', 'en'], true) ? $this->locale : 'ar');
+        if ($preview !== null && ! $this->reviewRequired) {
+            $proof = FinancialShareReview::fingerprint(
+                $company, auth()->user(), $this->subjectType, $this->subjectId, $this->requestKey, $this->scope(), $preview
+            );
+            // Password edits, history and other incidental renders cannot approve changed live content.
+            if ($selected === null && $this->reviewProof !== null && ! hash_equals($this->reviewProof, $proof)) {
+                $this->requireReview();
+                $reviewHtml = null;
+            } else {
+                $this->reviewProof = $proof;
+            }
+        }
+
+        $message = __('sharing.message', [], $preview->locale ?? app()->getLocale());
         $shareMessage = $this->url === null ? null : $message."\n".$this->url;
 
         return view('livewire.financial-share-manager', [
             'preview' => $preview,
             'previewError' => $previewError,
+            'reviewHtml' => $reviewHtml,
+            'selected' => $selected,
             'shares' => $shares,
             'available' => $available,
             'shareMessage' => $shareMessage,

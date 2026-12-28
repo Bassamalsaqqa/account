@@ -10,12 +10,14 @@ use App\Models\Company;
 use App\Models\PlatformAuditEvent;
 use App\Models\PlatformOperatorGrant;
 use App\Models\User;
+use Dom\HTMLDocument;
 use Exception;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
+use Livewire\Volt\Volt;
 use RuntimeException;
 use Tests\TestCase;
 
@@ -91,6 +93,92 @@ final class PlatformSubscriptionHttpTest extends TestCase
             $response->assertSee($this->company->public_id);
             $response->assertSee(__('subscriptions.title', [], $locale));
         }
+    }
+
+    public function test_setup_then_past_grace_preview_distinguishes_plan_changes_from_access_in_both_locales(): void
+    {
+        config(['subscriptions.enforcement_enabled' => false]);
+        $initial = $this->get($this->showEndpoint())->assertOk()
+            ->assertSeeText(__('subscriptions.first_charge'))
+            ->assertDontSee($this->actionEndpoint('renew'))
+            ->assertDontSee($this->actionEndpoint('payment'));
+        $page = HTMLDocument::createFromString($initial->getContent(), LIBXML_NOERROR, 'UTF-8');
+        $this->assertNotNull($page->querySelector('main details[open] form[action$="/configure"] option[value="0"][selected]'));
+        $this->post($this->actionEndpoint('configure'), $this->configPayload([
+            'starts_on' => '2020-01-01', 'renews_on' => '2020-02-01', 'fee' => '125.210001',
+        ]))->assertRedirect($this->showEndpoint());
+
+        foreach (['ar', 'en'] as $locale) {
+            $response = $this->withSession(['locale' => $locale])->get($this->showEndpoint())->assertOk()
+                ->assertSeeTextInOrder([__('subscriptions.status_read_only'), __('subscriptions.enforcement_preview'), '125.210001', '2020-02-01'])
+                ->assertSeeText(__('subscriptions.payment_desc'))
+                ->assertSeeText(__('subscriptions.renew_desc'))
+                ->assertDontSeeText(__('subscriptions.restricted_now'));
+            $page = HTMLDocument::createFromString($response->getContent(), LIBXML_NOERROR, 'UTF-8');
+            $this->assertCount(3, $page->querySelectorAll('main details[name="subscription-task"]:not([open]) > summary'));
+            $amounts = $page->querySelectorAll('#charges li dd bdi[dir="ltr"]');
+            $this->assertCount(3, $amounts);
+            $this->assertSame('125.210001 ILS', $amounts->item(0)->textContent);
+            $this->assertSame('0.00 ILS', $amounts->item(1)->textContent);
+            $this->assertSame('125.210001 ILS', $amounts->item(2)->textContent);
+            foreach (['configure', 'renew', 'payment'] as $operation) {
+                $form = $page->querySelector('main details form[method="POST"][action$="/'.$operation.'"]');
+                $this->assertNotNull($form);
+                $this->assertNotNull($form->querySelector('input[name="_token"]'));
+                $this->assertNotNull($form->querySelector('input[name="request_key"]'));
+                $this->assertNotNull($form->querySelector('input[name="expected_revision"][value="1"]'));
+                $this->assertCount(1, $form->querySelectorAll('button[type="submit"]'));
+                $this->assertNotNull($form->querySelector('[hidden][x-ref="reviewPanel"] button[type="submit"]'));
+                $this->assertStringContainsString($this->company->public_id, $form->textContent);
+            }
+        }
+        $this->assertDatabaseCount('platform_subscription_charges', 1);
+        $this->assertDatabaseCount('platform_subscription_payments', 0);
+    }
+
+    public function test_grace_deadline_uses_the_company_calendar_without_claiming_a_restriction(): void
+    {
+        $renewal = now($this->company->timezone)->startOfDay();
+        $this->post($this->actionEndpoint('configure'), $this->configPayload([
+            'starts_on' => $renewal->copy()->subMonthNoOverflow()->toDateString(),
+            'renews_on' => $renewal->toDateString(),
+        ]))->assertRedirect();
+        $deadline = $renewal->copy()->addDays(7)->toDateString();
+        foreach (['ar', 'en'] as $locale) {
+            $this->withSession(['locale' => $locale])->get($this->showEndpoint())->assertOk()
+                ->assertSeeTextInOrder([$deadline, __('subscriptions.enforcement_preview')])
+                ->assertDontSeeText(__('subscriptions.restricted_now'));
+        }
+    }
+
+    public function test_only_the_failed_renewal_reopens_with_its_original_request_and_error(): void
+    {
+        $this->post($this->actionEndpoint('configure'), $this->configPayload())->assertRedirect();
+        $key = (string) Str::uuid();
+        $this->from($this->showEndpoint())->post($this->actionEndpoint('renew'), [
+            'request_key' => $key, 'expected_revision' => 1, 'renews_on' => '2026-01-25',
+            'notes' => 'Synthetic renewal draft',
+        ])->assertSessionHasErrors('renews_on');
+
+        $response = $this->get($this->showEndpoint())->assertOk();
+        $page = HTMLDocument::createFromString($response->getContent(), LIBXML_NOERROR, 'UTF-8');
+        $this->assertCount(1, $page->querySelectorAll('main details[open]'));
+        $form = $page->querySelector('main details[open] form[action$="/renew"]');
+        $this->assertNotNull($form);
+        $this->assertSame($key, $form->querySelector('input[name="request_key"]')?->getAttribute('value'));
+        $this->assertNotNull($form->querySelector('input[aria-invalid="true"][aria-describedby="renew_new_date-error"]'));
+        $this->assertSame('Synthetic renewal draft', $form->querySelector('textarea[name="notes"]')?->textContent);
+        $this->assertDatabaseCount('platform_subscription_charges', 1);
+    }
+
+    public function test_billing_only_operator_sees_company_context_without_directory_or_support_links(): void
+    {
+        $this->operatorGrant->forceFill(['permissions' => ['subscription.manage']])->save();
+        $response = $this->get($this->showEndpoint())->assertOk()->assertSeeText($this->company->public_id);
+        $page = HTMLDocument::createFromString($response->getContent(), LIBXML_NOERROR, 'UTF-8');
+        $this->assertNull($page->querySelector('a[href="'.route('platform.index').'"]'));
+        $this->assertNull($page->querySelector('a[href="'.route('platform.companies.show', $this->company->public_id).'"]'));
+        $this->assertNull($page->querySelector('form[action$="/support"]'));
     }
 
     public function test_operator_without_subscription_manage_permission_is_forbidden(): void
@@ -435,6 +523,10 @@ final class PlatformSubscriptionHttpTest extends TestCase
         $this->post($this->actionEndpoint('payment'), array_merge($base, ['charge_id' => $foreignChargeId]))
             ->assertSessionHasErrors('charge_id');
 
+        $retry = $this->get($this->showEndpoint())->assertOk()->assertDontSee('Foreign plan');
+        $page = HTMLDocument::createFromString($retry->getContent(), LIBXML_NOERROR, 'UTF-8');
+        $this->assertNotNull($page->querySelector('details[open] #pay_charge_id[required] option[value=""][disabled][selected]'));
+        $this->assertNull($page->querySelector('#pay_charge_id option[value="'.$foreignChargeId.'"]'));
         $this->assertDatabaseCount('platform_subscription_payments', 0);
     }
 
@@ -563,29 +655,158 @@ final class PlatformSubscriptionHttpTest extends TestCase
         }
     }
 
-    public function test_payment_selection_and_empty_state_are_explicitly_scoped_to_the_history_page(): void
+    private function createHistoryWithOnlyOldestChargeUnpaid(int $periods = 51): int
     {
         $this->post($this->actionEndpoint('configure'), $this->configPayload())->assertRedirect();
         $oldest = DB::table('platform_subscription_charges')->first();
-        for ($period = 2; $period <= 51; $period++) {
+        for ($period = 2; $period <= $periods; $period++) {
             // Later zero-fee periods are settled; the oldest period still has a balance.
             DB::table('platform_subscription_charges')->insert([
                 'company_id' => $this->company->id, 'subscription_revision' => $period, 'plan' => 'Synthetic later period',
                 'amount' => '0', 'currency' => 'ILS', 'starts_on' => '2026-01-01', 'ends_before' => '2026-02-01', 'created_at' => now(),
             ]);
         }
+
+        return (int) $oldest->id;
+    }
+
+    public function test_payment_selection_and_empty_state_are_explicitly_scoped_to_the_history_page(): void
+    {
+        $oldestId = $this->createHistoryWithOnlyOldestChargeUnpaid();
         foreach (['en', 'ar'] as $locale) {
-            $this->withSession(['locale' => $locale])->get($this->showEndpoint())->assertOk()
+            $response = $this->withSession(['locale' => $locale])->get($this->showEndpoint())->assertOk()
                 ->assertViewHas('charges', fn ($charges) => $charges->perPage() === 50 && $charges->count() === 50 && $charges->total() === 51)
                 ->assertSee(__('subscriptions.no_outstanding_charges', [], $locale))
                 ->assertSee(__('subscriptions.charges_page_help', [], $locale));
+            $page = HTMLDocument::createFromString($response->getContent(), LIBXML_NOERROR, 'UTF-8');
+            $link = $page->querySelector('details p a[href="#charges"].inline-flex.min-h-11');
+            $this->assertSame(__('subscriptions.charges_heading', [], $locale), $link?->textContent);
+            $this->assertNotNull($page->getElementById('charges'));
             $this->get($this->showEndpoint().'?page=2')->assertOk()
-                ->assertSee('value="'.$oldest->id.'"', false)
+                ->assertSee('value="'.$oldestId.'"', false)
                 ->assertDontSee(__('subscriptions.no_outstanding_charges', [], $locale));
             $this->get($this->showEndpoint().'?per_page=100')->assertOk()
                 ->assertViewHas('charges', fn ($charges) => $charges->perPage() === 100 && $charges->count() === 51)
-                ->assertSee('value="'.$oldest->id.'"', false)
+                ->assertSee('value="'.$oldestId.'"', false)
                 ->assertDontSee(__('subscriptions.no_outstanding_charges', [], $locale));
         }
+    }
+
+    public function test_payment_review_distinguishes_equal_fees_and_shows_receipt_details_in_both_locales(): void
+    {
+        $this->post($this->actionEndpoint('configure'), $this->configPayload())->assertRedirect();
+        $this->post($this->actionEndpoint('renew'), [
+            'request_key' => (string) Str::uuid(), 'expected_revision' => 1, 'renews_on' => '2026-03-01',
+        ])->assertRedirect();
+
+        foreach (['ar', 'en'] as $locale) {
+            $response = $this->withSession(['locale' => $locale])->get($this->showEndpoint())->assertOk();
+            $page = HTMLDocument::createFromString($response->getContent(), LIBXML_NOERROR, 'UTF-8');
+            $form = $page->querySelector('main form[action$="/payment"]');
+            $options = $form->querySelectorAll('select[name="charge_id"] option');
+            $this->assertCount(2, $options);
+            foreach (['2026-02-01 → 2026-03-01', '2026-01-01 → 2026-02-01'] as $i => $period) {
+                $this->assertStringContainsString($period, $options->item($i)->textContent);
+                $this->assertStringContainsString('150.00 ILS', $options->item($i)->textContent);
+            }
+            $review = $form->querySelector('[hidden][x-ref="reviewPanel"]');
+            $this->assertNotNull($review);
+            foreach (['payment_amount', 'charge_id', 'period', 'received_on', 'reference'] as $label) {
+                $this->assertStringContainsString(__('subscriptions.'.$label, [], $locale), $review->textContent);
+            }
+            $this->assertCount(4, $review->querySelectorAll('bdi[dir="ltr"].tabular-nums'));
+            $this->assertNotNull($review->querySelector('bdi[dir="auto"][x-text]'));
+            $this->assertNull($review->querySelector('[x-html]'));
+        }
+        $this->assertDatabaseCount('platform_subscription_payments', 0);
+    }
+
+    public function test_changed_charge_during_confirmation_requires_review_of_the_new_balance(): void
+    {
+        $charge = $this->createHistoryWithOnlyOldestChargeUnpaid(101);
+        $destination = url($this->showEndpoint()).'?page=2&per_page=100';
+        $payment = [
+            'charge_id' => (string) $charge, 'amount' => '30.00', 'currency' => 'ILS',
+            'received_on' => '2026-01-12', 'expected_revision' => '1', 'request_key' => (string) Str::uuid(),
+        ];
+        $this->post($this->actionEndpoint('payment'), $payment)->assertRedirect();
+        $this->assertDatabaseCount('platform_subscription_payments', 1);
+
+        foreach (['ar', 'en'] as $locale) {
+            // This draft was awaiting password confirmation while another receipt was recorded.
+            $draft = array_replace($payment, [
+                'amount' => '100.00', 'reference' => 'superseded-reference', 'request_key' => (string) Str::uuid(),
+                'form_company_public_id' => $this->company->public_id, 'form_operation' => 'payment',
+            ]);
+            $restored = $this->withSession([
+                'locale' => $locale,
+                RequirePlatformBillingPassword::PENDING => [
+                    'actor' => $this->operatorUser->id, 'company' => $this->company->public_id, 'at' => now()->timestamp, 'input' => $draft,
+                ],
+            ])->get($destination)->assertOk()->assertSessionMissing(RequirePlatformBillingPassword::PENDING);
+            $restored->assertSee(__('subscriptions.stale_revision'))->assertDontSee('superseded-reference')
+                ->assertDontSee($draft['request_key'])->assertDontSee('id="pay_charge_id"', false);
+            $page = HTMLDocument::createFromString($restored->getContent(), LIBXML_NOERROR, 'UTF-8');
+            $review = $page->querySelector('[data-review-charges]')?->getAttribute('href');
+            // With an identical query a fragment-only change just scrolls the stale page.
+            $this->assertSame($destination, $review);
+            $this->assertNull(parse_url($review, PHP_URL_FRAGMENT));
+            $this->get($review)->assertOk()->assertSee("amount: '120.00'", false)->assertDontSee('superseded-reference')
+                ->assertSee('id="pay_charge_id"', false)->assertSee('name="expected_revision" value="2"', false);
+            $this->assertDatabaseCount('platform_subscription_payments', 1);
+        }
+    }
+
+    public function test_payment_confirmation_restores_the_charge_page_and_unsaved_selection_without_writing(): void
+    {
+        $oldestId = $this->createHistoryWithOnlyOldestChargeUnpaid();
+        foreach (['en' => 'page=2', 'ar' => 'per_page=100'] as $locale => $query) {
+            $destination = url($this->showEndpoint()).'?'.$query;
+            $response = $this->withSession(['locale' => $locale])->get($destination.'&receipts_page=2&unrelated=discard')->assertOk();
+            $page = HTMLDocument::createFromString($response->getContent(), LIBXML_NOERROR, 'UTF-8');
+            $form = $page->querySelector('form[action$="/payment"]');
+            $this->assertNotNull($form);
+            $payment = [
+                'charge_id' => (string) $oldestId, 'amount' => '12.34', 'currency' => 'ILS',
+                'received_on' => '2026-01-10', 'reference' => 'Unsaved payment <A> & إيصال 42',
+                'current_password' => 'must-never-be-retained', 'unrelated' => 'discard',
+            ];
+            foreach (['request_key', 'expected_revision', 'charge_page', 'charge_page_size'] as $field) {
+                $payment[$field] = $form->querySelector('input[type="hidden"][name="'.$field.'"]')?->getAttribute('value');
+                $this->assertNotEmpty($payment[$field]);
+            }
+            $this->withSession(['auth.password_confirmed_at' => now()->subMinutes(16)->timestamp])
+                ->post($form->getAttribute('action'), $payment)->assertRedirect(route('password.confirm'))
+                ->assertSessionHas('url.intended', $destination);
+            $pending = session(RequirePlatformBillingPassword::PENDING);
+            $this->assertArrayNotHasKey('current_password', $pending['input']);
+            $this->assertArrayNotHasKey('unrelated', $pending['input']);
+            Volt::test('pages.auth.confirm-password')->set('password', 'password')
+                ->call('confirmPassword')->assertHasNoErrors()->assertRedirect($destination);
+
+            $restored = $this->get($destination)->assertOk()->assertSessionMissing(RequirePlatformBillingPassword::PENDING)
+                ->assertDontSee('must-never-be-retained')->assertSee("amount: '12.34'", false);
+            $page = HTMLDocument::createFromString($restored->getContent(), LIBXML_NOERROR, 'UTF-8');
+            $form = $page->querySelector('details[open] form[action$="/payment"]');
+            $this->assertNotNull($form);
+            $this->assertNotNull($form->querySelector('select[name="charge_id"] option[value="'.$oldestId.'"][selected]'));
+            $this->assertSame($payment['request_key'], $form->querySelector('input[name="request_key"]')?->getAttribute('value'));
+            $this->assertSame($payment['received_on'], $form->querySelector('input[name="received_on"]')?->getAttribute('value'));
+            $this->assertSame($payment['reference'], $form->querySelector('input[name="reference"]')?->getAttribute('value'));
+            $this->assertNotNull($form->querySelector('[hidden][x-ref="reviewPanel"] button[type="submit"]'));
+            $this->assertDatabaseCount('platform_subscription_payments', 0);
+            $this->assertDatabaseCount('platform_billing_requests', 1);
+        }
+    }
+
+    public function test_payment_confirmation_discards_invalid_pagination_and_unrelated_query_parameters(): void
+    {
+        $this->travel(16)->minutes();
+        foreach (['-1', '999999999999999999999999999', ['2']] as $invalid) {
+            $this->post($this->actionEndpoint('payment').'?page=2&per_page=100&receipts_page=3', [
+                'charge_page' => $invalid, 'charge_page_size' => '500', 'return_to' => '/unrelated',
+            ])->assertRedirect(route('password.confirm'))->assertSessionHas('url.intended', url($this->showEndpoint()));
+        }
+        $this->assertDatabaseCount('platform_subscription_payments', 0);
     }
 }

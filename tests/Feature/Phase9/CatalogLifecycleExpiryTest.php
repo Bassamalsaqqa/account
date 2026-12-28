@@ -467,7 +467,7 @@ class CatalogLifecycleExpiryTest extends Phase5ETestCase
 
         // linkSettings finds the latest active unrevoked grant
         $settings = $service->linkSettings($setup['catalog']->id);
-        $this->assertSame($grant3->public_id.':'.hash('sha256', implode('|', [$grant3->token_lookup_hash, $grant3->password_hash, $grant3->expires_at?->timestamp, '1'])), $settings['state']);
+        $this->assertSame($grant3->public_id.':'.hash('sha256', implode('|', [$grant3->token_lookup_hash, $grant3->password_hash, $grant3->expires_at?->timestamp, '1', $this->company->timezone])), $settings['state']);
 
         // resolve finds the exact active grant by token lookup hash
         $resolved = $service->resolve($raw3);

@@ -56,6 +56,11 @@ final class AssistantIntentScope
         return $scopes;
     }
 
+    public function hasIndependentClauses(string $text): bool
+    {
+        return count($this->clauses($text)) > 1;
+    }
+
     /** @return list<string> */
     private function clauses(string $text): array
     {
@@ -63,7 +68,8 @@ final class AssistantIntentScope
         $english = '(?:(?:show|get|give|compare|tell\\s+me(?:\\s+about)?|what(?:\\s+(?:about|were|was|are|is))?)\\s+)?(?:(?:our|the|my)\\s+)?(?:sales|purchases|buying|inventory|stock|expenses|customer(?:s)?\\s+balances?|vendor(?:s)?\\s+balances?|balances?)\\b';
         $arabic = '(?:(?:شو|قديش|كم|ورجيني|اعرض|قارن)\\s+)?(?:مبيعات|المبيعات|مشتريات|المشتريات|مخزون|المخزون|اصناف|الأصناف|مصروفات|المصروفات|رصيد|ارصدة|أرصدة|ديون|دين|على\\s+\\p{L})';
         $anchor = '(?:'.$english.'|'.$arabic.')';
-        $parts = preg_split('/(?:\\s*[;؛]\\s*|\\R+|\\s*[?؟]\\s*(?=\\S)|(?:,\\s*|\\s+)(?:and|also)\\s+(?='.$anchor.')|(?:\\s+|،\\s*|,\\s*)و(?='.$anchor.'))/iu', $text);
+        // A terminal punctuation run such as "؟!" is part of the original clause.
+        $parts = preg_split('/(?:\\s*[;؛]\\s*|\\R+|\\s*[?؟][?؟!.]*+\\s*(?=\\S)|(?:,\\s*|\\s+)(?:and|also)\\s+(?='.$anchor.')|(?:\\s+|،\\s*|,\\s*)و(?='.$anchor.'))/iu', $text);
         if (! is_array($parts)) {
             throw new AssistantUnavailable('question_invalid');
         }

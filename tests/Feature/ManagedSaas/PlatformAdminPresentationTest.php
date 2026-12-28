@@ -6,17 +6,22 @@ namespace Tests\Feature\ManagedSaas;
 
 use App\Actions\Company\CreateCompanyAction;
 use App\Application\Platform\PlatformAccess;
+use App\Application\Platform\PlatformSessionProof;
 use App\Models\Company;
 use App\Models\PlatformAuditEvent;
 use App\Models\PlatformOperatorGrant;
 use App\Models\User;
 use App\Support\Tenancy\CompanyContext;
+use Dom\HTMLDocument;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
+use Tests\Support\ReviewsSupportOwner;
 use Tests\TestCase;
 
 final class PlatformAdminPresentationTest extends TestCase
 {
     use RefreshDatabase;
+    use ReviewsSupportOwner;
 
     private User $operator;
 
@@ -87,6 +92,25 @@ final class PlatformAdminPresentationTest extends TestCase
         }
     }
 
+    public function test_operator_can_sign_out_next_to_profile_in_both_navigation_menus_without_company_access(): void
+    {
+        $this->grant->forceFill(['permissions' => ['support.bug_reports.view']])->save();
+        foreach (['ar', 'en'] as $locale) {
+            $response = $this->withSession(['locale' => $locale])->get(route('platform.bug-reports.index'))->assertOk();
+            $page = HTMLDocument::createFromString($response->getContent(), LIBXML_NOERROR, 'UTF-8');
+            foreach (['#platform-sidebar', '#platform-mobile-drawer'] as $menu) {
+                $form = $page->querySelector($menu.' a[href="'.route('profile').'"] + form[method="POST"][action="'.route('logout').'"]');
+                $this->assertNotNull($form);
+                $this->assertSame(csrf_token(), $form->querySelector('input[type="hidden"][name="_token"]')?->getAttribute('value'));
+                $this->assertSame(__('app.logout', [], $locale), trim($form->querySelector('button[type="submit"]')->textContent));
+            }
+        }
+
+        $this->post(route('logout'))->assertRedirect()->assertSessionMissing(PlatformSessionProof::KEY);
+        $this->assertGuest();
+        $this->get(route('platform.bug-reports.index'))->assertRedirect(route('login'));
+    }
+
     public function test_platform_directory_renders_summary_counts_and_company_rows(): void
     {
         // Add an inactive company to verify counts
@@ -102,7 +126,7 @@ final class PlatformAdminPresentationTest extends TestCase
 
         $response = $this->get(route('platform.index'))->assertOk();
 
-        // Summary Metric Cards
+        // Platform-wide totals stay available alongside the directory.
         $response->assertSee(__('platform.summary_companies'));
         $response->assertSee(__('platform.summary_active'));
         $response->assertSee(__('platform.summary_inactive'));
@@ -114,6 +138,83 @@ final class PlatformAdminPresentationTest extends TestCase
         $response->assertSee(route('platform.companies.show', $this->company->public_id));
         $response->assertSee(route('platform.companies.show', $inactiveCompany->public_id));
         $response->assertSee(__('platform.view'));
+    }
+
+    public function test_directory_prioritizes_search_and_opens_each_company_once_in_both_languages(): void
+    {
+        $other = Company::factory()->create(['name_en' => 'Separate Company', 'name_ar' => 'شركة أخرى']);
+        foreach ([['ar', 'الاختبار'], ['en', 'Synthetic'], ['en', $this->company->public_id]] as [$locale, $query]) {
+            $response = $this->withSession(['locale' => $locale])
+                ->get(route('platform.index', ['q' => $query]))
+                ->assertOk()
+                ->assertSeeInOrder(['id="platform-search"', __('platform.summary_companies'), $this->company->public_id], false)
+                ->assertDontSee($other->public_id)
+                ->assertDontSee(route('platform.support.start', $this->company->public_id));
+            $document = HTMLDocument::createFromString($response->getContent(), LIBXML_NOERROR, 'UTF-8');
+            $input = $document->querySelector('main form[role="search"][method="GET"] input[type="search"][name="q"]');
+            $this->assertSame($query, $input?->getAttribute('value'));
+            $links = $document->querySelectorAll('main a[href^="'.route('platform.companies.show', $this->company->public_id).'"]');
+            $this->assertCount(1, $links);
+            $this->assertNotNull($document->querySelector('main details:not([open]) summary'));
+            $this->assertSame(__('platform.clear_search'), trim($document->querySelector('main a[href="'.route('platform.index').'"]')->textContent));
+            $this->get($links->item(0)->getAttribute('href'))->assertOk()
+                ->assertSee(route('platform.index', ['q' => $query]).'#company-'.$this->company->public_id);
+        }
+
+        $this->get(route('platform.index', ['q' => 'no-such-company-4927']))->assertOk()
+            ->assertSeeText(__('platform.empty'))->assertSeeText(__('platform.clear_search'))
+            ->assertDontSee($this->company->public_id);
+    }
+
+    public function test_company_read_and_legacy_support_grants_do_not_offer_sensitive_actions(): void
+    {
+        $this->grant->forceFill(['permissions' => ['company.read', 'company.support']])->save();
+        $this->get(route('platform.index'))->assertOk()
+            ->assertDontSee(route('platform.companies.create'))
+            ->assertDontSee(__('subscriptions.summary_title'))
+            ->assertDontSee(route('platform.audit'));
+        $this->get(route('platform.companies.show', $this->company->public_id))->assertOk()
+            ->assertSeeText(__('platform.members'))
+            ->assertDontSee(route('platform.companies.subscription.show', $this->company->public_id))
+            ->assertDontSee(route('platform.support.start', $this->company->public_id))
+            ->assertDontSee('name="owner_review"', false)
+            ->assertDontSee('name="current_password"', false)
+            ->assertDontSee($this->owner->email);
+    }
+
+    public function test_support_requires_a_deliberate_choice_and_reopens_on_error_without_echoing_password(): void
+    {
+        $companyUrl = route('platform.companies.show', $this->company->public_id);
+        $supportUrl = route('platform.support.start', $this->company->public_id);
+        $reason = 'Synthetic login investigation';
+        foreach (['ar', 'en'] as $locale) {
+            $response = $this->withSession(['locale' => $locale])->get($companyUrl)->assertOk()
+                ->assertSeeTextInOrder([__('subscriptions.manage'), __('support.title'), __('support.help'), __('support.start')]);
+            $page = HTMLDocument::createFromString($response->getContent(), LIBXML_NOERROR, 'UTF-8');
+            $form = $page->querySelector('main details:not([open]) form[method="POST"][action="'.$supportUrl.'"]');
+            $this->assertNotNull($form);
+            $this->assertStringContainsString($this->company->public_id, $form->textContent);
+            $this->assertStringContainsString($this->owner->name, $form->textContent);
+            $this->assertNotNull($form->querySelector('input[name="current_password"][type="password"][required]'));
+
+            $this->from($companyUrl)->post($supportUrl, [
+                'owner_review' => $form->querySelector('input[name="owner_review"]')?->getAttribute('value'),
+                'reason' => $reason, 'current_password' => 'Incorrect-secret-42',
+            ])->assertSessionHasErrors('current_password');
+            $retry = $this->get($companyUrl)->assertOk()->assertDontSee('Incorrect-secret-42');
+            $page = HTMLDocument::createFromString($retry->getContent(), LIBXML_NOERROR, 'UTF-8');
+            $this->assertSame($reason, $page->querySelector('details[open] input[name="reason"]')?->getAttribute('value'));
+            $this->assertNotNull($page->querySelector('details[open] input[name="current_password"][aria-invalid="true"]'));
+        }
+        $this->assertDatabaseMissing('platform_audit_events', ['event_key' => 'support.started']);
+    }
+
+    public function test_inactive_company_does_not_offer_owner_access_even_with_an_active_owner(): void
+    {
+        $this->company->forceFill(['status' => 'inactive'])->save();
+        $this->get(route('platform.companies.show', $this->company->public_id))->assertOk()
+            ->assertSeeText(__('support.inactive'))
+            ->assertDontSee(route('platform.support.start', $this->company->public_id));
     }
 
     public function test_platform_company_show_renders_company_owner_and_impersonation_form(): void
@@ -188,6 +289,34 @@ final class PlatformAdminPresentationTest extends TestCase
         $response->assertSee(__('platform.confirm'));
     }
 
+    public function test_provisioning_retains_safe_input_and_links_selection_errors_before_review(): void
+    {
+        $url = route('platform.companies.create');
+        $key = (string) Str::uuid();
+        $this->withSession(['auth.password_confirmed_at' => now()->timestamp])
+            ->from($url)->post(route('platform.companies.store'), [
+                'request_key' => $key, 'name_ar' => 'شركة جديدة', 'name_en' => 'New company',
+                'base_currency_code' => 'EUR', 'default_locale' => 'en', 'timezone' => 'Asia/Gaza',
+                'owner_name' => 'New Owner', 'owner_email' => 'new-owner@example.test',
+                'password' => 'Sensitive-test-123', 'password_confirmation' => 'Sensitive-test-123',
+            ])->assertSessionHasErrors('base_currency_code');
+        $response = $this->get($url)->assertOk()
+            ->assertSeeTextInOrder([__('platform.name_ar'), __('platform.owner_email'), __('platform.review'), __('platform.create_help'), __('platform.confirm')])
+            ->assertDontSee('Sensitive-test-123');
+        $page = HTMLDocument::createFromString($response->getContent(), LIBXML_NOERROR, 'UTF-8');
+        $form = $page->querySelector('form[action="'.route('platform.companies.store').'"]');
+        $this->assertNotNull($form);
+        $this->assertNotNull($form->querySelector('section[x-show="review"] template[x-if="review"]'));
+        $this->assertNull($form->querySelector('button[type="submit"]'));
+        $this->assertSame($key, $form->querySelector('input[name="request_key"]')?->getAttribute('value'));
+        $this->assertSame('new-owner@example.test', $form->querySelector('input[name="owner_email"]')?->getAttribute('value'));
+        $this->assertNotNull($form->querySelector('select[name="default_locale"] option[value="en"][selected]'));
+        $this->assertNotNull($form->querySelector('select[aria-invalid="true"][aria-describedby="base_currency_code-error"]'));
+        $this->assertNotNull($form->querySelector('#base_currency_code-error'));
+        $this->assertCount(2, $form->querySelectorAll('input[type="password"][autocomplete="new-password"]'));
+        $this->assertDatabaseCount('platform_provisioning_requests', 0);
+    }
+
     public function test_platform_audit_renders_activity_table_and_preserves_event_keys(): void
     {
         // Record test audit event using forceFill with explicit created_at
@@ -212,9 +341,14 @@ final class PlatformAdminPresentationTest extends TestCase
     {
         // Start impersonation
         $this->post(route('platform.support.start', $this->company->public_id), [
+            'owner_review' => $this->reviewSupportOwner($this->company),
             'reason' => 'Synthetic troubleshooting authorization',
             'current_password' => 'password',
         ])->assertRedirect(route('dashboard'));
+
+        $this->get(route('platform.index'))->assertForbidden()
+            ->assertSee('action="'.route('platform.support.end').'"', false)
+            ->assertDontSee('action="'.route('logout').'"', false);
 
         foreach (['ar', 'en'] as $locale) {
             $response = $this->withSession(['locale' => $locale])
@@ -224,6 +358,7 @@ final class PlatformAdminPresentationTest extends TestCase
             // Impersonation banner region
             $response->assertSee('role="region"', false);
             $response->assertSee(__('support.title'));
+            $response->assertSeeTextInOrder([$this->company->public_id, 'Synthetic Test Operator', 'Synthetic Test Owner', __('support.until'), __('support.exit')]);
             $response->assertSee('Synthetic Test Operator');
             $response->assertSee('Synthetic Test Owner');
             $response->assertSee(route('platform.support.end'));

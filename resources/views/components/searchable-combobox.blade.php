@@ -48,6 +48,7 @@
         ariaLabel: @js($ariaLabel)
     })"
     @if($rowKey) wire:key="cb-{{ $rowKey }}" @endif
+    x-effect="if (typeof sentAction !== 'undefined' && sentAction && open) closeOverlay()"
     wire:ignore.self
 >
     <span
@@ -72,7 +73,12 @@
         <input type="hidden" name="{{ $wireModel }}" :value="selectedId" />
     @endif
 
-    <div class="relative flex items-center">
+    {{-- Anchor control space to the field direction. The input follows its text independently. --}}
+    <div class="relative flex items-center"
+         :class="{
+             '[&:dir(ltr)>input]:pr-7 [&:dir(rtl)>input]:pl-7': pendingDebounce || searching || syncing,
+             '[&:dir(ltr)>input]:pr-11 [&:dir(rtl)>input]:pl-11 lg:[&:dir(ltr)>input]:pr-8 lg:[&:dir(rtl)>input]:pl-8': isSelected && !pendingDebounce && !searching && !syncing
+         }">
         <input
             x-ref="searchInput"
             @if($rowKey) wire:key="cb-input-{{ $rowKey }}" @endif
@@ -100,12 +106,12 @@
             autocomplete="off"
             spellcheck="false"
             :class="hasError ? 'border-danger' : 'border-border-control'"
-            class="w-full rounded-control border {{ $hasError ? 'border-danger' : 'border-border-control' }} bg-canvas px-3 text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden transition-colors touch-manipulation {{ $compact ? 'min-h-[44px] lg:min-h-8 lg:h-8 py-1' : 'min-h-[44px] lg:min-h-9.5 lg:h-9.5 py-1.5' }} ltr:pr-13 rtl:pl-13 lg:ltr:pr-8 lg:rtl:pl-8"
+            class="w-full rounded-control border {{ $hasError ? 'border-danger' : 'border-border-control' }} bg-canvas px-3 text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden transition-colors touch-manipulation {{ $compact ? 'min-h-[44px] lg:min-h-8 lg:h-8 py-1' : 'min-h-[44px] lg:min-h-9.5 lg:h-9.5 py-1.5' }}"
             dir="auto"
         />
 
-        <div class="absolute inset-y-0 ltr:right-0 rtl:left-0 flex items-center ltr:pr-2 rtl:pl-2 gap-1 pointer-events-auto">
-            <span x-show="pendingDebounce || searching || syncing" x-cloak class="inline-block w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin text-primary" aria-hidden="true"></span>
+        <div class="absolute inset-y-0 end-0 flex items-center">
+            <span x-show="pendingDebounce || searching || syncing" x-cloak class="inline-block me-2 w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin text-primary" aria-hidden="true"></span>
 
             <span x-show="isSelected && !pendingDebounce && !searching && !syncing" x-cloak class="inline-flex">
                 <button
@@ -164,7 +170,8 @@
                         </button>
                     </div>
 
-                    <div class="relative flex items-center">
+                    <div class="relative flex items-center"
+                         :class="{ '[&:dir(ltr)>input]:pr-11 [&:dir(rtl)>input]:pl-11': query && query.length > 0 && !pendingDebounce && !searching && !syncing }">
                         <input
                             x-ref="sheetInput"
                             type="text"
@@ -184,7 +191,7 @@
                             spellcheck="false"
                             dir="auto"
                             :class="hasError ? 'border-danger' : 'border-border-control'"
-                            class="w-full min-h-[44px] rounded-control border {{ $hasError ? 'border-danger' : 'border-border-control' }} bg-canvas px-3 py-2 text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden touch-manipulation ltr:pr-11 rtl:pl-11"
+                            class="w-full min-h-[44px] rounded-control border {{ $hasError ? 'border-danger' : 'border-border-control' }} bg-canvas px-3 py-2 text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden touch-manipulation"
                         />
                         <button
                             type="button"
@@ -192,7 +199,7 @@
                             x-cloak
                             @click.stop="clear()"
                             aria-label="{{ __('search.clear_search') }}"
-                            class="absolute inset-y-0 ltr:right-0 rtl:left-0 min-h-[44px] min-w-[44px] flex items-center justify-center text-text-muted hover:text-danger cursor-pointer touch-manipulation"
+                            class="absolute inset-y-0 end-0 min-h-[44px] min-w-[44px] flex items-center justify-center text-text-muted hover:text-danger cursor-pointer touch-manipulation"
                         >
                             <span class="text-base font-bold leading-none">&times;</span>
                         </button>

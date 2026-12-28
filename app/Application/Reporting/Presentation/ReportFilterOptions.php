@@ -21,12 +21,14 @@ final class ReportFilterOptions
     public function forReport(Company $company, array $definition, array $selected, array $search = []): array
     {
         $guard = app(ReportingGuard::class);
-        $guard->authorize($company);
+        $guard->requireMember($company);
         $registry = app(ReportRegistry::class);
         if (! $registry->allows($company, $definition['key'])) {
             throw new AuthorizationException("Unauthorized for report [{$definition['key']}].");
         }
-        $definition = app(ReportPresentationPolicy::class)->definition($company, $definition);
+        // Recheck membership after the registry's source lookups. Selectors use
+        // only group and filters, which the column and option policies never change.
+        $guard->requireMember($company);
         $result = [];
 
         $tables = [

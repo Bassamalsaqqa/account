@@ -73,6 +73,9 @@ class DetailPaymentModalTest extends Phase5ETestCase
             ->assertSeeHtml('role="dialog"')
             ->assertSeeHtml('aria-modal="true"')
             ->assertSeeHtml('aria-labelledby="modal-payment-title"')
+            // Leave room for date and language side by side at 390px, with scrolling on shorter screens.
+            ->assertSeeHtml('rounded-card p-3 sm:p-6 w-full max-w-2xl')
+            ->assertSeeHtml('max-h-[90dvh] overflow-y-auto')
             ->assertSeeHtml('closePaymentModal');
 
         $detail->dispatch('close-payment-modal')
@@ -155,6 +158,7 @@ class DetailPaymentModalTest extends Phase5ETestCase
             ->assertSeeHtml('role="dialog"')
             ->assertSeeHtml('aria-modal="true"')
             ->assertSeeHtml('aria-labelledby="modal-vendor-payment-title"')
+            ->assertSeeHtml('rounded-card p-6 w-full max-w-2xl')
             ->assertSeeHtml('closePaymentModal');
 
         $detail->dispatch('close-payment-modal')

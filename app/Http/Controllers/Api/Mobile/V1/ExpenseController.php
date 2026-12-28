@@ -13,8 +13,10 @@ use App\Models\Expense;
 use App\Models\ExpenseCategory;
 use App\Models\MobileAccessToken;
 use App\Models\MobileDevice;
+use App\Models\NativeCommandReceipt;
 use App\Models\User;
 use App\Services\Money\CurrencyMinorUnitsResolver;
+use App\Services\Phase7\Phase7FinancialRead;
 use App\Support\Mobile\Receipt\NativeCommandReceiptManager;
 use App\Support\Mobile\Receipt\NativeWriteContextResolver;
 use App\Support\Tenancy\CompanyContext;
@@ -46,11 +48,12 @@ final class ExpenseController extends Controller
             );
         }
 
-        $limit = min((int) ($request->query('limit', 50)), 100);
-        $today = now()->format('Y-m-d');
+        $limit = max(1, min((int) $request->query('limit', 50), 100));
+        $today = now($company->timezone ?: config('app.timezone', 'UTC'))->toDateString();
 
         $query = Expense::where('company_id', $company->id)
-            ->with(['category', 'moneyAccount']);
+            ->whereIn('id', app(Phase7FinancialRead::class)->visibleExpenseIds($company->id))
+            ->with('moneyAccount');
 
         // Filter by shift (today) vs archive
         $filter = $request->query('filter');
@@ -66,8 +69,8 @@ final class ExpenseController extends Controller
 
         $expenses = $records->map(function (Expense $e): array {
             $amount = BigDecimal::of((string) $e->amount);
-            $catName = $e->category ? (string) $e->category->name_ar : 'مصاريف عامة';
-            $paidFrom = $e->moneyAccount ? (string) $e->moneyAccount->name_ar : 'الصندوق الرئيسي';
+            $catName = (string) ($e->category_snapshot['name_ar'] ?? $e->category_snapshot['name_en'] ?? 'مصاريف عامة');
+            $paidFrom = $e->moneyAccount->name_ar ?? $e->moneyAccount->name_en ?? ($e->payment_method === Expense::METHOD_CHECK ? 'شيك' : '');
             $title = (string) ($e->description ?? $catName);
 
             return [
@@ -77,7 +80,7 @@ final class ExpenseController extends Controller
                 'title' => $title,
                 'status' => $e->status,
                 'category_name' => $catName,
-                'category_name_en' => $e->category?->name_en,
+                'category_name_en' => $e->category_snapshot['name_en'] ?? null,
                 // Keep the original display field for older clients and expose the stored decimal for totals.
                 'amount' => (string) $amount,
                 'amount_ils' => (string) $amount->toScale(2, RoundingMode::HALF_UP),
@@ -88,6 +91,7 @@ final class ExpenseController extends Controller
 
         return response()->json([
             'company_id' => $company->public_id,
+            'shop_today' => $today,
             'count' => count($expenses),
             'expenses' => $expenses,
         ], 200, [
@@ -136,9 +140,6 @@ final class ExpenseController extends Controller
         ]);
     }
 
-    /**
-     * POST /api/mobile/v1/companies/{companyId}/expenses
-     */
     /**
      * POST /api/mobile/v1/companies/{companyId}/expenses
      */
@@ -213,7 +214,7 @@ final class ExpenseController extends Controller
         try {
             $expenseDate = $request->has('expense_date')
                 ? NativeWriteContextResolver::validateDate($request->input('expense_date'), 'expense_date')
-                : now()->format('Y-m-d');
+                : null;
         } catch (Throwable $e) {
             return MobileApiBoundary::buildErrorResponse(
                 code: 'VALIDATION_FAILED',
@@ -236,6 +237,20 @@ final class ExpenseController extends Controller
             'expense_date' => $expenseDate,
             'notes' => $notes,
         ];
+
+        // Older receipts recorded the default day as if it had been supplied. Only
+        // accept that day when the original payload, receipt and posting agree.
+        $legacyHashes = $expenseDate !== null ? [] : static function (NativeCommandReceipt $receipt) use ($canonicalPayload): array {
+            $day = $receipt->created_at->toDateString();
+            if (array_key_exists('expense_date', $receipt->response_snapshot)
+                || ($receipt->payload['expense_date'] ?? null) !== $day
+                || ($receipt->response_snapshot['posted_at'] ?? null) !== $day.'T00:00:00Z') {
+                return [];
+            }
+            $original = array_replace($canonicalPayload, ['expense_date' => $day]);
+
+            return [hash('sha256', json_encode($original, JSON_THROW_ON_ERROR))];
+        };
 
         try {
             $result = $receiptManager->execute(
@@ -268,7 +283,7 @@ final class ExpenseController extends Controller
 
                     $expenseData = [
                         'idempotency_key' => $idempotencyKey,
-                        'expense_date' => $expenseDate,
+                        'expense_date' => $expenseDate ?? now($lockedCompany->timezone ?: config('app.timezone', 'UTC'))->toDateString(),
                         'classification' => 'operating',
                         'category_id' => (int) $category->id,
                         'money_account_id' => (int) $cashAccount->id,
@@ -293,6 +308,7 @@ final class ExpenseController extends Controller
                         'amount' => (string) BigDecimal::of((string) $expense->amount)->toScale($minorUnits, RoundingMode::HALF_UP),
                         'amount_ils' => (string) BigDecimal::of((string) $expense->amount)->toScale($minorUnits, RoundingMode::HALF_UP),
                         'currency' => (string) $expense->currency_code,
+                        'expense_date' => $expense->expense_date->toDateString(),
                         'posted_at' => $expense->expense_date->format('Y-m-d\TH:i:s\Z'),
                         'category_id' => (string) $category->public_id,
                         'expense_category_id' => (string) $category->public_id,
@@ -308,7 +324,8 @@ final class ExpenseController extends Controller
                         'entity_id' => (int) $expense->id,
                         'entity_public_id' => (string) $expense->public_id,
                     ];
-                }
+                },
+                legacyHashes: $legacyHashes
             );
 
             $headers = [

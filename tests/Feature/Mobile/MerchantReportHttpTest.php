@@ -36,6 +36,7 @@ use App\Services\Tenancy\CompanyRoleService;
 use App\Support\Tenancy\CompanyContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
+use PHPUnit\Framework\Attributes\TestWith;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
@@ -412,6 +413,257 @@ final class MerchantReportHttpTest extends TestCase
             ->assertJsonPath('error.code', 'IDEMPOTENCY_CONFLICT');
     }
 
+    public function test_shift_review_pins_the_approved_drawer_without_changing_explicit_counts(): void
+    {
+        $other = $this->otherDrawer();
+        app(PostOpeningBalancesAction::class)->execute($this->company, now(), [
+            ['account_id' => $this->cashAccount->ledger_account_id, 'amount' => '100'],
+            ['account_id' => $other->ledger_account_id, 'amount' => '200'],
+        ], postedBy: $this->owner);
+
+        $url = "/api/mobile/v1/companies/{$this->company->public_id}/reports/shift-";
+        $this->withHeaders($this->authHeader())->getJson($url.'summary')->assertOk()
+            ->assertJsonMissingPath('approved_cash_account_id');
+        $this->withHeader('X-Shift-Review', 'v1')->getJson($url.'summary')->assertOk()
+            ->assertJsonPath('approved_cash_account_id', $this->cashAccount->public_id)
+            ->assertJsonPath('expected_cash', '100.00');
+        $a = $this->reviewedCount();
+        CompanyMobileSetting::whereKey($this->company->id)->update(['approved_cash_account_id' => $other->id]);
+        $summary = $this->getJson($url.'summary')->assertOk()
+            ->assertJsonPath('approved_cash_account_id', $other->public_id)
+            ->assertJsonPath('expected_cash', '200.00');
+        $this->assertContains('X-Shift-Review', $summary->getVary());
+        $this->assertTrue($summary->headers->hasCacheControlDirective('no-store'));
+
+        $this->withHeader('Idempotency-Key', 'stale')->postJson($url.'close', $a)->assertOk()
+            ->assertJsonPath('status', 'not_recorded');
+        $this->assertDatabaseCount('mobile_shift_closures', 0);
+        $b = ['cash_account_id' => $summary->json('approved_cash_account_id'), 'reviewed_cash' => '200.00'] + $a;
+        $this->withHeader('Idempotency-Key', 'fresh')->postJson($url.'close', $b)->assertOk()
+            ->assertJsonPath('expected_cash', '200.00');
+        $this->assertDatabaseHas('mobile_shift_closures', ['idempotency_key' => 'fresh', 'cash_account_id' => $other->id]);
+
+        // A deliberate explicit count on A remains valid even though B is mapped.
+        $this->withHeader('Idempotency-Key', 'explicit')->postJson($url.'close', [
+            'counted_cash' => '100.00', 'cash_account_id' => $this->cashAccount->public_id,
+        ])->assertOk()->assertJsonPath('expected_cash', '100.00');
+        CompanyMobileSetting::whereKey($this->company->id)->update(['approved_cash_account_id' => $this->cashAccount->id]);
+        $this->withHeader('Idempotency-Key', 'stale')->postJson($url.'close', $a)->assertOk()
+            ->assertJsonPath('status', 'not_recorded');
+        $this->assertDatabaseCount('mobile_shift_closures', 2);
+        CompanyMobileSetting::whereKey($this->company->id)->update(['approved_cash_account_id' => null]);
+        $this->getJson($url.'summary')->assertOk()->assertJsonStructure(['approved_cash_account_id'])
+            ->assertJsonPath('approved_cash_account_id', null);
+    }
+
+    #[TestWith([false])]
+    #[TestWith([true])]
+    public function test_shift_review_after_local_midnight_recovers_only_the_original_or_seals_its_key(bool $reassign): void
+    {
+        $other = $this->otherDrawer();
+        $before = now('Asia/Hebron')->setTime(23, 59);
+        $this->travelTo($before);
+        $actor = $this->createActorWithPermissions('مراقب', ['reports.financial.view']);
+        $url = "/api/mobile/v1/companies/{$this->company->public_id}/reports/shift-close";
+        $submit = $this->reviewedCount();
+        $verify = ['shift_review' => 'verify_v1'] + $submit;
+        $legacy = ['counted_cash' => '100.00', 'cash_account_id' => $submit['cash_account_id'], 'notes' => $submit['notes']];
+        $this->withHeaders($actor['headers']);
+        $original = $this->withHeader('Idempotency-Key', 'recorded')->postJson($url, $submit)->assertOk()->json();
+        $old = $this->withHeader('Idempotency-Key', 'legacy')->postJson($url, $legacy)->assertOk()->json();
+
+        $this->travelTo($before->copy()->addMinutes(2));
+        $drawer = $reassign ? $other : $this->cashAccount;
+        CompanyMobileSetting::whereKey($this->company->id)->update(['approved_cash_account_id' => $drawer->id]);
+        $this->withHeader('Idempotency-Key', 'legacy')->postJson($url, $verify)->assertOk()->assertExactJson($old);
+        $this->withHeader('Idempotency-Key', 'recorded')->postJson($url, $verify)->assertOk()->assertExactJson($original);
+        $this->postJson($url, $submit)->assertOk()->assertExactJson($original);
+        foreach ([
+            'shift_date' => now('Asia/Hebron')->toDateString(), 'cash_account_id' => $other->public_id,
+            'currency' => 'USD', 'currency_minor_units' => 3, 'reviewed_cash' => '100.01', 'notes' => 'changed',
+        ] as $field => $value) {
+            $this->postJson($url, [$field => $value] + $verify)->assertConflict()
+                ->assertJsonMissingPath('expected_cash')->assertJsonMissingPath('notes');
+        }
+        $this->assertDatabaseCount('native_command_receipts', 0);
+
+        $proof = ['version' => 'v1', 'status' => 'not_recorded', 'company_id' => $this->company->public_id,
+            'idempotency_key' => 'missing'] + array_diff_key($submit, ['shift_review' => true]);
+        $this->withHeader('Idempotency-Key', 'missing')->postJson($url, $verify)->assertOk()->assertExactJson($proof);
+        $this->postJson($url, $verify)->assertOk()->assertExactJson($proof);
+        $this->postJson($url, $submit)->assertOk()->assertExactJson($proof);
+        $this->postJson($url, ['reviewed_cash' => '99.99'] + $verify)->assertConflict();
+        $this->postJson($url, $legacy)->assertConflict();
+        $this->postJson($url, ['counted_cash' => '100.00'])->assertConflict();
+        $this->withHeader('Idempotency-Key', 'late')->postJson($url, $submit)->assertOk()
+            ->assertJsonPath('status', 'not_recorded');
+        $this->assertDatabaseCount('mobile_shift_closures', 2);
+        $this->assertDatabaseCount('native_command_receipts', 2);
+
+        $new = ['shift_date' => now('Asia/Hebron')->toDateString(), 'cash_account_id' => $drawer->public_id] + $submit;
+        $this->withHeader('Idempotency-Key', 'intentional')->postJson($url, $new)->assertOk()
+            ->assertJsonPath('shift_date', $new['shift_date']);
+        $this->assertDatabaseCount('mobile_shift_closures', 3);
+    }
+
+    #[TestWith([false])]
+    #[TestWith([true])]
+    public function test_shift_review_delayed_undated_original_keeps_the_actual_receipt_date(bool $reassign): void
+    {
+        $other = $this->otherDrawer();
+        $before = now('Asia/Hebron')->setTime(23, 59);
+        $this->travelTo($before);
+        $actor = $this->createActorWithPermissions('مراقب', ['reports.financial.view']);
+        $url = "/api/mobile/v1/companies/{$this->company->public_id}/reports/shift-close";
+        $saved = ['shift_review' => 'verify_legacy_v1'] + $this->reviewedCount();
+        $legacy = ['counted_cash' => '100.00', 'cash_account_id' => $saved['cash_account_id'],
+            'notes' => "\u{200F}".$saved['notes']."\u{200B}"];
+        $this->withHeaders($actor['headers']);
+
+        // Verification wins the race. Even a same-day original on the same drawer must be blocked.
+        $this->withHeader('Idempotency-Key', 'check-first')->postJson($url, $saved)->assertOk()
+            ->assertJsonPath('status', 'not_recorded')->assertJsonPath('shift_date', $saved['shift_date']);
+        $this->postJson($url, $legacy)->assertConflict();
+
+        $this->travelTo($before->copy()->addMinutes(2));
+        if ($reassign) {
+            CompanyMobileSetting::whereKey($this->company->id)->update(['approved_cash_account_id' => $other->id]);
+        }
+        $this->postJson($url, $legacy)->assertConflict();
+        $this->postJson($url, ['counted_cash' => '100.00'])->assertConflict();
+
+        $this->withHeader('Idempotency-Key', 'missing-next-day')->postJson($url, $saved)->assertOk()
+            ->assertJsonPath('status', 'not_recorded')->assertJsonPath('shift_date', $saved['shift_date']);
+        $this->postJson($url, $legacy)->assertConflict();
+
+        // An undated original reaches Account first on D+1. Only legacy verification may accept this date.
+        $actual = now('Asia/Hebron')->toDateString();
+        $this->assertNotSame($saved['shift_date'], $actual);
+        $receipt = $this->withHeader('Idempotency-Key', 'post-first')->postJson($url, $legacy)->assertOk()
+            ->assertJsonPath('shift_date', $actual)->json();
+        $this->postJson($url, ['shift_review' => 'verify_v1'] + $saved)->assertConflict();
+        $this->postJson($url, $saved)->assertOk()->assertExactJson($receipt);
+        $this->postJson($url, $saved)->assertOk()->assertExactJson($receipt);
+        foreach (['cash_account_id' => $other->public_id, 'reviewed_cash' => '99.00', 'currency' => 'USD',
+            'currency_minor_units' => 3, 'notes' => 'different'] as $field => $value) {
+            $this->postJson($url, [$field => $value] + $saved)->assertConflict()->assertJsonMissingPath('expected_cash');
+        }
+        $this->assertDatabaseHas('mobile_shift_closures', [
+            'idempotency_key' => 'post-first', 'cash_account_id' => $this->cashAccount->id, 'notes' => $saved['notes'],
+        ]);
+        $this->assertDatabaseCount('mobile_shift_closures', 1);
+        $this->assertDatabaseCount('native_command_receipts', 2);
+    }
+
+    public function test_shift_review_canonical_notes_keep_interior_marks_and_match_exact_absence_proof(): void
+    {
+        $url = "/api/mobile/v1/companies/{$this->company->public_id}/reports/shift-close";
+        $this->withHeaders($this->authHeader());
+        $marks = "\u{200F}\u{200B}\u{00A0}\u{1D173}";
+        foreach ([null, "جرد\u{200F} المساء"] as $i => $notes) {
+            $submit = ['notes' => $marks.$notes.$marks] + $this->reviewedCount();
+            $verify = ['shift_review' => 'verify_v1', 'notes' => $notes] + $submit;
+            $receipt = $this->withHeader('Idempotency-Key', 'present-'.$i)->postJson($url, $submit)->assertOk()->json();
+            $this->postJson($url, $verify)->assertOk()->assertExactJson($receipt);
+            $this->postJson($url, ['shift_review' => 'verify_legacy_v1', 'shift_date' => '2000-01-01'] + $verify)
+                ->assertConflict()->assertJsonMissingPath('expected_cash');
+            $this->assertDatabaseHas('mobile_shift_closures', ['idempotency_key' => 'present-'.$i, 'notes' => $notes]);
+
+            $proof = $this->withHeader('Idempotency-Key', 'absent-'.$i)
+                ->postJson($url, ['shift_review' => 'verify_v1'] + $submit)->assertOk()
+                ->assertJsonPath('status', 'not_recorded')->assertJsonStructure(['notes'])->assertJsonPath('notes', $notes)->json();
+            $this->postJson($url, $verify)->assertOk()->assertExactJson($proof);
+        }
+        $this->assertDatabaseCount('mobile_shift_closures', 2);
+    }
+
+    public function test_shift_review_only_legacy_verification_can_seal_an_oversized_pending_count(): void
+    {
+        $url = "/api/mobile/v1/companies/{$this->company->public_id}/reports/shift-close";
+        $this->withHeaders($this->authHeader())->withHeader('Idempotency-Key', 'oversized');
+        $pending = ['shift_review' => 'verify_legacy_v1', 'reviewed_cash' => '100000000000000.00'] + $this->reviewedCount();
+        foreach (['submit_v1', 'verify_v1'] as $mode) {
+            $this->postJson($url, ['shift_review' => $mode] + $pending)->assertUnprocessable();
+        }
+        $this->postJson($url, ['counted_cash' => $pending['reviewed_cash']])->assertUnprocessable();
+        foreach (['100000000000000.001', '1e14', '-100000000000000.00'] as $invalid) {
+            $this->postJson($url, ['reviewed_cash' => $invalid] + $pending)->assertUnprocessable();
+        }
+        $this->assertDatabaseCount('native_command_receipts', 0);
+        $proof = ['version' => 'v1', 'status' => 'not_recorded', 'company_id' => $this->company->public_id,
+            'idempotency_key' => 'oversized'] + array_diff_key($pending, ['shift_review' => true]);
+        $this->postJson($url, $pending)->assertOk()->assertExactJson($proof);
+        $this->postJson($url, $pending)->assertOk()->assertExactJson($proof);
+        $this->postJson($url, ['reviewed_cash' => '100000000000000.01'] + $pending)->assertConflict();
+        $this->postJson($url, $this->reviewedCount())->assertConflict();
+        $this->postJson($url, ['counted_cash' => '100.00'])->assertConflict();
+        $this->assertDatabaseCount('native_command_receipts', 1);
+        $this->assertDatabaseCount('mobile_shift_closures', 0);
+        $this->assertDatabaseMissing('audit_events', ['event_key' => 'mobile.shift_closure.recorded']);
+    }
+
+    public function test_shift_review_verification_never_creates_and_is_scoped_to_the_original_actor_and_device(): void
+    {
+        $url = "/api/mobile/v1/companies/{$this->company->public_id}/reports/shift-close";
+        $submit = $this->reviewedCount();
+        $verify = ['shift_review' => 'verify_v1'] + $submit;
+        $this->withHeaders($this->authHeader())->withHeader('Idempotency-Key', 'missing');
+        foreach (['shift_review' => 'unknown', 'shift_date' => '2026-02-30', 'currency_minor_units' => '2',
+            'cash_account_id' => null, 'counted_cash' => '100.00', 'reviewed_cash' => '1.111'] as $field => $value) {
+            $this->postJson($url, [$field => $value] + $verify)->assertUnprocessable();
+        }
+        $this->assertDatabaseCount('native_command_receipts', 0);
+        $this->postJson($url, $verify)->assertOk()->assertJsonPath('status', 'not_recorded');
+        $this->postJson($url, $submit)->assertOk()->assertJsonPath('status', 'not_recorded');
+        $this->assertDatabaseCount('mobile_shift_closures', 0);
+        $this->assertDatabaseMissing('audit_events', ['event_key' => 'mobile.shift_closure.recorded']);
+        $this->withHeader('Idempotency-Key', 'recorded')->postJson($url, $submit)->assertOk()
+            ->assertJsonPath('observation_recorded', true);
+
+        $foreign = Company::factory()->create(['base_currency_code' => 'ILS', 'status' => 'active']);
+        $denied = $this->postJson("/api/mobile/v1/companies/{$foreign->public_id}/reports/shift-close", $verify);
+        $this->assertContains($denied->status(), [403, 404]);
+        $denied->assertJsonMissingPath('expected_cash')->assertJsonMissingPath('notes');
+
+        $device = MobileDevice::create([
+            'device_id' => (string) Str::uuid(), 'device_name' => 'Second device', 'user_id' => $this->owner->id,
+        ]);
+        $token = 'st_m_'.bin2hex(random_bytes(32));
+        $session = MobileAccessToken::where('token_hash', hash('sha256', $this->token))->sole()->replicate();
+        $session->fill(['device_id' => $device->device_id, 'token_hash' => hash('sha256', $token)])->save();
+
+        foreach ([
+            ['Authorization' => 'Bearer '.$token],
+            $this->createActorWithPermissions('مشرف', ['reports.financial.view'])['headers'],
+            $this->createActorWithPermissions('أمين', ['money.cash.view'])['headers'],
+        ] as $headers) {
+            $this->withHeaders($headers);
+            foreach (['missing', 'recorded'] as $key) {
+                $this->withHeader('Idempotency-Key', $key)->postJson($url, $verify)->assertForbidden()
+                    ->assertJsonMissingPath('notes')->assertJsonMissingPath('expected_cash');
+                $this->postJson($url, ['shift_review' => 'verify_legacy_v1'] + $verify)->assertForbidden()
+                    ->assertJsonMissingPath('notes')->assertJsonMissingPath('expected_cash');
+            }
+        }
+    }
+
+    /** @return array<string, int|string> */
+    private function reviewedCount(): array
+    {
+        return [
+            'shift_review' => 'submit_v1', 'reviewed_cash' => '100.00', 'cash_account_id' => $this->cashAccount->public_id,
+            'shift_date' => now('Asia/Hebron')->toDateString(), 'currency' => 'ILS', 'currency_minor_units' => 2,
+            'notes' => 'جرد المساء',
+        ];
+    }
+
+    private function otherDrawer(): MoneyAccount
+    {
+        return MoneyAccount::where('company_id', $this->company->id)
+            ->where('account_type', MoneyAccount::TYPE_CASH)->where('currency_code', 'ILS')
+            ->whereKeyNot($this->cashAccount->id)->sole();
+    }
+
     public function test_shift_close_requires_idempotency_key_and_valid_counted_cash(): void
     {
         // 1. Missing idempotency key
@@ -528,6 +780,78 @@ final class MerchantReportHttpTest extends TestCase
             ])
             ->assertStatus(422)
             ->assertJsonPath('error.code', 'VALIDATION_FAILED');
+    }
+
+    public function test_home_and_shift_use_only_the_mapped_drawer_and_leave_both_accounts_in_treasury(): void
+    {
+        // Company creation already provisioned a cash account before the store drawer.
+        $other = $this->otherDrawer();
+        app(PostOpeningBalancesAction::class)->execute($this->company, now(), [
+            ['account_id' => $other->ledger_account_id, 'amount' => '100'],
+            ['account_id' => $this->cashAccount->ledger_account_id, 'amount' => '200'],
+        ], postedBy: $this->owner);
+
+        CompanyMobileSetting::whereKey($this->company->id)->update(['approved_cash_account_id' => null]);
+        $this->assertDrawerBalance(null);
+        $treasury = $this->withHeaders($this->authHeader())
+            ->getJson("/api/mobile/v1/companies/{$this->company->public_id}/reports/treasury")
+            ->assertOk()->assertJsonCount(2, 'cash_accounts');
+        $balances = collect($treasury->json('cash_accounts'))->pluck('balance_currency', 'public_id');
+        $this->assertSame('100.000000', $balances[$other->public_id]);
+        $this->assertSame('200.000000', $balances[$this->cashAccount->public_id]);
+
+        CompanyMobileSetting::whereKey($this->company->id)->update(['approved_cash_account_id' => $this->cashAccount->id]);
+        $this->assertDrawerBalance('200.00');
+    }
+
+    public function test_home_and_shift_distinguish_an_empty_drawer_from_invalid_mappings(): void
+    {
+        $usd = $this->createUsdCashAccount();
+        $inactive = app(CreateMoneyAccountAction::class)->execute($this->company, $this->owner, [
+            'account_type' => MoneyAccount::TYPE_CASH, 'currency_code' => 'ILS',
+            'name_ar' => 'صندوق غير نشط', 'is_active' => false,
+        ]);
+
+        $this->assertDrawerBalance('0.00');
+        foreach ([$inactive, $this->bankAccount, $usd] as $invalid) {
+            CompanyMobileSetting::whereKey($this->company->id)->update(['approved_cash_account_id' => $invalid->id]);
+            $this->assertDrawerBalance(null);
+        }
+    }
+
+    public function test_home_and_shift_reject_a_drawer_from_another_company_of_the_same_owner(): void
+    {
+        $context = app(CompanyContext::class);
+        $context->clear();
+        $other = app(CreateCompanyAction::class)->execute($this->owner, ['name_ar' => 'شركة أخرى', 'base_currency_code' => 'ILS']);
+        $context->setCompany($other, $this->owner);
+        $drawer = MoneyAccount::where('company_id', $other->id)->where('account_type', MoneyAccount::TYPE_CASH)->sole();
+        $context->setCompany($this->company, $this->owner);
+        CompanyMobileSetting::whereKey($this->company->id)->update(['approved_cash_account_id' => $drawer->id]);
+
+        $this->assertDrawerBalance(null);
+    }
+
+    public function test_home_and_shift_reject_an_inactive_drawer_ledger(): void
+    {
+        $this->cashAccount->ledgerAccount()->update(['active' => false]);
+        $this->assertDrawerBalance(null);
+    }
+
+    public function test_home_and_shift_leave_the_drawer_null_when_the_balance_read_fails(): void
+    {
+        $this->cashAccount->ledgerAccount()->update(['normal_balance' => 'credit']);
+        $this->assertDrawerBalance(null);
+    }
+
+    private function assertDrawerBalance(?string $expected): void
+    {
+        $base = "/api/mobile/v1/companies/{$this->company->public_id}";
+        $this->withHeaders($this->authHeader())->getJson($base.'/home')->assertOk()
+            ->assertJsonStructure(['cash_in_drawer'])->assertJsonPath('cash_in_drawer', $expected)
+            ->assertJsonPath('business_info.default_currency', 'ILS');
+        $this->withHeaders($this->authHeader())->getJson($base.'/reports/shift-summary')->assertOk()
+            ->assertJsonStructure(['expected_cash'])->assertJsonPath('expected_cash', $expected);
     }
 
     public function test_shift_summary_returns_null_metrics_when_no_cash_account_configured(): void
@@ -959,6 +1283,71 @@ final class MerchantReportHttpTest extends TestCase
         $this->withHeaders($actor['headers'])
             ->getJson("/api/mobile/v1/companies/{$this->company->public_id}/reports/treasury")
             ->assertStatus(403);
+    }
+
+    public function test_home_payables_require_supplier_visibility_and_financial_read_authority(): void
+    {
+        $url = "/api/mobile/v1/companies/{$this->company->public_id}/home";
+        foreach ([
+            ['vendors.view'],
+            ['vendors.view', 'purchasing.cost.view'],
+            ['vendors.view', 'vendors.statement.view'],
+            ['purchasing.cost.view', 'vendors.statement.view'],
+        ] as $permissions) {
+            $actor = $this->createActorWithPermissions('دليل الموردين', $permissions);
+            $this->withHeaders($actor['headers'])->getJson($url)->assertOk()
+                ->assertJsonPath('total_payables', null)
+                ->assertJsonPath('recent_invoices', [])
+                ->assertJsonPath('sales_today_count', null)
+                ->assertJsonPath('sales_today_total', null);
+        }
+        $reader = $this->createActorWithPermissions('حسابات الموردين', ['vendors.view', 'purchasing.cost.view', 'vendors.statement.view']);
+        $this->withHeaders($reader['headers'])->getJson($url)->assertOk()->assertJsonPath('total_payables', '0.00');
+        setPermissionsTeamId($this->company->id);
+        $reader['user']->syncRoles([]);
+        $this->withHeaders($reader['headers'])->getJson($url)->assertOk()->assertJsonPath('total_payables', null);
+    }
+
+    public function test_home_uses_invoice_history_cutoff_and_keeps_each_currency_separate(): void
+    {
+        $this->createUsdCashAccount();
+        $today = now($this->company->timezone);
+        $customer = Customer::create([
+            'company_id' => $this->company->id, 'name_ar' => 'زبون اليوم', 'name_en' => 'Today',
+            'status' => 'active', 'created_by' => $this->owner->id,
+        ]);
+        foreach ([['USD', '3.5', '100'], ['ILS', '1', '12.37']] as [$currency, $rate, $price]) {
+            $draft = app(CreateSalesInvoiceDraftAction::class)->execute($this->company, $this->owner, [
+                'customer_id' => $customer->id, 'document_locale' => 'en',
+                'currency_code' => $currency, 'exchange_rate' => $rate,
+                'issue_date' => $today->toDateString(), 'due_date' => $today->toDateString(),
+                'lines' => [['item_description' => 'Service', 'quantity' => '1', 'unit_price' => $price]],
+            ]);
+            $invoice = app(PostSalesInvoiceAction::class)->execute($draft, $this->owner);
+        }
+        app(PostCustomerPaymentAction::class)->execute($this->company, $this->owner, [
+            'idempotency_key' => 'future-collection', 'customer_id' => $customer->id,
+            'money_account_id' => $this->cashAccount->id, 'payment_method' => 'cash',
+            'payment_date' => $today->copy()->addDay()->toDateString(),
+            'amount' => '12.37', 'exchange_rate' => '1',
+            'allocations' => [['sales_invoice_id' => $invoice->id, 'allocated_amount' => '12.37']],
+        ]);
+        $base = "/api/mobile/v1/companies/{$this->company->public_id}";
+        $history = $this->withHeaders($this->authHeader())->getJson($base.'/sales/invoices')->assertOk();
+        $recent = $this->withHeaders($this->authHeader())->getJson($base.'/home')->assertOk()
+            ->assertJsonPath('sales_today_count', 1)->assertJsonPath('sales_today_total', '12.37')
+            ->assertJsonPath('recent_invoices.0.id', $invoice->public_id)
+            ->assertJsonPath('recent_invoices.0.paid', '0.00')
+            ->assertJsonPath('recent_invoices.0.remaining', '12.37')
+            ->assertJsonPath('recent_invoices.0.payment_status', 'ON_CREDIT')
+            ->assertJsonPath('recent_invoices.1.currency', 'USD')
+            ->json('recent_invoices');
+        foreach ($recent as $item) {
+            $record = collect($history->json('invoices'))->firstWhere('id', $item['id']);
+            foreach ($item as $key => $value) {
+                $this->assertSame($record[$key], $value, $key);
+            }
+        }
     }
 
     public function test_home_and_product_redact_monetary_metrics_when_unauthorized(): void

@@ -7,12 +7,12 @@ namespace App\Livewire\Pages\Inventory;
 use App\Actions\Inventory\PostOpeningStockAction;
 use App\Application\Inventory\InventoryFormAvailability;
 use App\Domain\Inventory\ValueObjects\Quantity;
+use App\Domain\Sales\Formatters\SalesMoneyFormatter;
 use App\Livewire\Concerns\HandlesSearchableSelectors;
 use App\Livewire\Pages\Inventory\Concerns\AuthorizesInventoryPages;
 use App\Livewire\Pages\Inventory\Concerns\HandlesInventoryDraftControls;
 use App\Models\Company;
 use App\Models\Product;
-use App\Models\ProductUnit;
 use App\Models\User;
 use App\Models\Warehouse;
 use App\Support\Tenancy\CompanyContext;
@@ -81,34 +81,18 @@ class OpeningStockForm extends Component
         $this->formIdempotencyKey = (string) Str::ulid();
         $this->reason = __('inventory.default_opening_stock_reason');
 
-        $defaultWarehouse = Warehouse::where('company_id', $company->id)->where('is_default', true)->first();
-        if ($defaultWarehouse) {
-            $this->warehouse_id = $defaultWarehouse->id;
-        }
+        $warehouses = Warehouse::where('company_id', $company->id)->where('active', true)
+            ->orderByDesc('is_default')->limit(2)->get(['id', 'is_default']);
+        $this->warehouse_id = $warehouses->count() === 1 ? $warehouses->first()->id : $warehouses->firstWhere('is_default', true)?->id;
     }
 
-    public function updatedProductId(): void
+    protected function resetProductFields(?Product $product): void
     {
         $this->lot_number = '';
         $this->expiry_date = '';
-
-        $company = $this->authorizeInventoryContext();
-        if ($this->product_id) {
-            $product = Product::where('company_id', $company->id)->where('active', true)->where('track_stock', true)->find($this->product_id);
-            if ($product) {
-                $unitValid = $this->unit_id && ($this->unit_id === $product->base_unit_id || ProductUnit::where('company_id', $company->id)->where('product_id', $product->id)->where('unit_id', $this->unit_id)->where('active', true)->exists());
-                if (! $unitValid) {
-                    $this->unit_id = $product->base_unit_id;
-                }
-                /** @var User $user */
-                $user = auth()->user();
-                if ($user->hasPermissionTo('inventory.cost.view') && $product->default_purchase_cost_base !== null) {
-                    $this->unit_cost_base = (string) $product->default_purchase_cost_base;
-                }
-            }
-        } else {
-            $this->unit_id = null;
-        }
+        $this->unit_cost_base = $product?->default_purchase_cost_base !== null && auth()->user()->hasPermissionTo('inventory.cost.view')
+            ? SalesMoneyFormatter::formatMoneyInput((string) $product->default_purchase_cost_base)
+            : '';
     }
 
     public function save(CompanyContext $context, PostOpeningStockAction $action): void
@@ -130,7 +114,7 @@ class OpeningStockForm extends Component
             'expiry_date' => ['nullable', 'date'],
             'movement_date' => ['required', 'date'],
             'reason' => ['nullable', 'string', 'max:500'],
-        ]);
+        ], StockFormFeedback::messages(), StockFormFeedback::fields());
 
         /** @var Product $product */
         $product = Product::where('company_id', $company->id)->where('id', $validated['product_id'])->firstOrFail();
@@ -163,6 +147,7 @@ class OpeningStockForm extends Component
                 expiryDate: ! empty($validated['expiry_date']) ? $validated['expiry_date'] : null,
                 movementDate: $validated['movement_date'],
                 reason: $validated['reason'] ?: __('inventory.default_opening_stock_reason'),
+                reviewedUnit: $this->reviewedUnit(),
             );
 
             $this->reset(['quantity', 'unit_cost_base', 'lot_number', 'expiry_date']);
@@ -170,7 +155,7 @@ class OpeningStockForm extends Component
             $this->successMessage = __('inventory.opening_stock_success');
             $this->errorMessage = null;
         } catch (\Throwable $e) {
-            $this->errorMessage = $e->getMessage();
+            $this->reportEntryFailure($e);
         }
     }
 
@@ -186,14 +171,7 @@ class OpeningStockForm extends Component
             ->where('active', true)
             ->where('track_stock', true);
 
-        $products = (clone $productsQuery)->orderBy('name_ar')->orderBy('id')->limit(25)->get();
-        if ($this->product_id && ! $products->contains('id', $this->product_id)) {
-            $selected = Product::where('company_id', $company->id)->where('id', $this->product_id)->first();
-            if ($selected) {
-                $products->prepend($selected);
-            }
-        }
-
+        $products = $productsQuery->orderBy('name_ar')->orderBy('id')->limit(25)->get(['id', 'name_ar', 'name_en', 'sku']);
         $warehouses = Warehouse::where('company_id', $company->id)
             ->where('active', true)
             ->orderBy('is_default', 'desc')
@@ -204,21 +182,14 @@ class OpeningStockForm extends Component
             ? Product::with(['baseUnit', 'productUnits.unit'])->where('company_id', $company->id)->find($this->product_id)
             : null;
 
-        $availableUnits = collect();
-        if ($selectedProduct) {
-            $unitsList = [];
-            if ($selectedProduct->baseUnit !== null) {
-                $unitsList[] = $selectedProduct->baseUnit;
-            }
-            foreach ($selectedProduct->productUnits as $pu) {
-                if ($pu->unit !== null) {
-                    $unitsList[] = $pu->unit;
-                }
-            }
-            $availableUnits = collect($unitsList)->unique('id')->values();
+        if ($selectedProduct && ! $products->contains('id', $selectedProduct->id)) {
+            $products->prepend($selectedProduct);
         }
 
+        $availableUnits = $this->inventoryUnitOptions($selectedProduct);
+
         return view('livewire.pages.inventory.opening-stock-form', [
+            'canBrowseStock' => auth()->user()->hasAnyPermission(['inventory.stock.view', 'inventory.product.manage']),
             'products' => $products,
             'warehouses' => $warehouses,
             'selectedProduct' => $selectedProduct,

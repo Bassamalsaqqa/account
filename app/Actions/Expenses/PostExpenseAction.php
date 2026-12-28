@@ -190,6 +190,10 @@ final class PostExpenseAction implements Phase7EventOwner
                 return $existing->load(['category', 'vendor', 'moneyAccount', 'postingBatch']);
             }
 
+            if ($paymentMethod !== 'check') {
+                $this->checkPaymentSource->assertDirectPaymentKeyAvailable((int) $lockedCompany->id, 'expense', $idempotencyKey);
+            }
+
             if (! CompanyCurrency::where('company_id', $lockedCompany->id)->where('currency_code', $currencyCode)->where('enabled', true)->exists()) {
                 throw new InvalidArgumentException("Expense currency [{$currencyCode}] is not enabled for this company.");
             }

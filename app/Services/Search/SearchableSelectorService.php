@@ -8,8 +8,6 @@ use App\Models\Company;
 use App\Models\CompanyUser;
 use App\Models\Customer;
 use App\Models\Product;
-use App\Models\ProductBarcode;
-use App\Models\ProductUnit;
 use App\Models\Purchase;
 use App\Models\User;
 use App\Models\Vendor;
@@ -343,20 +341,23 @@ final class SearchableSelectorService
         $foldedNameAr = $useArabicFold ? ArabicSearchNormalizer::sqlFoldColumn('name_ar') : null;
         $foldedBizAr = $useArabicFold ? ArabicSearchNormalizer::sqlFoldColumn('business_name_ar') : null;
 
-        $query->where(function (Builder $q) use ($rawLike, $useArabicFold, $foldedLike, $foldedNameAr, $foldedBizAr) {
+        $query->where(function (Builder $q) use ($term, $rawLike, $useArabicFold, $foldedLike, $foldedNameAr, $foldedBizAr) {
             $q->where('name_ar', 'LIKE', $rawLike)
                 ->orWhere('name_en', 'LIKE', $rawLike)
                 ->orWhere('business_name_ar', 'LIKE', $rawLike)
                 ->orWhere('business_name_en', 'LIKE', $rawLike)
                 ->orWhere('code', 'LIKE', $rawLike)
-                ->orWhere('phone', 'LIKE', $rawLike)
+                ->orWhere('phone', 'LIKE', str_starts_with($term, '+') ? substr($rawLike, 1) : $rawLike)
                 ->orWhere('tax_number', 'LIKE', $rawLike);
+            ArabicSearchNormalizer::orWherePhoneDigits($q, $term);
 
             if ($useArabicFold && $foldedNameAr !== null && $foldedBizAr !== null) {
                 $q->orWhereRaw("{$foldedNameAr} LIKE ?", [$foldedLike])
                     ->orWhereRaw("{$foldedBizAr} LIKE ?", [$foldedLike]);
             }
         });
+
+        ArabicSearchNormalizer::prioritizePartyMatches($query, $term);
 
         // Priority: exact code -> prefix code -> exact name/business -> raw prefix name/business -> folded prefix -> raw contains -> folded/other
         if ($useArabicFold && $foldedNameAr !== null && $foldedBizAr !== null) {
@@ -643,43 +644,8 @@ final class SearchableSelectorService
             default => false, // NEVER expose cost in sales or public contexts
         };
 
-        // 1. Check exact barcode match for product + unit mapping
-        $exactBarcode = null;
-        $exactBarcodeProduct = null;
-        $exactBarcodeId = 0;
-        $matchedUnitId = null;
-        $matchedProductUnitId = null;
-
-        if ($term !== '') {
-            $exactBarcode = ProductBarcode::where('company_id', $company->id)
-                ->where('barcode', $term)
-                ->first();
-
-            if ($exactBarcode !== null) {
-                $barcodeProductQuery = Product::where('company_id', $company->id)
-                    ->where('id', $exactBarcode->product_id)
-                    ->where('active', true);
-
-                if ($isStockOnly) {
-                    $barcodeProductQuery->where('product_type', Product::TYPE_STOCK)->where('track_stock', true);
-                }
-
-                $exactBarcodeProduct = $barcodeProductQuery->first();
-
-                if ($exactBarcodeProduct !== null) {
-                    $exactBarcodeId = (int) $exactBarcodeProduct->id;
-                    if ($exactBarcode->unit_id !== null) {
-                        $matchedUnitId = (int) $exactBarcode->unit_id;
-                        $matchedPu = ProductUnit::where('company_id', $company->id)
-                            ->where('product_id', $exactBarcodeProduct->id)
-                            ->where('unit_id', $matchedUnitId)
-                            ->where('active', true)
-                            ->first();
-                        $matchedProductUnitId = $matchedPu ? (int) $matchedPu->id : null;
-                    }
-                }
-            }
-        }
+        $exact = $term === '' ? null : ProductCodeMatch::barcode((int) $company->id, $term, $isStockOnly);
+        $exactBarcodeId = (int) ($exact->product->id ?? 0);
 
         $query = Product::where('company_id', $company->id)
             ->where('active', true);
@@ -692,7 +658,11 @@ final class SearchableSelectorService
             $query->whereNotIn('id', $options['exclude_ids']);
         }
 
-        if ($term !== '') {
+        // A failed exact match must not become a default-unit selection via a matching SKU or name.
+        // Keep the current selection's independent hydration below.
+        if ($exact !== null && $exact->product === null) {
+            $query->whereRaw('1 = 0');
+        } elseif ($term !== '') {
             $rawLike = '%'.self::escapeLike($term).'%';
             $rawPrefix = self::escapeLike($term).'%';
             $useArabicFold = ArabicSearchNormalizer::shouldApplyFolding($term);
@@ -701,11 +671,14 @@ final class SearchableSelectorService
             $foldedPrefix = $useArabicFold ? self::escapeLike($foldedTerm).'%' : $rawPrefix;
             $foldedNameAr = $useArabicFold ? ArabicSearchNormalizer::sqlFoldColumn('name_ar') : null;
 
-            $query->where(function (Builder $q) use ($rawLike, $company, $term, $useArabicFold, $foldedLike, $foldedNameAr) {
+            $query->where(function (Builder $q) use ($rawLike, $exactBarcodeId, $useArabicFold, $foldedLike, $foldedNameAr) {
                 $q->where('name_ar', 'LIKE', $rawLike)
                     ->orWhere('name_en', 'LIKE', $rawLike)
-                    ->orWhere('sku', 'LIKE', $rawLike)
-                    ->orWhereHas('barcodes', fn ($b) => $b->where('company_id', $company->id)->where('barcode', $term));
+                    ->orWhere('sku', 'LIKE', $rawLike);
+
+                if ($exactBarcodeId !== 0) {
+                    $q->orWhere('id', $exactBarcodeId);
+                }
 
                 if ($useArabicFold && $foldedNameAr !== null) {
                     $q->orWhereRaw("{$foldedNameAr} LIKE ?", [$foldedLike]);
@@ -768,10 +741,10 @@ final class SearchableSelectorService
             }
 
             // If this item was the exact barcode match, inject the exact unit resolution
-            if ($exactBarcodeProduct !== null && (int) $product->id === (int) $exactBarcodeProduct->id) {
+            if ($exactBarcodeId !== 0 && (int) $product->id === $exactBarcodeId) {
                 $meta['matched_barcode'] = $term;
-                $meta['matched_unit_id'] = $matchedUnitId;
-                $meta['matched_product_unit_id'] = $matchedProductUnitId;
+                $meta['matched_unit_id'] = $exact?->unit?->unit_id;
+                $meta['matched_product_unit_id'] = $exact?->unit?->id;
             }
 
             $isSelected = ($selectedId !== null && (int) $product->id === $selectedId);

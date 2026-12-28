@@ -12,6 +12,7 @@ use App\Models\LedgerAccount;
 use App\Models\MoneyAccount;
 use App\Models\User;
 use App\Services\Sales\SalesActorGuard;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 
@@ -78,6 +79,11 @@ class CreateMoneyAccountAction
             throw new InvalidArgumentException('Money account name is required and must fit the schema.');
         }
         $nameEn = isset($data['name_en']) ? trim((string) $data['name_en']) : null;
+
+        Validator::make($data, [
+            'account_number' => ['nullable', 'string', 'max:'.MoneyAccount::BANK_IDENTIFIER_LIMIT],
+            'iban' => ['nullable', 'string', 'max:'.MoneyAccount::BANK_IDENTIFIER_LIMIT],
+        ])->validate();
 
         // Find parent control account
         $parentSystemKey = $type === MoneyAccount::TYPE_CASH ? 'cash_control' : 'bank_control';

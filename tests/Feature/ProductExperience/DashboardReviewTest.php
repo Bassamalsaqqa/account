@@ -12,6 +12,7 @@ use App\Application\Reporting\DTO\ReportPeriod;
 use App\Application\Reporting\Presentation\DashboardReports;
 use App\Application\Reporting\Presentation\ReportRegistry;
 use App\Livewire\Pages\Reporting\Dashboard;
+use App\Livewire\Pages\Reporting\ReportHub;
 use App\Models\Customer;
 use App\Models\PostingLine;
 use App\Models\User;
@@ -132,6 +133,53 @@ final class DashboardReviewTest extends Phase8TestCase
                 ->assertSee('ILS')->assertSee('USD')->assertSee('JOD')
                 ->assertDontSee(__('dashboard.restricted_notice'));
         }
+    }
+
+    public function test_home_links_to_receipts_and_recent_documents_for_the_applied_range_only(): void
+    {
+        $this->travelTo(CarbonImmutable::parse('2026-10-15 10:00:00', 'Asia/Hebron'));
+        $invoice = $this->invoice('ILS', '1', '63.25');
+        $url = route('invoices.show', $invoice->public_id);
+        $page = Livewire::withQueryParams(['preset' => 'custom', 'from' => '2026-10-01', 'to' => '2026-10-04'])
+            ->test(Dashboard::class)->assertSee($url)
+            ->assertSeeHtml('data-home-recent')
+            ->assertSeeHtml('data-home-receipts')
+            ->assertSeeHtml('wire:click="choosePeriod(\'today\')"');
+        $link = $page->viewData('data')['receipts_url'];
+        parse_str((string) parse_url($link, PHP_URL_QUERY), $query);
+        $this->assertStringStartsWith(route('reports.show', 'money.receipts'), $link);
+        $this->assertSame('2026-10-01', $query['filters']['period']['start_date']);
+        $this->assertSame('2026-10-04', $query['filters']['period']['end_date']);
+        $page->set('editingDates', true)->set('from', '2026-10-02')->assertSee($url)->assertSee($link)
+            ->call('applyPeriod')->assertDontSee($url)->assertDontSee($link)
+            ->call('choosePeriod', 'today')->assertHasNoErrors()
+            ->assertViewHas('data', fn ($data) => $data['period']['start_date'] === '2026-10-15'
+                && $data['period']['end_date'] === '2026-10-15');
+
+        $role = Role::where('company_id', $this->company->id)->where('name', 'Owner')->firstOrFail();
+        $role->revokePermissionTo('sales.invoice.view');
+        $role->revokePermissionTo('money.receipt.view');
+        $page->call('choosePeriod', 'this_month')
+            ->assertDontSee($url)->assertDontSeeHtml('data-home-receipts')
+            ->assertViewHas('data', fn ($data) => $data['recent'] === [] && $data['receipts_url'] === null);
+    }
+
+    public function test_directory_starts_with_up_to_six_authorized_questions_then_groups_the_remaining_links_once(): void
+    {
+        $hub = Livewire::test(ReportHub::class);
+        $directory = $hub->viewData('directory');
+        $common = $hub->viewData('common');
+        $this->assertCount(6, $common);
+        $this->assertSame(array_slice(array_keys($directory), 0, 6), $common);
+        $this->assertContains('money.receipts', $common);
+        $this->assertCount(69, $directory);
+        $this->assertSame(69, substr_count($hub->html(false), 'data-report="'));
+        $later = array_column(array_slice($directory, 6), 'group');
+        $runs = array_filter($later, static fn ($group, $i) => $i === 0 || $group !== $later[$i - 1], ARRAY_FILTER_USE_BOTH);
+        $this->assertCount(count(array_unique($later)), $runs);
+        Role::where('company_id', $this->company->id)->where('name', 'Owner')->firstOrFail()->revokePermissionTo('money.receipt.view');
+        $hub->call('$refresh')->assertDontSeeHtml('data-report="money.receipts"')
+            ->assertViewHas('common', fn ($keys) => count($keys) === 6 && ! in_array('money.receipts', $keys, true));
     }
 
     public function test_editing_an_applied_range_preserves_the_existing_totals_and_links_until_apply(): void

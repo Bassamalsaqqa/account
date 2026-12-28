@@ -9,12 +9,61 @@ use App\Application\Reporting\DTO\ReportPeriod;
 /**
  * Economical deterministic AR/EN classifier for curated assistant reports.
  * Runs before any provider call.
+ *
+ * @phpstan-type Classification array{kind: 'plan', plan: AssistantReportPlan}|array{kind: 'clarify_period', report_key: string, filters: array<string, string>}|array{kind: 'transaction'}|array{kind: 'ambiguous_operation', report_key: string}
  */
 final class AssistantDeterministicClassifier
 {
-    /**
-     * @return array{kind: 'plan', plan: AssistantReportPlan}|array{kind: 'clarify_period', report_key: string, filters: array<string, string>}|array{kind: 'transaction'}|array{kind: 'ambiguous_operation', report_key: string}|null
-     */
+    /** @return Classification|array{kind: 'clarification', reason: string}|null */
+    public function classifyTurn(string $text): ?array
+    {
+        try {
+            $result = $this->classify($text);
+        } catch (AssistantUnavailable) {
+            // The turn planner also supports named entities, comparisons and compound reads.
+            $result = null;
+        }
+        if (($result['kind'] ?? null) === 'clarify_period') {
+            return ['kind' => 'clarification', 'reason' => 'period'];
+        }
+        if ($result !== null) {
+            return $result;
+        }
+
+        $question = $this->normalizeArabic($text);
+        // These measures have no dedicated assistant tool. Never answer one part of
+        // a combined request, or substitute sales, a current balance or gross margin.
+        if (preg_match('/\b(?:receipts?|collect(?:ed|ions?)?|profits?|loss(?:es)?|net\s+income|adjustments?)\b/u', $question)
+            || preg_match('/(?<!\p{L})و?(?:ال)?(?:قبضنا|قبضت|قبض|مقبوضات|تحصيل(?:ات)?|حصلنا|ربحنا|ربح|ارباح|خسرنا|خساره|خسائر|تسويات|تسويه|تعديلات)(?!\p{L})/u', $question)) {
+            return ['kind' => 'clarification', 'reason' => 'unsupported'];
+        }
+
+        // A failed cash or tax-basis request cannot safely become a general summary.
+        if (preg_match('/\b(?:cash|bank|tax|vat|revenue)\b|(?<!\p{L})(?:ال)?(?:صندوق|بنك|نقد|نقديه|كاش|ضريبه|ايرادات)(?!\p{L})/u', $question)) {
+            return ['kind' => 'clarification', 'reason' => 'question_invalid'];
+        }
+
+        // Preserve the richer, separately validated turn scopes. For a simple sales
+        // question, any leftover date, place or other qualifier needs clarification.
+        $sales = '/\A(?:how much did we sell\b|(?:(?:show(?: me)?|what (?:were|was)|how (?:were|was)) +)?(?:(?:our|my|the|total) +)?sales\b'
+            .'|(?:(?:قديش|كم|شو|ملخص|تقرير) +)?(?:بعنا|بعت|(?:ال)?مبيعات(?:نا|ي)?)(?!\p{L}))/u';
+        if (! preg_match($sales, $question)
+            || preg_match('/\b(?:compare|compared|versus|vs|customer|client|warehouse|product)\b|مقارنه|للزبون|للعميل|للمستودع|للصنف/u', $question)
+            || preg_match_all('/\b[0-9]{4}-[0-9]{2}-[0-9]{2}\b/u', $question) === 2) {
+            return null;
+        }
+        try {
+            if (app(AssistantIntentScope::class)->hasIndependentClauses($text)) {
+                return null;
+            }
+        } catch (AssistantUnavailable) {
+            // Invalid or excessive clauses cannot form a safe plan.
+        }
+
+        return ['kind' => 'clarification', 'reason' => 'question_invalid'];
+    }
+
+    /** @return Classification|null */
     public function classify(string $text): ?array
     {
         $clean = trim($text);
@@ -22,15 +71,15 @@ final class AssistantDeterministicClassifier
             return null;
         }
 
-        // Only whole questions are aliases. Preserve qualifiers and draft instructions.
-        $clean = match (mb_strtolower(preg_replace('/\s*[؟?]$/u', '', $clean) ?? $clean)) {
-            'قديش بعنا اليوم', 'قديش بعت اليوم', 'how much did we sell today' => 'مبيعات اليوم',
-            'قديش بعنا مبارح', 'قديش بعت مبارح', 'how much did we sell yesterday' => 'مبيعات أمس',
-            'قديش بعنا هالشهر', 'قديش بعت هالشهر' => 'مبيعات هذا الشهر',
+        // Rewrite only the question stem. The bounded grammar must consume every qualifier.
+        $normalized = $this->normalizeArabic($clean);
+        $clean = preg_replace('/\Aقديش +(?:بعنا|بعت|(?:ال)?مبيعات(?:نا|ي)?)(?= |[؟?!.]|\z)/u', 'كم مبيعات', $normalized) ?? $clean;
+        $clean = match (preg_replace('/ *[؟?!.]+\z/u', '', $clean)) {
             'قديش اشترينا اليوم', 'how much did we buy today' => 'مشتريات اليوم',
             'قديش اشترينا مبارح', 'how much did we buy yesterday' => 'مشتريات أمس',
-            'شو إلنا عند الزباين', 'شو النا عند الزباين' => 'أرصدة الزبائن',
-            'قديش علينا للموردين' => 'أرصدة الموردين',
+            'شو النا عند الزباين' => 'أرصدة الزبائن',
+            'قديش علينا للموردين', 'شو علينا للموردين' => 'أرصدة الموردين',
+            'شو ناقص بالمحل' => 'المخزون المنخفض اليوم',
             default => $clean,
         };
         $arNorm = $this->normalizeArabic($clean);
@@ -213,7 +262,9 @@ final class AssistantDeterministicClassifier
         }
 
         // Contradictory periods
-        if (count($this->extractPresets($arNorm, $enNorm)) > 1) {
+        $presets = $this->extractPresets($arNorm, $enNorm);
+        if (count($presets) > 1
+            || ($presets !== [] && preg_match('/\b(?:current|now|الان|حاليا)\b/u', $arNorm))) {
             return true;
         }
 
@@ -242,7 +293,7 @@ final class AssistantDeterministicClassifier
             return true;
         }
 
-        return ! $this->isBoundedQuestionPhrase($clean);
+        return ! $this->isBoundedQuestionPhrase($clean, count($presets));
     }
 
     /** Validate input both before paid planning and against the returned economic filters. */
@@ -278,7 +329,7 @@ final class AssistantDeterministicClassifier
      * complete phrase; any leftover name, product, location, date or currency refuses.
      * Shared by deterministic, follow-up and provider paths (including paraphrases).
      */
-    private function isBoundedQuestionPhrase(string $text): bool
+    private function isBoundedQuestionPhrase(string $text, int $periodCount): bool
     {
         $remaining = $this->normalizeArabic($text);
         if (preg_match('/[\p{N}\p{C}"\'’=:_\/\\\\-]/u', $remaining)) {
@@ -286,11 +337,11 @@ final class AssistantDeterministicClassifier
         }
         $periods = [
             'this month', 'last month', 'this week', 'last week', 'this quarter', 'this year', 'last year', 'today', 'yesterday',
-            'هذا الشهر', 'الشهر الحالي', 'شهر حالي', 'الشهر الماضي', 'شهر ماضي', 'الشهر السابق', 'شهر سابق',
+            'هذا الشهر', 'هالشهر', 'الشهر الحالي', 'شهر حالي', 'الشهر الماضي', 'شهر ماضي', 'الشهر السابق', 'شهر سابق',
             'هذا الاسبوع', 'الاسبوع الحالي', 'اسبوع حالي', 'الاسبوع الماضي', 'اسبوع ماضي', 'الاسبوع السابق', 'اسبوع سابق',
             'هذه السنه', 'السنه الحاليه', 'سنه حاليه', 'هذا العام', 'العام الحالي', 'عام حالي',
             'السنه الماضيه', 'سنه ماضيه', 'السنه السابقه', 'سنه سابقه', 'العام الماضي', 'عام ماضي', 'العام السابق', 'عام سابق',
-            'هذا الربع', 'الربع الحالي', 'ربع حالي', 'اليوم', 'يوم', 'امس', 'الامس', 'البارحه', 'بارحه',
+            'هذا الربع', 'الربع الحالي', 'ربع حالي', 'اليوم', 'امس', 'الامس', 'مبارح', 'امبارح', 'البارحه', 'بارحه',
         ];
         $currencies = ['ils', 'nis', 'shekel', 'shekels', 'usd', 'dollar', 'dollars', 'jod', 'dinar', 'dinars',
             'شيكل', 'الشيكل', 'شواكل', 'الشواكل', 'دولار', 'الدولار', 'دولارات', 'الدولارات', 'دينار', 'الدينار', 'دنانير', 'الدنانير'];
@@ -323,7 +374,8 @@ final class AssistantDeterministicClassifier
             $remaining = preg_replace('/(?<!\p{L})(?:[بلو]?(?=ال))?(?:'.$pattern.')(?!\p{L})/u', ' '.$marker.' ', $remaining) ?? $remaining;
         }
         // Only supported period/currency may follow these prepositions; never an entity/tool.
-        if (substr_count($remaining, "\x03") > 1
+        if (substr_count($remaining, "\x01") !== $periodCount
+            || substr_count($remaining, "\x03") > 1
             || preg_match('/\b(?:by|from|to|at|of)\b|\bfor\s+(?!\s*\x01)|\bin\s+(?!\s*[\x01\x02])|(?:^|\s)(?:من|ل|لل)\s|(?:^|\s)في\s+(?!\s*[\x01\x02])/u', $remaining)) {
             return false;
         }
@@ -506,7 +558,7 @@ final class AssistantDeterministicClassifier
         if (preg_match('/(?:^|\s|[^\p{L}])(?:[بللو]?(?:ال)?)?شهر\s+(?:ال)?(ماض[يى]|سابق)(?:[^\p{L}]|\s|$)/u', $ar) || preg_match('/\blast\s+month\b/i', $en)) {
             $found[] = ReportPeriod::PRESET_LAST_MONTH;
         }
-        if (preg_match('/(?:^|\s|[^\p{L}])(هذا\s+(?:ال)?شهر|(?:[بللو]?(?:ال)?)?شهر\s+(?:ال)?حالي)(?:[^\p{L}]|\s|$)/u', $ar) || preg_match('/\bthis\s+month\b/i', $en)) {
+        if (preg_match('/(?:^|\s|[^\p{L}])(هالشهر|هذا\s+(?:ال)?شهر|(?:[بللو]?(?:ال)?)?شهر\s+(?:ال)?حالي)(?:[^\p{L}]|\s|$)/u', $ar) || preg_match('/\bthis\s+month\b/i', $en)) {
             $found[] = ReportPeriod::PRESET_THIS_MONTH;
         }
         if (preg_match('/(?:^|\s|[^\p{L}])(?:[بللو]?(?:ال)?)?اسبوع\s+(?:ال)?(ماض[يى]|سابق)(?:[^\p{L}]|\s|$)/u', $ar) || preg_match('/\blast\s+week\b/i', $en)) {
@@ -524,10 +576,10 @@ final class AssistantDeterministicClassifier
         if (preg_match('/(?:^|\s|[^\p{L}])(هذا\s+(?:ال)?ربع|(?:[بللو]?(?:ال)?)?ربع\s+(?:ال)?حالي)(?:[^\p{L}]|\s|$)/u', $ar) || preg_match('/\bthis\s+quarter\b/i', $en)) {
             $found[] = ReportPeriod::PRESET_THIS_QUARTER;
         }
-        if (preg_match('/(?:^|\s|[^\p{L}])(?:[بللو]?(?:ال)?)?(امس|بارح[ةه])(?:[^\p{L}]|\s|$)/u', $ar) || preg_match('/\byesterday\b/i', $en)) {
+        if (preg_match('/(?:^|\s|[^\p{L}])(?:[بللو]?(?:ال)?)?(امس|ا?مبارح|بارح[ةه])(?:[^\p{L}]|\s|$)/u', $ar) || preg_match('/\byesterday\b/i', $en)) {
             $found[] = ReportPeriod::PRESET_YESTERDAY;
         }
-        if (preg_match('/(?:^|\s|[^\p{L}])(?:[بللو]?(?:ال)?)?يوم(?:[^\p{L}]|\s|$)/u', $ar) || preg_match('/\btoday\b/i', $en)) {
+        if (preg_match('/(?<![\p{L}\p{N}])و?اليوم(?![\p{L}\p{N}])/u', $ar) || preg_match('/\btoday\b/i', $en)) {
             $found[] = ReportPeriod::PRESET_TODAY;
         }
 

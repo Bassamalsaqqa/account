@@ -7,13 +7,14 @@
     </div>
     <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
     @forelse($accounts as $account)
-    <a class="rounded-card border border-border bg-surface p-4 sm:p-6 space-y-3 focus:ring-2 focus:ring-primary" href="{{ route('money.accounts.show', $account['public_id']) }}">
+    <a class="min-w-0 rounded-card border border-border bg-surface p-4 sm:p-6 space-y-3 focus:ring-2 focus:ring-primary" href="{{ route('money.accounts.show', $account['public_id']) }}">
         <div class="flex gap-3 items-start justify-between">
             <h2 class="font-semibold break-words">{{ $account['name'] }}</h2>
             <span class="text-xs text-text-secondary">{{ __('money.'.$account['account_type']) }}</span>
         </div>
-        <p class="text-2xl font-semibold tabular-nums" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($account['balance_currency'] ?? __('money.unavailable')) }} {{ $account['currency_code'] }}</p>
-        <p class="text-xs text-text-secondary">{{ __('money.base_value') }}: <bdi>{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($account['balance_base']) }} {{ $account['base_currency_code'] }}</bdi></p>
+        <x-money-account-amount class="text-2xl font-semibold"
+            :amount="$account['balance_currency']" :currency="$account['currency_code']"
+            :base-amount="$account['balance_base']" :base-currency="$account['base_currency_code']" />
         @if(!$account['currency_balance_available'])<p class="text-xs text-warning">{{ __('money.native_unavailable') }}</p>@endif
         @if(!$account['is_active'])<span class="text-xs text-text-muted">{{ __('money.inactive') }}</span>@endif
     </a>
@@ -40,10 +41,16 @@
 <section class="rounded-card border border-border bg-surface p-4 sm:p-6 space-y-3">
 <h2 class="font-bold">{{ __('money.recent_activity') }}</h2>
 @forelse($activity as $movement)
-<article class="grid sm:grid-cols-3 gap-2 border-b border-border py-2 text-sm">
-<div><a class="touch-action text-primary" href="{{ route('money.accounts.show', $movement->account_public_id) }}">{{ app()->getLocale() === 'en' ? ($movement->name_en ?: $movement->name_ar) : $movement->name_ar }}</a><p class="text-xs text-text-muted">{{ $movement->posting_date }}</p></div>
-<p class="break-words">{{ $movement->description }} @if(isset($sourceLinks[$movement->id]))<a class="touch-action text-primary" href="{{ $sourceLinks[$movement->id] }}">{{ __('money.source') }}</a>@endif</p>
-<p dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($movement->transaction_amount ?? '—') }} {{ $movement->transaction_currency_code }}<span class="block text-xs">{{ __('money.base_value') }}: {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($movement->debit_base) }} / {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($movement->credit_base) }} {{ $company->base_currency_code }}</span></p>
+<article class="grid grid-cols-2 gap-2 border-b border-border py-2 text-sm wrap-anywhere sm:grid-cols-3">
+    <div class="min-w-0">
+        <a class="touch-action max-w-full whitespace-normal text-primary" href="{{ route('money.accounts.show', $movement->account_public_id) }}">{{ app()->getLocale() === 'en' ? ($movement->name_en ?: $movement->name_ar) : $movement->name_ar }}</a>
+        <p class="text-xs text-text-secondary"><bdi dir="ltr" class="font-mono tabular-nums">{{ $movement->posting_date }}</bdi></p>
+    </div>
+    <p class="col-span-2 row-start-2 sm:col-span-1 sm:row-auto">
+        {{ $movement->description }}
+        @if(isset($sourceLinks[$movement->id]))<a class="touch-action text-primary" href="{{ $sourceLinks[$movement->id] }}">{{ __('money.source') }}</a>@endif
+    </p>
+    <x-money-movement-amount :movement="$movement" :base-currency="$company->base_currency_code" />
 </article>
 @empty<p class="text-sm text-text-muted">{{ __('money.empty') }}</p>@endforelse
 </section>

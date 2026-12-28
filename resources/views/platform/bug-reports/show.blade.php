@@ -24,6 +24,13 @@
 @endphp
 
 <div class="space-y-6">
+    @if($canManage && $triageUnsaved)
+        <div role="alert" class="rounded-control border border-warning/30 bg-warning-bg p-4 text-sm text-warning">
+            <p>{{ __('diagnostics.triage_unsaved') }}</p>
+            <a href="#triage" class="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">{{ __('platform.bug_report_triage_heading') }}</a>
+        </div>
+    @endif
+
     <div>
         <a href="{{ route('platform.bug-reports.index') }}" class="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-text-secondary hover:text-primary">
             <x-icon name="chevron" class="w-4 h-4 rtl:rotate-180" />
@@ -123,6 +130,8 @@
                         id="copy-agent-brief-btn"
                         data-brief-url="{{ route('platform.bug-reports.brief', $report->public_ref) }}"
                         data-copied-label="{{ __('diagnostics.copied') }}"
+                        data-copy-failed-label="{{ __('diagnostics.copy_failed') }}"
+                        aria-live="polite"
                         class="min-h-11 inline-flex items-center justify-center rounded-control border border-border bg-surface px-4 text-sm font-semibold text-text-primary hover:bg-surface-soft cursor-pointer">
                     {{ __('platform.bug_report_brief_copy') }}
                 </button>
@@ -136,7 +145,7 @@
     </section>
 
     @if($canManage)
-        <section class="rounded-card border border-border bg-surface p-6 shadow-panel space-y-4">
+        <section id="triage" tabindex="-1" class="scroll-mt-20 rounded-card border border-border bg-surface p-6 shadow-panel space-y-4">
             <h2 class="text-base font-bold text-text-primary">{{ __('platform.bug_report_triage_heading') }}</h2>
 
             @if($errors->any())
@@ -202,22 +211,34 @@
 </div>
 
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-    const btn = document.getElementById('copy-agent-brief-btn');
-    if (!btn) return;
-    btn.addEventListener('click', async function () {
-        const url = btn.getAttribute('data-brief-url');
-        if (!url) return;
-        try {
-            const res = await fetch(url, { credentials: 'same-origin', cache: 'no-store' });
-            if (!res.ok) return;
-            const text = await res.text();
-            await navigator.clipboard.writeText(text);
-            const prev = btn.textContent;
-            btn.textContent = btn.getAttribute('data-copied-label') || 'Copied';
-            setTimeout(() => { btn.textContent = prev; }, 1500);
-        } catch {}
-    });
-});
+    // This body script runs on page load and when Livewire restores the report after confirmation.
+    (() => {
+        const button = document.getElementById('copy-agent-brief-btn');
+        if (!button) return;
+        const label = button.textContent;
+        let reset;
+        button.onclick = async () => {
+            if (button.ariaBusy === 'true') return;
+            button.ariaBusy = 'true';
+            clearTimeout(reset);
+            try {
+                const response = await fetch(button.dataset.briefUrl, {
+                    credentials: 'same-origin', cache: 'no-store', redirect: 'error',
+                });
+                if (!response.ok || response.headers.get('content-type')?.split(';')[0] !== 'text/plain') {
+                    throw new Error('Brief unavailable');
+                }
+                const text = await response.text();
+                if (!button.isConnected) return;
+                await navigator.clipboard.writeText(text);
+                button.textContent = button.dataset.copiedLabel;
+            } catch {
+                button.textContent = button.dataset.copyFailedLabel;
+            } finally {
+                button.ariaBusy = 'false';
+                reset = setTimeout(() => { button.textContent = label; }, 3500);
+            }
+        };
+    })();
 </script>
 @endsection

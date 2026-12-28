@@ -2,6 +2,7 @@
     'title',
     'titleId' => null,
     'maxWidth' => 'max-w-md',
+    'padding' => 'p-6',
     'closeAction' => null,
     'saveTarget' => null,
 ])
@@ -62,7 +63,7 @@
      aria-modal="true"
      aria-labelledby="{{ $id }}"
      {{ $attributes }}>
-    <div @click.stop class="bg-surface border border-border rounded-card p-6 w-full {{ $maxWidth }} shadow-lg space-y-4 max-h-[90dvh] overflow-y-auto">
+    <div @click.stop class="bg-surface border border-border rounded-card {{ $padding }} w-full {{ $maxWidth }} shadow-lg space-y-4 max-h-[90dvh] overflow-y-auto">
         <div class="flex items-center justify-between pb-3 border-b border-border">
             <h3 id="{{ $id }}" class="text-base font-bold text-text-primary">{{ $title }}</h3>
             <button type="button"

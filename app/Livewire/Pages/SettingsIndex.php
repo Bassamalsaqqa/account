@@ -23,8 +23,10 @@ use App\Models\User;
 use App\Services\Tenancy\CompanyRoleService;
 use App\Support\Settings\SettingsLabels;
 use App\Support\Tenancy\CompanyContext;
+use Carbon\CarbonImmutable;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
@@ -43,6 +45,8 @@ class SettingsIndex extends Component
     use HasTablePageSize;
     use WithPagination;
 
+    private const TEAM_ROLES = ['Administrator', 'Manager', 'Sales', 'Purchasing', 'Warehouse', 'Cashier', 'Viewer'];
+
     #[Locked]
     public ?int $settingsCompanyId = null;
 
@@ -52,6 +56,8 @@ class SettingsIndex extends Component
     public string $auditFrom = '';
 
     public string $auditUntil = '';
+
+    public string $auditGroup = '';
 
     public string $auditEvent = '';
 
@@ -180,10 +186,21 @@ class SettingsIndex extends Component
         $this->resetPage('auditPage');
     }
 
+    public function clearAuditFilters(CompanyContext $context): void
+    {
+        $this->verifiedCompany($context);
+        abort_unless(auth()->user()?->can('audit.events.view'), 403);
+        $fields = ['auditFrom', 'auditUntil', 'auditGroup', 'auditEvent'];
+        $this->reset($fields);
+        $this->resetValidation($fields);
+        $this->resetPage('auditPage');
+    }
+
     private function validateAuditFilters(): void
     {
         $this->validate([
             'auditFrom' => ['nullable', 'date_format:Y-m-d'],
+            'auditGroup' => ['nullable', 'string', Rule::in(array_keys(trans('audit.groups')))],
             'auditUntil' => ['nullable', 'date_format:Y-m-d', ...($this->auditFrom !== '' ? ['after_or_equal:auditFrom'] : [])],
             'auditEvent' => ['nullable', 'string', 'max:80', 'regex:/^[a-zA-Z0-9_.-]*$/'],
         ]);
@@ -203,13 +220,14 @@ class SettingsIndex extends Component
         $this->successMessage = null;
     }
 
-    protected function ensurePasswordIsConfirmed(?string $returnSection = null): bool
+    /** @param  'data'|'security'|'users'  $returnSection */
+    protected function ensurePasswordIsConfirmed(string $returnSection): bool
     {
         $confirmedAt = (int) session('auth.password_confirmed_at', 0);
         $timeout = (int) config('auth.password_timeout', 10800);
 
         if ($confirmedAt <= 0 || (time() - $confirmedAt) >= $timeout) {
-            session()->put('url.intended', route('settings.index', $returnSection === 'data' ? ['section' => 'data'] : []));
+            session()->put('url.intended', route('settings.index', ['section' => $returnSection]));
             $this->errorMessage = __('settings.password_confirmation_required');
             $this->redirect(route('password.confirm'));
 
@@ -230,7 +248,34 @@ class SettingsIndex extends Component
         // Enforce settings read permission
         $this->authorize('view', $company);
         $this->settingsCompanyId = (int) $company->id;
+        $this->loadBusinessSettings($company);
 
+        if ($this->activeSection === 'taxes') {
+            $this->redirect(route('settings.taxes'));
+
+            return;
+        }
+
+        if ($this->activeSection === 'catalogs') {
+            $this->redirect(route('catalogs.index'));
+
+            return;
+        }
+
+        if ($this->activeSection === 'profile') {
+            $this->redirect(route('profile'));
+
+            return;
+        }
+
+        if ($this->activeSection === 'overview' || ! in_array($this->activeSection, self::VALID_SECTIONS, true)) {
+            $this->activeSection = 'identity';
+        }
+        $this->setSection($this->activeSection, $context);
+    }
+
+    private function loadBusinessSettings(Company $company): void
+    {
         // Identity
         $this->name_ar = (string) $company->name_ar;
         $this->name_en = (string) ($company->name_en ?? '');
@@ -264,29 +309,6 @@ class SettingsIndex extends Component
             $this->require_2fa_for_admin = (bool) $security->require_2fa_for_admin;
             $this->public_share_default_expiry_days = $security->public_share_default_expiry_days;
         }
-
-        if ($this->activeSection === 'taxes') {
-            $this->redirect(route('settings.taxes'));
-
-            return;
-        }
-
-        if ($this->activeSection === 'catalogs') {
-            $this->redirect(route('catalogs.index'));
-
-            return;
-        }
-
-        if ($this->activeSection === 'profile') {
-            $this->redirect(route('profile'));
-
-            return;
-        }
-
-        if ($this->activeSection === 'overview' || ! in_array($this->activeSection, self::VALID_SECTIONS, true)) {
-            $this->activeSection = 'identity';
-        }
-        $this->setSection($this->activeSection, $context);
     }
 
     public function updatingActiveSection(string $value): void
@@ -476,7 +498,7 @@ class SettingsIndex extends Component
         $company = $this->verifiedCompany($context);
         $this->authorize('update', $company);
 
-        if (! $this->ensurePasswordIsConfirmed()) {
+        if (! $this->ensurePasswordIsConfirmed('security')) {
             return;
         }
 
@@ -491,16 +513,43 @@ class SettingsIndex extends Component
         $this->successMessage = __('settings.security_saved_success') ?: 'Security settings saved.';
     }
 
+    /** @return array<string, array{label: string, disabled: bool}> */
+    private function teamRoleOptions(int $companyId, bool $isCompanyOwner): array
+    {
+        // Mirror ProtectedDocumentDelegation's grant check in one query. The actions recheck under lock.
+        $roles = Role::query()->where('company_id', $companyId)->whereIn('name', self::TEAM_ROLES)
+            ->select('name')->withExists([
+                'permissions as has_protected_grants' => fn ($query) => $query->whereIn('name', CompanyRoleService::PROTECTED_PERMISSIONS),
+            ])->get()->keyBy('name');
+
+        $options = [];
+        foreach (self::TEAM_ROLES as $name) {
+            $role = $roles->get($name);
+            if (! $role) {
+                continue;
+            }
+            $disabled = ! $isCompanyOwner && $role->getAttribute('has_protected_grants');
+            $label = SettingsLabels::role($name);
+            $options[$name] = [
+                'label' => $disabled ? __('settings.role_owner_only', ['role' => $label]) : $label,
+                'disabled' => $disabled,
+            ];
+        }
+
+        return $options;
+    }
+
     public function createUser(CompanyContext $context, AddCompanyMemberAction $action): void
     {
         $this->authorize('create', CompanyUser::class);
         $company = $this->verifiedCompany($context);
+        $this->resetMessages();
 
         $validated = $this->validate([
             'new_user_name' => ['required', 'string', 'max:255'],
             'new_user_email' => ['required', 'string', 'email', 'max:255'],
             'new_user_password' => ['required', 'string', 'min:8'],
-            'new_user_role' => ['required', 'string', Rule::in(['Administrator', 'Manager', 'Sales', 'Purchasing', 'Warehouse', 'Cashier', 'Viewer'])],
+            'new_user_role' => ['required', 'string', Rule::in(self::TEAM_ROLES)],
             'new_user_locale' => ['required', 'string', Rule::in(['ar', 'en'])],
         ]);
 
@@ -527,6 +576,9 @@ class SettingsIndex extends Component
             $this->new_user_role = 'Viewer';
 
             $this->successMessage = __('settings.user_added_success') ?: 'User successfully added to company.';
+        } catch (AuthorizationException|ModelNotFoundException) {
+            $this->errorMessage = __('settings.role_assignment_denied');
+            $this->addError('new_user_role', $this->errorMessage);
         } catch (\Exception $e) {
             $this->errorMessage = $e->getMessage();
         }
@@ -551,7 +603,7 @@ class SettingsIndex extends Component
 
         // Destructive account deactivation (or modifying an Owner) requires recent password confirmation
         if ($membership->status === 'active' || $membership->is_owner) {
-            if (! $this->ensurePasswordIsConfirmed()) {
+            if (! $this->ensurePasswordIsConfirmed('users')) {
                 return;
             }
         }
@@ -584,6 +636,7 @@ class SettingsIndex extends Component
 
         $this->authorize('update', $membership);
         $this->resetMessages();
+        $this->resetValidation('memberRole.'.$membershipId);
 
         /** @var User $actor */
         $actor = auth()->user();
@@ -602,15 +655,18 @@ class SettingsIndex extends Component
 
         // Changing a membership to or from Owner requires recent password confirmation
         if ($membership->is_owner || $newRoleName === 'Owner') {
-            if (! $this->ensurePasswordIsConfirmed()) {
+            if (! $this->ensurePasswordIsConfirmed('users')) {
                 return;
             }
         }
 
         try {
             $action->execute($company, $membership, $newRoleName, $actor);
-            $this->successMessage = __('settings.user_role_updated', ['role' => $newRoleName])
+            $this->successMessage = __('settings.user_role_updated', ['role' => SettingsLabels::role($newRoleName)])
                 ?: "Role updated to {$newRoleName}.";
+        } catch (AuthorizationException|ModelNotFoundException) {
+            $this->errorMessage = __('settings.role_assignment_denied');
+            $this->addError('memberRole.'.$membershipId, $this->errorMessage);
         } catch (\Exception $e) {
             $this->errorMessage = $e->getMessage();
         }
@@ -719,6 +775,7 @@ class SettingsIndex extends Component
         $company = $hasCompany ? $this->verifiedCompany($context) : null;
 
         $memberships = collect();
+        $teamRoles = [];
         $roles = collect();
         $auditEvents = collect();
         $allPermissions = collect();
@@ -780,6 +837,9 @@ class SettingsIndex extends Component
                         ->where('company_id', $company->id)
                         ->orderBy('is_owner', 'desc')
                         ->get();
+                    if ($user->can('settings.users.manage')) {
+                        $teamRoles = $this->teamRoleOptions($company->id, $isCompanyOwner);
+                    }
                 }
             }
 
@@ -791,10 +851,8 @@ class SettingsIndex extends Component
                 if ($this->activeSection === 'overview') {
                     $roleCount = Role::where('company_id', $company->id)->count();
                 }
-                if (in_array($this->activeSection, ['users', 'roles'], true)) {
-                    $roles = Role::where('company_id', $company->id)->get();
-                }
                 if ($this->activeSection === 'roles') {
+                    $roles = Role::where('company_id', $company->id)->get();
                     $selectedRole = $roles->firstWhere('name', $this->selectedRoleName);
                     $canUpdateRole = $selectedRole !== null && $user->can('update', $selectedRole);
                     $allPermissions = Permission::where('guard_name', 'web')->whereIn('name', CompanyRoleService::allPermissions())
@@ -818,10 +876,19 @@ class SettingsIndex extends Component
                         $filtersValid = false;
                     }
                     if ($filtersValid) {
-                        $auditQuery
-                            ->when($this->auditFrom !== '', fn ($q) => $q->where('created_at', '>=', $this->auditFrom.' 00:00:00'))
-                            ->when($this->auditUntil !== '', fn ($q) => $q->where('created_at', '<=', $this->auditUntil.' 23:59:59'))
-                            ->when($this->auditEvent !== '', fn ($q) => $q->where('event_key', 'like', str_replace('_', '\\_', $this->auditEvent).'%'));
+                        if ($this->auditFrom !== '') {
+                            $from = CarbonImmutable::parse($this->auditFrom, $company->timezone)->startOfDay();
+                            $auditQuery->where('created_at', '>=', $from->utc());
+                        }
+                        if ($this->auditUntil !== '') {
+                            $until = CarbonImmutable::parse($this->auditUntil, $company->timezone)->addDay()->startOfDay();
+                            $auditQuery->where('created_at', '<', $until->utc());
+                        }
+                        foreach ([$this->auditGroup === '' ? '' : $this->auditGroup.'.', $this->auditEvent] as $prefix) {
+                            if ($prefix !== '') {
+                                $auditQuery->where('event_key', 'like', str_replace('_', '\\_', $prefix).'%');
+                            }
+                        }
                     } else {
                         $auditQuery->whereRaw('1 = 0');
                     }
@@ -832,6 +899,16 @@ class SettingsIndex extends Component
             }
         }
 
+        $canEditBusiness = false;
+        if ($company !== null && in_array($this->activeSection, ['identity', 'localization', 'currencies', 'security'], true)) {
+            $canEditBusiness = auth()->user()->can('update', $company);
+            if (! $canEditBusiness) {
+                // A Livewire draft may predate revocation. Display only the verified company's saved values.
+                $this->reset('currencies_enabled', 'require_2fa_for_owner', 'require_2fa_for_admin', 'public_share_default_expiry_days');
+                $this->loadBusinessSettings($company);
+            }
+        }
+
         $isBaseCurrencyLocked = false;
         if ($hasCompany && $company && $this->activeSection === 'currencies') {
             $isBaseCurrencyLocked = PostingBatch::where('company_id', $company->id)->exists();
@@ -839,6 +916,8 @@ class SettingsIndex extends Component
 
         return view('livewire.pages.settings-index', [
             'isCompanyOwner' => $isCompanyOwner,
+            'canEditBusiness' => $canEditBusiness,
+            'teamRoles' => $teamRoles,
             'personalTwoFactorEnabled' => auth()->user()->two_factor_secret !== null && auth()->user()->two_factor_confirmed_at !== null,
             'passwordConfirmed' => (int) session('auth.password_confirmed_at', 0) > time() - (int) config('auth.password_timeout', 10800),
             'hasCompany' => $hasCompany,

@@ -1,10 +1,11 @@
 @php
+    $area = 'purchasing';
     $sourceAllocation = $sourcePurchaseId !== null ? collect($allocations)->firstWhere('purchase_id', $sourcePurchaseId) : null;
     $simplePayment = $sourceAllocation !== null && ($sourceAllocation['document_currency_code'] ?? null) === $currency_code;
     $canViewSource = $sourcePurchasePublicId && auth()->user()?->hasPermissionTo('purchasing.purchase.view');
 @endphp
 <div data-entry-form class="{{ $isModal ? 'space-y-5' : 'max-w-4xl mx-auto space-y-3 sm:space-y-6 pb-6' }}" x-data="{
-        saving: false, documentBusy: false, operationFailed: false,
+        saving: false, documentBusy: false, operationFailed: false, previewCurrent: false,
         run(method, args = [], terminal = false) {
             if (this.saving || window.isDocumentBlocked($wire)) return;
             if (terminal &amp;&amp; [...this.$el.querySelectorAll('[role=dialog]')].some(el => el.getClientRects().length > 0)) return;
@@ -20,124 +21,33 @@
     <x-form-attention />
     @unless ($isModal)
         <x-payment-entry-header
-            :title="__('purchasing.new_vendor_payment')"
+            :title="__('payment_entry.purchasing.title')"
             :back-href="$canViewSource ? route('purchases.show', $sourcePurchasePublicId) : route('vendor-payments.index')"
             :source-number="$canViewSource ? $sourcePurchaseNumber : null"
             :back-label="$canViewSource ? __('release_b1_workflow.back_to_purchase') : __('purchasing.cancel')" />
     @endunless
 
-    <!-- Main Form -->
+    @if ($invalidPaymentSource)
+        <p class="text-sm font-semibold text-danger" role="alert">{{ __('payment_entry.invalid_source') }}</p>
+    @else
     <form @unless($isModal) data-entry-start="{{ $vendor_id ? 'amount' : 'party' }}" @endunless
+          @keydown.enter="if ($event.target.tagName === 'INPUT') $event.preventDefault()"
           novalidate @submit.prevent="run('save', [], true)" class="{{ $isModal ? 'space-y-5' : 'bg-surface rounded-card border border-border shadow-xs p-3 sm:p-6 space-y-4 sm:space-y-6' }}">
 
+        @if ($settlementOnly)
+            <p role="status" class="text-sm font-semibold text-text-secondary">{{ __('payment_entry.purchasing.settlement_only') }}</p>
+        @endif
         @include('livewire.partials.payment-entry-fields', [
-            'area' => 'purchasing',
             'partyType' => 'vendor',
             'partyContext' => 'payment',
             'partyId' => $vendor_id,
             'parties' => $vendors,
-            'fromDocument' => $sourcePurchaseId !== null,
             'sourceNumber' => $isModal && $canViewSource ? $sourcePurchaseNumber : null,
             'amountMinimum' => $paymentAmountMinimum,
             'dateLabel' => __('purchasing.payment_date'),
         ])
 
-        @if (! $simplePayment)
-        <!-- Purchase Allocations Section -->
-        <div>
-            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-border">
-                <h2 class="text-sm font-bold text-text-primary">
-                    {{ __('purchasing.open_purchases') }} (<bdi dir="ltr">{{ $currency_code }}</bdi>)
-                </h2>
-                @if ($sourceAllocation !== null)
-                    <p class="text-sm text-text-secondary">{{ __('money.payment_both_amounts') }}</p>
-                @elseif (! empty($allocations))
-                    <button type="button"
-                            wire:click="autoAllocate"
-                            class="min-h-11 lg:min-h-9.5 inline-flex items-center justify-center gap-2 px-3 active:bg-surface-soft focus-visible:ring-2 focus-visible:ring-primary rounded-control bg-surface-soft hover:bg-primary-50 border border-border-control text-text-secondary hover:text-primary text-sm font-semibold transition-colors cursor-pointer" wire:loading.attr="disabled" :disabled="documentBusy || saving">
-                        {{ __('purchasing.auto_allocate') }}
-                    </button>
-                @endif
-            </div>
-
-            @error('allocations') <span id="purchasing-payment-{{ $this->getId() }}-allocations-error" role="alert" class="text-danger text-xs font-bold mt-2 block">{{ $message }}</span> @enderror
-
-            @if (empty($allocations))
-                <div class="py-8 text-center text-text-muted text-xs">
-                    {{ $vendor_id ? __('purchasing.no_open_purchases') : __('purchasing.select_vendor') }}
-                </div>
-            @else
-                <div class="space-y-3 mt-4">
-                    @foreach ($allocations as $idx => $alloc)
-                    <section class="rounded-control border border-border p-3 space-y-2" wire:key="allocation-{{ !empty($alloc['is_opening']) ? 'opening-'.$alloc['opening_trade_item_id'] : 'po-'.$alloc['purchase_id'] }}">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <div class="flex items-center gap-2">
-                                <span dir="ltr" class="font-mono text-sm">{{ $alloc['purchase_number'] }}</span>
-                                @if(!empty($alloc['is_opening']))
-                                    <span class="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium bg-warning-bg text-warning">
-                                        {{ __('accounting.opening_balance') }}
-                                    </span>
-                                @endif
-                            </div>
-                            <span dir="ltr" class="font-mono tabular-nums text-sm">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($alloc['outstanding']) }} {{ $alloc['document_currency_code'] }}</span>
-                        </div>
-                        <div class="grid sm:grid-cols-2 gap-3">
-                            <div>
-                                <label for="purchasing-payment-{{ $this->getId() }}-allocations-{{ $idx }}-allocated_amount" class="block text-sm font-semibold text-text-primary mb-1.5">{{ __('money.document_amount') }} (<bdi dir="ltr">{{ $alloc['document_currency_code'] }}</bdi>)</label>
-                                <input id="purchasing-payment-{{ $this->getId() }}-allocations-{{ $idx }}-allocated_amount"
-                                       type="text"
-                                       inputmode="decimal"
-                                       wire:model.blur="allocations.{{ $idx }}.allocated_amount"
-                                       wire:change="recalculateAllocations"
-                                       @error('allocations.'.$idx.'.allocated_amount') aria-invalid="true" aria-describedby="purchasing-payment-{{ $this->getId() }}-allocations-{{ $idx }}-allocated_amount-error" @enderror
-                                       dir="ltr"
-                                       class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-canvas text-base lg:text-sm font-mono tabular-nums"
-                                       :disabled="documentBusy || saving"/>
-                                @error('allocations.'.$idx.'.allocated_amount') <p id="purchasing-payment-{{ $this->getId() }}-allocations-{{ $idx }}-allocated_amount-error" role="alert" class="text-danger text-xs mt-1">{{ $message }}</p> @enderror
-                            </div>
-                            @if($alloc['document_currency_code'] !== $currency_code)
-                            <div>
-                                <label for="purchasing-payment-{{ $this->getId() }}-allocations-{{ $idx }}-payment_currency_amount" class="block text-sm font-semibold text-text-primary mb-1.5">{{ __('money.payment_consumed') }} (<bdi dir="ltr">{{ $currency_code }}</bdi>)</label>
-                                <input id="purchasing-payment-{{ $this->getId() }}-allocations-{{ $idx }}-payment_currency_amount"
-                                       type="text"
-                                       inputmode="decimal"
-                                       wire:model.blur="allocations.{{ $idx }}.payment_currency_amount"
-                                       wire:change="recalculateAllocations"
-                                       @error('allocations.'.$idx.'.payment_currency_amount') aria-invalid="true" aria-describedby="purchasing-payment-{{ $this->getId() }}-allocations-{{ $idx }}-payment_currency_amount-error" @enderror
-                                       dir="ltr"
-                                       class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-canvas text-base lg:text-sm font-mono tabular-nums"
-                                       :disabled="documentBusy || saving"/>
-                                @error('allocations.'.$idx.'.payment_currency_amount') <p id="purchasing-payment-{{ $this->getId() }}-allocations-{{ $idx }}-payment_currency_amount-error" role="alert" class="text-danger text-xs mt-1">{{ $message }}</p> @enderror
-                            </div>
-                            @endif
-                        </div>
-                        @if ($alloc['document_currency_code'] === $currency_code)
-                            <button type="button" @click="run('payRemaining', [{{ $idx }}])" :disabled="saving || window.isDocumentBlocked($wire)" wire:loading.attr="disabled" class="min-h-11 lg:min-h-9.5 inline-flex items-center justify-center rounded-control border border-primary px-3 text-sm font-semibold text-primary hover:bg-primary-50 disabled:opacity-50 cursor-pointer">{{ __('refinement.pay_remaining') }}</button>
-                        @endif
-                        <p class="text-xs text-text-muted">{{ __('money.fx_preview') }}: <span dir="ltr" class="font-mono tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($alloc['preview_fx'] ?? null, $company->base_currency_code) }} {{ $company->base_currency_code }}</span></p>
-                    </section>
-                    @endforeach
-                </div>
-            @endif
-
-            <!-- Allocation Summary -->
-            <div class="mt-4 p-4 rounded-control bg-surface-soft border border-border flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
-                <div>
-                    <span class="text-text-muted">{{ __('purchasing.allocated') }}:</span>
-                    <span class="font-mono tabular-nums font-bold text-primary mx-1" dir="ltr">
-                        {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($allocatedTotal, $currency_code) }} {{ $currency_code }}
-                    </span>
-                </div>
-                <div>
-                    <span class="text-text-muted">{{ __('purchasing.unallocated_advance') }}:</span>
-                    <span class="font-mono tabular-nums font-bold mx-1 {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive($unallocatedAmount) ? 'text-info' : 'text-text-primary' }}" dir="ltr">
-                        {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($unallocatedAmount, $currency_code) }} {{ $currency_code }}
-                    </span>
-                </div>
-            </div>
-        </div>
-
-        @endif
+        @include('livewire.partials.payment-entry-allocations', ['partyId' => $vendor_id])
 
         @php
             $hasOptionalErrors = $errors->hasAny(['reference_number', 'notes']);
@@ -154,7 +64,7 @@
             <div class="grid grid-cols-1 gap-4 pt-3">
                 <div>
                     <label for="purchasing-payment-{{ $this->getId() }}-reference_number" class="block text-sm font-semibold text-text-primary mb-1.5">
-                        {{ __('purchasing.vendor_invoice_number') }} / {{ __('purchasing.payment_number') }}
+                        {{ __('purchasing_documents.reference') }}
                     </label>
                     <input id="purchasing-payment-{{ $this->getId() }}-reference_number"
                            type="text"
@@ -182,7 +92,8 @@
         @include('livewire.partials.payment-entry-actions', [
             'cancelRoute' => 'vendor-payments.index',
             'cancelLabel' => __('purchasing.cancel'),
-            'submitLabel' => __('purchasing.post_payment'),
+            'submitLabel' => __('payment_entry.purchasing.submit'),
         ])
     </form>
+    @endif
 </div>

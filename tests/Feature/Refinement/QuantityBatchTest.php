@@ -78,6 +78,32 @@ class QuantityBatchTest extends Phase5ETestCase
         $this->assertSame($before, $this->counts());
     }
 
+    public function test_clearing_and_retyping_amounts_does_not_trigger_failed_submit_focus(): void
+    {
+        foreach ([InvoiceForm::class, QuotationForm::class] as $type) {
+            $form = Livewire::test($type)->call('selectProduct', 0, $this->product->id)
+                ->set('lines.0.unit_price', '15')->call('recalculate')
+                ->assertSet('documentTotalsValid', true);
+            foreach (['quantity' => '2', 'unit_price' => '25.50'] as $field => $amount) {
+                $key = 'lines.0.'.$field;
+                foreach (['', '2.'] as $unfinished) {
+                    $form->set($key, $unfinished)->call('recalculate')
+                        ->assertSet('documentTotalsValid', false)->assertHasNoErrors()
+                        ->assertDontSeeHtml('data-form-attention')->assertDontSeeHtml('data-document-total')
+                        ->assertSee(__('sales.finish_'.$field));
+                }
+                $form->set($key, '')->call('saveDraft')->assertHasErrors($key)
+                    ->assertSeeHtml('data-form-attention')
+                    ->set($key, $amount)->call('recalculate')->assertHasNoErrors()
+                    ->assertSet('documentTotalsValid', true)->assertDontSee(__('sales.finish_'.$field));
+            }
+            $form->set('lines.0.unit_price', '1e2')->call('recalculate')
+                ->assertHasErrors('lines.0.unit_price')->assertSet('documentTotalsValid', false);
+        }
+        $this->assertDatabaseCount('sales_invoices', 0);
+        $this->assertDatabaseCount('quotations', 0);
+    }
+
     public function test_fractional_quantum_and_directional_minimum_are_exact(): void
     {
         Unit::findOrFail($this->unit->unit_id)->update(['allows_fraction' => true, 'decimal_places' => 6]);

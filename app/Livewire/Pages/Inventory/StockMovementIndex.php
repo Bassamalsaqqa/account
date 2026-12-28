@@ -6,6 +6,8 @@ namespace App\Livewire\Pages\Inventory;
 
 use App\Livewire\Concerns\HandlesSearchableSelectors;
 use App\Livewire\Concerns\HasTablePageSize;
+use App\Livewire\Pages\Inventory\Concerns\AuthorizesInventoryPages;
+use App\Livewire\Pages\Inventory\Concerns\ResolvesStockDocuments;
 use App\Models\Product;
 use App\Models\StockMovement;
 use App\Models\User;
@@ -20,8 +22,10 @@ use Livewire\WithPagination;
 #[Layout('layouts.app')]
 class StockMovementIndex extends Component
 {
+    use AuthorizesInventoryPages;
     use HandlesSearchableSelectors;
     use HasTablePageSize;
+    use ResolvesStockDocuments;
     use WithPagination;
 
     #[Url(as: 'product')]
@@ -70,20 +74,25 @@ class StockMovementIndex extends Component
         $this->resetPage();
     }
 
-    public function render(CompanyContext $context): View
+    public function mount(CompanyContext $context): void
     {
-        $company = $context->company();
+        abort_unless(auth()->check() && $context->hasCompany(), 403);
+        $this->pageCompanyId = $context->companyId();
+    }
 
+    public function render(): View
+    {
         /** @var User $user */
         $user = auth()->user();
-        if (! $user->hasAnyPermission(['inventory.stock.view', 'inventory.product.manage'])) {
-            abort(403);
-        }
+        abort_unless(auth()->check(), 403);
+        $company = $this->authorizeInventoryReadOnly(
+            $user->hasPermissionTo('inventory.stock.view') ? 'inventory.stock.view' : 'inventory.product.manage'
+        );
 
         $canViewCost = $user->hasPermissionTo('inventory.cost.view');
 
         $query = StockMovement::where('company_id', $company->id)
-            ->with(['product.baseUnit', 'warehouse', 'lot', 'user']);
+            ->with(['product.baseUnit', 'unit', 'warehouse', 'lot', 'user']);
 
         if ($this->productFilter !== '' && $this->productFilter !== null) {
             $query->where('product_id', $this->productFilter);
@@ -105,6 +114,11 @@ class StockMovementIndex extends Component
             $query->where('movement_date', '<=', $this->toDate);
         }
 
+        if (! $canViewCost) {
+            $query->select(['id', 'public_id', 'company_id', 'movement_date', 'movement_type',
+                'source_type', 'source_id', 'warehouse_id', 'product_id', 'unit_id', 'lot_id',
+                'source_quantity', 'quantity_delta_base', 'inventory_operation_id', 'created_by', 'reason']);
+        }
         $movements = $query->orderByDesc('movement_date')->orderByDesc('id')->paginate($this->tablePageSize());
 
         $products = Product::where('company_id', $company->id)
@@ -122,10 +136,33 @@ class StockMovementIndex extends Component
             }
         }
 
-        $warehouses = Warehouse::where('company_id', $company->id)->orderBy('name_ar')->get(['id', 'name_ar']);
+        $warehouses = Warehouse::where('company_id', $company->id)->orderBy('name_ar')->get(['id', 'name_ar', 'name_en']);
+
+        // A warehouse filter can hide the other leg. Pair by the canonical
+        // transfer operation, never by product, day or the generic source ID.
+        $operations = $movements->getCollection()
+            ->whereIn('movement_type', [StockMovement::TYPE_TRANSFER_OUT, StockMovement::TYPE_TRANSFER_IN])
+            ->pluck('inventory_operation_id')->filter()->unique();
+        $transferWarehouses = [];
+        if ($operations->isNotEmpty()) {
+            $locations = $warehouses->keyBy('id');
+            $legs = StockMovement::where('company_id', $company->id)
+                ->whereIn('inventory_operation_id', $operations)
+                ->whereIn('movement_type', [StockMovement::TYPE_TRANSFER_OUT, StockMovement::TYPE_TRANSFER_IN])
+                ->distinct()->get(['inventory_operation_id', 'movement_type', 'warehouse_id']);
+            foreach ($legs as $leg) {
+                $transferWarehouses[$leg->inventory_operation_id][$leg->movement_type] = $locations->get($leg->warehouse_id)?->name();
+            }
+        }
 
         $movementTypes = [
+            StockMovement::TYPE_SALE,
+            StockMovement::TYPE_SALE_RETURN,
+            StockMovement::TYPE_PURCHASE,
+            StockMovement::TYPE_PURCHASE_RETURN,
             StockMovement::TYPE_OPENING_BALANCE,
+            StockMovement::TYPE_DAMAGE,
+            StockMovement::TYPE_LOSS,
             StockMovement::TYPE_ADJUSTMENT_INCREASE,
             StockMovement::TYPE_ADJUSTMENT_DECREASE,
             StockMovement::TYPE_DAMAGE_OR_LOSS,
@@ -134,8 +171,13 @@ class StockMovementIndex extends Component
             StockMovement::TYPE_TRANSFER_IN,
         ];
 
+        [$origins, $movementReasons] = $this->stockDocuments($movements->items(), (int) $company->id, $user);
+
         return view('livewire.pages.inventory.stock-movement-index', [
             'movements' => $movements,
+            'transferWarehouses' => $transferWarehouses,
+            'origins' => $origins,
+            'movementReasons' => $movementReasons,
             'products' => $products,
             'warehouses' => $warehouses,
             'movementTypes' => $movementTypes,

@@ -7,6 +7,7 @@ namespace Tests\Feature\Phase8;
 use App\Application\Reporting\Presentation\DashboardReports;
 use App\Application\Reporting\Presentation\ReportPresentationPolicy;
 use App\Application\Reporting\Presentation\ReportRegistry;
+use App\Services\Money\MoneyActorGuard;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\DB;
@@ -43,6 +44,60 @@ final class ReadProjectionFreshnessTest extends Phase8TestCase
             } elseif ($available === ['cash']) {
                 $role->givePermissionTo('money.bank.view');
                 $role->revokePermissionTo('money.cash.view');
+            }
+        }
+    }
+
+    public function test_sort_and_sensitive_columns_share_only_their_own_authority_read(): void
+    {
+        $policy = app(ReportPresentationPolicy::class);
+        $definition = app(ReportRegistry::class)->definition('sales.by-product');
+        $role = Role::where('company_id', $this->company->id)->where('name', 'Owner')->sole();
+        $reads = 0;
+        DB::listen(static function (QueryExecuted $query) use (&$reads): void {
+            if (str_contains($query->sql, 'role_has_permissions') && str_contains($query->sql, 'union')) {
+                $reads++;
+            }
+        });
+
+        foreach ([true, false, true] as $canViewProfit) {
+            $reads = 0;
+            $page = $policy->definition($this->company, $definition);
+            $this->assertSame($canViewProfit, in_array('profit_desc', $page['options']['sort'], true));
+            $this->assertSame($canViewProfit, in_array('gross_profit_base', array_column($page['columns'], 'key'), true));
+            $this->assertSame(2, $reads, 'Read once for options and once for the separate column projection.');
+            if ($canViewProfit) {
+                $role->revokePermissionTo('reports.profit.view');
+            } else {
+                $role->givePermissionTo('reports.profit.view');
+            }
+        }
+    }
+
+    public function test_money_read_permissions_do_not_load_actors_roles_or_reuse_prior_grants(): void
+    {
+        $id = (int) $this->company->id;
+        $guard = app(MoneyActorGuard::class);
+        $role = Role::where('company_id', $id)->where('name', 'Owner')->sole();
+        $permissions = ['money.cash.view', 'money.bank.view'];
+
+        foreach ([[true, true], [false, true], [true, false], [false, false]] as [$cash, $bank]) {
+            auth()->user()->load('roles', 'permissions');
+            DB::enableQueryLog();
+            DB::flushQueryLog();
+            try {
+                $this->assertSame(array_combine($permissions, [$cash, $bank]), $guard->allowedPermissions($id, $permissions));
+                $this->assertCount(2, DB::getQueryLog(), 'Verify membership, then read current team permissions together.');
+            } finally {
+                DB::disableQueryLog();
+            }
+            if ($cash && $bank) {
+                $role->revokePermissionTo('money.cash.view');
+            } elseif ($bank) {
+                $role->revokePermissionTo('money.bank.view');
+                auth()->user()->givePermissionTo('money.cash.view');
+            } elseif ($cash) {
+                auth()->user()->revokePermissionTo('money.cash.view');
             }
         }
     }

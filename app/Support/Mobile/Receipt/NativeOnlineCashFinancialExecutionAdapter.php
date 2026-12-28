@@ -10,6 +10,7 @@ use App\Models\MobileDevice;
 use App\Models\MobileEventReceipt;
 use App\Models\User;
 use App\Support\Mobile\Receipt\Exceptions\FinancialExecutionDeniedException;
+use App\Support\Mobile\Receipt\Exceptions\SalePermissionDeniedException;
 use App\Support\Mobile\Receipt\Exceptions\SecurityException;
 use Illuminate\Auth\Access\AuthorizationException;
 use Spatie\Permission\PermissionRegistrar;
@@ -70,7 +71,7 @@ final class NativeOnlineCashFinancialExecutionAdapter implements FinancialExecut
             }
             foreach ($requiredPermissions as $perm) {
                 if (! $actor->hasPermissionTo($perm)) {
-                    throw new AuthorizationException("Actor missing required permission [{$perm}] for immediate cash sale execution.");
+                    throw new SalePermissionDeniedException;
                 }
             }
         } elseif (in_array($operation, ['replay', 'lookup'], true)) {

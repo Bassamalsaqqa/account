@@ -143,6 +143,10 @@ final class PostEmployeeAdvanceAction implements Phase7EventOwner
                 return $existing->load(['employee', 'moneyAccount', 'postingBatch']);
             }
 
+            if ($paymentMethod !== 'check') {
+                $this->checkPaymentSource->assertDirectPaymentKeyAvailable((int) $lockedCompany->id, 'employee_advance', $idempotencyKey);
+            }
+
             if (! CompanyCurrency::where('company_id', $lockedCompany->id)->where('currency_code', $currencyCode)->where('enabled', true)->exists()) {
                 throw new InvalidArgumentException("Advance currency [{$currencyCode}] is not enabled for this company.");
             }

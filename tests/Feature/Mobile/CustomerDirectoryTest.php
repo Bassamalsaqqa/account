@@ -124,6 +124,13 @@ final class CustomerDirectoryTest extends TestCase
 
         $validator = new Process([PHP_OS_FAMILY === 'Windows' ? 'python' : 'python3', base_path('tests/Support/Mobile/validate-response.py'), 'customer-directory-response']);
         $validator->setInput((string) $response->getContent())->mustRun();
+
+        config(['mobile.merchant_api_enabled' => true]);
+        foreach ([$regularCustomer, $this->walkInCustomer] as $customer) {
+            $this->withToken($token)
+                ->getJson("/api/mobile/v1/companies/{$this->company->public_id}/customers/{$customer->public_id}")
+                ->assertOk()->assertJsonPath('is_walk_in', $customer->is($this->walkInCustomer));
+        }
     }
 
     public function test_customer_directory_bounded_pagination_and_search(): void

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Phase4;
 
 use App\Actions\Company\CreateCompanyAction;
+use App\Actions\Sales\CreateMoneyAccountAction;
 use App\Actions\Sales\CreateSalesInvoiceDraftAction;
 use App\Actions\Sales\CreateSalesReturnDraftAction;
 use App\Actions\Sales\PostSalesReturnAction;
@@ -21,6 +22,7 @@ use App\Livewire\Pages\Sales\Settings\TaxRateSettings;
 use App\Models\CompanyUser;
 use App\Models\DocumentSequence;
 use App\Models\LedgerAccount;
+use App\Models\MoneyAccount;
 use App\Models\TaxRate;
 use App\Models\User;
 use App\Services\Sales\DocumentSequenceService;
@@ -225,6 +227,113 @@ class SalesSettingsCorrectionTest extends TestCase
         $mounted = Livewire::test($component)->assertStatus(200);
         DB::table('company_user')->where('company_id', $this->company->id)->where('user_id', $actor->id)->update(['status' => 'inactive']);
         $mounted->call($method, ...$args)->assertStatus(403);
+    }
+
+    public function test_money_account_bank_fields_are_available_before_the_first_submit_and_edit_keeps_identity_locked(): void
+    {
+        app()->setLocale('en');
+        $form = Livewire::test(MoneyAccountSettings::class)->call('newAccount')->assertSet('account_type', 'cash');
+        // A Livewire set() alone would re-render the old deferred Blade condition and miss the browser regression.
+        $dom = HTMLDocument::createFromString($form->html(), LIBXML_NOERROR, 'UTF-8');
+        $type = $dom->querySelector('#money-account-type');
+        $this->assertSame('account_type', $type->getAttribute('wire:model'));
+        $this->assertSame('Bank', trim($type->querySelector('option[value="bank"]')->textContent));
+        $fields = $dom->getElementById($type->getAttribute('aria-controls'));
+        $this->assertNotNull($fields);
+        $this->assertSame("\$wire.account_type === 'bank'", $fields->getAttribute('x-show'));
+        foreach (['bank-name', 'number', 'iban'] as $field) {
+            $this->assertNotNull($fields->querySelector('#money-account-'.$field));
+        }
+
+        $form->set('account_type', 'bank')->set('name_ar', 'حساب المتجر')
+            ->set('bank_name', 'Palm Bank')->set('account_number', '00123456')->set('iban', 'PS00112233')
+            ->call('save')->assertHasNoErrors()->assertSet('showFormModal', false);
+        $bank = MoneyAccount::where('name_ar', 'حساب المتجر')->sole();
+        $form->call('editAccount', $bank->id)->assertSet('account_type', 'bank')
+            ->assertSet('bank_name', 'Palm Bank')->assertSet('account_number', '00123456')->assertSet('iban', 'PS00112233');
+        $edit = HTMLDocument::createFromString($form->html(), LIBXML_NOERROR, 'UTF-8');
+        $this->assertCount(2, $edit->querySelectorAll('#money-account-type[disabled], #money-account-currency[disabled]'));
+    }
+
+    public function test_money_account_switching_back_to_cash_skips_hidden_bank_fields(): void
+    {
+        Livewire::test(MoneyAccountSettings::class)->call('newAccount')
+            ->set('name_ar', 'صندوق المتجر')->set('account_type', 'bank')
+            ->set('bank_name', 'Palm Bank')->set('account_number', '00123456')->set('iban', str_repeat('1', 101))
+            ->set('account_type', 'cash')->call('save')->assertHasNoErrors();
+        $cash = MoneyAccount::where('name_ar', 'صندوق المتجر')->sole();
+        $this->assertSame('cash', $cash->account_type);
+        $this->assertNull($cash->bank_name);
+        $this->assertNull($cash->account_number);
+        $this->assertNull($cash->iban);
+    }
+
+    public function test_money_account_rows_show_partial_bank_details_and_disclose_the_exact_ledger_code(): void
+    {
+        $form = Livewire::test(MoneyAccountSettings::class)->call('newAccount')
+            ->set('account_type', 'bank')->set('name_ar', 'حساب النخيل')->set('name_en', 'Palm Market')
+            ->set('bank_name', 'Bank of Palestine')->call('save')->assertHasNoErrors();
+        $bank = MoneyAccount::where('name_en', 'Palm Market')->sole();
+        $code = $bank->ledgerAccount->code;
+
+        foreach (['ar', 'en'] as $locale) {
+            app()->setLocale($locale);
+            $list = Livewire::test(MoneyAccountSettings::class);
+            $dom = HTMLDocument::createFromString($list->html(), LIBXML_NOERROR, 'UTF-8');
+            $row = $dom->querySelector('#money-account-edit-trigger-'.$bank->id)->closest('tr');
+            $this->assertStringContainsString('Bank of Palestine', $row->textContent);
+            $this->assertStringNotContainsString('()', $row->textContent);
+            $this->assertSame(1, substr_count($row->textContent, $bank->displayName()));
+            $this->assertStringContainsString(__('sales.money_type_bank'), $row->textContent);
+            $this->assertNull($row->querySelector('details[open]'));
+            $this->assertSame(explode('-', $code)[0].'…', trim($row->querySelector('summary bdi')->textContent));
+            $this->assertSame($code, $row->querySelector('details > bdi[dir="ltr"]')->textContent);
+            $this->assertSame(1, substr_count($row->textContent, $code));
+        }
+
+        $form->call('editAccount', $bank->id)->set('bank_name', '')->set('iban', 'PS00112233')
+            ->call('save')->assertHasNoErrors()->assertSee('…2233');
+        $this->assertSame($code, $bank->fresh()->ledgerAccount->code);
+    }
+
+    public function test_money_account_identifiers_fit_the_deployed_columns_on_create_and_edit(): void
+    {
+        $full = str_repeat('0012', 16);
+        $excess = $full.'3';
+        $data = [
+            'account_type' => 'bank', 'currency_code' => $this->company->base_currency_code,
+            'name_ar' => 'حساب المخزن', 'account_number' => $full, 'iban' => $full,
+            'sort_order' => 0, 'is_active' => true,
+        ];
+        $create = app(CreateMoneyAccountAction::class);
+        $edit = app(UpdateMoneyAccountAction::class);
+        $bank = $create->execute($this->company, $this->owner, $data);
+        $this->assertSame($full, $bank->refresh()->account_number);
+        $this->assertSame($full, $bank->iban);
+
+        $invalid = ['account_number' => $excess, 'iban' => $excess] + $data;
+        $count = LedgerAccount::count();
+        foreach ([
+            fn () => $create->execute($this->company, $this->owner, $invalid),
+            fn () => $edit->execute($this->company, $this->owner, $bank->id, $invalid),
+        ] as $attempt) {
+            try {
+                $attempt();
+                $this->fail('Overlong bank identifiers must be rejected before writing.');
+            } catch (ValidationException $e) {
+                $this->assertArrayHasKey('account_number', $e->errors());
+                $this->assertArrayHasKey('iban', $e->errors());
+            }
+        }
+        $this->assertSame($count, LedgerAccount::count());
+        $form = Livewire::test(MoneyAccountSettings::class)->call('editAccount', $bank->id);
+        $dom = HTMLDocument::createFromString($form->html(), LIBXML_NOERROR, 'UTF-8');
+        $this->assertCount(2, $dom->querySelectorAll('#money-account-number[maxlength="64"], #money-account-iban[maxlength="64"]'));
+        $form->set('account_number', $excess)->set('iban', $excess)->call('save')
+            ->assertHasErrors(['account_number' => 'max', 'iban' => 'max']);
+        $form->set('account_number', $full)->set('iban', $full)->call('save')->assertHasNoErrors();
+        $this->assertSame($full, $bank->refresh()->account_number);
+        $this->assertSame($full, $bank->iban);
     }
 
     public function test_money_account_update_preserves_identity_and_ledger_name_and_deactivates(): void

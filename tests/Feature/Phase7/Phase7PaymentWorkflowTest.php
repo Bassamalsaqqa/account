@@ -92,6 +92,9 @@ final class Phase7PaymentWorkflowTest extends Phase7TestCase
         $role->givePermissionTo('money.check.outgoing.manage');
         if ($view) {
             $role->givePermissionTo('money.check.view');
+            if ($component === ExpenseForm::class) {
+                $role->givePermissionTo('money.expense.view');
+            }
         }
         if ($component === SalaryPaymentForm::class) {
             $entry = app(PostSalaryEntryAction::class)->execute($this->company, $this->owner, ['employee_id' => $this->employee->id, 'period_start' => '2026-10-01', 'period_end' => '2026-10-31', 'recognition_date' => '2026-10-01', 'currency_code' => 'USD', 'exchange_rate' => '3.5', 'base_salary' => '100', 'idempotency_key' => 'ui-salary']);
@@ -145,6 +148,35 @@ final class Phase7PaymentWorkflowTest extends Phase7TestCase
     public static function methods(): array
     {
         return [['cash'], ['bank'], ['check']];
+    }
+
+    #[DataProvider('methods')]
+    public function test_expense_operator_without_expense_view_can_finish_without_seeing_the_record(string $method): void
+    {
+        $operator = $this->paymentOperator();
+        $operator->roles()->sole()->givePermissionTo(['money.check.outgoing.manage', 'money.check.view']);
+        $this->actingAs($operator);
+        $before = PostingBatch::count();
+        $form = Livewire::test(ExpenseForm::class)->assertSeeHtml('href="'.route('dashboard').'"')
+            ->assertDontSeeHtml('href="'.route('expenses.index').'"')
+            ->set('categoryId', $this->operatingCategory->id)->set('description', 'Utilities')
+            ->set('payeeName', 'Provider')->set('expenseDate', '2026-10-02')->set('amount', '50')
+            ->set('currencyCode', 'USD')->set('exchangeRate', '3.5')->set('paymentMethod', $method);
+        if ($method === 'check') {
+            $form->set('checkNumber', 'QA-ISSUE')->set('bankName', 'QA Bank')->set('dueDate', '2026-10-03')
+                ->set('drawnMoneyAccountId', $this->usdBankAccount->id);
+        } else {
+            $form->set('moneyAccountId', ($method === 'cash' ? $this->usdCashAccount : $this->usdBankAccount)->id);
+        }
+        $form->call('save')->assertHasNoErrors()->assertNoRedirect()
+            ->assertSee(__($method === 'check' ? 'money.check_recorded' : 'expenses.created_successfully'))
+            ->assertSeeHtml('href="'.route('expenses.create').'"')->assertDontSeeHtml('wire:submit')
+            ->assertDontSee(Expense::sole()->public_id);
+        $this->get(route('expenses.create'))->assertOk();
+        $form->call('save')->assertNoRedirect()->assertHasNoErrors();
+        $this->assertSame(1, Expense::count());
+        $this->assertSame($method === 'check' ? 1 : 0, Check::count());
+        $this->assertSame($before + 1, PostingBatch::count());
     }
 
     #[DataProvider('methods')]

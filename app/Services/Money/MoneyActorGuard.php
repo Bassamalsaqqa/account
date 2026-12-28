@@ -8,6 +8,7 @@ use App\Models\CompanyUser;
 use App\Models\MoneyAccount;
 use App\Models\User;
 use App\Support\Tenancy\CompanyContext;
+use App\Support\Tenancy\TeamPermissionNames;
 use Illuminate\Auth\Access\AuthorizationException;
 
 final class MoneyActorGuard
@@ -37,8 +38,9 @@ final class MoneyActorGuard
             return $results;
         }
 
+        $granted = app(TeamPermissionNames::class)->forActor($actor, $permissions);
         foreach ($results as $permission => $_) {
-            $results[$permission] = $actor->hasPermissionTo($permission);
+            $results[$permission] = in_array($permission, $granted, true);
         }
 
         return $results;

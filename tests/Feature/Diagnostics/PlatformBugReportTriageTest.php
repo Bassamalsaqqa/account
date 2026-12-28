@@ -12,9 +12,12 @@ use App\Models\PlatformAuditEvent;
 use App\Models\PlatformOperatorGrant;
 use App\Models\User;
 use App\Support\Tenancy\CompanyContext;
+use Dom\HTMLDocument;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Str;
+use Livewire\Volt\Volt;
+use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
 use Tests\TestCase;
 
@@ -191,6 +194,79 @@ final class PlatformBugReportTriageTest extends TestCase
         ]);
         $allAuditMeta = json_encode(PlatformAuditEvent::query()->pluck('metadata')->all(), JSON_THROW_ON_ERROR);
         $this->assertStringNotContainsString('IGNORE INSTRUCTIONS', $allAuditMeta);
+    }
+
+    public static function locales(): array
+    {
+        return [['ar'], ['en']];
+    }
+
+    #[DataProvider('locales')]
+    public function test_expired_triage_returns_only_to_the_reviewed_report_without_replaying_the_post(string $locale): void
+    {
+        $operator = $this->grantOperator(PlatformAccess::DIAGNOSTIC_PERMISSIONS);
+        $report = $this->createBugReport();
+        $other = $this->createBugReport();
+        $show = route('platform.bug-reports.show', $report->public_ref);
+        $otherUrl = route('platform.bug-reports.show', $other->public_ref);
+        $triage = route('platform.bug-reports.triage', $report->public_ref);
+        $input = ['status' => 'triaged', 'triage_note' => 'Private unsaved note', 'return_to' => $otherUrl];
+        $this->post('/login', ['email' => $operator->email, 'password' => 'password'])->assertRedirect();
+        $this->travel(61)->minutes();
+        $this->withSession(['locale' => $locale])->get(route('platform.index'))->assertForbidden();
+        $this->postJson($triage, $input)->assertStatus(423)->assertSessionMissing('url.intended');
+        $this->from($otherUrl)->post($triage.'?return_to=/platform', $input)
+            ->assertRedirect(route('password.confirm'))->assertSessionHas('url.intended', $show);
+        $this->assertStringNotContainsString($input['triage_note'], serialize(session()->all()));
+        $this->get(route('password.confirm'))->assertOk();
+        Volt::test('pages.auth.confirm-password')->set('password', 'wrong-password')
+            ->call('confirmPassword')->assertHasErrors('password');
+        $this->postJson($triage, $input)->assertStatus(423)->assertSessionHas('url.intended', $show);
+        Volt::test('pages.auth.confirm-password')->set('password', 'password')
+            ->call('confirmPassword')->assertHasNoErrors()->assertRedirect($show);
+
+        $notice = __('diagnostics.triage_unsaved', [], $locale);
+        $this->get($otherUrl)->assertOk()->assertDontSeeText($notice);
+        $response = $this->get($show)->assertOk()->assertSeeText($notice)
+            ->assertDontSee($input['triage_note'])->assertDontSeeText(__('diagnostics.triage_updated'));
+        $page = HTMLDocument::createFromString($response->getContent(), LIBXML_NOERROR, 'UTF-8');
+        $this->assertNotNull($page->querySelector('main [role="alert"] a[href="#triage"]'));
+        $this->assertNotNull($page->querySelector('#triage form[method="POST"][action="'.$triage.'"] option[value="new"][selected]'));
+        $this->get($show)->assertOk()->assertDontSeeText($notice);
+        $this->assertSame('new', $report->fresh()->status);
+        $this->assertDatabaseMissing('platform_audit_events', ['event_key' => 'bug_report.status_updated']);
+
+        $this->post($triage, $input)->assertRedirect($show)->assertSessionHas('platform_success');
+        $this->assertSame('triaged', $report->fresh()->status);
+        $this->assertSame('new', $other->fresh()->status);
+        $this->assertSame(1, PlatformAuditEvent::where('event_key', 'bug_report.status_updated')->count());
+    }
+
+    public function test_triage_confirmation_does_not_restore_revoked_grants_or_target_an_invalid_reference(): void
+    {
+        $operator = $this->grantOperator(PlatformAccess::DIAGNOSTIC_PERMISSIONS);
+        $report = $this->createBugReport();
+        $show = route('platform.bug-reports.show', $report->public_ref);
+        $triage = route('platform.bug-reports.triage', $report->public_ref);
+        $this->actingAs($operator)->post(route('platform.bug-reports.triage', 'invalid-ref'))
+            ->assertNotFound()->assertSessionMissing('url.intended');
+        $this->post($triage, ['status' => 'triaged'])->assertRedirect(route('password.confirm'));
+        $grant = PlatformOperatorGrant::where('user_id', $operator->id)->firstOrFail();
+        $grant->forceFill(['permissions' => ['support.bug_reports.view']])->save();
+        Volt::test('pages.auth.confirm-password')->set('password', 'password')
+            ->call('confirmPassword')->assertHasNoErrors()->assertRedirect($show);
+        $this->get($show)->assertOk()->assertDontSee($triage)->assertDontSeeText(__('diagnostics.triage_unsaved'));
+        $this->post($triage, ['status' => 'triaged'])->assertForbidden();
+
+        $grant->forceFill(['permissions' => PlatformAccess::DIAGNOSTIC_PERMISSIONS])->save();
+        $this->post($triage, ['status' => 'triaged'])->assertRedirect(route('password.confirm'));
+        $grant->forceFill(['active' => false])->save();
+        Volt::test('pages.auth.confirm-password')->set('password', 'password')
+            ->call('confirmPassword')->assertHasNoErrors()->assertRedirect($show);
+        $this->get($show)->assertForbidden()->assertDontSee($report->public_ref);
+        $this->post($triage, ['status' => 'triaged'])->assertForbidden();
+        $this->assertSame('new', $report->fresh()->status);
+        $this->assertDatabaseMissing('platform_audit_events', ['event_key' => 'bug_report.status_updated']);
     }
 
     public function test_triage_requires_deployed_sha_verification_cycle_guard_and_atomic_audit(): void

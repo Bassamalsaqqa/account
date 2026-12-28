@@ -86,7 +86,8 @@ trait HandlesSearchableSelectors
         array $options = []
     ): array {
         $context = app(CompanyContext::class);
-        $companyId = property_exists($this, 'pageCompanyId') ? (int) $this->pageCompanyId : (int) $context->companyId();
+        abort_unless(isset($this->pageCompanyId), 403);
+        $companyId = $this->pageCompanyId;
 
         abort_unless(auth()->check() && $context->hasCompany() && (int) $context->companyId() === $companyId, 403);
 

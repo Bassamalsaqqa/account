@@ -166,7 +166,8 @@ final class Phase7Correction02Test extends Phase7TestCase
         $form->set('amount', '52.25')
             ->call('save')
             ->assertHasErrors('payment')
-            ->assertSee(__('money.invalid_request'))
+            ->assertSee(__('expenses.review_previous'))
+            ->assertSet('amount', '52.25')
             ->assertNoRedirect();
         $this->assertSame($before, $this->financialState());
         $this->assertSame([$path], Storage::disk('local')->allFiles('expenses/'.$this->company->id));

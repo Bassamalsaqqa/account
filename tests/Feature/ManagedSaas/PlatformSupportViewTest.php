@@ -15,6 +15,7 @@ use App\Models\PlatformAuditEvent;
 use App\Models\PlatformOperatorGrant;
 use App\Models\User;
 use App\Support\Tenancy\CompanyContext;
+use Dom\HTMLDocument;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
@@ -22,11 +23,13 @@ use Illuminate\Support\Facades\DB;
 use Livewire\Mechanisms\HandleRequests\HandleRequests;
 use Mockery\MockInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Support\ReviewsSupportOwner;
 use Tests\TestCase;
 
 final class PlatformSupportViewTest extends TestCase
 {
     use RefreshDatabase;
+    use ReviewsSupportOwner;
 
     private User $operator;
 
@@ -50,7 +53,51 @@ final class PlatformSupportViewTest extends TestCase
 
     private function start(): void
     {
-        $this->post(route('platform.support.start', $this->company->public_id), ['reason' => 'Synthetic troubleshooting ticket', 'current_password' => 'password'])->assertRedirect(route('dashboard'));
+        $this->post(route('platform.support.start', $this->company->public_id), [
+            'owner_review' => $this->reviewSupportOwner($this->company),
+            'reason' => 'Synthetic troubleshooting ticket', 'current_password' => 'password',
+        ])->assertRedirect(route('dashboard'));
+    }
+
+    public function test_owner_transfer_requires_a_new_review_before_support_can_start(): void
+    {
+        $show = route('platform.companies.show', $this->company->public_id);
+        $start = route('platform.support.start', $this->company->public_id);
+        $input = [
+            'owner_review' => $this->reviewSupportOwner($this->company),
+            'reason' => 'Synthetic ownership transfer', 'current_password' => 'password',
+        ];
+        $replacement = User::factory()->create(['name' => 'Replacement Owner']);
+        $this->company->users()->updateExistingPivot($this->owner->id, ['is_owner' => false]);
+        $this->company->users()->attach($replacement->id, ['is_owner' => true, 'status' => 'active', 'joined_at' => now()]);
+
+        $this->from($show)->post($start, $input)->assertRedirect($show)
+            ->assertSessionHasErrors('owner_review')->assertSessionMissing(SupportViewSession::KEY)
+            ->assertSessionMissing('_old_input.current_password');
+        $this->assertAuthenticatedAs($this->operator);
+        $this->assertDatabaseMissing('platform_audit_events', ['event_key' => 'support.started']);
+        $retry = $this->get($show)->assertOk()->assertSeeText(__('support.review_owner'))->assertDontSee($input['owner_review']);
+        $page = HTMLDocument::createFromString($retry->getContent(), LIBXML_NOERROR, 'UTF-8');
+        $form = $page->querySelector('details[open] form[action="'.$start.'"]');
+        $this->assertNotNull($form);
+        $this->assertStringContainsString($replacement->name, $form->textContent);
+        $input['owner_review'] = $form->querySelector('input[name="owner_review"]')?->getAttribute('value');
+        $this->post($start, $input)->assertRedirect(route('dashboard'))
+            ->assertSessionHas(SupportViewSession::KEY.'.target_user_id', $replacement->id);
+        $this->assertAuthenticatedAs($this->operator);
+    }
+
+    public function test_support_rejects_missing_tampered_and_other_company_reviews_even_for_the_same_owner(): void
+    {
+        $other = Company::factory()->create();
+        $other->users()->attach($this->owner->id, ['is_owner' => true, 'status' => 'active', 'joined_at' => now()]);
+        $input = ['reason' => 'Synthetic support issue', 'current_password' => 'password'];
+        foreach ([[], ['owner_review' => str_repeat('0', 64)], ['owner_review' => $this->reviewSupportOwner($other)]] as $review) {
+            $this->post(route('platform.support.start', $this->company->public_id), $input + $review)
+                ->assertSessionHasErrors('owner_review')->assertSessionMissing(SupportViewSession::KEY);
+        }
+        $this->assertAuthenticatedAs($this->operator);
+        $this->assertDatabaseMissing('platform_audit_events', ['event_key' => 'support.started']);
     }
 
     public function test_real_operator_password_starts_owner_impersonation_and_restores_identity(): void
@@ -76,7 +123,10 @@ final class PlatformSupportViewTest extends TestCase
 
     public function test_missing_permission_or_wrong_password_cannot_start_and_password_is_not_flashed(): void
     {
-        $this->from(route('platform.companies.show', $this->company->public_id))->post(route('platform.support.start', $this->company->public_id), ['reason' => 'Synthetic issue', 'current_password' => 'wrong-password'])->assertSessionHasErrors('current_password');
+        $this->from(route('platform.companies.show', $this->company->public_id))->post(route('platform.support.start', $this->company->public_id), [
+            'owner_review' => $this->reviewSupportOwner($this->company),
+            'reason' => 'Synthetic issue', 'current_password' => 'wrong-password',
+        ])->assertSessionHasErrors('current_password');
         $this->assertFalse(session()->has(SupportViewSession::KEY));
         $this->assertNull(session('_old_input.current_password'));
         $this->grant->forceFill(['permissions' => ['company.read']])->save();
@@ -194,7 +244,10 @@ final class PlatformSupportViewTest extends TestCase
                 throw new \RuntimeException('Synthetic start audit failure');
             }
         });
-        $this->post(route('platform.support.start', $this->company->public_id), ['reason' => 'Synthetic failing audit', 'current_password' => 'password'])->assertStatus(500);
+        $this->post(route('platform.support.start', $this->company->public_id), [
+            'owner_review' => $this->reviewSupportOwner($this->company),
+            'reason' => 'Synthetic failing audit', 'current_password' => 'password',
+        ])->assertStatus(500);
         $this->assertFalse(session()->has(SupportViewSession::KEY));
         $this->assertSame($this->operator->id, auth()->id());
         $this->assertDatabaseCount('stock_movements', 0);
@@ -380,7 +433,10 @@ final class PlatformSupportViewTest extends TestCase
         $otherOwner = User::factory()->create();
         $otherCompany = app(CreateCompanyAction::class)->execute($otherOwner, ['name_en' => 'Synthetic Other Company', 'name_ar' => 'Synthetic fixture', 'base_currency_code' => 'ILS']);
         app(CompanyContext::class)->clear();
-        $this->post(route('platform.support.start', $otherCompany->public_id), ['reason' => 'Synthetic second company', 'current_password' => 'password'])->assertRedirect(route('dashboard'));
+        $this->post(route('platform.support.start', $otherCompany->public_id), [
+            'owner_review' => $this->reviewSupportOwner($otherCompany),
+            'reason' => 'Synthetic second company', 'current_password' => 'password',
+        ])->assertRedirect(route('dashboard'));
         $component = ['snapshot' => $snapshot, 'updates' => ['name_en' => 'Must never cross companies'], 'calls' => [['path' => '', 'method' => 'save', 'params' => []]]];
         $this->postJson(app(HandleRequests::class)->getUpdateUri(), ['components' => [$component]], ['X-Livewire' => 'true'])->assertForbidden();
         $this->assertDatabaseCount('products', 0);

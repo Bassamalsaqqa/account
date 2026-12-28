@@ -33,6 +33,10 @@ class OpeningTradeBalanceEntry extends Component
     #[Locked]
     public int $pageCompanyId;
 
+    /** @var array{side: string, id: int, public_id: string}|null */
+    #[Locked]
+    public ?array $linkedParty = null;
+
     public string $side = OpeningTradeItem::SIDE_CUSTOMER; // 'customer' | 'vendor'
 
     public ?int $party_id = null;
@@ -75,7 +79,28 @@ class OpeningTradeBalanceEntry extends Component
     {
         $company = $context->company();
         $this->pageCompanyId = (int) $company->id;
+
+        // A party link selects the authorization boundary before any lookup or overlap check.
+        $links = array_intersect_key(request()->query(), [
+            OpeningTradeItem::SIDE_CUSTOMER => true,
+            OpeningTradeItem::SIDE_VENDOR => true,
+        ]);
+        abort_if(count($links) > 1, 404);
+        $this->side = array_key_exists(OpeningTradeItem::SIDE_VENDOR, $links)
+            ? OpeningTradeItem::SIDE_VENDOR : OpeningTradeItem::SIDE_CUSTOMER;
         $this->authorizeAccess();
+
+        if ($links !== []) {
+            $publicId = $links[$this->side];
+            abort_unless(is_string($publicId) && Str::isUlid($publicId), 404);
+            $party = ($this->side === OpeningTradeItem::SIDE_CUSTOMER ? Customer::query() : Vendor::query())
+                ->where('company_id', $this->pageCompanyId)
+                ->where('public_id', $publicId)
+                ->where('status', 'active')
+                ->firstOrFail();
+            $this->party_id = $party->id;
+            $this->linkedParty = ['side' => $this->side, 'id' => $party->id, 'public_id' => $party->public_id];
+        }
 
         $this->currency_code = $company->base_currency_code;
         $this->opening_date = now($company->timezone)->toDateString();
@@ -276,30 +301,36 @@ class OpeningTradeBalanceEntry extends Component
             report($e);
             $this->errorMessage = __('accounting.opening_post_failed');
         }
+
+        if ($this->successMessage !== null && $this->linkedParty !== null) {
+            session()->flash('success', __('parties.opening_saved'));
+            $this->redirect($this->linkedPartyUrl($this->linkedParty['public_id']));
+        }
+    }
+
+    private function linkedPartyUrl(string $publicId): string
+    {
+        $directory = $this->side === OpeningTradeItem::SIDE_CUSTOMER ? 'customers' : 'vendors';
+        $action = auth()->user()->hasPermissionTo($directory.'.view') ? 'show' : 'edit';
+
+        return route($directory.'.'.$action, $publicId);
     }
 
     public function getPartyName(): string
     {
         $this->authorizeAccess();
 
-        if (! $this->party_id) {
-            return '';
-        }
-        $locale = app()->getLocale();
-        if ($this->side === OpeningTradeItem::SIDE_CUSTOMER) {
-            $c = Customer::where('company_id', $this->pageCompanyId)->find($this->party_id);
-            if (! $c) {
-                return '';
-            }
+        return $this->selectedParty()?->displayName() ?? '';
+    }
 
-            return $locale === 'en' ? ($c->name_en ?: $c->name_ar) : ($c->name_ar ?: $c->name_en);
-        }
-        $v = Vendor::where('company_id', $this->pageCompanyId)->find($this->party_id);
-        if (! $v) {
-            return '';
+    private function selectedParty(): Customer|Vendor|null
+    {
+        if ($this->party_id === null) {
+            return null;
         }
 
-        return $locale === 'en' ? ($v->name_en ?: $v->name_ar) : ($v->name_ar ?: $v->name_en);
+        return ($this->side === OpeningTradeItem::SIDE_CUSTOMER ? Customer::query() : Vendor::query())
+            ->where('company_id', $this->pageCompanyId)->find($this->party_id);
     }
 
     protected function authorizeAccess(): void
@@ -313,6 +344,10 @@ class OpeningTradeBalanceEntry extends Component
         $context = app(CompanyContext::class);
         if (! $context->hasCompany() || (int) $context->companyId() !== (int) $this->pageCompanyId || ! $user->belongsToCompany($this->pageCompanyId)) {
             throw new AuthorizationException('Company context mismatch or inactive membership.');
+        }
+
+        if ($this->linkedParty !== null && ($this->linkedParty['side'] !== $this->side || $this->linkedParty['id'] !== $this->party_id)) {
+            throw new AuthorizationException('Opening balance party mismatch.');
         }
 
         $user->unsetRelation('roles');
@@ -334,6 +369,10 @@ class OpeningTradeBalanceEntry extends Component
     /** @return list<string> */
     protected function allowedSearchableSelectorTypes(): array
     {
+        if ($this->linkedParty !== null) {
+            return [];
+        }
+
         return [$this->side === OpeningTradeItem::SIDE_CUSTOMER ? 'customer' : 'vendor'];
     }
 
@@ -386,12 +425,21 @@ class OpeningTradeBalanceEntry extends Component
             ->pluck('currency_code')
             ->all();
 
+        $party = $this->selectedParty();
+        $user = auth()->user();
+        $canSwitchSide = $this->linkedParty === null && $user->hasPermissionTo('customers.manage')
+            && $user->hasPermissionTo('vendors.manage') && $user->hasPermissionTo('purchasing.cost.view');
+
         return view('livewire.pages.accounting.opening-trade-balance-entry', [
             'company' => $company,
             'isBase' => $isBase,
             'carryingBasePreview' => $carryingBasePreview,
             'currencies' => $currencies,
-            'selectedPartyLabel' => $this->getPartyName(),
+            'selectedPartyLabel' => $party?->displayName() ?? '',
+            'selectedPartyPhone' => $party->phone ?? $party?->whatsapp,
+            'selectedPartyCode' => $party?->code,
+            'returnUrl' => $this->linkedParty !== null ? $this->linkedPartyUrl($this->linkedParty['public_id']) : null,
+            'canSwitchSide' => $canSwitchSide,
         ]);
     }
 }

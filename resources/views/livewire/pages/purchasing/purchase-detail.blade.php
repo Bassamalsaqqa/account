@@ -34,7 +34,7 @@
                     @if (filled($purchase->vendor_invoice_number))
                         <span class="inline-flex max-w-full items-center gap-1.5">
                             {{ __('purchasing.vendor_invoice_number') }}:
-                            <bdi dir="ltr" class="min-w-0 max-w-64 truncate font-semibold text-text-primary tabular-nums" title="{{ $purchase->vendor_invoice_number }}">{{ $purchase->vendor_invoice_number }}</bdi>
+                            <bdi dir="ltr" class="min-w-0 max-w-64 wrap-anywhere font-semibold text-text-primary tabular-nums" title="{{ $purchase->vendor_invoice_number }}">{{ $purchase->vendor_invoice_number }}</bdi>
                         </span>
                     @endif
                 </div>
@@ -43,10 +43,12 @@
             <!-- Action Buttons -->
             <div class="flex flex-wrap items-center gap-2">
                 @if($purchase->isPosted() && $withCost && auth()->user()->can('purchasing.purchase.void'))
-                    @if(auth()->user()->can('purchasing.purchase.create') && auth()->user()->can('purchasing.purchase.edit_draft'))
-                        <button type="button" wire:click="openCorrection('edit')" class="touch-action bg-surface text-text-primary hover:bg-surface-soft text-sm font-bold"><x-icon name="edit" class="inline size-4" /> {{ __('corrections.edit') }}</button>
-                    @endif
-                    <button type="button" wire:click="openCorrection('delete')" class="touch-action bg-surface text-danger hover:bg-danger-bg text-sm font-bold">{{ __('corrections.delete') }}</button>
+                    <x-document-options>
+                        @if(auth()->user()->can('purchasing.purchase.create') && auth()->user()->can('purchasing.purchase.edit_draft'))
+                            <button type="button" wire:click="openCorrection('edit')" class="touch-action bg-surface text-text-primary hover:bg-surface-soft text-sm font-bold"><x-icon name="edit" class="inline size-4" /> {{ __('corrections.edit') }}</button>
+                        @endif
+                        <button type="button" wire:click="openCorrection('delete')" class="touch-action bg-surface text-danger hover:bg-danger-bg text-sm font-bold">{{ __('corrections.delete') }}</button>
+                    </x-document-options>
                 @endif
                 @if($canPost)
                     <button type="button" wire:click="post" wire:loading.attr="disabled" wire:target="post"
@@ -74,10 +76,12 @@
                     </a>
                 @endif
                 @if($purchase->isDraft() && auth()->user()->hasRole('Owner') && auth()->user()->can('purchasing.purchase.edit_draft') && auth()->user()->can('purchasing.cost.view'))
-                    <button type="button" wire:click="deleteDraft" wire:confirm="{{ __('purchase_draft_delete.confirm') }}" wire:loading.attr="disabled"
-                            class="app-button min-h-11 lg:min-h-9.5 px-3 py-1.5 rounded-control bg-surface border border-border-control text-sm font-semibold text-danger hover:bg-danger-bg focus-visible:ring-2 focus-visible:ring-primary cursor-pointer">
-                        {{ __('purchase_draft_delete.delete') }}
-                    </button>
+                    <x-document-options draft>
+                        <button type="button" wire:click="deleteDraft" wire:confirm="{{ __('purchase_draft_delete.confirm') }}" wire:loading.attr="disabled"
+                                class="app-button min-h-11 lg:min-h-9.5 px-3 py-1.5 rounded-control bg-surface border border-border-control text-sm font-semibold text-danger hover:bg-danger-bg focus-visible:ring-2 focus-visible:ring-primary cursor-pointer">
+                            {{ __('purchase_draft_delete.delete') }}
+                        </button>
+                    </x-document-options>
                 @endif
                 @error('deleteDraft') <p role="alert" class="text-sm text-danger">{{ $message }}</p> @enderror
                 @if($canCreatePurchase)
@@ -89,7 +93,7 @@
                 @if(auth()->user()?->can('purchasing.purchase.view'))
                     <x-document-actions route-name="pdf.purchase" :parameters="['publicId' => $document['public_id']]" :permissions="['purchasing.document.pdf']" />
                 @endif
-                <a href="{{ route('purchases.index') }}" class="touch-action px-3 py-1.5 rounded-control bg-surface-soft border border-border-control text-text-primary hover:bg-surface text-sm font-bold transition-colors">
+                <a href="{{ $registerBack }}" class="touch-action px-3 py-1.5 rounded-control bg-surface-soft border border-border-control text-text-primary hover:bg-surface text-sm font-bold transition-colors">
                     {{ __('sales.back') }}
                 </a>
             </div>
@@ -175,9 +179,9 @@
     </section>
     @if($withCost)
         <section class="bg-surface border border-border rounded-card overflow-hidden">
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-px bg-border">
+            <div class="@container/summary grid grid-cols-2 md:grid-cols-4 gap-px bg-border">
                 @foreach(['subtotal_currency' => 'subtotal', 'discount_total_currency' => 'discount', 'tax_total_currency' => 'tax', 'grand_total_currency' => 'total'] as $field => $label)
-                    <div class="bg-surface p-3.5 sm:p-4">
+                    <div class="document-summary-card bg-surface p-3.5 sm:p-4">
                         <span class="text-xs font-medium text-text-secondary block">{{ __('purchasing.'.$label) }}</span>
                         <p class="font-bold mt-1 text-text-primary tabular-nums {{ $field === 'grand_total_currency' ? 'text-primary' : '' }}">
                             <bdi dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($document[$field], $document['currency_code'], $document['currency_minor_units']) }} {{ $document['currency_code'] }}</bdi>
@@ -186,7 +190,7 @@
                 @endforeach
             </div>
             @if(!empty($document['total_landed_cost_base']) && \Brick\Math\BigDecimal::of($document['total_landed_cost_base'])->isPositive())
-                <div class="border-t border-border px-4 py-3 bg-surface-soft flex flex-wrap justify-between items-center gap-2 text-sm">
+                <div class="border-t border-border px-4 py-3 bg-surface-soft flex flex-wrap justify-between items-center gap-2 text-sm wrap-anywhere">
                     <span class="font-semibold text-text-secondary">{{ __('purchasing.total_landed_cost') }}</span>
                     <p class="font-bold text-text-primary tabular-nums" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($document['total_landed_cost_base'], $document['base_currency_code']) }} {{ $document['base_currency_code'] }}</p>
                 </div>
