@@ -60,7 +60,7 @@
                 <div x-show="isOpen"
                      @click.stop
                      x-trap.inert.noscroll="isOpen"
-                     class="pointer-events-auto relative w-full max-w-lg bg-surface rounded-control shadow-xl border border-border overflow-hidden flex flex-col max-h-[90vh]">
+                     class="pointer-events-auto relative w-full max-w-lg bg-surface rounded-card overflow-hidden flex flex-col max-h-[90dvh]">
 
                     <!-- Header -->
                     <div class="flex items-center justify-between px-4 py-3 border-b border-border bg-surface-soft">

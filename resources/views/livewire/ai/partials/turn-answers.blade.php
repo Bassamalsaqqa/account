@@ -1,7 +1,7 @@
 <div class="mt-4 space-y-4">
     @if ($isBriefing ?? false)
-        <div class="rounded-card border border-primary/20 bg-primary/5 p-4 space-y-1">
-            <div class="flex items-center justify-between">
+        <div class="space-y-1">
+            <div class="flex flex-wrap items-center justify-between gap-2">
                 <h3 class="font-bold text-base text-primary">{{ __('assistant_briefing.title') }}</h3>
                 <span class="text-xs px-2 py-0.5 rounded bg-primary/10 text-primary font-medium">{{ __('assistant_briefing.badge') }}</span>
             </div>
@@ -11,13 +11,13 @@
             @include('livewire.ai.partials.briefing-insight', ['insight' => $insight])
         @endforeach
         @if ($turnReports === [] && ($briefingInsights ?? []) === [])
-            <p role="status" class="rounded-card border border-border bg-canvas p-4 text-sm leading-relaxed text-text-secondary">
+            <p role="status" class="rounded-card bg-canvas p-4 text-sm leading-relaxed text-text-secondary">
                 {{ __('assistant_briefing.no_cards') }}
             </p>
         @endif
     @endif
     @if ($turnClarification !== null)
-        <p role="status" class="rounded-card border border-border bg-canvas p-4 text-sm leading-relaxed">
+        <p role="status" class="rounded-card bg-canvas p-4 text-sm leading-relaxed">
             {{ __('assistant_v22.clarify_'.$turnClarification) }}
         </p>
     @endif
@@ -29,12 +29,12 @@
         $summary = app(\App\Application\AI\AssistantReportSummary::class);
     @endphp
     @foreach ($turnReports as $answer)
-        <article class="rounded-card border border-border bg-canvas p-4 space-y-3">
+        <article class="rounded-card bg-canvas p-4 space-y-3">
             <header>
                 <h3 class="font-bold">{{ $answer['title'] }}</h3>
                 <p class="text-xs text-text-secondary mt-1">
                     @if ($answer['period'])
-                        <bdi>{{ $answer['period']['start_date'] }}</bdi> — <bdi>{{ $answer['period']['end_date'] }}</bdi>
+                        <bdi dir="ltr">{{ $answer['period']['start_date'] }}</bdi> — <bdi dir="ltr">{{ $answer['period']['end_date'] }}</bdi>
                     @else
                         {{ __('assistant_v2.as_of') }} <bdi>{{ $answer['as_of'] ?? $answer['generated_at'] }}</bdi>
                     @endif

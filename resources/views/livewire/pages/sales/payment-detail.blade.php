@@ -1,6 +1,6 @@
 <div class="space-y-6">
     <!-- Header Card -->
-    <div class="bg-surface rounded-card border border-border shadow-xs p-6 space-y-4">
+    <div class="bg-surface rounded-card p-4 sm:p-5 space-y-4">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
                 <div class="flex items-center gap-3">
@@ -101,20 +101,20 @@
                 ],
             ];
         @endphp
-        <div class="pt-4 border-t border-border">
+        <div>
             <x-document-summary-cards :cards="$receiptCards" :currency="$payment->currency_code" />
         </div>
     </div>
     @if($showCreditForm)
         <form wire:submit="applyCredit" class="bg-surface p-4 rounded-card space-y-4">
             <h2 class="font-bold">{{ __('sales.allocate_customer_credit') }}</h2>
-            <label class="block text-sm">{{ __('sales.application_date') }}<input type="date" wire:model="applicationDate" class="block border border-border p-2 rounded-control" required></label>
+            <label class="block text-sm">{{ __('sales.application_date') }}<input type="date" wire:model="applicationDate" class="block border border-border-control p-2 rounded-control" required></label>
             @error('applicationDate')<p class="text-danger text-sm">{{ $message }}</p>@enderror
             @foreach($openInvoices as $invoice)
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 border-b border-border pb-3">
                     <span dir="ltr">{{ $invoice['number'] }}</span>
                     <span>{{ __('sales.invoice_outstanding') }}: <span dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($invoice['outstanding'], $invoice['currency']) }} {{ $invoice['currency'] }}</span></span>
-                    <label>{{ __('sales.allocated') }}<input type="text" inputmode="decimal" wire:model="creditAmounts.{{ $invoice['id'] }}" class="block w-full border border-border rounded-control p-2" dir="ltr"></label>
+                    <label>{{ __('sales.allocated') }}<input type="text" inputmode="decimal" wire:model="creditAmounts.{{ $invoice['id'] }}" class="block w-full border border-border-control rounded-control p-2" dir="ltr"></label>
                             <span class="text-sm" dir="ltr">{{ $invoice['currency'] }}</span>
                             @if($invoice['currency'] !== $payment->currency_code)
                             <label class="block text-sm">{{ __('money.payment_consumed') }} ({{ $payment->currency_code }})<input type="text" inputmode="decimal" wire:model="creditPaymentAmounts.{{ $invoice['id'] }}" class="w-full border-border rounded-control p-2" dir="ltr" /></label>
@@ -128,7 +128,7 @@
             <button type="button" wire:click="$set('showCreditForm', false)" class="px-4 py-2 border border-border rounded-control">{{ __('sales.cancel') }}</button>
         </form>
     @endif
-    <div class="bg-surface rounded-card border border-border shadow-xs overflow-hidden">
+    <div class="bg-surface rounded-card overflow-hidden">
         <div class="p-4 border-b border-border font-bold text-sm text-text-primary">
             {{ __('sales.invoice_allocations') }}
         </div>
@@ -220,7 +220,7 @@
             </div>
 
             <div class="w-full md:w-64 space-y-2">
-                <div class="flex justify-between py-1 border-b border-border/50">
+                <div class="flex justify-between py-1">
                     <span class="text-text-muted">{{ __('sales.total') }}:</span>
                     <span class="font-mono font-bold text-success" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($payment->amount, $payment->currency_code) }} {{ $payment->currency_code }}</span>
                 </div>

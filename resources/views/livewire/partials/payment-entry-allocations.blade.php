@@ -88,7 +88,7 @@
         @if ($allocations && $previewValid && ! $errors->has('allocations.*'))
             <p @if ($fromDocument) x-cloak x-show="previewCurrent" @endif class="flex flex-wrap justify-between gap-1 border-t border-border pt-2 text-sm text-text-secondary" role="status">
                 {{ $area === 'sales' ? __('sales.allocated_total') : __('purchasing.allocated') }}
-                <bdi dir="ltr" class="font-mono font-semibold tabular-nums text-text-primary">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::formatMoneyInput($allocatedTotal) }} {{ $currency_code }}</bdi>
+                <bdi dir="ltr" class="font-mono font-semibold tabular-nums text-text-primary">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($allocatedTotal) }} {{ $currency_code }}</bdi>
             </p>
         @endif
     </section>

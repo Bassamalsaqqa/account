@@ -27,7 +27,7 @@
             @else
                 <label for="ai-transcript-{{ $this->getId() }}" class="block font-semibold">{{ __('assistant_v2.edit_transcript') }}</label>
                 <textarea id="ai-transcript-{{ $this->getId() }}" wire:model="aiTranscriptText" rows="3" maxlength="4000" :disabled="busy"
-                    class="w-full resize-y rounded-control border border-border bg-surface px-3 py-2 text-base text-text-primary"></textarea>
+                    class="w-full resize-y rounded-control border border-border-control bg-surface px-3 py-2 text-base text-text-primary"></textarea>
                 <p>{{ __('assistant_v2.transcript_usage') }}</p>
                 <label class="flex items-start gap-2">
                     <input type="checkbox" wire:model="aiTranscriptReplaceConfirmed" :disabled="busy" class="mt-1 h-5 w-5 shrink-0" />
@@ -40,19 +40,19 @@
                     @foreach ($aiTranscriptQuestions as $index => $question)
                         <label class="block font-semibold">{{ __('assistant_v2.question', ['field' => __('assistant_v2.field_'.preg_replace('/^lines\.\d+\./', '', $question['path']))]) }}
                             @if ($question['candidates'] !== [])
-                                <select wire:model="aiTranscriptAnswers.{{ $index }}" :disabled="busy" class="mt-1 min-h-11 w-full rounded-control border border-border bg-surface px-2 text-text-primary">
+                                <select wire:model="aiTranscriptAnswers.{{ $index }}" :disabled="busy" class="mt-1 min-h-11 w-full rounded-control border border-border-control bg-surface px-2 text-text-primary">
                                     <option value="">{{ __('assistant_v2.choose') }}</option>
                                     @foreach ($question['candidates'] as $candidate)
                                         <option value="{{ $candidate['value'] }}">{{ $candidate['label'] }}</option>
                                     @endforeach
                                 </select>
                             @elseif ($question['path'] === 'currency')
-                                <select wire:model="aiTranscriptAnswers.{{ $index }}" :disabled="busy" class="mt-1 min-h-11 w-full rounded-control border border-border bg-surface px-2 text-text-primary">
+                                <select wire:model="aiTranscriptAnswers.{{ $index }}" :disabled="busy" class="mt-1 min-h-11 w-full rounded-control border border-border-control bg-surface px-2 text-text-primary">
                                     <option value="">{{ __('assistant_v2.choose') }}</option>
                                     @foreach (['ILS', 'USD', 'JOD'] as $currency)<option value="{{ $currency }}">{{ $currency }}</option>@endforeach
                                 </select>
                             @elseif ($question['path'] === 'exchange_rate' || preg_match('/\Alines\.\d+\.quantity\z/', $question['path']))
-                                <input type="text" inputmode="decimal" wire:model="aiTranscriptAnswers.{{ $index }}" :disabled="busy" class="mt-1 min-h-11 w-full rounded-control border border-border bg-surface px-2 text-text-primary" />
+                                <input type="text" inputmode="decimal" wire:model="aiTranscriptAnswers.{{ $index }}" :disabled="busy" class="mt-1 min-h-11 w-full rounded-control border border-border-control bg-surface px-2 text-text-primary" />
                             @else
                                 <span class="block font-normal">{{ __('assistant_v2.revise_description') }}</span>
                             @endif
@@ -73,7 +73,7 @@
                 x-data="transactionCorrections($wire, @js(['changedError' => __('assistant_v2.error_form_changed'), 'deliveryError' => __('assistant.unavailable')]))">
                 <label for="ai-correction-{{ $this->getId() }}" class="block font-semibold">{{ __('assistant_v2.correct_current_form') }}</label>
                 <input id="ai-correction-{{ $this->getId() }}" wire:model="aiCorrectionText" maxlength="4000"
-                    placeholder="{{ __('assistant_v2.correction_example') }}" class="min-h-11 w-full rounded-control border border-border bg-surface px-3 text-base" :disabled="busy" />
+                    placeholder="{{ __('assistant_v2.correction_example') }}" class="min-h-11 w-full rounded-control border border-border-control bg-surface px-3 text-base" :disabled="busy" />
                 <div class="flex flex-wrap gap-2">
                     <button type="button" data-row-mutation-action @click="applyTyped()" :disabled="busy" class="min-h-11 rounded-control border border-border bg-surface px-3 font-semibold disabled:opacity-50">{{ __('assistant_v2.apply_correction') }}</button>
                     <button type="button" x-show="busy" x-cloak @click="clear(); $wire.cancelAiCorrection()" class="min-h-11 px-3 underline">{{ __('assistant_v2.cancel') }}</button>

@@ -137,7 +137,7 @@
                             <select wire:key="pf-tax-{{ $line['row_key'] }}" id="line-tax-{{ $index }}" @error('lines.'.$index.'.tax_rate_id') aria-invalid="true" aria-describedby="line-tax-{{ $index }}-error" @enderror wire:model.live="lines.{{ $index }}.tax_rate_id" class="w-full min-h-11 lg:min-h-9.5 px-2.5 border border-border-control bg-surface rounded-control text-base lg:text-sm" :disabled="documentBusy || saving">
                                 <option value="">{{ __('purchasing.no_tax') }}</option>
                                 @foreach($taxes as $tax)
-                                    <option value="{{ $tax->id }}">{{ $tax->displayName() }} ({{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($tax->rate, 'ILS') }}%) — {{ __('refinement.tax_'.$tax->calculation) }}</option>
+                                    <option value="{{ $tax->id }}">{{ $tax->displayName() }} ({{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayQuantity($tax->rate) }}%) — {{ __('refinement.tax_'.$tax->calculation) }}</option>
                                 @endforeach
                             </select>
                             @error('lines.'.$index.'.tax_rate_id') <span id="line-tax-{{ $index }}-error" role="alert" class="text-danger text-xs block mt-1">{{ $message }}</span> @enderror

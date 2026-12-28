@@ -90,7 +90,7 @@
     <div wire:key="invoice-workspace" @include('livewire.partials.sales-preview-attributes')
          class="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(21rem,33%)]">
         <section wire:key="invoice-cart" aria-label="{{ __('sales.invoice_details') }}"
-                 class="@container min-w-0 rounded-card border border-border bg-surface p-3 sm:p-4 space-y-3
+                 class="@container min-w-0 rounded-card bg-surface p-3 sm:p-4 space-y-3
                         [&_#invoice-scan_[data-row-mutation-action]]:border [&_#invoice-scan_[data-row-mutation-action]]:border-border-control
                         [&_#invoice-scan_[data-row-mutation-action]]:bg-surface [&_#invoice-scan_[data-row-mutation-action]]:text-primary">
             @include('livewire.partials.trade-item-search', [
@@ -147,7 +147,7 @@
             </details>
         </section>
 
-        <section wire:key="invoice-summary" aria-label="{{ __('sales.invoice_summary') }}" class="min-w-0 rounded-card border border-border bg-surface p-3 sm:p-4 space-y-3">
+        <section wire:key="invoice-summary" aria-label="{{ __('sales.invoice_summary') }}" class="min-w-0 rounded-card bg-surface p-3 sm:p-4 space-y-3">
             <!-- Customer -->
             <div>
                 <div class="flex flex-wrap items-baseline gap-x-2 mb-1">

@@ -46,7 +46,7 @@
         </a>
     @endif
 
-    <section class="space-y-4 rounded-card border border-border bg-surface p-4 sm:p-5" aria-labelledby="subscription-title">
+    <section class="space-y-4 rounded-card bg-surface p-4 sm:p-5" aria-labelledby="subscription-title">
         <div class="flex flex-wrap items-center justify-between gap-3">
             <div class="min-w-0">
                 <h1 id="subscription-title" class="wrap-anywhere text-xl sm:text-2xl font-bold">
@@ -136,7 +136,7 @@
         </div>
     @endif
 
-    <div class="divide-y divide-border rounded-card border border-border bg-surface">
+    <div class="divide-y divide-border rounded-card bg-surface">
         <!-- Form 1: Configure / Save Terms -->
         <details name="subscription-task" @if($subscription === null || $submittedOperation === 'configure') open @endif
              x-data="{ review: false, saving: false, summary: {} }"
@@ -222,7 +222,7 @@
                             @endif
                             @if($subscription !== null)
                                 <input type="hidden" name="starts_on" value="{{ $subscription->starts_on }}">
-                                <div class="min-h-11 w-full rounded-control border border-border bg-surface-soft px-3.5 flex items-center font-mono text-sm text-text-muted" dir="ltr">
+                                <div class="min-h-11 w-full rounded-control bg-surface-soft px-3.5 flex items-center font-mono text-sm text-text-muted" dir="ltr">
                                     {{ $subscription->starts_on }}
                                 </div>
                             @else
@@ -247,7 +247,7 @@
                             @endif
                             @if($subscription !== null)
                                 <input type="hidden" name="renews_on" value="{{ $subscription->renews_on }}">
-                                <div class="min-h-11 w-full rounded-control border border-border bg-surface-soft px-3.5 flex items-center font-mono text-sm text-text-muted" dir="ltr">
+                                <div class="min-h-11 w-full rounded-control bg-surface-soft px-3.5 flex items-center font-mono text-sm text-text-muted" dir="ltr">
                                     {{ $subscription->renews_on }}
                                 </div>
                             @else
@@ -349,7 +349,7 @@
 
                     <div class="pt-3 border-t border-border flex justify-end">
                         <button type="button"
-                                class="inline-flex min-h-11 items-center justify-center gap-2 rounded-control bg-primary px-5 text-sm font-semibold text-white hover:bg-primary-hover shadow-panel transition-colors cursor-pointer"
+                                class="inline-flex min-h-11 items-center justify-center gap-2 rounded-control bg-primary px-5 text-sm font-semibold text-white hover:bg-primary-hover transition-colors cursor-pointer"
                                 @keydown.enter.prevent
                                 @keyup.enter.prevent="$el.click()"
                                 @click="if ($el.form.reportValidity()) {
@@ -400,9 +400,9 @@
                             {{ __('subscriptions.review_edit') }}
                         </button>
                         <button type="submit"
-                                class="inline-flex min-h-11 items-center justify-center gap-2 rounded-control bg-primary px-5 text-sm font-semibold text-white hover:bg-primary-hover shadow-panel transition-colors cursor-pointer disabled:opacity-50"
+                                class="inline-flex min-h-11 items-center justify-center gap-2 rounded-control bg-primary px-5 text-sm font-semibold text-white hover:bg-primary-hover transition-colors cursor-pointer disabled:opacity-50"
                                 :disabled="saving">
-                            <x-icon name="check" class="w-4 h-4" />
+                            <x-icon name="check-circle" aria-hidden="true" class="w-4 h-4" />
                             <span>{{ __('subscriptions.save_terms') }}</span>
                         </button>
                     </div>
@@ -430,7 +430,7 @@
                         <div class="grid gap-4 sm:grid-cols-2">
                             <div class="min-w-0">
                                 <p class="font-bold text-sm text-text-secondary mb-1.5">{{ __('subscriptions.current_renewal') }}</p>
-                                <div class="min-h-11 w-full rounded-control border border-border bg-surface-soft px-3.5 flex items-center font-mono text-sm text-text-secondary" dir="ltr">
+                                <div class="min-h-11 w-full rounded-control bg-surface-soft px-3.5 flex items-center font-mono text-sm text-text-secondary" dir="ltr">
                                     {{ $subscription->renews_on }}
                                 </div>
                             </div>
@@ -473,7 +473,7 @@
 
                         <div class="pt-3 border-t border-border flex justify-end">
                             <button type="button"
-                                    class="inline-flex min-h-11 items-center justify-center gap-2 rounded-control bg-primary px-5 text-sm font-semibold text-white hover:bg-primary-hover shadow-panel transition-colors cursor-pointer"
+                                    class="inline-flex min-h-11 items-center justify-center gap-2 rounded-control bg-primary px-5 text-sm font-semibold text-white hover:bg-primary-hover transition-colors cursor-pointer"
                                     @keydown.enter.prevent
                                     @keyup.enter.prevent="$el.click()"
                                     @click="if ($el.form.reportValidity()) { review = true; }">
@@ -503,9 +503,9 @@
                                 {{ __('subscriptions.review_edit') }}
                             </button>
                             <button type="submit"
-                                    class="inline-flex min-h-11 items-center justify-center gap-2 rounded-control bg-primary px-5 text-sm font-semibold text-white hover:bg-primary-hover shadow-panel transition-colors cursor-pointer disabled:opacity-50"
+                                    class="inline-flex min-h-11 items-center justify-center gap-2 rounded-control bg-primary px-5 text-sm font-semibold text-white hover:bg-primary-hover transition-colors cursor-pointer disabled:opacity-50"
                                     :disabled="saving">
-                                <x-icon name="check" class="w-4 h-4" />
+                                <x-icon name="check-circle" aria-hidden="true" class="w-4 h-4" />
                                 <span>{{ __('subscriptions.renew_button') }}</span>
                             </button>
                         </div>
@@ -676,7 +676,7 @@
 
                                 <div class="pt-3 border-t border-border flex justify-end">
                                     <button type="button"
-                                            class="inline-flex min-h-11 items-center justify-center gap-2 rounded-control bg-primary px-5 text-sm font-semibold text-white hover:bg-primary-hover shadow-panel transition-colors cursor-pointer"
+                                            class="inline-flex min-h-11 items-center justify-center gap-2 rounded-control bg-primary px-5 text-sm font-semibold text-white hover:bg-primary-hover transition-colors cursor-pointer"
                                             @keydown.enter.prevent
                                             @keyup.enter.prevent="$el.click()"
                                             @click="if ($el.form.reportValidity()) {
@@ -727,9 +727,9 @@
                                         {{ __('subscriptions.review_edit') }}
                                     </button>
                                     <button type="submit"
-                                            class="inline-flex min-h-11 items-center justify-center gap-2 rounded-control bg-primary px-5 text-sm font-semibold text-white hover:bg-primary-hover shadow-panel transition-colors cursor-pointer disabled:opacity-50"
+                                            class="inline-flex min-h-11 items-center justify-center gap-2 rounded-control bg-primary px-5 text-sm font-semibold text-white hover:bg-primary-hover transition-colors cursor-pointer disabled:opacity-50"
                                             :disabled="saving">
-                                        <x-icon name="check" class="w-4 h-4" />
+                                        <x-icon name="check-circle" aria-hidden="true" class="w-4 h-4" />
                                         <span>{{ __('subscriptions.record_payment_button') }}</span>
                                     </button>
                                 </div>
@@ -748,7 +748,7 @@
             <p class="text-xs sm:text-sm text-text-muted mt-0.5">{{ __('subscriptions.charges_desc') }}</p>
         </div>
 
-        <div class="bg-surface border border-border rounded-card shadow-panel overflow-hidden">
+        <div class="bg-surface rounded-card overflow-hidden">
             @if($charges->isEmpty())
                 <div class="p-8 text-center text-sm text-text-muted">
                     <x-icon name="receipt" class="w-8 h-8 mx-auto mb-2 text-text-muted/60" />
@@ -794,7 +794,7 @@
     @if($payments->total())
         <section id="receipts" aria-labelledby="receipts-heading" class="scroll-mt-20 space-y-3">
             <h2 id="receipts-heading" class="text-base sm:text-lg font-bold text-text-primary">{{ __('subscriptions.payments_heading') }}</h2>
-            <div class="divide-y divide-border bg-surface border border-border rounded-card">
+            <div class="divide-y divide-border bg-surface rounded-card">
                 @foreach($payments as $payment)
                     <div class="min-w-0 wrap-anywhere px-4 py-3 text-sm">
                         <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">

@@ -63,7 +63,7 @@
         :focus-visible { outline: 3px solid var(--color-primary); outline-offset: 3px; }
         .primary, a[aria-current] { background: var(--color-primary); color: white; border-color: var(--color-primary); }
         .primary:hover, a[aria-current]:hover { background: var(--color-primary-hover); color: white; }
-        .panel { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: .875rem; }
+        .panel { background: var(--color-surface); border-radius: .75rem; }
         .gate { min-height: 100svh; display: grid; place-items: center; padding: 1rem; }
         .gate section { width: min(100%, 26rem); padding: 1.5rem; }
         .gate form { display: grid; gap: .625rem; margin-block-start: 1rem; }

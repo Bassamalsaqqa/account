@@ -7,5 +7,5 @@
         @if ($compact)<span aria-hidden="true" class="text-xl leading-none">…</span>@endif
         <span @class(['sr-only' => $compact])>{{ $draft ? __('refinement_lists.draft_options') : __('corrections.options') }}</span>
     </summary>
-    <div class="mt-1 flex flex-wrap gap-2 border-s-2 border-border-control ps-2">{{ $slot }}</div>
+    <div class="mt-1 flex flex-wrap gap-2 ps-2">{{ $slot }}</div>
 </details>

@@ -15,7 +15,7 @@
                 {{ __('parties.'.$side.'_back') }}
             </a>
         @elseif ($canSwitchSide)
-            <div class="inline-flex flex-wrap max-w-full rounded-control p-1 bg-surface-soft border border-border"
+            <div class="inline-flex flex-wrap max-w-full rounded-control p-1 bg-surface-soft"
                  role="tablist"
                  aria-label="{{ __('accounting.opening_trade_balances_title') }}"
                  @keydown="window.handleTablistKeydown?.($event, $el)">
@@ -27,7 +27,7 @@
                     aria-selected="{{ $side === 'customer' ? 'true' : 'false' }}"
                     tabindex="{{ $side === 'customer' ? '0' : '-1' }}"
                     wire:click="$set('side', 'customer')"
-                    class="min-h-11 lg:min-h-9 px-3 py-1 text-xs font-bold rounded-control transition-colors cursor-pointer {{ $side === 'customer' ? 'bg-surface text-text-primary shadow-xs' : 'text-text-muted hover:text-text-primary' }}"
+                    class="min-h-11 lg:min-h-9 px-3 py-1 text-xs font-bold rounded-control transition-colors cursor-pointer {{ $side === 'customer' ? 'bg-surface text-text-primary' : 'text-text-muted hover:text-text-primary' }}"
                 >
                     {{ __('accounting.customer_side') }}
                 </button>
@@ -39,7 +39,7 @@
                     aria-selected="{{ $side === 'vendor' ? 'true' : 'false' }}"
                     tabindex="{{ $side === 'vendor' ? '0' : '-1' }}"
                     wire:click="$set('side', 'vendor')"
-                    class="min-h-11 lg:min-h-9 px-3 py-1 text-xs font-bold rounded-control transition-colors cursor-pointer {{ $side === 'vendor' ? 'bg-surface text-text-primary shadow-xs' : 'text-text-muted hover:text-text-primary' }}"
+                    class="min-h-11 lg:min-h-9 px-3 py-1 text-xs font-bold rounded-control transition-colors cursor-pointer {{ $side === 'vendor' ? 'bg-surface text-text-primary' : 'text-text-muted hover:text-text-primary' }}"
                 >
                     {{ __('accounting.vendor_side') }}
                 </button>
@@ -77,7 +77,7 @@
     <x-form-attention />
 
     {{-- Main Form Card --}}
-    <form x-data="{ saving: false }" @submit.prevent="if (!saving) { saving = true; if (window.isDocumentBlocked && window.isDocumentBlocked($wire) && window.resyncDocumentQueue) { window.resyncDocumentQueue($wire, true).catch(() => {}); } const op = window.enqueueDocumentOperation ? window.enqueueDocumentOperation($wire, 'save') : $wire.save(); Promise.resolve(op).catch(() => {}).finally(() => { saving = false; }); }" class="bg-surface border border-border rounded-card p-4 sm:p-5 space-y-4 shadow-xs">
+    <form x-data="{ saving: false }" @submit.prevent="if (!saving) { saving = true; if (window.isDocumentBlocked && window.isDocumentBlocked($wire) && window.resyncDocumentQueue) { window.resyncDocumentQueue($wire, true).catch(() => {}); } const op = window.enqueueDocumentOperation ? window.enqueueDocumentOperation($wire, 'save') : $wire.save(); Promise.resolve(op).catch(() => {}).finally(() => { saving = false; }); }" class="bg-surface rounded-card p-4 sm:p-5 space-y-4">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             @if ($linkedParty)
                 <div class="min-w-0">
@@ -126,7 +126,7 @@
                 <label for="opening-amount" class="block text-sm font-bold text-text-primary mb-1">
                     {{ __('accounting.balance_amount') }} <span class="text-danger">*</span>
                 </label>
-                <div class="relative rounded-control shadow-xs" dir="ltr">
+                <div class="relative rounded-control" dir="ltr">
                     <input
                         type="text"
                         inputmode="decimal"
@@ -164,7 +164,7 @@
 
         {{-- Foreign Currency FX & Converted Base Preview --}}
         @if (! $isBase)
-            <div class="p-3 bg-surface-soft border border-border rounded-control space-y-2">
+            <div class="p-3 bg-surface-soft rounded-control space-y-2">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <label for="opening-exchange-rate" class="text-xs font-bold text-text-secondary">
                         {{ __('accounting.exchange_rate_hint', ['currency' => $company->base_currency_code]) }}

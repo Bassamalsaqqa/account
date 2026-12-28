@@ -32,6 +32,32 @@ final class ProductShopWorkflowTest extends Phase5ETestCase
         ];
     }
 
+    public function test_clear_product_filters_returns_to_the_first_page_and_keeps_the_page_size(): void
+    {
+        Livewire::test(ProductIndex::class)
+            ->set('perPage', 100)
+            ->set('search', 'missing-item')
+            ->set('cameraBarcode', 'not-a-match')
+            ->set('categoryFilter', '123')
+            ->set('brandFilter', '456')
+            ->set('statusFilter', 'inactive')
+            ->set('lowStockOnly', true)
+            ->set('expiryOnly', true)
+            ->call('gotoPage', 2)
+            ->assertSee(__('stock_workflow.reset'))
+            ->call('resetFilters')
+            ->assertSetStrict('search', '')
+            ->assertSetStrict('cameraBarcode', null)
+            ->assertSetStrict('categoryFilter', '')
+            ->assertSetStrict('brandFilter', '')
+            ->assertSetStrict('statusFilter', 'all')
+            ->assertSetStrict('lowStockOnly', false)
+            ->assertSetStrict('expiryOnly', false)
+            ->assertSet('paginators.page', 1)
+            ->assertSet('perPage', 100)
+            ->assertDontSeeHtml('wire:click="resetFilters"');
+    }
+
     #[DataProvider('locales')]
     public function test_one_save_area_and_recoverable_validation_in_the_current_language(string $locale, string $direction, string $name): void
     {

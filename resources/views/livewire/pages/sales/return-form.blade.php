@@ -35,7 +35,7 @@
     <!-- Main Form -->
     <form novalidate :aria-busy="saving || documentBusy" @submit.prevent="run('save', [false], true)" class="space-y-4">
         <!-- Invoice & Date Selection -->
-        <div class="entry-grid grid grid-cols-1 gap-3 rounded-card border border-border bg-surface p-4 md:grid-cols-3">
+        <div class="entry-grid grid grid-cols-1 gap-3 rounded-card bg-surface p-4 md:grid-cols-3">
             <div class="min-w-0 md:col-span-2">
                 <label for="sales-return-invoice" class="block text-sm font-semibold text-text-primary mb-1.5">
                     {{ __('sales.original_invoice') }} <span class="text-danger">*</span>
@@ -96,7 +96,7 @@
                 <p class="py-4 text-center text-sm text-text-secondary">{{ $sales_invoice_id ? __('sales.all_items_returned') : __('sales.select_return_invoice') }}</p>
             @endunless
         @else
-            <fieldset wire:loading.attr="disabled" wire:target="sales_invoice_id" class="min-w-0 divide-y divide-border rounded-card border border-border bg-surface">
+            <fieldset wire:loading.attr="disabled" wire:target="sales_invoice_id" class="min-w-0 divide-y divide-border rounded-card bg-surface">
                 <legend class="sr-only">{{ __('sales.return_details') }}</legend>
                 @foreach ($lines as $idx => $line)
                     <article class="p-4" wire:key="sales-return-line-{{ $line['sales_invoice_line_id'] }}">

@@ -3,7 +3,7 @@
     $hasDiscount = $showTotals && \App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive($totals['discount'] ?? null);
     $hasTax = $showTotals && \App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive($totals['tax'] ?? null);
 @endphp
-<div class="border-y border-border py-3 text-sm space-y-2">
+<div class="py-1 text-sm space-y-2">
     <div class="min-h-5 flex flex-wrap justify-between gap-2">
         <h2 class="font-bold text-base">{{ __('purchasing.purchase_summary') }}</h2>
         <p wire:loading.delay wire:target="lines,exchange_rate,discount_value,discount_type,currency_code,vendor_id" role="status" class="text-xs text-text-secondary">{{ __('purchasing.updating_totals') }}</p>
@@ -72,7 +72,7 @@
         @if ($cartEmpty)
             <span class="text-text-secondary">{{ __('purchase_entry.choose_product') }}</span>
         @else
-            <bdi dir="ltr" @if ($showTotals) data-document-total @endif class="tabular-nums text-3xl font-bold">{{ $displayTotal }} {{ $currency_code }}</bdi>
+            <bdi dir="ltr" @if ($showTotals) data-document-total @endif class="tabular-nums text-2xl font-bold wrap-anywhere">{{ $displayTotal }} {{ $currency_code }}</bdi>
         @endif
     </div>
     @if (! $cartEmpty && ! $documentTotalsValid)

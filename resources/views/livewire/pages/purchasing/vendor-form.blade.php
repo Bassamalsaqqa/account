@@ -49,7 +49,7 @@
           wire:submit="save"
           novalidate
           class="space-y-4">
-        <fieldset class="min-w-0 p-4 sm:p-5 bg-surface border border-border rounded-card">
+        <fieldset class="min-w-0 p-4 sm:p-5 bg-surface rounded-card">
             <legend class="sr-only">{{ __('purchasing.identity_section') }}</legend>
             <div class="entry-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_auto] items-end gap-3">
                 <x-purchasing.field :name="$primaryNameField['name']" :label="$primaryNameField['label']" :direction="$primaryNameField['direction']" />
@@ -103,7 +103,7 @@
                         @error('active')<p id="vendor-active-error" role="alert" class="mt-1 text-xs text-danger">{{ $message }}</p>@enderror
                     </div>
                 </div>
-        <fieldset class="p-4 sm:p-5 bg-surface border border-border rounded-card">
+        <fieldset class="p-4 sm:p-5 bg-surface rounded-card">
             <legend class="px-2 text-sm font-bold">{{ __('purchasing.contact_section') }}</legend>
             <div class="grid sm:grid-cols-2 gap-4">
                 <x-purchasing.field name="whatsapp" :label="__('purchasing.whatsapp')" type="tel" direction="ltr" :maxlength="64" />
@@ -111,7 +111,7 @@
             </div>
         </fieldset>
 
-                <fieldset class="p-4 sm:p-5 bg-surface border border-border rounded-card">
+                <fieldset class="p-4 sm:p-5 bg-surface rounded-card">
                     <legend class="px-2 text-sm font-bold">{{ __('purchasing.business_name_ar') }} / {{ __('purchasing.tax_number') }}</legend>
                     <div class="grid sm:grid-cols-2 gap-4">
                         <x-purchasing.field name="business_name_ar" :label="__('purchasing.business_name_ar')" direction="rtl" />
@@ -119,7 +119,7 @@
                         <x-purchasing.field name="tax_number" :label="__('purchasing.tax_number')" direction="ltr" :maxlength="64" />
                     </div>
                 </fieldset>
-                <fieldset class="p-4 sm:p-5 bg-surface border border-border rounded-card">
+                <fieldset class="p-4 sm:p-5 bg-surface rounded-card">
                     <legend class="px-2 text-sm font-bold">{{ __('purchasing.address_section') }}</legend>
                     <div class="grid sm:grid-cols-2 gap-4">
                         <x-purchasing.field name="address_ar" :label="__('purchasing.address_ar')" type="textarea" direction="rtl" :maxlength="4000" />
@@ -130,7 +130,7 @@
                         <x-purchasing.field name="country_code" :label="__('purchasing.country_code')" direction="ltr" :maxlength="2" />
                     </div>
                 </fieldset>
-                <fieldset class="p-4 sm:p-5 bg-surface border border-border rounded-card">
+                <fieldset class="p-4 sm:p-5 bg-surface rounded-card">
                     <legend class="px-2 text-sm font-bold">{{ __('purchasing.notes') }}</legend>
                     <x-purchasing.field name="notes" :label="__('purchasing.notes')" type="textarea" :maxlength="4000" />
                 </fieldset>

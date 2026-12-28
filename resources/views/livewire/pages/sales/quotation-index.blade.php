@@ -33,7 +33,7 @@
         </select>
     </x-refinement-filters>
 
-    <div class="overflow-hidden rounded-card border border-border bg-surface">
+    <div class="overflow-hidden rounded-card bg-surface">
         <div class="overflow-x-auto">
             <table class="data-table data-table--responsive merchant-table trade-register w-full text-start" aria-label="{{ __('sales.quotations') }}">
                 <thead>

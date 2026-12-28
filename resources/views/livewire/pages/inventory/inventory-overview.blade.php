@@ -1,6 +1,6 @@
 <div class="space-y-4">
     <div class="flex flex-wrap items-center justify-between gap-2">
-        <h1 class="text-xl font-extrabold text-text-primary">{{ __('stock_workflow.current') }}</h1>
+        <h1 class="text-xl sm:text-2xl font-bold leading-normal text-text-primary">{{ __('stock_workflow.current') }}</h1>
         <div class="flex flex-wrap items-center gap-2 text-sm font-semibold">
             <a id="stock-all-movements" data-restore-focus href="{{ route('inventory.movements') }}"
                class="touch-action inline-flex items-center gap-1.5 rounded-control bg-primary px-3 py-2 text-white hover:bg-primary-hover">

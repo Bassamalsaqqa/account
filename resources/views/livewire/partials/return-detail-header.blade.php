@@ -10,7 +10,7 @@
 @endif
 @if (session('error'))<p role="alert" class="text-sm font-semibold text-danger">{{ session('error') }}</p>@endif
 @if (session('success'))<p role="status" class="text-sm font-semibold text-success">{{ session('success') }}</p>@endif
-<header class="space-y-3 rounded-card border border-border bg-surface p-4">
+<header class="space-y-3 rounded-card bg-surface p-4">
     <div class="flex flex-wrap items-center justify-between gap-2">
         <h1 class="min-w-0 wrap-anywhere text-xl font-bold">
             {{ __($sales ? 'sales.sales_return' : 'purchasing.purchase_return') }}

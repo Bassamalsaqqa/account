@@ -1,27 +1,8 @@
-<div class="space-y-4 [overflow-wrap:anywhere]">
-    <!-- Header -->
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-            <h1 class="text-2xl font-bold tracking-tight text-text-primary">
-                {{ __('sales.customer_directory') }}
-            </h1>
-            <p class="text-xs text-text-secondary mt-1">
-                {{ __('sales.customers') }} ({{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayQuantity($customers->total()) }})
-            </p>
-        </div>
+<div class="space-y-4 wrap-anywhere">
+    <x-page-heading :title="__('sales.customer_directory')" :count="$customers->total()"
+                    :create-href="$canManage ? route('customers.create') : null"
+                    :create-label="__('sales.new_customer')" />
 
-        @if ($canManage)
-            <div class="flex items-center gap-2">
-                <a href="{{ route('customers.create') }}"
-                   class="touch-action gap-1.5 bg-primary text-white text-sm font-bold hover:bg-primary-hover transition-colors shadow-sm">
-                    <x-icon name="plus" class="w-4 h-4" />
-                    <span>{{ __('sales.new_customer') }}</span>
-                </a>
-            </div>
-        @endif
-    </div>
-
-    <!-- Filters & Search Bar -->
     <x-refinement-filters :status="$statusFilter"
                           :status-options="['all' => __('sales.all'), 'active' => __('sales.active'), 'inactive' => __('sales.inactive')]"
                           :active-count="(int) ($statusFilter !== 'all')">
@@ -34,7 +15,7 @@
     </x-refinement-filters>
 
     <!-- Customers Table / Cards -->
-    <div class="bg-surface rounded-card border border-border shadow-xs overflow-hidden">
+    <div class="bg-surface rounded-card overflow-hidden">
         <div class="hidden lg:block overflow-x-auto">
             <table class="data-table w-full text-start text-xs border-collapse">
                 <thead>

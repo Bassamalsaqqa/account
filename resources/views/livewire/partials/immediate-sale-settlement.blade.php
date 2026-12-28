@@ -14,7 +14,7 @@
         <legend class="px-1 text-base font-bold text-text-primary">{{ __('fin1.title') }}</legend>
         <div class="grid gap-1.5 @[17rem]:grid-cols-3">
             @foreach (['unpaid', 'full', 'partial'] as $mode)
-                <label for="settlement-mode-{{ $mode }}" class="flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-control border border-border-control px-1.5 py-1 text-sm font-semibold has-checked:border-primary has-checked:text-primary focus-within:ring-2 focus-within:ring-primary">
+                <label for="settlement-mode-{{ $mode }}" class="flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-control px-1.5 py-1 text-sm font-semibold hover:bg-surface-soft has-checked:bg-primary-50 has-checked:text-primary">
                     <input id="settlement-mode-{{ $mode }}" type="radio" wire:model.live="settlement.mode" value="{{ $mode }}" name="settlement-mode" class="shrink-0 accent-primary" />
                     <span>{{ __('fin1.mode_'.$mode) }}</span>
                 </label>
@@ -43,17 +43,17 @@
                         <fieldset data-cash-excess class="mt-3 space-y-1">
                             <legend class="text-sm font-semibold">{{ __('sales.choose_excess') }}</legend>
                             @foreach (['change' => __('sales.give_change'), 'credit' => __('sales.keep_credit')] as $choice => $label)
-                                <label class="flex min-h-11 cursor-pointer items-center gap-2 rounded-control px-2 text-sm font-medium hover:bg-surface-soft focus-within:ring-2 focus-within:ring-primary">
+                                <label class="flex min-h-11 cursor-pointer items-center gap-2 rounded-control px-2 text-sm font-medium hover:bg-surface-soft">
                                     <input type="radio" name="cash-excess" wire:model.live="cashExcess" value="{{ $choice }}" class="accent-primary" />
                                     <span class="flex-1">{{ $label }}</span>
-                                    <bdi dir="ltr" x-bind:style="previewVisibility" class="text-base font-bold tabular-nums {{ $choice === 'change' ? 'text-success' : '' }}">{{ $excess }} {{ $currency_code }}</bdi>
+                                    <bdi dir="ltr" x-bind:style="previewVisibility" class="text-base font-bold tabular-nums {{ $choice === 'change' ? 'text-success' : '' }}">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($excess) }} {{ $currency_code }}</bdi>
                                 </label>
                             @endforeach
                             @error('cashExcess') <p role="alert" class="text-sm text-danger">{{ $message }}</p> @enderror
                             @if ($cashExcess !== '')
                                 <p role="status" class="text-sm text-text-secondary">
                                     {{ __('sales.record_receipt') }}
-                                    <bdi dir="ltr" x-bind:style="previewVisibility" class="font-bold tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::formatMoneyInput($cashExcess === 'change' ? $previewGrandTotal : $settlement['amount']) }} {{ $currency_code }}</bdi>
+                                    <bdi dir="ltr" x-bind:style="previewVisibility" class="font-bold tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($cashExcess === 'change' ? $previewGrandTotal : $settlement['amount']) }} {{ $currency_code }}</bdi>
                                 </p>
                             @endif
                         </fieldset>
@@ -181,14 +181,14 @@
                 <div id="settlement-prospective-summary"
                      role="status"
                      aria-live="polite"
-                     class="rounded-control border border-border bg-surface-soft p-3 text-sm">
+                     class="rounded-control bg-surface-soft p-3 text-sm">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <span class="font-medium text-text-secondary">
                             {{ __('fin1.outstanding_invoice_amount') }}
                         </span>
                         <span class="font-mono text-base font-bold tabular-nums wrap-anywhere text-text-primary" dir="ltr" x-bind:style="previewVisibility">
                             @if ($prospectiveRemainingBalance !== null)
-                                {{ $prospectiveRemainingBalance }} {{ $currency_code }}
+                                {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($prospectiveRemainingBalance) }} {{ $currency_code }}
                             @else
                                 —
                             @endif

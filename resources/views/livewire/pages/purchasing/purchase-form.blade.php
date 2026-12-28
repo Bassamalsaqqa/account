@@ -163,7 +163,7 @@
     @endphp
     <div wire:key="purchase-workspace" class="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(22rem,35%)]">
         <section wire:key="purchase-cart" aria-label="{{ __('purchasing.purchase_lines') }}"
-                 class="@container min-w-0 rounded-card border border-border bg-surface p-3 sm:p-4 space-y-3
+                 class="@container min-w-0 rounded-card bg-surface p-3 sm:p-4 space-y-3
                         [&_#purchase-scan_[data-row-mutation-action]]:border [&_#purchase-scan_[data-row-mutation-action]]:border-border-control
                         [&_#purchase-scan_[data-row-mutation-action]]:bg-surface [&_#purchase-scan_[data-row-mutation-action]]:text-primary">
             {{-- Keep the sent values locked through review, but allow recovery of a step that failed before dispatch. --}}
@@ -184,7 +184,7 @@
         </section>
 
         <section wire:key="purchase-summary" aria-label="{{ __('purchasing.purchase_summary') }}"
-                 class="min-w-0 rounded-card border border-border bg-surface p-3 sm:p-4 space-y-3 wrap-anywhere">
+                 class="min-w-0 rounded-card bg-surface p-3 sm:p-4 space-y-3 wrap-anywhere">
             <fieldset wire:ignore.self :disabled="!!sentAction" class="min-w-0 space-y-3">
                 <div>
                     @php
@@ -223,9 +223,9 @@
                 @include('livewire.pages.purchasing.partials.purchase-totals')
 
                 @if ($canPay)
-                    <div class="[&_fieldset]:border-0 [&_fieldset]:shadow-none [&_fieldset]:bg-surface [&_fieldset]:px-0 [&_fieldset]:pb-0
+                    <div class="[&_fieldset]:bg-surface [&_fieldset]:px-0 [&_fieldset]:pb-0
                                 [&_legend]:px-0 [&_fieldset_.grid.gap-3]:grid-cols-1 sm:[&_fieldset_.grid.gap-3]:grid-cols-2 xl:[&_fieldset_.grid.gap-3]:grid-cols-1
-                                [&_fieldset_label:has(input)]:px-2 [&_fieldset_label:has(input:checked)]:border-primary">
+                                [&_fieldset_label:has(input)]:px-2">
                         @include('livewire.partials.immediate-purchase-settlement')
                     </div>
                 @endif
@@ -239,7 +239,7 @@
             @endif
 
             {{-- One action bar. Both commands must flush queued steps and resume deferred purchase previews on failure. --}}
-            <footer data-mobile-actions class="mobile-document-actions inset-x-0 z-30 border-t border-border-control bg-surface px-3 py-2 shadow-lg lg:static lg:px-0 lg:pb-0 lg:shadow-none">
+            <footer data-mobile-actions class="mobile-document-actions inset-x-0 z-30 border-t border-border-control bg-surface px-3 py-2 lg:static lg:px-0 lg:pb-0">
                 <p wire:loading.delay wire:target="saveDraft" role="status" class="text-sm text-text-secondary">{{ __('purchase_entry.saving') }}</p>
                 <p wire:loading.delay wire:target="saveAndConfirm" role="status" class="text-sm text-text-secondary">{{ __('purchase_entry.confirming') }}</p>
                 <div class="mx-auto flex max-w-lg flex-wrap items-center justify-between gap-2">

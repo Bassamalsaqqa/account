@@ -72,10 +72,10 @@ export function showUpdateNotification(win = window, worker = null) {
     bar.setAttribute('role', 'alert');
     bar.setAttribute('aria-live', 'polite');
     // Positioned at top of viewport, strictly avoiding bottom launcher and Save/Post buttons
-    bar.className = 'fixed top-3 inset-x-3 max-w-lg mx-auto z-40 bg-slate-900 text-white px-4 py-2.5 rounded-lg shadow-xl flex items-center gap-3 text-xs sm:text-sm font-semibold border border-slate-700';
+    bar.className = 'fixed top-3 inset-x-3 max-w-lg mx-auto z-40 bg-text-primary text-white px-3 py-2 rounded-control flex flex-wrap items-center gap-2 text-sm font-semibold';
 
     const text = doc.createElement('span');
-    text.className = 'flex-1';
+    text.className = 'min-w-0 flex-auto wrap-anywhere';
     text.textContent = isRtl
         ? 'تحديث جديد متوفر للنظام'
         : 'A new system update is available';
@@ -95,7 +95,7 @@ export function showUpdateNotification(win = window, worker = null) {
 
     const dismissBtn = doc.createElement('button');
     dismissBtn.type = 'button';
-    dismissBtn.className = 'min-h-[44px] min-w-[44px] p-2 text-slate-400 hover:text-white cursor-pointer rounded focus-visible:outline-2 focus-visible:outline-white';
+    dismissBtn.className = 'min-h-[44px] min-w-[44px] p-2 text-white hover:underline cursor-pointer rounded focus-visible:outline-2 focus-visible:outline-white';
     dismissBtn.setAttribute('aria-label', isRtl ? 'إغلاق' : 'Close');
     dismissBtn.textContent = '✕';
     dismissBtn.addEventListener('click', () => bar.remove());

@@ -6,9 +6,9 @@
 @endphp
 
 <div class="space-y-3 md:space-y-5">
-    <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-border pb-2">
+    <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
         <div class="flex min-w-0 flex-wrap items-center gap-2.5">
-            <h1 class="min-w-0 wrap-anywhere text-xl font-bold leading-tight text-text-primary md:text-2xl">
+            <h1 class="min-w-0 wrap-anywhere text-xl font-bold leading-normal text-text-primary md:text-2xl">
                 {{ $showSections ? __('settings.title') : $sectionLabel }}
             </h1>
             @if ($company)
@@ -33,7 +33,7 @@
         @endif
     </div>
 
-    <div @class(['grid grid-cols-1 items-start gap-3 md:gap-6', 'md:grid-cols-12' => $showSections])>
+    <div @class(['grid grid-cols-1 items-start gap-3 md:gap-4', 'md:grid-cols-12' => $showSections])>
         @if ($showSections)
             <a class="app-skip-link" href="#settings-content">{{ __('settings.skip_to_section', ['section' => $sectionLabel]) }}</a>
 
@@ -54,7 +54,7 @@
                     </div>
                 </details>
 
-                <aside class="hidden max-h-[calc(100dvh-112px)] overflow-y-auto rounded-card border border-border bg-surface p-2 shadow-panel md:block"
+                <aside class="hidden max-h-[calc(100dvh-112px)] overflow-y-auto px-1 py-2 md:block"
                        x-data="accountingSettingsNavigation" x-init="$nextTick(() => restoreScroll())"
                        @scroll.debounce.150ms="saveScroll()" @click.capture="saveScroll()">
                     <x-settings-sections :grouped-sections="$groupedSections" :active-section="$activeSection" />

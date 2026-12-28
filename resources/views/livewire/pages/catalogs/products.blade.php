@@ -15,7 +15,7 @@
             @if($atLimit)
                 <p role="status" class="text-sm text-warning">{{ __('catalogs.product_limit_reached') }}</p>
             @endif
-            <ul class="max-h-[min(44dvh,30rem)] divide-y divide-border overflow-y-auto border-y border-border" wire:loading.class="opacity-60" wire:target="productSearch">
+            <ul class="max-h-[min(44dvh,30rem)] divide-y divide-border overflow-y-auto" wire:loading.class="opacity-60" wire:target="productSearch">
                 @forelse($availableProducts as $product)
                     @php($added = isset($selected[$product->id]))
                     <li class="flex flex-wrap items-center gap-2 py-2 pe-1" wire:key="catalog-avail-{{ $product->id }}">
@@ -28,7 +28,7 @@
                         </div>
                         @if($added)
                             <a href="#catalog-item-{{ $product->id }}" class="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-success hover:underline">
-                                <x-icon name="check" class="size-4" /> {{ __('catalog_workflow.added') }}
+                                <x-icon name="check-circle" aria-hidden="true" class="size-4" /> {{ __('catalog_workflow.added') }}
                                 <span class="sr-only">{{ $product->name() }}</span>
                             </a>
                         @else

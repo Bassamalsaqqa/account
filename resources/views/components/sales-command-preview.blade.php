@@ -90,13 +90,12 @@
          init() { this.$nextTick(() => this.$el.focus()); },
          destroy() { document.getElementById(this.returnFocusId)?.focus(); }
      }"
-     class="bg-surface rounded-card border-2 border-primary/30 shadow-md p-5 space-y-5 transition-colors">
+     class="bg-surface rounded-card p-3 sm:p-5 space-y-4 transition-colors">
 
     <!-- Header & Status (Static indicator badge avoiding pointless pulsing) -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border">
         <div>
             <div class="flex items-center gap-2">
-                <span class="inline-block w-2.5 h-2.5 rounded-full bg-primary" aria-hidden="true"></span>
                 <h2 id="sales-command-preview-heading" class="text-sm md:text-base font-bold text-text-primary">
                     {{ __('commands.preview_title') }}
                 </h2>
@@ -113,7 +112,7 @@
     @endif
 
     <!-- Customer & Warehouse Server Identity -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 bg-surface-soft/40 rounded-control border border-border text-xs">
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 bg-surface-soft/40 rounded-control text-xs">
         <div>
             <span class="text-text-muted block text-xs">{{ __('commands.customer') }}</span>
             <span class="font-bold text-text-primary">{{ $customerName ?: '—' }}</span>
@@ -171,7 +170,7 @@
 
     <!-- Totals & EXACT Exchange Rate Summary Grid (Responsive, break-all for long numbers) -->
     @if ($grandTotal !== null)
-        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3 p-3.5 bg-surface-soft/60 rounded-control border border-border text-xs">
+        <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))] gap-3 p-3.5 bg-surface-soft/60 rounded-control text-xs">
             <div>
                 <span class="text-text-muted block text-xs">{{ __('commands.currency') }}</span>
                 <span class="font-bold font-mono text-text-primary break-all" dir="ltr">{{ $currencyCode }}</span>
@@ -209,7 +208,7 @@
 
             <div class="space-y-2">
                 @foreach ($stockProducts as $productStock)
-                    <div class="p-3 bg-surface-soft/60 rounded-control border border-border space-y-2 text-xs">
+                    <div class="p-3 bg-surface-soft/60 rounded-control space-y-2 text-xs">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
                             <span class="font-bold text-text-primary">{{ $productStock['product_name'] }}</span>
                             <div class="flex items-center gap-3 text-xs font-mono break-all" dir="ltr">
@@ -248,7 +247,7 @@
         <h3 class="text-xs font-bold text-text-primary">
             {{ __('commands.lines_summary') }}
         </h3>
-        <div class="overflow-x-auto rounded-control border border-border">
+        <div class="overflow-x-auto">
             <table class="w-full text-start text-xs border-collapse">
                 <thead>
                     <tr class="bg-surface-soft text-text-muted font-bold text-xs border-b border-border">
@@ -303,7 +302,7 @@
     @endif
 
     <!-- Action Buttons with Live Status and Focus Restoration -->
-    <div class="flex items-center justify-end gap-3 pt-3 border-t border-border">
+    <div class="flex flex-wrap items-center justify-end gap-3 pt-3">
         <button type="button"
                 wire:click="{{ $cancelAction }}"
                 @click="if (returnFocusId) { setTimeout(() => document.getElementById(returnFocusId)?.focus(), 50); }"
@@ -316,7 +315,7 @@
             <button type="button"
                     wire:click="{{ $confirmAction }}"
                     wire:loading.attr="disabled"
-                    class="min-h-11 px-5 py-2 rounded-control bg-primary text-white text-sm font-bold hover:bg-primary-hover transition-colors shadow-sm cursor-pointer flex items-center gap-2">
+                    class="min-h-11 px-5 py-2 rounded-control bg-primary text-white text-sm font-bold hover:bg-primary-hover transition-colors cursor-pointer flex items-center gap-2">
                 <span wire:loading wire:target="{{ $confirmAction }}" class="inline-block w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin" aria-hidden="true"></span>
                 <span>{{ __('commands.confirm_post') }}</span>
             </button>

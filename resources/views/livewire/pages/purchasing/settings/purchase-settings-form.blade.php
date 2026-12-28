@@ -1,11 +1,11 @@
 <x-settings-shell active-section="purchases">
     <div class="space-y-6">
-        <div class="pb-3 border-b border-border">
+        <div class="space-y-1">
             <h2 class="text-base font-extrabold text-text-primary">{{ __('purchasing.purchase_settings') }}</h2>
             <p class="text-xs text-text-muted mt-0.5">{{ __('settings.breadcrumb_settings') }}</p>
         </div>
         @if (session()->has('success'))<p role="status" class="p-3 rounded-control bg-success-bg text-success text-sm">{{ session('success') }}</p>@endif
-        <form wire:submit="save" class="bg-surface border border-border rounded-card p-4 sm:p-5 space-y-5">
+        <form wire:submit="save" class="bg-surface rounded-card p-4 sm:p-5 space-y-5">
             <div>
                 <label for="paymentTerms" class="block text-sm font-semibold text-text-primary mb-1.5">{{ __('purchasing.default_payment_terms_days') }}</label>
                 <input id="paymentTerms" type="number" inputmode="decimal" min="0" max="3650" step="1" wire:model="default_payment_terms_days" dir="ltr" class="w-full min-h-11 lg:min-h-9.5 px-3 border border-border-control bg-canvas rounded-control text-base lg:text-sm font-mono tabular-nums" />

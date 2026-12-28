@@ -1,8 +1,8 @@
 @props(['total', 'currency', 'currencyScale' => 2, 'valid' => true, 'canConfirm' => false, 'confirmLabel' => null, 'integrated' => false, 'emptyLabel' => null])
 <div data-mobile-actions @class([
-    'mobile-document-actions inset-x-0 z-30 border-t border-border-control bg-surface px-3 py-2 shadow-lg',
+    'mobile-document-actions inset-x-0 z-30 border-t border-border-control bg-surface px-3 py-2',
     'md:hidden' => !$integrated,
-    'lg:static lg:px-0 lg:pb-0 lg:shadow-none' => $integrated,
+    'lg:static lg:px-0 lg:pb-0' => $integrated,
 ])>
     <div class="mx-auto flex max-w-lg flex-wrap items-center justify-between gap-2">
         <div @class(['min-w-20 flex-1' , 'lg:hidden' => $integrated])>

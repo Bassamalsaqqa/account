@@ -16,8 +16,6 @@
         <a href="{{ route('invoices.index') }}" @if($softNavigationFromReadPage) wire:navigate @endif @if(request()->routeIs('invoices.*', 'quotations.*')) aria-current="page" @endif>
             <x-icon name="receipt" aria-hidden="true" /><span>{{ __('mobile_shell.sales') }}</span>
         </a>
-    @else
-        <button type="button" @click="mobileMenuOpen = true; $nextTick(() => $refs.navToggle?.focus())"><x-icon name="menu" aria-hidden="true" /><span>{{ __('app.open_navigation') }}</span></button>
     @endif
     @if($mobileCanScan)
         <button x-ref="scanTrigger" type="button" class="mobile-scan-button" @click="{{ $mobileOnScanPage ? '$dispatch(\'mobile-camera-open\')' : 'scanChoices = true; $nextTick(() => $refs.scanClose.focus())' }}" aria-haspopup="dialog">
@@ -29,7 +27,7 @@
     @if($mobileMoney)
         <a href="{{ route('money.overview') }}" @if($softNavigationFromReadPage) wire:navigate @endif @if(request()->routeIs('money.*')) aria-current="page" @endif><x-icon name="bank" aria-hidden="true" /><span>{{ __('mobile_shell.money') }}</span></a>
     @else
-        <a href="{{ route('profile') }}"><x-icon name="users" aria-hidden="true" /><span>{{ __('app.profile') }}</span></a>
+        <a href="{{ route('profile') }}" @if(request()->routeIs('profile')) aria-current="page" @endif><x-icon name="users" aria-hidden="true" /><span>{{ __('app.profile') }}</span></a>
     @endif
     <button type="button" @click="mobileMenuOpen = !mobileMenuOpen; $nextTick(() => $refs.navToggle?.focus())" :aria-expanded="mobileMenuOpen.toString()" aria-controls="app-sidebar"><x-icon name="menu" aria-hidden="true" /><span>{{ __('mobile_shell.menu') }}</span></button>
 

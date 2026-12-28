@@ -1,5 +1,5 @@
 @if($checkedAt === null)
-    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-surface-soft text-text-secondary border border-border">{{ __('platform.unknown') }}</span>
+    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-surface-soft text-text-secondary">{{ __('platform.unknown') }}</span>
 @else
     @php
         $snapshotDomains = is_string($domains) ? json_decode($domains, true) : (is_array($domains) ? $domains : null);

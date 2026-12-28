@@ -209,7 +209,7 @@ class SettingsNavigation
                 $sections['ai'] = [
                     'key' => 'ai',
                     'label' => __('assistant_v2.settings_title'),
-                    'icon' => 'sparkles',
+                    'icon' => 'message',
                     'url' => route('settings.index', ['section' => 'ai']),
                     'is_livewire_section' => true,
                     'group' => 'integrations_data',

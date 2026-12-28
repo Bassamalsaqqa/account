@@ -1,7 +1,7 @@
 :root { --mobile-action-clearance: 0px; --mobile-viewport-inset: 0px; --mobile-nav-height: calc(4.5rem + env(safe-area-inset-bottom, 0px)); }
 [x-cloak] { display: none !important; }
-.mobile-bottom-nav { position: fixed; inset-inline: 0; bottom: 0; z-index: 46; height: var(--mobile-nav-height); padding: 4px max(4px, env(safe-area-inset-right)) max(4px, env(safe-area-inset-bottom)) max(4px, env(safe-area-inset-left)); grid-template-columns: repeat(5, minmax(0, 1fr)); background: var(--color-surface); border-top: 1px solid var(--color-border); }
-.mobile-bottom-nav > :is(a, button) { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 0; min-height: 52px; border-radius: 10px; color: var(--color-text-secondary); font-size: 11px; font-weight: 700; text-align: center; }
+.mobile-bottom-nav { position: fixed; inset-inline: 0; bottom: 0; z-index: 46; height: var(--mobile-nav-height); padding: 4px max(4px, env(safe-area-inset-right)) max(4px, env(safe-area-inset-bottom)) max(4px, env(safe-area-inset-left)); grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); background: var(--color-surface); border-top: 1px solid var(--color-border); }
+.mobile-bottom-nav > :is(a, button) { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 0; min-height: 52px; border-radius: 10px; color: var(--color-text-secondary); font-size: .75rem; line-height: 1.35; overflow-wrap: anywhere; font-weight: 700; text-align: center; }
 .mobile-bottom-nav > :is(a, button):focus-visible { outline: 2px solid var(--color-primary); outline-offset: -2px; }
 .mobile-bottom-nav > [aria-current="page"] { color: var(--color-primary); background: var(--color-primary-50); }
 .mobile-bottom-nav > .mobile-scan-button { color: var(--color-primary); }

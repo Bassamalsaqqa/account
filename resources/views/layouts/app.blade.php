@@ -82,7 +82,7 @@
 
     <!-- Sidebar Navigation -->
     <aside id="app-sidebar" class="app-sidebar-shell fixed top-0 bottom-0 z-50 bg-surface flex flex-col
-                  {{ $isRtl ? 'right-0 border-l border-border' : 'left-0 border-r border-border' }}
+                  start-0 border-e border-border
                   {{ $isRtl ? 'max-lg:translate-x-full' : 'max-lg:-translate-x-full' }}"
            :class="[
                mobileMenuOpen ? 'translate-x-0!' : '',
@@ -93,7 +93,7 @@
         <!-- Sidebar Header / Brand -->
         <div class="p-4 pb-3 border-b border-border transition-colors">
             <div class="flex items-center gap-3" :class="sidebarCollapsed ? 'lg:justify-center' : ''">
-                <div class="w-[42px] h-[42px] rounded-card bg-primary text-white grid place-items-center shadow-[0_6px_16px_rgba(37,95,214,.18)] shrink-0"
+                <div class="w-[42px] h-[42px] rounded-card bg-primary text-white grid place-items-center shrink-0"
                      :title="sidebarCollapsed ? '{{ __('app.app_name') }}' : ''">
                     <x-icon name="store" class="w-6 h-6" />
                 </div>
@@ -146,7 +146,7 @@
                    :class="sidebarCollapsed ? 'lg:justify-center lg:px-0' : ''"
                    title="{{ __('app.nav_dashboard') }}" aria-label="{{ __('app.nav_dashboard') }}"
                    class="flex items-center justify-between min-h-11 px-3 rounded-control text-text-secondary hover:bg-surface-soft hover:text-text-primary font-semibold transition-colors
-                          {{ request()->routeIs('dashboard') ? 'bg-primary-50 text-primary! font-bold shadow-[inset_3px_0_0_#255fd6] rtl:shadow-[inset_-3px_0_0_#255fd6]' : '' }}">
+                          {{ request()->routeIs('dashboard') ? 'bg-primary-50 text-primary! font-bold' : '' }}">
                     <div class="flex items-center gap-2.5">
                         <x-icon name="dashboard" class="w-4.5 h-4.5 shrink-0" />
                         <span :class="sidebarCollapsed ? 'lg:hidden' : ''">{{ __('app.nav_dashboard') }}</span>
@@ -157,7 +157,7 @@
                        :class="sidebarCollapsed ? 'lg:justify-center lg:px-0' : ''"
                        title="{{ __('reports.title') }}" aria-label="{{ __('reports.title') }}"
                        class="flex items-center justify-between min-h-11 px-3 rounded-control text-sm font-semibold text-text-secondary hover:bg-surface-soft transition-colors
-                              {{ request()->routeIs('reports.*') ? 'bg-primary-50 text-primary! font-bold shadow-[inset_3px_0_0_#255fd6] rtl:shadow-[inset_-3px_0_0_#255fd6]' : '' }}">
+                              {{ request()->routeIs('reports.*') ? 'bg-primary-50 text-primary! font-bold' : '' }}">
                         <div class="flex items-center gap-2.5">
                             <x-icon name="chart" class="w-4.5 h-4.5 shrink-0" />
                             <span :class="sidebarCollapsed ? 'lg:hidden' : ''">{{ __('reports.title') }}</span>
@@ -180,10 +180,10 @@
             <div class="space-y-1">
                 <button type="button" @click="toggleGroup('sales', {{ $salesActive ? 'true' : 'false' }})" :aria-expanded="isGroupOpen('sales', {{ $salesActive ? 'true' : 'false' }}).toString()" aria-controls="sidebar-group-sales"
                         :class="sidebarCollapsed ? 'lg:hidden' : ''"
-                        class="w-full flex items-center justify-between px-3 py-1 text-xs font-bold tracking-wider text-text-muted uppercase hover:text-text-primary transition-colors cursor-pointer select-none">
+                        class="w-full flex items-center justify-between px-3 py-1 text-sm font-semibold text-text-muted hover:text-text-primary transition-colors cursor-pointer select-none">
                     <span>{{ __('app.nav_group_sales_customers') }}</span>
-                    <x-icon name="chevron" class="w-3.5 h-3.5 transition-transform duration-150"
-                            ::class="isGroupOpen('sales', {{ $salesActive ? 'true' : 'false' }}) ? 'rotate-90 rtl:-rotate-90' : ''" />
+                    <x-icon name="chevron-down" class="size-4.5 transition-transform motion-reduce:transition-none"
+                            ::class="isGroupOpen('sales', {{ $salesActive ? 'true' : 'false' }}) ? 'rotate-180' : ''" />
                 </button>
                 <div id="sidebar-group-sales" x-show="isGroupOpen('sales', {{ $salesActive ? 'true' : 'false' }})"
                      class="space-y-0.5">
@@ -192,7 +192,7 @@
                        :class="sidebarCollapsed ? 'lg:justify-center lg:px-0' : ''"
                        title="{{ __('app.nav_sales_invoices') }}" aria-label="{{ __('app.nav_sales_invoices') }}"
                        class="flex items-center justify-between min-h-11 px-3 rounded-control text-text-secondary hover:bg-surface-soft hover:text-text-primary font-semibold transition-colors
-                              {{ request()->routeIs('invoices.*') ? 'bg-primary-50 text-primary! font-bold shadow-[inset_3px_0_0_#255fd6] rtl:shadow-[inset_-3px_0_0_#255fd6]' : '' }}">
+                              {{ request()->routeIs('invoices.*') ? 'bg-primary-50 text-primary! font-bold' : '' }}">
                         <div class="flex items-center gap-2.5">
                             <x-icon name="receipt" class="w-4.5 h-4.5 shrink-0" />
                             <span :class="sidebarCollapsed ? 'lg:hidden' : ''">{{ __('app.nav_sales_invoices') }}</span>
@@ -204,7 +204,7 @@
                        :class="sidebarCollapsed ? 'lg:justify-center lg:px-0' : ''"
                        title="{{ __('app.nav_quotes') }}" aria-label="{{ __('app.nav_quotes') }}"
                        class="flex items-center justify-between min-h-11 px-3 rounded-control text-text-secondary hover:bg-surface-soft hover:text-text-primary font-semibold transition-colors
-                              {{ request()->routeIs('quotations.*') ? 'bg-primary-50 text-primary! font-bold shadow-[inset_3px_0_0_#255fd6] rtl:shadow-[inset_-3px_0_0_#255fd6]' : '' }}">
+                              {{ request()->routeIs('quotations.*') ? 'bg-primary-50 text-primary! font-bold' : '' }}">
                         <div class="flex items-center gap-2.5">
                             <x-icon name="quote" class="w-4.5 h-4.5 shrink-0" />
                             <span :class="sidebarCollapsed ? 'lg:hidden' : ''">{{ __('app.nav_quotes') }}</span>
@@ -216,7 +216,7 @@
                        :class="sidebarCollapsed ? 'lg:justify-center lg:px-0' : ''"
                        title="{{ __('app.nav_sales_returns') }}" aria-label="{{ __('app.nav_sales_returns') }}"
                        class="flex items-center justify-between min-h-11 px-3 rounded-control text-text-secondary hover:bg-surface-soft hover:text-text-primary font-semibold transition-colors
-                              {{ request()->routeIs('returns.*') ? 'bg-primary-50 text-primary! font-bold shadow-[inset_3px_0_0_#255fd6] rtl:shadow-[inset_-3px_0_0_#255fd6]' : '' }}">
+                              {{ request()->routeIs('returns.*') ? 'bg-primary-50 text-primary! font-bold' : '' }}">
                         <div class="flex items-center gap-2.5">
                             <x-icon name="history" class="w-4.5 h-4.5 shrink-0" />
                             <span :class="sidebarCollapsed ? 'lg:hidden' : ''">{{ __('app.nav_sales_returns') }}</span>
@@ -228,7 +228,7 @@
                        :class="sidebarCollapsed ? 'lg:justify-center lg:px-0' : ''"
                        title="{{ __('app.nav_customer_payments') }}" aria-label="{{ __('app.nav_customer_payments') }}"
                        class="flex items-center justify-between min-h-11 px-3 rounded-control text-text-secondary hover:bg-surface-soft hover:text-text-primary font-semibold transition-colors
-                              {{ request()->routeIs('payments.*') ? 'bg-primary-50 text-primary! font-bold shadow-[inset_3px_0_0_#255fd6] rtl:shadow-[inset_-3px_0_0_#255fd6]' : '' }}">
+                              {{ request()->routeIs('payments.*') ? 'bg-primary-50 text-primary! font-bold' : '' }}">
                         <div class="flex items-center gap-2.5">
                             <x-icon name="money" class="w-4.5 h-4.5 shrink-0" />
                             <span :class="sidebarCollapsed ? 'lg:hidden' : ''">{{ __('app.nav_customer_payments') }}</span>
@@ -240,7 +240,7 @@
                        :class="sidebarCollapsed ? 'lg:justify-center lg:px-0' : ''"
                        title="{{ __('app.nav_customers') }}" aria-label="{{ __('app.nav_customers') }}"
                        class="flex items-center justify-between min-h-11 px-3 rounded-control text-text-secondary hover:bg-surface-soft hover:text-text-primary font-semibold transition-colors
-                              {{ request()->routeIs('customers.*') ? 'bg-primary-50 text-primary! font-bold shadow-[inset_3px_0_0_#255fd6] rtl:shadow-[inset_-3px_0_0_#255fd6]' : '' }}">
+                              {{ request()->routeIs('customers.*') ? 'bg-primary-50 text-primary! font-bold' : '' }}">
                         <div class="flex items-center gap-2.5">
                             <x-icon name="users" class="w-4.5 h-4.5 shrink-0" />
                             <span :class="sidebarCollapsed ? 'lg:hidden' : ''">{{ __('app.nav_customers') }}</span>
@@ -267,10 +267,10 @@
             <div class="space-y-1">
                 <button type="button" @click="toggleGroup('purchasing', {{ $purchasingActive ? 'true' : 'false' }})" :aria-expanded="isGroupOpen('purchasing', {{ $purchasingActive ? 'true' : 'false' }}).toString()" aria-controls="sidebar-group-purchasing"
                         :class="sidebarCollapsed ? 'lg:hidden' : ''"
-                        class="w-full flex items-center justify-between px-3 py-1 text-xs font-bold tracking-wider text-text-muted uppercase hover:text-text-primary transition-colors cursor-pointer select-none">
+                        class="w-full flex items-center justify-between px-3 py-1 text-sm font-semibold text-text-muted hover:text-text-primary transition-colors cursor-pointer select-none">
                     <span>{{ __('app.nav_group_purchasing_inventory') }}</span>
-                    <x-icon name="chevron" class="w-3.5 h-3.5 transition-transform duration-150"
-                            ::class="isGroupOpen('purchasing', {{ $purchasingActive ? 'true' : 'false' }}) ? 'rotate-90 rtl:-rotate-90' : ''" />
+                    <x-icon name="chevron-down" class="size-4.5 transition-transform motion-reduce:transition-none"
+                            ::class="isGroupOpen('purchasing', {{ $purchasingActive ? 'true' : 'false' }}) ? 'rotate-180' : ''" />
                 </button>
                 <div id="sidebar-group-purchasing" x-show="isGroupOpen('purchasing', {{ $purchasingActive ? 'true' : 'false' }})"
                      class="space-y-0.5">
@@ -279,7 +279,7 @@
                        :class="sidebarCollapsed ? 'lg:justify-center lg:px-0' : ''"
                        title="{{ __('app.nav_purchase_invoices') }}" aria-label="{{ __('app.nav_purchase_invoices') }}"
                        class="flex items-center justify-between min-h-11 px-3 rounded-control text-text-secondary hover:bg-surface-soft hover:text-text-primary font-semibold transition-colors
-                              {{ request()->routeIs('purchases.*') ? 'bg-primary-50 text-primary! font-bold shadow-[inset_3px_0_0_#255fd6] rtl:shadow-[inset_-3px_0_0_#255fd6]' : '' }}">
+                              {{ request()->routeIs('purchases.*') ? 'bg-primary-50 text-primary! font-bold' : '' }}">
                         <div class="flex items-center gap-2.5">
                             <x-icon name="cart" class="w-4.5 h-4.5 shrink-0" />
                             <span :class="sidebarCollapsed ? 'lg:hidden' : ''">{{ __('app.nav_purchase_invoices') }}</span>
@@ -289,7 +289,7 @@
                        :class="sidebarCollapsed ? 'lg:justify-center lg:px-0' : ''"
                        title="{{ __('app.nav_purchase_returns') }}" aria-label="{{ __('app.nav_purchase_returns') }}"
                        class="flex items-center justify-between min-h-11 px-3 rounded-control text-text-secondary hover:bg-surface-soft hover:text-text-primary font-semibold transition-colors
-                              {{ request()->routeIs('purchase-returns.*') ? 'bg-primary-50 text-primary! font-bold shadow-[inset_3px_0_0_#255fd6] rtl:shadow-[inset_-3px_0_0_#255fd6]' : '' }}">
+                              {{ request()->routeIs('purchase-returns.*') ? 'bg-primary-50 text-primary! font-bold' : '' }}">
                         <div class="flex items-center gap-2.5">
                             <x-icon name="history" class="w-4.5 h-4.5 shrink-0" />
                             <span :class="sidebarCollapsed ? 'lg:hidden' : ''">{{ __('app.nav_purchase_returns') }}</span>
@@ -301,7 +301,7 @@
                        :class="sidebarCollapsed ? 'lg:justify-center lg:px-0' : ''"
                        title="{{ __('app.nav_vendor_payments') }}" aria-label="{{ __('app.nav_vendor_payments') }}"
                        class="flex items-center justify-between min-h-11 px-3 rounded-control text-text-secondary hover:bg-surface-soft hover:text-text-primary font-semibold transition-colors
-                              {{ request()->routeIs('vendor-payments.*') ? 'bg-primary-50 text-primary! font-bold shadow-[inset_3px_0_0_#255fd6] rtl:shadow-[inset_-3px_0_0_#255fd6]' : '' }}">
+                              {{ request()->routeIs('vendor-payments.*') ? 'bg-primary-50 text-primary! font-bold' : '' }}">
                         <div class="flex items-center gap-2.5">
                             <x-icon name="money" class="w-4.5 h-4.5 shrink-0" />
                             <span :class="sidebarCollapsed ? 'lg:hidden' : ''">{{ __('app.nav_vendor_payments') }}</span>
@@ -313,7 +313,7 @@
                        :class="sidebarCollapsed ? 'lg:justify-center lg:px-0' : ''"
                        title="{{ __('app.nav_vendors') }}" aria-label="{{ __('app.nav_vendors') }}"
                        class="flex items-center justify-between min-h-11 px-3 rounded-control text-text-secondary hover:bg-surface-soft hover:text-text-primary font-semibold transition-colors
-                              {{ request()->routeIs('vendors.*') ? 'bg-primary-50 text-primary! font-bold shadow-[inset_3px_0_0_#255fd6] rtl:shadow-[inset_-3px_0_0_#255fd6]' : '' }}">
+                              {{ request()->routeIs('vendors.*') ? 'bg-primary-50 text-primary! font-bold' : '' }}">
                         <div class="flex items-center gap-2.5">
                             <x-icon name="truck" class="w-4.5 h-4.5 shrink-0" />
                             <span :class="sidebarCollapsed ? 'lg:hidden' : ''">{{ __('app.nav_vendors') }}</span>
@@ -325,7 +325,7 @@
                        :class="sidebarCollapsed ? 'lg:justify-center lg:px-0' : ''"
                        title="{{ __('app.nav_products') }}" aria-label="{{ __('app.nav_products') }}"
                        class="flex items-center justify-between min-h-11 px-3 rounded-control text-text-secondary hover:bg-surface-soft hover:text-text-primary font-semibold transition-colors
-                              {{ request()->routeIs('products.*') ? 'bg-primary-50 text-primary! font-bold shadow-[inset_3px_0_0_#255fd6] rtl:shadow-[inset_-3px_0_0_#255fd6]' : '' }}">
+                              {{ request()->routeIs('products.*') ? 'bg-primary-50 text-primary! font-bold' : '' }}">
                         <div class="flex items-center gap-2.5">
                             <x-icon name="box" class="w-4.5 h-4.5 shrink-0" />
                             <span :class="sidebarCollapsed ? 'lg:hidden' : ''">{{ __('app.nav_products') }}</span>
@@ -337,13 +337,13 @@
                         $canBrandsNav = auth()->user()->can('inventory.product.manage');
                     @endphp
                     @if ($canCatalogsNav || $canLabelsNav || $canBrandsNav)
-                        <div class="space-y-0.5" :class="sidebarCollapsed ? '' : 'ms-4 ps-2.5 border-s border-border'">
+                        <div class="space-y-0.5" :class="sidebarCollapsed ? '' : 'ms-4 ps-2.5'">
                             @if ($canCatalogsNav)
                                 <a href="{{ route('catalogs.index') }}" @if($softNavigationFromReadPage) wire:navigate @endif aria-current="{{ request()->routeIs('catalogs.*') ? 'page' : 'false' }}"
                                    :class="sidebarCollapsed ? 'lg:justify-center lg:px-0' : ''"
                                    title="{{ __('catalogs.catalogs') }}" aria-label="{{ __('catalogs.catalogs') }}"
                                    class="flex items-center justify-between min-h-11 px-3 rounded-control text-sm text-text-secondary hover:bg-surface-soft hover:text-text-primary font-semibold transition-colors
-                                          {{ request()->routeIs('catalogs.*') ? 'bg-primary-50 text-primary! font-bold shadow-[inset_3px_0_0_#255fd6] rtl:shadow-[inset_-3px_0_0_#255fd6]' : '' }}">
+                                          {{ request()->routeIs('catalogs.*') ? 'bg-primary-50 text-primary! font-bold' : '' }}">
                                     <div class="flex items-center gap-2.5">
                                         <x-icon name="share" class="w-4.5 h-4.5 shrink-0" />
                                         <span :class="sidebarCollapsed ? 'lg:hidden' : ''">{{ __('catalogs.catalogs') }}</span>
@@ -355,7 +355,7 @@
                                    :class="sidebarCollapsed ? 'lg:justify-center lg:px-0' : ''"
                                    title="{{ __('labels.title') }}" aria-label="{{ __('labels.title') }}"
                                    class="flex items-center justify-between min-h-11 px-3 rounded-control text-sm text-text-secondary hover:bg-surface-soft hover:text-text-primary font-semibold transition-colors
-                                          {{ request()->routeIs('labels.*') ? 'bg-primary-50 text-primary! font-bold shadow-[inset_3px_0_0_#255fd6] rtl:shadow-[inset_-3px_0_0_#255fd6]' : '' }}">
+                                          {{ request()->routeIs('labels.*') ? 'bg-primary-50 text-primary! font-bold' : '' }}">
                                     <div class="flex items-center gap-2.5">
                                         <x-icon name="barcode" class="w-4.5 h-4.5 shrink-0" />
                                         <span :class="sidebarCollapsed ? 'lg:hidden' : ''">{{ __('labels.title') }}</span>
@@ -367,7 +367,7 @@
                                    :class="sidebarCollapsed ? 'lg:justify-center lg:px-0' : ''"
                                    title="{{ __('inventory.brands') }}" aria-label="{{ __('inventory.brands') }}"
                                    class="flex items-center justify-between min-h-11 px-3 rounded-control text-sm text-text-secondary hover:bg-surface-soft hover:text-text-primary font-semibold transition-colors
-                                          {{ request()->routeIs('brands.*') ? 'bg-primary-50 text-primary! font-bold shadow-[inset_3px_0_0_#255fd6] rtl:shadow-[inset_-3px_0_0_#255fd6]' : '' }}">
+                                          {{ request()->routeIs('brands.*') ? 'bg-primary-50 text-primary! font-bold' : '' }}">
                                     <div class="flex items-center gap-2.5">
                                         <x-icon name="box" class="w-4.5 h-4.5 shrink-0" />
                                         <span :class="sidebarCollapsed ? 'lg:hidden' : ''">{{ __('inventory.brands') }}</span>
@@ -376,11 +376,11 @@
                             @endif
                         </div>
                     @endif
-                    <a href="{{ route('inventory.overview') }}" @if($softNavigationFromReadPage) wire:navigate @endif aria-current="{{ request()->routeIs('inventory.overview') ? 'page' : 'false' }}"
+                    <a href="{{ route('inventory.overview') }}" @if($softNavigationFromReadPage) wire:navigate @endif aria-current="{{ request()->routeIs('inventory.*') && ! request()->routeIs('inventory.expiry') ? 'page' : 'false' }}"
                        :class="sidebarCollapsed ? 'lg:justify-center lg:px-0' : ''"
                        title="{{ __('app.nav_inventory_overview') }}" aria-label="{{ __('app.nav_inventory_overview') }}"
                        class="flex items-center justify-between min-h-11 px-3 rounded-control text-text-secondary hover:bg-surface-soft hover:text-text-primary font-semibold transition-colors
-                              {{ request()->routeIs('inventory.overview', 'inventory.movements', 'inventory.adjustments.*', 'inventory.transfers.*') ? 'bg-primary-50 text-primary! font-bold shadow-[inset_3px_0_0_#255fd6] rtl:shadow-[inset_-3px_0_0_#255fd6]' : '' }}">
+                              {{ request()->routeIs('inventory.*') && ! request()->routeIs('inventory.expiry') ? 'bg-primary-50 text-primary! font-bold' : '' }}">
                         <div class="flex items-center gap-2.5">
                             <x-icon name="store" class="w-4.5 h-4.5 shrink-0" />
                             <span :class="sidebarCollapsed ? 'lg:hidden' : ''">{{ __('app.nav_inventory_overview') }}</span>
@@ -390,7 +390,7 @@
                        :class="sidebarCollapsed ? 'lg:justify-center lg:px-0' : ''"
                        title="{{ __('app.nav_expiry_center') }}" aria-label="{{ __('app.nav_expiry_center') }}"
                        class="flex items-center justify-between min-h-11 px-3 rounded-control text-text-secondary hover:bg-surface-soft hover:text-text-primary font-semibold transition-colors
-                              {{ request()->routeIs('inventory.expiry') ? 'bg-primary-50 text-primary! font-bold shadow-[inset_3px_0_0_#255fd6] rtl:shadow-[inset_-3px_0_0_#255fd6]' : '' }}">
+                              {{ request()->routeIs('inventory.expiry') ? 'bg-primary-50 text-primary! font-bold' : '' }}">
                         <div class="flex items-center gap-2.5">
                             <x-icon name="expiry" class="w-4.5 h-4.5 shrink-0" />
                             <span :class="sidebarCollapsed ? 'lg:hidden' : ''">{{ __('app.nav_expiry_center') }}</span>
@@ -410,10 +410,10 @@
             <div class="space-y-1">
                 <button type="button" @click="toggleGroup('treasury', {{ $treasuryActive ? 'true' : 'false' }})" :aria-expanded="isGroupOpen('treasury', {{ $treasuryActive ? 'true' : 'false' }}).toString()" aria-controls="sidebar-group-treasury"
                         :class="sidebarCollapsed ? 'lg:hidden' : ''"
-                        class="w-full flex items-center justify-between px-3 py-1 text-xs font-bold tracking-wider text-text-muted uppercase hover:text-text-primary transition-colors cursor-pointer select-none">
+                        class="w-full flex items-center justify-between px-3 py-1 text-sm font-semibold text-text-muted hover:text-text-primary transition-colors cursor-pointer select-none">
                     <span>{{ __('app.nav_group_treasury_reports') }}</span>
-                    <x-icon name="chevron" class="w-3.5 h-3.5 transition-transform duration-150"
-                            ::class="isGroupOpen('treasury', {{ $treasuryActive ? 'true' : 'false' }}) ? 'rotate-90 rtl:-rotate-90' : ''" />
+                    <x-icon name="chevron-down" class="size-4.5 transition-transform motion-reduce:transition-none"
+                            ::class="isGroupOpen('treasury', {{ $treasuryActive ? 'true' : 'false' }}) ? 'rotate-180' : ''" />
                 </button>
                 <div id="sidebar-group-treasury" x-show="isGroupOpen('treasury', {{ $treasuryActive ? 'true' : 'false' }})"
                      class="space-y-0.5">
@@ -421,11 +421,11 @@
                     @php
                         $moneyOverviewActive = request()->routeIs('money.overview', 'money.cash', 'money.bank', 'money.accounts.*', 'money.transfers.*');
                     @endphp
-                    <a href="{{ route('money.overview') }}" @if($softNavigationFromReadPage) wire:navigate @endif aria-current="{{ request()->routeIs('money.overview', 'money.cash', 'money.bank') ? 'page' : 'false' }}"
+                    <a href="{{ route('money.overview') }}" @if($softNavigationFromReadPage) wire:navigate @endif aria-current="{{ $moneyOverviewActive ? 'page' : 'false' }}"
                        :class="sidebarCollapsed ? 'lg:justify-center lg:px-0' : ''"
                        title="{{ __('app.nav_treasury_banks') }}" aria-label="{{ __('app.nav_treasury_banks') }}"
                        class="flex items-center justify-between min-h-11 px-3 rounded-control text-text-secondary hover:bg-surface-soft hover:text-text-primary font-semibold transition-colors
-                              {{ $moneyOverviewActive ? 'bg-primary-50 text-primary! font-bold shadow-[inset_3px_0_0_#255fd6] rtl:shadow-[inset_-3px_0_0_#255fd6]' : '' }}">
+                              {{ $moneyOverviewActive ? 'bg-primary-50 text-primary! font-bold' : '' }}">
                         <div class="flex items-center gap-2.5">
                             <x-icon name="bank" class="w-4.5 h-4.5 shrink-0" />
                             <span :class="sidebarCollapsed ? 'lg:hidden' : ''">{{ __('app.nav_treasury_banks') }}</span>
@@ -437,7 +437,7 @@
                        :class="sidebarCollapsed ? 'lg:justify-center lg:px-0' : ''"
                        title="{{ __('app.nav_checkbook') }}" aria-label="{{ __('app.nav_checkbook') }}"
                        class="flex items-center justify-between min-h-11 px-3 rounded-control text-text-secondary hover:bg-surface-soft hover:text-text-primary font-semibold transition-colors
-                              {{ request()->routeIs('money.checks.*') ? 'bg-primary-50 text-primary! font-bold shadow-[inset_3px_0_0_#255fd6] rtl:shadow-[inset_-3px_0_0_#255fd6]' : '' }}">
+                              {{ request()->routeIs('money.checks.*') ? 'bg-primary-50 text-primary! font-bold' : '' }}">
                         <div class="flex items-center gap-2.5">
                             <x-icon name="check" class="w-4.5 h-4.5 shrink-0" />
                             <span :class="sidebarCollapsed ? 'lg:hidden' : ''">{{ __('app.nav_checkbook') }}</span>
@@ -449,7 +449,7 @@
                        :class="sidebarCollapsed ? 'lg:justify-center lg:px-0' : ''"
                        title="{{ __('app.nav_expenses') }}" aria-label="{{ __('app.nav_expenses') }}"
                        class="flex items-center justify-between min-h-11 px-3 rounded-control text-text-secondary hover:bg-surface-soft hover:text-text-primary font-semibold transition-colors
-                              {{ request()->routeIs('expenses.*') ? 'bg-primary-50 text-primary! font-bold shadow-[inset_3px_0_0_#255fd6] rtl:shadow-[inset_-3px_0_0_#255fd6]' : '' }}">
+                              {{ request()->routeIs('expenses.*') ? 'bg-primary-50 text-primary! font-bold' : '' }}">
                         <div class="flex items-center gap-2.5">
                             <x-icon name="receipt" class="w-4.5 h-4.5 shrink-0" />
                             <span :class="sidebarCollapsed ? 'lg:hidden' : ''">{{ __('app.nav_expenses') }}</span>
@@ -468,18 +468,18 @@
             <div class="space-y-1">
                 <button type="button" @click="toggleGroup('hr', {{ $hrActive ? 'true' : 'false' }})" :aria-expanded="isGroupOpen('hr', {{ $hrActive ? 'true' : 'false' }}).toString()" aria-controls="sidebar-group-hr"
                         :class="sidebarCollapsed ? 'lg:hidden' : ''"
-                        class="w-full flex items-center justify-between px-3 py-1 text-xs font-bold tracking-wider text-text-muted uppercase hover:text-text-primary transition-colors cursor-pointer select-none">
+                        class="w-full flex items-center justify-between px-3 py-1 text-sm font-semibold text-text-muted hover:text-text-primary transition-colors cursor-pointer select-none">
                     <span>{{ __('app.nav_group_hr_payroll') }}</span>
-                    <x-icon name="chevron" class="w-3.5 h-3.5 transition-transform duration-150"
-                            ::class="isGroupOpen('hr', {{ $hrActive ? 'true' : 'false' }}) ? 'rotate-90 rtl:-rotate-90' : ''" />
+                    <x-icon name="chevron-down" class="size-4.5 transition-transform motion-reduce:transition-none"
+                            ::class="isGroupOpen('hr', {{ $hrActive ? 'true' : 'false' }}) ? 'rotate-180' : ''" />
                 </button>
                 <div id="sidebar-group-hr" x-show="isGroupOpen('hr', {{ $hrActive ? 'true' : 'false' }})"
                      class="space-y-0.5">
-                    <a href="{{ route('employees.index') }}" @if($softNavigationFromReadPage) wire:navigate @endif aria-current="{{ request()->routeIs('employees.*') ? 'page' : 'false' }}"
+                    <a href="{{ route('employees.index') }}" @if($softNavigationFromReadPage) wire:navigate @endif aria-current="{{ request()->routeIs('employees.*', 'payroll.*') ? 'page' : 'false' }}"
                        :class="sidebarCollapsed ? 'lg:justify-center lg:px-0' : ''"
                        title="{{ __('app.nav_employees') }}" aria-label="{{ __('app.nav_employees') }}"
                        class="flex items-center justify-between min-h-11 px-3 rounded-control text-text-secondary hover:bg-surface-soft hover:text-text-primary font-semibold transition-colors
-                              {{ request()->routeIs('employees.*', 'payroll.*') ? 'bg-primary-50 text-primary! font-bold shadow-[inset_3px_0_0_#255fd6] rtl:shadow-[inset_-3px_0_0_#255fd6]' : '' }}">
+                              {{ request()->routeIs('employees.*', 'payroll.*') ? 'bg-primary-50 text-primary! font-bold' : '' }}">
                         <div class="flex items-center gap-2.5">
                             <x-icon name="users" class="w-4.5 h-4.5 shrink-0" />
                             <span :class="sidebarCollapsed ? 'lg:hidden' : ''">{{ __('app.nav_employees') }}</span>
@@ -499,10 +499,10 @@
             <div class="space-y-1 pt-1">
                 <button type="button" @click="toggleGroup('system', {{ $systemActive ? 'true' : 'false' }})" :aria-expanded="isGroupOpen('system', {{ $systemActive ? 'true' : 'false' }}).toString()" aria-controls="sidebar-group-system"
                         :class="sidebarCollapsed ? 'lg:hidden' : ''"
-                        class="w-full flex items-center justify-between px-3 py-1 text-xs font-bold tracking-wider text-text-muted uppercase hover:text-text-primary transition-colors cursor-pointer select-none">
+                        class="w-full flex items-center justify-between px-3 py-1 text-sm font-semibold text-text-muted hover:text-text-primary transition-colors cursor-pointer select-none">
                     <span>{{ __('app.nav_group_system') }}</span>
-                    <x-icon name="chevron" class="w-3.5 h-3.5 transition-transform duration-150"
-                            ::class="isGroupOpen('system', {{ $systemActive ? 'true' : 'false' }}) ? 'rotate-90 rtl:-rotate-90' : ''" />
+                    <x-icon name="chevron-down" class="size-4.5 transition-transform motion-reduce:transition-none"
+                            ::class="isGroupOpen('system', {{ $systemActive ? 'true' : 'false' }}) ? 'rotate-180' : ''" />
                 </button>
                 <div id="sidebar-group-system" x-show="isGroupOpen('system', {{ $systemActive ? 'true' : 'false' }})"
                      class="space-y-0.5">
@@ -516,11 +516,11 @@
                         </a>
                     @endif
                     @if($canSettingsNav)
-                    <a href="{{ route('settings.index') }}" @if($softNavigationFromReadPage) wire:navigate @endif aria-current="{{ request()->routeIs('settings.*') ? 'page' : 'false' }}"
+                    <a href="{{ route('settings.index') }}" @if($softNavigationFromReadPage) wire:navigate @endif aria-current="{{ request()->routeIs('settings.*', 'profile') ? 'page' : 'false' }}"
                        :class="sidebarCollapsed ? 'lg:justify-center lg:px-0' : ''"
                        title="{{ __('app.nav_settings') }}" aria-label="{{ __('app.nav_settings') }}"
                        class="flex items-center justify-between min-h-11 px-3 rounded-control font-semibold transition-colors
-                              {{ request()->routeIs('settings.*', 'profile') ? 'bg-primary-50 text-primary font-bold shadow-[inset_3px_0_0_#255fd6] rtl:shadow-[inset_-3px_0_0_#255fd6]' : 'text-text-secondary hover:bg-surface-soft hover:text-text-primary' }}">
+                              {{ request()->routeIs('settings.*', 'profile') ? 'bg-primary-50 text-primary font-bold' : 'text-text-secondary hover:bg-surface-soft hover:text-text-primary' }}">
                         <div class="flex items-center gap-2.5">
                             <x-icon name="settings" class="w-4.5 h-4.5 text-primary shrink-0" />
                             <span :class="sidebarCollapsed ? 'lg:hidden' : ''">{{ __('app.nav_settings') }}</span>
@@ -562,14 +562,14 @@
         <div class="flex items-center gap-3 flex-1 min-w-0">
             <button x-ref="navToggle" @click="mobileMenuOpen = !mobileMenuOpen" :aria-expanded="mobileMenuOpen.toString()" aria-controls="app-sidebar" aria-label="{{ __('app.open_navigation') }}"
                     type="button"
-                    class="lg:hidden w-[44px] h-[44px] shrink-0 rounded-control border border-border flex items-center justify-center text-text-secondary hover:bg-surface-soft">
+                    class="lg:hidden w-[44px] h-[44px] shrink-0 rounded-control flex items-center justify-center text-text-secondary hover:bg-surface-soft">
                 <x-icon name="menu" class="w-5 h-5" />
             </button>
 
             <!-- Desktop Collapse Toggle -->
             <button @click="toggleSidebarCollapse"
                     type="button"
-                    class="hidden lg:flex w-10 h-10 rounded-control border border-border items-center justify-center text-text-secondary hover:bg-surface-soft hover:text-text-primary transition-colors cursor-pointer shrink-0"
+                    class="hidden lg:flex w-10 h-10 rounded-control items-center justify-center text-text-secondary hover:bg-surface-soft hover:text-text-primary transition-colors cursor-pointer shrink-0"
                     :aria-expanded="(!sidebarCollapsed).toString()"
                     :title="sidebarCollapsed ? '{{ __('app.expand_sidebar') }}' : '{{ __('app.collapse_sidebar') }}'"
                     aria-label="{{ __('app.toggle_sidebar') }}">
@@ -606,7 +606,7 @@
                         <x-icon name="plus" class="w-4 h-4" aria-hidden="true" />
                         <span class="hidden sm:inline">{{ __('app.quick_add') }}</span>
                     </summary>
-                    <div class="app-quick-add-panel absolute end-0 mt-2 w-52 rounded-card border border-border bg-surface p-2 shadow-panel z-50"
+                    <div class="app-quick-add-panel absolute end-0 mt-2 w-52 rounded-card border border-border-control bg-surface p-2 z-50"
                          @click="close(false)">
                         @can('sales.invoice.create')
                             <a href="{{ route('invoices.create') }}" class="block rounded-control px-3 py-3 text-sm hover:bg-surface-soft">{{ __('dashboard.new_sale') }}</a>
@@ -628,7 +628,7 @@
                         @csrf
                         <input type="hidden" name="locale" value="en">
                         <button type="submit"
-                           class="min-h-11 px-2.5 rounded-control border border-border bg-surface text-sm font-semibold text-text-secondary hover:bg-surface-soft hover:text-text-primary flex items-center gap-1.5 transition-colors cursor-pointer"
+                           class="min-h-11 px-2.5 rounded-control bg-surface text-sm font-semibold text-text-secondary hover:bg-surface-soft hover:text-text-primary flex items-center gap-1.5 transition-colors cursor-pointer"
                            title="{{ __('app.switch_language') }}">
                             <x-icon name="globe" class="w-4 h-4 text-text-muted" />
                             <span class="font-bold">EN</span>
@@ -640,7 +640,7 @@
                     @csrf
                     <input type="hidden" name="locale" value="ar">
                     <button type="submit"
-                       class="min-h-11 px-2.5 rounded-control border border-border bg-surface text-sm font-semibold text-text-secondary hover:bg-surface-soft hover:text-text-primary flex items-center gap-1.5 transition-colors cursor-pointer"
+                       class="min-h-11 px-2.5 rounded-control bg-surface text-sm font-semibold text-text-secondary hover:bg-surface-soft hover:text-text-primary flex items-center gap-1.5 transition-colors cursor-pointer"
                        title="{{ __('app.switch_language') }}">
                         <x-icon name="globe" class="w-4 h-4 text-text-muted" />
                         <span class="font-bold">عربي</span>
@@ -657,7 +657,7 @@
                         aria-controls="account-options" aria-label="{{ __('app.account_menu', ['name' => auth()->user()->name ?? __('app.user_default_name')]) }}"
                         type="button"
                         class="flex items-center justify-center gap-2.5 py-1 px-1 sm:px-2 rounded-control hover:bg-surface-soft transition-colors text-right">
-                    <div class="w-[34px] h-[34px] rounded-full bg-slate-200 text-slate-700 font-extrabold text-xs grid place-items-center shrink-0 border border-slate-300">
+                    <div class="w-[34px] h-[34px] rounded-full bg-surface-soft text-text-primary font-extrabold text-xs grid place-items-center shrink-0">
                         {{ mb_substr(auth()->user()->name ?? 'AM', 0, 2) }}
                     </div>
                     <div class="hidden md:block lg:hidden xl:block text-start leading-tight max-w-[160px]">
@@ -678,7 +678,7 @@
                      x-transition:leave="transition ease-in duration-75"
                      x-transition:leave-start="transform opacity-100 scale-100"
                      x-transition:leave-end="transform opacity-0 scale-95"
-                     class="absolute end-0 mt-2 w-48 max-w-[calc(100vw-16px)] rounded-card bg-surface shadow-xl border border-border py-1 text-sm z-50"
+                     class="absolute end-0 mt-2 w-48 max-w-[calc(100vw-16px)] rounded-card bg-surface border border-border-control py-1 text-sm z-50"
                      style="display: none;"
                      @click="close(false)">
                     <a href="{{ route('profile') }}" class="flex items-center px-4 py-2 hover:bg-surface-soft text-text-secondary hover:text-text-primary">
@@ -712,7 +712,7 @@
                   'payroll.salary-entries.create', 'payroll.salary-payments.create', 'money.transfers.create'))
                   data-entry-start="first"
               @endif
-              class="max-w-[1440px] mx-auto p-4 sm:p-6 lg:p-8">
+              class="max-w-[1440px] mx-auto p-3 sm:p-5 lg:p-6">
             @include('platform.subscriptions.tenant-notice')
             @if($isSupportView)
                 @include('platform.support-banner')

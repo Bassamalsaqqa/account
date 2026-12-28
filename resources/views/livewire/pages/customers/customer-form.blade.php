@@ -67,7 +67,7 @@
     <form @unless($isEditing) data-entry-start="name" @endunless
           wire:submit="save"
           novalidate
-          class="bg-surface rounded-card border border-border shadow-xs p-4 sm:p-6 space-y-6">
+          class="bg-surface rounded-card p-4 sm:p-5 space-y-6">
 
         <div>
             <div class="entry-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_auto] items-end gap-3">

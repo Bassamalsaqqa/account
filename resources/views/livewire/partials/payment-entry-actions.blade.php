@@ -7,7 +7,7 @@
              class="me-auto basis-full sm:basis-auto text-sm font-semibold wrap-anywhere">
             @if ($previewValid && \App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive($unallocatedAmount))
                 {{ ($settlementOnly ?? false) ? __('payment_entry.purchasing.excess') : __('payment_entry.'.$area.'.advance') }}
-                <bdi dir="ltr" class="font-mono tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::formatMoneyInput($unallocatedAmount) }} {{ $currency_code }}</bdi>
+                <bdi dir="ltr" class="font-mono tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($unallocatedAmount) }} {{ $currency_code }}</bdi>
             @elseif (\App\Domain\Sales\Formatters\SalesMoneyFormatter::isNegative($unallocatedAmount))
                 <span class="text-danger">{{ __('money.allocation_above_payment') }}</span>
             @endif
@@ -22,7 +22,7 @@
         </a>
     @endif
     <button type="submit" :disabled="saving || window.isDocumentBlocked($wire)"
-            class="min-h-11 lg:min-h-9.5 grow sm:grow-0 inline-flex items-center justify-center gap-2 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 px-4 rounded-control bg-primary text-white text-base lg:text-sm font-bold hover:bg-primary-hover transition-colors shadow-sm cursor-pointer" wire:loading.attr="disabled" wire:target="save">
+            class="min-h-11 lg:min-h-9.5 grow sm:grow-0 inline-flex items-center justify-center gap-2 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 px-4 rounded-control bg-primary text-white text-base lg:text-sm font-bold hover:bg-primary-hover transition-colors cursor-pointer" wire:loading.attr="disabled" wire:target="save">
         {{ $submitLabel }}
     </button>
 </div>

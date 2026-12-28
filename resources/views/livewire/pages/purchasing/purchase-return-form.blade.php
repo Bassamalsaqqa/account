@@ -58,7 +58,7 @@
         $hasOptionalErrors = $errors->hasAny(['notes']);
         $optionalDetailsOpen = $hasOptionalErrors || trim((string) ($notes ?? '')) !== '';
     @endphp
-    <section class="bg-surface border border-border rounded-card p-4 space-y-4">
+    <section class="bg-surface rounded-card p-4 space-y-4">
         @if($staged)
             <div>
                 <label for="return-source" class="block text-sm font-semibold mb-1.5">{{ __('staged_return.source') }}</label>
@@ -113,7 +113,7 @@
     </section>
 
     @if (!$staged || $sourceReady)
-    <section class="divide-y divide-border rounded-card border border-border bg-surface">
+    <section class="divide-y divide-border rounded-card bg-surface">
         <h2 class="sr-only">{{ __('purchasing.purchase_lines') }}</h2>
         @foreach($lines as $idx => $line)
             <article class="space-y-3 p-4" wire:key="return-line-{{ $returnSource }}-{{ $line['purchase_line_id'] }}">

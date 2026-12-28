@@ -44,7 +44,7 @@
 
     <form method="POST"
           action="{{ route('platform.companies.store') }}"
-          class="rounded-card border border-border bg-surface p-4 sm:p-6"
+          class="rounded-card bg-surface p-4 sm:p-5"
           x-data="{ review: false, saving: false, summary: {}, dirty: false }"
           @input="dirty = true"
           @change="dirty = true"
@@ -116,7 +116,7 @@
 
             <div class="pt-4 border-t border-border/70 flex items-center justify-end">
                 <button type="button"
-                        class="inline-flex min-h-11 items-center justify-center gap-2 rounded-control bg-primary px-6 text-sm font-semibold text-white hover:bg-primary-hover shadow-panel transition-colors cursor-pointer"
+                        class="inline-flex min-h-11 items-center justify-center gap-2 rounded-control bg-primary px-6 text-sm font-semibold text-white hover:bg-primary-hover transition-colors cursor-pointer"
                         @click="if ($el.form.reportValidity()) { summary = Object.fromEntries(['name_ar', 'name_en', 'base_currency_code', 'default_locale', 'timezone', 'owner_name', 'owner_email'].map(field => [field, $refs[field].value])); review = true; $nextTick(() => requestAnimationFrame(() => $refs.reviewHeading.focus())) }">
                     <span>{{ __('platform.review') }}</span>
                     <x-icon name="arrow-right" class="size-4 rtl:rotate-180" />

@@ -1,6 +1,6 @@
 <div class="space-y-6">
     <!-- Header Card -->
-    <div class="bg-surface rounded-card border border-border shadow-xs p-6 space-y-4">
+    <div class="bg-surface rounded-card p-4 sm:p-5 space-y-4">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div class="min-w-0 space-y-1.5">
                 <div class="flex flex-wrap items-center gap-2.5">
@@ -52,7 +52,7 @@
                 @endif
                 @if($canPost)
                     <button type="button" wire:click="post" wire:loading.attr="disabled" wire:target="post"
-                            class="app-button min-h-11 lg:min-h-9.5 px-3.5 py-1.5 rounded-control bg-primary text-white text-sm font-bold hover:bg-primary-hover transition-colors shadow-xs cursor-pointer">
+                            class="app-button min-h-11 lg:min-h-9.5 px-3.5 py-1.5 rounded-control bg-primary text-white text-sm font-bold hover:bg-primary-hover transition-colors cursor-pointer">
                         {{ __('purchasing.post_purchase') }}
                     </button>
                 @endif
@@ -61,7 +61,7 @@
                        href="{{ route('vendor-payments.create', ['purchase_id' => $purchase->id]) }}"
                        data-dialog-fallback="payment-summary"
                        @click="if (!$event.metaKey && !$event.ctrlKey && !$event.shiftKey && !$event.altKey) { $event.preventDefault(); $wire.$set('showPaymentModal', true) }"
-                       class="app-button touch-action px-3.5 py-1.5 rounded-control bg-success text-white border-success text-sm font-bold shadow-xs hover:opacity-95">
+                       class="app-button touch-action px-3.5 py-1.5 rounded-control bg-success text-white border-success text-sm font-bold hover:opacity-95">
                         + {{ __('purchasing.pay_vendor') }}
                     </a>
                 @endif
@@ -136,7 +136,7 @@
         </div>
 
         @if ($hasPaymentSummary)
-            <div class="pt-4 border-t border-border">
+            <div>
                 <x-document-summary-cards id="payment-summary" tabindex="-1" aria-live="polite" aria-atomic="true"
                     :total="$document['grand_total_currency'] ?? (string) $payablePosition->purchase->grand_total"
                     :paid="(string) $payablePosition->activeAllocatedAmount"
@@ -153,32 +153,32 @@
     @error('post')<p role="alert" class="p-3 bg-danger-bg text-danger rounded-control text-sm">{{ $message }}</p>@enderror
     @if(session('success'))<p role="status" class="text-success text-sm">{{ session('success') }}</p>@endif
     @if($duplicateWarning)<p role="status" class="p-3 rounded-control bg-warning-bg text-warning text-sm">{{ __('purchasing.duplicate_vendor_invoice') }}</p>@endif
-    <section class="space-y-3">
+    <section class="divide-y divide-border rounded-card bg-surface">
         @foreach($document['lines'] as $line)
-            <article class="bg-surface border border-border rounded-card p-4 space-y-3" wire:key="detail-line-{{ $line['public_id'] }}">
-                <div class="flex flex-wrap justify-between gap-2"><h2 class="font-bold text-sm">{{ $line['item_description'] }}</h2><span class="text-xs text-text-secondary"><bdi>{{ $line['product_sku'] }}</bdi></span></div>
+            <article class="space-y-3 p-4 wrap-anywhere" wire:key="detail-line-{{ $line['public_id'] }}">
+                <div class="flex flex-wrap justify-between gap-2"><h2 class="font-bold text-sm">{{ $line['item_description'] }}</h2><span class="text-xs text-text-secondary"><bdi dir="ltr">{{ $line['product_sku'] }}</bdi></span></div>
                 <dl class="grid grid-cols-2 md:grid-cols-5 gap-3 text-sm">
-                    <div><dt class="text-xs text-text-secondary">{{ __('purchasing.quantity') }}</dt><dd><bdi>{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::formatQuantity($line['quantity']) }}</bdi> {{ $line['unit_name'] }}</dd></div>
+                    <div><dt class="text-xs text-text-secondary">{{ __('purchasing.quantity') }}</dt><dd><bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::formatQuantity($line['quantity']) }}</bdi> {{ $line['unit_name'] }}</dd></div>
                     @if($withCost)
-                        <div><dt class="text-xs text-text-secondary">{{ __('purchasing.unit_cost') }}</dt><dd><bdi>{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::formatMoneyInput($line['unit_cost'], $document['currency_minor_units']) }}</bdi></dd></div>
-                        @foreach(['line_discount', 'line_tax', 'line_total'] as $field)<div><dt class="text-xs text-text-secondary">{{ __('purchasing.'.$field) }}</dt><dd><bdi>{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($line[$field], $document['currency_code'], $document['currency_minor_units']) }}</bdi></dd></div>@endforeach
+                        <div><dt class="text-xs text-text-secondary">{{ __('purchasing.unit_cost') }}</dt><dd><bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($line['unit_cost'], $document['currency_code']) }}</bdi></dd></div>
+                        @foreach(['line_discount', 'line_tax', 'line_total'] as $field)<div><dt class="text-xs text-text-secondary">{{ __('purchasing.'.$field) }}</dt><dd><bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($line[$field], $document['currency_code'], $document['currency_minor_units']) }}</bdi></dd></div>@endforeach
                         @if(!empty($line['landed_cost_allocated_base']) && \Brick\Math\BigDecimal::of($line['landed_cost_allocated_base'])->isPositive())
-                            <div><dt class="text-xs text-text-secondary">{{ __('purchasing.landed_cost') }}</dt><dd><bdi>{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($line['landed_cost_allocated_base'], $document['base_currency_code']) }} {{ $document['base_currency_code'] }}</bdi></dd></div>
+                            <div><dt class="text-xs text-text-secondary">{{ __('purchasing.landed_cost') }}</dt><dd><bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($line['landed_cost_allocated_base'], $document['base_currency_code']) }} {{ $document['base_currency_code'] }}</bdi></dd></div>
                             @if(!empty($line['inventory_unit_cost_base']))
-                                <div><dt class="text-xs text-text-secondary">{{ __('purchasing.inventory_unit_cost') }}</dt><dd><bdi>{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($line['inventory_unit_cost_base'], $document['base_currency_code']) }} {{ $document['base_currency_code'] }}</bdi></dd></div>
+                                <div><dt class="text-xs text-text-secondary">{{ __('purchasing.inventory_unit_cost') }}</dt><dd><bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($line['inventory_unit_cost_base'], $document['base_currency_code']) }} {{ $document['base_currency_code'] }}</bdi></dd></div>
                             @endif
                         @endif
                     @endif
                 </dl>
                 @if(count($line['lots']))
                     <h3 class="text-xs font-bold text-text-secondary">{{ __('purchasing.'.($document['status'] === 'draft' ? 'receiving_intent' : 'received_lots')) }}</h3>
-                    @foreach($line['lots'] as $lot)<div class="grid grid-cols-3 gap-2 text-xs bg-surface-soft p-3 rounded-control"><span><bdi>{{ $lot['lot_number'] ?? '—' }}</bdi></span><span><bdi>{{ $lot['expiry_date'] ?? __('purchasing.unknown_expiry') }}</bdi></span><span><bdi>{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::formatQuantity($lot['quantity']) }}</bdi> {{ $line['unit_name'] }}</span></div>@endforeach
+                    @foreach($line['lots'] as $lot)<div class="grid grid-cols-3 gap-2 text-xs bg-surface-soft p-3 rounded-control"><span><bdi>{{ $lot['lot_number'] ?? '—' }}</bdi></span><span><bdi>{{ $lot['expiry_date'] ?? __('purchasing.unknown_expiry') }}</bdi></span><span><bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::formatQuantity($lot['quantity']) }}</bdi> {{ $line['unit_name'] }}</span></div>@endforeach
                 @endif
             </article>
         @endforeach
     </section>
     @if($withCost)
-        <section class="bg-surface border border-border rounded-card overflow-hidden">
+        <section class="bg-surface rounded-card overflow-hidden">
             <div class="@container/summary grid grid-cols-2 md:grid-cols-4 gap-px bg-border">
                 @foreach(['subtotal_currency' => 'subtotal', 'discount_total_currency' => 'discount', 'tax_total_currency' => 'tax', 'grand_total_currency' => 'total'] as $field => $label)
                     <div class="document-summary-card bg-surface p-3.5 sm:p-4">
@@ -198,7 +198,7 @@
         </section>
 
         <!-- Landed Costs Section -->
-        <section class="bg-surface border border-border rounded-card p-4 space-y-4">
+        <section class="bg-surface rounded-card p-4 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
                 <h2 class="font-bold text-sm text-text-primary">{{ __('purchasing.landed_costs') }}</h2>
                 @if(!empty($document['total_landed_cost_base']) && \Brick\Math\BigDecimal::of($document['total_landed_cost_base'])->isPositive())
@@ -215,8 +215,14 @@
             @if($landedAllocations->isNotEmpty())
                 <div class="space-y-3">
                     @foreach($landedAllocations as $expenseId => $allocations)
-                        @php $expense = $allocations->first()->expense; @endphp
-                        <div class="border border-border rounded-control p-3 bg-surface-soft flex flex-wrap items-center justify-between gap-3 text-xs">
+                        @php
+                            $expense = $allocations->first()->expense;
+                            $allocatedBase = $allocations->reduce(
+                                static fn ($sum, $allocation) => $sum->plus($allocation->allocated_base),
+                                \Brick\Math\BigDecimal::zero()
+                            );
+                        @endphp
+                        <div class="rounded-control p-3 bg-surface-soft flex flex-wrap items-center justify-between gap-3 text-xs">
                             <div>
                                 <span class="font-bold text-primary">{{ $expense->expense_number }}</span>
                                 <span class="text-text-secondary mx-1">·</span>
@@ -229,7 +235,7 @@
                             </div>
                             <div class="flex items-center gap-3">
                                 <span class="font-bold text-sm text-text-primary tabular-nums" dir="ltr">
-                                    {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($allocations->sum('allocated_base'), $document['base_currency_code']) }} {{ $document['base_currency_code'] }}
+                                    {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($allocatedBase, $document['base_currency_code']) }} {{ $document['base_currency_code'] }}
                                 </span>
                                 @if($canManageLanded)
                                     <button type="button" wire:click="removeLandedCost({{ $expenseId }})" wire:confirm="{{ __('purchasing.remove_landed_cost') }}?" class="app-button min-h-11 lg:min-h-8.5 px-2.5 py-1 rounded-control border border-border-control bg-surface text-danger hover:bg-danger-bg font-semibold transition-colors cursor-pointer" wire:loading.attr="disabled" wire:target="removeLandedCost">
@@ -274,7 +280,7 @@
                         </div>
 
                         @if($allocationMethod === 'manual' && $selectedExpenseId)
-                            <div class="p-3 bg-surface-soft border border-border rounded-control space-y-2">
+                            <div class="p-3 bg-surface-soft rounded-control space-y-2">
                                 <h4 class="text-xs font-bold text-text-secondary">{{ __('purchasing.method_manual') }}</h4>
                                 @foreach($document['lines'] as $line)
                                     <div class="flex items-center justify-between gap-3 text-xs">
@@ -291,7 +297,7 @@
             @endif
         </section>
     @else<p class="text-sm text-text-secondary">{{ __('purchasing.cost_restricted') }}</p>@endif
-    @if($document['notes'])<section class="bg-surface border border-border rounded-card p-4"><h2 class="font-bold text-sm">{{ __('purchasing.notes') }}</h2><p class="text-sm mt-2 whitespace-pre-wrap">{{ $document['notes'] }}</p></section>@endif
+    @if($document['notes'])<section class="bg-surface rounded-card p-4"><h2 class="font-bold text-sm">{{ __('purchasing.notes') }}</h2><p class="text-sm mt-2 whitespace-pre-wrap">{{ $document['notes'] }}</p></section>@endif
     @if($correctionOpen)
         <x-correction-preview :correction-mode="$correctionMode" :correction-preview="$correctionPreview" />
     @endif

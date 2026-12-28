@@ -5,7 +5,7 @@
         <p role="status" class="text-sm font-semibold text-success">{{ session('success') }}</p>
     @endif
 
-    <form wire:submit="createCategory" novalidate data-entry-start="name" class="space-y-3 rounded-card border border-border bg-surface p-4">
+    <form wire:submit="createCategory" novalidate data-entry-start="name" class="space-y-3 rounded-card bg-surface p-4">
         <x-form-attention />
         <div class="grid gap-3 sm:grid-cols-2">
             @foreach (['nameAr' => 'name_ar', 'nameEn' => 'name_en', 'code' => 'code'] as $field => $label)
@@ -44,7 +44,7 @@
     </form>
 
     <!-- Categories List -->
-    <div class="rounded-card border border-border bg-surface overflow-hidden shadow-sm">
+    <div class="rounded-card bg-surface overflow-hidden">
         <div class="overflow-x-auto">
             <table class="data-table data-table--responsive merchant-table w-full text-sm text-start">
                 <thead class="bg-surface-soft border-b border-border text-xs uppercase text-text-muted">

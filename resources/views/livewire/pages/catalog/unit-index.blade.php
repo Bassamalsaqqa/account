@@ -1,34 +1,15 @@
-<div class="space-y-6">
-    <div class="flex items-center justify-between">
-        <div>
-            <h1 class="text-xl font-extrabold text-text-primary flex items-center gap-2.5">
-                <x-icon name="dashboard" class="w-6 h-6 text-primary" />
-                <span>{{ __('inventory.units') }}</span>
-            </h1>
-            <p class="text-xs text-text-secondary mt-1">{{ __('inventory.unit_subtitle') }}</p>
-        </div>
-
+<div class="space-y-4">
+    <x-page-heading :title="__('inventory.units')">
         @if ($canManage)
             <button id="unit-add-trigger" wire:loading.attr="disabled" type="button" wire:click="openCreateModal"
-                    class="touch-action bg-primary hover:bg-primary-hover text-white text-sm font-bold shadow-button transition-colors">
-                <x-icon name="plus" class="w-4 h-4" />
+                    class="touch-action bg-primary hover:bg-primary-hover text-white text-sm font-bold transition-colors">
+                <x-icon name="plus" class="size-4.5" aria-hidden="true" />
                 <span>{{ __('inventory.add_unit') }}</span>
             </button>
         @endif
-    </div>
+    </x-page-heading>
 
-    @if ($successMessage)
-        <div class="p-3.5 rounded-control bg-success-bg border border-success/30 text-success text-xs font-semibold flex items-center justify-between">
-            <span>{{ $successMessage }}</span>
-            <button aria-label="{{ __('inventory.close') }}" wire:loading.attr="disabled" type="button" wire:click="$set('successMessage', null)" class="touch-action text-success hover:opacity-75">&times;</button>
-        </div>
-    @endif
-    @if ($errorMessage)
-        <div class="p-3.5 rounded-control bg-danger-bg border border-danger/30 text-danger text-xs font-semibold flex items-center justify-between">
-            <span>{{ $errorMessage }}</span>
-            <button aria-label="{{ __('inventory.close') }}" wire:loading.attr="disabled" type="button" wire:click="$set('errorMessage', null)" class="touch-action text-danger hover:opacity-75">&times;</button>
-        </div>
-    @endif
+    <x-catalog-feedback :success-message="$successMessage" :error-message="$errorMessage" />
 
     <x-card padding="p-0">
         <div class="hidden lg:block overflow-x-auto">
@@ -223,7 +204,7 @@
                         @error('symbol_en') <span id="unit-symbol-en-error" role="alert" class="text-danger text-xs">{{ $message }}</span> @enderror
                     </div>
                 </div>
-                <div class="p-3 rounded-control bg-surface-soft border border-border space-y-2">
+                <div class="p-3 rounded-control bg-surface-soft space-y-2">
                     <label for="unit-allow-fractions" class="inline-flex min-h-11 items-center gap-2 cursor-pointer select-none">
                         <input id="unit-allow-fractions" type="checkbox" wire:model.live="allow_fractions" class="size-5 rounded border-border text-primary accent-primary focus:ring-primary" />
                         <span class="font-bold text-text-primary">{{ __('inventory.allow_fractions') }}</span>

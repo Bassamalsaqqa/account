@@ -1,5 +1,5 @@
 @if ($preReturnTotal !== null)
-    <section class="space-y-2 rounded-card border border-border bg-surface p-4" data-testid="return-totals-summary">
+    <section class="space-y-2 rounded-card bg-surface p-4" data-testid="return-totals-summary">
         @if ($returnCalculationError && !$errors->any())
             <p role="alert" class="text-sm font-semibold text-danger" data-testid="return-totals-error">{{ $returnCalculationError }}</p>
         @endif
@@ -28,7 +28,7 @@
     </section>
 @endif
 <p wire:loading role="status" class="text-sm font-semibold text-primary">{{ __('refinement.working') }}</p>
-<div data-mobile-actions class="mobile-form-actions sticky z-20 flex flex-wrap items-center justify-end gap-2 border-t border-border bg-surface p-3 shadow-sm md:static md:shadow-none">
+<div data-mobile-actions class="mobile-form-actions sticky z-20 flex flex-wrap items-center justify-end gap-2 border-t border-border bg-surface p-3 md:static">
     <button type="button"
             @if ($sales) @click="run('save', [false], true)" @else @click="run('saveDraft', [], true)" @endif
             :disabled="saving || window.isDocumentBlocked($wire)" wire:loading.attr="disabled"

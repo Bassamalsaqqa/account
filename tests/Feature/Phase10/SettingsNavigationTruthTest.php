@@ -150,8 +150,11 @@ class SettingsNavigationTruthTest extends TestCase
             $this->assertEqualsCanonicalizing(array_map(fn ($route) => route($route), $routes), $links, $label);
             $this->assertSame(0, $xpath->query('//*[starts-with(@id, "sidebar-group-") and not(.//a[@href])]')->length, $label);
             $this->assertSame(0, $xpath->query('//a[@href="'.route('purchases.create').'"]')->length, $label);
+            $mobileNav = '//nav[contains(@class, "mobile-bottom-nav")]';
+            $this->assertSame(1, $xpath->query($mobileNav.'/button[@aria-controls="app-sidebar"]')->length, $label);
+            $this->assertSame(2, $xpath->query($mobileNav.'/button')->length, $label.' scan or search, plus menu');
             foreach (['products.index', 'money.overview', 'invoices.index'] as $route) {
-                $mobileLinks = $xpath->query('//nav[contains(@class, "mobile-bottom-nav")]//a[@href="'.route($route).'"]');
+                $mobileLinks = $xpath->query($mobileNav.'//a[@href="'.route($route).'"]');
                 $this->assertSame((int) in_array($route, $routes, true), $mobileLinks->length, $label.' '.$route);
             }
         }

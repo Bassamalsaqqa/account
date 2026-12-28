@@ -2,7 +2,7 @@
 @include('livewire.pages.money.nav')
 <h1 class="text-2xl font-bold">{{ $account->displayName() }}</h1>
 
-<section class="rounded-card border border-border bg-surface p-4 sm:p-6">
+<section class="rounded-card bg-surface p-4 sm:p-5">
     <p class="text-xs text-text-secondary">{{ __('money.current_balance') }}</p>
     <x-money-account-amount class="text-xl font-bold"
         :amount="$balance['balance_currency']" :currency="$account->currency_code"
@@ -14,7 +14,7 @@
 
 <x-money-daily-summary :summaries="[$dailySummary]" :selected-date="$selectedDate" :today="$today" />
 
-<section class="rounded-card border border-border bg-surface overflow-hidden">
+<section class="rounded-card bg-surface overflow-hidden">
 <div class="px-4 py-3 border-b border-border bg-surface-soft/50">
     <h2 class="font-bold text-sm text-text-primary">{{ __('money.movements') }}</h2>
 </div>

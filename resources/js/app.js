@@ -68,14 +68,13 @@ if (typeof window !== 'undefined') {
                             banner.id = 'maintenance-upgrade-banner';
                             banner.setAttribute('role', 'alert');
                             banner.setAttribute('aria-live', 'assertive');
-                            banner.className = 'fixed top-4 inset-x-4 max-w-lg mx-auto z-[9999] p-3.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 shadow-lg text-xs font-bold flex items-center justify-between gap-3';
+                            banner.className = 'fixed top-4 inset-x-4 max-w-lg mx-auto z-[9999] p-3.5 rounded-control bg-warning-bg border border-warning text-warning text-sm font-bold flex items-center justify-between gap-3';
                             const isAr = document.documentElement.dir === 'rtl' || document.documentElement.lang === 'ar';
                             banner.innerHTML = `
                                 <div class="flex items-center gap-2">
-                                    <span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse"></span>
                                     <span>${isAr ? 'التطبيق قيد التحديث. تم الاحتفاظ بمدخلاتك، يرجى المحاولة بعد قليل.' : 'App update in progress. Your input is preserved; please retry shortly.'}</span>
                                 </div>
-                                <button type="button" onclick="this.parentElement.remove()" class="text-amber-700 hover:text-amber-900 px-1 font-extrabold cursor-pointer">&times;</button>
+                                <button type="button" onclick="this.parentElement.remove()" aria-label="${isAr ? 'إغلاق' : 'Close'}" class="min-h-11 min-w-11 text-xl font-bold cursor-pointer">&times;</button>
                             `;
                             document.body.appendChild(banner);
                         }

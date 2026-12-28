@@ -1,6 +1,6 @@
 <div class="space-y-4">
     <div class="flex flex-wrap items-center justify-between gap-2">
-        <h1 class="text-xl font-extrabold text-text-primary">{{ __('stock_workflow.movements') }}</h1>
+        <h1 class="text-xl sm:text-2xl font-bold leading-normal text-text-primary">{{ __('stock_workflow.movements') }}</h1>
         <a href="{{ route('inventory.overview') }}" class="touch-action inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline">
             <x-icon name="arrow-right" class="h-4 w-4 rtl:rotate-0 ltr:rotate-180" />
             {{ __('stock_workflow.current') }}

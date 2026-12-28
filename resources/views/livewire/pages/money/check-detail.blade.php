@@ -65,7 +65,7 @@
     <div data-entry-form class="space-y-3">
         <x-form-attention />
         @if ($canDeposit || $canClear || $canUndo)
-            <section wire:key="actions-{{ $check->status }}" class="space-y-3 rounded-card border border-border bg-surface p-4">
+            <section wire:key="actions-{{ $check->status }}" class="space-y-3 rounded-card bg-surface p-4">
                 <h2 class="text-lg font-bold">{{ __('check_transfer.change_status') }}</h2>
                 @if ($canDeposit || $canClear)
                     <p class="text-sm text-text-secondary">
@@ -123,7 +123,7 @@
             </section>
         @endif
     </div>
-    <section class="rounded-card border border-border bg-surface p-4">
+    <section class="rounded-card bg-surface p-4">
         <h2 class="mb-2 text-lg font-bold">{{ __('money.history') }}</h2>
         <ol class="divide-y divide-border">
             @foreach ($events as $event)

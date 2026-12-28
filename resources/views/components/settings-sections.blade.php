@@ -1,6 +1,6 @@
 @props(['groupedSections', 'activeSection'])
 
-<nav class="divide-y divide-border text-sm" aria-label="{{ __('settings.sections') }}">
+<nav class="space-y-2 text-sm" aria-label="{{ __('settings.sections') }}">
     @foreach ($groupedSections as $group)
         @php
             $items = $group['items'];
@@ -21,9 +21,9 @@
                    wire:navigate
                    @if ($isActive) aria-current="page" @endif
                    @class([
-                       'flex min-h-11 items-center gap-2 rounded-control border-s-[3px] px-2 py-1.5 text-start active:bg-primary-100 lg:pointer-fine:min-h-9.5',
-                       'border-primary bg-primary-50 font-bold text-primary' => $isActive,
-                       'border-transparent font-semibold text-text-secondary hover:bg-surface-soft hover:text-text-primary' => ! $isActive,
+                       'flex min-h-11 items-center gap-2 rounded-control ps-4 pe-2 py-1.5 text-start active:bg-primary-100 lg:pointer-fine:min-h-9.5',
+                       'bg-primary-50 font-bold text-primary' => $isActive,
+                       'font-semibold text-text-secondary hover:bg-surface-soft hover:text-text-primary' => ! $isActive,
                    ])>
                     <x-icon :name="$sec['icon']" aria-hidden="true" class="size-4.5 shrink-0" />
                     <span class="min-w-0 wrap-anywhere leading-normal">{{ $sec['label'] }}</span>

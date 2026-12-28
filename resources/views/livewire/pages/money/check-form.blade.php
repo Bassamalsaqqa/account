@@ -13,7 +13,7 @@
         </x-card>
     @else
         <form data-entry-form wire:submit="save" wire:confirm="{{ __('check_transfer.confirm_'.$direction) }}" novalidate
-              class="space-y-4 rounded-card border border-border bg-surface p-4 sm:p-5">
+              class="space-y-4 rounded-card bg-surface p-4 sm:p-5">
             <x-form-attention />
             @if ($recordedCheckUrl !== null)
                 <a href="{{ $recordedCheckUrl }}" class="touch-action font-semibold text-primary underline">{{ __('money.view_recorded_check') }}</a>

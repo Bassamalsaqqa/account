@@ -38,7 +38,7 @@
         </a>
     </div>
 
-    <section class="rounded-card border border-border bg-surface p-4 sm:p-6 shadow-panel space-y-5 wrap-anywhere">
+    <section class="rounded-card bg-surface p-4 sm:p-5 space-y-5 wrap-anywhere">
         <div class="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-4">
             <div>
                 <h1 class="font-mono text-base sm:text-xl font-bold text-text-primary" dir="ltr">{{ $report->public_ref }}</h1>
@@ -50,7 +50,7 @@
         <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
             <div class="space-y-3">
                 <h2 class="text-sm font-bold text-text-primary">{{ __('platform.bug_report_server_scope') }}</h2>
-                <dl class="rounded-control border border-border bg-surface-soft/60 p-4 space-y-2 text-xs">
+                <dl class="rounded-control bg-surface-soft/60 p-4 space-y-2 text-xs">
                     <div class="flex justify-between gap-2">
                         <dt class="text-text-muted">{{ __('platform.bug_report_category') }}</dt>
                         <dd class="font-semibold text-text-primary">{{ __('diagnostics.categories.'.$report->category) }}</dd>
@@ -80,7 +80,7 @@
 
             <div class="space-y-3">
                 <h2 class="text-sm font-bold text-text-primary">{{ __('platform.bug_report_client_hints') }}</h2>
-                <dl class="rounded-control border border-border bg-surface-soft/60 p-4 space-y-2 text-xs">
+                <dl class="rounded-control bg-surface-soft/60 p-4 space-y-2 text-xs">
                     <div class="flex justify-between gap-2">
                         <dt class="text-text-muted">{{ __('platform.bug_report_request_id') }}</dt>
                         <dd class="font-mono text-text-primary break-all" dir="ltr">{{ $report->request_id ?? '—' }}</dd>
@@ -122,7 +122,7 @@
         </div>
     </section>
 
-    <section class="rounded-card border border-border bg-surface p-6 shadow-panel space-y-4">
+    <section class="rounded-card bg-surface p-4 sm:p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
             <h2 class="text-base font-bold text-text-primary">{{ __('platform.bug_report_brief_heading') }}</h2>
             <div class="flex flex-wrap items-center gap-2">
@@ -141,11 +141,11 @@
                 </a>
             </div>
         </div>
-        <pre id="agent-brief-preview" dir="ltr" class="overflow-x-auto rounded-control border border-border bg-surface-soft p-4 text-xs font-mono text-text-primary leading-relaxed">{{ $brief }}</pre>
+        <pre id="agent-brief-preview" dir="ltr" class="overflow-x-auto rounded-control bg-surface-soft p-4 text-xs font-mono text-text-primary leading-relaxed">{{ $brief }}</pre>
     </section>
 
     @if($canManage)
-        <section id="triage" tabindex="-1" class="scroll-mt-20 rounded-card border border-border bg-surface p-6 shadow-panel space-y-4">
+        <section id="triage" tabindex="-1" class="scroll-mt-20 rounded-card bg-surface p-4 sm:p-5 space-y-4">
             <h2 class="text-base font-bold text-text-primary">{{ __('platform.bug_report_triage_heading') }}</h2>
 
             @if($errors->any())
@@ -162,7 +162,7 @@
                 @csrf
                 <div>
                     <label for="triage-status" class="block text-sm font-semibold text-text-primary mb-1.5">{{ __('platform.bug_report_status') }}</label>
-                    <select id="triage-status" name="status" class="min-h-11 w-full rounded-control border border-border bg-surface px-3 text-sm text-text-primary">
+                    <select id="triage-status" name="status" class="min-h-11 w-full rounded-control border border-border-control bg-surface px-3 text-sm text-text-primary">
                         @foreach($statuses as $statusOption)
                             <option value="{{ $statusOption }}" @selected(old('status', $report->status) === $statusOption)>{{ __('diagnostics.statuses.'.$statusOption) }}</option>
                         @endforeach
@@ -172,25 +172,25 @@
                 <div>
                     <label for="triage-dup" class="block text-sm font-semibold text-text-primary mb-1.5">{{ __('platform.bug_report_duplicate_of') }}</label>
                     <input id="triage-dup" name="duplicate_of_ref" value="{{ old('duplicate_of_ref', $duplicateOfRef ?? '') }}" maxlength="26" dir="ltr"
-                           class="min-h-11 w-full rounded-control border border-border bg-surface px-3 font-mono text-sm text-text-primary">
+                           class="min-h-11 w-full rounded-control border border-border-control bg-surface px-3 font-mono text-sm text-text-primary">
                 </div>
 
                 <div class="sm:col-span-2">
                     <label for="triage-sha" class="block text-sm font-semibold text-text-primary mb-1.5">{{ __('platform.bug_report_fixed_sha') }}</label>
                     <input id="triage-sha" name="fixed_release_sha" value="{{ old('fixed_release_sha', $report->fixed_release_sha ?? '') }}" maxlength="40" dir="ltr"
-                           class="min-h-11 w-full rounded-control border border-border bg-surface px-3 font-mono text-sm text-text-primary">
+                           class="min-h-11 w-full rounded-control border border-border-control bg-surface px-3 font-mono text-sm text-text-primary">
                 </div>
 
                 <div>
                     <label for="triage-note" class="block text-sm font-semibold text-text-primary mb-1.5">{{ __('platform.bug_report_triage_note') }}</label>
                     <textarea id="triage-note" name="triage_note" rows="3" maxlength="1000"
-                              class="w-full rounded-control border border-border bg-surface p-3 text-sm text-text-primary">{{ old('triage_note', $report->triage_note ?? '') }}</textarea>
+                              class="w-full rounded-control border border-border-control bg-surface p-3 text-sm text-text-primary">{{ old('triage_note', $report->triage_note ?? '') }}</textarea>
                 </div>
 
                 <div>
                     <label for="triage-evidence" class="block text-sm font-semibold text-text-primary mb-1.5">{{ __('platform.bug_report_resolution_evidence') }}</label>
                     <textarea id="triage-evidence" name="resolution_evidence" rows="3" maxlength="1000"
-                              class="w-full rounded-control border border-border bg-surface p-3 text-sm text-text-primary">{{ old('resolution_evidence', $report->resolution_evidence ?? '') }}</textarea>
+                              class="w-full rounded-control border border-border-control bg-surface p-3 text-sm text-text-primary">{{ old('resolution_evidence', $report->resolution_evidence ?? '') }}</textarea>
                 </div>
 
                 <div class="sm:col-span-2">

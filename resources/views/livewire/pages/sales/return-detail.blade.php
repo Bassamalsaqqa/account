@@ -11,7 +11,7 @@
     ])
 
     <!-- Lines Table -->
-    <div class="bg-surface rounded-card border border-border shadow-xs overflow-hidden">
+    <div class="bg-surface rounded-card overflow-hidden">
         <div class="p-4 border-b border-border font-bold text-sm text-text-primary">
             {{ __('sales.return_details') }}
         </div>
@@ -64,11 +64,11 @@
             </div>
 
             <div class="w-full md:w-64 space-y-2 wrap-anywhere">
-                <div class="flex justify-between py-1 border-b border-border/50">
+                <div class="flex justify-between py-1">
                     <span class="text-text-muted">{{ __('sales.subtotal') }}:</span>
                     <span class="font-mono font-bold" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($return->subtotal, $return->currency_code) }} {{ $return->currency_code }}</span>
                 </div>
-                <div class="flex justify-between py-1 border-b border-border/50">
+                <div class="flex justify-between py-1">
                     <span class="text-text-muted">{{ __('sales.tax') }}:</span>
                     <span class="font-mono font-bold" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($return->tax_total, $return->currency_code) }} {{ $return->currency_code }}</span>
                 </div>

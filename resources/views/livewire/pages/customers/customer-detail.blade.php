@@ -1,6 +1,6 @@
 <div class="space-y-5 [overflow-wrap:anywhere]">
     <!-- Top Action / Info Banner -->
-    <div class="bg-surface rounded-card border border-border shadow-xs p-4 sm:p-6 space-y-4">
+    <div class="bg-surface rounded-card p-4 sm:p-5 space-y-4">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div class="min-w-0">
                 <div class="flex flex-wrap items-center gap-3">
@@ -49,13 +49,13 @@
                 </a>
                 @if ($canManage)
                     <a href="{{ route('customers.edit', $customer->public_id) }}"
-                       class="touch-action px-3 py-1.5 rounded-control border border-border text-sm font-bold text-text-secondary hover:bg-surface-soft transition-colors">
+                       class="touch-action px-3 py-1.5 rounded-control text-sm font-bold text-text-secondary hover:bg-surface-soft transition-colors">
                         {{ __('sales.edit_customer') }}
                     </a>
                 @endif
                 @if ($customer->is_active && $canInvoice)
                     <a href="{{ route('invoices.create', ['customer_id' => $customer->id]) }}"
-                       class="touch-action px-3 py-1.5 rounded-control bg-primary text-white text-sm font-bold hover:bg-primary-hover transition-colors shadow-xs">
+                       class="touch-action px-3 py-1.5 rounded-control bg-primary text-white text-sm font-bold hover:bg-primary-hover transition-colors">
                         + {{ __('sales.new_invoice') }}
                     </a>
                 @endif
@@ -114,7 +114,7 @@
     <x-record-tabs record="customer" :label="__('sales.customer_tabs')" :active="$activeTab" :tabs="$tabs" />
 
     <!-- Tab Contents -->
-    <div role="tabpanel" id="panel-customer" aria-labelledby="tab-customer-{{ $activeTab }}" tabindex="0" wire:key="customer-panel-{{ $activeTab }}" wire:loading.class="opacity-70" class="bg-surface rounded-card border border-border shadow-xs p-6">
+    <div role="tabpanel" id="panel-customer" aria-labelledby="tab-customer-{{ $activeTab }}" tabindex="0" wire:key="customer-panel-{{ $activeTab }}" wire:loading.class="opacity-70" class="bg-surface rounded-card p-4 sm:p-5">
         @if ($activeTab === 'overview')
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs">
                 <div class="space-y-3">
@@ -427,7 +427,7 @@
         @elseif ($activeTab === 'statement' && $canStatement)
             <div class="space-y-6">
                 <!-- Date Filters -->
-                <div class="flex flex-wrap items-center gap-4 bg-canvas p-3 rounded-control border border-border text-xs">
+                <div class="flex flex-wrap items-center gap-4 bg-canvas p-3 rounded-control text-xs">
                     <div class="flex items-center gap-2">
                         <label for="statement-from" class="font-bold text-text-primary">{{ __('sales.from_date') }}:</label>
                         <input type="date" id="statement-from" wire:model.live="statementFrom"

@@ -43,7 +43,7 @@
             @if ($rowId) id="{{ $rowId }}" @else :id="$id('mobile-row-details')" @endif
             x-show="expanded"
             x-cloak
-            class="mt-2.5 pt-2.5 border-t border-border/80 space-y-2.5 text-xs"
+            class="mt-2 space-y-2 text-sm"
         >
             {{ $details }}
         </div>

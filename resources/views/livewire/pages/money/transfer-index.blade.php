@@ -10,7 +10,7 @@
     <x-text-input type="search" wire:model.live.debounce.300ms="search" class="w-full min-w-0" dir="auto"
         :aria-label="__('check_transfer.find_transfer')" :placeholder="__('check_transfer.find_transfer')" />
     <p wire:loading.delay wire:target="search,perPage,gotoPage" role="status" class="text-sm text-text-secondary">{{ __('refinement.working') }}</p>
-    <div class="overflow-hidden rounded-card border border-border bg-surface">
+    <div class="overflow-hidden rounded-card bg-surface">
         <ul class="divide-y divide-border">
             @forelse ($transfers as $transfer)
                 <li wire:key="transfer-{{ $transfer->public_id }}" id="money-{{ $transfer->public_id }}" tabindex="-1" class="scroll-mt-24">
