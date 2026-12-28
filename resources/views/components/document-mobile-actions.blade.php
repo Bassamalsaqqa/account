@@ -1,15 +1,15 @@
 @props(['total', 'currency', 'currencyScale' => 2, 'valid' => true, 'canConfirm' => false, 'confirmLabel' => null, 'integrated' => false, 'emptyLabel' => null])
 <div data-mobile-actions @class([
-    'mobile-document-actions inset-x-0 z-30 border-t border-border-control bg-surface px-3 py-2 shadow-lg',
+    'mobile-document-actions inset-x-0 z-30 border-t border-border-control bg-surface px-3 py-2',
     'md:hidden' => !$integrated,
-    'lg:static lg:px-0 lg:pb-0 lg:shadow-none' => $integrated,
+    'lg:static lg:px-0 lg:pb-0' => $integrated,
 ])>
     <div class="mx-auto flex max-w-lg flex-wrap items-center justify-between gap-2">
         <div @class(['min-w-20 flex-1' , 'lg:hidden' => $integrated])>
             <span class="block text-xs text-text-secondary">{{ __('mobile.grand_total') }}</span>
             <x-sales-preview>
                 @if ($valid)
-                    <bdi data-document-total class="block wrap-anywhere tabular-nums text-xl font-bold text-text-primary" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($total, $currency) }} {{ $currency }}</bdi>
+                    <bdi data-document-total class="block wrap-anywhere tabular-nums text-xl font-bold text-text-primary" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($total) }} {{ $currency }}</bdi>
                 @elseif ($emptyLabel)
                     <span class="text-sm font-semibold text-text-primary">{{ $emptyLabel }}</span>
                 @else

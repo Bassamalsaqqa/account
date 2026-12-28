@@ -17,7 +17,7 @@
         </div>
     @endif
 
-    <div class="bg-surface rounded-card border border-border shadow-xs overflow-hidden">
+    <div class="bg-surface rounded-card overflow-hidden">
         <div class="overflow-x-auto">
             <table class="data-table data-table--responsive w-full text-start text-xs border-collapse">
                 <thead>

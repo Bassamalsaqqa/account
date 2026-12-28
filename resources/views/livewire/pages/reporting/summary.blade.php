@@ -4,7 +4,7 @@
     // No configured answer may be available, e.g. an empty currency breakdown.
     $preview = $visible > 0 ? $visible : count($totals);
 @endphp
-<section class="rounded-card bg-surface border border-border px-4 lg:px-5" aria-labelledby="report-summary-heading">
+<section class="rounded-card bg-surface px-4 lg:px-5" aria-labelledby="report-summary-heading">
     <h2 id="report-summary-heading" class="sr-only">{{ __('reports.summary') }}</h2>
     @foreach (array_filter([array_slice($totals, 0, $preview), array_slice($totals, $preview)]) as $metrics)
         @if (!$loop->first)

@@ -4,7 +4,7 @@
         'backEmployee' => $publicId,
     ])
 
-    <form data-entry-start="name" wire:submit="save" novalidate class="space-y-3 rounded-card border border-border bg-surface p-4 sm:p-5">
+    <form data-entry-start="name" wire:submit="save" novalidate class="space-y-3 rounded-card bg-surface p-4 sm:p-5">
         <x-form-attention />
         <div class="grid gap-4 sm:grid-cols-2">
             <div>

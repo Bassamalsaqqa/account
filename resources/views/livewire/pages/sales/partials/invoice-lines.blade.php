@@ -165,7 +165,7 @@
             <div class="min-w-0">
                 <span class="block text-xs font-semibold text-text-secondary mb-1">{{ __('sales.total') }}</span>
                 <bdi dir="ltr" x-bind:style="previewVisibility" class="block wrap-anywhere font-mono text-base font-bold tabular-nums">
-                    {{ $documentTotalsValid ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($line['line_total'] ?? '0', $currency_code) : '—' }}
+                    {{ $documentTotalsValid ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($line['line_total'] ?? '0') : '—' }}
                 </bdi>
             </div>
             <button type="button"

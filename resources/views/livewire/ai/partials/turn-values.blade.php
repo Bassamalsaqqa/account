@@ -1,7 +1,7 @@
 <dl class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
     @foreach ($values as $field => $value)
         @if (is_scalar($value) || $value === null)
-            <div class="rounded-control bg-surface p-2">
+            <div class="min-w-0 wrap-anywhere py-1">
                 <dt class="text-xs text-text-secondary">{{ $summary->label($answer['report_key'], (string) $field) }}</dt>
                 <dd class="font-semibold mt-1"><bdi dir="ltr" class="tabular-nums">{{ $summary->display((string) $field, $value, $answer['currency']['base_currency_code']) }}</bdi></dd>
             </div>

@@ -12,7 +12,7 @@
             <span class="block text-xs font-bold text-text-secondary">{{ __('purchase_settlement.mode') }}</span>
             <div class="grid grid-cols-1 gap-2 sm:grid-cols-3">
                 @foreach (['unpaid', 'full', 'partial'] as $mode)
-                    <label for="purchase-settlement-mode-{{ $mode }}" class="flex min-h-11 cursor-pointer items-center gap-2 rounded-control border border-border bg-surface px-3 py-2 text-sm focus-within:ring-2 focus-within:ring-primary">
+                    <label for="purchase-settlement-mode-{{ $mode }}" class="flex min-h-11 cursor-pointer items-center gap-2 rounded-control border border-border bg-surface px-3 py-2 text-sm font-semibold hover:bg-surface-soft has-checked:border-primary has-checked:bg-primary-50 has-checked:text-primary">
                         <input id="purchase-settlement-mode-{{ $mode }}"
                                type="radio"
                                name="purchase_settlement_mode"
@@ -214,12 +214,12 @@
         <dl class="space-y-1 text-sm">
             <div class="flex flex-wrap justify-between gap-x-3 gap-y-1">
                 <dt>{{ __('purchase_settlement.outstanding_purchase_amount') }}</dt>
-                <dd class="font-mono tabular-nums"><bdi dir="ltr">{{ $settlementBalance['remaining'] ?? '—' }} {{ $currency_code }}</bdi></dd>
+                <dd class="font-mono tabular-nums"><bdi dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($settlementBalance['remaining'] ?? null) }} {{ $currency_code }}</bdi></dd>
             </div>
             @if (isset($settlementBalance['credit']))
                 <div class="flex flex-wrap justify-between gap-x-3 gap-y-1">
                     <dt>{{ __('purchase_settlement.unallocated_payment_amount') }}</dt>
-                    <dd class="font-mono tabular-nums"><bdi dir="ltr">{{ $settlementBalance['credit'] }} {{ $paymentCurrency }}</bdi></dd>
+                    <dd class="font-mono tabular-nums"><bdi dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($settlementBalance['credit']) }} {{ $paymentCurrency }}</bdi></dd>
                 </div>
             @endif
         </dl>

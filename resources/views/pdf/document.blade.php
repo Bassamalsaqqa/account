@@ -275,13 +275,13 @@
                     <tr>
                         <td><strong dir="ltr">{{ $line['item_description'] }}</strong></td>
                         @if($hasDualCurrency)
-                            <td class="number" dir="ltr" data-label="{{ $transDoc('invoice_principal') }}">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($principalAmt, $principalCurr) }} {{ $principalCurr }}</td>
+                            <td class="number" dir="ltr" data-label="{{ $transDoc('invoice_principal') }}">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($principalAmt) }} {{ $principalCurr }}</td>
                         @endif
-                        <td class="number" dir="ltr" data-label="{{ $transDoc('payment_applied') }}">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($paymentAmt, $paymentCurr) }} {{ $paymentCurr }}</td>
+                        <td class="number" dir="ltr" data-label="{{ $transDoc('payment_applied') }}">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($paymentAmt) }} {{ $paymentCurr }}</td>
                         @if($hasDualCurrency)
                             <td class="number" dir="ltr" data-label="{{ $transDoc('settlement_base_value') }}">
                                 @if(isset($line['settlement_base_value']) && $baseCurr)
-                                    {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($line['settlement_base_value'], $baseCurr) }} {{ $baseCurr }}
+                                    {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($line['settlement_base_value']) }} {{ $baseCurr }}
                                 @else
                                     —
                                 @endif
@@ -304,7 +304,7 @@
                     <td><strong>{{ $transDoc('payment_amount') }}</strong></td>
                     <td class="number" dir="ltr">
                         <strong>
-                            {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($data->document['grand_total'] ?? null, $data->document['currency_code']) }} {{ $data->document['currency_code'] }}
+                            {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($data->document['grand_total'] ?? null) }} {{ $data->document['currency_code'] }}
                         </strong>
                     </td>
                 </tr>
@@ -347,8 +347,8 @@
                                     @if(isset($lLine['application_date']))<br><span dir="ltr">{{ $lLine['application_date'] }}</span>@endif
                                     @if(isset($lLine['status']))<br>{{ $transDoc('status_'.$lLine['status']) }}@endif
                                 </td>
-                                <td class="number" dir="ltr" data-label="{{ $transDoc('invoice_principal') }}">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($lPrincipalAmt, $lPrincipalCurr) }} {{ $lPrincipalCurr }}</td>
-                                <td class="number" dir="ltr" data-label="{{ $transDoc('payment_applied') }}">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($lPaymentAmt, $lPaymentCurr) }} {{ $lPaymentCurr }}</td>
+                                <td class="number" dir="ltr" data-label="{{ $transDoc('invoice_principal') }}">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($lPrincipalAmt) }} {{ $lPrincipalCurr }}</td>
+                                <td class="number" dir="ltr" data-label="{{ $transDoc('payment_applied') }}">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($lPaymentAmt) }} {{ $lPaymentCurr }}</td>
                             </tr>
                         @endforeach
                     </tbody>
@@ -391,10 +391,10 @@
                             @endif
                         </td>
                         <td class="number" dir="ltr">
-                            {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($line['unit_price'], $data->document['currency_code']) }}
+                            {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($line['unit_price']) }}
                         </td>
                         <td class="number" dir="ltr">
-                            {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($line['total'], $data->document['currency_code']) }}
+                            {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($line['total']) }}
                         </td>
                     </tr>
                 @endforeach
@@ -411,7 +411,7 @@
                     <tr>
                         <td style="width: 60%;">{{ $transDoc('subtotal') }}</td>
                         <td class="number" dir="ltr" style="width: 40%;">
-                            {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($data->document['subtotal'], $data->document['currency_code']) }} {{ $data->document['currency_code'] }}
+                            {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($data->document['subtotal']) }} {{ $data->document['currency_code'] }}
                         </td>
                     </tr>
                 @endif
@@ -419,7 +419,7 @@
                     <tr>
                         <td>{{ $transDoc('discount') }}</td>
                         <td class="number" dir="ltr">
-                            {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($data->document['discount_total'], $data->document['currency_code']) }} {{ $data->document['currency_code'] }}
+                            {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($data->document['discount_total']) }} {{ $data->document['currency_code'] }}
                         </td>
                     </tr>
                 @endif
@@ -427,7 +427,7 @@
                     <tr>
                         <td>{{ $transDoc('tax') }}</td>
                         <td class="number" dir="ltr">
-                            {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($data->document['tax_total'], $data->document['currency_code']) }} {{ $data->document['currency_code'] }}
+                            {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($data->document['tax_total']) }} {{ $data->document['currency_code'] }}
                         </td>
                     </tr>
                 @endif
@@ -436,7 +436,7 @@
                         <td><strong>{{ $transDoc('grand_total') }}</strong></td>
                         <td class="number" dir="ltr">
                             <strong>
-                                {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($data->document['grand_total'], $data->document['currency_code']) }} {{ $data->document['currency_code'] }}
+                                {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($data->document['grand_total']) }} {{ $data->document['currency_code'] }}
                             </strong>
                         </td>
                     </tr>

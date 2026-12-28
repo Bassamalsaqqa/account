@@ -10,7 +10,7 @@
 @endif
 @if (session('error'))<p role="alert" class="text-sm font-semibold text-danger">{{ session('error') }}</p>@endif
 @if (session('success'))<p role="status" class="text-sm font-semibold text-success">{{ session('success') }}</p>@endif
-<header class="space-y-3 rounded-card border border-border bg-surface p-4">
+<header class="space-y-3 rounded-card bg-surface p-4">
     <div class="flex flex-wrap items-center justify-between gap-2">
         <h1 class="min-w-0 wrap-anywhere text-xl font-bold">
             {{ __($sales ? 'sales.sales_return' : 'purchasing.purchase_return') }}
@@ -60,7 +60,7 @@
         @if ($withCost)
             <dl class="min-w-0 wrap-anywhere">
                 <dt class="text-sm text-text-secondary">{{ __('return_workflow.total') }}</dt>
-                <dd class="text-2xl font-bold"><bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($total, $currency) }} {{ $currency }}</bdi></dd>
+                <dd class="text-2xl font-bold"><bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($total) }} {{ $currency }}</bdi></dd>
             </dl>
         @else
             <p class="text-sm text-text-secondary"><bdi dir="ltr">{{ $currency }}</bdi> · {{ __('purchasing.cost_restricted') }}</p>

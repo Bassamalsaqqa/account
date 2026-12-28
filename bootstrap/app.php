@@ -12,11 +12,14 @@ use App\Http\Middleware\SetCompanyContext;
 use App\Http\Middleware\SetLocale;
 use App\Support\Diagnostics\RequestId;
 use App\Support\Diagnostics\SafeErrorLogger;
+use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Session\Middleware\StartSession;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -60,6 +63,30 @@ return Application::configure(basePath: dirname(__DIR__))
             }
 
             return false;
+        });
+
+        // Unmatched URLs skip the web middleware. Read only the existing language
+        // preference without saving the session or consuming flash messages.
+        $exceptions->render(static function (NotFoundHttpException $exception, Request $request): ?Response {
+            if ($request->route() !== null || ! $request->isMethod('GET') || $request->expectsJson()
+                || $request->is('api', 'api/*') || ! $request->hasCookie(config('session.cookie'))) {
+                return null;
+            }
+
+            try {
+                return app(EncryptCookies::class)->handle(clone $request, static function (Request $browser): Response {
+                    $session = app(StartSession::class)->getSession($browser);
+                    $session->start();
+                    $locale = $session->get('locale');
+                    if (in_array($locale, ['ar', 'en'], true)) {
+                        app()->setLocale($locale);
+                    }
+
+                    return response()->view('errors.404', [], 404);
+                });
+            } catch (Throwable) {
+                return null;
+            }
         });
 
         $exceptions->respond(static function (Response $response, Throwable $exception, Request $request): Response {

@@ -48,7 +48,7 @@
                     <bdi dir="ltr" class="tabular-nums">
                         {{ $legacyDiscount['discount_type'] === 'percent'
                             ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayQuantity($legacyDiscount['discount_value']).'%'
-                            : \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($legacyDiscount['discount_value'], $currency_code).' '.$currency_code }}
+                            : \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($legacyDiscount['discount_value']).' '.$currency_code }}
                     </bdi>
                 </p>
             @endif
@@ -141,7 +141,7 @@
             <div class="min-w-0">
                 <span class="block text-xs font-semibold text-text-secondary mb-1">{{ __('sales.total') }}</span>
                 <bdi dir="ltr" x-bind:style="previewVisibility" class="block wrap-anywhere font-mono text-base font-bold tabular-nums">
-                    {{ $documentTotalsValid ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($line['line_total'] ?? '0', $currency_code) : '—' }}
+                    {{ $documentTotalsValid ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($line['line_total'] ?? '0') : '—' }}
                 </bdi>
             </div>
             <button type="button" wire:click="removeLine('{{ $key }}')" title="{{ __('sales.remove_line') }}"

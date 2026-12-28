@@ -16,7 +16,7 @@
     </div>
 
     <!-- Desktop Audit Log Table -->
-    <div class="hidden lg:block rounded-card border border-border bg-surface shadow-panel overflow-hidden">
+    <div class="hidden lg:block rounded-card bg-surface overflow-hidden">
         <table class="data-table w-full text-start">
             <caption class="sr-only">{{ __('platform.audit') }}</caption>
             <thead class="bg-surface-soft/75 border-b border-border text-text-secondary">
@@ -44,14 +44,14 @@
                         </td>
                         <td class="px-5 py-3.5 align-top text-sm text-text-secondary">
                             @if($event->actor_user_id)
-                                <span class="font-mono text-xs bg-surface-soft px-2 py-1 rounded border border-border text-text-secondary font-medium" dir="ltr">#{{ $event->actor_user_id }}</span>
+                                <span class="font-mono text-xs bg-surface-soft px-2 py-1 rounded text-text-secondary font-medium" dir="ltr">#{{ $event->actor_user_id }}</span>
                             @else
                                 <span class="text-text-muted">—</span>
                             @endif
                         </td>
                         <td class="px-5 py-3.5 align-top text-sm text-text-secondary">
                             @if($event->company_id)
-                                <span class="font-mono text-xs bg-surface-soft px-2 py-1 rounded border border-border text-text-secondary font-medium" dir="ltr">#{{ $event->company_id }}</span>
+                                <span class="font-mono text-xs bg-surface-soft px-2 py-1 rounded text-text-secondary font-medium" dir="ltr">#{{ $event->company_id }}</span>
                             @else
                                 <span class="text-text-muted">—</span>
                             @endif
@@ -80,7 +80,7 @@
                 $isImpersonation = str_starts_with($event->event_key, 'support.') || str_starts_with($event->event_key, 'impersonation.');
                 $badgeClass = $isDenied ? 'bg-danger-bg text-danger border border-danger/20' : ($isSuccess ? 'bg-success-bg text-success border border-success/20' : ($isImpersonation ? 'bg-surface-blue text-primary border border-primary-100' : 'bg-surface-soft text-text-secondary border border-border'));
             @endphp
-            <article class="rounded-card border border-border bg-surface p-4 shadow-panel space-y-2.5">
+            <article class="rounded-card bg-surface p-4 space-y-2.5">
                 <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
                     <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-mono font-bold {{ $badgeClass }}" dir="ltr">
                         {{ $event->event_key }}
@@ -100,7 +100,7 @@
                 </div>
             </article>
         @empty
-            <div class="rounded-card border border-border bg-surface p-8 text-center text-sm text-text-muted shadow-panel">
+            <div class="rounded-card bg-surface p-8 text-center text-sm text-text-muted">
                 {{ __('platform.audit_empty') }}
             </div>
         @endforelse

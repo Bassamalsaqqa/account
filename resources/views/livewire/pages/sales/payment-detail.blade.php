@@ -1,6 +1,6 @@
 <div class="space-y-6">
     <!-- Header Card -->
-    <div class="bg-surface rounded-card border border-border shadow-xs p-6 space-y-4">
+    <div class="bg-surface rounded-card p-4 sm:p-5 space-y-4">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
                 <div class="flex items-center gap-3">
@@ -9,7 +9,7 @@
                     </h1>
                     @if ($payment->is_reversed)
                         <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-sm font-bold bg-danger-bg text-danger">
-                            {{ __('sales.voided') }}
+                            {{ __('money.reversed') }}
                         </span>
                     @else
                         <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-sm font-bold bg-success-bg text-success">
@@ -73,10 +73,9 @@
         <!-- Shared Summary Cards -->
         @php
             $unallocated = $unallocatedAmount ?? $payment->unallocated_amount;
-            $allocatedAmount = \Brick\Math\BigDecimal::of((string) $payment->amount)->minus((string) $unallocated);
             $receiptCards = [
                 [
-                    'label' => __('sales.received_amount'),
+                    'label' => __($payment->is_reversed ? 'money.original_amount' : 'sales.received_amount'),
                     'value' => $payment->amount,
                     'currency' => $payment->currency_code,
                     'variant' => 'success',
@@ -101,20 +100,20 @@
                 ],
             ];
         @endphp
-        <div class="pt-4 border-t border-border">
+        <div>
             <x-document-summary-cards :cards="$receiptCards" :currency="$payment->currency_code" />
         </div>
     </div>
     @if($showCreditForm)
-        <form wire:submit="applyCredit" class="bg-surface p-4 rounded-card space-y-4">
+        <form wire:submit="applyCredit" data-pwa-protect class="bg-surface p-4 rounded-card space-y-4">
             <h2 class="font-bold">{{ __('sales.allocate_customer_credit') }}</h2>
-            <label class="block text-sm">{{ __('sales.application_date') }}<input type="date" wire:model="applicationDate" class="block border border-border p-2 rounded-control" required></label>
+            <label class="block text-sm">{{ __('sales.application_date') }}<input type="date" wire:model="applicationDate" class="block border border-border-control p-2 rounded-control" required></label>
             @error('applicationDate')<p class="text-danger text-sm">{{ $message }}</p>@enderror
             @foreach($openInvoices as $invoice)
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 border-b border-border pb-3">
                     <span dir="ltr">{{ $invoice['number'] }}</span>
-                    <span>{{ __('sales.invoice_outstanding') }}: <span dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($invoice['outstanding'], $invoice['currency']) }} {{ $invoice['currency'] }}</span></span>
-                    <label>{{ __('sales.allocated') }}<input type="text" inputmode="decimal" wire:model="creditAmounts.{{ $invoice['id'] }}" class="block w-full border border-border rounded-control p-2" dir="ltr"></label>
+                    <span>{{ __('sales.invoice_outstanding') }}: <span dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($invoice['outstanding']) }} {{ $invoice['currency'] }}</span></span>
+                    <label>{{ __('sales.allocated') }}<input type="text" inputmode="decimal" wire:model="creditAmounts.{{ $invoice['id'] }}" class="block w-full border border-border-control rounded-control p-2" dir="ltr"></label>
                             <span class="text-sm" dir="ltr">{{ $invoice['currency'] }}</span>
                             @if($invoice['currency'] !== $payment->currency_code)
                             <label class="block text-sm">{{ __('money.payment_consumed') }} ({{ $payment->currency_code }})<input type="text" inputmode="decimal" wire:model="creditPaymentAmounts.{{ $invoice['id'] }}" class="w-full border-border rounded-control p-2" dir="ltr" /></label>
@@ -128,7 +127,7 @@
             <button type="button" wire:click="$set('showCreditForm', false)" class="px-4 py-2 border border-border rounded-control">{{ __('sales.cancel') }}</button>
         </form>
     @endif
-    <div class="bg-surface rounded-card border border-border shadow-xs overflow-hidden">
+    <div class="bg-surface rounded-card overflow-hidden">
         <div class="p-4 border-b border-border font-bold text-sm text-text-primary">
             {{ __('sales.invoice_allocations') }}
         </div>
@@ -150,6 +149,9 @@
                         <tr wire:key="pmt-alloc-{{ $alloc->id }}" data-row-surface x-data="{ expanded: false }" :data-expanded="expanded ? 'true' : 'false'">
                             <td class="td-primary py-2.5 px-4 font-mono font-bold">
                                 <div class="wrap-anywhere">
+                                    @if ($payment->is_reversed || $alloc->applicationEvent?->reversed_at !== null)
+                                        <span class="font-semibold text-danger">{{ __('money.reversed') }}</span>
+                                    @endif
                                     @if ($alloc->openingTradeItem)
                                         <span>{{ __('accounting.opening_balance') }} — <bdi dir="ltr">{{ $alloc->openingTradeItem->public_id }}</bdi></span>
                                     @elseif ($alloc->salesInvoice && auth()->user()?->hasPermissionTo('sales.invoice.view'))
@@ -168,9 +170,9 @@
                             <td class="td-end py-2.5 px-4 font-bold">
                                 <div class="inline-flex items-center gap-2">
                                     <div class="text-end">
-                                        <bdi dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($alloc->allocated_amount, $allocationCurrency) }} {{ $allocationCurrency }}</bdi>
-                                        <span class="hidden lg:block text-sm text-text-muted" dir="ltr">{{ __('money.payment_consumed') }}: {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($alloc->payment_currency_amount, $payment->currency_code) }} {{ $payment->currency_code }}</span>
-                                        <span x-show="expanded" x-cloak class="lg:hidden text-sm text-text-muted" dir="ltr">{{ __('money.payment_consumed') }}: {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($alloc->payment_currency_amount, $payment->currency_code) }} {{ $payment->currency_code }}</span>
+                                        <bdi dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($alloc->allocated_amount) }} {{ $allocationCurrency }}</bdi>
+                                        <span class="hidden lg:block text-sm text-text-muted" dir="ltr">{{ __('money.payment_consumed') }}: {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($alloc->payment_currency_amount) }} {{ $payment->currency_code }}</span>
+                                        <span x-show="expanded" x-cloak class="lg:hidden text-sm text-text-muted" dir="ltr">{{ __('money.payment_consumed') }}: {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($alloc->payment_currency_amount) }} {{ $payment->currency_code }}</span>
                                     </div>
                                     <x-row-details-toggle labelled />
                                 </div>
@@ -182,14 +184,18 @@
                                     $isNeg = \App\Domain\Sales\Formatters\SalesMoneyFormatter::isNegative($fxVal);
                                 @endphp
                                 <span class="{{ $isPos ? 'text-success font-bold' : ($isNeg ? 'text-danger font-bold' : 'text-text-muted') }}">
-                                    {{ ! \App\Domain\Sales\Formatters\SalesMoneyFormatter::isZero($fxVal) ? ($isPos ? '+' : '') . \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($fxVal) : '—' }}
+                                    {{ ! \App\Domain\Sales\Formatters\SalesMoneyFormatter::isZero($fxVal) ? ($isPos ? '+' : '') . \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($fxVal) : '—' }}
                                 </span>
                             </td>@endif
                         </tr>
                     @empty
                         <tr>
                             <td colspan="{{ $canViewFx ? 4 : 3 }}" class="py-6 text-center text-text-muted">
-                                {{ __('sales.unallocated_amount') }}: {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($payment->amount, $payment->currency_code) }} {{ $payment->currency_code }}
+                                @if ($payment->is_reversed)
+                                    {{ __('money.no_allocations') }}
+                                @else
+                                    {{ __('sales.unallocated_amount') }}: {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($unallocated) }} {{ $payment->currency_code }}
+                                @endif
                             </td>
                         </tr>
                     @endforelse
@@ -220,9 +226,9 @@
             </div>
 
             <div class="w-full md:w-64 space-y-2">
-                <div class="flex justify-between py-1 border-b border-border/50">
-                    <span class="text-text-muted">{{ __('sales.total') }}:</span>
-                    <span class="font-mono font-bold text-success" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($payment->amount, $payment->currency_code) }} {{ $payment->currency_code }}</span>
+                <div class="flex justify-between py-1">
+                    <span class="text-text-muted">{{ __($payment->is_reversed ? 'money.original_amount' : 'sales.total') }}:</span>
+                    <span class="font-mono font-bold text-success" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($payment->amount) }} {{ $payment->currency_code }}</span>
                 </div>
             </div>
         </div>

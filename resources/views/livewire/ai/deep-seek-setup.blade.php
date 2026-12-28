@@ -1,12 +1,7 @@
 <section class="ai-setup" aria-labelledby="deepseek-setup-title-{{ $this->getId() }}">
     @if ($ownerAuthorized)
-        <div class="flex items-start gap-3">
-            <span class="ai-mark"><x-icon name="sparkles" aria-hidden="true" /></span>
-            <div>
-                <h2 id="deepseek-setup-title-{{ $this->getId() }}" class="text-xl font-bold">DeepSeek AI</h2>
-            </div>
-        </div>
-        <div class="mt-5 flex items-center gap-2 text-sm {{ $connectionStatus === 'verified' ? 'text-success' : 'text-text-secondary' }}" role="status">
+        <h3 id="deepseek-setup-title-{{ $this->getId() }}" class="text-base font-bold">DeepSeek AI</h3>
+        <div class="mt-2 flex items-center gap-2 text-sm {{ $connectionStatus === 'verified' ? 'text-success' : 'text-text-secondary' }}" role="status">
             <x-icon :name="$connectionStatus === 'verified' ? 'check-circle' : 'shield'" class="h-4 w-4" />
             <span>{{ __('ai_product.'.match ($connectionStatus) { 'verified' => 'status_verified', 'configured_unverified' => 'status_configured', default => 'status_unconfigured' }) }}</span>
         </div>
@@ -83,7 +78,7 @@
         @endif
         @if ($errors->any())<div role="alert" class="mt-4 text-sm text-danger"><ul>@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
         @if ($canStartUsing && ! $companyDisabled && ! $needsTransition)
-            <button type="button" wire:click="startUsing" wire:loading.attr="disabled" wire:target="startUsing" class="ai-send mt-5"><x-icon name="sparkles" class="h-4 w-4" />{{ __('ai_product.start_using') }}</button>
+            <button type="button" wire:click="startUsing" wire:loading.attr="disabled" wire:target="startUsing" class="ai-send mt-5"><x-icon name="message" aria-hidden="true" class="h-4 w-4" />{{ __('ai_product.start_using') }}</button>
         @endif
     @endif
 </section>

@@ -22,6 +22,7 @@ use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Component;
+use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 
 #[Layout('layouts.app')]
 class InvoiceDetail extends Component
@@ -49,6 +50,9 @@ class InvoiceDetail extends Component
     // Phase 11 Command Parity & State Guarding
     #[Locked]
     public ?string $confirmationToken = null;
+
+    #[Locked]
+    public ?string $reviewedDraftRevision = null;
 
     #[Locked]
     public ?string $executeKey = null;
@@ -114,7 +118,10 @@ class InvoiceDetail extends Component
         $this->previewError = null;
 
         try {
-            $preview = $commands->preview($this->invoice, $user);
+            if ($this->reviewedDraftRevision === null) {
+                throw new ConflictHttpException;
+            }
+            $preview = $commands->preview($this->invoice, $user, $this->reviewedDraftRevision);
             $this->previewData = $preview;
             $this->confirmationToken = $preview['confirmation_token'] ?? null;
             $this->executeKey = (string) Str::uuid();
@@ -128,6 +135,9 @@ class InvoiceDetail extends Component
             }
 
             $this->showPreview = true;
+        } catch (ConflictHttpException) {
+            $this->cancelPreview();
+            $this->previewError = __('workflow.review_changed_draft');
         } catch (\Throwable $e) {
             $message = $this->resolveUserErrorMessage($e);
             $this->showPreview = false;
@@ -210,6 +220,7 @@ class InvoiceDetail extends Component
             app(SalesActorGuard::class)->authorizeReadOnly((int) $this->invoice->company_id, $user, 'sales.invoice.view');
         }
         $canPost = $user->hasPermissionTo('sales.invoice.post') && $this->invoice->isDraft();
+        $this->reviewedDraftRevision = $canPost ? app(SalesInvoiceCommands::class)->draftRevision($this->invoice) : null;
         $canEditDraft = $user->hasPermissionTo('sales.invoice.edit_draft') && $this->invoice->isDraft();
         $canVoid = $user->hasPermissionTo('sales.invoice.void') && $this->invoice->isPosted();
         $canShare = $user->hasPermissionTo('sales.document.share') && $this->invoice->isPosted();

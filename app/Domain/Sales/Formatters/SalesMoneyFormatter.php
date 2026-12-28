@@ -13,6 +13,17 @@ final class SalesMoneyFormatter
     /** Human-facing amounts only. Stored values, calculations and exports retain their precision. */
     public static function displayMoney(string|int|BigDecimal|null $amount, ?string $currencyCode = null, int $scale = 2): string
     {
+        return self::displayAmount($amount, exact: false);
+    }
+
+    /** Keep every significant digit for prices and amounts being approved or allocated. */
+    public static function displayDecisionMoney(string|int|BigDecimal|null $amount): string
+    {
+        return self::displayAmount($amount, exact: true);
+    }
+
+    private static function displayAmount(string|int|BigDecimal|null $amount, bool $exact): string
+    {
         if ($amount === null || $amount === '') {
             return '—';
         }
@@ -20,8 +31,17 @@ final class SalesMoneyFormatter
             return (string) $amount;
         }
 
-        // Shared money display policy: TWO decimals across UI entry and display
-        return self::format($amount, scale: 2);
+        if (! $exact) {
+            $display = self::format($amount, scale: 2);
+            if ($display !== '0.00' || self::isZero($amount)) {
+                return $display;
+            }
+            // Rounding would hide a nonzero amount and possibly its sign.
+        }
+
+        $decimal = BigDecimal::of($amount)->strippedOfTrailingZeros();
+
+        return self::format($decimal, scale: max(2, $decimal->getScale()));
     }
 
     public static function displayQuantity(string|int|BigDecimal|null $quantity): string
@@ -119,7 +139,7 @@ final class SalesMoneyFormatter
      */
     public static function formatCurrency(string|int|BigDecimal|null $amount, ?string $currencyCode = null): string
     {
-        return self::format($amount, $currencyCode, scale: 2);
+        return self::displayMoney($amount === null || $amount === '' ? '0' : $amount, $currencyCode);
     }
 
     /**

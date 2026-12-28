@@ -75,7 +75,7 @@
           novalidate @submit.prevent="$event.stopPropagation()"
           class="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(21rem,33%)]">
         <section wire:key="quotation-cart" aria-label="{{ __('sales.quotation_details') }}"
-                 class="@container min-w-0 rounded-card border border-border bg-surface p-3 sm:p-4 space-y-3
+                 class="@container min-w-0 rounded-card bg-surface p-3 sm:p-4 space-y-3
                         [&_#quotation-scan_[data-row-mutation-action]]:border [&_#quotation-scan_[data-row-mutation-action]]:border-border-control
                         [&_#quotation-scan_[data-row-mutation-action]]:bg-surface [&_#quotation-scan_[data-row-mutation-action]]:text-primary">
             @include('livewire.partials.trade-item-search', [
@@ -111,7 +111,7 @@
             </details>
         </section>
 
-        <section wire:key="quotation-summary" aria-label="{{ __('quotation.summary') }}" class="min-w-0 rounded-card border border-border bg-surface p-3 sm:p-4 space-y-3">
+        <section wire:key="quotation-summary" aria-label="{{ __('quotation.summary') }}" class="min-w-0 rounded-card bg-surface p-3 sm:p-4 space-y-3">
             <div>
                 <div class="flex flex-wrap items-baseline gap-x-2 mb-1">
                     <label for="quotation-customer-id" class="text-sm font-bold text-text-primary">

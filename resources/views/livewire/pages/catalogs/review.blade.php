@@ -47,7 +47,7 @@
                     @if($row['price'] === null)
                         <span class="text-sm font-semibold">{{ __('catalogs.price_on_request') }}</span>
                     @else
-                        <bdi dir="ltr" class="font-mono font-bold tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($row['price']) }} {{ $previewPayload['currency_code'] }}</bdi>
+                        <bdi dir="ltr" class="font-mono font-bold tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($row['price']) }} {{ $previewPayload['currency_code'] }}</bdi>
                     @endif
                 @endif
             </li>

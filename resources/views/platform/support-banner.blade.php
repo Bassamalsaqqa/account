@@ -29,7 +29,7 @@
             @endif
             <form method="POST" action="{{ route('platform.support.end') }}">
                 @csrf
-                <button class="min-h-11 rounded-control bg-primary px-4 text-sm font-semibold text-white hover:bg-primary-hover shadow-panel transition-colors cursor-pointer" type="submit">
+                <button class="min-h-11 rounded-control bg-primary px-4 text-sm font-semibold text-white hover:bg-primary-hover transition-colors cursor-pointer" type="submit">
                     {{ __('support.exit') }}
                 </button>
             </form>

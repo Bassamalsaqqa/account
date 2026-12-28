@@ -14,7 +14,7 @@
             <button id="tax-rate-add-trigger"
                     type="button"
                     wire:click="newTaxRate"
-                    class="min-h-11 lg:min-h-9.5 px-4 rounded-control bg-primary text-white text-sm font-bold hover:bg-primary-hover transition-colors shadow-xs cursor-pointer inline-flex items-center justify-center" wire:loading.attr="disabled" wire:target="newTaxRate">
+                    class="min-h-11 lg:min-h-9.5 px-4 rounded-control bg-primary text-white text-sm font-bold hover:bg-primary-hover transition-colors cursor-pointer inline-flex items-center justify-center" wire:loading.attr="disabled" wire:target="newTaxRate">
                 {{ __('sales.add_tax_rate') }}
             </button>
         </div>
@@ -25,7 +25,7 @@
             </div>
         @endif
 
-        <div class="bg-surface rounded-card border border-border shadow-xs overflow-hidden">
+        <div class="bg-surface rounded-card overflow-hidden">
         <div class="overflow-x-auto">
             <table class="data-table data-table--responsive w-full text-start text-xs border-collapse">
                 <thead>
@@ -49,11 +49,11 @@
                             <td class="td-primary py-3 px-4 font-bold">
                                 <div class="truncate text-text-primary">{{ $tax->displayName() }}</div>
                                 <div class="lg:hidden font-normal text-xs text-text-secondary truncate mt-0.5">
-                                    <bdi dir="ltr" class="font-mono">{{ $tax->code }}</bdi> &middot; <bdi dir="ltr" class="font-mono">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney((string) $tax->rate, 'ILS') }}%</bdi> &middot; {{ __('sales.' . $tax->calculation) }}
+                                    <bdi dir="ltr" class="font-mono">{{ $tax->code }}</bdi> &middot; <bdi dir="ltr" class="font-mono">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::formatMoneyInput((string) $tax->rate) }}%</bdi> &middot; {{ __('sales.' . $tax->calculation) }}
                                 </div>
                             </td>
                             <td class="td-secondary py-3 px-4 font-mono font-bold" data-label="{{ __('sales.rate_percent') }}" dir="ltr">
-                                {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney((string) $tax->rate, 'ILS') }}%
+                                {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::formatMoneyInput((string) $tax->rate) }}%
                             </td>
                             <td class="td-secondary py-3 px-4 text-text-secondary capitalize" data-label="{{ __('sales.type') }}">
                                 {{ __('sales.' . $tax->calculation) }}
@@ -110,7 +110,7 @@
                            required
                            aria-invalid="{{ $errors->has('code') ? 'true' : 'false' }}"
                            @if ($errors->has('code')) aria-describedby="tax-code-error" @endif
-                           class="w-full min-h-11 lg:min-h-9.5 px-2.5 rounded-control border border-border text-sm uppercase font-mono" />
+                           class="w-full min-h-11 lg:min-h-9.5 px-2.5 rounded-control border border-border-control text-sm uppercase font-mono" />
                     @error('code') <span id="tax-code-error" role="alert" class="text-danger text-xs block mt-0.5">{{ $message }}</span> @enderror
                 </div>
 

@@ -114,7 +114,7 @@
                 </div>
             @endisset
             <section x-ref="rows" tabindex="-1" aria-label="{{ __('reports.scope_rows') }}"
-                     class="rounded-card bg-surface border border-border overflow-hidden scroll-mt-24">
+                     class="rounded-card bg-surface overflow-hidden scroll-mt-24">
                 @if ($result->rows === [])
                     <div class="p-5 text-center text-base text-text-secondary">
                         @if (($page['total'] ?? 0) > 0)

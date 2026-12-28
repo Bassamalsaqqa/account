@@ -20,7 +20,7 @@
         {{ __('platform.back') }}
     </a>
 
-    <section class="rounded-card border border-border bg-surface p-4 sm:p-5" aria-labelledby="company-title">
+    <section class="rounded-card bg-surface p-4 sm:p-5" aria-labelledby="company-title">
         <div class="flex flex-wrap items-center justify-between gap-3">
             <div class="min-w-0">
                 <div class="flex flex-wrap items-center gap-2">
@@ -69,13 +69,13 @@
         @if($company->status !== 'active')
             <p class="text-sm text-text-secondary">{{ __('support.inactive') }}</p>
         @elseif(!$companyOwner)
-            <section class="rounded-card border border-border bg-surface p-4 text-sm" aria-labelledby="support-title">
+            <section class="rounded-card bg-surface p-4 text-sm" aria-labelledby="support-title">
                 <h2 id="support-title" class="text-base font-bold">{{ __('support.title') }}</h2>
                 <p class="mt-1 font-semibold text-warning">{{ __('platform.impersonate_owner_missing') }}</p>
                 <p>{{ __('support.owner_unavailable') }}</p>
             </section>
         @else
-            <details class="rounded-card border border-border bg-surface" @if($supportError) open @endif>
+            <details class="rounded-card bg-surface" @if($supportError) open @endif>
                 <summary class="cursor-pointer rounded-card px-4 py-3 font-bold hover:bg-surface-soft">
                     {{ __('support.title') }}
                 </summary>
@@ -131,7 +131,7 @@
             <h2 id="members-title" class="text-lg font-bold">{{ __('platform.members') }} <bdi dir="ltr" class="text-sm text-text-secondary tabular-nums">{{ $members->total() }}</bdi></h2>
             <p class="text-sm text-text-secondary">{{ __('platform.member_help') }}</p>
         </div>
-        <ul class="divide-y divide-border rounded-card border border-border bg-surface text-sm">
+        <ul class="divide-y divide-border rounded-card bg-surface text-sm">
             @forelse($members as $member)
                 <li class="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
                     <div class="min-w-0 wrap-anywhere">

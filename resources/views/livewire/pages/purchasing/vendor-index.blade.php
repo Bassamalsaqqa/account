@@ -1,14 +1,8 @@
-<div class="space-y-4 [overflow-wrap:anywhere]">
-    <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-            <h1 class="text-2xl font-bold text-text-primary">{{ __('purchasing.vendors') }}</h1>
-        </div>
-        @if ($canManage)
-            <a href="{{ route('vendors.create') }}" class="touch-action min-h-11 bg-primary text-white text-sm font-bold hover:bg-primary-hover">
-                <x-icon name="plus" class="w-4 h-4" /> {{ __('purchasing.add_vendor') }}
-            </a>
-        @endif
-    </header>
+<div class="space-y-4 wrap-anywhere">
+    <x-page-heading :title="__('purchasing.vendors')" :count="$vendors->total()"
+                    :create-href="$canManage ? route('vendors.create') : null"
+                    :create-label="__('purchasing.add_vendor')" />
+
     <x-refinement-filters :status="$statusFilter"
                           :status-options="['all' => __('purchasing.all_vendors'), 'active' => __('purchasing.active_vendors'), 'inactive' => __('purchasing.inactive_vendors')]"
                           :active-count="(int) ($statusFilter !== 'all')">
@@ -18,7 +12,7 @@
                    class="min-h-11 w-full min-w-0 rounded-control border border-border-control bg-surface px-3 py-2 text-base lg:text-sm focus:border-primary focus:ring-1 focus:ring-primary" />
         </x-slot:search>
     </x-refinement-filters>
-    <section class="bg-surface border border-border rounded-card overflow-hidden">
+    <section class="bg-surface rounded-card overflow-hidden">
         <div class="hidden lg:block overflow-x-auto">
             <table class="data-table w-full text-xs text-start">
                 <thead class="bg-surface-soft text-text-secondary border-b border-border">

@@ -8,6 +8,7 @@ use App\Actions\Sales\DeleteSalesInvoiceDraftAction;
 use App\Application\Commands\SalesInvoiceCommands;
 use App\Exceptions\NoActiveCompanyException;
 use App\Livewire\Concerns\HasTablePageSize;
+use App\Livewire\Concerns\ReviewsTradeDrafts;
 use App\Models\Customer;
 use App\Models\CustomerPaymentAllocation;
 use App\Models\SalesInvoice;
@@ -31,6 +32,7 @@ use Symfony\Component\HttpKernel\Exception\HttpException;
 class InvoiceIndex extends Component
 {
     use HasTablePageSize;
+    use ReviewsTradeDrafts;
     use WithPagination;
 
     #[Url(as: 'q')]
@@ -60,20 +62,23 @@ class InvoiceIndex extends Component
         $this->payingInvoiceId = $invoiceId;
     }
 
-    public function postInvoice(string $publicId, CompanyContext $context, SalesInvoiceCommands $commands): void
+    public function postInvoice(string $publicId, ?string $revision = null): void
     {
         $user = auth()->user();
-        if (! $user || ! $user->hasPermissionTo('sales.invoice.post')) {
+        if (! $user || ! $user->hasPermissionTo('sales.invoice.post') || ! $user->hasPermissionTo('sales.invoice.edit_draft')) {
             abort(403, 'Unauthorized.');
         }
 
-        $invoice = SalesInvoice::where('company_id', $context->companyId())->where('public_id', $publicId)->firstOrFail();
-        if (! $invoice->isDraft()) {
+        $invoice = SalesInvoice::where('company_id', app(CompanyContext::class)->companyId())->where('public_id', $publicId)->first();
+        if (! $invoice?->isDraft() || ! $this->reviewedDraftMatches($publicId, $revision)) {
+            session()->flash('error', __('workflow.review_changed_draft'));
+
             return;
         }
 
         try {
-            $preview = $commands->preview($invoice, $user);
+            $commands = app(SalesInvoiceCommands::class);
+            $preview = $commands->preview($invoice, $user, $revision);
             if (! empty($preview['blockers']) || ($preview['can_execute'] ?? true) === false) {
                 session()->flash('error', __('commands.cannot_confirm_blockers'));
 
@@ -91,6 +96,11 @@ class InvoiceIndex extends Component
         } catch (\Throwable $exception) {
             if ($exception instanceof HttpException && $exception->getStatusCode() === 403) {
                 throw $exception;
+            }
+            if ($exception instanceof HttpException && $exception->getStatusCode() === 409) {
+                session()->flash('error', __('workflow.review_changed_draft'));
+
+                return;
             }
             report($exception);
             session()->flash('error', __('commands.generic_error'));
@@ -162,8 +172,9 @@ class InvoiceIndex extends Component
             $query->where('customer_id', $this->customerFilter);
         }
 
-        [$invoices, $requestedPage] = $this->paginateTradeRegister(
-            $query->orderByDesc('created_at')->orderByDesc('id')
+        $canPostDraft = $user->can('sales.invoice.edit_draft') && $user->can('sales.invoice.post');
+        [$invoices, $requestedPage] = $this->reviewedTradeRegister(
+            $query->orderByDesc('created_at')->orderByDesc('id'), $canPostDraft
         );
         $summaries = app(SalesInvoiceFinancialSummaryBatch::class)->summarize($invoices, (int) $company->id);
         $customers = Customer::where('company_id', $company->id)->orderBy('name_ar')->get(['id', 'name_ar', 'name_en']);
@@ -176,7 +187,7 @@ class InvoiceIndex extends Component
             'canViewCustomer' => $user->can('customers.view'),
             'canCollect' => $user->can('money.receipt.create') && $user->can('money.receipt.allocate'),
             'canEditDraft' => $user->can('sales.invoice.edit_draft'),
-            'canPostDraft' => $user->can('sales.invoice.edit_draft') && $user->can('sales.invoice.post'),
+            'canPostDraft' => $canPostDraft,
             'canPrint' => $user->can('sales.document.pdf'),
             'company' => $company,
             'summaries' => $summaries,

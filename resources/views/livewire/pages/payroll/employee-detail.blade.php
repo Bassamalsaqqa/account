@@ -20,12 +20,12 @@
     </header>
     <div class="flex flex-wrap items-center gap-2">
         @if($detail['has_manage'] && ! $employee->trashed())
-            <a href="{{ route('employees.edit', $employee->public_id) }}" class="touch-action inline-flex items-center rounded-control border border-border bg-surface px-3 py-2 text-sm font-semibold text-text-secondary hover:bg-surface-soft">
+            <a href="{{ route('employees.edit', $employee->public_id) }}" class="touch-action inline-flex items-center rounded-control bg-surface px-3 py-2 text-sm font-semibold text-text-secondary hover:bg-surface-soft">
                 {{ __('payroll.edit_employee') }}
             </a>
         @endif
         @if($canManageAdvances && $employee->active && ! $employee->trashed())
-            <a href="{{ route('payroll.advances.create', ['employee' => $employee->public_id]) }}" class="touch-action inline-flex items-center rounded-control border border-border bg-surface px-3 py-2 text-sm font-semibold text-text-secondary hover:bg-surface-soft">
+            <a href="{{ route('payroll.advances.create', ['employee' => $employee->public_id]) }}" class="touch-action inline-flex items-center rounded-control bg-surface px-3 py-2 text-sm font-semibold text-text-secondary hover:bg-surface-soft">
                 {{ __('payroll.create_advance') }}
             </a>
         @endif
@@ -63,7 +63,7 @@
          wire:key="employee-panel-{{ $tab }}"
          wire:loading.class="opacity-70">
     @if ($tab === 'overview')
-        <dl class="grid gap-3 rounded-card border border-border bg-surface p-4 text-sm sm:grid-cols-2">
+        <dl class="grid gap-3 rounded-card bg-surface p-4 text-sm sm:grid-cols-2">
             @if ($detail['has_salary_view'])
                 <div>
                     <dt class="text-text-secondary">{{ __('payroll.salary') }}</dt>
@@ -93,7 +93,7 @@
 
     <!-- Tab 2: Advances -->
     @if($tab === 'advances' && ($detail['has_advance_manage'] || $detail['has_salary_view']))
-        <div class="rounded-card border border-border bg-surface overflow-hidden">
+        <div class="rounded-card bg-surface overflow-hidden">
             <div class="overflow-x-auto">
                 <table class="data-table data-table--responsive merchant-table w-full text-sm text-start">
                     <thead class="bg-surface-soft border-b border-border text-sm uppercase text-text-muted">
@@ -171,7 +171,7 @@
 
     <!-- Tab 3: Salary Entries -->
     @if($tab === 'salaries' && $detail['has_salary_view'])
-        <div class="rounded-card border border-border bg-surface overflow-hidden">
+        <div class="rounded-card bg-surface overflow-hidden">
             <div class="overflow-x-auto">
                 <table class="data-table data-table--responsive merchant-table w-full text-sm text-start">
                     <thead class="bg-surface-soft border-b border-border text-sm uppercase text-text-muted">
@@ -255,7 +255,7 @@
             <!-- Balances by Currency -->
             <div class="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
                 @foreach($statement['balances_by_currency'] as $curr => $bal)
-                    <div class="rounded-card border border-border bg-surface p-4 space-y-2">
+                    <div class="rounded-card bg-surface p-4 space-y-2">
                         <div class="flex justify-between items-center">
                             <span class="font-bold text-base text-primary"><bdi dir="ltr">{{ $curr }}</bdi></span>
                             <span class="text-sm text-text-muted uppercase">{{ __('payroll.balances') }}</span>
@@ -275,7 +275,7 @@
             </div>
 
             <!-- Statement Table -->
-            <div class="rounded-card border border-border bg-surface overflow-hidden">
+            <div class="rounded-card bg-surface overflow-hidden">
                 <div class="overflow-x-auto">
                     <table class="data-table data-table--responsive merchant-table w-full text-sm text-start">
                         <thead class="bg-surface-soft border-b border-border text-sm uppercase text-text-muted">

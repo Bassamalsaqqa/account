@@ -91,8 +91,8 @@
 
 <!-- Collapsible More Details Drawer: Optional Bill #, Due Date & Contextual Metadata -->
 <div id="extendedDetailsDrawer" @class([
-    'pt-3 border-t border-border bg-surface-soft p-3 rounded-control',
-    'grid grid-cols-1 sm:grid-cols-2 @xl:grid-cols-3 gap-3' => $isMoreDetailsOpen,
+    'bg-surface-soft p-3 rounded-control',
+    'grid grid-cols-1 @sm:grid-cols-2 gap-3' => $isMoreDetailsOpen,
     'hidden' => ! $isMoreDetailsOpen,
 ])>
     <div>
@@ -126,7 +126,7 @@
         @error('document_locale') <span id="purchase-locale-error" role="alert" class="mt-1 block text-xs text-danger">{{ $message }}</span> @enderror
     </div>
 
-    <div class="sm:col-span-2 @xl:col-span-3">
+    <div class="col-span-full">
         <label for="purchase-notes" class="block text-xs font-semibold text-text-secondary mb-1">
             {{ __('purchasing.notes') }}
         </label>

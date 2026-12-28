@@ -106,12 +106,12 @@
             <dl x-show="calculation === 'ready'" role="status" aria-atomic="true" class="grid gap-3 border-y border-border py-3 text-sm wrap-anywhere sm:grid-cols-3">
                 <div>
                     <dt class="text-text-secondary">{{ __('payroll.earned_salary') }}</dt>
-                    <dd><bdi dir="ltr" class="font-mono font-semibold tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($previewEarned) }} {{ $currencyCode }}</bdi></dd>
+                    <dd><bdi dir="ltr" class="font-mono font-semibold tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($previewEarned) }} {{ $currencyCode }}</bdi></dd>
                 </div>
                 @if ($canReadAdvances)
                     <div>
                         <dt class="text-text-secondary">{{ __('payroll.advances_applied') }}</dt>
-                        <dd><bdi dir="ltr" class="font-mono font-semibold tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($previewApplied) }} {{ $currencyCode }}</bdi></dd>
+                        <dd><bdi dir="ltr" class="font-mono font-semibold tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($previewApplied) }} {{ $currencyCode }}</bdi></dd>
                     </div>
                 @endif
                 <div>
@@ -119,7 +119,7 @@
                     @if ($previewNetPayable?->isNegative())
                         <dd class="text-danger">{{ __('payroll.reduce_deductions') }}</dd>
                     @else
-                        <dd><bdi dir="ltr" class="text-xl font-bold tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($previewNetPayable) }} {{ $currencyCode }}</bdi></dd>
+                        <dd><bdi dir="ltr" class="text-xl font-bold tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($previewNetPayable) }} {{ $currencyCode }}</bdi></dd>
                     @endif
                 </div>
             </dl>

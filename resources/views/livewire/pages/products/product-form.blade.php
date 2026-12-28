@@ -228,7 +228,7 @@
             @endunless
         </x-card>
 
-        <div data-mobile-actions class="mobile-form-actions sticky z-20 flex flex-wrap items-center justify-end gap-2 rounded-control border border-border bg-surface p-2 shadow-sm lg:static">
+        <div data-mobile-actions class="mobile-form-actions sticky z-20 flex flex-wrap items-center justify-end gap-2 rounded-control border border-border bg-surface p-2 lg:static">
             <x-primary-button type="submit" x-bind:disabled="saving" wire:loading.attr="disabled" class="whitespace-normal!">
                 <span x-show="savingMode !== 'normal'">{{ __('inventory.save') }}</span>
                 <span x-cloak x-show="savingMode === 'normal'">{{ __('inventory.saving') }}</span>

@@ -1,6 +1,8 @@
 @props(['model', 'controls', 'label' => null])
-<label class="inline-flex min-h-11 cursor-pointer items-center gap-3 text-sm font-medium text-text-primary">
-    <input type="checkbox" role="switch" x-model="{{ $model }}" aria-controls="{{ $controls }}" class="peer sr-only" />
-    <span aria-hidden="true" class="relative h-6 w-11 shrink-0 rounded-full bg-border-strong transition-colors peer-checked:bg-primary peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary forced-colors:border-2 forced-colors:border-[color:ButtonText] forced-colors:peer-checked:border-[color:Highlight] forced-colors:peer-focus-visible:outline-[color:Highlight] after:absolute after:start-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-surface after:transition-transform peer-checked:after:translate-x-5 rtl:peer-checked:after:-translate-x-5 forced-colors:after:h-4 forced-colors:after:w-4 forced-colors:after:border-2 forced-colors:after:border-[color:ButtonText] forced-colors:peer-checked:after:border-8 forced-colors:peer-checked:after:border-[color:Highlight] motion-reduce:transition-none motion-reduce:after:transition-none"></span>
+
+<button type="button" aria-controls="{{ $controls }}" :aria-expanded="{{ $model }}.toString()"
+        @click="{{ $model }} = !{{ $model }}"
+        class="touch-action text-sm font-semibold text-primary hover:underline">
     <span>{{ $label ?? __('workflow.more_options') }}</span>
-</label>
+    <x-icon name="chevron-down" aria-hidden="true" class="size-5 shrink-0" ::class="{ 'rotate-180': {{ $model }} }" />
+</button>

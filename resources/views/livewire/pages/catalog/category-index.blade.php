@@ -1,34 +1,17 @@
-<div class="space-y-6">
-    <div class="flex items-center justify-between">
-        <div>
-            <h1 class="text-xl font-extrabold text-text-primary flex items-center gap-2.5">
-                <x-icon name="dashboard" class="w-6 h-6 text-primary" />
-                <span>{{ __('inventory.categories') }}</span>
-            </h1>
-            <p class="text-xs text-text-secondary mt-1">{{ __('inventory.category_subtitle') }}</p>
-        </div>
-
+<div class="space-y-4">
+    <x-page-heading :title="__('inventory.categories')">
         @if ($canManage)
             <button id="category-add-trigger" wire:loading.attr="disabled" type="button" wire:click="openCreateModal"
-                    class="touch-action bg-primary hover:bg-primary-hover text-white text-sm font-bold shadow-button transition-colors">
-                <x-icon name="plus" class="w-4 h-4" />
+                    class="touch-action bg-primary hover:bg-primary-hover text-white text-sm font-bold transition-colors">
+                <x-icon name="plus" class="size-4.5" aria-hidden="true" />
                 <span>{{ __('inventory.add_category') }}</span>
             </button>
         @endif
-    </div>
+    </x-page-heading>
 
-    @if ($successMessage)
-        <div class="p-3.5 rounded-control bg-success-bg border border-success/30 text-success text-xs font-semibold flex items-center justify-between">
-            <span>{{ $successMessage }}</span>
-            <button aria-label="{{ __('inventory.close') }}" wire:loading.attr="disabled" type="button" wire:click="$set('successMessage', null)" class="touch-action text-success hover:opacity-75">&times;</button>
-        </div>
-    @endif
-    @if ($errorMessage)
-        <div class="p-3.5 rounded-control bg-danger-bg border border-danger/30 text-danger text-xs font-semibold flex items-center justify-between">
-            <span>{{ $errorMessage }}</span>
-            <button aria-label="{{ __('inventory.close') }}" wire:loading.attr="disabled" type="button" wire:click="$set('errorMessage', null)" class="touch-action text-danger hover:opacity-75">&times;</button>
-        </div>
-    @endif
+    @unless ($showModal)
+        <x-catalog-feedback :success-message="$successMessage" :error-message="$errorMessage" />
+    @endunless
 
     <x-card padding="p-0">
         <div class="hidden lg:block overflow-x-auto">
@@ -153,6 +136,7 @@
     <!-- Create/Edit Modal -->
     @if ($showModal)
         <x-dialog-shell :title="$editingId ? __('inventory.edit_category') : __('inventory.add_category')" title-id="category-modal-title" close-action="$set('showModal', false)" save-target="save" max-width="max-w-md">
+            <x-catalog-feedback :success-message="$successMessage" :error-message="$errorMessage" />
             <div class="space-y-3 text-sm">
                 <div>
                     <label for="category-name-ar" class="block font-bold text-text-secondary mb-1">{{ __('inventory.category_name_ar') }} *</label>

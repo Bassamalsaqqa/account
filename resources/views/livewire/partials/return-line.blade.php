@@ -12,7 +12,7 @@
             <span>{{ __('return_workflow.source_line') }} <bdi dir="ltr" class="tabular-nums">{{ $line['source_line'] }}</bdi></span>
             @if (!empty($line['product_sku']))<bdi dir="ltr" class="tabular-nums">{{ $line['product_sku'] }}</bdi>@endif
             @if ($sales)
-                <span>{{ __('sales.unit_price') }} <bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($line['unit_price'], $currencyCode) }} {{ $currencyCode }}</bdi></span>
+                <span>{{ __('sales.unit_price') }} <bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($line['unit_price']) }} {{ $currencyCode }}</bdi></span>
             @endif
         </p>
         <dl class="flex flex-wrap gap-x-4 gap-y-1 text-sm text-text-secondary">
@@ -58,7 +58,7 @@
         @if ($line['line_total'] !== null && !$returnCalculationError && $preReturnTotal !== null)
             <p class="flex flex-wrap justify-between gap-1 text-sm">
                 {{ __('return_workflow.line_value') }}
-                <bdi dir="ltr" class="wrap-anywhere font-bold tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($line['line_total'], $currencyCode) }} {{ $currencyCode }}</bdi>
+                <bdi dir="ltr" class="wrap-anywhere font-bold tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($line['line_total']) }} {{ $currencyCode }}</bdi>
             </p>
         @endif
     </div>

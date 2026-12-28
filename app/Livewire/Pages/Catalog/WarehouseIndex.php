@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace App\Livewire\Pages\Catalog;
 
-use App\Application\Platform\TenantWriteAccess;
+use App\Domain\Inventory\Exceptions\InvalidInventoryMovementException;
+use App\Livewire\Concerns\AuthorizesCatalogManagement;
+use App\Livewire\Concerns\HasCatalogFeedback;
 use App\Livewire\Concerns\HasTablePageSize;
-use App\Models\Company;
 use App\Models\CompanyInventorySettings;
 use App\Models\StockMovement;
 use App\Models\User;
@@ -16,15 +17,19 @@ use App\Support\Tenancy\CompanyContext;
 use Illuminate\Contracts\View\View;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 #[Layout('layouts.app')]
 class WarehouseIndex extends Component
 {
+    use AuthorizesCatalogManagement;
+    use HasCatalogFeedback;
     use HasTablePageSize;
     use WithPagination;
 
+    #[Locked]
     public ?int $editingId = null;
 
     public string $code = '';
@@ -41,27 +46,27 @@ class WarehouseIndex extends Component
 
     public bool $active = true;
 
-    public ?string $successMessage = null;
-
-    public ?string $errorMessage = null;
-
     public bool $showModal = false;
 
     public function openCreateModal(): void
     {
+        $this->resetCatalogFeedback();
+
         /** @var User $user */
         $user = auth()->user();
         if (! $user->hasPermissionTo('inventory.product.manage')) {
             abort(403);
         }
 
-        $this->reset(['editingId', 'code', 'name_ar', 'name_en', 'address_ar', 'address_en', 'is_default', 'active', 'errorMessage', 'successMessage']);
+        $this->reset(['editingId', 'code', 'name_ar', 'name_en', 'address_ar', 'address_en', 'is_default', 'active']);
         $this->active = true;
         $this->showModal = true;
     }
 
     public function openEditModal(int $id, CompanyContext $context): void
     {
+        $this->resetCatalogFeedback();
+
         /** @var User $user */
         $user = auth()->user();
         if (! $user->hasPermissionTo('inventory.product.manage')) {
@@ -85,6 +90,8 @@ class WarehouseIndex extends Component
 
     public function save(CompanyContext $context, ProductCatalogService $catalogService): void
     {
+        $this->resetCatalogFeedback();
+
         /** @var User $user */
         $user = auth()->user();
         if (! $user->hasPermissionTo('inventory.product.manage')) {
@@ -127,34 +134,40 @@ class WarehouseIndex extends Component
         ];
 
         try {
-            if ($this->editingId !== null) {
-                $catalogService->updateWarehouse($company, $this->editingId, $data);
-            } else {
-                app(TenantWriteAccess::class)->transaction((int) $company->id, function () use ($company, $data, $user) {
-                    Company::where('id', $company->id)->lockForUpdate()->firstOrFail();
-                    if ($data['is_default']) {
-                        Warehouse::where('company_id', $company->id)->update(['is_default' => false]);
-                    }
-                    $data['company_id'] = $company->id;
-                    $data['created_by'] = $user->id;
-                    $warehouse = Warehouse::create($data);
-                    if ($data['is_default']) {
-                        CompanyInventorySettings::where('company_id', $company->id)->update([
-                            'default_warehouse_id' => $warehouse->id,
-                        ]);
-                    }
-                });
-            }
+            $this->catalogTransaction(function () use ($company, $catalogService, $data, $user): void {
+                if ($this->editingId !== null) {
+                    $catalogService->updateWarehouse($company, $this->editingId, $data);
+
+                    return;
+                }
+                if ($data['is_default']) {
+                    Warehouse::where('company_id', $company->id)->update(['is_default' => false]);
+                }
+                $warehouse = Warehouse::create($data + ['company_id' => $company->id, 'created_by' => $user->id]);
+                if ($data['is_default']) {
+                    CompanyInventorySettings::where('company_id', $company->id)->update([
+                        'default_warehouse_id' => $warehouse->id,
+                    ]);
+                }
+            });
 
             $this->successMessage = __('inventory.warehouse_saved_success');
             $this->showModal = false;
+        } catch (InvalidInventoryMovementException $e) {
+            $this->errorMessage = match ($e->getMessage()) {
+                __('inventory.cannot_remove_default_from_sole_warehouse') => __('inventory.cannot_remove_default_from_sole_warehouse'),
+                __('inventory.cannot_deactivate_default_warehouse') => __('inventory.cannot_deactivate_default_warehouse'),
+                default => __('inventory.warehouse_change_blocked'),
+            };
         } catch (\Throwable $e) {
-            $this->errorMessage = $e->getMessage();
+            $this->catalogFailure($e, Warehouse::class);
         }
     }
 
     public function deleteWarehouse(int $id, CompanyContext $context): void
     {
+        $this->resetCatalogFeedback();
+
         /** @var User $user */
         $user = auth()->user();
         if (! $user->hasPermissionTo('inventory.product.manage')) {
@@ -163,9 +176,7 @@ class WarehouseIndex extends Component
 
         $company = $context->company();
 
-        app(TenantWriteAccess::class)->transaction((int) $company->id, function () use ($company, $id) {
-            Company::where('id', $company->id)->lockForUpdate()->firstOrFail();
-
+        $this->catalogTransaction(function () use ($company, $id) {
             /** @var Warehouse $warehouse */
             $warehouse = Warehouse::where('company_id', $company->id)->where('id', $id)->lockForUpdate()->firstOrFail();
 

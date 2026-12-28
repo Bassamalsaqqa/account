@@ -1,4 +1,4 @@
-<div class="overflow-hidden rounded-card border border-border bg-surface">
+<div class="overflow-hidden rounded-card bg-surface">
     <div class="overflow-x-auto">
         <table class="data-table data-table--responsive merchant-table trade-register w-full text-start">
             <thead>
@@ -34,7 +34,7 @@
                             $detailHref = route('purchases.show', $document->public_id);
                             $number = $document->purchase_number;
                             $date = $document->purchase_date;
-                            $position = $payablePositions[$document->id] ?? null;
+                            $position = $withCost ? ($payablePositions[$document->id] ?? null) : null;
                             $due = $position?->outstanding;
                             $credit = $position?->hasCredit() ? $position->credit : null;
                             $status = __('purchasing.'.($position?->status ?? $document->status));
@@ -73,19 +73,19 @@
                             @if ($hasBalance)
                                 <div class="font-bold" data-trade-balance>
                                     {{ $credit ? __('refinement_lists.'.($sales ? 'customer_credit' : 'vendor_credit')) : __('refinement_lists.due') }}
-                                    <bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($credit ?? $due, $currency) }} {{ $currency }}</bdi>
+                                    <bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($credit ?? $due) }} {{ $currency }}</bdi>
                                 </div>
                             @endif
                             <div @class(['text-sm text-text-secondary' => $hasBalance, 'font-bold' => !$hasBalance])>
                                 @if ($hasBalance || $hasReturn){{ __('sales.total') }}@endif
-                                <bdi dir="ltr" class="tabular-nums">{{ $sales || $withCost ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($document->grand_total_currency, $currency).' '.$currency : $currency }}</bdi>
+                                <bdi dir="ltr" class="tabular-nums">{{ $sales || $withCost ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($document->grand_total_currency).' '.$currency : $currency }}</bdi>
                             </div>
                             @if ($hasReturn)
                                 @foreach (['paid', 'returned'] as $part)
                                     @if ($summary[$part]->isPositive())
                                         <div class="text-sm text-text-secondary">
                                             {{ __('sales.'.$part.'_amount') }}
-                                            <bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($summary[$part], $currency) }} {{ $currency }}</bdi>
+                                            <bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($summary[$part]) }} {{ $currency }}</bdi>
                                         </div>
                                     @endif
                                 @endforeach
@@ -97,8 +97,8 @@
                                     @if ($canEditDraft)
                                         <x-row-action :href="route($sales ? 'invoices.edit' : 'purchases.edit', $document->public_id)" :label="__('workflow.edit')" icon="edit" tone="primary" />
                                     @endif
-                                    @if ($sales ? $canPostDraft : $canPostPurchase)
-                                        <x-row-action :href="$detailHref" wire:click.prevent="{{ $sales ? 'postInvoice' : 'postPurchase' }}('{{ $document->public_id }}')"
+                                    @if (($sales ? $canPostDraft : $canPostPurchase) && isset($reviewedDrafts[$document->public_id]))
+                                        <x-row-action :href="$detailHref" wire:click.prevent="{{ $sales ? 'postInvoice' : 'postPurchase' }}('{{ $document->public_id }}', '{{ $reviewedDrafts[$document->public_id] }}')"
                                                       wire:confirm="{{ $sales ? __('sales.confirm_post_invoice') : __('purchasing.post_confirmation') }}" wire:loading.attr="disabled"
                                                       :label="$sales ? __('sales.confirm') : __('purchasing.post_purchase')" icon="check-circle" tone="primary" />
                                     @endif

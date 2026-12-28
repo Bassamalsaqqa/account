@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Livewire\Pages\Catalog;
 
-use App\Application\Platform\TenantWriteAccess;
+use App\Domain\Inventory\Exceptions\InvalidInventoryMovementException;
+use App\Livewire\Concerns\AuthorizesCatalogManagement;
+use App\Livewire\Concerns\HasCatalogFeedback;
 use App\Livewire\Concerns\HasTablePageSize;
 use App\Models\Unit;
 use App\Models\User;
@@ -13,15 +15,19 @@ use App\Support\Tenancy\CompanyContext;
 use Illuminate\Contracts\View\View;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 #[Layout('layouts.app')]
 class UnitIndex extends Component
 {
+    use AuthorizesCatalogManagement;
+    use HasCatalogFeedback;
     use HasTablePageSize;
     use WithPagination;
 
+    #[Locked]
     public ?int $editingId = null;
 
     public string $code = '';
@@ -40,27 +46,27 @@ class UnitIndex extends Component
 
     public bool $active = true;
 
-    public ?string $successMessage = null;
-
-    public ?string $errorMessage = null;
-
     public bool $showModal = false;
 
     public function openCreateModal(): void
     {
+        $this->resetCatalogFeedback();
+
         /** @var User $user */
         $user = auth()->user();
         if (! $user->hasPermissionTo('inventory.product.manage')) {
             abort(403);
         }
 
-        $this->reset(['editingId', 'code', 'name_ar', 'name_en', 'symbol_ar', 'symbol_en', 'allow_fractions', 'decimal_places', 'active', 'errorMessage', 'successMessage']);
+        $this->reset(['editingId', 'code', 'name_ar', 'name_en', 'symbol_ar', 'symbol_en', 'allow_fractions', 'decimal_places', 'active']);
         $this->active = true;
         $this->showModal = true;
     }
 
     public function openEditModal(int $id, CompanyContext $context): void
     {
+        $this->resetCatalogFeedback();
+
         /** @var User $user */
         $user = auth()->user();
         if (! $user->hasPermissionTo('inventory.product.manage')) {
@@ -83,8 +89,17 @@ class UnitIndex extends Component
         $this->showModal = true;
     }
 
+    public function updatedAllowFractions(): void
+    {
+        if (! $this->allow_fractions) {
+            $this->resetValidation('decimal_places');
+        }
+    }
+
     public function save(CompanyContext $context, ProductCatalogService $catalogService): void
     {
+        $this->resetCatalogFeedback();
+
         /** @var User $user */
         $user = auth()->user();
         if (! $user->hasPermissionTo('inventory.product.manage')) {
@@ -107,7 +122,7 @@ class UnitIndex extends Component
             'symbol_ar' => ['nullable', 'string', 'max:16'],
             'symbol_en' => ['nullable', 'string', 'max:16'],
             'allow_fractions' => ['required', 'boolean'],
-            'decimal_places' => ['required', 'integer', 'min:0', 'max:6'],
+            'decimal_places' => [Rule::excludeIf(! $this->allow_fractions), 'required', 'integer', 'min:0', 'max:6'],
             'active' => ['required', 'boolean'],
         ]);
 
@@ -123,18 +138,20 @@ class UnitIndex extends Component
         ];
 
         try {
-            if ($this->editingId !== null) {
-                $catalogService->updateUnit($company, $this->editingId, $data);
-            } else {
-                $data['company_id'] = $company->id;
-                app(TenantWriteAccess::class)->transaction((int) $company->id,
-                    fn () => Unit::create($data));
-            }
+            $this->catalogTransaction(function () use ($company, $catalogService, $data): void {
+                if ($this->editingId !== null) {
+                    $catalogService->updateUnit($company, $this->editingId, $data);
+                } else {
+                    Unit::create($data + ['company_id' => $company->id]);
+                }
+            });
 
             $this->successMessage = __('inventory.unit_saved_success');
             $this->showModal = false;
+        } catch (InvalidInventoryMovementException) {
+            $this->errorMessage = __('inventory.cannot_deactivate_unit_in_use');
         } catch (\Throwable $e) {
-            $this->errorMessage = $e->getMessage();
+            $this->catalogFailure($e, Unit::class);
         }
     }
 

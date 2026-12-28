@@ -61,6 +61,34 @@ class ErrorPresentationTest extends TestCase
             ->assertDontSee('<main', false);
     }
 
+    public function test_unmatched_browser_page_uses_session_language_without_changing_route_semantics(): void
+    {
+        config(['app.locale' => 'ar']);
+        app()->setLocale('ar');
+        $this->withSession(['locale' => 'en']);
+        $id = session()->getId();
+        session()->flash('notice', 'Available on the next page');
+        session()->save();
+        session()->flush();
+        $this->withCookie(config('session.cookie'), $id);
+
+        $this->get('/unknown-web-page')->assertNotFound()
+            ->assertSee('lang="en" dir="ltr"', false)
+            ->assertSee(__('errors.not_found.title', [], 'en'));
+        session()->flush();
+        session()->setId($id);
+        session()->start();
+        $this->assertSame('Available on the next page', session('notice'));
+
+        session()->flush();
+        app()->setLocale('ar');
+        $this->withCookie(config('session.cookie'), str_repeat('a', 40))
+            ->get('/unknown-web-page')->assertNotFound()->assertSee('lang="ar" dir="rtl"', false);
+
+        $this->withCookie(config('session.cookie'), $id)->withCredentials()->getJson('/unknown-web-page')->assertNotFound()->assertJsonStructure(['message']);
+        $this->get('/locale')->assertStatus(405);
+    }
+
     public function test_unsupported_active_locale_uses_safe_arabic_markup_and_copy(): void
     {
         $response = $this->get('/phase10-fixture-denied-unsupported-locale');

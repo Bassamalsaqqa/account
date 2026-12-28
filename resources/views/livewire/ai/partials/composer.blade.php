@@ -24,7 +24,6 @@
             </button>
         </div>
     </div>
-    <p class="mt-2 text-xs leading-relaxed text-text-secondary">{{ __('ai_product.unsaved_note') }}</p>
     <p x-show="interim" x-cloak x-text="interim" role="status" class="mt-2 text-sm text-text-secondary"></p>
     <p x-show="transcriptReady && !grace" x-cloak role="status" class="mt-2 text-xs text-success">{{ __('ai_product.transcript_ready') }}</p>
     <div x-show="grace" x-cloak role="status" class="mt-2 flex items-center justify-between gap-2 text-xs text-primary font-medium">

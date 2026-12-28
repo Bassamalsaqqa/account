@@ -78,7 +78,7 @@
 
             <form id="home-dates" x-ref="dates" x-cloak x-show="$wire.editingDates" wire:submit="applyPeriod"
                   @keydown.escape.stop="if ($refs.toggle) $wire.editingDates = false"
-                  class="grid min-w-0 grid-cols-1 items-end gap-3 rounded-card border border-border bg-surface p-3 sm:grid-cols-[1fr_1fr_auto]"
+                  class="grid min-w-0 grid-cols-1 items-end gap-3 rounded-card bg-surface p-3 sm:grid-cols-[1fr_1fr_auto]"
                   aria-label="{{ __('dashboard.custom_dates') }}">
                 @foreach (['from', 'to'] as $field)
                     <div class="min-w-0">
@@ -187,7 +187,7 @@
             </div>
         </section>
     @elseif ($data !== null && $data['activity'] === [])
-        <p role="status" class="rounded-card border border-border bg-surface p-4 text-sm text-text-secondary">{{ __('dashboard.restricted_notice') }}</p>
+        <p role="status" class="rounded-card bg-surface p-4 text-sm text-text-secondary">{{ __('dashboard.restricted_notice') }}</p>
     @endif
 
     @if (!empty($data['recent']))
@@ -195,11 +195,11 @@
             <h2 id="recent-invoices" class="mb-2 text-lg font-bold">
                 {{ __($data['activity'] ? 'dashboard.recent_in_period' : 'dashboard.today_invoices') }}
             </h2>
-            <ul class="divide-y divide-border rounded-card border border-border bg-surface">
+            <ul class="divide-y divide-border rounded-card bg-surface">
                 @foreach ($data['recent'] as $row)
                     <li>
                         <a id="recent-{{ $row['public_id'] }}" data-restore-focus href="{{ route('invoices.show', $row['public_id']) }}"
-                           class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5 px-3 py-2 hover:bg-surface-soft focus-visible:outline-2 focus-visible:outline-primary">
+                           class="grid grid-cols-[minmax(0,1fr)_fit-content(48%)] wrap-anywhere items-center gap-x-3 gap-y-0.5 px-3 py-2 hover:bg-surface-soft focus-visible:outline-2 focus-visible:outline-primary">
                             <span class="min-w-0 wrap-anywhere font-semibold">{{ $row['party'] ?? __('sales.statement_type_invoice') }}</span>
                             <bdi dir="ltr" class="text-end font-mono font-bold tabular-nums">{{ $row['amount'] }} {{ $row['currency'] }}</bdi>
                             <span class="flex flex-wrap gap-x-2 text-sm text-text-secondary">
@@ -218,7 +218,7 @@
     @if ($reportsInMenu || auth()->user()->canAny(['sales.invoice.view', 'sales.quote.view', 'purchasing.purchase.view', 'money.expense.view', 'inventory.stock.view', 'inventory.product.manage']))
         <nav aria-labelledby="home-shortcuts" class="flex min-w-0 flex-col gap-2">
             <h2 id="home-shortcuts" class="text-lg font-bold">{{ __('dashboard.quick_navigation') }}</h2>
-            <div class="grid grid-cols-2 gap-2 sm:grid-cols-3 2xl:grid-cols-6">
+            <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))] gap-1 rounded-card bg-surface p-1">
                 @can('sales.invoice.view')
                     <a href="{{ route('invoices.index') }}" wire:navigate class="home-shortcut">
                         <x-icon name="receipt" aria-hidden="true" />

@@ -12,7 +12,7 @@
         <p role="status" class="text-sm font-semibold text-success">{{ session('success') }}</p>
     @endif
 
-    <div class="space-y-3 rounded-card border border-border bg-surface p-4">
+    <div class="space-y-3 rounded-card bg-surface p-4">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
             <div>
                 <p class="text-sm text-text-secondary">{{ __('expenses.amount') }} · {{ __('expenses.'.$expense->payment_method) }}</p>
@@ -89,7 +89,7 @@
 
     <!-- Landed Cost Allocations (if applicable) -->
     @if($expense->classification === 'landed_cost' && $detail['has_cost_view'])
-        <div class="rounded-card border border-border bg-surface p-4 space-y-3">
+        <div class="rounded-card bg-surface p-4 space-y-3">
             <h2 class="font-bold text-base text-text-primary">{{ __('expenses.allocations') }}</h2>
             @if($detail['is_capitalized'])
                 <div class="rounded-control bg-warning-bg border border-warning/20 p-3 text-sm text-warning">
@@ -153,7 +153,7 @@
     @elseif ($expense->status === 'posted' && $canViewCheck)
         <p class="text-sm text-text-secondary">{{ __('expenses.cannot_reverse_check') }}</p>
     @elseif($expense->status === 'reversed')
-        <div class="rounded-card border border-border bg-surface-soft p-4 space-y-2">
+        <div class="rounded-card bg-surface-soft p-4 space-y-2">
             <span class="block text-sm font-semibold text-text-muted uppercase">{{ __('expenses.reversal_reason') }}</span>
             <p class="text-sm font-medium text-text-secondary">{{ $expense->reversal_reason }}</p>
             <bdi dir="ltr" class="block text-sm text-text-muted tabular-nums">{{ $expense->reversed_at?->toDateTimeString() }}</bdi>

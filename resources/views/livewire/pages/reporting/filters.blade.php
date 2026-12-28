@@ -3,7 +3,7 @@
     $missingField = collect($required)->first(fn ($key) => blank($filters[$key] ?? null));
     $hasPeriod = in_array('period', $definition['filters'] ?? [], true);
 @endphp
-<details x-ref="options" wire:ignore.self class="rounded-card bg-surface border border-border"
+<details x-ref="options" wire:ignore.self class="rounded-card bg-surface"
          @if ($missing || $errors->any() || !$result) open @endif>
     <summary class="min-h-11 px-4 py-3 cursor-pointer text-sm font-bold text-primary">
         {{ $missingField ? __('reports.select_'.$missingField) : __('reports.adjust_report') }}

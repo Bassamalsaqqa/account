@@ -2,7 +2,7 @@
     <x-page-heading :title="__('expenses.title')" icon="money">
         <div class="flex flex-wrap gap-2">
             @if($canManage)
-                <a href="{{ route('expenses.categories') }}" class="touch-action border border-border bg-surface text-sm font-semibold text-text-secondary hover:bg-surface-soft">
+                <a href="{{ route('expenses.categories') }}" class="touch-action bg-surface text-sm font-semibold text-text-secondary hover:bg-surface-soft">
                     {{ __('expenses.categories') }}
                 </a>
                 <a href="{{ route('expenses.create') }}" class="touch-action bg-primary text-sm font-semibold text-white hover:bg-primary-hover focus:ring-2 focus:ring-primary focus:ring-offset-2">
@@ -43,7 +43,7 @@
     </x-refinement-filters>
 
     <!-- Table -->
-    <div wire:loading.class="opacity-70" class="rounded-card border border-border bg-surface overflow-hidden">
+    <div wire:loading.class="opacity-70" class="rounded-card bg-surface overflow-hidden">
         <div class="overflow-x-auto">
             <table class="data-table data-table--responsive merchant-table w-full text-sm text-start">
                 <thead class="bg-surface-soft border-b border-border text-xs uppercase text-text-muted">

@@ -105,11 +105,11 @@
         <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,17rem),1fr))] gap-6 items-start">
             {{-- QR Code & Manual Key --}}
             <div class="space-y-4">
-                <div class="border border-border rounded-card p-[min(1rem,5vw)] bg-surface-soft/40 space-y-3">
+                <div class="rounded-card p-[min(1rem,5vw)] bg-surface-soft/40 space-y-3">
                     <h3 class="text-xs font-bold text-text-primary uppercase tracking-wider">
                         {{ __('profile_security.qr_code_title') }}
                     </h3>
-                    <div class="flex items-center justify-center p-3 bg-surface rounded-lg border border-border shadow-xs w-full max-w-[216px] [&_svg]:w-full [&_svg]:h-auto" x-html="qrSvg" aria-label="{{ __('profile_security.qr_code_title') }}"></div>
+                    <div class="flex items-center justify-center p-3 bg-surface rounded-lg border border-border w-full max-w-[216px] [&_svg]:w-full [&_svg]:h-auto" x-html="qrSvg" aria-label="{{ __('profile_security.qr_code_title') }}"></div>
 
                     <div x-show="secretKey" class="space-y-1 pt-2">
                         <span class="text-xs font-semibold text-text-muted block">
@@ -127,7 +127,7 @@
             </div>
 
             {{-- 6-digit TOTP Confirmation Code Form --}}
-            <div class="border border-border rounded-card p-[min(1rem,5vw)] sm:p-5 bg-surface space-y-4">
+            <div class="rounded-card p-[min(1rem,5vw)] sm:p-5 bg-surface space-y-4">
                 <form @submit.prevent="confirmTwoFactor" class="space-y-4">
                     <div>
                         <x-input-label for="totp_confirmation_code" :value="__('profile_security.confirmation_code_label')" />
@@ -167,7 +167,7 @@
         </p>
 
         {{-- Recovery Codes Management --}}
-        <div class="border border-border rounded-card p-[min(1rem,5vw)] sm:p-5 bg-surface space-y-4">
+        <div class="rounded-card p-[min(1rem,5vw)] sm:p-5 bg-surface space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <div class="grow basis-56">
                     <h3 class="text-sm font-bold text-text-primary">
@@ -190,14 +190,14 @@
             </div>
 
             {{-- Ephemeral Recovery Codes Display --}}
-            <div x-cloak x-show="showingRecoveryCodes && recoveryCodes.length > 0" x-transition class="mt-4 p-[min(1rem,5vw)] rounded-lg bg-surface-soft/60 border border-border space-y-3">
+            <div x-cloak x-show="showingRecoveryCodes && recoveryCodes.length > 0" x-transition class="mt-4 p-[min(1rem,5vw)] rounded-lg bg-surface-soft/60 space-y-3">
                 <p class="text-xs font-semibold text-danger">
                     {{ __('profile_security.recovery_codes_warning') }}
                 </p>
 
                 <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-2 font-mono text-xs select-all" dir="ltr">
                     <template x-for="code in recoveryCodes" :key="code">
-                        <div class="p-2.5 bg-surface rounded border border-border text-center text-text-primary font-bold shadow-xs tracking-wider" x-text="code"></div>
+                        <div class="p-2.5 bg-surface rounded border border-border text-center text-text-primary font-bold tracking-wider" x-text="code"></div>
                     </template>
                 </div>
 
@@ -233,7 +233,7 @@
          @keydown.escape.window="if (showPasswordModal) { $event.preventDefault(); $event.stopPropagation(); cancelPasswordConfirm(); }">
         <div class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs transition-opacity" @click="if (!confirmingPassword) cancelPasswordConfirm()"></div>
 
-        <div class="relative mb-6 bg-surface rounded-card shadow-panel border border-border max-w-md mx-auto my-8 p-[min(1rem,5vw)] sm:p-6 z-10 space-y-4">
+        <div class="relative mb-6 bg-surface rounded-card max-w-md mx-auto my-8 p-[min(1rem,5vw)] sm:p-5 z-10 space-y-4">
             <div class="flex items-center gap-2">
                 <x-icon name="lock" class="w-5 h-5 text-primary shrink-0" />
                 <h3 id="confirm-password-modal-title" class="text-base font-bold text-text-primary">
@@ -288,7 +288,7 @@
          @keydown.escape.window="if (showDisableModal && !showPasswordModal) { $event.preventDefault(); $event.stopPropagation(); closeDisableModal(); }">
         <div class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs transition-opacity" @click="closeDisableModal()"></div>
 
-        <div class="relative mb-6 bg-surface rounded-card shadow-panel border border-border max-w-md mx-auto my-8 p-[min(1rem,5vw)] sm:p-6 z-10 space-y-4">
+        <div class="relative mb-6 bg-surface rounded-card max-w-md mx-auto my-8 p-[min(1rem,5vw)] sm:p-5 z-10 space-y-4">
             <h3 id="confirm-disable-modal-title" class="text-base font-bold text-text-primary">
                 {{ __('profile_security.disable_modal_title') }}
             </h3>
@@ -321,7 +321,7 @@
          @keydown.escape.window="if (showRegenerateModal && !showPasswordModal) { $event.preventDefault(); $event.stopPropagation(); closeRegenerateModal(); }">
         <div class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs transition-opacity" @click="closeRegenerateModal()"></div>
 
-        <div class="relative mb-6 bg-surface rounded-card shadow-panel border border-border max-w-md mx-auto my-8 p-[min(1rem,5vw)] sm:p-6 z-10 space-y-4">
+        <div class="relative mb-6 bg-surface rounded-card max-w-md mx-auto my-8 p-[min(1rem,5vw)] sm:p-5 z-10 space-y-4">
             <h3 id="confirm-regenerate-modal-title" class="text-base font-bold text-text-primary">
                 {{ __('profile_security.regenerate_modal_title') }}
             </h3>

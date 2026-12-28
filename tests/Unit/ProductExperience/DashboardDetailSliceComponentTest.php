@@ -23,6 +23,27 @@ final class DashboardDetailSliceComponentTest extends TestCase
         $this->assertStringNotContainsString('bg-info-bg', $html);
     }
 
+    public function test_optional_fields_use_a_disclosure_button_that_cannot_submit_the_form(): void
+    {
+        $html = Blade::render('<x-details-toggle model="showAdvanced" controls="customer-form-details" />');
+
+        $this->assertStringContainsString('<button type="button"', $html);
+        $this->assertStringContainsString('aria-controls="customer-form-details"', $html);
+        $this->assertStringContainsString(':aria-expanded="showAdvanced.toString()"', $html);
+        $this->assertStringContainsString('@click="showAdvanced = !showAdvanced"', $html);
+        $this->assertStringNotContainsString('role="switch"', $html);
+    }
+
+    public function test_catalog_feedback_announces_errors_and_successes_and_escapes_the_message(): void
+    {
+        $html = Blade::render('<x-catalog-feedback success-message="Saved" :error-message="$error" />', ['error' => '<b>Retry</b>']);
+
+        $this->assertStringContainsString('role="status"', $html);
+        $this->assertStringContainsString('role="alert"', $html);
+        $this->assertStringContainsString('&lt;b&gt;Retry&lt;/b&gt;', $html);
+        $this->assertStringNotContainsString('wire:click=', $html);
+    }
+
     public function test_document_summary_cards_render_single_neutral_divided_band(): void
     {
         $html = Blade::render(
@@ -37,6 +58,44 @@ final class DashboardDetailSliceComponentTest extends TestCase
         $this->assertStringContainsString('540.00', $html);
         $this->assertStringContainsString('2026-12-20', $html);
         $this->assertStringContainsString('dir="ltr"', $html);
+    }
+
+    public function test_summary_does_not_round_paid_and_returned_amounts_away_from_the_remaining_debt(): void
+    {
+        $html = Blade::render(
+            '<x-document-summary-cards total="1.238" paid="1.231" returned="0.003" remaining="0.004" currency="JOD" />'
+        );
+
+        foreach (['1.238', '1.231', '0.003', '0.004'] as $amount) {
+            $this->assertStringContainsString('>'.$amount.'</bdi>', $html);
+        }
+        $this->assertStringNotContainsString('>0.00</bdi>', $html);
+    }
+
+    public function test_source_payment_summary_preserves_exact_decision_amounts(): void
+    {
+        $html = Blade::render(
+            '<x-payment-source-summary area="sales" :allocation="$allocation" number="INV-1" currency="JOD" unallocated="1.005000" payment-currency="ILS" :valid="true" />',
+            ['allocation' => ['outstanding' => '1000.005000', 'allocated_amount' => '0.004000']]
+        );
+
+        $this->assertStringContainsString('1,000.005 JOD', $html);
+        $this->assertStringContainsString('0.004 JOD', $html);
+        $this->assertStringContainsString('1,000.001 JOD', $html);
+        $this->assertStringContainsString('1.005 ILS', $html);
+        $this->assertStringNotContainsString('>0.00 JOD<', $html);
+    }
+
+    public function test_invalid_source_payment_keeps_applied_and_remaining_amounts_unavailable(): void
+    {
+        $html = Blade::render(
+            '<x-payment-source-summary area="sales" :allocation="$allocation" number="INV-1" currency="JOD" unallocated="0" payment-currency="JOD" :valid="false" />',
+            ['allocation' => ['outstanding' => '1.250000', 'allocated_amount' => '1..']]
+        );
+
+        $this->assertStringContainsString('1.25 JOD', $html);
+        $this->assertSame(2, substr_count($html, __('money.unavailable')));
+        $this->assertStringNotContainsString('0.00 JOD', $html);
     }
 
     public function test_document_summary_cards_preserve_cards_array_contract(): void

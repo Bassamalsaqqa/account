@@ -33,7 +33,7 @@
         </x-select-input>
     </x-refinement-filters>
 
-    <div class="overflow-hidden rounded-card border border-border bg-surface">
+    <div class="overflow-hidden rounded-card bg-surface">
         <div class="overflow-x-auto">
             <table class="data-table data-table--responsive merchant-table w-full text-start">
                 <thead>
@@ -92,7 +92,7 @@
                                 @endif
                             </td>
                             <td class="td-end text-end">
-                                <bdi dir="ltr" class="wrap-anywhere font-bold tabular-nums">{{ $withCost ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($record->grand_total_currency, $record->currency_code).' '.$record->currency_code : $record->currency_code }}</bdi>
+                                <bdi dir="ltr" class="wrap-anywhere font-bold tabular-nums">{{ $withCost ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($record->grand_total_currency).' '.$record->currency_code : $record->currency_code }}</bdi>
                                 <div class="text-sm {{ $record->isVoid() ? 'text-danger' : 'text-text-secondary' }}">{{ __('return_workflow.'.$record->status) }}</div>
                             </td>
                             @if ($canEdit)

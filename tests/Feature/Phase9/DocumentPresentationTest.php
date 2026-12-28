@@ -16,6 +16,7 @@ use App\Actions\Sales\PostSalesReturnAction;
 use App\Actions\Sales\SaveTaxRateAction;
 use App\Domain\Sales\Documents\DocumentData;
 use App\Domain\Sales\Queries\CustomerStatementQuery;
+use App\Livewire\Pages\Sales\InvoiceDetail;
 use App\Models\CompanyUser;
 use App\Models\Customer;
 use App\Models\LedgerAccount;
@@ -29,12 +30,13 @@ use App\Services\Tenancy\CompanyRoleService;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
+use Livewire\Livewire;
 use Spatie\Permission\Models\Role;
 use Tests\Feature\Phase5E\Phase5ETestCase;
 
 class DocumentPresentationTest extends Phase5ETestCase
 {
-    private function invoice(string $currency = 'USD', string $price = '100', int $count = 1): SalesInvoice
+    private function invoice(string $currency = 'USD', string $price = '100', int $count = 1, bool $post = true): SalesInvoice
     {
         $customer = Customer::create(['company_id' => $this->company->id, 'name_ar' => 'عميل تاريخي', 'name_en' => 'Historical customer', 'active' => true, 'created_by' => $this->owner->id]);
         $draft = app(CreateSalesInvoiceDraftAction::class)->execute($this->company, $this->owner, [
@@ -43,7 +45,25 @@ class DocumentPresentationTest extends Phase5ETestCase
                 'item_description' => 'وصف طويل مختلط Product Y / carton 12 × bottles مستند', 'quantity' => '1', 'unit_price' => $price]),
         ]);
 
-        return app(PostSalesInvoiceAction::class)->execute($draft, $this->owner);
+        return $post ? app(PostSalesInvoiceAction::class)->execute($draft, $this->owner) : $draft;
+    }
+
+    public function test_fractional_invoice_price_and_line_match_the_total_on_drafts_print_and_share(): void
+    {
+        $this->withoutVite();
+        $draft = $this->invoice('JOD', '1.234', post: false);
+        $builder = app(DocumentDataBuilder::class);
+        $renderer = app(DocumentRenderer::class);
+        $draftPrint = $renderer->html($builder->build($draft, forPdf: true, locale: 'ar'));
+        $posted = app(PostSalesInvoiceAction::class)->execute($draft, $this->owner);
+        $data = $builder->build($posted, locale: 'en');
+        $share = view('sales.public-share', ['result' => ['status' => 'success', 'data' => $data->toArray()]])->render();
+
+        foreach ([$draftPrint, $renderer->html($data), $share] as $html) {
+            $this->assertSame(2, preg_match_all('/>\s*1\.234\s*</', $html));
+            $this->assertStringContainsString('1.234 JOD', $html);
+            $this->assertDoesNotMatchRegularExpression('/>\s*1\.23\s*</', $html);
+        }
     }
 
     public function test_receipt_original_legs_keep_exact_currencies_and_exclude_later_applications(): void
@@ -109,8 +129,11 @@ class DocumentPresentationTest extends Phase5ETestCase
             $this->assertStringNotContainsString('Renamed company', $html);
             $this->assertStringContainsString('JOD', $html);
             $this->assertSame('3.123000', $data->lines[0]['unit_price']);
-            $this->assertStringContainsString('3.12', $html);
-            $this->assertStringNotContainsString('3.123', $html);
+            // Every unit price and extended line must agree with the exact invoice total.
+            $this->assertSame(120, preg_match_all('/>\s*3\.123\s*</', $html));
+            $this->assertDoesNotMatchRegularExpression('/>\s*3\.12\s*</', $html);
+            $this->assertStringNotContainsString('3.123000', $html);
+            $this->assertStringContainsString('187.38 JOD', $html);
             $bytes = app(PdfRendererService::class)->renderDocument($data);
             $this->assertStringStartsWith('%PDF-', $bytes);
             File::put($directory.'/invoice-'.$locale.'.pdf', $bytes);
@@ -228,6 +251,13 @@ class DocumentPresentationTest extends Phase5ETestCase
         $this->assertSame('28.800000', $after->document['tax_total']);
         $this->assertSame('20.000000', $after->document['discount_total']);
         $this->assertSame('3.5000000000', $after->document['exchange_rate']);
+
+        // Inspect the actual line cells, since the totals also contain both amounts.
+        $detail = Livewire::test(InvoiceDetail::class, ['publicId' => $invoice->public_id])->html(false);
+        foreach (['sales.discount' => '20.00', 'sales.tax' => '28.80'] as $key => $amount) {
+            $label = preg_quote(e(__($key)), '/');
+            $this->assertMatchesRegularExpression('/<td[^>]*data-label="'.$label.'"[^>]*>\s*'.preg_quote($amount, '/').'\s*<\/td>/', $detail);
+        }
     }
 
     /** @return array<string, string> */

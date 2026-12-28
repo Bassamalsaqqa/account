@@ -106,7 +106,7 @@
             autocomplete="off"
             spellcheck="false"
             :class="hasError ? 'border-danger' : 'border-border-control'"
-            class="w-full rounded-control border {{ $hasError ? 'border-danger' : 'border-border-control' }} bg-canvas px-3 text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden transition-colors touch-manipulation {{ $compact ? 'min-h-[44px] lg:min-h-8 lg:h-8 py-1' : 'min-h-[44px] lg:min-h-9.5 lg:h-9.5 py-1.5' }}"
+            class="w-full rounded-control border {{ $hasError ? 'border-danger' : 'border-border-control' }} bg-surface px-3 text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden transition-colors touch-manipulation {{ $compact ? 'min-h-[44px] lg:min-h-8 lg:h-8 py-1' : 'min-h-[44px] lg:min-h-9.5 lg:h-9.5 py-1.5' }}"
             dir="auto"
         />
 
@@ -145,12 +145,12 @@
             class="fixed z-[70] text-text-primary focus:outline-none"
             :class="overlayMode === 'sheet'
                 ? 'flex items-center justify-center bg-black/30 p-2'
-                : 'bg-surface border border-border rounded-control shadow-lg overflow-hidden'"
+                : 'bg-surface border border-border-control rounded-control overflow-hidden'"
         >
             <div
                 class="flex flex-col w-full min-h-0"
                 :class="overlayMode === 'sheet'
-                    ? 'bg-surface w-full max-w-lg max-h-[min(65dvh,22rem,var(--combobox-fallback-max-h))] rounded-card border border-border shadow-xl overflow-hidden'
+                    ? 'bg-surface w-full max-w-lg max-h-[min(65dvh,22rem,var(--combobox-fallback-max-h))] rounded-card overflow-hidden'
                     : ''"
             >
                 <div
@@ -164,7 +164,7 @@
                             x-ref="sheetCloseBtn"
                             @click="closeOverlay({ restoreFocus: true })"
                             aria-label="{{ __('search.close_search') }}"
-                            class="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-control text-text-muted hover:text-text-primary hover:bg-surface border border-border cursor-pointer shrink-0 touch-manipulation"
+                            class="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-control text-text-muted hover:text-text-primary hover:bg-surface cursor-pointer shrink-0 touch-manipulation"
                         >
                             <span aria-hidden="true" class="text-lg font-bold leading-none">&times;</span>
                         </button>
@@ -191,7 +191,7 @@
                             spellcheck="false"
                             dir="auto"
                             :class="hasError ? 'border-danger' : 'border-border-control'"
-                            class="w-full min-h-[44px] rounded-control border {{ $hasError ? 'border-danger' : 'border-border-control' }} bg-canvas px-3 py-2 text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden touch-manipulation"
+                            class="w-full min-h-[44px] rounded-control border {{ $hasError ? 'border-danger' : 'border-border-control' }} bg-surface px-3 py-2 text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden touch-manipulation"
                         />
                         <button
                             type="button"
@@ -268,8 +268,8 @@
                             class="w-full text-start touch-manipulation min-h-[44px] lg:min-h-9 px-3 py-2 flex items-center justify-between gap-2 cursor-pointer transition-colors select-none"
                         >
                             <div class="flex-1 min-w-0 flex items-center gap-2">
-                                <span x-show="String(item.id) === String(selectedId)" class="text-primary font-bold text-xs shrink-0" aria-hidden="true">&check;</span>
-                                <span class="truncate text-sm" x-text="item.label" dir="auto"></span>
+                                <span x-show="String(item.id) === String(selectedId)" class="text-primary font-bold text-base shrink-0" aria-hidden="true">&check;</span>
+                                <span class="min-w-0 wrap-anywhere text-sm leading-normal" x-text="item.label" dir="auto"></span>
                             </div>
 
                             <template x-if="item.sublabel">

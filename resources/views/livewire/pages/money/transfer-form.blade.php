@@ -12,7 +12,7 @@
         <x-card><p role="status">{{ __('check_transfer.need_accounts') }}</p></x-card>
     @else
         <form data-entry-form wire:submit="save" wire:confirm="{{ __('check_transfer.confirm_transfer') }}" novalidate
-              class="space-y-4 rounded-card border border-border bg-surface p-4 sm:p-5">
+              class="space-y-4 rounded-card bg-surface p-4 sm:p-5">
             <x-form-attention />
             <div class="grid gap-4 sm:grid-cols-2">
                 @foreach (['from', 'to'] as $side)

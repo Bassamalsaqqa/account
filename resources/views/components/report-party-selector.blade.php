@@ -4,7 +4,7 @@
         maxlength="100" autocomplete="off"
         aria-label="{{ __('reports.search') }} {{ __('reports.'.$field) }}"
         aria-controls="report-{{ $field }}" placeholder="{{ __('reports.search') }}"
-        class="min-h-[44px] sm:min-h-10 w-full rounded-control border border-border bg-surface px-3 text-base sm:text-sm focus:border-primary focus:ring-1 focus:ring-primary" />
+        class="min-h-[44px] sm:min-h-10 w-full rounded-control border border-border-control bg-surface px-3 text-base sm:text-sm focus:border-primary focus:ring-1 focus:ring-primary" />
     <x-select-input id="report-{{ $field }}" wire:model="filters.{{ $field }}" :required="$required" class="min-w-0 w-full">
         <option value="">{{ $required ? __('reports.select_'.$field) : __('reports.all') }}</option>
         @foreach($values as $option)

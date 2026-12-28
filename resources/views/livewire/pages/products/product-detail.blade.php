@@ -116,12 +116,12 @@
 
     <div role="tablist" aria-label="{{ __('inventory.product_details') }}"
          @keydown="window.handleTablistKeydown?.($event, $el)"
-         class="flex flex-wrap items-center gap-x-2 border-b border-border text-sm font-semibold">
+         class="flex flex-wrap items-center gap-1 text-sm font-semibold">
         @foreach ($tabs as $tab => $label)
             <button type="button" role="tab" id="tab-{{ $tab }}" aria-controls="panel-product"
                     aria-selected="{{ $activeTab === $tab ? 'true' : 'false' }}" tabindex="{{ $activeTab === $tab ? '0' : '-1' }}"
                     wire:click="setTab('{{ $tab }}')" wire:key="product-tab-{{ $tab }}"
-                    class="min-h-11 min-w-11 cursor-pointer border-b-2 px-2 py-1 wrap-anywhere focus-visible:outline-2 focus-visible:outline-primary lg:min-h-9.5 {{ $activeTab === $tab ? 'border-primary text-primary' : 'border-transparent text-text-secondary hover:text-text-primary' }}">
+                    class="min-h-11 min-w-11 cursor-pointer rounded-control px-3 py-1 wrap-anywhere focus-visible:outline-2 focus-visible:outline-primary lg:min-h-9.5 {{ $activeTab === $tab ? 'bg-primary-50 text-primary font-bold' : 'text-text-secondary hover:bg-surface-soft hover:text-text-primary' }}">
                 {{ $label }}
                 @isset ($counts[$tab])
                     <bdi dir="ltr" class="text-xs tabular-nums">({{ $counts[$tab] }})</bdi>
@@ -526,7 +526,7 @@
             @if ($product->images->isNotEmpty())
                 <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
                     @foreach ($product->images as $img)
-                        <div class="rounded-control border border-border overflow-hidden bg-surface-soft space-y-2 p-2">
+                        <div class="rounded-control overflow-hidden bg-surface-soft space-y-2 p-2">
                             <div class="aspect-square rounded-control overflow-hidden bg-surface relative">
                                 <img src="{{ asset('storage/' . $img->path) }}" alt="{{ (app()->getLocale() === 'en' ? ($img->alt_en ?: $img->alt_ar) : $img->alt_ar) ?? $product->name() }}" class="w-full h-full object-cover" />
                                 @if ($img->is_primary)
@@ -554,7 +554,7 @@
         <div role="tabpanel" id="panel-product" aria-labelledby="tab-purchase_history" tabindex="0">
         <div class="space-y-6">
             <!-- Commercial Comparison Metric Explanatory Banner -->
-            <div class="p-3.5 bg-surface-soft border border-border rounded-card text-xs text-text-secondary flex items-start gap-2.5">
+            <div class="p-3.5 bg-surface-soft rounded-card text-xs text-text-secondary flex items-start gap-2.5">
                 <span class="text-primary font-bold mt-0.5" aria-hidden="true">ℹ</span>
                 <div>
                     <span class="font-bold text-text-primary block mb-0.5">{{ __('purchasing.net_commercial_price_per_base_unit') }}</span>

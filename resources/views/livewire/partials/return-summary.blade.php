@@ -1,5 +1,5 @@
 @if ($preReturnTotal !== null)
-    <section class="space-y-2 rounded-card border border-border bg-surface p-4" data-testid="return-totals-summary">
+    <section class="space-y-2 rounded-card bg-surface p-4" data-testid="return-totals-summary">
         @if ($returnCalculationError && !$errors->any())
             <p role="alert" class="text-sm font-semibold text-danger" data-testid="return-totals-error">{{ $returnCalculationError }}</p>
         @endif
@@ -11,7 +11,7 @@
                         @if ($amount === null)
                             —
                         @else
-                            <bdi dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($amount, $currencyCode) }} {{ $currencyCode }}</bdi>
+                            <bdi dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($amount) }} {{ $currencyCode }}</bdi>
                         @endif
                     </dd>
                 </div>
@@ -20,7 +20,7 @@
         <div class="flex flex-wrap gap-x-4 gap-y-1 text-sm text-text-secondary">
             @foreach (['sales.discount' => $returnDiscount, 'sales.tax' => $returnTax] as $label => $amount)
                 @if (\App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive($amount))
-                    <span>{{ __($label) }} <bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($amount, $currencyCode) }} {{ $currencyCode }}</bdi></span>
+                    <span>{{ __($label) }} <bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($amount) }} {{ $currencyCode }}</bdi></span>
                 @endif
             @endforeach
             <p>{{ __('return_workflow.value_basis') }}</p>
@@ -28,7 +28,7 @@
     </section>
 @endif
 <p wire:loading role="status" class="text-sm font-semibold text-primary">{{ __('refinement.working') }}</p>
-<div data-mobile-actions class="mobile-form-actions sticky z-20 flex flex-wrap items-center justify-end gap-2 border-t border-border bg-surface p-3 shadow-sm md:static md:shadow-none">
+<div data-mobile-actions class="mobile-form-actions sticky z-20 flex flex-wrap items-center justify-end gap-2 border-t border-border bg-surface p-3 md:static">
     <button type="button"
             @if ($sales) @click="run('save', [false], true)" @else @click="run('saveDraft', [], true)" @endif
             :disabled="saving || window.isDocumentBlocked($wire)" wire:loading.attr="disabled"

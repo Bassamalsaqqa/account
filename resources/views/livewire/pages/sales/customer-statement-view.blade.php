@@ -3,7 +3,7 @@
 @endphp
 <div class="space-y-4">
     <!-- Header Card -->
-    <div class="bg-surface rounded-card border border-border shadow-xs p-4 sm:p-6 space-y-4">
+    <div class="bg-surface rounded-card p-4 sm:p-5 space-y-4">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div class="min-w-0">
                 <h1 class="text-xl md:text-2xl font-bold tracking-tight text-text-primary">
@@ -64,7 +64,7 @@
     <p wire:loading wire:target="fromDate,toDate" role="status" class="text-sm text-text-secondary">{{ __('sharing.loading') }}</p>
     @forelse ($statements as $curr => $currencyStatement)
         <section wire:key="statement-{{ $curr }}" wire:loading.attr="inert" wire:target="fromDate,toDate"
-                 aria-labelledby="{{ $statementScope }}-{{ $curr }}" class="bg-surface rounded-card border border-border shadow-xs p-4 sm:p-5 space-y-4">
+                 aria-labelledby="{{ $statementScope }}-{{ $curr }}" class="bg-surface rounded-card p-4 sm:p-5 space-y-4">
             <div class="flex flex-wrap items-baseline justify-between gap-2 [overflow-wrap:anywhere]" aria-live="polite">
                 <div>
                     <h2 id="{{ $statementScope }}-{{ $curr }}" class="text-lg font-bold text-text-primary">
@@ -72,13 +72,13 @@
                     </h2>
                     <p class="text-sm text-text-secondary">{{ __('sales.closing_balance') }} · <bdi dir="ltr" class="tabular-nums">{{ $toDate }}</bdi></p>
                 </div>
-                <bdi dir="ltr" class="tabular-nums text-3xl font-bold text-text-primary">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($currencyStatement['closing_balance'], $curr) }} {{ $curr }}</bdi>
+                <bdi dir="ltr" class="tabular-nums text-3xl font-bold text-text-primary">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($currencyStatement['closing_balance']) }} {{ $curr }}</bdi>
             </div>
             <dl class="grid gap-x-4 gap-y-2 border-y border-border py-3 text-sm sm:grid-cols-3">
                 @foreach(['opening_balance', 'total_debits', 'total_credits'] as $field)
                     <div class="flex flex-wrap justify-between gap-1 sm:block min-w-0 [overflow-wrap:anywhere]">
                         <dt class="text-text-secondary">{{ __('purchasing_documents.'.$field) }}</dt>
-                        <dd class="font-semibold text-text-primary"><bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($currencyStatement[$field], $curr) }} {{ $curr }}</bdi></dd>
+                        <dd class="font-semibold text-text-primary"><bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($currencyStatement[$field]) }} {{ $curr }}</bdi></dd>
                     </div>
                 @endforeach
             </dl>
@@ -116,13 +116,13 @@
                                 </td>
                                 @foreach(['debit' => 'debit', 'credit' => 'credit_col'] as $field => $label)
                                     <td class="td-secondary py-2.5 px-3" data-label="{{ __('sales.'.$label) }}">
-                                        <bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($entry[$field], $curr) }}</bdi>
+                                        <bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($entry[$field]) }}</bdi>
                                     </td>
                                 @endforeach
                                 <td class="td-end py-2.5 px-3 font-mono font-bold">
                                     <div class="inline-flex items-center gap-2">
                                         <span class="sr-only">{{ __('sales.running_balance') }}</span>
-                                        <bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($entry['balance'], $curr) }} {{ $curr }}</bdi>
+                                        <bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($entry['balance']) }} {{ $curr }}</bdi>
                                         <x-row-details-toggle />
                                     </div>
                                 </td>
@@ -140,7 +140,7 @@
         </section>
     @empty
         @if($periodValid)
-            <p role="status" class="bg-surface rounded-card border border-border p-6 text-center text-text-secondary text-sm">
+            <p role="status" class="bg-surface rounded-card p-4 sm:p-5 text-center text-text-secondary text-sm">
                 {{ __('sales.no_statement_data') }}
             </p>
         @endif

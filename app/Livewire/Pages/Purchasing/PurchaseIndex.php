@@ -8,6 +8,7 @@ use App\Actions\Purchasing\DeletePurchaseDraftAction;
 use App\Actions\Purchasing\PostPurchaseAction;
 use App\Exceptions\NoActiveCompanyException;
 use App\Livewire\Concerns\HasTablePageSize;
+use App\Livewire\Concerns\ReviewsTradeDrafts;
 use App\Livewire\Pages\Purchasing\Concerns\AuthorizesPurchasingPages;
 use App\Models\Purchase;
 use App\Models\Vendor;
@@ -22,6 +23,7 @@ use Livewire\Attributes\On;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
+use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
 #[Layout('layouts.app')]
@@ -29,6 +31,7 @@ class PurchaseIndex extends Component
 {
     use AuthorizesPurchasingPages;
     use HasTablePageSize;
+    use ReviewsTradeDrafts;
     use WithPagination;
 
     #[Url(as: 'q')]
@@ -72,19 +75,23 @@ class PurchaseIndex extends Component
         $this->payingPurchaseId = $purchaseId;
     }
 
-    public function postPurchase(string $publicId): void
+    public function postPurchase(string $publicId, ?string $revision = null): void
     {
         $company = $this->authorizePurchasing('purchasing.purchase.post');
         $this->authorizePurchasing('purchasing.cost.view');
 
-        $purchase = Purchase::where('company_id', $company->id)->where('public_id', $publicId)->firstOrFail();
-        if (! $purchase->isDraft()) {
+        $purchase = Purchase::where('company_id', $company->id)->where('public_id', $publicId)->first();
+        if (! $purchase?->isDraft() || ! $this->reviewedDraftMatches($publicId, $revision)) {
+            session()->flash('error', __('workflow.review_changed_draft'));
+
             return;
         }
 
         try {
-            app(PostPurchaseAction::class)->execute($purchase, auth()->user());
+            app(PostPurchaseAction::class)->execute($purchase, auth()->user(), $revision);
             session()->flash('success', __('purchasing.purchase_posted'));
+        } catch (ConflictHttpException) {
+            session()->flash('error', __('workflow.review_changed_draft'));
         } catch (AuthorizationException|NoActiveCompanyException $exception) {
             throw $exception;
         } catch (\Throwable $exception) {
@@ -158,8 +165,9 @@ class PurchaseIndex extends Component
             $query->where('vendor_id', $this->vendorFilter);
         }
 
-        [$purchases, $requestedPage] = $this->paginateTradeRegister(
-            $query->orderByDesc('created_at')->orderByDesc('id')
+        $canPostPurchase = $withCost && auth()->user()->can('purchasing.purchase.post');
+        [$purchases, $requestedPage] = $this->reviewedTradeRegister(
+            $query->orderByDesc('created_at')->orderByDesc('id'), $canPostPurchase
         );
         $payablePositions = [];
         if ($this->canReadVendorFinancials()) {
@@ -177,7 +185,7 @@ class PurchaseIndex extends Component
             'withCost' => $withCost,
             'canPay' => $withCost && auth()->user()->can('money.vendor_payment.create'),
             'canEditDraft' => $withCost && auth()->user()->can('purchasing.purchase.edit_draft'),
-            'canPostPurchase' => $withCost && auth()->user()->can('purchasing.purchase.post'),
+            'canPostPurchase' => $canPostPurchase,
             'canPrint' => auth()->user()->can('purchasing.document.pdf'),
             'canViewVendor' => auth()->user()->hasPermissionTo('vendors.view'),
             'canCreate' => $withCost && auth()->user()->hasPermissionTo('purchasing.purchase.create'),

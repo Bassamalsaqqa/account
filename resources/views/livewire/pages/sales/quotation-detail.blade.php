@@ -18,7 +18,7 @@
     </header>
     <x-form-attention />
 
-    <section aria-label="{{ __('quotation.summary') }}" class="rounded-card border border-border bg-surface p-3 sm:p-4 space-y-3">
+    <section aria-label="{{ __('quotation.summary') }}" class="rounded-card bg-surface p-3 sm:p-4 space-y-3">
         <div class="grid items-start gap-4 md:grid-cols-[minmax(0,1fr)_minmax(18rem,36%)]">
             <div class="min-w-0 space-y-2">
                 <div class="text-lg font-bold wrap-anywhere">
@@ -117,7 +117,7 @@
         </div>
     </section>
 
-    <section class="bg-surface rounded-card border border-border overflow-hidden" aria-labelledby="quotation-lines-title">
+    <section class="bg-surface rounded-card overflow-hidden" aria-labelledby="quotation-lines-title">
         <h2 id="quotation-lines-title" class="p-3 sm:p-4 border-b border-border font-bold text-base">{{ __('sales.quotation_details') }}</h2>
         <div class="overflow-x-auto">
             <table class="data-table data-table--responsive merchant-table w-full text-start text-sm" aria-labelledby="quotation-lines-title">
@@ -140,12 +140,12 @@
                             <x-sales-line-cells :line="$line" :currency="$currency" :sku="$line->product_sku" />
                             @foreach (['discount' => $line->line_discount, 'tax' => $line->line_tax] as $label => $value)
                                 <td class="td-secondary tabular-nums" data-label="{{ __('sales.'.$label) }}">
-                                    <bdi dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($value, $currency) }}</bdi>
+                                    <bdi dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($value) }}</bdi>
                                 </td>
                             @endforeach
                             <td class="td-end font-bold text-end">
                                 <div class="flex flex-wrap items-center justify-end gap-1">
-                                    <bdi dir="ltr" class="tabular-nums wrap-anywhere">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($line->line_total, $currency) }}<span class="lg:hidden"> {{ $currency }}</span></bdi>
+                                    <bdi dir="ltr" class="tabular-nums wrap-anywhere">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($line->line_total) }}<span class="lg:hidden"> {{ $currency }}</span></bdi>
                                     <x-row-details-toggle labelled />
                                 </div>
                             </td>

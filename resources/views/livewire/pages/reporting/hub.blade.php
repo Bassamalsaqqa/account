@@ -93,20 +93,20 @@
                 {{ __('dashboard.no_report_match') }}
             </p>
             <ul x-ref="list" id="report-list" x-show="count > 0"
-                class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-px overflow-hidden rounded-card border border-border bg-border">
+                class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-x-3 gap-y-1">
                 @foreach ($directory as $key => $report)
                     @php($section = in_array($key, $common, true) ? 'common' : $report['group'])
                     @if ($loop->first || $section !== $lastSection)
-                        <li role="presentation" class="col-span-full bg-canvas px-4 py-2">
+                        <li role="presentation" class="col-span-full pt-3 pb-1">
                             <h2 class="text-base font-bold text-text-primary">{{ $section === 'common' ? __('reports.quick_questions') : __('reports.groups.'.$section) }}</h2>
                         </li>
                     @endif
                     @php($lastSection = $section)
                     <li data-report="{{ $key }}" data-group="{{ $report['group'] }}"
                         @if (isset($searchAliases[$key])) data-aliases="{{ __('reports.'.$searchAliases[$key]) }}" @endif
-                        class="min-w-0 bg-surface">
+                        class="min-w-0 rounded-control bg-surface">
                         <a id="return-report-{{ $key }}" data-restore-focus href="{{ $report['url'] }}"
-                           class="flex h-full min-h-12 items-center gap-3 px-4 py-2 lg:py-1.5 hover:bg-surface-soft focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary">
+                           class="flex h-full min-h-12 rounded-control items-center gap-3 px-4 py-2 lg:py-1.5 hover:bg-surface-soft focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary">
                             @if ($section === 'common')
                                 <x-icon :name="$icons[$report['group']] ?? 'chart'" class="size-5 shrink-0 text-primary" aria-hidden="true" />
                             @endif
@@ -119,14 +119,14 @@
                                     @endif
                                 </span>
                             </span>
-                            <span aria-hidden="true" class="size-2 shrink-0 -rotate-45 border-b-2 border-e-2 border-text-secondary rtl:rotate-45"></span>
+                            <x-icon name="chevron" class="size-4.5 shrink-0 text-text-secondary ltr:rotate-180" aria-hidden="true" />
                         </a>
                     </li>
                 @endforeach
             </ul>
         </div>
     @else
-        <p class="rounded-card border border-border bg-surface p-6 text-center text-text-secondary" role="status">
+        <p class="rounded-card bg-surface p-4 sm:p-5 text-center text-text-secondary" role="status">
             {{ __('reports.restricted') }}
         </p>
     @endif

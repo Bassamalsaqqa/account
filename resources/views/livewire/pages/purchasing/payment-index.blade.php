@@ -1,42 +1,23 @@
-<div class="space-y-6">
-    <!-- Header -->
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-            <h1 class="text-2xl font-bold tracking-tight text-text-primary">
-                {{ __('purchasing.vendor_payments') }}
-            </h1>
-            <p class="text-xs text-text-secondary mt-1">
-                {{ __('purchasing.vendor_payments') }} ({{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayQuantity($payments->total()) }})
-            </p>
-        </div>
+<div class="space-y-4 wrap-anywhere">
+    <x-page-heading :title="__('purchasing.vendor_payments')" :count="$payments->total()"
+                    :create-href="$canCreate ? route('vendor-payments.create') : null"
+                    :create-label="__('purchasing.new_vendor_payment')" />
 
-        @if ($canCreate)
-            <div class="flex items-center gap-2">
-                <a href="{{ route('vendor-payments.create') }}"
-                   class="touch-action gap-1.5 bg-primary text-white text-sm font-bold hover:bg-primary-hover transition-colors shadow-sm">
-                    <x-icon name="plus" class="w-4 h-4" />
-                    <span>{{ __('purchasing.new_vendor_payment') }}</span>
-                </a>
-            </div>
-        @endif
-    </div>
-
-    <!-- Filters & Search Bar -->
     <x-refinement-filters :active-count="(int) filled($vendorFilter) + (int) filled($accountFilter)">
         <x-slot:search>
-            <input aria-label="{{ __('refinement_lists.find_supplier_payment') }}" type="text"
+            <input aria-label="{{ __('refinement_lists.find_supplier_payment') }}" type="search" dir="auto"
                    wire:model.live.debounce.300ms="search"
                    placeholder="{{ __('refinement_lists.find_supplier_payment') }}"
-                   class="min-h-11 w-full min-w-0 rounded-control border border-border bg-surface px-3 py-2 text-sm focus:border-primary focus:ring-primary" />
+                   class="min-h-11 w-full min-w-0 rounded-control border border-border-control bg-surface px-3 py-2 text-sm focus:border-primary focus:ring-primary" />
         </x-slot:search>
 
-        <select aria-label="{{ __('purchasing.select_vendor') }}" wire:model.live="vendorFilter" class="min-h-11 h-11 px-3 rounded-control border border-border bg-canvas text-sm text-text-primary">
+        <select aria-label="{{ __('purchasing.select_vendor') }}" wire:model.live="vendorFilter" class="w-full min-w-0 min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-surface text-sm text-text-primary">
                 <option value="">{{ __('purchasing.select_vendor') }}</option>
                 @foreach ($vendors as $v)
                     <option value="{{ $v->id }}">{{ $v->displayName() }}</option>
                 @endforeach
             </select>
-        <select aria-label="{{ __('purchasing.select_money_account') }}" wire:model.live="accountFilter" class="min-h-11 h-11 px-3 rounded-control border border-border bg-canvas text-sm text-text-primary">
+        <select aria-label="{{ __('purchasing.select_money_account') }}" wire:model.live="accountFilter" class="w-full min-w-0 min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-surface text-sm text-text-primary">
                 <option value="">{{ __('purchasing.select_money_account') }}</option>
                 @foreach ($accounts as $acc)
                     <option value="{{ $acc->id }}">{{ $acc->displayName() }} ({{ $acc->currency_code }})</option>
@@ -45,7 +26,7 @@
     </x-refinement-filters>
 
     <!-- Payments Table -->
-    <div class="bg-surface rounded-card border border-border shadow-xs overflow-hidden">
+    <div class="bg-surface rounded-card overflow-hidden">
         <div class="overflow-x-auto">
             <table class="data-table data-table--responsive merchant-table w-full text-start text-xs border-collapse">
                 <thead>
@@ -112,15 +93,15 @@
                             </td>
                             <td class="td-end py-3 px-4 font-bold">
                                 <div class="inline-flex items-center gap-2">
-                                    <bdi dir="ltr" class="font-mono tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($pmt->amount, $pmt->currency_code) }} {{ $pmt->currency_code }}</bdi>
+                                    <bdi dir="ltr" class="font-mono tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($pmt->amount) }} {{ $pmt->currency_code }}</bdi>
                                     <x-row-details-toggle labelled />
                                 </div>
                             </td>
                             <td class="td-secondary py-3 px-4 text-text-secondary" data-label="{{ __('purchasing.allocated') }}" dir="ltr">
-                                <bdi dir="ltr" class="font-mono tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($pmtSummary['allocated'], $pmt->currency_code) }} {{ $pmt->currency_code }}</bdi>
+                                <bdi dir="ltr" class="font-mono tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($pmtSummary['allocated']) }} {{ $pmt->currency_code }}</bdi>
                             </td>
                             <td class="td-secondary py-3 px-4 text-text-secondary" data-label="{{ __('purchasing.unallocated') }}" dir="ltr">
-                                <bdi dir="ltr" class="font-mono tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($pmtSummary['unallocated'], $pmt->currency_code) }} {{ $pmt->currency_code }}</bdi>
+                                <bdi dir="ltr" class="font-mono tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($pmtSummary['unallocated']) }} {{ $pmt->currency_code }}</bdi>
                             </td>
                             <td class="td-secondary py-3 px-4" data-label="{{ __('purchasing.status') }}">
                                 @if ($pmt->is_reversed)

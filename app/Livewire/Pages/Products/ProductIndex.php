@@ -59,6 +59,13 @@ class ProductIndex extends Component
         $this->resetPage();
     }
 
+    public function resetFilters(): void
+    {
+        $this->authorize('viewAny', Product::class);
+        $this->reset(['search', 'cameraBarcode', 'categoryFilter', 'brandFilter', 'statusFilter', 'lowStockOnly', 'expiryOnly']);
+        $this->resetPage();
+    }
+
     public function updatedCategoryFilter(): void
     {
         $this->resetPage();

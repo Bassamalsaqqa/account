@@ -105,7 +105,7 @@
 
                 <div class="min-w-0">
                     <span class="block text-xs font-semibold text-text-secondary mb-1">{{ __('purchasing.line_total') }}</span>
-                    <output class="block min-h-11 lg:min-h-9.5 py-2 px-2 text-sm font-bold bg-surface-soft rounded-control text-end tabular-nums wrap-anywhere"><bdi dir="ltr">{{ isset($line['preview_total']) ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($line['preview_total'], $currency_code, $currency_minor_units ?? 2) : '—' }}</bdi></output>
+                    <output class="block min-h-11 lg:min-h-9.5 py-2 px-2 text-sm font-bold bg-surface-soft rounded-control text-end tabular-nums wrap-anywhere"><bdi dir="ltr">{{ isset($line['preview_total']) ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($line['preview_total']) : '—' }}</bdi></output>
                 </div>
             </div>
         @endunless
@@ -137,7 +137,7 @@
                             <select wire:key="pf-tax-{{ $line['row_key'] }}" id="line-tax-{{ $index }}" @error('lines.'.$index.'.tax_rate_id') aria-invalid="true" aria-describedby="line-tax-{{ $index }}-error" @enderror wire:model.live="lines.{{ $index }}.tax_rate_id" class="w-full min-h-11 lg:min-h-9.5 px-2.5 border border-border-control bg-surface rounded-control text-base lg:text-sm" :disabled="documentBusy || saving">
                                 <option value="">{{ __('purchasing.no_tax') }}</option>
                                 @foreach($taxes as $tax)
-                                    <option value="{{ $tax->id }}">{{ $tax->displayName() }} ({{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($tax->rate, 'ILS') }}%) — {{ __('refinement.tax_'.$tax->calculation) }}</option>
+                                    <option value="{{ $tax->id }}">{{ $tax->displayName() }} ({{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayQuantity($tax->rate) }}%) — {{ __('refinement.tax_'.$tax->calculation) }}</option>
                                 @endforeach
                             </select>
                             @error('lines.'.$index.'.tax_rate_id') <span id="line-tax-{{ $index }}-error" role="alert" class="text-danger text-xs block mt-1">{{ $message }}</span> @enderror

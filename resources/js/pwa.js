@@ -1,3 +1,5 @@
+import { hasUnresolvedDocumentOperations } from './document-operations.js';
+
 /**
  * Small Trader Accounting — Secure Shell-Only PWA Client Manager
  *
@@ -60,7 +62,14 @@ export async function rollbackPwa(win = window) {
     }
 }
 
-let userExplicitlyAcceptedUpdate = false;
+// An entry form owns its retry key until the operator leaves the workflow.
+// Check the queue too, including synchronous starts and failures after a modal closes.
+function updateUnsafe(doc) {
+    return hasUnresolvedDocumentOperations()
+        || Boolean(doc.querySelector('[data-entry-form], [data-pwa-protect], input[name="request_key"]'));
+}
+
+const pendingUpdates = new WeakMap();
 
 export function showUpdateNotification(win = window, worker = null) {
     const doc = win.document;
@@ -72,10 +81,10 @@ export function showUpdateNotification(win = window, worker = null) {
     bar.setAttribute('role', 'alert');
     bar.setAttribute('aria-live', 'polite');
     // Positioned at top of viewport, strictly avoiding bottom launcher and Save/Post buttons
-    bar.className = 'fixed top-3 inset-x-3 max-w-lg mx-auto z-40 bg-slate-900 text-white px-4 py-2.5 rounded-lg shadow-xl flex items-center gap-3 text-xs sm:text-sm font-semibold border border-slate-700';
+    bar.className = 'fixed top-3 inset-x-3 max-w-lg mx-auto z-40 bg-text-primary text-white px-3 py-2 rounded-control flex flex-wrap items-center gap-2 text-sm font-semibold';
 
     const text = doc.createElement('span');
-    text.className = 'flex-1';
+    text.className = 'min-w-0 flex-auto wrap-anywhere';
     text.textContent = isRtl
         ? 'تحديث جديد متوفر للنظام'
         : 'A new system update is available';
@@ -84,21 +93,42 @@ export function showUpdateNotification(win = window, worker = null) {
     updateBtn.type = 'button';
     updateBtn.className = 'min-h-[44px] min-w-[44px] px-3 py-1.5 bg-primary hover:bg-primary-hover text-white rounded font-bold cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-white';
     updateBtn.textContent = isRtl ? 'تحديث الآن' : 'Update now';
+    const defer = () => {
+        pendingUpdates.delete(win);
+        text.textContent = isRtl
+            ? 'أكمل العملية وتأكد من نتيجتها، ثم غادر النموذج واختر التحديث مرة أخرى.'
+            : 'Finish and verify the transaction, then leave the form and choose Update again.';
+    };
     updateBtn.addEventListener('click', () => {
-        userExplicitlyAcceptedUpdate = true;
-        if (worker && typeof worker.postMessage === 'function') {
+        if (updateUnsafe(doc)) return defer();
+        if (pendingUpdates.has(win)) return;
+        if (!worker || worker.state === 'activated' || typeof worker.postMessage !== 'function') {
+            win.location.reload();
+            return;
+        }
+        pendingUpdates.set(win, { defer, activated() {
+            worker = null;
+            if (updateUnsafe(doc)) return defer();
+            win.location.reload();
+        } });
+        try {
             worker.postMessage({ type: 'SKIP_WAITING' });
-        } else {
+        } catch {
+            if (!pendingUpdates.delete(win)) return;
+            if (updateUnsafe(doc)) return defer();
             win.location.reload();
         }
     });
 
     const dismissBtn = doc.createElement('button');
     dismissBtn.type = 'button';
-    dismissBtn.className = 'min-h-[44px] min-w-[44px] p-2 text-slate-400 hover:text-white cursor-pointer rounded focus-visible:outline-2 focus-visible:outline-white';
+    dismissBtn.className = 'min-h-[44px] min-w-[44px] p-2 text-white hover:underline cursor-pointer rounded focus-visible:outline-2 focus-visible:outline-white';
     dismissBtn.setAttribute('aria-label', isRtl ? 'إغلاق' : 'Close');
     dismissBtn.textContent = '✕';
-    dismissBtn.addEventListener('click', () => bar.remove());
+    dismissBtn.addEventListener('click', () => {
+        pendingUpdates.delete(win);
+        bar.remove();
+    });
 
     bar.appendChild(text);
     bar.appendChild(updateBtn);
@@ -134,12 +164,15 @@ export async function registerServiceWorker(win = window) {
             });
         });
 
-        // Invariant: controllerchange MUST NOT reload unless the user explicitly requested it in this tab
+        // A later save or navigation invalidates consent even if it settles before activation.
+        win.addEventListener?.('document-operation-state', ({ detail }) => {
+            if (detail.busy || detail.blocked || detail.recovering) pendingUpdates.get(win)?.defer();
+        });
+        win.document.addEventListener?.('livewire:navigating', () => pendingUpdates.delete(win));
         win.navigator.serviceWorker.addEventListener('controllerchange', () => {
-            if (userExplicitlyAcceptedUpdate) {
-                userExplicitlyAcceptedUpdate = false;
-                win.location.reload();
-            }
+            const update = pendingUpdates.get(win);
+            pendingUpdates.delete(win);
+            update?.activated();
         });
 
         return registration;

@@ -93,6 +93,8 @@ return [
     'allocation_above_due' => 'The amount applied exceeds the outstanding balance.',
     'allocation_above_payment' => 'The total applied exceeds the payment amount.',
     'document_amount' => 'Apply to document',
+    'original_amount' => 'Original amount',
+    'no_allocations' => 'No allocations were made.',
     'payment_consumed' => 'Use from payment',
     'fx_preview' => 'Estimated settlement difference (base currency)',
     'source' => 'View source transaction',

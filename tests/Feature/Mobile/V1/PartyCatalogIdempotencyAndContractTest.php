@@ -852,6 +852,28 @@ final class PartyCatalogIdempotencyAndContractTest extends TestCase
         $this->assertSame('تعديل أول قديم', $r1AfterDelete->json('name_ar'));
     }
 
+    public function test_create_only_staff_can_replay_a_lost_customer_reply_without_directory_or_status_access(): void
+    {
+        setPermissionsTeamId($this->company->id);
+        $this->otherUser->removeRole('Administrator');
+        $this->otherUser->givePermissionTo('customers.manage');
+        $this->otherUser->unsetRelation('roles')->unsetRelation('permissions');
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+        $this->assertFalse($this->otherUser->hasPermissionTo('customers.view'));
+        $key = 'CUST-'.Str::uuid();
+        $url = "/api/mobile/v1/companies/{$this->company->public_id}";
+        $this->withHeaders(['Authorization' => "Bearer {$this->otherToken}", 'Idempotency-Key' => $key]);
+        $body = ['name_ar' => 'عميل تجريبي'];
+        $first = $this->postJson("$url/customers", $body)->assertCreated()->assertJsonPath('credit_limit', null);
+        $this->getJson("$url/receipts/$key/status")->assertForbidden();
+        $this->getJson("$url/customers")->assertForbidden();
+        $reply = $this->postJson("$url/customers", $body)->assertOk()->assertHeader('X-Idempotent-Replay', 'true');
+        $this->assertSame($first->json(), $reply->json());
+        $this->postJson("$url/customers", ['name_ar' => 'Changed'])->assertConflict();
+        $this->assertSame(1, Customer::withoutGlobalScopes()->where('company_id', $this->company->id)->count());
+        $this->assertSame(1, NativeCommandReceipt::withoutGlobalScopes()->where('company_id', $this->company->id)->where('command_type', 'customer_create')->count());
+    }
+
     public function test_current_permission_revocation_denies_replay(): void
     {
         $idempotencyKey = 'CUST-REVOKE-'.Str::uuid();

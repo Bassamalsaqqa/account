@@ -37,7 +37,7 @@
                     @if(isset($card['is_date']) && $card['is_date'])
                         <bdi dir="ltr" class="text-sm font-bold tabular-nums num text-text-primary">{{ $card['raw_value'] ?? $card['value'] ?? '—' }}</bdi>
                     @else
-                        <bdi dir="ltr">{{ isset($card['raw_value']) ? $card['raw_value'] : \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($card['value'] ?? '0.00', $card['currency'] ?? $currency, (int) $currencyScale) }}</bdi>
+                        <bdi dir="ltr">{{ isset($card['raw_value']) ? $card['raw_value'] : \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($card['value'] ?? '0.00') }}</bdi>
                         @if(!empty($card['currency'] ?? $currency))
                             <span class="text-xs font-medium text-text-secondary">{{ $card['currency'] ?? $currency }}</span>
                         @endif
@@ -53,14 +53,14 @@
         <div class="document-summary-card bg-surface p-3.5 sm:p-4 flex flex-col justify-between gap-1.5">
             <span class="text-xs font-medium text-text-secondary block">{{ __('sales.total') }}</span>
             <div class="text-lg font-bold tabular-nums num text-text-primary">
-                <bdi dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($total, $currency, (int) $currencyScale) }}</bdi>
+                <bdi dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($total) }}</bdi>
                 @if($currency)
                     <span class="text-xs font-medium text-text-secondary">{{ $currency }}</span>
                 @endif
             </div>
             @if($returned && \Brick\Math\BigDecimal::of((string) $returned)->isPositive())
                 <span class="text-xs text-text-muted block">
-                    {{ __('sales.returns') }}: <bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($returned, $currency, (int) $currencyScale) }}</bdi>
+                    {{ __('sales.returns') }}: <bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($returned) }}</bdi>
                 </span>
             @endif
         </div>
@@ -69,7 +69,7 @@
         <div class="document-summary-card bg-surface p-3.5 sm:p-4 flex flex-col justify-between gap-1.5">
             <span class="text-xs font-medium text-text-secondary block">{{ __('sales.paid_amount') }}</span>
             <div class="text-lg font-bold tabular-nums num text-success">
-                <bdi dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($paid, $currency, (int) $currencyScale) }}</bdi>
+                <bdi dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($paid) }}</bdi>
                 @if($currency)
                     <span class="text-xs font-medium text-text-secondary">{{ $currency }}</span>
                 @endif
@@ -80,7 +80,7 @@
         <div class="document-summary-card bg-surface p-3.5 sm:p-4 flex flex-col justify-between gap-1.5">
             <span class="text-xs font-medium text-text-secondary block">{{ __('sales.outstanding_amount') }}</span>
             <div class="text-lg font-bold tabular-nums num {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive($remaining) ? 'text-danger' : 'text-text-primary' }}">
-                <bdi dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($remaining, $currency, (int) $currencyScale) }}</bdi>
+                <bdi dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($remaining) }}</bdi>
                 @if($currency)
                     <span class="text-xs font-medium text-text-secondary">{{ $currency }}</span>
                 @endif

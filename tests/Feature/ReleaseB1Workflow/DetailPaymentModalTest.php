@@ -158,7 +158,7 @@ class DetailPaymentModalTest extends Phase5ETestCase
             ->assertSeeHtml('role="dialog"')
             ->assertSeeHtml('aria-modal="true"')
             ->assertSeeHtml('aria-labelledby="modal-vendor-payment-title"')
-            ->assertSeeHtml('rounded-card p-6 w-full max-w-2xl')
+            ->assertSeeHtml('rounded-card p-4 sm:p-5 w-full max-w-2xl')
             ->assertSeeHtml('closePaymentModal');
 
         $detail->dispatch('close-payment-modal')

@@ -209,9 +209,9 @@ class SalesInvoiceCommands
      * @throws AuthorizationException
      * @throws InvalidArgumentException
      */
-    public function preview(SalesInvoice $invoice, User $actor): array
+    public function preview(SalesInvoice $invoice, User $actor, ?string $expectedDraftRevision = null): array
     {
-        return DB::transaction(function () use ($invoice, $actor): array {
+        return DB::transaction(function () use ($invoice, $actor, $expectedDraftRevision): array {
             $context = app(CompanyContext::class);
             if (! $context->hasCompany() || (int) $context->companyId() !== (int) $invoice->company_id) {
                 throw new AuthorizationException("Active company context does not match invoice company [{$invoice->company_id}].");
@@ -232,7 +232,7 @@ class SalesInvoiceCommands
                 throw new InvalidArgumentException("Cannot preview sales invoice in [{$lockedInvoice->status}] status. Only drafts can be previewed.");
             }
 
-            return $this->buildPreviewData($lockedInvoice, $actor, lockRows: true);
+            return $this->buildPreviewData($lockedInvoice, $actor, lockRows: true, expectedDraftRevision: $expectedDraftRevision);
         });
     }
 
@@ -366,7 +366,7 @@ class SalesInvoiceCommands
     /**
      * @return array<string, mixed>
      */
-    protected function buildPreviewData(SalesInvoice $invoice, User $actor, bool $lockRows): array
+    protected function buildPreviewData(SalesInvoice $invoice, User $actor, bool $lockRows, ?string $expectedDraftRevision = null): array
     {
         $invQuery = SalesInvoice::where('company_id', $invoice->company_id)->where('id', $invoice->id);
         if ($lockRows) {
@@ -381,6 +381,10 @@ class SalesInvoiceCommands
         }
         /** @var Collection<int, SalesInvoiceLine> $lines */
         $lines = $linesQuery->get();
+        $draftRevision = $this->computeDraftRevision($inv, $lines);
+        if ($expectedDraftRevision !== null && $draftRevision !== $expectedDraftRevision) {
+            throw new ConflictHttpException(__('workflow.review_changed_draft'));
+        }
 
         if ($lines->isEmpty()) {
             throw new InvalidArgumentException('Sales invoice must contain at least one line.');
@@ -573,7 +577,6 @@ class SalesInvoiceCommands
         }
 
         // Economic revisions
-        $draftRevision = $this->computeDraftRevision($inv, $lines);
         $previewRevision = $this->computePreviewRevision($draftRevision, $stockResult, $inv, $customer, $warehouse, $lines);
 
         // Confirmation token using now()->timestamp with 300-second TTL

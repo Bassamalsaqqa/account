@@ -9,7 +9,7 @@
             @click="openModal()"
             aria-label="{{ __('search.open_search') }}"
             title="{{ __('search.open_search') }} ({{ __('search.shortcut') }})"
-            class="lg:hidden min-w-[44px] min-h-[44px] rounded-control border border-border bg-surface text-text-secondary hover:bg-surface-soft hover:text-text-primary flex items-center justify-center transition-colors cursor-pointer focus:outline-hidden focus:ring-2 focus:ring-primary/40">
+            class="lg:hidden min-w-[44px] min-h-[44px] rounded-control bg-surface text-text-secondary hover:bg-surface-soft hover:text-text-primary flex items-center justify-center transition-colors cursor-pointer focus:outline-hidden focus:ring-2 focus:ring-primary/40">
         <x-icon name="search" class="w-5 h-5" />
     </button>
 
@@ -17,12 +17,12 @@
     <button type="button"
             @click="openModal()"
             aria-label="{{ __('search.open_search') }}"
-            class="hidden lg:flex items-center justify-between w-64 xl:w-72 max-w-[min(18rem,100%)] h-10 px-3 rounded-control border border-border bg-surface-soft/60 hover:bg-surface-soft text-text-muted hover:text-text-secondary transition-colors cursor-pointer focus:outline-hidden focus:ring-2 focus:ring-primary/40">
+            class="hidden lg:flex items-center justify-between w-64 xl:w-72 max-w-[min(18rem,100%)] h-10 px-3 rounded-control border border-border-control bg-surface hover:bg-surface-soft text-text-muted hover:text-text-secondary transition-colors cursor-pointer focus:outline-hidden focus:ring-2 focus:ring-primary/40">
         <div class="flex items-center gap-2 min-w-0">
             <x-icon name="search" class="w-4 h-4 text-text-muted shrink-0" />
             <span class="text-xs truncate font-medium">{{ __('search.search_placeholder') }}</span>
         </div>
-        <kbd class="hidden sm:inline-flex shrink-0 whitespace-nowrap items-center px-1.5 py-0.5 text-xs font-semibold text-text-muted bg-surface border border-border rounded-xs shadow-2xs font-mono">
+        <kbd class="hidden sm:inline-flex shrink-0 whitespace-nowrap items-center px-1.5 py-0.5 text-xs font-semibold text-text-muted bg-surface border border-border rounded-xs font-mono">
             {{ __('search.shortcut') }}
         </kbd>
     </button>
@@ -59,7 +59,7 @@
                  x-transition:leave="transition-colors ease-in duration-150"
                  x-transition:leave-start="opacity-100 scale-100"
                  x-transition:leave-end="opacity-0 scale-95"
-                 class="relative mx-auto max-w-2xl w-full bg-surface rounded-card shadow-2xl border border-border overflow-hidden flex flex-col max-h-[85vh] mt-4 sm:mt-10">
+                 class="relative mx-auto max-w-2xl w-full bg-surface rounded-card overflow-hidden flex flex-col max-h-[85dvh] mt-4 sm:mt-10">
 
                 <h2 id="global-search-title" class="sr-only">{{ __('search.title') }}</h2>
 
@@ -139,7 +139,7 @@
                 <div id="global-search-results-list"
                      x-show="!dirty && !searching && !failed && !offline"
                      role="listbox"
-                     class="overflow-y-auto divide-y divide-border/60 p-2 sm:p-3 space-y-3 flex-1 min-h-[160px]">
+                     class="overflow-y-auto p-2 sm:p-3 space-y-4 flex-1 min-h-[160px]">
 
                     @if (! $hasSearched)
                         <!-- Initial Prompt State -->
@@ -234,7 +234,7 @@
                                                             @elseif (in_array($item['status'], ['inactive', 'void', 'cancelled', 'returned', 'rejected', 'expired'], true))
                                                                 bg-danger-bg text-danger border border-danger/20
                                                             @else
-                                                                bg-slate-100 text-slate-700 border border-slate-200
+                                                                bg-surface-soft text-text-secondary
                                                             @endif">
                                                             {{ __('search.statuses.'.$item['status']) ?? $item['status'] }}
                                                         </span>
@@ -254,18 +254,18 @@
                 <div class="px-4 py-2 border-t border-border bg-surface-soft/60 flex flex-wrap items-center justify-between gap-2 text-xs text-text-muted">
                     <div class="flex flex-wrap items-center gap-3">
                         <span class="inline-flex items-center gap-1">
-                            <kbd class="px-1.5 py-0.5 text-xs bg-surface border border-border rounded-xs shadow-2xs">↑</kbd>
-                            <kbd class="px-1.5 py-0.5 text-xs bg-surface border border-border rounded-xs shadow-2xs">↓</kbd>
+                            <kbd class="px-1.5 py-0.5 text-xs bg-surface border border-border rounded-xs">↑</kbd>
+                            <kbd class="px-1.5 py-0.5 text-xs bg-surface border border-border rounded-xs">↓</kbd>
                             <span>{{ __('search.hints.navigate') }}</span>
                         </span>
                         <span class="inline-flex items-center gap-1">
-                            <kbd class="px-1.5 py-0.5 text-xs bg-surface border border-border rounded-xs shadow-2xs">↵</kbd>
+                            <kbd class="px-1.5 py-0.5 text-xs bg-surface border border-border rounded-xs">↵</kbd>
                             <span>{{ __('search.hints.select') }}</span>
                         </span>
                     </div>
                     <div>
                         <span class="inline-flex items-center gap-1">
-                            <kbd class="px-1.5 py-0.5 text-xs bg-surface border border-border rounded-xs shadow-2xs">Esc</kbd>
+                            <kbd class="px-1.5 py-0.5 text-xs bg-surface border border-border rounded-xs">Esc</kbd>
                             <span>{{ __('search.hints.close') }}</span>
                         </span>
                     </div>

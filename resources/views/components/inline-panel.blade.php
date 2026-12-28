@@ -16,7 +16,10 @@ $toneClasses = match ($tone) {
     default => 'bg-surface-soft border-border text-text-primary',
 };
 $tag = in_array($tag, ['div', 'fieldset', 'section'], true) ? $tag : 'div';
-$classes = "app-inline-panel rounded-card border shadow-panel {$toneClasses} {$padding} space-y-4";
+$classes = "app-inline-panel rounded-card shadow-panel {$toneClasses} {$padding} space-y-4";
+if (in_array($tone, ['warning', 'danger', 'success'], true)) {
+    $classes .= ' border';
+}
 if ($tag === 'fieldset') {
     $classes .= ' min-w-0 max-w-full wrap-anywhere';
 }

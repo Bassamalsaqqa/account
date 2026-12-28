@@ -30,7 +30,7 @@
                         @include('livewire.pages.products.label-product')
                         @if(array_key_exists($barcode->id, $quantities))
                             <a href="#qty-{{ $barcode->id }}" class="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-success hover:underline">
-                                <x-icon name="check" class="size-4" /> {{ __('catalog_workflow.added') }}
+                                <x-icon name="check-circle" aria-hidden="true" class="size-4" /> {{ __('catalog_workflow.added') }}
                                 <span class="sr-only">{{ $barcode->barcode }}</span>
                             </a>
                         @else

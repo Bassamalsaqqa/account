@@ -5,10 +5,14 @@ declare(strict_types=1);
 namespace Tests\Feature\Phase11;
 
 use App\Actions\Sales\CreateSalesInvoiceDraftAction;
+use App\Actions\Sales\UpdateSalesInvoiceDraftAction;
 use App\Application\Commands\SalesInvoiceCommands;
 use App\Livewire\Pages\Sales\InvoiceDetail;
 use App\Livewire\Pages\Sales\InvoiceForm;
+use App\Livewire\Pages\Sales\InvoiceIndex;
+use App\Models\CommandReceipt;
 use App\Models\CompanyUser;
+use App\Models\Customer;
 use App\Models\PostingBatch;
 use App\Models\SalesInvoice;
 use App\Models\User;
@@ -27,6 +31,43 @@ class WebCommandParityTest extends TestCase
     {
         parent::setUp();
         $this->salesFixtures();
+    }
+
+    public function test_register_and_detail_never_confirm_an_unreviewed_invoice_revision(): void
+    {
+        $other = Customer::create([
+            'company_id' => $this->company->id, 'name_ar' => 'عميل آخر',
+            'preferred_locale' => 'en', 'created_by' => $this->owner->id,
+        ]);
+        $data = [
+            'customer_id' => $this->customer->id, 'currency_code' => 'ILS',
+            'exchange_rate' => '1', 'issue_date' => '2026-10-11',
+            'lines' => [['item_description' => 'Service', 'quantity' => '1', 'unit_price' => '200']],
+        ];
+        $invoice = app(CreateSalesInvoiceDraftAction::class)->execute($this->company, $this->owner, $data);
+        $id = $invoice->public_id;
+        $register = Livewire::test(InvoiceIndex::class);
+        $register->call('postInvoice', $id)->assertSee(__('workflow.review_changed_draft'));
+
+        foreach (['customer_id' => $other->id, 'lines.0.unit_price' => '95', 'lines.0.item_description' => 'Repair'] as $field => $value) {
+            $revision = $register->get('reviewedDrafts')[$id];
+            $detail = Livewire::test(InvoiceDetail::class, ['publicId' => $id]);
+            data_set($data, $field, $value);
+            $invoice = app(UpdateSalesInvoiceDraftAction::class)->execute($invoice, $this->owner, $data);
+
+            $register->call('postInvoice', $id, $revision)->assertSee(__('workflow.review_changed_draft'));
+            $detail->call('postInvoice')->assertSet('previewError', __('workflow.review_changed_draft'));
+            $this->assertTrue($invoice->refresh()->isDraft());
+            $this->assertNull($invoice->invoice_number);
+            $this->assertDatabaseCount('posting_batches', 0);
+            $this->assertDatabaseCount('stock_movements', 0);
+            $this->assertFalse(CommandReceipt::where('action', 'sales_invoice.execute')->exists());
+            $this->assertNotSame($revision, $register->get('reviewedDrafts')[$id]);
+        }
+
+        $register->call('postInvoice', $id, $register->get('reviewedDrafts')[$id])->assertHasNoErrors();
+        $this->assertTrue($invoice->refresh()->isPosted());
+        $this->assertDatabaseCount('posting_batches', 1);
     }
 
     public function test_save_draft_only_persists_draft_and_redirects_without_posting(): void

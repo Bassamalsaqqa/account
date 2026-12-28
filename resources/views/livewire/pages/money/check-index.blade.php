@@ -21,7 +21,7 @@
                 :aria-label="__('check_transfer.find_check')" :placeholder="__('check_transfer.find_check')" />
         </x-slot:search>
         <x-slot:statuses>
-            <div role="group" aria-label="{{ __('money.quick_filters') }}" class="flex gap-2">
+            <div role="group" aria-label="{{ __('money.quick_filters') }}" class="flex flex-wrap gap-2">
                 @foreach (['open', 'today', 'overdue', 'next_7_days'] as $filter)
                     @php($active = $attention === $filter)
                     <button type="button" wire:click="setAttention('{{ $active ? '' : $filter }}')" wire:loading.attr="disabled"
@@ -65,7 +65,7 @@
         <x-secondary-button wire:loading.attr="disabled" wire:click="resetFilters">{{ __('money.reset_filters') }}</x-secondary-button>
     @endif
     <p wire:loading.delay role="status" class="text-sm text-text-secondary">{{ __('refinement.working') }}</p>
-    <div class="overflow-hidden rounded-card border border-border bg-surface">
+    <div class="overflow-hidden rounded-card bg-surface">
         <ul class="divide-y divide-border">
             @forelse ($checks as $check)
                 <li wire:key="check-{{ $check->public_id }}" id="money-{{ $check->public_id }}" tabindex="-1" class="scroll-mt-24">

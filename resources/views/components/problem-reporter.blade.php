@@ -13,7 +13,7 @@
             data-rate-error="{{ __('diagnostics.error_rate_limited') }}"
             data-session-error="{{ __('diagnostics.error_session') }}"
             data-generic-error="{{ __('diagnostics.error_generic') }}"
-            class="fixed inset-0 z-[90] m-auto w-[min(32rem,calc(100vw-2rem))] max-h-[90dvh] rounded-card border border-border bg-surface p-0 text-text-primary shadow-xl backdrop:bg-slate-900/50">
+            class="fixed inset-0 z-[90] m-auto w-[min(32rem,calc(100vw-2rem))] max-h-[90dvh] rounded-card bg-surface p-0 text-text-primary backdrop:bg-slate-900/50">
         <div class="flex flex-col max-h-[90dvh] overflow-y-auto p-5 sm:p-6 space-y-4">
             <div class="flex items-start justify-between gap-3 pb-3 border-b border-border">
                 <div class="min-w-0">
@@ -62,7 +62,7 @@
                     </label>
                     <select id="pr-category"
                             data-pr-category
-                            class="min-h-11 w-full rounded-control border border-border bg-surface px-3 text-base sm:text-sm text-text-primary focus:border-primary">
+                            class="min-h-11 w-full rounded-control border border-border-control bg-surface px-3 text-base sm:text-sm text-text-primary focus:border-primary">
                         @foreach(\App\Models\BugReport::CATEGORIES as $cat)
                             <option value="{{ $cat }}" @selected($cat === 'other')>{{ __('diagnostics.categories.'.$cat) }}</option>
                         @endforeach
@@ -84,11 +84,11 @@
                               maxlength="1000"
                               aria-describedby="pr-note-help"
                               placeholder="{{ __('diagnostics.note_placeholder') }}"
-                              class="w-full rounded-control border border-border bg-surface p-3 text-base sm:text-sm text-text-primary placeholder:text-text-muted focus:border-primary"></textarea>
+                              class="w-full rounded-control border border-border-control bg-surface p-3 text-base sm:text-sm text-text-primary placeholder:text-text-muted focus:border-primary"></textarea>
                     <p id="pr-note-help" class="mt-1 text-xs text-text-muted">{{ __('diagnostics.note_help') }}</p>
                 </div>
 
-                <div class="rounded-control border border-border bg-surface-soft/70 p-3.5 space-y-2">
+                <div class="rounded-control bg-surface-soft/70 p-3.5 space-y-2">
                     <label class="flex items-start gap-2.5 cursor-pointer min-h-11 py-1">
                         <input type="checkbox"
                                data-pr-include
@@ -113,7 +113,7 @@
                     </button>
                     <button type="submit"
                             data-pr-submit
-                            class="min-h-11 inline-flex items-center justify-center rounded-control bg-primary px-5 text-sm font-semibold text-white hover:bg-primary-hover shadow-panel cursor-pointer">
+                            class="min-h-11 inline-flex items-center justify-center rounded-control bg-primary px-5 text-sm font-semibold text-white hover:bg-primary-hover cursor-pointer">
                         <span data-pr-submit-label>{{ __('diagnostics.submit') }}</span>
                     </button>
                 </div>

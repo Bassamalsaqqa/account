@@ -8,7 +8,7 @@
 
     <!-- Alerts & Feedback -->
     @if ($successMessage && ! $errorMessage && $errors->isEmpty())
-        <div role="status" class="p-3.5 rounded-card bg-success-bg border border-success/25 text-success text-sm font-bold flex items-center justify-between gap-3 shadow-xs">
+        <div role="status" class="p-3.5 rounded-card bg-success-bg border border-success/25 text-success text-sm font-bold flex items-center justify-between gap-3">
             <div class="flex items-center gap-2 min-w-0">
                 <x-icon name="check-circle" class="w-4.5 h-4.5 text-success shrink-0" />
                 <span class="break-words">{{ $successMessage }}</span>
@@ -21,7 +21,7 @@
     @endif
 
     @if ($errorMessage)
-        <div role="alert" class="p-3.5 rounded-card bg-danger-bg border border-danger/25 text-danger text-sm font-bold flex items-center justify-between gap-3 shadow-xs">
+        <div role="alert" class="p-3.5 rounded-card bg-danger-bg border border-danger/25 text-danger text-sm font-bold flex items-center justify-between gap-3">
             <div class="flex items-center gap-2 flex-wrap min-w-0">
                 <x-icon name="warning" class="w-4.5 h-4.5 text-danger shrink-0" />
                 <span class="break-words">{{ $errorMessage }}</span>
@@ -43,10 +43,9 @@
 
             @if ($activeSection === 'identity')
                 <!-- 1. Company Identity Form -->
-                <div class="bg-surface border border-border rounded-card p-5 sm:p-6 shadow-panel space-y-5">
-                    <div class="space-y-1 border-b border-border pb-3">
+                <div class="bg-surface rounded-card p-4 sm:p-5 space-y-5">
+                    <div class="space-y-1">
                         <h2 class="text-base md:text-lg font-bold text-text-primary">{{ __('settings.card_company_title') }}</h2>
-                        <p class="text-sm text-text-secondary">{{ __('settings.card_company_desc') }}</p>
                         <p class="text-sm text-text-secondary">{{ __('settings.plan_help') }}</p>
                     </div>
 
@@ -143,16 +142,16 @@
 
             @elseif ($activeSection === 'localization')
                 <!-- 2. Localization & Timezone Form -->
-                <div class="bg-surface border border-border rounded-card p-[min(1.25rem,5vw)] sm:p-6 shadow-panel max-w-2xl space-y-5 wrap-anywhere
+                <div class="bg-surface rounded-card p-4 sm:p-5 max-w-2xl space-y-5 wrap-anywhere
                     lg:[&_:focus]:scroll-mt-[72px]">
-                    <div class="flex items-center justify-between gap-3 pb-3 border-b border-border">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
                         <h2 class="text-base md:text-lg font-bold text-text-primary">{{ __('settings.card_localization_title') }}</h2>
                     </div>
 
                     <x-business-settings-form action="saveLocalization" :editable="$canEditBusiness">
                         <fieldset class="min-w-0">
                             <legend class="block text-sm font-semibold text-text-secondary mb-2">{{ __('settings.company_languages') }}</legend>
-                            <div class="divide-y divide-border border border-border rounded-control px-3 bg-surface-soft/50">
+                            <div class="divide-y divide-border rounded-control px-3 bg-surface-soft/50">
                                 <div class="min-h-11 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2">
                                     <label for="arabic_enabled" class="flex items-center gap-2.5 text-sm font-bold text-text-primary">
                                         <x-checkbox id="arabic_enabled" checked disabled />
@@ -205,8 +204,8 @@
 
             @elseif ($activeSection === 'currencies')
                 <!-- 3. Currencies Form -->
-                <div class="bg-surface border border-border rounded-card p-5 sm:p-6 shadow-panel max-w-2xl space-y-5">
-                    <div class="flex items-center justify-between gap-3 pb-3 border-b border-border">
+                <div class="bg-surface rounded-card p-4 sm:p-5 max-w-2xl space-y-5">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
                         <h2 class="text-base md:text-lg font-bold text-text-primary">{{ __('settings.card_currencies_title') }}</h2>
                     </div>
 
@@ -259,14 +258,14 @@
 
             @elseif ($activeSection === 'security')
                 <!-- 4. Security Policies Form -->
-                <div class="bg-surface border border-border rounded-card p-5 sm:p-6 shadow-panel max-w-2xl space-y-5">
-                    <div class="flex items-center justify-between gap-3 pb-3 border-b border-border">
+                <div class="bg-surface rounded-card p-4 sm:p-5 max-w-2xl space-y-5">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
                         <h2 class="text-base md:text-lg font-bold text-text-primary">{{ __('settings.card_security_title') }}</h2>
                     </div>
 
                     <x-business-settings-form action="saveSecurity" :editable="$canEditBusiness">
                         <div class="space-y-3">
-                            <p class="text-sm text-text-secondary bg-surface-soft border border-border rounded-control p-3" role="note">{{ __('settings.optional_2fa_help') }}</p>
+                            <p class="text-sm text-text-secondary bg-surface-soft rounded-control p-3" role="note">{{ __('settings.optional_2fa_help') }}</p>
                             <div>
                                 <x-input-label for="public-share-expiry" :value="__('settings.public_share_expiry_label')" />
                                 <x-text-input id="public-share-expiry" type="number" inputmode="numeric" dir="ltr" min="1" max="365"
@@ -278,7 +277,7 @@
                             </div>
                         </div>
 
-                        <div class="p-3.5 rounded-card bg-surface-soft border border-border flex flex-wrap items-center justify-between gap-3">
+                        <div class="p-3.5 rounded-card bg-surface-soft flex flex-wrap items-center justify-between gap-3">
                             <div class="flex items-center gap-2.5 min-w-0">
                                 <x-icon name="lock" class="w-4.5 h-4.5 text-primary shrink-0" />
                                 <div class="min-w-0">
@@ -296,8 +295,8 @@
 
             @elseif ($activeSection === 'data' && $isCompanyOwner && \Illuminate\Support\Facades\Route::has('settings.company-data.download'))
                 <!-- 5. Company Data Export (Owner Only) -->
-                <section class="bg-surface border border-border rounded-card p-5 sm:p-6 shadow-panel max-w-2xl space-y-4" aria-labelledby="company-data-title">
-                    <div class="pb-3 border-b border-border">
+                <section class="bg-surface rounded-card p-4 sm:p-5 max-w-2xl space-y-4" aria-labelledby="company-data-title">
+                    <div class="space-y-1">
                         <h2 id="company-data-title" class="text-base md:text-lg font-bold text-text-primary">{{ __('settings.company_data_title') }}</h2>
                     </div>
 
@@ -345,7 +344,7 @@
                 <!-- 6. Users Administration View -->
                 <div class="space-y-6 max-w-5xl">
                     <!-- Members List (Single Responsive Tree) -->
-                    <div class="bg-surface border border-border rounded-card p-5 sm:p-6 shadow-panel space-y-4">
+                    <div class="bg-surface rounded-card p-4 sm:p-5 space-y-4">
                         <div class="space-y-1">
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <h2 class="text-base md:text-lg font-bold text-text-primary">{{ __('settings.card_users_title') }}</h2>
@@ -353,10 +352,9 @@
                                     <bdi dir="ltr" class="font-mono tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayQuantity($memberships->count()) }}</bdi> {{ __('settings.usage_users') }}
                                 </span>
                             </div>
-                            <p class="text-sm text-text-secondary">{{ __('settings.card_users_desc') }}</p>
                         </div>
 
-                        <div class="@container/team border border-border rounded-control overflow-hidden">
+                        <div class="@container/team overflow-hidden">
                             <div class="hidden @min-[48rem]/team:grid @min-[48rem]/team:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_7.5rem_5rem_6rem_6.5rem] gap-3 px-4 py-2.5 bg-surface-soft border-b border-border text-xs font-bold text-text-muted">
                                 <div>{{ __('settings.user_name') }}</div>
                                 <div>{{ __('settings.user_email') }}</div>
@@ -452,7 +450,7 @@
 
                     <!-- Add New User Form -->
                     @can('settings.users.manage')
-                        <div class="bg-surface border border-border rounded-card p-5 sm:p-6 shadow-panel space-y-4">
+                        <div class="bg-surface rounded-card p-4 sm:p-5 space-y-4">
                             <h3 class="text-base font-bold text-text-primary">{{ __('settings.add_new_user') }}</h3>
                             <form wire:submit="createUser" class="space-y-4">
                                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -514,8 +512,8 @@
             @elseif ($activeSection === 'roles')
                 <!-- 7. Roles & Permissions View -->
                 <div class="space-y-5 max-w-5xl">
-                    <div class="bg-surface border border-border rounded-card p-5 sm:p-6 shadow-panel space-y-4">
-                        <div class="space-y-1 border-b border-border pb-3">
+                    <div class="bg-surface rounded-card p-4 sm:p-5 space-y-4">
+                        <div class="space-y-1">
                             <h2 class="text-base md:text-lg font-bold text-text-primary">{{ __('settings.card_roles_title') }}</h2>
                             <p class="text-sm text-text-secondary">{{ __('settings.card_roles_desc') }}</p>
                         </div>
@@ -527,7 +525,7 @@
                                 <button type="button" wire:click="selectRole(@js($role->name))"
                                         aria-pressed="{{ $isRoleSelected ? 'true' : 'false' }}"
                                         class="min-h-11 lg:min-h-9.5 px-3.5 py-2 rounded-control border text-sm font-bold transition-colors cursor-pointer
-                                               {{ $isRoleSelected ? 'bg-primary border-primary text-white shadow-xs' : 'bg-surface border-border-control text-text-secondary hover:bg-surface-soft hover:text-text-primary' }}">
+                                               {{ $isRoleSelected ? 'bg-primary border-primary text-white' : 'bg-surface border-border-control text-text-secondary hover:bg-surface-soft hover:text-text-primary' }}">
                                     {{ \App\Support\Settings\SettingsLabels::role($role->name) }}
                                 </button>
                             @endforeach
@@ -554,7 +552,7 @@
 
                                 @foreach ($groups as $groupTitle => $groupPerms)
                                     @if ($groupPerms->isNotEmpty())
-                                        <div class="p-3.5 rounded-card bg-surface-soft border border-border space-y-2">
+                                        <div class="p-3.5 rounded-card bg-surface-soft space-y-2">
                                             <h4 class="text-xs font-bold text-text-secondary">{{ $groupTitle }}</h4>
                                             <div class="divide-y divide-border/50">
                                                 @foreach ($groupPerms as $perm)
@@ -590,7 +588,7 @@
                 @php
                     $auditActions = trans('audit.actions');
                 @endphp
-                <div class="space-y-4 rounded-card border border-border bg-surface p-3 shadow-panel sm:p-5">
+                <div class="space-y-4 rounded-card bg-surface p-3 sm:p-5">
                     <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-border pb-3">
                         <h2 class="text-base font-bold md:text-lg">{{ __('settings.card_audit_title') }}</h2>
                         <span class="text-sm text-text-secondary">{{ __('audit.time', ['zone' => $company->timezone]) }}</span>
@@ -695,18 +693,17 @@
 
             @elseif ($activeSection === 'ai')
                 <!-- 9. AI Assistant Settings (Single Consolidated Master Switch + Provider Setup) -->
-                <div class="bg-surface border border-border rounded-card p-5 sm:p-6 shadow-panel space-y-6">
+                <div class="bg-surface rounded-card p-4 sm:p-5 space-y-6">
                     <div class="border-b border-border pb-3 flex items-center justify-between gap-3">
                         <h2 class="text-base md:text-lg font-bold text-text-primary">{{ __('assistant_v2.settings_title') }}</h2>
                     </div>
 
                     @if ($hasCompany && $canManageAi)
                         <div id="company-ai-control"
-                             class="bg-surface-soft border border-border rounded-card p-4 sm:p-5 space-y-3">
+                             class="bg-surface-soft rounded-card p-4 sm:p-5 space-y-3">
                             <div class="flex flex-wrap items-start justify-between gap-3 min-w-0">
                                 <div class="min-w-0 space-y-1">
                                     <div class="flex flex-wrap items-center gap-2">
-                                        <x-icon name="sparkles" class="w-4.5 h-4.5 text-primary shrink-0" />
                                         <h3 class="text-base font-bold text-text-primary">
                                             {{ __('settings.card_ai_title') }}
                                         </h3>
@@ -720,9 +717,6 @@
                                             <x-badge variant="neutral">{{ __('settings.ai_status_globally_disabled') }}</x-badge>
                                         @endif
                                     </div>
-                                    <p class="text-sm text-text-secondary leading-relaxed">
-                                        {{ __('settings.card_ai_desc') }}
-                                    </p>
                                 </div>
                             </div>
 
@@ -734,17 +728,19 @@
                                 <div class="pt-3 border-t border-border/70 flex flex-wrap items-center justify-between gap-3 text-sm" x-data="{ openToggle: false, password: '', busy: false }">
                                     @if ($isDisabling || $isEnabling)
                                         <p class="text-xs text-text-secondary max-w-prose">{{ __('settings.ai_switch_help') }}</p>
-                                        <button type="button" @click="openToggle = !openToggle"
+                                        <button type="button" x-ref="aiAction" aria-controls="company-ai-confirm" :aria-expanded="openToggle.toString()"
+                                                @click="openToggle = !openToggle; if (openToggle) $nextTick(() => $refs.aiPassword.focus()); else password = ''"
                                                 class="min-h-11 lg:min-h-9.5 px-3.5 py-1.5 rounded-control font-bold border transition-colors cursor-pointer {{ $isDisabling ? 'bg-danger-bg text-danger border-danger/25 hover:bg-danger-bg' : 'bg-success-bg text-success border-success/25 hover:bg-success-bg' }}">
                                             {{ $isDisabling ? __('settings.ai_switch_disable') : __('settings.ai_switch_enable') }}
                                         </button>
 
-                                        <div x-show="openToggle" x-cloak class="w-full mt-2 p-3.5 rounded-control bg-surface border {{ $isDisabling ? 'border-danger/25' : 'border-success/25' }} space-y-3">
+                                        <div id="company-ai-confirm" x-show="openToggle" x-cloak class="w-full space-y-3"
+                                             @keydown.escape.stop="openToggle = false; password = ''; $refs.aiAction.focus()">
                                             <div>
                                                 <label for="company-ai-password" class="block text-sm font-bold {{ $isDisabling ? 'text-danger' : 'text-success' }}">
                                                     {{ __('assistant_v2.current_password') }}
                                                 </label>
-                                                <input id="company-ai-password" type="password" x-model="password" autocomplete="current-password"
+                                                <input id="company-ai-password" x-ref="aiPassword" type="password" x-model="password" autocomplete="current-password"
                                                        class="mt-1 block w-full max-w-sm min-h-11 lg:min-h-9.5 rounded-control border border-border-control bg-surface px-3 py-2 text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary/20" />
                                             </div>
                                             <div class="flex flex-wrap items-center gap-2">
@@ -753,7 +749,7 @@
                                                         class="min-h-11 lg:min-h-9.5 px-4 py-2 text-white rounded-control text-sm font-bold disabled:opacity-50 transition-colors cursor-pointer {{ $isDisabling ? 'bg-danger hover:bg-danger-hover' : 'bg-success hover:bg-success/90' }}">
                                                     {{ $isDisabling ? __('settings.ai_switch_disable') : __('settings.ai_switch_enable') }}
                                                 </button>
-                                                <button type="button" @click="openToggle = false; password = '';"
+                                                <button type="button" @click="openToggle = false; password = ''; $refs.aiAction.focus()"
                                                         class="min-h-11 lg:min-h-9.5 px-3 py-2 rounded-control border border-border text-text-secondary text-sm font-semibold hover:text-text-primary hover:bg-surface-soft transition-colors cursor-pointer">
                                                     {{ __('inventory.cancel') }}
                                                 </button>
@@ -761,8 +757,6 @@
                                         </div>
                                     @elseif ($aiStatus === 'disabled' && $aiNeedsTransition)
                                         <span class="text-sm font-semibold text-primary">{{ __('ai_product.transition_action') }}</span>
-                                    @else
-                                        <span class="text-sm text-text-secondary">{{ __('ai_product.setup_help') }}</span>
                                     @endif
                                 </div>
                             @elseif ($aiStatus === 'globally_disabled')
@@ -777,7 +771,6 @@
                 </div>
 
             @elseif ($activeSection === 'documents')
-                <p class="text-sm text-text-secondary">{{ __('settings.card_print_desc') }}</p>
                 <livewire:pages.sales.settings.document-settings-form :key="'settings-documents-pane-'.$settingsCompanyId" />
             @endif
 

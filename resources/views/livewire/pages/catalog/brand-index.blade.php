@@ -1,47 +1,23 @@
-<div class="space-y-6">
-    <!-- Header -->
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-            <h1 class="text-xl font-extrabold text-text-primary flex items-center gap-2.5">
-                <x-icon name="box" class="w-6 h-6 text-primary" />
-                <span>{{ __('inventory.brands') }}</span>
-            </h1>
-            <p class="text-xs text-text-secondary mt-1">{{ __('inventory.brand_subtitle') }}</p>
-        </div>
-
+<div class="space-y-4">
+    <x-page-heading :title="__('inventory.brands')">
         <button id="brand-add-trigger" wire:loading.attr="disabled" type="button" wire:click="openCreateModal"
-                class="touch-action bg-primary hover:bg-primary-hover text-white text-sm font-bold shadow-button transition-colors">
-            <x-icon name="plus" class="w-4 h-4" />
+                class="touch-action bg-primary hover:bg-primary-hover text-white text-sm font-bold transition-colors">
+            <x-icon name="plus" class="size-4.5" aria-hidden="true" />
             <span>{{ __('inventory.add_brand') }}</span>
         </button>
+    </x-page-heading>
+
+    @unless ($showModal)
+        <x-catalog-feedback :success-message="$successMessage" :error-message="$errorMessage" />
+    @endunless
+
+    <div class="relative max-w-md">
+        <x-text-input id="brands-search" type="search" dir="auto" class="w-full px-10!"
+                      wire:model.live.debounce.300ms="search"
+                      :aria-label="__('inventory.search_brands_placeholder')"
+                      :placeholder="__('inventory.search_brands_placeholder')" />
+        <x-icon name="search" aria-hidden="true" class="pointer-events-none absolute start-3 top-1/2 size-5 -translate-y-1/2 text-text-muted" />
     </div>
-
-    <!-- Alert Messages -->
-    @if ($successMessage)
-        <div class="p-3.5 rounded-control bg-success-bg border border-success/30 text-success text-xs font-semibold flex items-center justify-between">
-            <span>{{ $successMessage }}</span>
-            <button wire:loading.attr="disabled" type="button" wire:click="$set('successMessage', null)" aria-label="{{ __('inventory.close') }}" class="touch-action text-success hover:opacity-75">&times;</button>
-        </div>
-    @endif
-    @if ($errorMessage)
-        <div class="p-3.5 rounded-control bg-danger-bg border border-danger/30 text-danger text-xs font-semibold flex items-center justify-between">
-            <span>{{ $errorMessage }}</span>
-            <button wire:loading.attr="disabled" type="button" wire:click="$set('errorMessage', null)" aria-label="{{ __('inventory.close') }}" class="touch-action text-danger hover:opacity-75">&times;</button>
-        </div>
-    @endif
-
-    <!-- Search Toolbar -->
-    <x-card padding="p-4">
-        <div class="max-w-md relative">
-            <input id="brands-search" aria-label="{{ __('inventory.search_brands_placeholder') }}" type="text"
-                   wire:model.live.debounce.300ms="search"
-                   placeholder="{{ __('inventory.search_brands_placeholder') }}"
-                   class="min-h-11 w-full h-11 pl-9 pr-3 rounded-control border border-border bg-surface text-sm text-text-primary placeholder:text-text-muted focus:outline-none focus:border-primary focus:ring-2 focus:ring-focus-ring" />
-            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-text-muted rtl:left-auto rtl:right-0 rtl:pl-0 rtl:pr-3">
-                <x-icon name="search" class="w-4 h-4" />
-            </div>
-        </div>
-    </x-card>
 
     <!-- Brands Table -->
     <x-card padding="p-0">
@@ -150,6 +126,7 @@
     <!-- Create/Edit Modal -->
     @if ($showModal)
         <x-dialog-shell :title="$editingId ? __('inventory.edit_brand') : __('inventory.add_brand')" title-id="brand-modal-title" close-action="closeModal" save-target="save" max-width="max-w-md">
+            <x-catalog-feedback :success-message="$successMessage" :error-message="$errorMessage" />
             <div class="space-y-3 text-sm">
                 <div>
                     <label for="brand-name-ar" class="block font-bold text-text-secondary mb-1">

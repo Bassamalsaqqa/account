@@ -10,7 +10,7 @@
         $generalErrors->prepend(__('financial_documents.review_changed'));
     }
 @endphp
-<section class="rounded-card border border-border bg-surface p-4 sm:p-5 space-y-4 shadow-xs" x-data="financialShareControls($wire)">
+<section class="rounded-card bg-surface p-4 sm:p-5 space-y-4" x-data="financialShareControls($wire)">
     <div class="flex flex-wrap items-center justify-between gap-2">
         <h2 class="text-lg font-bold text-text-primary">{{ __('sharing.manage') }}</h2>
         @if($preview)
@@ -49,7 +49,7 @@
                 <bdi>{{ $preview->customer['name'] }}</bdi>
                 <bdi lang="{{ $preview->locale }}">{{ $preview->locale === 'en' ? 'English' : 'العربية' }}</bdi>
                 @if(isset($preview->document['grand_total']))
-                    <bdi dir="ltr" class="tabular-nums font-bold text-base text-text-primary">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($preview->document['grand_total'], $preview->document['currency_code']) }} {{ $preview->document['currency_code'] }}</bdi>
+                    <bdi dir="ltr" class="tabular-nums font-bold text-base text-text-primary">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($preview->document['grand_total']) }} {{ $preview->document['currency_code'] }}</bdi>
                 @endif
             </div>
             @if($preview->statement !== null)
@@ -64,7 +64,7 @@
                 @forelse($preview->statement['currencies'] as $currency => $group)
                     <p class="flex flex-wrap gap-x-2">
                         {{ \App\Services\Sales\StatementPresentation::balanceLabel($group['closing_balance']) }}
-                        <bdi dir="ltr" class="tabular-nums font-bold text-text-primary">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($group['closing_balance'], $currency) }} {{ $currency }}</bdi>
+                        <bdi dir="ltr" class="tabular-nums font-bold text-text-primary">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($group['closing_balance']) }} {{ $currency }}</bdi>
                     </p>
                 @empty
                     <p>{{ __('sales.no_transactions') }}</p>
@@ -147,7 +147,7 @@
     {{-- Quick Action / Issuance Form --}}
     @if($subjectType === \App\Models\PublicShare::SUBJECT_CUSTOMER_STATEMENT)
         {{-- Statement Sharing requires password and optional dates --}}
-        <form wire:submit="create" class="grid gap-3 sm:grid-cols-2 bg-surface-soft/50 p-3.5 rounded-control border border-border">
+        <form wire:submit="create" class="grid gap-3 sm:grid-cols-2 bg-surface-soft/50 p-3.5 rounded-control">
             @if($selected)<h3 class="sm:col-span-2 font-bold text-text-primary">{{ __('financial_documents.new_link') }}</h3>@endif
             <p class="sm:col-span-2 text-sm text-text-secondary">{{ __('sharing.statement_notice') }}</p>
             <div class="sm:col-span-2 min-w-0">
@@ -213,7 +213,7 @@
                 @error('expiryDays')<p id="{{ $shareScope }}-expiry-days-error" role="alert" aria-live="assertive" class="text-xs font-semibold text-danger mt-1">{{ $message }}</p>@enderror
             </div>
             <div class="sm:col-span-2 flex flex-wrap items-center gap-3 pt-1">
-                <button type="submit" wire:loading.attr="disabled" @disabled($reviewRequired || (!$preview && !$selected)) class="min-h-11 lg:min-h-10 px-5 rounded-control bg-primary hover:bg-primary-hover font-bold text-white text-sm shadow-xs transition disabled:opacity-50 cursor-pointer">
+                <button type="submit" wire:loading.attr="disabled" @disabled($reviewRequired || (!$preview && !$selected)) class="min-h-11 lg:min-h-10 px-5 rounded-control bg-primary hover:bg-primary-hover font-bold text-white text-sm transition disabled:opacity-50 cursor-pointer">
                     {{ __('sharing.create') }}
                 </button>
                 <span role="status" aria-live="polite" wire:loading wire:target="create" class="text-xs text-text-secondary font-medium flex items-center gap-1.5">
@@ -225,7 +225,7 @@
     @else
         {{-- Standard Documents: One-click Quick Action --}}
         @if(! $url)
-            <div class="flex flex-wrap items-center justify-between gap-3 py-3.5 px-[min(0.875rem,14px)] rounded-control bg-surface-soft border border-border wrap-anywhere">
+            <div class="flex flex-wrap items-center justify-between gap-3 py-3.5 px-[min(0.875rem,14px)] rounded-control bg-surface-soft wrap-anywhere">
                 <div class="space-y-0.5 min-w-0">
                     <p class="text-sm font-semibold text-text-primary">{{ filled($password) ? __('financial_documents.password_required') : __('financial_documents.password_free') }}</p>
                     <div class="text-xs text-text-muted flex flex-wrap items-center gap-2">
@@ -235,7 +235,7 @@
                     </div>
                 </div>
                 <button type="button" wire:click="create" wire:loading.attr="disabled" @disabled($reviewRequired || !$preview)
-                        class="min-h-11 lg:min-h-10 min-w-0 max-w-full px-[min(1rem,10%)] rounded-control bg-primary hover:bg-primary-hover font-bold text-white text-sm shadow-xs transition flex flex-wrap items-center justify-center gap-2 cursor-pointer disabled:opacity-50">
+                        class="min-h-11 lg:min-h-10 min-w-0 max-w-full px-[min(1rem,10%)] rounded-control bg-primary hover:bg-primary-hover font-bold text-white text-sm transition flex flex-wrap items-center justify-center gap-2 cursor-pointer disabled:opacity-50">
                     <x-icon name="plus" class="w-4 h-4" aria-hidden="true" wire:loading.remove wire:target="create" />
                     <span wire:loading wire:target="create" class="inline-block w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
                     <span>{{ __('sharing.create') }}</span>
@@ -261,7 +261,7 @@
         </summary>
         <div class="space-y-4 pt-3">
             @if($subjectType !== \App\Models\PublicShare::SUBJECT_CUSTOMER_STATEMENT)
-                <form wire:submit="create" class="grid gap-3 sm:grid-cols-2 p-3 rounded-control bg-surface-soft border border-border">
+                <form wire:submit="create" class="grid gap-3 sm:grid-cols-2 p-3 rounded-control bg-surface-soft">
                     <div class="min-w-0">
                         <label for="{{ $shareScope }}-locale" class="block text-sm font-bold text-text-primary mb-1">{{ __('sharing.language') }}</label>
                         <select id="{{ $shareScope }}-locale"

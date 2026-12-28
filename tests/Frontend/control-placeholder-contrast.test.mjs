@@ -13,6 +13,16 @@ const luminance = rgb => rgb.map(v => {
     return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
 }).reduce((sum, value, i) => sum + value * [0.2126, 0.7152, 0.0722][i], 0);
 
+test('control edges, labels and actions remain distinguishable across neutral grounds', () => {
+    for (const ground of ['canvas', 'surface', 'surface-soft']) {
+        for (const ink of ['border-control', 'text-primary', 'text-secondary', 'text-muted', 'primary', 'danger', 'success', 'warning']) {
+            const minimum = ink === 'border-control' ? 3 : 4.5;
+            const ratio = (luminance(token(ground)) + 0.05) / (luminance(token(ink)) + 0.05);
+            assert.ok(ratio >= minimum, `${ink} on ${ground}: ${ratio.toFixed(3)}:1 must meet ${minimum}:1`);
+        }
+    }
+});
+
 test('enabled shared input/textarea hints meet AA on actual field surface tokens', () => {
     // Read the shared control rule rather than assuming the intended hint palette.
     const rule = css.match(/:is\(input, textarea\):enabled::placeholder\s*\{([^}]+)\}/)?.[1];

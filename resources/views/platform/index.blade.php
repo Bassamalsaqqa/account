@@ -46,7 +46,7 @@
 
     <details class="text-sm text-text-secondary">
         <summary class="w-fit cursor-pointer rounded-control py-2 font-semibold hover:text-primary">{{ __('platform.summary_heading') }}</summary>
-        <div class="space-y-4 rounded-card border border-border bg-surface p-4">
+        <div class="space-y-4 rounded-card bg-surface p-4">
             <dl class="grid grid-cols-2 gap-3 sm:grid-cols-4">
                 @foreach($platformSummary as $key => $count)
                     <div>
@@ -77,7 +77,7 @@
         </div>
     @endif
 
-    <ul aria-label="{{ __('platform.companies') }}" class="divide-y divide-border rounded-card border border-border bg-surface">
+    <ul aria-label="{{ __('platform.companies') }}" class="divide-y divide-border rounded-card bg-surface">
         @forelse($companies as $company)
             @php($name = app()->getLocale() === 'en' ? ($company->name_en ?: $company->name_ar) : $company->name_ar)
             <li>

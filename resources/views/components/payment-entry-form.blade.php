@@ -1,4 +1,4 @@
-<form {{ $attributes }} wire:submit="save" novalidate class="space-y-4 rounded-card border border-border bg-surface p-4 sm:p-5"
+<form {{ $attributes }} wire:submit="save" novalidate class="space-y-4 rounded-card bg-surface p-4 sm:p-5"
       x-data="{
           revision: 0, calculation: 'ready', stopListening: null, returnFocus: null,
           updates: new Set(), protectedRequests: 0, recoveryTimer: null, stalled: false, submitBlocked: false,

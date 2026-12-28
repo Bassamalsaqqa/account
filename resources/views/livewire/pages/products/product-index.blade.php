@@ -42,13 +42,20 @@
                           :active-count="(int) filled($categoryFilter) + (int) filled($brandFilter) + (int) $lowStockOnly + (int) $expiryOnly"
                           class="max-[25rem]:[&>div:first-child]:flex max-[25rem]:[&>div:first-child]:flex-wrap max-[25rem]:[&>div:first-child>div:first-child]:basis-full max-[25rem]:[&>div:first-child>div:last-child]:flex-wrap">
         <x-slot:search>
-            <div data-entry-start="first" class="flex min-w-0 items-center rounded-control border border-border-control bg-surface focus-within:border-primary focus-within:ring-1 focus-within:ring-primary">
+            <div data-entry-start="first" class="flex min-w-0 items-center rounded-control border border-border-control bg-surface">
                 <input id="products-search" aria-label="{{ __('inventory.search_products_placeholder') }}" type="search"
                        wire:model.live.debounce.300ms="search" placeholder="{{ __('products.search') }}"
                        class="min-h-11 w-full min-w-0 rounded-control border-0 bg-transparent px-3 text-base text-text-primary outline-hidden focus:ring-0 lg:min-h-9.5 lg:text-sm" />
                 <x-camera-scanner :compact="true" button-class="min-h-11 min-w-11 lg:min-h-9.5 lg:min-w-9.5 inline-flex items-center justify-center rounded-control text-primary hover:bg-surface-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" />
             </div>
         </x-slot:search>
+        @if (filled($search) || $categoryFilter || $brandFilter || $lowStockOnly || $expiryOnly || $statusFilter !== 'all')
+            <x-slot:reset>
+                <button type="button" wire:click="resetFilters" wire:loading.attr="disabled"
+                        @click="document.getElementById('products-search')?.focus()"
+                        class="touch-action text-primary hover:underline">{{ __('stock_workflow.reset') }}</button>
+            </x-slot:reset>
+        @endif
         <x-select-input id="products-category-filter" wire:model.live="categoryFilter" :aria-label="__('inventory.category')" class="w-full">
             <option value="">{{ __('inventory.filter_category') }}</option>
             @foreach ($categories as $category)
@@ -225,9 +232,6 @@
                         <tr role="row">
                             <td role="cell" colspan="{{ 6 + (int) $hasRowActions + ($canViewCost ? 2 : 0) }}" class="p-8 text-center text-text-muted">
                                 <p>{{ __('inventory.no_products_found') }}</p>
-                                @if (filled($search) || filled($cameraBarcode) || $categoryFilter || $brandFilter || $lowStockOnly || $expiryOnly || $statusFilter !== 'all')
-                                    <a href="{{ route('products.index') }}" class="touch-action mt-2 text-sm text-primary hover:bg-surface-soft">{{ __('camera.clear_filter') }}</a>
-                                @endif
                             </td>
                         </tr>
                     @endforelse

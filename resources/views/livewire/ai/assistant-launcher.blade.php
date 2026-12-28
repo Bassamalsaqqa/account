@@ -9,12 +9,9 @@
                 <div class="ai-backdrop" aria-hidden="true" @click="clear(); $wire.cancel()"></div>
                 <div class="ai-sheet">
                     <header class="ai-header">
-                        <div class="flex items-center gap-3">
-                            <span class="ai-mark"><x-icon name="sparkles" aria-hidden="true" /></span>
-                            <div>
-                                <h2 id="assistant-title-{{ $this->getId() }}" class="text-base font-bold">{{ __('ai_product.title') }}</h2>
-                                <p class="mt-0.5 text-xs text-text-secondary">{{ __('ai_product.unsaved_note') }}</p>
-                            </div>
+                        <div class="min-w-0">
+                            <h2 id="assistant-title-{{ $this->getId() }}" class="text-lg font-bold">{{ __('ai_product.title') }}</h2>
+                            <p class="mt-1 text-sm text-text-secondary">{{ __('ai_product.unsaved_note') }}</p>
                         </div>
                         <button type="button" @click="clear(); $wire.cancel()" class="ai-icon-button shrink-0" aria-label="{{ __('ai_product.close') }}"><x-icon name="close" /></button>
                     </header>
@@ -26,27 +23,23 @@
                         @endif
                         <div x-show="sentText" x-cloak class="ai-user-turn" x-text="sentText"></div>
                         @if ($reportResult === null && $turnReports === [] && $turnClarification === null && $clarifyPeriodReport === null && $ambiguousChoice === null && $questions === [] && ! ($isBriefing ?? false))
-                            <div x-show="!sentText" class="ai-welcome">
-                                <h3>{{ __('ai_product.welcome') }}</h3>
-                                <p class="mt-2 text-sm leading-relaxed text-text-secondary">{{ __('ai_product.welcome_help') }}</p>
-                                <div class="ai-suggestions">
-                                    @if ($briefingAvailable ?? false)
-                                        <button type="button" wire:click="loadDailyBriefing" @click="clear()" wire:loading.attr="disabled"
-                                            class="ai-suggestion col-span-full border-primary/30 bg-primary/5 hover:bg-primary/10 text-primary font-semibold"
-                                            aria-label="{{ __('assistant_briefing.action') }}">
-                                            <x-icon name="dashboard" />
-                                            <span>{{ __('assistant_briefing.action') }}</span>
-                                        </button>
-                                    @endif
-                                    @if ($questionsAvailable)
-                                        @foreach (['sales_question' => 'chart', 'purchases_question' => 'cart', 'inventory_question' => 'box'] as $suggestion => $icon)
-                                            <button type="button" class="ai-suggestion" @click="suggest(@js(__('ai_product.'.$suggestion)))"><x-icon :name="$icon" /><span>{{ __('ai_product.'.$suggestion) }}</span></button>
-                                        @endforeach
-                                    @endif
-                                    @if ($transactionsAvailable)
-                                        <button type="button" class="ai-suggestion" @click="suggest(@js(__('ai_product.invoice_question')))"><x-icon name="receipt" /><span>{{ __('ai_product.invoice_question') }}</span></button>
-                                    @endif
-                                </div>
+                            <div x-show="!sentText" class="ai-suggestions">
+                                @if ($briefingAvailable ?? false)
+                                    <button type="button" wire:click="loadDailyBriefing" @click="clear()" wire:loading.attr="disabled"
+                                        class="ai-suggestion font-semibold"
+                                        aria-label="{{ __('assistant_briefing.action') }}">
+                                        <x-icon name="dashboard" />
+                                        <span>{{ __('assistant_briefing.action') }}</span>
+                                    </button>
+                                @endif
+                                @if ($questionsAvailable)
+                                    @foreach (['sales_question' => 'chart', 'purchases_question' => 'cart', 'inventory_question' => 'box'] as $suggestion => $icon)
+                                        <button type="button" class="ai-suggestion" @click="suggest(@js(__('ai_product.'.$suggestion)))"><x-icon :name="$icon" /><span>{{ __('ai_product.'.$suggestion) }}</span></button>
+                                    @endforeach
+                                @endif
+                                @if ($transactionsAvailable)
+                                    <button type="button" class="ai-suggestion" @click="suggest(@js(__('ai_product.invoice_question')))"><x-icon name="receipt" /><span>{{ __('ai_product.invoice_question') }}</span></button>
+                                @endif
                             </div>
                         @endif
                     <details class="mt-3 text-sm">
@@ -70,7 +63,7 @@
                     @endif
                     @if ($reportResult !== null)
                         <div class="mt-4 space-y-3">
-                            <div class="rounded-card border border-border bg-canvas p-4">
+                            <div class="rounded-card bg-canvas p-4">
                                 <div class="flex flex-wrap items-start justify-between gap-2">
                                     <div>
                                         <h3 class="mt-1 text-base font-bold text-text-primary">{{ $reportResult['title'] }}</h3>
@@ -110,7 +103,7 @@
                                 @if (!empty($renderedTotals))
                                     <div class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
                                         @foreach ($renderedTotals as $totalItem)
-                                            <div class="rounded-control border border-border/60 bg-surface p-2">
+                                            <div class="min-w-0 wrap-anywhere py-1">
                                                 <span class="block text-xs text-text-secondary">{{ $totalItem['label'] }}</span>
                                                 <span class="block num text-sm font-bold text-text-primary" dir="ltr">
                                                     {{ \App\Application\Reporting\Presentation\ReportSummary::display($totalItem) }}
@@ -121,7 +114,7 @@
                                 @endif
 
                                 @if (!empty($reportResult['rows']))
-                                    <div class="mt-3 max-h-56 overflow-auto rounded border border-border">
+                                    <div class="mt-3 max-h-56 overflow-auto">
                                         <table class="data-table w-full text-start text-xs">
                                             <thead class="sticky top-0 bg-surface border-b border-border text-text-secondary">
                                                 <tr>
@@ -147,10 +140,10 @@
                                                 @foreach ($reportResult['rows'] as $row)
                                                     <tr class="hover:bg-primary-50/30">
                                                         @foreach ($row as $valueKey => $val)
-                                                            <td class="px-2.5 py-1.5 text-text-primary {{ is_numeric($val) ? 'num' : '' }}" {{ is_numeric($val) ? 'dir=ltr' : '' }}>
+                                                            <td class="px-2.5 py-1.5 text-text-primary {{ is_numeric($val) ? 'font-mono tabular-nums' : '' }}" {{ is_numeric($val) ? 'dir=ltr' : '' }}>
                                                                 @if (is_array($val))
                                                                     @foreach ($val as $subKey => $subVal)
-                                                                        <span class="inline-block num mr-1" dir="ltr">{{ is_scalar($subVal) ? app(\App\Application\Reporting\Presentation\ReportPresenter::class)->displayMetric((string) $subKey, $subVal) : '' }} {{ is_string($subKey) ? $subKey : '' }}</span>
+                                                                        <span class="inline-block num me-1" dir="ltr">{{ is_scalar($subVal) ? app(\App\Application\Reporting\Presentation\ReportPresenter::class)->displayMetric((string) $subKey, $subVal) : '' }} {{ is_string($subKey) ? $subKey : '' }}</span>
                                                                     @endforeach
                                                                 @elseif ($val === null)
                                                                     <span class="text-text-secondary">{{ __('assistant_v2.value_unavailable') }}</span>
@@ -177,7 +170,7 @@
                             </div>
 
                             <div class="flex flex-wrap items-center gap-2">
-                                <button type="button" wire:click="resetQuestion" @click="clear()" class="min-h-11 rounded-control border border-border bg-surface px-4 text-sm font-semibold text-text-primary hover:bg-slate-100">
+                                <button type="button" wire:click="resetQuestion" @click="clear()" class="min-h-11 rounded-control border border-border bg-surface px-4 text-sm font-semibold text-text-primary hover:bg-surface-soft">
                                     {{ __('assistant_v2.ask_another') }}
                                 </button>
                             </div>
@@ -185,7 +178,7 @@
 
                         </div>
                     @elseif ($clarifyPeriodReport !== null)
-                        <div class="mt-4 rounded-card border border-border bg-canvas p-4">
+                        <div class="mt-4 rounded-card bg-canvas p-4">
                             <h3 class="text-sm font-bold text-text-primary">{{ __('assistant_v2.clarify_period') }}</h3>
                             <p class="mt-1 text-xs text-text-secondary">{{ __('assistant_v2.report_'.$clarifyPeriodReport) }}</p>
                             <div class="mt-3 grid grid-cols-3 gap-2">
@@ -201,7 +194,7 @@
                             </button>
                         </div>
                     @elseif ($ambiguousChoice !== null)
-                        <div class="mt-4 rounded-card border border-border bg-canvas p-4">
+                        <div class="mt-4 rounded-card bg-canvas p-4">
                             <h3 class="text-sm font-bold text-text-primary">{{ __('assistant_v2.operation_ambiguous') }}</h3>
                             <div class="mt-3 flex flex-wrap gap-2">
                                 <button type="button" wire:click="chooseOperation('transaction')" wire:loading.attr="disabled"
@@ -226,14 +219,14 @@
                             @foreach ($questions as $index => $question)
                                 <label class="block text-sm font-semibold">{{ __('assistant_v2.question', ['field' => __('assistant_v2.field_'.preg_replace('/^lines\.\d+\./', '', $question['path']))]) }}
                                     @if ($question['candidates'] !== [])
-                                        <select wire:model="answers.{{ $index }}" class="mt-1 min-h-11 w-full rounded-control border border-border px-2">
+                                        <select wire:model="answers.{{ $index }}" class="mt-1 min-h-11 w-full rounded-control border border-border-control px-2">
                                             <option value="">{{ __('assistant_v2.choose') }}</option>
                                             @foreach ($question['candidates'] as $candidate)
                                                 <option value="{{ $candidate['value'] }}">{{ $candidate['label'] }}</option>
                                             @endforeach
                                         </select>
                                     @elseif (in_array($question['path'], ['currency', 'exchange_rate'], true) || str_ends_with($question['path'], '.quantity'))
-                                        <input wire:model="answers.{{ $index }}" maxlength="32" dir="ltr" class="mt-1 min-h-11 w-full rounded-control border border-border px-3" />
+                                        <input wire:model="answers.{{ $index }}" maxlength="32" dir="ltr" class="mt-1 min-h-11 w-full rounded-control border border-border-control px-3" />
                                     @else
                                         <span class="mt-1 block text-sm font-normal text-text-secondary">{{ __('assistant_v2.revise_description') }}</span>
                                     @endif
@@ -244,7 +237,7 @@
                         <button type="button" wire:click="reviseDescription" class="mt-3 min-h-11 px-3 text-sm font-semibold underline">{{ __('assistant_v2.revise_description') }}</button>
                     @endif
                         <div wire:loading wire:target="prepare,clarify,selectPeriod,chooseOperation,loadDailyBriefing" role="status" class="mt-4 flex items-center gap-2 text-sm text-text-secondary">
-                            <x-icon name="sparkles" class="h-4 w-4" />{{ __('ai_product.thinking') }}
+                            {{ __('ai_product.thinking') }}
                         </div>
                         @if ($error)<p role="alert" class="mt-4 rounded-control bg-danger-bg p-3 text-sm leading-relaxed text-danger">{{ $error }}</p>@endif
                     </div>
@@ -256,7 +249,7 @@
         @endif
     @elseif ($setupAvailable ?? false)
         <a href="{{ route('settings.index', ['section' => 'ai']) }}" class="ai-launcher">
-            <x-icon name="sparkles" aria-hidden="true" /><span>{{ __('ai_product.setup') }}</span><x-icon name="microphone" class="ai-launcher-mic" aria-hidden="true" />
+            <x-icon name="settings" aria-hidden="true" /><span>{{ __('ai_product.setup') }}</span>
         </a>
     @endif
 </div>

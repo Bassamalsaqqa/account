@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 return [
+    'review_changed_draft' => 'تغيّرت المسودة. حدّث الصفحة وراجع العميل أو المورد والأصناف والإجمالي قبل الاعتماد.',
     'retry_after_line_update' => 'انتظر اكتمال تحديث البنود، ثم أعد المحاولة.',
     'updating_lines' => 'جارٍ تحديث البنود…',
     'open' => 'فتح',

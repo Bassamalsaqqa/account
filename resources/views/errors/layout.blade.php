@@ -25,7 +25,6 @@
             width: 100%;
             max-width: 36rem;
             padding: clamp(1.25rem, 5vw, 2.5rem);
-            border: 1px solid #c5ceda;
             border-radius: .75rem;
             background: #fff;
             overflow-wrap: anywhere;
@@ -36,7 +35,6 @@
         .ref-box {
             margin: 0 0 1.5rem;
             padding: .75rem 1rem;
-            border: 1px solid #d6deea;
             border-radius: .5rem;
             background: #f5f7fb;
             font-size: .875rem;

@@ -36,14 +36,14 @@
           data-quantum="{{ $quantum }}"
           data-min="{{ $minVal }}"
           data-max="{{ $maxVal ?? '' }}"></span>
-    <div class="inline-flex min-w-0 max-w-full items-stretch border border-border-control rounded-control bg-canvas shadow-xs overflow-hidden">
+    <div class="inline-flex min-w-0 max-w-full items-stretch border border-border-control rounded-control bg-surface overflow-hidden">
         <!-- Decrement Button (>=44px touch target, clear contrast) -->
         <button type="button"
                 wire:loading.attr="disabled"
                 wire:target="save,saveDraft,selectProduct,quickAddProduct,changeUnit,scanCameraBarcode,addLine,removeLine"
                 :disabled="failed || recovering || (typeof saving !== 'undefined' && saving) || @js((bool) $disabled)"
                 @click="tap('down')"
-                class="min-h-[44px] min-w-[44px] lg:min-h-9.5 lg:pointer-fine:min-w-[38px] shrink-0 flex items-center justify-center bg-danger-bg hover:bg-danger-bg active:bg-rose-200 text-danger border-e border-border text-lg font-bold transition-colors select-none cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                class="min-h-[44px] min-w-[44px] lg:min-h-9.5 lg:pointer-fine:min-w-[38px] shrink-0 flex items-center justify-center bg-danger-bg hover:bg-danger-bg active:bg-rose-200 text-danger text-xl font-bold transition-colors select-none cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                 aria-label="{{ __('mobile.decrement') }} {{ $index + 1 }}">
             <span aria-hidden="true">−</span>
         </button>
@@ -81,7 +81,7 @@
                 wire:target="save,saveDraft,selectProduct,quickAddProduct,changeUnit,scanCameraBarcode,addLine,removeLine"
                 :disabled="failed || recovering || (typeof saving !== 'undefined' && saving) || @js((bool) $disabled)"
                 @click="tap('up')"
-                class="min-h-[44px] min-w-[44px] lg:min-h-9.5 lg:pointer-fine:min-w-[38px] shrink-0 flex items-center justify-center bg-success-bg hover:bg-success-bg active:bg-emerald-200 text-success border-s border-border text-lg font-bold transition-colors select-none cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                class="min-h-[44px] min-w-[44px] lg:min-h-9.5 lg:pointer-fine:min-w-[38px] shrink-0 flex items-center justify-center bg-success-bg hover:bg-success-bg active:bg-emerald-200 text-success text-xl font-bold transition-colors select-none cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                 aria-label="{{ __('mobile.increment') }} {{ $index + 1 }}">
             <span aria-hidden="true">+</span>
         </button>
@@ -107,7 +107,7 @@
         <div data-stepper-recovery-card
              dir="{{ app()->isLocale('ar') ? 'rtl' : 'ltr' }}"
              role="alert"
-             class="fixed bottom-24 md:bottom-6 inset-x-4 sm:inset-x-auto sm:end-6 sm:w-96 sm:max-w-[calc(100vw-2rem)] z-40 rounded-card border border-danger bg-surface p-3 shadow-lg text-xs text-danger font-medium flex flex-col gap-2">
+             class="fixed bottom-24 md:bottom-6 inset-x-4 sm:inset-x-auto sm:end-6 sm:w-96 sm:max-w-[calc(100vw-2rem)] z-40 rounded-card border border-danger bg-surface p-3 text-xs text-danger font-medium flex flex-col gap-2">
             <span>{{ __('mobile.quantity_recovery') }}</span>
             <button type="button"
                     @click.stop="resync()"

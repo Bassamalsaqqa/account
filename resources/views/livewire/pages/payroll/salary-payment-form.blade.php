@@ -20,7 +20,7 @@
             <div class="grid gap-3 {{ $currencyCode === $baseCurrency ? 'sm:grid-cols-2' : 'sm:grid-cols-3' }}">
                 <div x-show="calculation === 'ready'" role="status" aria-atomic="true" class="wrap-anywhere">
                     <span class="mb-1 block text-sm font-semibold">{{ __('payroll.paying_now') }}</span>
-                    <bdi dir="ltr" class="text-2xl font-bold tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($unpaidEntries ? $totalAllocated : null) }} {{ $currencyCode }}</bdi>
+                    <bdi dir="ltr" class="text-2xl font-bold tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($unpaidEntries ? $totalAllocated : null) }} {{ $currencyCode }}</bdi>
                 </div>
                 @include('livewire.pages.expenses.partials.currency', ['prefix' => 'salary-payment'])
             </div>

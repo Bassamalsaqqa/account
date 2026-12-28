@@ -15,7 +15,7 @@
     </x-refinement-filters>
 
     <!-- Table -->
-    <div wire:loading.class="opacity-70" class="rounded-card border border-border bg-surface overflow-hidden">
+    <div wire:loading.class="opacity-70" class="rounded-card bg-surface overflow-hidden">
         <div class="overflow-x-auto">
             <table class="data-table data-table--responsive merchant-table w-full text-sm text-start">
                 <thead class="bg-surface-soft border-b border-border text-xs uppercase text-text-muted">
