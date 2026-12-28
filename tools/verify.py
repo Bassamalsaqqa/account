@@ -2,6 +2,7 @@
 import json
 import subprocess
 import sys
+import time
 
 REPO = "Bassamalsaqqa/account"
 CHECK = "tools/verify-web.sh"
@@ -36,14 +37,29 @@ def main():
     sha = output("git", "rev-parse", "HEAD")
     if sys.argv[1:] != [sha] or output("git", "status", "--porcelain"):
         sys.exit("Pass the reviewed local HEAD SHA from a clean checkout.")
-    runs = api(f"actions/runs?event=push&head_sha={sha}&per_page=100")
-    matches = [r for r in runs["workflow_runs"] if r["head_sha"] == sha
-               and r["path"] == ".github/workflows/verify.yml"
-               and r["repository"]["full_name"] == REPO]
-    if not matches:
+    branch = output("git", "symbolic-ref", "--short", "HEAD")
+    # A branch push may take a few seconds to appear in Actions.
+    for attempt in range(7):
+        runs = api(f"actions/runs?event=push&head_sha={sha}&per_page=100")
+        matches = [r for r in runs["workflow_runs"] if r["head_sha"] == sha and r["head_branch"] == branch
+                   and r["event"] == "push" and r["path"] == ".github/workflows/verify.yml"
+                   and r["repository"]["full_name"] == REPO]
+        if matches:
+            break
+        if attempt < 6:
+            time.sleep(10)
+    else:
         sys.exit("No Verify push run for this commit. Check Actions permissions and branch.")
     run = max(matches, key=lambda r: r["id"])
     print(run["html_url"], flush=True)
+    deadline = time.monotonic() + 6 * 3600
+    while run["status"] != "completed":
+        if time.monotonic() >= deadline:
+            return 75
+        time.sleep(60)
+        run = api(f"actions/runs/{run['id']}")
+        if run["head_sha"] != sha or run["head_branch"] != branch or run["event"] != "push":
+            sys.exit("Unexpected workflow identity.")
     messages = []
     if run["conclusion"] in {"failure", "startup_failure"}:
         jobs = api(f"actions/runs/{run['id']}/attempts/{run['run_attempt']}/jobs")["jobs"]
@@ -53,7 +69,9 @@ def main():
             messages = [a["message"] for a in api(f"check-runs/{check_id}/annotations")]
     result = decision(run, messages)
     if result == "local":
-        if output("git", "rev-parse", "HEAD") != sha or output("git", "status", "--porcelain"):
+        if (output("git", "rev-parse", "HEAD") != sha
+                or output("git", "symbolic-ref", "--short", "HEAD") != branch
+                or output("git", "status", "--porcelain")):
             sys.exit("Checkout changed.")
         print("Hosted job refused before startup. Running local checks.", flush=True)
         return subprocess.call(["bash", CHECK])

@@ -43,7 +43,8 @@ jobs:
       - name: Install isolated test dependencies
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends mariadb-server-core mariadb-client-core
+          sudo apt-get install -y --no-install-recommends mariadb-server mariadb-client
+          sudo systemctl stop mariadb
           test -x /usr/bin/mariadb-install-db
           python -m pip install --no-cache-dir -r tools/requirements-qa.txt
           composer install --no-interaction --prefer-dist --no-progress --no-scripts --no-plugins

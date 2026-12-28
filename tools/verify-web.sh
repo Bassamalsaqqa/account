@@ -11,6 +11,30 @@ base=${MARIADB_BASE:-/usr}
 work=$(mktemp -d /tmp/trader-qa.XXXXXXXX)
 echo "QA directory $work"
 export TMPDIR="$work/tmp" APP_ENV=testing DB_SOCKET=''
+pid=
+# shellcheck disable=SC2317 # EXIT trap
+cleanup() {
+  rc=$?
+  trap - EXIT
+  trap '' INT HUP TERM
+  rm -f "$work/init.sql"
+  if [[ -z $pid ]]; then
+    rm -rf -- "$work/data" "$TMPDIR"
+    exit "$rc"
+  fi
+  if kill -0 "$pid" 2>/dev/null && [[ $(readlink "/proc/$pid/exe") == "$(realpath "$base/sbin/mariadbd")" ]]; then
+    kill -TERM "$pid" || rc=1
+  fi
+  wait "$pid" || rc=1
+  if [[ ! -e "$work/pid" && ! -e "$work/socket" ]] && grep -q 'Shutdown complete$' "$work/server.log"; then
+    rm -rf -- "$work/data" "$TMPDIR"
+  else
+    rc=1
+  fi
+  exit "$rc"
+}
+trap cleanup EXIT
+trap 'exit 130' INT HUP TERM
 mkdir "$TMPDIR" "$work/data"
 export PHASE8_ALLOW_DISPOSABLE_DB=1 PHASE8_TEST_DB_HOST=127.0.0.1 PHASE8_TEST_DB_USERNAME=test_runner
 PHASE8_TEST_DB_PASSWORD=$(openssl rand -hex 32)
@@ -25,30 +49,11 @@ cat >"$work/init.sql" <<SQL
 CREATE USER 'test_runner'@'127.0.0.1' IDENTIFIED BY '$PHASE8_TEST_DB_PASSWORD';
 GRANT CREATE, DROP, ALTER, INDEX, INSERT, SELECT, UPDATE, DELETE, TRIGGER ON \`accounting\_p8\_tmp\_%\`.* TO 'test_runner'@'127.0.0.1';
 SQL
-# shellcheck disable=SC2317 # EXIT trap
-cleanup() {
-  rc=$?
-  trap - EXIT
-  trap '' INT HUP TERM
-  rm -f "$work/init.sql"
-  if kill -0 "$pid" 2>/dev/null && [[ $(readlink "/proc/$pid/exe") == "$(realpath "$base/sbin/mariadbd")" ]]; then
-    kill -TERM "$pid" || rc=1
-  fi
-  wait "$pid" || rc=1
-  if [[ ! -e "$work/pid" && ! -e "$work/socket" ]] && grep -q 'Shutdown complete$' "$work/server.log"; then
-    rm -rf -- "$work/data" "$TMPDIR"
-  else
-    rc=1
-  fi
-  exit "$rc"
-}
 "$base/sbin/mariadbd" --no-defaults --basedir="$base" --datadir="$work/data" \
   --socket="$work/socket" --pid-file="$work/pid" --port="$PHASE8_TEST_DB_PORT" \
   --bind-address=127.0.0.1 --skip-name-resolve --skip-log-bin --tmpdir="$TMPDIR" \
   --init-file="$work/init.sql" --log-error="$work/server.log" &
 pid=$!
-trap cleanup EXIT
-trap 'exit 130' INT HUP TERM
 for _ in {1..120}; do
   if grep -qs 'ready for connections' "$work/server.log"; then break; fi
   kill -0 "$pid"
@@ -69,5 +74,15 @@ remaining=$(sql "show databases like 'accounting%'")
 [[ -z $remaining && $(git rev-parse HEAD) == "$head" && -z $(git status --porcelain) ]]
 if ((rc)); then
   find "$work/results" -name '*.log' -print -exec tail -n 12 {} \;
+  exit "$rc"
 fi
-exit "$rc"
+
+# shellcheck disable=SC2016 # PHP reads argv.
+php -r '
+  $report = json_decode(file_get_contents($argv[1]), true, 512, JSON_THROW_ON_ERROR);
+  if ($report["commit"] !== $argv[2] || $report["full_release_qualified"] !== true
+      || $report["verdict"] !== "FULL_QUALIFICATION_PASSED") {
+      fwrite(STDERR, "Incomplete or mismatched qualification report.\n");
+      exit(1);
+  }
+' "$work/results/qualification-summary.json" "$head"
