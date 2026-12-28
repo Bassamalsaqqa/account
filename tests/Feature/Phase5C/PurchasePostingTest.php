@@ -52,6 +52,7 @@ use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Spatie\Permission\Models\Role;
+use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 use Tests\TestCase;
 
 class PurchasePostingTest extends TestCase
@@ -79,7 +80,7 @@ class PurchasePostingTest extends TestCase
         $this->company = app(CreateCompanyAction::class)->execute($this->owner, ['name_ar' => 'شركة الترحيل', 'name_en' => 'Posting Company']);
         $this->activate($this->owner);
         $this->vendor = app(VendorCatalogService::class)->save($this->company, $this->owner, ['name_ar' => 'مورد الاختبار', 'name_en' => 'Posting Vendor']);
-        $this->warehouse = Warehouse::where('company_id', $this->company->id)->firstOrFail();
+        $this->warehouse = Warehouse::where('company_id', $this->company->id)->where('is_default', true)->firstOrFail();
         $this->product = app(ProductCatalogService::class)->createProduct($this->company, [
             'name_ar' => 'صابون', 'name_en' => 'Soap', 'sku' => 'POST-SOAP', 'product_type' => Product::TYPE_STOCK,
             'track_stock' => true, 'track_expiry' => false, 'base_unit_id' => Unit::where('code', 'piece')->firstOrFail()->id,
@@ -934,6 +935,36 @@ class PurchasePostingTest extends TestCase
         $this->assertDatabaseCount('stock_movements', 1);
     }
 
+    public function test_reviewed_purchase_losing_the_posting_race_conflicts_but_an_unversioned_retry_is_idempotent(): void
+    {
+        $draft = $this->create();
+        $register = Livewire::test(PurchaseIndex::class);
+        $revision = $register->get('reviewedDrafts')[$draft->public_id];
+        $detail = Livewire::test(PurchaseDetail::class, ['publicId' => $draft->public_id]);
+
+        // The other request finishes between the page's draft lookup and the posting lock.
+        $edited = app(UpdatePurchaseDraftAction::class)->execute($draft, $this->owner, [
+            'vendor_id' => $this->vendor->id, 'warehouse_id' => $this->warehouse->id, 'purchase_date' => '2026-10-04',
+            'currency_code' => 'ILS', 'exchange_rate' => '1', 'document_locale' => 'ar',
+            'lines' => [['product_id' => $this->product->id, 'quantity' => '3', 'unit_cost' => '20']],
+        ]);
+        $posted = $this->postPurchase($edited);
+        $before = $this->state();
+        try {
+            app(PostPurchaseAction::class)->execute($draft, $this->owner, $revision);
+            $this->fail('A reviewed confirmation accepted a different posting.');
+        } catch (ConflictHttpException $exception) {
+            $this->assertSame(__('workflow.review_changed_draft'), $exception->getMessage());
+        }
+        $register->call('postPurchase', $draft->public_id, $revision)
+            ->assertSee(__('workflow.review_changed_draft'))->assertDontSee(__('purchasing.purchase_posted'));
+        $detail->call('post')->assertHasErrors('post')->assertSee(__('workflow.review_changed_draft'));
+        $retry = $this->postPurchase($draft);
+        $this->assertSame($posted->purchase_number, $retry->purchase_number);
+        $this->assertSame($posted->posting_batch_id, $retry->posting_batch_id);
+        $this->assertSame($before, $this->state());
+    }
+
     public function test_posted_reader_omits_sensitive_cost_and_provenance_and_stale_component_cannot_post(): void
     {
         $draft = $this->create();
@@ -1099,11 +1130,14 @@ class PurchasePostingTest extends TestCase
             'value' => DB::table('stock_movements')->where('source_id', $posted->id)->update(['value_delta_base' => '0.333333']),
         };
         $before = $this->state();
-        try {
-            $this->postPurchase($posted);
-            $this->fail('Incoherent retry accepted.');
-        } catch (\InvalidArgumentException) {
-            $this->assertSame($before, $this->state());
+        // A stale confirmation must not mask broken history with an ordinary conflict.
+        foreach ([null, 'stale-revision'] as $revision) {
+            try {
+                app(PostPurchaseAction::class)->execute($posted, $this->owner, $revision);
+                $this->fail('Incoherent retry accepted.');
+            } catch (\InvalidArgumentException) {
+                $this->assertSame($before, $this->state());
+            }
         }
     }
 

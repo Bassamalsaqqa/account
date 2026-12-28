@@ -8,10 +8,53 @@ use App\Actions\Purchasing\ApplyVendorPaymentCreditAction;
 use App\Actions\Purchasing\PostVendorPaymentAction;
 use App\Actions\Purchasing\ReverseVendorPaymentAction;
 use App\Domain\Purchasing\Queries\VendorStatementQuery;
+use App\Livewire\Pages\Purchasing\VendorDetail;
 use Carbon\Carbon;
+use Livewire\Livewire;
 
 class VendorStatementAndAgingTest extends Phase5ETestCase
 {
+    public function test_vendor_entry_labels_match_print_in_both_languages_and_screen_layouts(): void
+    {
+        $this->travelTo(Carbon::parse('2026-10-06 12:00:00', 'UTC'));
+        $this->createAndPostPurchase();
+        $statement = app(VendorStatementQuery::class)->execute($this->vendor);
+        $row = $statement['currencies']['ILS']['entries'][0];
+        $labels = [
+            'purchase' => 'purchasing_documents.purchase',
+            'purchase_return' => 'purchasing_documents.purchase_return',
+            'vendor_payment' => 'purchasing_documents.vendor_payment',
+            'payment_reversal' => 'purchasing.vendor_payment_reversal',
+            'reversal' => 'accounting.reversal',
+            'opening_balance' => 'accounting.opening_balance',
+            'currency_allocation' => 'documents.currency_allocation',
+        ];
+        $statement['currencies']['ILS']['entries'] = [];
+        foreach (array_keys($labels) as $type) {
+            $statement['currencies']['ILS']['entries'][] = [
+                'type' => $type, 'number' => 'REF-'.$type, 'description' => 'Stored description',
+            ] + $row;
+        }
+        $query = $this->createStub(VendorStatementQuery::class);
+        $query->method('execute')->willReturn($statement);
+        $this->app->instance(VendorStatementQuery::class, $query);
+
+        foreach (['ar', 'en'] as $locale) {
+            $this->owner->update(['locale' => $locale]);
+            app()->setLocale($locale);
+            $this->withSession(['locale' => $locale]);
+            $page = Livewire::test(VendorDetail::class, ['publicId' => $this->vendor->public_id])
+                ->set('activeTab', 'statement');
+            $print = view('pdf.statement', ['statement' => $statement, 'vendorStatement' => true])->render();
+            foreach ($labels as $type => $key) {
+                $label = e(__($key, [], $locale));
+                $this->assertNotSame($key, $label);
+                $page->assertSeeHtmlInOrder([">$label</td>", "REF-$type</div>", "$label &middot;"]);
+                $this->assertMatchesRegularExpression('/'.preg_quote($label, '/').'\s*<br><span[^>]*>REF-'.$type.'<\/span>/', $print);
+            }
+        }
+    }
+
     /** Scenario 21: Statement Purchase credit100, Payment debit100, reversal credit100 => payable100; full history retained, dates/opening balance/deterministic sort; application never second principal; FX no principal; no mixed-currency totals */
     public function test_scenario_21_statement_history_running_balances_and_no_duplicate_principal(): void
     {

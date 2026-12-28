@@ -187,10 +187,10 @@
                             <td class="td-secondary py-2.5 px-4 text-text-muted" data-label="#">{{ $line->line_number }}</td>
                             <x-sales-line-cells :line="$line" :currency="$invoice->currency_code" :sku="$line->product_sku" />
                             <td class="td-secondary py-2.5 px-4 tabular-nums text-danger" data-label="{{ __('sales.discount') }}" dir="ltr">
-                                {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive($line->discount_amount) ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($line->discount_amount) : '—' }}
+                                {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive($line->line_discount) ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($line->line_discount) : '—' }}
                             </td>
                             <td class="td-secondary py-2.5 px-4 tabular-nums" data-label="{{ __('sales.tax') }}" dir="ltr">
-                                {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive($line->tax_amount) ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($line->tax_amount) : '—' }}
+                                {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive($line->line_tax) ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($line->line_tax) : '—' }}
                             </td>
                             <td class="td-end py-2.5 px-4 tabular-nums font-bold text-end text-text-primary">
                                 <div class="inline-flex items-center gap-2">

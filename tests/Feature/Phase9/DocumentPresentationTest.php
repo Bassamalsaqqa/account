@@ -16,6 +16,7 @@ use App\Actions\Sales\PostSalesReturnAction;
 use App\Actions\Sales\SaveTaxRateAction;
 use App\Domain\Sales\Documents\DocumentData;
 use App\Domain\Sales\Queries\CustomerStatementQuery;
+use App\Livewire\Pages\Sales\InvoiceDetail;
 use App\Models\CompanyUser;
 use App\Models\Customer;
 use App\Models\LedgerAccount;
@@ -29,6 +30,7 @@ use App\Services\Tenancy\CompanyRoleService;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
+use Livewire\Livewire;
 use Spatie\Permission\Models\Role;
 use Tests\Feature\Phase5E\Phase5ETestCase;
 
@@ -249,6 +251,13 @@ class DocumentPresentationTest extends Phase5ETestCase
         $this->assertSame('28.800000', $after->document['tax_total']);
         $this->assertSame('20.000000', $after->document['discount_total']);
         $this->assertSame('3.5000000000', $after->document['exchange_rate']);
+
+        // Inspect the actual line cells, since the totals also contain both amounts.
+        $detail = Livewire::test(InvoiceDetail::class, ['publicId' => $invoice->public_id])->html(false);
+        foreach (['sales.discount' => '20.00', 'sales.tax' => '28.80'] as $key => $amount) {
+            $label = preg_quote(e(__($key)), '/');
+            $this->assertMatchesRegularExpression('/<td[^>]*data-label="'.$label.'"[^>]*>\s*'.preg_quote($amount, '/').'\s*<\/td>/', $detail);
+        }
     }
 
     /** @return array<string, string> */

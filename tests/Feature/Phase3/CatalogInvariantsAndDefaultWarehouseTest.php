@@ -76,6 +76,9 @@ class CatalogInvariantsAndDefaultWarehouseTest extends TestCase
             if ($component !== CategoryIndex::class) {
                 $form->set('code', 'oldtab');
             }
+            if ($component === WarehouseIndex::class) {
+                $form->set('is_default', true);
+            }
             $forms[] = $form;
         }
 
@@ -86,9 +89,16 @@ class CatalogInvariantsAndDefaultWarehouseTest extends TestCase
         app(CompanyContext::class)->setCompany($other, $this->user);
         session(['active_company_id' => $other->id]);
         setPermissionsTeamId($other->id);
+        $otherDefault = Warehouse::where('company_id', $other->id)->where('is_default', true)->sole();
 
         foreach ($forms as $form) {
             $form->call('save')->assertForbidden();
+        }
+        foreach ([$this->warehouse, $otherDefault] as $warehouse) {
+            $this->assertDatabaseHas('warehouses', ['id' => $warehouse->id, 'is_default' => true]);
+            $this->assertDatabaseHas('company_inventory_settings', [
+                'company_id' => $warehouse->company_id, 'default_warehouse_id' => $warehouse->id,
+            ]);
         }
         foreach (['product_categories', 'units', 'warehouses'] as $table) {
             $this->assertDatabaseMissing($table, ['name_ar' => 'عنصر من نافذة قديمة']);

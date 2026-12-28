@@ -1,14 +1,5 @@
 @php
     $prefix = $vendorStatement ? 'purchasing_documents.' : 'documents.';
-    $vendorTypes = [
-        'purchase' => 'purchasing_documents.purchase',
-        'purchase_return' => 'purchasing_documents.purchase_return',
-        'vendor_payment' => 'purchasing_documents.vendor_payment',
-        'payment_reversal' => 'purchasing.vendor_payment_reversal',
-        'reversal' => 'accounting.reversal',
-        'opening_balance' => 'accounting.opening_balance',
-        'currency_allocation' => 'documents.currency_allocation',
-    ];
 @endphp
 @forelse($statement['currencies'] as $currency => $group)
     <h3><span dir="ltr">{{ $currency }}</span></h3>
@@ -30,16 +21,10 @@
         </thead>
         <tbody>
             @forelse($group['entries'] as $entry)
-                @php
-                    // The queries generate descriptions in the party's language. Localize the type
-                    // in the requested document language and keep both stored identifiers intact.
-                    $entryType = $entry['type'] ?? '';
-                    $entryLabel = $vendorStatement ? ($vendorTypes[$entryType] ?? null) : 'sales.statement_type_'.$entryType;
-                @endphp
                 <tr>
                     <td class="date" dir="ltr">{{ $entry['date'] }}</td>
                     <td>
-                        {{ $entryLabel && \Illuminate\Support\Facades\Lang::has($entryLabel) ? __($entryLabel) : ($entry['description'] ?? '') }}
+                        {{ \App\Services\Sales\StatementPresentation::entryLabel($entry, $vendorStatement) }}
                         <br><span class="code" dir="ltr">{{ $entry['number'] }}</span>
                         @if(filled($entry['reference'] ?? null) && $entry['reference'] !== $entry['number'])
                             <br>{{ __($prefix.'reference') }} <span class="code" dir="ltr">{{ $entry['reference'] }}</span>

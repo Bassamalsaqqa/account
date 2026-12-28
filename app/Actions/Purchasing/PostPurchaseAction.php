@@ -61,6 +61,10 @@ final class PostPurchaseAction
             $builder = app(PurchasePostingCommandBuilder::class);
             if ($locked->status === Purchase::STATUS_POSTED) {
                 $builder->validatePosted($locked);
+                // Another operator may have edited and posted while the reviewer waited for the lock.
+                if ($expectedDraftRevision !== null) {
+                    throw new ConflictHttpException(__('workflow.review_changed_draft'));
+                }
 
                 return $locked;
             }

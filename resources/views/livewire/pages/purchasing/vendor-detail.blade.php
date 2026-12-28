@@ -338,13 +338,14 @@
                                     <td class="py-2 px-3 text-end font-mono" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($s['opening_balance']) }}</td>
                                 </tr>
                                 @foreach ($s['entries'] as $entryIdx => $entry)
+                                    @php $entryLabel = \App\Services\Sales\StatementPresentation::entryLabel($entry, vendor: true); @endphp
                                     <tr wire:key="vdet-stmt-{{ $currKey }}-{{ $entryIdx }}" x-data="{ expanded: false }" :data-expanded="expanded ? 'true' : 'false'">
                                         <td class="td-secondary py-2 px-3 font-mono" data-label="{{ __('purchasing.statement_date') }}" dir="ltr">{{ $entry['date'] }}</td>
-                                        <td class="td-secondary py-2 px-3" data-label="{{ __('purchasing.statement_type') }}">{{ __('purchasing.'.($entry['type'] === 'payment_reversal' ? 'vendor_payment_reversal' : $entry['type'])) }}</td>
+                                        <td class="td-secondary py-2 px-3" data-label="{{ __('purchasing.statement_type') }}">{{ $entryLabel }}</td>
                                         <td class="td-primary py-2 px-3 font-mono">
                                             <div class="font-bold text-text-primary truncate" dir="ltr">{{ $entry['number'] }}</div>
                                             <div class="lg:hidden font-sans font-normal text-xs text-text-secondary truncate mt-0.5">
-                                                {{ __('purchasing.'.($entry['type'] === 'payment_reversal' ? 'vendor_payment_reversal' : $entry['type'])) }} &middot; <bdi dir="ltr">{{ $entry['date'] }}</bdi>
+                                                {{ $entryLabel }} &middot; <bdi dir="ltr">{{ $entry['date'] }}</bdi>
                                             </div>
                                         </td>
                                         <td class="td-secondary py-2 px-3" data-label="{{ __('purchasing.description') }}">{{ $entry['description'] }}</td>
