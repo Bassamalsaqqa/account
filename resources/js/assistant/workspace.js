@@ -1,0 +1,372 @@
+import { check, post, transfer } from './protocol.js';
+import { mediaInput } from './media.js';
+import { checkCard, confirmation, decimalInput, quantityLabel, references, saleAction } from './sale.js';
+import { evidence, lookup, observe, recoveryStore } from './recovery.js';
+
+const mutation = () => ({ protocol_version: 1, request_key: crypto.randomUUID() });
+const userErrors = new Set(['INVALID_REQUEST', 'UNSUPPORTED_VERSION', 'CANNOT_PREPARE', 'RATE_LIMITED',
+    'UNVERIFIED', 'CONFLICT', 'STALE_REVIEW', 'STOPPED', 'DENIED_WITHOUT_DATA', 'storage', 'amount_error', 'quantity_error',
+    'media_invalid', 'TOO_LARGE', 'UNSUPPORTED_MEDIA_TYPE', 'cash_error']);
+
+export function workspace(config, services = {}) {
+    const csrf = () => document.querySelector('meta[name=csrf-token]').content;
+    const send = services.send ?? ((action, data) => post(action, data, csrf()));
+    const upload = services.upload ?? ((file, permit) => transfer(file, permit, csrf()));
+    const elapsed = services.elapsed ?? (() => performance.now());
+    let epoch = 0;
+    let store, saved, command, activeLookup, parent, timer, viewport;
+    let anchor;
+    // Age a server observation monotonically. Never trust the device calendar.
+    const now = () => new Date(anchor.time + elapsed() - anchor.tick).toISOString().slice(0, 19) + 'Z';
+    const active = token => token === epoch;
+    const call = async (token, action, body) => {
+        check(active(token));
+        const result = await send(action, body);
+        check(active(token));
+        anchor = { time: Date.parse(result.time), tick: elapsed() };
+        return result;
+    };
+
+    return {
+        open: false, busy: '', phase: 'idle', error: '', message: '', lines: [], card: null, edit: null,
+        actions: [], context: config.context, storageReady: true, composing: false, quantityLabel,
+        labels: config.labels, media: mediaInput(),
+        get canAttach() { return this.canSend && this.actions.includes('media.prepare'); },
+        get canSend() { return this.phase === 'idle' && this.actions.length > 0; },
+        get canReview() { return ['review', 'retry'].includes(this.phase); },
+        get hasReview() { return this.card?.kind === 'review' && this.canReview; },
+        get canEdit() { return !this.busy && this.phase === 'review'; },
+        get ready() { return this.canReview && !this.edit && !this.busy && this.storageReady; },
+        get terminal() { return ['cancelled', 'committed', 'rejected'].includes(this.phase); },
+        get canCancel() { return ['review', 'choice', 'stale'].includes(this.phase); },
+        get canRefresh() { return ['refresh', 'stale'].includes(this.phase) && this.actions.includes(saleAction); },
+        get isWide() { return this.hasReview || this.phase === 'committed'; },
+
+        init() {
+            viewport = () => {
+                const visual = window.visualViewport;
+                const height = visual?.height ?? window.innerHeight;
+                this.$el.toggleAttribute('data-short', height < 480);
+                this.$el.style.setProperty('--aw-height', height + 'px');
+                this.$el.style.setProperty('--aw-offset', (visual?.offsetTop ?? 0) + 'px');
+            };
+            if (config.full) this.launch();
+        },
+        async launch() {
+            if (this.open) return;
+            this.open = true;
+            viewport();
+            window.visualViewport?.addEventListener('resize', viewport);
+            window.visualViewport?.addEventListener('scroll', viewport);
+            window.addEventListener('resize', viewport);
+            await this.start();
+        },
+        close() {
+            if (this.busy) return;
+            this.open = false;
+            this.media.clear();
+            this.detach();
+        },
+        goBack(event) {
+            if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+            if (history.length > 1 && document.referrer && new URL(document.referrer).origin === location.origin) {
+                event.preventDefault();
+                history.back();
+            }
+        },
+        detach() {
+            window.visualViewport?.removeEventListener('resize', viewport);
+            window.visualViewport?.removeEventListener('scroll', viewport);
+            window.removeEventListener('resize', viewport);
+        },
+        destroy() {
+            this.invalidate();
+            this.detach();
+        },
+        invalidate() {
+            epoch++;
+            clearTimeout(timer);
+            this.media.clear();
+            command = parent = saved = activeLookup = null;
+            this.lines = [];
+            this.message = this.error = this.busy = '';
+            this.edit = this.card = null;
+            this.actions = [];
+            this.context = null;
+            this.phase = 'blocked';
+        },
+        focusResult() {
+            this.$nextTick?.(() => {
+                const target = this.$refs.result;
+                target?.focus({ preventScroll: true });
+                target?.scrollIntoView({ block: 'nearest' });
+            });
+        },
+        async run(name, work) {
+            if (this.busy) return;
+            const token = ++epoch;
+            this.busy = name;
+            this.error = '';
+            try {
+                await work(token);
+            } catch (error) {
+                if (!active(token)) return;
+                const code = userErrors.has(error.message) ? error.message : 'UNAVAILABLE';
+                if (code === 'DENIED_WITHOUT_DATA') {
+                    this.invalidate();
+                } else if (code === 'STOPPED') {
+                    this.media.clear();
+                    this.actions = [];
+                    this.phase = saved ? 'pending' : 'blocked';
+                    this.card = this.edit = parent = command = null;
+                } else if (saved) {
+                    if (code === 'STALE_REVIEW' || code === 'CONFLICT') command = null;
+                    this.phase = 'pending';
+                } else if (name === 'capabilities') {
+                    this.lines = [];
+                    this.card = this.edit = parent = null;
+                    this.phase = 'unavailable';
+                } else if (['revise', 'cancel'].includes(name)) {
+                    // A lost edit may already have invalidated the old action.
+                    this.phase = 'stale';
+                    this.edit = null;
+                }
+                this.error = code;
+            } finally {
+                if (active(token)) this.busy = '';
+            }
+        },
+        async start() {
+            return this.run('capabilities', async token => {
+                try {
+                    store ??= services.store ?? recoveryStore(config.key);
+                    const pending = await store.read();
+                    if (!active(token)) return;
+                    if (pending) {
+                        check(pending.company_id === config.company, 'DENIED_WITHOUT_DATA');
+                        if (pending.client_event_id !== saved?.client_event_id) {
+                            this.card = this.edit = parent = command = null;
+                            this.lines = [];
+                        }
+                        saved = pending;
+                        this.phase = 'pending';
+                        return;
+                    }
+                } catch (error) {
+                    if (error.message === 'DENIED_WITHOUT_DATA') throw error;
+                    this.storageReady = false;
+                }
+                if (!active(token)) return;
+                if (!config.enabled) {
+                    this.phase = 'blocked';
+                    return;
+                }
+                await this.negotiate(token);
+                if (['unavailable', 'blocked'].includes(this.phase)) this.phase = 'idle';
+                if (!config.full && this.canSend) this.$nextTick?.(() => this.$refs.composer?.focus());
+            });
+        },
+        async negotiate(token) {
+            const { card } = await call(token, 'capabilities', { protocol_version: 1, card_versions: [1] });
+            check(card.company.id === config.company && card.actor.id === config.actor, 'DENIED_WITHOUT_DATA');
+            this.actions = card.actions.filter(action => ['record.balance', 'media.prepare'].includes(action)
+                || (action === saleAction && this.storageReady));
+            check(this.actions.some(action => action !== 'media.prepare'), this.storageReady ? 'UNSUPPORTED_VERSION' : 'storage');
+            if (this.card?.kind === 'review' || this.card?.kind === 'choice') {
+                check(this.actions.includes(saleAction), 'DENIED_WITHOUT_DATA');
+            }
+        },
+        async sendMessage() {
+            if (this.busy || !this.canSend || this.composing || this.media.loading || this.media.recording) return;
+            const text = this.message.trim();
+            const file = this.media.file;
+            if ((!text && !file) || (file && (!this.canAttach || text))) return;
+            return this.run('turn', async token => {
+                const body = { ...mutation(), input: { kind: 'text', text } };
+                if (file) {
+                    const permit = await call(token, 'media/prepare', {
+                        ...mutation(), content_type: file.type, byte_count: file.size,
+                    });
+                    check(permit.card.expires_at > permit.time);
+                    body.input = await upload(file, permit.card);
+                }
+                if (this.context) body.context_ref = this.context.ref;
+                const { card, time } = await call(token, 'turn', body);
+                await checkCard(card, config, this.actions);
+                if (!active(token)) return;
+                if (card.kind === 'answer') check(card.as_of <= time);
+                const sent = file ? this.labels[file.type.startsWith('audio/') ? 'voice' : 'photo'] : text;
+                this.lines = [...this.lines.slice(-7), { text: sent, answer: card.kind === 'answer' ? card : null }];
+                this.media.clear();
+                this.message = '';
+                if (card.kind !== 'answer') this.present(card);
+                this.$nextTick?.(() => this.$refs.latest?.scrollIntoView({ block: 'nearest' }));
+            });
+        },
+        present(card) {
+            clearTimeout(timer);
+            parent = card;
+            this.card = card;
+            this.edit = null;
+            this.phase = card.kind;
+            this.scheduleExpiry();
+            this.focusResult();
+        },
+        scheduleExpiry() {
+            clearTimeout(timer);
+            const delay = Date.parse(parent.expires_at) - Date.parse(now());
+            if (delay <= 0) {
+                this.phase = saved ? 'refresh' : 'stale';
+                this.edit = null;
+                return;
+            }
+            timer = setTimeout(() => {
+                if (!this.busy && (this.canReview || this.phase === 'choice')) this.scheduleExpiry();
+            }, Math.min(delay, 2147483647));
+            timer.unref?.();
+        },
+        beginEdit(field, line = null) {
+            if (!this.canEdit || (field === 'unit_price' && !config.canChangePrice)) return;
+            this.error = '';
+            this.edit = { field, line, value: (line ?? this.card.terms)[field] };
+            this.$nextTick?.(() => {
+                this.$refs.amount?.focus();
+                this.$refs.amount?.select();
+            });
+        },
+        applyEdit() {
+            if (!this.edit || !this.canEdit) return;
+            const { field, line, value } = this.edit;
+            try {
+                const change = { kind: 'set_' + field, [field]: decimalInput(value, field, this.card.terms.total) };
+                if (line) change.line_ref = line.line_ref;
+                return this.revise(change);
+            } catch (error) {
+                this.error = error.message;
+                this.$refs?.amount?.focus();
+            }
+        },
+        async revise(change) {
+            if (this.busy) return;
+            const refresh = change.kind === 'refresh';
+            if (refresh ? !this.canRefresh : !['review', 'choice'].includes(this.phase)) return;
+            const previous = parent ?? saved;
+            if (!previous) return;
+            if (!refresh && previous.expires_at <= now()) return this.scheduleExpiry();
+            if (change.kind === 'choose') {
+                const choices = previous.options ?? previous.terms.lines.map(line => line.offer).filter(Boolean);
+                if (!choices.some(choice => choice.choice_ref === change.choice_ref)
+                    || (previous.terms && !config.canChangePrice)) return;
+            }
+            return this.run('revise', async token => {
+                const body = { ...mutation(), ...references(previous), change };
+                const { card } = await call(token, 'revise', body);
+                await checkCard(card, config, this.actions, previous, change);
+                if (!active(token)) return;
+                if (saved) await this.finishAttempt();
+                if (active(token)) this.present(card);
+            });
+        },
+        async cancel() {
+            if (this.busy || !this.canCancel || !parent) return;
+            return this.run('cancel', async token => {
+                const { card, time } = await call(token, 'cancel', { ...mutation(), ...references(parent) });
+                if (card.kind === 'receipt') {
+                    // A concurrent approval can beat cancellation. Its identifiers
+                    // come from the authorized endpoint, never from a local click.
+                    check(parent.terms && card.company_id === config.company && card.posted_at <= time
+                        && card.operation_ref === parent.operation_ref && card.invoice_id !== card.payment_id
+                        && card.review_digest === parent.review_digest
+                        && ['currency', 'minor_units', 'total', 'cash_received', 'due']
+                            .every(key => card[key] === parent.terms[key]));
+                    this.card = card;
+                    this.phase = 'committed';
+                } else {
+                    check(Object.entries(references(parent)).every(([key, value]) => card[key] === value));
+                    this.phase = 'cancelled';
+                    this.card = null;
+                }
+                parent = this.edit = null;
+                clearTimeout(timer);
+                this.focusResult();
+            });
+        },
+        async approve(ref) {
+            if (!this.ready || !parent || ref !== parent.review_ref || !this.actions.includes(saleAction)) return;
+            if (parent.expires_at <= now()) return this.scheduleExpiry();
+            return this.run('confirm', async token => {
+                if (this.phase === 'review') {
+                    const draft = await confirmation(parent);
+                    if (!active(token)) return;
+                    const proof = evidence(draft, parent, now());
+                    try {
+                        await store.save(proof);
+                    } catch {
+                        throw Error('storage');
+                    }
+                    if (!active(token)) return;
+                    saved = proof;
+                    command = draft;
+                }
+                check(command && saved);
+                this.phase = 'pending';
+                clearTimeout(timer);
+                const result = await call(token, 'confirm', command);
+                await this.receive(result, command, token);
+            });
+        },
+        async checkStatus() {
+            if (this.busy || !saved || this.phase !== 'pending') return;
+            return this.run('status', async token => {
+                const request = lookup(saved);
+                activeLookup = request.lookup_id;
+                const result = await call(token, 'status', request);
+                if (active(token)) await this.receive(result, request, token);
+            });
+        },
+        async receive({ card, started, time }, request, token) {
+            if (!active(token) || !saved || this.terminal || (request.lookup_id && request.lookup_id !== activeLookup)) return;
+            const decision = observe(saved, card, {
+                requested: started, time, request, active: request.lookup_id ? activeLookup : undefined,
+                mayApprove: config.enabled,
+                retained: Boolean(command && parent && parent.review_ref === saved.review_ref),
+            });
+            if (decision === 'show_original' || decision === 'stop') {
+                await this.finishAttempt();
+                if (!active(token)) return;
+                this.card = decision === 'show_original' ? card : null;
+                this.phase = card.state;
+                parent = null;
+            } else if (decision === 'manual_same_request' || decision === 'fresh_review') {
+                // Status remains available during a stop. A proof of absence
+                // alone cannot restore permission to attempt the sale.
+                await this.negotiate(token);
+                if (!active(token)) return;
+                check(this.actions.includes(saleAction), 'STOPPED');
+                this.phase = decision === 'manual_same_request' ? 'retry' : 'refresh';
+                if (this.phase === 'retry') this.scheduleExpiry();
+            } else {
+                this.phase = 'pending';
+            }
+            this.focusResult();
+        },
+        async finishAttempt() {
+            const resolved = saved;
+            command = saved = activeLookup = null;
+            try { await store.forget(resolved); } catch { this.storageReady = false; }
+        },
+        async newConversation() {
+            if (this.busy || !this.terminal) return;
+            this.card = null;
+            this.phase = 'idle';
+            this.lines = [];
+            await this.start();
+        },
+    };
+}
+
+if (typeof window !== 'undefined') {
+    const register = () => window.Alpine.data('assistantWorkspace', workspace);
+    if (window.Alpine) register();
+    else document.addEventListener('alpine:init', register, { once: true });
+}

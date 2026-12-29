@@ -1,0 +1,29 @@
+@php
+    $workspace['labels'] = __('assistant_workspace.dynamic');
+    $shop = app(\App\Support\Tenancy\CompanyContext::class)->company()->displayName();
+@endphp
+<div class="aw-root" x-data="assistantWorkspace(@js($workspace))"
+     @ai-open-assistant.window="launch()" @pagehide.window="invalidate()"
+     @pageshow.window="if ($event.persisted && open) start()"
+     @visibilitychange.document="if (document.hidden && (media.recording || media.loading)) media.clear()">
+    @if ($workspace['full'])
+        <div class="aw-page">
+            <header class="aw-page-heading">
+                <h1>{{ __('assistant_workspace.title') }}</h1>
+                <a class="aw-link" href="{{ route('dashboard') }}" @click="goBack($event)">
+                    <x-icon name="arrow-right" class="aw-back" aria-hidden="true" />
+                    {{ __('assistant_workspace.back') }}
+                </a>
+            </header>
+            <noscript>{{ __('assistant_workspace.script') }}</noscript>
+            @include('assistant.conversation')
+        </div>
+    @else
+        <template x-if="open">
+            <x-dialog-shell :title="__('assistant_workspace.title')" title-id="aw-title" max-width="aw-dialog"
+                            padding="aw-dialog-padding" data-aw-dialog x-on:close.stop="close()">
+                @include('assistant.conversation')
+            </x-dialog-shell>
+        </template>
+    @endif
+</div>

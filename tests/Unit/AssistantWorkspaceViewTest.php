@@ -1,0 +1,86 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Unit;
+
+use App\Models\Company;
+use App\Models\User;
+use App\Support\Assistant\WorkspaceContext;
+use App\Support\Tenancy\CompanyContext;
+use Illuminate\Contracts\Auth\Access\Gate;
+use Illuminate\Http\Request;
+use Illuminate\Session\ArraySessionHandler;
+use Illuminate\Session\Store;
+use Illuminate\Support\Str;
+use Tests\TestCase;
+
+final class AssistantWorkspaceViewTest extends TestCase
+{
+    public function test_disabled_rollout_and_missing_assistant_grant_leave_only_authorized_recovery(): void
+    {
+        $company = new Company(['public_id' => (string) Str::ulid()]);
+        $tenant = $this->createStub(CompanyContext::class);
+        $tenant->method('company')->willReturn($company);
+        $tenant->method('hasCompany')->willReturn(true);
+        $this->app->instance(CompanyContext::class, $tenant);
+        $request = Request::create('/assistant');
+        $request->setLaravelSession(new Store('test', new ArraySessionHandler(30)));
+        $actor = $this->getMockBuilder(User::class)->onlyMethods(['can'])->getMock();
+        $actor->public_id = (string) Str::ulid();
+        $grants = ['sales.invoice.view'];
+        $actor->expects($this->atLeastOnce())->method('can')->willReturnCallback(static function ($ability) use (&$grants) {
+            return in_array($ability, $grants, true);
+        });
+        $request->setUserResolver(static fn () => $actor);
+        config(['assistant_platform.enabled' => false]);
+        self::assertNull(WorkspaceContext::forRequest($request));
+        self::assertNull(WorkspaceContext::forRequest($request, full: true));
+
+        $grants[] = 'money.receipt.view';
+        $stopped = WorkspaceContext::forRequest($request, full: true);
+        self::assertFalse($stopped['enabled']);
+        self::assertFalse($stopped['canChangePrice']);
+        self::assertNull($stopped['context']);
+        config(['assistant_platform.enabled' => true]);
+        self::assertNull(WorkspaceContext::forRequest($request));
+        self::assertSame($stopped, WorkspaceContext::forRequest($request, full: true));
+        $request->session()->migrate();
+        self::assertNotSame($stopped['key'], WorkspaceContext::forRequest($request, full: true)['key']);
+    }
+
+    public function test_page_and_context_share_localized_controls_and_restricted_document_destinations(): void
+    {
+        $company = new Company(['public_id' => (string) Str::ulid(), 'name_en' => 'Test shop', 'name_ar' => 'متجر الاختبار']);
+        $user = new User(['public_id' => (string) Str::ulid(), 'name' => '<b>Operator</b>']);
+        $this->actingAs($user);
+        $tenant = $this->createStub(CompanyContext::class);
+        $tenant->method('company')->willReturn($company);
+        $this->app->instance(CompanyContext::class, $tenant);
+
+        foreach (['ar', 'en'] as $locale) {
+            $this->app->setLocale($locale);
+            foreach ([false, true] as $full) {
+                $gate = $this->createStub(Gate::class);
+                $gate->method('check')->willReturn($full);
+                $this->app->instance(Gate::class, $gate);
+                $workspace = [
+                    'full' => $full, 'enabled' => true, 'context' => null, 'canChangePrice' => $full,
+                    'actor' => $user->public_id, 'company' => $company->public_id, 'key' => base64_encode(random_bytes(32)),
+                ];
+                $html = view('assistant.entry', compact('workspace'))->render();
+                self::assertStringContainsString($company->displayName(), $html);
+                self::assertStringContainsString('&lt;b&gt;Operator&lt;/b&gt;', $html);
+                self::assertStringContainsString(__('assistant_workspace.message'), $html);
+                self::assertStringNotContainsString('assistant_workspace.', $html);
+                self::assertSame(1, substr_count($html, 'id="aw-message"'));
+                self::assertSame(1, substr_count($html, 'approve(reviewRef)'));
+                self::assertStringContainsString('@keydown.enter.prevent="void 0"', $html);
+                self::assertSame(! $full, str_contains($html, 'role="dialog"'));
+                self::assertSame($full, str_contains($html, '/invoices/__document__'));
+                self::assertSame($full, str_contains($html, '/payments/__document__'));
+                self::assertSame($full, str_contains($html, 'line.offer.choice_ref'));
+            }
+        }
+    }
+}

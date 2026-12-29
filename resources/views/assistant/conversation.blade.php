@@ -1,0 +1,89 @@
+<section class="aw-work" x-cloak :class="{ 'aw-split': isWide }" aria-label="{{ __('assistant_workspace.title') }}">
+    <div class="aw-chat">
+        <div class="aw-identity">
+            <x-icon name="store" aria-hidden="true" />
+            <strong><bdi>{{ $shop }}</bdi></strong>
+            <bdi>{{ auth()->user()->name }}</bdi>
+            <template x-if="context && canSend">
+                <button type="button" @click="context = null" class="aw-chip" :disabled="!!busy"
+                        aria-label="{{ __('assistant_workspace.clear_context') }}">
+                    <span x-text="labels.context[context.type]"></span>
+                    <x-icon name="close" aria-hidden="true" />
+                </button>
+            </template>
+        </div>
+        <div class="aw-history" x-show="busy !== 'capabilities'" role="log" aria-live="polite" aria-label="{{ __('assistant_workspace.conversation') }}">
+            <div class="aw-welcome" x-show="canSend && !lines.length">
+                <h2>{{ __('assistant_workspace.welcome') }}</h2>
+                <p x-show="actions.includes('sale.cash.partial')">{{ __('assistant_workspace.sale_help') }}</p>
+                <p x-show="actions.includes('record.balance')">{{ __('assistant_workspace.balance_help') }}</p>
+                <x-secondary-button x-show="actions.includes('record.balance') && context?.type === 'customer'"
+                                    @click="message = labels.balance_prompt; $refs.composer.focus()" x-bind:disabled="!!busy || !!media.file">
+                    {{ __('assistant_workspace.ask_balance') }}
+                </x-secondary-button>
+            </div>
+            <template x-for="(line, i) in lines" :key="i">
+                <div class="aw-turn">
+                    <p class="aw-sent" dir="auto" x-text="line.text"></p>
+                    <template x-if="line.answer">
+                        <div class="aw-answer">
+                            <strong><bdi x-text="line.answer.record.label"></bdi></strong>
+                            <p><span x-text="labels.direction[line.answer.direction]"></span>
+                                <bdi dir="ltr" x-text="line.answer.balance + ' ' + line.answer.currency"></bdi>
+                            </p>
+                            <small>{{ __('assistant_workspace.basis') }} <bdi dir="ltr" x-text="line.answer.as_of"></bdi></small>
+                        </div>
+                    </template>
+                </div>
+            </template>
+            <div x-ref="latest"></div>
+            <template x-if="phase === 'choice'">
+                <div class="aw-choice">
+                    <h2 x-text="labels.choice[card.field]"></h2>
+                    <template x-for="item in card.options" :key="item.choice_ref">
+                        <x-secondary-button @click="revise({kind: 'choose', choice_ref: item.choice_ref})" x-bind:disabled="!!busy">
+                            <bdi x-text="item.label"></bdi>
+                        </x-secondary-button>
+                    </template>
+                    <button type="button" class="aw-cancel" @click="cancel()" :disabled="!!busy">{{ __('assistant_workspace.cancel') }}</button>
+                </div>
+            </template>
+            <template x-if="hasReview && card.changes.length">
+                <p class="aw-changes">
+                    <strong>{{ __('assistant_workspace.revised') }}</strong>
+                    <span x-text="card.changes.map(key => labels.change[key]).join(labels.separator)"></span>
+                </p>
+            </template>
+        </div>
+        <div class="aw-feedback" x-ref="result" tabindex="-1" role="status" aria-live="polite" aria-atomic="true">
+            <span x-show="busy" x-text="labels.progress[busy]"></span>
+            <span x-show="!busy" x-text="labels.state[phase]"></span>
+            <span x-show="error && !edit" class="aw-error" x-text="labels.error[error]"></span>
+            <span x-show="!storageReady" class="aw-error">{{ __('assistant_workspace.dynamic.error.storage') }}</span>
+        </div>
+        <div class="aw-recovery" x-show="!busy && (canRefresh || terminal || ['pending','stale','unavailable'].includes(phase))">
+            <x-primary-button type="button" x-show="phase === 'pending'" @click="checkStatus()">{{ __('assistant_workspace.check') }}</x-primary-button>
+            <x-primary-button type="button" x-show="canRefresh" @click="revise({kind: 'refresh'})">{{ __('assistant_workspace.refresh') }}</x-primary-button>
+            <button type="button" class="aw-cancel" x-show="phase === 'stale'" @click="cancel()">{{ __('assistant_workspace.cancel') }}</button>
+            <x-secondary-button x-show="phase === 'unavailable'" @click="start()">{{ __('assistant_workspace.try') }}</x-secondary-button>
+            @if ($workspace['enabled'])
+                <x-secondary-button x-show="terminal" @click="newConversation()">{{ __('assistant_workspace.new') }}</x-secondary-button>
+            @endif
+        </div>
+        <form class="aw-composer" x-show="canSend" @submit.prevent="sendMessage()" :aria-busy="!!busy">
+            @include('assistant.media')
+            <label for="aw-message" x-show="!media.file && !media.recording">{{ __('assistant_workspace.message') }}</label>
+            <div class="aw-compose-row" x-show="!media.recording">
+                <x-textarea-input id="aw-message" rows="2" dir="auto" maxlength="4096" autocomplete="off"
+                    x-ref="composer" x-model="message" x-show="!media.file" x-bind:disabled="!!busy || media.loading || !!media.file"
+                    @compositionstart="composing = true" @compositionend="composing = false"
+                    @keydown.enter="if (!$event.shiftKey && !$event.isComposing && !composing && $event.keyCode !== 229) { $event.preventDefault(); sendMessage() }" />
+                <x-primary-button type="submit" x-bind:disabled="!!busy || media.loading || (!media.file && !message.trim())">
+                    <x-icon name="arrow-up" aria-hidden="true" />
+                    {{ __('assistant_workspace.send') }}
+                </x-primary-button>
+            </div>
+        </form>
+    </div>
+    @include('assistant.review')
+</section>

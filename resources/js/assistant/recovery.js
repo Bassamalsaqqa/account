@@ -1,0 +1,82 @@
+import { check, digest, parseWire, valid } from './protocol.js';
+import { references } from './sale.js';
+
+const amounts = ['currency', 'minor_units', 'total', 'cash_received', 'due'];
+const event = ['request_key', 'client_event_id', 'payload_digest', 'operation_ref'];
+const pick = (object, keys) => Object.fromEntries(keys.map(key => [key, object[key]]));
+const matches = (a, b, keys) => keys.every(key => a[key] === b[key]);
+
+export function evidence(command, review, dispatched) {
+    return {
+        ...references(review), ...pick(command, event), ...pick(review.terms, amounts),
+        review_digest: review.review_digest, expires_at: review.expires_at,
+        company_id: review.terms.company.id, dispatched,
+    };
+}
+
+export function lookup(saved, uuid = () => crypto.randomUUID()) {
+    return { protocol_version: 1, ...pick(saved, event), lookup_id: uuid() };
+}
+
+// A receipt records the original posting. Every other observation must be
+// produced during this particular lookup, even a rejection or cancellation.
+export function observe(saved, card, {
+    authorized = true, status = 200, requested, time, request, active, terminal, mayApprove, retained,
+}) {
+    if (!authorized || status === 401 || status === 403) return 'clear_scope';
+    if (terminal === 'committed') return 'keep_original';
+    if (terminal === 'rejected' || terminal === 'cancelled') return 'stop';
+    if (status !== 200 || !card || request.lookup_id !== active || !matches(saved, request, event)
+        || !matches(saved, card, [...event, 'company_id']) || !(saved.dispatched <= requested && requested <= time)) {
+        return 'lookup_only';
+    }
+    if (valid(card, 'Receipt')) {
+        return matches(saved, card, [...amounts, 'review_digest']) && card.invoice_id !== card.payment_id
+            && saved.dispatched <= card.posted_at && card.posted_at <= time ? 'show_original' : 'lookup_only';
+    }
+    if (!(requested <= card.checked_at && card.checked_at <= time)) return 'lookup_only';
+    if (valid(card, 'Status') && ['cancelled', 'rejected'].includes(card.state)) return 'stop';
+    if (mayApprove && valid(card, 'ProvenAbsence') && request.lookup_id && card.lookup_id === request.lookup_id
+        && matches(saved, card, ['review_ref', 'revision', 'expires_at', 'review_digest'])) {
+        return retained && time < saved.expires_at ? 'manual_same_request' : 'fresh_review';
+    }
+    return 'lookup_only';
+}
+
+const decode = value => Uint8Array.from(atob(value), byte => byte.charCodeAt(0));
+const encode = bytes => btoa(String.fromCharCode(...new Uint8Array(bytes)));
+
+// One encrypted entry per attempt so two tabs cannot overwrite each other's
+// recovery. The authenticated page supplies a session- and workspace-bound key.
+export function recoveryStore(secret, storage = localStorage) {
+    const prefix = async () => 'assistant.v1.' + await digest(secret) + '.';
+    const slot = async saved => await prefix() + await digest(saved.client_event_id);
+    const key = () => crypto.subtle.importKey('raw', decode(secret), 'AES-GCM', false, ['encrypt', 'decrypt']);
+    return {
+        async save(saved) {
+            const iv = crypto.getRandomValues(new Uint8Array(12));
+            const data = new TextEncoder().encode(JSON.stringify(saved));
+            const ciphertext = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await key(), data);
+            const entry = encode(iv) + '.' + encode(ciphertext);
+            const name = await slot(saved);
+            storage.setItem(name, entry);
+            check(storage.getItem(name) === entry);
+        },
+        async read() {
+            const start = await prefix();
+            for (let i = 0; i < storage.length; i++) {
+                const name = storage.key(i);
+                if (!name?.startsWith(start)) continue;
+                const [iv, data] = storage.getItem(name).split('.');
+                const plaintext = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: decode(iv) }, await key(), decode(data));
+                const saved = parseWire(new TextDecoder().decode(plaintext));
+                check(await slot(saved) === name);
+                return saved;
+            }
+            return null;
+        },
+        async forget(saved) {
+            storage.removeItem(await slot(saved));
+        },
+    };
+}
