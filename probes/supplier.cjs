@@ -379,6 +379,24 @@ async function localeRun(browser, s, lang, output, result, flush) {
       const before = counts(s)
       assert.equal(s.sql(`SELECT COUNT(*) FROM purchases WHERE company_id=${s.company} AND vendor_invoice_number='${bill}'`), '0')
       await goto(create)
+      const events = []
+      async function productState(where) {
+        const state = await p.evaluate(() => {
+          const watch = node => {
+            const style = getComputedStyle(node)
+            return {tag:node.tagName,display:style.display,visibility:style.visibility,width:node.offsetWidth,height:node.offsetHeight,hidden:node.hidden,
+              inert:node.inert,disabled:node.matches(':disabled'),cloak:node.hasAttribute('x-cloak'),xshow:node.hasAttribute('x-show'),
+              details:node.id==='extendedDetailsDrawer',picker:node.classList.contains('product-picker'),panel:node.classList.contains('trade-panel')}
+          }
+          const result = {parents:[],panels:[...document.querySelectorAll('.trade-panel')].map(x=>Array.from(x.children,watch))}
+          for(let node=document.querySelector('#purchase-product-search');node;node=node.parentElement) result.parents.push(watch(node))
+          return result
+        })
+        events.push({where,...state})
+        write(path.join(output, 'visibility-' + lang + '.json'), events)
+        assert(await $('#purchase-product-search').isVisible())
+      }
+      await productState('ready')
       async function search(id, query) {
         await $('#' + id).fill(query)
         const overlay = $(`[data-combobox-overlay="${id}"]:visible`)
@@ -418,6 +436,16 @@ async function localeRun(browser, s, lang, output, result, flush) {
       await sync(() => details.click(), 'toggleMoreDetails')
       await $('#supplier-number').waitFor({state:'hidden'})
       assert.equal(await $('#supplier-number').inputValue(), bill)
+      await productState('supplier-number')
+      for(let cycle=0;cycle<8;cycle++){
+        await sync(() => details.click(), 'toggleMoreDetails')
+        await $('#supplier-number').waitFor({state:'visible'})
+        await productState('open-'+cycle)
+        await sync(() => details.click(), 'toggleMoreDetails')
+        await $('#supplier-number').waitFor({state:'hidden'})
+        await productState('close-'+cycle)
+        assert.equal(await $('#supplier-number').inputValue(), bill)
+      }
       stage = 'purchase suggestion for ST-308'
       const products = await search('purchase-product-search', 'ST-308')
       assert.equal(await products.count(), 1)
