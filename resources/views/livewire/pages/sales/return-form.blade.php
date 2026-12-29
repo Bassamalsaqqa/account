@@ -100,13 +100,13 @@
             $optionalDetailsOpen = $hasOptionalErrors || trim((string) ($notes ?? '')) !== '';
         @endphp
         <details id="sales-return-optional-details"
-                 class="entry-options"
+                 class="entry-options rounded-card bg-surface px-4"
                  data-entry-disclosure
                  data-auto-open="{{ $optionalDetailsOpen ? '1' : '0' }}"
                  @if ($optionalDetailsOpen) open @endif>
             <summary>{{ __('sales.notes') }} ({{ __('sales.optional') }})</summary>
             <div class="pt-3">
-                <label for="sales-return-notes" class="block text-sm font-semibold text-text-primary mb-1.5">
+                <label for="sales-return-notes" class="sr-only">
                     {{ __('sales.notes') }}
                 </label>
                 <textarea id="sales-return-notes"

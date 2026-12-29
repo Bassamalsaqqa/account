@@ -159,7 +159,7 @@
         }
     @endphp
     <x-form-attention x-show="!retryAction" :focus="$focusFormErrors" wire:key="purchase-form-attention-{{ (int) $focusFormErrors }}"
-                      :inline-fields="$inlinePaymentErrors" :quick-create-open="$showQuickVendorModal || $showQuickProductModal" />
+                      :inline-fields="$inlinePaymentErrors" :summarize-fields="['lines.*.quantity']" :quick-create-open="$showQuickVendorModal || $showQuickProductModal" />
     @if($duplicateWarning)<p role="status" class="p-3 bg-warning-bg text-warning text-sm rounded-control">{{ __('purchasing.duplicate_vendor_invoice') }}</p>@endif
     @if ($receivingStock)
         <p role="status" class="text-sm text-text-secondary">{{ __('quick_product.receive_help') }}</p>

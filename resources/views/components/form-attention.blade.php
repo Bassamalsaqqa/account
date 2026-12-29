@@ -1,8 +1,11 @@
-@props(['focus' => true, 'inlineFields' => [], 'quickCreateOpen' => false])
+@props(['focus' => true, 'inlineFields' => [], 'summarizeFields' => [], 'quickCreateOpen' => false])
 @php
     // Keep existing parent errors mounted so closing a modal restores the trigger's focus.
     $summary = collect($errors->getMessages())->except($inlineFields)
         ->reject(fn ($messages, $key) => $quickCreateOpen && str_starts_with($key, 'quick_'))
+        // Keep a focusable summary. Field-specific instructions already appear beside these inputs.
+        ->map(fn ($messages, $key) => count($messages) === 1 && \Illuminate\Support\Str::is($summarizeFields, $key)
+            ? [__('platform.check_fields')] : $messages)
         ->flatten()->unique();
 @endphp
 

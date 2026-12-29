@@ -1,5 +1,5 @@
 <div data-entry-form class="space-y-4 max-w-3xl mx-auto pb-28 md:pb-6" x-data="{
-        saving: false, documentBusy: false, operationFailed: false,
+        saving: false, documentBusy: false, operationBlocked: window.isDocumentBlocked($wire), operationFailed: false,
         run(method, args = [], terminal = false) {
             if (this.saving || window.isDocumentBlocked($wire)) return;
             if (terminal &amp;&amp; [...document.querySelectorAll('[role=dialog]')].some(el => el.getClientRects().length > 0)) return;
@@ -9,7 +9,10 @@
                 .catch(() => { this.operationFailed = true; })
                 .finally(() => { if (terminal) this.saving = false; });
         }
-    }" @document-operation-state.window="if ($event.detail.id === $wire.$id) documentBusy = $event.detail.busy">
+    }" @document-operation-state.window="if ($event.detail.id === $wire.$id) {
+        documentBusy = $event.detail.busy || $event.detail.recovering;
+        operationBlocked = $event.detail.blocked;
+    }">
     <x-draft-operation-feedback />
     <p x-cloak x-show="operationFailed" role="alert" class="text-sm text-danger">{{ __('camera.network_error') }}</p>
     <x-form-attention />

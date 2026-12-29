@@ -1,6 +1,6 @@
 <div data-entry-form class="mx-auto space-y-4 pb-4"
      x-data="{
-         saving: false, documentBusy: false, operationFailed: false,
+         saving: false, documentBusy: false, operationBlocked: window.isDocumentBlocked($wire), operationFailed: false,
          edited: false, discardOnce: false, lastField: null, stopListening: null,
          init() {
              this.edited = Boolean($wire.aiFormToken);
@@ -47,7 +47,8 @@
      @pageshow.window="if ($event.persisted && document.activeElement === document.body && lastField?.isConnected) lastField.focus({ preventScroll: true })"
      @beforeunload.window="if (discardOnce) { discardOnce = false; } else if (edited || $wire.$el.dataset.rowMutationBusy === 'true' || $wire.showQuickProductModal || $wire.showQuickCustomerModal) { $event.preventDefault(); $event.returnValue = true; }"
      @document-operation-state.window="if ($event.detail.id === $wire.$id) {
-         documentBusy = $event.detail.busy;
+         documentBusy = $event.detail.busy || $event.detail.recovering;
+         operationBlocked = $event.detail.blocked;
          if (documentBusy || $event.detail.blocked) edited = true;
          else operationFailed = false;
      }"
@@ -86,7 +87,7 @@
         </div>
     @endif
 
-    <x-form-attention :quick-create-open="$showQuickCustomerModal || $showQuickProductModal" />
+    <x-form-attention :summarize-fields="['lines.*.quantity']" :quick-create-open="$showQuickCustomerModal || $showQuickProductModal" />
     @include('livewire.ai.unsaved-notice')
 
     <div wire:key="invoice-workspace" @include('livewire.partials.sales-preview-attributes')

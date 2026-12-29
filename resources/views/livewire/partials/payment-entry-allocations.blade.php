@@ -68,7 +68,7 @@
                         </div>
                     @endforeach
                     @if ($code === $currency_code)
-                        <button type="button" @click="run('payRemaining', [{{ $idx }}])" :disabled="saving || window.isDocumentBlocked($wire)" wire:loading.attr="disabled"
+                        <button type="button" @click="run('payRemaining', [{{ $idx }}])" :disabled="saving || operationBlocked" wire:loading.attr="disabled"
                                 class="min-h-11 lg:min-h-9.5 justify-self-start rounded-control border border-border-control px-3 text-sm font-semibold text-primary hover:bg-primary-50 focus-visible:ring-2 focus-visible:ring-primary">
                             {{ __('refinement.pay_remaining') }}
                         </button>

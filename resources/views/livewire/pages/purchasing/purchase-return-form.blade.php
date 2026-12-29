@@ -27,7 +27,7 @@
             }">
                 <label for="return-source" class="block text-sm font-semibold mb-1.5">{{ __('staged_return.source') }}</label>
                 <x-select-input id="return-source" class="w-full" required
-                    :disabled="! $sourceOptions" x-bind:disabled="documentBusy || saving || window.isDocumentBlocked($wire) || $el.options.length === 1"
+                    :disabled="! $sourceOptions" x-bind:disabled="!canEdit() || $el.options.length === 1"
                     x-on:change="changeSource($event.target)"
                     x-bind:value="$wire.returnSource"
                     aria-describedby="return-source-help return-source-error"
@@ -67,7 +67,7 @@
                  @if ($optionalDetailsOpen) open @endif>
             <summary>{{ __('purchasing.notes') }} ({{ __('purchasing.optional') }})</summary>
             <div class="pt-3">
-                <label for="notes" class="block text-sm font-semibold text-text-primary mb-1.5">
+                <label for="notes" class="sr-only">
                     {{ __('purchasing.notes') }}
                 </label>
                 <textarea id="notes" wire:model="notes" rows="2" @error('notes') aria-invalid="true" aria-describedby="notes-error" @enderror class="w-full p-2.5 rounded-control bg-canvas text-base lg:text-sm" :disabled="documentBusy || saving"></textarea>

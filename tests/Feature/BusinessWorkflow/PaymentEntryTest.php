@@ -1087,7 +1087,7 @@ final class PaymentEntryTest extends Phase6TestCase
         $page = Livewire::test($detail, ['publicId' => $payment->public_id])
             ->assertSeeHtmlInOrder(['>1.238</bdi>', '>1.234</bdi>', '>0.004</bdi>', '>1.234 JOD</bdi>', '>1.238 JOD</span>'])
             ->assertDontSee('1.23 JOD')->assertDontSee('1.24 JOD');
-        $this->assertSame(2, substr_count($page->html(false), __('money.payment_consumed').': 1.234 JOD'));
+        $this->assertSame(2, substr_count($page->html(false), __('money.payment_consumed').': <bdi dir="ltr">1.234 JOD</bdi>'));
     }
 
     #[DataProvider('sides')]

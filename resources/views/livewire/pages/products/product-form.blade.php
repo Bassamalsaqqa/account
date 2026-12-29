@@ -47,7 +47,7 @@
         @endif
     </header>
 
-    <p x-cloak x-show="operationFailed" x-ref="failure" tabindex="-1" role="alert" class="rounded-control p-3 text-sm font-semibold text-danger focus:bg-danger-bg">
+    <p x-cloak x-show="operationFailed" x-ref="failure" tabindex="-1" role="alert" class="rounded-control p-3 text-sm font-semibold text-danger focus:bg-danger-bg focus:outline-2 focus:outline-danger focus:outline-offset-2">
         {{ __('products.save_failed') }}
     </p>
     @if ($errorMessage)
@@ -62,7 +62,7 @@
         </div>
     @endif
     @unless ($showBrandModal)
-        <x-form-attention />
+        <x-form-attention :summarize-fields="['sku', 'name_ar', 'name_en', 'minimum_stock', 'suggested_sale_price']" />
     @endunless
 
     @php
