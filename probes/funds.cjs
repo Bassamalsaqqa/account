@@ -1055,9 +1055,15 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
 
     await waitWire(p, () => p.locator('#check-party').selectOption(vendorId))
     await p.locator('input[id^="check-allocation-"][id$="-document"]').first().waitFor()
+    const outAlloc=p.locator('input[id^="check-allocation-"][id$="-document"]').first()
+    await p.locator('#check-bank').selectOption(bankIlsId)
+    await outAlloc.fill('5.00')
+    check((await p.locator('#check-bank').inputValue()) === bankIlsId && await outAlloc.inputValue() === '5.00','Selected a real bank and allocation before changing currency')
     await waitWire(p, () => p.locator('#check-currency').selectOption('USD'))
     check(
       (await p.locator('form[data-entry-form]').innerText()).includes(L.resetOutgoing) &&
+      (await p.locator('#check-bank').inputValue()) === '' &&
+      (await p.locator('#check-bank option').evaluateAll(options=>options.map(o=>o.value))).every(v=>v!==bankIlsId) &&
       (bankUsdId ? (await p.locator('#check-bank option').allTextContents()).some(t => t.includes(spec.bankUsdLabel)) : true),
       'Outgoing currency switch resets bank/allocations and filters banks by currency'
     )
@@ -1066,6 +1072,7 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     const todayOut = await p.locator('#money-date').inputValue()
     const dueOut = shiftIsoDate(todayOut, 21)
     await p.locator('#money-amount').fill(spec.checkOutAmount)
+    check((await p.locator('#check-bank').inputValue()) === '' && await outAlloc.inputValue() === '', 'Bank and allocation stay clear on returning to ILS')
     await p.locator('#check-bank').selectOption(bankIlsId)
     await p.locator('#money-number').fill(spec.checkOutNumber)
     await p.locator('#money-bankName').fill(spec.checkOutBankName)
@@ -1155,12 +1162,15 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
       true
     )
 
+    // The fixture's purchase.number stores the vendor's reference. The review displays the canonical purchase number.
+    const purchaseNumber = session.sql(`SELECT purchase_number FROM purchases WHERE company_id=${session.companyId} AND public_id=${sqlStr(session.fx.purchase.public_id)}`)
+    check(!!purchaseNumber && purchaseNumber!=='NULL','The allocated purchase has a canonical document number')
     await go(p, '/vendor-payments/' + session.fx.vendor_payment.public_id)
     await ready(p)
     await openAndCancelReversal(
       p,
       'button[wire\\:click="openReversalReview"]',
-      [L.effectVendor, '200.00', session.fx.purchase.number],
+      [L.effectVendor, '200.00', purchaseNumber],
       null,
       false,
       'vendor_payments',

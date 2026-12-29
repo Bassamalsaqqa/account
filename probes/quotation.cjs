@@ -120,7 +120,7 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
 
   async function withContext(label, keys, fn) {
     step(keys, label)
-    let blocked = 0
+    let blocked = 0, firstBlocked = null
     let runtimeErrors = 0
     let ctx
     let p
@@ -167,13 +167,15 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
           }
           must((form || detail || list) && memo.name.endsWith('quotation-'+(form?'form':detail?'detail':'index')))
           for (const key of Object.keys(updates)) {
+            if (key === 'customer_id') must(form && String(updates[key]) === customer)
             if (list) must(key === 'search')
             else must(form && /^(customer_id|currency_code|exchange_rate|document_locale|issue_date|expiry_date|lines\.0\.(item_description|quantity|unit_price|tax_rate_id))$/.test(key))
           }
           for (const {method,params} of calls) {
             if (['$commit','$refresh'].includes(method) && !params.length) continue
             if (form && method === 'searchSelector' && ['customer','product'].includes(params[0])) continue
-            if (form && method === '$set' && params[0] === 'customer_id' && String(params[1]) === customer) continue
+            // Livewire 4 queues the property in updates and fires a parameterless $set.
+            if (form && method === '$set' && !params.length && String(updates.customer_id) === customer) continue
             if (form && method === 'recalculate' && !params.length) continue
             if (form && method === 'addLine' && JSON.stringify(params)==='[true]') continue
             must(calls.length === 1 && !params.length && armed === method)
@@ -182,7 +184,9 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
             armed = null
           }
           return await route.continue()
-        } catch {
+        } catch (err) {
+          // Only static stage names and source line numbers leave the request guard.
+          firstBlocked ??= {stage,line:Number(/quotation\.cjs:(\d+):/.exec(err.stack||'')?.[1])||null}
           blocked++
           await route.abort().catch(()=>{})
         }
@@ -208,7 +212,7 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
       console.log(`WARNING ${lang} ${stage.replace(/\s+/g, '_')} line=${line ?? 0}`)
     } finally {
       if (ctx) await ctx.close().catch(() => {})
-      output.runs.push({ name: label, blocked, runtimeErrors })
+      output.runs.push({ name: label, blocked, runtimeErrors, firstBlocked })
       flush()
     }
   }
@@ -352,8 +356,10 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
   const desc = 'input[id^=quotation-line-][id$="-description"]'
   const rate = 'select[id^=quotation-line-][id$="-tax"]'
   const change = async (p,selector,value,key) => {
-    await p.fill(selector,value)
-    await wire(p,()=>p.press(selector,'Tab'),c=>Object.hasOwn(c.updates,key) || c.calls.some(a=>a.method==='recalculate'))
+    await wire(p,async ()=>{
+      await p.fill(selector,value)
+      await p.press(selector,'Tab')
+    },c=>Object.hasOwn(c.updates,key))
   }
   const validate = async (p,original) => {
     await p.fill(field('expiry-date'),invalid)
@@ -385,26 +391,36 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     await p.keyboard.press('Alt+n')
     check(await p.locator('#quotation-product-search').evaluate(el=>el===document.activeElement),'Product shortcut focuses search')
     await p.keyboard.press('Escape')
+    step('J21 W051','Choose synthetic customer')
     const picker = p.locator(field('customer-id'))
     await picker.fill('CUST-BASE')
     await p.locator('#quotation-customer-id[aria-expanded=true]:not([aria-busy=true])').waitFor()
-    const option = p.locator('[role=option]:visible').filter({hasText:lang==='ar'?'التجارة الحديثة':'Modern Trade'})
+    const option = p.locator('[data-combobox-overlay="quotation-customer-id"]:visible [role=option]:visible').filter({hasText:lang==='ar'?'التجارة الحديثة':'Modern Trade'})
     await option.waitFor()
-    await wire(p,()=>option.click(),c=>Object.hasOwn(c.updates,'customer_id') || c.calls.some(a=>a.method==='$set'))
+    await wire(p,()=>option.click(),c=>String(c.updates.customer_id)===customer && c.calls.some(a=>a.method==='$set'))
+    await p.locator('#quotation-customer-id[aria-expanded=false]:not([aria-busy=true])').waitFor()
     check(await p.inputValue('input[name=customer_id]')===customer,'Selected base customer')
     check(await p.inputValue(field('currency-code'))==='ILS' && await p.inputValue(field('document-locale'))===lang,
       'Initial currency and document language')
+    step('J21 W051','Change currency')
     await wire(p,()=>p.selectOption(field('currency-code'),'USD'),c=>c.updates.currency_code==='USD')
+    step('J21 W051','Enter exchange rate')
     await change(p,field('exchange-rate'),'3.5','exchange_rate')
     await p.selectOption(field('document-locale'),doc)
     await p.fill(field('issue-date'),issue)
+    step('J21 W051','Add description line')
     await wire(p,()=>p.locator('button[\\@click="describeItem()"]').click(),c=>c.calls.some(a=>a.method==='addLine'))
     await p.waitForFunction(sel=>document.activeElement.matches(sel),desc)
     await p.fill(desc,tag)
+    step('J21 W051','Enter quantity')
     await change(p,qty,'2','lines.0.quantity')
+    step('J21 W051','Enter unit price')
     await change(p,price,'20','lines.0.unit_price')
+    step('J21 W051','Choose exclusive tax')
     await wire(p,()=>p.selectOption(rate,tax),c=>Object.hasOwn(c.updates,'lines.0.tax_rate_id'))
+    step('J21 W051','Invalid expiry on create')
     await validate(p,false)
+    step('J21 W051','Save corrected quotation twice')
     await p.fill(field('expiry-date'),expiry)
     await p.press(field('expiry-date'),'Tab')
     await p.setViewportSize(mobile)
@@ -459,6 +475,7 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     await capture(p,'W053-draft')
     const button = method=>p.locator('button[wire\\:click="'+method+'"]')
     const transition = async (method,status,next) => {
+      step('J21 W053','Transition to '+status)
       if (method!=='markAsSent') p.once('dialog',d=>d.type()==='confirm'?d.accept():d.dismiss())
       await invoke(p,method,()=>button(method).click(),!next)
       if (next) await button(next).waitFor()
@@ -502,11 +519,17 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
   await withContext('Stock-only user','J21 W050 W051 W052 W053',async (p,finishSetup)=>{
     await login(p,session.user.reader.email,session.user.reader.password)
     finishSetup()
-    must(quote)
-    for (const [key,url] of [['W050','/quotations'],['W051','/quotations/create'],['W052',quote+'/edit'],['W053',quote]]) {
+    const routes = [['W050','/quotations'],['W051','/quotations/create']]
+    if (quote && number) routes.push(['W052',quote+'/edit'],['W053',quote])
+    else for (const key of ['W052','W053']) {
+      output[key].exceptions.push('Restricted record checks unavailable because owner did not establish a quotation.')
+      output[key].status = 'FAIL'
+    }
+    for (const [key,url] of routes) {
       step('J21 '+key,'Restricted role '+key)
       await go(p,url,403)
-      check(!(await p.content()).includes(tag) && !(await p.content()).includes(number) &&
+      const body = await p.content()
+      check(!body.includes(tag) && (!number || !body.includes(number)) &&
         !await p.locator('#quotation-customer-id').count(),'No quotation content or form returned')
     }
   })

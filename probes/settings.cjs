@@ -237,11 +237,18 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
       for (const c of calls) {
         if (['$commit', '$refresh'].includes(c.method)) continue
         if (c.method === 'save') { must(++quotas.docSave <= 1, 'document save quota'); continue }
-        if (c.method === '$set' && c.params.length === 2 && c.params[0] === 'preview_type') {
-          must(['invoice', 'quotation', 'customer_payment'].includes(c.params[1]), 'preview_type allowlist')
+        if (c.method === '$set') {
+          const validV4 = c.params.length === 0 && 'preview_type' in updates &&
+            ['invoice', 'quotation', 'customer_payment'].includes(updates.preview_type)
+          const validLegacy = c.params.length === 2 && c.params[0] === 'preview_type' &&
+            ['invoice', 'quotation', 'customer_payment'].includes(c.params[1])
+          must(validV4 || validLegacy, 'preview_type allowlist')
           continue
         }
         throw Error('disallowed document-settings method')
+      }
+      if ('preview_type' in updates) {
+        must(['invoice', 'quotation', 'customer_payment'].includes(updates.preview_type), 'preview_type value allowlist')
       }
       must(Object.keys(updates).every(k => docLiveKeys.has(k)), 'document-settings update allowlist')
       return
@@ -269,10 +276,18 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
           continue
         }
         if (c.method === 'save') { must(++quotas.taxSave <= 3, 'taxSave quota'); continue }
-        if (c.method === '$set' && c.params.length === 2 && c.params[0] === 'showFormModal' && c.params[1] === false) continue
+        if (c.method === '$set') {
+          const validV4 = c.params.length === 0 && updates.showFormModal === false
+          const validLegacy = c.params.length === 2 && c.params[0] === 'showFormModal' && c.params[1] === false
+          must(validV4 || validLegacy, 'tax modal close allowlist')
+          continue
+        }
         throw Error('disallowed tax method')
       }
-      const allowedKeys = new Set(['code', 'name_ar', 'name_en', 'rate', 'calculation', 'sales_tax_account_id', 'purchase_tax_account_id', 'active'])
+      if ('showFormModal' in updates) {
+        must(updates.showFormModal === false && calls.some(c => c.method === '$set'), 'tax modal close only')
+      }
+      const allowedKeys = new Set(['code', 'name_ar', 'name_en', 'rate', 'calculation', 'sales_tax_account_id', 'purchase_tax_account_id', 'active', 'showFormModal'])
       must(Object.keys(updates).every(k => allowedKeys.has(k)), 'tax update allowlist')
       return
     }
@@ -286,11 +301,19 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
           continue
         }
         if (c.method === 'save') { must(++quotas.moneySave <= 2, 'moneySave quota'); continue }
-        if (c.method === '$set' && c.params.length === 2 && c.params[0] === 'showFormModal' && c.params[1] === false) continue
+        if (c.method === '$set') {
+          const validV4 = c.params.length === 0 && updates.showFormModal === false
+          const validLegacy = c.params.length === 2 && c.params[0] === 'showFormModal' && c.params[1] === false
+          must(validV4 || validLegacy, 'money modal close allowlist')
+          continue
+        }
         throw Error('disallowed money-account method')
       }
+      if ('showFormModal' in updates) {
+        must(updates.showFormModal === false && calls.some(c => c.method === '$set'), 'money modal close only')
+      }
       must(!('bank_name' in updates) && !('account_number' in updates) && !('iban' in updates), 'no bank identifiers')
-      const allowedKeys = new Set(['account_type', 'currency_code', 'name_ar', 'name_en', 'is_active', 'sort_order'])
+      const allowedKeys = new Set(['account_type', 'currency_code', 'name_ar', 'name_en', 'is_active', 'sort_order', 'showFormModal'])
       must(Object.keys(updates).every(k => allowedKeys.has(k)), 'money-account update allowlist')
       return
     }
@@ -658,7 +681,8 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     await waitWire(p, 'save', () => p.locator('button[type="submit"][form="tax-rate-form"]').click())
     check(await p.locator('#tax-code-error').isVisible() && await p.getAttribute('#tax-code', 'aria-invalid') === 'true', 'Duplicate tax code rejected inline')
     check(Number(sql(`SELECT COUNT(*) FROM tax_rates WHERE company_id=${co} AND code=${sqlStr(synthTaxCode)}`)) === 1, 'Duplicate tax rejected without extra DB row')
-    await p.locator('[role="dialog"] button[wire\\:click*="showFormModal"]').click()
+    await waitWire(p, '$set', () => p.locator('[role="dialog"] button[wire\\:click*="showFormModal"]').click())
+    await p.locator('[role="dialog"]').waitFor({ state: 'detached' })
     // Edit and deactivate synthetic tax
     await waitWire(p, 'editTaxRate', () => p.locator(`#tax-rate-edit-trigger-${createdTaxId}`).click())
     await p.fill('#tax-rate', '15.5')

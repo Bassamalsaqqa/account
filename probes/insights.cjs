@@ -34,6 +34,7 @@ const L = {
     atPeriodEnd: 'حتى نهاية الفترة',
     scopeNow: 'الأرصدة الحالية',
     applyPrompt: 'طبّق التغييرات لعرض التقرير الجديد.',
+    dateRangeError: 'اختر تاريخ البداية والنهاية، على أن تكون النهاية بعد البداية أو في نفس اليوم.',
     voided: 'إلغاء (Void)',
     screenNetHeader: 'صافي المبيعات دون الضريبة (ILS)',
     csvNetHeader: 'صافي الإيراد دون الضريبة (ILS)',
@@ -49,6 +50,7 @@ const L = {
     atPeriodEnd: 'At period end',
     scopeNow: 'Current balances',
     applyPrompt: 'Apply your changes to see the new report.',
+    dateRangeError: 'Choose a start and end date, with the end on or after the start.',
     voided: 'Void',
     screenNetHeader: 'Net sales excluding tax (ILS)',
     csvNetHeader: 'Net revenue excluding tax (ILS)',
@@ -672,10 +674,14 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     await ready(p)
     check(await salesLink.isVisible(), 'Back navigation returns to report directory')
 
-    // Invalid hub dates recovery.
+    // Invalid hub dates recovery (scope inside main#app-main; global-search has a hidden role="alert" in header).
     await go(p, '/reports?from=2026-12-30&to=2026-12-01')
-    await p.locator('[role="alert"]').first().waitFor({ state: 'visible' })
-    check(await p.getByText(strings.useDefaultDates).isVisible(), 'Invalid hub dates expose default-dates recovery link')
+    const hubAlert = p.locator('main#app-main [role="alert"]')
+    await hubAlert.waitFor({ state: 'visible' })
+    check((await hubAlert.innerText()).includes(strings.dateRangeError), 'Invalid hub dates show range validation alert')
+    const recoveryLink = p.locator('main#app-main a', { hasText: strings.useDefaultDates })
+    check(await recoveryLink.isVisible() && new URL(await recoveryLink.getAttribute('href'), origin).pathname === '/reports',
+      'Invalid hub dates expose default-dates recovery link')
 
     // --- J29, W027, W026: sales.summary with returns, reversals, USD, drilldown, export ---
     step('J29 W027 W026', 'Sales summary with return, reversal, FX and CSV export')

@@ -269,7 +269,7 @@ function mayRequest(request, pageUrl, gate) {
     if (!calls.includes('save')) {
       return calls.every(m => paymentWire.has(m))
     }
-    if (!gate.armed || gate.sent || gate.blocked || components.length !== 1 || calls.length !== 1) return false
+    if (!gate.armed || gate.sent || gate.blocked || components.length !== 1 || calls.filter(m=>m==='save').length !== 1 || !calls.every(m=>m==='save'||readOnlyWire.has(m))) return false
     gate.sent = true
     gate.armed = false
     return true
@@ -326,6 +326,15 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
             return await route.continue()
           }
         } catch {}
+        // Record operation labels only, without form data, URLs, IDs or headers.
+        const rejected = route.request()
+        const event = { stage, mode:gate.mode, armed:gate.armed, sent:gate.sent, wire:wireUpdate.test(new URL(rejected.url()).pathname), expected:new URL(p.url()).pathname === gate.expectedPath }
+        if(event.wire)try{
+          const components = rejected.postDataJSON().components
+          event.components=components.length
+          event.methods=components.flatMap(c=>c.calls.map(k=>/^[a-zA-Z_$]{1,32}$/.test(k.method)?k.method:'other'))
+        }catch{}
+        ;(out.denied ||= []).push(event)
         gate.blocked++
         return route.abort('blockedbyclient').catch(() => {})
       })
@@ -687,20 +696,20 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
       `'obe_credit',CAST((SELECT SUM(pl.credit_base) FROM posting_lines pl JOIN ledger_accounts la ON la.id=pl.ledger_account_id WHERE pl.posting_batch_id=o.posting_batch_id AND la.system_key='opening_balance_equity') AS CHAR)` +
       `) FROM opening_trade_items o WHERE o.company_id=${session.company} AND o.original_reference=${sqlStr(spec.j22CustomerRef)}`
     ))
-    recordCheck(
-      c22Row.side === 'customer' &&
-      c22Row.customer_id === fx.j22_customer.id &&
-      c22Row.vendor_id === null &&
-      c22Row.opening_date === openingDate &&
-      c22Row.due_date === overdueDueDate &&
-      c22Row.currency === 'ILS' &&
-      exact(c22Row.amount) === exact(spec.j22CustomerAmount) &&
-      exact(c22Row.rate) === '1' &&
-      exact(c22Row.base) === exact(spec.j22CustomerAmount) &&
-      c22Row.status === 'posted' &&
-      c22Row.batch_ok === 1 &&
-      exact(c22Row.ar_debit) === exact(spec.j22CustomerAmount) &&
-      exact(c22Row.obe_credit) === exact(spec.j22CustomerAmount),
+    recordCheck(c22Row.side === 'customer', 'Check customer opening side')
+    recordCheck(String(c22Row.customer_id) === String(fx.j22_customer.id), 'Check customer opening customer')
+    recordCheck(c22Row.vendor_id === null, 'Check customer opening vendor')
+    recordCheck(c22Row.opening_date === openingDate, 'Check customer opening date')
+    recordCheck(c22Row.due_date === overdueDueDate, 'Check customer opening due')
+    recordCheck(c22Row.currency === 'ILS', 'Check customer opening currency')
+    recordCheck(exact(c22Row.amount) === exact(spec.j22CustomerAmount), 'Check customer opening amount')
+    recordCheck(exact(c22Row.rate) === '1', 'Check customer opening rate')
+    recordCheck(exact(c22Row.base) === exact(spec.j22CustomerAmount), 'Check customer opening base')
+    recordCheck(c22Row.status === 'posted', 'Check customer opening status')
+    recordCheck(String(c22Row.batch_ok) === '1', 'Check customer opening posting')
+    recordCheck(exact(c22Row.ar_debit) === exact(spec.j22CustomerAmount), 'Check customer opening debit')
+    recordCheck(exact(c22Row.obe_credit) === exact(spec.j22CustomerAmount), 'Check customer opening credit')
+    recordCheck(Object.values(c22Delta).reduce((a,b)=>a+b,0) === 4,
       'SQL proves customer opening trade item posts DR AR / CR OBE with zero sales/expense/stock effects'
     )
 
@@ -804,20 +813,20 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
       `'ap_credit',CAST((SELECT SUM(pl.credit_base) FROM posting_lines pl JOIN ledger_accounts la ON la.id=pl.ledger_account_id WHERE pl.posting_batch_id=o.posting_batch_id AND la.system_key='accounts_payable') AS CHAR)` +
       `) FROM opening_trade_items o WHERE o.company_id=${session.company} AND o.original_reference=${sqlStr(spec.j22VendorRef)}`
     ))
-    recordCheck(
-      v22Row.side === 'vendor' &&
-      v22Row.customer_id === null &&
-      v22Row.vendor_id === fx.j22_vendor.id &&
-      v22Row.opening_date === openingDate &&
-      v22Row.due_date === currentDueDate &&
-      v22Row.currency === 'USD' &&
-      exact(v22Row.amount) === exact(spec.j22VendorAmount) &&
-      exact(v22Row.rate) === '3.7' &&
-      exact(v22Row.base) === exact(spec.j22VendorCarrying) &&
-      v22Row.status === 'posted' &&
-      v22Row.batch_ok === 1 &&
-      exact(v22Row.obe_debit) === exact(spec.j22VendorCarrying) &&
-      exact(v22Row.ap_credit) === exact(spec.j22VendorCarrying),
+    recordCheck(v22Row.side === 'vendor', 'Check vendor opening side')
+    recordCheck(v22Row.customer_id === null, 'Check vendor opening customer')
+    recordCheck(String(v22Row.vendor_id) === String(fx.j22_vendor.id), 'Check vendor opening vendor')
+    recordCheck(v22Row.opening_date === openingDate, 'Check vendor opening date')
+    recordCheck(v22Row.due_date === currentDueDate, 'Check vendor opening due')
+    recordCheck(v22Row.currency === 'USD', 'Check vendor opening currency')
+    recordCheck(exact(v22Row.amount) === exact(spec.j22VendorAmount), 'Check vendor opening amount')
+    recordCheck(exact(v22Row.rate) === '3.7', 'Check vendor opening rate')
+    recordCheck(exact(v22Row.base) === exact(spec.j22VendorCarrying), 'Check vendor opening base')
+    recordCheck(v22Row.status === 'posted', 'Check vendor opening status')
+    recordCheck(String(v22Row.batch_ok) === '1', 'Check vendor opening posting')
+    recordCheck(exact(v22Row.obe_debit) === exact(spec.j22VendorCarrying), 'Check vendor opening debit')
+    recordCheck(exact(v22Row.ap_credit) === exact(spec.j22VendorCarrying), 'Check vendor opening credit')
+    recordCheck(Object.values(v22Delta).reduce((a,b)=>a+b,0) === 4,
       'SQL proves vendor USD opening trade item posts DR OBE / CR AP at exact carrying value with zero side effects'
     )
 
