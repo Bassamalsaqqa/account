@@ -694,12 +694,18 @@ input[type='radio']:focus {
     .invoice-line .line-total { grid-column: 2; grid-row: 2; align-items: start; }
     .invoice-line .line-unit { grid-column: 1; }
     .invoice-line .line-price input { padding-inline: .45rem; }
+    .invoice-line .line-total { flex-wrap: wrap; }
+    .invoice-line .line-total > div { flex: 1 0 max-content; max-width: 100%; }
     .invoice-line .line-total button { align-self: center; }
 }
 @media (width < 360px) {
     .invoice-line .line-product { grid-column: 1 / -1; }
     .invoice-line .line-price { grid-column: 1 / -1; grid-row: 2; }
     .invoice-line :is(.line-quantity, .line-total) { grid-row: 3; }
+}
+/* The 136px stepper and a full monetary amount must both fit at enlarged text sizes. */
+@container (width < 20rem) {
+    .invoice-line .line-total { grid-column: 1 / -1; grid-row: auto; }
 }
 @container (width < 260px) {
     .invoice-line :is(.line-product, .line-price, .line-quantity, .line-total, .line-unit) {
@@ -720,6 +726,7 @@ input[type='radio']:focus {
         box-shadow: 0 0 0 .5rem var(--ij-row-alt);
     }
     & .line-total :is(output, bdi) { font: 700 1rem/1.5 var(--ij-font); }
+    & .line-total :is(output, div > bdi) { white-space: nowrap; overflow-x: auto; }
 }
 [data-touch-stepper] > .inline-flex > button {
     background: transparent;
