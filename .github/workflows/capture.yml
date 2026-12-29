@@ -15,7 +15,7 @@ jobs:
       fail-fast: false
       max-parallel: 4
       matrix:
-        group: [decision, lookup, dialogs, history, reports, register, timing]
+        group: [zoom]
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
@@ -45,7 +45,7 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends mariadb-server mariadb-client
+          sudo apt-get install -y --no-install-recommends mariadb-server mariadb-client xvfb xdotool xauth
           sudo systemctl stop mariadb
           cd candidate
           test "$(git rev-parse HEAD)" = "$CANDIDATE"
@@ -65,7 +65,7 @@ jobs:
         env:
           GROUP: ${{ matrix.group }}
           MARIADB_ROOT: /usr
-        run: bash run-capture
+        run: xvfb-run -a -s '-screen 0 1600x1100x24' bash run-capture
       - name: Save only the public observations
         if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
