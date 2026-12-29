@@ -106,7 +106,13 @@ final class CompactSaleTest extends Phase5ETestCase
             ->assertSeeHtml('id="settlement-prospective-summary"')
             ->assertSee('65.00 ILS')
             ->assertDontSee(__('sales.invoice_excess_credit'))
-            ->assertDontSee(__('sales.give_change'));
+            ->assertDontSee(__('sales.give_change'))
+            ->call('quickAddProduct', $this->product->id, $this->unit->id)
+            ->assertReturned(true)->assertCount('lines', 1)
+            ->assertSetStrict('previewGrandTotal', '127.50');
+
+        // The repeat is an edit in the browser. The stored draft is unchanged.
+        $this->assertSame('2.000000', (string) $draft->lines()->sole()->quantity);
     }
 
     public function test_repeating_a_selection_increments_only_a_matching_invoice_line(): void
@@ -130,6 +136,27 @@ final class CompactSaleTest extends Phase5ETestCase
             ->call('quickAddProduct', $this->product->id, $this->unit->id)
             ->assertReturned(false)->assertHasErrors('lines.2.quantity')
             ->assertCount('lines', 3)->assertSetStrict('lines.2.quantity', '1e2');
+        $this->assertDatabaseCount('sales_invoices', 0);
+    }
+
+    public function test_repeating_a_selection_respects_unit_precision_and_decimal_price_equivalence(): void
+    {
+        $this->unit->update(['default_sale_price_base' => '42.50']);
+        $this->unit->unit->update(['allows_fraction' => false, 'decimal_places' => 0]);
+        $cart = Livewire::test(InvoiceForm::class)
+            ->call('quickAddProduct', $this->product->id, $this->unit->id)
+            ->set('lines.0.unit_price', '42.500000')
+            ->set('lines.0.quantity', '1.5')
+            ->call('quickAddProduct', $this->product->id, $this->unit->id)
+            ->assertReturned(false)->assertHasErrors('lines.0.quantity')
+            ->assertCount('lines', 1)->assertSetStrict('lines.0.quantity', '1.5');
+
+        $this->unit->unit->update(['allows_fraction' => true, 'decimal_places' => 3]);
+        $cart->set('lines.0.quantity', '1.125')
+            ->call('quickAddProduct', $this->product->id, $this->unit->id)
+            ->assertReturned(true)->assertHasNoErrors('lines.0.quantity')
+            ->assertCount('lines', 1)->assertSetStrict('lines.0.quantity', '2.125')
+            ->assertSetStrict('lines.0.unit_price', '42.500000');
         $this->assertDatabaseCount('sales_invoices', 0);
     }
 

@@ -685,7 +685,9 @@ class InvoiceForm extends Component
         foreach ($this->lines as $index => $line) {
             if ((int) ($line['product_id'] ?? 0) !== $selected['product_id']
                 || (int) ($line['product_unit_id'] ?? 0) !== $selected['product_unit_id']
-                || (string) $line['unit_price'] !== $selected['unit_price']
+                || ! is_string($line['unit_price'])
+                || preg_match('/^\d+(?:\.\d{1,6})?$/D', $line['unit_price']) !== 1
+                || ! BigDecimal::of($line['unit_price'])->isEqualTo($selected['unit_price'])
                 || $line['item_description'] !== $selected['item_description']
                 || $line['discount_type'] !== 'none'
                 || ! empty($line['tax_rate_id'])) {
@@ -699,8 +701,21 @@ class InvoiceForm extends Component
                 return false;
             }
 
-            $this->lines[$index]['quantity'] = (string) BigDecimal::of($quantity)->plus(1);
-            $this->lines[$index]['available_quantity'] = $selected['available_quantity'];
+            $next = (string) BigDecimal::of($quantity)->plus(1);
+            try {
+                // Validate both the chosen unit and its conversion to the base unit.
+                $selection = app(SalesProductSelection::class)->restoreDraftUnit(
+                    $selected['product_id'], $selected['product_unit_id'], $next, $this->warehouse_id
+                );
+            } catch (\InvalidArgumentException|ModelNotFoundException|InvalidUnitConversionException|InvalidQuantityException|MathException) {
+                $this->addError("lines.{$index}.quantity", __('sales.draft_unit_quantity_mismatch'));
+
+                return false;
+            }
+
+            $this->resetErrorBag("lines.{$index}.quantity");
+            $this->lines[$index]['quantity'] = $next;
+            $this->lines[$index]['available_quantity'] = $selection['available_quantity'];
 
             return true;
         }

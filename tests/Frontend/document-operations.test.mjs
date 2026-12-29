@@ -191,6 +191,30 @@ test('an unresolved save shows guidance without releasing the queue or triggerin
         recovery(false);
     }
 });
+test('payment recovery focuses only a visible action for a still-blocked operation', () => {
+    const template = readFileSync(new URL('../../resources/views/components/draft-operation-feedback.blade.php', import.meta.url), 'utf8');
+    const mount = new Function('$wire', 'window', 'return (' + template.match(/x-data="([^"]+)"/)[1] + ')');
+    const frames = [];
+    const panel = mount({$id: 'payment'}, {
+        isDocumentBusy: () => false, isDocumentBlocked: () => false,
+        requestAnimationFrame: fn => frames.push(fn),
+    });
+    let focused = 0;
+    panel.$nextTick = fn => fn();
+    panel.$refs = {review: {isConnected: true, disabled: false, getClientRects: () => [{}], focus: () => focused++}};
+    const state = blocked => panel.queueState({id: 'payment', blocked, busy: false, recovering: false});
+    state(true);
+    state(false);
+    frames.shift()();
+    assert.equal(focused, 0);
+    state(true);
+    frames.shift()();
+    assert.equal(focused, 1);
+    panel.$refs.review.isConnected = false;
+    state(true);
+    frames.shift()();
+    assert.equal(focused, 1);
+});
 test('unresolved request times out truthfully; recovery waits for its late response and never replays',async()=>{
     const {wire,calls}=fixture('never-settles');let finish;let requests=0;
     const {controller} = createStepperController(wire);
