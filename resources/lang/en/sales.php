@@ -37,6 +37,7 @@ return [
     'date' => 'Date',
     'due_date' => 'Due Date',
     'valid_until' => 'Valid Until',
+    'quotation_date_order' => 'Valid Until must be on or after the quotation date.',
     'total' => 'Total',
     'subtotal' => 'Subtotal',
     'discount' => 'Discount',

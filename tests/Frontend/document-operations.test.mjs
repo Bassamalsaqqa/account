@@ -5,6 +5,28 @@ import {flushQuantityBatch, enqueueDocumentOperation, enqueueQuantityStep, isDoc
 import {barcodeEntry} from '../../resources/js/barcode-entry.js';
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 
+test('an inline-only error receives focus after saving without a duplicate alert summary', async t => {
+    const previous = globalThis.window;
+    t.after(() => { if (previous === undefined) delete globalThis.window; else globalThis.window = previous; });
+    const frames = [];
+    globalThis.window = {requestAnimationFrame: fn => frames.push(fn), dispatchEvent() {}};
+    const calls = [];
+    const expiry = {
+        getClientRects: () => [{}],
+        focus: () => calls.push('focus'),
+        scrollIntoView: options => calls.push(options.block),
+    };
+    const wire = {
+        $id: 'inline-expiry',
+        $el: {isConnected: true, querySelector: () => null, querySelectorAll: () => [expiry]},
+        async saveDraft() {},
+    };
+    await enqueueDocumentOperation(wire, 'saveDraft');
+    assert.deepEqual(calls, []);
+    while (frames.length) frames.shift()();
+    assert.deepEqual(calls, ['focus', 'center']);
+});
+
 test('failed secondary helper stops queued Save and requires explicit review without replay', async () => {
     const calls = [];
     const wire = {$id: 'secondary-failure',

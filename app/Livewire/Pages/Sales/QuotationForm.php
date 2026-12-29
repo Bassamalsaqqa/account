@@ -921,6 +921,11 @@ class QuotationForm extends Component
             'lines.*.item_description' => ['required', 'string', 'max:255'],
             'lines.*.quantity' => ['required', 'numeric', 'gt:0'],
             'lines.*.unit_price' => ['required', 'numeric', 'gte:0'],
+        ], [
+            'expiry_date.after_or_equal' => __('sales.quotation_date_order'),
+        ], [
+            'issue_date' => __('sales.date'),
+            'expiry_date' => __('sales.valid_until'),
         ]);
 
         foreach ($this->lines as $index => $line) {

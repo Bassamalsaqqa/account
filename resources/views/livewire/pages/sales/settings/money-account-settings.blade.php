@@ -64,7 +64,7 @@
                                     <details class="min-w-0 max-w-44 whitespace-normal wrap-anywhere">
                                         <summary class="min-h-11 min-w-11 cursor-pointer rounded-control font-semibold leading-[44px] text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary lg:pointer-fine:min-h-9 lg:pointer-fine:leading-9">
                                             <span class="sr-only">{{ __('sales.full_ledger_code') }}</span>
-                                            <bdi dir="ltr" class="font-mono tabular-nums">{{ \Illuminate\Support\Str::beforeLast($code, '-') }}…</bdi>
+                                            <bdi dir="ltr" class="font-mono tabular-nums">{{ \Illuminate\Support\Str::beforeLast($code, '-') }}…{{ substr($code, -6) }}</bdi>
                                         </summary>
                                         <bdi dir="ltr" class="block select-all font-mono text-xs tabular-nums">{{ $code }}</bdi>
                                         @if ($ledger->displayName() !== $acc->displayName())

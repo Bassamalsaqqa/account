@@ -80,7 +80,7 @@ return [
     'disabled_done' => 'AI is disabled for this company. New requests and dispatches are stopped; requests already authorized may finish and incur provider charges.',
     'disabled_status_banner' => 'AI Assistant is currently turned off for this company. Credentials and historical settings remain saved.',
     'master_switch_title' => 'Master AI Switch',
-    'owner_managed' => 'The company Owner manages the DeepSeek connection.',
+    'owner_managed' => 'The company owner manages the AI connection.',
     'cost_summary' => 'Peak pricing: USD :input per million input tokens and USD :output per million output tokens. Existing spending limits still apply.',
     'privacy_summary' => 'Chosen text goes to DeepSeek in China. Retention varies; we do not promise zero retention. Canonical report figures stay in Accounting.',
     'pricing_as_of' => 'Published pricing checked :date',
