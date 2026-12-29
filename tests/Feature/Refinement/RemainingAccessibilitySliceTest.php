@@ -495,6 +495,8 @@ final class RemainingAccessibilitySliceTest extends PositionTestCase
         $dialog = $dialogs->item(0);
         $this->assertInstanceOf(DOMElement::class, $dialog);
         $this->assertSame('true', $dialog->getAttribute('x-trap.inert.noscroll'));
+        // A backdrop press must not focus the focusable main landmark before dismissal.
+        $this->assertStringContainsString('@mousedown.self="$event.preventDefault()"', $html);
         $this->assertNotNull($xpath->query('//*[@id="'.$titleId.'"]')->item(0));
         $this->assertStringContainsString('captureDialogReturnTarget', $html);
         $this->assertStringContainsString('restoreDialogReturnTarget', $html);
