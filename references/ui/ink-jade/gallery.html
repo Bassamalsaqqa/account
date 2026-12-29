@@ -1,0 +1,85 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>التاجر الصغير · Mobile prototypes</title><style>/* Original IBM Plex fonts; SIL OFL 1.1. The complete license is emitted with the build. */
+@font-face {
+    font-family: 'IBM Plex Sans Arabic';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('../../../resources/fonts/ibm-plex-sans-arabic/IBMPlexSansArabic-Regular.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'IBM Plex Sans Arabic';
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url('../../../resources/fonts/ibm-plex-sans-arabic/IBMPlexSansArabic-Medium.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'IBM Plex Sans Arabic';
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url('../../../resources/fonts/ibm-plex-sans-arabic/IBMPlexSansArabic-SemiBold.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'IBM Plex Sans Arabic';
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url('../../../resources/fonts/ibm-plex-sans-arabic/IBMPlexSansArabic-Bold.woff2') format('woff2');
+}
+
+:root{
+ --nav:#102440;--nav-hover:#203b5d;--nav-text:#e0ebfa;--nav-label:#adbfdb;--active:#2558d8;
+ --ground:#e6edf5;--surface:#fff;--inset:#edf3fa;--band:#d9e5f3;--line:#dbe4ef;--field:#74869d;
+ --ink:#112543;--sub:#455c76;--primary:#194fc9;--hover:#113da3;--select:#d9e7ff;
+ --jade:#00645b;--good:#075e43;--good-bg:#d2f3e5;--warn:#774200;--warn-bg:#ffebc5;--bad:#a12532;--bad-bg:#ffe0e3;
+ --shadow:0 2px 5px #0d294810,0 6px 20px #1c365606;--rail:15.25rem;--gap:1.25rem;--pad:clamp(20px,2.4vw,42px);
+ color:var(--ink);font:100%/1.55 'IBM Plex Sans Arabic',Tahoma,Arial,sans-serif;font-variant-numeric:tabular-nums;
+ background:var(--ground);text-rendering:optimizeLegibility
+}
+*{box-sizing:border-box}body,h1,h2,h3,p,ul,fieldset{margin:0}body{min-width:0}button,input,select{font:inherit;color:inherit}
+button,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{border:0;background:none;cursor:pointer;padding:0;font-weight:600;transition:background .12s,color .12s}
+button:disabled{cursor:default;color:#4a6079;background:#dde5ef}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--primary);outline-offset:3px;box-shadow:0 0 0 3px white}
+[hidden]{display:none!important}button,a,input,select{min-width:0}
+h1,h2,h3{line-height:1.38}h1{font-size:1.85rem;letter-spacing:-.02em}html[dir=rtl] h1{letter-spacing:0}
+h2{font-size:1.22rem}h3{font-size:1.05rem}strong,b{font-weight:700}small,.small{font-size:.875rem}
+svg{flex:none;vertical-align:middle}.ic{width:1.28rem;height:1.28rem;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+bdi{display:inline-block;white-space:nowrap;direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+.muted,small{color:var(--sub)}.v{display:grid;gap:.28rem;align-content:start;min-width:0}.row,.btn,.ico,.text,.chip,.between,.title,.head,.nav,.brand,.search,.id,.tag{display:flex;align-items:center;gap:.62rem}
+.wrap,.head,.title{flex-wrap:wrap}.grow{flex:1;min-width:0}.between,.head,.title{justify-content:space-between}.end{justify-content:end}
+.banknum{font-weight:700;font-size:1.0625rem}.currency{font-size:.78em;font-weight:600;margin-inline-start:.26em}
+.btn,.ico,.text{justify-content:center;min-height:2.55rem;line-height:1.5;border-radius:.65rem;font-weight:600}
+.btn{padding:.55rem 1.04rem;background:var(--surface);color:var(--ink);box-shadow:0 1px 3px #10244014}
+.btn:hover,.ico:hover,.text:hover,.search:hover{background:var(--select);color:var(--hover)}
+.primary,.activebtn{background:var(--primary);color:white}.primary:hover,.activebtn:hover{background:var(--hover);color:white}
+.secondary{background:var(--select);color:var(--hover);box-shadow:none}.neutral,.ico{background:var(--inset);box-shadow:none}
+.text{color:var(--primary);font-size:.94rem;padding:.3rem .55rem;min-height:2.4rem}.ico{min-width:2.55rem;padding:.43rem;flex:none}
+.danger{background:var(--bad);color:white}.danger:hover{background:#831a25;color:white}.bad{color:var(--bad)}.good{color:var(--good)}.warn{color:var(--warn)}
+.fill{width:100%}.left{text-align:start}.right{text-align:end}.nobr{white-space:nowrap}
+</style>
+<style>
+body{max-width:1360px;margin:auto;padding:1.1rem 1.5rem 1.6rem}h1{font-size:1.4rem}.between{gap:.8rem;flex-wrap:wrap}
+nav{display:flex;gap:.6rem;flex-wrap:wrap}.boards{margin-top:1.1rem;display:flex;justify-content:space-evenly;gap:2vw;flex-wrap:wrap}.frameBox{width:min(390px,30vw);max-width:100%}iframe{display:block;border:0;width:100%;height:clamp(720px,calc(100dvh - 112px),830px);border-radius:1.3rem;background:var(--ground)}.bezel{border:6px solid var(--nav);border-radius:1.6rem;overflow:hidden;background:var(--nav);box-shadow:0 10px 24px #12396724}
+@media(max-width:1110px){.frameBox{width:min(390px,45vw)}}@media(max-width:749px){body{padding:1rem .6rem}.boards{gap:1.2rem}.frameBox{width:min(390px,100%)}.btn{font-size:.92rem;padding:.45rem .7rem}}
+</style></head>
+<body><div class="between"><h1></h1><nav></nav></div><div class="boards"></div>
+<script>
+let ar=location.hash!=='#en',set=0;
+const t=(a,e)=>ar?a:e;
+function show(){
+ document.documentElement.dir=t('rtl','ltr');document.documentElement.lang=t('ar','en');
+ document.querySelector('h1').textContent=t('التاجر الصغير  /  الهاتف','Small Trader  /  Mobile');
+ let names=[t('البيع والقبض','Sales & payments'),t('المتجر','Store'),t('القائمة والتقارير','Menu & reports'),t('EN','عربي'),t('التطبيق','Open app')];
+ document.querySelector('nav').innerHTML=names.map((n,i)=>'<button class="btn '+(set===i?'primary':'')+'" onclick="pick('+i+')">'+n+'</button>').join('');
+ let pages=[['home','edit/sale/example','detail/INV-1048/payment'],['stock','edit/buy/example','party/b1'],['home/drawer','sales','reports']][set];
+ document.querySelector('.boards').innerHTML=pages.map(p=>'<div class="frameBox"><div class="bezel"><iframe title="'+p+'" src="index.html#'+t('ar','en')+'/'+p+'"></iframe></div></div>').join('');
+}
+function pick(n){if(n===4){location.href='index.html#'+t('ar','en')+'/home';return}if(n===3){ar=!ar;location.hash=t('ar','en')}else set=n;show()}
+show();
+</script></body></html>
