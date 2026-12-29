@@ -187,3 +187,18 @@
     .aw-root :focus-visible, .aw-trigger:focus-visible { outline-color: Highlight; }
     .aw-root :is(.aw-chat, .aw-record, .aw-actions, .aw-items > li) { border: 1px solid CanvasText; }
 }
+.aw-profiles { margin-block-end: .75rem; }
+.aw-profiles summary, .aw-permission {
+    padding: .55rem .7rem;
+    min-block-size: 44px;
+    cursor: pointer;
+}
+.aw-profiles summary { color: var(--ij-primary); font-weight: 600; }
+.aw-profiles summary:focus-visible, .aw-permission:focus-within {
+    outline: 3px solid var(--ij-focus);
+    outline-offset: -3px;
+}
+.aw-permission { display: flex; align-items: center; gap: .75rem; }
+.aw-permission input { flex: none; inline-size: 1.25rem; block-size: 1.25rem; accent-color: var(--ij-primary); }
+.aw-profiles small { display: block; }
+.aw-answer textarea { inline-size: 100%; }

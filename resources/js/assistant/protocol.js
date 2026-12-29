@@ -1,4 +1,7 @@
+import extension from '../../../contracts/assistant/profiles/v1/profiles.json' with { type: 'json' };
 import api from '../../../contracts/assistant/v1/openapi.json' with { type: 'json' };
+
+const profiles = extension['x-operations'];
 
 export function check(condition, code = 'UNVERIFIED') {
     if (!condition) throw new Error(code);
@@ -11,7 +14,7 @@ const encoder = new TextEncoder();
 // Only the closed schema vocabulary of the pinned v1 protocol is supported.
 export function valid(value, rule) {
     if (typeof rule === 'string') rule = schemas[rule];
-    if (rule.$ref) return valid(value, refName(rule));
+    if (rule.$ref) return valid(value, rule.$ref.startsWith('#/$defs/') ? extension.$defs[refName(rule)] : refName(rule));
     if (rule.oneOf) return rule.oneOf.filter(branch => valid(value, branch)).length === 1;
     if ('const' in rule) return value === rule.const;
     if (rule.enum) return rule.enum.includes(value);
@@ -27,6 +30,8 @@ export function valid(value, rule) {
             && value.every(item => valid(item, rule.items));
     case 'integer':
         return Number.isSafeInteger(value) && value >= rule.minimum && value <= rule.maximum;
+    case 'null':
+        return value === null;
     case 'boolean':
         return typeof value === 'boolean';
     case 'string':
@@ -94,13 +99,18 @@ const schema = definition => definition.content['application/json'].schema;
 export async function post(action, request, csrf, send = fetch) {
     const path = '/api/assistant/v1/' + action;
     const operation = api.paths[path]?.post;
+    const verb = action.startsWith('profiles/') ? action.slice(9) : '';
+    const profile = Object.hasOwn(profiles, verb) ? profiles[verb] : null;
     const body = JSON.stringify(request);
-    check(csrf && operation && encoder.encode(body).length <= 65536
-        && valid(request, schema(requestBodies[refName(operation.requestBody)])), 'INVALID_REQUEST');
+    check(csrf && (profile || operation) && encoder.encode(body).length <= 65536
+        && valid(request, profile?.request ?? schema(requestBodies[refName(operation.requestBody)])), 'INVALID_REQUEST');
 
     const result = await exchange(send, path, csrf, body, { 'Content-Type': 'application/json' });
-    const expected = operation.responses[result.status];
-    check(expected && valid(result.card, schema(responses[refName(expected)])));
+    const expected = operation?.responses[result.status];
+    const rule = profile
+        ? (result.status === 200 ? profile.response : schemas['Error' + result.status])
+        : expected && schema(responses[refName(expected)]);
+    check(rule && valid(result.card, rule));
     if (result.status !== 200) throw new Error(result.card.code);
     return { card: result.card, started: result.started, time: result.time };
 }

@@ -1,3 +1,4 @@
+import { profileControls } from './profiles.js';
 import { check, post, transfer } from './protocol.js';
 import { mediaInput } from './media.js';
 import { checkCard, confirmation, decimalInput, quantityLabel, references, saleAction } from './sale.js';
@@ -28,11 +29,20 @@ export function workspace(config, services = {}) {
     };
 
     return {
+        ...profileControls(config, call, active, now),
         open: false, busy: '', phase: 'idle', error: '', message: '', lines: [], card: null, edit: null,
         actions: [], context: config.context, storageReady: true, composing: false, quantityLabel,
         labels: config.labels, media: mediaInput(),
         get canAttach() { return this.canSend && this.actions.includes('media.prepare'); },
-        get canSend() { return this.phase === 'idle' && this.actions.length > 0; },
+        get canSend() { return this.phase === 'idle' && !this.preview && this.actions.length > 0; },
+        get canManage() {
+            return this.profile && !this.busy && !this.preview && !this.media.loading && !this.media.recording
+                && !this.media.file && ['idle', 'blocked'].includes(this.phase);
+        },
+        get canResume() {
+            return this.canSend && this.canManage && !this.message.trim() && this.actions.includes(saleAction)
+                && this.supports('handoff') && this.supports('resume');
+        },
         get canReview() { return ['review', 'retry'].includes(this.phase); },
         get hasReview() { return this.card?.kind === 'review' && this.canReview; },
         get canEdit() { return !this.busy && this.phase === 'review'; },
@@ -64,6 +74,7 @@ export function workspace(config, services = {}) {
         close() {
             if (this.busy) return;
             this.open = false;
+            this.resetProfiles();
             this.media.clear();
             this.detach();
         },
@@ -85,6 +96,7 @@ export function workspace(config, services = {}) {
         },
         invalidate() {
             epoch++;
+            this.resetProfiles();
             clearTimeout(timer);
             this.media.clear();
             command = parent = saved = activeLookup = null;
@@ -106,15 +118,24 @@ export function workspace(config, services = {}) {
             if (this.busy) return;
             const token = ++epoch;
             this.busy = name;
+            this.notice = '';
             this.error = '';
             try {
                 await work(token);
             } catch (error) {
                 if (!active(token)) return;
                 const code = userErrors.has(error.message) ? error.message : 'UNAVAILABLE';
+                if (code === 'STALE_REVIEW' && name === 'turn') {
+                    this.media.uploaded = null;
+                    this.clearPreview();
+                }
                 if (code === 'DENIED_WITHOUT_DATA') {
                     this.invalidate();
                 } else if (code === 'STOPPED') {
+                    this.clearPreview();
+                    this.unfinished = null;
+                    this.message = '';
+                    this.lines = [];
                     this.media.clear();
                     this.actions = [];
                     this.phase = saved ? 'pending' : 'blocked';
@@ -157,6 +178,16 @@ export function workspace(config, services = {}) {
                     this.storageReady = false;
                 }
                 if (!active(token)) return;
+                if (config.profiles === true && ['idle', 'blocked', 'unavailable'].includes(this.phase)) {
+                    try {
+                        await this.loadProfiles(token);
+                    } catch (error) {
+                        // An older server may only implement the primary protocol.
+                        if (!['NOT_FOUND', 'UNSUPPORTED_VERSION'].includes(error.message)) throw error;
+                        this.resetProfiles();
+                    }
+                    if (!active(token)) return;
+                }
                 if (!config.enabled) {
                     this.phase = 'blocked';
                     return;
@@ -182,26 +213,47 @@ export function workspace(config, services = {}) {
             const file = this.media.file;
             if ((!text && !file) || (file && (!this.canAttach || text))) return;
             return this.run('turn', async token => {
+                if (!file && this.supports('ask')) {
+                    const fields = this.context ? { text, context_ref: this.context.ref } : { text };
+                    return this.showReply(token, await this.profileCall(token, 'ask', fields), text);
+                }
                 const body = { ...mutation(), input: { kind: 'text', text } };
                 if (file) {
+                    const audio = file.type.startsWith('audio/');
+                    check(this.allowsMedia(audio ? 'audio' : 'vision'), 'media_invalid');
+                    if (this.media.uploaded) return this.reviewMedia(token, this.media.uploaded, audio);
                     const permit = await call(token, 'media/prepare', {
                         ...mutation(), content_type: file.type, byte_count: file.size,
                     });
                     check(permit.card.expires_at > permit.time);
                     body.input = await upload(file, permit.card);
+                    if (!active(token)) return;
+                    if (config.profiles) {
+                        this.media.uploaded = body.input;
+                        return this.reviewMedia(token, body.input, audio);
+                    }
                 }
                 if (this.context) body.context_ref = this.context.ref;
-                const { card, time } = await call(token, 'turn', body);
+                const sent = file ? this.labels[file.type.startsWith('audio/') ? 'voice' : 'photo'] : text;
+                await this.showReply(token, await call(token, 'turn', body), sent);
+            });
+        },
+        async showReply(token, { card, time }, sent) {
+            if (!active(token)) return;
+            if (card.kind === 'insight') {
+                check(this.profile.metrics.includes(card.metric) && card.as_of <= time);
+            } else {
                 await checkCard(card, config, this.actions);
                 if (!active(token)) return;
                 if (card.kind === 'answer') check(card.as_of <= time);
-                const sent = file ? this.labels[file.type.startsWith('audio/') ? 'voice' : 'photo'] : text;
-                this.lines = [...this.lines.slice(-7), { text: sent, answer: card.kind === 'answer' ? card : null }];
-                this.media.clear();
-                this.message = '';
-                if (card.kind !== 'answer') this.present(card);
-                this.$nextTick?.(() => this.$refs.latest?.scrollIntoView({ block: 'nearest' }));
-            });
+            }
+            const answer = ['answer', 'insight'].includes(card.kind) ? card : null;
+            this.lines = [...this.lines.slice(-7), { text: sent, answer }];
+            this.media.clear();
+            this.clearPreview();
+            this.message = '';
+            if (!answer) this.present(card);
+            this.$nextTick?.(() => this.$refs.latest?.scrollIntoView({ block: 'nearest' }));
         },
         present(card) {
             clearTimeout(timer);

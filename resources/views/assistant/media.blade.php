@@ -3,11 +3,11 @@
         <div x-show="!media.file && !message.trim() && !media.recording && !media.loading" class="aw-media-controls">
             <input type="file" hidden x-ref="imageFile" accept="image/jpeg,image/png"
                    @change="media.select($event.target.files[0]); $event.target.value = ''" />
-            <button type="button" class="aw-link" @click="$refs.imageFile.click()" :disabled="!!busy">
+            <button type="button" class="aw-link" x-show="allowsMedia('vision')" @click="$refs.imageFile.click()" :disabled="!!busy">
                 <x-icon name="receipt" aria-hidden="true" />
                 {{ __('assistant_workspace.dynamic.photo') }}
             </button>
-            <button type="button" class="aw-link" x-show="media.canRecord" @click="media.record()" :disabled="!!busy">
+            <button type="button" class="aw-link" x-show="media.canRecord && allowsMedia('audio')" @click="media.record()" :disabled="!!busy">
                 <x-icon name="microphone" aria-hidden="true" />
                 {{ __('assistant_workspace.record') }}
             </button>

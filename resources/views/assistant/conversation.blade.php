@@ -16,16 +16,18 @@
             <div class="aw-welcome" x-show="canSend && !lines.length">
                 <h2>{{ __('assistant_workspace.welcome') }}</h2>
                 <p x-show="actions.includes('sale.cash.partial')">{{ __('assistant_workspace.sale_help') }}</p>
+                <p x-show="supports('ask') && profile.metrics.length">{{ __('assistant_workspace.report_help') }}</p>
                 <p x-show="actions.includes('record.balance')">{{ __('assistant_workspace.balance_help') }}</p>
                 <x-secondary-button x-show="actions.includes('record.balance') && context?.type === 'customer'"
                                     @click="message = labels.balance_prompt; $refs.composer.focus()" x-bind:disabled="!!busy || !!media.file">
                     {{ __('assistant_workspace.ask_balance') }}
                 </x-secondary-button>
             </div>
+            @include('assistant.profiles')
             <template x-for="(line, i) in lines" :key="i">
                 <div class="aw-turn">
                     <p class="aw-sent" dir="auto" x-text="line.text"></p>
-                    <template x-if="line.answer">
+                    <template x-if="line.answer?.kind === 'answer'">
                         <div class="aw-answer">
                             <strong><bdi x-text="line.answer.record.label"></bdi></strong>
                             <p><span x-text="labels.direction[line.answer.direction]"></span>
@@ -34,8 +36,23 @@
                             <small>{{ __('assistant_workspace.basis') }} <bdi dir="ltr" x-text="line.answer.as_of"></bdi></small>
                         </div>
                     </template>
+                    <template x-if="line.answer?.kind === 'insight'">
+                        <div class="aw-answer">
+                            <strong><bdi x-text="line.answer.title"></bdi></strong>
+                            <p x-show="!line.answer.rows.length">{{ __('assistant_workspace.no_rows') }}</p>
+                            <template x-for="(row, index) in line.answer.rows" :key="index">
+                                <div class="aw-between">
+                                    <bdi x-text="row.label"></bdi>
+                                    <bdi :dir="row.currency || /^[+-]?[0-9]/.test(row.value) ? 'ltr' : 'auto'"
+                                         x-text="row.currency ? row.value + ' ' + row.currency : row.value"></bdi>
+                                </div>
+                            </template>
+                            <small>{{ __('assistant_workspace.as_of') }} <bdi dir="ltr" x-text="line.answer.as_of"></bdi></small>
+                        </div>
+                    </template>
                 </div>
             </template>
+            @include('assistant.media-review')
             <div x-ref="latest"></div>
             <template x-if="phase === 'choice'">
                 <div class="aw-choice">
@@ -58,6 +75,7 @@
         <div class="aw-feedback" x-ref="result" tabindex="-1" role="status" aria-live="polite" aria-atomic="true">
             <span x-show="busy" x-text="labels.progress[busy]"></span>
             <span x-show="!busy" x-text="labels.state[phase]"></span>
+            <span x-show="notice" x-text="labels.notice[notice]"></span>
             <span x-show="error && !edit" class="aw-error" x-text="labels.error[error]"></span>
             <span x-show="!storageReady" class="aw-error">{{ __('assistant_workspace.dynamic.error.storage') }}</span>
         </div>

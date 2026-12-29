@@ -65,7 +65,8 @@ function checkTerms(terms) {
 }
 
 async function checkRevision(parent, card, change) {
-    check(card.operation_ref === parent.operation_ref && card.revision === parent.revision + 1
+    const advanced = change.kind === 'resume' ? card.revision > parent.revision : card.revision === parent.revision + 1;
+    check(card.operation_ref === parent.operation_ref && advanced
         && card.review_ref !== parent.review_ref && (!card.action_ref || card.action_ref !== parent.action_ref));
     if (parent.kind === 'choice' && change.kind === 'refresh') check(card.kind === 'choice');
     if (!parent.terms || !card.terms) return;

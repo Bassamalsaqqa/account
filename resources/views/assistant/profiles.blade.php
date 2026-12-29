@@ -1,0 +1,57 @@
+<template x-if="profile && !preview && ['idle', 'blocked'].includes(phase)">
+    <div class="aw-profiles">
+        <template x-if="canSend && supports('workspace')">
+            <div>
+                <button type="button" class="aw-link" @click="loadUnfinished()" :disabled="!!busy">
+                    {{ __('assistant_workspace.unfinished') }}
+                </button>
+                <template x-if="unfinished">
+                    <div class="aw-answer">
+                        <p x-show="!unfinished.length">{{ __('assistant_workspace.none_pending') }}</p>
+                        <p x-show="unfinished.length && (message.trim() || media.file || media.recording)">
+                            {{ __('assistant_workspace.finish_message') }}
+                        </p>
+                        <template x-for="item in unfinished" :key="item.operation_ref">
+                            <div class="aw-between">
+                                <div>
+                                    <strong x-text="labels.pending[item.state]"></strong>
+                                    <span x-text="labels.channel[item.channel]"></span>
+                                    <small>{{ __('assistant_workspace.expires') }} <bdi dir="ltr" x-text="item.expires_at"></bdi></small>
+                                </div>
+                                <x-secondary-button x-show="supports('handoff') && supports('resume') && actions.includes('sale.cash.partial')"
+                                    x-bind:disabled="!canResume" @click="resumeHere(item)">
+                                    {{ __('assistant_workspace.continue_here') }}
+                                </x-secondary-button>
+                            </div>
+                        </template>
+                    </div>
+                </template>
+            </div>
+        </template>
+        <details x-show="supports('consent') || supports('forget')" @toggle="if (!$el.open) confirmForget = false">
+            <summary>{{ __('assistant_workspace.privacy') }}</summary>
+            <template x-if="supports('consent')">
+                <div>
+                    <template x-for="item in profile.consent" :key="item.purpose">
+                        <label class="aw-permission">
+                            <input type="checkbox" role="switch" :checked="item.allowed" :disabled="!canManage || (phase === 'blocked' && !item.allowed)"
+                                @change="$event.target.checked = item.allowed; changeConsent(item)" />
+                            <span x-text="labels.purpose[item.purpose]"></span>
+                        </label>
+                    </template>
+                </div>
+            </template>
+            <template x-if="supports('forget')">
+                <div>
+                    <button type="button" class="aw-cancel" x-show="!confirmForget" :disabled="!canManage"
+                        @click="confirmForget = true; $nextTick(() => $refs.keep.focus())">{{ __('assistant_workspace.forget') }}</button>
+                    <div x-show="confirmForget">
+                        <p>{{ __('assistant_workspace.forget_warning') }}</p>
+                        <x-secondary-button x-ref="keep" @click="confirmForget = false" x-bind:disabled="!!busy">{{ __('assistant_workspace.keep') }}</x-secondary-button>
+                        <button type="button" class="aw-cancel" :disabled="!canManage" @click="forgetPrivate()">{{ __('assistant_workspace.forget_confirm') }}</button>
+                    </div>
+                </div>
+            </template>
+        </details>
+    </div>
+</template>

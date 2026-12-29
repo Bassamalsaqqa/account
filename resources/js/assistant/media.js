@@ -12,14 +12,14 @@ export function mediaInput({ image = file => createImageBitmap(file), browser = 
     };
 
     return {
-        file: null, url: '', error: '', loading: false, recording: false, seconds: 0,
+        file: null, uploaded: null, url: '', error: '', loading: false, recording: false, seconds: 0,
         canRecord: Boolean(mime && browser.navigator?.mediaDevices?.getUserMedia),
 
         clear() {
             epoch++;
             release();
             if (this.url) URL.revokeObjectURL(this.url);
-            this.file = null;
+            this.file = this.uploaded = null;
             this.url = this.error = '';
             this.loading = this.recording = false;
             this.seconds = 0;

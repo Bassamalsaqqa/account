@@ -1,0 +1,24 @@
+<template x-if="preview">
+    <div class="aw-answer">
+        <template x-if="preview.kind === 'transcript'">
+            <div class="aw-answer">
+                <label for="aw-transcript">{{ __('assistant_workspace.transcript') }}</label>
+                <strong x-show="preview.uncertain">{{ __('assistant_workspace.uncertain') }}</strong>
+                <x-textarea-input id="aw-transcript" x-ref="transcript" x-model="transcript" dir="auto" rows="4" maxlength="4096"
+                    autocomplete="off" x-bind:disabled="!!busy" @compositionstart="composing = true" @compositionend="composing = false" />
+                <x-primary-button type="button" @click="acceptTranscript()" x-bind:disabled="!!busy || !transcript.trim()">
+                    {{ __('assistant_workspace.accept_text') }}
+                </x-primary-button>
+            </div>
+        </template>
+        <template x-if="preview.kind === 'invoice_document'">
+            <div class="aw-answer" tabindex="-1" x-ref="documentReview">
+                <strong>{{ __('assistant_workspace.document_warning') }}</strong>
+                <div class="aw-between">{{ __('assistant_workspace.supplier') }} <bdi x-text="preview.supplier"></bdi></div>
+                <div class="aw-between">{{ __('assistant_workspace.number') }} <bdi dir="ltr" x-text="preview.number"></bdi></div>
+                <div class="aw-between">{{ __('assistant_workspace.page') }} <bdi dir="ltr" x-text="preview.page"></bdi></div>
+            </div>
+        </template>
+        <button type="button" class="aw-link" @click="dismissMedia()" :disabled="!!busy">{{ __('assistant_workspace.dismiss') }}</button>
+    </div>
+</template>
