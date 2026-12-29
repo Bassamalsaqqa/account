@@ -32,7 +32,7 @@ final class StatementPresentation
     ];
 
     /**
-     * @param  array{aging: array{total: string}, closing_balance: string}  $statement One currency from CustomerStatementQuery.
+     * @param  array{aging: array{total: string}, closing_balance: string}  $statement  One currency from CustomerStatementQuery.
      * @return array<string, BigDecimal>
      */
     public static function customerAgingSummary(array $statement, ?string $toDate): array
