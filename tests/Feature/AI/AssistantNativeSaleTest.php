@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Tests\Feature\AI;
 
 use App\Actions\Sales\ExecuteImmediateOnlineCashSaleAction;
+use App\Actions\Sales\ReverseCustomerPaymentAction;
 use App\Http\Middleware\MobileV2ApiBoundary;
 use App\Models\CompanyMobileSetting;
+use App\Models\CustomerPayment;
 use App\Models\MobileAccessToken;
 use App\Models\MobileDevice;
 use App\Services\Accounting\AccountingReconciliationService;
@@ -206,7 +208,7 @@ final class AssistantNativeSaleTest extends TestCase
             $this->assertDatabaseCount('mobile_event_receipts', 0);
             $this->assertDatabaseCount('assistant_delivery_intents', 0);
             $this->api('status', $lookup + ['lookup_id' => (string) Str::uuid()])->assertOk()->assertJsonPath('state', 'known_absent');
-            $receipt = $this->api('confirm', $confirm)->assertOk()->assertJsonPath('state', 'committed')
+            $receipt = $this->api('confirm', $confirm)->assertOk()->assertHeader('X-Assistant-Document-Status', 'posted')->assertJsonPath('state', 'committed')
                 ->assertJsonPath('total', '168.00')->assertJsonPath('due', '68.00')->json();
             $this->api('confirm', $confirm)->assertExactJson($receipt);
             $event = DB::table('mobile_event_receipts')->where('company_id', $this->company->id)
@@ -220,7 +222,8 @@ final class AssistantNativeSaleTest extends TestCase
             MobileAccessToken::where('device_id', $this->device)->update(['revoked_at' => now()]);
             $this->api('status', $lookup + ['lookup_id' => (string) Str::uuid()])->assertUnauthorized();
             $this->signIn();
-            $this->api('status', $lookup + ['lookup_id' => (string) Str::uuid()])->assertOk()->assertExactJson($receipt);
+            $this->api('status', $lookup + ['lookup_id' => (string) Str::uuid()])->assertOk()
+                ->assertHeader('X-Assistant-Document-Status', 'posted')->assertExactJson($receipt);
             $this->assertDatabaseCount('sales_invoices', 2);
             $this->assertDatabaseCount('customer_payments', 1);
             $this->assertDatabaseCount('mobile_event_receipts', 1);
@@ -233,6 +236,14 @@ final class AssistantNativeSaleTest extends TestCase
             self::assertTrue(app(PayablesReconciliationService::class)->reconcile($this->company)->isHealthy);
             self::assertTrue(app(MoneyReconciliationService::class)->reconcile($this->company)->isHealthy);
             self::assertTrue(app(Phase7ReconciliationService::class)->reconcile($this->company)->isHealthy);
+            app(ReverseCustomerPaymentAction::class)->execute(CustomerPayment::query()->sole(), $this->owner, reason: 'Synthetic correction');
+            app(CompanyContext::class)->clearSessionless();
+            auth()->forgetGuards();
+            $this->api('status', $lookup + ['lookup_id' => (string) Str::uuid()])->assertOk()
+                ->assertHeader('X-Assistant-Document-Status', 'reversed')->assertExactJson($receipt);
+            $this->assertDatabaseCount('mobile_event_receipts', 1);
+            $this->assertDatabaseCount('assistant_delivery_intents', 1);
+            $this->assertDatabaseCount('customer_payments', 1);
         } finally {
             $this->exitAndVerifyIsolatedDisposableSchema(static function (): void {
                 ExecuteImmediateOnlineCashSaleAction::$simulatedFaultStage = null;
