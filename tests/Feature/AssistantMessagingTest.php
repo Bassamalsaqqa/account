@@ -13,6 +13,7 @@ use App\Application\AI\Messaging\Outbox;
 use App\Application\AI\Messaging\SenderAuthority;
 use App\Application\AI\Messaging\SyntheticWhatsApp;
 use App\Application\AI\Operations\AssistantCommands;
+use App\Application\AI\Operations\AssistantIdentity;
 use App\Application\Platform\SupportViewContext;
 use App\Models\AiCompanyPolicy;
 use App\Models\Company;
@@ -907,9 +908,14 @@ final class AssistantMessagingCommands
 
     // This suite uses example cards without ledger rows. AssistantMessagingSaleTest
     // and AssistantMessagingCashTest exercise the corresponding canonical records.
-    public function resolve(Company $company, User $actor, object $job, array $payload): array
+    public function resolve(AssistantIdentity $who, object $job, array $payload): array
     {
         return $payload;
+    }
+
+    public function receiptStatus(AssistantIdentity $who, array $card): string
+    {
+        return 'posted';
     }
 
     public function requireCurrent(Company $company, User $actor, object $job, array $card): void

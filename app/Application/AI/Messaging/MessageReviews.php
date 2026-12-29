@@ -8,6 +8,7 @@ use App\Application\AI\Operations\AssistantFault;
 use App\Application\AI\Operations\AssistantIdentity;
 use App\Application\AI\Operations\AssistantOperations;
 use App\Application\AI\Operations\SaleReceipt;
+use App\Application\AI\Workflows\CashWorkflows;
 use App\Models\Company;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -19,9 +20,8 @@ final readonly class MessageReviews
 
     /** @param array<string,mixed> $payload
      * @return array<string,mixed> */
-    public function resolve(Company $company, User $actor, object $job, array $payload): array
+    public function resolve(AssistantIdentity $who, object $job, array $payload): array
     {
-        $who = AssistantIdentity::sender($company, $actor, $job->binding);
         if (isset($payload['card']['workflow_version'])) {
             return app(CashMessages::class)->forDelivery($who, $job, $payload);
         }
@@ -57,6 +57,17 @@ final readonly class MessageReviews
         }
 
         return $payload;
+    }
+
+    /** Recheck only the original document under the identity that reserved this delivery.
+     * @param array<string,mixed> $card */
+    public function receiptStatus(AssistantIdentity $who, array $card): string
+    {
+        return match ($card['kind']) {
+            'receipt' => $this->receipts->paymentStatus($who, $card),
+            'work_receipt' => app(CashWorkflows::class)->documentStatus($who, $card),
+            default => throw AssistantFault::denied(),
+        };
     }
 
     /** The hold can consume the last unit. Check the review again without requesting more capacity.

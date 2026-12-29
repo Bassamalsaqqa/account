@@ -155,7 +155,7 @@ final readonly class MessagingWorker
                     }
                 }
                 $recoverable = isset($payload['inbox_id'], $payload['lookup']);
-                [$row, $message, $profile, $policy, $attempt, $retry, $review] = DB::transaction(function () use ($proof, $job, $purpose, $payload, $company, $actor, $query, $recoverable) {
+                [$row, $message, $profile, $policy, $attempt, $retry, $review, $receipt] = DB::transaction(function () use ($proof, $job, $purpose, $payload, $company, $actor, $query, $recoverable) {
                     if ($proof) {
                         $scope = $this->authority->snapshot($company, $actor, true);
                         $row = DB::table('assistant_message_enrollments')->where('challenge', $job->binding)
@@ -170,8 +170,13 @@ final readonly class MessagingWorker
                             throw new AssistantStopped;
                         }
                     }
+                    $receipt = null;
                     if ($job->kind === 'reply' && $job->operation !== null) {
-                        $payload = app(MessageReviews::class)->resolve($company, $actor, $job, $payload);
+                        $who = AssistantIdentity::sender($company, $actor, $job->binding);
+                        $payload = app(MessageReviews::class)->resolve($who, $job, $payload);
+                        if (in_array($payload['card']['kind'], ['receipt', 'work_receipt'], true)) {
+                            $receipt = [$who, $payload['card'], $payload['document_status'] ?? null];
+                        }
                     }
                     [$message, $retained] = $this->cards->render($job, $row, $payload);
                     $expires = $job->expires_at;
@@ -203,27 +208,43 @@ final readonly class MessagingWorker
                     $review = in_array($payload['card']['kind'] ?? null, ['review', 'choice', 'work_review'], true)
                         ? $payload['card'] : null;
 
-                    return [$row, $message, $profile, $this->heldPolicy($company, $actor, $attempt, $purpose), $attempt, $retry, $review];
+                    return [$row, $message, $profile, $this->heldPolicy($company, $actor, $attempt, $purpose), $attempt, $retry, $review, isset($retained['handoff']) ? null : $receipt];
                 }, 3);
 
                 // A STOP or a grant change can commit as soon as the reservation releases its locks.
+                $checkingFunding = false;
                 try {
                     $destination = MessagingChannel::open($row->destination);
-                    if ($this->budget->route($purpose) !== $profile || $this->heldPolicy($company, $actor, $attempt, $purpose) !== $policy
+                    if ($this->budget->route($purpose) !== $profile
                         || ($proof && ! $this->enrollment->mayResume($row->sender, $row->phone, $row->created_at))) {
                         throw new AssistantStopped;
                     }
-                    $this->authority->verifyRecipient($company, $actor, $row, $purpose === 'alert', isset($message['template']));
                     if ($review) {
                         app(MessageReviews::class)->requireCurrent($company, $actor, $job, $review);
+                    } elseif ($receipt) {
+                        [$who, $card, $previous] = $receipt;
+                        $status = DB::transaction(fn () => app(MessageReviews::class)->receiptStatus($who, $card), 3);
+                        if ($status !== $previous) {
+                            [$message, $actions] = $this->cards->render($job, $row, ['card' => $card, 'document_status' => $status]);
+                            if ($actions || strlen(json_encode($message, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE)) > $profile['input']) {
+                                throw new AssistantStopped;
+                            }
+                        }
                     }
+                    $this->authority->verifyRecipient($company, $actor, $row, $purpose === 'alert', isset($message['template']));
+                    $checkingFunding = true;
+                    if ($this->heldPolicy($company, $actor, $attempt, $purpose) !== $policy) {
+                        throw new AssistantStopped;
+                    }
+                    $checkingFunding = false;
                     if (! (clone $query)->where('state', 'sending')->where('expires_at', '>', now())->exists()) {
                         throw new AssistantStopped;
                     }
                 } catch (Throwable $e) {
                     // The adapter was never entered. Settle and reopen only the original status lookup atomically.
                     $defer = $recoverable && ! $retry && $policy['attempt_limit'] > 1 && isset($destination)
-                        && $e instanceof RuntimeException && ! $e instanceof AssistantStopped && ! $e instanceof AssistantFault;
+                        && $e instanceof RuntimeException && ! $e instanceof AssistantFault
+                        && (! $e instanceof AssistantStopped || $checkingFunding);
                     DB::transaction(function () use ($company, $attempt, $query, $defer, $job) {
                         if ($this->budget->settle($company, $attempt, 0, failed: true) === 'SETTLED' && $defer) {
                             Outbox::defer($job, $company);

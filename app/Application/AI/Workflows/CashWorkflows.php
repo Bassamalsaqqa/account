@@ -230,9 +230,19 @@ final readonly class CashWorkflows
             || Json::computeDigest(Arr::only($card, ['action', 'terms'])) !== $row->review_digest) {
             throw AssistantFault::unavailable();
         }
-        $documentStatus = $this->service($card['action'])->verify($who, $card['action'], $card['terms'], $card['document'], 'assistant-work:'.$row->request_key);
+        $documentStatus = $this->documentStatus($who, $card);
 
         return $card;
+    }
+
+    /** @param array<string,mixed> $card */
+    public function documentStatus(AssistantIdentity $who, array $card): string
+    {
+        if ($card['company_id'] !== $who->company->public_id || $card['kind'] !== 'work_receipt' || $card['state'] !== 'committed') {
+            throw AssistantFault::unavailable();
+        }
+
+        return $this->service($card['action'])->verify($who, $card['action'], $card['terms'], $card['document'], 'assistant-work:'.$card['request_key']);
     }
 
     /** @param array<string,mixed> $input
