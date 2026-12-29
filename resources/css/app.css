@@ -218,6 +218,7 @@ body {
     scroll-margin-block: 5rem 8rem;
 
     &:not([class*="pe-"], [class*="ps-"], [class*="pr-"], [class*="pl-"], [role="combobox"], [data-touch-stepper] input) { padding-inline: .92rem; }
+    &:is([type="date"]) { padding-inline: .5rem; }
     &:is(textarea) { min-height: 5rem; }
     &:hover { --field-bg: var(--ij-field-hover); }
     &[aria-invalid="true"] {
@@ -631,9 +632,10 @@ input[type='radio']:focus {
 .scanner-field:has(> input:hover) { background: var(--ij-field-hover); }
 .scanner-field:has(> input:focus) {
     background: var(--ij-field-focus);
-    & > div > button svg, & > svg { color: var(--ij-field-focus-icon); }
+    & > div > button svg, & > svg, & .animate-spin { color: var(--ij-field-focus-icon); }
 }
 .scanner-field > div > button:focus-visible { outline-offset: -3px; }
+.scanner-field > div > button:has(svg):hover { background: var(--ij-field-hover); }
 .settlement-choices { padding: .75rem; background: var(--ij-payment-tray); border-radius: var(--ij-radius-control); }
 .settlement-choices > div:first-of-type { background: var(--ij-stepper); border-radius: var(--ij-radius-control); padding: .25rem; }
 .settlement-choices label:has(input[name="settlement-mode"]:checked) { background: var(--ij-primary); color: white; }
@@ -661,4 +663,41 @@ input[type='radio']:focus {
         overflow: auto;
         scroll-padding-block: 1rem;
     }
+}
+
+.global-search-trigger {
+    color: var(--ij-placeholder);
+    &:focus-visible {
+        background: var(--ij-field-focus);
+        color: var(--ij-field-focus-hint);
+        & svg { color: var(--ij-field-focus-icon); }
+    }
+}
+.global-search-trigger svg,
+.scanner-field > svg,
+.scanner-field > div > button svg,
+.scanner-field .animate-spin,
+.field-actions :is(button, button:hover, button svg) { color: var(--ij-field-icon); }
+.field-actions:has(> input[aria-invalid="true"]:not(:focus)) :is(button, button svg) { color: var(--ij-on-error); }
+.field-actions:has(> input:disabled) :is(button, button svg) { color: var(--ij-on-field-disabled); }
+@media (prefers-contrast: more) and (forced-colors: none) {
+    .field-actions button:focus-visible, .scanner-field button:has(svg):focus-visible { outline-color: var(--ij-paper); }
+    .field-actions:has(input[aria-invalid="true"]) button:focus-visible { outline-color: var(--ij-on-error); }
+}
+
+/* Keep price, quantity and total together without duplicating editable fields. */
+@container (width < 28rem) {
+    .invoice-line { row-gap: .5rem; align-items: start; }
+    .invoice-line .line-product { grid-column: 1; grid-row: 1; }
+    .invoice-line .line-price { grid-column: 2; grid-row: 1; }
+    .invoice-line .line-quantity { grid-column: 1; grid-row: 2; }
+    .invoice-line .line-total { grid-column: 2; grid-row: 2; align-items: start; }
+    .invoice-line .line-unit { grid-column: 1; }
+    .invoice-line .line-price input { padding-inline: .45rem; }
+    .invoice-line .line-total button { align-self: center; }
+}
+@media (width < 360px) {
+    .invoice-line .line-product { grid-column: 1 / -1; }
+    .invoice-line .line-price { grid-column: 1 / -1; grid-row: 2; }
+    .invoice-line :is(.line-quantity, .line-total) { grid-row: 3; }
 }

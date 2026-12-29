@@ -124,9 +124,8 @@
     .merchant-home .home-action, .app-quick-add-trigger { min-height: 44px; }
 }
 @media (max-width: 639px) {
-    .merchant-home .workspace-heading .home-action { flex: 1; padding-inline: 8px; }
     .merchant-home .home-total { padding: 1rem; min-height: 8rem; }
-    .merchant-home .home-totals { grid-template-columns: 1fr; }
+
     .merchant-home .home-wallet { flex-direction: row; align-items: center; gap: 4px 12px; flex-wrap: wrap; }
     .merchant-home .home-wallet-value { margin-block-start: 0; }
 }
@@ -204,5 +203,39 @@
     .merchant-home .home-ledger:has([data-home-recent]):has(> :nth-child(2)) {
         grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr);
         & [data-home-recent] { grid-area: 1 / 1 / span 2; }
+    }
+}
+
+.merchant-home { gap: var(--ij-gap); }
+.merchant-home .home-report-links {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: .375rem;
+    padding: .5rem;
+    background: var(--ij-paper);
+    border-radius: var(--ij-radius-panel);
+}
+.merchant-home .home-actions .home-action { min-height: 3rem; font-size: 1rem; }
+.merchant-home .home-action-secondary { background: var(--ij-paper); border: none; }
+@media (width <= 720px) {
+    .merchant-home .home-totals { grid-template-columns: repeat(2, minmax(0,1fr)); gap: .75rem; }
+    .merchant-home .home-total-sales, .merchant-home .home-report-links:nth-child(2):not(.home-total-purchases + .home-report-links) { grid-column: 1 / -1; }
+    .merchant-home .home-total-purchases {
+        min-height: auto;
+        justify-content: center;
+        gap: .25rem;
+        & .home-total-label { font-size: .9rem; }
+        & .home-total-value { font-size: 1.2rem; }
+    }
+    .merchant-home .home-actions { align-items: stretch; }
+    .merchant-home .home-actions .home-action { flex: 1; padding-inline: .45rem; }
+    .merchant-home .home-report-links .touch-action { padding: .25rem; font-size: .875rem; }
+    .merchant-home .home-range { gap: .3rem; font-size: .875rem; font-family: var(--ij-font); }
+    .merchant-home .home-range bdi { font-family: inherit; }
+    .app-topbar :is(.app-quick-add-trigger, .mobile-search-trigger) {
+        background: var(--ij-nav-hover);
+        color: var(--ij-nav-text);
+        border: none;
     }
 }

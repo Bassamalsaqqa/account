@@ -29,7 +29,7 @@
     </div>
 
     <!-- Issue Date -->
-    <div class="col-span-12 @xs:col-span-6 @md:col-span-1">
+    <div class="col-span-12 @[18rem]:col-span-6 @md:col-span-1">
         <label for="invoice-issue-date" class="block text-sm font-semibold text-text-primary mb-1.5">
             {{ __('sales.date') }} <span class="text-danger">*</span>
         </label>
@@ -41,7 +41,7 @@
     </div>
 
     <!-- Due Date -->
-    <div class="col-span-12 @xs:col-span-6 @md:col-span-1">
+    <div class="col-span-12 @[18rem]:col-span-6 @md:col-span-1">
         <label for="invoice-due-date" class="block text-sm font-semibold text-text-primary mb-1.5">
             {{ __('sales.due_date') }}
         </label>

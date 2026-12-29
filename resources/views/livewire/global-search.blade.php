@@ -9,7 +9,7 @@
             @click="openModal()"
             aria-label="{{ __('search.open_search') }}"
             title="{{ __('search.open_search') }} ({{ __('search.shortcut') }})"
-            class="lg:hidden min-w-[44px] min-h-[44px] rounded-control bg-surface text-text-secondary hover:bg-surface-soft hover:text-text-primary flex items-center justify-center transition-colors cursor-pointer focus:outline-hidden focus:ring-2 focus:ring-primary/40">
+            class="mobile-search-trigger lg:hidden min-w-[44px] min-h-[44px] rounded-control bg-surface text-text-secondary hover:bg-surface-soft hover:text-text-primary flex items-center justify-center transition-colors cursor-pointer focus:outline-hidden focus:ring-2 focus:ring-primary/40">
         <x-icon name="search" class="w-5 h-5" />
     </button>
 
@@ -17,7 +17,7 @@
     <button type="button"
             @click="openModal()"
             aria-label="{{ __('search.open_search') }}"
-            class="hidden lg:flex items-center justify-between w-64 xl:w-72 max-w-[min(18rem,100%)] min-h-12 px-3 rounded-control bg-[var(--ij-field)] hover:bg-[var(--ij-field-hover)] text-text-muted hover:text-text-secondary transition-colors cursor-pointer focus:outline-hidden focus:ring-2 focus:ring-primary/40">
+            class="global-search-trigger hidden lg:flex items-center justify-between w-64 xl:w-72 max-w-[min(18rem,100%)] min-h-12 px-3 rounded-control bg-[var(--ij-field)] hover:bg-[var(--ij-field-hover)] text-text-muted hover:text-text-secondary transition-colors cursor-pointer focus:outline-hidden focus:ring-2 focus:ring-primary/40">
         <div class="flex items-center gap-2 min-w-0">
             <x-icon name="search" class="w-4 h-4 text-text-muted shrink-0" />
             <span class="text-xs truncate font-medium">{{ __('search.search_placeholder') }}</span>

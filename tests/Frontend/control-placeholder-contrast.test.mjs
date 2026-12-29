@@ -39,3 +39,20 @@ test('filled field cues meet AA in every interaction state', () => {
     assert.match(css, /&\[aria-invalid="true"\]\s*\{\s*--field-bg: var\(--ij-error\)/);
     assert.match(css, /forced-colors: active[^}]*&:focus \{ outline: 2px solid Highlight/);
 });
+
+test('increased contrast applies to search hint, action icons and whole-fill focus', () => {
+    const more = css.slice(css.indexOf('@media (prefers-contrast: more)'), css.indexOf('@theme'));
+    const color = name => {
+        const hex = more.match(new RegExp('--ij-' + name + ':\\s*#([a-f0-9]{6})', 'i'))?.[1];
+        assert.ok(hex, name);
+        return luminance([0, 2, 4].map(i => parseInt(hex.slice(i, i + 2), 16)));
+    };
+    for (const bg of ['field', 'field-hover', 'field-focus']) {
+        for (const fg of bg === 'field-focus' ? ['field-focus-icon', 'field-focus-hint'] : ['placeholder', 'field-icon']) {
+            const [dark, light] = [color(bg), color(fg)].sort((a, b) => a - b);
+            assert.ok((light + .05) / (dark + .05) >= 4.5, fg + ' on ' + bg);
+        }
+    }
+    assert.match(css, /\.global-search-trigger\s*\{\s*color: var\(--ij-placeholder\)/);
+    assert.match(css, /\.field-actions :is\(button, button:hover, button svg\) \{ color: var\(--ij-field-icon\)/);
+});

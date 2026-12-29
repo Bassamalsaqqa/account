@@ -8,20 +8,7 @@
     @endphp
     @php($canViewReports = !empty($data['activity']) || !empty($data['accounts_url']) || !empty($data['checks']) ||
         app(\App\Application\Reporting\Presentation\ReportRegistry::class)->hasVisible(app(\App\Support\Tenancy\CompanyContext::class)->company()))
-    <x-page-heading :title="__('dashboard.home')">
-        @if ($canSell)
-            <a href="{{ route('invoices.create') }}" class="home-action home-action-primary">
-                <x-icon name="plus" aria-hidden="true" />
-                <span>{{ __('dashboard.new_sale') }}</span>
-            </a>
-        @endif
-        @if ($canBuy)
-            <a href="{{ route('purchases.create') }}" class="home-action {{ $canSell ? 'home-action-secondary' : 'home-action-primary' }}">
-                <x-icon name="cart" aria-hidden="true" />
-                <span>{{ __('dashboard.new_purchase') }}</span>
-            </a>
-        @endif
-    </x-page-heading>
+    <x-page-heading :title="__('dashboard.home')" />
 
     @if ($data === null || $data['activity'] !== [])
         <section class="flex min-w-0 flex-col gap-2" aria-labelledby="home-activity" x-data
@@ -65,7 +52,10 @@
                         <x-icon name="calendar" class="size-4 shrink-0 text-primary" aria-hidden="true" />
                         <span class="sr-only">{{ __('dashboard.custom_dates') }}</span>
                         <bdi dir="ltr" class="font-mono tabular-nums" aria-live="polite">
-                            {{ implode(' – ', array_unique([$data['period']['start_date'], $data['period']['end_date']])) }}
+                            <span class="whitespace-nowrap">{{ $data['period']['start_date'] }}</span>
+                            @if ($data['period']['start_date'] !== $data['period']['end_date'])
+                                <wbr> – <span class="whitespace-nowrap">{{ $data['period']['end_date'] }}</span>
+                            @endif
                         </bdi>
                         <x-icon name="chevron-down" class="size-4 shrink-0" aria-hidden="true" ::class="{ 'rotate-180': $wire.editingDates }" />
                     </button>
@@ -103,6 +93,8 @@
             @endif
             <p wire:loading wire:target="choosePeriod,applyPeriod" role="status" class="text-sm text-text-secondary">{{ __('dashboard.updating') }}</p>
 
+            @include('livewire.pages.reporting.home-actions')
+
             @if ($data !== null)
                 <div class="home-totals" wire:loading.attr="inert" wire:target="choosePeriod,applyPeriod">
                     @foreach ($data['activity'] as $key => $metric)
@@ -117,25 +109,51 @@
                             </p>
                         </a>
                     @endforeach
-                </div>
-                <div wire:loading.attr="inert" wire:target="choosePeriod,applyPeriod" class="flex flex-wrap justify-between gap-x-4">
-                    @if ($data['receipts_url'])
-                        <a data-home-receipts href="{{ $data['receipts_url'] }}" wire:navigate
+                    <div class="home-report-links">
+                        @if ($data['receipts_url'])
+                            <a data-home-receipts href="{{ $data['receipts_url'] }}" wire:navigate
+                               class="touch-action inline-flex items-center gap-2 font-semibold text-primary hover:underline">
+                                {{ __('reports.questions.money_receipts') }}
+                                <x-icon name="arrow-right" class="size-4 rtl:rotate-180" aria-hidden="true" />
+                            </a>
+                        @endif
+                        <a data-home-reports href="{{ route('reports.index', ['from' => $data['period']['start_date'], 'to' => $data['period']['end_date']]) }}" wire:navigate
                            class="touch-action inline-flex items-center gap-2 font-semibold text-primary hover:underline">
-                            {{ __('reports.questions.money_receipts') }}
-                            <x-icon name="arrow-right" class="size-4 rtl:rotate-180" aria-hidden="true" />
+                            {{ __('reports.title') }}
                         </a>
-                    @endif
-                    <a data-home-reports href="{{ route('reports.index', ['from' => $data['period']['start_date'], 'to' => $data['period']['end_date']]) }}" wire:navigate
-                       class="touch-action inline-flex items-center gap-2 font-semibold text-primary hover:underline">
-                        {{ __('reports.title') }}
-                    </a>
+                    </div>
                 </div>
             @endif
         </section>
+    @else
+        @include('livewire.pages.reporting.home-actions')
     @endif
 
     <div class="home-ledger">
+        @if (!empty($data['recent']))
+            <section aria-labelledby="recent-invoices" data-home-recent wire:loading.attr="inert" wire:target="choosePeriod,applyPeriod">
+                <h2 id="recent-invoices" class="mb-2 text-lg font-bold">
+                    {{ __($data['activity'] ? 'dashboard.recent_in_period' : 'dashboard.today_invoices') }}
+                </h2>
+                <ul class="divide-y divide-border rounded-card bg-surface">
+                    @foreach ($data['recent'] as $row)
+                        <li>
+                            <a id="recent-{{ $row['public_id'] }}" data-restore-focus href="{{ route('invoices.show', $row['public_id']) }}"
+                               class="grid grid-cols-[minmax(0,1fr)_fit-content(48%)] wrap-anywhere items-center gap-x-3 gap-y-0.5 px-3 py-2 hover:bg-surface-soft focus-visible:outline-2 focus-visible:outline-primary">
+                                <span class="min-w-0 wrap-anywhere font-semibold">{{ $row['party'] ?? __('sales.statement_type_invoice') }}</span>
+                                <bdi dir="ltr" class="text-end font-mono font-bold tabular-nums">{{ $row['amount'] }} {{ $row['currency'] }}</bdi>
+                                <span class="flex flex-wrap gap-x-2 text-sm text-text-secondary">
+                                    @if ($row['number'])<bdi dir="ltr" class="wrap-anywhere">{{ $row['number'] }}</bdi>@endif
+                                    <bdi dir="ltr" class="tabular-nums">{{ $row['day'] }}</bdi>
+                                </span>
+                                <span class="text-end text-sm text-text-secondary">{{ __('sales.'.$row['status']) }}</span>
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
+            </section>
+        @endif
+
         @if ($data !== null && ($data['accounts_url'] || $data['checks'] !== null))
             <section class="flex min-w-0 flex-col gap-2" aria-labelledby="home-balances">
                 <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
@@ -189,30 +207,6 @@
             </section>
         @elseif ($data !== null && $data['activity'] === [])
             <p role="status" class="rounded-card bg-surface p-4 text-sm text-text-secondary">{{ __('dashboard.restricted_notice') }}</p>
-        @endif
-
-        @if (!empty($data['recent']))
-            <section aria-labelledby="recent-invoices" data-home-recent wire:loading.attr="inert" wire:target="choosePeriod,applyPeriod">
-                <h2 id="recent-invoices" class="mb-2 text-lg font-bold">
-                    {{ __($data['activity'] ? 'dashboard.recent_in_period' : 'dashboard.today_invoices') }}
-                </h2>
-                <ul class="divide-y divide-border rounded-card bg-surface">
-                    @foreach ($data['recent'] as $row)
-                        <li>
-                            <a id="recent-{{ $row['public_id'] }}" data-restore-focus href="{{ route('invoices.show', $row['public_id']) }}"
-                               class="grid grid-cols-[minmax(0,1fr)_fit-content(48%)] wrap-anywhere items-center gap-x-3 gap-y-0.5 px-3 py-2 hover:bg-surface-soft focus-visible:outline-2 focus-visible:outline-primary">
-                                <span class="min-w-0 wrap-anywhere font-semibold">{{ $row['party'] ?? __('sales.statement_type_invoice') }}</span>
-                                <bdi dir="ltr" class="text-end font-mono font-bold tabular-nums">{{ $row['amount'] }} {{ $row['currency'] }}</bdi>
-                                <span class="flex flex-wrap gap-x-2 text-sm text-text-secondary">
-                                    @if ($row['number'])<bdi dir="ltr" class="wrap-anywhere">{{ $row['number'] }}</bdi>@endif
-                                    <bdi dir="ltr" class="tabular-nums">{{ $row['day'] }}</bdi>
-                                </span>
-                                <span class="text-end text-sm text-text-secondary">{{ __('sales.'.$row['status']) }}</span>
-                            </a>
-                        </li>
-                    @endforeach
-                </ul>
-            </section>
         @endif
 
         @php($reportsInMenu = $canViewReports && empty($data['activity']))
