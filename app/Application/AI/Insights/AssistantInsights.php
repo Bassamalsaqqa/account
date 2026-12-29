@@ -43,6 +43,15 @@ final readonly class AssistantInsights
         $permissions = $context === null ? null : $this->permissions($company, $actor);
         $record = $context === null ? null : $this->record($company, $actor, $context);
         $invoice = $record?->isExactInvoiceQuestion($text);
+        $month = $this->question->salesMonthToDate($text);
+        if ($month !== null) {
+            $company = $this->guard->company($company, $actor);
+            $today = now($company->timezone);
+            if ($today->month !== $month) {
+                throw new AssistantUnavailable('question_invalid');
+            }
+            $text = 'Sales from '.$today->format('Y-m-01').' to '.$today->toDateString();
+        }
         $plan = $invoice ? null : $this->question->plan($company, $text, $record);
         if (! $invoice && $plan === null) {
             return null;
@@ -51,7 +60,7 @@ final readonly class AssistantInsights
         $key = $plan->reportKey ?? 'sales.last-invoice';
         $permissions ??= $this->permissions($company, $actor);
         $this->catalog->authorize($company, $actor, $key);
-        $company = $this->guard->company($company, $actor);
+        $company = $month !== null ? $company : $this->guard->company($company, $actor);
         $restrictions = [];
         if ($plan === null) {
             $report = app(AssistantInvoiceAnswer::class)->answer($company, $actor, $record->publicId);

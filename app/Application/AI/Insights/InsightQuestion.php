@@ -29,6 +29,34 @@ final readonly class InsightQuestion
         private AssistantTurnConstraints $constraints,
     ) {}
 
+    /** Recognize only the whole date-qualified question. A different month requires explicit dates. */
+    public function salesMonthToDate(string $text): ?int
+    {
+        if (mb_strlen($text) > config('ai_assistant.max_text_characters') || preg_match('/[\p{Cc}\p{Cf}]/u', $text) !== 0) {
+            return null;
+        }
+        $question = TenantSpeechCandidates::normalize($text);
+        if (! preg_match('/\A(?:sales in ([a-z]+) (?:to date|through today)|(?:(?:كم|قديش) (?:كانت )?)?(?:المبيعات|مبيعاتنا) (?:بشهر|في شهر) ([\p{L} ]+) (?:لليوم|حتي اليوم))[؟?]?\z/u', $question, $m)) {
+            return null;
+        }
+
+        return match ($m[2] ?? $m[1]) {
+            'january', 'كانون الثاني', 'كانون ثاني' => 1,
+            'february', 'شباط' => 2,
+            'march', 'اذار' => 3,
+            'april', 'نيسان' => 4,
+            'may', 'ايار' => 5,
+            'june', 'حزيران' => 6,
+            'july', 'تموز' => 7,
+            'august', 'اب' => 8,
+            'september', 'ايلول' => 9,
+            'october', 'تشرين الاول', 'تشرين اول' => 10,
+            'november', 'تشرين الثاني', 'تشرين ثاني' => 11,
+            'december', 'كانون الاول', 'كانون اول' => 12,
+            default => throw new AssistantUnavailable('question_invalid'),
+        };
+    }
+
     public function plan(Company $company, string $text, ?AssistantRecordContext $context): ?AssistantReportPlan
     {
         $text = trim($text);
