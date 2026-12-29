@@ -1,0 +1,12 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    'enabled' => env('ASSISTANT_PLATFORM_ENABLED', false),
+    'attempt_limit' => 2,
+    // Dedicated prepaid pool reference. Never point this at a merchant connection.
+    'source' => env('ASSISTANT_PLATFORM_SOURCE'),
+    // Reviewed, immutable profile IDs only. No tokens or merchant-supplied endpoints.
+    'profiles' => [],
+];

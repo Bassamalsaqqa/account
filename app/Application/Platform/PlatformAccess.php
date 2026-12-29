@@ -19,10 +19,10 @@ final class PlatformAccess
     public const array DIAGNOSTIC_PERMISSIONS = ['support.bug_reports.view', 'support.bug_reports.manage'];
 
     /** @var list<string> */
-    public const array PERMISSIONS = [...self::CORE_PERMISSIONS, ...self::DIAGNOSTIC_PERMISSIONS];
+    public const array PERMISSIONS = [...self::CORE_PERMISSIONS, ...self::DIAGNOSTIC_PERMISSIONS, 'assistant.manage'];
 
     /** @var list<string> */
-    public const array READ_PERMISSIONS = ['company.read', 'audit.read', 'company.provision', 'subscription.manage', 'support.bug_reports.view'];
+    public const array READ_PERMISSIONS = ['company.read', 'audit.read', 'company.provision', 'subscription.manage', 'support.bug_reports.view', 'assistant.manage'];
 
     /** Re-read grant and identity on every action; callers lock grants inside write transactions. */
     public function authorize(string $permission, bool $lock = false): PlatformOperatorGrant
