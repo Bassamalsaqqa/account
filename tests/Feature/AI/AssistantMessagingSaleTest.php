@@ -405,4 +405,76 @@ final class AssistantMessagingSaleTest extends TestCase
         $this->call('POST', '/webhooks/assistant/whatsapp', [], [], [], ['CONTENT_TYPE' => 'application/json',
             'HTTP_X_HUB_SIGNATURE_256' => 'sha256='.hash_hmac('sha256', $raw, 'test-app')], $raw)->assertOk();
     }
+
+    public function test_reserved_sale_rechecks_catalogue_and_can_deliver_fresh_terms_with_no_spare_capacity(): void
+    {
+        $this->enterIsolatedDisposableSchema();
+        try {
+            Http::preventStrayRequests();
+            $this->freezeTime();
+            $this->assistantSaleFixture();
+            $this->enroll();
+            DB::table('assistant_entitlements')->where('company_id', $this->company->id)->update(['ceiling' => 4]);
+            $boundary = null;
+            DB::listen(function ($query) use (&$boundary): void {
+                if ($boundary === null && str_starts_with(strtolower($query->sql), 'insert into `assistant_charge_attempts`')) {
+                    DB::afterCommit(function () use (&$boundary): void {
+                        $boundary = [DB::transactionLevel(), DB::table('assistant_platform')->value('held'), count($this->transport->sent)];
+                        $this->products[0]->update(['default_sale_price_base' => '26']);
+                    });
+                }
+            });
+            $this->sendText(self::SALE_EN);
+            app(MessagingWorker::class)->drain();
+            self::assertSame([0, 3, 1], $boundary);
+            self::assertCount(1, $this->transport->sent);
+            $this->assertDatabaseHas('assistant_message_outbox', ['kind' => 'reply', 'state' => 'suppressed', 'payload' => null]);
+            $this->assertDatabaseHas('assistant_charge_attempts', ['state' => 'failed', 'reserved' => 3, 'charged' => 0]);
+            $this->assertDatabaseHas('assistant_entitlements', ['company_id' => $this->company->id, 'held' => 0, 'settled' => 1]);
+
+            $this->sendText(self::SALE_EN);
+            $review = $this->delivery(1);
+            self::assertStringContainsString('176.00', $review['message']['body']);
+            $this->button($review, 'Confirm sale');
+            $this->assertDatabaseHas('assistant_entitlements', ['company_id' => $this->company->id, 'held' => 0, 'settled' => 2]);
+            $this->assertDatabaseCount('sales_invoices', 1);
+            $this->assertDatabaseCount('customer_payments', 0);
+        } finally {
+            $this->exitAndVerifyIsolatedDisposableSchema();
+        }
+    }
+
+    public function test_reserved_sale_choice_keeps_original_buttons_only_while_matches_are_current(): void
+    {
+        $this->enterIsolatedDisposableSchema();
+        try {
+            Http::preventStrayRequests();
+            $this->freezeTime();
+            $this->assistantSaleFixture();
+            $drawer = app(\App\Actions\Sales\CreateMoneyAccountAction::class)->execute($this->company, $this->owner, [
+                'account_type' => 'cash', 'name_ar' => 'الصندوق الثاني', 'name_en' => 'Second drawer', 'currency_code' => 'ILS',
+            ]);
+            $this->enroll();
+            $this->sendText(self::SALE_EN);
+            $this->ingest($this->button($this->delivery(1), 'Choose 1'));
+            $this->button($this->delivery(2), 'Confirm sale');
+
+            $armed = true;
+            DB::listen(static function ($query) use (&$armed, $drawer): void {
+                if ($armed && str_starts_with(strtolower($query->sql), 'insert into `assistant_charge_attempts`')) {
+                    $armed = false;
+                    DB::afterCommit(static fn () => $drawer->update(['is_active' => false]));
+                }
+            });
+            $this->sendText(self::SALE_EN);
+            app(MessagingWorker::class)->drain();
+            self::assertFalse($armed);
+            self::assertFalse($drawer->refresh()->is_active);
+            self::assertCount(3, $this->transport->sent);
+            $this->assertDatabaseHas('assistant_charge_attempts', ['state' => 'failed', 'reserved' => 3, 'charged' => 0]);
+            $this->assertDatabaseCount('customer_payments', 0);
+        } finally {
+            $this->exitAndVerifyIsolatedDisposableSchema();
+        }
+    }
 }

@@ -31,6 +31,15 @@ final readonly class SenderAuthority
         return $link;
     }
 
+    /** For a reserved delivery only. The worker separately verifies the exact hold and policy. */
+    public function lockDeliveryLink(Company $company, User $actor, string $binding, bool $requirePrivate): void
+    {
+        $link = $this->link($company, $actor, $binding, true);
+        if ($requirePrivate && ! $link->private_device) {
+            throw new AuthorizationException;
+        }
+    }
+
     private function link(Company $company, User $actor, string $binding, bool $lock): object
     {
         if (! preg_match('/^[a-f0-9]{64}$/D', $binding)) {

@@ -15,6 +15,7 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
+use stdClass;
 
 /** Only a claimed, signed inbox row can enter a messaging workflow. No caller-supplied economic command. */
 final class CashMessages
@@ -175,12 +176,21 @@ final class CashMessages
         if (config('assistant_platform.workflows_enabled') !== true) {
             throw AssistantFault::stale();
         }
-        $card = $this->workflows->review($who, $row, $permissions);
+        $card = $this->currentReview($who, $row, $permissions);
         foreach (['review_ref', 'revision', 'review_digest'] as $field) {
             if ($ref[$field] !== $card[$field]) {
                 throw AssistantFault::stale();
             }
         }
+
+        return ['card' => $card, 'retry' => $lookup];
+    }
+
+    /** @param list<string> $permissions
+     * @return array<string,mixed> */
+    public function currentReview(AssistantIdentity $who, stdClass $row, array $permissions): array
+    {
+        $card = $this->workflows->review($who, $row, $permissions);
         $saved = $this->workflows->unpack($row);
         $labels = $who->labels();
         if ($card['company'] !== $labels['company'] || $card['actor'] !== $labels['actor']
@@ -188,6 +198,6 @@ final class CashMessages
             throw AssistantFault::stale();
         }
 
-        return ['card' => $card, 'retry' => $lookup];
+        return $card;
     }
 }

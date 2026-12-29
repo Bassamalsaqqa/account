@@ -525,4 +525,37 @@ final class AssistantMessagingCashTest extends TestCase
         $this->call('POST', '/webhooks/assistant/whatsapp', [], [], [], ['CONTENT_TYPE' => 'application/json',
             'HTTP_X_HUB_SIGNATURE_256' => 'sha256='.hash_hmac('sha256', $raw, 'test-app')], $raw)->assertOk();
     }
+
+    public function test_reserved_generic_transfer_is_suppressed_when_a_second_drawer_becomes_eligible(): void
+    {
+        $this->enterIsolatedDisposableSchema();
+        try {
+            $this->startMessaging();
+            $boundary = null;
+            DB::listen(function ($query) use (&$boundary): void {
+                if ($boundary === null && str_starts_with(strtolower($query->sql), 'insert into `assistant_charge_attempts`')) {
+                    DB::afterCommit(function () use (&$boundary): void {
+                        $boundary = [DB::transactionLevel(), DB::table('assistant_platform')->value('held'), count($this->transport->sent)];
+                        app(\App\Actions\Sales\CreateMoneyAccountAction::class)->execute($this->company, $this->owner, [
+                            'account_type' => 'cash', 'name_ar' => 'الصندوق الثاني', 'name_en' => 'Second drawer', 'currency_code' => 'ILS',
+                        ]);
+                    });
+                }
+            });
+            $this->sendText('Move 200.05 ILS from the cash drawer to the bank');
+            app(MessagingWorker::class)->drain();
+            self::assertSame([0, 3, 1], $boundary);
+            $this->assertDatabaseHas('money_accounts', ['company_id' => $this->company->id, 'name_en' => 'Second drawer', 'is_active' => true]);
+            self::assertCount(1, $this->transport->sent);
+            $this->assertDatabaseHas('assistant_operations', ['action_family' => 'account.transfer', 'state' => 'awaiting_confirmation']);
+            $this->assertDatabaseHas('assistant_message_outbox', ['kind' => 'reply', 'state' => 'suppressed', 'payload' => null]);
+            $this->assertDatabaseHas('assistant_charge_attempts', ['state' => 'failed', 'reserved' => 3, 'charged' => 0]);
+            $this->assertDatabaseHas('assistant_platform', ['held' => 0, 'settled' => 1]);
+            $this->assertDatabaseHas('assistant_entitlements', ['company_id' => $this->company->id, 'held' => 0, 'settled' => 1]);
+            $this->assertDatabaseCount('money_transfers', 0);
+            $this->assertDatabaseCount('assistant_delivery_intents', 0);
+        } finally {
+            $this->exitAndVerifyIsolatedDisposableSchema();
+        }
+    }
 }

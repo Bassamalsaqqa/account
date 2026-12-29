@@ -73,6 +73,24 @@ final readonly class AssistantIdentity
         return new self($company, $actor, 'messaging', $binding);
     }
 
+    /** Read-only revalidation of a reserved message. Never use this to admit new work.
+     * @return array{self,list<string>} */
+    public static function lockedDelivery(Company $company, User $actor, string $binding, bool $requirePrivate): array
+    {
+        if (! DB::transactionLevel()) {
+            throw AssistantFault::denied();
+        }
+        $company = Company::whereKey($company->id)->where('status', 'active')->lockForUpdate()->firstOrFail();
+        CompanyUser::where('company_id', $company->id)->where('user_id', $actor->id)->where('status', 'active')->lockForUpdate()->firstOrFail();
+        $actor = User::whereKey($actor->id)->lockForUpdate()->firstOrFail();
+        $who = new self($company, $actor, 'messaging', $binding);
+        $who->lockAssignments();
+        app(SenderAuthority::class)->lockDeliveryLink($company, $actor, $binding, $requirePrivate);
+        $permissions = app(ReportingGuard::class)->readPermissions($who->company, $who->actor, 'ai.assistant.use');
+
+        return [$who, $permissions];
+    }
+
     /** @return array{company_id:int,actor_id:int} */
     public function ids(): array
     {
