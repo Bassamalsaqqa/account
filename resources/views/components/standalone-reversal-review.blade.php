@@ -3,9 +3,11 @@
                 max-width="max-w-3xl scroll-pt-24 [@media(min-height:28rem)]:[&>div:first-child]:sticky [&>div:first-child]:top-[-1.3rem] [&>div:first-child]:z-10">
     <p x-ref="firstInput" tabindex="-1" class="text-sm text-text-secondary">{{ __('standalone.effect_'.$this->reversalReview['kind']) }}</p>
     @error('review')<p role="alert" tabindex="-1" x-init="$nextTick(() => $el.focus())" class="text-sm text-danger">{{ $message }}</p>@enderror
-    @include('partials.reversal-review-rows', ['rows' => $this->reversalReview['rows'], 'kind' => $this->reversalReview['kind']])
     @if($this->reversalReview['blocked'])
         <p role="alert" class="text-sm text-danger">{{ __('standalone.blocked') }}</p>
+    @endif
+    @include('partials.reversal-review-rows', ['rows' => $this->reversalReview['rows'], 'kind' => $this->reversalReview['kind'], 'blocked' => $this->reversalReview['blocked']])
+    @if($this->reversalReview['blocked'])
         @if($this->reversalReview['recovery'])
             <a class="touch-action inline-flex min-h-11 items-center text-primary underline" href="{{ $this->reversalReview['recovery'] }}">{{ __('money.check') }}</a>
         @endif
