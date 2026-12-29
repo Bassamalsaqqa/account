@@ -91,6 +91,10 @@ final class MessageCards
                     if ($card['state'] === 'committed' && $card['minor_units'] === 2 && $card['invoice_id'] !== $card['payment_id']) {
                         $body = ($ar ? 'تم اعتماد البيع ' : 'Sale confirmed ').$this->label($card['invoice_number'])."\n"
                             .($ar ? 'سند القبض ' : 'Receipt ').$this->label($card['payment_receipt_number'])."\n".$this->totals($card, $ar);
+                        if (($payload['document_status'] ?? null) === 'reversed') {
+                            $body = ($ar ? 'عُكس القبض لاحقًا. هذه مبالغ البيع الأصلية.'
+                                : 'The collection was later reversed. These are the original sale amounts.')."\n".$body;
+                        }
                     }
                     break;
                 case 'status':
@@ -100,6 +104,10 @@ final class MessageCards
                         $body = $ar
                             ? 'تحقّقنا من الطلب ولم تُسجَّل العملية. انتهت صلاحية المراجعة. اطلب مراجعة جديدة قبل التأكيد.'
                             : 'We checked this request and found no posting. The review expired. Request a fresh review before confirming.';
+                    } elseif ($card['state'] === 'known_absent') {
+                        $body = $ar
+                            ? 'تحقّقنا من الطلب ولم يُسجّل البيع. اطلب مراجعة جديدة قبل التأكيد.'
+                            : 'We checked this sale and found no posting. Request a fresh review before confirming.';
                     } elseif (isset($payload['lookup']) && in_array($card['state'], ['unknown', 'in_progress'], true)) {
                         $body = $ar ? 'النتيجة غير مؤكدة. لا تعد العملية.' : ($cash ? 'Outcome pending. Do not repeat the payment or transfer.' : 'Outcome pending. Do not repeat the sale.');
                         $actions[] = [$ar ? 'تحقق من النتيجة' : 'Check result', 'status', $payload['lookup']];

@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Application\AI\Messaging\Enrollment;
+use App\Application\AI\Messaging\MessageReviews;
 use App\Application\AI\Messaging\MessagingAlerts;
+use App\Application\AI\Messaging\MessagingChannel;
 use App\Application\AI\Messaging\MessagingWorker;
+use App\Application\AI\Messaging\Outbox;
 use App\Application\AI\Messaging\SenderAuthority;
 use App\Application\AI\Messaging\SyntheticWhatsApp;
 use App\Application\AI\Operations\AssistantCommands;
@@ -60,6 +63,7 @@ final class AssistantMessagingTest extends TestCase
         $this->commands = new AssistantMessagingCommands;
         app()->instance(SyntheticWhatsApp::class, $this->transport);
         app()->instance(AssistantCommands::class, $this->commands);
+        app()->instance(MessageReviews::class, $this->commands);
     }
 
     private function setupShop(): void
@@ -837,9 +841,50 @@ final class AssistantMessagingCommands
 
     public ?string $readCard = null;
 
+    // This suite uses example cards without ledger rows. AssistantMessagingSaleTest
+    // and AssistantMessagingCashTest exercise the corresponding canonical records.
+    public function resolve(Company $company, User $actor, object $job, array $payload): array
+    {
+        return $payload;
+    }
+
+    public function requireCurrent(Company $company, User $actor, object $job, array $card): void
+    {
+        if ($job->operation !== $this->operation || $job->revision !== $card['revision']) {
+            throw new AuthorizationException;
+        }
+    }
+
+    private function consumeButton(Company $company, User $actor, string $binding, int $id): void
+    {
+        $query = DB::table('assistant_message_inbox')->where('binding', $binding)->where('id', $id);
+        $event = (clone $query)->sole();
+        $command = MessagingChannel::open($event->payload);
+        $action = $command['action'];
+        $lookup = [];
+        if ($action === 'confirm') {
+            $command['lookup'] = Outbox::lookup($command['data']);
+            $lookup = ['data' => $command['lookup'], 'expected' => $command['expected']];
+        }
+        if (MessagingChannel::claim($query, $event, $action, $lookup) !== 'checking') {
+            return;
+        }
+        $card = $this->fromMessage($company, $actor, $binding, $action, $command['data']);
+        DB::transaction(function () use ($query, $company, $actor, $event, $command, $card) {
+            if ($query->where('state', 'checking')->update(['state' => 'done', 'payload' => null]) === 1) {
+                Outbox::reply($company, $actor, $event, $command, $card);
+            }
+        });
+    }
+
     public function fromMessage(Company $company, User $actor, string $binding, string $action, array $data): array
     {
         app(SenderAuthority::class)->requireCurrent($company, $actor, $binding);
+        if ($action === 'sale') {
+            $this->consumeButton($company, $actor, $binding, $data['inbox_id']);
+
+            return [];
+        }
         $this->calls[] = compact('binding', 'action', 'data');
         $example = json_decode(file_get_contents(base_path('contracts/assistant/v1/examples/sale.json')), true, flags: JSON_THROW_ON_ERROR);
         if ($action === 'turn' && $this->readCard) {

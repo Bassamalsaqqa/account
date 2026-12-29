@@ -6,7 +6,6 @@ namespace App\Application\AI\Messaging;
 
 use App\Application\AI\Operations\AssistantCommands;
 use App\Application\AI\Operations\AssistantFault;
-use App\Application\AI\Operations\AssistantIdentity;
 use App\Application\AI\Platform\AssistantBudget;
 use App\Application\AI\Platform\AssistantStopped;
 use App\Models\Company;
@@ -92,17 +91,13 @@ final readonly class MessagingWorker
                 $data = $command['data'];
                 $action = $command['action'];
                 $commands = app(AssistantCommands::class);
-                if (isset($data['workflow_version'])) {
-                    $commands->fromMessage($company, $actor, $event->binding, 'cash', ['inbox_id' => $event->id]);
+                if (isset($data['workflow_version']) || in_array($action, ['confirm', 'status'], true)) {
+                    $family = isset($data['workflow_version']) ? 'cash' : 'sale';
+                    $commands->fromMessage($company, $actor, $event->binding, $family, ['inbox_id' => $event->id]);
 
                     return;
                 }
-                $lookup = [];
-                if ($action === 'confirm') {
-                    $command['lookup'] = Outbox::lookup($data);
-                    $lookup = ['data' => $command['lookup'], 'expected' => $command['expected']];
-                }
-                $claim = MessagingChannel::claim($query, $event, $action, $lookup);
+                $claim = MessagingChannel::claim($query, $event, $action, []);
                 if ($claim === null) {
                     return;
                 }
@@ -149,7 +144,7 @@ final readonly class MessagingWorker
                     }
                 }
                 $recoverable = isset($payload['inbox_id'], $payload['lookup']);
-                [$row, $message, $profile, $policy, $attempt, $retry] = DB::transaction(function () use ($proof, $job, $purpose, $payload, $company, $actor, $query, $recoverable) {
+                [$row, $message, $profile, $policy, $attempt, $retry, $review] = DB::transaction(function () use ($proof, $job, $purpose, $payload, $company, $actor, $query, $recoverable) {
                     if ($proof) {
                         $scope = $this->authority->snapshot($company, $actor, true);
                         $row = DB::table('assistant_message_enrollments')->where('challenge', $job->binding)
@@ -164,9 +159,8 @@ final readonly class MessagingWorker
                             throw new AssistantStopped;
                         }
                     }
-                    if (isset($payload['card']['workflow_version'])) {
-                        $who = AssistantIdentity::sender($company, $actor, $job->binding);
-                        $payload = app(CashMessages::class)->forDelivery($who, $job, $payload);
+                    if ($job->kind === 'reply' && $job->operation !== null) {
+                        $payload = app(MessageReviews::class)->resolve($company, $actor, $job, $payload);
                     }
                     [$message, $retained] = $this->cards->render($job, $row, $payload);
                     $expires = $job->expires_at;
@@ -195,20 +189,23 @@ final readonly class MessagingWorker
                         throw $reservation === 'STOPPED' ? new AssistantStopped : new InvalidArgumentException;
                     }
 
-                    return [$row, $message, $profile, $this->heldPolicy($company, $actor, $attempt, $purpose), $attempt, $retry];
+                    $review = in_array($payload['card']['kind'] ?? null, ['review', 'choice', 'work_review'], true)
+                        ? $payload['card'] : null;
+
+                    return [$row, $message, $profile, $this->heldPolicy($company, $actor, $attempt, $purpose), $attempt, $retry, $review];
                 }, 3);
 
                 // A STOP or a grant change can commit as soon as the reservation releases its locks.
                 try {
                     $destination = MessagingChannel::open($row->destination);
                     if ($this->budget->route($purpose) !== $profile || $this->heldPolicy($company, $actor, $attempt, $purpose) !== $policy
-                        || (isset($payload['card']['workflow_version']) && $message['buttons']
-                            && in_array($payload['card']['state'], ['awaiting_confirmation', 'known_absent'], true)
-                            && config('assistant_platform.workflows_enabled') !== true)
                         || ($proof && ! $this->enrollment->mayResume($row->sender, $row->phone, $row->created_at))) {
                         throw new AssistantStopped;
                     }
                     $this->authority->verifyRecipient($company, $actor, $row, $purpose === 'alert', isset($message['template']));
+                    if ($review) {
+                        app(MessageReviews::class)->requireCurrent($company, $actor, $job, $review);
+                    }
                     if (! (clone $query)->where('state', 'sending')->where('expires_at', '>', now())->exists()) {
                         throw new AssistantStopped;
                     }
