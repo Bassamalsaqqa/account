@@ -9,7 +9,7 @@ const { randomBytes } = require('node:crypto')
 const { execFileSync } = require('node:child_process')
 
 const origin = 'http://127.0.0.1:8088'
-const sha = '9b0f04572078ddee1b8766ad6b8ca3f55361d12c'
+const sha = '30baef30b2fe89c6d0e0d1becedd5d6e96ee3b81'
 const desktop = { width: 1363, height: 936 }
 const tablet = { width: 1024, height: 768 }
 const phone = { width: 390, height: 844 }
@@ -848,6 +848,8 @@ async function localeRun(browser, s, lang, results, flush) {
     await fillProvisionForm(freshEmail)
     await $('button:has-text("' + text.reviewTitle + '")').click()
     await $('h2:has-text("' + text.reviewTitle + '")').waitFor()
+    // The component schedules focus after Alpine's DOM update and an animation frame.
+    await p.waitForFunction(() => document.activeElement?.getAttribute('x-ref') === 'reviewHeading', null, {timeout: 1500})
     check(await $('h2:has-text("' + text.reviewTitle + '")').evaluate(e => document.activeElement === e),
       'Review step moves focus to review heading')
     await $('button:has-text("' + text.editDetails + '")').click()

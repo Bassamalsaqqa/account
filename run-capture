@@ -33,6 +33,15 @@ case "$GROUP" in
   identity)
     (cd app && git apply --check ../identity-fixtures.patch && git apply ../identity-fixtures.patch)
     scripts=(identity);;
+  funds)
+    (cd app && git apply --check ../funds-fixtures.patch && git apply ../funds-fixtures.patch)
+    scripts=(funds);;
+  inventory)
+    (cd app && git apply --check ../inventory-fixtures.patch && git apply ../inventory-fixtures.patch)
+    scripts=(inventory);;
+  statements)
+    (cd app && git apply --check ../statements-fixtures.patch && git apply ../statements-fixtures.patch)
+    scripts=(statements);;
   operator)
     (cd app && git apply --check ../operator-fixtures.patch && git apply ../operator-fixtures.patch)
     scripts=(operator);;

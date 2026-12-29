@@ -394,35 +394,41 @@ async function main() {
           check('J42 Escape restores original scroll on a long invoice', beforeDialog > 0 && await p.evaluate(() => scrollY) === beforeDialog,
             {beforeDialog, afterDialog:await p.evaluate(() => scrollY)})
           await snap('cancelled', trigger)
-          const beforeScrim = await p.evaluate(() => scrollY)
-          stage = 'dismiss one layer by pointer'
-          await sync('openQuickCustomerModal', () => trigger.click())
-          await name.waitFor()
-          const edge = await p.evaluate(() => {
-            const dialog = document.querySelector('.dialog-shell[role=dialog]')
-            window.qaOutsideClicks = 0
-            document.addEventListener('click', e => {if (!dialog.contains(e.target)) window.qaOutsideClicks++}, {capture:true})
-            for (const button of document.querySelectorAll('button:not(:disabled),a[href]')) {
-              if (dialog.contains(button)) continue
-              const r = button.getBoundingClientRect()
-              const x=r.x+r.width/2, y=r.y+r.height/2
-              if (r.width && r.height && document.elementFromPoint(x,y) === dialog &&
-                  document.elementsFromPoint(x,y).some(e => e === button || button.contains(e))) return {x,y,overButton:true}
-            }
-            throw new Error('No covered button behind the exposed backdrop')
-          })
-          stage = 'click verified scrim above a real control'
-          await sync('closeQuickCustomerModal', () => p.mouse.click(edge.x, edge.y))
-          await $('#quick-customer-modal-title').waitFor({state:'hidden'})
-          await frames(p)
-          const backdrop = await p.evaluate(() => ({outside:window.qaOutsideClicks,active:document.activeElement.tagName,
-            trigger:document.activeElement===document.getElementById('invoice-create-customer'),disabled:document.getElementById('invoice-create-customer').disabled,
-            dialog:!!document.querySelector('.dialog-shell[role=dialog]'),afterScrim:scrollY}))
-          backdrop.unchanged = selected === await stateOfDraft()
-          await frames(p)
-          backdrop.stillFocused = await focused(trigger)
-          check('J42 backdrop closes only the upper layer without click-through', backdrop.outside === 0 &&
-            backdrop.trigger && backdrop.stillFocused && backdrop.unchanged && !await $('.dialog-shell:visible').count() && backdrop.afterScrim === beforeScrim, {overButton:edge.overButton,beforeScrim,...backdrop})
+          for (let attempt = 1; attempt <= 5; attempt++) {
+            const beforeScrim = await p.evaluate(() => scrollY)
+            stage = 'dismiss one layer by pointer'
+            await sync('openQuickCustomerModal', () => trigger.click())
+            await name.waitFor()
+            const edge = await p.evaluate(() => {
+              const dialog = document.querySelector('.dialog-shell[role=dialog]')
+              window.qaOutsideClicks = 0
+              window.qaGuard = new AbortController()
+              window.qaPressPrevented = false
+              document.addEventListener('mousedown', e => {window.qaPressPrevented = e.defaultPrevented}, {once:true})
+              document.addEventListener('click', e => {if (!dialog.contains(e.target)) window.qaOutsideClicks++}, {capture:true, signal:window.qaGuard.signal})
+              for (const button of document.querySelectorAll('button:not(:disabled),a[href]')) {
+                if (dialog.contains(button)) continue
+                const r = button.getBoundingClientRect()
+                const x=r.x+r.width/2, y=r.y+r.height/2
+                if (r.width && r.height && document.elementFromPoint(x,y) === dialog &&
+                    document.elementsFromPoint(x,y).some(e => e === button || button.contains(e))) return {x,y,overButton:true}
+              }
+              throw new Error('No covered button behind the exposed backdrop')
+            })
+            stage = 'click verified scrim above a real control'
+            await sync('closeQuickCustomerModal', () => p.mouse.click(edge.x, edge.y))
+            await $('#quick-customer-modal-title').waitFor({state:'hidden'})
+            await frames(p)
+            const backdrop = await p.evaluate(() => ({outside:window.qaOutsideClicks,pressPrevented:window.qaPressPrevented,active:document.activeElement.tagName,
+              trigger:document.activeElement===document.getElementById('invoice-create-customer'),disabled:document.getElementById('invoice-create-customer').disabled,
+              dialog:!!document.querySelector('.dialog-shell[role=dialog]'),afterScrim:scrollY}))
+            backdrop.unchanged = selected === await stateOfDraft()
+            await frames(p)
+            backdrop.stillFocused = await focused(trigger)
+            backdrop.outside = await p.evaluate(() => {window.qaGuard.abort(); return window.qaOutsideClicks})
+            check('J42 backdrop closes only the upper layer without click-through', backdrop.outside === 0 &&
+              backdrop.pressPrevented && backdrop.trigger && backdrop.stillFocused && backdrop.unchanged && !await $('.dialog-shell:visible').count() && backdrop.afterScrim === beforeScrim, {attempt,overButton:edge.overButton,beforeScrim,...backdrop})
+          }
           stage = 'explicit cancel via dialog footer'
           await p.evaluate(() => {
             const r=document.getElementById('invoice-create-customer').getBoundingClientRect()

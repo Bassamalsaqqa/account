@@ -1,0 +1,1214 @@
+'use strict'
+
+// Independent scoped verification harness for web #152 Ink & Jade:
+// - J22: Historical trade debt (authorized opening item for customer & vendor,
+//        statement inspection, correct direction & dates, zero sales/expense/stock effect)
+// - J23: Multi-currency customer & supplier statements, collection/payment with partial
+//        allocation + unallocated credit/advance, separate currencies, invoice remainder
+//        and account balance shown independently.
+//
+// Run on a disposable ReleaseUi loopback session after synthetic-fixtures.patch
+// and statements-fixtures.patch are applied:
+//   CANDIDATE=<40-hex-sha> node statements.cjs statements-final
+// Never point at a shared or hosted environment.
+
+const fs = require('node:fs')
+const path = require('node:path')
+const assert = require('node:assert/strict')
+const { execFileSync } = require('node:child_process')
+
+const origin = 'http://127.0.0.1:8088'
+const desktop = { width: 1250, height: 900 }
+const phone = { width: 390, height: 844 }
+const sizes = [desktop, phone]
+const sha40 = /^[0-9a-f]{40}$/
+const ulid = /^[0-7][0-9A-HJKMNP-TV-Z]{25}$/
+const isoDate = /^\d{4}-\d\d-\d\d$/
+const wireUpdate = /^\/livewire(?:-[a-f0-9]{8})?\/update$/
+const readOnlyWire = new Set(['$set', '$commit', '$refresh', '$toggle'])
+const openingWire = new Set([...readOnlyWire, 'addAdditionalLine', 'removeAdditionalLine', 'save', 'postOpeningBalance'])
+const paymentWire = new Set([...readOnlyWire, 'recalculateAllocations', 'autoAllocate', 'payRemaining', 'useFullBalance', 'save'])
+const authPosts = new Set(['/login', '/logout', '/locale'])
+const errHeading = {
+  403: { ar: 'غير مسموح بالوصول', en: 'Access denied' },
+  404: { ar: 'الصفحة غير موجودة', en: 'Page not found' }
+}
+
+const secretScan = /password|cookie|authorization:|CSRF_TOKEN|APP_KEY|eyJ[A-Za-z0-9_-]{40}|@|https?:\/\/|\/home\/|\/tmp\/|req_[a-f0-9]{32}|dev_ui_tester|AgyRel!|StmtQa!/i
+const pageLeakScan = /@|https?:\/\/|[A-Za-z0-9_-]{38,}|stack trace|traceback|exception|SQLSTATE|\/(?:home|tmp|var|vendor)\/|\.php:\d|APP_DEBUG|Whoops|dev_ui_tester|AgyRel!|StmtQa!/i
+
+const read = file => fs.readFileSync(file, 'utf8')
+const must = ok => { if (!ok) throw new Error('check failed') }
+const local = u => u.origin === origin && !u.username && !u.password
+const clean = s => String(s || '').trim().replace(/\s+/g, ' ')
+const sqlStr = v => "'" + String(v).replace(/\\/g, '\\\\').replace(/'/g, "\\'") + "'"
+const exact = s => {
+  const str = String(s).trim()
+  assert.match(str, /^-?\d+(?:\.\d+)?$/)
+  return str.includes('.') ? str.replace(/0+$/, '').replace(/\.$/, '') : str
+}
+const shiftIsoDate = (dateStr, days) => {
+  assert.match(dateStr, isoDate)
+  const [y, m, d] = dateStr.split('-').map(Number)
+  const dt = new Date(Date.UTC(y, m - 1, d + days))
+  return dt.toISOString().slice(0, 10)
+}
+
+const localeSpecs = {
+  ar: {
+    dir: 'rtl',
+    browserLocale: 'ar-PS',
+    j22CustomerAmount: '245.50',
+    j22VendorAmount: '120.00',
+    j22VendorCarrying: '444.00',
+    j22CustomerRef: 'HIST-AR-C22',
+    j22VendorRef: 'HIST-AR-V22',
+    j22CustomerNote: 'دين سابق تجريبي J22 للزبون',
+    j22VendorNote: 'دين سابق تجريبي J22 للمورد',
+    customerOwesCard: 'لنا على الزبون',
+    vendorOwesCard: 'علينا للمورّد',
+    customerOwesStmt: 'لنا عند العميل',
+    vendorOwesStmt: 'علينا للمورد',
+    openingType: 'رصيد افتتاحي',
+    customerOpeningLink: 'تسجيل دين سابق على الزبون',
+    vendorOpeningLink: 'تسجيل دين سابق علينا للمورّد'
+  },
+  en: {
+    dir: 'ltr',
+    browserLocale: 'en-GB',
+    j22CustomerAmount: '265.75',
+    j22VendorAmount: '135.00',
+    j22VendorCarrying: '499.50',
+    j22CustomerRef: 'HIST-EN-C22',
+    j22VendorRef: 'HIST-EN-V22',
+    j22CustomerNote: 'Synthetic J22 customer opening debt',
+    j22VendorNote: 'Synthetic J22 supplier opening debt',
+    customerOwesCard: 'Customer owes us',
+    vendorOwesCard: 'We owe the supplier',
+    customerOwesStmt: 'This customer owes us',
+    vendorOwesStmt: 'We owe this supplier',
+    openingType: 'Opening balance',
+    customerOpeningLink: 'Record what the customer already owes',
+    vendorOpeningLink: 'Record what we already owe the supplier'
+  }
+}
+
+function loadSession() {
+  const log = read('serve.log')
+  const get = key => {
+    const hits = [...log.matchAll(new RegExp('^' + key + ': (.+)$', 'gm'))]
+    assert.equal(hits.length, 1)
+    return hits[0][1]
+  }
+  assert(/^SERVER_STARTED_OK$/m.test(log) && get('URL') === origin)
+  const dir = get('STATE_DIR')
+  const root = path.dirname(dir)
+  assert.equal(path.dirname(root), __dirname)
+  assert.match(path.basename(root), /^session\.[a-zA-Z0-9]{8}$/)
+  assert.match(path.basename(dir), /^release_ui_[a-f0-9]{16}$/)
+  assert.equal(fs.realpathSync(dir), dir)
+  const owned = file => {
+    const stat = fs.lstatSync(file)
+    assert.equal(stat.uid, process.getuid())
+    assert.equal(stat.mode & 0o077, 0)
+    return stat
+  }
+  assert(owned(dir).isDirectory())
+  const privateJSON = file => {
+    assert(owned(file).isFile())
+    return JSON.parse(read(file))
+  }
+  const state = privateJSON(path.join(dir, 'state.json'))
+  const schema = get('SCHEMA')
+  assert.match(schema, /^accounting_p8_tmp_[a-f0-9]{12}$/)
+  assert.equal(state.app_url, origin)
+  assert.equal(state.port, 8088)
+  assert.equal(state.schema, schema)
+  assert.equal(state.state_dir, dir)
+  assert.equal(state.credential_file, path.join(dir, 'credentials.json'))
+  const pid = get('SERVER_PID')
+  assert(/^[1-9]\d*$/.test(pid) && pid === String(state.server_pid))
+
+  const verifyServer = () => {
+    assert.equal(fs.realpathSync(`/proc/${pid}/cwd`), path.join(__dirname, 'app/public'))
+    assert.deepEqual(
+      read(`/proc/${pid}/cmdline`).split('\0').slice(1, 4),
+      ['-S', '127.0.0.1:8088', path.join(__dirname, 'app/tests/Support/ReleaseUi/router.php')]
+    )
+  }
+  verifyServer()
+
+  const creds = privateJSON(state.credential_file)
+  assert(creds.email === state.user_email && /^dev_ui_tester_[0-9a-f]{8}@example\.test$/.test(creds.email))
+  const restricted = creds.statements_qa?.restricted
+  assert(restricted && typeof restricted.email === 'string' && restricted.email.endsWith('@example.test'))
+  assert(typeof restricted.secret === 'string' && restricted.secret.length >= 16)
+
+  const company = Number(state.fixtures.company_id)
+  assert(Number.isInteger(company) && company > 0)
+  const q = state.fixtures.statements_qa
+  assert(q && q.has_restricted === true && q.locales?.ar && q.locales?.en)
+  for (const id of [q.ils_cash_id, q.usd_cash_id, q.product_id, q.warehouse_id]) {
+    assert(/^[1-9]\d*$/.test(String(id)))
+  }
+  assert.match(q.doc_date, isoDate)
+  assert.match(q.due_date, isoDate)
+  assert.equal(exact(q.usd_rate), '3.7')
+  for (const lang of ['ar', 'en']) {
+    const l = q.locales[lang]
+    assert.match(l.j22_customer.public_id, ulid)
+    assert.match(l.j22_vendor.public_id, ulid)
+    assert.match(l.j23_customer.public_id, ulid)
+    assert.match(l.j23_vendor.public_id, ulid)
+    assert.match(l.j23_customer.ils_invoice.public_id, ulid)
+    assert.match(l.j23_customer.usd_invoice.public_id, ulid)
+    assert.match(l.j23_vendor.ils_purchase.public_id, ulid)
+    assert.match(l.j23_vendor.usd_purchase.public_id, ulid)
+  }
+
+  const base = process.env.MARIADB_ROOT
+  assert(base && path.isAbsolute(base) && fs.lstatSync(path.join(root, 'socket')).isSocket())
+  const sql = query => {
+    verifyServer()
+    assert(/^\s*SELECT\b/i.test(query) && !query.includes(';'))
+    return execFileSync(
+      path.join(base, 'bin/mariadb'),
+      [
+        '--no-defaults', '--protocol=SOCKET', '--socket=' + path.join(root, 'socket'), '-NB', schema,
+        '-e', 'START TRANSACTION READ ONLY; ' + query + '; ROLLBACK'
+      ],
+      {
+        encoding: 'utf8',
+        timeout: 12000,
+        stdio: ['ignore', 'pipe', 'pipe'],
+        env: { ...process.env, LD_LIBRARY_PATH: path.join(base, 'lib/x86_64-linux-gnu') }
+      }
+    ).trimEnd()
+  }
+
+  const verifyDb = () => {
+    assert.equal(sql('SELECT @@datadir,@@port,DATABASE()'), `${root}/data/\t3342\t${schema}`)
+    assert.equal(
+      sql(`SELECT COUNT(*) FROM money_accounts WHERE company_id=${company} AND id=${q.usd_cash_id} AND currency_code='USD' AND is_active=1`),
+      '1'
+    )
+    assert.equal(
+      sql(`SELECT COUNT(*) FROM money_accounts WHERE company_id=${company} AND id=${q.ils_cash_id} AND currency_code='ILS' AND is_active=1`),
+      '1'
+    )
+  }
+  verifyDb()
+
+  const counts = () => {
+    const tables = [
+      'opening_trade_items',
+      'sales_invoices',
+      'sales_invoice_lines',
+      'purchases',
+      'purchase_lines',
+      'expenses',
+      'stock_movements',
+      'customer_payments',
+      'customer_payment_allocations',
+      'vendor_payments',
+      'vendor_payment_allocations',
+      'posting_batches',
+      'posting_lines'
+    ]
+    const values = sql('SELECT ' + tables.map(t => `(SELECT COUNT(*) FROM ${t} WHERE company_id=${company})`).join(',')).split('\t')
+    assert.equal(values.length, tables.length)
+    return Object.fromEntries(tables.map((t, i) => {
+      assert.match(values[i], /^\d+$/)
+      return [t, Number(values[i])]
+    }))
+  }
+
+  const diffCounts = (before, after) =>
+    Object.fromEntries(Object.keys(before).map(k => [k, after[k] - before[k]]))
+
+  return { company, creds, restricted, q, sql, verifyServer, verifyDb, counts, diffCounts }
+}
+
+function mayRequest(request, pageUrl, gate) {
+  const u = new URL(request.url())
+  if (!local(u)) return false
+  if (['GET', 'HEAD'].includes(request.method())) return true
+  if (request.method() !== 'POST') return false
+  const page = new URL(pageUrl)
+  if (!local(page)) return false
+  if (authPosts.has(u.pathname)) {
+    return gate.allowAuth === true
+  }
+  if (!wireUpdate.test(u.pathname)) return false
+  let body
+  try { body = request.postDataJSON() } catch { return false }
+  const components = body?.components
+  if (!Array.isArray(components) || !components.length) return false
+  const calls = components.flatMap(c => (c.calls || []).map(call => call.method))
+
+  if (gate.mode === 'readonly') {
+    return calls.every(m => readOnlyWire.has(m))
+  }
+  if (gate.mode === 'opening') {
+    if (page.pathname !== '/accounting/opening-balances/trade') return false
+    if (!calls.includes('save') && !calls.includes('postOpeningBalance')) {
+      return calls.every(m => openingWire.has(m))
+    }
+    if (components.length !== 1 || calls.length !== 1) return false
+    if (gate.allowInvalid) {
+      gate.allowInvalid = false
+      return true
+    }
+    if (!gate.armed || gate.sent || gate.blocked) return false
+    gate.sent = true
+    gate.armed = false
+    return true
+  }
+  if (gate.mode === 'payment') {
+    if (page.pathname !== gate.expectedPath) return false
+    if (!calls.includes('save')) {
+      return calls.every(m => paymentWire.has(m))
+    }
+    if (!gate.armed || gate.sent || gate.blocked || components.length !== 1 || calls.length !== 1) return false
+    gate.sent = true
+    gate.armed = false
+    return true
+  }
+  return false
+}
+
+async function runLocale(browser, session, auditFn, lang, outDir, results, flush) {
+  const ar = lang === 'ar'
+  const spec = localeSpecs[lang]
+  const fx = session.q.locales[lang]
+  const out = results.locales[lang]
+  const gate = { mode: 'readonly', allowAuth: true, allowInvalid: false, armed: false, sent: false, blocked: 0, expectedPath: '' }
+  let stage = 'init'
+  let faults = 0
+  let currentJourney = 'J22'
+
+  const recordCheck = (ok, label, meta = {}) => {
+    out[currentJourney].assertions.push({ stage, check: label, ok: !!ok, ...meta })
+    if (!ok) out[currentJourney].status = 'FAIL'
+    must(ok)
+  }
+
+  const newContext = () => browser.newContext({
+    viewport: desktop,
+    hasTouch: true,
+    deviceScaleFactor: 1,
+    locale: spec.browserLocale,
+    timezoneId: 'Asia/Hebron',
+    colorScheme: 'light',
+    reducedMotion: 'reduce',
+    serviceWorkers: 'block',
+    acceptDownloads: false
+  })
+
+  async function withContext(label, fn) {
+    stage = label
+    let ctx
+    let p
+    const startBlocked = gate.blocked
+    const startFaults = faults
+    try {
+      session.verifyServer()
+      session.verifyDb()
+      ctx = await newContext()
+      p = await ctx.newPage()
+      p.setDefaultTimeout(20000)
+      p.setDefaultNavigationTimeout(25000)
+      await ctx.route('**/*', async route => {
+        try {
+          const req = route.request()
+          if (mayRequest(req, p.url(), gate)) {
+            if (req.method() === 'POST') session.verifyServer()
+            return await route.continue()
+          }
+        } catch {}
+        gate.blocked++
+        return route.abort('blockedbyclient').catch(() => {})
+      })
+      await ctx.routeWebSocket('**/*', ws => { gate.blocked++; ws.close() })
+      p.on('pageerror', () => { faults++ })
+      p.on('dialog', async d => {
+        if (d.type() === 'beforeunload') return d.accept()
+        faults++
+        return d.dismiss()
+      })
+      await fn(p)
+      recordCheck(gate.blocked === startBlocked && faults === startFaults, 'Zero blocked requests and page errors', {
+        blockedDelta: gate.blocked - startBlocked,
+        pageErrorsDelta: faults - startFaults
+      })
+    } catch (error) {
+      const line = /statements\.cjs:(\d+):/.exec(error.stack || '')?.[1] || null
+      out[currentJourney].status = 'FAIL'
+      out.errors.push({
+        journey: currentJourney,
+        stage,
+        line: line ? Number(line) : null,
+        blocked: gate.blocked - startBlocked,
+        pageErrors: faults - startFaults,
+        reason: error.name === 'TimeoutError' ? 'timeout' : error.name === 'AssertionError' ? 'mismatch' : 'step failed'
+      })
+      console.log(`WARNING ${lang} ${currentJourney} ${stage.replace(/\s+/g, '_')} line=${line ?? 0}`)
+      process.exitCode = 1
+    } finally {
+      gate.armed = false
+      gate.allowInvalid = false
+      if (ctx) await ctx.close().catch(() => {})
+      flush()
+    }
+  }
+
+  const here = p => {
+    const u = new URL(p.url())
+    assert(local(u))
+    return u.pathname
+  }
+  const frames = async p => {
+    await p.evaluate(async () => {
+      await document.fonts.ready
+      await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => done())))
+    })
+  }
+  const mounted = async p => {
+    await p.locator(`html[lang="${lang}"][dir="${spec.dir}"]`).waitFor()
+    await p.waitForFunction(() => !!window.Livewire && !!window.Alpine)
+    await frames(p)
+  }
+  const goto = async (p, route, status = 200, expectedPath = route.split('?')[0]) => {
+    const res = await p.goto(origin + route, { waitUntil: 'domcontentloaded' })
+    assert.equal(res.status(), status)
+    assert.equal(here(p), expectedPath)
+    if (status === 200) await mounted(p)
+    return res
+  }
+  const ensureLocale = async p => {
+    if (await p.locator('html').getAttribute('lang') !== lang) {
+      const btn = p.locator(`form.app-locale-switch:has(input[value="${lang}"]) button, form[action$="/locale"]:has(input[value="${lang}"]) button`).first()
+      await btn.waitFor()
+      await Promise.all([
+        p.waitForResponse(r => r.request().method() === 'POST' && new URL(r.url()).pathname === '/locale'),
+        btn.click()
+      ])
+      await p.waitForLoadState('domcontentloaded')
+    }
+    await p.locator(`html[lang="${lang}"][dir="${spec.dir}"]`).waitFor()
+  }
+  const loginAs = async (p, email, secret) => {
+    gate.allowAuth = true
+    gate.mode = 'readonly'
+    await goto(p, '/login')
+    await ensureLocale(p)
+    const form = p.locator('form:has(#email)')
+    assert.equal(await form.evaluate(f => f.action), origin + '/login')
+    await p.locator('#email').fill(email)
+    await p.locator('#password').fill(secret)
+    await Promise.all([
+      p.waitForURL(u => local(u) && u.pathname !== '/login'),
+      form.locator('button[type="submit"]').click()
+    ])
+    await goto(p, '/dashboard')
+    await ensureLocale(p)
+    await mounted(p)
+    gate.allowAuth = false
+  }
+  const syncWire = async (p, action, matchFn) => {
+    const [response] = await Promise.all([
+      p.waitForResponse(r => {
+        const req = r.request()
+        if (req.method() !== 'POST' || !wireUpdate.test(new URL(req.url()).pathname)) return false
+        try {
+          const components = req.postDataJSON()?.components || []
+          return matchFn(components)
+        } catch { return false }
+      }),
+      action()
+    ])
+    assert.equal(response.status(), 200)
+    await frames(p)
+  }
+  const errorShell = async (p, status) => {
+    await p.locator(`html[lang="${lang}"][dir="${spec.dir}"]`).waitFor()
+    const bodyText = await p.locator('body').innerText()
+    recordCheck(!pageLeakScan.test(bodyText), 'Error shell contains no leaked paths, credentials, or diagnostics', { http: status })
+    recordCheck(
+      clean(await p.locator('#error-title').innerText()) === errHeading[status][lang] &&
+      clean(await p.locator('main .status bdi').innerText()) === String(status) &&
+      await p.locator('main a[href="/"]').count() === 1,
+      'Localized error shell matches expected status',
+      { http: status }
+    )
+  }
+  const capture = async (p, name) => {
+    await mounted(p)
+    for (const size of sizes) {
+      await p.setViewportSize(size)
+      await frames(p)
+      const safety = await p.evaluate(leakSrc => {
+        const re = new RegExp(leakSrc, 'i')
+        const main = document.querySelector('main#app-main')
+        if (!main) return { ok: false, reason: 'no_main' }
+        const text = main.innerText
+        if (re.test(text)) return { ok: false, reason: 'leak_text' }
+        if (document.querySelector('main#app-main :is(#email,#password,iframe,canvas,#account-options)')) {
+          return { ok: false, reason: 'forbidden_node' }
+        }
+        return { ok: true }
+      }, pageLeakScan.source)
+      recordCheck(safety.ok, 'Screenshot DOM passed safety filter', { scene: name, width: size.width })
+      const metrics = await p.evaluate(auditFn)
+      const fieldProblems = metrics.fields.filter(f => f.problems.length).length
+      const file = `${name}__${lang}__${size.width}x${size.height}.png`
+      await p.locator('main#app-main').screenshot({
+        path: path.join(outDir, file),
+        animations: 'disabled',
+        caret: 'hide'
+      })
+      out[currentJourney].screenshots.push(file)
+      out.frames[file] = {
+        region: 'main#app-main',
+        width: size.width,
+        height: size.height,
+        overflow: metrics.overflow,
+        fieldCount: metrics.fields.length,
+        fieldProblems,
+        dir: metrics.dir
+      }
+      if (metrics.overflow > 0) {
+        out.frames[file].overflowWarning = true
+        out[currentJourney].exceptions.push(`Horizontal overflow in ${file}: ${metrics.overflow}px`)
+      }
+      console.log(`GEOMETRY ${file} overflow=${metrics.overflow} fieldProblems=${fieldProblems}`)
+    }
+    await p.setViewportSize(desktop)
+    await frames(p)
+  }
+  const setDateInput = async (p, selector, targetDate) => {
+    const input = p.locator(selector)
+    const current = await input.inputValue()
+    if (current > targetDate) {
+      await syncWire(p, async () => {
+        await input.fill(targetDate)
+        await input.dispatchEvent('change')
+      }, comps => comps.some(c => Object.keys(c.updates || {}).some(k => /from/i.test(k))))
+    }
+    assert.equal(await input.inputValue(), targetDate)
+  }
+
+  // 1. Guest authorization gates (J22 & J23)
+  currentJourney = 'J22'
+  await withContext('Guest authorization gates', async p => {
+    for (const route of [
+      '/accounting/opening-balances/trade',
+      `/customers/${fx.j22_customer.public_id}/statement`,
+      `/vendors/${fx.j22_vendor.public_id}`,
+      '/payments/create',
+      '/vendor-payments/create'
+    ]) {
+      await goto(p, route, 200, '/login')
+      recordCheck(await p.locator('#email').isVisible(), 'Guest redirected to sign-in', { route: route.split('/')[1] })
+    }
+  })
+
+  // 2. Restricted actor authorization gates (customers.view only)
+  await withContext('Restricted actor denied opening balance and statement actions', async p => {
+    const before = session.counts()
+    await loginAs(p, session.restricted.email, session.restricted.secret)
+
+    await goto(p, `/customers/${fx.j22_customer.public_id}`)
+    recordCheck(
+      await p.locator('a[href*="/accounting/opening-balances/trade"]').count() === 0 &&
+      await p.locator('#tab-customer-statement').count() === 0 &&
+      await p.locator('a[href*="/payments/create"]').count() === 0,
+      'Restricted clerk sees no opening-balance, statement, or receipt links'
+    )
+    for (const route of [
+      '/accounting/opening-balances/trade',
+      `/accounting/opening-balances/trade?customer=${fx.j22_customer.public_id}`,
+      `/accounting/opening-balances/trade?vendor=${fx.j22_vendor.public_id}`,
+      `/customers/${fx.j22_customer.public_id}/statement`,
+      `/vendors/${fx.j22_vendor.public_id}`,
+      '/payments/create',
+      '/vendor-payments/create'
+    ]) {
+      await goto(p, route, 403, route.split('?')[0])
+      await errorShell(p, 403)
+    }
+    recordCheck(JSON.stringify(session.counts()) === JSON.stringify(before), 'Denied actor created zero DB rows')
+  })
+
+  // 3. Owner J22: Historical opening debt (Customer ILS + Vendor USD) with zero sales/expense/stock side effects
+  currentJourney = 'J22'
+  await withContext('Owner J22 historical opening debt', async p => {
+    await loginAs(p, session.creds.email, session.creds.password)
+
+    // --- J22 Customer (ILS, overdue 1-30 days) ---
+    stage = 'J22 customer linked opening form'
+    const c22Before = session.counts()
+    await goto(p, `/customers/${fx.j22_customer.public_id}`)
+    const openingLink = p.locator(`a[href*="/accounting/opening-balances/trade?customer=${fx.j22_customer.public_id}"]`)
+    recordCheck(await openingLink.count() === 1, 'Customer detail shows authorized opening balance link')
+    await Promise.all([
+      p.waitForURL(u => local(u) && u.pathname === '/accounting/opening-balances/trade' && u.searchParams.get('customer') === fx.j22_customer.public_id),
+      openingLink.click()
+    ])
+    await mounted(p)
+    recordCheck(
+      await p.locator('#party_combobox').count() === 0 &&
+      await p.locator('[id^="tab-opening-"]').count() === 0,
+      'Linked customer opening form locks party and hides side switcher'
+    )
+    const today = await p.locator('#opening-date').inputValue()
+    assert.match(today, isoDate)
+    const openingDate = shiftIsoDate(today, -30)
+    const overdueDueDate = shiftIsoDate(today, -5)
+    const currentDueDate = shiftIsoDate(today, 15)
+
+    // Open optional details disclosure and enter historical metadata
+    gate.mode = 'opening'
+    await p.locator('details[data-entry-disclosure] > summary').click()
+    await p.locator('#opening-reference').fill(spec.j22CustomerRef)
+    await p.locator('#opening-due-date').fill(overdueDueDate)
+    await p.locator('#opening-notes').fill(spec.j22CustomerNote)
+    await syncWire(p, async () => {
+      await p.locator('#opening-amount').fill(spec.j22CustomerAmount)
+    }, comps => comps.some(c => Object.hasOwn(c.updates || {}, 'amount')))
+    await capture(p, 'J22-customer-opening-form')
+
+    // Negative check: blank opening_date is rejected, amount retained, zero DB effect
+    stage = 'J22 customer invalid blank opening date'
+    await p.locator('#opening-date').fill('')
+    gate.allowInvalid = true
+    await syncWire(p, async () => {
+      await p.locator('form button[type="submit"]').click()
+    }, comps => comps.some(c => (c.calls || []).some(call => call.method === 'save' || call.method === 'postOpeningBalance')))
+    recordCheck(
+      here(p) === '/accounting/opening-balances/trade' &&
+      await p.locator('#opening-amount').inputValue() === spec.j22CustomerAmount &&
+      await p.locator('#opening-date').getAttribute('aria-invalid') === 'true',
+      'Invalid blank opening date rejected with amount retained'
+    )
+    recordCheck(JSON.stringify(session.counts()) === JSON.stringify(c22Before), 'Invalid opening submit created zero DB rows')
+
+    // Valid single post
+    stage = 'J22 customer post opening debt'
+    await p.locator('#opening-date').fill(openingDate)
+    gate.armed = true
+    gate.sent = false
+    await Promise.all([
+      p.waitForURL(origin + `/customers/${fx.j22_customer.public_id}`),
+      p.locator('form button[type="submit"]').click()
+    ])
+    assert(gate.sent)
+    gate.mode = 'readonly'
+    await mounted(p)
+    const c22CardText = clean(await p.locator('main').innerText())
+    recordCheck(
+      c22CardText.includes(spec.customerOwesCard) && c22CardText.includes(`${spec.j22CustomerAmount} ILS`),
+      'Customer detail displays correct receivable direction and amount'
+    )
+
+    // SQL proof: exact opening item + balanced DR AR / CR OBE + ZERO sales/expense/stock/purchase/payment delta
+    const c22After = session.counts()
+    const c22Delta = session.diffCounts(c22Before, c22After)
+    assert.deepEqual(c22Delta, {
+      opening_trade_items: 1,
+      sales_invoices: 0,
+      sales_invoice_lines: 0,
+      purchases: 0,
+      purchase_lines: 0,
+      expenses: 0,
+      stock_movements: 0,
+      customer_payments: 0,
+      customer_payment_allocations: 0,
+      vendor_payments: 0,
+      vendor_payment_allocations: 0,
+      posting_batches: 1,
+      posting_lines: 2
+    })
+    const c22Row = JSON.parse(session.sql(
+      `SELECT JSON_OBJECT('side',o.side,'customer_id',o.customer_id,'vendor_id',o.vendor_id,` +
+      `'opening_date',DATE_FORMAT(o.opening_date,'%Y-%m-%d'),'due_date',DATE_FORMAT(o.due_date,'%Y-%m-%d'),` +
+      `'ref',o.original_reference,'currency',o.currency_code,'amount',CAST(o.amount_currency AS CHAR),` +
+      `'rate',CAST(o.exchange_rate AS CHAR),'base',CAST(o.carrying_value_base AS CHAR),` +
+      `'status',o.status,'source',o.source_identity,` +
+      `'batch_ok',(SELECT COUNT(*) FROM posting_batches b WHERE b.id=o.posting_batch_id AND b.company_id=o.company_id AND b.source_type='opening_trade_item' AND b.source_id=o.id AND b.status='posted' AND DATE_FORMAT(b.posting_date,'%Y-%m-%d')=DATE_FORMAT(o.opening_date,'%Y-%m-%d')),` +
+      `'ar_debit',CAST((SELECT SUM(pl.debit_base) FROM posting_lines pl JOIN ledger_accounts la ON la.id=pl.ledger_account_id WHERE pl.posting_batch_id=o.posting_batch_id AND la.system_key='accounts_receivable') AS CHAR),` +
+      `'obe_credit',CAST((SELECT SUM(pl.credit_base) FROM posting_lines pl JOIN ledger_accounts la ON la.id=pl.ledger_account_id WHERE pl.posting_batch_id=o.posting_batch_id AND la.system_key='opening_balance_equity') AS CHAR)` +
+      `) FROM opening_trade_items o WHERE o.company_id=${session.company} AND o.original_reference=${sqlStr(spec.j22CustomerRef)}`
+    ))
+    recordCheck(
+      c22Row.side === 'customer' &&
+      c22Row.customer_id === fx.j22_customer.id &&
+      c22Row.vendor_id === null &&
+      c22Row.opening_date === openingDate &&
+      c22Row.due_date === overdueDueDate &&
+      c22Row.currency === 'ILS' &&
+      exact(c22Row.amount) === exact(spec.j22CustomerAmount) &&
+      exact(c22Row.rate) === '1' &&
+      exact(c22Row.base) === exact(spec.j22CustomerAmount) &&
+      c22Row.status === 'posted' &&
+      c22Row.batch_ok === 1 &&
+      exact(c22Row.ar_debit) === exact(spec.j22CustomerAmount) &&
+      exact(c22Row.obe_credit) === exact(spec.j22CustomerAmount),
+      'SQL proves customer opening trade item posts DR AR / CR OBE with zero sales/expense/stock effects'
+    )
+
+    // Inspect Customer Statement
+    stage = 'J22 customer statement inspection'
+    await goto(p, `/customers/${fx.j22_customer.public_id}/statement`)
+    await setDateInput(p, 'input[id$="-from"]', openingDate)
+    const c22Stmt = p.locator('section:has([data-aging-currency="ILS"])')
+    await c22Stmt.waitFor()
+    const c22StmtText = clean(await c22Stmt.innerText())
+    recordCheck(
+      c22StmtText.includes(spec.customerOwesStmt) &&
+      c22StmtText.includes(`${spec.j22CustomerAmount} ILS`) &&
+      c22StmtText.includes(openingDate) &&
+      c22StmtText.includes(spec.j22CustomerRef) &&
+      c22StmtText.includes(spec.openingType),
+      'Customer statement displays opening balance direction, date, reference, and amount'
+    )
+    const c22AgingOverdue = clean(await c22Stmt.locator('[data-aging="days_1_30"] dd').innerText())
+    const c22AgingTotal = clean(await c22Stmt.locator('[data-aging="total"] dd').innerText())
+    recordCheck(
+      c22AgingOverdue === `${spec.j22CustomerAmount} ILS` &&
+      c22AgingTotal === `${spec.j22CustomerAmount} ILS`,
+      'Customer statement places overdue opening debt in days_1_30 bucket'
+    )
+    await capture(p, 'J22-customer-statement')
+
+    // --- J22 Vendor (USD foreign currency, current) ---
+    stage = 'J22 vendor linked USD opening form'
+    const v22Before = session.counts()
+    await goto(p, `/vendors/${fx.j22_vendor.public_id}`)
+    const vOpeningLink = p.locator(`a[href*="/accounting/opening-balances/trade?vendor=${fx.j22_vendor.public_id}"]`)
+    recordCheck(await vOpeningLink.count() === 1, 'Vendor detail shows authorized opening balance link')
+    await Promise.all([
+      p.waitForURL(u => local(u) && u.pathname === '/accounting/opening-balances/trade' && u.searchParams.get('vendor') === fx.j22_vendor.public_id),
+      vOpeningLink.click()
+    ])
+    await mounted(p)
+    gate.mode = 'opening'
+    await syncWire(p, async () => {
+      await p.locator('#opening-currency').selectOption('USD')
+    }, comps => comps.some(c => Object.hasOwn(c.updates || {}, 'currency_code')))
+    await p.locator('#opening-exchange-rate').waitFor()
+    await syncWire(p, async () => {
+      await p.locator('#opening-exchange-rate').fill(session.q.usd_rate)
+    }, comps => comps.some(c => Object.hasOwn(c.updates || {}, 'exchange_rate')))
+    await syncWire(p, async () => {
+      await p.locator('#opening-amount').fill(spec.j22VendorAmount)
+    }, comps => comps.some(c => Object.hasOwn(c.updates || {}, 'amount')))
+    await p.locator(`text=≈ ${spec.j22VendorCarrying} ILS`).waitFor()
+    await p.locator('#opening-date').fill(openingDate)
+    await p.locator('details[data-entry-disclosure] > summary').click()
+    await p.locator('#opening-reference').fill(spec.j22VendorRef)
+    await p.locator('#opening-due-date').fill(currentDueDate)
+    await p.locator('#opening-notes').fill(spec.j22VendorNote)
+    await capture(p, 'J22-vendor-opening-form')
+
+    stage = 'J22 vendor post opening debt'
+    gate.armed = true
+    gate.sent = false
+    await Promise.all([
+      p.waitForURL(origin + `/vendors/${fx.j22_vendor.public_id}`),
+      p.locator('form button[type="submit"]').click()
+    ])
+    assert(gate.sent)
+    gate.mode = 'readonly'
+    await mounted(p)
+    const v22CardText = clean(await p.locator('main').innerText())
+    recordCheck(
+      v22CardText.includes(spec.vendorOwesCard) && v22CardText.includes(`${spec.j22VendorAmount} USD`),
+      'Vendor detail displays correct payable direction and USD amount'
+    )
+
+    // SQL proof for vendor USD opening debt + ZERO side effects
+    const v22After = session.counts()
+    const v22Delta = session.diffCounts(v22Before, v22After)
+    assert.deepEqual(v22Delta, {
+      opening_trade_items: 1,
+      sales_invoices: 0,
+      sales_invoice_lines: 0,
+      purchases: 0,
+      purchase_lines: 0,
+      expenses: 0,
+      stock_movements: 0,
+      customer_payments: 0,
+      customer_payment_allocations: 0,
+      vendor_payments: 0,
+      vendor_payment_allocations: 0,
+      posting_batches: 1,
+      posting_lines: 2
+    })
+    const v22Row = JSON.parse(session.sql(
+      `SELECT JSON_OBJECT('side',o.side,'customer_id',o.customer_id,'vendor_id',o.vendor_id,` +
+      `'opening_date',DATE_FORMAT(o.opening_date,'%Y-%m-%d'),'due_date',DATE_FORMAT(o.due_date,'%Y-%m-%d'),` +
+      `'ref',o.original_reference,'currency',o.currency_code,'amount',CAST(o.amount_currency AS CHAR),` +
+      `'rate',CAST(o.exchange_rate AS CHAR),'base',CAST(o.carrying_value_base AS CHAR),` +
+      `'status',o.status,` +
+      `'batch_ok',(SELECT COUNT(*) FROM posting_batches b WHERE b.id=o.posting_batch_id AND b.company_id=o.company_id AND b.source_type='opening_trade_item' AND b.source_id=o.id AND b.status='posted' AND DATE_FORMAT(b.posting_date,'%Y-%m-%d')=DATE_FORMAT(o.opening_date,'%Y-%m-%d')),` +
+      `'obe_debit',CAST((SELECT SUM(pl.debit_base) FROM posting_lines pl JOIN ledger_accounts la ON la.id=pl.ledger_account_id WHERE pl.posting_batch_id=o.posting_batch_id AND la.system_key='opening_balance_equity') AS CHAR),` +
+      `'ap_credit',CAST((SELECT SUM(pl.credit_base) FROM posting_lines pl JOIN ledger_accounts la ON la.id=pl.ledger_account_id WHERE pl.posting_batch_id=o.posting_batch_id AND la.system_key='accounts_payable') AS CHAR)` +
+      `) FROM opening_trade_items o WHERE o.company_id=${session.company} AND o.original_reference=${sqlStr(spec.j22VendorRef)}`
+    ))
+    recordCheck(
+      v22Row.side === 'vendor' &&
+      v22Row.customer_id === null &&
+      v22Row.vendor_id === fx.j22_vendor.id &&
+      v22Row.opening_date === openingDate &&
+      v22Row.due_date === currentDueDate &&
+      v22Row.currency === 'USD' &&
+      exact(v22Row.amount) === exact(spec.j22VendorAmount) &&
+      exact(v22Row.rate) === '3.7' &&
+      exact(v22Row.base) === exact(spec.j22VendorCarrying) &&
+      v22Row.status === 'posted' &&
+      v22Row.batch_ok === 1 &&
+      exact(v22Row.obe_debit) === exact(spec.j22VendorCarrying) &&
+      exact(v22Row.ap_credit) === exact(spec.j22VendorCarrying),
+      'SQL proves vendor USD opening trade item posts DR OBE / CR AP at exact carrying value with zero side effects'
+    )
+
+    // Inspect Vendor Statement Tab
+    stage = 'J22 vendor statement inspection'
+    await syncWire(p, async () => {
+      await p.locator('#tab-vendor-statement').click()
+    }, comps => comps.some(c => Object.hasOwn(c.updates || {}, 'activeTab')))
+    await setDateInput(p, '#statement-from', openingDate)
+    const v22StmtText = clean(await p.locator('#panel-vendor').innerText())
+    recordCheck(
+      v22StmtText.includes('(USD)') &&
+      v22StmtText.includes(spec.vendorOwesStmt) &&
+      v22StmtText.includes(`${spec.j22VendorAmount} USD`) &&
+      v22StmtText.includes(openingDate) &&
+      v22StmtText.includes(spec.j22VendorRef),
+      'Vendor statement displays USD opening balance direction, date, reference, and amount'
+    )
+    await capture(p, 'J22-vendor-statement')
+
+    out.J22.deltas = { customer: c22Delta, vendor: v22Delta }
+    out.J22.status = out.J22.status === 'FAIL' ? 'FAIL' : 'PASS'
+  })
+
+  // 4. Owner J23: Multi-currency Customer & Supplier statements, collection/payment, credit vs remainder vs balance
+  currentJourney = 'J23'
+  await withContext('Owner J23 multicurrency statements and settlements', async p => {
+    await loginAs(p, session.creds.email, session.creds.password)
+    const docDate = session.q.doc_date
+
+    // --- J23 Customer BEFORE ---
+    stage = 'J23 customer multicurrency statement before'
+    await goto(p, `/customers/${fx.j23_customer.public_id}`)
+    const c23BeforeText = clean(await p.locator('main').innerText())
+    recordCheck(
+      c23BeforeText.includes('500.00 ILS') && c23BeforeText.includes('100.00 USD'),
+      'Customer detail separates ILS and USD balances'
+    )
+    await goto(p, `/customers/${fx.j23_customer.public_id}/statement`)
+    await setDateInput(p, 'input[id$="-from"]', docDate)
+    const cIlsBefore = clean(await p.locator('section:has([data-aging-currency="ILS"])').innerText())
+    const cUsdBefore = clean(await p.locator('section:has([data-aging-currency="USD"])').innerText())
+    recordCheck(
+      cIlsBefore.includes('500.00 ILS') && cUsdBefore.includes('100.00 USD') &&
+      !cIlsBefore.includes('USD') && !cUsdBefore.includes('ILS'),
+      'Customer statement separates ILS and USD currency sections before collection'
+    )
+    await capture(p, 'J23-customer-statement-before')
+
+    // --- J23 Customer Collection #1: 150.00 ILS (120.00 allocated + 30.00 unallocated credit) ---
+    stage = 'J23 customer ILS partial collection with unallocated credit'
+    const cPayBefore = session.counts()
+    const cPayPath = '/payments/create'
+    await goto(p, `${cPayPath}?customer_id=${fx.j23_customer.id}`)
+    gate.mode = 'payment'
+    gate.expectedPath = cPayPath
+    await syncWire(p, async () => {
+      await p.locator('select[id$="-money_account_id"]').selectOption(String(session.q.ils_cash_id))
+    }, comps => comps.some(c => Object.hasOwn(c.updates || {}, 'money_account_id')))
+    await syncWire(p, async () => {
+      const amt = p.locator('input[data-payment-amount]')
+      await amt.fill('150.00')
+      await amt.press('Tab')
+    }, comps => comps.some(c => Object.hasOwn(c.updates || {}, 'amount')))
+    const cIlsRow = p.locator('fieldset').filter({ hasText: fx.j23_customer.ils_invoice.number })
+    await cIlsRow.waitFor()
+    await syncWire(p, async () => {
+      const alloc = cIlsRow.locator('input[id$="-allocated_amount"]')
+      await alloc.fill('120.00')
+      await alloc.dispatchEvent('change')
+    }, comps => comps.some(c => (c.calls || []).some(call => call.method === 'recalculateAllocations') || Object.keys(c.updates || {}).some(k => k.startsWith('allocations.'))))
+    await p.locator('text=30.00 ILS').first().waitFor()
+    // Toggle party balance disclosure and confirm separate currencies
+    await syncWire(p, async () => {
+      await p.locator('[data-party-balance] button').click()
+    }, comps => comps.some(c => (c.calls || []).some(call => call.method === '$toggle')))
+    const balText = clean(await p.locator('[data-party-balance]').innerText())
+    recordCheck(
+      balText.includes('500.00 ILS') && balText.includes('100.00 USD'),
+      'Receipt form shows separate pre-receipt ILS and USD balances'
+    )
+    await capture(p, 'J23-customer-collect-form')
+
+    gate.armed = true
+    gate.sent = false
+    await Promise.all([
+      p.waitForURL(u => local(u) && /^\/payments\/[A-Z0-9]{26}$/.test(u.pathname)),
+      p.locator('form button[type="submit"]').click()
+    ])
+    assert(gate.sent)
+    gate.mode = 'readonly'
+    await mounted(p)
+    const cPay1Id = here(p).split('/').pop()
+    assert.match(cPay1Id, ulid)
+    const cPay1Cards = (await p.locator('.document-summary-card .num bdi').allInnerTexts()).slice(0, 3).map(clean)
+    recordCheck(
+      cPay1Cards.join('|') === '150.00|120.00|30.00',
+      'Customer receipt detail separates received 150.00, allocated 120.00, and credit 30.00 ILS',
+      { cards: cPay1Cards }
+    )
+    await capture(p, 'J23-customer-receipt-credit')
+
+    // --- J23 Customer Collection #2: 40.00 USD (allocated 40.00 USD @ 3.70) ---
+    stage = 'J23 customer USD collection'
+    await goto(p, `${cPayPath}?customer_id=${fx.j23_customer.id}`)
+    gate.mode = 'payment'
+    gate.expectedPath = cPayPath
+    await syncWire(p, async () => {
+      await p.locator('select[id$="-money_account_id"]').selectOption(String(session.q.usd_cash_id))
+    }, comps => comps.some(c => Object.hasOwn(c.updates || {}, 'money_account_id')))
+    await p.locator('input[id$="-exchange_rate"]').waitFor()
+    await syncWire(p, async () => {
+      const fxInput = p.locator('input[id$="-exchange_rate"]')
+      await fxInput.fill(session.q.usd_rate)
+      await fxInput.press('Tab')
+    }, comps => comps.some(c => Object.hasOwn(c.updates || {}, 'exchange_rate')))
+    await syncWire(p, async () => {
+      const amt = p.locator('input[data-payment-amount]')
+      await amt.fill('40.00')
+      await amt.press('Tab')
+    }, comps => comps.some(c => Object.hasOwn(c.updates || {}, 'amount')))
+    const cUsdRow = p.locator('fieldset').filter({ hasText: fx.j23_customer.usd_invoice.number })
+    await cUsdRow.waitFor()
+    await syncWire(p, async () => {
+      const alloc = cUsdRow.locator('input[id$="-allocated_amount"]')
+      await alloc.fill('40.00')
+      await alloc.dispatchEvent('change')
+    }, comps => comps.some(c => (c.calls || []).some(call => call.method === 'recalculateAllocations') || Object.keys(c.updates || {}).some(k => k.startsWith('allocations.'))))
+    gate.armed = true
+    gate.sent = false
+    await Promise.all([
+      p.waitForURL(u => local(u) && /^\/payments\/[A-Z0-9]{26}$/.test(u.pathname)),
+      p.locator('form button[type="submit"]').click()
+    ])
+    assert(gate.sent)
+    gate.mode = 'readonly'
+    await mounted(p)
+    const cPay2Id = here(p).split('/').pop()
+    assert.match(cPay2Id, ulid)
+    assert.notEqual(cPay1Id, cPay2Id)
+
+    // Verify invoice remainders != account balance != unallocated credit!
+    stage = 'J23 customer invoice remainders vs statement balance'
+    await goto(p, `/invoices/${fx.j23_customer.ils_invoice.public_id}`)
+    const invIlsCards = await p.locator('#payment-summary .document-summary-card .num bdi').allInnerTexts()
+    recordCheck(
+      invIlsCards.slice(0, 3).map(clean).join('|') === '500.00|120.00|380.00',
+      'ILS invoice remainder is 380.00 (distinct from 350.00 account balance)',
+      { cards: invIlsCards.slice(0, 3).map(clean) }
+    )
+    await goto(p, `/invoices/${fx.j23_customer.usd_invoice.public_id}`)
+    const invUsdCards = await p.locator('#payment-summary .document-summary-card .num bdi').allInnerTexts()
+    recordCheck(
+      invUsdCards.slice(0, 3).map(clean).join('|') === '100.00|40.00|60.00',
+      'USD invoice remainder is 60.00',
+      { cards: invUsdCards.slice(0, 3).map(clean) }
+    )
+    await goto(p, `/customers/${fx.j23_customer.public_id}`)
+    const c23AfterCard = clean(await p.locator('main').innerText())
+    recordCheck(
+      c23AfterCard.includes('350.00 ILS') && c23AfterCard.includes('60.00 USD'),
+      'Customer card shows net account balances 350.00 ILS and 60.00 USD separately'
+    )
+    await goto(p, `/customers/${fx.j23_customer.public_id}/statement`)
+    await setDateInput(p, 'input[id$="-from"]', docDate)
+    const cIlsAfter = p.locator('section:has([data-aging-currency="ILS"])')
+    const cUsdAfter = p.locator('section:has([data-aging-currency="USD"])')
+    recordCheck(
+      clean(await cIlsAfter.innerText()).includes('350.00 ILS') &&
+      clean(await cIlsAfter.locator('[data-aging="total"] dd').innerText()) === '380.00 ILS' &&
+      clean(await cUsdAfter.innerText()).includes('60.00 USD') &&
+      clean(await cUsdAfter.locator('[data-aging="total"] dd').innerText()) === '60.00 USD',
+      'Customer statement separates ILS closing 350.00 from open invoice aging 380.00 and USD closing 60.00'
+    )
+    await capture(p, 'J23-customer-statement-after')
+
+    const cPayAfter = session.counts()
+    const cPayDelta = session.diffCounts(cPayBefore, cPayAfter)
+    assert.deepEqual(cPayDelta, {
+      opening_trade_items: 0,
+      sales_invoices: 0,
+      sales_invoice_lines: 0,
+      purchases: 0,
+      purchase_lines: 0,
+      expenses: 0,
+      stock_movements: 0,
+      customer_payments: 2,
+      customer_payment_allocations: 2,
+      vendor_payments: 0,
+      vendor_payment_allocations: 0,
+      posting_batches: 2,
+      posting_lines: 4
+    })
+
+    // --- J23 Vendor BEFORE ---
+    stage = 'J23 vendor multicurrency statement before'
+    await goto(p, `/vendors/${fx.j23_vendor.public_id}`)
+    const v23BeforeCard = clean(await p.locator('main').innerText())
+    recordCheck(
+      v23BeforeCard.includes('400.00 ILS') && v23BeforeCard.includes('80.00 USD'),
+      'Vendor detail separates ILS and USD balances'
+    )
+    await syncWire(p, async () => {
+      await p.locator('#tab-vendor-statement').click()
+    }, comps => comps.some(c => Object.hasOwn(c.updates || {}, 'activeTab')))
+    await setDateInput(p, '#statement-from', docDate)
+    const v23BeforeStmt = clean(await p.locator('#panel-vendor').innerText())
+    recordCheck(
+      v23BeforeStmt.includes('400.00 ILS') && v23BeforeStmt.includes('80.00 USD'),
+      'Vendor statement displays ILS and USD sections separately before payment'
+    )
+    await capture(p, 'J23-vendor-statement-before')
+
+    // --- J23 Vendor Payment #1: 130.00 ILS (100.00 allocated + 30.00 advance/credit) ---
+    stage = 'J23 vendor ILS partial payment with unallocated advance'
+    const vPayBefore = session.counts()
+    const vPayPath = '/vendor-payments/create'
+    await goto(p, `${vPayPath}?vendor_id=${fx.j23_vendor.id}`)
+    gate.mode = 'payment'
+    gate.expectedPath = vPayPath
+    await syncWire(p, async () => {
+      await p.locator('select[id$="-money_account_id"]').selectOption(String(session.q.ils_cash_id))
+    }, comps => comps.some(c => Object.hasOwn(c.updates || {}, 'money_account_id')))
+    await syncWire(p, async () => {
+      const amt = p.locator('input[data-payment-amount]')
+      await amt.fill('130.00')
+      await amt.press('Tab')
+    }, comps => comps.some(c => Object.hasOwn(c.updates || {}, 'amount')))
+    const vIlsRow = p.locator('fieldset').filter({ hasText: fx.j23_vendor.ils_purchase.number })
+    await vIlsRow.waitFor()
+    await syncWire(p, async () => {
+      const alloc = vIlsRow.locator('input[id$="-allocated_amount"]')
+      await alloc.fill('100.00')
+      await alloc.dispatchEvent('change')
+    }, comps => comps.some(c => (c.calls || []).some(call => call.method === 'recalculateAllocations') || Object.keys(c.updates || {}).some(k => k.startsWith('allocations.'))))
+    await p.locator('text=30.00 ILS').first().waitFor()
+    await capture(p, 'J23-vendor-pay-form')
+
+    gate.armed = true
+    gate.sent = false
+    await Promise.all([
+      p.waitForURL(u => local(u) && /^\/vendor-payments\/[A-Z0-9]{26}$/.test(u.pathname)),
+      p.locator('form button[type="submit"]').click()
+    ])
+    assert(gate.sent)
+    gate.mode = 'readonly'
+    await mounted(p)
+    const vPay1Id = here(p).split('/').pop()
+    assert.match(vPay1Id, ulid)
+    const vPay1Cards = (await p.locator('.document-summary-card .num bdi').allInnerTexts()).slice(0, 3).map(clean)
+    recordCheck(
+      vPay1Cards.join('|') === '130.00|100.00|30.00',
+      'Vendor payment detail separates paid 130.00, allocated 100.00, and unallocated advance 30.00 ILS',
+      { cards: vPay1Cards }
+    )
+    await capture(p, 'J23-vendor-payment-credit')
+
+    // --- J23 Vendor Payment #2: 25.00 USD (allocated 25.00 USD @ 3.70) ---
+    stage = 'J23 vendor USD payment'
+    await goto(p, `${vPayPath}?vendor_id=${fx.j23_vendor.id}`)
+    gate.mode = 'payment'
+    gate.expectedPath = vPayPath
+    await syncWire(p, async () => {
+      await p.locator('select[id$="-money_account_id"]').selectOption(String(session.q.usd_cash_id))
+    }, comps => comps.some(c => Object.hasOwn(c.updates || {}, 'money_account_id')))
+    await p.locator('input[id$="-exchange_rate"]').waitFor()
+    await syncWire(p, async () => {
+      const fxInput = p.locator('input[id$="-exchange_rate"]')
+      await fxInput.fill(session.q.usd_rate)
+      await fxInput.press('Tab')
+    }, comps => comps.some(c => Object.hasOwn(c.updates || {}, 'exchange_rate')))
+    await syncWire(p, async () => {
+      const amt = p.locator('input[data-payment-amount]')
+      await amt.fill('25.00')
+      await amt.press('Tab')
+    }, comps => comps.some(c => Object.hasOwn(c.updates || {}, 'amount')))
+    const vUsdRow = p.locator('fieldset').filter({ hasText: fx.j23_vendor.usd_purchase.number })
+    await vUsdRow.waitFor()
+    await syncWire(p, async () => {
+      const alloc = vUsdRow.locator('input[id$="-allocated_amount"]')
+      await alloc.fill('25.00')
+      await alloc.dispatchEvent('change')
+    }, comps => comps.some(c => (c.calls || []).some(call => call.method === 'recalculateAllocations') || Object.keys(c.updates || {}).some(k => k.startsWith('allocations.'))))
+    gate.armed = true
+    gate.sent = false
+    await Promise.all([
+      p.waitForURL(u => local(u) && /^\/vendor-payments\/[A-Z0-9]{26}$/.test(u.pathname)),
+      p.locator('form button[type="submit"]').click()
+    ])
+    assert(gate.sent)
+    gate.mode = 'readonly'
+    await mounted(p)
+    const vPay2Id = here(p).split('/').pop()
+    assert.match(vPay2Id, ulid)
+    assert.notEqual(vPay1Id, vPay2Id)
+
+    // Verify purchase remainders != vendor balance != unapplied credit!
+    stage = 'J23 vendor purchase remainders vs statement balance'
+    await goto(p, `/purchases/${fx.j23_vendor.ils_purchase.public_id}`)
+    const purIlsCards = await p.locator('#payment-summary .document-summary-card .num bdi').allInnerTexts()
+    recordCheck(
+      purIlsCards.slice(0, 3).map(clean).join('|') === '400.00|100.00|300.00',
+      'ILS purchase remainder is 300.00 (distinct from 270.00 vendor balance)',
+      { cards: purIlsCards.slice(0, 3).map(clean) }
+    )
+    await goto(p, `/purchases/${fx.j23_vendor.usd_purchase.public_id}`)
+    const purUsdCards = await p.locator('#payment-summary .document-summary-card .num bdi').allInnerTexts()
+    recordCheck(
+      purUsdCards.slice(0, 3).map(clean).join('|') === '80.00|25.00|55.00',
+      'USD purchase remainder is 55.00',
+      { cards: purUsdCards.slice(0, 3).map(clean) }
+    )
+    await goto(p, `/vendors/${fx.j23_vendor.public_id}`)
+    const v23AfterCard = clean(await p.locator('main').innerText())
+    recordCheck(
+      v23AfterCard.includes('270.00 ILS') && v23AfterCard.includes('55.00 USD'),
+      'Vendor card shows net account balances 270.00 ILS and 55.00 USD separately'
+    )
+    await syncWire(p, async () => {
+      await p.locator('#tab-vendor-statement').click()
+    }, comps => comps.some(c => Object.hasOwn(c.updates || {}, 'activeTab')))
+    await setDateInput(p, '#statement-from', docDate)
+    const v23AfterStmt = clean(await p.locator('#panel-vendor').innerText())
+    recordCheck(
+      v23AfterStmt.includes('270.00 ILS') &&
+      v23AfterStmt.includes('300.00') &&
+      v23AfterStmt.includes('30.00') &&
+      v23AfterStmt.includes('55.00 USD'),
+      'Vendor statement separates ILS closing 270.00, gross open 300.00, unapplied credit 30.00, and USD closing 55.00'
+    )
+    await capture(p, 'J23-vendor-statement-after')
+
+    const vPayAfter = session.counts()
+    const vPayDelta = session.diffCounts(vPayBefore, vPayAfter)
+    assert.deepEqual(vPayDelta, {
+      opening_trade_items: 0,
+      sales_invoices: 0,
+      sales_invoice_lines: 0,
+      purchases: 0,
+      purchase_lines: 0,
+      expenses: 0,
+      stock_movements: 0,
+      customer_payments: 0,
+      customer_payment_allocations: 0,
+      vendor_payments: 2,
+      vendor_payment_allocations: 2,
+      posting_batches: 2,
+      posting_lines: 4
+    })
+
+    // Read-only SQL check: every new payment posting batch is strictly balanced
+    const unbalanced = session.sql(
+      `SELECT COUNT(*) FROM posting_batches b WHERE b.company_id=${session.company} ` +
+      `AND b.source_type IN ('customer_payment','vendor_payment','opening_trade_item') ` +
+      `AND (SELECT COALESCE(SUM(l.debit_base),0) - COALESCE(SUM(l.credit_base),0) FROM posting_lines l WHERE l.posting_batch_id=b.id) <> 0`
+    )
+    recordCheck(unbalanced === '0', 'All opening trade and payment posting batches balance to zero base variance')
+
+    out.J23.deltas = { customerPayments: cPayDelta, vendorPayments: vPayDelta }
+    out.J23.status = out.J23.status === 'FAIL' ? 'FAIL' : 'PASS'
+  })
+}
+
+async function main() {
+  process.umask(0o077)
+  process.chdir(__dirname)
+  const outDir = process.argv[2]
+  assert.match(outDir || '', /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,60}$/)
+  fs.mkdirSync(outDir, { mode: 0o700 })
+
+  const candidate = process.env.CANDIDATE || ''
+  const validCandidate = sha40.test(candidate) ? candidate : null
+  const results = {
+    candidate: validCandidate,
+    scope: 'Web only — J22 historical opening debt & J23 multicurrency statements/settlements',
+    desktop,
+    phone,
+    sizes,
+    theme: 'light',
+    deviceScaleFactor: 1,
+    timezone: 'Asia/Hebron',
+    motion: 'reduce',
+    limitations: [
+      'Synthetic disposable loopback MariaDB ReleaseUi session only; no hosted/live data or provider calls.',
+      'J22 covers customer ILS overdue opening debt and vendor USD opening debt at FX 3.70, guest/restricted 403 gates, invalid empty date rejection, statement inspection, and zero sales/expense/stock side effects.',
+      'J23 covers ILS and USD statements separately with partial allocation + unallocated credit/advance (distinct from invoice/purchase remainder and net account balance) and zero stock effects from payments.',
+      'Does not cover Android native flows, cross-currency settlement FX gains/losses from paying an ILS invoice with a USD account, payment reversals, public share unlock, or PDF binary print layout.'
+    ],
+    locales: {},
+    executedWithoutErrors: false
+  }
+  for (const lang of ['ar', 'en']) {
+    results.locales[lang] = {
+      direction: lang === 'ar' ? 'rtl' : 'ltr',
+      J22: { status: 'NOT_RUN', assertions: [], screenshots: [], exceptions: [] },
+      J23: { status: 'NOT_RUN', assertions: [], screenshots: [], exceptions: [] },
+      frames: {},
+      errors: []
+    }
+  }
+  const flush = () => {
+    const payload = JSON.stringify(results, null, 2) + '\n'
+    must(!secretScan.test(payload))
+    fs.writeFileSync(path.join(outDir, 'results.json'), payload, { mode: 0o600 })
+  }
+  flush()
+
+  let browser
+  try {
+    assert(validCandidate, 'CANDIDATE env var must be a 40-char hex SHA')
+    const session = loadSession()
+    const auditFn = require('./checks/audit.cjs')
+    browser = await require('./browser.cjs')()
+    for (const lang of ['ar', 'en']) {
+      await runLocale(browser, session, auditFn, lang, outDir, results, flush)
+    }
+    const statuses = Object.values(results.locales).flatMap(l => [l.J22.status, l.J23.status])
+    results.executedWithoutErrors = statuses.every(s => s === 'PASS') &&
+      Object.values(results.locales).every(l => l.errors.length === 0)
+  } catch (error) {
+    process.exitCode = 1
+    const line = /statements\.cjs:(\d+):/.exec(error.stack || '')?.[1] || null
+    results.stopped = {
+      reason: 'Candidate, disposable session, or runtime verification failed',
+      line: line ? Number(line) : null
+    }
+    console.log(`WARNING stopped line=${line ?? 0}`)
+  } finally {
+    if (browser) await browser.close().catch(() => {})
+    flush()
+  }
+  if (!results.executedWithoutErrors) process.exitCode = 1
+}
+
+if (require.main === module) {
+  main().catch(() => {
+    console.error('Statements probe stopped before completion.')
+    process.exitCode = 1
+  })
+}
+
+module.exports = { exact, mayRequest, shiftIsoDate }
