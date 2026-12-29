@@ -545,6 +545,7 @@ input[type='radio']:focus {
     line-height: 1.6;
 }
 :is(#app-main, #platform-main, .guest-app) label.block { margin-block-end: .36rem; }
+.platform-admin #platform-main form[role="search"] .app-button,
 :is(#app-main, #platform-main, .guest-app) .app-button:not(.assistant-icon-button) { min-height: 3rem; }
 :is(#app-sidebar, #platform-sidebar, #platform-drawer-content) {
     background: var(--ij-nav);
@@ -846,6 +847,7 @@ input[type='radio']:focus {
 
 /* The available cart width varies with the navigation rail and the summary. */
 .trade-party {
+    container-type: inline-size;
     display: grid;
     column-gap: .875rem;
     grid-template-columns: minmax(0, 1fr);
@@ -915,7 +917,7 @@ input[type='radio']:focus {
     .invoice-line .line-total > div > output { padding: 0; }
 
     .invoice-line .line-product:has(details[open]) { grid-column: 1 / -1; }
-    .trade-panel > [data-document-row]:not(:last-child) { margin-bottom: 0; }
+    .purchase-lines > [data-document-row]:not(:last-child) { margin-bottom: 0; }
     .invoice-line .line-product:not(:has(details[open])) {
         display: flex;
         flex-wrap: wrap;
@@ -1035,12 +1037,13 @@ input[type='radio']:focus {
     }
 }
 
+/* Limit size queries to the party and line grids. The product picker must
+   participate in the cart layout even when the grid has no visible rows. */
 .trade-panel {
-    container-type: inline-size;
     border-radius: 1rem;
     background: var(--ij-paper);
     padding: var(--panel-space, min(1rem, 4%));
-    & > :not(:last-child) { margin-block-end: var(--panel-space, .75rem); }
+    & > :not(:last-child), & > .purchase-lines > :not(:last-child) { margin-block-end: var(--panel-space, .75rem); }
     & [data-document-row] { border: 0; padding-block: .5rem; }
     & .purchase-entry .invoice-line { padding: 0; border: 0; }
     & [data-document-row]:nth-child(odd of [data-document-row]) {

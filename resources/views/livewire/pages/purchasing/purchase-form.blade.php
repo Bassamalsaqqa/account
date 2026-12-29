@@ -231,7 +231,9 @@
                     <p data-row-mutation-status data-retry-label="{{ __('workflow.retry_after_line_update') }}" data-busy-label="{{ __('workflow.updating_lines') }}"
                        wire:loading.attr="aria-busy" wire:target="selectProduct,quickAddProduct,saveQuickProduct,scanCameraBarcode"
                        role="status" class="text-sm text-text-secondary empty:hidden"></p>
-                    @include('livewire.pages.purchasing.partials.purchase-lines')
+                    <div class="purchase-lines @container" @if ($hideStarter) hidden @endif>
+                        @include('livewire.pages.purchasing.partials.purchase-lines')
+                    </div>
                     @include('livewire.pages.purchasing.partials.purchase-discount')
                 </div>
             </fieldset>

@@ -2,7 +2,7 @@
 
 @section('breadcrumb')
     <span class="text-border-strong">/</span>
-    <a href="{{ route('platform.bug-reports.index') }}" class="hover:text-primary transition-colors text-text-secondary font-semibold">{{ __('platform.bug_reports') }}</a>
+    <a href="{{ $listUrl }}" class="hover:text-primary transition-colors text-text-secondary font-semibold">{{ __('platform.bug_reports') }}</a>
     <span class="text-border-strong">/</span>
     <span class="text-text-primary font-mono text-xs font-semibold" dir="ltr">{{ $report->public_ref }}</span>
 @endsection
@@ -32,7 +32,7 @@
     @endif
 
     <div>
-        <a href="{{ route('platform.bug-reports.index') }}" class="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-text-secondary hover:text-primary">
+        <a href="{{ $listUrl }}" class="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-text-secondary hover:text-primary">
             <x-icon name="chevron" class="w-4 h-4 rtl:rotate-180" />
             <span>{{ __('platform.bug_reports') }}</span>
         </a>
@@ -158,7 +158,7 @@
                 </div>
             @endif
 
-            <form method="POST" action="{{ route('platform.bug-reports.triage', $report->public_ref) }}" class="grid gap-4 sm:grid-cols-2">
+            <form method="POST" action="{{ route('platform.bug-reports.triage', ['publicRef' => $report->public_ref] + $listContext) }}" class="grid gap-4 sm:grid-cols-2">
                 @csrf
                 <div>
                     <label for="triage-status" class="block text-sm font-semibold text-text-primary mb-1.5">{{ __('platform.bug_report_status') }}</label>

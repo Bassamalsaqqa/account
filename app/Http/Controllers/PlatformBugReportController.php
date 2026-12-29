@@ -15,9 +15,10 @@ use Illuminate\Http\Response;
 
 final class PlatformBugReportController extends Controller
 {
-    public function index(Request $request, PlatformBugReportService $service): View
+    /** @return array<string, list<string>> */
+    private function filterRules(): array
     {
-        $validated = $request->validate([
+        return [
             'status' => ['nullable', 'in:'.implode(',', BugReport::STATUSES)],
             'category' => ['nullable', 'in:'.implode(',', BugReport::CATEGORIES)],
             'release' => ['nullable', 'string', 'max:64'],
@@ -25,13 +26,21 @@ final class PlatformBugReportController extends Controller
             'q' => ['nullable', 'string', 'max:64'],
             'from' => ['nullable', 'date_format:Y-m-d'],
             'to' => ['nullable', 'date_format:Y-m-d'],
-        ]);
+        ];
+    }
 
+    public function index(Request $request, PlatformBugReportService $service): View
+    {
+        $validated = $request->validate($this->filterRules());
         $reports = $service->list($validated, TablePageSize::fromRequest());
 
         return view('platform.bug-reports.index', [
             'reports' => $reports,
             'filters' => $validated,
+            'listQuery' => array_filter($validated + [
+                'page' => $reports->currentPage() > 1 ? $reports->currentPage() : null,
+                'per_page' => $reports->perPage() !== TablePageSize::DEFAULT ? $reports->perPage() : null,
+            ], static fn ($value) => $value !== null && $value !== ''),
             'statuses' => BugReport::STATUSES,
             'categories' => BugReport::CATEGORIES,
         ]);
@@ -49,9 +58,16 @@ final class PlatformBugReportController extends Controller
             $session->forget(EnsurePlatformAccess::UNSAVED_TRIAGE);
         }
 
+        $context = $this->listContext($request);
+        $query = $context['list'] ?? [];
+        $anchor = isset($query['layout']) ? '#report-'.$query['layout'].'-'.rawurlencode($publicRef) : '';
+        unset($query['layout']);
+
         return view('platform.bug-reports.show', $details + [
             'statuses' => BugReport::STATUSES,
             'triageUnsaved' => $unsaved,
+            'listUrl' => route('platform.bug-reports.index', $query).$anchor,
+            'listContext' => $context,
         ]);
     }
 
@@ -80,7 +96,28 @@ final class PlatformBugReportController extends Controller
         ]));
 
         return redirect()
-            ->route('platform.bug-reports.show', $publicRef)
+            ->route('platform.bug-reports.show', ['publicRef' => $publicRef] + $this->listContext($request))
             ->with('platform_success', __('diagnostics.triage_updated'));
+    }
+
+    /**
+     * Keep navigation separate from the triage fields. Never forward a caller-supplied URL.
+     *
+     * @return array{list?: array<string, mixed>}
+     */
+    private function listContext(Request $request): array
+    {
+        $list = $request->query('list');
+        if (! is_array($list)) {
+            return [];
+        }
+
+        $validator = validator($list, $this->filterRules() + [
+            'page' => ['integer', 'min:1', 'max:2147483647'],
+            'per_page' => ['integer', 'in:'.implode(',', TablePageSize::OPTIONS)],
+            'layout' => ['required', 'in:table,card'],
+        ]);
+
+        return $validator->fails() ? [] : ['list' => $validator->validated()];
     }
 }
