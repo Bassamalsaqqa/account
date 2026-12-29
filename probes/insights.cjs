@@ -344,7 +344,7 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
   ])
   const allowedUpdates = new Set([
     'from', 'to', 'editingDates', 'filters.preset', 'filters.from', 'filters.to',
-    'filters.currency_code', 'filters.grouping', 'filters.per_page',
+    'filters.page', 'filters.currency_code', 'filters.grouping', 'filters.per_page',
   ])
 
   async function withContext(label, keys, fn, opts = {}) {
@@ -389,7 +389,7 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
         } catch (err) {
           const detail={stage,wire: wireUpdate.test(new URL(req.url()).pathname)}
           if(detail.wire)try{
-            detail.calls=req.postDataJSON().components.map(c=>[c.calls.map(a=>a.method),Object.keys(c.updates)])
+            detail.calls=req.postDataJSON().components.map(c=>[c.calls.map(a=>a.method),Object.keys(c.updates), Object.keys(c.updates.filters ?? {})])
           }catch{}
           ;(output.denied ||= []).push(detail)
           blocked++
