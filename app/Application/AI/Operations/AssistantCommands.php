@@ -8,6 +8,7 @@ use App\Application\AI\AssistantRecordContext;
 use App\Application\AI\Insights\AssistantInsights;
 use App\Application\AI\Media\AssistantMedia;
 use App\Application\AI\Media\InvoiceDocument;
+use App\Application\AI\Messaging\CashMessages;
 use App\Application\AI\Profiles\ProfileCommands;
 use App\Application\AI\Reads\AssistantReads;
 use App\Application\AI\Sales\SaleQuote;
@@ -46,7 +47,7 @@ final readonly class AssistantCommands
             $who = AssistantIdentity::sender($company, $actor, $binding);
 
             if ($action === 'cash' && array_keys($data) === ['inbox_id'] && is_int($data['inbox_id'])) {
-                app(\App\Application\AI\Messaging\CashMessages::class)->process($who, $data['inbox_id']);
+                app(CashMessages::class)->process($who, $data['inbox_id']);
 
                 return [];
             }

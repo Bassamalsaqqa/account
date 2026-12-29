@@ -43,7 +43,7 @@ final class MessagingChannel
      * consume that lookup in the transaction that durably queues the reply.
      * Concurrent readers are harmless. Only one can change checking to done.
      *
-     * @param array<string,mixed> $lookup
+     * @param  array<string,mixed>  $lookup
      */
     public static function claim(Builder $query, object $event, string $action, array $lookup): ?string
     {

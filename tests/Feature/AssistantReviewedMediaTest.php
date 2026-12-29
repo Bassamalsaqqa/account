@@ -473,6 +473,6 @@ final class AssistantReviewedMediaTest extends TestCase
         self::assertSame($request['text'], $repeat());
         $media->forgetOwned($this->who, 'audio');
         $this->rejected($repeat, 'CONFLICT');
-        $this->assertDatabaseCount('assistant_charge_attempts',1);
+        $this->assertDatabaseCount('assistant_charge_attempts', 1);
     }
 }
