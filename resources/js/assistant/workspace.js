@@ -57,15 +57,16 @@ export function workspace(config, services = {}) {
             return this.phase === 'idle' && !this.preview
                 && (this.actions.length > 0 || (this.supports('ask') && this.profile.metrics.length > 0));
         },
+        get recovering() { return this.phase === 'pending' || this.phase === 'unreadable'; },
         get canOpenPrivacy() {
-            return !this.profile && this.phase === 'pending' && this.privacyAvailable;
+            return !this.profile && this.recovering && this.privacyAvailable;
         },
         get withdrawalOnly() {
             return this.phase !== 'idle' || !config.enabled || !config.profiles;
         },
         get canManage() {
             return this.profile && !this.busy && !this.preview && !this.media.loading && !this.media.recording
-                && !this.media.file && (this.phase === 'pending' || (!this.workAction && ['idle', 'blocked'].includes(this.phase)));
+                && !this.media.file && (this.recovering || (!this.workAction && ['idle', 'blocked'].includes(this.phase)));
         },
         get canResume() {
             return this.canSend && this.canManage && !this.message.trim() && this.actions.includes(saleAction)

@@ -1,5 +1,5 @@
 <button x-show="canOpenPrivacy" class="aw-link" type="button" :disabled="!!busy" @click="openPrivacy()">{{ __('assistant_workspace.privacy') }}</button>
-<template x-if="profile && !preview && (phase === 'pending' || (!workAction && ['idle', 'blocked'].includes(phase)))">
+<template x-if="profile && !preview && (recovering || (!workAction && ['idle', 'blocked'].includes(phase)))">
     <div class="aw-profiles">
         <template x-if="canSend && supports('workspace')">
             <div>

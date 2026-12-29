@@ -875,7 +875,11 @@ test('an unreadable attempt survives and does not hide another receipt during a 
     const readable = first.client_event_id === proof.client_event_id ? other : proof;
     const damaged = [...data.keys()].sort()[0];
     data.set(damaged, 'broken');
-    const { create, calls } = harness([resultFor], { enabled: false }, store);
+    const permission = { purpose: 'audio', allowed: true, revision: crypto.randomUUID() };
+    const privacy = { actions: ['consent'], kind: 'profiles', company: sale.enabled.company, actor: sale.enabled.actor,
+        consent: [permission], metrics: [], media: [] };
+    const { create, calls } = harness([resultFor, privacy, { ...permission, allowed: false, revision: crypto.randomUUID() },
+        { ...privacy, consent: [] }], { enabled: false, privacy: true }, store);
     const ui = create();
     await ui.start();
     assert.equal(ui.attemptCount, 2);
@@ -897,5 +901,12 @@ test('an unreadable attempt survives and does not hide another receipt during a 
     await ui.newConversation();
     assert.equal(ui.phase, 'unreadable');
     assert.equal(ui.canBrowseAttempts, false);
+    assert.equal(ui.canOpenPrivacy, true);
+    await ui.openPrivacy();
+    assert.equal(ui.withdrawalOnly, true);
+    await ui.changeConsent(ui.profile.consent[0]);
+    assert.equal(ui.notice, 'updated');
+    assert.equal(ui.phase, 'unreadable');
+    assert.equal(calls[2].body.allowed, false);
     assert.deepEqual([...data], [[damaged, 'broken']]);
 });

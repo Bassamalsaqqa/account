@@ -15,7 +15,7 @@ export function profileControls(config, call, active, now) {
                 || (['audio', 'vision'].includes(item.purpose) && !this.profile.media.includes(item.purpose)));
         },
         openPrivacy() {
-            if (!this.busy && this.phase === 'pending') return this.run('privacy', token => this.loadProfiles(token));
+            if (!this.busy && this.recovering) return this.run('privacy', token => this.loadProfiles(token));
         },
         supports(verb) {
             return this.profile?.actions.includes(verb) ?? false;
