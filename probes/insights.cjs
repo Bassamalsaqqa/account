@@ -531,7 +531,7 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     return res
   }
   const applyReportFilters = async (p, { preset, from, to, currency } = {}) => {
-    const details = p.locator('details').first()
+    const details = p.locator('main details:has(#report-preset)')
     if (await details.getAttribute('open') === null) {
       await details.locator('summary').click()
     }

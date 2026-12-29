@@ -682,7 +682,7 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     check(await p.locator('#tax-code-error').isVisible() && await p.getAttribute('#tax-code', 'aria-invalid') === 'true', 'Duplicate tax code rejected inline')
     check(Number(sql(`SELECT COUNT(*) FROM tax_rates WHERE company_id=${co} AND code=${sqlStr(synthTaxCode)}`)) === 1, 'Duplicate tax rejected without extra DB row')
     await waitWire(p, '$set', () => p.locator('[role="dialog"] button[wire\\:click*="showFormModal"]').click())
-    await p.locator('[role="dialog"]').waitFor({ state: 'detached' })
+    await p.locator('.dialog-shell:has(#tax-rate-form)').waitFor({ state: 'detached' })
     // Edit and deactivate synthetic tax
     await waitWire(p, 'editTaxRate', () => p.locator(`#tax-rate-edit-trigger-${createdTaxId}`).click())
     await p.fill('#tax-rate', '15.5')

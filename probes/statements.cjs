@@ -247,6 +247,17 @@ function mayRequest(request, pageUrl, gate) {
   const calls = components.flatMap(c => (c.calls || []).map(call => call.method))
 
   if (gate.mode === 'readonly') {
+    if (calls.length === 1 && calls[0] === '__dispatch' && components.length === 1) {
+      const component = components[0]
+      const [event, payload] = component.calls[0].params
+      // Updating the customer statement range notifies the scoped share preview.
+      return JSON.parse(component.snapshot).memo.name === 'financial-share-manager' &&
+        Object.keys(component.updates).length === 0 && payload.subjectType === 'customer_statement' &&
+        ulid.test(payload.publicId) && page.pathname === '/customers/' + payload.publicId + '/statement' &&
+        /^[1-9][0-9]*$/.test(String(payload.subjectId)) &&
+        event === 'customer-statement-dates-updated.customer_statement.' + payload.subjectId &&
+        isoDate.test(payload.fromDate) && isoDate.test(payload.toDate)
+    }
     return calls.every(m => readOnlyWire.has(m))
   }
   if (gate.mode === 'opening') {
