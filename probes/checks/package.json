@@ -1,0 +1,14 @@
+{
+  "name": "small-trader-visual-checks",
+  "private": true,
+  "version": "2.0.0",
+  "description": "Isolated visual QA only. Never imported into either app.",
+  "devDependencies": {
+    "playwright": "1.62.1",
+    "pngjs": "7.0.0"
+  },
+  "scripts": {
+    "test": "node selftest.cjs",
+    "reference": "node capture.cjs"
+  }
+}
