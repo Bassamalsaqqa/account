@@ -28,12 +28,18 @@
                 target?.focus();
             });
             if (typeof Livewire !== 'undefined' && this.saveTarget) {
-                this._cleanupCommit = Livewire.hook('commit', ({ component, commit, respond }) => {
+                this._cleanupCommit = Livewire.hook('commit', ({ component, commit, respond, succeed }) => {
                     if (component.id === $wire?.$id || this.dialogElement.contains(component.el)) {
                         const calls = commit.calls || [];
                         if (calls.some(c => c.method === this.saveTarget)) {
                             this.isSaving = true;
                             respond(() => { this.isSaving = false; });
+                            succeed(() => requestAnimationFrame(() => {
+                                if (!this.dialogElement?.isConnected) return;
+                                const invalid = [...this.dialogElement.querySelectorAll('[aria-invalid=true]')]
+                                    .find(field => field.getClientRects().length && !field.disabled);
+                                invalid?.focus();
+                            }));
                         }
                     }
                 });

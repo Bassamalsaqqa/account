@@ -141,24 +141,22 @@
     @php
         $paymentCurrency = $canPay ? $this->settlementPaymentCurrency() : null;
     @endphp
-    @unless ($showQuickVendorModal || $showQuickProductModal)
-        @php
-            $inlinePaymentErrors = [];
-            if ($canPay && ($settlement['mode'] ?? 'unpaid') !== 'unpaid') {
-                $inlinePaymentErrors = ['settlement.payment_method', 'settlement.money_account_id', 'settlement.payment_date', 'settlement.amount'];
-                if ($paymentCurrency !== $currency_code) {
-                    $inlinePaymentErrors[] = 'settlement.payment_currency_amount';
-                    if ($settlement['mode'] === 'partial') $inlinePaymentErrors[] = 'settlement.purchase_amount';
-                }
-                if ($paymentCurrency !== $baseCurrencyCode) $inlinePaymentErrors[] = 'settlement.exchange_rate';
-                if (($settlement['payment_method'] ?? null) === 'check') {
-                    array_push($inlinePaymentErrors, 'settlement.check_number', 'settlement.bank_name', 'settlement.drawer', 'settlement.due_date');
-                }
+    @php
+        $inlinePaymentErrors = [];
+        if ($canPay && ($settlement['mode'] ?? 'unpaid') !== 'unpaid') {
+            $inlinePaymentErrors = ['settlement.payment_method', 'settlement.money_account_id', 'settlement.payment_date', 'settlement.amount'];
+            if ($paymentCurrency !== $currency_code) {
+                $inlinePaymentErrors[] = 'settlement.payment_currency_amount';
+                if ($settlement['mode'] === 'partial') $inlinePaymentErrors[] = 'settlement.purchase_amount';
             }
-        @endphp
-        <x-form-attention x-show="!retryAction" :focus="$focusFormErrors" wire:key="purchase-form-attention-{{ (int) $focusFormErrors }}"
-                          :inline-fields="$inlinePaymentErrors" />
-    @endunless
+            if ($paymentCurrency !== $baseCurrencyCode) $inlinePaymentErrors[] = 'settlement.exchange_rate';
+            if (($settlement['payment_method'] ?? null) === 'check') {
+                array_push($inlinePaymentErrors, 'settlement.check_number', 'settlement.bank_name', 'settlement.drawer', 'settlement.due_date');
+            }
+        }
+    @endphp
+    <x-form-attention x-show="!retryAction" :focus="$focusFormErrors" wire:key="purchase-form-attention-{{ (int) $focusFormErrors }}"
+                      :inline-fields="$inlinePaymentErrors" :quick-create-open="$showQuickVendorModal || $showQuickProductModal" />
     @if($duplicateWarning)<p role="status" class="p-3 bg-warning-bg text-warning text-sm rounded-control">{{ __('purchasing.duplicate_vendor_invoice') }}</p>@endif
     @if ($receivingStock)
         <p role="status" class="text-sm text-text-secondary">{{ __('quick_product.receive_help') }}</p>

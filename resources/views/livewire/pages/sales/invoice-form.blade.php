@@ -84,9 +84,7 @@
         </div>
     @endif
 
-    @unless ($showQuickCustomerModal || $showQuickProductModal)
-        <x-form-attention />
-    @endunless
+    <x-form-attention :quick-create-open="$showQuickCustomerModal || $showQuickProductModal" />
     @include('livewire.ai.unsaved-notice')
 
     <div wire:key="invoice-workspace" @include('livewire.partials.sales-preview-attributes')

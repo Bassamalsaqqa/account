@@ -409,6 +409,8 @@ class TradeEntryTest extends TestCase
             ->call('saveQuickCustomer')
             ->assertSet('showQuickCustomerModal', true)
             ->assertHasErrors(['quick_customer_code'])
+            ->assertSeeHtml('aria-describedby="quick-customer-code-error"')
+            ->assertDontSeeHtml('data-form-attention')
             ->assertSet('notes', 'Preserve notes during validation retry');
 
         // Test token replay: duplicate submission of the same modal payload replays created party

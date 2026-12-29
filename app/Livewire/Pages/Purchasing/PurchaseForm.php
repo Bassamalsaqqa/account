@@ -1900,8 +1900,7 @@ class PurchaseForm extends Component
 
         if ($this->settlement['mode'] === 'partial' && ! $isCrossCurrency) {
             $this->settlement['purchase_amount'] = $this->settlement['amount'];
-        }
-        if ($this->settlement['mode'] === 'partial') {
+        } elseif ($this->settlement['mode'] === 'partial') {
             $rules['settlement.purchase_amount'] = ['required', 'string', 'regex:/^\d+(\.\d{1,6})?$/'];
         }
 

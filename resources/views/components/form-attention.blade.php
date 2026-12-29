@@ -1,5 +1,10 @@
-@props(['focus' => true, 'inlineFields' => []])
-@php($summary = collect($errors->getMessages())->except($inlineFields)->flatten()->unique())
+@props(['focus' => true, 'inlineFields' => [], 'quickCreateOpen' => false])
+@php
+    // Keep existing parent errors mounted so closing a modal restores the trigger's focus.
+    $summary = collect($errors->getMessages())->except($inlineFields)
+        ->reject(fn ($messages, $key) => $quickCreateOpen && str_starts_with($key, 'quick_'))
+        ->flatten()->unique();
+@endphp
 
 @if ($summary->isNotEmpty())
     <div role="alert" tabindex="-1" data-form-attention

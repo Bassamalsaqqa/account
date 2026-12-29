@@ -65,7 +65,7 @@
     </header>
 
     <p x-cloak x-show="operationFailed" role="alert" class="text-sm text-danger">{{ __('camera.network_error') }}</p>
-    <x-form-attention />
+    <x-form-attention :quick-create-open="$showQuickCustomerModal || $showQuickProductModal" />
     @if ($hideStarter || !$lines)
         <x-draft-operation-feedback />
     @endif
