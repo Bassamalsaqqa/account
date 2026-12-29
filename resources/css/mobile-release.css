@@ -35,7 +35,7 @@
         color: var(--ij-paper);
         & :is([role="status"], .text-text-secondary) { color: var(--ij-total-caption); }
         & [data-mobile-total] { flex: 1 1 max-content; max-width: 100%; }
-        & bdi { color: var(--ij-paper); text-align: match-parent; white-space: nowrap; overflow-x: auto; }
+        & bdi { color: var(--ij-paper); text-align: match-parent; white-space: nowrap; overflow-x: auto; overflow-y: hidden; }
         & button.bg-primary { background: var(--ij-phone-action); color: var(--ij-on-phone-action); border: 0; }
         & button:focus-visible { outline-color: var(--ij-focus-inverse); }
     }

@@ -790,6 +790,12 @@ input[type='radio']:focus {
         & > :has(> #settlement-account, > #settlement-currency) { grid-column: span 7; }
         & > :has(> #purchase-settlement-payment_method, > #purchase-settlement-money_account_id,
                   > #purchase-settlement-payment_date, > #purchase-settlement-amount) { grid-column: span 6; }
+        /* Bank names include the currency. Give both controls their own row so
+           similar account names remain distinguishable before posting. */
+        &:has(> div > select > option[value="bank_transfer"]:checked) > :has(
+            > #settlement-method, > #settlement-account,
+            > #purchase-settlement-payment_method, > #purchase-settlement-money_account_id
+        ) { grid-column: 1 / -1; }
         & select, & input[type="date"] { padding-inline: .375rem; }
     }
 }
@@ -949,9 +955,11 @@ input[type='radio']:focus {
         & .truncate { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; }
     }
     .invoice-line:not(:has(.line-tax, details[open])) {
-        grid-template-columns: 136px minmax(5rem,1fr) minmax(6.5rem,1.15fr);
+        /* Share part of the price column with the unit in the row above.
+           This keeps the stepper and amount widths independent of the label. */
+        grid-template-columns: 136px minmax(3.375rem,1fr) 1.25rem minmax(6.5rem,1.15fr);
         gap: .125rem .375rem;
-        & .line-product { grid-column: span 2; }
+        & :is(.line-product, .line-unit, .line-price) { grid-column: span 2; }
         & .line-unit select { padding-inline: .375rem; }
         & .line-total {
             grid-column: auto;
@@ -970,7 +978,7 @@ input[type='radio']:focus {
 @container (min-width: 36rem) {
     .trade-headings, .invoice-line {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) 5.625rem 136px minmax(5.25rem, .62fr) minmax(7rem, .8fr);
+        grid-template-columns: minmax(0, 1fr) 7.625rem 136px minmax(5.25rem, .62fr) minmax(7rem, .8fr);
         column-gap: .5rem;
     }
     .trade-headings {
@@ -1004,7 +1012,7 @@ input[type='radio']:focus {
 @container (min-width: 44rem) {
     .document-entry-lines:has(.line-tax) {
         & :is(.trade-headings, .invoice-line) {
-            grid-template-columns: minmax(0, 1fr) 5rem 136px minmax(5.25rem,.62fr) minmax(5rem,.65fr) minmax(7rem,.8fr);
+            grid-template-columns: minmax(0, 1fr) 7.625rem 136px minmax(5.25rem,.62fr) minmax(5rem,.65fr) minmax(7rem,.8fr);
         }
         & .invoice-line :is(.line-tax, .line-total) { grid-column: auto; grid-row: auto; }
     }
