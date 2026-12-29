@@ -1026,6 +1026,7 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
 
     const cPayAfter = session.counts()
     const cPayDelta = session.diffCounts(cPayBefore, cPayAfter)
+    out.J23.cPayCounts = cPayDelta
     assert.deepEqual(cPayDelta, {
       opening_trade_items: 0,
       sales_invoices: 0,
@@ -1039,7 +1040,8 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
       vendor_payments: 0,
       vendor_payment_allocations: 0,
       posting_batches: 2,
-      posting_lines: 4
+      // ILS has separate allocated and unallocated legs. USD is fully applied.
+      posting_lines: 5
     })
 
     // --- J23 Vendor BEFORE ---
@@ -1200,6 +1202,7 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
 
     const vPayAfter = session.counts()
     const vPayDelta = session.diffCounts(vPayBefore, vPayAfter)
+    out.J23.vPayCounts = vPayDelta
     assert.deepEqual(vPayDelta, {
       opening_trade_items: 0,
       sales_invoices: 0,
@@ -1213,7 +1216,8 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
       vendor_payments: 2,
       vendor_payment_allocations: 2,
       posting_batches: 2,
-      posting_lines: 4
+      // ILS has separate allocated and unallocated legs. USD is fully applied.
+      posting_lines: 5
     })
 
     // Read-only SQL check: every new payment posting batch is strictly balanced

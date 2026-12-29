@@ -382,9 +382,16 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
           const memo = JSON.parse(snapshot).memo
           must(memo.origin === origin && '/' + memo.path === here(p), 'matching component path')
           must(calls.every(c => allowedMethods.has(c.method)), 'disallowed livewire call')
-          must(Object.keys(updates).every(k => allowedUpdates.has(k)), 'disallowed livewire update')
+          must(Object.entries(updates).every(([k,v]) => allowedUpdates.has(k) ||
+            (k === 'filters' && v && typeof v==='object' && Object.keys(v).every(key=>allowedUpdates.has('filters.'+key)))),
+            'disallowed livewire update')
           return await route.continue()
-        } catch {
+        } catch (err) {
+          const detail={stage,wire: wireUpdate.test(new URL(req.url()).pathname)}
+          if(detail.wire)try{
+            detail.calls=req.postDataJSON().components.map(c=>[c.calls.map(a=>a.method),Object.keys(c.updates)])
+          }catch{}
+          ;(output.denied ||= []).push(detail)
           blocked++
           await route.abort().catch(() => {})
         }

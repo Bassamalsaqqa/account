@@ -9,7 +9,7 @@ const { randomBytes } = require('node:crypto')
 const { execFileSync } = require('node:child_process')
 
 const origin = 'http://127.0.0.1:8088'
-const sha = '30baef30b2fe89c6d0e0d1becedd5d6e96ee3b81'
+const sha = '21c0847ed11fb9325245715a0dcd2e57a33acfb1'
 const desktop = { width: 1363, height: 936 }
 const tablet = { width: 1024, height: 768 }
 const phone = { width: 390, height: 844 }
@@ -586,7 +586,10 @@ async function localeRun(browser, s, lang, results, flush) {
         !await $('a[href$="/platform/companies/create"], a[href$="/platform/audit"], form[action$="/support"]').count(),
         'Owner denied platform view without privileged controls'
       )
-      if (route === '/platform') await shot('platform-denied', [desktop, phone, narrow])
+      if (route === '/platform') {
+        check(!await $('#platform-sidebar p').filter({hasText: /^(Platform operator|مسؤول المنصة)$/}).count(), 'Denied owner has no operator badge')
+        await shot('platform-denied', [desktop, phone, narrow])
+      }
     }
     await go(briefUrl, 403)
     await probePostDenied('/platform/companies', 403)
@@ -1092,7 +1095,9 @@ async function localeRun(browser, s, lang, results, flush) {
 
     // W011: support-only locale toggle does not mutate operator or owner user locale
     step('W011', 'Support session locale toggle is session-scoped')
-    await go('/dashboard', 200)
+    await go('/platform', 403)
+    check(await $('header form[action$="/platform/support/locale"]').count()===1 && !await $('a[href$="/profile"],form[action$="/logout"]').count(),
+      'Denied support screen retains scoped locale switch and no forbidden account links')
     await postClick('form[action$="/platform/support/locale"] button[type=submit]', '/platform/support/locale', '/dashboard', 302)
     await localized(other)
     check(
@@ -1192,6 +1197,12 @@ async function localeRun(browser, s, lang, results, flush) {
     const dlHref = await $('a[href$="/brief"]').getAttribute('href')
     const dlPath = new URL(dlHref, origin).pathname
     check(dlPath === briefUrl, 'Download control targets canonical brief endpoint')
+    await p.setViewportSize(narrow)
+    await $('a[href$="/brief"]').scrollIntoViewIfNeeded()
+    const briefRect = await $('a[href$="/brief"]').boundingBox()
+    check(briefRect.x >=0 && briefRect.x+briefRect.width <= narrow.width && briefRect.height>=44, 'Brief download fits a 320px phone')
+    await shot('platform-brief-action',[narrow])
+    await p.setViewportSize(narrow)
     const [attachment] = await Promise.all([p.waitForEvent('download'), $('a[href$="/brief"]').click()])
     try {
       const stream = await attachment.createReadStream()
@@ -1238,12 +1249,13 @@ async function localeRun(browser, s, lang, results, flush) {
       return t.includes(okLabel) || t.includes(failLabel)
     }, [text.copyOk, text.copyFailed])
     check(true, 'Copy brief button updates live feedback label without error')
+    await p.setViewportSize(desktop)
     await go('/platform/bug-reports/not-a-ulid/brief', 404)
     end('W014')
 
     // W015 triage validations & transitions
     step('W015', 'Bug report triage validation and audited transitions')
-    await go('/platform/bug-reports?per_page=100&q='+lq.primary_report)
+    await go('/platform/bug-reports?per_page=100&status=new&q='+lq.primary_report)
     const sourceRow='report-table-'+lq.primary_report
     await Promise.all([p.waitForEvent('domcontentloaded'),$('#'+sourceRow+' a[href*="/platform/bug-reports/"]').click()])
     check(here()===reportUrl,'Enter triage from filtered list')
@@ -1283,6 +1295,7 @@ async function localeRun(browser, s, lang, results, flush) {
     await $('#triage-evidence').fill('Verified in isolated synthetic browser harness.')
     await $('input[name=verified]').check()
     await postClick('#triage button[type=submit]', reportUrl + '/triage', reportUrl, 302)
+    check(!await $('input[name=verified]').isChecked(),'A previous verification is never preselected on the next form')
     const returnLink = $('main a[href*="#'+sourceRow+'"]')
     const returnUrl = new URL(await returnLink.getAttribute('href'), origin)
     check(returnUrl.pathname==='/platform/bug-reports' && returnUrl.hash==='#'+sourceRow &&
@@ -1298,6 +1311,20 @@ async function localeRun(browser, s, lang, results, flush) {
     )
     check(s.auditCount('bug_report.status_updated', lq.operator_id, s.q.primary_id) - triageBefore === 3,
       'All three triage transitions recorded in audit log')
+    await p.setViewportSize(narrow)
+    await Promise.all([p.waitForEvent('domcontentloaded'),returnLink.click()])
+    await p.waitForFunction(()=>document.activeElement?.id==='report-list-heading')
+    check(await $('#br-status').inputValue()==='new' && await $('#br-q').inputValue()===lq.primary_report &&
+      (await $('main').innerText()).includes(text.bugReportsEmpty),'Triage removed the match without losing filters or keyboard focus')
+    await shot('platform-report-after-triage',[narrow])
+    await p.setViewportSize(desktop)
+    await go('/platform/bug-reports?q='+lq.primary_report)
+    await Promise.all([p.waitForEvent('domcontentloaded'),$('#'+sourceRow+' a[href*="/platform/bug-reports/"]').click()])
+    await p.setViewportSize(narrow)
+    await Promise.all([p.waitForEvent('domcontentloaded'),$('main a[href*="#'+sourceRow+'"]').click()])
+    await p.waitForFunction(ref=>document.activeElement?.id==='report-card-'+ref,lq.primary_report)
+    check(await $('#report-card-'+lq.primary_report).isVisible(),'Resize returns focus to the visible card for the original record')
+    await p.setViewportSize(desktop)
     end('W015')
   })
 

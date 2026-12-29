@@ -244,6 +244,15 @@ async function localeRun(browser, s, lang, output, result, flush) {
     process.exitCode = 1
   }
   try {
+    await ctx.addInitScript(() => {
+      if(location.pathname!=='/purchases/create')return
+      document.addEventListener('DOMContentLoaded',()=>requestAnimationFrame(()=>{
+        window.initialPickers=['purchase-vendor','purchase-product-search'].map(id=>{
+          const el=document.getElementById(id)
+          return {id,w:el?.offsetWidth || 0,h:el?.offsetHeight || 0,visible:!!el&&getComputedStyle(el).visibility==='visible'}
+        })
+      }),{once:true})
+    })
     p = await ctx.newPage()
     p.setDefaultTimeout(20000)
     const $ = selector => p.locator(selector)
@@ -285,7 +294,10 @@ async function localeRun(browser, s, lang, output, result, flush) {
     const goto = async target => {
       const response = await p.goto(origin + target)
       assert.equal(response.status(), 200)
-      if(target===create) serverHasPicker=(await response.text()).includes('id="purchase-product-search"')
+      if(target===create) {
+        const html=await response.text()
+        serverHasPicker=html.includes('id="purchase-product-search"') && html.includes('id="purchase-vendor"')
+      }
       assert.equal(here(), target)
       await mounted()
     }
@@ -393,13 +405,15 @@ async function localeRun(browser, s, lang, output, result, flush) {
               inert:node.inert,disabled:node.matches(':disabled'),cloak:node.hasAttribute('x-cloak'),xshow:node.hasAttribute('x-show'),
               details:node.id==='extendedDetailsDrawer',picker:node.classList.contains('product-picker'),panel:node.classList.contains('trade-panel')}
           }
-          const result = {parents:[],panels:[...document.querySelectorAll('.trade-panel')].map(x=>Array.from(x.children,watch))}
+          const result = {initial:window.initialPickers,supplier:watch(document.getElementById('purchase-vendor')),parents:[],panels:[...document.querySelectorAll('.trade-panel')].map(x=>Array.from(x.children,watch))}
           for(let node=document.querySelector('#purchase-product-search');node;node=node.parentElement) result.parents.push(watch(node))
           return result
         })
         events.push({where,serverHasPicker,...state})
         write(path.join(output, 'visibility-' + lang + '.json'), events)
         assert(serverHasPicker)
+        assert(state.initial?.length===2 && state.initial.every(f=>f.w>0 && f.h>0 && f.visible),'Product and supplier at first frame after DOM readiness')
+        assert(state.supplier.width>0 && state.supplier.height>0 && state.supplier.visibility==='visible','Supplier visibility')
         if(!diagnostic && !await $('#purchase-product-search').isVisible()){
           await p.waitForTimeout(1200)
           await productState('after-pause',true)
