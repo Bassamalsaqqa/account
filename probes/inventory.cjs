@@ -415,6 +415,8 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     }
     await tab('warehouses',[wh,'13',unit])
     await tab('lots',['IJ-EARLY','IJ-LATE','IJ-UNKNOWN',early,late])
+    const list = await p.locator('#panel-product').innerText()
+    check(list.indexOf('IJ-EARLY') < list.indexOf('IJ-LATE') && list.indexOf('IJ-LATE') < list.indexOf('IJ-UNKNOWN'), 'Soonest expiry appears first, unknown expiry last')
     await capture(p,'J25-lots-'+role)
     step('J25 W044','Expiry filters '+role)
     await overview()

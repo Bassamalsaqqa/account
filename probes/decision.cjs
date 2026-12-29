@@ -27,6 +27,11 @@ if(name==="sale"||name==="purchase"){
  const action=await p.locator("[data-mobile-actions]").evaluate(e=>{let t=e.querySelector("[data-mobile-total] bdi")
  return [getComputedStyle(e).position,getComputedStyle(e).backgroundColor,t&&getComputedStyle(t).color,t&&t.getBoundingClientRect().width,e.querySelector("button").getBoundingClientRect().height]})
  console.log("action",key,JSON.stringify(action))
+ if (width === 390 && height === 844) console.log('ABOVE_BAR',JSON.stringify(await p.evaluate(key=>{
+   const rows=[...document.querySelectorAll('[data-document-row]')].map(e=>e.getBoundingClientRect())
+   const bar=document.querySelector('[data-mobile-actions]').getBoundingClientRect()
+   return {key,top:bar.top,bottoms:rows.map(r=>r.bottom),starts:rows.map(r=>r.top),complete:rows.filter(r=>r.top>=0 && r.bottom<=bar.top).length}
+ },key)))
 }
 const a=await p.evaluate(audit);fs.writeFileSync(key+'.json',JSON.stringify(a));await p.screenshot({path:key+'.png',animations:'disabled',caret:'hide'});console.log(key,a.overflow,a.fields.filter(x=>x.problems.length).length)}
 await p.goto(url+'/login')

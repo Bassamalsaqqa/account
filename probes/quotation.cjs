@@ -365,6 +365,9 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     await p.fill(field('expiry-date'),invalid)
     await invoke(p,'saveDraft',()=>p.keyboard.press('Control+s'))
     await p.locator('#quotation-expiry-date-error').waitFor()
+    await p.waitForFunction(() => document.activeElement.id === 'quotation-expiry-date')
+    const validation = (await p.locator('#quotation-expiry-date-error').innerText()).trim()
+    check((await p.locator('main').innerText()).split(validation).length === 2 && validation.includes(lang === 'ar' ? 'صالح حتى' : 'Valid Until'), 'Expiry message matches the visible label and appears only once')
     check(await p.getAttribute(field('expiry-date'),'aria-invalid')==='true' &&
       count('quotations')===initial+Number(original) && count('sales_invoices')===invoices,
       'Invalid expiry rejected with a field error and no creation')
@@ -542,7 +545,7 @@ async function main() {
   fs.mkdirSync(outDir, { mode: 0o700 })
 
   const candidate = process.env.CANDIDATE || ''
-  const validCandidate = sha40.test(candidate) && candidate === '21c0847ed11fb9325245715a0dcd2e57a33acfb1' ? candidate : null
+  const validCandidate = sha40.test(candidate) && candidate === '5654143d024a94b2c95d8b62be9408efc99e5d3c' ? candidate : null
   const results = {
     candidate: validCandidate,
     scope: 'Web only — J21 quotation',

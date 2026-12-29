@@ -1022,6 +1022,12 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
       clean(await cUsdAfter.locator('[data-aging="total"] dd').innerText()) === '60.00 USD',
       'Customer statement separates ILS closing 350.00 from open invoice aging 380.00 and USD closing 60.00'
     )
+    recordCheck(
+      clean(await cIlsAfter.locator('[data-aging="unapplied_credit"] dd').innerText()) === '30.00 ILS' &&
+      clean(await cIlsAfter.locator('[data-aging="net_due"] dd').innerText()) === '350.00 ILS' &&
+      clean(await cUsdAfter.locator('[data-aging="unapplied_credit"] dd').innerText()) === '0.00 USD',
+      'Aging explains the ILS difference and isolates USD'
+    )
     await capture(p, 'J23-customer-statement-after')
 
     const cPayAfter = session.counts()

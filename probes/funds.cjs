@@ -660,6 +660,11 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
         'Allowed reversal shows consequence, reason input and confirm button'
       )
     }
+    if (screenshotName?.startsWith('j20-')) {
+      check(!/(?:Record #|السجل #|\bposted\b|Invoice ID|رقم الفاتورة الداخلي)/.test(dlgText),'Reversal presentation uses customer document numbers and localized status')
+      const cancel = dialog.locator('button').filter({hasText:/Cancel|إلغاء/})
+      check(await cancel.count() === 1 && await cancel.isVisible(), 'Review has inline cancel')
+    }
     if (screenshotName) await capture(p, screenshotName, [desktop])
     await waitWire(p, () => dialog.locator(`button[aria-label="${spec.closeLabel}"]`).click(), 'closeReversalReview')
     await dialog.waitFor({state:'hidden'})
