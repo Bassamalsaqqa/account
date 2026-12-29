@@ -220,8 +220,10 @@ final class AssistantLegacyCutoverTest extends TestCase
             'created_at' => $historical,
         ]);
 
+        $this->artisan('assistant:check-schema')->assertFailed();
         $migration = require database_path('migrations/2026_12_29_080001_add_legacy_cutover_to_assistant_platform.php');
         $migration->backfill();
+        $this->artisan('assistant:check-schema')->assertSuccessful();
         $this->assertFalse(AiGovernance::legacyEnabled());
         Livewire::actingAs($this->owner)
             ->test(SettingsIndex::class, ['activeSection' => 'ai'])
@@ -240,6 +242,16 @@ final class AssistantLegacyCutoverTest extends TestCase
             'enabled' => 0,
             'legacy_cutover_at' => $historical,
         ]);
+    }
+
+    public function test_preflight_rejects_unmarked_company_usage_even_when_the_pool_is_empty(): void
+    {
+        DB::table('assistant_entitlements')->insert(['company_id' => $this->company->id, 'starts_on' => today(),
+            'ends_on' => today()->addDay(), 'ceiling' => 100, 'held' => 1]);
+        $this->artisan('assistant:check-schema')->assertFailed();
+        DB::table('assistant_entitlements')->update(['held' => 0, 'settled' => 1]);
+        $this->artisan('assistant:check-schema')->assertFailed();
+        $this->assertDatabaseHas('assistant_platform', ['id' => 1, 'legacy_cutover_at' => null]);
     }
 
     public function test_real_charge_attempt_blocks_legacy_stamps_cutover_and_migration_refuses_down(): void

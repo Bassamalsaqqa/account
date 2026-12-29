@@ -54,7 +54,7 @@ final readonly class ProfileCommands
             // A disabled profile can erase remaining private context or replay
             // the exact erasure. It cannot allocate unbounded empty requests.
             $allowNew = $verb !== 'forget'
-                || (config('assistant_platform.profiles_enabled') === true && config('assistant_platform.enabled') === true)
+                || $this->active($who, $permissions)
                 || WorkspaceContext::linkedReview($request) !== null
                 || $this->preferences->hasContext($who->company, $who->actor);
             $prior = $verb === 'workspace' ? null : $this->operations->claim($who, 'profiles/'.$verb, $input, $allowNew);
@@ -120,24 +120,31 @@ final readonly class ProfileCommands
         }, 3);
     }
 
+    /** @param list<string> $permissions */
+    private function active(AssistantIdentity $who, array $permissions): bool
+    {
+        if (config('assistant_platform.profiles_enabled') !== true || ! in_array('ai.assistant.use', $permissions, true)) {
+            return false;
+        }
+        try {
+            app(AssistantAccess::class)->requireAvailable($who->company, $who->actor, $who->channel, true);
+
+            return true;
+        } catch (AssistantStopped) {
+            return false;
+        }
+    }
+
     /** @param list<string> $permissions
      * @return array<string,mixed> */
     private function capabilities(AssistantIdentity $who, array $permissions, bool $linked): array
     {
-        $enabled = config('assistant_platform.profiles_enabled') === true;
-        $active = $enabled && in_array('ai.assistant.use', $permissions, true);
-        if ($active) {
-            try {
-                app(AssistantAccess::class)->requireAvailable($who->company, $who->actor, $who->channel, true);
-            } catch (AssistantStopped) {
-                $active = false;
-            }
-        }
+        $active = $this->active($who, $permissions);
         ['consent' => $consent, 'media' => $media] = $this->preferences->capabilities($who, $active);
-        if (! $enabled && ! $consent && ! $linked && ! $this->preferences->hasContext($who->company, $who->actor)) {
+        if (! $active && ! $consent && ! $linked && ! $this->preferences->hasContext($who->company, $who->actor)) {
             throw new AssistantFault(404, 'NOT_FOUND');
         }
-        $actions = $enabled || $consent ? ['consent', 'forget'] : ['forget'];
+        $actions = $active || $consent ? ['consent', 'forget'] : ['forget'];
         $metrics = [];
         if ($active) {
             $metrics = app(AssistantInsights::class)->available($who->company, $who->actor);

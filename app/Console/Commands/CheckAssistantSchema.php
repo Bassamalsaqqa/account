@@ -39,7 +39,9 @@ final class CheckAssistantSchema extends Command
         }
         $pool = DB::table('assistant_platform')->where('id', 1)->first();
         if (! $pool || ($pool->legacy_cutover_at === null && ($pool->enabled || $pool->held || $pool->settled
-            || DB::table('assistant_operations')->exists() || DB::table('assistant_charge_attempts')->exists()))) {
+            || DB::table('assistant_operations')->exists() || DB::table('assistant_charge_attempts')->exists()
+            || DB::table('assistant_entitlements')->where('held', '<>', 0)->orWhere('settled', '<>', 0)->exists()
+            || $this->previouslyActivated()))) {
             $this->error('Assistant activation history is inconsistent. Keep maintenance in place and reconcile the evidence.');
 
             return self::FAILURE;
@@ -47,5 +49,19 @@ final class CheckAssistantSchema extends Command
         $this->info('Required assistant migrations, tables, event index and platform state verified.');
 
         return self::SUCCESS;
+    }
+
+    private function previouslyActivated(): bool
+    {
+        $events = DB::table('assistant_operator_events')->where('operation', 'service')
+            ->select(['id', 'changes'])->lazyById(100);
+        foreach ($events as $event) {
+            $changes = json_decode($event->changes, true, flags: JSON_THROW_ON_ERROR);
+            if (! in_array($changes['enabled'] ?? null, [false, 0, '0'], true)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

@@ -230,6 +230,29 @@ final class AssistantOperationTest extends TestCase
         $this->assertDatabaseHas('assistant_operations', ['operation_ref' => $review['operation_ref'], 'state' => 'cancelled']);
     }
 
+    public function test_effective_company_budget_and_permission_stops_refuse_empty_erasure_but_keep_scoped_replay(): void
+    {
+        config(['assistant_platform.profiles_enabled' => true, 'assistant_platform.enabled' => true]);
+        $policy = DB::table('ai_company_policies')->where('company_id', $this->company->id);
+        $policy->update(['enabled' => false]);
+        $this->profile('forget')->assertNotFound();
+        $policy->update(['enabled' => true]);
+        DB::table('assistant_platform')->update(['held' => 1000]);
+        $this->profile('forget')->assertNotFound();
+        DB::table('assistant_platform')->update(['held' => 0]);
+        $this->assertDatabaseCount('assistant_operation_requests', 0);
+        $review = $this->api('turn', $this->turn())->assertOk()->json();
+        $this->actingAs($this->owner);
+        app(CompanyContext::class)->setCompany($this->company, $this->owner);
+        $this->owner->roles()->firstOrFail()->revokePermissionTo('ai.assistant.use');
+        $forget = ['request_key' => (string) Str::uuid()];
+        $this->profile('forget', $forget)->assertOk();
+        $this->profile('forget', $forget)->assertOk();
+        $this->profile('forget')->assertNotFound();
+        $this->assertDatabaseCount('assistant_operation_requests', 2);
+        $this->assertDatabaseHas('assistant_operations', ['operation_ref' => $review['operation_ref'], 'state' => 'cancelled']);
+    }
+
     public function test_untrusted_requests_and_missing_membership_cannot_resolve_cards(): void
     {
         $turn = $this->turn();
@@ -321,17 +344,34 @@ final class AssistantOperationTest extends TestCase
         self::assertSame([], $caps['metrics']);
         $this->profile('ask', ['text' => self::SALE_AR])->assertStatus(503);
         $this->profile('workspace')->assertStatus(503);
-        $withdrawn = $this->profile('consent', ['purpose' => 'memory', 'allowed' => false, 'revision' => $grant['revision']])->assertOk()->json();
-        $this->profile('consent', ['purpose' => 'memory', 'allowed' => true, 'revision' => $withdrawn['revision']])->assertStatus(503);
         $forget = ['request_key' => (string) Str::uuid()];
         $this->profile('forget', $forget)->assertOk()->assertJsonPath('kind', 'forgotten');
         $this->assertDatabaseCount('assistant_handoffs', 0);
         $this->assertDatabaseHas('assistant_operations', ['operation_ref' => $review['operation_ref'], 'state' => 'cancelled', 'sealed_review' => null]);
+        $withdrawn = $this->profile('consent', ['purpose' => 'memory', 'allowed' => false, 'revision' => $grant['revision']])->assertOk()->json();
+        $this->profile('consent', ['purpose' => 'memory', 'allowed' => true, 'revision' => $withdrawn['revision']])->assertStatus(503);
+        $this->profile('forget')->assertNotFound();
+        $this->profile('forget', $forget)->assertOk()->assertJsonPath('kind', 'forgotten');
         DB::table('assistant_platform')->where('id', 1)->update(['held' => 0]);
         $this->api('confirm', $this->confirm($review))->assertStatus(409);
         $new = $this->api('turn', $this->turn())->assertOk()->json();
         $this->profile('forget', $forget)->assertOk();
         $this->assertDatabaseHas('assistant_operations', ['operation_ref' => $new['operation_ref'], 'state' => 'awaiting_confirmation']);
+    }
+
+    public function test_memory_withdrawal_removes_the_review_without_requiring_a_second_erasure(): void
+    {
+        config(['assistant_platform.profiles_enabled' => true]);
+        $memory = collect($this->profile('capabilities')->assertOk()->json('consent'))->firstWhere('purpose', 'memory');
+        $grant = $this->profile('consent', ['allowed' => true] + $memory)->assertOk()->json();
+        $review = $this->api('turn', $this->turn())->assertOk()->json();
+        $this->profile('handoff', $this->parentOf($review) + ['destination' => 'web'])->assertOk();
+        DB::table('assistant_platform')->where('id', 1)->update(['held' => 1000]);
+        $this->profile('consent', ['purpose' => 'memory', 'allowed' => false, 'revision' => $grant['revision']])->assertOk();
+        $this->assertDatabaseCount('assistant_handoffs', 0);
+        $this->assertDatabaseHas('assistant_operations', ['operation_ref' => $review['operation_ref'], 'state' => 'cancelled', 'sealed_review' => null]);
+        $this->profile('forget')->assertNotFound();
+        $this->assertDatabaseCount('assistant_operation_requests', 4);
     }
 
     /** @param array<string,mixed> $fields */
