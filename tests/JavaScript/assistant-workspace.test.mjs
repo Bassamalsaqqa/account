@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import sale from '../../contracts/assistant/v1/examples/sale.json' with { type: 'json' };
 import other from '../../contracts/assistant/v1/examples/other.json' with { type: 'json' };
+import workflows from '../../contracts/assistant/workflows/v1/examples.json' with { type: 'json' };
 import negative from '../../contracts/assistant/v1/fixtures/negative.json' with { type: 'json' };
 import { post, parseWire } from '../../resources/js/assistant/protocol.js';
 
@@ -43,7 +44,7 @@ test('rejects ambiguous JSON before parsing responses and requires no-store and 
 
 import inconsistent from '../../contracts/assistant/v1/fixtures/inconsistent.json' with { type: 'json' };
 import { digest, valid } from '../../resources/js/assistant/protocol.js';
-import { checkCard, decimalInput, confirmation } from '../../resources/js/assistant/sale.js';
+import { checkCard, decimalInput, confirmation, references } from '../../resources/js/assistant/sale.js';
 
 const scope = { company: sale.enabled.company.id, actor: sale.enabled.actor.id };
 const actions = sale.enabled.actions;
@@ -134,10 +135,15 @@ test('checks original receipt, observation window and absence against all pinned
     }
 });
 
-test('only encrypted scoped recovery evidence survives a restart, never the approval or text', async () => {
+function browserStorage() {
     const data = new Map();
     const browser = { get length() { return data.size; }, key: i => [...data.keys()][i],
         getItem: key => data.get(key), setItem: (key, value) => data.set(key, value), removeItem: key => data.delete(key) };
+    return { data, browser };
+}
+
+test('only encrypted scoped recovery evidence survives a restart, never the approval or text', async () => {
+    const { data, browser } = browserStorage();
     const key = btoa('a'.repeat(32));
     const saved = evidence(sale.confirm, sale.revised, dispatch);
     assert.equal(Object.hasOwn(saved, 'action_ref'), false);
@@ -155,10 +161,10 @@ test('only encrypted scoped recovery evidence survives a restart, never the appr
 
 import { workspace } from '../../resources/js/assistant/workspace.js';
 
-function harness(steps, overrides = {}) {
+function harness(steps, overrides = {}, storage) {
     const calls = [];
     let retained = null;
-    const store = {
+    const store = storage ?? {
         async save(item) { retained = item; },
         async read() { return retained; },
         async forget() { retained = null; },
@@ -299,6 +305,238 @@ test('after restart a stopped service still permits original status, without dis
     assert.deepEqual(calls.map(call => call.action), ['capabilities', 'turn', 'revise', 'confirm', 'status']);
 });
 
+test('two tabs lose replies, sign in during a stop, check the second sale and return to the first', async () => {
+    const { browser, data } = browserStorage();
+    const key = btoa('a'.repeat(32));
+    const foreign = recoveryStore(btoa('b'.repeat(32)), browser);
+    const unrelated = evidence(sale.confirm, sale.revised, dispatch);
+    await foreign.save(unrelated);
+    const second = { ...sale.prior, operation_ref: crypto.randomUUID(), review_ref: crypto.randomUUID(),
+        action_ref: sale.revised.action_ref };
+    const original = harness([sale.enabled, sale.enabled, sale.prior, second, Error('lost'), Error('lost')],
+        {}, recoveryStore(key, browser));
+    const tabs = [original.create(), original.create()];
+    for (const tab of tabs) await tab.start();
+    for (const tab of tabs) {
+        tab.message = 'private sale';
+        await tab.sendMessage();
+    }
+    await Promise.all(tabs.map(tab => tab.approve(tab.card.review_ref)));
+    for (const tab of tabs) {
+        assert.equal(tab.phase, 'pending');
+        tab.invalidate();
+    }
+    const entries = [...data];
+    assert.equal(entries.length, 3);
+    const store = recoveryStore(key, browser);
+    const first = await store.read();
+    const otherCommand = original.calls.find(({ action, body }) =>
+        action === 'confirm' && body.client_event_id !== first.client_event_id).body;
+    const receipt = { ...resultFor(otherCommand), operation_ref: otherCommand.operation_ref,
+        review_digest: otherCommand.review_digest, total: sale.prior.terms.total, due: sale.prior.terms.due };
+    const absent = body => ({ ...absenceFor(body), ...references(first), review_digest: first.review_digest,
+        expires_at: first.expires_at });
+    const { create, calls } = harness([absent, reversedPayment(receipt), absent], { enabled: false }, store);
+    const ui = create();
+    let reads = 0;
+    browser.getItem = name => { reads++; return data.get(name); };
+    await ui.start();
+    assert.equal(reads, 1);
+    assert.equal(calls.length, 0);
+    assert.equal(ui.attemptCount, 2);
+    assert.equal(ui.attemptPosition, 1);
+    await ui.checkStatus();
+    assert.equal(ui.phase, 'pending');
+    assert.equal(ui.canCancel, false);
+    await ui.cancel();
+    await ui.moveAttempt(-1);
+    assert.equal(ui.attemptPosition, 1);
+    await Promise.all([ui.moveAttempt(1), ui.moveAttempt(1)]);
+    assert.equal(reads, 2);
+    assert.equal(ui.attemptPosition, 2);
+    assert.equal(ui.phase, 'pending');
+    assert.equal(ui.card, null);
+    assert.deepEqual(ui.lines, []);
+    assert.doesNotMatch(JSON.stringify(ui), /private sale|operation_ref|action_ref|review_digest|172\.00/);
+    assert.deepEqual([...data], entries);
+    assert.deepEqual(calls.map(call => call.action), ['status']);
+    await ui.checkStatus();
+    assert.equal(ui.phase, 'committed', ui.error);
+    assert.equal(ui.paymentReversed, true);
+    assert.deepEqual(ui.card, receipt);
+    assert.equal(ui.attemptCount, 1);
+    assert.equal(data.size, 2);
+    assert.deepEqual(await store.read(), first);
+    assert.deepEqual(await foreign.read(), unrelated);
+    await ui.newConversation();
+    assert.equal(ui.phase, 'pending');
+    assert.equal(ui.attemptPosition, 1);
+    assert.equal(ui.card, null);
+    assert.equal(ui.paymentReversed, false);
+    await ui.checkStatus();
+    assert.deepEqual(calls.map(call => call.action), ['status', 'status', 'status']);
+    assert.deepEqual(calls.map(({ body }) => body.client_event_id),
+        [first.client_event_id, otherCommand.client_event_id, first.client_event_id]);
+    assert.notEqual(calls[0].body.lookup_id, calls[2].body.lookup_id);
+    assert.deepEqual(await store.read(), first);
+});
+
+test('switching after an active lookup failure hides the last proposal and routes only the selected attempt', async () => {
+    const { browser } = browserStorage();
+    const store = recoveryStore(btoa('a'.repeat(32)), browser);
+    const saleProof = evidence(sale.confirm, sale.revised, dispatch);
+    const work = workflows.confirm[0];
+    await store.save(saleProof);
+    await store.save(evidence(work.request, workflows.revise[0].response, dispatch));
+    const towardWork = (await store.read()).workflow_version ? -1 : 1;
+    const { create, calls } = harness([absenceFor, sale.enabled, Error('lost'), response(work.response),
+        response(sale.denied, 403)], { workflows: true }, store);
+    const ui = create();
+    await ui.start();
+    if (towardWork === -1) await ui.moveAttempt(1);
+    assert.equal(ui.absentSale, null);
+    await ui.checkStatus();
+    assert.equal(ui.absentSale.total, saleProof.total);
+    assert.equal(ui.canCancel, true);
+    await ui.moveAttempt(towardWork);
+    assert.equal(ui.absentSale, null);
+    assert.equal(ui.workAction, '');
+    assert.equal(ui.useTransactionLabels, true);
+    assert.deepEqual(ui.actions, []);
+    await ui.checkStatus();
+    assert.equal(ui.error, 'UNAVAILABLE');
+    await ui.moveAttempt(-towardWork);
+    assert.equal(ui.error, '');
+    assert.equal(ui.canCancel, false);
+    assert.equal(ui.absentSale, null);
+    await ui.cancel();
+    await ui.moveAttempt(towardWork);
+    await ui.checkStatus();
+    assert.equal(ui.phase, 'committed', ui.error);
+    assert.equal(ui.workAction, work.response.action);
+    assert.deepEqual(ui.card, work.response);
+    await ui.newConversation();
+    await ui.checkStatus();
+    assert.equal(ui.phase, 'blocked');
+    assert.equal(ui.attemptCount, 0);
+    assert.equal(ui.card, null);
+    assert.equal(ui.absentSale, null);
+    assert.deepEqual(await store.read(), saleProof);
+    assert.deepEqual(calls.map(call => call.action), ['status', 'capabilities', 'workflows/status', 'workflows/status', 'status']);
+});
+
+test('expired sale cannot refresh after sign-in and can cancel only its exact proposal', async () => {
+    for (const failure of [response(sale.stale, 409), response({ ...sale.stale, code: 'CANNOT_PREPARE' }, 422)]) {
+        const { browser, data } = browserStorage();
+        const store = recoveryStore(btoa('a'.repeat(32)), browser);
+        const expired = evidence(sale.confirm, { ...sale.revised, expires_at: now }, dispatch);
+        const otherReview = { ...sale.prior, operation_ref: crypto.randomUUID() };
+        const untouched = evidence(await confirmation(otherReview), otherReview, dispatch);
+        await store.save(expired);
+        await store.save(untouched);
+        const { create, calls } = harness([body => ({ ...absenceFor(body), expires_at: expired.expires_at }),
+            sale.enabled, failure, response(sale.cancelled)], {}, store);
+        const ui = create();
+        await ui.start();
+        if ((await store.read()).client_event_id !== expired.client_event_id) await ui.moveAttempt(1);
+        await ui.cancel();
+        assert.equal(calls.length, 0);
+        await ui.checkStatus();
+        assert.equal(ui.phase, 'refresh');
+        assert.equal(ui.card, null);
+        assert.equal(ui.canCancel, true);
+        await ui.revise({ kind: 'refresh' });
+        assert.equal(ui.error, failure.status === 409 ? 'STALE_REVIEW' : 'CANNOT_PREPARE');
+        assert.equal(ui.canCancel, true);
+        assert.equal(ui.ready, false);
+        assert.equal(data.size, 2);
+        await ui.approve(expired.review_ref);
+        await Promise.all([ui.cancel(), ui.cancel(), ui.moveAttempt(1)]);
+        assert.equal(ui.phase, 'cancelled', ui.error);
+        assert.equal(ui.card, null);
+        assert.equal(data.size, 1);
+        assert.deepEqual(await store.read(), untouched);
+        assert.deepEqual(calls.map(call => call.action), ['status', 'capabilities', 'revise', 'cancel']);
+        const request = calls.at(-1).body;
+        assert.notEqual(request.request_key, expired.request_key);
+        assert.deepEqual(request, { protocol_version: 1, request_key: request.request_key, ...references(expired) });
+    }
+});
+
+test('a late winning sale on recovered cancellation must match the whole original decision', async () => {
+    const proof = evidence(sale.confirm, sale.revised, dispatch);
+    for (const change of [{ request_key: crypto.randomUUID() }, { client_event_id: crypto.randomUUID() },
+        { payload_digest: sale.stale_confirm.payload_digest }, { review_digest: sale.prior.review_digest },
+        { company_id: scope.actor }, { operation_ref: crypto.randomUUID() }, { due: '68.01' },
+        { posted_at: '2026-12-29T08:01:58Z' }, { posted_at: '2026-12-29T08:02:07Z' }, {}]) {
+        const { create, calls, store } = harness([absenceFor, sale.enabled, reversedPayment({ ...sale.receipt, ...change })]);
+        await store.save(proof);
+        const ui = create();
+        await ui.start();
+        await ui.checkStatus();
+        await ui.cancel();
+        assert.deepEqual(calls.map(call => call.action), ['status', 'capabilities', 'cancel']);
+        const match = !Object.keys(change).length;
+        assert.equal(ui.phase, match ? 'committed' : 'pending', JSON.stringify(change));
+        assert.equal(ui.ready, false);
+        assert.equal(ui.paymentReversed, match);
+        assert.deepEqual(ui.card, match ? sale.receipt : null);
+        assert.deepEqual(await store.read(), match ? null : proof);
+    }
+});
+
+test('lost refresh or cancellation and a stale reply keep evidence until a new lookup', async () => {
+    const proof = evidence(sale.confirm, sale.revised, dispatch);
+    for (const failure of [Error('lost'), response(sale.stale, 409),
+        response({ ...sale.cancelled, review_ref: sale.prior.review_ref })]) {
+        const { create, calls, store } = harness([absenceFor, sale.enabled, Error('lost'), absenceFor, sale.enabled, failure]);
+        await store.save(proof);
+        const ui = create();
+        await ui.start();
+        await ui.checkStatus();
+        await ui.revise({ kind: 'refresh' });
+        await ui.cancel();
+        assert.equal(ui.phase, 'pending');
+        assert.equal(calls.length, 3);
+        await ui.checkStatus();
+        await ui.cancel();
+        assert.equal(ui.phase, 'pending');
+        assert.equal(ui.canCancel, false);
+        assert.equal(ui.ready, false);
+        assert.deepEqual(await store.read(), proof);
+        assert.deepEqual(calls.map(call => call.action), ['status', 'capabilities', 'revise', 'status', 'capabilities', 'cancel']);
+    }
+});
+
+test('manual retry can be cancelled, but a reply after invalidation cannot show a receipt or erase evidence', async () => {
+    let resolve;
+    const late = new Promise(done => { resolve = done; });
+    const { create, calls, store } = harness([sale.enabled, sale.prior, sale.revised, Error('lost'),
+        absenceFor, sale.enabled, () => late]);
+    const ui = create();
+    await ui.start();
+    ui.message = 'sale';
+    await ui.sendMessage();
+    await ui.revise(sale.edit.change);
+    await ui.approve(ui.card.review_ref);
+    const pending = await store.read();
+    await ui.checkStatus();
+    assert.equal(ui.phase, 'retry');
+    assert.equal(ui.canCancel, true);
+    const cancelling = ui.cancel();
+    assert.equal(ui.busy, 'cancel');
+    await ui.approve(sale.revised.review_ref);
+    ui.invalidate();
+    resolve(reversedPayment(resultFor(pending)));
+    await cancelling;
+    assert.equal(ui.phase, 'blocked');
+    assert.equal(ui.attemptCount, 0);
+    assert.equal(ui.card, null);
+    assert.equal(ui.paymentReversed, false);
+    assert.deepEqual(await store.read(), pending);
+    assert.equal(calls.filter(call => call.action === 'confirm').length, 1);
+});
+
 import { readFileSync } from 'node:fs';
 const source = name => readFileSync(new URL('../../' + name, import.meta.url), 'utf8');
 
@@ -331,6 +569,33 @@ test('one responsive renderer keeps message submission separate from the deliber
     assert.match(review, /@can\('sales.invoice.view'\)/);
     assert.match(renderer, /:aria-describedby="paymentReversed \? 'aw-payment-reversed' : null"/);
     assert.match(review, /id="aw-payment-reversed" x-show="paymentReversed".*assistant_workspace\.payment_reversed/);
+});
+
+test('recovery navigation has localized keyboard controls, a live position and a route back during a stop', () => {
+    const view = source('resources/views/assistant/conversation.blade.php');
+    const css = source('resources/css/assistant-workspace.css');
+    const feedback = view.slice(view.indexOf('x-ref="result"'), view.indexOf('class="aw-recovery"'));
+    assert.match(feedback, /role="status" aria-live="polite" aria-atomic="true"/);
+    assert.match(feedback, /<bdi dir="ltr" x-text="attemptPosition"/);
+    assert.match(feedback, /<bdi dir="ltr" x-text="attemptCount"/);
+    for (const direction of [-1, 1]) {
+        const button = view.match(/<[^>]+@click="moveAttempt\(-?1\)"[^>]*>/g)
+            ?.find(tag => tag.includes(`moveAttempt(${direction})`));
+        assert.match(button, /type="button"/);
+        assert.match(button, /disabled="!!busy/);
+    }
+    assert.match(view, /x-show="terminal && attemptCount"[^>]*@click="newConversation\(\)"/);
+    assert.match(view, /x-show="!workAction && canCancel && !canReview[^"]*"[^>]*@click="cancel\(\)"/);
+    assert.match(css, /\.aw-work :is\(button, a\)[^{]*\{[^}]*min-inline-size: 44px;[^}]*min-block-size: 44px;/);
+    assert.match(css, /\.aw-root :is\(button, a, \[tabindex\]\):focus-visible/);
+    for (const locale of ['ar', 'en']) {
+        const labels = source(`resources/lang/${locale}/assistant_workspace.php`);
+        for (const key of ['attempt', 'of', 'attempted_at', 'previous_attempt', 'next_attempt', 'back_to_pending', 'cancel_proposal']) {
+            assert.ok(view.includes(`assistant_workspace.${key}'`));
+            const text = labels.match(new RegExp(`'${key}' => '([^']+)'`))?.[1];
+            assert.match(text, locale === 'ar' ? /[\u0600-\u06ff]/ : /[A-Za-z]/);
+        }
+    }
 });
 
 import { transfer } from '../../resources/js/assistant/protocol.js';

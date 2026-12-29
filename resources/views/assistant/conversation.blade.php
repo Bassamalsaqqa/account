@@ -94,23 +94,42 @@
         </div>
         <div class="aw-feedback" x-ref="result" tabindex="-1" role="status" aria-live="polite" aria-atomic="true"
              :aria-describedby="paymentReversed ? 'aw-payment-reversed' : null">
-            <span x-show="busy" x-text="(workAction && labels.workProgress[busy]) || labels.progress[busy]"></span>
-            <span x-show="!busy" x-text="workAction ? labels.workState[phase] : (paymentReversed ? labels.original_sale : labels.state[phase])"></span>
+            <span x-show="busy" x-text="(useTransactionLabels && labels.workProgress[busy]) || labels.progress[busy]"></span>
+            <span x-show="!busy && canBrowseAttempts">
+                {{ __('assistant_workspace.attempt') }} <bdi dir="ltr" x-text="attemptPosition"></bdi>
+                {{ __('assistant_workspace.of') }} <bdi dir="ltr" x-text="attemptCount"></bdi>
+            </span>
+            <span x-show="!busy" x-text="useTransactionLabels ? labels.workState[phase] : (paymentReversed ? labels.original_sale : labels.state[phase])"></span>
+            <template x-if="!busy && absentSale">
+                <span>
+                    {{ __('assistant_workspace.dynamic.change.total') }} <bdi dir="ltr" x-text="absentSale.total + ' ' + absentSale.currency"></bdi>
+                    · {{ __('assistant_workspace.attempted_at') }} <bdi dir="ltr" x-text="absentSale.dispatched"></bdi>
+                </span>
+            </template>
             <span x-show="notice" x-text="labels.notice[notice]"></span>
             <span x-show="error && !edit" class="aw-error" x-text="labels.error[error]"></span>
             <span x-show="!storageReady" class="aw-error">{{ __('assistant_workspace.dynamic.error.storage') }}</span>
         </div>
-        <div class="aw-recovery" x-show="!busy && (canRefresh || (workAction && canCancel && !canReview) || terminal || ['pending','stale','unavailable'].includes(phase))">
-            <x-primary-button type="button" x-show="phase === 'pending'" @click="checkStatus()">
-                <span x-show="!workAction">{{ __('assistant_workspace.check') }}</span>
-                <span x-show="workAction">{{ __('assistant_workspace.work_check') }}</span>
+        <div class="aw-recovery" x-show="!busy && (canBrowseAttempts || terminal || ['pending','stale','refresh','replace','unavailable'].includes(phase))">
+            <x-primary-button type="button" x-show="phase === 'pending'" @click="checkStatus()" x-bind:disabled="!!busy">
+                <span x-show="!useTransactionLabels">{{ __('assistant_workspace.check') }}</span>
+                <span x-show="useTransactionLabels">{{ __('assistant_workspace.work_check') }}</span>
             </x-primary-button>
-            <x-primary-button type="button" x-show="canRefresh" @click="revise({kind: 'refresh'})">{{ __('assistant_workspace.refresh') }}</x-primary-button>
-            <button type="button" class="aw-cancel" x-show="!workAction && phase === 'stale'" @click="cancel()">{{ __('assistant_workspace.cancel') }}</button>
+            <x-primary-button type="button" x-show="canRefresh" @click="revise({kind: 'refresh'})" x-bind:disabled="!!busy">{{ __('assistant_workspace.refresh') }}</x-primary-button>
+            <button type="button" class="aw-cancel" x-show="!workAction && canCancel && !canReview && phase !== 'choice'" @click="cancel()" :disabled="!!busy">{{ __('assistant_workspace.cancel_proposal') }}</button>
             <button type="button" class="aw-cancel" x-show="workAction && canCancel && !canReview" @click="cancel()">{{ __('assistant_workspace.work_cancel') }}</button>
+            <x-secondary-button type="button" x-show="canBrowseAttempts" @click="moveAttempt(-1)" x-bind:disabled="!!busy || attemptPosition === 1">
+                {{ __('assistant_workspace.previous_attempt') }}
+            </x-secondary-button>
+            <x-secondary-button type="button" x-show="canBrowseAttempts" @click="moveAttempt(1)" x-bind:disabled="!!busy || attemptPosition === attemptCount">
+                {{ __('assistant_workspace.next_attempt') }}
+            </x-secondary-button>
+            <x-secondary-button type="button" x-show="terminal && attemptCount" @click="newConversation()" x-bind:disabled="!!busy">
+                {{ __('assistant_workspace.back_to_pending') }}
+            </x-secondary-button>
             <x-secondary-button x-show="phase === 'unavailable'" @click="start()">{{ __('assistant_workspace.try') }}</x-secondary-button>
             @if ($workspace['enabled'])
-                <x-secondary-button x-show="terminal" @click="newConversation()">{{ __('assistant_workspace.new') }}</x-secondary-button>
+                <x-secondary-button x-show="terminal && !attemptCount" @click="newConversation()">{{ __('assistant_workspace.new') }}</x-secondary-button>
             @endif
         </div>
         <form class="aw-composer" x-show="canSend" @submit.prevent="sendMessage()" :aria-busy="!!busy">

@@ -19,6 +19,13 @@ export function lookup(saved, uuid = () => crypto.randomUUID()) {
     return { protocol_version: 1, ...pick(saved, event), ...(saved.workflow_version ? { workflow_version: 1 } : {}), lookup_id: uuid() };
 }
 
+// Cancellation can lose to the original confirmation. A receipt for another
+// decision on the same operation is not evidence for this attempt.
+export function originalSaleReceipt(saved, card, time) {
+    return valid(card, 'Receipt') && matches(saved, card, [...event, 'company_id', ...amounts, 'review_digest'])
+        && card.invoice_id !== card.payment_id && saved.dispatched <= card.posted_at && card.posted_at <= time;
+}
+
 // A receipt records the original posting. Every other observation must be
 // produced during this particular lookup, even a rejection or cancellation.
 export function observe(saved, card, {
@@ -37,10 +44,7 @@ export function observe(saved, card, {
         return matches(saved, card, ['action', 'review_digest']) && saved.dispatched <= card.posted_at
             && card.posted_at <= time ? 'show_original' : 'lookup_only';
     }
-    if (valid(card, 'Receipt')) {
-        return matches(saved, card, [...amounts, 'review_digest']) && card.invoice_id !== card.payment_id
-            && saved.dispatched <= card.posted_at && card.posted_at <= time ? 'show_original' : 'lookup_only';
-    }
+    if (card.kind === 'receipt') return originalSaleReceipt(saved, card, time) ? 'show_original' : 'lookup_only';
     if (!(requested <= card.checked_at && card.checked_at <= time)) return 'lookup_only';
     const validate = workflow ? validWorkflow : valid;
     if (validate(card, 'Status') && ['cancelled', 'rejected'].includes(card.state)) return 'stop';
@@ -58,9 +62,40 @@ const encode = bytes => btoa(String.fromCharCode(...new Uint8Array(bytes)));
 // recovery. The authenticated page supplies the same actor/shop key on a fresh
 // login. This evidence contains no approval handle and cannot authorize a write.
 export function recoveryStore(secret, storage = localStorage) {
-    const prefix = async () => 'assistant.v1.' + await digest(secret) + '.';
-    const slot = async saved => await prefix() + await digest(saved.client_event_id);
+    const prefix = digest(secret).then(hash => 'assistant.v1.' + hash + '.');
+    const slot = async saved => await prefix + await digest(saved.client_event_id);
     const key = () => crypto.subtle.importKey('raw', decode(secret), 'AES-GCM', false, ['encrypt', 'decrypt']);
+
+    // Storage order can change between tabs. Find just the two neighbours of
+    // the current opaque key, without materializing or decrypting a list.
+    function locate(start, here) {
+        let previous, next;
+        let position = here ? 1 : 0;
+        let count = position;
+        const size = storage.length;
+        for (let i = 0; i < size; i++) {
+            const name = storage.key(i);
+            if (!name?.startsWith(start) || name === here) continue;
+            count++;
+            if (here && name < here) {
+                position++;
+                if (!previous || name > previous) previous = name;
+            } else if (!next || name < next) next = name;
+        }
+        return { previous, next, position, count };
+    }
+
+    async function browse(current = null, direction = 0) {
+        const { previous, next, position, count } = locate(await prefix, current && await slot(current));
+        const target = !current || direction === 1 ? next : direction === -1 ? previous : null;
+        if (!target) return { saved: current, position, count };
+        const [iv, data] = storage.getItem(target).split('.');
+        const plaintext = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: decode(iv) }, await key(), decode(data));
+        const saved = parseWire(new TextDecoder().decode(plaintext));
+        check(await slot(saved) === target);
+        return { saved, position: position + (current ? direction : 1), count };
+    }
+
     return {
         async save(saved) {
             const iv = crypto.getRandomValues(new Uint8Array(12));
@@ -68,25 +103,17 @@ export function recoveryStore(secret, storage = localStorage) {
             const ciphertext = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await key(), data);
             const entry = encode(iv) + '.' + encode(ciphertext);
             const name = await slot(saved);
+            const { position, count } = locate(await prefix, name);
             check(storage.getItem(name) == null, 'storage');
             storage.setItem(name, entry);
             check(storage.getItem(name) === entry);
+            return { position, count };
         },
-        async read() {
-            const start = await prefix();
-            for (let i = 0; i < storage.length; i++) {
-                const name = storage.key(i);
-                if (!name?.startsWith(start)) continue;
-                const [iv, data] = storage.getItem(name).split('.');
-                const plaintext = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: decode(iv) }, await key(), decode(data));
-                const saved = parseWire(new TextDecoder().decode(plaintext));
-                check(await slot(saved) === name);
-                return saved;
-            }
-            return null;
-        },
+        browse,
+        async read() { return (await browse()).saved; },
         async forget(saved) {
             storage.removeItem(await slot(saved));
+            return locate(await prefix).count;
         },
     };
 }

@@ -1,9 +1,9 @@
 import { profileControls } from './profiles.js';
 import { checkWorkflow, checkWorkReview, workflowVersion } from './workflows.js';
-import { check, digest, post, transfer, validWorkflow } from './protocol.js';
+import { check, digest, post, transfer, valid, validWorkflow } from './protocol.js';
 import { mediaInput } from './media.js';
 import { checkCard, confirmation, decimalInput, quantityLabel, references, saleAction } from './sale.js';
-import { evidence, lookup, observe, recoveryStore } from './recovery.js';
+import { evidence, lookup, observe, originalSaleReceipt, recoveryStore } from './recovery.js';
 
 const mutation = () => ({ protocol_version: 1, request_key: crypto.randomUUID() });
 const userErrors = new Set(['INVALID_REQUEST', 'UNSUPPORTED_VERSION', 'CANNOT_PREPARE', 'RATE_LIMITED',
@@ -40,6 +40,13 @@ export function workspace(config, services = {}) {
         actions: [], context: config.context, storageReady: true, composing: false, quantityLabel,
         labels: config.labels, media: mediaInput(),
         workActions: [], workAction: '',
+        attemptCount: 0, attemptPosition: 0,
+        get canBrowseAttempts() {
+            return this.attemptCount > 1 && ['pending', 'refresh', 'retry'].includes(this.phase) && !this.message;
+        },
+        get useTransactionLabels() {
+            return !!this.workAction || (this.phase === 'pending' && !this.card);
+        },
         get writingWork() {
             return this.workAction && ['idle', 'stale', 'refresh', 'replace'].includes(this.phase)
                 && this.workActions.includes(this.workAction);
@@ -72,9 +79,13 @@ export function workspace(config, services = {}) {
         get paymentReversed() { return this.card?.kind === 'receipt' && this.documentStatus === 'reversed'; },
         get canCancel() {
             return ['review', 'choice', 'stale', 'replace'].includes(this.phase)
-                || (!!this.workAction && ['refresh', 'retry'].includes(this.phase));
+                || (!!saved && ['refresh', 'retry'].includes(this.phase));
         },
         get canRefresh() { return !this.workAction && ['refresh', 'stale'].includes(this.phase) && this.actions.includes(saleAction); },
+        get absentSale() {
+            if (this.phase !== 'refresh' || !this.canRefresh || !saved) return null;
+            return { total: saved.total, currency: saved.currency, dispatched: saved.dispatched };
+        },
         get isWide() { return (this.workAction && this.canReview) || this.hasReview || this.phase === 'committed'; },
 
         init() {
@@ -125,6 +136,7 @@ export function workspace(config, services = {}) {
             clearTimeout(timer);
             this.media.clear();
             command = parent = saved = activeLookup = null;
+            this.attemptCount = this.attemptPosition = 0;
             this.lines = [];
             this.message = this.error = this.busy = '';
             this.edit = this.card = null;
@@ -173,7 +185,11 @@ export function workspace(config, services = {}) {
                     this.documentStatus = null;
                 } else if (saved) {
                     if (name === 'revise' || name === 'cancel' || code === 'STALE_REVIEW' || code === 'CONFLICT') command = null;
-                    this.phase = 'pending';
+                    // A refused refresh leaves the proven-absent parent available
+                    // for targeted cancellation. A lost reply needs a fresh lookup.
+                    const refused = name === 'revise' && !this.workAction && this.phase === 'refresh'
+                        && ['STALE_REVIEW', 'CANNOT_PREPARE'].includes(code);
+                    if (!refused) this.phase = 'pending';
                 } else if (name === 'capabilities') {
                     this.resetProfiles();
                     this.actions = this.workActions = [];
@@ -189,33 +205,58 @@ export function workspace(config, services = {}) {
                     this.edit = null;
                 }
                 this.error = code;
+                if (saved) this.focusResult();
             } finally {
                 if (active(token)) this.busy = '';
             }
+        },
+        async loadAttempt(token, direction = 0) {
+            const page = store.browse ? await store.browse(saved, direction) : { saved: saved ?? await store.read() };
+            if (!active(token)) return;
+            const pending = page.saved;
+            if (pending) check(pending.company_id === config.company, 'DENIED_WITHOUT_DATA');
+            this.attemptCount = page.count ?? (pending ? 1 : 0);
+            this.attemptPosition = page.position ?? this.attemptCount;
+            if (!pending) return;
+            if (pending.client_event_id !== saved?.client_event_id) {
+                // Approval, draft and privacy controls never travel between attempts.
+                clearTimeout(timer);
+                this.resetProfiles();
+                this.media.clear();
+                this.card = this.edit = this.documentStatus = parent = command = activeLookup = null;
+                this.lines = [];
+                this.actions = this.workActions = [];
+                this.message = this.workAction = lastStatement = '';
+                replacement = null;
+            }
+            saved = pending;
+        },
+        async moveAttempt(direction) {
+            if (this.busy || !this.canBrowseAttempts || !saved || ![-1, 1].includes(direction)
+                || this.attemptPosition + direction < 1 || this.attemptPosition + direction > this.attemptCount) return;
+            return this.run('recovery', async token => {
+                await this.loadAttempt(token, direction);
+                if (!active(token)) return;
+                this.phase = 'pending';
+                this.focusResult();
+            });
         },
         async start() {
             return this.run('capabilities', async token => {
                 try {
                     store ??= services.store ?? recoveryStore(config.key);
-                    const pending = saved ?? await store.read();
-                    if (!active(token)) return;
-                    if (pending) {
-                        check(pending.company_id === config.company, 'DENIED_WITHOUT_DATA');
-                        if (pending.client_event_id !== saved?.client_event_id) {
-                            this.card = this.edit = parent = command = null;
-                            this.documentStatus = null;
-                            this.lines = [];
-                        }
-                        saved = pending;
-                        this.workAction = pending.workflow_version === 1 ? pending.action : '';
-                        this.phase = 'pending';
-                        return;
-                    }
+                    await this.loadAttempt(token);
                 } catch (error) {
+                    if (!active(token)) return;
                     if (error.message === 'DENIED_WITHOUT_DATA') throw error;
                     this.storageReady = false;
                 }
                 if (!active(token)) return;
+                if (saved) {
+                    this.phase = 'pending';
+                    this.focusResult();
+                    return;
+                }
                 if ((config.profiles || config.privacy) && ['idle', 'blocked', 'unavailable'].includes(this.phase)) {
                     try {
                         await this.loadProfiles(token);
@@ -437,10 +478,10 @@ export function workspace(config, services = {}) {
             });
         },
         async cancel() {
-            const previous = parent ?? saved;
+            const previous = saved ?? parent;
             if (this.busy || !this.canCancel || !previous) return;
             return this.run('cancel', async token => {
-                const { card, time, documentStatus } = await call(token, endpoint('cancel', previous), {
+                const { card, started, time, documentStatus } = await call(token, endpoint('cancel', previous), {
                     ...mutation(), ...(this.workAction ? workflowVersion : {}), ...references(previous),
                 });
                 if (this.workAction && card.kind === 'work_receipt') {
@@ -453,18 +494,22 @@ export function workspace(config, services = {}) {
                     this.card = card;
                     this.phase = 'committed';
                 } else if (!this.workAction && card.kind === 'receipt') {
-                    // A concurrent approval can beat cancellation. Its identifiers
-                    // come from the authorized endpoint, never from a local click.
-                    check(parent.terms && card.company_id === config.company && card.posted_at <= time
-                        && card.operation_ref === parent.operation_ref && card.invoice_id !== card.payment_id
-                        && card.review_digest === parent.review_digest
-                        && ['currency', 'minor_units', 'total', 'cash_received', 'due']
-                            .every(key => card[key] === parent.terms[key]));
+                    if (saved) {
+                        check(saved.dispatched <= started && started <= time && originalSaleReceipt(saved, card, time));
+                    } else {
+                        // Before our own dispatch, only the authorized endpoint
+                        // knows the identifiers of a concurrent approval.
+                        check(previous.terms && card.company_id === config.company && card.posted_at <= time
+                            && card.operation_ref === previous.operation_ref && card.invoice_id !== card.payment_id
+                            && card.review_digest === previous.review_digest
+                            && ['currency', 'minor_units', 'total', 'cash_received', 'due']
+                                .every(key => card[key] === previous.terms[key]));
+                    }
                     this.documentStatus = documentStatus ?? null;
                     this.card = card;
                     this.phase = 'committed';
                 } else {
-                    if (this.workAction) check(validWorkflow(card, 'Cancelled'));
+                    check(this.workAction ? validWorkflow(card, 'Cancelled') : valid(card, 'Cancelled'));
                     check(Object.entries(references(previous)).every(([key, value]) => card[key] === value));
                     this.phase = 'cancelled';
                     this.card = null;
@@ -496,14 +541,17 @@ export function workspace(config, services = {}) {
                     const draft = await confirmation(parent);
                     if (!active(token)) return;
                     const proof = evidence(draft, parent, now());
+                    let page;
                     try {
-                        await store.save(proof);
+                        page = await store.save(proof);
                     } catch {
                         throw Error('storage');
                     }
                     if (!active(token)) return;
                     saved = proof;
                     command = draft;
+                    this.attemptCount = page?.count ?? 1;
+                    this.attemptPosition = page?.position ?? 1;
                 }
                 check(command && saved);
                 this.phase = 'pending';
@@ -529,6 +577,7 @@ export function workspace(config, services = {}) {
         },
         async receive({ card, started, time, documentStatus }, request, token) {
             if (!active(token) || !saved || this.terminal || (request.lookup_id && request.lookup_id !== activeLookup)) return;
+            const workAction = saved.workflow_version === 1 ? saved.action : '';
             if (saved.workflow_version === 1 && card.kind === 'work_receipt') {
                 check(validWorkflow(card, 'WorkReceipt'));
                 await checkWorkflow(card, saved.action);
@@ -542,6 +591,7 @@ export function workspace(config, services = {}) {
             if (decision === 'show_original' || decision === 'stop') {
                 await this.finishAttempt();
                 if (!active(token)) return;
+                this.workAction = workAction;
                 this.card = decision === 'show_original' ? card : null;
                 this.documentStatus = this.card ? documentStatus ?? null : null;
                 this.phase = card.state;
@@ -560,6 +610,7 @@ export function workspace(config, services = {}) {
                     if (!active(token)) return;
                     check(this.actions.includes(saleAction), 'STOPPED');
                 }
+                this.workAction = workAction;
                 this.phase = decision === 'manual_same_request' ? 'retry' : 'refresh';
                 if (this.phase === 'retry') this.scheduleExpiry();
                 else if (this.workAction && !this.message) this.message = lastStatement;
@@ -569,9 +620,16 @@ export function workspace(config, services = {}) {
             this.focusResult();
         },
         async finishAttempt() {
+            const token = epoch;
             const resolved = saved;
             command = saved = activeLookup = null;
-            try { await store.forget(resolved); } catch { this.storageReady = false; }
+            this.attemptCount = this.attemptPosition = 0;
+            try {
+                const remaining = await store.forget(resolved);
+                if (active(token)) this.attemptCount = remaining ?? 0;
+            } catch {
+                if (active(token)) this.storageReady = false;
+            }
         },
         async newConversation() {
             if (this.busy || !this.terminal) return;
