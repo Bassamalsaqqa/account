@@ -47,6 +47,7 @@ class ReturnForm extends Component
     #[Locked]
     public ?string $originInvoice = null;
 
+    #[Locked]
     public ?int $sales_invoice_id = null;
 
     public string $issue_date = '';
@@ -145,8 +146,21 @@ class ReturnForm extends Component
         }
     }
 
-    public function updatedSalesInvoiceId(): void
+    public function selectSource(string $source): void
     {
+        abort_if($this->draftPublicId !== null, 403);
+        if ($source !== '' && (! ctype_digit($source) || (int) $source < 1 || (string) (int) $source !== $source)) {
+            $this->addError('sales_invoice_id', __('return_workflow.unavailable'));
+
+            return;
+        }
+
+        $id = $source === '' ? null : (int) $source;
+        if ($this->sales_invoice_id === $id) {
+            return;
+        }
+
+        $this->sales_invoice_id = $id;
         $this->loadInvoiceLines();
     }
 

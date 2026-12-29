@@ -30,14 +30,15 @@
                         {{ __('sales.original_invoice') }} <span class="text-danger">*</span>
                     </label>
                     <select id="sales-return-invoice"
-                            wire:model.live="sales_invoice_id" wire:loading.attr="disabled" wire:target="sales_invoice_id"
+                            x-on:change="changeSource($event.target, $wire.sales_invoice_id)"
+                            x-bind:value="$wire.sales_invoice_id ?? ''"
                             @error('sales_invoice_id') aria-invalid="true" aria-describedby="sales-return-invoice-error" @enderror
                             required
                             class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control bg-canvas text-base lg:text-sm text-text-primary"
                             :disabled="!canEdit()">
                         <option value="">-- {{ __('sales.original_invoice') }} --</option>
                         @foreach ($invoices as $inv)
-                            <option value="{{ $inv->id }}">
+                            <option value="{{ $inv->id }}" @selected($sales_invoice_id === $inv->id)>
                                 &#x2066;{{ $inv->invoice_number }}&#x2069; · {{ $inv->customer?->displayName() }} · &#x2066;{{ $inv->issue_date?->toDateString() }} · {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($inv->grand_total_currency) }} {{ $inv->currency_code }}&#x2069;
                             </option>
                         @endforeach

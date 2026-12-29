@@ -18,17 +18,11 @@
     @endphp
     <section class="bg-surface rounded-card p-4 space-y-4">
         @if($staged)
-            <div x-data="{
-                changeSource(select) {
-                    const source = select.value;
-                    select.value = $wire.returnSource;
-                    if (canEdit() && !window.isDocumentBusy($wire)) run('selectSource', [source], true);
-                }
-            }">
+            <div>
                 <label for="return-source" class="block text-sm font-semibold mb-1.5">{{ __('staged_return.source') }}</label>
                 <x-select-input id="return-source" class="w-full" required
                     :disabled="! $sourceOptions" x-bind:disabled="!canEdit() || $el.options.length === 1"
-                    x-on:change="changeSource($event.target)"
+                    x-on:change="changeSource($event.target, $wire.returnSource)"
                     x-bind:value="$wire.returnSource"
                     aria-describedby="return-source-help return-source-error"
                     :aria-invalid="$errors->has('return_source') ? 'true' : 'false'">
