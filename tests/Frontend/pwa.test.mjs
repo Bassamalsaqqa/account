@@ -729,6 +729,9 @@ test('lost payment reply keeps the child reachable until a successful status che
     await Promise.all([resyncDocumentQueue(child, true), resyncDocumentQueue(child, true)]);
     assert.equal(checks, 2);
     assert.equal(writes, 1);
+    modal.$refs = { dismissButton: { disabled: true } };
+    assert.equal(close(), undefined);
+    modal.$refs.dismissButton.disabled = false;
     assert.equal(close(), true);
     bar.children[1].click();
     assert.deepEqual(sent, [{ type: 'SKIP_WAITING' }]);

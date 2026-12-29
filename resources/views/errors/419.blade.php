@@ -4,9 +4,8 @@
         // Ignore the submitted form, even when it was a language switch.
         $browser = request();
         $activeLocale = $browser->hasSession() ? $browser->session()->get('locale') : null;
-        $activeLocale ??= $browser->headers->has('Accept-Language')
-            ? $browser->getPreferredLanguage(['ar', 'en'])
-            : app()->getLocale();
+        // With no supported match the first locale is the fallback.
+        $activeLocale ??= $browser->getPreferredLanguage(app()->getLocale() === 'en' ? ['en', 'ar'] : ['ar', 'en']);
     } catch (\Throwable) {
         $activeLocale = 'ar';
     }

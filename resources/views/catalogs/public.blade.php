@@ -74,7 +74,7 @@
     </style>
     @endif
 </head>
-<body>
+<body class="wrap-anywhere">
 @if($unavailable || $requiresPassword)
     <x-public-document-gate :title="$unavailable ? __('catalogs.catalog_unavailable_title') : __('catalogs.password_required_title')">
         @if($unavailable)

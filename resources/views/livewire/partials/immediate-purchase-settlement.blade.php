@@ -30,7 +30,7 @@
             <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 <div>
                     <label for="purchase-settlement-payment_method" class="mb-1 block text-sm font-semibold">
-                        {{ __('purchase_settlement.payment_method') }} <span class="text-danger">*</span>
+                        {{ __('purchase_settlement.payment_method') }}&nbsp;<span class="text-danger">*</span>
                     </label>
                     <select id="purchase-settlement-payment_method"
                             wire:model.live="settlement.payment_method"

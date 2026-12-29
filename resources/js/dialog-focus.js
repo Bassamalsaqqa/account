@@ -58,16 +58,25 @@ export function restoreDialogReturnTarget(saved, doc = document, frame = request
 // history entries to a merchant's draft. A blocked save must keep its guard.
 export function watchDialogClose(dialog, dismiss, Watcher = globalThis.CloseWatcher) {
     if (!Watcher) return;
-    let watcher;
+    let watcher, stopped = false;
     function listen() {
         watcher = new Watcher();
         watcher.addEventListener('close', () => {
-            if (!dialog.isConnected) return;
-            if (dismiss() !== true && dialog.isConnected) listen();
+            if (stopped || !dialog.isConnected) return;
+            // A Livewire close can fail or leave the dialog mounted. Keep
+            // Back inside the dialog until its actual teardown.
+            try {
+                dismiss();
+            } finally {
+                if (!stopped && dialog.isConnected) listen();
+            }
         }, {once: true});
     }
     listen();
-    return () => watcher.destroy();
+    return () => {
+        stopped = true;
+        watcher.destroy();
+    };
 }
 
 if (typeof window !== 'undefined') {

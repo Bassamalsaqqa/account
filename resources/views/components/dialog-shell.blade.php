@@ -54,7 +54,7 @@
                 this.dialogElement.querySelector('[data-operation-review]')?.focus();
                 return;
             }
-            if (this.isSaving || this.dialogElement.querySelector('[data-entry-form][aria-busy=true]')) return;
+            if (this.$refs?.dismissButton?.disabled || this.isSaving || this.dialogElement.querySelector('[data-entry-form][aria-busy=true]')) return;
             if (typeof saving !== 'undefined' && saving) return;
             @if($saveTarget)
                 if (window.isDocumentBusy && window.isDocumentBusy($wire)) return;
@@ -81,6 +81,7 @@
         <div class="flex items-center justify-between gap-3">
             <h3 id="{{ $id }}" class="min-w-0 wrap-anywhere text-lg leading-normal font-bold text-text-primary">{{ $title }}</h3>
             <button type="button"
+                    x-ref="dismissButton"
                     @click="dismiss()"
                     aria-label="{{ __('workflow.close') }}"
                     class="min-h-11 min-w-11 shrink-0 rounded-control text-text-muted hover:text-text-primary hover:bg-surface-soft flex items-center justify-center text-sm font-bold cursor-pointer transition-colors"

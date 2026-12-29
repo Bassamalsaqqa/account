@@ -124,15 +124,24 @@ test('platform Back uses the normal dialog guard again after a blocked close', (
         destroy() { this.destroyed = true; }
     }
     const dialog = {isConnected: true};
-    const stop = watchDialogClose(dialog, () => ++attempts === 2, CloseRequest);
+    const stop = watchDialogClose(dialog, () => {
+        attempts++;
+        if (attempts === 3) dialog.isConnected = false;
+        return attempts > 1;
+    }, CloseRequest);
     const first = watcher;
     first.dispatchEvent(new Event('close'));
     assert.notEqual(watcher, first);
     const second = watcher;
     second.dispatchEvent(new Event('close'));
-    assert.equal(watcher, second);
+    // A close request can be accepted but fail on the server. Back must
+    // still be handled by the dialog while it is mounted.
+    assert.notEqual(watcher, second);
+    const third = watcher;
+    third.dispatchEvent(new Event('close'));
+    assert.equal(watcher, third);
     stop();
-    assert.ok(second.destroyed);
-    assert.equal(attempts, 2);
+    assert.ok(third.destroyed);
+    assert.equal(attempts, 3);
     assert.equal(watchDialogClose(dialog, () => {}, null), undefined);
 });
