@@ -110,7 +110,7 @@
             </div>
             <x-payment-currency-notice :cleared="$amountClearedForCurrency && $amount === ''" :currency="$currency_code" />
             @error('amount')
-                <span id="{{ $prefix }}-amount-error" x-bind:role="saving ? null : 'alert'" class="text-danger text-sm mt-1 block">
+                <span id="{{ $prefix }}-amount-error" role="alert" x-bind:role="saving ? null : 'alert'" class="text-danger text-sm mt-1 block">
                     <span aria-hidden="true">⚠</span> {{ $message }}
                 </span>
             @enderror

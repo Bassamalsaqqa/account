@@ -47,7 +47,7 @@
         @endif
     </header>
 
-    <p x-cloak x-show="operationFailed" x-ref="failure" tabindex="-1" role="alert" class="text-sm text-danger">
+    <p x-cloak x-show="operationFailed" x-ref="failure" tabindex="-1" role="alert" class="rounded-control p-3 text-sm font-semibold text-danger focus:bg-danger-bg">
         {{ __('products.save_failed') }}
     </p>
     @if ($errorMessage)

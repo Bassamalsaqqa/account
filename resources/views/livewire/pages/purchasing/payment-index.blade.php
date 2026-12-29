@@ -5,7 +5,8 @@
 
     <x-refinement-filters :active-count="(int) filled($vendorFilter) + (int) filled($accountFilter)">
         <x-slot:search>
-            <x-list-search id="supplier-payments-search" :label="__('refinement_lists.find_supplier_payment')" />
+            <x-list-search id="supplier-payments-search" :label="__('refinement_lists.find_supplier_payment')"
+                           :placeholder="__('refinement_lists.find_supplier_payment')" :aria-label="__('refinement_lists.find_supplier_payment')" />
         </x-slot:search>
 
         <select aria-label="{{ __('purchasing.select_vendor') }}" wire:model.live="vendorFilter" class="w-full min-w-0 min-h-11 lg:min-h-9.5 px-3 rounded-control bg-surface text-sm text-text-primary">

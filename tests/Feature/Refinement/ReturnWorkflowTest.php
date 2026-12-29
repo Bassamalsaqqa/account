@@ -171,9 +171,13 @@ final class ReturnWorkflowTest extends Phase5ETestCase
     #[DataProvider('returnKinds')]
     public function test_confirming_the_same_saved_partial_return_twice_recovers_the_original_posting(bool $sale): void
     {
-        $this->partialReturnForm($sale)->call(...($sale ? ['save', false] : ['saveDraft']))->assertHasNoErrors();
+        $this->partialReturnForm($sale)->assertSeeHtml('id="document-back"')
+            ->assertSee(__('workflow.discard_draft_impact'))
+            ->call(...($sale ? ['save', false] : ['saveDraft']))->assertHasNoErrors();
         $return = $sale ? SalesReturn::sole() : PurchaseReturn::sole();
         $edit = Livewire::test($sale ? ReturnForm::class : PurchaseReturnForm::class, ['publicId' => $return->public_id]);
+        $edit->assertSeeHtml('id="document-back"')->assertSeeHtml('data-discard-edits')
+            ->assertSee(__('workflow.discard_changes_impact'));
         $snapshot = $edit->snapshot;
         $confirm = $sale ? ['save', true] : ['saveAndConfirm'];
         $edit->call(...$confirm)->assertHasNoErrors();
@@ -228,6 +232,10 @@ final class ReturnWorkflowTest extends Phase5ETestCase
         $draft = SalesReturn::where('sales_invoice_id', $invoice->id)->where('status', 'draft')->sole();
         $this->assertSame('2.000000', $draft->lines()->sole()->quantity);
         Livewire::test(ReturnForm::class, ['publicId' => $draft->public_id])
+            ->assertDontSeeHtml('<select id="sales-return-invoice"')
+            ->assertSeeHtml('id="sales-return-invoice"')
+            ->assertSee($invoice->invoice_number)->assertSee('2026-11-01')
+            ->assertSee(__('sales.invoice_total'))->assertSee('100.00 ILS')
             ->assertSeeHtml('href="'.route('returns.show', $draft->public_id).'"');
     }
 

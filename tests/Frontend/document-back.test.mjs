@@ -9,11 +9,12 @@ const click = back.match(/@click="([^"]+)"/)[1];
 
 function editor(page, aiFormToken = null) {
     const purchase = page === 'purchase';
-    const source = view('livewire/pages/' + (purchase ? 'purchasing/purchase-form' : 'sales/invoice-form'));
+    const returning = page === 'return';
+    const source = returning ? view('components/return-editor') : view('livewire/pages/' + (purchase ? 'purchasing/purchase-form' : 'sales/invoice-form'));
     // A populated invoice uses the stepper recovery card. Purchases have a form-level review.
     const recovery = purchase ? view('components/draft-operation-feedback')
         : view('components/touch-quantity-stepper').split('data-stepper-recovery-card')[1];
-    let intercept;
+    let intercept, timeout;
     const status = { dataset: { retryLabel: 'Retry' } };
     const focused = [];
     const wire = {
@@ -33,9 +34,10 @@ function editor(page, aiFormToken = null) {
         $wire: wire, document: { querySelectorAll: () => [] }, reviewExit: false,
         window: { hasUnresolvedDocumentOperations: () => scope.blocked, isDocumentBlocked: () => scope.blocked },
         requestAnimationFrame: callback => callback(),
+        setTimeout: callback => { timeout = callback; },
     };
     const run = code => vm.runInNewContext(code, scope);
-    Object.assign(scope, run('(' + source.match(/x-data="([^"]+)"/)[1] + ')'));
+    Object.assign(scope, run('(' + source.match(/x-data="([^"]+)"/)[1].replaceAll('&amp;', '&') + ')'));
     scope.init();
     function event(code, extra) {
         scope.$event = { button: 0, preventDefault() { this.defaultPrevented = true; }, ...extra };
@@ -45,6 +47,9 @@ function editor(page, aiFormToken = null) {
     const handler = name => source.split('@' + name + '="')[1].split('"')[0];
     return {
         scope, focused, status,
+        expireDiscard: () => timeout(),
+        input: () => event(handler('input')),
+        discard: () => event(back.split('data-discard-edits')[1].match(/@click="([^"]+)"/)[1]),
         back: extra => event(click, extra),
         unload: () => event(handler('beforeunload.window')),
         queue(detail) {
@@ -99,6 +104,39 @@ test('purchase keeps a failed unchanged submission available after queue review'
     assert.equal(form.scope.reviewExit, false);
     assert.deepEqual(form.focused, ['#purchase-retry']);
     assert.equal(form.unload(), true);
+    form.redirect();
+    assert.equal(form.unload(), false);
+});
+
+test('return Back reviews edits and explicit discard bypasses only one unload', () => {
+    const form = editor('return');
+    assert.equal(form.back(), false);
+    assert.equal(form.unload(), false);
+    form.input();
+    assert.equal(form.back(), true);
+    assert.equal(form.scope.reviewExit, true);
+    assert.equal(form.unload(), true);
+    assert.equal(form.discard(), false);
+    form.expireDiscard();
+    assert.equal(form.unload(), true);
+    assert.equal(form.discard(), false);
+    assert.equal(form.unload(), false);
+    assert.equal(form.unload(), true);
+});
+
+test('return quantity operations protect unsaved work through recovery until redirect', () => {
+    const form = editor('return');
+    form.queue({ busy: true });
+    assert.equal(form.back(), true);
+    assert.equal(form.scope.reviewExit, false);
+    form.queue({ busy: false, blocked: true });
+    assert.equal(form.back(), true);
+    assert.deepEqual(form.focused, ['[data-operation-review]']);
+    assert.equal(form.discard(), true);
+    assert.equal(form.unload(), true);
+    form.queue({ busy: false, blocked: false });
+    assert.equal(form.back(), true);
+    assert.equal(form.scope.reviewExit, true);
     form.redirect();
     assert.equal(form.unload(), false);
 });
