@@ -1,14 +1,18 @@
 @if($this->reversalReview)
 <x-dialog-shell data-pwa-protect :title="__('standalone.title')" close-action="closeReversalReview" save-target="confirmReversalReview"
                 max-width="max-w-3xl scroll-pt-24 [@media(min-height:28rem)]:[&>div:first-child]:sticky [&>div:first-child]:top-[-1.3rem] [&>div:first-child]:z-10">
-    <p x-ref="firstInput" tabindex="-1" class="text-sm text-text-secondary">{{ __('standalone.effect_'.$this->reversalReview['kind']) }}</p>
-    @error('review')<p role="alert" tabindex="-1" x-init="$nextTick(() => $el.focus())" class="text-sm text-danger">{{ $message }}</p>@enderror
-    @if($this->reversalReview['blocked'])
-        <p role="alert" class="text-sm text-danger">{{ __('standalone.blocked') }}</p>
+    @if($this->reversalReview['reversed'])
+        <p x-ref="firstInput" role="status" tabindex="-1" class="text-sm text-text-primary">{{ __('standalone.already_reversed') }}</p>
+    @else
+        <p x-ref="firstInput" tabindex="-1" class="text-sm text-text-secondary">{{ __('standalone.effect_'.$this->reversalReview['kind']) }}</p>
+        @error('review')<p role="alert" tabindex="-1" x-init="$nextTick(() => $el.focus())" class="text-sm text-danger">{{ $message }}</p>@enderror
+        @if($this->reversalReview['blocked'] && $errors->first('review') !== __('standalone.blocked'))
+            <p role="alert" class="text-sm text-danger">{{ __('standalone.blocked') }}</p>
+        @endif
     @endif
     @include('partials.reversal-review-rows', ['rows' => $this->reversalReview['rows'], 'kind' => $this->reversalReview['kind'], 'blocked' => $this->reversalReview['blocked']])
     @if($this->reversalReview['blocked'])
-        @if($this->reversalReview['recovery'])
+        @if(!$this->reversalReview['reversed'] && $this->reversalReview['recovery'])
             <a class="touch-action inline-flex min-h-11 items-center text-primary underline" href="{{ $this->reversalReview['recovery'] }}">{{ __('money.check') }}</a>
         @endif
         <div class="flex justify-end">

@@ -7,6 +7,7 @@ namespace Tests\Feature\Phase7;
 use App\Actions\Expenses\PostExpenseAction;
 use App\Actions\Payroll\PostEmployeeAdvanceAction;
 use App\Actions\Payroll\PostSalaryEntryAction;
+use App\Actions\Payroll\PostSalaryPaymentAction;
 use App\Livewire\Pages\Expenses\ExpenseDetail;
 use App\Livewire\Pages\Money\TransferDetail;
 use App\Livewire\Pages\Payroll\EmployeeDetail;
@@ -47,6 +48,30 @@ class StandaloneReversalReviewTest extends Phase7TestCase
         $this->assertNotNull($expense->fresh()->reversal_posting_batch_id);
     }
 
+    public function test_salary_payment_in_another_tab_blocks_the_open_review(): void
+    {
+        $entry = app(PostSalaryEntryAction::class)->execute($this->company, $this->owner, [
+            'employee_id' => $this->employee->id, 'recognition_date' => '2026-09-30',
+            'period_start' => '2026-09-01', 'period_end' => '2026-09-30', 'currency_code' => 'USD',
+            'exchange_rate' => '3.5', 'base_salary' => '100', 'idempotency_key' => 'unpaid-salary',
+        ]);
+        $page = Livewire::test(EmployeeDetail::class, ['publicId' => $this->employee->public_id])
+            ->call('openReversalReview', 'salary', $entry->id)
+            ->assertSet('reversalReview.blocked', false)->assertSee(__('standalone.fields.salary_decrease'));
+        app(PostSalaryPaymentAction::class)->execute($this->company, $this->owner, [
+            'employee_id' => $this->employee->id, 'payment_date' => '2026-10-03',
+            'currency_code' => 'USD', 'amount' => '25', 'exchange_rate' => '3.5',
+            'payment_method' => 'cash', 'money_account_id' => $this->usdCashAccount->id,
+            'allocations' => [['salary_entry_id' => $entry->id, 'allocated_amount' => '25']],
+            'idempotency_key' => 'partial-salary',
+        ]);
+        $page->call('$refresh')->assertSet('reversalReview.blocked', true)
+            ->assertSee(__('standalone.blocked'))->assertDontSee(__('standalone.fields.salary_decrease'))
+            ->assertDontSeeHtml('wire:submit="confirmReversalReview"')
+            ->call('confirmReversalReview')->assertHasErrors('review');
+        $this->assertSame('posted', $entry->fresh()->status);
+    }
+
     public function test_salary_review_lists_advance_and_releases_it_before_advance_reversal(): void
     {
         $advance = app(PostEmployeeAdvanceAction::class)->execute($this->company, $this->owner, [
@@ -65,7 +90,11 @@ class StandaloneReversalReviewTest extends Phase7TestCase
             'exchange_rate' => '3.5', 'base_salary' => '100',
             'advances' => [['advance_id' => $advance->id, 'allocated_amount' => '20']], 'idempotency_key' => 'review-salary',
         ]);
-        $olderTab->call('confirmReversalReview')->assertHasErrors('review')
+        $originalDigest = $olderTab->get('reversalReview.digest');
+        $olderTab->call('$refresh')->assertSet('reversalReview.blocked', true)
+            ->assertSet('reversalReview.digest', $originalDigest)
+            ->assertSee(__('standalone.blocked'))->assertDontSee(__('standalone.fields.account_increase'))
+            ->call('confirmReversalReview')->assertHasErrors('review')->assertSee(__('standalone.stale'))
             ->assertSet('reversalReview.blocked', true);
         $this->assertSame('posted', $advance->fresh()->status);
 
@@ -83,12 +112,24 @@ class StandaloneReversalReviewTest extends Phase7TestCase
             ->assertSet('reversalReason', '')
             ->assertSet('reversalDate', now($this->company->timezone)->toDateString())
             ->set('reversalReason', 'Different record');
+        $secondTab = Livewire::test(EmployeeDetail::class, ['publicId' => $this->employee->public_id])
+            ->call('openReversalReview', 'salary', $entry->id)
+            ->assertSet('reversalReview.blocked', false);
         $page->call('openReversalReview', 'salary', $entry->id)->assertSee($advance->advance_number)
             ->assertSet('reversalReason', '')
             ->assertSee($entry->salary_number)->assertSet('reversalReview.blocked', false)
             ->set('reversalReason', 'Correct salary')->set('reversalDate', '2026-10-03')
             ->call('confirmReversalReview')->assertHasNoErrors();
         $this->assertSame('reversed', $entry->fresh()->status);
+        $batch = $entry->fresh()->reversal_posting_batch_id;
+        $secondTab->call('$refresh')->assertSet('reversalReview.blocked', true)
+            ->assertSee(__('standalone.already_reversed'))->assertDontSee(__('standalone.blocked'))
+            ->assertDontSee(__('standalone.fields.salary_decrease'))->assertDontSeeHtml('id="review-reason"')
+            ->assertDontSeeHtml('wire:submit="confirmReversalReview"')
+            ->call('confirmReversalReview')->assertHasErrors('review')->assertSee(__('standalone.already_reversed'))
+            ->assertDontSee(__('standalone.stale'));
+        $this->assertNotNull($batch);
+        $this->assertSame($batch, $entry->fresh()->reversal_posting_batch_id);
         $page->call('openReversalReview', 'advance', $advance->id)->assertSet('reversalReview.blocked', false)
             ->set('reversalReason', 'Correct advance')->call('confirmReversalReview')->assertHasNoErrors();
         $this->assertSame('reversed', $advance->fresh()->status);

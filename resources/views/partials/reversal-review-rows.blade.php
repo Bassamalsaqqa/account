@@ -46,6 +46,7 @@
                 @php
                     $label = match ($field) {
                         'account' => $row['record'],
+                        'opening_reference' => __('accounting.opening_balance'),
                         'amount' => ($row['record'] ?? null) === __('standalone.credit')
                             ? $row['record'] : __('standalone.fields.amount'),
                         'is_reversed' => __('standalone.fields.status'),

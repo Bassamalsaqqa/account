@@ -102,7 +102,10 @@ final class StandaloneReversalReview
         if (in_array($kind, ['customer', 'vendor'])) {
             $rows[] = ['record' => __('standalone.credit'), 'amount' => $record->unallocated_amount, 'currency_code' => $record->currency_code];
         }
-        $blocked = $record->check_id !== null;
+        $reversed = in_array($kind, ['customer', 'vendor', 'transfer'], true)
+            ? (bool) $record->getAttribute('is_reversed')
+            : $record->getAttribute('status') === 'reversed';
+        $blocked = $reversed || $record->check_id !== null;
         if (in_array($kind, ['customer', 'vendor'])) {
             $events = ($kind === 'customer' ? CustomerPaymentApplicationEvent::class : VendorPaymentApplicationEvent::class)::where('company_id', $companyId)->where($kind === 'customer' ? 'customer_payment_id' : 'vendor_payment_id', $record->id)->orderBy('id')->limit(201)->when($lock, fn ($q) => $q->lockForUpdate())->get();
             abort_if($events->count() > 200, 422, __('standalone.too_many'));
@@ -119,17 +122,24 @@ final class StandaloneReversalReview
                 $digest[] = $item->getAttributes();
                 $rows[] = $this->row($item);
                 $allocationRow = array_key_last($rows);
-                foreach (['salesInvoice', 'purchase', 'salaryEntry', 'salaryPayment', 'employeeAdvance', 'applicationEvent'] as $link) {
-                    if (! method_exists($item, $link)) {
+                foreach (['salesInvoice', 'purchase', 'openingTradeItem', 'salaryEntry', 'salaryPayment', 'employeeAdvance', 'applicationEvent'] as $link) {
+                    if (! method_exists($item, $link) || ($link === 'openingTradeItem' && $item->getAttribute('opening_trade_item_id') === null)) {
                         continue;
                     }
                     $linked = $item->$link()->when($lock, fn ($q) => $q->lockForUpdate())->first();
                     if ($linked) {
                         abort_unless((int) $linked->company_id === $companyId, 403);
                         $digest[] = $linked->getAttributes();
-                        if (in_array($link, ['salesInvoice', 'purchase'])) {
+                        if (in_array($link, ['salesInvoice', 'purchase', 'openingTradeItem'], true)) {
                             $rows[$allocationRow]['document_currency_code'] = (string) $linked->currency_code;
                             $rows[$allocationRow]['payment_currency_code'] = (string) $record->currency_code;
+                        }
+                        if ($link === 'openingTradeItem') {
+                            abort_unless($linked->side === $kind && (int) $linked->party_id === (int) $record->getAttribute($kind.'_id'), 403);
+                            // Match payment detail without exposing the original balance or statement data.
+                            $rows[$allocationRow]['opening_reference'] = (string) $linked->public_id;
+
+                            continue;
                         }
                         // Document values are exposed only with their own read permission.
                         $read = match ($link) {
@@ -148,7 +158,7 @@ final class StandaloneReversalReview
             }
         }
 
-        return ['actor' => auth()->id(), 'kind' => $kind, 'id' => (int) $record->id, 'digest' => hash('sha256', serialize($digest)), 'rows' => $rows, 'blocked' => $blocked, 'recovery' => $recovery];
+        return ['actor' => auth()->id(), 'kind' => $kind, 'id' => (int) $record->id, 'digest' => hash('sha256', serialize($digest)), 'rows' => $rows, 'blocked' => $blocked, 'reversed' => $reversed, 'recovery' => $recovery];
     }
 
     /** @return array<string, string> */

@@ -23,6 +23,8 @@ use App\Domain\Purchasing\Queries\VendorStatementQuery;
 use App\Domain\Sales\Queries\CustomerBalanceQuery;
 use App\Domain\Sales\Queries\CustomerCreditLimitQuery;
 use App\Domain\Sales\Queries\CustomerStatementQuery;
+use App\Livewire\Pages\Purchasing\PaymentDetail as VendorPaymentDetail;
+use App\Livewire\Pages\Sales\PaymentDetail as CustomerPaymentDetail;
 use App\Models\Customer;
 use App\Models\CustomerPayment;
 use App\Models\CustomerPaymentAllocation;
@@ -47,6 +49,7 @@ use Brick\Math\BigDecimal;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
+use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Feature\Phase8\TradeTestCase;
 
@@ -973,6 +976,17 @@ final class OpeningTradeSettlementTest extends TradeTestCase
             ]);
             $this->assertCount(1, $successPayment->allocations);
             $this->assertTrue(BigDecimal::of($successPayment->allocations->first()->payment_currency_amount)->isEqualTo('350.00'));
+
+            $page = Livewire::test($customerSide ? CustomerPaymentDetail::class : VendorPaymentDetail::class, ['publicId' => $successPayment->public_id])
+                ->call('openReversalReview')->assertHasNoErrors();
+            $allocation = collect($page->get('reversalReview.rows'))->firstWhere('opening_reference', $opening->public_id);
+            $this->assertNotNull($allocation);
+            $this->assertSame('USD', $allocation['document_currency_code']);
+            $this->assertSame('ILS', $allocation['payment_currency_code']);
+            $this->assertTrue(BigDecimal::of($allocation['allocated_amount'])->isEqualTo('100.00'));
+            $this->assertTrue(BigDecimal::of($allocation['payment_currency_amount'])->isEqualTo('350.00'));
+            $page->assertSee(__('accounting.opening_balance'))->assertSee($opening->public_id)
+                ->assertSee('100.00')->assertSee('350.00')->assertSee('USD')->assertSee('ILS');
         }
     }
 
