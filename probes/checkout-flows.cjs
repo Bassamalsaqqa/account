@@ -122,6 +122,18 @@ async function main() {
       p.on('pageerror', () => { faults++ })
       p.on('dialog', dialog => dialog.type() === 'beforeunload' ? dialog.accept() : dialog.dismiss())
 
+      async function readable(select, label) {
+        const result = await select.evaluate(async e => {
+          await document.fonts.ready
+          const css = getComputedStyle(e)
+          const c = document.createElement('canvas').getContext('2d')
+          c.font = css.fontWeight + ' ' + css.fontSize + ' ' + css.fontFamily
+          const textWidth = Math.ceil(c.measureText(e.selectedOptions[0].label.trim()).width)
+          const available = Math.floor(e.clientWidth - parseFloat(css.paddingInlineStart) - parseFloat(css.paddingInlineEnd) - 20)
+          return {textWidth, available}
+        })
+        check(label, result.available >= result.textWidth, result)
+      }
       async function snap(name, target) {
         if (!editorPath.test(here()) || !await $(product).isVisible()) throw Error()
         if (target) await center(target)
@@ -365,6 +377,9 @@ async function main() {
           check('search cancel retains focus, selection and lines', await focused($(party)) && selected === await stateOfDraft())
           stage = 'cancel quick customer creation'
           const trigger = $('#invoice-create-customer')
+          await p.evaluate(() => scrollTo(0, 66))
+          await frames(p)
+          const beforeDialog = await p.evaluate(() => scrollY)
           await sync('openQuickCustomerModal', () => trigger.click())
           const name = $('#quick-customer-name-' + lang)
           await name.waitFor()
@@ -376,7 +391,26 @@ async function main() {
           await frames(p)
           check('modal cancel restores trigger and draft', await focused(trigger) && selected === await stateOfDraft() &&
             JSON.stringify(original) === JSON.stringify(await identity()))
+          check('J42 Escape restores original scroll on a long invoice', beforeDialog > 0 && await p.evaluate(() => scrollY) === beforeDialog,
+            {beforeDialog, afterDialog:await p.evaluate(() => scrollY)})
           await snap('cancelled', trigger)
+          stage = 'dismiss one layer by pointer'
+          await sync('openQuickCustomerModal', () => trigger.click())
+          await name.waitFor()
+          const edge = await p.evaluate(() => {
+            const dialog = document.querySelector('.dialog-shell[role=dialog]')
+            const r = document.querySelector('[data-mobile-actions] button').getBoundingClientRect()
+            const x = r.x + r.width/2, y = r.y + r.height/2
+            window.qaOutsideClicks = 0
+            document.addEventListener('click', e => {if (!e.target.closest('[role=dialog]')) window.qaOutsideClicks++}, {capture:true,once:true})
+            if (document.elementFromPoint(x,y) === dialog) return {x,y,overButton:true}
+            return {x:2,y:innerHeight-3,overButton:false}
+          })
+          await sync('closeQuickCustomerModal', () => p.mouse.click(edge.x, edge.y))
+          await $('#quick-customer-modal-title').waitFor({state:'hidden'})
+          await frames(p)
+          check('J42 backdrop closes only the upper layer without click-through', await p.evaluate(() => window.qaOutsideClicks) === 0 &&
+            await focused(trigger) && selected === await stateOfDraft() && !await $('.dialog-shell:visible').count(), {overButton:edge.overButton})
         })
 
         await run('J07', 'alternate sale unit', async () => {
@@ -462,6 +496,7 @@ async function main() {
           await verifyLine(typed, rate, fixed(count, 2), selected)
           await step(true)
           await verifyLine(fixed(count + 1n, scale), rate, fixed(count + 1n, 2), selected)
+          await readable(unit, 'fractional unit label fits the closed selector')
           await snap('fraction-plus', line)
           await step(false)
           await verifyLine(typed, rate, fixed(count, 2), selected)
@@ -543,6 +578,8 @@ async function main() {
           const bank = await settlement('bank_transfer', '17.35')
           check('bank transfer leaves cash account', bank !== cash)
           await remaining('32.65 ILS')
+          await readable($('#settlement-method'), 'transfer method fits the closed selector')
+          await readable($('#settlement-account'), 'bank name and currency fit the closed selector')
           await snap('bank-partial', $(summary))
           await mode('unpaid')
           check('unpaid hides receipt controls and balance', !await $('.settlement-choices select, .settlement-choices input:not([type=radio]), ' + summary + ', ' + excess).count())

@@ -26,7 +26,10 @@ cp -a "$repo/candidate/vendor" app/
 cp -a "$repo/candidate/public/build" app/public/
 (cd app; git apply ../synthetic-fixtures.patch)
 case "$GROUP" in
-  zoom) scripts=(zoom);;
+  zoom) cp zoom-data.json fixture.json; scripts=(zoom);;
+  supplier)
+    (cd app && git apply --check ../supplier-fixtures.patch && git apply ../supplier-fixtures.patch)
+    scripts=(supplier);;
   lookup)
     (cd app; git apply ../extended-fixtures.patch)
     export CHECKOUT_BARCODE=0000000301 CHECKOUT_FRACTION_SKU=ST-975

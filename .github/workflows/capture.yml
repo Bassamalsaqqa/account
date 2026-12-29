@@ -1,11 +1,11 @@
 name: Synthetic review evidence
 on:
   push:
-    branches: [qa/ink-jade-3e8201de]
+    branches: [qa/ink-jade-d32e7d77]
 permissions:
   contents: read
 env:
-  CANDIDATE: 3e8201de3accfec7611515e8548c1e3e016fc057
+  CANDIDATE: d32e7d772f7848bdef316db4e7246c22b4d66111
   BASE: 6a5656ecc33d4a7855edc20b84f5c6808099fd7d
 jobs:
   capture:
@@ -15,7 +15,7 @@ jobs:
       fail-fast: false
       max-parallel: 4
       matrix:
-        group: [zoom]
+        group: [lookup, supplier, decision, register, dialogs, history, reports, timing, zoom]
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
@@ -45,7 +45,7 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends mariadb-server mariadb-client xvfb xdotool xauth
+          sudo apt-get install -y --no-install-recommends mariadb-server mariadb-client xvfb xauth xdotool
           sudo systemctl stop mariadb
           cd candidate
           test "$(git rev-parse HEAD)" = "$CANDIDATE"
@@ -70,7 +70,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
-          name: jade-3e8201de-${{ matrix.group }}
+          name: jade-d32e7d77-${{ matrix.group }}
           path: out/
           if-no-files-found: error
           retention-days: 5
