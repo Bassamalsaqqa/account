@@ -431,10 +431,10 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
       })
       const safety = await p.evaluate(leakSource => {
         const leakRe = new RegExp(leakSource, 'i')
-        const text = document.body.innerText || ''
+        const text = document.querySelector("main#app-main").innerText
         return {
           safeText: !leakRe.test(text),
-          noForbiddenNode: !document.querySelector('canvas,iframe,#account-options')
+          noForbiddenNode: !document.querySelector('main#app-main :is(canvas,iframe,#account-options)') && !document.querySelector('#account-options')?.getClientRects().length
         }
       }, pageLeakScan.source)
       check(safety.safeText && safety.noForbiddenNode, 'Screenshot DOM passed safety filter', { scene: name, width: size.width })
@@ -446,14 +446,14 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
       })
       const fieldProblems = metrics.fields.filter(f => f.problems.length).length
       const file = `${name}__${lang}__${size.width}x${size.height}.png`
-      await p.screenshot({
+      await p.locator('main#app-main').screenshot({
         path: path.join(outDir, file),
         animations: 'disabled',
-        caret: 'hide',
-        fullPage: name === 'expense-form-error'
+        caret: 'hide'
       })
       for (const key of targets) output[key].screenshots.push(file)
       output.frames[file] = {
+        region: 'main#app-main',
         width: size.width,
         height: size.height,
         overflow: metrics.overflow,
@@ -553,6 +553,7 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
       p.locator('#expense-method-bank').check()
     ])
     await waitFormReady(p)
+    await p.waitForFunction(account => document.querySelector('#expense-money-account option:checked')?.textContent.includes(account), spec.bankLabel)
     const selectedAccountId = await p.locator('#expense-money-account').inputValue()
     const selectedAccountText = clean(await p.locator('#expense-money-account option:checked').innerText())
     check(
