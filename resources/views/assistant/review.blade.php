@@ -1,4 +1,4 @@
-<template x-if="isWide && busy !== 'capabilities'">
+<template x-if="!workAction && isWide && busy !== 'capabilities'">
     <section class="aw-record" :aria-busy="!!busy" aria-labelledby="aw-sale-heading">
         <header class="aw-total">
             <div>

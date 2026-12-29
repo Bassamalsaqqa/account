@@ -1,0 +1,257 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import examples from '../../contracts/assistant/workflows/v1/examples.json' with { type: 'json' };
+import sale from '../../contracts/assistant/v1/examples/sale.json' with { type: 'json' };
+import { digest, post } from '../../resources/js/assistant/protocol.js';
+import { workspace } from '../../resources/js/assistant/workspace.js';
+import { confirmation, references } from '../../resources/js/assistant/sale.js';
+
+const time = '2026-12-29T08:02:00Z';
+const response = card => Response.json(card, { headers: {
+    'Cache-Control': 'no-store', 'X-Assistant-Started-At': time, 'X-Assistant-Time': time,
+} });
+const card = (verb, i = 0) => structuredClone(examples[verb][i].response);
+const event = ({ request_key, client_event_id, payload_digest, operation_ref }) =>
+    ({ request_key, client_event_id, payload_digest, operation_ref });
+
+test('workflow routes, strict schemas and both digest versions match the pinned wire', async () => {
+    for (const [verb, cases] of Object.entries(examples)) {
+        for (const { request, response: reply } of cases) {
+            const path = 'workflows/' + verb;
+            const result = await post(path, request, 'csrf', async (url, options) => {
+                assert.equal(url, '/api/assistant/v1/' + path);
+                assert.equal(options.headers['X-CSRF-TOKEN'], 'csrf');
+                assert.deepEqual(JSON.parse(options.body), request);
+                return response(reply);
+            });
+            assert.deepEqual(result.card, reply);
+            await assert.rejects(post(path, { ...request, card_version: 1 }, 'csrf', assert.fail), /INVALID_REQUEST/);
+            await assert.rejects(post(path, request, 'csrf', async () => response({ ...reply, extra: true })), /UNVERIFIED/);
+        }
+    }
+    const { request } = examples.confirm[0];
+    const ids = [request.request_key, request.client_event_id];
+    assert.deepEqual(await confirmation(card('revise'), () => ids.shift()), request);
+});
+
+function fixture(index = 0, config = {}, saveDelay = 0) {
+    let saved, elapsed = 0;
+    const calls = [];
+    const replies = {
+        capabilities: sale.enabled,
+        'workflows/capabilities': card('capabilities'),
+        'workflows/prepare': card('prepare', index),
+        'workflows/revise': card('revise'),
+        'workflows/confirm': body => ({ ...card('confirm', index), ...event(body) }),
+        'workflows/status': body => ({ ...card('status'), ...event(body), lookup_id: body.lookup_id, checked_at: time }),
+    };
+    const create = () => workspace({
+        company: sale.enabled.company.id, actor: sale.enabled.actor.id, enabled: true, workflows: true, ...config,
+    }, {
+        elapsed: () => elapsed,
+        store: {
+            read: async () => saved,
+            save: async proof => { assert.equal(saved, undefined); saved = structuredClone(proof); elapsed += saveDelay; },
+            forget: async proof => { assert.deepEqual(proof, saved); saved = undefined; },
+        },
+        send: async (path, body) => {
+            calls.push({ path, body });
+            const reply = replies[path];
+            return { started: time, time, card: typeof reply === 'function' ? reply(body) : structuredClone(reply) };
+        },
+    });
+    const ui = create();
+    const prepare = async (text = examples.prepare[index].request.text) => {
+        await ui.start();
+        ui.chooseWork(card('prepare', index).action);
+        ui.message = text;
+        await ui.sendMessage();
+    };
+    return { ui, prepare, calls, create, replies, proof: () => saved, advance: ms => { elapsed += ms; } };
+}
+
+test('no workflow routing without configuration, negotiation and selection', async () => {
+    for (const workflows of [undefined, false, true]) {
+        const { ui, replies, calls } = fixture(0, { workflows });
+        replies['workflows/capabilities'].actions = [];
+        replies.turn = sale.prior;
+        await ui.start();
+        ui.chooseWork('customer.receipt');
+        ui.message = examples.prepare[0].request.text;
+        await ui.sendMessage();
+        assert.equal(calls.at(-1).path, 'turn');
+        assert.equal(calls.length, workflows ? 3 : 2);
+        ui.invalidate();
+    }
+});
+
+test('all four directions require deliberate current approval and show bound original terms', async () => {
+    for (let i = 0; i < 4; i++) {
+        const { ui, prepare, calls, proof } = fixture(i);
+        await prepare();
+        assert.equal(ui.ready, true, ui.error);
+        assert.equal(ui.canAttach, false);
+        assert.deepEqual(ui.lines, []);
+        if (!i) {
+            const old = ui.card.review_ref;
+            ui.editWork();
+            assert.equal(ui.ready, false);
+            ui.message = examples.revise[0].request.text;
+            await ui.sendMessage();
+            assert.deepEqual(references(calls.at(-1).body), references(card('prepare')));
+            await ui.approve(old);
+            assert.equal(calls.at(-1).path, 'workflows/revise');
+        }
+        const ref = ui.card.review_ref;
+        await Promise.all([ui.approve(ref), ui.approve(ref)]);
+        assert.equal(ui.phase, 'committed', ui.error);
+        assert.deepEqual(ui.card.terms, card('confirm', i).terms);
+        assert.equal(proof(), undefined);
+        assert.equal(calls.filter(call => call.path === 'workflows/confirm').length, 1);
+    }
+});
+
+test('Arabic statement, invoice and exact amount must match even with a valid server digest', async () => {
+    for (const change of [{}, { amount: '50.01' }, { direction: 'out' }, { unallocated: '50.00' },
+        { counterparty: { ...card('prepare').terms.counterparty, label: 'Other' } }]) {
+        const { ui, replies, prepare } = fixture();
+        const review = replies['workflows/prepare'];
+        Object.assign(review.terms, { unallocated: '0.00', allocations: [{
+            id: card('confirm').document.id, label: 'INV-1032', amount: '50.00', outstanding: '100.00',
+        }] }, change);
+        review.review_digest = await digest({ action: review.action, terms: review.terms });
+        await prepare('قبضت ٥٠٫٠٠ شيكل نقدا من العميل "Al Nada Books" في "Cash - ILS" اليوم لفاتورة "INV-1032"');
+        assert.equal(ui.ready, !Object.keys(change).length, ui.error);
+        ui.invalidate();
+    }
+});
+
+test('expiry, crossed approvals and wrong action never dispatch', async () => {
+    for (const issue of ['expiry', 'digest', 'scope', 'action', 'reused']) {
+        const { ui, prepare, advance, replies, calls } = fixture();
+        const review = replies['workflows/prepare'];
+        if (issue === 'digest') review.terms.description = 'Changed';
+        if (issue === 'scope') review.actor.id = review.company.id;
+        if (issue === 'action') replies['workflows/prepare'] = card('prepare', 1);
+        await prepare();
+        if (issue === 'expiry') advance(200000);
+        if (issue === 'reused') {
+            ui.editWork();
+            replies['workflows/revise'].action_ref = review.action_ref;
+            ui.message = examples.revise[0].request.text;
+            await ui.sendMessage();
+        }
+        await ui.approve(ui.card?.review_ref);
+        assert.equal(ui.ready, false);
+        assert.equal(calls.some(call => call.path.endsWith('/confirm')), false);
+        ui.invalidate();
+    }
+});
+
+async function interrupted() {
+    const f = fixture();
+    await f.prepare();
+    f.ui.editWork();
+    f.ui.message = examples.revise[0].request.text;
+    await f.ui.sendMessage();
+    f.replies['workflows/confirm'] = () => { throw Error('lost'); };
+    await f.ui.approve(f.ui.card.review_ref);
+    assert.equal(f.ui.phase, 'pending');
+    assert.doesNotMatch(JSON.stringify(f.proof()), /Al Nada|Cash - ILS|action_ref|text|terms/);
+    return f;
+}
+
+test('uncertainty survives a wrong lookup, bad receipt and restart', async () => {
+    const { ui, create, replies, proof, calls } = await interrupted();
+    const saved = proof();
+    const original = { ...card('confirm'), ...event(saved) };
+    for (const result of [{ ...card('status'), ...event(saved), checked_at: time },
+        { ...original, terms: card('prepare').terms }, { ...original, request_key: crypto.randomUUID() }]) {
+        replies['workflows/status'] = result;
+        await ui.checkStatus();
+        await ui.newConversation();
+        await ui.approve(saved.review_ref);
+        assert.equal(ui.phase, 'pending');
+        assert.equal(proof(), saved);
+    }
+    const reopened = create();
+    await reopened.start();
+    replies['workflows/status'] = original;
+    await reopened.checkStatus();
+    assert.equal(reopened.phase, 'committed');
+    assert.deepEqual(reopened.card, original);
+    assert.equal(proof(), undefined);
+    assert.equal(calls.filter(call => call.path === 'workflows/confirm').length, 1);
+});
+
+test('fresh proof and reauthorization only unlock manual byte-identical retry', async () => {
+    for (const allowed of [true, false]) {
+        const { ui, replies, calls } = await interrupted();
+        const first = calls.at(-1);
+        if (!allowed) replies['workflows/capabilities'].actions = [];
+        await ui.checkStatus();
+        assert.equal(ui.phase, allowed ? 'retry' : 'pending', ui.error);
+        assert.equal(calls.at(-1).path, 'workflows/capabilities');
+        await ui.approve(card('revise').review_ref);
+        if (allowed) assert.deepEqual(calls.at(-1), first);
+        else assert.equal(calls.at(-1).path, 'workflows/capabilities');
+    }
+});
+
+test('after restart and known absence a replacement is required and cancels only its exact parent', async () => {
+    const { create, replies, proof, calls } = await interrupted();
+    const ui = create();
+    await ui.start();
+    await ui.checkStatus();
+    assert.equal(ui.phase, 'refresh');
+    assert.equal(ui.ready, false);
+    const next = { ...card('prepare'), revision: 3, review_ref: crypto.randomUUID() };
+    replies['workflows/revise'] = next;
+    ui.message = examples.prepare[0].request.text;
+    await ui.sendMessage();
+    assert.equal(ui.phase, 'review', ui.error);
+    assert.equal(proof(), undefined);
+    assert.deepEqual(references(calls.at(-1).body), references(card('revise')));
+    replies['workflows/cancel'] = { ...card('cancel'), ...references(next) };
+    await ui.cancel();
+    assert.equal(ui.phase, 'cancelled', ui.error);
+    assert.equal(ui.card, null);
+});
+
+test('expiry during storage does not dispatch or leave a false pending event', async () => {
+    const { prepare, ui, proof, calls } = fixture(0, {}, 190000);
+    await prepare();
+    await ui.approve(ui.card.review_ref);
+    assert.equal(ui.phase, 'stale');
+    assert.equal(ui.ready, false);
+    assert.equal(proof(), undefined);
+    assert.equal(calls.at(-1).path, 'workflows/prepare');
+});
+
+test('an original posting that won cancellation must match the reviewed terms', async () => {
+    for (const changed of [false, true]) {
+        const { prepare, ui, replies } = fixture(2);
+        await prepare();
+        const receipt = card('confirm', 2);
+        if (changed) receipt.terms.account.label = 'Other';
+        replies['workflows/cancel'] = receipt;
+        await ui.cancel();
+        assert.equal(ui.phase, changed ? 'stale' : 'committed');
+        assert.equal(ui.ready, false);
+        if (!changed) assert.deepEqual(ui.card, receipt);
+        ui.invalidate();
+    }
+});
+
+test('a lost replacement cannot restore the superseded approval from an earlier absence proof', async () => {
+    const { ui, replies, calls } = await interrupted();
+    await ui.checkStatus();
+    ui.editWork();
+    replies['workflows/revise'] = () => { throw Error('lost'); };
+    await ui.sendMessage();
+    assert.equal(ui.phase, 'pending');
+    await ui.checkStatus();
+    assert.equal(ui.phase, 'refresh');
+    await ui.approve(card('revise').review_ref);
+    assert.equal(calls.filter(call => call.path === 'workflows/confirm').length, 1);
+});

@@ -1,5 +1,6 @@
 import { profileControls } from './profiles.js';
-import { check, post, transfer } from './protocol.js';
+import { checkWorkflow, checkWorkReview, workflowVersion } from './workflows.js';
+import { check, digest, post, transfer, validWorkflow } from './protocol.js';
 import { mediaInput } from './media.js';
 import { checkCard, confirmation, decimalInput, quantityLabel, references, saleAction } from './sale.js';
 import { evidence, lookup, observe, recoveryStore } from './recovery.js';
@@ -16,7 +17,8 @@ export function workspace(config, services = {}) {
     const elapsed = services.elapsed ?? (() => performance.now());
     let epoch = 0;
     let store, saved, command, activeLookup, parent, timer, viewport;
-    let anchor;
+    let anchor, lastStatement = '', replacement;
+    const endpoint = (verb, source) => source?.workflow_version === 1 ? 'workflows/' + verb : verb;
     // Age a server observation monotonically. Never trust the device calendar.
     const now = () => new Date(anchor.time + elapsed() - anchor.tick).toISOString().slice(0, 19) + 'Z';
     const active = token => token === epoch;
@@ -33,10 +35,19 @@ export function workspace(config, services = {}) {
         open: false, busy: '', phase: 'idle', error: '', message: '', lines: [], card: null, edit: null,
         actions: [], context: config.context, storageReady: true, composing: false, quantityLabel,
         labels: config.labels, media: mediaInput(),
-        get canAttach() { return this.canSend && this.actions.includes('media.prepare'); },
-        get canSend() { return this.phase === 'idle' && !this.preview && this.actions.length > 0; },
+        workActions: [], workAction: '',
+        get writingWork() {
+            return this.workAction && ['idle', 'stale', 'refresh', 'replace'].includes(this.phase)
+                && this.workActions.includes(this.workAction);
+        },
+        get canAttach() { return !this.workAction && this.canSend && this.actions.includes('media.prepare'); },
+        get canSend() {
+            if (this.workAction) return this.writingWork;
+            return this.phase === 'idle' && !this.preview
+                && (this.actions.length > 0 || (this.supports('ask') && this.profile.metrics.length > 0));
+        },
         get canManage() {
-            return this.profile && !this.busy && !this.preview && !this.media.loading && !this.media.recording
+            return !this.workAction && this.profile && !this.busy && !this.preview && !this.media.loading && !this.media.recording
                 && !this.media.file && ['idle', 'blocked'].includes(this.phase);
         },
         get canResume() {
@@ -48,9 +59,12 @@ export function workspace(config, services = {}) {
         get canEdit() { return !this.busy && this.phase === 'review'; },
         get ready() { return this.canReview && !this.edit && !this.busy && this.storageReady; },
         get terminal() { return ['cancelled', 'committed', 'rejected'].includes(this.phase); },
-        get canCancel() { return ['review', 'choice', 'stale'].includes(this.phase); },
-        get canRefresh() { return ['refresh', 'stale'].includes(this.phase) && this.actions.includes(saleAction); },
-        get isWide() { return this.hasReview || this.phase === 'committed'; },
+        get canCancel() {
+            return ['review', 'choice', 'stale', 'replace'].includes(this.phase)
+                || (!!this.workAction && ['refresh', 'retry'].includes(this.phase));
+        },
+        get canRefresh() { return !this.workAction && ['refresh', 'stale'].includes(this.phase) && this.actions.includes(saleAction); },
+        get isWide() { return (this.workAction && this.canReview) || this.hasReview || this.phase === 'committed'; },
 
         init() {
             viewport = () => {
@@ -103,7 +117,9 @@ export function workspace(config, services = {}) {
             this.lines = [];
             this.message = this.error = this.busy = '';
             this.edit = this.card = null;
-            this.actions = [];
+            this.actions = this.workActions = [];
+            this.workAction = lastStatement = '';
+            replacement = null;
             this.context = null;
             this.phase = 'blocked';
         },
@@ -137,13 +153,19 @@ export function workspace(config, services = {}) {
                     this.message = '';
                     this.lines = [];
                     this.media.clear();
-                    this.actions = [];
+                    this.actions = this.workActions = [];
+                    lastStatement = '';
+                    if (!saved) this.workAction = '';
                     this.phase = saved ? 'pending' : 'blocked';
                     this.card = this.edit = parent = command = null;
                 } else if (saved) {
-                    if (code === 'STALE_REVIEW' || code === 'CONFLICT') command = null;
+                    if (name === 'revise' || name === 'cancel' || code === 'STALE_REVIEW' || code === 'CONFLICT') command = null;
                     this.phase = 'pending';
                 } else if (name === 'capabilities') {
+                    this.resetProfiles();
+                    this.actions = this.workActions = [];
+                    if (this.workAction) this.message = '';
+                    this.workAction = lastStatement = '';
                     this.lines = [];
                     this.card = this.edit = parent = null;
                     this.phase = 'unavailable';
@@ -161,7 +183,7 @@ export function workspace(config, services = {}) {
             return this.run('capabilities', async token => {
                 try {
                     store ??= services.store ?? recoveryStore(config.key);
-                    const pending = await store.read();
+                    const pending = saved ?? await store.read();
                     if (!active(token)) return;
                     if (pending) {
                         check(pending.company_id === config.company, 'DENIED_WITHOUT_DATA');
@@ -170,6 +192,7 @@ export function workspace(config, services = {}) {
                             this.lines = [];
                         }
                         saved = pending;
+                        this.workAction = pending.workflow_version === 1 ? pending.action : '';
                         this.phase = 'pending';
                         return;
                     }
@@ -193,12 +216,37 @@ export function workspace(config, services = {}) {
                     return;
                 }
                 await this.negotiate(token);
+                if (config.workflows === true && this.storageReady && active(token)) {
+                    await this.loadWorkflows(token);
+                    if (!active(token)) return;
+                    if (this.workAction && !this.workActions.includes(this.workAction)) {
+                        throw Error('DENIED_WITHOUT_DATA');
+                    }
+                }
                 if (['unavailable', 'blocked'].includes(this.phase)) this.phase = 'idle';
+                if (this.phase === 'idle' && !this.canSend && !this.workActions.length
+                    && !this.supports('consent') && !this.supports('forget')) this.phase = 'blocked';
                 if (!config.full && this.canSend) this.$nextTick?.(() => this.$refs.composer?.focus());
             });
         },
         async negotiate(token) {
-            const { card } = await call(token, 'capabilities', { protocol_version: 1, card_versions: [1] });
+            this.actions = [];
+            let result;
+            try {
+                result = await call(token, 'capabilities', { protocol_version: 1, card_versions: [1] });
+            } catch (error) {
+                if ((this.profile || config.workflows === true) && !saved && (!parent || parent.kind === 'work_review')
+                    && ((error.status === 503 && error.message === 'STOPPED')
+                        || (error.status === 403 && error.message === 'DENIED_WITHOUT_DATA'))) {
+                    this.lines = [];
+                    this.media.clear();
+                    this.unfinished = null;
+                    return;
+                }
+                if (active(token) && !saved) this.resetProfiles();
+                throw error;
+            }
+            const { card } = result;
             check(card.company.id === config.company && card.actor.id === config.actor, 'DENIED_WITHOUT_DATA');
             this.actions = card.actions.filter(action => ['record.balance', 'media.prepare'].includes(action)
                 || (action === saleAction && this.storageReady));
@@ -207,11 +255,63 @@ export function workspace(config, services = {}) {
                 check(this.actions.includes(saleAction), 'DENIED_WITHOUT_DATA');
             }
         },
+        async loadWorkflows(token) {
+            this.workActions = [];
+            let result;
+            try {
+                result = await call(token, 'workflows/capabilities', { protocol_version: 1, ...workflowVersion });
+            } catch (error) {
+                if (['NOT_FOUND', 'UNSUPPORTED_VERSION', 'STOPPED'].includes(error.message)
+                    || (error.status === 403 && error.message === 'DENIED_WITHOUT_DATA')) return;
+                throw error;
+            }
+            const { card } = result;
+            check(validWorkflow(card, 'Workflows'));
+            check(card.company.id === config.company && card.actor.id === config.actor, 'DENIED_WITHOUT_DATA');
+            this.workActions = card.actions;
+        },
+        chooseWork(action) {
+            if (this.busy || this.phase !== 'idle' || this.message.trim() || this.preview || this.media.file
+                || this.media.loading || this.media.recording || (action && !this.workActions.includes(action))) return;
+            this.workAction = action;
+            this.error = '';
+            this.$nextTick?.(() => this.$refs.composer?.focus());
+        },
+        editWork() {
+            if (this.busy || !this.workAction || !this.canReview || !parent) return;
+            this.phase = 'replace';
+            this.message = lastStatement;
+            this.$nextTick?.(() => this.$refs.composer?.focus());
+        },
+        prepareWork(text) {
+            const previous = parent ?? saved;
+            const action = this.workAction;
+            if (this.busy || !this.writingWork || !this.storageReady || (this.phase !== 'idle' && !previous)) return;
+            const verb = previous ? 'revise' : 'prepare';
+            return this.run(verb, async token => {
+                const body = { ...mutation(), ...workflowVersion, ...(previous ? references(previous) : {}), text };
+                // Reuse the key for an identical lost preparation, never for edited text.
+                const fingerprint = await digest({ action, ...body, request_key: null });
+                if (!active(token)) return;
+                if (replacement?.fingerprint === fingerprint) body.request_key = replacement.key;
+                replacement = { fingerprint, key: body.request_key };
+                const { card, time } = await call(token, 'workflows/' + verb, body);
+                await checkWorkReview(card, config, action, previous, text, time);
+                if (!active(token)) return;
+                if (saved) await this.finishAttempt();
+                if (!active(token)) return;
+                replacement = null;
+                lastStatement = text;
+                this.message = '';
+                this.present(Object.freeze(card));
+            });
+        },
         async sendMessage() {
             if (this.busy || !this.canSend || this.composing || this.media.loading || this.media.recording) return;
             const text = this.message.trim();
             const file = this.media.file;
             if ((!text && !file) || (file && (!this.canAttach || text))) return;
+            if (this.workAction) return this.prepareWork(text);
             return this.run('turn', async token => {
                 if (!file && this.supports('ask')) {
                     const fields = this.context ? { text, context_ref: this.context.ref } : { text };
@@ -260,7 +360,7 @@ export function workspace(config, services = {}) {
             parent = card;
             this.card = card;
             this.edit = null;
-            this.phase = card.kind;
+            this.phase = card.kind === 'work_review' ? 'review' : card.kind;
             this.scheduleExpiry();
             this.focusResult();
         },
@@ -269,6 +369,7 @@ export function workspace(config, services = {}) {
             const delay = Date.parse(parent.expires_at) - Date.parse(now());
             if (delay <= 0) {
                 this.phase = saved ? 'refresh' : 'stale';
+                if (this.workAction && !this.message) this.message = lastStatement;
                 this.edit = null;
                 return;
             }
@@ -299,7 +400,7 @@ export function workspace(config, services = {}) {
             }
         },
         async revise(change) {
-            if (this.busy) return;
+            if (this.busy || this.workAction) return;
             const refresh = change.kind === 'refresh';
             if (refresh ? !this.canRefresh : !['review', 'choice'].includes(this.phase)) return;
             const previous = parent ?? saved;
@@ -320,10 +421,21 @@ export function workspace(config, services = {}) {
             });
         },
         async cancel() {
-            if (this.busy || !this.canCancel || !parent) return;
+            const previous = parent ?? saved;
+            if (this.busy || !this.canCancel || !previous) return;
             return this.run('cancel', async token => {
-                const { card, time } = await call(token, 'cancel', { ...mutation(), ...references(parent) });
-                if (card.kind === 'receipt') {
+                const { card, time } = await call(token, endpoint('cancel', previous), {
+                    ...mutation(), ...(this.workAction ? workflowVersion : {}), ...references(previous),
+                });
+                if (this.workAction && card.kind === 'work_receipt') {
+                    check(validWorkflow(card, 'WorkReceipt') && card.company_id === config.company
+                        && card.operation_ref === previous.operation_ref && card.review_digest === previous.review_digest
+                        && card.posted_at <= time);
+                    await checkWorkflow(card, previous.action);
+                    if (!active(token)) return;
+                    this.card = card;
+                    this.phase = 'committed';
+                } else if (!this.workAction && card.kind === 'receipt') {
                     // A concurrent approval can beat cancellation. Its identifiers
                     // come from the authorized endpoint, never from a local click.
                     check(parent.terms && card.company_id === config.company && card.posted_at <= time
@@ -334,20 +446,34 @@ export function workspace(config, services = {}) {
                     this.card = card;
                     this.phase = 'committed';
                 } else {
-                    check(Object.entries(references(parent)).every(([key, value]) => card[key] === value));
+                    if (this.workAction) check(validWorkflow(card, 'Cancelled'));
+                    check(Object.entries(references(previous)).every(([key, value]) => card[key] === value));
                     this.phase = 'cancelled';
                     this.card = null;
                 }
+                if (saved) await this.finishAttempt();
+                if (!active(token)) return;
+                this.message = lastStatement = '';
+                replacement = null;
                 parent = this.edit = null;
                 clearTimeout(timer);
                 this.focusResult();
             });
         },
         async approve(ref) {
-            if (!this.ready || !parent || ref !== parent.review_ref || !this.actions.includes(saleAction)) return;
+            if (!this.ready || !parent || ref !== parent.review_ref) return;
+            if (this.workAction ? parent.kind !== 'work_review' || !this.workActions.includes(parent.action) || parent.action !== this.workAction
+                : !this.actions.includes(saleAction)) return;
             if (parent.expires_at <= now()) return this.scheduleExpiry();
             return this.run('confirm', async token => {
-                if (this.phase === 'review') {
+                if (this.workAction) {
+                    check(validWorkflow(parent, 'WorkReview'));
+                    check(parent.company.id === config.company && parent.actor.id === config.actor, 'DENIED_WITHOUT_DATA');
+                    await checkWorkflow(parent, this.workAction);
+                    if (!active(token)) return;
+                }
+                const firstAttempt = this.phase === 'review';
+                if (firstAttempt) {
                     const draft = await confirmation(parent);
                     if (!active(token)) return;
                     const proof = evidence(draft, parent, now());
@@ -363,7 +489,13 @@ export function workspace(config, services = {}) {
                 check(command && saved);
                 this.phase = 'pending';
                 clearTimeout(timer);
-                const result = await call(token, 'confirm', command);
+                if (this.workAction && parent.expires_at <= now()) {
+                    // No network dispatch occurred. A previous attempt still needs its proof.
+                    if (firstAttempt) await this.finishAttempt();
+                    if (active(token)) this.scheduleExpiry();
+                    return;
+                }
+                const result = await call(token, endpoint('confirm', saved), command);
                 await this.receive(result, command, token);
             });
         },
@@ -372,15 +504,20 @@ export function workspace(config, services = {}) {
             return this.run('status', async token => {
                 const request = lookup(saved);
                 activeLookup = request.lookup_id;
-                const result = await call(token, 'status', request);
+                const result = await call(token, endpoint('status', saved), request);
                 if (active(token)) await this.receive(result, request, token);
             });
         },
         async receive({ card, started, time }, request, token) {
             if (!active(token) || !saved || this.terminal || (request.lookup_id && request.lookup_id !== activeLookup)) return;
+            if (saved.workflow_version === 1 && card.kind === 'work_receipt') {
+                check(validWorkflow(card, 'WorkReceipt'));
+                await checkWorkflow(card, saved.action);
+                if (!active(token)) return;
+            }
             const decision = observe(saved, card, {
                 requested: started, time, request, active: request.lookup_id ? activeLookup : undefined,
-                mayApprove: config.enabled,
+                mayApprove: config.enabled && (!saved.workflow_version || config.workflows === true),
                 retained: Boolean(command && parent && parent.review_ref === saved.review_ref),
             });
             if (decision === 'show_original' || decision === 'stop') {
@@ -388,15 +525,24 @@ export function workspace(config, services = {}) {
                 if (!active(token)) return;
                 this.card = decision === 'show_original' ? card : null;
                 this.phase = card.state;
+                this.message = lastStatement = '';
+                replacement = null;
                 parent = null;
             } else if (decision === 'manual_same_request' || decision === 'fresh_review') {
                 // Status remains available during a stop. A proof of absence
                 // alone cannot restore permission to attempt the sale.
-                await this.negotiate(token);
-                if (!active(token)) return;
-                check(this.actions.includes(saleAction), 'STOPPED');
+                if (saved.workflow_version === 1) {
+                    await this.loadWorkflows(token);
+                    if (!active(token)) return;
+                    check(this.workActions.includes(saved.action), 'STOPPED');
+                } else {
+                    await this.negotiate(token);
+                    if (!active(token)) return;
+                    check(this.actions.includes(saleAction), 'STOPPED');
+                }
                 this.phase = decision === 'manual_same_request' ? 'retry' : 'refresh';
                 if (this.phase === 'retry') this.scheduleExpiry();
+                else if (this.workAction && !this.message) this.message = lastStatement;
             } else {
                 this.phase = 'pending';
             }
@@ -410,6 +556,8 @@ export function workspace(config, services = {}) {
         async newConversation() {
             if (this.busy || !this.terminal) return;
             this.card = null;
+            this.workAction = '';
+            this.workActions = [];
             this.phase = 'idle';
             this.lines = [];
             await this.start();

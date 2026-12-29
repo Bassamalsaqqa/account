@@ -1,4 +1,4 @@
-<template x-if="profile && !preview && ['idle', 'blocked'].includes(phase)">
+<template x-if="profile && !workAction && !preview && ['idle', 'blocked'].includes(phase)">
     <div class="aw-profiles">
         <template x-if="canSend && supports('workspace')">
             <div>

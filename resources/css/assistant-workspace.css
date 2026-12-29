@@ -202,3 +202,9 @@
 .aw-permission input { flex: none; inline-size: 1.25rem; block-size: 1.25rem; accent-color: var(--ij-primary); }
 .aw-profiles small { display: block; }
 .aw-answer textarea { inline-size: 100%; }
+
+/* A cash statement has one review and no parallel conversation. */
+.aw-workflow { grid-template-rows: minmax(0, auto) minmax(0, 1fr); }
+.aw-workflow .aw-chat { max-block-size: min(15rem, calc(var(--aw-height, 100dvh) * .32)); }
+.aw-workflow .aw-details bdi { white-space: pre-wrap; }
+.aw-workflow .aw-actions > .app-button { flex-basis: 12rem; }

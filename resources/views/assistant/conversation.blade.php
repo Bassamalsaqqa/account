@@ -1,10 +1,10 @@
-<section class="aw-work" x-cloak :class="{ 'aw-split': isWide }" aria-label="{{ __('assistant_workspace.title') }}">
+<section class="aw-work" x-cloak :class="{ 'aw-split': isWide && !workAction, 'aw-workflow': isWide && workAction }" aria-label="{{ __('assistant_workspace.title') }}">
     <div class="aw-chat">
         <div class="aw-identity">
             <x-icon name="store" aria-hidden="true" />
             <strong><bdi>{{ $shop }}</bdi></strong>
             <bdi>{{ auth()->user()->name }}</bdi>
-            <template x-if="context && canSend">
+            <template x-if="context && !workAction && canSend">
                 <button type="button" @click="context = null" class="aw-chip" :disabled="!!busy"
                         aria-label="{{ __('assistant_workspace.clear_context') }}">
                     <span x-text="labels.context[context.type]"></span>
@@ -12,8 +12,8 @@
                 </button>
             </template>
         </div>
-        <div class="aw-history" x-show="busy !== 'capabilities'" role="log" aria-live="polite" aria-label="{{ __('assistant_workspace.conversation') }}">
-            <div class="aw-welcome" x-show="canSend && !lines.length">
+        <div class="aw-history" x-show="busy !== 'capabilities' && !(isWide && workAction)" role="log" aria-live="polite" aria-label="{{ __('assistant_workspace.conversation') }}">
+            <div class="aw-welcome" x-show="!workAction && canSend && !lines.length">
                 <h2>{{ __('assistant_workspace.welcome') }}</h2>
                 <p x-show="actions.includes('sale.cash.partial')">{{ __('assistant_workspace.sale_help') }}</p>
                 <p x-show="supports('ask') && profile.metrics.length">{{ __('assistant_workspace.report_help') }}</p>
@@ -23,8 +23,28 @@
                     {{ __('assistant_workspace.ask_balance') }}
                 </x-secondary-button>
             </div>
+            <template x-if="!preview && phase === 'idle' && workActions.length && !workAction">
+                <div class="aw-actions">
+                    <template x-for="action in workActions" :key="action">
+                        <x-secondary-button @click="chooseWork(action)"
+                            x-bind:disabled="!!busy || !!message.trim() || media.loading || media.recording || !!media.file">
+                            <span x-text="labels.work[action].title"></span>
+                        </x-secondary-button>
+                    </template>
+                </div>
+            </template>
+            <template x-if="writingWork">
+                <div class="aw-welcome">
+                    <h2 x-text="labels.work[workAction].title"></h2>
+                    <p>{{ __('assistant_workspace.statement_help') }}</p>
+                    <p><bdi x-text="labels.work[workAction].example"></bdi></p>
+                    <p x-show="['customer.receipt', 'vendor.payment'].includes(workAction)">{{ __('assistant_workspace.allocate_help') }}</p>
+                    <button type="button" class="aw-link" x-show="phase === 'idle'" :disabled="!!busy || !!message.trim()"
+                        @click="chooseWork('')">{{ __('assistant_workspace.back') }}</button>
+                </div>
+            </template>
             @include('assistant.profiles')
-            <template x-for="(line, i) in lines" :key="i">
+            <template x-for="(line, i) in (workAction ? [] : lines)" :key="i">
                 <div class="aw-turn">
                     <p class="aw-sent" dir="auto" x-text="line.text"></p>
                     <template x-if="line.answer?.kind === 'answer'">
@@ -73,16 +93,20 @@
             </template>
         </div>
         <div class="aw-feedback" x-ref="result" tabindex="-1" role="status" aria-live="polite" aria-atomic="true">
-            <span x-show="busy" x-text="labels.progress[busy]"></span>
-            <span x-show="!busy" x-text="labels.state[phase]"></span>
+            <span x-show="busy" x-text="(workAction && labels.workProgress[busy]) || labels.progress[busy]"></span>
+            <span x-show="!busy" x-text="workAction ? labels.workState[phase] : labels.state[phase]"></span>
             <span x-show="notice" x-text="labels.notice[notice]"></span>
             <span x-show="error && !edit" class="aw-error" x-text="labels.error[error]"></span>
             <span x-show="!storageReady" class="aw-error">{{ __('assistant_workspace.dynamic.error.storage') }}</span>
         </div>
-        <div class="aw-recovery" x-show="!busy && (canRefresh || terminal || ['pending','stale','unavailable'].includes(phase))">
-            <x-primary-button type="button" x-show="phase === 'pending'" @click="checkStatus()">{{ __('assistant_workspace.check') }}</x-primary-button>
+        <div class="aw-recovery" x-show="!busy && (canRefresh || (workAction && canCancel && !canReview) || terminal || ['pending','stale','unavailable'].includes(phase))">
+            <x-primary-button type="button" x-show="phase === 'pending'" @click="checkStatus()">
+                <span x-show="!workAction">{{ __('assistant_workspace.check') }}</span>
+                <span x-show="workAction">{{ __('assistant_workspace.work_check') }}</span>
+            </x-primary-button>
             <x-primary-button type="button" x-show="canRefresh" @click="revise({kind: 'refresh'})">{{ __('assistant_workspace.refresh') }}</x-primary-button>
-            <button type="button" class="aw-cancel" x-show="phase === 'stale'" @click="cancel()">{{ __('assistant_workspace.cancel') }}</button>
+            <button type="button" class="aw-cancel" x-show="!workAction && phase === 'stale'" @click="cancel()">{{ __('assistant_workspace.cancel') }}</button>
+            <button type="button" class="aw-cancel" x-show="workAction && canCancel && !canReview" @click="cancel()">{{ __('assistant_workspace.work_cancel') }}</button>
             <x-secondary-button x-show="phase === 'unavailable'" @click="start()">{{ __('assistant_workspace.try') }}</x-secondary-button>
             @if ($workspace['enabled'])
                 <x-secondary-button x-show="terminal" @click="newConversation()">{{ __('assistant_workspace.new') }}</x-secondary-button>
@@ -90,7 +114,10 @@
         </div>
         <form class="aw-composer" x-show="canSend" @submit.prevent="sendMessage()" :aria-busy="!!busy">
             @include('assistant.media')
-            <label for="aw-message" x-show="!media.file && !media.recording">{{ __('assistant_workspace.message') }}</label>
+            <label for="aw-message" x-show="!media.file && !media.recording">
+                <span x-show="!workAction">{{ __('assistant_workspace.message') }}</span>
+                <span x-show="workAction">{{ __('assistant_workspace.statement') }}</span>
+            </label>
             <div class="aw-compose-row" x-show="!media.recording">
                 <x-textarea-input id="aw-message" rows="2" dir="auto" maxlength="4096" autocomplete="off"
                     x-ref="composer" x-model="message" x-show="!media.file" x-bind:disabled="!!busy || media.loading || !!media.file"
@@ -98,10 +125,12 @@
                     @keydown.enter="if (!$event.shiftKey && !$event.isComposing && !composing && $event.keyCode !== 229) { $event.preventDefault(); sendMessage() }" />
                 <x-primary-button type="submit" x-bind:disabled="!!busy || media.loading || (!media.file && !message.trim())">
                     <x-icon name="arrow-up" aria-hidden="true" />
-                    {{ __('assistant_workspace.send') }}
+                    <span x-show="!workAction">{{ __('assistant_workspace.send') }}</span>
+                    <span x-show="workAction">{{ __('assistant_workspace.work_review') }}</span>
                 </x-primary-button>
             </div>
         </form>
     </div>
     @include('assistant.review')
+    @include('assistant.workflow')
 </section>

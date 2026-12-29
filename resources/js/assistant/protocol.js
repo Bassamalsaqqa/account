@@ -1,7 +1,8 @@
 import extension from '../../../contracts/assistant/profiles/v1/profiles.json' with { type: 'json' };
+import workflows from '../../../contracts/assistant/workflows/v1/workflows.json' with { type: 'json' };
 import api from '../../../contracts/assistant/v1/openapi.json' with { type: 'json' };
 
-const profiles = extension['x-operations'];
+const extensions = { profiles: extension, workflows };
 
 export function check(condition, code = 'UNVERIFIED') {
     if (!condition) throw new Error(code);
@@ -12,10 +13,10 @@ const refName = node => node.$ref.split('/').at(-1);
 const encoder = new TextEncoder();
 
 // Only the closed schema vocabulary of the pinned v1 protocol is supported.
-export function valid(value, rule) {
+export function valid(value, rule, definitions = extension.$defs) {
     if (typeof rule === 'string') rule = schemas[rule];
-    if (rule.$ref) return valid(value, rule.$ref.startsWith('#/$defs/') ? extension.$defs[refName(rule)] : refName(rule));
-    if (rule.oneOf) return rule.oneOf.filter(branch => valid(value, branch)).length === 1;
+    if (rule.$ref) return valid(value, rule.$ref.startsWith('#/$defs/') ? definitions[refName(rule)] : refName(rule), definitions);
+    if (rule.oneOf) return rule.oneOf.filter(branch => valid(value, branch, definitions)).length === 1;
     if ('const' in rule) return value === rule.const;
     if (rule.enum) return rule.enum.includes(value);
 
@@ -23,11 +24,11 @@ export function valid(value, rule) {
     case 'object':
         return value !== null && typeof value === 'object' && !Array.isArray(value)
             && rule.required.every(key => Object.hasOwn(value, key))
-            && Object.keys(value).every(key => Object.hasOwn(rule.properties, key) && valid(value[key], rule.properties[key]));
+            && Object.keys(value).every(key => Object.hasOwn(rule.properties, key) && valid(value[key], rule.properties[key], definitions));
     case 'array':
         return Array.isArray(value) && value.length >= rule.minItems && value.length <= rule.maxItems
             && (!rule.uniqueItems || new Set(value).size === value.length)
-            && value.every(item => valid(item, rule.items));
+            && value.every(item => valid(item, rule.items, definitions));
     case 'integer':
         return Number.isSafeInteger(value) && value >= rule.minimum && value <= rule.maximum;
     case 'null':
@@ -36,6 +37,7 @@ export function valid(value, rule) {
         return typeof value === 'boolean';
     case 'string':
         if (typeof value !== 'string' || /[\ud800-\udfff]/u.test(value)
+            || (rule.minLength && [...value].length < rule.minLength)
             || (rule.maxLength && [...value].length > rule.maxLength)
             || (rule.pattern && !new RegExp(rule.pattern, 'u').test(value))) return false;
         if (rule.format === 'date' || rule.format === 'date-time') {
@@ -48,6 +50,15 @@ export function valid(value, rule) {
         return false;
     }
 }
+
+function distinctWorkflowIds(value) {
+    const ids = ['operation_ref', 'request_key', 'client_event_id', 'lookup_id', 'review_ref']
+        .filter(key => Object.hasOwn(value, key)).map(key => value[key]);
+    return new Set(ids).size === ids.length;
+}
+
+export const validWorkflow = (value, rule) => valid(value, workflows.$defs[rule], workflows.$defs)
+    && distinctWorkflowIds(value);
 
 // JSON.parse alone loses duplicate keys and numeric spelling. Check the lexical
 // constraints before handing the grammar and escaping to the native parser.
@@ -99,19 +110,22 @@ const schema = definition => definition.content['application/json'].schema;
 export async function post(action, request, csrf, send = fetch) {
     const path = '/api/assistant/v1/' + action;
     const operation = api.paths[path]?.post;
-    const verb = action.startsWith('profiles/') ? action.slice(9) : '';
-    const profile = Object.hasOwn(profiles, verb) ? profiles[verb] : null;
+    const [family, ...parts] = action.split('/');
+    const contract = Object.hasOwn(extensions, family) ? extensions[family] : null;
+    const verb = parts.join('/');
+    const operations = contract?.['x-operations'];
+    const optional = operations && Object.hasOwn(operations, verb) ? operations[verb] : null;
     const body = JSON.stringify(request);
-    check(csrf && (profile || operation) && encoder.encode(body).length <= 65536
-        && valid(request, profile?.request ?? schema(requestBodies[refName(operation.requestBody)])), 'INVALID_REQUEST');
+    check(csrf && (optional || operation) && (contract !== workflows || distinctWorkflowIds(request)) && encoder.encode(body).length <= 65536
+        && valid(request, optional?.request ?? schema(requestBodies[refName(operation.requestBody)]), contract?.$defs), 'INVALID_REQUEST');
 
     const result = await exchange(send, path, csrf, body, { 'Content-Type': 'application/json' });
     const expected = operation?.responses[result.status];
-    const rule = profile
-        ? (result.status === 200 ? profile.response : schemas['Error' + result.status])
+    const rule = optional
+        ? (result.status === 200 ? optional.response : schemas['Error' + result.status])
         : expected && schema(responses[refName(expected)]);
-    check(rule && valid(result.card, rule));
-    if (result.status !== 200) throw new Error(result.card.code);
+    check(rule && valid(result.card, rule, contract?.$defs) && (contract !== workflows || distinctWorkflowIds(result.card)));
+    if (result.status !== 200) throw Object.assign(Error(result.card.code), { status: result.status });
     return { card: result.card, started: result.started, time: result.time };
 }
 
@@ -122,7 +136,9 @@ async function exchange(send, path, csrf, body, headers) {
         body, signal: AbortSignal.timeout(30000),
     });
     // Clear visibility even if the session boundary returned an HTML denial.
-    check(![401, 403, 419].includes(response.status), 'DENIED_WITHOUT_DATA');
+    // Only a fully validated capabilities denial may leave independent grants intact.
+    check(![401, 419].includes(response.status) && (response.status !== 403 || path.endsWith('/capabilities')),
+        'DENIED_WITHOUT_DATA');
     const time = response.headers.get('X-Assistant-Time');
     const started = response.headers.get('X-Assistant-Started-At');
     check(valid(time, 'Instant') && valid(started, 'Instant') && started <= time

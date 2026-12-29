@@ -1,4 +1,4 @@
-import { check, digest, parseWire, valid } from './protocol.js';
+import { check, digest, parseWire, valid, validWorkflow } from './protocol.js';
 import { references } from './sale.js';
 
 const amounts = ['currency', 'minor_units', 'total', 'cash_received', 'due'];
@@ -8,14 +8,15 @@ const matches = (a, b, keys) => keys.every(key => a[key] === b[key]);
 
 export function evidence(command, review, dispatched) {
     return {
-        ...references(review), ...pick(command, event), ...pick(review.terms, amounts),
+        ...references(review), ...pick(command, event), ...(review.kind === 'work_review'
+            ? { workflow_version: 1, action: review.action } : pick(review.terms, amounts)),
         review_digest: review.review_digest, expires_at: review.expires_at,
-        company_id: review.terms.company.id, dispatched,
+        company_id: (review.company ?? review.terms.company).id, dispatched,
     };
 }
 
 export function lookup(saved, uuid = () => crypto.randomUUID()) {
-    return { protocol_version: 1, ...pick(saved, event), lookup_id: uuid() };
+    return { protocol_version: 1, ...pick(saved, event), ...(saved.workflow_version ? { workflow_version: 1 } : {}), lookup_id: uuid() };
 }
 
 // A receipt records the original posting. Every other observation must be
@@ -30,13 +31,20 @@ export function observe(saved, card, {
         || !matches(saved, card, [...event, 'company_id']) || !(saved.dispatched <= requested && requested <= time)) {
         return 'lookup_only';
     }
+    const workflow = saved.workflow_version === 1;
+    if (workflow !== (request.workflow_version === 1) || workflow !== (card.workflow_version === 1)) return 'lookup_only';
+    if (workflow && validWorkflow(card, 'WorkReceipt')) {
+        return matches(saved, card, ['action', 'review_digest']) && saved.dispatched <= card.posted_at
+            && card.posted_at <= time ? 'show_original' : 'lookup_only';
+    }
     if (valid(card, 'Receipt')) {
         return matches(saved, card, [...amounts, 'review_digest']) && card.invoice_id !== card.payment_id
             && saved.dispatched <= card.posted_at && card.posted_at <= time ? 'show_original' : 'lookup_only';
     }
     if (!(requested <= card.checked_at && card.checked_at <= time)) return 'lookup_only';
-    if (valid(card, 'Status') && ['cancelled', 'rejected'].includes(card.state)) return 'stop';
-    if (mayApprove && valid(card, 'ProvenAbsence') && request.lookup_id && card.lookup_id === request.lookup_id
+    const validate = workflow ? validWorkflow : valid;
+    if (validate(card, 'Status') && ['cancelled', 'rejected'].includes(card.state)) return 'stop';
+    if (mayApprove && validate(card, 'ProvenAbsence') && request.lookup_id && card.lookup_id === request.lookup_id
         && matches(saved, card, ['review_ref', 'revision', 'expires_at', 'review_digest'])) {
         return retained && time < saved.expires_at ? 'manual_same_request' : 'fresh_review';
     }
@@ -59,6 +67,7 @@ export function recoveryStore(secret, storage = localStorage) {
             const ciphertext = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await key(), data);
             const entry = encode(iv) + '.' + encode(ciphertext);
             const name = await slot(saved);
+            check(storage.getItem(name) == null, 'storage');
             storage.setItem(name, entry);
             check(storage.getItem(name) === entry);
         },

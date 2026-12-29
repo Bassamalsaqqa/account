@@ -261,3 +261,57 @@ test('an absent extension leaves ordinary v1 sales available while a scope denia
         ui.invalidate();
     }
 });
+
+test('only verified capability denials preserve independent report and consent access', async () => {
+    for (const [status, body, allowed] of [
+        [403, sale.denied, true], [503, { ...sale.denied, code: 'STOPPED' }, true],
+        [401, sale.denied, false], [403, { ...sale.denied, extra: 1 }, false],
+        [403, { ...sale.denied, code: 'STOPPED' }, false],
+    ]) {
+        const { ui, calls } = fixture({ capabilities: request =>
+            post('capabilities', request, 'csrf', async () => response(body, status)) });
+        await ui.start();
+        assert.equal(ui.canSend, allowed);
+        assert.equal(Boolean(ui.canManage), allowed);
+        assert.deepEqual(ui.actions, []);
+        ui.message = 'Sales today';
+        await ui.sendMessage();
+        assert.equal(calls.length, allowed ? 3 : 2);
+        if (allowed) assert.equal(ui.lines[0].answer.kind, 'insight');
+        else assert.equal(ui.profile, null);
+    }
+});
+
+test('first media grant and withdrawal refresh both capabilities immediately', async () => {
+    const { ui, replies, calls } = fixture({ capabilities: { ...sale.enabled, actions: ['record.balance'] } });
+    const profile = replies['profiles/capabilities'];
+    const vision = profile.consent.find(item => item.purpose === 'vision');
+    vision.allowed = false;
+    await ui.start();
+    assert.equal(ui.canAttach, false);
+    for (const allowed of [true, false]) {
+        Object.assign(vision, { allowed, revision: crypto.randomUUID() });
+        replies['profiles/consent'] = { ...example('consent'), ...vision };
+        replies.capabilities = allowed ? sale.enabled : { ...sale.enabled, actions: ['record.balance'] };
+        await ui.changeConsent(ui.profile.consent.find(item => item.purpose === 'vision'));
+        assert.equal(calls.at(-1).action, 'capabilities');
+        assert.equal(ui.canAttach, allowed);
+        assert.equal(ui.allowsMedia('vision'), allowed);
+    }
+});
+
+test('handoff accepts either newly resolved state while still binding the operation', async () => {
+    for (const choice of [true, false]) {
+        const resumed = example('resume');
+        const { ui } = fixture({ 'profiles/resume': choice
+            ? { ...other.choice, operation_ref: resumed.operation_ref, revision: resumed.revision } : resumed });
+        await ui.start();
+        await ui.loadUnfinished();
+        const [item] = ui.unfinished;
+        if (!choice) item.state = 'needs_choice';
+        await ui.resumeHere(item);
+        assert.equal(ui.phase, choice ? 'choice' : 'review', ui.error);
+        assert.equal(ui.ready, !choice);
+        ui.invalidate();
+    }
+});

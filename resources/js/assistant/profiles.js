@@ -67,7 +67,7 @@ export function profileControls(config, call, active, now) {
                     handoff = { ...card, review: item.review_ref };
                 }
                 const { card, time } = await this.profileCall(token, 'resume', { operation_ref, handoff_ref: handoff.handoff_ref });
-                check(card.expires_at > time && card.kind === (item.state === 'needs_choice' ? 'choice' : 'review'));
+                check(card.expires_at > time && ['choice', 'review'].includes(card.kind));
                 await checkCard(card, config, this.actions, item, { kind: 'resume' });
                 if (!active(token)) return;
                 handoff = this.unfinished = this.context = null;
@@ -86,8 +86,13 @@ export function profileControls(config, call, active, now) {
                 item.allowed = allowed;
                 item.revision = card.revision;
                 this.notice = 'updated';
-                // Capabilities may change after granting or withdrawing access.
+                const media = ['audio', 'vision'].includes(purpose);
+                if (media) {
+                    this.media.clear();
+                    this.actions = this.actions.filter(action => action !== 'media.prepare');
+                }
                 await this.loadProfiles(token);
+                if (media && config.enabled && active(token) && this.phase === 'idle') await this.negotiate(token);
             });
         },
         forgetPrivate() {

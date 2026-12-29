@@ -131,9 +131,11 @@ export function references({ operation_ref, review_ref, revision }) {
 }
 
 export async function confirmation(review, uuid = () => crypto.randomUUID()) {
-    check(review.kind === 'review' && await digest(review.terms) === review.review_digest);
+    const workflow = review.kind === 'work_review';
+    check((workflow || review.kind === 'review')
+        && await digest(workflow ? { action: review.action, terms: review.terms } : review.terms) === review.review_digest);
     const command = {
-        protocol_version: 1, request_key: uuid(), client_event_id: uuid(), ...references(review),
+        protocol_version: 1, ...(workflow ? { workflow_version: 1 } : {}), request_key: uuid(), client_event_id: uuid(), ...references(review),
         review_digest: review.review_digest, action_ref: review.action_ref,
     };
     check(command.request_key !== command.client_event_id);
