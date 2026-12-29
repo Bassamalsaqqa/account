@@ -1,6 +1,6 @@
 --- a/tests/Support/ReleaseUi/ReleaseUiFixtures.php
 +++ b/tests/Support/ReleaseUi/ReleaseUiFixtures.php
-@@ -376,6 +376,57 @@
+@@ -376,6 +376,58 @@
              'idempotency_key' => 'spay_'.bin2hex(random_bytes(6)),
          ]);
  
@@ -10,6 +10,7 @@
 +            || is_link($credentialFile) || (fileperms($credentialFile) & 0777) !== 0600) {
 +            throw new RuntimeException('Private disposable inventory fixtures required.');
 +        }
++        $user->update(['name' => 'Sample Stock Clerk']);
 +        $tracked = $catalogService->createProduct($company, [
 +            'name_ar' => 'صنف تتبع تجريبي', 'name_en' => 'Synthetic tracked goods', 'sku' => 'IJ-J25',
 +            'product_type' => Product::TYPE_STOCK, 'track_stock' => true, 'track_expiry' => true,
