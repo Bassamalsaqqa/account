@@ -16,6 +16,7 @@ use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
+use RuntimeException;
 use Throwable;
 
 /** Bounded after-response / cron work. Never hold a posting transaction across a command or a transport. */
@@ -55,9 +56,17 @@ final readonly class MessagingWorker
             DB::table($table)->whereNotNull('payload')->where('expires_at', '<=', now())->limit($limit)
                 ->update(['state' => 'expired', 'payload' => null]);
         }
-        $inbox = DB::table('assistant_message_inbox')->where(fn ($q) => $q->where('state', 'pending')
+        // Rotate past paused lookups without scanning more than one batch per drain.
+        $key = 'assistant-messaging:inbox-cursor';
+        $cursor = (int) Cache::get($key, 0);
+        $eligible = DB::table('assistant_message_inbox')->where('expires_at', '>', now())->where(fn ($q) => $q->where('state', 'pending')
             ->orWhere(fn ($q) => $q->where('state', 'checking')->where('created_at', '<', now()->subMinute())))
-            ->orderBy('id')->limit($limit)->get();
+            ->orderBy('id');
+        $inbox = (clone $eligible)->where('id', '>', $cursor)->limit($limit)->get();
+        if ($cursor && $inbox->count() < $limit) {
+            $inbox = $inbox->concat($eligible->where('id', '<=', $cursor)->limit($limit - $inbox->count())->get());
+        }
+        Cache::put($key, $inbox->last()->id ?? 0, now()->addHour());
         foreach ($inbox as $event) {
             $this->process($event);
         }
@@ -139,8 +148,8 @@ final readonly class MessagingWorker
                         throw new AssistantStopped;
                     }
                 }
-                $attempt = 'whatsapp:'.$job->delivery;
-                [$row, $message, $profile, $policy] = DB::transaction(function () use ($proof, $job, $purpose, $payload, $company, $actor, $query, $attempt) {
+                $recoverable = isset($payload['inbox_id'], $payload['lookup']);
+                [$row, $message, $profile, $policy, $attempt, $retry] = DB::transaction(function () use ($proof, $job, $purpose, $payload, $company, $actor, $query, $recoverable) {
                     if ($proof) {
                         $scope = $this->authority->snapshot($company, $actor, true);
                         $row = DB::table('assistant_message_enrollments')->where('challenge', $job->binding)
@@ -173,13 +182,20 @@ final readonly class MessagingWorker
                         ]) !== 1) {
                         throw new AssistantStopped;
                     }
+                    // Only a committed, zero-cost failure consumes the first delivery attempt.
+                    $attempt = 'whatsapp:'.$job->delivery;
+                    $retry = $recoverable && DB::table('assistant_charge_attempts')->where('company_id', $company->id)
+                        ->where('attempt', hash('sha256', $attempt))->where('state', 'failed')->where('charged', 0)->exists();
+                    if ($retry) {
+                        $attempt .= ':retry';
+                    }
                     $reservation = $this->budget->reserve($company, $actor, 'messaging', $purpose, $job->delivery, $attempt,
-                        $profile['maximum_units'], providerConsent: true, expectedProfile: $profile['id']);
+                        $profile['maximum_units'], $retry ? 'retry' : 'reserve', providerConsent: true, expectedProfile: $profile['id']);
                     if ($reservation !== 'HELD') {
                         throw $reservation === 'STOPPED' ? new AssistantStopped : new InvalidArgumentException;
                     }
 
-                    return [$row, $message, $profile, $this->heldPolicy($company, $actor, $attempt, $purpose)];
+                    return [$row, $message, $profile, $this->heldPolicy($company, $actor, $attempt, $purpose), $attempt, $retry];
                 }, 3);
 
                 // A STOP or a grant change can commit as soon as the reservation releases its locks.
@@ -196,10 +212,14 @@ final readonly class MessagingWorker
                     if (! (clone $query)->where('state', 'sending')->where('expires_at', '>', now())->exists()) {
                         throw new AssistantStopped;
                     }
-                } catch (Throwable) {
-                    // The adapter was never entered. This is definitive proof of a zero charge.
-                    DB::transaction(function () use ($company, $attempt, $query) {
-                        $this->budget->settle($company, $attempt, 0, failed: true);
+                } catch (Throwable $e) {
+                    // The adapter was never entered. Settle and reopen only the original status lookup atomically.
+                    $defer = $recoverable && ! $retry && $policy['attempt_limit'] > 1 && isset($destination)
+                        && $e instanceof RuntimeException && ! $e instanceof AssistantStopped && ! $e instanceof AssistantFault;
+                    DB::transaction(function () use ($company, $attempt, $query, $defer, $job) {
+                        if ($this->budget->settle($company, $attempt, 0, failed: true) === 'SETTLED' && $defer) {
+                            Outbox::defer($job, $company);
+                        }
                         (clone $query)->where('state', 'sending')->update(['state' => 'suppressed', 'payload' => null]);
                     }, 3);
 
@@ -250,7 +270,7 @@ final readonly class MessagingWorker
             ->where('shop.starts_on', '<=', now()->toDateString())->where('shop.ends_on', '>=', now()->toDateString())
             ->first(['pool.enabled', 'pool.alerts', 'pool.source', 'pool.ceiling', 'pool.buffer', 'pool.authority_revision',
                 'shop.paid', 'shop.ceiling as shop_ceiling', 'shop.authority_revision as shop_revision',
-                'ai.revision as policy_revision', 'charge.reserved', 'charge.route_digest']);
+                'ai.revision as policy_revision', 'charge.reserved', 'charge.route_digest', 'charge.attempt_limit']);
         if (! $policy || config('assistant_platform.enabled') !== true
             || $policy->source !== 'synthetic' || $policy->source !== config('assistant_platform.source')
             || ! $policy->enabled || ! $policy->paid || ($purpose === 'alert' && ! $policy->alerts)) {

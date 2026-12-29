@@ -39,16 +39,25 @@ final class Outbox
         }
     }
 
-    /** Only an unreserved reply can return to checking. Recover its sealed lookup, never the command. */
-    public static function defer(object $job): void
+    /** Recover only the sealed lookup. A reserved reply requires proof of zero cost before transport. */
+    public static function defer(object $job, ?Company $reservedFor = null): void
     {
         $payload = MessagingChannel::open($job->payload);
-        DB::transaction(function () use ($job, $payload) {
+        DB::transaction(function () use ($job, $payload, $reservedFor) {
             $inbox = DB::table('assistant_message_inbox')->where('id', $payload['inbox_id'])->where('binding', $job->binding)
                 ->where('state', 'done')->where('expires_at', '>', now());
             $event = (clone $inbox)->lockForUpdate()->first();
+            if ($reservedFor) {
+                $last = DB::table('assistant_charge_attempts')->where('company_id', $reservedFor->id)
+                    ->where('job', hash('sha256', $job->delivery))->orderByDesc('id')->lockForUpdate()->first();
+                if (! $last || $last->kind !== 'reserve' || $last->state !== 'failed' || $last->charged !== 0) {
+                    return;
+                }
+            }
             if (! $event || $job->delivery !== MessagingChannel::digest('delivery', $job->binding, 'reply', $event->provider_id)
-                || DB::table('assistant_message_outbox')->where('id', $job->id)->where('state', 'pending')->where('payload', $job->payload)
+                || DB::table('assistant_message_outbox')->where('id', $job->id)->where('delivery', $job->delivery)
+                    ->where('state', $reservedFor ? 'sending' : 'pending')
+                    ->when(! $reservedFor, fn ($q) => $q->where('payload', $job->payload))
                     ->update(['state' => 'deferred', 'payload' => null]) !== 1) {
                 return;
             }

@@ -400,6 +400,43 @@ final class AssistantMessagingTest extends TestCase
         $this->assertStringContainsString('EX-2099', $this->last()['message']['body']);
     }
 
+    public function test_paused_lookups_cannot_starve_another_company_and_are_revisited_after_wrap(): void
+    {
+        $this->setupShop();
+        $paused = $this->link();
+        $this->text('prepare a sale');
+        $this->drain();
+        $this->commands->loseResponse = true;
+        $this->webhook($this->button($this->last(), 'Confirm sale'))->assertOk();
+        $this->drain();
+        $lookup = DB::table('assistant_message_inbox')->where('state', 'checking')->sole();
+        for ($i = 1; $i < 10; $i++) {
+            DB::table('assistant_message_inbox')->insert(['provider_id' => hash('sha256', 'paused-'.$i),
+                'binding' => $paused->binding, 'fingerprint' => $lookup->fingerprint, 'state' => 'checking',
+                'payload' => $lookup->payload, 'created_at' => $lookup->created_at, 'expires_at' => $lookup->expires_at]);
+        }
+        DB::table('assistant_entitlements')->where('company_id', $paused->company_id)->update(['paid' => false]);
+        $this->actor = User::factory()->create(['locale' => 'en']);
+        $this->switchShop();
+        $sender = 'PS.OTHER123456';
+        $this->text('START '.$this->start(), $sender);
+        $this->drain();
+        $this->post(self::WEB.'/confirm', ['company' => $this->company->public_id,
+            'code' => substr($this->last()['message']['body'], -6), 'private_device' => 1])->assertSessionHas('messaging', 'linked');
+        $this->travel(70)->seconds();
+        $this->text('prepare a sale', $sender);
+        $this->drain();
+        $this->drain();
+        $this->assertSame(['turn', 'confirm', 'turn'], array_column($this->commands->calls, 'action'));
+        $this->assertSame(['user_id' => $sender], $this->last()['destination']);
+        $this->assertSame(10, DB::table('assistant_message_inbox')->where('state', 'checking')->where('expires_at', $lookup->expires_at)->count());
+
+        DB::table('assistant_entitlements')->where('company_id', $paused->company_id)->update(['paid' => true]);
+        $this->commands->loseLookup = true;
+        $this->drain();
+        $this->assertSame(array_fill(0, 10, 'status'), array_slice(array_column($this->commands->calls, 'action'), 3));
+    }
+
     public function test_stopped_lookup_expires_at_the_original_deadline_without_reviving_approval(): void
     {
         $this->setupShop();
@@ -470,6 +507,32 @@ final class AssistantMessagingTest extends TestCase
             $this->assertDatabaseHas('assistant_platform', ['held' => 0, 'settled' => 1]);
         }
         $this->assertSame(2, DB::table('assistant_message_outbox')->where('state', 'suppressed')->whereNull('payload')->count());
+    }
+
+    public function test_a_second_final_policy_interruption_exhausts_delivery_without_replaying_confirmation(): void
+    {
+        $this->setupShop();
+        $this->link();
+        $this->text('prepare a sale');
+        $this->drain();
+        $this->webhook($this->button($this->last(), 'Confirm sale'))->assertOk();
+        $reads = 0;
+        DB::listen(static function ($query) use (&$reads): void {
+            if (str_contains($query->sql, '`assistant_charge_attempts` as `charge`') && ++$reads % 2 === 0) {
+                throw new RuntimeException('Final policy read interrupted');
+            }
+        });
+        $this->drain();
+        $this->travel(70)->seconds();
+        $this->drain();
+        $this->drain();
+        $this->assertSame(4, $reads);
+        $this->assertSame(['turn', 'confirm', 'status'], array_column($this->commands->calls, 'action'));
+        $this->assertDatabaseMissing('assistant_message_inbox', ['state' => 'checking']);
+        $this->assertDatabaseHas('assistant_message_outbox', ['state' => 'suppressed', 'payload' => null]);
+        $this->assertDatabaseHas('assistant_charge_attempts', ['kind' => 'retry', 'state' => 'failed', 'charged' => 0]);
+        $this->assertDatabaseHas('assistant_platform', ['held' => 0, 'settled' => 2]);
+        $this->assertCount(2, $this->transport->sent);
     }
 
     public function test_uncertain_receipt_dispatch_never_reopens_status_or_repeats_the_send(): void
