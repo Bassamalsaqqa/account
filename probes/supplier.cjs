@@ -397,6 +397,17 @@ async function localeRun(browser, s, lang, output, result, flush) {
         assert(await $('#purchase-product-search').isVisible())
       }
       await productState('ready')
+      for(let trial=0;trial<30;trial++) {
+        await goto(create)
+        await productState('arrival-'+trial)
+        const matches = await search('purchase-vendor', 'الريان')
+        await productState('search-'+trial)
+        await sync(() => matches.filter({hasText:'RY-02'}).click(), 'vendor_id')
+        await $('#purchase-vendor[aria-expanded=false]').waitFor()
+        await productState('selected-'+trial)
+      }
+      await goto(create)
+      await productState('after-fresh')
       async function search(id, query) {
         await $('#' + id).fill(query)
         const overlay = $(`[data-combobox-overlay="${id}"]:visible`)
