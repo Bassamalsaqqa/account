@@ -41,6 +41,7 @@ return [
     'use_price' => 'Use this price',
     'tax' => 'Total tax',
     'issued' => 'Sale and receipt confirmed',
+    'payment_reversed' => 'The customer’s payment was later reversed. These are the original amounts. Open the invoice for the current balance.',
     'receipt' => 'Cash receipt',
     'received' => 'Cash received',
     'due' => 'Due on this invoice',
@@ -162,6 +163,7 @@ return [
         'prior' => 'Previous price per unit',
         'retry' => 'Retry this sale',
         'approve' => 'Confirm sale and receipt',
+        'original_sale' => 'Original sale receipt',
         'context' => [
             'invoice' => 'This invoice',
             'customer' => 'This customer',

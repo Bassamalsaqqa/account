@@ -127,7 +127,8 @@ export async function post(action, request, csrf, send = fetch) {
     check(rule && valid(result.card, rule, contract?.$defs) && (contract !== workflows || distinctWorkflowIds(result.card)));
     if (result.status !== 200) throw Object.assign(Error(result.card.code), { status: result.status });
     const { card, started, time, shopDate, documentStatus } = result;
-    return contract === workflows ? { card, started, time, shopDate, documentStatus } : { card, started, time };
+    if (contract === workflows) return { card, started, time, shopDate, documentStatus };
+    return card.kind === 'receipt' && documentStatus ? { card, started, time, documentStatus } : { card, started, time };
 }
 
 async function exchange(send, path, csrf, body, headers) {

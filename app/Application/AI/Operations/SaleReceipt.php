@@ -61,6 +61,29 @@ final class SaleReceipt
         return $receipt;
     }
 
+    /**
+     * Read the current payment only for an original receipt already issued or recovered for this identity.
+     *
+     * @param  array<string,mixed>  $receipt
+     * @return 'posted'|'reversed'
+     */
+    public function paymentStatus(AssistantIdentity $who, array $receipt): string
+    {
+        if (($receipt['kind'] ?? null) !== 'receipt' || ($receipt['state'] ?? null) !== 'committed'
+            || ($receipt['company_id'] ?? null) !== $who->company->public_id) {
+            throw AssistantFault::unavailable();
+        }
+        $payment = CustomerPayment::where('company_id', $who->company->id)->where('public_id', $receipt['payment_id'] ?? null)
+            ->where('payment_method', CustomerPayment::METHOD_CASH)->whereNotNull('posting_batch_id')
+            ->sharedLock()->first(['payment_number', 'is_reversed', 'reversal_posting_batch_id']);
+        if (! $payment || $payment->payment_number !== ($receipt['payment_receipt_number'] ?? null)
+            || $payment->is_reversed !== ($payment->reversal_posting_batch_id !== null)) {
+            throw AssistantFault::unavailable();
+        }
+
+        return $payment->is_reversed ? 'reversed' : 'posted';
+    }
+
     /** @param array<string,mixed> $receipt
      * @return array{SalesInvoice,CustomerPayment}
      */

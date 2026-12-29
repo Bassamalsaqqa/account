@@ -92,9 +92,10 @@
                 </p>
             </template>
         </div>
-        <div class="aw-feedback" x-ref="result" tabindex="-1" role="status" aria-live="polite" aria-atomic="true">
+        <div class="aw-feedback" x-ref="result" tabindex="-1" role="status" aria-live="polite" aria-atomic="true"
+             :aria-describedby="paymentReversed ? 'aw-payment-reversed' : null">
             <span x-show="busy" x-text="(workAction && labels.workProgress[busy]) || labels.progress[busy]"></span>
-            <span x-show="!busy" x-text="workAction ? labels.workState[phase] : labels.state[phase]"></span>
+            <span x-show="!busy" x-text="workAction ? labels.workState[phase] : (paymentReversed ? labels.original_sale : labels.state[phase])"></span>
             <span x-show="notice" x-text="labels.notice[notice]"></span>
             <span x-show="error && !edit" class="aw-error" x-text="labels.error[error]"></span>
             <span x-show="!storageReady" class="aw-error">{{ __('assistant_workspace.dynamic.error.storage') }}</span>

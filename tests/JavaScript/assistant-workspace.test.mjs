@@ -102,6 +102,19 @@ import { evidence, observe, recoveryStore, lookup } from '../../resources/js/ass
 const dispatch = '2026-12-29T08:01:59Z';
 const started = '2026-12-29T08:02:03Z';
 
+test('payment status is optional and separate from a validated sale receipt', async () => {
+    const read = (card, status) => post('status', sale.lookup, 'csrf', async () =>
+        response(card, 200, status ? { 'X-Assistant-Document-Status': status } : {}));
+    const original = { card: sale.receipt, started, time: now };
+    assert.deepEqual(await read(sale.receipt), original);
+    for (const documentStatus of ['posted', 'reversed']) {
+        assert.deepEqual(await read(sale.receipt, documentStatus), { ...original, documentStatus });
+    }
+    assert.deepEqual(await read(sale.unknown, 'reversed'), { card: sale.unknown, started, time: now });
+    await assert.rejects(read(sale.receipt, 'void'), /UNVERIFIED/);
+    await assert.rejects(read({ ...sale.receipt, document_status: 'reversed' }), /UNVERIFIED/);
+});
+
 test('checks original receipt, observation window and absence against all pinned outcomes', () => {
     const saved = evidence(sale.confirm, sale.revised, dispatch);
     assert.deepEqual(lookup(saved, () => sale.lookup.lookup_id), sale.lookup);
@@ -158,6 +171,7 @@ function harness(steps, overrides = {}) {
                 if (!step) throw Error('unexpected request');
                 if (step instanceof Error) throw step;
                 const card = typeof step === 'function' ? await step(body) : step;
+                if (card instanceof Response) return post(action, body, 'csrf', async () => card);
                 return { card, started: now, time: now };
             },
             // A new workspace always uses an authenticated clock, even after a restart.
@@ -174,6 +188,7 @@ const resultFor = body => ({
 const absenceFor = body => ({
     ...sale.absent, ...body, checked_at: now,
 });
+const reversedPayment = card => response(card, 200, { 'X-Assistant-Started-At': now, 'X-Assistant-Document-Status': 'reversed' });
 
 test('text cannot approve, revising supersedes the old button, double tap dispatches once', async () => {
     const { create, calls, store } = harness([sale.enabled, sale.prior, sale.revised, resultFor]);
@@ -201,7 +216,7 @@ test('text cannot approve, revising supersedes the old button, double tap dispat
 
 test('loss preserves original identity, 404 and stale status cannot authorize retry, only fresh absence can', async () => {
     const { create, calls } = harness([sale.enabled, sale.prior, sale.revised, Error('lost'), Error('NOT_FOUND'),
-        body => ({ ...absenceFor(body), checked_at: dispatch }), absenceFor, sale.enabled, resultFor]);
+        body => ({ ...absenceFor(body), checked_at: dispatch }), absenceFor, sale.enabled, body => reversedPayment(resultFor(body))]);
     const ui = create();
     await ui.start();
     ui.message = 'partial sale';
@@ -221,6 +236,50 @@ test('loss preserves original identity, 404 and stale status cannot authorize re
     await ui.approve(sale.revised.review_ref);
     assert.deepEqual(calls.at(-1).body, original);
     assert.equal(ui.phase, 'committed');
+    assert.equal(ui.paymentReversed, true);
+    assert.deepEqual(ui.card, resultFor(original));
+    assert.equal(ui.ready, false);
+});
+
+test('a reversed payment is shown only with a matching recovered receipt and clears on a new conversation', async () => {
+    const { create, calls, store } = harness([
+        reversedPayment({ ...sale.receipt, due: '69.00' }), reversedPayment(sale.receipt), sale.enabled,
+    ]);
+    await store.save(evidence(sale.confirm, sale.revised, dispatch));
+    const ui = create();
+    await ui.start();
+    await ui.checkStatus();
+    assert.equal(ui.phase, 'pending');
+    assert.equal(ui.documentStatus, null);
+    assert.equal(ui.card, null);
+    await ui.checkStatus();
+    assert.equal(ui.phase, 'committed');
+    assert.equal(ui.documentStatus, 'reversed');
+    assert.equal(ui.paymentReversed, true);
+    assert.deepEqual(ui.card, sale.receipt);
+    assert.equal(await store.read(), null);
+    await ui.approve(sale.revised.review_ref);
+    await ui.newConversation();
+    assert.deepEqual(calls.map(call => call.action), ['status', 'status', 'capabilities']);
+    assert.equal(ui.phase, 'idle');
+    assert.equal(ui.documentStatus, null);
+    assert.equal(ui.paymentReversed, false);
+});
+
+test('cancellation after a concurrent sale shows the original receipt and the later payment reversal', async () => {
+    const { create } = harness([sale.enabled, sale.prior, sale.revised, reversedPayment(sale.receipt)]);
+    const ui = create();
+    await ui.start();
+    ui.message = 'sale';
+    await ui.sendMessage();
+    await ui.revise(sale.edit.change);
+    await ui.cancel();
+    assert.equal(ui.phase, 'committed');
+    assert.deepEqual(ui.card, sale.receipt);
+    assert.equal(ui.paymentReversed, true);
+    ui.invalidate();
+    assert.equal(ui.documentStatus, null);
+    assert.equal(ui.paymentReversed, false);
 });
 
 test('after restart a stopped service still permits original status, without dispatching a new command', async () => {
@@ -270,6 +329,8 @@ test('one responsive renderer keeps message submission separate from the deliber
     assert.match(review, /<bdi dir="ltr"/);
     assert.match(review, /@can\('money.receipt.view'\)/);
     assert.match(review, /@can\('sales.invoice.view'\)/);
+    assert.match(renderer, /:aria-describedby="paymentReversed \? 'aw-payment-reversed' : null"/);
+    assert.match(review, /id="aw-payment-reversed" x-show="paymentReversed".*assistant_workspace\.payment_reversed/);
 });
 
 import { transfer } from '../../resources/js/assistant/protocol.js';

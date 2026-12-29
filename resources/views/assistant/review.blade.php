@@ -89,7 +89,8 @@
             </template>
             <template x-if="phase === 'committed'">
                 <div class="aw-receipt">
-                    <h3><x-icon name="check-circle" aria-hidden="true" /> {{ __('assistant_workspace.issued') }}</h3>
+                    <h3 x-show="!paymentReversed"><x-icon name="check-circle" aria-hidden="true" /> {{ __('assistant_workspace.issued') }}</h3>
+                    <strong id="aw-payment-reversed" x-show="paymentReversed" role="status">{{ __('assistant_workspace.payment_reversed') }}</strong>
                     <bdi dir="ltr" x-text="card.posted_at"></bdi>
                     <div class="aw-between">
                         <span>{{ __('assistant_workspace.invoice') }}</span>

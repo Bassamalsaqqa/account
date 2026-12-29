@@ -69,6 +69,7 @@ export function workspace(config, services = {}) {
         get canEdit() { return !this.busy && this.phase === 'review'; },
         get ready() { return this.canReview && !this.edit && !this.busy && this.storageReady; },
         get terminal() { return ['cancelled', 'committed', 'rejected'].includes(this.phase); },
+        get paymentReversed() { return this.card?.kind === 'receipt' && this.documentStatus === 'reversed'; },
         get canCancel() {
             return ['review', 'choice', 'stale', 'replace'].includes(this.phase)
                 || (!!this.workAction && ['refresh', 'retry'].includes(this.phase));
@@ -169,6 +170,7 @@ export function workspace(config, services = {}) {
                     if (!saved) this.workAction = '';
                     this.phase = saved ? 'pending' : 'blocked';
                     this.card = this.edit = parent = command = null;
+                    this.documentStatus = null;
                 } else if (saved) {
                     if (name === 'revise' || name === 'cancel' || code === 'STALE_REVIEW' || code === 'CONFLICT') command = null;
                     this.phase = 'pending';
@@ -179,6 +181,7 @@ export function workspace(config, services = {}) {
                     this.workAction = lastStatement = '';
                     this.lines = [];
                     this.card = this.edit = parent = null;
+                    this.documentStatus = null;
                     this.phase = 'unavailable';
                 } else if (['revise', 'cancel'].includes(name)) {
                     // A lost edit may already have invalidated the old action.
@@ -200,6 +203,7 @@ export function workspace(config, services = {}) {
                         check(pending.company_id === config.company, 'DENIED_WITHOUT_DATA');
                         if (pending.client_event_id !== saved?.client_event_id) {
                             this.card = this.edit = parent = command = null;
+                            this.documentStatus = null;
                             this.lines = [];
                         }
                         saved = pending;
@@ -370,6 +374,7 @@ export function workspace(config, services = {}) {
             clearTimeout(timer);
             parent = card;
             this.card = card;
+            this.documentStatus = null;
             this.edit = null;
             this.phase = card.kind === 'work_review' ? 'review' : card.kind;
             this.scheduleExpiry();
@@ -455,7 +460,7 @@ export function workspace(config, services = {}) {
                         && card.review_digest === parent.review_digest
                         && ['currency', 'minor_units', 'total', 'cash_received', 'due']
                             .every(key => card[key] === parent.terms[key]));
-                    this.documentStatus = null;
+                    this.documentStatus = documentStatus ?? null;
                     this.card = card;
                     this.phase = 'committed';
                 } else {
@@ -538,7 +543,7 @@ export function workspace(config, services = {}) {
                 await this.finishAttempt();
                 if (!active(token)) return;
                 this.card = decision === 'show_original' ? card : null;
-                this.documentStatus = this.card?.kind === 'work_receipt' ? documentStatus : null;
+                this.documentStatus = this.card ? documentStatus ?? null : null;
                 this.phase = card.state;
                 this.message = lastStatement = '';
                 replacement = null;

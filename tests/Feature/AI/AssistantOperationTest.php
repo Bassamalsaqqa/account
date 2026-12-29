@@ -144,6 +144,40 @@ final class AssistantOperationTest extends TestCase
         self::assertTrue($stock->isHealthy);
     }
 
+    public function test_sale_recovery_reports_the_reversed_payment_without_changing_the_original_receipt(): void
+    {
+        $header = 'X-Assistant-Document-Status';
+        $review = $this->api('turn', $this->turn())->assertOk()->assertHeaderMissing($header)->json();
+        $confirm = $this->confirm($review);
+        $this->api('status', $this->lookup($confirm))->assertOk()->assertJsonPath('state', 'known_absent')->assertHeaderMissing($header);
+        $original = $this->api('confirm', $confirm)->assertOk()->assertHeader($header, 'posted')
+            ->assertJsonPath('kind', 'receipt')->assertJsonPath('state', 'committed')->assertJsonMissingPath('document_status')
+            ->assertJsonPath('cash_received', '100.00')->assertJsonPath('due', '72.00');
+        $this->api('status', $this->lookup($confirm))->assertOk()->assertHeader($header, 'posted')->assertContent($original->getContent());
+
+        $this->actingAs($this->owner);
+        app(CompanyContext::class)->setCompany($this->company, $this->owner);
+        $payment = CustomerPayment::where('public_id', $original->json('payment_id'))->sole();
+        app(ReverseCustomerPaymentAction::class)->execute($payment, $this->owner, reason: 'Synthetic correction');
+        DB::table('assistant_platform')->update(['enabled' => false]);
+
+        foreach (['status' => $this->lookup($confirm), 'confirm' => $confirm, 'cancel' => $this->parentOf($review)] as $action => $input) {
+            $this->api($action, $input)->assertOk()->assertHeader($header, 'reversed')->assertContent($original->getContent());
+        }
+        $this->api('status', ['client_event_id' => (string) Str::uuid()] + $this->lookup($confirm))
+            ->assertConflict()->assertHeaderMissing($header)->assertJsonMissingPath('payment_id');
+        $this->assertDatabaseHas('sales_invoices', ['public_id' => $original->json('invoice_id'), 'status' => 'posted']);
+        $this->assertDatabaseCount('sales_invoices', 2);
+        $this->assertDatabaseCount('customer_payments', 1);
+        $this->assertDatabaseCount('customer_payment_allocations', 1);
+        $this->assertDatabaseCount('assistant_delivery_intents', 1);
+
+        $this->actingAs($this->owner);
+        app(CompanyContext::class)->setCompany($this->company, $this->owner);
+        $this->owner->roles()->firstOrFail()->revokePermissionTo('money.receipt.view');
+        $this->api('status', $this->lookup($confirm))->assertForbidden()->assertHeaderMissing($header)->assertJsonMissingPath('payment_id');
+    }
+
     public function test_company_switch_stops_new_turns_and_both_financial_approvals_but_preserves_recovery(): void
     {
         config(['assistant_platform.workflows_enabled' => true, 'assistant_platform.profiles_enabled' => true]);

@@ -7,6 +7,7 @@ namespace App\Http\Controllers;
 use App\Application\AI\Operations\AssistantCommands;
 use App\Application\AI\Operations\AssistantIdentity;
 use App\Application\AI\Operations\AssistantWire;
+use App\Application\AI\Operations\SaleReceipt;
 use App\Application\AI\Profiles\ProfileCommands;
 use App\Application\AI\Workflows\CashWorkflows;
 use App\Http\Middleware\AssistantBoundary;
@@ -35,6 +36,12 @@ final class AssistantController
             return response()->json(app(ProfileCommands::class)->handle($identity, substr($action, 9), $data, $request));
         }
 
-        return response()->json($commands->handle($identity, $action, $data, $request));
+        $card = $commands->handle($identity, $action, $data, $request);
+        $response = response()->json($card);
+        if (($card['kind'] ?? null) === 'receipt') {
+            $response->headers->set('X-Assistant-Document-Status', app(SaleReceipt::class)->paymentStatus($identity, $card));
+        }
+
+        return $response;
     }
 }
