@@ -20,6 +20,16 @@ function releaseAssetDigest(string $directory): string
         throw new RuntimeException('Missing Vite entries.');
     }
     $expected = ['manifest.json' => true];
+    $inputs = ['resources/js/app.js', 'resources/css/app.css', 'resources/js/assistant/workspace.js', 'resources/css/assistant-workspace.css'];
+    foreach ($inputs as $input) {
+        $entry = $entries[$input] ?? [];
+        $file = $entry['file'] ?? null;
+        if (($entry['isEntry'] ?? null) !== true || ! is_string($file)
+            || ! str_ends_with($file, '.'.pathinfo($input, PATHINFO_EXTENSION)) || isset($expected[$file])) {
+            throw new RuntimeException('Missing or invalid required Vite entry '.$input);
+        }
+        $expected[$file] = true;
+    }
     foreach ($entries as $entry) {
         foreach ([$entry['file'] ?? null, ...($entry['css'] ?? []), ...($entry['assets'] ?? [])] as $name) {
             if (! is_string($name) || ! preg_match('/\Aassets\/[A-Za-z0-9_-][A-Za-z0-9_.-]*\z/', $name)

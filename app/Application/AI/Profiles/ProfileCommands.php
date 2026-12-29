@@ -53,10 +53,7 @@ final readonly class ProfileCommands
 
             // A disabled profile can erase remaining private context or replay
             // the exact erasure. It cannot allocate unbounded empty requests.
-            $allowNew = $verb !== 'forget'
-                || $this->active($who, $permissions)
-                || WorkspaceContext::linkedReview($request) !== null
-                || $this->preferences->hasContext($who->company, $who->actor);
+            $allowNew = $verb !== 'forget' || $this->canForget($who, $this->active($who, $permissions), WorkspaceContext::linkedReview($request) !== null);
             $prior = $verb === 'workspace' ? null : $this->operations->claim($who, 'profiles/'.$verb, $input, $allowNew);
             if ($verb === 'consent') {
                 $entry = $this->preferences->change($who, $input, $prior !== null);
@@ -135,16 +132,24 @@ final readonly class ProfileCommands
         }
     }
 
+    private function canForget(AssistantIdentity $who, bool $active, bool $linked): bool
+    {
+        return $active || $linked || $this->preferences->hasContext($who->company, $who->actor);
+    }
+
     /** @param list<string> $permissions
      * @return array<string,mixed> */
     private function capabilities(AssistantIdentity $who, array $permissions, bool $linked): array
     {
         $active = $this->active($who, $permissions);
         ['consent' => $consent, 'media' => $media] = $this->preferences->capabilities($who, $active);
-        if (! $active && ! $consent && ! $linked && ! $this->preferences->hasContext($who->company, $who->actor)) {
+        $actions = $active || $consent ? ['consent'] : [];
+        if ($this->canForget($who, $active, $linked)) {
+            $actions[] = 'forget';
+        }
+        if (! $actions) {
             throw new AssistantFault(404, 'NOT_FOUND');
         }
-        $actions = $active || $consent ? ['consent', 'forget'] : ['forget'];
         $metrics = [];
         if ($active) {
             $metrics = app(AssistantInsights::class)->available($who->company, $who->actor);
