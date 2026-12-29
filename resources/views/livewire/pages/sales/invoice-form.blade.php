@@ -1,7 +1,7 @@
 <div data-entry-form class="mx-auto space-y-4 pb-4"
      x-data="{
          saving: false, documentBusy: false, operationFailed: false,
-         edited: false, lastField: null, stopListening: null,
+         edited: false, discardOnce: false, lastField: null, stopListening: null,
          init() {
              this.stopListening = $wire.$interceptMessage(({ message, onSuccess }) => {
                  onSuccess(({ payload, onRender }) => {
@@ -44,7 +44,7 @@
      @document-row-mutation-settled="edited = true"
      @focusin="if (!$event.target.closest('[role=dialog]')) lastField = $event.target.closest('[data-document-row]') ? $event.target : null"
      @pageshow.window="if ($event.persisted && document.activeElement === document.body && lastField?.isConnected) lastField.focus({ preventScroll: true })"
-     @beforeunload.window="if (edited || $wire.showQuickProductModal || $wire.showQuickCustomerModal) { $event.preventDefault(); $event.returnValue = true; }"
+     @beforeunload.window="if (discardOnce) { discardOnce = false; } else if (edited || $wire.showQuickProductModal || $wire.showQuickCustomerModal) { $event.preventDefault(); $event.returnValue = true; }"
      @document-operation-state.window="if ($event.detail.id === $wire.$id) documentBusy = $event.detail.busy"
      @keydown.window.prevent.ctrl.s="if (!$event.repeat) handleSaveDraft()"
      @keydown.window.prevent.meta.s="if (!$event.repeat) handleSaveDraft()"
@@ -61,11 +61,8 @@
             @endif
         </div>
 
-        <a href="{{ $isEditing ? route('invoices.show', $invoice->public_id) : route('invoices.index') }}"
-           @if ($showPreview) wire:click.prevent="cancelPreview" @endif
-           class="min-h-11 lg:min-h-9.5 inline-flex shrink-0 items-center px-3 rounded-control border border-border-control bg-surface text-sm font-semibold text-text-secondary hover:bg-surface-soft hover:text-text-primary transition-colors">
-            {{ __('sales.back') }}
-        </a>
+        <x-document-back :href="$isEditing ? route('invoices.show', $invoice->public_id) : route('invoices.index')"
+                         :editing="$isEditing" :preview="$showPreview" />
     </div>
 
     @if ($creditLimitWarning)
