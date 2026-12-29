@@ -239,7 +239,9 @@ final readonly class MessagingWorker
     {
         $policy = DB::table('assistant_charge_attempts as charge')
             ->join('assistant_entitlements as shop', 'shop.company_id', '=', 'charge.company_id')
+            ->join('ai_company_policies as ai', 'ai.company_id', '=', 'charge.company_id')
             ->crossJoin('assistant_platform as pool')->where('pool.id', 1)
+            ->where('ai.enabled', true)->whereNotNull('pool.legacy_cutover_at')
             ->where('charge.attempt', hash('sha256', $attempt))->where('charge.state', 'held')->whereNull('charge.charged')
             ->where('charge.company_id', $company->id)->where('charge.actor_id', $actor->id)
             ->where('charge.channel', 'messaging')->where('charge.purpose', $purpose)
@@ -247,8 +249,10 @@ final readonly class MessagingWorker
             ->where('pool.verified_at', '>', now()->subHour())->where('pool.verified_at', '<=', now())
             ->where('shop.starts_on', '<=', now()->toDateString())->where('shop.ends_on', '>=', now()->toDateString())
             ->first(['pool.enabled', 'pool.alerts', 'pool.source', 'pool.ceiling', 'pool.buffer', 'pool.authority_revision',
-                'shop.paid', 'shop.ceiling as shop_ceiling', 'shop.authority_revision as shop_revision', 'charge.reserved', 'charge.route_digest']);
-        if (! $policy || config('assistant_platform.enabled') !== true || $policy->source !== 'synthetic'
+                'shop.paid', 'shop.ceiling as shop_ceiling', 'shop.authority_revision as shop_revision',
+                'ai.revision as policy_revision', 'charge.reserved', 'charge.route_digest']);
+        if (! $policy || config('assistant_platform.enabled') !== true
+            || $policy->source !== 'synthetic' || $policy->source !== config('assistant_platform.source')
             || ! $policy->enabled || ! $policy->paid || ($purpose === 'alert' && ! $policy->alerts)) {
             throw new AssistantStopped;
         }

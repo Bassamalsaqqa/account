@@ -424,6 +424,26 @@ final class AssistantMessagingTest extends TestCase
         $this->assertDatabaseCount('assistant_charge_attempts', 2);
     }
 
+    public function test_company_stop_after_reservation_blocks_dispatch_without_charging_the_hold(): void
+    {
+        $this->setupShop();
+        $this->link();
+        $this->commands->readCard = 'balance';
+        DB::listen(function ($query): void {
+            if (str_starts_with(strtolower($query->sql), 'insert into `assistant_charge_attempts`')) {
+                DB::afterCommit(fn () => DB::table('ai_company_policies')->where('company_id', $this->company->id)
+                    ->update(['enabled' => false]));
+            }
+        });
+        $this->text('how much is due?');
+        $this->drain();
+        $this->assertDatabaseHas('ai_company_policies', ['company_id' => $this->company->id, 'enabled' => false]);
+        $this->assertCount(1, $this->transport->sent);
+        $this->assertDatabaseHas('assistant_message_outbox', ['state' => 'suppressed', 'payload' => null]);
+        $this->assertDatabaseHas('assistant_charge_attempts', ['state' => 'failed', 'charged' => 0]);
+        $this->assertDatabaseHas('assistant_platform', ['held' => 0, 'settled' => 1]);
+    }
+
     public function test_epoch_and_permission_changes_after_reservation_prevent_disclosure(): void
     {
         $this->setupShop();
