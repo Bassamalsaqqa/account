@@ -461,7 +461,8 @@ async function localeRun(browser, session, lang, output, flush) {
     await ready(p)
     const message = await textOf(p,invalid + '-error')
     check(message.includes(bill ? (ar ? 'الكمية في البند 1' : 'line 1 quantity') : (ar ? 'أدخل تاريخ الإرجاع.' : 'Enter the return date.')) &&
-      (await textOf(p,'[data-form-attention]')).includes(message), 'Localized validation summary and inline message')
+      (await textOf(p,'[data-form-attention][role=alert]')) === (ar ? 'راجع الحقول المعلّمة وحاول مرة أخرى.' : 'Check the highlighted fields and try again.') &&
+      (await textOf(p,'main')).split(message).length === 2, 'Localized focusable summary plus one detailed field instruction')
     check(await p.locator(invalid).evaluate(e => {
       const error = document.getElementById(e.id + '-error')
       return e.matches(':focus[aria-invalid=true]') && e.getAttribute('aria-describedby')?.split(' ').includes(error.id) &&
