@@ -7,6 +7,7 @@ namespace App\Application\AI\Messaging;
 use App\Models\Company;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
@@ -17,6 +18,13 @@ final class Outbox
     /** @param array<string,mixed> $payload */
     public static function enqueue(string $binding, string $kind, string $event, array $payload, string $expires): void
     {
+        // A worker can finish preparing a review before erasure and queue its reply afterwards.
+        $card = $payload['card'] ?? [];
+        if ($kind === 'reply' && isset($card['operation_ref'], $card['revision'])
+            && in_array($card['state'] ?? null, ['needs_choice', 'awaiting_confirmation', 'known_absent'], true)
+            && DB::table('assistant_operations')->where('operation_ref', $card['operation_ref'])->lockForUpdate()->value('state') === 'cancelled') {
+            return;
+        }
         $recoverable = $kind === 'reply' && isset($payload['lookup']);
         if ($recoverable) {
             // Completing a lookup must never start a new recovery window.
@@ -28,7 +36,7 @@ final class Outbox
         $values = [
             'binding' => $binding, 'kind' => $kind, 'delivery' => MessagingChannel::digest('delivery', $binding, $kind, $event),
             'state' => 'pending', 'payload' => MessagingChannel::seal($payload),
-            'operation' => $payload['card']['operation_ref'] ?? null, 'revision' => $payload['card']['revision'] ?? null,
+            'operation' => $card['operation_ref'] ?? null, 'revision' => $card['revision'] ?? null,
             'expires_at' => $expires,
         ];
         if (DB::table('assistant_message_outbox')->insertOrIgnore($values + ['created_at' => now()]) !== 1 && $recoverable
@@ -71,10 +79,21 @@ final class Outbox
 
     public static function invalidate(string $binding, ?string $kind = null, ?string $operation = null): void
     {
-        DB::table('assistant_message_outbox')->where('binding', $binding)
-            ->when($kind, fn ($q) => $q->where('kind', $kind))->when($operation, fn ($q) => $q->where('operation', $operation))
-            ->where(fn ($q) => $q->where('state', 'sending')
-                ->orWhere(fn ($q) => $q->whereIn('state', ['pending', 'sent'])->whereNotNull('payload')))
+        self::invalidateMatching(DB::table('assistant_message_outbox')->where('binding', $binding)
+            ->when($kind, fn ($q) => $q->where('kind', $kind))->when($operation, fn ($q) => $q->where('operation', $operation)));
+    }
+
+    public static function discardReviews(Builder $editableOperations): void
+    {
+        // Operation IDs survive a handoff to another binding. Unresolved status replies have no revision.
+        self::invalidateMatching(DB::table('assistant_message_outbox')->where('kind', 'reply')
+            ->whereNotNull('revision')->whereIn('operation', $editableOperations));
+    }
+
+    private static function invalidateMatching(Builder $jobs): void
+    {
+        $jobs->where(fn ($q) => $q->where('state', 'sending')
+            ->orWhere(fn ($q) => $q->whereIn('state', ['pending', 'sent'])->whereNotNull('payload')))
             ->update(['state' => 'invalidated', 'payload' => null]);
     }
 

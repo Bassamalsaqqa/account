@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Application\AI\Profiles;
 
+use App\Application\AI\Messaging\Outbox;
 use App\Application\AI\Messaging\SenderAuthority;
 use App\Application\AI\Operations\AssistantFault;
 use App\Application\AI\Operations\AssistantIdentity;
@@ -126,7 +127,8 @@ final readonly class Handoff
     {
         $rows = DB::table('assistant_operations')->where($who->ids());
         DB::table('assistant_handoffs')->whereIn('operation_ref', (clone $rows)->select('operation_ref'))->delete();
-        $rows->whereIn('state', ['needs_choice', 'awaiting_confirmation'])->whereNull('request_key')
-            ->update(['state' => 'cancelled', 'sealed_review' => null, 'updated_at' => now()]);
+        $rows->whereIn('state', ['needs_choice', 'awaiting_confirmation'])->whereNull('request_key');
+        Outbox::discardReviews((clone $rows)->select('operation_ref'));
+        $rows->update(['state' => 'cancelled', 'sealed_review' => null, 'updated_at' => now()]);
     }
 }

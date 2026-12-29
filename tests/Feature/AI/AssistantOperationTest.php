@@ -9,9 +9,14 @@ use App\Actions\Expenses\ReverseExpenseAction;
 use App\Actions\Money\ReverseMoneyTransferAction;
 use App\Actions\Purchasing\ReverseVendorPaymentAction;
 use App\Actions\Sales\ReverseCustomerPaymentAction;
+use App\Application\AI\Messaging\MessageCards;
+use App\Application\AI\Messaging\MessagingChannel;
+use App\Application\AI\Messaging\Outbox;
+use App\Models\Company;
 use App\Models\CustomerPayment;
 use App\Models\Expense;
 use App\Models\MoneyTransfer;
+use App\Models\User;
 use App\Models\VendorPayment;
 use App\Services\Accounting\AccountingReconciliationService;
 use App\Services\Accounting\Phase7ReconciliationService;
@@ -27,6 +32,7 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\AssistantPlatformFixture;
 use Tests\Support\AssistantSaleFixture;
 use Tests\TestCase;
@@ -414,6 +420,78 @@ final class AssistantOperationTest extends TestCase
         $this->assertDatabaseHas('assistant_operations', ['operation_ref' => $review['operation_ref'], 'state' => 'cancelled', 'sealed_review' => null]);
         $this->profile('forget')->assertNotFound();
         $this->assertDatabaseCount('assistant_operation_requests', 4);
+    }
+
+    #[TestWith(['forget'])]
+    #[TestWith(['consent'])]
+    public function test_profile_erasure_removes_messaging_reviews_but_keeps_unresolved_lookups(string $verb): void
+    {
+        config(['assistant_platform.profiles_enabled' => true]);
+        $memory = collect($this->profile('capabilities')->assertOk()->json('consent'))->firstWhere('purpose', 'memory');
+        $grant = $this->profile('consent', ['allowed' => true] + $memory)->assertOk()->json();
+        $review = $this->api('turn', $this->turn())->assertOk()->json();
+        $binding = hash('sha256', 'private sender');
+        $operation = ['operation_ref' => $review['operation_ref']];
+        DB::table('assistant_operations')->where($operation)->update(['channel' => 'messaging', 'binding' => $binding, 'workspace' => $binding]);
+        $expires = now()->addMinutes(5)->toDateTimeString();
+        Outbox::enqueue($binding, 'reply', 'queued', ['card' => $review], $expires);
+        $queued = DB::table('assistant_message_outbox')->sole();
+        $recipient = (object) ['private_device' => true, 'last_inbound_at' => now()->toDateTimeString()];
+        [, $retained] = app(MessageCards::class)->render($queued, $recipient, ['card' => $review]);
+        self::assertSame($review['terms']['customer']['label'], $retained['correction']['customer']);
+        self::assertSame($review['terms']['lines'][0]['quantity'], $retained['correction']['lines'][0]['quantity']);
+        self::assertNotEmpty($retained['actions']);
+        $reply = Arr::only((array) $queued, ['kind', 'binding', 'operation', 'created_at', 'expires_at']);
+        foreach (['sending', 'sent'] as $state) {
+            DB::table('assistant_message_outbox')->insert($reply + ['state' => $state, 'revision' => $queued->revision,
+                'delivery' => hash('sha256', $state), 'payload' => MessagingChannel::seal($retained)]);
+        }
+        $status = ['action' => 'status', 'data' => Outbox::lookup($this->confirm($review))];
+        $checking = ['binding' => $binding, 'state' => 'checking', 'payload' => MessagingChannel::seal($status)];
+        DB::table('assistant_message_inbox')->insert($checking + ['provider_id' => hash('sha256', 'inbound'),
+            'fingerprint' => hash('sha256', 'status'), 'created_at' => now(), 'expires_at' => $expires]);
+        $lookup = $reply + ['state' => 'sent', 'delivery' => hash('sha256', 'result'),
+            'payload' => MessagingChannel::seal(['actions' => [hash('sha256', 'button') => $status]])];
+        DB::table('assistant_message_outbox')->insert($lookup);
+
+        DB::table('assistant_platform')->update(['held' => 1000]);
+        $this->profile($verb, $verb === 'forget' ? [] : ['purpose' => 'memory', 'allowed' => false, 'revision' => $grant['revision']])->assertOk();
+        $this->assertDatabaseHas('assistant_operations', $operation + ['state' => 'cancelled', 'sealed_review' => null]);
+        self::assertSame(3, DB::table('assistant_message_outbox')->where('operation', $review['operation_ref'])
+            ->where('state', 'invalidated')->whereNull('payload')->count());
+        Outbox::enqueue($binding, 'reply', 'late', ['card' => $review], $expires);
+        $this->assertDatabaseCount('assistant_message_outbox', 4);
+        $this->assertDatabaseHas('assistant_message_outbox', $lookup);
+        $this->assertDatabaseHas('assistant_message_inbox', $checking);
+        $this->assertDatabaseCount('customer_payments', 0);
+    }
+
+    public function test_forget_preserves_messaging_replies_for_other_actors_shops_and_claimed_decisions(): void
+    {
+        config(['assistant_platform.profiles_enabled' => true]);
+        $confirm = $this->confirm($this->api('turn', $this->turn())->assertOk()->json());
+        $base = (array) DB::table('assistant_operations')->sole();
+        $receipt = $this->api('confirm', $confirm)->assertOk()->assertJsonPath('state', 'committed')->json();
+        Outbox::enqueue(hash('sha256', 'private sender'), 'reply', 'receipt', ['card' => $receipt], now()->addMinutes(5)->toDateTimeString());
+        foreach ([
+            ['actor_id' => User::factory()->create()->id],
+            ['company_id' => Company::factory()->create()->id],
+            ['request_key' => (string) Str::uuid()],
+        ] as $scope) {
+            $ref = (string) Str::uuid();
+            $binding = hash('sha256', $ref);
+            DB::table('assistant_operations')->insert($scope + ['operation_ref' => $ref, 'review_ref' => (string) Str::uuid(),
+                'channel' => 'messaging', 'binding' => $binding, 'workspace' => $binding, 'sealed_review' => MessagingChannel::seal(['fixture' => $ref])] + $base);
+            DB::table('assistant_message_outbox')->insert(['operation' => $ref, 'binding' => $binding, 'kind' => 'reply',
+                'revision' => 1, 'delivery' => hash('sha256', 'reply'.$ref), 'state' => 'sent', 'payload' => MessagingChannel::seal(['handoff' => true]),
+                'created_at' => now(), 'expires_at' => now()->addMinutes(5)]);
+        }
+        $before = DB::table('assistant_message_outbox')->orderBy('id')->get();
+        $this->profile('forget')->assertOk();
+        self::assertEquals($before, DB::table('assistant_message_outbox')->orderBy('id')->get());
+        self::assertSame(3, DB::table('assistant_operations')->where('state', 'awaiting_confirmation')->whereNotNull('sealed_review')->count());
+        $this->api('status', $this->lookup($confirm))->assertExactJson($receipt);
+        $this->assertDatabaseCount('customer_payments', 1);
     }
 
     /** @param array<string,mixed> $fields */
