@@ -16,6 +16,7 @@ if [[ "$GROUP" == history ]];then
   cd "$repo/candidate"
   rc=0
   bash "$work/journeys/reproduce" "$CANDIDATE" > "$work/history.log" 2>&1 || rc=$?
+  if [[ "$GROUP" == history && "$rc" -ne 0 ]];then grep -E "(Error|failed|missing|denied|terminated|Traceback|Could not|^node:)" "$work/history.log" |grep -v -i -E "password|token|credentials|heading|key=|json|: *[{]" | cut -c1-122 | tail -12 || true; fi
   python3 "$repo/collect.py" "$work" "$repo/out"
   exit "$rc"
 fi
@@ -54,5 +55,6 @@ for script in "${scripts[@]}";do
  echo "Running $script"
  node "$script.cjs" "$script-final" > "$script-final.log" 2>&1 || rc=1
 done
+  if [[ "$GROUP" == history && "$rc" -ne 0 ]];then grep -E "(Error|failed|missing|denied|terminated|Traceback|Could not|^node:)" "$work/history.log" |grep -v -i -E "password|token|credentials|heading|key=|json|: *[{]" | cut -c1-122 | tail -12 || true; fi
 python3 "$repo/collect.py" "$work" "$repo/out"
 exit "$rc"
