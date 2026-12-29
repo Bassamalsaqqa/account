@@ -562,7 +562,7 @@ async function localeRun(browser, s, lang, results, flush) {
         for (const key of targets) output[key].exceptions.push('Review geometry in ' + file)
       }
     }
-    await p.setViewportSize(desktop)
+    await p.setViewportSize(opts.returnSize || desktop)
   }
 
   // Run 1: Business owner has zero platform access (J31, W002-W015 denial).
@@ -748,10 +748,11 @@ async function localeRun(browser, s, lang, results, flush) {
       await $('#platform-mobile-drawer a[href$="/platform/bug-reports"]').count() === 1,
       'Mobile drawer lists all four operator links'
     )
-    await shot('platform-drawer', [phone, narrow])
+    await shot('platform-drawer', [phone, narrow], {returnSize: phone})
+    check(await $('#platform-mobile-drawer[open]').isVisible(),'Mobile drawer remains open until Escape')
     // Close via Escape
     await p.keyboard.press('Escape')
-    await p.waitForFunction(() => !document.getElementById('platform-mobile-drawer')?.open)
+    await p.waitForFunction(() => !document.getElementById('platform-mobile-drawer')?.open && document.getElementById('platform-drawer-open').getAttribute('aria-expanded')==='false')
     check(
       await openBtn.getAttribute('aria-expanded') === 'false' &&
       await openBtn.evaluate(e => document.activeElement === e),
@@ -1203,6 +1204,7 @@ async function localeRun(browser, s, lang, results, flush) {
 
     // W015 triage validations & transitions
     step('W015', 'Bug report triage validation and audited transitions')
+    await go(reportUrl, 200)
     const triageBefore = s.auditCount('bug_report.status_updated', lq.operator_id, s.q.primary_id)
     // Negative 1: fixed without SHA/evidence/verified
     await $('#triage-status').selectOption('fixed')
