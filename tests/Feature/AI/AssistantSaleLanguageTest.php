@@ -40,6 +40,25 @@ final class AssistantSaleLanguageTest extends TestCase
         }
     }
 
+    public function test_a_typed_previous_price_choice_requires_the_visible_customer_and_one_exact_offered_unit(): void
+    {
+        $line = ['line_ref' => 'paper', 'unit' => 'ream', 'quantity' => '4', 'choice_ref' => 'original-offer'];
+        $change = ['kind' => 'choose', 'choice_ref' => 'original-offer'];
+        $ar = 'خلي الرزمة بآخر سعر بعناه للندى';
+        $en = 'Use the last ream price for Al Nada Books';
+        self::assertSame($change, PartialSaleText::correction($ar, [$line], 'الندى'));
+        self::assertSame($change, PartialSaleText::correction($en, [$line], 'Al Nada Books'));
+        self::assertNull(PartialSaleText::correction($ar, [$line]));
+        self::assertNull(PartialSaleText::correction($en, [$line], 'Al Nada'));
+        self::assertNull(PartialSaleText::correction($ar, [$line], 'ندى'));
+        $other = ['line_ref' => 'other', 'unit' => 'رزمة', 'quantity' => '2'];
+        self::assertNull(PartialSaleText::correction($ar, [$line, $other], 'الندى'));
+        self::assertNull(PartialSaleText::correction($ar, [$other], 'الندى'));
+        foreach (['ما '.$ar, $ar.' واعتمد', str_replace('الرزمة', 'الكرتونة', $ar), $ar.'؟'] as $text) {
+            self::assertNull(PartialSaleText::correction($text, [$line], 'الندى'));
+        }
+    }
+
     public function test_exact_labels_codes_and_local_words_reach_real_pricing(): void
     {
         $this->assistantSaleFixture();

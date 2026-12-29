@@ -285,6 +285,18 @@ final class AssistantMessagingSaleTest extends TestCase
             }
             $this->assertDatabaseCount('assistant_operations', 1);
             $this->assertDatabaseHas('assistant_operations', ['revision' => 4, 'state' => 'awaiting_confirmation']);
+            $this->sendText(self::SALE_AR);
+            $arabic = $this->delivery(5);
+            $reply($arabic, 'خلي الرزمة بآخر سعر بعناه لأحمد');
+            $reply($arabic, 'خلي الكرتونة بآخر سعر بعناه للندى');
+            $this->assertDatabaseMissing('assistant_message_inbox', ['state' => 'pending']);
+            $reply($arabic, 'خلي الرزمة بآخر سعر بعناه للندى');
+            $this->ingest($this->button($arabic, 'Confirm sale'));
+            $revised = $this->delivery(6);
+            foreach (['INV-1032', '24.00', '168.00', '100.00', '68.00'] as $detail) {
+                self::assertStringContainsString($detail, $revised['message']['body']);
+            }
+            $this->assertDatabaseHas('assistant_operations', ['revision' => 2, 'state' => 'awaiting_confirmation']);
             $this->assertDatabaseCount('sales_invoices', 1);
             $this->assertDatabaseCount('customer_payments', 0);
             $this->assertDatabaseCount('assistant_delivery_intents', 0);
