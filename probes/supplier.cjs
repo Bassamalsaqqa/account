@@ -383,13 +383,11 @@ async function localeRun(browser, s, lang, output, result, flush) {
       assert.equal(s.sql(`SELECT COUNT(*) FROM purchases WHERE company_id=${s.company} AND vendor_invoice_number='${bill}'`), '0')
       await goto(create)
       const events = []
-      async function productState(where, diagnostic=false) {
+      async function productState(where) {
         const state = await p.evaluate(() => {
           const watch = node => {
             const style = getComputedStyle(node)
             return {tag:node.tagName,display:style.display,visibility:style.visibility,width:node.offsetWidth,height:node.offsetHeight,hidden:node.hidden,
-              layout:[style.position,style.contentVisibility,style.contain,style.containerType,style.width,style.height,style.float,style.transform,style.opacity,style.overflow,style.direction,style.appearance,style.zoom,node.getClientRects().length,node.offsetParent?.tagName,node.checkVisibility?.(),node.getAnimations().length],
-              connected:node.isConnected,
               inert:node.inert,disabled:node.matches(':disabled'),cloak:node.hasAttribute('x-cloak'),xshow:node.hasAttribute('x-show'),
               details:node.id==='extendedDetailsDrawer',picker:node.classList.contains('product-picker'),panel:node.classList.contains('trade-panel')}
           }
@@ -400,17 +398,7 @@ async function localeRun(browser, s, lang, output, result, flush) {
         events.push({where,serverHasPicker,...state})
         write(path.join(output, 'visibility-' + lang + '.json'), events)
         assert(serverHasPicker)
-        if(!diagnostic && !await $('#purchase-product-search').isVisible()){
-          await p.waitForTimeout(1200)
-          await productState('after-pause',true)
-          await p.setViewportSize({width:1249,height:900})
-          await frames()
-          await productState('after-resize',true)
-          await p.setViewportSize(desktop)
-          await frames()
-          await productState('after-reset',true)
-          assert.fail('missing visible product on first paint')
-        }
+        assert(await $('#purchase-product-search').isVisible())
       }
       await productState('ready')
       for(let trial=0;trial<30;trial++) {

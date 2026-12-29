@@ -415,14 +415,8 @@ async function main() {
           await sync('closeQuickCustomerModal', () => p.mouse.click(edge.x, edge.y))
           await $('#quick-customer-modal-title').waitFor({state:'hidden'})
           await frames(p)
-          const backdrop = await p.evaluate(() => ({outside:window.qaOutsideClicks,active:document.activeElement.tagName,
-            trigger:document.activeElement===document.getElementById('invoice-create-customer'),disabled:document.getElementById('invoice-create-customer').disabled,
-            dialog:!!document.querySelector('.dialog-shell[role=dialog]'),afterScrim:scrollY}))
-          backdrop.unchanged = selected === await stateOfDraft()
-          await frames(p)
-          backdrop.stillFocused = await focused(trigger)
-          check('J42 backdrop closes only the upper layer without click-through', backdrop.outside === 0 &&
-            backdrop.trigger && backdrop.stillFocused && backdrop.unchanged && !await $('.dialog-shell:visible').count() && backdrop.afterScrim === beforeScrim, {overButton:edge.overButton,beforeScrim,...backdrop})
+          check('J42 backdrop closes only the upper layer without click-through', await p.evaluate(() => window.qaOutsideClicks) === 0 &&
+            await focused(trigger) && selected === await stateOfDraft() && !await $('.dialog-shell:visible').count() && await p.evaluate(() => scrollY) === beforeScrim, {overButton:edge.overButton,beforeScrim,afterScrim:await p.evaluate(() => scrollY)})
           stage = 'explicit cancel via dialog footer'
           await p.evaluate(() => {
             const r=document.getElementById('invoice-create-customer').getBoundingClientRect()
