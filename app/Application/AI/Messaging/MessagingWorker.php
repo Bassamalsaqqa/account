@@ -14,9 +14,9 @@ use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Query\Builder;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Collection;
 use InvalidArgumentException;
 use RuntimeException;
 use Throwable;
@@ -71,6 +71,7 @@ final readonly class MessagingWorker
 
     /** Each pass has a fixed upper ID so neither deferred work nor a stream
      * of new arrivals can monopolize small slices. The cursor grants no claim.
+     *
      * @return Collection<int,object> */
     private function slice(Builder $eligible, string $queue, int $limit): Collection
     {
@@ -121,7 +122,7 @@ final readonly class MessagingWorker
                 if ($claim === null) {
                     return;
                 }
-                $card = $commands->fromMessage($company, $actor, $event->binding, $action, $data);
+                $card = $commands->fromMessage($company, $actor, $event->binding, $action, $data, $event->id);
                 DB::transaction(function () use ($company, $actor, $event, $command, $card, $query, $claim) {
                     $this->authority->requireCurrent($company, $actor, $event->binding, true);
                     if ((clone $query)->where('state', $claim)->where('expires_at', '>', now())->update(['state' => 'done', 'payload' => null]) === 1) {
@@ -224,11 +225,6 @@ final readonly class MessagingWorker
                 $checkingFunding = false;
                 try {
                     $destination = MessagingChannel::open($row->destination);
-                    $checkingFunding = true;
-                    if ($this->budget->route($purpose) !== $profile) {
-                        throw new AssistantStopped;
-                    }
-                    $checkingFunding = false;
                     if ($proof && ! $this->enrollment->mayResume($row->sender, $row->phone, $row->created_at)) {
                         throw new AssistantStopped;
                     }
@@ -246,7 +242,8 @@ final readonly class MessagingWorker
                     }
                     $this->authority->verifyRecipient($company, $actor, $row, $purpose === 'alert', isset($message['template']));
                     $checkingFunding = true;
-                    if ($this->heldPolicy($company, $actor, $attempt, $purpose) !== $policy) {
+                    if ($this->heldPolicy($company, $actor, $attempt, $purpose) !== $policy
+                        || $this->budget->route($purpose) !== $profile) {
                         throw new AssistantStopped;
                     }
                     $checkingFunding = false;

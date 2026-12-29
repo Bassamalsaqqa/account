@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\AI;
 
+use App\Actions\Sales\CreateMoneyAccountAction;
 use App\Actions\Sales\ReverseCustomerPaymentAction;
 use App\Application\AI\Messaging\MessagingChannel;
 use App\Application\AI\Messaging\MessagingWorker;
@@ -206,6 +207,42 @@ final class AssistantMessagingSaleTest extends TestCase
             $this->assertDatabaseCount('sales_invoices', 2);
             $this->assertDatabaseCount('customer_payments', 1);
             $this->assertDatabaseCount('assistant_delivery_intents', 1);
+        } finally {
+            $this->exitAndVerifyIsolatedDisposableSchema();
+        }
+    }
+
+    public function test_forget_prevents_pending_and_claimed_instructions_from_recreating_private_reviews(): void
+    {
+        $this->enterIsolatedDisposableSchema();
+        try {
+            Http::preventStrayRequests();
+            $this->freezeTime();
+            $this->assistantSaleFixture();
+            $link = $this->enroll();
+            $this->actingAs($this->owner);
+            app(CompanyContext::class)->setCompany($this->company, $this->owner);
+            $who = AssistantIdentity::sender($this->company, $this->owner, $link->binding);
+            $forget = static fn () => DB::transaction(fn () => app(Handoff::class)->discard($who));
+            $this->sendText(self::SALE_EN);
+            $this->sendText('حط ٢٠٠ من الصندوق بالبنك');
+            $this->assertDatabaseCount('assistant_message_inbox', 3);
+            $forget();
+            $this->assertDatabaseMissing('assistant_message_inbox', ['state' => 'pending']);
+            self::assertFalse(DB::table('assistant_message_inbox')->whereNotNull('payload')->exists());
+            $claimed = false;
+            $this->sendText(self::SALE_EN);
+            DB::listen(static function ($query) use ($forget, &$claimed): void {
+                if (! $claimed && str_starts_with(strtolower($query->sql), 'update `assistant_message_inbox`')
+                    && in_array('claimed', $query->bindings, true)) {
+                    $claimed = true;
+                    $forget();
+                }
+            });
+            app(MessagingWorker::class)->drain();
+            self::assertTrue($claimed);
+            $this->assertDatabaseCount('assistant_operations', 0);
+            self::assertCount(1, $this->transport->sent);
         } finally {
             $this->exitAndVerifyIsolatedDisposableSchema();
         }
@@ -451,7 +488,7 @@ final class AssistantMessagingSaleTest extends TestCase
             Http::preventStrayRequests();
             $this->freezeTime();
             $this->assistantSaleFixture();
-            $drawer = app(\App\Actions\Sales\CreateMoneyAccountAction::class)->execute($this->company, $this->owner, [
+            $drawer = app(CreateMoneyAccountAction::class)->execute($this->company, $this->owner, [
                 'account_type' => 'cash', 'name_ar' => 'الصندوق الثاني', 'name_en' => 'Second drawer', 'currency_code' => 'ILS',
             ]);
             $this->enroll();

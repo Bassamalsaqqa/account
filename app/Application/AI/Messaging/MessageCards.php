@@ -89,8 +89,8 @@ final class MessageCards
                     break;
                 case 'receipt':
                     if ($card['state'] === 'committed' && $card['minor_units'] === 2 && $card['invoice_id'] !== $card['payment_id']) {
-                        $body = ($ar ? 'تم اعتماد البيع ' : 'Sale confirmed ').$this->label($card['invoice_number'])."\n"
-                            .($ar ? 'سند القبض ' : 'Receipt ').$this->label($card['payment_receipt_number'])."\n".$this->totals($card, $ar);
+                        $body = ($ar ? 'تم اعتماد البيع ' : 'Sale confirmed ').$this->documentNumber($card['invoice_number'], $ar)."\n"
+                            .($ar ? 'سند القبض ' : 'Receipt ').$this->documentNumber($card['payment_receipt_number'], $ar)."\n".$this->totals($card, $ar);
                         if (($payload['document_status'] ?? null) === 'reversed') {
                             $body = ($ar ? 'عُكس القبض لاحقًا. هذه مبالغ البيع الأصلية.'
                                 : 'The collection was later reversed. These are the original sale amounts.')."\n".$body;
@@ -188,14 +188,7 @@ final class MessageCards
         }
         $body = ($posted ? ($ar ? 'التسجيل الأصلي · ' : 'Original posting · ') : ($ar ? 'مراجعة · ' : 'Review · ')).$title;
         if ($posted) {
-            try {
-                $number = $this->cashLabel($card['document']['number']);
-                $body .= ' · '.($ar ? 'رقم المستند ' : 'Document ').$number;
-            } catch (InvalidArgumentException) {
-                // A verified number may contain messaging markup. Keep the
-                // confirmed result and direct the recipient to the original.
-                $body .= $ar ? ' · راجع رقم المستند في التطبيق.' : ' · Check the document number in the app.';
-            }
+            $body .= ' · '.$this->documentNumber($card['document']['number'], $ar, $ar ? 'رقم المستند ' : 'Document ');
             if ($documentStatus === 'reversed') {
                 $body = ($ar ? 'عُكست هذه العملية لاحقًا.' : 'This transaction was later reversed.')."\n".$body;
             }
@@ -244,6 +237,16 @@ final class MessageCards
         $body .= "\n".($ar ? 'للتعديل، ردّ على هذه الرسالة بالطلب الكامل.' : 'To edit, reply to this message with the full corrected request.');
 
         return [$body, [[$confirm, 'confirm', $approval], [$ar ? 'إلغاء' : 'Cancel', 'cancel', CashWorkflows::VERSION + $this->parent($card)]]];
+    }
+
+    private function documentNumber(string $number, bool $ar, string $prefix = ''): string
+    {
+        try {
+            return $prefix.$this->cashLabel($number);
+        } catch (InvalidArgumentException) {
+            // Retain verified outcomes even when the configured number contains messaging markup.
+            return $ar ? 'راجع رقم المستند في التطبيق.' : 'Check the document number in the app.';
+        }
     }
 
     private function cashLabel(string $label): string

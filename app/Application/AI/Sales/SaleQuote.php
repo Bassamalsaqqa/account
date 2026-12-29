@@ -48,7 +48,7 @@ final class SaleQuote
                     if ($kind !== 'choose' || ! $id) {
                         throw new InvalidArgumentException('Choose a current option.');
                     }
-                    $input['selected'][$input['pending']] = $id;
+                    $input['chosen'][$input['pending']] = $id;
                     unset($input['pending'], $input['choices']);
                 }
             } elseif ($kind === 'set_cash_received') {

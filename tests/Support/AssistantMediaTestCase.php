@@ -29,7 +29,7 @@ abstract class AssistantMediaTestCase extends TestCase
             'roles', 'permissions', 'model_has_permissions', 'model_has_roles', 'role_has_permissions',
             'assistant_media', 'assistant_platform', 'assistant_entitlements', 'assistant_provider_routes',
             'assistant_charge_attempts', 'assistant_preferences', 'assistant_message_links', 'assistant_message_outbox',
-            'assistant_operations', 'assistant_operation_requests', 'assistant_handoffs',
+            'assistant_operations', 'assistant_operation_requests', 'assistant_handoffs', 'assistant_message_inbox',
         ] as $table) {
             DB::statement("CREATE TABLE `$table` LIKE `$primary`.`$table`");
         }

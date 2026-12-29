@@ -554,14 +554,30 @@ final class AssistantMessagingTest extends TestCase
 
     public function test_route_interruption_after_reservation_recovers_only_by_original_lookup(): void
     {
+        $this->assertRouteRecovery(false);
+    }
+
+    public function test_route_interruption_during_receipt_revalidation_is_not_charged(): void
+    {
+        $this->assertRouteRecovery(true);
+    }
+
+    private function assertRouteRecovery(bool $duringRevalidation): void
+    {
         $this->setupShop();
         $this->link();
         $this->text('prepare a sale');
         $this->drain();
         $this->webhook($this->button($this->last(), 'Confirm sale'))->assertOk();
         $pause = true;
-        DB::listen(static function ($query) use (&$pause): void {
-            if ($pause && str_starts_with(strtolower($query->sql), 'insert into `assistant_charge_attempts`')) {
+        $heldReads = 0;
+        DB::listen(static function ($query) use (&$pause, &$heldReads, $duringRevalidation): void {
+            if ($duringRevalidation && str_contains($query->sql, 'from `assistant_charge_attempts` as `charge`')) {
+                if (++$heldReads === 2) {
+                    $pause = false;
+                    config(['assistant_platform.profiles.primary.tested' => false]);
+                }
+            } elseif (! $duringRevalidation && $pause && str_starts_with(strtolower($query->sql), 'insert into `assistant_charge_attempts`')) {
                 $pause = false;
                 DB::afterCommit(fn () => config(['assistant_platform.profiles.primary.tested' => false]));
             }
@@ -583,6 +599,28 @@ final class AssistantMessagingTest extends TestCase
         $this->assertSame(['turn', 'confirm', 'status'], array_column($this->commands->calls, 'action'));
         $this->assertCount(3, $this->transport->sent);
         $this->assertDatabaseHas('assistant_charge_attempts', ['kind' => 'retry', 'state' => 'succeeded', 'charged' => 1]);
+    }
+
+    public function test_non_renderable_sale_numbers_keep_both_the_outcome_and_collection_state(): void
+    {
+        $this->setupShop();
+        $example = json_decode(file_get_contents(base_path('contracts/assistant/v1/examples/sale.json')), true, flags: JSON_THROW_ON_ERROR);
+        $recipient = (object) ['last_inbound_at' => now()->toDateTimeString(), 'private_device' => true];
+        foreach (['en' => ['Sale confirmed', 'later reversed'], 'ar' => ['تم اعتماد البيع', 'عُكس القبض']] as $locale => [$original, $reversal]) {
+            app()->setLocale($locale);
+            foreach (['invoice_number', 'payment_receipt_number'] as $number) {
+                $card = [$number => 'RCT<A>-2026-1'] + $example['receipt'];
+                [$message, $retained] = app(MessageCards::class)->render((object) ['kind' => 'reply'], $recipient, [
+                    'card' => $card, 'document_status' => 'reversed',
+                ]);
+                $this->assertSame([], $retained);
+                $this->assertSame([], $message['buttons']);
+                $this->assertStringContainsString($original, $message['body']);
+                $this->assertStringContainsString($reversal, $message['body']);
+                $this->assertStringNotContainsString('RCT<A>', $message['body']);
+                $this->assertStringContainsString($card[$number === 'invoice_number' ? 'payment_receipt_number' : 'invoice_number'], $message['body']);
+            }
+        }
     }
 
     public function test_non_renderable_document_number_keeps_the_verified_result_without_actions(): void
@@ -1010,7 +1048,7 @@ final class AssistantMessagingCommands
         });
     }
 
-    public function fromMessage(Company $company, User $actor, string $binding, string $action, array $data): array
+    public function fromMessage(Company $company, User $actor, string $binding, string $action, array $data, ?int $claimedEvent = null): array
     {
         app(SenderAuthority::class)->requireCurrent($company, $actor, $binding);
         if ($action === 'sale') {

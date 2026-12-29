@@ -150,6 +150,9 @@ final class CashMessages
             if ($status['kind'] === 'work_receipt') {
                 return ['card' => $status + $who->labels(), 'document_status' => $documentStatus];
             }
+            if ($status['state'] === 'cancelled') {
+                return ['card' => $status];
+            }
             if ($status['state'] === 'unknown') {
                 return ['card' => $status, 'lookup' => $lookup];
             }

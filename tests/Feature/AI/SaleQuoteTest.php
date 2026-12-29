@@ -73,6 +73,30 @@ final class SaleQuoteTest extends TestCase
         $service->recheck($this->company, $this->owner, $selected);
     }
 
+    public function test_an_automatic_drawer_is_not_an_explicit_choice_when_another_drawer_opens(): void
+    {
+        $this->assistantSaleFixture();
+        $service = app(SaleQuote::class);
+        $original = $service->start($this->company, $this->owner, self::SALE_EN);
+        $this->assertSame($this->cash->public_id, $original['terms']['cash_account']['id']);
+        app(CreateMoneyAccountAction::class)->execute($this->company, $this->owner, [
+            'account_type' => 'cash', 'name_ar' => 'الصندوق الثاني', 'name_en' => 'Second drawer', 'currency_code' => 'ILS',
+        ]);
+        try {
+            $service->recheck($this->company, $this->owner, $original);
+            $this->fail('The automatic drawer is now ambiguous.');
+        } catch (StaleQuote) {
+            $choice = $service->revise($this->company, $this->owner, $original, ['kind' => 'refresh']);
+            $this->assertSame('cash_account', $choice['choice']['field']);
+            $this->assertCount(2, $choice['choice']['options']);
+            $picked = $service->revise($this->company, $this->owner, $choice, [
+                'kind' => 'choose', 'choice_ref' => $choice['choice']['options'][0]['choice_ref'],
+            ]);
+            $service->recheck($this->company, $this->owner, $picked);
+            $this->assertArrayHasKey('terms', $picked);
+        }
+    }
+
     public function test_ambiguous_cash_requires_a_fresh_choice_even_on_refresh(): void
     {
         $this->assistantSaleFixture();

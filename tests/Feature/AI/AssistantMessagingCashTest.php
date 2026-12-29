@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\AI;
 
+use App\Actions\Sales\CreateMoneyAccountAction;
 use App\Actions\Sales\ReverseCustomerPaymentAction;
 use App\Application\AI\Messaging\MessagingChannel;
 use App\Application\AI\Messaging\MessagingWorker;
@@ -11,6 +12,7 @@ use App\Application\AI\Messaging\SyntheticWhatsApp;
 use App\Application\AI\Operations\AssistantCommands;
 use App\Application\AI\Operations\AssistantFault;
 use App\Application\AI\Operations\AssistantIdentity;
+use App\Application\AI\Profiles\Handoff;
 use App\Application\AI\Workflows\CashWorkflows;
 use App\Models\CustomerPayment;
 use App\Support\Tenancy\CompanyContext;
@@ -159,6 +161,39 @@ final class AssistantMessagingCashTest extends TestCase
             $this->sendText('STOP');
             app(MessagingWorker::class)->drain();
             $this->assertDatabaseHas('assistant_message_suppressions', ['sender' => $link->sender, 'reason' => 'stop']);
+            $this->assertDatabaseCount('customer_payments', 0);
+            $this->assertDatabaseCount('assistant_delivery_intents', 0);
+        } finally {
+            $this->exitAndVerifyIsolatedDisposableSchema();
+        }
+    }
+
+    public function test_forget_during_an_interrupted_confirmation_reports_verified_cancellation_without_buttons(): void
+    {
+        $this->enterIsolatedDisposableSchema();
+        try {
+            $link = $this->startMessaging();
+            $this->sendText(self::RECEIVE);
+            $review = $this->delivery(1);
+            $interrupted = false;
+            DB::listen(static function ($query) use (&$interrupted): void {
+                if (! $interrupted && str_starts_with(strtolower($query->sql), 'insert into `assistant_delivery_intents`')) {
+                    $interrupted = true;
+                    throw new \RuntimeException('Synthetic interruption');
+                }
+            });
+            $this->ingest($this->button($review, 'Confirm receipt'));
+            app(MessagingWorker::class)->drain();
+            self::assertTrue($interrupted);
+            $this->actingAs($this->owner);
+            app(CompanyContext::class)->setCompany($this->company, $this->owner);
+            $who = AssistantIdentity::sender($this->company, $this->owner, $link->binding);
+            DB::transaction(fn () => app(Handoff::class)->discard($who));
+            $this->assertDatabaseHas('assistant_message_inbox', ['state' => 'checking']);
+            $this->travel(70)->seconds();
+            $reply = $this->delivery(2);
+            self::assertStringContainsString('cancelled', $reply['message']['body']);
+            self::assertSame([], $reply['message']['buttons']);
             $this->assertDatabaseCount('customer_payments', 0);
             $this->assertDatabaseCount('assistant_delivery_intents', 0);
         } finally {
@@ -536,7 +571,7 @@ final class AssistantMessagingCashTest extends TestCase
                 if ($boundary === null && str_starts_with(strtolower($query->sql), 'insert into `assistant_charge_attempts`')) {
                     DB::afterCommit(function () use (&$boundary): void {
                         $boundary = [DB::transactionLevel(), DB::table('assistant_platform')->value('held'), count($this->transport->sent)];
-                        app(\App\Actions\Sales\CreateMoneyAccountAction::class)->execute($this->company, $this->owner, [
+                        app(CreateMoneyAccountAction::class)->execute($this->company, $this->owner, [
                             'account_type' => 'cash', 'name_ar' => 'الصندوق الثاني', 'name_en' => 'Second drawer', 'currency_code' => 'ILS',
                         ]);
                     });

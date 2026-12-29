@@ -24,7 +24,9 @@ final class SaleCandidates
     {
         $resolved = [];
         foreach ($this->matches($company, $input) as $key => [$field, $records]) {
-            $picked = $input['selected'][$key] ?? null;
+            // Only a deliberate choice survives revalidation. Single matches
+            // must still be unique when a review is delivered or approved.
+            $picked = $input['chosen'][$key] ?? null;
             if ($picked !== null) {
                 if (! ($resolved[$key] = $records->firstWhere('public_id', $picked))) {
                     throw new StaleQuote;
@@ -37,7 +39,6 @@ final class SaleCandidates
             }
             if ($records->count() === 1 && ($input['pending'] ?? null) !== $key) {
                 $resolved[$key] = $records->first();
-                $input['selected'][$key] = $resolved[$key]->public_id;
 
                 continue;
             }
@@ -103,8 +104,8 @@ final class SaleCandidates
             }
             $products = $products->filter(fn ($product) => isset($matches[$product->id]));
             yield 'product'.$index => ['product', $products];
-            $product = isset($input['selected']['product'.$index])
-                ? $products->firstWhere('public_id', $input['selected']['product'.$index]) : $products->first();
+            $product = isset($input['chosen']['product'.$index])
+                ? $products->firstWhere('public_id', $input['chosen']['product'.$index]) : $products->first();
             [$aliases, $barcodeUnit] = $matches[$product->id];
             $units = ProductUnit::where('company_id', $id)->where('product_id', $product->id)->where('active', true)
                 ->when($barcodeUnit, fn ($q) => $q->where('unit_id', $barcodeUnit))

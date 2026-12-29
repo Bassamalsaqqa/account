@@ -9,6 +9,7 @@ use App\Application\AI\Media\AssistantProvider;
 use App\Application\AI\Media\MediaDecoder;
 use App\Application\AI\Media\MediaPlatform;
 use App\Application\AI\Messaging\Enrollment;
+use App\Application\AI\Messaging\MessagingChannel;
 use App\Application\AI\Operations\AssistantFault;
 use App\Application\AI\Operations\AssistantIdentity;
 use App\Application\Platform\SupportViewContext;
@@ -60,7 +61,8 @@ final readonly class Preferences
     {
         return AssistantMedia::hasOwned($company, $actor)
             || DB::table('assistant_operations')->where(['company_id' => $company->id, 'actor_id' => $actor->id])
-                ->whereNull('request_key')->whereIn('state', ['needs_choice', 'awaiting_confirmation'])->exists();
+                ->whereNull('request_key')->whereIn('state', ['needs_choice', 'awaiting_confirmation'])->exists()
+            || MessagingChannel::hasInstructions($company->id, $actor->id);
     }
 
     /** @param array{company_id:int,actor_id:int} $ids */

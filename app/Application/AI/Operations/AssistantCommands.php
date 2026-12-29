@@ -30,7 +30,7 @@ final readonly class AssistantCommands
     /** @param array<string,mixed> $data
      * @return array<string,mixed>
      */
-    public function fromMessage(Company $company, User $actor, string $binding, string $action, array $data): array
+    public function fromMessage(Company $company, User $actor, string $binding, string $action, array $data, ?int $claimedEvent = null): array
     {
         if (! in_array($action, ['turn', 'revise', 'cancel', 'cash', 'sale'], true) || DB::transactionLevel() !== 0) {
             throw AssistantFault::denied();
@@ -57,7 +57,7 @@ final readonly class AssistantCommands
                 return [];
             }
 
-            return $this->handle($who, $action, AssistantWire::parse($action, json_encode($data, JSON_THROW_ON_ERROR)));
+            return $this->handle($who, $action, AssistantWire::parse($action, json_encode($data, JSON_THROW_ON_ERROR)), claimedEvent: $claimedEvent);
         } finally {
             $context->restoreSessionless($saved);
             if ($prior) {
@@ -71,7 +71,7 @@ final readonly class AssistantCommands
     /** @param array<string,mixed> $input
      * @return array<string,mixed>
      */
-    public function handle(AssistantIdentity $who, string $action, array $input, ?Request $request = null): array
+    public function handle(AssistantIdentity $who, string $action, array $input, ?Request $request = null, ?int $claimedEvent = null): array
     {
         if ($action === 'confirm') {
             return SaleConfirmation::execute($who, $input);
@@ -118,8 +118,14 @@ final readonly class AssistantCommands
             }
         }
 
-        return DB::transaction(function () use ($who, $action, $input, $request, $transcript) {
+        return DB::transaction(function () use ($who, $action, $input, $request, $transcript, $claimedEvent) {
             $permissions = $who->lock(! in_array($action, ['status', 'cancel'], true));
+            if ($who->channel === 'messaging' && in_array($action, ['turn', 'revise', 'cancel'], true)
+                && (! $claimedEvent || ! DB::table('assistant_message_inbox')->where('id', $claimedEvent)
+                    ->where('binding', $who->binding)->where('state', 'claimed')->where('expires_at', '>', now())
+                    ->lockForUpdate()->first())) {
+                throw AssistantFault::stale();
+            }
             if ($action === 'capabilities') {
                 $actions = [];
                 if ($who->maySell($permissions)) {

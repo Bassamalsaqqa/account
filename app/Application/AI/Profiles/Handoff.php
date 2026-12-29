@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Application\AI\Profiles;
 
+use App\Application\AI\Messaging\MessagingChannel;
 use App\Application\AI\Messaging\Outbox;
 use App\Application\AI\Messaging\SenderAuthority;
 use App\Application\AI\Operations\AssistantFault;
@@ -125,6 +126,7 @@ final readonly class Handoff
 
     public function discard(AssistantIdentity $who): void
     {
+        MessagingChannel::discardInstructions($who);
         $rows = DB::table('assistant_operations')->where($who->ids());
         DB::table('assistant_handoffs')->whereIn('operation_ref', (clone $rows)->select('operation_ref'))->delete();
         $rows->whereIn('state', ['needs_choice', 'awaiting_confirmation'])->whereNull('request_key');
