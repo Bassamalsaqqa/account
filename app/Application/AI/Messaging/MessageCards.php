@@ -188,7 +188,14 @@ final class MessageCards
         }
         $body = ($posted ? ($ar ? 'التسجيل الأصلي · ' : 'Original posting · ') : ($ar ? 'مراجعة · ' : 'Review · ')).$title;
         if ($posted) {
-            $body .= ' · '.($ar ? 'رقم المستند ' : 'Document ').$this->cashLabel($card['document']['number']);
+            try {
+                $number = $this->cashLabel($card['document']['number']);
+                $body .= ' · '.($ar ? 'رقم المستند ' : 'Document ').$number;
+            } catch (InvalidArgumentException) {
+                // A verified number may contain messaging markup. Keep the
+                // confirmed result and direct the recipient to the original.
+                $body .= $ar ? ' · راجع رقم المستند في التطبيق.' : ' · Check the document number in the app.';
+            }
             if ($documentStatus === 'reversed') {
                 $body = ($ar ? 'عُكست هذه العملية لاحقًا.' : 'This transaction was later reversed.')."\n".$body;
             }

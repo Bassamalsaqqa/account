@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Application\AI\Messaging\Enrollment;
+use App\Application\AI\Messaging\MessageCards;
 use App\Application\AI\Messaging\MessageReviews;
 use App\Application\AI\Messaging\MessagingAlerts;
 use App\Application\AI\Messaging\MessagingChannel;
@@ -551,6 +552,62 @@ final class AssistantMessagingTest extends TestCase
         $this->assertDatabaseHas('assistant_platform', ['held' => 0, 'settled' => 3]);
     }
 
+    public function test_route_interruption_after_reservation_recovers_only_by_original_lookup(): void
+    {
+        $this->setupShop();
+        $this->link();
+        $this->text('prepare a sale');
+        $this->drain();
+        $this->webhook($this->button($this->last(), 'Confirm sale'))->assertOk();
+        $pause = true;
+        DB::listen(static function ($query) use (&$pause): void {
+            if ($pause && str_starts_with(strtolower($query->sql), 'insert into `assistant_charge_attempts`')) {
+                $pause = false;
+                DB::afterCommit(fn () => config(['assistant_platform.profiles.primary.tested' => false]));
+            }
+        });
+        $this->drain();
+        $this->assertFalse($pause);
+        $this->assertCount(2, $this->transport->sent);
+        $this->assertDatabaseHas('assistant_charge_attempts', ['state' => 'failed', 'charged' => 0]);
+        $this->assertDatabaseHas('assistant_message_outbox', ['state' => 'deferred']);
+        $event = DB::table('assistant_message_inbox')->where('state', 'checking')->sole();
+        $lookup = MessagingChannel::open($event->payload);
+        $this->assertSame('status', $lookup['action']);
+        $this->assertArrayNotHasKey('action_ref', $lookup['data']);
+        $this->assertSame($this->commands->calls[1]['data']['request_key'], $lookup['data']['request_key']);
+        $this->travel(70)->seconds();
+        config(['assistant_platform.profiles.primary.tested' => true]);
+        $this->drain();
+        $this->drain();
+        $this->assertSame(['turn', 'confirm', 'status'], array_column($this->commands->calls, 'action'));
+        $this->assertCount(3, $this->transport->sent);
+        $this->assertDatabaseHas('assistant_charge_attempts', ['kind' => 'retry', 'state' => 'succeeded', 'charged' => 1]);
+    }
+
+    public function test_non_renderable_document_number_keeps_the_verified_result_without_actions(): void
+    {
+        $this->setupShop();
+        $examples = json_decode(file_get_contents(base_path('contracts/assistant/workflows/v1/examples.json')), true, flags: JSON_THROW_ON_ERROR);
+        $card = $examples['confirm'][2]['response'] + ['company' => ['label' => 'Test shop'], 'actor' => ['label' => 'Owner']];
+        $card['document']['number'] = 'EXP_A-2026-0001';
+        $recipient = (object) ['last_inbound_at' => now()->toDateTimeString(), 'private_device' => true];
+        foreach (['en' => ['Original posting', 'reversed'], 'ar' => ['التسجيل الأصلي', 'عُكست']] as $locale => [$original, $reversal]) {
+            app()->setLocale($locale);
+            foreach (['posted', 'reversed'] as $state) {
+                [$message, $retained] = app(MessageCards::class)->render((object) ['kind' => 'reply'], $recipient, [
+                    'card' => $card, 'document_status' => $state,
+                ]);
+                $this->assertSame([], $retained);
+                $this->assertSame([], $message['buttons']);
+                $this->assertStringContainsString($original, $message['body']);
+                $this->assertSame($state === 'reversed', str_contains($message['body'], $reversal));
+                $this->assertStringNotContainsString('EXP_A', $message['body']);
+                $this->assertStringNotContainsString($card['document']['id'], $message['body']);
+            }
+        }
+    }
+
     public function test_recurring_underfunded_receipt_does_not_starve_another_shops_proof(): void
     {
         $this->setupShop();
@@ -573,7 +630,13 @@ final class AssistantMessagingTest extends TestCase
         $this->assertCount(3, $this->transport->sent);
         $this->assertDatabaseHas('assistant_message_outbox', ['id' => $deferred->id, 'state' => 'deferred']);
         DB::table('assistant_entitlements')->where('company_id', $paused->company_id)->update(['ceiling' => 5]);
-        $worker->drain(1);
+        // Continuous enrolment must not push the restored receipt beyond its deadline.
+        for ($i = 0; $i < 3; $i++) {
+            $this->actor = User::factory()->create(['locale' => 'en']);
+            $this->switchShop();
+            $this->text('START '.$this->start(), 'PS.OTHER12345'.$i);
+            $worker->drain(1);
+        }
         $this->assertDatabaseHas('assistant_message_outbox', ['id' => $deferred->id, 'state' => 'sent']);
         $this->assertSame(1, array_count_values(array_column($this->commands->calls, 'action'))['confirm']);
     }

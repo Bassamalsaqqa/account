@@ -69,18 +69,27 @@ final readonly class MessagingWorker
         }
     }
 
-    /** Deferred replies reuse their IDs. Rotate both queues to give newer work a turn.
+    /** Each pass has a fixed upper ID so neither deferred work nor a stream
+     * of new arrivals can monopolize small slices. The cursor grants no claim.
      * @return Collection<int,object> */
     private function slice(Builder $eligible, string $queue, int $limit): Collection
     {
-        $key = 'assistant-messaging:'.$queue.'-cursor';
-        $cursor = (int) Cache::get($key, 0);
+        $key = 'assistant-messaging:'.$queue.'-window';
+        [$cursor, $through] = Cache::get($key, [0, 0]);
         $eligible->orderBy('id');
-        $batch = (clone $eligible)->where('id', '>', $cursor)->limit($limit)->get();
-        if ($cursor && $batch->count() < $limit) {
-            $batch = $batch->concat($eligible->where('id', '<=', $cursor)->limit($limit - $batch->count())->get());
+        // Include arrivals since the first slice, then close the window.
+        if ($cursor && ! $through) {
+            $through = (int) DB::table('assistant_message_'.$queue)->max('id');
         }
-        Cache::put($key, $batch->last()->id ?? 0, now()->addHour());
+        $batch = (clone $eligible)->where('id', '>', $cursor)
+            ->when($through, fn ($q) => $q->where('id', '<=', $through))->limit($limit)->get();
+        if ($cursor && $batch->count() < $limit) {
+            $next = $eligible->whereNotIn('id', $batch->pluck('id'))->limit($limit - $batch->count())->get();
+            $batch = $batch->concat($next);
+            $through = 0;
+        }
+        $window = $batch->count() === $limit ? [$batch->last()->id, $through] : [0, 0];
+        Cache::put($key, $window, now()->addHour());
 
         return $batch;
     }
@@ -215,8 +224,12 @@ final readonly class MessagingWorker
                 $checkingFunding = false;
                 try {
                     $destination = MessagingChannel::open($row->destination);
-                    if ($this->budget->route($purpose) !== $profile
-                        || ($proof && ! $this->enrollment->mayResume($row->sender, $row->phone, $row->created_at))) {
+                    $checkingFunding = true;
+                    if ($this->budget->route($purpose) !== $profile) {
+                        throw new AssistantStopped;
+                    }
+                    $checkingFunding = false;
+                    if ($proof && ! $this->enrollment->mayResume($row->sender, $row->phone, $row->created_at)) {
                         throw new AssistantStopped;
                     }
                     if ($review) {
