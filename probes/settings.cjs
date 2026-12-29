@@ -767,6 +767,8 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     const footerId = '#invoice_footer_' + lang
     await p.locator(`#template_${targetTpl}`).check()
     await p.locator(`#color_${targetColor.slice(1)}`).check({ force: true })
+    // The document language is independent of the operator's interface language.
+    await p.locator('#locale_' + lang).check()
     await p.fill(footerId, synthFooter)
     await p.waitForFunction(([txt]) => {
       const el = document.querySelector('main#app-main iframe')
@@ -776,7 +778,7 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     check((await p.locator('main#app-main').innerText()).includes(copy.docSaved), 'Document settings saved banner shown')
     await go(p, '/settings?section=documents')
     await ready(p)
-    check(await p.locator(`#template_${targetTpl}`).isChecked() && await p.inputValue(footerId) === synthFooter, 'Document settings persisted after reload')
+    check(await p.locator(`#template_${targetTpl}`).isChecked() && await p.locator('#locale_' + lang).isChecked() && await p.inputValue(footerId) === synthFooter, 'Document settings persisted after reload')
     check(sql(`SELECT template,accent_color,invoice_footer_${lang} FROM company_document_settings WHERE company_id=${co}`) === `${targetTpl}\t${targetColor}\t${synthFooter}`, 'Document settings persisted in DB')
     check(auditCount('settings.documents_updated') === docAuditBefore + 1, 'Document settings update audit event logged')
     await capture(p, 'W069-documents', { allowIframe: true })

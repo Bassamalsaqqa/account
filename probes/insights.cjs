@@ -554,11 +554,15 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     if (from !== undefined) await p.locator('#report-from').fill(from)
     if (to !== undefined) await p.locator('#report-to').fill(to)
     if (currency !== undefined) await p.locator('#report-currency_code').selectOption(currency)
-    const promptHidden = await p.locator('[data-report-export]').isVisible().catch(() => false)
+    // Wait for Alpine's reactive DOM update, then require both parts of the dirty guard.
     if (preset || from !== undefined || to !== undefined || currency !== undefined) {
-      // Dirty state prompt must appear or export link hides before applying.
-      const dirtyVisible = await p.getByText(strings.applyPrompt).isVisible().catch(() => false)
-      check(!promptHidden || dirtyVisible, 'Pending filter change suppresses stale export')
+      const stale = p.locator('[data-report-export]')
+      const prompt = p.getByText(strings.applyPrompt, { exact: true })
+      await stale.waitFor({ state: 'hidden', timeout: 2000 }).catch(() => {})
+      check(!await stale.isVisible() && await prompt.isVisible(), 'Pending filter change suppresses stale export and shows apply prompt', {
+        pending: await prompt.isVisible(), exportVisible: await stale.isVisible(),
+        currency: await p.locator('#report-currency_code').inputValue().catch(() => null)
+      })
     }
     await Promise.all([
       p.waitForResponse(r => wireUpdate.test(new URL(r.url()).pathname) && r.status() === 200),
