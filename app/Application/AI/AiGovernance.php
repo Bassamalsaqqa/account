@@ -29,17 +29,23 @@ use Throwable;
 
 final class AiGovernance
 {
-    /** A configured or previously activated platform must never fall back to the old unmetered channel after a stop. */
-    public static function legacyEnabled(): bool
+    private static function legacyConfigured(): bool
     {
-        if (config('ai_assistant.enabled') !== true || config('assistant_platform.enabled') === true) {
+        return config('ai_assistant.enabled') === true && config('assistant_platform.enabled') !== true;
+    }
+
+    /** A configured or previously activated platform must never fall back to the old unmetered channel after a stop. */
+    public static function legacyEnabled(bool $admitting = false): bool
+    {
+        if (! self::legacyConfigured()) {
             return false;
         }
         try {
             // Historical activation is reconciled once by the forward migration.
             // Never scan the operator or financial history on ordinary pages.
             return DB::table('assistant_platform')->where('id', 1)->where('enabled', false)
-                ->whereNull('legacy_cutover_at')->where('held', 0)->where('settled', 0)->exists();
+                ->whereNull('legacy_cutover_at')->where('held', 0)->where('settled', 0)
+                ->when($admitting, fn ($query) => $query->sharedLock())->first(['id']) !== null;
         } catch (QueryException) {
             return false;
         }
@@ -146,14 +152,19 @@ final class AiGovernance
 
     public function authorizeUse(Company $company, User $actor, string $intent, bool $speech = false): AiCompanyPolicy
     {
-        if (! self::legacyEnabled()
+        if (! self::legacyConfigured()
             || in_array((string) $company->id, config('ai_assistant.disabled_company_ids', []), true)
             || $speech) {
             throw new AssistantUnavailable('disabled');
         }
 
         return DB::transaction(function () use ($company, $actor, $intent): AiCompanyPolicy {
+            // A plain read before the company lock would pin a repeatable-read
+            // snapshot of the actor's roles while a downgrade was still pending.
             $this->authorizeCapability($company, $actor, 'ai.assistant.use');
+            if (! self::legacyEnabled(admitting: true)) {
+                throw new AssistantUnavailable('disabled');
+            }
             if (! in_array($intent, ['sales', 'purchase', 'auto', 'question', 'connection_test'], true)) {
                 throw new AssistantUnavailable('intent_unsupported');
             }

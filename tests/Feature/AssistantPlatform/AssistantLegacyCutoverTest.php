@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\AssistantPlatform;
 
 use App\Application\AI\AiGovernance;
+use App\Application\AI\AssistantUnavailable;
 use App\Application\AI\Platform\AssistantAccess;
 use App\Application\Platform\PlatformSessionProof;
 use App\Livewire\Pages\SettingsIndex;
@@ -44,6 +45,27 @@ final class AssistantLegacyCutoverTest extends TestCase
         ])->save();
         $this->actingAs($this->owner);
         $this->assertTrue(app(PlatformSessionProof::class)->confirmPassword($this->owner, 'synthetic-configuration-only'));
+    }
+
+    public function test_cutover_during_a_wait_for_company_authority_stops_legacy_admission(): void
+    {
+        config(['ai_assistant.enabled' => true, 'assistant_platform.enabled' => false]);
+        $this->assertTrue(AiGovernance::legacyEnabled());
+        $changed = false;
+        DB::listen(static function ($query) use (&$changed): void {
+            if (! $changed && str_contains($query->sql, 'from `companies`') && str_contains(strtolower($query->sql), 'for update')) {
+                $changed = true;
+                DB::table('assistant_platform')->where('id', 1)->update(['legacy_cutover_at' => now()]);
+            }
+        });
+        try {
+            app(AiGovernance::class)->authorizeUse($this->company, $this->owner, 'sales');
+            self::fail('A legacy request was admitted after cutover.');
+        } catch (AssistantUnavailable $e) {
+            self::assertSame('disabled', $e->reason);
+        }
+        self::assertTrue($changed);
+        $this->assertDatabaseCount('assistant_requests', 0);
     }
 
     public function test_initial_disabled_platform_and_pre_activation_drafts_keep_legacy_available(): void
