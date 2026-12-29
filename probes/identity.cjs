@@ -7,7 +7,7 @@ const path = require('node:path')
 const { randomBytes } = require('node:crypto')
 const { execFileSync } = require('node:child_process')
 const origin = 'http://127.0.0.1:8088'
-const sha = 'c7bf17c46550227417d4eb4cb5e2b8319e33944e'
+const sha = 'f34232aaeb679e2febb684482b46088cef1b2c56'
 const desktop = {width:1363, height:936}
 const sizes = [desktop,{width:390,height:844},{width:320,height:720}]
 const ids = ['J01','J02','J43','W001','W016','W019','W020','W021',
@@ -572,7 +572,7 @@ async function localeRun(browser,s,lang,results,flush) {
     await ctx.clearCookies()
     // Laravel 13 accepts same-origin Fetch Metadata. Use a direct stale form request
     // without that header to hit the real pre-locale CSRF failure, with no replay.
-    const response = await ctx.request.post(origin+'/locale',{maxRedirects:0,form:{locale:lang,_token:stale}})
+    const response = await ctx.request.post(origin+'/locale',{maxRedirects:0,headers:{'Accept-Language':english?'en-GB,en;q=0.9':'ar-PS,ar;q=0.9'},form:{locale:english?'ar':'en',_token:stale}})
     try {
       check(response.status()===419,'Expired form rejected before locale selection',{http:response.status()})
       const screen = await p.evaluate(html => {
@@ -584,7 +584,7 @@ async function localeRun(browser,s,lang,results,flush) {
       const ar = screen.lang==='ar'
       check((ar || screen.lang==='en') && screen.dir===(ar?'rtl':'ltr') && screen.home && !screen.details &&
         screen.title===heading[419][ar?0:1],'Safe 419 response and recovery action',{rendered:ar?'ar':'en'})
-      if (screen.lang!==lang) output.J43.exceptions.push('419 used Arabic after session loss before locale middleware. English continuity is unverified.')
+      check(screen.lang===lang,'Expired session follows supported browser locale, independent of rejected input')
     } finally { await response.dispose() }
     await go('/',200,'/login')
     await language()
@@ -603,7 +603,7 @@ async function localeRun(browser,s,lang,results,flush) {
       await row.first().waitFor()
       const name = ['شركة التجارة الحديثة','Modern Trade Customer'][ix]
       const proof = [await $('#invoice-customer-id').inputValue(),await $('input[name=customer_id]').inputValue(),
-        await row.locator('.line-product summary').innerText(),await row.locator('.line-quantity input').inputValue(),
+        await row.locator('.line-product > details[data-entry-disclosure] > summary').innerText(),await row.locator('.line-quantity input').inputValue(),
         await row.locator('.line-price input').inputValue(),await row.locator('.line-total bdi').first().innerText()]
       check(here()===edit && await row.count()===1 && proof[0].includes(name) && !!proof[1] &&
         proof[2].includes('PRD-OIL-01') && proof[3]==='2' && proof[4]==='37.00' && proof[5].includes('74.00'),
