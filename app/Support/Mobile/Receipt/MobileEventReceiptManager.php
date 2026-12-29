@@ -300,6 +300,17 @@ final class MobileEventReceiptManager
                                 ? $decodedPayload['currency_minor_units']
                                 : 2;
                         }
+
+                        // Assistant confirmations share the company lock and event namespace.
+                        // beginNative already checks both stores. Ordinary sales must do the
+                        // same after authorization, including lease admission, before execution.
+                        if ($assistant === null && DB::table('assistant_operations')
+                            ->where('company_id', $companyId)
+                            ->where('client_event_id', $clientEventId)
+                            ->lockForUpdate()->value('client_event_id') !== null) {
+                            throw new MobileEventDuplicatePayloadException;
+                        }
+
                         $settlementMode = (string) ($payment['settlement_mode'] ?? 'full');
                         $admittedPaymentAmount = isset($payment['amount']) ? (string) $payment['amount'] : null;
 

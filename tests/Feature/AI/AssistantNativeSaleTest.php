@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\Feature\AI;
 
 use App\Actions\Sales\ExecuteImmediateOnlineCashSaleAction;
+use App\Http\Middleware\MobileV2ApiBoundary;
+use App\Models\CompanyMobileSetting;
 use App\Models\MobileAccessToken;
 use App\Models\MobileDevice;
 use App\Services\Accounting\AccountingReconciliationService;
@@ -13,10 +15,13 @@ use App\Services\Inventory\InventoryReconciliationService;
 use App\Services\Money\MoneyReconciliationService;
 use App\Services\Purchasing\PayablesReconciliationService;
 use App\Services\Sales\SalesReconciliationService;
+use App\Support\Mobile\CatalogSnapshot;
 use App\Support\Mobile\Contract\CanonicalJsonSerializer as Json;
+use App\Support\Mobile\Receipt\MobileEventReceiptManager;
 use App\Support\Tenancy\CompanyContext;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use Tests\Support\AssistantPlatformFixture;
@@ -32,6 +37,16 @@ final class AssistantNativeSaleTest extends TestCase
     private string $device;
 
     private string $bearer;
+
+    private function nativeFixture(): void
+    {
+        config(['mobile.enabled' => true, 'mobile.v2_enabled' => true, 'mobile.merchant_api_enabled' => true, 'mobile.v2_cash_slice_enabled' => true]);
+        $this->assistantSaleFixture();
+        AssistantPlatformFixture::enable($this->company);
+        $this->device = (string) Str::uuid();
+        MobileDevice::create(['user_id' => $this->owner->id, 'device_id' => $this->device,
+            'device_name' => 'Synthetic counter', 'platform' => 'android', 'app_version' => '2.0.0']);
+    }
 
     private function signIn(): void
     {
@@ -50,16 +65,120 @@ final class AssistantNativeSaleTest extends TestCase
             $data + ['protocol_version' => 1])->assertHeader('X-Assistant-Time');
     }
 
+    /** @return array<string,mixed> */
+    private function cashApproval(string $eventId): array
+    {
+        $card = $this->api('workflows/prepare', ['workflow_version' => 1, 'request_key' => (string) Str::uuid(),
+            'text' => 'Receive 50 ILS cash from customer "Al Nada Books" into "Cash - ILS" today unallocated'])
+            ->assertOk()->assertJsonPath('action', 'customer.receipt')->json();
+        $input = ['protocol_version' => 1, 'workflow_version' => 1, 'request_key' => (string) Str::uuid(), 'client_event_id' => $eventId]
+            + Arr::only($card, ['review_ref', 'operation_ref', 'revision', 'review_digest', 'action_ref']);
+
+        return $input + ['payload_digest' => Json::computeDigest($input)];
+    }
+
+    /** @param array<string,mixed> $sale
+     * @param  array<string,mixed>  $lease
+     * @return array<string,mixed>
+     */
+    private function offlineWire(array $sale, array $lease): array
+    {
+        $line = $sale['lines'][0];
+        $event = array_replace($sale, [
+            'event_version' => 2, 'company_id' => $this->company->public_id, 'actor_id' => $this->owner->public_id,
+            'device_lease_id' => $lease['lease_id'], 'captured_at' => $lease['issued_at'],
+            'catalog_snapshot_version' => $lease['catalog_snapshot_version'], 'local_receipt_number' => 'LOCAL-1',
+            'cash_account_id' => $this->cash->public_id,
+            'lines' => [$line + ['unit_id' => $line['product_unit_id'], 'tax_amount' => '0.000000', 'line_total' => '25.000000']],
+            'payment' => ['mode' => 'full', 'payment_method' => 'cash', 'cash_account_id' => $this->cash->public_id,
+                'amount_tendered' => '25.000000', 'amount_settled' => '25.000000', 'change_returned' => '0.000000'],
+        ]);
+
+        return Arr::only($event, ['client_event_id', 'device_id', 'captured_at'])
+            + ['event' => $event, 'payload_digest' => Json::computeDigest($event)];
+    }
+
+    public function test_cash_approvals_and_ordinary_online_and_offline_sales_share_company_event_ids(): void
+    {
+        $this->enterIsolatedDisposableSchema();
+        try {
+            $this->nativeFixture();
+            config(['assistant_platform.workflows_enabled' => true, 'mobile.v2_offline_sales_enabled' => true]);
+            if (! Route::has('mobile.v2.offline-sale-lease')) {
+                Route::prefix('api/mobile/v2')->middleware(MobileV2ApiBoundary::class)->group(base_path('routes/mobile-v2.php'));
+            }
+            CompanyMobileSetting::updateOrCreate(['company_id' => $this->company->id], [
+                'walk_in_customer_id' => $this->customer->id, 'default_warehouse_id' => $this->warehouse->id,
+                'approved_cash_account_id' => $this->cash->id, 'default_tax_rate_id' => null,
+                'offline_policy_enabled' => true, 'offline_cash_only' => true, 'max_offline_hours' => 1,
+                'max_offline_sales_count' => 1, 'max_offline_total_amount' => '25.000000',
+            ]);
+            $sale = [
+                'device_id' => $this->device, 'customer_id' => $this->customer->public_id,
+                'warehouse_id' => $this->warehouse->public_id, 'currency' => 'ILS',
+                'lines' => [['product_id' => $this->products[0]->public_id, 'product_unit_id' => $this->products[0]->baseUnit()->sole()->public_id,
+                    'conversion_to_base' => '1.000000', 'quantity' => '1.000000', 'unit_price' => '25.000000',
+                    'tax_rate_id' => null, 'tax_rate' => '0.000000', 'tax_inclusive' => false]],
+                'payment' => ['settlement_mode' => 'full', 'payment_method' => 'cash',
+                    'cash_account_id' => $this->cash->public_id, 'amount' => '25.000000'],
+            ];
+            $this->signIn();
+            $root = 'https://localhost/api/mobile/v2/companies/'.$this->company->public_id;
+            $lease = $this->withToken($this->bearer)->postJson($root.'/offline-sale-lease', [
+                'catalog_snapshot_version' => CatalogSnapshot::version($this->company),
+            ])->assertOk()->json();
+
+            $approval = $this->cashApproval((string) Str::uuid());
+            $receipt = $this->api('workflows/confirm', $approval)->assertOk()->assertJsonPath('state', 'committed')
+                ->assertJsonPath('terms.amount', '50.00')->json();
+            $this->assertDatabaseCount('mobile_event_receipts', 0);
+            $batches = DB::table('posting_batches')->count();
+            $movements = DB::table('stock_movements')->count();
+            config(['assistant_platform.enabled' => false, 'assistant_platform.workflows_enabled' => false]);
+            $collision = $sale + ['client_event_id' => $approval['client_event_id']];
+            $this->postJson($root.'/sales/online-cash', $collision)->assertConflict()
+                ->assertExactJson(['error' => ['code' => 'CONFLICT', 'message' => 'Resource state conflict.']]);
+            $invalidLease = ['lease_id' => (string) Str::uuid()] + $lease;
+            $this->postJson($root.'/offline-events', $this->offlineWire($collision, $invalidLease))->assertConflict()
+                ->assertJsonPath('error.conflict_evidence.reason', 'LEASE_INVALID');
+            $this->postJson($root.'/offline-events', $this->offlineWire($collision, $lease))->assertConflict()
+                ->assertJsonPath('error.conflict_evidence.reason', 'EVENT_PAYLOAD_CHANGED');
+            $this->get($root.'/offline-events/'.$approval['client_event_id'].'/status', ['Accept' => 'application/json'])->assertOk()
+                ->assertJsonPath('status', 'unknown')->assertJsonPath('payload_digest', null)->assertJsonPath('official_invoice', null);
+            $this->assertDatabaseCount('mobile_event_receipts', 0);
+            $this->assertDatabaseCount('sales_invoices', 1);
+            $this->assertDatabaseCount('customer_payments', 1);
+            $this->assertDatabaseCount('posting_batches', $batches);
+            $this->assertDatabaseCount('stock_movements', $movements);
+            $this->assertDatabaseHas('mobile_offline_sale_leases', ['id' => $lease['lease_id'], 'posted_sales_count' => 0, 'posted_total_amount' => '0.000000']);
+
+            config(['assistant_platform.enabled' => true, 'assistant_platform.workflows_enabled' => true]);
+            $this->api('workflows/confirm', $approval)->assertOk()->assertExactJson($receipt);
+            foreach (['/sales/online-cash' => 201, '/offline-events' => 200] as $path => $status) {
+                $eventId = (string) Str::uuid();
+                $intent = $sale + ['client_event_id' => $eventId];
+                $wire = $path === '/offline-events' ? $this->offlineWire($intent, $lease) : $intent;
+                $posted = $this->postJson($root.$path, $wire)->assertStatus($status)->assertJsonPath('status', 'posted')->json();
+                $other = $this->cashApproval($eventId);
+                $this->api('workflows/confirm', $other)->assertConflict()->assertJsonPath('code', 'CONFLICT');
+                $this->assertDatabaseMissing('assistant_operation_requests', ['request_key' => $other['request_key']]);
+                $this->postJson($root.$path, $wire)->assertOk()->assertExactJson($posted);
+            }
+            $this->assertDatabaseCount('mobile_event_receipts', 2);
+            $this->assertDatabaseCount('sales_invoices', 3);
+            $this->assertDatabaseCount('customer_payments', 3);
+            $this->assertDatabaseCount('assistant_delivery_intents', 1);
+            $this->assertDatabaseHas('mobile_offline_sale_leases', ['id' => $lease['lease_id'], 'posted_sales_count' => 1, 'posted_total_amount' => '25.000000']);
+        } finally {
+            $this->exitAndVerifyIsolatedDisposableSchema();
+        }
+    }
+
     public function test_bearer_authority_root_rollback_replay_and_lookup_after_reauthentication(): void
     {
         $this->enterIsolatedDisposableSchema();
         try {
-            config(['mobile.enabled' => true, 'mobile.v2_enabled' => true, 'mobile.merchant_api_enabled' => true, 'mobile.v2_cash_slice_enabled' => true]);
-            $this->assistantSaleFixture();
-            AssistantPlatformFixture::enable($this->company);
-            $this->device = (string) Str::uuid();
-            MobileDevice::create(['user_id' => $this->owner->id, 'device_id' => $this->device,
-                'device_name' => 'Synthetic counter', 'platform' => 'android', 'app_version' => '2.0.0']);
+            $this->nativeFixture();
             $this->signIn();
             $this->api('capabilities', ['card_versions' => [1]])->assertOk()->assertJsonFragment(['sale.cash.partial']);
             $proposal = $this->api('turn', ['request_key' => (string) Str::uuid(), 'input' => ['kind' => 'text', 'text' => self::SALE_EN]])
@@ -89,6 +208,13 @@ final class AssistantNativeSaleTest extends TestCase
             $receipt = $this->api('confirm', $confirm)->assertOk()->assertJsonPath('state', 'committed')
                 ->assertJsonPath('total', '168.00')->assertJsonPath('due', '68.00')->json();
             $this->api('confirm', $confirm)->assertExactJson($receipt);
+            $event = DB::table('mobile_event_receipts')->where('company_id', $this->company->id)
+                ->where('client_event_id', $confirm['client_event_id'])->sole();
+            $replay = app(MobileEventReceiptManager::class)->recordOrReplay($this->company->id, $confirm['client_event_id'],
+                hash('sha256', $this->bearer), 2, 'v2_online_sale_intent', $event->original_canonical_bytes);
+            self::assertSame('replay', $replay['outcome']);
+            self::assertSame($receipt['invoice_id'], $replay['sales_invoice_public_id']);
+            self::assertSame($receipt['payment_id'], $replay['customer_payment_public_id']);
             DB::table('assistant_platform')->update(['enabled' => false]);
             MobileAccessToken::where('device_id', $this->device)->update(['revoked_at' => now()]);
             $this->api('status', $lookup + ['lookup_id' => (string) Str::uuid()])->assertUnauthorized();
