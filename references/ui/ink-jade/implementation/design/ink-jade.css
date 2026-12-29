@@ -1,0 +1,113 @@
+/* Reference values for merging into the existing theme. No global selector resets. */
+:root {
+  --ij-nav: #102440;
+  --ij-nav-hover: #203B5D;
+  --ij-nav-text: #E0EBFA;
+  --ij-nav-heading: #ADBFDB;
+  --ij-nav-selected: #2558D8;
+  --ij-nav-icon: #BCD2EB;
+  --ij-brand-mark: #64E0C2;
+  --ij-canvas: #E3EBF4;
+  --ij-paper: #FFFFFF;
+  --ij-tray: #EDF3FA;
+  --ij-band: #D9E5F3;
+  --ij-balance-header: #D4E2F1;
+  --ij-field: #E4EDF8;
+  --ij-divider: #DBE4EF;
+  --ij-ink: #112543;
+  --ij-secondary: #455C76;
+  --ij-placeholder: #445D79;
+  --ij-primary: #194FC9;
+  --ij-primary-pressed: #113DA3;
+  --ij-on-primary: #FFFFFF;
+  --ij-selection: #D9E7FF;
+  --ij-on-selection: #153E8C;
+  --ij-focus: #194FC9;
+  --ij-focus-inverse: #FFBD48;
+  --ij-sales: #00645B;
+  --ij-sales-edge: #087E74;
+  --ij-on-sales: #FFFFFF;
+  --ij-purchases: #CFDEFC;
+  --ij-on-purchases: #113474;
+  --ij-receivable: #FFE3AD;
+  --ij-on-receivable: #603600;
+  --ij-paid: #D2F3E5;
+  --ij-on-paid: #075E43;
+  --ij-partial: #FFEBC5;
+  --ij-on-partial: #774200;
+  --ij-unpaid: #EAE5FB;
+  --ij-on-unpaid: #553589;
+  --ij-destructive: #A12532;
+  --ij-disabled: #DDE5EF;
+  --ij-on-disabled: #4A6079;
+  --ij-field-hover: #D5E4F7;
+  --ij-field-ink: #112543;
+  --ij-field-icon: #365576;
+  --ij-field-focus: #153F70;
+  --ij-on-field-focus: #FFFFFF;
+  --ij-field-focus-hint: #DBE9FA;
+  --ij-field-focus-icon: #DBEEFF;
+  --ij-caret: #FFDD87;
+  --ij-text-selection: #FFDC86;
+  --ij-on-text-selection: #102440;
+  --ij-field-disabled: #EEF1F6;
+  --ij-on-field-disabled: #526781;
+  --ij-error: #FFE0E3;
+  --ij-on-error: #A12532;
+  --ij-row-alt: #F3F7FB;
+  --ij-row-over: #E1EDFC;
+  --ij-row-header: #DCE7F3;
+  --ij-on-row-header: #314C6D;
+  --ij-overlay-title: #E6EEF8;
+  --ij-total: #102E50;
+  --ij-on-total: #FFFFFF;
+  --ij-total-caption: #DAEAFF;
+  --ij-balance: #D6F1E9;
+  --ij-on-balance: #07564C;
+  --ij-payment-tray: #F6F9FD;
+  --ij-stepper: #E3EBF6;
+  --ij-phone-action: #70E6C8;
+  --ij-on-phone-action: #092C42;
+  --ij-on-destructive: #FFFFFF;
+  --ij-on-nav-selected: #FFFFFF;
+  --ij-ledger-head: #E2EAF4;
+  --ij-on-ledger-head: #304A68;
+  --ij-phone-selected: #80F1DA;
+  --ij-phone-nav-text: #D7E2F4;
+  --ij-identity-tray: #EEF4FA;
+  --ij-on-identity-tray: #345070;
+  --ij-shortcut: #E9F0FA;
+  --ij-money-shortcut: #DFF3EE;
+  --ij-on-money-shortcut: #085348;
+  --ij-secondary-action-ink: #113DA3;
+  --ij-radius-control: .75rem;
+  --ij-radius-panel: 1rem;
+  --ij-radius-dialog: 1.125rem;
+  --ij-shadow: 0 3px 12px #223f600b;
+  --ij-rail: 15.25rem;
+  --ij-gutter: clamp(20px,2.4vw,42px);
+  --ij-gap: 1.25rem;
+  --ij-scrim: rgba(8,24,48,.59);
+  --ij-font: 'IBM Plex Sans Arabic',Tahoma,Arial,sans-serif;
+}
+@media (min-width:1450px) { :root {--ij-rail:16.25rem} }
+@media (max-width:1250px) { :root {--ij-rail:13.35rem; --ij-gutter:1.28rem; --ij-gap:1rem} }
+@media (max-width:1090px) { :root {--ij-rail:0px} }
+@media (max-width:720px) { :root {--ij-gutter:1rem; --ij-gap:.95rem} }
+@media (max-width:380px) { :root {--ij-gutter:.7rem; --ij-gap:.76rem} }
+@media (prefers-contrast: more) and (forced-colors:none) {
+ :root {
+  --ij-field: #395D81;
+  --ij-field-hover: #2D5073;
+  --ij-field-ink: #FFFFFF;
+  --ij-placeholder: #F0F6FF;
+  --ij-field-icon: #F0F6FF;
+  --ij-field-focus: #FFDC86;
+  --ij-on-field-focus: #102440;
+  --ij-field-focus-hint: #102440;
+  --ij-field-focus-icon: #102440;
+  --ij-caret: #102440;
+  --ij-text-selection: #153F70;
+  --ij-on-text-selection: #FFFFFF;
+ }
+}

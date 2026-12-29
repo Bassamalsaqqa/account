@@ -1,0 +1,37 @@
+/* Opt in on the text/select control OR its flex wrapper. Put labels, hints and actions outside. Retain native affordances. */
+[data-ij-field] {
+ --fg:var(--ij-field-ink); --bg:var(--ij-field); --hint:var(--ij-placeholder); --icon:var(--ij-field-icon);
+ font:500 1rem/1.52 var(--ij-font); min-height:3rem; width:100%; max-width:100%;
+ display:flex; align-items:center; gap:.65rem; padding-inline:.92rem;
+ background-color:var(--bg); color:var(--fg); border-radius:var(--ij-radius-control);
+ transition:background-color 110ms,color 110ms;
+ scroll-margin-block:5rem 8rem; font-variant-numeric:tabular-nums;
+}
+[data-ij-field]:is(input,select,textarea){display:block;padding-block:.58rem}
+[data-ij-field]:is(textarea){resize:vertical;min-height:5rem}
+[data-ij-field] :is(input,textarea,select){
+ background-color:transparent; color:inherit; font:inherit; padding-inline:0;
+ min-height:3rem; width:100%; flex:1 1 0%; border-radius:0;
+}
+[data-ij-field], [data-ij-field] :is(input,textarea,select) {
+ border:0; box-shadow:none; min-width:0; box-sizing:border-box; text-decoration:none;
+}
+[data-ij-field] [data-ij-icon]{color:var(--icon)}
+[data-ij-field]::placeholder,[data-ij-field] ::placeholder{color:var(--hint);opacity:1}
+[data-ij-field]:hover{--bg:var(--ij-field-hover)}
+[data-ij-field]:is([aria-invalid=true],:has([aria-invalid=true])){
+ --bg:var(--ij-error); --fg:var(--ij-on-error); --hint:var(--ij-on-error); --icon:var(--ij-on-error);
+}
+[data-ij-field]:focus-within{
+ --bg:var(--ij-field-focus); --fg:var(--ij-on-field-focus); --hint:var(--ij-field-focus-hint); --icon:var(--ij-field-focus-icon);
+ caret-color:var(--ij-caret);
+}
+[data-ij-field]:is(:disabled,:has(:disabled)):not(:focus-within){
+ --bg:var(--ij-field-disabled); --fg:var(--ij-on-field-disabled); --icon:var(--ij-on-field-disabled); --hint:var(--ij-on-field-disabled);
+}
+[data-ij-field]::selection, [data-ij-field] ::selection{background:var(--ij-text-selection);color:var(--ij-on-text-selection)}
+@media(forced-colors:none){
+ [data-ij-field]:focus,[data-ij-field] :is(input,select,textarea):focus{outline:0;box-shadow:none}
+}
+@media(forced-colors:active){[data-ij-field]:focus-within{outline:2px solid Highlight;outline-offset:2px}}
+@media(prefers-reduced-motion:reduce){[data-ij-field]{transition:none}}
