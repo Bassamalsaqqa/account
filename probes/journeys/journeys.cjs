@@ -10,7 +10,16 @@ function record(name,data){results.checks.push({name,...data});fs.writeFileSync(
 // Only SQL reads may be retried, and only if the OS could not start the child.
 function ledger(n) {
  for (let i=0; ;i++) {
-  try {return JSON.parse(execFileSync('bash',['ledger',String(n)],{encoding:'utf8'}))}
+  try {
+   const row=JSON.parse(execFileSync('bash',['ledger',String(n)],{encoding:'utf8'}))
+   // MariaDB versions differ on the JSON type of COUNT subqueries. Never coerce economic fields.
+   for(const key of ['allocations','batches','receipts']){
+    const value=row[key]
+    if(typeof value==='string' && /^(0|[1-9][0-9]*)$/.test(value)) row[key]=Number(value)
+    assert(Number.isSafeInteger(row[key]) && row[key]>=0)
+   }
+   return row
+  }
   catch(err) {if(err.code!=='EAGAIN'||i>=8)throw err;Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,500)}
  }
 }
