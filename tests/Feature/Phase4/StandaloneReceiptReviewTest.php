@@ -29,6 +29,7 @@ class StandaloneReceiptReviewTest extends TestCase
         foreach (['ar', 'en'] as $locale) {
             app()->setLocale($locale);
             $page = Livewire::test(PaymentDetail::class, ['publicId' => $payment->public_id])
+                ->assertSeeHtmlInOrder([__('sales.allocated_amount'), '30.00', __('sales.received_amount').':', '100.00'])
                 ->call('openReversalReview')->assertHasNoErrors()
                 ->assertSeeHtml('x-ref="firstInput"')
                 ->assertSeeHtml('x-on:click="dismiss()"')

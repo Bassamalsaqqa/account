@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Phase5E;
 
+use App\Actions\Accounting\PostOpeningTradeItemAction;
+use App\Actions\Accounting\ReverseOpeningTradeItemAction;
 use App\Actions\Purchasing\ApplyVendorPaymentCreditAction;
 use App\Actions\Purchasing\PostVendorPaymentAction;
 use App\Actions\Purchasing\ReverseVendorPaymentAction;
 use App\Domain\Purchasing\Queries\VendorStatementQuery;
 use App\Livewire\Pages\Purchasing\VendorDetail;
+use App\Models\OpeningTradeItem;
 use Carbon\Carbon;
 use Livewire\Livewire;
 
@@ -38,6 +41,35 @@ class VendorStatementAndAgingTest extends Phase5ETestCase
                 $this->assertSame($amount, $xpath->evaluate("normalize-space($value)"));
                 $this->assertSame($amount !== '0.00', $xpath->evaluate("contains($value/@class, 'text-danger')"));
             }
+        }
+    }
+
+    public function test_opening_debt_and_reversal_descriptions_use_the_statement_language(): void
+    {
+        $this->travelTo(Carbon::parse('2026-10-06 12:00:00', 'UTC'));
+        $item = app(PostOpeningTradeItemAction::class)->execute(
+            company: $this->company,
+            side: OpeningTradeItem::SIDE_VENDOR,
+            partyId: $this->vendor->id,
+            openingDate: '2026-10-01',
+            amount: '125.30',
+            currencyCode: 'ILS',
+            exchangeRate: '1',
+            actor: $this->owner,
+            idempotencyKey: 'statement-opening-description',
+            originalReference: 'SUP-108',
+        );
+        app(ReverseOpeningTradeItemAction::class)->execute($item, $this->owner, 'Correction of opening debt');
+
+        foreach (['en', 'ar'] as $locale) {
+            app()->setLocale($locale);
+            $statement = app(VendorStatementQuery::class)->execute($this->vendor);
+            $entries = $statement['currencies']['ILS']['entries'];
+            $this->assertSame([
+                __('accounting.opening_balance').' #SUP-108',
+                __('accounting.reversal').' #SUP-108',
+            ], array_column($entries, 'description'));
+            $this->assertSame(['125.30', '0.00'], array_column($entries, 'balance'));
         }
     }
 

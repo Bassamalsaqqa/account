@@ -150,7 +150,7 @@ class VendorStatementQuery
                 'type' => 'opening_balance',
                 'number' => $item->original_reference ?: ('OPEN-'.$item->public_id),
                 'reference' => $item->original_reference,
-                'description' => __('accounting.opening_balance', [], 'ar').($item->original_reference ? ' #'.$item->original_reference : ''),
+                'description' => __('accounting.opening_balance').($item->original_reference ? ' #'.$item->original_reference : ''),
                 'currency' => $curr,
                 'debit' => BigDecimal::zero(),
                 'credit' => BigDecimal::of((string) $item->amount_currency), // In AP, payable is credit
@@ -168,7 +168,7 @@ class VendorStatementQuery
                         'type' => 'reversal',
                         'number' => 'REV-'.($item->original_reference ?: $item->public_id),
                         'reference' => $item->original_reference,
-                        'description' => __('accounting.reversal', [], 'ar').' #'.($item->original_reference ?: $item->public_id),
+                        'description' => __('accounting.reversal').' #'.($item->original_reference ?: $item->public_id),
                         'currency' => $curr,
                         'debit' => BigDecimal::of((string) $item->amount_currency),
                         'credit' => BigDecimal::zero(),

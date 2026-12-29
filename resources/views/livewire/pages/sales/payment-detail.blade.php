@@ -72,10 +72,11 @@
 
         <!-- Shared Summary Cards -->
         @php
+            $amountLabel = __($payment->is_reversed ? 'money.original_amount' : 'sales.received_amount');
             $unallocated = $unallocatedAmount ?? $payment->unallocated_amount;
             $receiptCards = [
                 [
-                    'label' => __($payment->is_reversed ? 'money.original_amount' : 'sales.received_amount'),
+                    'label' => $amountLabel,
                     'value' => $payment->amount,
                     'currency' => $payment->currency_code,
                     'variant' => 'success',
@@ -226,8 +227,8 @@
             </div>
 
             <div class="w-full md:w-64 space-y-2">
-                <div class="flex justify-between py-1">
-                    <span class="text-text-muted">{{ __($payment->is_reversed ? 'money.original_amount' : 'sales.total') }}:</span>
+                <div class="flex flex-wrap justify-between gap-x-3 gap-y-1 py-1">
+                    <span class="text-text-muted">{{ $amountLabel }}:</span>
                     <span class="font-mono font-bold text-success" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($payment->amount) }} {{ $payment->currency_code }}</span>
                 </div>
             </div>
