@@ -5,6 +5,7 @@
           edited: false, discardOnce: false, lastField: null,
           previewTimer: null, previewRevision: 0, previewPending: false, removePreviewInterceptor: null,
           init() {
+              this.edited = Boolean($wire.aiFormToken);
               this.removePreviewInterceptor = $wire.$interceptMessage(({ message, onSend, onSuccess }) => {
                   onSuccess?.(({ payload, onRender }) => {
                       if (payload.effects?.redirect) this.edited = false;
@@ -65,6 +66,7 @@
               if (detail.id !== $wire.$id) return;
               const reviewed = this.documentBlocked && !detail.blocked && this.retryAction;
               const quantityStopped = !this.sentAction && this.documentBusy && !detail.busy && detail.blocked && detail.failedTargets?.length;
+              if (detail.busy || detail.blocked) this.edited = true;
               this.documentBusy = detail.busy;
               this.documentBlocked = detail.blocked;
               this.documentRecovering = detail.recovering;
@@ -109,15 +111,18 @@
       @document-operation-state.window="purchaseQueueState($event.detail)"
       @focusin="if (!$event.target.closest('[role=dialog]')) lastField = $event.target.closest('[data-document-row]') ? $event.target : null"
       @pageshow.window="if ($event.persisted && document.activeElement === document.body && lastField?.isConnected) lastField.focus({ preventScroll: true })"
-      @beforeunload.window="if (discardOnce) { discardOnce = false; } else if (edited || $wire.showQuickProductModal || $wire.showQuickVendorModal) { $event.preventDefault(); $event.returnValue = true; }"
+      @beforeunload.window="if (discardOnce) { discardOnce = false; } else if (edited || $wire.$el.dataset.rowMutationBusy === 'true' || $wire.showQuickProductModal || $wire.showQuickVendorModal) { $event.preventDefault(); $event.returnValue = true; }"
       @keydown.window.prevent.ctrl.s="if (!$event.repeat) handleSaveDraft()"
       @keydown.window.prevent.meta.s="if (!$event.repeat) handleSaveDraft()"
       @mobile-camera-open.window.capture="if (sentAction) $event.stopImmediatePropagation()"
       @keydown.window.prevent.alt.n="if (!$event.repeat && !sentAction && canEdit()) document.getElementById('purchase-product-search')?.focus()">
     <header class="flex items-center justify-between gap-3">
         <h1 class="text-xl sm:text-2xl font-bold tracking-tight">{{ __($publicId ? 'purchasing.edit_purchase' : 'purchasing.new_purchase') }}</h1>
-        <x-document-back :href="$publicId && auth()->user()->can('purchasing.purchase.view') ? route('purchases.show', $publicId) : route('purchases.index')"
-                         :editing="(bool) $publicId" purchase />
+        @php
+            $backDraft = $publicId ?? $savedDraftPublicId;
+        @endphp
+        <x-document-back :href="$backDraft && auth()->user()->can('purchasing.purchase.view') ? route('purchases.show', $backDraft) : route('purchases.index')"
+                         :editing="$backDraft !== null" />
     </header>
 
     <div id="purchase-retry" x-cloak x-show="saving || documentRecovering ? null : retryAction" tabindex="-1" role="alert"

@@ -3,6 +3,7 @@
          saving: false, documentBusy: false, operationFailed: false,
          edited: false, discardOnce: false, lastField: null, stopListening: null,
          init() {
+             this.edited = Boolean($wire.aiFormToken);
              this.stopListening = $wire.$interceptMessage(({ message, onSuccess }) => {
                  onSuccess(({ payload, onRender }) => {
                      if (payload.effects?.redirect) this.edited = false;
@@ -44,8 +45,12 @@
      @document-row-mutation-settled="edited = true"
      @focusin="if (!$event.target.closest('[role=dialog]')) lastField = $event.target.closest('[data-document-row]') ? $event.target : null"
      @pageshow.window="if ($event.persisted && document.activeElement === document.body && lastField?.isConnected) lastField.focus({ preventScroll: true })"
-     @beforeunload.window="if (discardOnce) { discardOnce = false; } else if (edited || $wire.showQuickProductModal || $wire.showQuickCustomerModal) { $event.preventDefault(); $event.returnValue = true; }"
-     @document-operation-state.window="if ($event.detail.id === $wire.$id) documentBusy = $event.detail.busy"
+     @beforeunload.window="if (discardOnce) { discardOnce = false; } else if (edited || $wire.$el.dataset.rowMutationBusy === 'true' || $wire.showQuickProductModal || $wire.showQuickCustomerModal) { $event.preventDefault(); $event.returnValue = true; }"
+     @document-operation-state.window="if ($event.detail.id === $wire.$id) {
+         documentBusy = $event.detail.busy;
+         if (documentBusy || $event.detail.blocked) edited = true;
+         else operationFailed = false;
+     }"
      @keydown.window.prevent.ctrl.s="if (!$event.repeat) handleSaveDraft()"
      @keydown.window.prevent.meta.s="if (!$event.repeat) handleSaveDraft()"
      @keydown.window.prevent.alt.n="if (!$event.repeat && canEdit()) document.getElementById('invoice-product-search')?.focus()">

@@ -109,7 +109,7 @@
              role="alert"
              class="fixed bottom-24 md:bottom-6 inset-x-4 sm:inset-x-auto sm:end-6 sm:w-96 sm:max-w-[calc(100vw-2rem)] z-40 rounded-card border border-danger bg-surface p-3 text-xs text-danger font-medium flex flex-col gap-2">
             <span>{{ __('mobile.quantity_recovery') }}</span>
-            <button type="button"
+            <button type="button" data-operation-review
                     @click.stop="resync()"
                     :disabled="recovering || pending > 0"
                     class="min-h-11 rounded-control border border-danger bg-danger-bg px-3 py-2 font-semibold text-danger hover:opacity-90 disabled:opacity-50 cursor-pointer">

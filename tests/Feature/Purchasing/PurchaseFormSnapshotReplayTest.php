@@ -431,7 +431,11 @@ final class PurchaseFormSnapshotReplayTest extends Phase5ETestCase
 
         $form->call('saveAndConfirm')->assertSet('previewError', $message)->assertSee($message)
             ->assertDontSee($reason)->assertDontSee(__('commands.code_customer_inactive'))
-            ->assertDontSee(__('purchasing.vendor_unavailable'));
+            ->assertDontSee(__('purchasing.vendor_unavailable'))
+            ->assertSet('savedDraftPublicId', Purchase::sole()->public_id)
+            ->assertSeeHtml('id="document-back" href="'.route('purchases.show', Purchase::sole()->public_id).'"')
+            ->assertSee(__('workflow.discard_changes_impact'))
+            ->assertDontSee(__('workflow.discard_draft_title'));
         $this->assertSame('draft', Purchase::sole()->status);
         $this->assertDatabaseCount('vendor_payments', 0);
         $this->assertDatabaseCount('stock_movements', 0);

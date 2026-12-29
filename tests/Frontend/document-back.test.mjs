@@ -1,0 +1,104 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+
+const view = path => readFileSync(new URL('../../resources/views/' + path + '.blade.php', import.meta.url), 'utf8');
+const back = view('components/document-back');
+const click = back.match(/@click="([^"]+)"/)[1];
+
+function editor(page, aiFormToken = null) {
+    const purchase = page === 'purchase';
+    const source = view('livewire/pages/' + (purchase ? 'purchasing/purchase-form' : 'sales/invoice-form'));
+    // A populated invoice uses the stepper recovery card. Purchases have a form-level review.
+    const recovery = purchase ? view('components/draft-operation-feedback')
+        : view('components/touch-quantity-stepper').split('data-stepper-recovery-card')[1];
+    let intercept;
+    const status = { dataset: { retryLabel: 'Retry' } };
+    const focused = [];
+    const wire = {
+        $id: 'current', aiFormToken,
+        $el: {
+            dataset: {},
+            querySelector(selector) {
+                if (selector === '[data-row-mutation-status]') return status;
+                if (selector === '[data-operation-review]' && !/<button[^>]*\bdata-operation-review\b/.test(recovery)) return null;
+                if (selector !== '[data-operation-review]' && !(purchase && selector === '#purchase-retry')) return null;
+                return { focus: () => focused.push(selector), getClientRects: () => [1], scrollIntoView() {} };
+            },
+        },
+        $interceptMessage(handler) { intercept = handler; return () => {}; },
+    };
+    const scope = {
+        $wire: wire, document: { querySelectorAll: () => [] }, reviewExit: false,
+        window: { hasUnresolvedDocumentOperations: () => scope.blocked, isDocumentBlocked: () => scope.blocked },
+        requestAnimationFrame: callback => callback(),
+    };
+    const run = code => vm.runInNewContext(code, scope);
+    Object.assign(scope, run('(' + source.match(/x-data="([^"]+)"/)[1] + ')'));
+    scope.init();
+    function event(code, extra) {
+        scope.$event = { button: 0, preventDefault() { this.defaultPrevented = true; }, ...extra };
+        run(code);
+        return Boolean(scope.$event.defaultPrevented);
+    }
+    const handler = name => source.split('@' + name + '="')[1].split('"')[0];
+    return {
+        scope, focused, status,
+        back: extra => event(click, extra),
+        unload: () => event(handler('beforeunload.window')),
+        queue(detail) {
+            scope.blocked = !!detail.blocked;
+            event(handler('document-operation-state.window'), { detail: { id: wire.$id, ...detail } });
+        },
+        redirect() {
+            intercept({ message: { actions: [] }, onSend() {}, onSuccess(fn) { fn({ payload: { effects: { redirect: '/saved' } } }); } });
+        },
+    };
+}
+
+for (const page of ['sale', 'purchase']) {
+    test(page + ' protects adopted Assistant lines before typing and permits a successful redirect', () => {
+        assert.equal(editor(page).back(), false);
+        const form = editor(page, 'adopted');
+        assert.equal(form.back({ ctrlKey: true }), false);
+        assert.equal(form.back(), true);
+        assert.equal(form.scope.reviewExit, true);
+        assert.equal(form.unload(), true);
+        form.redirect();
+        assert.equal(form.unload(), false);
+    });
+
+    test(page + ' blocks Back during row changes and directs interrupted saves to review', () => {
+        const form = editor(page);
+        form.scope.$wire.$el.dataset.rowMutationBusy = 'true';
+        assert.equal(form.back(), true);
+        assert.equal(form.unload(), true);
+        assert.equal(form.status.textContent, 'Retry');
+        delete form.scope.$wire.$el.dataset.rowMutationBusy;
+        form.queue({ busy: true });
+        assert.equal(form.back(), true);
+        assert.equal(form.unload(), true);
+        form.queue({ busy: false, blocked: true });
+        assert.equal(form.back(), true);
+        assert.deepEqual(form.focused, ['[data-operation-review]']);
+        assert.equal(form.scope.reviewExit, false);
+        assert.equal(form.unload(), true);
+        form.queue({ busy: false, blocked: false });
+        assert.equal(form.back(), true);
+        assert.equal(form.scope.reviewExit, true);
+    });
+}
+
+test('purchase keeps a failed unchanged submission available after queue review', () => {
+    const form = editor('purchase');
+    form.queue({ busy: true });
+    form.scope.retryAction = 'saveAndConfirm';
+    form.queue({ busy: false, blocked: false });
+    assert.equal(form.back(), true);
+    assert.equal(form.scope.reviewExit, false);
+    assert.deepEqual(form.focused, ['#purchase-retry']);
+    assert.equal(form.unload(), true);
+    form.redirect();
+    assert.equal(form.unload(), false);
+});

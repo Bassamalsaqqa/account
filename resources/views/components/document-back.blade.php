@@ -1,6 +1,7 @@
-@props(['href', 'editing', 'preview' => false, 'purchase' => false])
+@props(['href', 'editing', 'preview' => false])
 
-<div x-data="{ reviewExit: false }" class="shrink-0">
+<div wire:key="document-back-{{ $editing ? 'saved' : 'new' }}-{{ $preview ? 'preview' : 'edit' }}-{{ md5($href) }}"
+     x-data="{ reviewExit: false }" class="shrink-0">
     <a id="document-back" href="{{ $href }}"
        @if ($preview)
            wire:click.prevent="cancelPreview"
@@ -8,7 +9,15 @@
            @click="if (!$event.defaultPrevented && !$event.ctrlKey && !$event.metaKey && !$event.shiftKey && !$event.altKey && $event.button === 0) {
                if (saving || documentBusy) {
                    $event.preventDefault();
-               } else if (edited && {{ $purchase ? '!retryAction' : '!operationFailed' }} && canEdit() && !window.hasUnresolvedDocumentOperations($wire.$el)) {
+               } else if (window.hasUnresolvedDocumentOperations($wire.$el)) {
+                   $event.preventDefault();
+                   $wire.$el.querySelector('[data-operation-review]')?.focus();
+               } else if (typeof retryAction !== 'undefined' && retryAction) {
+                   $event.preventDefault();
+                   showPurchaseRecovery();
+               } else if (!canEdit()) {
+                   $event.preventDefault();
+               } else if (edited) {
                    $event.preventDefault();
                    reviewExit = true;
                }
