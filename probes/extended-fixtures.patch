@@ -1,0 +1,33 @@
+--- a/tests/Support/ReleaseUi/ReleaseUiFixtures.php
++++ b/tests/Support/ReleaseUi/ReleaseUiFixtures.php
+@@ -168,6 +168,7 @@
+                 'base_unit_id' => $pieceUnit->id,
+             ], $user->id);
+             if ($spec['code'] === 'ST-301') {
++                $catalogService->addBarcode($ijProduct, '0000000301', $pieceUnit->id, true);
+                 $pack = Unit::create(['company_id' => $company->id, 'code'=>'packij', 'name_ar'=>'حزمة','name_en'=>'Pack','symbol_ar'=>'ح','symbol_en'=>'PK','allows_fraction'=>false,'decimal_places'=>0,'active'=>true]);
+                 $catalogService->addOrUpdateAlternateUnit($ijProduct, $pack->id, '5', false, false);
+             }
+@@ -175,6 +176,22 @@
+                 'product_unit_id' => ProductUnit::where('product_id',$ijProduct->id)->firstOrFail()->id,
+                 'item_description' => $spec['ar'], 'quantity' => $spec['available'], 'unit_cost' => $spec['buy']];
+         }
++        $viewer=new User(['name'=>'Invoice clerk','email'=>'reader'.bin2hex(random_bytes(6)).'@example.test','password'=>Hash::make($rawPassword),'locale'=>'ar']);
++        $viewer->email_verified_at=now(); $viewer->last_active_company_id=$company->id; $viewer->save();
++        \App\Models\CompanyUser::create(['company_id'=>$company->id,'user_id'=>$viewer->id,'status'=>'active','is_owner'=>false,'joined_at'=>now(),'last_accessed_at'=>now()]);
++        $viewer->givePermissionTo(['sales.invoice.view','sales.invoice.create','sales.invoice.edit_draft']);
++        file_put_contents(dirname($credentialFile).'/clerk.json',json_encode(['email'=>$viewer->email]));
++        chmod(dirname($credentialFile).'/clerk.json',0600);
++        $fractionUnit = Unit::create([
++            'company_id' => $company->id, 'code'=>'ijweight', 'name_ar'=>'وزن تجريبي','name_en'=>'Test weight',
++            'symbol_ar'=>'كغم','symbol_en'=>'kg','allows_fraction'=>true,'decimal_places'=>3,'active'=>true,
++        ]);
++        $weightProduct = $catalogService->createProduct($company, [
++            'name_ar'=>'أرز تجريبي','name_en'=>'Test rice','sku'=>'ST-975',
++            'product_type'=>Product::TYPE_STOCK,'track_stock'=>true,'track_expiry'=>false,'base_unit_id'=>$fractionUnit->id,
++        ],$user->id);
++        $ijLines[]=['product_id'=>$weightProduct->id,'product_unit_id'=>ProductUnit::where('product_id',$weightProduct->id)->firstOrFail()->id,
++          'item_description'=>'Test rice','quantity'=>'45.750','unit_cost'=>'3.00'];
+         $ijReceipt = app(CreatePurchaseDraftAction::class)->execute($company,$user,[
+             'vendor_id' => $ijVendor->id, 'currency_code' => 'ILS', 'exchange_rate' => '1',
+             'vendor_invoice_number' => 'SYNTHETIC-IJ-01', 'purchase_date' => now()->toDateString(),
