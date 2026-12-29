@@ -15,6 +15,8 @@ final class Phase12ServiceProvider extends ServiceProvider
 {
     public function boot(): void
     {
+        $this->loadRoutesFrom(base_path('routes/assistant.php'));
+
         // Automatic "ai" -> "Ai" discovery does not match the AI directory on Linux.
         Livewire::component('ai.assistant-entry', AssistantEntry::class);
         Livewire::component('ai.assistant-launcher', AssistantLauncher::class);

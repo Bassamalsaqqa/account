@@ -47,7 +47,7 @@ final class AssistantReads
     }
 
     /**
-     * @param  array{type:string,public_id:string}|null  $context
+     * @param  array<string,mixed>|null  $context
      * @return array<string,mixed>|null
      */
     public function answer(Company $company, User $actor, string $text, ?array $context = null): ?array
@@ -99,7 +99,7 @@ final class AssistantReads
     }
 
     /**
-     * @param  array{type:string,public_id:string}|null  $context
+     * @param  array<string,mixed>|null  $context
      * @param  list<string>  $allowed
      */
     private function resolve(Company $company, BalanceQuestion $question, ?array $context, array $allowed): Customer|Vendor
@@ -113,6 +113,7 @@ final class AssistantReads
             throw new InvalidArgumentException('Select a customer or vendor.');
         }
 
+        /** @var list<Customer|Vendor> $matches */
         $matches = [];
         foreach ($type ? [$type] : $allowed as $kind) {
             $query = $kind === 'vendor' ? Vendor::query() : Customer::query();

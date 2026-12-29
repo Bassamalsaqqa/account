@@ -28,6 +28,14 @@ use Throwable;
 
 final class AiGovernance
 {
+    /** A configured platform must never fall back to the old unmetered channel after a stop. */
+    public static function legacyEnabled(): bool
+    {
+        return config('ai_assistant.enabled') === true && config('assistant_platform.enabled') !== true
+            && DB::table('assistant_platform')->where('id', 1)->where('revision', 1)->where('enabled', false)
+                ->whereNull('source')->exists();
+    }
+
     public function authorizeCapability(Company $company, User $actor, string $permission): void
     {
         DB::transaction(fn () => app(SalesActorGuard::class)->lockAndAuthorize((int) $company->id, $actor, $permission));
@@ -55,7 +63,7 @@ final class AiGovernance
             return false;
         }
 
-        if (config('ai_assistant.enabled') !== true) {
+        if (! self::legacyEnabled()) {
             return false;
         }
 
@@ -83,7 +91,7 @@ final class AiGovernance
             return false;
         }
 
-        if (config('ai_assistant.enabled') !== true) {
+        if (! self::legacyEnabled()) {
             return false;
         }
 
@@ -129,7 +137,7 @@ final class AiGovernance
 
     public function authorizeUse(Company $company, User $actor, string $intent, bool $speech = false): AiCompanyPolicy
     {
-        if (config('ai_assistant.enabled') !== true
+        if (! self::legacyEnabled()
             || in_array((string) $company->id, config('ai_assistant.disabled_company_ids', []), true)
             || $speech) {
             throw new AssistantUnavailable('disabled');
@@ -203,6 +211,9 @@ final class AiGovernance
      */
     public function allowedIntents(Company $company, User $actor): array
     {
+        if (! self::legacyEnabled()) {
+            return [];
+        }
         $policy = AiCompanyPolicy::where('company_id', $company->id)->first();
         if ($policy === null || ! $policy->enabled) {
             return [];

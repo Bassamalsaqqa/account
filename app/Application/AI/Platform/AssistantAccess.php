@@ -40,7 +40,9 @@ final class AssistantAccess
 
     public function requireCapacity(Company $company, User $actor, string $channel, int $units, bool $lock, bool $alert = false): void
     {
-        if (config('assistant_platform.enabled') !== true || ! $actor->exists || ! $company->exists
+        if (config('assistant_platform.enabled') !== true
+            || in_array((string) $company->id, config('ai_assistant.disabled_company_ids', []), true)
+            || ! $actor->exists || ! $company->exists
             || ! in_array($channel, ['web', 'native', 'messaging'], true) || $units < 1 || ($lock && ! DB::transactionLevel())) {
             throw new AssistantStopped;
         }

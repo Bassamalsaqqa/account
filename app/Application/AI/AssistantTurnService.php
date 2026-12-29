@@ -25,7 +25,7 @@ class AssistantTurnService
     /** @return array<string, mixed> */
     public function run(Company $company, User $actor, string $text, string $requestKey, string $sessionId, ?string $conversationToken = null, ?AssistantRecordContext $recordContext = null): array
     {
-        if (config('ai_assistant.turn_enabled') !== true) {
+        if (config('ai_assistant.turn_enabled') !== true || ! AiGovernance::legacyEnabled()) {
             throw new AssistantUnavailable('disabled');
         }
         if (! Str::isUuid($requestKey) || trim($text) === '' || mb_strlen($text) > 4000
@@ -33,9 +33,9 @@ class AssistantTurnService
             throw new AssistantUnavailable('input_invalid');
         }
         $this->assertContext($company, $actor);
-        $recordContext = $recordContext?->revalidate($company, $actor);
         $governance = app(AiGovernance::class);
         $policy = $governance->authorizeUse($company, $actor, 'question');
+        $recordContext = $recordContext?->revalidate($company, $actor);
         $currentInvoice = $recordContext?->isExactInvoiceQuestion($text) ?? false;
         $invoiceClarification = ! $currentInvoice && ($recordContext?->mentionsCurrentInvoice($text) ?? false);
         $classification = app(AssistantDeterministicClassifier::class)->classifyTurn($text);

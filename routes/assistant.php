@@ -1,0 +1,21 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Http\Controllers\AssistantController;
+use App\Http\Middleware\AssistantSession;
+use App\Http\Middleware\MobileV2Authenticate;
+use App\Http\Middleware\Phase11ApiGuard;
+use App\Http\Middleware\SetCompanyContext;
+use Illuminate\Support\Facades\Route;
+
+foreach (['capabilities', 'turn', 'media/prepare', 'media/transfer', 'revise', 'confirm', 'cancel', 'status'] as $action) {
+    Route::post('/api/assistant/v1/'.$action, AssistantController::class)
+        ->middleware(['web', 'auth', 'auth.session', AssistantSession::class, Phase11ApiGuard::class])
+        ->withoutMiddleware(SetCompanyContext::class)
+        ->defaults('assistantAction', $action);
+    Route::post('/api/mobile/assistant/v1/companies/{companyId}/'.$action, AssistantController::class)
+        ->where('companyId', '[0-7][0-9A-HJKMNP-TV-Z]{25}')
+        ->middleware(MobileV2Authenticate::class)
+        ->defaults('assistantAction', $action);
+}

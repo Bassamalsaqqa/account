@@ -8,6 +8,8 @@ Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
 
+require __DIR__.'/assistant-media.php';
+
 Schedule::command('ai-assistant:prune')->hourly()->withoutOverlapping();
 
 // Bounded read-only six-domain reconciliation orchestration (Default OFF until approved configuration)

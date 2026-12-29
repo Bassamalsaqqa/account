@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Support\Mobile\Receipt;
 
 use App\Actions\Sales\ExecuteImmediateOnlineCashSaleAction;
+use App\Application\AI\Operations\SaleConfirmation;
 use App\Application\Platform\SupportViewContext;
 use App\Application\Platform\TenantWriteAccess;
 use App\Domain\Inventory\Exceptions\InsufficientStockException;
@@ -151,7 +152,8 @@ final class MobileEventReceiptManager
         string $tokenHash,
         int $eventVersion,
         string $representation,
-        string $canonicalBytes
+        string $canonicalBytes,
+        ?SaleConfirmation $assistant = null
     ): array {
         $context = app(CompanyContext::class);
         $priorContext = clone $context;
@@ -208,7 +210,8 @@ final class MobileEventReceiptManager
                         $guard,
                         $priorHadUser,
                         $priorGuardUser,
-                        $tentativeToken
+                        $tentativeToken,
+                        $assistant
                     ): array {
                         [$company, $user, $device, $token] = $this->lockIdentity($companyId, $tokenHash, $tentativeToken);
 
@@ -240,6 +243,7 @@ final class MobileEventReceiptManager
                             ->lockForUpdate()
                             ->first();
 
+                        $assistant?->beginNative($company, $user, $canonicalBytes, $receipt);
                         $activeExecutor = $this->getExecutor();
                         if ($receipt !== null) {
                             if ((int) $receipt->actor_id !== (int) $user->id || $receipt->device_id !== $device->device_id) {
@@ -451,6 +455,8 @@ final class MobileEventReceiptManager
                                     'terminal_canonical_result' => $terminalResult,
                                 ]);
 
+                                $assistant?->finishNative($created);
+
                                 return [
                                     'outcome' => 'rejected',
                                     'status' => $created->status,
@@ -614,6 +620,8 @@ final class MobileEventReceiptManager
                             'status' => 'completed',
                             'terminal_canonical_result' => $terminalResult,
                         ]);
+
+                        $assistant?->finishNative($created);
 
                         return [
                             'outcome' => 'created',

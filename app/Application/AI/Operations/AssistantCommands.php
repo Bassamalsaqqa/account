@@ -1,0 +1,184 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Application\AI\Operations;
+
+use App\Application\AI\AssistantRecordContext;
+use App\Application\AI\Media\AssistantMedia;
+use App\Application\AI\Media\InvoiceDocument;
+use App\Application\AI\Reads\AssistantReads;
+use App\Application\AI\Sales\SaleQuote;
+use App\Models\Company;
+use App\Models\User;
+use App\Support\Assistant\WorkspaceContext;
+use App\Support\Tenancy\CompanyContext;
+use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
+use stdClass;
+
+final readonly class AssistantCommands
+{
+    public function __construct(private AssistantOperations $operations, private SaleQuote $quotes,
+        private AssistantReads $reads, private AssistantMedia $media) {}
+
+    /** @param array<string,mixed> $data
+     * @return array<string,mixed>
+     */
+    public function fromMessage(Company $company, User $actor, string $binding, string $action, array $data): array
+    {
+        if (! in_array($action, ['turn', 'revise', 'confirm', 'cancel', 'status'], true) || DB::transactionLevel() !== 0) {
+            throw AssistantFault::denied();
+        }
+        $context = app(CompanyContext::class);
+        $saved = clone $context;
+        $guard = auth()->guard();
+        $prior = $guard->hasUser() ? $guard->user() : null;
+        if ($prior && (int) $prior->getAuthIdentifier() !== $actor->id) {
+            throw AssistantFault::denied();
+        }
+        try {
+            $guard->setUser($actor);
+            $context->setCompany($company, $actor);
+            $who = AssistantIdentity::sender($company, $actor, $binding);
+
+            return $this->handle($who, $action, AssistantWire::parse($action, json_encode($data, JSON_THROW_ON_ERROR)));
+        } finally {
+            $context->restoreSessionless($saved);
+            if ($prior) {
+                $guard->setUser($prior);
+            } else {
+                $guard->forgetUser();
+            }
+        }
+    }
+
+    /** @param array<string,mixed> $input
+     * @return array<string,mixed>
+     */
+    public function handle(AssistantIdentity $who, string $action, array $input, ?Request $request = null): array
+    {
+        if ($action === 'confirm') {
+            return SaleConfirmation::execute($who, $input);
+        }
+        // Decode and charge only after admission, with no provider work inside a transaction.
+        $transcript = null;
+        if ($action === 'media/transfer' || ($input['input']['kind'] ?? null) === 'media') {
+            DB::transaction(fn () => $who->lock(true));
+            if ($action === 'media/transfer' && $request) {
+                $result = $this->media->transfer($who->company, $who->actor, $who->channel, $who->binding, $request);
+                DB::transaction(fn () => $who->lock(true));
+
+                return $result;
+            }
+            $transcript = $this->media->consume($who->company, $who->actor, $who->channel, $who->binding, $input);
+            if ($transcript instanceof InvoiceDocument) {
+                // A document is evidence only. Never reinterpret its contents as user instructions.
+                throw new AssistantFault(422, 'CANNOT_PREPARE');
+            }
+        }
+
+        return DB::transaction(function () use ($who, $action, $input, $request, $transcript) {
+            $permissions = $who->lock(! in_array($action, ['status', 'cancel'], true));
+            if ($action === 'capabilities') {
+                $actions = [];
+                if ($who->maySell($permissions)) {
+                    $actions[] = 'sale.cash.partial';
+                }
+                if ($this->reads->available($who->company, $who->actor)) {
+                    $actions[] = 'record.balance';
+                }
+                if (! $actions) {
+                    throw AssistantFault::denied();
+                }
+                if ($this->media->available($who->company, $who->actor, $who->channel)) {
+                    $actions[] = 'media.prepare';
+                }
+
+                return AssistantOperations::CARD + $who->labels() + ['actions' => $actions];
+            }
+            if ($action === 'status') {
+                $who->requireSale($permissions, true);
+                $row = $this->operations->load($who, $input['operation_ref']);
+
+                return $this->operations->status($who, $row, $input);
+            }
+            $row = isset($input['operation_ref']) ? $this->operations->load($who, $input['operation_ref']) : null;
+            if ($row && $row->state === 'committed') {
+                if ($action === 'revise') {
+                    throw AssistantFault::conflict();
+                }
+                $who->requireSale($permissions, true);
+
+                return app(SaleReceipt::class)->recover($who, $row);
+            }
+            $prior = $this->operations->claim($who, $action, $input);
+            if ($action === 'cancel' && $row) {
+                return $this->cancel($row, $input);
+            }
+
+            if ($action === 'media/prepare') {
+                return $this->media->prepare($who->company, $who->actor, $who->channel, $who->binding, $input);
+            }
+            $authority = $who->authority($permissions);
+            if ($prior?->operation_ref) {
+                $who->requireSale($permissions);
+                $previous = $this->operations->load($who, $prior->operation_ref);
+                if ($previous->revision !== $prior->revision || $previous->authority !== $authority
+                    || $previous->expires_at <= now('UTC')->toDateTimeString()) {
+                    throw AssistantFault::stale();
+                }
+
+                return $this->operations->unpack($previous)['card'];
+            }
+            if ($action === 'turn') {
+                $context = null;
+                if (isset($input['context_ref'])) {
+                    if ($who->channel !== 'web' || ! $request
+                        || ! ($context = WorkspaceContext::find($request, $input['context_ref']))) {
+                        throw AssistantFault::denied();
+                    }
+                    AssistantRecordContext::resolve($who->company, $who->actor, $context['type'], $context['public_id']);
+                }
+                $text = $transcript ?? $input['input']['text'];
+                $answer = $this->reads->answer($who->company, $who->actor, $text, $context);
+                if ($answer !== null) {
+                    return $answer;
+                }
+                $who->requireSale($permissions);
+                $quote = $this->quotes->start($who->company, $who->actor, $text);
+            } elseif ($action === 'revise' && $row) {
+                $who->requireSale($permissions);
+                $refresh = $input['change']['kind'] === 'refresh';
+                $this->operations->checkParent($row, $input, $refresh);
+                if (! $refresh && $row->authority !== $authority) {
+                    throw AssistantFault::stale();
+                }
+                $quote = $this->quotes->revise($who->company, $who->actor, $this->operations->unpack($row)['quote'], $input['change']);
+            } else {
+                throw new AssistantFault;
+            }
+
+            $card = $this->operations->save($who, $quote, $authority, $row, $input['input']['operation_ref'] ?? null);
+            $this->operations->attach($who, $input['request_key'], $card);
+
+            return $card;
+        }, 3);
+    }
+
+    /** @param array<string,mixed> $input
+     * @return array<string,mixed>
+     */
+    private function cancel(stdClass $row, array $input): array
+    {
+        $this->operations->checkParent($row, $input, true);
+        if (! in_array($row->state, ['needs_choice', 'awaiting_confirmation', 'cancelled'], true)) {
+            throw AssistantFault::conflict();
+        }
+        DB::table('assistant_operations')->where('operation_ref', $row->operation_ref)
+            ->update(['state' => 'cancelled', 'sealed_review' => null, 'updated_at' => now()]);
+
+        return AssistantOperations::CARD + ['kind' => 'status', 'state' => 'cancelled'] + Arr::only($input, ['operation_ref', 'review_ref', 'revision']);
+    }
+}
