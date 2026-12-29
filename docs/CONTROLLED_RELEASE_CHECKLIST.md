@@ -4,6 +4,17 @@ Record the approved source, build, restoration and checks in the private release
 
 Run the clean-source qualification runner for the accepted commit; its PHPUnit inventory includes the offline recovery inspector harness. This is local evidence, not proof of a live restore.
 
+### Assistant b1.8
+
+This candidate includes the b1.7 design changes. Qualify its own clean source, production dependencies, build and release metadata. Verify the actual serving predecessor and retain the matching recovery set privately. Do not assume that the separate b1.7 candidate has shipped.
+
+- Review the eight forward migrations dated 2026-12-29. They add 17 tables and preserve the existing assistant request history. Ordinary mobile sale deduplication, legacy AI availability and scheduled cleanup use this schema even when rollout is off. Obtain explicit migration authorization for an upgrade. With writers stopped, verify the migration list and use `--run-migrations` only for the approved set. Require `php artisan assistant:check-schema` to pass before asset promotion and reopening. It checks recorded migrations, required structures, event uniqueness, the platform row and evidence of prior activation. Investigate any mismatch under maintenance.
+- Keep `ASSISTANT_PLATFORM_ENABLED`, `ASSISTANT_PROFILES_ENABLED` and `ASSISTANT_WORKFLOWS_ENABLED` false, `ASSISTANT_PLATFORM_SOURCE` unset, synthetic media and messaging disabled, and new funding, entitlements, providers and alerts inactive. Preserve existing merchant policy and all prior holds. Preparing funding, routes or a shop must leave legacy service unchanged. Explicit activation records a durable cutover. Turning off an activated service cannot restore unmetered legacy access.
+- Compare the full build inventory and SHA-256 digests against the qualified artifact, including both Assistant entry points. Keep the original build metadata. The release checker verifies each manifest asset and rejects missing, changed, extra or linked files and source maps. Verify the live script, both source-map denials and a real Livewire refresh using the controls below.
+- On an isolated pair, repeat the ordinary sale and offline regression checks, a corrected three-line sale, a lost response followed by login, a stopped company, an exhausted budget and all six reconciliations. Preserve the original sealed decisions, delivery records and charges. A provider timeout cannot authorize a refund or a repeat post.
+
+For b1.8, consider only a verified compatible immediate predecessor under maintenance with no intervening writes and explicit authorization. Retain forward schema, activation evidence, encryption key custody, operations, media protections and all unsettled reservations. Never run the disposable rollback rehearsal on a serving installation. After reopening, accepted writes or uncertain evidence, hold writers and recover forward.
+
 ### Ink & Jade b1.7
 
 Verify the serving b1.6 installation against the private release record and `6a5656ecc33d4a7855edc20b84f5c6808099fd7d`. Retain its matching dependencies, metadata and both builds. The standalone redesign changes the Livewire dependency. Install the reviewed production lockfile in the isolated build, verify the complete vendor and asset inventories, and check their file hashes again after staging. Leave migrations, bootstraps and existing feature settings unchanged. Requalify any later release with schema changes separately.
