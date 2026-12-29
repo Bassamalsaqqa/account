@@ -44,6 +44,9 @@ class InvoiceIndex extends Component
     #[Url(as: 'customer')]
     public ?int $customerFilter = null;
 
+    #[Url(as: 'date')]
+    public string $dateFilter = '';
+
     #[Locked]
     public ?int $payingInvoiceId = null;
 
@@ -136,6 +139,11 @@ class InvoiceIndex extends Component
         $this->resetPage();
     }
 
+    public function updatedDateFilter(): void
+    {
+        $this->resetPage();
+    }
+
     public function render(CompanyContext $context): View
     {
         $company = $context->company();
@@ -162,14 +170,24 @@ class InvoiceIndex extends Component
                         ->orWhere('code', 'like', "%{$term}%"))));
         }
 
-        if ($this->statusFilter === 'outstanding') {
-            $this->onlyOutstanding($query);
+        if (in_array($this->statusFilter, ['outstanding', 'partial'], true)) {
+            $this->onlyOutstanding($query, $this->statusFilter === 'partial');
         } elseif ($this->statusFilter !== 'all') {
             $query->where('status', $this->statusFilter);
         }
 
         if ($this->customerFilter !== null) {
             $query->where('customer_id', $this->customerFilter);
+        }
+
+        $invalidDate = false;
+        if ($this->dateFilter !== '') {
+            $invalidDate = validator(['date' => $this->dateFilter], ['date' => 'date_format:Y-m-d'])->fails();
+            if ($invalidDate) {
+                $query->whereRaw('1 = 0');
+            } else {
+                $query->where('issue_date', $this->dateFilter);
+            }
         }
 
         $canPostDraft = $user->can('sales.invoice.edit_draft') && $user->can('sales.invoice.post');
@@ -181,6 +199,7 @@ class InvoiceIndex extends Component
 
         return view('livewire.pages.sales.invoice-index', [
             'invoices' => $invoices,
+            'invalidDate' => $invalidDate,
             'requestedPage' => $requestedPage,
             'customers' => $customers,
             'canCreate' => $canCreate,
@@ -195,7 +214,7 @@ class InvoiceIndex extends Component
     }
 
     /** @param Builder<SalesInvoice> $query */
-    private function onlyOutstanding(Builder $query): void
+    private function onlyOutstanding(Builder $query, bool $partial): void
     {
         // Apply the same exact relief as the batch projection before pagination.
         $paid = CustomerPaymentAllocation::query()->active()
@@ -206,8 +225,17 @@ class InvoiceIndex extends Component
             ->whereColumn('company_id', 'sales_invoices.company_id')
             ->whereColumn('sales_invoice_id', 'sales_invoices.id')
             ->selectRaw('COALESCE(SUM(grand_total_currency), 0)')->toBase();
-        $query->where('status', SalesInvoice::STATUS_POSTED)
-            ->whereRaw("sales_invoices.grand_total_currency > ({$paid->toSql()}) + ({$returned->toSql()})",
-                [...$paid->getBindings(), ...$returned->getBindings()]);
+        $query->where('status', SalesInvoice::STATUS_POSTED);
+        if ($partial) {
+            // Match InvoiceSettlementLabel. A return has its own visible status.
+            $query->whereRaw("({$paid->toSql()}) > 0", $paid->getBindings())
+                ->whereRaw("({$returned->toSql()}) = 0", $returned->getBindings())
+                ->whereRaw("sales_invoices.grand_total_currency > ({$paid->toSql()})", $paid->getBindings());
+
+            return;
+        }
+
+        $query->whereRaw("sales_invoices.grand_total_currency > ({$paid->toSql()}) + ({$returned->toSql()})",
+            [...$paid->getBindings(), ...$returned->getBindings()]);
     }
 }

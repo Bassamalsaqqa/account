@@ -1,6 +1,5 @@
 @if ($canPay)
     @php
-        $paymentCurrency = $this->settlementPaymentCurrency();
         $isBasePayment = $paymentCurrency === $baseCurrencyCode;
         $isSameCurrency = $paymentCurrency === $currency_code;
     @endphp
@@ -28,9 +27,6 @@
         </div>
 
         @if (($settlement['mode'] ?? 'unpaid') !== 'unpaid')
-            @if ($errors->has('settlement.*'))
-                <div role="alert" tabindex="-1" class="text-sm text-danger" x-data x-init="$el.focus()">{{ __('purchase_settlement.correct_fields') }}</div>
-            @endif
             <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 <div>
                     <label for="purchase-settlement-payment_method" class="mb-1 block text-sm font-semibold">
@@ -47,7 +43,7 @@
                             <option value="check">{{ __('purchase_settlement.check') }}</option>
                         @endif
                     </select>
-                    @error('settlement.payment_method') <p id="purchase-settlement-payment_method-error" class="mt-1 text-sm text-danger">{{ $message }}</p> @enderror
+                    @error('settlement.payment_method') <p id="purchase-settlement-payment_method-error" role="alert" class="mt-1 text-sm text-danger">{{ $message }}</p> @enderror
                 </div>
 
                 <div>
@@ -66,7 +62,7 @@
                             </option>
                         @endforeach
                     </select>
-                    @error('settlement.money_account_id') <p id="purchase-settlement-money_account_id-error" class="mt-1 text-sm text-danger">{{ $message }}</p> @enderror
+                    @error('settlement.money_account_id') <p id="purchase-settlement-money_account_id-error" role="alert" class="mt-1 text-sm text-danger">{{ $message }}</p> @enderror
                 </div>
 
                 <div>
@@ -79,7 +75,7 @@
                            @error('settlement.payment_date') aria-invalid="true" aria-describedby="purchase-settlement-payment_date-error" @enderror
                            class="min-h-11 lg:min-h-9.5 w-full rounded-control bg-canvas px-3 max-[400px]:px-1 text-base lg:text-sm"
                            :disabled="documentBusy || saving" />
-                    @error('settlement.payment_date') <p id="purchase-settlement-payment_date-error" class="mt-1 text-sm text-danger">{{ $message }}</p> @enderror
+                    @error('settlement.payment_date') <p id="purchase-settlement-payment_date-error" role="alert" class="mt-1 text-sm text-danger">{{ $message }}</p> @enderror
                 </div>
 
                 <div>
@@ -95,7 +91,7 @@
                            @error('settlement.amount') aria-invalid="true" aria-describedby="purchase-settlement-amount-error" @enderror
                            class="min-h-11 lg:min-h-9.5 w-full rounded-control bg-canvas px-3 text-base lg:text-sm font-mono tabular-nums text-start"
                            :disabled="documentBusy || saving" />
-                    @error('settlement.amount') <p id="purchase-settlement-amount-error" class="mt-1 text-sm text-danger">{{ $message }}</p> @enderror
+                    @error('settlement.amount') <p id="purchase-settlement-amount-error" role="alert" class="mt-1 text-sm text-danger">{{ $message }}</p> @enderror
                 </div>
 
                 @if (($settlement['mode'] ?? null) === 'partial' && ! $isSameCurrency)
@@ -111,7 +107,7 @@
                                @error('settlement.purchase_amount') aria-invalid="true" aria-describedby="purchase-settlement-purchase_amount-error" @enderror
                                class="min-h-11 lg:min-h-9.5 w-full rounded-control bg-canvas px-3 text-base lg:text-sm font-mono tabular-nums text-start"
                                :disabled="documentBusy || saving" />
-                        @error('settlement.purchase_amount') <p id="purchase-settlement-purchase_amount-error" class="mt-1 text-sm text-danger">{{ $message }}</p> @enderror
+                        @error('settlement.purchase_amount') <p id="purchase-settlement-purchase_amount-error" role="alert" class="mt-1 text-sm text-danger">{{ $message }}</p> @enderror
                     </div>
                 @endif
 
@@ -128,7 +124,7 @@
                                @error('settlement.exchange_rate') aria-invalid="true" aria-describedby="purchase-settlement-exchange_rate-error" @enderror
                                class="min-h-11 lg:min-h-9.5 w-full rounded-control bg-canvas px-3 text-base lg:text-sm font-mono tabular-nums text-start"
                                :disabled="documentBusy || saving" />
-                        @error('settlement.exchange_rate') <p id="purchase-settlement-exchange_rate-error" class="mt-1 text-sm text-danger">{{ $message }}</p> @enderror
+                        @error('settlement.exchange_rate') <p id="purchase-settlement-exchange_rate-error" role="alert" class="mt-1 text-sm text-danger">{{ $message }}</p> @enderror
                     </div>
                 @endif
 
@@ -145,7 +141,7 @@
                                @error('settlement.payment_currency_amount') aria-invalid="true" aria-describedby="purchase-settlement-payment_currency_amount-error" @enderror
                                class="min-h-11 lg:min-h-9.5 w-full rounded-control bg-canvas px-3 text-base lg:text-sm font-mono tabular-nums text-start"
                                :disabled="documentBusy || saving" />
-                        @error('settlement.payment_currency_amount') <p id="purchase-settlement-payment_currency_amount-error" class="mt-1 text-sm text-danger">{{ $message }}</p> @enderror
+                        @error('settlement.payment_currency_amount') <p id="purchase-settlement-payment_currency_amount-error" role="alert" class="mt-1 text-sm text-danger">{{ $message }}</p> @enderror
                     </div>
                 @endif
 
@@ -160,7 +156,7 @@
                                @error('settlement.check_number') aria-invalid="true" aria-describedby="purchase-settlement-check_number-error" @enderror
                                class="min-h-11 lg:min-h-9.5 w-full rounded-control bg-canvas px-3 text-base lg:text-sm"
                                :disabled="documentBusy || saving" />
-                        @error('settlement.check_number') <p id="purchase-settlement-check_number-error" class="mt-1 text-sm text-danger">{{ $message }}</p> @enderror
+                        @error('settlement.check_number') <p id="purchase-settlement-check_number-error" role="alert" class="mt-1 text-sm text-danger">{{ $message }}</p> @enderror
                     </div>
                     <div>
                         <label for="purchase-settlement-bank_name" class="mb-1 block text-sm font-semibold">
@@ -172,7 +168,7 @@
                                @error('settlement.bank_name') aria-invalid="true" aria-describedby="purchase-settlement-bank_name-error" @enderror
                                class="min-h-11 lg:min-h-9.5 w-full rounded-control bg-canvas px-3 text-base lg:text-sm"
                                :disabled="documentBusy || saving" />
-                        @error('settlement.bank_name') <p id="purchase-settlement-bank_name-error" class="mt-1 text-sm text-danger">{{ $message }}</p> @enderror
+                        @error('settlement.bank_name') <p id="purchase-settlement-bank_name-error" role="alert" class="mt-1 text-sm text-danger">{{ $message }}</p> @enderror
                     </div>
                     <div>
                         <label for="purchase-settlement-drawer" class="mb-1 block text-sm font-semibold">
@@ -184,7 +180,7 @@
                                @error('settlement.drawer') aria-invalid="true" aria-describedby="purchase-settlement-drawer-error" @enderror
                                class="min-h-11 lg:min-h-9.5 w-full rounded-control bg-canvas px-3 text-base lg:text-sm"
                                :disabled="documentBusy || saving" />
-                        @error('settlement.drawer') <p id="purchase-settlement-drawer-error" class="mt-1 text-sm text-danger">{{ $message }}</p> @enderror
+                        @error('settlement.drawer') <p id="purchase-settlement-drawer-error" role="alert" class="mt-1 text-sm text-danger">{{ $message }}</p> @enderror
                     </div>
                     <div>
                         <label for="purchase-settlement-due_date" class="mb-1 block text-sm font-semibold">
@@ -196,15 +192,12 @@
                                @error('settlement.due_date') aria-invalid="true" aria-describedby="purchase-settlement-due_date-error" @enderror
                                class="min-h-11 lg:min-h-9.5 w-full rounded-control bg-canvas px-3 max-[400px]:px-1 text-base lg:text-sm"
                                :disabled="documentBusy || saving" />
-                        @error('settlement.due_date') <p id="purchase-settlement-due_date-error" class="mt-1 text-sm text-danger">{{ $message }}</p> @enderror
+                        @error('settlement.due_date') <p id="purchase-settlement-due_date-error" role="alert" class="mt-1 text-sm text-danger">{{ $message }}</p> @enderror
                     </div>
                 @endif
             </div>
 
-            @foreach (['payment_method', 'money_account_id', 'currency_code'] as $field)
-                @error('settlement.'.$field) <p id="purchase-settlement-{{ $field }}-error" role="alert" class="text-sm text-danger">{{ $message }}</p> @enderror
-            @endforeach
-
+            {{-- Currency has no separate input. Its error stays in the form summary. --}}
             <p id="settlement-date-help" class="text-sm text-text-secondary">{{ __('purchase_settlement.date_help') }}</p>
             @if (! $isBasePayment || ! $isSameCurrency)
                 <p class="text-sm text-text-secondary">{{ __('purchase_settlement.fx_help') }}</p>

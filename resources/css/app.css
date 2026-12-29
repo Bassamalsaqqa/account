@@ -682,22 +682,15 @@ input[type='radio']:focus {
         background: var(--ij-stepper); padding: .25rem; border-radius: var(--ij-radius-control);
     }
 }
-@container (min-width: 20rem) {
+@container (min-width: 19rem) {
     .trade-summary-body :is(.settlement-choices, .app-settlement-panel) > .grid.gap-3 {
-        grid-template-columns: repeat(2,minmax(0,1fr));
+        /* Account names include a currency. Use the whole row for the receipt question. */
+        grid-template-columns: repeat(12,minmax(0,1fr));
         align-items: end;
         & > * { min-width: 0; grid-column: 1 / -1; }
-        & > :has(> #settlement-amount, > #settlement-method) {
-            grid-column: auto;
-        }
-        & > :has([data-cash-excess]) { grid-column: 1 / -1; }
-        /* Account names include a currency. Keep date and tender equally wide. */
-        &:has(#purchase-settlement-money_account_id) {
-            grid-template-columns: repeat(12,minmax(0,1fr));
-            & > :has(> #purchase-settlement-payment_method) { grid-column: span 5; }
-            & > :has(> #purchase-settlement-money_account_id) { grid-column: span 7; }
-            & > :has(> #purchase-settlement-payment_date, > #purchase-settlement-amount) { grid-column: span 6; }
-        }
+        & > :has(> #settlement-method, > #purchase-settlement-payment_method) { grid-column: span 5; }
+        & > :has(> #settlement-account, > #settlement-currency, > #purchase-settlement-money_account_id) { grid-column: span 7; }
+        & > :has(> #purchase-settlement-payment_date, > #purchase-settlement-amount) { grid-column: span 6; }
         & select, & input[type="date"] { padding-inline: .375rem; }
     }
 }

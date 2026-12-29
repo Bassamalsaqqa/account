@@ -8,6 +8,7 @@ return [
     'customer_credit' => 'Customer credit',
     'vendor_credit' => 'Credit with supplier',
     'find_invoice' => 'Invoice number or customer',
+    'outstanding' => 'Balance due',
     'unpaid' => 'Unpaid',
     'due' => 'Due',
     'correct_invoice' => 'Correct invoice',

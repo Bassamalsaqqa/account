@@ -61,6 +61,7 @@
                         {{ __('sales.available') }}: <span class="font-bold tabular-nums" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayQuantity($line['available_quantity']) }}</span>
                     </div>
                 @endif
+                <x-customer-last-price :price="$lastCustomerPrices[$line['product_id'] ?? 0] ?? null" />
             </details>
             @include('livewire.partials.line-description-toggle', [
                 'rowKey' => $line['row_key'],
@@ -190,12 +191,6 @@
                 <x-icon name="trash" class="w-5 h-5" />
             </button>
         </div>
-        @php($lastPrice = $lastCustomerPrices[$line['product_id'] ?? 0] ?? null)
-        @if ($lastPrice)
-            <div class="col-span-full min-w-0">
-                <x-customer-last-price :price="$lastPrice" />
-            </div>
-        @endif
     </article>
 @endforeach
 </div>

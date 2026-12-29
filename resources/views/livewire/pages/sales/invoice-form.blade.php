@@ -84,7 +84,9 @@
         </div>
     @endif
 
-    <x-form-attention />
+    @unless ($showQuickCustomerModal || $showQuickProductModal)
+        <x-form-attention />
+    @endunless
     @include('livewire.ai.unsaved-notice')
 
     <div wire:key="invoice-workspace" @include('livewire.partials.sales-preview-attributes')

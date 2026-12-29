@@ -852,6 +852,8 @@ final class PurchaseFormSimplificationCandidateTest extends TestCase
         $test->set('settlement.amount', '95.00');
         $test->call('saveAndConfirm');
         $test->assertHasErrors(['settlement.amount']);
+        $this->assertSame(1, substr_count($test->html(false), 'id="purchase-settlement-amount-error"'));
+        $this->assertSame(1, substr_count($test->html(false), $test->errors()->first('settlement.amount')));
     }
 
     public function test_confirmation_digest_binds_header_discount_intent_with_legacy_replay_compatibility(): void

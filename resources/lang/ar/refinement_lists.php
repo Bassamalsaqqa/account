@@ -8,6 +8,7 @@ return [
     'customer_credit' => 'رصيد للزبون',
     'vendor_credit' => 'رصيد لنا عند المورّد',
     'find_invoice' => 'رقم الفاتورة أو اسم الزبون',
+    'outstanding' => 'برصيد متبقٍ',
     'unpaid' => 'غير مسددة',
     'due' => 'المتبقي',
     'correct_invoice' => 'تصحيح الفاتورة',

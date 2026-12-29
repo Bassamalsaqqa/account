@@ -138,13 +138,33 @@
         </x-slot:waiting>
     </x-draft-operation-feedback>
     @include('livewire.ai.unsaved-notice', ['aiNoticeWhen' => '!saving && !retryAction'])
-    <x-form-attention x-show="!retryAction" :focus="$focusFormErrors" wire:key="purchase-form-attention-{{ (int) $focusFormErrors }}" />
+    @php
+        $paymentCurrency = $canPay ? $this->settlementPaymentCurrency() : null;
+    @endphp
+    @unless ($showQuickVendorModal || $showQuickProductModal)
+        @php
+            $inlinePaymentErrors = [];
+            if ($canPay && ($settlement['mode'] ?? 'unpaid') !== 'unpaid') {
+                $inlinePaymentErrors = ['settlement.payment_method', 'settlement.money_account_id', 'settlement.payment_date', 'settlement.amount'];
+                if ($paymentCurrency !== $currency_code) {
+                    $inlinePaymentErrors[] = 'settlement.payment_currency_amount';
+                    if ($settlement['mode'] === 'partial') $inlinePaymentErrors[] = 'settlement.purchase_amount';
+                }
+                if ($paymentCurrency !== $baseCurrencyCode) $inlinePaymentErrors[] = 'settlement.exchange_rate';
+                if (($settlement['payment_method'] ?? null) === 'check') {
+                    array_push($inlinePaymentErrors, 'settlement.check_number', 'settlement.bank_name', 'settlement.drawer', 'settlement.due_date');
+                }
+            }
+        @endphp
+        <x-form-attention x-show="!retryAction" :focus="$focusFormErrors" wire:key="purchase-form-attention-{{ (int) $focusFormErrors }}"
+                          :inline-fields="$inlinePaymentErrors" />
+    @endunless
     @if($duplicateWarning)<p role="status" class="p-3 bg-warning-bg text-warning text-sm rounded-control">{{ __('purchasing.duplicate_vendor_invoice') }}</p>@endif
     @if ($receivingStock)
         <p role="status" class="text-sm text-text-secondary">{{ __('quick_product.receive_help') }}</p>
     @endif
 
-    @if ($previewError)
+    @if ($previewError && ! in_array($previewError, $errors->all(), true))
         <div x-show="!retryAction" role="alert" tabindex="-1" @if (! $errors->any()) data-form-attention @endif class="p-3 text-sm text-danger bg-danger-bg border border-danger/20 rounded-control">
             {{ $previewError }}
         </div>
