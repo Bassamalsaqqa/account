@@ -11,6 +11,7 @@ use App\Models\MobileEventReceipt;
 use App\Models\User;
 use App\Support\Mobile\Contract\Revision3\OnlineSaleIntentProfile;
 use App\Support\Mobile\Receipt\MobileEventReceiptManager;
+use Brick\Math\BigDecimal;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
@@ -147,8 +148,9 @@ final class SaleConfirmation
         $lines = [];
         foreach ($terms['lines'] as $index => $line) {
             $lines[] = ['product_id' => $line['product']['id'], 'product_unit_id' => $line['unit']['id'],
-                'conversion_to_base' => $line['conversion'], 'tax_rate_id' => $this->quote['private']['lines'][$index]['tax_rate_id']]
-                + Arr::only($line, ['quantity', 'unit_price', 'tax_rate', 'tax_inclusive']);
+                'conversion_to_base' => $line['conversion'], 'tax_rate' => (string) BigDecimal::of($line['tax_rate'])->toScale(6),
+                'tax_rate_id' => $this->quote['private']['lines'][$index]['tax_rate_id']]
+                + Arr::only($line, ['quantity', 'unit_price', 'tax_inclusive']);
         }
         $profile = OnlineSaleIntentProfile::construct(['company_id' => $this->who->company->public_id,
             'actor_id' => $this->who->actor->public_id, 'currency_minor_units' => $terms['minor_units']], [

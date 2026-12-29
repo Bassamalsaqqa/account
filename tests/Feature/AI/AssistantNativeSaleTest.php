@@ -71,9 +71,16 @@ final class AssistantNativeSaleTest extends TestCase
                 + Arr::only($revised, ['review_ref', 'operation_ref', 'revision', 'review_digest', 'action_ref']);
             $confirm['payload_digest'] = Json::computeDigest($confirm);
             $lookup = Arr::only($confirm, ['operation_ref', 'request_key', 'client_event_id', 'payload_digest']);
+            $paymentWritten = false;
+            DB::listen(static function ($query) use (&$paymentWritten): void {
+                if (str_starts_with(strtolower($query->sql), 'insert into `customer_payments`')) {
+                    $paymentWritten = true;
+                }
+            });
             ExecuteImmediateOnlineCashSaleAction::$simulatedFaultStage = 'after_payment';
             $this->api('confirm', $confirm)->assertStatus(500)->assertJsonPath('code', 'UNAVAILABLE');
             ExecuteImmediateOnlineCashSaleAction::$simulatedFaultStage = null;
+            self::assertTrue($paymentWritten, 'The injected failure must follow both financial legs.');
             $this->assertDatabaseCount('sales_invoices', 1);
             $this->assertDatabaseCount('customer_payments', 0);
             $this->assertDatabaseCount('mobile_event_receipts', 0);
