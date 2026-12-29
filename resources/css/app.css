@@ -708,6 +708,10 @@ input[type='radio']:focus {
     /* Keep room for side-by-side settlement fields alongside the desktop rail. */
     .document-workspace { grid-template-columns: minmax(0,1fr) clamp(320px,26vw,372px); }
 }
+/* On landscape tablets the collapsed rail leaves more room for the payment decision. */
+@media (856px < width < 1091px) and (height <= 52rem) {
+    .document-workspace { grid-template-columns: minmax(0,1fr) clamp(320px,35vw,354px); }
+}
 .document-total {
     background: var(--ij-total);
     color: var(--ij-total-caption);
