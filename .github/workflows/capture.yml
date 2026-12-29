@@ -15,7 +15,7 @@ jobs:
       fail-fast: false
       max-parallel: 4
       matrix:
-        group: [limits, settings]
+        group: [drafts, decision, reversal]
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
@@ -52,6 +52,7 @@ jobs:
           composer install --no-interaction --prefer-dist --no-progress --no-scripts --no-plugins
           php artisan package:discover
           npm ci --ignore-scripts --no-audit --no-fund
+          if [[ "${{ matrix.group }}" != reversal ]]; then git apply ../probes/document-back.patch; fi
           npm run build
           if [[ -d ../original ]]; then
             cd ../original
@@ -62,12 +63,13 @@ jobs:
             npm run build
           fi
       - name: Run real workflows with synthetic records on loopback
+        if: matrix.group != 'reversal'
         env:
           GROUP: ${{ matrix.group }}
           MARIADB_ROOT: /usr
         run: xvfb-run -a -s '-screen 0 1600x1100x24' bash run-capture
       - name: Save only the public observations
-        if: always()
+        if: always() && matrix.group != 'reversal'
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
           name: jade-b00fcda6-${{ matrix.group }}
@@ -75,11 +77,11 @@ jobs:
           if-no-files-found: error
           retention-days: 5
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
-        if: matrix.group == 'settings'
+        if: matrix.group == 'reversal'
         with:
           python-version: '3.13'
       - name: Retest cancellation, validation, permissions and unchanged posting
-        if: matrix.group == 'settings'
+        if: matrix.group == 'reversal'
         run: |
           set -euo pipefail
           cd candidate

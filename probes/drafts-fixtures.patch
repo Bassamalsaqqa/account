@@ -1,0 +1,77 @@
+--- a/tests/Support/ReleaseUi/ReleaseUiFixtures.php
++++ b/tests/Support/ReleaseUi/ReleaseUiFixtures.php
+@@ -376,7 +376,74 @@
+             'idempotency_key' => 'spay_'.bin2hex(random_bytes(6)),
+         ]);
+ 
++        // Supplemental saved-draft journeys. Only the disposable supervisor owns these fixtures.
++        $db = \Illuminate\Support\Facades\DB::connection();
++        \Tests\Support\DisposableMariaDbSchema::assertPrimarySchema($db->getDatabaseName());
++        if ($db->getConfig('host') !== '127.0.0.1' || (string) $db->getConfig('port') !== '3342'
++            || $db->getDatabaseName() !== getenv('DB_DATABASE') || ! app()->environment('testing')
++            || $ij['kind'] !== 'synthetic presentation fixtures only' || is_link($credentialFile)
++            || (fileperms($credentialFile) & 0777) !== 0600 || $company->base_currency_code !== 'ILS') {
++            throw new RuntimeException('Private disposable draft fixtures required.');
++        }
++        $date = $purchase->purchase_date->toDateString();
++        $saleDraft = app(CreateSalesReturnDraftAction::class)->execute($company, $user, [
++            'sales_invoice_id' => $salesInvoice->id, 'issue_date' => $salesInvoice->issue_date->toDateString(),
++            'reason' => 'QA-SALES', 'notes' => 'QA-W060',
++            'lines' => [['sales_invoice_line_id' => $salesInvoice->lines->sole()->id, 'quantity' => '2']],
++        ]);
++        $supplyDraft = app(CreatePurchaseReturnDraftAction::class)->execute($company, $user, [
++            'purchase_id' => $purchase->id, 'return_date' => $date, 'reason' => 'QA-SUPPLY', 'notes' => 'QA-W081',
++            'lines' => [['purchase_line_id' => $purchase->lines->sole()->id, 'quantity' => '3']],
++        ]);
++        $drafts = [
++            'W060' => $saleDraft->public_id, 'W081' => $supplyDraft->public_id,
++            'invoiceDate' => $salesInvoice->issue_date->toDateString(), 'purchaseDate' => $date,
++            'purchaseNumber' => $purchase->purchase_number, 'warehouse' => $warehouse->id,
++            'unit' => $productUnit->id, 'due' => $purchase->purchase_date->copy()->addDays(7)->toDateString(),
++        ];
++        // Independent records keep each stale review reproducible even if another locale fails.
++        foreach (['ar' => 'en', 'en' => 'ar'] as $locale => $docLocale) {
++            $bill = app(CreatePurchaseDraftAction::class)->execute($company, $user, [
++                'vendor_id' => $vendor->id, 'warehouse_id' => $warehouse->id, 'purchase_date' => $date,
++                'due_date' => $drafts['due'], 'currency_code' => 'ILS', 'exchange_rate' => '1',
++                'vendor_invoice_number' => 'QA-W076-'.$locale, 'document_locale' => $docLocale, 'notes' => 'QA-W076',
++                'lines' => [['product_id' => $product->id, 'product_unit_id' => $productUnit->id,
++                    'item_description' => 'QA-OIL', 'quantity' => '3', 'unit_cost' => '51.25']],
++            ]);
++            $drafts['W076'][$locale] = $bill->public_id;
++        }
++
++        $private = json_decode($credData, true, 512, JSON_THROW_ON_ERROR);
++        foreach (['reader', 'outside'] as $role) {
++            $secret = 'Draft!'.bin2hex(random_bytes(16));
++            $actor = new User(['name' => 'Synthetic '.$role, 'email' => $role.'.'.$email,
++                'password' => Hash::make($secret), 'locale' => 'ar']);
++            $actor->email_verified_at = now();
++            $actor->save();
++            if ($role === 'reader') {
++                \App\Models\CompanyUser::create(['company_id' => $company->id, 'user_id' => $actor->id,
++                    'status' => 'active', 'is_owner' => false, 'joined_at' => now(), 'last_accessed_at' => now()]);
++                $actor->givePermissionTo('inventory.stock.view');
++                $actor->update(['last_active_company_id' => $company->id]);
++            } else {
++                $context->clear();
++                try {
++                    $other = app(CreateCompanyAction::class)->execute($actor, [
++                        'name_ar' => 'شركة اختبار ثانية', 'name_en' => 'Second Synthetic Company', 'base_currency_code' => 'ILS',
++                    ]);
++                    $drafts['other'] = $other->id;
++                } finally {
++                    $context->setCompany($company, $user);
++                }
++            }
++            $private[$role] = ['email' => $actor->email, 'password' => $secret];
++        }
++        if (file_put_contents($credentialFile, json_encode($private, JSON_THROW_ON_ERROR), LOCK_EX) === false) {
++            throw new RuntimeException('Private fixture write failed.');
++        }
++
+         return [
++            'drafts' => $drafts,
+             'user_email' => $email,
+             'customer' => ['public_id' => $customer->public_id],
+             'product' => ['public_id' => $product->public_id],
