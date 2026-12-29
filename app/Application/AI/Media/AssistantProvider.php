@@ -46,9 +46,9 @@ final readonly class AssistantProvider
             MediaUnavailable::check(is_int($route[$key] ?? null) && $route[$key] > 0);
         }
         $until = config('assistant_media.consents.'.self::consentKey($company, $actor, $channel, $route));
-        MediaUnavailable::check((is_int($until) && $until > now()->timestamp)
-            || ($purpose !== 'text' && class_exists(Preferences::class)
-                && app(Preferences::class)->permits($company, $actor, $channel, $purpose, $route)));
+        $configured = is_int($until) && $until > now()->timestamp;
+        MediaUnavailable::check($purpose === 'text' ? $configured
+            : app(Preferences::class)->permits($company, $actor, $channel, $purpose, $route, $configured));
 
         return $route;
     }
@@ -59,7 +59,8 @@ final readonly class AssistantProvider
     }
 
     public function extract(Company $company, User $actor, string $channel, string $job, string $consent,
-        string $format, #[\SensitiveParameter] string $content, bool $editableAudio = false): string|InvoiceDocument|AudioTranscript
+        string $format, #[\SensitiveParameter] string $content, bool $editableAudio = false,
+        ?string $binding = null, ?string $admission = null): string|InvoiceDocument|AudioTranscript
     {
         $purpose = match ($format) {
             'image/jpeg' => 'vision',
@@ -73,7 +74,19 @@ final readonly class AssistantProvider
             && hash_equals($consent, self::consentKey($company, $actor, $channel, $route))
             && strlen($content) <= min($purpose === 'text' ? 16384 : 2097152, $route['input']));
         $attempt = (string) Str::uuid();
-        $this->platform->reserve($company, $actor, $channel, $job, $attempt, $route);
+        DB::transaction(function () use ($company, $actor, $channel, $job, $attempt, $route, $purpose, $binding, $admission, $consent, $content) {
+            if ($purpose !== 'text') {
+                if ($binding === null) {
+                    throw new MediaUnavailable;
+                }
+                $authority = $this->platform->lockActor($company, $actor, $channel, $binding);
+                MediaUnavailable::check($admission === null || hash_equals($admission, hash('sha256', $authority.$consent)));
+                AssistantMedia::lockConsumed($company, $actor, $channel, $binding, $job, $purpose, $consent, $content);
+            }
+            // Re-read the entire selected profile and the actor's preference with current, locking reads.
+            MediaUnavailable::check($route === $this->profile($company, $actor, $channel, $purpose));
+            $this->platform->reserve($company, $actor, $channel, $job, $attempt, $route);
+        }, 3);
         $limit = min(16384, $route['output']);
         try {
             $result = $this->adapter->extract($route['model'], $format, $content, Extraction::schema($purpose), $limit);

@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace App\Application\AI\Media;
 
+use App\Application\AI\Operations\AssistantIdentity;
 use App\Application\AI\Platform\AssistantAccess;
 use App\Application\AI\Platform\AssistantBudget;
+use App\Application\AI\Platform\ProviderProfiles;
 use App\Models\Company;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 
 class MediaPlatform
 {
@@ -19,7 +22,18 @@ class MediaPlatform
     /** @return array<string,mixed>|null */
     public function route(string $purpose): ?array
     {
-        return app(AssistantBudget::class)->route($purpose);
+        return app(ProviderProfiles::class)->selected($purpose, lock: DB::transactionLevel() > 0);
+    }
+
+    public function lockActor(Company $company, User $actor, string $channel, string $binding): string
+    {
+        $who = $channel === 'messaging'
+            ? AssistantIdentity::sender($company, $actor, $binding)
+            : AssistantIdentity::http(request());
+        MediaUnavailable::check($who->company->id === $company->id && $who->actor->id === $actor->id
+            && $who->channel === $channel && hash_equals($who->binding, $binding));
+
+        return $who->authority($who->lock(true));
     }
 
     /** @param array<string,mixed> $route */

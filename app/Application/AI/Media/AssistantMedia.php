@@ -38,7 +38,7 @@ final readonly class AssistantMedia
         return false;
     }
 
-    private function scope(Company $company, User $actor, string $channel, string $binding): string
+    private static function scope(Company $company, User $actor, string $channel, string $binding): string
     {
         MediaUnavailable::check(preg_match('/^[a-f0-9]{64}$/D', $binding) === 1
             && $company->id > 0 && $actor->id > 0 && in_array($channel, ['web', 'native', 'messaging'], true));
@@ -56,7 +56,7 @@ final readonly class AssistantMedia
      */
     public function prepare(Company $company, User $actor, string $channel, string $binding, array $input): array
     {
-        $scope = $this->scope($company, $actor, $channel, $binding);
+        $scope = self::scope($company, $actor, $channel, $binding);
         MediaUnavailable::check(count($input) === 4 && ($input['protocol_version'] ?? null) === 1
             && is_string($input['request_key'] ?? null) && preg_match(self::UUID, $input['request_key']) === 1
             && is_string($input['content_type'] ?? null) && is_int($input['byte_count'] ?? null)
@@ -98,7 +98,7 @@ final readonly class AssistantMedia
     /** @return array<string,mixed> */
     public function transfer(Company $company, User $actor, string $channel, string $binding, #[\SensitiveParameter] Request $request): array
     {
-        $scope = $this->scope($company, $actor, $channel, $binding);
+        $scope = self::scope($company, $actor, $channel, $binding);
         MediaUnavailable::check(DB::transactionLevel() === 0 && $request->isMethod('POST') && ! $request->query->count()
             && ! $request->headers->has('Content-Encoding') && ! $request->headers->has('Transfer-Encoding'));
         foreach (['X-Assistant-Operation', 'X-Assistant-Upload', 'Content-Type', 'Content-Length'] as $header) {
@@ -141,16 +141,16 @@ final readonly class AssistantMedia
 
     public function forReview(AssistantIdentity $who, string $operation): Builder
     {
-        return $this->active($this->scope($who->company, $who->actor, $who->channel, $who->binding), $operation);
+        return $this->active(self::scope($who->company, $who->actor, $who->channel, $who->binding), $operation);
     }
 
     /** @param array<string,mixed> $input
      * @return ($editableAudio is true ? AudioTranscript|InvoiceDocument : string|InvoiceDocument)
      */
     public function consume(Company $company, User $actor, string $channel, string $binding,
-        #[\SensitiveParameter] array $input, bool $editableAudio = false): string|InvoiceDocument|AudioTranscript
+        #[\SensitiveParameter] array $input, bool $editableAudio = false, ?string $admission = null): string|InvoiceDocument|AudioTranscript
     {
-        $scope = $this->scope($company, $actor, $channel, $binding);
+        $scope = self::scope($company, $actor, $channel, $binding);
         $input = $input['input'] ?? $input;
         MediaUnavailable::check(DB::transactionLevel() === 0 && is_array($input) && count($input) === 3
             && ($input['kind'] ?? null) === 'media' && is_string($input['operation_ref'] ?? null)
@@ -169,7 +169,8 @@ final readonly class AssistantMedia
         $content = Crypt::decryptString($row->ciphertext);
         MediaUnavailable::check(str_starts_with($content, $operation));
         $format = MediaDecoder::purpose($row->mime) === 'vision' ? 'image/jpeg' : 'audio/pcm';
-        $result = $this->provider->extract($company, $actor, $channel, $operation, $row->consent, $format, substr($content, 36), $editableAudio);
+        $result = $this->provider->extract($company, $actor, $channel, $operation, $row->consent, $format,
+            substr($content, 36), $editableAudio, $binding, $admission);
         MediaUnavailable::check(($result instanceof InvoiceDocument) === ($format === 'image/jpeg'));
         $active = $this->active($scope, $operation);
         if ($result instanceof InvoiceDocument) {
@@ -185,9 +186,29 @@ final readonly class AssistantMedia
         return $result;
     }
 
+    /** Recheck the burned upload under the same locks as the charge. */
+    public static function lockConsumed(Company $company, User $actor, string $channel, string $binding,
+        string $operation, string $purpose, string $consent, #[\SensitiveParameter] string $content): void
+    {
+        $scope = self::scope($company, $actor, $channel, $binding);
+        $row = DB::table('assistant_media')->where('operation', $operation)->where('scope', $scope)
+            ->where('owner_scope', self::ownerScope($company, $actor))->where('channel', $channel)
+            ->whereNull('permit')->whereNull('reference_hash')->whereNull('ciphertext')
+            ->whereNull('sealed_review')->whereNull('sealed_read')->whereNull('invoice_hash')
+            ->lockForUpdate()->first(['mime', 'consent', 'content_hash', 'expires']);
+        MediaUnavailable::check($row && $row->expires > now()->timestamp && MediaDecoder::purpose($row->mime) === $purpose
+            && hash_equals($consent, $row->consent) && hash_equals(hash_hmac('sha256', $purpose.$content, $scope), (string) $row->content_hash));
+    }
+
     private static function ownerScope(Company $company, User $actor): string
     {
         return hash_hmac('sha256', 'assistant-media-owner|'.$company->id.'|'.$actor->id, app('encrypter')->getKey());
+    }
+
+    public static function hasOwned(Company $company, User $actor): bool
+    {
+        return DB::table('assistant_media')->where('owner_scope', self::ownerScope($company, $actor))
+            ->where('expires', '>', now()->timestamp)->exists();
     }
 
     /** Erase unexpired media across sessions. Withdrawing one channel purpose leaves the others intact. */
@@ -229,7 +250,7 @@ final readonly class AssistantMedia
 
     public function forget(Company $company, User $actor, string $channel, string $binding): void
     {
-        DB::table('assistant_media')->where('scope', $this->scope($company, $actor, $channel, $binding))->delete();
+        DB::table('assistant_media')->where('scope', self::scope($company, $actor, $channel, $binding))->delete();
     }
 
     public function prune(): int

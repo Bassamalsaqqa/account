@@ -45,7 +45,7 @@ final readonly class ReviewedMedia
         // Consume commits the one-use reference before dispatch, including on an ambiguous failure.
         $evidence = $this->media->consume($who->company, $who->actor, $who->channel, $who->binding, [
             'kind' => 'media', 'operation_ref' => $operation, 'media_ref' => $input['media_ref'],
-        ], editableAudio: true);
+        ], editableAudio: true, admission: $admission);
 
         return DB::transaction(function () use ($who, $operation, $admission, $fingerprint, $evidence) {
             [$row, $authority] = $this->lock($who, $operation);

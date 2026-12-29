@@ -31,7 +31,8 @@ final readonly class ProfileCommands
      * @return array<string,mixed> */
     public function handle(AssistantIdentity $who, string $verb, array $input, Request $request): array
     {
-        if (config('assistant_platform.profiles_enabled') !== true) {
+        $work = ! in_array($verb, ['capabilities', 'forget'], true) && ! ($verb === 'consent' && $input['allowed'] === false);
+        if ($work && config('assistant_platform.profiles_enabled') !== true) {
             throw new AssistantFault(404, 'NOT_FOUND');
         }
         if ($verb === 'media/review') {
@@ -44,8 +45,7 @@ final readonly class ProfileCommands
             return app(ReviewedMedia::class)->review($who, $input);
         }
 
-        return DB::transaction(function () use ($who, $verb, $input, $request) {
-            $work = ! in_array($verb, ['capabilities', 'forget'], true) && ! ($verb === 'consent' && ! $input['allowed']);
+        return DB::transaction(function () use ($who, $verb, $input, $request, $work) {
             $permissions = $who->lock($work);
             if ($verb === 'capabilities') {
                 return $this->capabilities($who, $permissions, WorkspaceContext::linkedReview($request) !== null);
@@ -118,7 +118,8 @@ final readonly class ProfileCommands
      * @return array<string,mixed> */
     private function capabilities(AssistantIdentity $who, array $permissions, bool $linked): array
     {
-        $active = in_array('ai.assistant.use', $permissions, true);
+        $enabled = config('assistant_platform.profiles_enabled') === true;
+        $active = $enabled && in_array('ai.assistant.use', $permissions, true);
         if ($active) {
             try {
                 app(AssistantAccess::class)->requireAvailable($who->company, $who->actor, $who->channel, true);
@@ -126,9 +127,12 @@ final readonly class ProfileCommands
                 $active = false;
             }
         }
-        $actions = ['consent', 'forget'];
-        $consent = $this->preferences->list($who, $active);
-        $metrics = $media = [];
+        ['consent' => $consent, 'media' => $media] = $this->preferences->capabilities($who, $active);
+        if (! $enabled && ! $consent && ! $linked && ! $this->preferences->hasContext($who->company, $who->actor)) {
+            throw new AssistantFault(404, 'NOT_FOUND');
+        }
+        $actions = $enabled || $consent ? ['consent', 'forget'] : ['forget'];
+        $metrics = [];
         if ($active) {
             $metrics = app(AssistantInsights::class)->available($who->company, $who->actor);
             $sell = $who->maySell($permissions);
@@ -137,11 +141,6 @@ final readonly class ProfileCommands
             }
             if ($sell && ($linked || $this->preferences->remembers($who))) {
                 array_push($actions, 'workspace', 'handoff', 'resume');
-            }
-            foreach ($consent as $item) {
-                if ($item['allowed'] && in_array($item['purpose'], ['audio', 'vision'], true)) {
-                    $media[] = $item['purpose'];
-                }
             }
             if ($media) {
                 $actions[] = 'media/review';

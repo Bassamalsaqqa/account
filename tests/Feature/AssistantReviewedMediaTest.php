@@ -13,13 +13,17 @@ use App\Application\AI\Media\ReviewedMedia;
 use App\Application\AI\Media\SyntheticAdapter;
 use App\Application\AI\Operations\AssistantFault;
 use App\Application\AI\Operations\AssistantIdentity;
+use App\Application\AI\Profiles\Preferences;
+use App\Application\AI\Profiles\ProfileCommands;
 use App\Models\Company;
 use App\Models\User;
 use App\Support\Tenancy\CompanyContext;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Spatie\Permission\Models\Permission;
 use Symfony\Component\Process\Process;
 use Tests\Support\AssistantPlatformFixture;
@@ -36,7 +40,8 @@ final class AssistantReviewedMediaTest extends TestCase
         // Dispatch must run after a real commit. Isolate every written table on this connection.
         foreach (['users', 'companies', 'company_user', 'sessions', 'permissions', 'model_has_permissions',
             'model_has_roles', 'assistant_media', 'assistant_platform', 'assistant_entitlements',
-            'assistant_provider_routes', 'assistant_charge_attempts'] as $table) {
+            'assistant_provider_routes', 'assistant_charge_attempts', 'assistant_preferences', 'assistant_message_links',
+            'assistant_operations', 'assistant_operation_requests', 'assistant_handoffs'] as $table) {
             DB::statement("CREATE TEMPORARY TABLE media_template LIKE $table");
             DB::statement("CREATE TEMPORARY TABLE $table LIKE media_template");
             DB::statement('DROP TEMPORARY TABLE media_template');
@@ -131,6 +136,170 @@ final class AssistantReviewedMediaTest extends TestCase
         } catch (MediaUnavailable|AssistantFault $exception) {
             self::assertSame($reason ?? '', $exception->getMessage());
         }
+    }
+
+    /** @param array<string,mixed> $input
+     * @return array<string,mixed> */
+    private function profile(string $verb, array $input = []): array
+    {
+        return app(ProfileCommands::class)->handle($this->who, $verb, ProfileCommands::VERSION + $input, request());
+    }
+
+    /** @return array<string,mixed> */
+    private function grantVision(): array
+    {
+        config(['assistant_platform.profiles_enabled' => true, 'assistant_media.consents' => []]);
+        $offer = collect($this->profile('capabilities')['consent'])->firstWhere('purpose', 'vision');
+
+        return $this->profile('consent', ['allowed' => true, 'request_key' => (string) Str::uuid()] + $offer);
+    }
+
+    /** @return list<array{string}> */
+    public static function changesBeforeReservation(): array
+    {
+        return [['withdraw'], ['consent'], ['membership'], ['binding'], ['operation'], ['purpose'], ['terms'], ['authority']];
+    }
+
+    public function test_saved_consent_and_current_authority_allow_one_committed_reservation(): void
+    {
+        $input = $this->invoice();
+        $this->grantVision();
+        $card = $this->profile('media/review', $input);
+        self::assertSame('invoice_document', $card['kind']);
+        self::assertSame($card, $this->profile('media/review', $input));
+        $this->assertDatabaseCount('assistant_charge_attempts', 1);
+        $this->assertDatabaseHas('assistant_charge_attempts', ['company_id' => $this->who->company->id,
+            'actor_id' => $this->who->actor->id, 'channel' => 'web', 'purpose' => 'vision',
+            'job' => hash('sha256', $input['operation_ref']), 'state' => 'succeeded', 'charged' => 1]);
+    }
+
+    #[DataProvider('changesBeforeReservation')]
+    public function test_a_change_after_the_last_unlocked_consent_read_prevents_any_reservation(string $change): void
+    {
+        $input = $this->invoice();
+        $grant = $this->grantVision();
+        $changed = false;
+        // The one-use reference is already spent. Interleave just after the stale read returns.
+        DB::listen(function (QueryExecuted $query) use (&$changed, $change, $grant) {
+            if ($changed || DB::transactionLevel() || ! str_contains($query->sql, 'assistant_preferences')) {
+                return;
+            }
+            $changed = true;
+            match ($change) {
+                'withdraw' => $this->profile('consent', ['allowed' => false, 'request_key' => (string) Str::uuid()]
+                    + Arr::only($grant, ['purpose', 'revision'])),
+                'consent' => DB::table('assistant_preferences')->update(['allowed' => false]),
+                'membership' => DB::table('company_user')->delete(),
+                'binding' => session()->regenerate(),
+                'operation' => DB::table('assistant_media')->delete(),
+                'purpose' => DB::table('assistant_media')->update(['mime' => 'audio/ogg']),
+                'terms' => config(['assistant_platform.profiles.primary.terms' => 'new-terms']),
+                'authority' => DB::table('assistant_entitlements')->increment('authority_revision'),
+            };
+        });
+        try {
+            app(ReviewedMedia::class)->review($this->who, $input);
+            self::fail('Lost authority must prevent dispatch.');
+        } catch (MediaUnavailable|AssistantFault) {
+            self::assertTrue($changed);
+        }
+        $this->assertDatabaseCount('assistant_charge_attempts', 0);
+        $this->assertDatabaseHas('assistant_platform', ['settled' => 0, 'held' => 0]);
+        $this->assertDatabaseHas('assistant_entitlements', ['settled' => 0, 'held' => 0]);
+        self::assertFalse(DB::table('assistant_media')->whereNotNull('reference_hash')->exists());
+    }
+
+    public function test_disabled_profiles_offer_only_recovery_and_preserve_exact_withdrawal(): void
+    {
+        $this->invoice();
+        $grant = $this->grantVision();
+        config(['assistant_platform.profiles_enabled' => false, 'assistant_platform.enabled' => false]);
+        DB::table('assistant_provider_routes')->delete();
+        $caps = $this->profile('capabilities');
+        self::assertSame(['consent', 'forget'], $caps['actions']);
+        self::assertSame([], $caps['metrics']);
+        self::assertSame([], $caps['media']);
+        self::assertSame([Arr::only($grant, ['purpose', 'revision', 'allowed'])], $caps['consent']);
+        $this->rejected(fn () => $this->profile('workspace'), 'NOT_FOUND');
+        $this->rejected(fn () => $this->profile('ask', ['text' => 'sales today']), 'NOT_FOUND');
+        $withdraw = ['request_key' => (string) Str::uuid(), 'allowed' => false] + Arr::only($grant, ['purpose', 'revision']);
+        $result = $this->profile('consent', $withdraw);
+        self::assertFalse($result['allowed']);
+        self::assertSame($result, $this->profile('consent', $withdraw));
+        $this->rejected(fn () => $this->profile('consent', ['allowed' => true, 'request_key' => (string) Str::uuid(),
+            'revision' => $result['revision']] + $withdraw), 'NOT_FOUND');
+        $this->assertDatabaseCount('assistant_media', 0);
+        $this->assertDatabaseCount('assistant_charge_attempts', 0);
+    }
+
+    public function test_disabled_profiles_offer_forget_without_consent_and_preserve_later_context_on_retry(): void
+    {
+        config(['assistant_platform.profiles_enabled' => false]);
+        $recovery = fn () => app(Preferences::class)->hasRecovery($this->who->company, $this->who->actor, 'web');
+        self::assertFalse($recovery());
+        $this->rejected(fn () => $this->profile('capabilities'), 'NOT_FOUND');
+        $this->invoice();
+        self::assertTrue($recovery());
+        $caps = $this->profile('capabilities');
+        self::assertSame(['forget'], $caps['actions']);
+        self::assertSame([], $caps['consent']);
+        $forget = ['request_key' => (string) Str::uuid()];
+        self::assertSame('forgotten', $this->profile('forget', $forget)['kind']);
+        $this->assertDatabaseCount('assistant_media', 0);
+        self::assertFalse($recovery());
+        $this->invoice();
+        self::assertSame('forgotten', $this->profile('forget', $forget)['kind']);
+        $this->assertDatabaseCount('assistant_media', 1);
+        $this->assertDatabaseCount('assistant_charge_attempts', 0);
+    }
+
+    public function test_lost_or_replaced_route_exposes_only_the_old_opt_in_for_withdrawal(): void
+    {
+        $this->invoice();
+        $grant = $this->grantVision();
+        $entry = Arr::only($grant, ['purpose', 'revision', 'allowed']);
+        self::assertSame(['vision'], $this->profile('capabilities')['media']);
+        DB::table('assistant_provider_routes')->delete();
+        foreach ([null, 'replacement'] as $route) {
+            if ($route) {
+                AssistantPlatformFixture::providers('vision');
+                config(['assistant_platform.profiles.primary.terms' => $route]);
+            }
+            $caps = $this->profile('capabilities');
+            self::assertSame($entry, collect($caps['consent'])->firstWhere('purpose', 'vision'));
+            self::assertSame([], $caps['media']);
+            self::assertNotContains('media/review', $caps['actions']);
+            $this->rejected(fn () => $this->profile('consent', ['request_key' => (string) Str::uuid()] + $entry), 'STALE_REVIEW');
+        }
+        $withdraw = ['request_key' => (string) Str::uuid(), 'allowed' => false] + $entry;
+        $result = $this->profile('consent', $withdraw);
+        self::assertFalse($result['allowed']);
+        AssistantPlatformFixture::providers('vision');
+        config(['assistant_platform.profiles.primary.input' => 2097152, 'assistant_platform.profiles.primary.output' => 16384]);
+        self::assertSame([], $this->profile('capabilities')['media']);
+        self::assertFalse(app(AssistantMedia::class)->available($this->who->company, $this->who->actor, 'web'));
+        $this->assertDatabaseCount('assistant_charge_attempts', 0);
+    }
+
+    public function test_withdrawal_uses_the_saved_channel_actor_shop_and_scope_even_with_fixture_consent(): void
+    {
+        $this->invoice();
+        $configured = config('assistant_media.consents');
+        $grant = $this->grantVision();
+        $preference = (array) DB::table('assistant_preferences')->sole();
+        unset($preference['id']);
+        foreach (['channel' => 'native', 'actor_id' => $this->who->actor->id + 1, 'company_id' => $this->who->company->id + 1] as $key => $value) {
+            DB::table('assistant_preferences')->insert([$key => $value] + $preference);
+        }
+        $this->profile('consent', ['request_key' => (string) Str::uuid(), 'allowed' => false]
+            + Arr::only($grant, ['purpose', 'revision']));
+        self::assertSame(3, DB::table('assistant_preferences')->where('allowed', true)->count());
+        $this->assertDatabaseHas('assistant_preferences', $this->who->ids() + ['channel' => 'web', 'allowed' => false]);
+        config(['assistant_media.consents' => $configured, 'assistant_platform.profiles_enabled' => false]);
+        self::assertFalse(app(AssistantMedia::class)->available($this->who->company, $this->who->actor, 'web'));
+        self::assertFalse(app(Preferences::class)->hasRecovery($this->who->company, $this->who->actor, 'web'));
+        self::assertTrue(app(Preferences::class)->hasRecovery($this->who->company, $this->who->actor, 'native'));
+        $this->rejected(fn () => $this->profile('capabilities'), 'NOT_FOUND');
     }
 
     public function test_review_burns_the_media_once_and_can_recover_only_the_same_review(): void

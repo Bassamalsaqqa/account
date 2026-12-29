@@ -34,11 +34,12 @@ final class AssistantMediaTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        // These tests require actual commits before dispatch. Shadow only the migrated
-        // table on this connection so even an expiry sweep sees only test fixtures.
-        DB::statement('CREATE TEMPORARY TABLE media_template LIKE assistant_media');
-        DB::statement('CREATE TEMPORARY TABLE assistant_media LIKE media_template');
-        DB::statement('DROP TEMPORARY TABLE media_template');
+        // Dispatch requires actual commits. Restrict media and preferences to these fixtures.
+        foreach (['assistant_media', 'assistant_preferences'] as $table) {
+            DB::statement("CREATE TEMPORARY TABLE media_template LIKE $table");
+            DB::statement("CREATE TEMPORARY TABLE $table LIKE media_template");
+            DB::statement('DROP TEMPORARY TABLE media_template');
+        }
         $this->company = (new Company)->forceFill(['id' => 11]);
         $this->actor = (new User)->forceFill(['id' => 17]);
         $this->binding = bin2hex(random_bytes(32));
@@ -50,6 +51,7 @@ final class AssistantMediaTest extends TestCase
     {
         if (isset($this->media)) {
             DB::statement('DROP TEMPORARY TABLE assistant_media');
+            DB::statement('DROP TEMPORARY TABLE assistant_preferences');
         }
         parent::tearDown();
     }
@@ -273,6 +275,13 @@ final class AssistantMediaPlatform extends MediaPlatform
     public function authorize(Company $company, User $actor, string $channel, bool $lock = false): void
     {
         MediaUnavailable::check(! $this->blocked);
+    }
+
+    public function lockActor(Company $company, User $actor, string $channel, string $binding): string
+    {
+        MediaUnavailable::check(DB::transactionLevel() > 0 && ! $this->blocked);
+
+        return 'synthetic';
     }
 
     public function route(string $purpose): array
