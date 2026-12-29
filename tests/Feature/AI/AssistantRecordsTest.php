@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\AI;
 
 use App\Support\Mobile\Contract\CanonicalJsonSerializer as Json;
+use App\Support\Tenancy\CompanyContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
@@ -180,6 +181,8 @@ final class AssistantRecordsTest extends TestCase
         DB::table('assistant_platform')->update(['enabled' => true]);
         $this->products[0]->update(['default_sale_price_base' => '27']);
         $this->requestRecord('confirm', $event)->assertConflict();
+        $this->actingAs($this->owner);
+        app(CompanyContext::class)->setCompany($this->company, $this->owner);
         $this->owner->roles()->firstOrFail()->revokePermissionTo('sales.invoice.create');
         $this->requestRecord('confirm', $event)->assertForbidden();
         $this->assertDatabaseCount('sales_invoices', 1);

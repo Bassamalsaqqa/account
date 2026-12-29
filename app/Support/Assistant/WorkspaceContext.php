@@ -19,7 +19,7 @@ final class WorkspaceContext
 {
     private const RECORDS = 'assistant_workspace_records';
 
-    /** @return array{enabled:bool, profiles:bool, privacy:bool, workflows:bool, messaging:bool, linkedReview:?string, full:bool, company:string, actor:string, key:string, proof:string, canChangePrice:bool, context:?array{ref:string,type:string}}|null */
+    /** @return array{enabled:bool, profiles:bool, privacy:bool, workflows:bool, records:bool, messaging:bool, linkedReview:?string, full:bool, company:string, actor:string, key:string, proof:string, canChangePrice:bool, context:?array{ref:string,type:string}}|null */
     public static function forRequest(Request $request, bool $full = false): ?array
     {
         $tenant = app(CompanyContext::class);
@@ -51,6 +51,7 @@ final class WorkspaceContext
             'messaging' => MessagingChannel::enabled(),
             'linkedReview' => $full ? self::linkedReview($request) : null,
             'workflows' => config('assistant_platform.workflows_enabled') === true,
+            'records' => config('assistant_platform.workflows_enabled') === true && config('assistant_platform.records_enabled') === true,
             'profiles' => config('assistant_platform.profiles_enabled') === true,
             'full' => $full,
             'company' => $company->public_id,
@@ -71,6 +72,9 @@ final class WorkspaceContext
 
     private static function canRecover(User $actor): bool
     {
+        if ($actor->can('customers.view') || $actor->can('vendors.view') || $actor->can('inventory.stock.view')) {
+            return true;
+        }
         if ($actor->can('money.receipt.view') && $actor->can('sales.invoice.view')) {
             return true;
         }

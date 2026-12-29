@@ -9,6 +9,7 @@ use App\Application\AI\Operations\AssistantIdentity;
 use App\Application\AI\Operations\AssistantWire;
 use App\Application\AI\Operations\SaleReceipt;
 use App\Application\AI\Profiles\ProfileCommands;
+use App\Application\AI\Records\RecordWorkflows;
 use App\Application\AI\Workflows\CashWorkflows;
 use App\Http\Middleware\AssistantBoundary;
 use Illuminate\Http\JsonResponse;
@@ -22,6 +23,15 @@ final class AssistantController
         $action = (string) $request->route('assistantAction');
         $data = $action === 'media/transfer' ? [] : AssistantWire::parse($action, AssistantBoundary::message($request));
 
+        if (str_starts_with($action, 'records/')) {
+            $card = app(RecordWorkflows::class)->handle($identity, substr($action, 8), $data, $recordStatus);
+            $response = response()->json($card)->header('X-Assistant-Shop-Date', now($identity->company->timezone)->toDateString());
+            if ($card['kind'] === 'record_result' && $recordStatus !== null) {
+                $response->headers->set('X-Assistant-Record-Status', $recordStatus);
+            }
+
+            return $response;
+        }
         if (str_starts_with($action, 'workflows/')) {
             $card = app(CashWorkflows::class)->handle($identity, substr($action, 10), $data, $documentStatus);
             $response = response()->json($card)->header('X-Assistant-Shop-Date', now($identity->company->timezone)->toDateString());

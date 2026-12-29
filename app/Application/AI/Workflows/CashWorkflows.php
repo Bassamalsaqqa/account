@@ -55,7 +55,8 @@ final readonly class CashWorkflows
     public function load(AssistantIdentity $who, string $ref): stdClass
     {
         return DB::table('assistant_operations')->where($who->ids())->where('workspace', $who->workspace())
-            ->where('channel', $who->channel)->where('operation_ref', $ref)->where('action_family', '<>', 'sale.cash.partial')
+            ->where('channel', $who->channel)->where('operation_ref', $ref)
+            ->whereIn('action_family', ['customer.receipt', 'vendor.payment', 'expense.cash', 'account.transfer'])
             ->lockForUpdate()->first() ?? throw AssistantFault::denied();
     }
 

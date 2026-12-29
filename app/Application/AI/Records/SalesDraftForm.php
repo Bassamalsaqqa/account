@@ -14,7 +14,7 @@ final class SalesDraftForm
      * @param  array<string,mixed>  $form
      * @return array<string,mixed>
      */
-    public static function normalize(array $form, bool $sale, string $today): array
+    public static function normalize(array $form, bool $sale, ?string $today = null): array
     {
         $date = $sale ? 'due_date' : 'expiry_date';
         self::keys($form, ['customer', 'document_locale', 'lines', $date, ...($sale ? ['warehouse'] : [])]);
@@ -23,10 +23,10 @@ final class SalesDraftForm
             throw new InvalidArgumentException;
         }
         if ($form[$date] !== null) {
-            if (! is_string($form[$date]) || $form[$date] < $today) {
+            if (! is_string($form[$date]) || ($today !== null && $form[$date] < $today)) {
                 throw new InvalidArgumentException;
             }
-            app(SalesDocumentRules::class)->date($form[$date]);
+            (new SalesDocumentRules)->date($form[$date]);
         }
         $form['customer'] = self::text($form['customer']);
         if ($sale && $form['warehouse'] !== null) {
@@ -40,7 +40,7 @@ final class SalesDraftForm
                     $line[$field] = self::text($line[$field], 32);
                 }
             }
-            if (! is_string($line['quantity']) || ! preg_match('/\A(?:0|[1-9][0-9]{0,13})(?:\.[0-9]{1,6})?\z/', $line['quantity'])
+            if (! is_string($line['quantity']) || ! preg_match('/[1-9]/', $line['quantity']) || ! preg_match('/\A(?:0|[1-9][0-9]{0,13})(?:\.[0-9]{1,6})?\z/', $line['quantity'])
                 || ($line['unit_price'] !== null && (! is_string($line['unit_price']) || ! preg_match('/\A(?:0|[1-9][0-9]{0,13})\.[0-9]{2}\z/', $line['unit_price'])))) {
                 throw new InvalidArgumentException;
             }

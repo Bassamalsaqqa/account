@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace App\Application\AI\Operations;
 
+use App\Application\AI\Records\MasterRecordForm;
+use App\Application\AI\Records\SalesDraftForm;
+use InvalidArgumentException;
+use App\Application\AI\Records\RecordWorkflows;
 use App\Application\AI\Workflows\CashWorkflows;
 use App\Support\Mobile\Contract\CanonicalJsonSerializer as Json;
 use App\Support\Mobile\Contract\Exceptions\CanonicalSerializationException;
@@ -53,6 +57,29 @@ final class AssistantWire
             return $message;
         }
         $cash = str_starts_with($action, 'workflows/');
+        $records = str_starts_with($action, 'records/');
+        if ($records) {
+            self::check(is_int($message['record_version'] ?? null));
+            if ($message['record_version'] !== 1) {
+                throw new AssistantFault(422, 'UNSUPPORTED_VERSION');
+            }
+            $action = substr($action, 8);
+            self::check(in_array($action, RecordWorkflows::VERBS, true));
+            if (in_array($action, ['prepare', 'revise'], true)) {
+                self::check(($object->form ?? null) instanceof stdClass && is_string($message['action'] ?? null));
+                // Preserve the difference between a list and a JSON object with numeric keys.
+                self::check(! property_exists($object->form, 'lines') || is_array($object->form->lines));
+                try {
+                    match ($message['action']) {
+                        'customer.create', 'vendor.create', 'product.create' => MasterRecordForm::normalize($message['action'], $message['form']),
+                        'sale.draft', 'quotation.draft' => SalesDraftForm::normalize($message['form'], $message['action'] === 'sale.draft'),
+                        default => throw new AssistantFault,
+                    };
+                } catch (InvalidArgumentException) {
+                    throw new AssistantFault(422, 'CANNOT_PREPARE');
+                }
+            }
+        }
         if ($cash) {
             self::check(is_int($message['workflow_version'] ?? null));
             if ($message['workflow_version'] !== 1) {
@@ -63,11 +90,11 @@ final class AssistantWire
         }
         $identity = ['operation_ref', 'client_event_id', 'payload_digest'];
         $fields = match ($action) {
-            'capabilities' => $cash ? [] : ['card_versions'],
-            'prepare' => $cash ? ['text'] : throw new AssistantFault,
+            'capabilities' => $cash || $records ? [] : ['card_versions'],
+            'prepare' => $records ? ['action', 'form'] : ($cash ? ['text'] : throw new AssistantFault),
             'turn' => array_key_exists('context_ref', $message) ? ['input', 'context_ref'] : ['input'],
             'media/prepare' => ['content_type', 'byte_count'],
-            'revise' => [...$parent, $cash ? 'text' : 'change'],
+            'revise' => $records ? [...$parent, 'action', 'form'] : [...$parent, $cash ? 'text' : 'change'],
             'confirm' => [...$parent, 'client_event_id', 'payload_digest', 'review_digest', 'action_ref'],
             'status' => [...$identity, 'lookup_id'],
             'cancel' => $parent,
@@ -79,12 +106,15 @@ final class AssistantWire
                 self::check(! preg_match('/[\x7f\x{202a}-\x{202e}\x{2066}-\x{2069}]/u', $message['text']));
             }
         }
+        if ($records) {
+            $fields[] = 'record_version';
+        }
         $fields[] = 'protocol_version';
         if ($action !== 'capabilities') {
             $fields[] = 'request_key';
         }
         self::fields($message, $fields);
-        if (! $cash && $action === 'capabilities') {
+        if (! $cash && ! $records && $action === 'capabilities') {
             $versions = $object->card_versions;
             self::check(is_array($versions) && count($versions) >= 1 && count($versions) <= 8);
             foreach ($versions as $version) {
@@ -106,7 +136,7 @@ final class AssistantWire
             self::check($message['client_event_id'] !== $message['request_key']);
         }
 
-        if ($cash) {
+        if ($cash || $records) {
             $ids = array_intersect_key($message, array_flip(['operation_ref', 'review_ref', 'lookup_id', 'request_key', 'client_event_id']));
             self::check(count($ids) === count(array_unique($ids)));
         }
@@ -122,7 +152,7 @@ final class AssistantWire
         self::check(count($fields) === count($data) && array_diff($fields, array_keys($data)) === []);
         foreach ($data as $key => $value) {
             $valid = match ($key) {
-                'kind', 'protocol_version', 'profile_version','workflow_version', 'card_versions' => true,
+                'kind', 'protocol_version', 'profile_version','workflow_version', 'card_versions', 'record_version', 'action', 'form' => true,
                 'allowed' => is_bool($value),
                 'purpose' => in_array($value, ['memory', 'audio', 'vision', 'alerts'], true),
                 'destination' => in_array($value, ['web', 'native', 'messaging'], true),

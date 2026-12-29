@@ -28,7 +28,7 @@ final readonly class SalesDraftCatalogue
             ['name_en', 'name_ar', 'code', 'business_name_en', 'business_name_ar'], $name);
     }
 
-    public function warehouse(?string $name): ?Warehouse
+    public function warehouse(?string $name): Warehouse
     {
         $query = Warehouse::where('company_id', $this->companyId)->where('active', true)->where('is_transit', false);
         if ($name !== null) {
@@ -36,7 +36,7 @@ final readonly class SalesDraftCatalogue
         }
         $id = CompanyInventorySettings::where('company_id', $this->companyId)->lockForUpdate()->value('default_warehouse_id');
 
-        return $id === null ? null : ($query->whereKey($id)->lockForUpdate()->first() ?? throw new InvalidArgumentException);
+        return $query->whereKey($id)->lockForUpdate()->first() ?? throw new InvalidArgumentException;
     }
 
     public function tax(?string $code): ?TaxRate
