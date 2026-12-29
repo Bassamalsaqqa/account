@@ -57,7 +57,10 @@ let step='launch'
    const metrics=await last.evaluate(el=>{
      const r=el.getBoundingClientRect(),probe=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)
      const amounts=[...document.querySelectorAll('[data-document-total]')].filter(n=>n.getClientRects().length)
-     return {width:innerWidth,height:innerHeight,scale:devicePixelRatio,lang:document.documentElement.lang,dir:document.dir,focused:document.activeElement===el,visible:probe===el,overflow:document.documentElement.scrollWidth>innerWidth+1,rows:document.querySelectorAll('[data-document-row]').length,totals:amounts.map(n=>({value:n.textContent.trim(),direction:getComputedStyle(n).direction,clipped:n.scrollWidth>n.clientWidth+1}))}
+     const css=getComputedStyle(el),ctx=document.createElement('canvas').getContext('2d')
+     ctx.font=css.fontWeight+' '+css.fontSize+' '+css.fontFamily
+     const price={text:el.value, width:Math.ceil(ctx.measureText(el.value).width),available:Math.floor(el.clientWidth-parseFloat(css.paddingLeft)-parseFloat(css.paddingRight)),offscreen:el.scrollWidth>el.clientWidth+1}
+     return {price,width:innerWidth,height:innerHeight,scale:devicePixelRatio,lang:document.documentElement.lang,dir:document.dir,focused:document.activeElement===el,visible:probe===el,overflow:document.documentElement.scrollWidth>innerWidth+1,rows:document.querySelectorAll('[data-document-row]').length,totals:amounts.map(n=>({value:n.textContent.trim(),direction:getComputedStyle(n).direction,clipped:n.scrollWidth>n.clientWidth+1}))}
    })
    const shot=async label=>{
     const result=await cdp.send('Page.captureScreenshot',{format:'png',captureBeyondViewport:false,fromSurface:true})
@@ -68,7 +71,7 @@ let step='launch'
    await confirm.focus();await delay(400)
    const button=await confirm.evaluate(el=>{const r=el.getBoundingClientRect();return {focused:document.activeElement===el,visible:el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)),size:[r.width,r.height]}})
    await shot('confirm')
-   const pass=previous&&Math.abs(metrics.scale/base-target)<.02&&metrics.rows===3&&metrics.lang===lang&&metrics.focused&&metrics.visible&&!metrics.overflow&&metrics.totals.length>0&&metrics.totals.every(t=>t.value.includes('12,345.67')&&t.value.includes('ILS')&&!t.clipped&&t.direction==='ltr')&&button.focused&&button.visible
+   const pass=previous&&metrics.price.text==='12308.67'&&metrics.price.width<=metrics.price.available&&!metrics.price.offscreen&&Math.abs(metrics.scale/base-target)<.02&&metrics.rows===3&&metrics.lang===lang&&metrics.focused&&metrics.visible&&!metrics.overflow&&metrics.totals.length>0&&metrics.totals.every(t=>t.value.includes('12,345.67')&&t.value.includes('ILS')&&!t.clipped&&t.direction==='ltr')&&button.focused&&button.visible
    record({lang,target,base,...metrics,button,previous,pass})
   }
   await p.close()

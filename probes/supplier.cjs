@@ -309,6 +309,29 @@ async function localeRun(browser, s, lang, output, result, flush) {
       result[gate.phase].screenshots.push(file)
       return true
     }
+    const aligned = async record => {
+      record.alignment = await $('#payment-summary .document-summary-card').evaluateAll(async cards=>{
+        await document.fonts.ready
+        return cards.map(card=>{
+          const side = document.dir==='rtl'?'right':'left'
+          const label = card.querySelector('span').getBoundingClientRect()
+          const value = card.querySelector('div.num').getBoundingClientRect()
+          return {side,delta:Math.round(value[side]-label[side]),below:value.top>=label.bottom}
+        })
+      })
+      assert(record.alignment.length>=3 && record.alignment.every(c=>c.below && Math.abs(c.delta)<=1))
+    }
+    const cashWidth = async () => {
+      const widths=await $('#purchase-settlement-money_account_id').evaluate(async e=>{
+        await document.fonts.ready
+        const css=getComputedStyle(e), c=document.createElement('canvas').getContext('2d')
+        c.font=css.fontWeight+' '+css.fontSize+' '+css.fontFamily
+        return {textWidth:Math.ceil(c.measureText(e.selectedOptions[0].label.trim()).width),
+          available:Math.floor(e.clientWidth-parseFloat(css.paddingInlineStart)-parseFloat(css.paddingInlineEnd)-20)}
+      })
+      assert(widths.available>=widths.textWidth)
+      return widths
+    }
     const shot = async (...args) => assert(await snap(...args))
     const texts = locator => locator.evaluateAll(nodes => nodes.map(n => n.innerText.trim().replace(/\s+/g, ' ')))
     async function run(id, fn) {
@@ -428,8 +451,10 @@ async function localeRun(browser, s, lang, output, result, flush) {
       assert.equal(await warehouse.inputValue(), String(q.warehouse))
       assert.equal(await $('[data-entry-form] [aria-invalid=true]:visible').count(), 0)
       await p.evaluate(() => { window.scrollTo(0,0); document.querySelector('.trade-summary-body').scrollTop = 0 })
+      record.desktopCash=await cashWidth()
       await shot('partial')
       await p.setViewportSize(phone)
+      record.mobileCash=await cashWidth()
       await shot('mobile-partial', amount)
       await p.setViewportSize(desktop)
       record.preview = {sku:'ST-308', quantity:'1', suggested:'68.00', paid:'30.50', due:'37.50', currency:'ILS'}
@@ -455,6 +480,7 @@ async function localeRun(browser, s, lang, output, result, flush) {
       const line = $('main article').filter({hasText:'ST-308'})
       assert.deepEqual((await texts(line.locator('dl dd bdi'))).slice(0,5), ['1','68.00','0.00','0.00','68.00'])
       await $(`main a[href$="/purchases/${key}/returns/create"]`).waitFor()
+      await aligned(record)
       await shot('reloaded')
     })
 
@@ -473,6 +499,7 @@ async function localeRun(browser, s, lang, output, result, flush) {
         assert((await detailInk.innerText()).includes(lot))
         assert((await detailInk.innerText()).includes(q.expiry[lot]))
       }
+      await aligned(record)
       await shot('staged-bill')
       stage = 'posted purchase to eligible return'
       await $(`main a[href$="${gate.returnPath}"]`).click()

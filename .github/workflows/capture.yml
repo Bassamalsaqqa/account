@@ -5,7 +5,7 @@ on:
 permissions:
   contents: read
 env:
-  CANDIDATE: d32e7d772f7848bdef316db4e7246c22b4d66111
+  CANDIDATE: c7bf17c46550227417d4eb4cb5e2b8319e33944e
   BASE: 6a5656ecc33d4a7855edc20b84f5c6808099fd7d
 jobs:
   capture:
@@ -15,7 +15,7 @@ jobs:
       fail-fast: false
       max-parallel: 4
       matrix:
-        group: [lookup, supplier]
+        group: [lookup, supplier, zoom, gates, identity, decision, register, history, dialogs, timing, reports]
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
@@ -70,7 +70,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
-          name: jade-d32e7d77-${{ matrix.group }}
+          name: jade-c7bf17c4-${{ matrix.group }}
           path: out/
           if-no-files-found: error
           retention-days: 5

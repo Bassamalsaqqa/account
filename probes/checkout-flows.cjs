@@ -394,6 +394,7 @@ async function main() {
           check('J42 Escape restores original scroll on a long invoice', beforeDialog > 0 && await p.evaluate(() => scrollY) === beforeDialog,
             {beforeDialog, afterDialog:await p.evaluate(() => scrollY)})
           await snap('cancelled', trigger)
+          const beforeScrim = await p.evaluate(() => scrollY)
           stage = 'dismiss one layer by pointer'
           await sync('openQuickCustomerModal', () => trigger.click())
           await name.waitFor()
@@ -415,7 +416,22 @@ async function main() {
           await $('#quick-customer-modal-title').waitFor({state:'hidden'})
           await frames(p)
           check('J42 backdrop closes only the upper layer without click-through', await p.evaluate(() => window.qaOutsideClicks) === 0 &&
-            await focused(trigger) && selected === await stateOfDraft() && !await $('.dialog-shell:visible').count(), {overButton:edge.overButton})
+            await focused(trigger) && selected === await stateOfDraft() && !await $('.dialog-shell:visible').count() && await p.evaluate(() => scrollY) === beforeScrim, {overButton:edge.overButton,beforeScrim,afterScrim:await p.evaluate(() => scrollY)})
+          stage = 'explicit cancel via dialog footer'
+          await p.evaluate(() => {
+            const r=document.getElementById('invoice-create-customer').getBoundingClientRect()
+            scrollTo(0, scrollY + r.top - 95)
+          })
+          await frames(p)
+          const beforeCancel = await p.evaluate(() => scrollY)
+          await sync('openQuickCustomerModal', () => trigger.click())
+          await name.waitFor()
+          await name.fill(unused)
+          await sync('closeQuickCustomerModal', () => $('.dialog-shell button[wire\\:target="closeQuickCustomerModal"]').last().click())
+          await $('#quick-customer-modal-title').waitFor({state:'hidden'})
+          await frames(p)
+          check('J42 cancel keeps original scroll, caller and draft', beforeCancel > 0 && await p.evaluate(() => scrollY) === beforeCancel &&
+            await focused(trigger) && selected === await stateOfDraft(), {beforeCancel, afterCancel:await p.evaluate(() => scrollY)})
         })
 
         await run('J07', 'alternate sale unit', async () => {
@@ -532,7 +548,7 @@ async function main() {
           const receipt = await seen($('label[for=settlement-amount]'))
           const invoiceDate = await $('#invoice-issue-date').inputValue()
           check('receipt direction and eligible account', !!id && (!originalAccount || originalAccount === id) &&
-            selected === label + ' — ILS' && await $('#settlement-method').inputValue() === kind &&
+            selected === (kind === 'cash' ? label : label + ' — ILS') && await $('#settlement-method').inputValue() === kind &&
             receipt.includes(choose('كم استلمت؟', 'How much did you receive?')) && receipt.includes('ILS'))
           check('date, amount and same-currency fields', !!invoiceDate &&
             await $('#settlement-payment_date').inputValue() === invoiceDate && await $(amount).inputValue() === expectedAmount &&
