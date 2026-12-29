@@ -73,7 +73,18 @@ class StandaloneReversalReviewTest extends Phase7TestCase
             ->call('openReversalReview', 'advance', $advance->id)->assertSet('reversalReview.blocked', true)
             ->call('confirmReversalReview')->assertHasErrors('review');
         $this->assertSame('posted', $advance->fresh()->status);
+        $page->call('openReversalReview', 'salary', $entry->id)
+            ->set('reversalDate', '2026-10-04')
+            ->call('confirmReversalReview')->assertHasErrors('reversalReason')
+            ->assertSet('reversalDate', '2026-10-04')
+            ->set('reversalReason', 'Cancelled salary correction')
+            ->call('closeReversalReview')->assertSet('reversalReason', '')->assertSet('reversalDate', '')
+            ->call('openReversalReview', 'advance', $advance->id)
+            ->assertSet('reversalReason', '')
+            ->assertSet('reversalDate', now($this->company->timezone)->toDateString())
+            ->set('reversalReason', 'Different record');
         $page->call('openReversalReview', 'salary', $entry->id)->assertSee($advance->advance_number)
+            ->assertSet('reversalReason', '')
             ->assertSee($entry->salary_number)->assertSet('reversalReview.blocked', false)
             ->set('reversalReason', 'Correct salary')->set('reversalDate', '2026-10-03')
             ->call('confirmReversalReview')->assertHasNoErrors();

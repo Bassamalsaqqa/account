@@ -23,12 +23,22 @@ trait ReviewsStandaloneReversal
     public function closeReversalReview(): void
     {
         $this->reversalReview = [];
+        // Livewire fills only the inputs declared by the current detail page.
+        $this->fill(['reason' => '', 'reversalReason' => '', 'reversalDate' => '']);
     }
 
     public function openReversalReview(string $kind = '', int $id = 0): void
     {
         $this->resetErrorBag();
-        $this->reversalReview = DB::transaction(fn () => $this->buildReversalReview($kind, $id));
+        $review = DB::transaction(fn () => $this->buildReversalReview($kind, $id));
+        $identity = ['actor', 'kind', 'id'];
+        if ($this->reversalReview !== [] && Arr::only($this->reversalReview, $identity) !== Arr::only($review, $identity)) {
+            $this->closeReversalReview();
+        }
+        if ($this->hasProperty('reversalDate') && $this->getPropertyValue('reversalDate') === '') {
+            $this->fill(['reversalDate' => now(app(CompanyContext::class)->company()->timezone)->toDateString()]);
+        }
+        $this->reversalReview = $review;
     }
 
     /** @return array<string, mixed> */
@@ -77,7 +87,7 @@ trait ReviewsStandaloneReversal
             }
             $this->applyReviewedReversal($plan['kind'], $plan['id']);
             if ($this->getErrorBag()->isEmpty()) {
-                $this->reversalReview = [];
+                $this->closeReversalReview();
             }
         });
     }

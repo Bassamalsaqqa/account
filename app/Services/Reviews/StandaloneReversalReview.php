@@ -154,8 +154,8 @@ final class StandaloneReversalReview
     /** @return array<string, string> */
     private function row(Model $record): array
     {
-        $fields = ['invoice_number', 'purchase_number', 'application_date', 'reversed_at', 'applied_at', 'payment_number', 'expense_number', 'transfer_number', 'advance_number', 'salary_number', 'status', 'is_reversed', 'currency_code', 'amount', 'net_payable', 'from_currency_code', 'from_amount', 'to_currency_code', 'to_amount', 'sales_invoice_id', 'purchase_id', 'salary_entry_id', 'salary_payment_id', 'employee_advance_id', 'application_event_id', 'allocated_amount', 'payment_currency_amount', 'allocated_base'];
-        $result = ['record' => __('standalone.fields.record').' #'.$record->getKey()];
+        $fields = ['invoice_number', 'purchase_number', 'application_date', 'reversed_at', 'applied_at', 'payment_number', 'expense_number', 'transfer_number', 'advance_number', 'salary_number', 'status', 'is_reversed', 'currency_code', 'amount', 'net_payable', 'from_currency_code', 'from_amount', 'to_currency_code', 'to_amount', 'allocated_amount', 'payment_currency_amount', 'allocated_base'];
+        $result = [];
         foreach ($fields as $field) {
             $value = $record->getAttribute($field);
             if ($value !== null) {
