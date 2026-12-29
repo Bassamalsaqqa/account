@@ -745,8 +745,17 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     const usdRowText = await p.locator('tbody').innerText()
     check(usdRowText.includes(qa.usd_sale.number) && usdRowText.includes('USD') && usdRowText.includes('161.00'), 'USD row matches base equivalent')
     const usdCsv = await fetchCsv(p, await p.locator('[data-report-export]').getAttribute('href'), 200)
-    check(usdCsv.rows.length === 1 && usdCsv.rows[0][0] === qa.usd_sale.number && usdCsv.rows[0][3] === 'USD' && toMicros(usdCsv.rows[0][6]) === 161000000n,
-      'USD CSV matches filtered table')
+    const usdExpected = csv.rows.filter(r => r[0] === qa.usd_sale.number && r[3] === 'USD')
+    const dbUsd = rangeData.events.filter(r => r.num === qa.usd_sale.number && r.currency === 'USD')
+    // Validate all eight fields against the already independently reconciled full export.
+    check(dbUsd.length === 1 && dbUsd[0].gross === 161000000n && usdExpected.length === 1
+      && usdCsv.rows.length === 1 && JSON.stringify(usdCsv.rows) === JSON.stringify(usdExpected),
+      'USD CSV matches the original invoice and DB amounts', {
+        count: usdCsv.rows.length, columns: usdCsv.header.length,
+        db: dbUsd.map(x => [x.currency, String(x.gross), String(x.net), String(x.tax)]),
+        observed: usdCsv.rows.slice(0,5).map(r => r.slice(3,8).map(t => /^[0-9.,-]+$|^[A-Z]{3}$/.test(t) ? t : 'text')),
+        currencyFilter: new URL(await p.locator('[data-report-export]').getAttribute('href'),origin).searchParams.get('filters[currency_code]')
+      })
     await capture(p, 'J29-sales-usd', [desktop, mobile])
 
     // Drilldown to invoice, return, and voided invoice.
