@@ -36,6 +36,9 @@ final class ExpenseTransfer
         'account.transfer' => ['money.transfer.view', 'money.transfer.create'],
     ];
 
+    // Full labels only, including the two defaults provisioned by EnsurePhase7FoundationAction.
+    private const DELIVERY_LABELS = ['توصيل', 'Delivery', 'delivery', 'خدمات التوصيل والشحن', 'Delivery & Shipping'];
+
     /** @param list<string> $permissions
      * @return list<string>
      */
@@ -94,27 +97,29 @@ final class ExpenseTransfer
         }
         [$company, $types] = $this->authorize($who, $input->kind);
         // This review has no exchange-rate field. A rate of one is authoritative only for base currency.
-        if ($input->currency !== 'ILS' || $input->currency !== $company->base_currency_code) {
+        if ($company->base_currency_code !== 'ILS' || ($input->currency !== null && $input->currency !== $company->base_currency_code)) {
             throw new InvalidArgumentException;
         }
-        $scale = app(CurrencyMinorUnitsResolver::class)->resolveFreshForCompany($company, $input->currency);
-        $amount = (string) MoneyValues::amount($input->amount, $input->currency)->toScale(2);
+        $scale = app(CurrencyMinorUnitsResolver::class)->resolveFreshForCompany($company, $company->base_currency_code);
         $date = $input->date ?? now($company->timezone)->toDateString();
         $expense = $input->kind === 'expense.cash';
-        $category = $expense ? $this->category($company, $input->counterparty) : null;
+        $category = $expense ? $this->category($company, $input) : null;
         [$from, $to] = $this->accounts($company, $input, $types);
+        $amount = (string) MoneyValues::amount($input->amount, $from->currency_code)->toScale(2);
         $other = $category ?? $to ?? throw new InvalidArgumentException;
         if (! Str::isUlid($from->public_id) || ! Str::isUlid($other->public_id)) {
             throw new InvalidArgumentException;
         }
-        $description = $expense ? $input->counterparty : ($input->locale === 'ar' ? 'تحويل داخلي' : 'Internal transfer');
+        $fromLabel = $this->label($from, $input->account, $input);
+        $otherLabel = $this->label($other, $input->counterparty, $input);
+        $description = $expense ? $otherLabel : ($input->locale === 'ar' ? 'تحويل داخلي' : 'Internal transfer');
 
         return [
             'kind' => $input->kind,
             'terms' => [
-                'direction' => $expense ? 'out' : 'transfer', 'amount' => $amount, 'currency' => $input->currency, 'date' => $date,
-                'account' => ['id' => $from->public_id, 'label' => SaleCandidates::label($input->account, 120)],
-                'counterparty' => ['id' => $other->public_id, 'label' => SaleCandidates::label($input->counterparty, 120)],
+                'direction' => $expense ? 'out' : 'transfer', 'amount' => $amount, 'currency' => $from->currency_code, 'date' => $date,
+                'account' => ['id' => $from->public_id, 'label' => $fromLabel],
+                'counterparty' => ['id' => $other->public_id, 'label' => $otherLabel],
                 'description' => $description, 'allocations' => [], 'unallocated' => null,
             ],
             'private' => [
@@ -126,20 +131,41 @@ final class ExpenseTransfer
         ];
     }
 
-    private function category(Company $company, string $name): ExpenseCategory
+    private function label(MoneyAccount|ExpenseCategory $record, string $name, ExpenseTransferText $input): string
     {
+        if ($input->genericAccounts) {
+            $name = $input->locale === 'en' && $record->name_en ? $record->name_en : $record->name_ar;
+            if (preg_match('/[<>\p{C}\p{Zl}\p{Zp}]/u', $name) !== 0) {
+                throw new InvalidArgumentException;
+            }
+        }
+
+        return SaleCandidates::label($name, 120);
+    }
+
+    private function category(Company $company, ExpenseTransferText $input): ExpenseCategory
+    {
+        $names = $input->genericAccounts && in_array($input->counterparty, self::DELIVERY_LABELS, true)
+            ? self::DELIVERY_LABELS : [$input->counterparty];
         $matches = ExpenseCategory::where('company_id', $company->id)->where('active', true)
-            ->where(fn ($q) => $q->where('name_en', $name)->orWhere('name_ar', $name))
+            ->where(fn ($q) => $q->whereIn('name_en', $names)->orWhereIn('name_ar', $names))
             ->orderBy('id')->limit(2)->lockForUpdate()->get();
         $category = $matches->first();
-        if ($matches->count() !== 1 || ! $category || ! in_array($name, [$category->name_ar, $category->name_en], true)) {
+        if ($matches->count() !== 1 || ! $category) {
+            throw new InvalidArgumentException;
+        }
+        $exact = $input->genericAccounts
+            ? in_array($category->displayName($input->locale), $names, true)
+            : in_array($input->counterparty, [$category->name_ar, $category->name_en], true);
+        if (! $exact) {
             throw new InvalidArgumentException;
         }
 
         $ledger = LedgerAccount::where('company_id', $company->id)->whereKey($category->ledger_account_id)->lockForUpdate()->first();
-        if (! $ledger || $ledger->system_key === 'salary_expense' || $category->code === 'salary'
-            || preg_match('/\b(?:tax(?:es)?|vat|fees?|commission|payroll|salar(?:y|ies)|landed cost|(?:ال)?(?:ضريبة|ضرائب|رسوم|عمولة|عمولات|رواتب|راتب))\b/iu',
-                $category->name_ar.' '.$category->name_en)) {
+        $identity = str_replace(['_', '-'], ' ', $category->code.' '.$category->name_ar.' '.$category->name_en);
+        if (! $ledger || $ledger->system_key === 'salary_expense'
+            || preg_match('/\b(?:tax(?:es)?|vat|fees?|commissions?|payroll|salar(?:y|ies)|landed\s+costs?|attachments?|'
+                .'(?:ال)?(?:ضريبة|ضرائب|رسوم|عمولة|عمولات|رواتب|راتب|مرفق|مرفقات))\b/iu', $identity) !== 0) {
             throw new InvalidArgumentException;
         }
         app(ExpenseLedger::class)->validate($ledger, true);
@@ -153,24 +179,34 @@ final class ExpenseTransfer
     private function accounts(Company $company, ExpenseTransferText $input, array $types): array
     {
         $expense = $input->kind === 'expense.cash';
-        $names = $expense ? [$input->account] : [$input->account, $input->counterparty];
-        $accounts = app(EligibleMoneyAccounts::class)->query($company->id)
-            ->where('currency_code', $input->currency)->whereIn('account_type', $types)
-            ->where(fn ($q) => $q->whereIn('name_ar', $names)->orWhereIn('name_en', $names))
-            ->limit(count($names) + 1)->lockForUpdate()
-            ->get(['id', 'company_id', 'public_id', 'name_ar', 'name_en', 'account_type', 'currency_code', 'ledger_account_id', 'is_active', 'deleted_at']);
-        // A caller with partial visibility cannot distinguish a hidden account from a missing one.
-        if (! $expense && count($types) < 2 && $accounts->count() < count($names)) {
+        $targets = $expense ? [$input->account] : [$input->account, $input->counterparty];
+        if ($input->genericAccounts && array_diff($targets, $types)) {
             throw new AuthorizationException;
         }
-        if ($accounts->count() !== count($names)) {
+        $query = app(EligibleMoneyAccounts::class)->query($company->id)->whereIn('account_type', $types);
+        // An omitted currency must leave every eligible drawer or bank in the locked candidate set.
+        if ($input->currency !== null) {
+            $query->where('currency_code', $input->currency);
+        }
+        if (! $input->genericAccounts) {
+            $query->where(fn ($q) => $q->whereIn('name_ar', $targets)->orWhereIn('name_en', $targets));
+        }
+        $accounts = $query->limit(count($targets) + 1)->lockForUpdate()
+            ->get(['id', 'company_id', 'public_id', 'name_ar', 'name_en', 'account_type', 'currency_code', 'ledger_account_id', 'is_active', 'deleted_at']);
+        // A caller with partial visibility cannot distinguish a hidden account from a missing one.
+        if (! $expense && count($types) < 2 && $accounts->count() < count($targets)) {
+            throw new AuthorizationException;
+        }
+        if ($accounts->count() !== count($targets)) {
             throw new InvalidArgumentException;
         }
         $resolved = [];
-        foreach ($names as $name) {
-            $matches = $accounts->filter(fn (MoneyAccount $a) => in_array($name, [$a->name_en, $a->name_ar], true));
+        foreach ($targets as $target) {
+            $matches = $accounts->filter(fn (MoneyAccount $a) => $input->genericAccounts
+                ? $target === $a->account_type
+                : in_array($target, [$a->name_en, $a->name_ar], true));
             $account = $matches->first();
-            if ($matches->count() !== 1 || ! $account || $account->currency_code !== $input->currency || isset($resolved[$account->id])) {
+            if ($matches->count() !== 1 || ! $account || $account->currency_code !== $company->base_currency_code || isset($resolved[$account->id])) {
                 throw new InvalidArgumentException;
             }
             $resolved[$account->id] = $account;

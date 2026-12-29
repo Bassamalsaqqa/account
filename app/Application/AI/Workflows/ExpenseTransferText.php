@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Application\AI\Workflows;
 
 use App\Application\AI\SalesProposalSchema;
+use App\Models\MoneyAccount;
 use App\Services\Sales\SalesDocumentRules;
 use InvalidArgumentException;
 
@@ -14,16 +15,22 @@ final readonly class ExpenseTransferText
     private function __construct(
         public string $kind,
         public string $amount,
-        public string $currency,
+        public ?string $currency,
         public string $account,
         public string $counterparty,
         public ?string $date,
         public string $locale,
+        public bool $genericAccounts = false,
     ) {}
 
     public static function parse(string $text): ?self
     {
         $text = trim($text, ' ');
+        $short = self::shortForm($text);
+        if ($short !== null) {
+            return $short;
+        }
+
         $english = "(?:do not |don't )?(?:record |paid )?(?:cash |bank |internal |external )?(?:expense|transfer)";
         $arabic = '(?:لا |ما )?(?:(?:سجّ?ل |تسجّ?ل |دفعت )?(?:مصروف|تحويل)|حوّ?ل)';
         if (! preg_match("~\A(?:$english|$arabic)(?= |\z)~iu", $text)) {
@@ -54,12 +61,8 @@ final readonly class ExpenseTransferText
             throw new InvalidArgumentException;
         }
 
-        $digits = app(SalesProposalSchema::class);
-        $amount = $digits->normalizeDigits($parts['amount']);
-        if (! preg_match('/\A(?:0|[1-9][0-9]{0,13})(?:\.[0-9]{1,2})?\z/', $amount)) {
-            throw new InvalidArgumentException;
-        }
-        $date = isset($parts['date']) ? $digits->normalizeDigits($parts['date']) : null;
+        $amount = self::amount($parts['amount']);
+        $date = isset($parts['date']) ? app(SalesProposalSchema::class)->normalizeDigits($parts['date']) : null;
         if ($date !== null) {
             app(SalesDocumentRules::class)->date($date);
             if ($date < '1000-01-01') {
@@ -72,5 +75,37 @@ final readonly class ExpenseTransferText
         };
 
         return new self($kind, $amount, $currency, $parts['account'], $parts['other'], $date, $locale);
+    }
+
+    private static function shortForm(string $text): ?self
+    {
+        $money = '(?<amount>[0-9٠-٩۰-۹.٫]{1,17})(?: (?<currency>ILS|شيكل|شواكل|₪))?';
+        $cash = '(?:the )?(?:cash(?: drawer| box)?|cashbox|drawer|till)';
+        $cashAr = '(?:الصندوق|الدرج)';
+        // Only claim the complete delivery phrase. Other دفعت instructions may be supplier payments.
+        foreach ([
+            "حطّ? $money من $cashAr (?:بالبنك|للبنك|إلى البنك|الى البنك)(?: اليوم)?" => ['account.transfer', 'ar', MoneyAccount::TYPE_BANK],
+            "(?:put|move|transfer) $money from $cash (?:in|into|to) (?:the )?bank(?: account)?(?: today)?" => ['account.transfer', 'en', MoneyAccount::TYPE_BANK],
+            "دفعت $money توصيل من $cashAr(?: اليوم)?" => ['expense.cash', 'ar', 'توصيل'],
+            "(?:I )?paid $money (?:for )?delivery from $cash(?: today)?" => ['expense.cash', 'en', 'Delivery'],
+        ] as $pattern => [$kind, $locale, $other]) {
+            if (preg_match("~\A$pattern\z~iu", $text, $parts)) {
+                $currency = ($parts['currency'] ?? '') === '' ? null : 'ILS';
+
+                return new self($kind, self::amount($parts['amount']), $currency, MoneyAccount::TYPE_CASH, $other, null, $locale, true);
+            }
+        }
+
+        return null;
+    }
+
+    private static function amount(string $token): string
+    {
+        $amount = app(SalesProposalSchema::class)->normalizeDigits($token);
+        if (! preg_match('/\A(?:0|[1-9][0-9]{0,13})(?:\.[0-9]{1,2})?\z/', $amount)) {
+            throw new InvalidArgumentException;
+        }
+
+        return $amount;
     }
 }
