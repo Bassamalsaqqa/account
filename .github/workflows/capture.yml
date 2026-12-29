@@ -15,7 +15,7 @@ jobs:
       fail-fast: false
       max-parallel: 4
       matrix:
-        group: [funds, settings, decision, register, insights, statements, quotation, inventory, operator, supplier, lookup, expense, drawer, identity, history, dialogs, reports, zoom, gates, timing]
+        group: [limits, settings]
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
@@ -74,12 +74,17 @@ jobs:
           path: out/
           if-no-files-found: error
           retention-days: 5
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        if: matrix.group == 'settings'
+        with:
+          python-version: '3.13'
       - name: Retest cancellation, validation, permissions and unchanged posting
         if: matrix.group == 'settings'
         run: |
           set -euo pipefail
           cd candidate
           test "$(git rev-parse HEAD)" = "$CANDIDATE"
+          python -m pip install --no-cache-dir -r tools/requirements-qa.txt
           sed -n '1,/^rm "\$work\/init.sql"$/p' tools/verify-web.sh > ../confirm
           grep -q '^rm "\$work/init.sql"$' ../confirm
           echo 'php tests/Support/run-phase8-disposable.php -- tests/Feature/Phase7/StandaloneReversalReviewTest.php tests/Feature/Phase7/Phase7Correction01Test.php tests/Feature/Phase7/Phase7PaymentWorkflowTest.php tests/Feature/Phase5E/VendorPaymentUiTest.php tests/Feature/Phase6/TransferReversalValidationTest.php tests/Feature/Phase4/StandaloneReceiptReviewTest.php tests/Feature/Phase7/ReversalReviewRowsTest.php tests/Feature/BusinessWorkflow/ExpiryLotUsabilityTest.php tests/Feature/BusinessWorkflow/QuotationWorkflowTest.php tests/Feature/Phase12/AiSettingsSecurityTest.php tests/Feature/ProductExperience/ProductShopWorkflowTest.php tests/Feature/Purchasing/PurchaseFormSnapshotReplayTest.php' >> ../confirm

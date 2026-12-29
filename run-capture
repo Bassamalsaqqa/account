@@ -48,6 +48,9 @@ case "$GROUP" in
   insights)
     (cd app && git apply --check ../insights-fixtures.patch && git apply ../insights-fixtures.patch)
     scripts=(insights);;
+  limits)
+    (cd app && git apply --check ../settings-fixtures.patch && git apply ../settings-fixtures.patch)
+    scripts=(limits);;
   settings)
     (cd app && git apply --check ../settings-fixtures.patch && git apply ../settings-fixtures.patch)
     scripts=(settings);;
