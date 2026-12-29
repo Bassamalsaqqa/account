@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Application\AI\Messaging;
 
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\Crypt;
 
 /** One synthetic business number. Signatures and STOP are independent of spend and service state. */
@@ -35,6 +36,27 @@ final class MessagingChannel
     {
         return hash_hmac('sha256', json_encode([config('assistant_messaging.business_id'),
             config('assistant_messaging.phone_number_id'), ...$parts], JSON_THROW_ON_ERROR), config('app.key'));
+    }
+
+    /**
+     * Replace a confirmation with its read-only lookup before executing it. Only
+     * consume that lookup in the transaction that durably queues the reply.
+     * Concurrent readers are harmless. Only one can change checking to done.
+     *
+     * @param array<string,mixed> $lookup
+     */
+    public static function claim(Builder $query, object $event, string $action, array $lookup): ?string
+    {
+        if ($event->state === 'checking') {
+            return $action === 'status' ? 'checking' : null;
+        }
+        $claim = match ($action) {
+            'confirm' => ['state' => 'checking', 'expires_at' => now()->addMinutes(10), 'payload' => self::seal(['action' => 'status'] + $lookup)],
+            'status' => ['state' => 'checking'],
+            default => ['state' => 'claimed', 'payload' => null],
+        };
+
+        return (clone $query)->where('state', 'pending')->where('expires_at', '>', now())->update($claim) === 1 ? $claim['state'] : null;
     }
 
     /** @param array<string,mixed> $payload */

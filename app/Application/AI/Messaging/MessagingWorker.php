@@ -13,6 +13,7 @@ use App\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use InvalidArgumentException;
 use Throwable;
 
 /** Bounded after-response / cron work. Never hold a posting transaction across a command or a transport. */
@@ -82,17 +83,15 @@ final readonly class MessagingWorker
 
                     return;
                 }
-                // Losing a confirmation reply can only schedule a read of the original identity.
-                $claim = $action === 'confirm' ? ['state' => 'checking', 'expires_at' => now()->addMinutes(10),
-                    'payload' => MessagingChannel::seal(['action' => 'status', 'data' => Outbox::lookup($data), 'expected' => $command['expected']])]
-                    : ['state' => 'claimed', 'payload' => null];
-                if ((clone $query)->where('state', $event->state)->where('expires_at', '>', now())->update($claim) !== 1) {
+                $lookup = $action === 'confirm' ? ['data' => Outbox::lookup($data), 'expected' => $command['expected']] : [];
+                $claim = MessagingChannel::claim($query, $event, $action, $lookup);
+                if ($claim === null) {
                     return;
                 }
                 $card = $commands->fromMessage($company, $actor, $event->binding, $action, $data);
                 DB::transaction(function () use ($company, $actor, $event, $command, $card, $query, $claim) {
                     $this->authority->requireCurrent($company, $actor, $event->binding, true);
-                    if ((clone $query)->where('state', $claim['state'])->update(['state' => 'done', 'payload' => null]) === 1) {
+                    if ((clone $query)->where('state', $claim)->where('expires_at', '>', now())->update(['state' => 'done', 'payload' => null]) === 1) {
                         Outbox::reply($company, $actor, $event, $command, $card);
                     }
                 }, 3);
@@ -100,7 +99,11 @@ final readonly class MessagingWorker
         } catch (Throwable $e) {
             $denied = $e instanceof AuthorizationException || $e instanceof AssistantStopped;
             // Leave immutable lookup evidence for an uncertain confirmation. Never log request data.
-            $query->whereIn('state', ['pending', 'claimed'])->update(['state' => $denied ? 'suppressed' : 'unavailable', 'payload' => null]);
+            $states = ['pending', 'claimed'];
+            if ($event->state === 'checking' && ($denied || $e instanceof InvalidArgumentException)) {
+                $states[] = 'checking';
+            }
+            $query->whereIn('state', $states)->update(['state' => $denied ? 'suppressed' : 'unavailable', 'payload' => null]);
         }
     }
 

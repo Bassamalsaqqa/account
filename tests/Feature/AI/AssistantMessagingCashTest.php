@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\AI;
 
+use App\Actions\Sales\ReverseCustomerPaymentAction;
 use App\Application\AI\Messaging\MessagingChannel;
 use App\Application\AI\Messaging\MessagingWorker;
 use App\Application\AI\Messaging\SyntheticWhatsApp;
@@ -11,6 +12,7 @@ use App\Application\AI\Operations\AssistantCommands;
 use App\Application\AI\Operations\AssistantFault;
 use App\Application\AI\Operations\AssistantIdentity;
 use App\Application\AI\Workflows\CashWorkflows;
+use App\Models\CustomerPayment;
 use App\Support\Tenancy\CompanyContext;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -123,11 +125,11 @@ final class AssistantMessagingCashTest extends TestCase
             app(AssistantCommands::class)->fromMessage($this->company, $this->owner, $link->binding, 'cash', ['inbox_id' => $event->id]);
             $queued = DB::table('assistant_message_outbox')->where('state', 'pending')->sole();
             self::assertArrayNotHasKey('terms', MessagingChannel::open($queued->payload)['card']);
-            DB::table('customers')->where('id', $this->customer->id)->update(['active' => false]);
+            DB::table('customers')->where('id', $this->customer->id)->update(['status' => 'inactive']);
             app(MessagingWorker::class)->drain();
             $this->assertDatabaseHas('assistant_message_outbox', ['id' => $queued->id, 'state' => 'suppressed', 'payload' => null]);
             self::assertCount(1, $this->transport->sent);
-            DB::table('customers')->where('id', $this->customer->id)->update(['active' => true]);
+            DB::table('customers')->where('id', $this->customer->id)->update(['status' => 'active']);
             $this->sendText(self::RECEIVE);
             $review = $this->delivery(1);
             $this->ingest($this->button($review, 'Cancel'));
@@ -135,7 +137,7 @@ final class AssistantMessagingCashTest extends TestCase
             $this->ingest($this->button($review, 'Confirm receipt'));
             $this->sendText(self::RECEIVE);
             $stale = $this->delivery(3);
-            DB::table('customers')->where('id', $this->customer->id)->update(['active' => false]);
+            DB::table('customers')->where('id', $this->customer->id)->update(['status' => 'inactive']);
             $this->ingest($this->button($stale, 'Confirm receipt'));
             app(MessagingWorker::class)->drain();
             $this->travel(70)->seconds();
@@ -143,7 +145,7 @@ final class AssistantMessagingCashTest extends TestCase
             $this->assertDatabaseCount('customer_payments', 0);
             self::assertCount(4, $this->transport->sent);
             $this->assertDatabaseHas('assistant_message_outbox', ['kind' => 'reply', 'state' => 'suppressed', 'revision' => 1]);
-            DB::table('customers')->where('id', $this->customer->id)->update(['active' => true, 'name_en' => 'https://example.test']);
+            DB::table('customers')->where('id', $this->customer->id)->update(['status' => 'active', 'name_en' => 'https://example.test']);
             $this->sendText(str_replace('Al Nada Books', 'https://example.test', self::RECEIVE));
             app(MessagingWorker::class)->drain();
             DB::table('customers')->where('id', $this->customer->id)->update(['name_en' => 'Al Nada Books']);
@@ -205,11 +207,28 @@ final class AssistantMessagingCashTest extends TestCase
             app(MessagingWorker::class)->drain();
             self::assertNull($fault);
             $this->assertDatabaseCount('customer_payments', 1);
+            $lookup = DB::table('assistant_message_inbox')->where('state', 'checking')->sole();
+            self::assertSame('status', MessagingChannel::open($lookup->payload)['action']);
+            self::assertArrayNotHasKey('action_ref', MessagingChannel::open($lookup->payload)['data']);
+            $this->travel(70)->seconds();
+            $fault = 'insert ignore into `assistant_message_outbox`';
+            app(MessagingWorker::class)->drain();
+            self::assertNull($fault);
+            $this->assertDatabaseHas('assistant_message_inbox', ['id' => $lookup->id, 'state' => 'checking', 'payload' => $lookup->payload]);
+            self::assertCount(3, $this->transport->sent);
+            $this->actingAs($this->owner);
+            app(CompanyContext::class)->setCompany($this->company, $this->owner);
+            app(ReverseCustomerPaymentAction::class)->execute(CustomerPayment::query()->sole(), $this->owner, reason: 'Synthetic correction');
+            app(CompanyContext::class)->clearSessionless();
+            auth()->forgetGuards();
             $this->travel(70)->seconds();
             $receipt = $this->delivery(3);
             $payment = DB::table('customer_payments')->sole();
             self::assertSame('assistant-work:'.$command['data']['request_key'], $payment->idempotency_key);
             self::assertStringContainsString($payment->payment_number, $receipt['message']['body']);
+            self::assertStringContainsString('later reversed', $receipt['message']['body']);
+            self::assertSame([], $receipt['message']['buttons']);
+            $this->assertDatabaseHas('assistant_message_inbox', ['id' => $lookup->id, 'state' => 'done', 'payload' => null]);
             $this->assertDatabaseCount('assistant_delivery_intents', 1);
         } finally {
             $this->exitAndVerifyIsolatedDisposableSchema();

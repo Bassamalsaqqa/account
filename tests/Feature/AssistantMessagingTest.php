@@ -383,10 +383,16 @@ final class AssistantMessagingTest extends TestCase
         $this->drain();
         $this->assertDatabaseHas('assistant_message_inbox', ['state' => 'checking']);
         $this->travel(70)->seconds();
+        $this->commands->loseLookup = true;
+        $this->drain();
+        $this->assertDatabaseHas('assistant_message_inbox', ['state' => 'checking']);
+        $this->commands->loseLookup = false;
+        $this->travel(70)->seconds();
         $this->drain();
         $this->drain();
-        $this->assertSame(['turn', 'confirm', 'status'], array_column($this->commands->calls, 'action'));
+        $this->assertSame(['turn', 'confirm', 'status', 'status'], array_column($this->commands->calls, 'action'));
         $lookup = $this->commands->calls[2]['data'];
+        $this->assertSame($lookup, $this->commands->calls[3]['data']);
         foreach (['operation_ref', 'client_event_id', 'request_key', 'payload_digest'] as $key) {
             $this->assertSame($this->commands->calls[1]['data'][$key], $lookup[$key]);
         }
@@ -662,6 +668,8 @@ final class AssistantMessagingCommands
 
     public bool $loseResponse = false;
 
+    public bool $loseLookup = false;
+
     public array $reviewed = [];
 
     public ?string $readCard = null;
@@ -683,7 +691,7 @@ final class AssistantMessagingCommands
 
             return $card;
         }
-        if ($action === 'confirm' && $this->loseResponse) {
+        if (($action === 'confirm' && $this->loseResponse) || ($action === 'status' && $this->loseLookup)) {
             throw new RuntimeException;
         }
         if (in_array($action, ['turn', 'revise'], true)) {

@@ -171,7 +171,7 @@ final readonly class Enrollment
         DB::table('assistant_message_links')->where('binding', $link->binding)->update([
             'revoked_at' => now(), 'alerts' => false, 'destination' => null, 'phone' => null, 'sender' => bin2hex(random_bytes(32)),
         ]);
-        DB::table('assistant_message_inbox')->where('binding', $link->binding)->where('state', 'pending')
+        DB::table('assistant_message_inbox')->where('binding', $link->binding)->whereIn('state', ['pending', 'checking'])
             ->update(['state' => 'suppressed', 'payload' => null]);
         Outbox::invalidate($link->binding);
         $this->record($link, $reason);

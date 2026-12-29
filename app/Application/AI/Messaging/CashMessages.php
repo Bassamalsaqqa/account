@@ -75,18 +75,15 @@ final class CashMessages
             'status' => $data,
             default => null,
         };
-        // Never replay a write after a lost response. Persist only the exact read identity before posting.
-        $claim = $action === 'confirm' ? ['state' => 'checking', 'expires_at' => now()->addMinutes(10),
-            'payload' => MessagingChannel::seal(['action' => 'status', 'data' => $lookup])]
-            : ['state' => 'claimed', 'payload' => null];
-        if ((clone $query)->where('state', $event->state)->where('expires_at', '>', now())->update($claim) !== 1) {
+        $claim = MessagingChannel::claim($query, $event, $action, ['data' => $lookup]);
+        if ($claim === null) {
             return;
         }
 
         $card = DB::transaction(function () use ($who, $action, $data, $query, $claim, $event) {
             $who->lock(! in_array($action, ['cancel', 'status'], true));
             $this->requirePrivate($who, true);
-            if (! (clone $query)->where('state', $claim['state'])->lockForUpdate()->first()
+            if (! (clone $query)->where('state', $claim)->lockForUpdate()->first()
                 || $event->expires_at <= now()->toDateTimeString()) {
                 throw AssistantFault::stale();
             }
@@ -96,7 +93,7 @@ final class CashMessages
 
         DB::transaction(function () use ($who, $event, $claim, $query, $card, $lookup) {
             $this->requirePrivate($who, true);
-            if ((clone $query)->where('state', $claim['state'])->update(['state' => 'done', 'payload' => null]) !== 1) {
+            if ((clone $query)->where('state', $claim)->where('expires_at', '>', now())->update(['state' => 'done', 'payload' => null]) !== 1) {
                 return;
             }
             $expires = now()->addMinutes(10);
@@ -114,7 +111,7 @@ final class CashMessages
     /** Keep the admitted identity private even from the caller that requested the inbox drain.
      * @param array<string,mixed> $data
      * @return array<string,mixed> */
-    private function execute(AssistantIdentity $who, string $action, array $data): array
+    private function execute(AssistantIdentity $who, string $action, array $data, ?string &$documentStatus = null): array
     {
         if (self::$active !== null) {
             throw AssistantFault::denied();
@@ -122,7 +119,7 @@ final class CashMessages
         $sender = AssistantIdentity::sender($who->company, $who->actor, $who->binding);
         self::$active = $sender;
         try {
-            return $this->workflows->handle($sender, $action, $data);
+            return $this->workflows->handle($sender, $action, $data, $documentStatus);
         } finally {
             self::$active = null;
         }
@@ -147,9 +144,9 @@ final class CashMessages
             throw AssistantFault::denied();
         }
         if ($lookup !== null) {
-            $status = $this->execute($who, 'status', AssistantWire::parse('workflows/status', json_encode($lookup, JSON_THROW_ON_ERROR)));
+            $status = $this->execute($who, 'status', AssistantWire::parse('workflows/status', json_encode($lookup, JSON_THROW_ON_ERROR)), $documentStatus);
             if ($status['kind'] === 'work_receipt') {
-                return ['card' => $status + $who->labels()];
+                return ['card' => $status + $who->labels(), 'document_status' => $documentStatus];
             }
             if ($status['state'] === 'unknown') {
                 return ['card' => $status, 'lookup' => $lookup];
@@ -159,7 +156,9 @@ final class CashMessages
                 throw AssistantFault::stale();
             }
         } elseif ($row->state === 'committed' && $ref['kind'] === 'work_receipt') {
-            return ['card' => $this->workflows->receipt($who, $row, [], $permissions) + $who->labels()];
+            $receipt = $this->workflows->receipt($who, $row, [], $permissions, $documentStatus);
+
+            return ['card' => $receipt + $who->labels(), 'document_status' => $documentStatus];
         } elseif ($row->state === 'cancelled' && $ref['state'] === 'cancelled') {
             return ['card' => $ref];
         } elseif ($ref['state'] !== 'awaiting_confirmation'

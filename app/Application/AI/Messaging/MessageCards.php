@@ -55,7 +55,7 @@ final class MessageCards
             switch ($card['kind']) {
                 case 'work_review':
                 case 'work_receipt':
-                    [$body, $actions] = $this->cash($card, $ar, $payload['retry'] ?? null);
+                    [$body, $actions] = $this->cash($card, $ar, $payload['retry'] ?? null, $payload['document_status'] ?? null);
                     if ($card['kind'] === 'work_review') {
                         $retained['correction'] = ['family' => $card['action'], 'data' => CashWorkflows::VERSION + $this->parent($card)];
                     }
@@ -140,7 +140,7 @@ final class MessageCards
     /** @param array<string,mixed> $card
      * @param array<string,mixed>|null $retry
      * @return array{string,list<array<mixed>>} */
-    private function cash(array $card, bool $ar, ?array $retry): array
+    private function cash(array $card, bool $ar, ?array $retry, ?string $documentStatus): array
     {
         $t = $card['terms'];
         $posted = $card['kind'] === 'work_receipt';
@@ -156,6 +156,7 @@ final class MessageCards
             default => throw new InvalidArgumentException,
         };
         if (($card['workflow_version'] ?? null) !== 1 || $card['protocol_version'] !== 1
+            || ($posted && ! in_array($documentStatus, ['posted', 'reversed'], true))
             || $card['state'] !== ($posted ? 'committed' : 'awaiting_confirmation')
             || $t['direction'] !== $direction || $t['currency'] !== 'ILS' || $t['amount'] === '0.00'
             || ! preg_match('/^\d{4}-\d{2}-\d{2}$/D', $t['date'])
@@ -163,9 +164,12 @@ final class MessageCards
             || ! hash_equals(CanonicalJsonSerializer::computeDigest(Arr::only($card, ['action', 'terms'])), $card['review_digest'])) {
             throw new InvalidArgumentException;
         }
-        $body = ($posted ? ($ar ? 'تم التسجيل · ' : 'Posted · ') : ($ar ? 'مراجعة · ' : 'Review · ')).$title;
+        $body = ($posted ? ($ar ? 'التسجيل الأصلي · ' : 'Original posting · ') : ($ar ? 'مراجعة · ' : 'Review · ')).$title;
         if ($posted) {
             $body .= ' · '.($ar ? 'رقم المستند ' : 'Document ').$this->cashLabel($card['document']['number']);
+            if ($documentStatus === 'reversed') {
+                $body = ($ar ? 'عُكست هذه العملية لاحقًا.' : 'This transaction was later reversed.')."\n".$body;
+            }
         }
         $body .= "\n".$this->cashLabel($card['company']['label']).' · '.($ar ? 'الموظف ' : 'Staff ').$this->cashLabel($card['actor']['label'])
             ."\n\u{2066}".$t['date']."\u{2069} · ".$this->money($t['amount']).' ILS'
