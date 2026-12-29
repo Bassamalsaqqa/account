@@ -535,7 +535,7 @@ input[type='radio']:focus {
 
 /* The drawer and the desktop rail share one navigation tree. */
 :root { --app-header: 4.75rem; }
-:is(.app-topbar, #app-main, #platform-main) { padding-inline: var(--ij-gutter); }
+.app-topbar, #app-main, #platform-main { padding-inline: var(--ij-gutter); }
 :is(.business-app, .platform-admin, .guest-app) { line-height: 1.55; }
 :is(#app-main, #platform-main, .guest-app) h1 { font-size: 1.85rem; line-height: 1.38; letter-spacing: normal; }
 :is(#app-main, #platform-main, .guest-app) h2 { font-size: 1.22rem; }
@@ -726,6 +726,7 @@ input[type='radio']:focus {
         box-shadow: 0 0 0 .5rem var(--ij-row-alt);
     }
     & .line-total :is(output, bdi) { font: 700 1rem/1.5 var(--ij-font); }
+    & .line-total:dir(rtl) > div > bdi { text-align: right; }
     & .line-total :is(output, div > bdi) { white-space: nowrap; overflow-x: auto; }
 }
 [data-touch-stepper] > .inline-flex > button {
@@ -733,4 +734,13 @@ input[type='radio']:focus {
     color: var(--color-success);
     &:first-child { color: var(--color-danger); }
     &:hover { background: var(--ij-field-hover); }
+}
+
+/* Leave room for the company link when text is enlarged on narrow phones. */
+@media (width <= 380px) {
+    .app-topbar { padding-inline: 8px; }
+    .app-topbar :is(.app-quick-add-trigger, .mobile-search-trigger, [aria-controls="account-options"]) {
+        width: 44px;
+        padding-inline: 0;
+    }
 }
