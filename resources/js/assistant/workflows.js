@@ -32,9 +32,8 @@ function checkStatement(text, action, terms, shopDate, time) {
         check(terms.date >= day(-12) && terms.date <= day(14));
     }
     if (action === 'expense.cash' || transfer) {
-        statement = statement.replace(/^record /u, '').replace(/^سجّ?ل /u, '')
+        statement = statement.replace(/^(?:(?:record|paid) (?=cash expense )|record (?=internal transfer )|(?:سجّ?ل|دفعت) (?=مصروف نقدي )|سجّ?ل (?=تحويل داخلي ))/u, '')
             .replace(/# (?:شيكل|شواكل|₪|ils) /u, '# ils ').replace(' الى ', ' إلى ');
-        if (!transfer) statement = statement.replace(/^(?:paid |دفعت )/u, '');
     }
     const payment = allocation ? 'invoice ""' : 'unallocated';
     const arabic = allocation ? 'لفاتورة ""' : 'على الحساب';

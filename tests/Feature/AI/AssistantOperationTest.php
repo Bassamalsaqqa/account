@@ -326,6 +326,30 @@ final class AssistantOperationTest extends TestCase
         $this->assertDatabaseCount('customer_payments', 0);
     }
 
+    public function test_automatic_company_fallback_also_invalidates_previously_bound_reviews(): void
+    {
+        $context = app(CompanyContext::class);
+        $context->clear();
+        $other = app(CreateCompanyAction::class)->execute($this->owner, [
+            'name_ar' => 'المحل الآخر', 'name_en' => 'Other shop', 'base_currency_code' => 'ILS',
+        ]);
+        $sale = $this->confirm($this->api('turn', $this->turn())->assertOk()->json());
+        $member = DB::table('company_user')->where('user_id', $this->owner->id);
+        foreach ([[$this->company, $other], [$other, $this->company]] as [$removed, $remaining]) {
+            $previous = session('assistant_company_generation');
+            (clone $member)->where('company_id', $removed->id)->update(['status' => 'inactive']);
+            (clone $member)->where('company_id', $remaining->id)->update(['status' => 'active']);
+            self::assertSame($remaining->id, $context->resolveForUser($this->owner)?->id);
+            self::assertNotSame($previous, session('assistant_company_generation'));
+        }
+        session()->save();
+        $this->api('confirm', $sale)->assertForbidden();
+        $this->selection = session('assistant_company_generation');
+        $this->api('confirm', $sale)->assertStatus(409);
+        $this->assertDatabaseCount('sales_invoices', 1);
+        $this->assertDatabaseCount('customer_payments', 0);
+    }
+
     public function test_recovering_a_transfer_or_allocation_requires_every_referenced_view_grant(): void
     {
         $this->actingAs($this->owner);

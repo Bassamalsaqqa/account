@@ -9,8 +9,10 @@ export function profileControls(config, call, active, now) {
 
     return {
         profile: null, unfinished: null, preview: null, transcript: '', confirmForget: false, notice: '',
+        privacyAvailable: Boolean(config.profiles || config.privacy),
         previousPermission(item) {
-            return item.allowed && ['audio', 'vision'].includes(item.purpose) && !this.profile.media.includes(item.purpose);
+            return item.allowed && ((item.purpose === 'memory' && !config.profiles)
+                || (['audio', 'vision'].includes(item.purpose) && !this.profile.media.includes(item.purpose)));
         },
         openPrivacy() {
             if (!this.busy && this.phase === 'pending') return this.run('privacy', token => this.loadProfiles(token));
@@ -56,10 +58,12 @@ export function profileControls(config, call, active, now) {
                 if (!active(token) || error.message !== 'NOT_FOUND') throw error;
                 // With rollout off, the final withdrawal removes the recovery-only capability.
                 this.profile = this.unfinished = null;
+                this.privacyAvailable = false;
                 return;
             }
             check(active(token) && new Set(card.consent.map(item => item.purpose)).size === card.consent.length);
             this.profile = card;
+            this.privacyAvailable = true;
         },
         loadUnfinished() {
             if (this.busy || !this.canSend || !this.supports('workspace')) return;

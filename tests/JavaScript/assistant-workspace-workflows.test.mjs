@@ -262,6 +262,8 @@ test('expense and transfer variants bind the exact date, amount, account and dir
         [2, 'مصروف نقدي 30.25 ₪ لفئة "Electricity" من "Cash - ILS" بتاريخ ٢٠٢٦-١٢-٢٩', true],
         [2, 'Cash expense 30.25 ILS for "Electricity" from "Cash - ILS" on 2026-12-28', false],
         [2, 'Do not record cash expense 30.25 ILS for "Electricity" from "Cash - ILS" today', false],
+        [2, 'Record paid cash expense 30.25 ILS for "Electricity" from "Cash - ILS" today', false],
+        [2, 'سجل دفعت مصروف نقدي ٣٠٫٢٥ شيكل لفئة "Electricity" من "Cash - ILS" اليوم', false],
         [3, 'سجل تحويل داخلي 50 شواكل من "Cash - ILS" الى "Main Bank" اليوم', true],
         [3, 'Internal transfer 50 ILS from "Main Bank" to "Cash - ILS" today', false],
     ]) {
@@ -285,6 +287,8 @@ test('a reversed receipt remains a completed historical outcome without a repeat
     assert.equal(ui.documentStatus, 'reversed');
     assert.equal(ui.ready, false);
     assert.equal(proof(), undefined);
+    await ui.newConversation();
+    assert.equal(ui.documentStatus, null);
 });
 
 test('privacy withdrawal survives provider removal and keeps a pending receipt recoverable', async () => {
@@ -297,12 +301,14 @@ test('privacy withdrawal survives provider removal and keeps a pending receipt r
     await ui.openPrivacy();
     const [item, withheld] = ui.profile.consent;
     assert.equal(ui.previousPermission(item), true);
+    assert.equal(ui.previousPermission({ purpose: 'memory', allowed: true }), true);
     await ui.changeConsent(withheld);
     assert.equal(calls.at(-1).path, 'profiles/capabilities');
     replies['profiles/consent'] = { ...audio, allowed: false, revision: crypto.randomUUID() };
     replies['profiles/capabilities'] = () => { throw Error('NOT_FOUND'); };
     await ui.changeConsent(item);
     assert.equal(ui.profile, null);
+    assert.equal(ui.canOpenPrivacy, false);
     assert.equal(ui.notice, 'updated');
     assert.equal(ui.error, '');
     assert.equal(ui.phase, 'pending');

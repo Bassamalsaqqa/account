@@ -51,7 +51,7 @@ export function workspace(config, services = {}) {
                 && (this.actions.length > 0 || (this.supports('ask') && this.profile.metrics.length > 0));
         },
         get canOpenPrivacy() {
-            return !this.profile && this.phase === 'pending' && (config.profiles || config.privacy);
+            return !this.profile && this.phase === 'pending' && this.privacyAvailable;
         },
         get withdrawalOnly() {
             return this.phase !== 'idle' || !config.enabled || !config.profiles;
@@ -127,6 +127,7 @@ export function workspace(config, services = {}) {
             this.lines = [];
             this.message = this.error = this.busy = '';
             this.edit = this.card = null;
+            this.documentStatus = null;
             this.actions = this.workActions = [];
             this.workAction = lastStatement = '';
             replacement = null;
@@ -454,6 +455,7 @@ export function workspace(config, services = {}) {
                         && card.review_digest === parent.review_digest
                         && ['currency', 'minor_units', 'total', 'cash_received', 'due']
                             .every(key => card[key] === parent.terms[key]));
+                    this.documentStatus = null;
                     this.card = card;
                     this.phase = 'committed';
                 } else {
@@ -461,6 +463,7 @@ export function workspace(config, services = {}) {
                     check(Object.entries(references(previous)).every(([key, value]) => card[key] === value));
                     this.phase = 'cancelled';
                     this.card = null;
+                    this.documentStatus = null;
                 }
                 if (saved) await this.finishAttempt();
                 if (!active(token)) return;
@@ -568,6 +571,7 @@ export function workspace(config, services = {}) {
         async newConversation() {
             if (this.busy || !this.terminal) return;
             this.card = null;
+            this.documentStatus = null;
             this.workAction = '';
             this.workActions = [];
             this.phase = 'idle';

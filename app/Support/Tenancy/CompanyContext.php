@@ -176,7 +176,7 @@ class CompanyContext
                 ->first();
 
             if ($lastCompany) {
-                session(['active_company_id' => $lastCompany->id]);
+                $this->rememberSelection($lastCompany);
 
                 return $lastCompany;
             }
@@ -193,7 +193,7 @@ class CompanyContext
             /** @var Company $single */
             $single = $activeCompanies->first();
 
-            session(['active_company_id' => $single->id]);
+            $this->rememberSelection($single);
 
             if ($user->last_active_company_id !== $single->id) {
                 $user->updateQuietly(['last_active_company_id' => $single->id]);
@@ -204,6 +204,15 @@ class CompanyContext
 
         // Multiple companies require selection, zero requires bootstrap
         return null;
+    }
+
+    private function rememberSelection(Company $company): void
+    {
+        // A manual switch or membership fallback can return to a shop with an unexpired review.
+        if ((int) session('active_company_id') !== (int) $company->id) {
+            session(['assistant_company_generation' => bin2hex(random_bytes(16))]);
+        }
+        session(['active_company_id' => $company->id]);
     }
 
     /**
@@ -226,11 +235,7 @@ class CompanyContext
             throw new AuthorizationException('User is not an active member of this company.');
         }
 
-        if ((int) session('active_company_id') !== (int) $targetCompany->id) {
-            // The user can return to the same shop before a pending review expires.
-            session(['assistant_company_generation' => bin2hex(random_bytes(16))]);
-        }
-        session(['active_company_id' => $targetCompany->id]);
+        $this->rememberSelection($targetCompany);
 
         $user->updateQuietly(['last_active_company_id' => $targetCompany->id]);
         $membership->updateQuietly(['last_accessed_at' => now()]);
