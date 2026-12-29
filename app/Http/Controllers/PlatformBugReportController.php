@@ -7,6 +7,7 @@ namespace App\Http\Controllers;
 use App\Application\Diagnostics\PlatformBugReportService;
 use App\Http\Middleware\EnsurePlatformAccess;
 use App\Models\BugReport;
+use App\Support\Diagnostics\BugReportList;
 use App\Support\TablePageSize;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -15,24 +16,18 @@ use Illuminate\Http\Response;
 
 final class PlatformBugReportController extends Controller
 {
-    /** @return array<string, list<string>> */
-    private function filterRules(): array
+    public function index(Request $request, PlatformBugReportService $service): View|RedirectResponse
     {
-        return [
-            'status' => ['nullable', 'in:'.implode(',', BugReport::STATUSES)],
-            'category' => ['nullable', 'in:'.implode(',', BugReport::CATEGORIES)],
-            'release' => ['nullable', 'string', 'max:64'],
-            'company' => ['nullable', 'string', 'max:32'],
-            'q' => ['nullable', 'string', 'max:64'],
-            'from' => ['nullable', 'date_format:Y-m-d'],
-            'to' => ['nullable', 'date_format:Y-m-d'],
-        ];
-    }
-
-    public function index(Request $request, PlatformBugReportService $service): View
-    {
-        $validated = $request->validate($this->filterRules());
+        $validated = $request->validate(BugReportList::filterRules());
         $reports = $service->list($validated, TablePageSize::fromRequest());
+
+        if ($reports->currentPage() > $reports->lastPage()) {
+            // A status change can remove the last match on the current page.
+            return redirect()->route('platform.bug-reports.index', $validated + [
+                'page' => $reports->lastPage() > 1 ? $reports->lastPage() : null,
+                'per_page' => $reports->perPage() !== TablePageSize::DEFAULT ? $reports->perPage() : null,
+            ]);
+        }
 
         return view('platform.bug-reports.index', [
             'reports' => $reports,
@@ -58,7 +53,7 @@ final class PlatformBugReportController extends Controller
             $session->forget(EnsurePlatformAccess::UNSAVED_TRIAGE);
         }
 
-        $context = $this->listContext($request);
+        $context = BugReportList::context($request);
         $query = $context['list'] ?? [];
         $anchor = isset($query['layout']) ? '#report-'.$query['layout'].'-'.rawurlencode($publicRef) : '';
         unset($query['layout']);
@@ -66,6 +61,7 @@ final class PlatformBugReportController extends Controller
         return view('platform.bug-reports.show', $details + [
             'statuses' => BugReport::STATUSES,
             'triageUnsaved' => $unsaved,
+            'revision' => $service->revision($details['report'], (int) $request->user()->id),
             'listUrl' => route('platform.bug-reports.index', $query).$anchor,
             'listContext' => $context,
         ]);
@@ -93,31 +89,11 @@ final class PlatformBugReportController extends Controller
             'fixed_release_sha',
             'resolution_evidence',
             'verified',
+            'revision',
         ]));
 
         return redirect()
-            ->route('platform.bug-reports.show', ['publicRef' => $publicRef] + $this->listContext($request))
+            ->route('platform.bug-reports.show', ['publicRef' => $publicRef] + BugReportList::context($request))
             ->with('platform_success', __('diagnostics.triage_updated'));
-    }
-
-    /**
-     * Keep navigation separate from the triage fields. Never forward a caller-supplied URL.
-     *
-     * @return array{list?: array<string, mixed>}
-     */
-    private function listContext(Request $request): array
-    {
-        $list = $request->query('list');
-        if (! is_array($list)) {
-            return [];
-        }
-
-        $validator = validator($list, $this->filterRules() + [
-            'page' => ['integer', 'min:1', 'max:2147483647'],
-            'per_page' => ['integer', 'in:'.implode(',', TablePageSize::OPTIONS)],
-            'layout' => ['required', 'in:table,card'],
-        ]);
-
-        return $validator->fails() ? [] : ['list' => $validator->validated()];
     }
 }

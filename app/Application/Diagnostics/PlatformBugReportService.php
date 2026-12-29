@@ -120,6 +120,17 @@ final class PlatformBugReportService
         return AgentBriefFormatter::format($report);
     }
 
+    public function revision(BugReport $report, int $operatorId): string
+    {
+        // The stored timestamps have second precision. Include the actual reviewed state.
+        return hash_hmac('sha256', json_encode([
+            $operatorId, $report->public_ref, $report->only([
+                'status', 'duplicate_of_id', 'triage_note', 'triaged_by_user_id', 'triaged_at',
+                'fixed_release_sha', 'resolution_evidence', 'verified_by_user_id', 'verified_at', 'resolved_at',
+            ]),
+        ], JSON_THROW_ON_ERROR), config('app.key'));
+    }
+
     /** @param array<string, mixed> $input */
     public function updateTriage(string $publicRef, array $input): BugReport
     {
@@ -129,6 +140,7 @@ final class PlatformBugReportService
             abort(404);
         }
 
+        $revision = $input['revision'] ?? null;
         $status = $input['status'] ?? null;
         if (! is_string($status) || ! in_array($status, BugReport::STATUSES, true)) {
             throw ValidationException::withMessages(['status' => [__('diagnostics.invalid_triage_status')]]);
@@ -172,6 +184,7 @@ final class PlatformBugReportService
             $resolutionEvidence,
             $duplicateOfRef,
             $fixedSha,
+            $revision,
         ): BugReport {
             // Re-verify and lock fresh grant status inside the transaction.
             $grant = app(PlatformAccess::class)->authorize('support.bug_reports.manage', lock: true);
@@ -180,6 +193,10 @@ final class PlatformBugReportService
             $report = BugReport::query()->where('public_ref', $publicRef)->lockForUpdate()->first();
             if ($report === null) {
                 abort(404);
+            }
+
+            if (! is_string($revision) || ! hash_equals($this->revision($report, $operatorId), $revision)) {
+                throw ValidationException::withMessages(['revision' => [__('diagnostics.triage_changed')]]);
             }
 
             $fromStatus = $report->status;
@@ -212,6 +229,10 @@ final class PlatformBugReportService
                 $updates['verified_at'] = now();
                 $updates['resolved_at'] = $report->resolved_at ?? now();
             } elseif ($status === BugReport::STATUS_CLOSED) {
+                if ($resolutionEvidence !== $report->resolution_evidence) {
+                    $updates['verified_by_user_id'] = null;
+                    $updates['verified_at'] = null;
+                }
                 $updates['resolution_evidence'] = $resolutionEvidence;
                 $updates['resolved_at'] = $report->resolved_at ?? now();
             } else {

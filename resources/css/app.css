@@ -1068,6 +1068,7 @@ input[type='radio']:focus {
             min-height: 2.375rem;
             padding-block: .3rem;
         }
+        & .trade-cart > fieldset > .trade-party { margin-bottom: .5rem; }
         & .trade-panel { --panel-space: .5rem; }
         & .trade-panel [data-document-row], & .trade-headings { padding-block: .25rem; }
         & .line-total { min-height: 2.375rem; }

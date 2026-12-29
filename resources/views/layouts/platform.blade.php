@@ -16,7 +16,7 @@
 
     <!-- Open Graph & Social Cards -->
     <meta property="og:title" content="{{ __('platform.title') }} — {{ __('platform.scope') }}">
-    <meta property="og:description" content="{{ __('platform.operator_console') }}">
+    <meta property="og:description" content="{{ __('platform.title') }}">
     <meta property="og:type" content="website">
     <meta property="og:image" content="{{ asset('og-image.png') }}">
     <meta property="og:image:width" content="1200">
@@ -34,6 +34,7 @@
     @php
         $platformPermissions = request()->attributes->get('platform_permissions', []);
         $canManageAssistant = in_array('assistant.manage', $platformPermissions, true);
+        $inSupport = session()->has(\App\Application\Platform\SupportViewSession::KEY);
         $hasCompanyNavigation = in_array('company.read', $platformPermissions, true) || in_array('company.provision', $platformPermissions, true);
     @endphp
 
@@ -46,7 +47,7 @@
             </div>
             <div class="min-w-0">
                 <span class="text-[15px] font-extrabold text-text-primary truncate block leading-tight">{{ __('platform.title') }}</span>
-                <span class="text-xs font-medium text-text-muted truncate block leading-tight mt-0.5">{{ __('platform.operator_console') }}</span>
+                <span class="text-xs font-medium text-text-muted truncate block leading-tight mt-0.5">{{ $platformPermissions ? __('platform.operator_console') : __('platform.scope') }}</span>
             </div>
         </div>
 
@@ -114,11 +115,13 @@
                 <x-icon name="dashboard" class="w-4 h-4 shrink-0 text-text-muted" />
                 <span>{{ __('platform.tenant_portal') }}</span>
             </a>
-            <a href="{{ route('profile') }}" class="flex min-h-9.5 items-center gap-2.5 px-2.5 py-2 rounded-control text-sm font-semibold text-text-secondary hover:bg-surface-soft hover:text-text-primary transition-colors">
-                <x-icon name="settings" class="w-4 h-4 shrink-0 text-text-muted" />
-                <span>{{ __('platform.profile') }}</span>
-            </a>
-            @include('platform.logout')
+            @unless($inSupport)
+                <a href="{{ route('profile') }}" class="flex min-h-9.5 items-center gap-2.5 px-2.5 py-2 rounded-control text-sm font-semibold text-text-secondary hover:bg-surface-soft hover:text-text-primary transition-colors">
+                    <x-icon name="settings" class="w-4 h-4 shrink-0 text-text-muted" />
+                    <span>{{ __('platform.profile') }}</span>
+                </a>
+                @include('platform.logout')
+            @endunless
             <button type="button" data-report-problem-trigger class="w-full flex items-center gap-2.5 min-h-11 px-2.5 py-2 rounded-control text-sm font-semibold text-text-secondary hover:bg-surface-soft hover:text-text-primary transition-colors cursor-pointer text-start">
                 <x-icon name="help" class="w-4 h-4 shrink-0 text-text-muted" />
                 <span>{{ __('diagnostics.report_problem') }}</span>
@@ -130,7 +133,9 @@
                     </div>
                     <div class="min-w-0 flex-1">
                         <p class="text-xs font-bold text-text-primary truncate leading-tight">{{ auth()->user()->name }}</p>
-                        <p class="text-xs font-medium text-text-muted truncate leading-tight">{{ __('platform.operator_badge') }}</p>
+                        @if($platformPermissions)
+                            <p class="text-xs font-medium text-text-muted truncate leading-tight">{{ __('platform.operator_badge') }}</p>
+                        @endif
                     </div>
                 </div>
             @endif
@@ -218,11 +223,13 @@
                     <x-icon name="dashboard" class="w-5 h-5 shrink-0 text-text-muted" />
                     <span>{{ __('platform.tenant_portal') }}</span>
                 </a>
-                <a href="{{ route('profile') }}" class="flex min-h-11 items-center gap-3 px-3 rounded-control text-sm font-semibold text-text-secondary hover:bg-surface-soft hover:text-text-primary transition-colors">
-                    <x-icon name="settings" class="w-5 h-5 shrink-0 text-text-muted" />
-                    <span>{{ __('platform.profile') }}</span>
-                </a>
-                @include('platform.logout')
+                @unless($inSupport)
+                    <a href="{{ route('profile') }}" class="flex min-h-11 items-center gap-3 px-3 rounded-control text-sm font-semibold text-text-secondary hover:bg-surface-soft hover:text-text-primary transition-colors">
+                        <x-icon name="settings" class="w-5 h-5 shrink-0 text-text-muted" />
+                        <span>{{ __('platform.profile') }}</span>
+                    </a>
+                    @include('platform.logout')
+                @endunless
                 <button type="button" data-report-problem-trigger onclick="document.getElementById('platform-drawer-close')?.click()" class="w-full flex min-h-11 items-center gap-3 px-3 rounded-control text-sm font-semibold text-text-secondary hover:bg-surface-soft hover:text-text-primary transition-colors cursor-pointer text-start">
                     <x-icon name="help" class="w-5 h-5 shrink-0 text-text-muted" />
                     <span>{{ __('diagnostics.report_problem') }}</span>
@@ -234,7 +241,9 @@
                         </div>
                         <div class="min-w-0 flex-1">
                             <p class="text-sm font-bold text-text-primary truncate leading-tight">{{ auth()->user()->name }}</p>
-                            <p class="text-xs font-medium text-text-muted truncate leading-tight">{{ __('platform.operator_badge') }}</p>
+                            @if($platformPermissions)
+                                <p class="text-xs font-medium text-text-muted truncate leading-tight">{{ __('platform.operator_badge') }}</p>
+                            @endif
                         </div>
                     </div>
                 @endif
@@ -272,7 +281,7 @@
             <!-- Topbar End Controls -->
             <div class="flex items-center gap-2 sm:gap-3 shrink-0">
                 <!-- Language Switcher Form -->
-                <form method="POST" action="{{ route('locale.switch') }}" class="inline">
+                <form method="POST" action="{{ route($inSupport ? 'platform.support.locale' : 'locale.switch') }}" class="inline">
                     @csrf
                     <input type="hidden" name="locale" value="{{ app()->getLocale() === 'ar' ? 'en' : 'ar' }}">
                     <button type="submit"
@@ -284,7 +293,7 @@
                 </form>
 
                 <!-- Operator Account Pill (Desktop) -->
-                @if(auth()->check())
+                @if(auth()->check() && ! $inSupport)
                     <a href="{{ route('profile') }}" class="hidden sm:flex items-center gap-2 py-1 px-2.5 rounded-control hover:bg-surface-soft text-text-secondary text-sm font-semibold min-h-11 transition-colors">
                         <div class="w-9 h-9 rounded-full bg-surface-soft text-text-secondary font-bold text-xs grid place-items-center shrink-0">
                             {{ mb_substr(auth()->user()->name ?? 'OP', 0, 2) }}

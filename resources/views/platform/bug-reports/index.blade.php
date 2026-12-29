@@ -9,7 +9,7 @@
 <div class="space-y-6">
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-text-primary">{{ __('platform.bug_reports') }}</h1>
+            <h1 id="report-list-heading" tabindex="-1" class="scroll-mt-20 text-xl sm:text-2xl font-bold tracking-tight text-text-primary">{{ __('platform.bug_reports') }}</h1>
             <p class="text-xs sm:text-sm text-text-muted mt-0.5">{{ __('platform.bug_reports_subtitle') }}</p>
         </div>
     </div>
@@ -165,30 +165,30 @@
                 </div>
                 <dl class="flex-1 text-xs space-y-1.5 wrap-anywhere">
                     @if($row->company_public_id)
-                        <div class="flex justify-between gap-2">
-                            <dt class="text-text-muted">{{ __('platform.bug_report_company') }}</dt>
+                        <div class="flex flex-col gap-0.5 min-[440px]:flex-row min-[440px]:justify-between min-[440px]:gap-2">
+                            <dt class="shrink-0 text-text-muted">{{ __('platform.bug_report_company') }}</dt>
                             <dd>
                                 <bdi class="block font-semibold">{{ app()->getLocale() === 'en' ? ($row->company_name_en ?: $row->company_name_ar) : $row->company_name_ar }}</bdi>
                                 <bdi class="block font-mono text-text-muted" dir="ltr">{{ $row->company_public_id }}</bdi>
                             </dd>
                         </div>
                     @endif
-                    <div class="flex justify-between gap-2">
-                        <dt class="text-text-muted">{{ __('platform.bug_report_category') }}</dt>
+                    <div class="flex flex-col gap-0.5 min-[440px]:flex-row min-[440px]:justify-between min-[440px]:gap-2">
+                        <dt class="shrink-0 text-text-muted">{{ __('platform.bug_report_category') }}</dt>
                         <dd class="text-text-primary font-semibold">{{ __('diagnostics.categories.'.$row->category) }}</dd>
                     </div>
-                    <div class="flex justify-between gap-2">
-                        <dt class="text-text-muted">{{ __('platform.bug_report_route') }}</dt>
+                    <div class="flex flex-col gap-0.5 min-[440px]:flex-row min-[440px]:justify-between min-[440px]:gap-2">
+                        <dt class="shrink-0 text-text-muted">{{ __('platform.bug_report_route') }}</dt>
                         <dd class="font-mono text-text-secondary" dir="ltr">{{ $row->route_name ?? '—' }}</dd>
                     </div>
                     @if($row->failed_request_id || $row->request_id)
                         <div class="flex flex-wrap justify-between gap-x-2">
-                            <dt class="text-text-muted">{{ __($row->failed_request_id ? 'platform.bug_report_failed_request_id' : 'platform.bug_report_request_id') }}</dt>
+                            <dt class="shrink-0 text-text-muted">{{ __($row->failed_request_id ? 'platform.bug_report_failed_request_id' : 'platform.bug_report_request_id') }}</dt>
                             <dd class="font-mono text-text-secondary" dir="ltr">{{ $row->failed_request_id ?: $row->request_id }}</dd>
                         </div>
                     @endif
-                    <div class="flex justify-between gap-2">
-                        <dt class="text-text-muted">{{ __('platform.bug_report_release') }}</dt>
+                    <div class="flex flex-col gap-0.5 min-[440px]:flex-row min-[440px]:justify-between min-[440px]:gap-2">
+                        <dt class="shrink-0 text-text-muted">{{ __('platform.bug_report_release') }}</dt>
                         <dd class="font-mono text-text-secondary" dir="ltr">
                             {{ $row->release_version ?? '—' }}
                             @if($row->release_source_sha)
@@ -196,8 +196,8 @@
                             @endif
                         </dd>
                     </div>
-                    <div class="flex justify-between gap-2">
-                        <dt class="text-text-muted">{{ __('platform.time') }}</dt>
+                    <div class="flex flex-col gap-0.5 min-[440px]:flex-row min-[440px]:justify-between min-[440px]:gap-2">
+                        <dt class="shrink-0 text-text-muted">{{ __('platform.time') }}</dt>
                         <dd class="font-mono text-text-muted" dir="ltr">{{ $row->created_at }} UTC</dd>
                     </div>
                 </dl>
@@ -217,4 +217,16 @@
         <x-table-pagination :paginator="$reports" :livewire="false" />
     </div>
 </div>
+<script>
+    // A return link may have been opened at a different layout or before triage removed the row.
+    window.addEventListener('pageshow', () => {
+        const match = /^#report-(?:table|card)-([0-9A-Z]{26})$/i.exec(location.hash);
+        if (!match) return;
+        const row = ['table', 'card'].map(layout => document.getElementById('report-' + layout + '-' + match[1]))
+            .find(item => item?.getClientRects().length);
+        const target = row || document.getElementById('report-list-heading');
+        target.focus({preventScroll: true});
+        target.scrollIntoView({block: 'nearest'});
+    });
+</script>
 @endsection
