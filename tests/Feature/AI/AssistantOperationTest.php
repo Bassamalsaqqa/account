@@ -24,7 +24,6 @@ use App\Services\Inventory\InventoryReconciliationService;
 use App\Services\Money\MoneyReconciliationService;
 use App\Services\Purchasing\PayablesReconciliationService;
 use App\Services\Sales\SalesReconciliationService;
-use App\Support\Assistant\WorkspaceContext;
 use App\Support\Mobile\Contract\CanonicalJsonSerializer as Json;
 use App\Support\Tenancy\CompanyContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -34,52 +33,18 @@ use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\AssistantPlatformFixture;
-use Tests\Support\AssistantSaleFixture;
+use Tests\Support\AssistantWebFixture;
 use Tests\TestCase;
 
 final class AssistantOperationTest extends TestCase
 {
-    use AssistantSaleFixture;
+    use AssistantWebFixture;
     use RefreshDatabase;
-
-    private string $sessionId;
-
-    private string $token;
-
-    private string $selection = '';
 
     protected function setUp(): void
     {
         parent::setUp();
-        $this->assistantSaleFixture();
-        AssistantPlatformFixture::enable($this->company);
-        config(['assistant_platform.workflows_enabled' => true]);
-        config(['session.driver' => 'database', 'session.connection' => null]);
-        app('session')->forgetDrivers();
-        app()->forgetInstance('session.store');
-        auth()->forgetGuards();
-        $this->sessionId = Str::random(40);
-        $this->token = Str::random(40);
-        DB::table('sessions')->insert([
-            'id' => $this->sessionId, 'user_id' => $this->owner->id, 'last_activity' => now()->timestamp,
-            'payload' => base64_encode(serialize([
-                auth()->guard('web')->getName() => $this->owner->id, 'password_hash_web' => $this->owner->getAuthPassword(),
-                '_token' => $this->token, 'active_company_id' => $this->company->id, 'phase11_session_started_at' => now()->timestamp,
-            ])),
-        ]);
-    }
-
-    /** @param array<string,mixed> $input
-     * @param  array<string,string>  $headers
-     */
-    private function api(string $action, array $input, array $headers = []): TestResponse
-    {
-        auth()->forgetGuards();
-
-        return $this->withCredentials()->withCookie(config('session.cookie'), $this->sessionId)
-            ->json('POST', 'https://localhost/api/assistant/v1/'.$action, $input + ['protocol_version' => 1],
-                $headers + ['Origin' => 'https://localhost', 'X-CSRF-TOKEN' => $this->token, 'X-Assistant-Workspace' => WorkspaceContext::proof($this->sessionId, $this->owner->public_id, $this->company->public_id, $this->selection)])
-            ->assertHeader('X-Assistant-Time')->assertHeader('X-Assistant-Started-At');
+        $this->startWebAssistant();
     }
 
     /** @return array<string,mixed> */

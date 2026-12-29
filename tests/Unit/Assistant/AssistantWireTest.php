@@ -32,6 +32,41 @@ final class AssistantWireTest extends TestCase
         }
     }
 
+    public function test_record_forms_have_a_closed_version_and_confirmation_identity(): void
+    {
+        $cases = json_decode(file_get_contents(__DIR__.'/../../../contracts/assistant/records/v1/examples.json'), true, flags: JSON_THROW_ON_ERROR);
+        foreach ($cases as $verb => $exchanges) {
+            foreach ($exchanges as $exchange) {
+                $request = $exchange['request'];
+                $wire = json_encode($request, JSON_THROW_ON_ERROR);
+                self::assertEquals($request, AssistantWire::parse('records/'.$verb, $wire));
+                $this->reject('workflows/'.$verb, $wire);
+                foreach ([['record_version' => 2], ['company_id' => 'foreign'], ['workflow_version' => 1]] as $invalid) {
+                    $this->reject('records/'.$verb, json_encode($invalid + $request, JSON_THROW_ON_ERROR));
+                }
+            }
+        }
+        $input = $cases['prepare'][4]['request'];
+        $line = $input['form']['lines'][0];
+        foreach ([['unit_price' => 2], ['quantity' => '0.00'], ['quantity' => '2.0000001'], ['post' => true],
+            ['product_id' => 1], ['tax_code' => str_repeat('x', 33)]] as $bad) {
+            $input['form']['lines'] = [$bad + $line];
+            $this->reject('records/prepare', json_encode($input, JSON_THROW_ON_ERROR));
+        }
+        foreach ([(object) [$line], [], array_fill(0, 13, $line)] as $bad) {
+            $input['form']['lines'] = $bad;
+            $this->reject('records/prepare', json_encode($input, JSON_THROW_ON_ERROR));
+        }
+        $party = $cases['prepare'][0]['request'];
+        foreach ([['name_en' => null], ['phone' => 50], ['code' => "A\u{202e}"], ['credit_limit' => '1.00'], ['active' => false]] as $bad) {
+            $this->reject('records/prepare', json_encode(['form' => $bad + $party['form']] + $party, JSON_THROW_ON_ERROR));
+        }
+        $confirm = $cases['confirm'][0]['request'];
+        $this->reject('records/confirm', json_encode(['revision' => 99] + $confirm, JSON_THROW_ON_ERROR));
+        $this->reject('records/confirm', json_encode(['action' => 'sale.draft'] + $confirm, JSON_THROW_ON_ERROR));
+        $this->reject('records/revise', json_encode($party, JSON_THROW_ON_ERROR));
+    }
+
     private function reject(string $action, string $raw): void
     {
         try {
