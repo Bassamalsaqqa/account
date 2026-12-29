@@ -132,6 +132,14 @@ final class MessageCards
             return [$message, $retained];
         }
         $message['body'] = $body;
+        if ($card['kind'] === 'review') {
+            $retained['correction'] = [
+                'family' => 'sale.cash.partial', 'data' => $this->parent($card),
+                'lines' => array_map(static fn ($line) => [
+                    'line_ref' => $line['line_ref'], 'unit' => $line['unit']['label'], 'quantity' => $line['quantity'],
+                ], $card['terms']['lines']),
+            ];
+        }
         foreach ($actions as [$label, $action, $data]) {
             $id = bin2hex(random_bytes(32));
             $message['buttons'][] = compact('id', 'label');

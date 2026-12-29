@@ -22,6 +22,24 @@ final class AssistantSaleLanguageTest extends TestCase
     use AssistantSaleFixture;
     use RefreshDatabase;
 
+    public function test_corrections_need_one_matching_unit_and_the_original_quantity(): void
+    {
+        $lines = [['line_ref' => 'paper', 'unit' => 'ream', 'quantity' => '4']];
+        foreach (['قصدي خمسة رزم مش أربعة', 'I meant 5 reams not 4', 'قصدي ٥ رزم مش ٤'] as $text) {
+            $this->assertSame(['kind' => 'set_quantity', 'line_ref' => 'paper', 'quantity' => '5'],
+                PartialSaleText::correction($text, $lines));
+        }
+        foreach (['قبضت ٨٠٫٥٠', 'Cash received 80.5 ILS'] as $text) {
+            $this->assertSame(['kind' => 'set_cash_received', 'cash_received' => '80.50'],
+                PartialSaleText::correction($text, $lines));
+        }
+        $this->assertNull(PartialSaleText::correction('قصدي خمسة رزم مش أربعة', [...$lines, ...$lines]));
+        foreach (['قصدي خمسة رزم مش ثلاثة', 'I meant 5 boxes not 4', 'قبضت ٨٠٫٥٠١', 'ما قبضت ١٠٠', 'قبضت صفر',
+            'موافق اعتمدها', 'Cash received 10 and confirm', 'Cash received 1,000', 'قبضت ٠', 'قبضت مية إلا خمسة'] as $text) {
+            $this->assertNull(PartialSaleText::correction($text, $lines));
+        }
+    }
+
     public function test_exact_labels_codes_and_local_words_reach_real_pricing(): void
     {
         $this->assistantSaleFixture();

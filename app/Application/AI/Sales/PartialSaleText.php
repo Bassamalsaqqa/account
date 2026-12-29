@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Application\AI\Sales;
 
+use Brick\Math\BigDecimal;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 
@@ -29,15 +30,56 @@ final class PartialSaleText
         ['litre', 'liter', 'litres', 'liters', 'لتر', 'لترات'], ['صندوق', 'صناديق'], ['كيس', 'أكياس'], ['بكيت', 'بكيتات'],
     ];
 
+    private static function normalize(string $text): string
+    {
+        return Str::squish(strtr($text, array_combine(
+            mb_str_split('٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹٫،'), str_split('01234567890123456789.,')
+        )));
+    }
+
+    /**
+     * Only a reply to a specific private review supplies these lines. Reject
+     * ambiguous units even when the old quantity would appear to disambiguate.
+     *
+     * @param  list<array{line_ref:string,quantity:string,unit:string}>  $lines
+     * @return array<string,string>|null
+     */
+    public static function correction(string $text, array $lines): ?array
+    {
+        if (mb_strlen($text) > 128 || preg_match('/[\p{Cf}\p{Cc}]/u', $text) !== 0) {
+            return null;
+        }
+        $text = self::normalize($text);
+        if (preg_match('/^(?:قبضت|cash received) ((?:0|[1-9][0-9]{0,13})(?:\.[0-9]{1,2})?)(?: ILS| شيكل)?$/iuD', $text, $match)) {
+            $cash = BigDecimal::of($match[1])->toScale(2);
+
+            return $cash->isPositive() ? ['kind' => 'set_cash_received', 'cash_received' => (string) $cash] : null;
+        }
+        if (! preg_match('/^(?:قصدي|I meant) ([\p{L}0-9]+) ([\p{L}]+) (?:مش|not) ([\p{L}0-9]+)$/iuD', $text, $match)) {
+            return null;
+        }
+        $next = self::WORDS[$match[1]] ?? $match[1];
+        $previous = self::WORDS[$match[3]] ?? $match[3];
+        if (! preg_match('/^[1-9][0-9]{0,13}$/D', $next) || ! preg_match('/^[1-9][0-9]{0,13}$/D', $previous)
+            || $next === $previous) {
+            return null;
+        }
+        $units = self::units($match[2]);
+        $matches = array_values(array_filter($lines, static fn ($line) => in_array(strtolower($line['unit']), $units, true)));
+        if (count($matches) !== 1 || ! BigDecimal::of($matches[0]['quantity'])->isEqualTo($previous)) {
+            return null;
+        }
+
+        return ['kind' => 'set_quantity', 'line_ref' => $matches[0]['line_ref'], 'quantity' => $next];
+    }
+
     /** @return array<string,mixed> */
     public function parse(string $text): array
     {
         if (mb_strlen($text) > 4096 || preg_match('/[\p{Cf}\p{Cc}]/u', $text) !== 0) {
             throw new InvalidArgumentException('Invalid sale text.');
         }
-        $text = Str::squish(strtr($text, array_combine(
-            mb_str_split('٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹٫،'), str_split('01234567890123456789.,')
-        )));
+        $text = self::normalize($text);
         $number = '(?:[1-9][0-9]{0,13}|0)';
         $words = implode('|', array_keys(self::WORDS));
         $quantity = "$number(?:[.][0-9]{1,6})?|$words|".implode('|', array_keys(self::DUAL));

@@ -257,6 +257,42 @@ final class AssistantMessagingSaleTest extends TestCase
         }
     }
 
+    public function test_text_corrections_replace_only_the_replied_sale_review_without_approving_it(): void
+    {
+        $this->enterIsolatedDisposableSchema();
+        try {
+            Http::preventStrayRequests();
+            $this->freezeTime();
+            $this->assistantSaleFixture();
+            $this->enroll();
+            $this->sendText(self::SALE_EN);
+            $first = $this->delivery(1);
+            $this->ingest($this->button($first, 'Use previous price'));
+            $second = $this->delivery(2);
+            $reply = fn ($review, $body) => $this->ingest(['type' => 'text', 'context' => ['id' => $review['id']], 'text' => compact('body')]);
+            $reply($second, 'موافق اعتمدها');
+            $reply($second, 'قبضت ٨٠٫٥٠');
+            $this->ingest($this->button($second, 'Confirm sale'));
+            $third = $this->delivery(3);
+            foreach (['168.00', '80.50', '87.50'] as $amount) {
+                self::assertStringContainsString($amount, $third['message']['body']);
+            }
+            $reply($second, 'قبضت ١٠٠');
+            $reply($third, 'قصدي خمسة رزم مش أربعة');
+            $fourth = $this->delivery(4);
+            foreach (['192.00', '80.50', '111.50'] as $amount) {
+                self::assertStringContainsString($amount, $fourth['message']['body']);
+            }
+            $this->assertDatabaseCount('assistant_operations', 1);
+            $this->assertDatabaseHas('assistant_operations', ['revision' => 4, 'state' => 'awaiting_confirmation']);
+            $this->assertDatabaseCount('sales_invoices', 1);
+            $this->assertDatabaseCount('customer_payments', 0);
+            $this->assertDatabaseCount('assistant_delivery_intents', 0);
+        } finally {
+            $this->exitAndVerifyIsolatedDisposableSchema();
+        }
+    }
+
     private function assertPostedSale(string $body, string $key): void
     {
         $invoice = SalesInvoice::where('company_id', $this->company->id)->where('id', '!=', $this->priorInvoice->id)->sole();

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Application\AI\Messaging;
 
 use App\Application\AI\Platform\AssistantStopped;
+use App\Application\AI\Sales\PartialSaleText;
 use App\Models\Company;
 use App\Models\User;
 use App\Support\Mobile\Contract\CanonicalJsonSerializer;
@@ -236,11 +237,22 @@ final readonly class WebhookController
         $retained = MessagingChannel::open($row->payload);
         if ($text !== null) {
             $parent = $retained['correction'] ?? null;
-            $replacement = $parent ? CashMessages::prepare($text) : null;
-            if (! $replacement || $replacement['family'] !== $parent['family']) {
+            if (! $parent || ! $link->private_device || config('assistant_platform.workflows_enabled') !== true) {
                 return null;
             }
-            $command = ['action' => 'revise', 'data' => $parent['data'] + ['text' => $text]];
+            if ($parent['family'] === 'sale.cash.partial') {
+                $change = PartialSaleText::correction($text, $parent['lines']);
+                if (! $change) {
+                    return null;
+                }
+                $command = ['action' => 'revise', 'data' => $parent['data'] + ['change' => $change]];
+            } else {
+                $replacement = CashMessages::prepare($text);
+                if (! $replacement || $replacement['family'] !== $parent['family']) {
+                    return null;
+                }
+                $command = ['action' => 'revise', 'data' => $parent['data'] + ['text' => $text]];
+            }
         } else {
             $command = $retained['actions'][MessagingChannel::digest('button', $token)] ?? null;
         }
