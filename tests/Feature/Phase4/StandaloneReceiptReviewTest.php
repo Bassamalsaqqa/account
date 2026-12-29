@@ -22,6 +22,25 @@ class StandaloneReceiptReviewTest extends TestCase
         $this->salesFixtures();
     }
 
+    public function test_bilingual_review_shows_business_references_and_can_be_cancelled(): void
+    {
+        $invoice = $this->invoice('30');
+        $payment = $this->receipt('100', '3.50', [['sales_invoice_id' => $invoice->id, 'allocated_amount' => '30']]);
+        foreach (['ar', 'en'] as $locale) {
+            app()->setLocale($locale);
+            $page = Livewire::test(PaymentDetail::class, ['publicId' => $payment->public_id])
+                ->call('openReversalReview')->assertHasNoErrors()
+                ->assertSeeHtml('x-ref="firstInput"')
+                ->assertSeeHtml('x-on:click="dismiss()"')
+                ->assertSeeHtmlInOrder([__('standalone.effect_customer'), __('standalone.receipt'), $payment->payment_number,
+                    __('standalone.credit'), __('standalone.fields.allocated_amount'), $invoice->invoice_number,
+                    __('standalone.status.posted'), __('workflow.cancel'), __('standalone.confirm')]);
+            $page->call('closeReversalReview')->assertSet('reversalReview', [])
+                ->assertDontSee(__('standalone.effect_customer'));
+        }
+        $this->assertFalse($payment->fresh()->is_reversed);
+    }
+
     public function test_open_review_redacts_document_rows_after_view_permission_revocation(): void
     {
         $invoice = $this->invoice('30');

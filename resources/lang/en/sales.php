@@ -78,6 +78,7 @@ return [
     'updated_successfully' => 'Updated successfully',
     'posted_successfully' => 'Confirmed successfully',
     'voided_successfully' => 'Voided successfully',
+    'reversed' => 'Reversed',
     'reversed_successfully' => 'Reversed successfully',
     'cannot_modify_posted' => 'Confirmed documents cannot be edited. Use the cancellation or return options instead.',
 

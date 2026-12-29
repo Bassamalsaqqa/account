@@ -14,6 +14,16 @@ return [
     'effect_advance' => 'Reverse this advance and return its payment to the account. Active salary allocations prevent reversal.',
     'effect_salary' => 'Reverse this salary and release its allocated advances. Active salary payments must be reversed first.',
     'effect_salary_payment' => 'Reverse this salary payment and all its allocations. The linked salaries become payable again.',
+    'receipt' => 'Receipt',
+    'status' => [
+        'posted' => 'Posted',
+        'reversed' => 'Reversed',
+        'active' => 'Active',
+        'locked' => 'Locked',
+        'cancelled' => 'Cancelled',
+        'draft' => 'Draft',
+        'void' => 'Voided',
+    ],
     'fields' => [
         'document_currency_code' => 'Document currency',
         'payment_currency_code' => 'Payment currency',
