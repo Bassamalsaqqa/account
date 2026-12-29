@@ -32,7 +32,7 @@ const L = {
     docSaved: 'تم حفظ إعدادات المستندات بنجاح.',
     aiGlobalBadge: 'غير متوفر',
     aiGlobalNotice: 'خدمة الذكاء الاصطناعي غير متوفرة على مستوى الخادم',
-    aiOwnerManaged: 'يدير مالك الشركة اتصال DeepSeek.',
+    aiOwnerManaged: 'يدير مالك الشركة الاتصال بخدمة الذكاء الاصطناعي.',
   },
   en: {
     identitySaved: 'Company profile updated successfully.',
@@ -45,7 +45,7 @@ const L = {
     docSaved: 'Document settings saved successfully.',
     aiGlobalBadge: 'Unavailable',
     aiGlobalNotice: 'AI Assistant is globally unavailable',
-    aiOwnerManaged: 'The company Owner manages the DeepSeek connection.',
+    aiOwnerManaged: 'The company owner manages the AI connection.',
   },
 }
 

@@ -593,14 +593,15 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
       })
       const fieldProblems = metrics.fields.filter(f => f.problems.length).length
       const file = `${name}__${lang}__${size.width}x${size.height}.png`
-      await p.locator('main#app-main').screenshot({
+      const modal = name.startsWith('j20-')
+      await (modal ? p : p.locator('main#app-main')).screenshot({
         path: path.join(outDir, file),
         animations: 'disabled',
         caret: 'hide'
       })
       for (const key of targets) output[key].screenshots.push(file)
       output.frames[file] = {
-        region: 'main#app-main',
+        region: modal ? 'viewport' : 'main#app-main',
         width: size.width,
         height: size.height,
         overflow: metrics.overflow,
@@ -660,13 +661,13 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
         'Allowed reversal shows consequence, reason input and confirm button'
       )
     }
+    const dismiss = dialog.getByRole('button', {name: expectBlocked ? spec.closeLabel : (lang === 'ar' ? 'إلغاء' : 'Cancel'), exact:true}).and(dialog.locator('button:not([aria-label])'))
     if (screenshotName?.startsWith('j20-')) {
       check(!/(?:Record #|السجل #|\bposted\b|Invoice ID|رقم الفاتورة الداخلي)/.test(dlgText),'Reversal presentation uses customer document numbers and localized status')
-      const cancel = dialog.locator('button').filter({hasText:/Cancel|إلغاء/})
-      check(await cancel.count() === 1 && await cancel.isVisible(), 'Review has inline cancel')
+      check(await dismiss.count() === 1 && await dismiss.isVisible(), 'Review has an inline close or cancel matching its state')
     }
-    if (screenshotName) await capture(p, screenshotName, [desktop])
-    await waitWire(p, () => dialog.locator(`button[aria-label="${spec.closeLabel}"]`).click(), 'closeReversalReview')
+    if (screenshotName) await capture(p, screenshotName, sizes)
+    await waitWire(p, () => screenshotName !== 'j20-expense-review' ? dismiss.click() : dialog.locator(`button[aria-label="${spec.closeLabel}"]`).click(), 'closeReversalReview')
     await dialog.waitFor({state:'hidden'})
     check(await dialog.count() === 0, 'Reversal review dialog closed cleanly')
     check(JSON.stringify(session.counts()) === JSON.stringify(countsBefore), 'Cancelling reversal review made zero DB writes')
@@ -853,7 +854,7 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
       p,
       `#review-payment-${seededPayId}`,
       [L.effectSalaryPayment, session.fx.payroll_salary_payment.payment_number, '2,700.00'],
-      null,
+      'j20-salary-payment-review',
       false,
       'salary_payments',
       seededPayId
@@ -1176,7 +1177,7 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
       p,
       'button[wire\\:click="openReversalReview"]',
       [L.effectVendor, '200.00', purchaseNumber],
-      null,
+      'j20-vendor-review',
       false,
       'vendor_payments',
       session.fx.vendor_payment.public_id,
@@ -1189,7 +1190,7 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
       p,
       '#expense-review',
       [L.effectExpense, '75.00'],
-      null,
+      'j20-expense-review',
       false,
       'expenses',
       session.fx.expense.public_id,

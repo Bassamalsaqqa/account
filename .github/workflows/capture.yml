@@ -5,7 +5,7 @@ on:
 permissions:
   contents: read
 env:
-  CANDIDATE: 5654143d024a94b2c95d8b62be9408efc99e5d3c
+  CANDIDATE: b00fcda6f9598a62d33bb5f2cf640fd08ba172b2
   BASE: 6a5656ecc33d4a7855edc20b84f5c6808099fd7d
 jobs:
   capture:
@@ -15,7 +15,7 @@ jobs:
       fail-fast: false
       max-parallel: 4
       matrix:
-        group: [insights, statements, decision, funds, quotation, inventory, register, operator, supplier, settings, lookup, expense, drawer, identity, history, dialogs, reports, zoom, gates, timing]
+        group: [funds, settings, decision, register, insights, statements, quotation, inventory, operator, supplier, lookup, expense, drawer, identity, history, dialogs, reports, zoom, gates, timing]
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
@@ -70,7 +70,18 @@ jobs:
         if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
-          name: jade-5654143d-${{ matrix.group }}
+          name: jade-b00fcda6-${{ matrix.group }}
           path: out/
           if-no-files-found: error
           retention-days: 5
+      - name: Retest cancellation, validation, permissions and unchanged posting
+        if: matrix.group == 'settings'
+        run: |
+          set -euo pipefail
+          cd candidate
+          test "$(git rev-parse HEAD)" = "$CANDIDATE"
+          sed -n '1,/^rm "\$work\/init.sql"$/p' tools/verify-web.sh > ../confirm
+          grep -q '^rm "\$work/init.sql"$' ../confirm
+          echo 'php tests/Support/run-phase8-disposable.php -- tests/Feature/Phase7/StandaloneReversalReviewTest.php tests/Feature/Phase7/Phase7Correction01Test.php tests/Feature/Phase7/Phase7PaymentWorkflowTest.php tests/Feature/Phase5E/VendorPaymentUiTest.php tests/Feature/Phase6/TransferReversalValidationTest.php tests/Feature/Phase4/StandaloneReceiptReviewTest.php tests/Feature/Phase7/ReversalReviewRowsTest.php tests/Feature/BusinessWorkflow/ExpiryLotUsabilityTest.php tests/Feature/BusinessWorkflow/QuotationWorkflowTest.php tests/Feature/Phase12/AiSettingsSecurityTest.php tests/Feature/ProductExperience/ProductShopWorkflowTest.php tests/Feature/Purchasing/PurchaseFormSnapshotReplayTest.php' >> ../confirm
+          sed -n '/^remaining=$(sql /,+1p' tools/verify-web.sh >> ../confirm
+          bash ../confirm
