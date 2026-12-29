@@ -40,6 +40,28 @@ final class AssistantAccess
 
     public function requireCapacity(Company $company, User $actor, string $channel, int $units, bool $lock, bool $alert = false): void
     {
+        $this->requireFunding($company, $actor, $channel, $units, $lock, $alert);
+        $policy = DB::table('ai_company_policies')->where('company_id', $company->id)
+            ->when($lock, fn ($q) => $q->lockForUpdate())->first(['enabled']);
+        if ($policy?->enabled !== 1) {
+            throw new AssistantStopped;
+        }
+    }
+
+    /** Presentation only. Owners can still see their own disabled policy on a funded shop. */
+    public function fundedForSettings(Company $company, User $actor): bool
+    {
+        try {
+            $this->requireFunding($company, $actor, 'web', 1, false, false);
+
+            return true;
+        } catch (AssistantStopped) {
+            return false;
+        }
+    }
+
+    private function requireFunding(Company $company, User $actor, string $channel, int $units, bool $lock, bool $alert): void
+    {
         if (config('assistant_platform.enabled') !== true
             || in_array((string) $company->id, config('ai_assistant.disabled_company_ids', []), true)
             || ! $actor->exists || ! $company->exists
@@ -48,10 +70,8 @@ final class AssistantAccess
         }
         $pool = DB::table('assistant_platform')->where('id', 1)->when($lock, fn ($q) => $q->lockForUpdate())->first();
         $shop = DB::table('assistant_entitlements')->where('company_id', $company->id)->when($lock, fn ($q) => $q->lockForUpdate())->first();
-        $policy = DB::table('ai_company_policies')->where('company_id', $company->id)
-            ->when($lock, fn ($q) => $q->lockForUpdate())->first(['enabled']);
         $now = now();
-        if (! $pool || ! $shop || $policy?->enabled !== 1 || $pool->enabled !== 1 || ($alert && $pool->alerts !== 1)
+        if (! $pool || ! $shop || $pool->legacy_cutover_at === null || $pool->enabled !== 1 || ($alert && $pool->alerts !== 1)
             || ! $pool->source || $pool->source !== config('assistant_platform.source')
             || ! $pool->verified_at || $pool->verified_at > $now->toDateTimeString() || $pool->verified_at <= $now->copy()->subHour()->toDateTimeString()
             || $shop->paid !== 1 || $shop->starts_on > $now->toDateString() || $shop->ends_on < $now->toDateString()

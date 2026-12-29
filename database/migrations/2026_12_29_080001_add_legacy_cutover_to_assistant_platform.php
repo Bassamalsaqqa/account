@@ -11,42 +11,33 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('assistant_platform', function (Blueprint $table): void {
-            $table->dateTime('legacy_cutover_at')->nullable();
-        });
+        // MariaDB DDL commits before the data update. A retry must still do the backfill.
+        if (! Schema::hasColumn('assistant_platform', 'legacy_cutover_at')) {
+            Schema::table('assistant_platform', function (Blueprint $table): void {
+                $table->dateTime('legacy_cutover_at')->nullable();
+            });
+        }
+        $this->backfill();
+    }
 
+    public function backfill(): void
+    {
         DB::transaction(function (): void {
-            $pool = DB::table('assistant_platform')->where('id', 1)->lockForUpdate()->first([
-                'id', 'enabled', 'held', 'settled', 'legacy_cutover_at',
-            ]);
-            if ($pool === null || $pool->legacy_cutover_at !== null) {
+            $pool = DB::table('assistant_platform')->where('id', 1)->lockForUpdate()->firstOrFail();
+            if ($pool->legacy_cutover_at !== null) {
                 return;
             }
 
             $cutoverAt = null;
-            $lastId = 0;
-            while (true) {
-                $events = DB::table('assistant_operator_events')
-                    ->where('operation', 'service')
-                    ->where('id', '>', $lastId)
-                    ->orderBy('id')
-                    ->limit(100)
-                    ->get(['id', 'changes', 'created_at']);
-                if ($events->isEmpty()) {
+            $events = DB::table('assistant_operator_events')->where('operation', 'service')
+                ->select(['id', 'changes', 'created_at'])->lazyById(100);
+            foreach ($events as $event) {
+                $decoded = json_decode($event->changes, true, flags: JSON_THROW_ON_ERROR);
+                if (in_array($decoded['enabled'] ?? null, [true, 1, '1'], true)) {
+                    $cutoverAt = $event->created_at;
                     break;
                 }
-                foreach ($events as $event) {
-                    $lastId = (int) $event->id;
-                    $decoded = json_decode((string) $event->changes, true);
-                    if (is_array($decoded) && in_array($decoded['enabled'] ?? null, [true, 1, '1'], true)) {
-                        $cutoverAt = is_string($event->created_at) && $event->created_at !== ''
-                            ? $event->created_at
-                            : now()->toDateTimeString();
-                        break 2;
-                    }
-                }
             }
-
             if ($cutoverAt === null && (
                 (bool) $pool->enabled
                 || (string) ($pool->held ?? '0') !== '0'

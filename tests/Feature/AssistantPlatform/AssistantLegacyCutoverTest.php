@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\AssistantPlatform;
 
 use App\Application\AI\AiGovernance;
+use App\Application\AI\Platform\AssistantAccess;
 use App\Application\Platform\PlatformSessionProof;
 use App\Livewire\Pages\SettingsIndex;
 use App\Models\PlatformOperatorGrant;
@@ -178,6 +179,24 @@ final class AssistantLegacyCutoverTest extends TestCase
         }
     }
 
+    public function test_an_active_platform_still_exposes_the_owner_stop_and_reports_exhaustion(): void
+    {
+        AssistantPlatformFixture::enable($this->company);
+        $access = app(AssistantAccess::class);
+        self::assertTrue($access->available($this->company, $this->owner, 'web'));
+        $settings = fn () => Livewire::actingAs($this->owner)->test(SettingsIndex::class, ['activeSection' => 'ai']);
+        DB::table('assistant_platform')->update(['held' => 1000]);
+        $settings()->assertSee(__('settings.ai_status_globally_disabled'))->assertDontSee(__('settings.ai_status_enabled'));
+        DB::table('assistant_platform')->update(['held' => 0]);
+        $settings()->assertSee(__('settings.ai_status_enabled'))->assertSee(__('settings.ai_switch_disable'))
+            ->call('disableCompanyAi', 'synthetic-configuration-only')->assertHasNoErrors();
+        self::assertFalse($this->aiPolicy->fresh()->enabled);
+        foreach (['web', 'native', 'messaging'] as $channel) {
+            self::assertFalse($access->available($this->company, $this->owner, $channel));
+        }
+        $settings()->assertSee(__('settings.ai_status_disabled'));
+    }
+
     public function test_revision_alone_does_not_infer_cutover_but_historical_enable_event_is_preserved(): void
     {
         config(['ai_assistant.enabled' => true, 'assistant_platform.enabled' => false]);
@@ -201,12 +220,14 @@ final class AssistantLegacyCutoverTest extends TestCase
             'created_at' => $historical,
         ]);
 
+        $migration = require database_path('migrations/2026_12_29_080001_add_legacy_cutover_to_assistant_platform.php');
+        $migration->backfill();
         $this->assertFalse(AiGovernance::legacyEnabled());
         Livewire::actingAs($this->owner)
             ->test(SettingsIndex::class, ['activeSection' => 'ai'])
             ->assertSee(__('settings.ai_status_globally_disabled'));
 
-        // Next serialized operator update durably stamps the historical activation timestamp.
+        // A later operator edit must preserve the original activation time.
         $this->post('/platform/assistant', [
             'revision' => 7,
             'operation' => 'service',
@@ -246,12 +267,16 @@ final class AssistantLegacyCutoverTest extends TestCase
             'updated_at' => now(),
         ]);
 
+        $migration = require database_path('migrations/2026_12_29_080001_add_legacy_cutover_to_assistant_platform.php');
+        $migration->backfill();
         $this->assertFalse(AiGovernance::legacyEnabled());
         Livewire::actingAs($this->owner)
             ->test(SettingsIndex::class, ['activeSection' => 'ai'])
             ->assertSee(__('settings.ai_status_globally_disabled'));
 
-        // Next serialized operator update durably stamps cutover evidence from the accepted charge attempt.
+        $original = DB::table('assistant_platform')->where('id', 1)->value('legacy_cutover_at');
+        $this->assertNotNull($original);
+        $this->travel(1)->minute();
         $this->post('/platform/assistant', [
             'revision' => 1,
             'operation' => 'service',
@@ -262,10 +287,10 @@ final class AssistantLegacyCutoverTest extends TestCase
         $this->assertNotNull($cutoverAt);
         $event = DB::table('assistant_operator_events')->where('revision', 2)->firstOrFail();
         $changes = json_decode((string) $event->changes, true, flags: JSON_THROW_ON_ERROR);
-        $this->assertSame($cutoverAt, $changes['legacy_cutover_at'] ?? null);
+        $this->assertSame($original, $cutoverAt);
+        $this->assertArrayNotHasKey('legacy_cutover_at', $changes);
 
         // Guard throws before any DDL when durable cutover evidence is present.
-        $migration = require database_path('migrations/2026_12_29_080001_add_legacy_cutover_to_assistant_platform.php');
         $this->expectException(RuntimeException::class);
         $migration->down();
     }
@@ -282,7 +307,7 @@ final class AssistantLegacyCutoverTest extends TestCase
             'binding' => $digest,
             'workspace' => $digest,
             'authority' => $digest,
-            'state' => 'review_ready',
+            'state' => 'awaiting_confirmation',
             'review_ref' => (string) Str::uuid(),
             'revision' => 1,
             'expires_at' => now()->addHour(),
@@ -290,6 +315,8 @@ final class AssistantLegacyCutoverTest extends TestCase
             'updated_at' => now(),
         ]);
 
+        $migration = require database_path('migrations/2026_12_29_080001_add_legacy_cutover_to_assistant_platform.php');
+        $migration->backfill();
         $this->assertFalse(AiGovernance::legacyEnabled());
         Livewire::actingAs($this->owner)
             ->test(SettingsIndex::class, ['activeSection' => 'ai'])

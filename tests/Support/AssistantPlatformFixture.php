@@ -17,7 +17,7 @@ final class AssistantPlatformFixture
     {
         config(['assistant_platform.enabled' => true, 'assistant_platform.source' => 'synthetic']);
         self::companyPolicy($company);
-        DB::table('assistant_platform')->where('id', 1)->update(['source' => 'synthetic', 'enabled' => true, 'alerts' => true, 'ceiling' => $global, 'verified_at' => now(), 'buffer' => $buffer]);
+        DB::table('assistant_platform')->where('id', 1)->update(['source' => 'synthetic', 'legacy_cutover_at' => now(), 'enabled' => true, 'alerts' => true, 'ceiling' => $global, 'verified_at' => now(), 'buffer' => $buffer]);
         DB::table('assistant_entitlements')->updateOrInsert(['company_id' => $company->id], ['paid' => true, 'starts_on' => today(), 'ends_on' => today()->addDay(), 'ceiling' => $limit]);
     }
 
