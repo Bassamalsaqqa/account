@@ -19,6 +19,8 @@
 ])
 
 @php
+    // Match the entry controls' responsive baseline. The shared field CSS sets the 3rem design minimum.
+    $inputClasses = 'w-full min-h-[44px] rounded-control px-3 text-base lg:text-sm touch-manipulation';
     $id = $id ?? 'combobox-' . \Illuminate\Support\Str::random(8);
     $rowKey = is_string($rowKey) && $rowKey !== '' ? $rowKey : null;
     $placeholder = $placeholder ?? __('search.search_placeholder');
@@ -105,7 +107,7 @@
             :disabled="disabled || (typeof saving !== 'undefined' && saving) || (typeof documentBusy !== 'undefined' && documentBusy)"
             autocomplete="off"
             spellcheck="false"
-            class="w-full min-h-12 rounded-control px-3 text-base touch-manipulation"
+            class="{{ $inputClasses }}"
             dir="auto"
         />
 
@@ -189,7 +191,7 @@
                             autocomplete="off"
                             spellcheck="false"
                             dir="auto"
-                            class="w-full min-h-12 rounded-control px-3 text-base touch-manipulation"
+                            class="{{ $inputClasses }}"
                         />
                         <button
                             type="button"
