@@ -4,8 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Feature\AI;
 
+use App\Application\AI\Messaging\MessagingChannel;
 use App\Application\AI\Messaging\MessagingWorker;
+use App\Application\AI\Messaging\Outbox;
 use App\Application\AI\Messaging\SyntheticWhatsApp;
+use App\Application\AI\Operations\AssistantCommands;
+use App\Application\AI\Operations\AssistantFault;
+use App\Application\AI\Operations\AssistantIdentity;
+use App\Application\AI\Operations\SaleConfirmation;
 use App\Models\CustomerPayment;
 use App\Models\SalesInvoice;
 use App\Services\Accounting\AccountingReconciliationService;
@@ -101,6 +107,92 @@ final class AssistantMessagingSaleTest extends TestCase
             self::assertTrue(app(PayablesReconciliationService::class)->reconcile($this->company)->isHealthy);
             self::assertTrue(app(MoneyReconciliationService::class)->reconcile($this->company)->isHealthy);
             self::assertTrue(app(Phase7ReconciliationService::class)->reconcile($this->company)->isHealthy);
+        } finally {
+            $this->exitAndVerifyIsolatedDisposableSchema();
+        }
+    }
+
+    public function test_retained_sale_button_cannot_authorize_direct_calls_and_crashes_only_recover_status(): void
+    {
+        $this->enterIsolatedDisposableSchema();
+        try {
+            Http::preventStrayRequests();
+            $this->freezeTime();
+            $this->assistantSaleFixture();
+            $link = $this->enroll();
+            $this->sendText(self::SALE_EN);
+            $review = $this->delivery(1);
+            $payload = DB::table('assistant_message_outbox')->where('kind', 'reply')->sole()->payload;
+            $button = collect(MessagingChannel::open($payload)['actions'])->sole('action', 'confirm');
+            $data = $button['data'];
+            $lookup = Outbox::lookup($data);
+            $this->actingAs($this->owner);
+            app(CompanyContext::class)->setCompany($this->company, $this->owner);
+            $who = AssistantIdentity::sender($this->company, $this->owner, $link->binding);
+            $commands = app(AssistantCommands::class);
+            foreach ([
+                fn () => $commands->fromMessage($this->company, $this->owner, $link->binding, 'confirm', $data),
+                fn () => $commands->fromMessage($this->company, $this->owner, $link->binding, 'status', $lookup),
+                fn () => $commands->handle($who, 'confirm', $data),
+                fn () => $commands->handle($who, 'status', $lookup),
+                fn () => DB::transaction(fn () => SaleConfirmation::execute($who, $data)),
+            ] as $attempt) {
+                try {
+                    $attempt();
+                    self::fail('An unconsumed sale button was admitted.');
+                } catch (AssistantFault $fault) {
+                    self::assertSame(403, $fault->status);
+                }
+            }
+            $this->assertDatabaseCount('sales_invoices', 1);
+            $this->assertDatabaseCount('customer_payments', 0);
+            $this->assertDatabaseCount('assistant_delivery_intents', 0);
+            $this->assertDatabaseHas('assistant_operations', ['state' => 'awaiting_confirmation', 'request_key' => null]);
+
+            $interrupt = 'insert into `assistant_delivery_intents`';
+            DB::listen(static function ($query) use (&$interrupt): void {
+                if ($interrupt !== null && str_starts_with(strtolower($query->sql), $interrupt)) {
+                    $interrupt = null;
+                    throw new \RuntimeException('Synthetic interruption');
+                }
+            });
+            $this->ingest($this->button($review, 'Confirm sale'));
+            app(MessagingWorker::class)->drain();
+            self::assertNull($interrupt);
+            $this->assertDatabaseCount('customer_payments', 0);
+            $event = DB::table('assistant_message_inbox')->where('state', 'checking')->sole();
+            $status = MessagingChannel::open($event->payload);
+            self::assertSame('status', $status['action']);
+            self::assertSame($button['expected'], $status['expected']);
+            self::assertSame($lookup['payload_digest'], $status['data']['payload_digest']);
+            self::assertArrayNotHasKey('action_ref', $status['data']);
+            $this->travel(70)->seconds();
+            app(MessagingWorker::class)->drain();
+            $this->assertDatabaseHas('assistant_message_inbox', ['id' => $event->id, 'state' => 'done', 'payload' => null]);
+            $this->assertDatabaseCount('sales_invoices', 1);
+            $this->assertDatabaseCount('customer_payments', 0);
+
+            $this->sendText(self::SALE_EN);
+            $next = $this->delivery(count($this->transport->sent));
+            $this->ingest($this->button($next, 'Confirm sale'));
+            $interrupt = 'insert ignore into `assistant_message_outbox`';
+            app(MessagingWorker::class)->drain();
+            self::assertNull($interrupt);
+            $this->assertDatabaseCount('customer_payments', 1);
+            $event = DB::table('assistant_message_inbox')->where('state', 'checking')->sole();
+            $status = MessagingChannel::open($event->payload);
+            self::assertSame('status', $status['action']);
+            $operation = DB::table('assistant_operations')->where('state', 'committed')->sole();
+            foreach (['operation_ref', 'request_key', 'client_event_id', 'payload_digest'] as $field) {
+                self::assertSame($operation->$field, $status['data'][$field]);
+            }
+            $this->travel(70)->seconds();
+            $receipt = $this->delivery(count($this->transport->sent));
+            self::assertStringContainsString('Sale confirmed', $receipt['message']['body']);
+            $this->assertDatabaseHas('assistant_message_inbox', ['id' => $event->id, 'state' => 'done', 'payload' => null]);
+            $this->assertDatabaseCount('sales_invoices', 2);
+            $this->assertDatabaseCount('customer_payments', 1);
+            $this->assertDatabaseCount('assistant_delivery_intents', 1);
         } finally {
             $this->exitAndVerifyIsolatedDisposableSchema();
         }

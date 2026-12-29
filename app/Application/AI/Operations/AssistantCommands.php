@@ -9,6 +9,7 @@ use App\Application\AI\Insights\AssistantInsights;
 use App\Application\AI\Media\AssistantMedia;
 use App\Application\AI\Media\InvoiceDocument;
 use App\Application\AI\Messaging\CashMessages;
+use App\Application\AI\Messaging\SaleMessages;
 use App\Application\AI\Profiles\ProfileCommands;
 use App\Application\AI\Reads\AssistantReads;
 use App\Application\AI\Sales\SaleQuote;
@@ -31,7 +32,7 @@ final readonly class AssistantCommands
      */
     public function fromMessage(Company $company, User $actor, string $binding, string $action, array $data): array
     {
-        if (! in_array($action, ['turn', 'revise', 'confirm', 'cancel', 'status', 'cash'], true) || DB::transactionLevel() !== 0) {
+        if (! in_array($action, ['turn', 'revise', 'cancel', 'cash', 'sale'], true) || DB::transactionLevel() !== 0) {
             throw AssistantFault::denied();
         }
         $context = app(CompanyContext::class);
@@ -46,8 +47,12 @@ final readonly class AssistantCommands
             $context->setCompany($company, $actor);
             $who = AssistantIdentity::sender($company, $actor, $binding);
 
-            if ($action === 'cash' && array_keys($data) === ['inbox_id'] && is_int($data['inbox_id'])) {
-                app(CashMessages::class)->process($who, $data['inbox_id']);
+            if (in_array($action, ['cash', 'sale'], true)) {
+                if (array_keys($data) !== ['inbox_id'] || ! is_int($data['inbox_id'])) {
+                    throw AssistantFault::denied();
+                }
+                $messages = $action === 'cash' ? app(CashMessages::class) : app(SaleMessages::class);
+                $messages->process($who, $data['inbox_id']);
 
                 return [];
             }
@@ -70,6 +75,9 @@ final readonly class AssistantCommands
     {
         if ($action === 'confirm') {
             return SaleConfirmation::execute($who, $input);
+        }
+        if ($who->channel === 'messaging' && $action === 'status') {
+            SaleMessages::consume($who, $action, $input);
         }
         // Decode and charge only after admission, with no provider work inside a transaction.
         $transcript = null;

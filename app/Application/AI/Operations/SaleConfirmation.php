@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Application\AI\Operations;
 
+use App\Application\AI\Messaging\SaleMessages;
 use App\Application\AI\Platform\AssistantAccess;
 use App\Application\AI\Sales\SaleQuote;
 use App\Models\Company;
@@ -32,6 +33,9 @@ final class SaleConfirmation
      */
     public static function execute(AssistantIdentity $who, array $input): array
     {
+        if ($who->channel === 'messaging') {
+            SaleMessages::consume($who, 'confirm', $input);
+        }
         $input = AssistantWire::parse('confirm', json_encode($input, JSON_THROW_ON_ERROR));
         $result = DB::transaction(function () use ($who, $input) {
             $ops = app(AssistantOperations::class);
