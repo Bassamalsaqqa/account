@@ -85,7 +85,7 @@ return [
     'ai_switch_enable' => 'Enable AI for Company',
     'ai_switch_disable' => 'Disable AI for Company',
     'ai_switch_disabled_notice' => 'AI Assistant is currently turned off for this company. New requests and provider dispatches are stopped.',
-    'ai_switch_globally_unavailable_notice' => 'AI Assistant is globally unavailable or disabled for this company by server configuration.',
+    'ai_switch_globally_unavailable_notice' => 'This AI Assistant setup is unavailable because it has been disabled by platform or server settings.',
 
     // Section 4: Documents & Data
     'sec_docs_title' => 'Documents & Data',

@@ -29,18 +29,64 @@ use Throwable;
 
 final class AiGovernance
 {
-    /** A configured platform must never fall back to the old unmetered channel after a stop. */
+    /** A configured or previously activated platform must never fall back to the old unmetered channel after a stop. */
     public static function legacyEnabled(): bool
     {
         if (config('ai_assistant.enabled') !== true || config('assistant_platform.enabled') === true) {
             return false;
         }
         try {
-            return DB::table('assistant_platform')->where('id', 1)->where('revision', 1)->where('enabled', false)
-                ->whereNull('source')->exists();
+            $pool = DB::table('assistant_platform')->where('id', 1)
+                ->first(['enabled', 'held', 'settled', 'legacy_cutover_at']);
+            if ($pool === null || (bool) $pool->enabled || $pool->legacy_cutover_at !== null) {
+                return false;
+            }
+
+            return self::platformCutoverEvidenceAt($pool) === null;
         } catch (QueryException) {
             return false;
         }
+    }
+
+    /**
+     * Detect historical activation or real platform work/charges without inferring cutover from revision alone.
+     *
+     * @internal
+     */
+    public static function platformCutoverEvidenceAt(object $pool): ?string
+    {
+        $lastId = 0;
+        while (true) {
+            $events = DB::table('assistant_operator_events')
+                ->where('operation', 'service')
+                ->where('id', '>', $lastId)
+                ->orderBy('id')
+                ->limit(100)
+                ->get(['id', 'changes', 'created_at']);
+            if ($events->isEmpty()) {
+                break;
+            }
+            foreach ($events as $event) {
+                $lastId = (int) $event->id;
+                $decoded = json_decode((string) $event->changes, true);
+                if (is_array($decoded) && in_array($decoded['enabled'] ?? null, [true, 1, '1'], true)) {
+                    return is_string($event->created_at) && $event->created_at !== ''
+                        ? $event->created_at
+                        : now()->toDateTimeString();
+                }
+            }
+        }
+
+        if ((bool) ($pool->enabled ?? false)
+            || (string) ($pool->held ?? '0') !== '0'
+            || (string) ($pool->settled ?? '0') !== '0'
+            || DB::table('assistant_entitlements')->where('held', '<>', 0)->orWhere('settled', '<>', 0)->exists()
+            || DB::table('assistant_charge_attempts')->exists()
+            || DB::table('assistant_operations')->exists()) {
+            return now()->toDateTimeString();
+        }
+
+        return null;
     }
 
     public function authorizeCapability(Company $company, User $actor, string $permission): void

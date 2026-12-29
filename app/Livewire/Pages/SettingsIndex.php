@@ -10,6 +10,7 @@ use App\Actions\Company\UpdateCompanyLocalizationAction;
 use App\Actions\Company\UpdateCompanyMemberRoleAction;
 use App\Actions\Company\UpdateCompanySecurityAction;
 use App\Actions\Company\UpdateRolePermissionsAction;
+use App\Application\AI\AiGovernance;
 use App\Application\AI\AssistantUnavailable;
 use App\Application\AI\DeepSeekQuickConnect;
 use App\Domain\Accounting\Exceptions\BaseCurrencyLockedException;
@@ -795,7 +796,7 @@ class SettingsIndex extends Component
                 ->where('user_id', $user->id)->where('status', 'active')->where('is_owner', true)->exists();
 
             $canManageAi = $user->can('ai.settings.manage');
-            $isGloballyDisabled = config('ai_assistant.enabled') !== true
+            $isGloballyDisabled = ! AiGovernance::legacyEnabled()
                 || in_array((string) $company->id, config('ai_assistant.disabled_company_ids', []), true);
             if ($isGloballyDisabled) {
                 $aiStatus = 'globally_disabled';

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Application\AI\Platform;
 
+use App\Application\AI\AiGovernance;
 use App\Application\Platform\PlatformAccess;
 use App\Models\Company;
 use Illuminate\Http\RedirectResponse;
@@ -65,10 +66,22 @@ final readonly class AssistantPlatformController
             if ($global && (array_diff_assoc(array_intersect_key($global, array_flip(['source', 'ceiling', 'buffer', 'enabled'])), (array) $pool) !== [])) {
                 $global['authority_revision'] = $revision;
             }
+            $eventChanges = $changes;
+            $enablingService = $data['operation'] === 'service'
+                && in_array($changes['enabled'] ?? null, [true, 1, '1'], true);
+            if ($pool->legacy_cutover_at === null) {
+                $cutoverAt = $enablingService
+                    ? (AiGovernance::platformCutoverEvidenceAt($pool) ?? now()->toDateTimeString())
+                    : AiGovernance::platformCutoverEvidenceAt($pool);
+                if ($cutoverAt !== null) {
+                    $global['legacy_cutover_at'] = $cutoverAt;
+                    $eventChanges['legacy_cutover_at'] = $cutoverAt;
+                }
+            }
             DB::table('assistant_platform')->where('id', 1)->update(compact('revision') + $global);
             DB::table('assistant_operator_events')->insert([
                 'actor_id' => $grant->user_id, 'grant_revision' => $grant->revision, 'operation' => $data['operation'],
-                'revision' => $revision, 'changes' => json_encode($changes, JSON_THROW_ON_ERROR), 'created_at' => now(),
+                'revision' => $revision, 'changes' => json_encode($eventChanges, JSON_THROW_ON_ERROR), 'created_at' => now(),
             ]);
         }, 3);
 
