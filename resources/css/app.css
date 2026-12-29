@@ -691,7 +691,15 @@ input[type='radio']:focus {
         bottom: 0;
         padding-block: .625rem;
     }
-    .expense-actions { bottom: var(--mobile-nav-height); }
+    .expense-actions {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        bottom: var(--mobile-nav-height);
+        & button { white-space: normal; }
+    }
+    @media (min-width: 48rem) {
+        .expense-actions { grid-template-columns: auto auto; }
+    }
 }
 
 .document-workspace { gap: var(--ij-gap); }
@@ -1020,6 +1028,32 @@ input[type='radio']:focus {
     color: var(--color-success);
     &:first-child { color: var(--color-danger); }
     &:hover { background: var(--ij-field-hover); }
+}
+
+/* Keep the payment decision in view on short laptop displays. Retain the larger touch targets. */
+@media (min-width: 1090px) and (max-height: 856px) and (pointer: fine) {
+    .document-workspace {
+        & :is(input:not([type="radio"], [type="checkbox"]), select) {
+            min-height: 2.375rem;
+            padding-block: .3rem;
+        }
+        & .trade-panel { --panel-space: .5rem; }
+        & .trade-panel [data-document-row], & .trade-headings { padding-block: .25rem; }
+        & .line-total { min-height: 2.375rem; }
+        & .trade-summary-body { padding: .5rem; }
+        & .document-total { padding: .5rem .75rem; }
+        & .trade-summary-body :is(.space-y-2, .space-y-3, .app-settlement-panel) > :not(:last-child) {
+            margin-bottom: .25rem;
+        }
+        & .trade-summary .app-settlement-panel .grid.gap-3,
+        & .trade-summary .settlement-choices .grid.gap-3 { row-gap: .25rem; }
+        & .trade-summary label:has(input[type="radio"]) { min-height: 2.375rem; padding-block: .25rem; }
+        & .trade-summary #settlement-help,
+        & .app-settlement-panel .space-y-2:has([name="purchase_settlement_mode"]) > span:first-child {
+            @apply sr-only;
+        }
+        & .trade-summary .mobile-document-actions { padding: .25rem .625rem .5rem; }
+    }
 }
 
 /* Leave room for the company link when text is enlarged on narrow phones. */

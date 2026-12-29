@@ -17,9 +17,6 @@
     }" :aria-busy="saving || documentBusy" @document-operation-state.window="if ($event.detail.id === $wire.$id) {
         documentBusy = $event.detail.busy;
         operationBlocked = $event.detail.blocked;
-        if (operationBlocked &amp;&amp; !documentBusy &amp;&amp; !$event.detail.recovering) {
-            $nextTick(() => $el.querySelector('[data-operation-review]')?.focus());
-        }
     }">
     <x-draft-operation-feedback :payment="true" />
     @unless ($isModal)
