@@ -5,7 +5,7 @@
 @elseif ($days === 0)
     <x-badge variant="warn">{{ __('inventory.lot_today_status') }}</x-badge>
 @else
-    <x-badge :variant="$days <= $savedWarningDays ? 'warn' : 'success'">
-        <bdi dir="ltr" class="me-1 tabular-nums">{{ $days }}</bdi> {{ __('inventory.days') }}
+    <x-badge class="gap-1" :variant="$days <= $savedWarningDays ? 'warn' : 'success'">
+        <bdi dir="ltr" class="tabular-nums">{{ $days }}</bdi> {{ __('inventory.days') }}
     </x-badge>
 @endif

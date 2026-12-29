@@ -82,7 +82,7 @@
     <!-- Lots Table -->
     <x-card padding="p-0">
         <div class="hidden md:block overflow-x-auto">
-            <table class="data-table w-full text-start text-sm">
+            <table class="data-table expiry-table w-full text-start text-sm">
                 <thead class="bg-surface-soft border-b border-border text-text-secondary font-bold select-none">
                     <tr>
                         <th class="p-3.5 text-start">{{ __('inventory.product') }}</th>
@@ -110,7 +110,7 @@
                                     {{ $lb->product?->name() }}
                                 </a>
                                 @if ($lb->product?->sku)
-                                    <bdi dir="ltr" class="block text-xs font-mono text-text-muted">{{ $lb->product?->sku }}</bdi>
+                                    <bdi dir="ltr" class="flex text-xs font-mono text-text-muted">{{ $lb->product?->sku }}</bdi>
                                 @endif
                             </td>
                             <td class="p-3.5 font-mono font-bold text-text-primary" dir="ltr">
@@ -177,7 +177,7 @@
                         <bdi dir="ltr" class="font-mono">{{ $lb->lot?->lot_number ?? __('inventory.lot_prefix') . $lb->lot_id }}</bdi>
                         &middot; {{ $whLabel }}
                         @if ($lb->lot?->expiry_date)
-                            &middot; <bdi dir="ltr" class="font-mono">{{ $lb->lot->expiry_date->toDateString() }}</bdi>
+                            &middot; <bdi dir="ltr" class="font-mono whitespace-nowrap">{{ $lb->lot->expiry_date->toDateString() }}</bdi>
                         @endif
                     </x-slot:subtitle>
 

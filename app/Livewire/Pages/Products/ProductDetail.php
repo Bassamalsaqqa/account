@@ -17,6 +17,7 @@ use App\Models\StockMovement;
 use App\Models\User;
 use App\Support\Tenancy\CompanyContext;
 use Brick\Math\BigDecimal;
+use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Livewire\Attributes\Layout;
@@ -159,6 +160,9 @@ class ProductDetail extends Component
             'stockBreakdown' => $stockBreakdown,
             'warehouseBreakdowns' => $warehouseBreakdowns,
             'lots' => $lots,
+            // Compare date-only lot values with the same local calendar day as the expiry centre.
+            'expiryReferenceDate' => Carbon::parse(now($company->timezone)->toDateString())->startOfDay(),
+            'savedWarningDays' => $this->activeTab === 'lots' ? ($company->inventorySettings()->value('default_expiry_warning_days') ?? 30) : null,
             'movements' => $movements,
             'movementSources' => $movementSources,
             'movementReasons' => $movementReasons,

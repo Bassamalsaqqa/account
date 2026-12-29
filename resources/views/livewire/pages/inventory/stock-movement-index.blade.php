@@ -8,14 +8,14 @@
     </div>
     <p class="text-sm text-text-secondary">{{ __('stock_workflow.movement_hint') }}</p>
 
-    <x-refinement-filters :active-count="(int) filled($warehouseFilter) + (int) filled($typeFilter) + (int) filled($fromDate) + (int) filled($toDate)">
+    <x-refinement-filters :active-count="(int) filled($productFilter) + (int) filled($warehouseFilter) + (int) filled($typeFilter) + (int) filled($fromDate) + (int) filled($toDate)">
         <x-slot:search>
             @php
                 $selectedProduct = $productFilter ? $products->firstWhere('id', (int) $productFilter) : null;
             @endphp
             <label for="stock-movement-product-filter" class="mb-1.5 flex items-center gap-2 font-semibold text-text-primary">
                 <x-icon name="search" class="size-5 shrink-0" aria-hidden="true" />
-                {{ __('inventory.all_products') }}
+                {{ __('inventory.product') }}
             </label>
             <x-searchable-combobox
                 id="stock-movement-product-filter"
@@ -26,7 +26,7 @@
                 :selected-label="$selectedProduct?->name() ?? ''"
                 :options="$products->map(fn ($p) => ['id' => (string) $p->id, 'label' => $p->name(), 'sublabel' => $p->sku])->values()->all()"
                 :placeholder="__('inventory.search_products_placeholder')"
-                :aria-label="__('inventory.all_products')"
+                :aria-label="__('inventory.product')"
             />
         </x-slot:search>
 

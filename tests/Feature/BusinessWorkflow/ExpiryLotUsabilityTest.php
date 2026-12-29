@@ -73,6 +73,32 @@ final class ExpiryLotUsabilityTest extends PositionTestCase
         });
     }
 
+    public function test_product_and_expiry_views_share_the_company_day_warning_preference_and_lot_order(): void
+    {
+        $this->company->update(['timezone' => 'Asia/Hebron']);
+        app(UpdateExpiryWarningDaysAction::class)->execute($this->company, 7, $this->owner);
+        foreach (['unknown' => null, 'soon' => '2026-10-22', 'today' => '2026-10-15'] as $lot => $expiry) {
+            $this->postOpeningStock($this->stockProduct, $this->warehouseA, '3', '17', lotNumber: $lot, expiryDate: $expiry);
+        }
+        Carbon::setTestNow(Carbon::parse('2026-10-14 23:30:00', 'UTC'));
+        $this->assertZeroEconomicWrites(function (): void {
+            foreach (['ar', 'en'] as $locale) {
+                app()->setLocale($locale);
+                $views = [
+                    'lots' => Livewire::test(ProductDetail::class, ['publicId' => $this->stockProduct->public_id])->call('setTab', 'lots'),
+                    'lotBalances' => Livewire::test(ExpiryCenter::class),
+                ];
+                foreach ($views as $key => $page) {
+                    $page->assertViewHas($key, fn ($rows) => $rows->pluck('lot.lot_number')->all() === ['today', 'soon', 'unknown'])
+                        ->assertViewHas('savedWarningDays', 7)
+                        ->assertViewHas('expiryReferenceDate', fn ($date) => $date->toDateString() === '2026-10-15')
+                        ->assertSee(__('inventory.lot_today_status'))->assertSee(__('inventory.lot_unknown_expiry'))
+                        ->assertSeeHtml('>7</bdi>');
+                }
+            }
+        });
+    }
+
     public function test_invalid_warning_values_do_not_save_and_readers_cannot_change_the_preference(): void
     {
         foreach (['0', '366', '1.5', 'abc', ''] as $value) {

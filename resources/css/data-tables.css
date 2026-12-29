@@ -285,6 +285,16 @@ tbody tr:has(a[href]):hover,
     }
 }
 
+/* Wrap names and actions before a pinned expiry action can obscure a valuation. */
+.data-table.expiry-table tbody :is(td:first-child, td:nth-child(3), .table-actions) {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+.data-table.expiry-table .table-actions { width: 8rem; }
+.data-table.expiry-table .table-actions > :is(a, button) { white-space: normal; }
+.data-table.expiry-table td:first-child { min-width: 9rem; }
+.data-table.expiry-table td:nth-child(3) { min-width: 6rem; }
+
 /* The catalog keeps one set of cells and actions across its table and card layouts. */
 .table-products .product-row-name,
 .table-products .product-row-name a,
@@ -300,6 +310,8 @@ tbody tr:has(a[href]):hover,
 
 @media (width >= 64rem) {
     .table-products .product-row-name { min-width: 15rem; }
+    .table-products .product-row-name .table-cell-secondary { column-gap: 0.75rem; }
+    .table-products .product-row-name .table-cell-secondary > bdi + bdi { order: 1; flex-basis: 100%; }
     .table-products .product-row-unit {
         max-width: 10rem;
         white-space: normal;
