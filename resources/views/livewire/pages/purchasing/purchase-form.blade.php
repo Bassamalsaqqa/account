@@ -252,13 +252,11 @@
                 @endif
             </section>
 
-            {{-- Keep the consequence with the buttons when the payment fields scroll. --}}
-            @if ($canPost && ! $cartEmpty)
-                <p id="purchase-confirm-hint" x-show="!retryAction" class="px-3 py-1 text-sm leading-snug text-text-secondary">{{ __('purchase_entry.confirm_hint') }}</p>
-            @endif
-
             {{-- One action bar. Both commands must flush queued steps and resume deferred purchase previews on failure. --}}
             <footer data-mobile-actions class="mobile-document-actions inset-x-0 z-30 border-t border-border-control bg-surface px-3 py-2 lg:static lg:px-0 lg:pb-0">
+                @if ($canPost && ! $cartEmpty)
+                    <p id="purchase-confirm-hint" x-show="!retryAction" class="mx-auto mb-2 max-w-lg text-sm leading-snug">{{ __('purchase_entry.confirm_hint') }}</p>
+                @endif
                 <p wire:loading.delay wire:target="saveDraft" role="status" class="text-sm text-text-secondary">{{ __('purchase_entry.saving') }}</p>
                 <p wire:loading.delay wire:target="saveAndConfirm" role="status" class="text-sm text-text-secondary">{{ __('purchase_entry.confirming') }}</p>
                 <div class="mx-auto flex max-w-lg flex-wrap items-center justify-between gap-2">

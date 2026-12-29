@@ -13,8 +13,12 @@ test('shared warehouse summary survives remounts and follows the selection befor
     const label = new vm.Script(defaults.match(/x-text="([^"]+)"/)[1]);
     const state = { $wire: { warehouse_id: 1 }, $el: { textContent: 'Store' }, $refs: {} };
     assert.equal(label.runInNewContext(state), 'Store');
-    state.$refs.location = { selectedOptions: [{textContent: '  المخزن  '}] };
-    state.$wire.warehouse_id = 2;
+    state.$refs.location = {
+        selectedIndex: 0,
+        options: [{ value: '', textContent: 'Select Warehouse' }, { value: '1', textContent: 'Store' }, { value: '2', textContent: '  المخزن  ' }],
+    };
+    assert.equal(label.runInNewContext(state), 'Store');
+    state.$wire.warehouse_id = '2';
     assert.equal(label.runInNewContext(state), 'المخزن');
     state.$wire.warehouse_id = null;
     assert.equal(label.runInNewContext(state), '');

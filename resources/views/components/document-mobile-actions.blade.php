@@ -11,7 +11,7 @@
                 @if ($valid)
                     <bdi data-document-total class="block wrap-anywhere tabular-nums text-xl font-bold text-text-primary" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($total) }} {{ $currency }}</bdi>
                 @elseif ($emptyLabel)
-                    <span class="text-sm font-semibold text-text-primary">{{ $emptyLabel }}</span>
+                    <span class="text-sm font-semibold">{{ $emptyLabel }}</span>
                 @else
                     <span role="status" title="{{ __('camera.totals_unavailable') }}" class="text-xs text-text-secondary">{{ __('mobile.total_unavailable_short') }}</span>
                 @endif

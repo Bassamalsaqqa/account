@@ -4,8 +4,8 @@
         <button type="button" class="trade-defaults-toggle" aria-controls="{{ $id }}"
                 :aria-expanded="editing" @click="editing = !editing">
             <x-icon name="box" class="size-5 shrink-0" />
-            {{-- During a Livewire morph the select ref may not have mounted yet. Keep the rendered name until it does. --}}
-            <bdi class="wrap-anywhere" x-text="$wire.warehouse_id ? ($refs.location?.selectedOptions[0]?.textContent.trim() ?? $el.textContent) : ''">{{ $warehouse->displayName() }}</bdi>
+            {{-- The select may still point to the placeholder while Livewire mounts a saved draft. --}}
+            <bdi class="wrap-anywhere" x-text="$wire.warehouse_id ? (Array.from($refs.location?.options ?? []).find(option => option.value === String($wire.warehouse_id))?.textContent.trim() ?? $el.textContent) : ''">{{ $warehouse->displayName() }}</bdi>
             <bdi dir="ltr">{{ $currency }}</bdi>
             <span class="ms-auto font-semibold text-primary">{{ __('workflow.edit') }}</span>
         </button>

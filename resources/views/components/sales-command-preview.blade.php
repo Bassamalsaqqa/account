@@ -210,10 +210,10 @@
                 @foreach ($stockProducts as $productStock)
                     <div class="p-3 bg-surface-soft/60 rounded-control space-y-2 text-xs">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-                            <span class="font-bold text-text-primary">{{ $productStock['product_name'] }}</span>
-                            <div class="flex items-center gap-3 text-xs font-mono break-all" dir="ltr">
-                                <span>{{ __('commands.quantity_needed') }}: <strong class="text-text-primary">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayQuantity($productStock['quantity_needed_base']) }}</strong></span>
-                                <span>| {{ __('commands.quantity_available') }}: <strong class="text-text-primary">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayQuantity($productStock['quantity_available_base']) }}</strong></span>
+                            <bdi class="min-w-0 font-bold text-text-primary wrap-anywhere">{{ $productStock['product_name'] }}</bdi>
+                            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+                                <span>{{ __('commands.quantity_needed') }}: <strong class="inline-block text-text-primary tabular-nums" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayQuantity($productStock['quantity_needed_base']) }}</strong></span>
+                                <span>{{ __('commands.quantity_available') }}: <strong class="inline-block text-text-primary tabular-nums" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayQuantity($productStock['quantity_available_base']) }}</strong></span>
                                 <span class="px-2 py-0.5 rounded-full text-xs font-bold {{ $productStock['is_sufficient'] ? 'bg-success-bg text-success' : 'bg-danger-bg text-danger' }}">
                                     {{ $productStock['is_sufficient'] ? __('commands.sufficient_stock') : __('commands.insufficient_stock') }}
                                 </span>
@@ -225,12 +225,12 @@
                                 <span class="text-text-muted font-bold block">{{ __('commands.lot_number') }}:</span>
                                 <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
                                     @foreach ($productStock['fefo_allocations'] as $alloc)
-                                        <div class="p-1.5 bg-surface rounded-control border border-border/60 text-xs font-mono break-all" dir="ltr">
-                                            <div>{{ __('commands.lot') }}: <strong class="text-text-primary">{{ $alloc['lot_number'] }}</strong></div>
+                                        <div class="p-1.5 bg-surface rounded-control border border-border/60 text-xs tabular-nums wrap-anywhere">
+                                            <div>{{ __('commands.lot') }}: <bdi class="font-bold text-text-primary">{{ $alloc['lot_number'] }}</bdi></div>
                                             @if (!empty($alloc['expiry_date']))
-                                                <div class="text-text-muted">{{ __('commands.expiry') }}: {{ $alloc['expiry_date'] }}</div>
+                                                <div class="text-text-muted">{{ __('commands.expiry') }}: <bdi dir="ltr">{{ $alloc['expiry_date'] }}</bdi></div>
                                             @endif
-                                            <div class="text-primary font-bold">{{ __('commands.qty') }}: {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayQuantity($alloc['quantity']) }}</div>
+                                            <div class="text-primary font-bold">{{ __('commands.qty') }}: <bdi dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayQuantity($alloc['quantity']) }}</bdi></div>
                                         </div>
                                     @endforeach
                                 </div>

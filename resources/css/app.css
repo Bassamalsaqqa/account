@@ -1,4 +1,4 @@
-@import 'tailwindcss';
+@import 'tailwindcss' source(none);
 @import './fonts.css';
 @import './assistant-product.css';
 @import './business-dashboard.css';
@@ -6,6 +6,7 @@
 @import './data-tables.css';
 
 @source '../views';
+@source '../js';
 @source '../../app';
 
 /* Shared interaction feedback; never move controls or animate app-shell geometry. */
