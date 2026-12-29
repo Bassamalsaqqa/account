@@ -125,8 +125,9 @@ final class DashboardReviewTest extends Phase8TestCase
                 ->assertSet('editingDates', false)
                 ->assertSeeHtml('id="home-preset"')->assertSeeHtml('aria-controls="home-dates"')
                 ->assertSeeHtmlInOrder([
-                    __('dashboard.new_sale'), __('dashboard.new_purchase'), __('dashboard.shop_activity'),
-                    '2026-09-04 – 2026-09-12', __('dashboard.activity_scope'), __('dashboard.sales_total'),
+                    __('dashboard.shop_activity'), '<span class="whitespace-nowrap">2026-09-04</span>',
+                    '<wbr> – <span class="whitespace-nowrap">2026-09-12</span>', __('dashboard.activity_scope'),
+                    __('dashboard.new_sale'), __('dashboard.new_purchase'), __('dashboard.sales_total'),
                     __('dashboard.purchases_total'), __('dashboard.money_now'), '2026-10-15',
                     __('dashboard.no_checks'), __('dashboard.quick_navigation'),
                 ])

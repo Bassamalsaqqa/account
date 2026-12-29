@@ -53,7 +53,9 @@ final class TradeEntrySimplificationTest extends Phase5ETestCase
         $this->assertSame(1, $xpath->query("//input[@id='invoice-barcodeSearch']")->length);
         $this->assertStringNotContainsString(__('sales.add_line'), $html);
         $this->assertStringNotContainsString('handleAddLine', $html);
-        $this->assertSame('invoice-product-search', $xpath->evaluate("string((//input[@role='combobox'])[1]/@id)"));
+        // Follow the visual order of the invoice header and its first line in both directions.
+        $this->assertSame('invoice-customer-id', $xpath->evaluate("string((//input[@role='combobox'])[1]/@id)"));
+        $this->assertSame('invoice-product-search', $xpath->evaluate("string((//input[@role='combobox'])[2]/@id)"));
 
         // Optional terms/notes remain bound even with the disclosure closed.
         $this->assertSame(1, $xpath->query("//details[@id='invoice-optional-details' and not(@open)]")->length);
