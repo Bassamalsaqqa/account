@@ -1,0 +1,146 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Application\AI\Reads;
+
+use App\Application\Reporting\Queries\CustomerBalancesReportQuery;
+use App\Application\Reporting\Queries\VendorBalancesReportQuery;
+use App\Application\Reporting\Security\ReportingGuard;
+use App\Exceptions\NoActiveCompanyException;
+use App\Models\Company;
+use App\Models\CompanyUser;
+use App\Models\Customer;
+use App\Models\User;
+use App\Models\Vendor;
+use Brick\Math\BigDecimal;
+use Carbon\CarbonImmutable;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Support\Facades\DB;
+use InvalidArgumentException;
+
+/** The channel owns admission, service policy and the authority transaction. */
+final class AssistantReads
+{
+    private const GRANTS = [
+        'customer' => ['customers.view', 'reports.sales.view'],
+        'vendor' => ['vendors.view', 'vendors.statement.view', 'reports.purchases.view', 'purchasing.cost.view'],
+    ];
+
+    public function __construct(private ReportingGuard $guard) {}
+
+    public function available(Company $company, User $actor): bool
+    {
+        return $this->permitted($company, $actor) !== [];
+    }
+
+    /** @return list<string> */
+    private function permitted(Company $company, User $actor): array
+    {
+        try {
+            $permissions = $this->guard->readPermissions($company, $actor, 'ai.assistant.use');
+        } catch (AuthorizationException|NoActiveCompanyException) {
+            return [];
+        }
+
+        return array_keys(array_filter(self::GRANTS, fn ($required) => ! array_diff($required, $permissions)));
+    }
+
+    /**
+     * @param  array{type:string,public_id:string}|null  $context
+     * @return array<string,mixed>|null
+     */
+    public function answer(Company $company, User $actor, string $text, ?array $context = null): ?array
+    {
+        $question = BalanceQuestion::parse($text);
+        if ($question === null) {
+            return null;
+        }
+        if (! DB::transactionLevel() || ! $this->available($company, $actor)) {
+            throw new AuthorizationException;
+        }
+
+        $company = Company::whereKey($company->id)->where('status', 'active')->sharedLock()->first();
+        $actor = User::whereKey($actor->id)->sharedLock()->first();
+        if (! $company || ! $actor || ! CompanyUser::where('company_id', $company->id)
+            ->where('user_id', $actor->id)->where('status', 'active')->sharedLock()->first()) {
+            throw new AuthorizationException;
+        }
+        $party = $this->resolve($company, $question, $context, $this->permitted($company, $actor));
+        $vendor = $party instanceof Vendor;
+        $type = $vendor ? 'vendor' : 'customer';
+        $query = $vendor ? app(VendorBalancesReportQuery::class) : app(CustomerBalancesReportQuery::class);
+        $result = $query->execute($company, [$type.'_id' => $party->id], $actor);
+        if (! in_array($type, $this->permitted($company, $actor), true)) {
+            throw new AuthorizationException;
+        }
+        if (($result->pagination['total'] ?? 0) !== 1) {
+            throw new InvalidArgumentException('A single currency is required.');
+        }
+        $row = $result->rows[0];
+        $amount = BigDecimal::of($row[$vendor ? 'balance' : 'outstanding_balance']);
+        if ($amount->stripTrailingZeros()->getScale() > 2 || $amount->abs()->isGreaterThan('99999999999999.99')
+            || ! preg_match('/^[A-Z]{3}$/D', $row['currency_code'])) {
+            throw new InvalidArgumentException('Unsupported balance.');
+        }
+
+        return [
+            'protocol_version' => 1, 'kind' => 'answer', 'card_version' => 1,
+            'company' => $this->identity($company->public_id, $company->displayName()),
+            'actor' => $this->identity($actor->public_id, $actor->name),
+            'metric' => 'record.balance',
+            'record' => $this->identity($party->public_id, $party->displayName()),
+            'balance' => (string) $amount->abs()->toScale(2),
+            'direction' => $amount->isZero() ? 'settled' : ($amount->isPositive() === $vendor ? 'owed_by_shop' : 'owed_to_shop'),
+            'currency' => $row['currency_code'],
+            'as_of' => CarbonImmutable::parse($result->generatedAt)->utc()->toIso8601ZuluString(),
+            'basis' => 'posted_ledger',
+        ];
+    }
+
+    /**
+     * @param  array{type:string,public_id:string}|null  $context
+     * @param  list<string>  $allowed
+     */
+    private function resolve(Company $company, BalanceQuestion $question, ?array $context, array $allowed): Customer|Vendor
+    {
+        $type = $question->type ?? $context['type'] ?? null;
+        if (! $allowed || ($type !== null && ! in_array($type, $allowed, true))) {
+            throw new AuthorizationException;
+        }
+        if (($context !== null && (($context['type'] ?? null) !== $type || ! is_string($context['public_id'] ?? null)))
+            || ($context === null && $question->name === null)) {
+            throw new InvalidArgumentException('Select a customer or vendor.');
+        }
+
+        $matches = [];
+        foreach ($type ? [$type] : $allowed as $kind) {
+            $query = $kind === 'vendor' ? Vendor::query() : Customer::query();
+            $query->where('company_id', $company->id);
+            if ($context !== null) {
+                $query->where('public_id', $context['public_id']);
+            }
+            if ($question->name !== null) {
+                $query->where(fn ($q) => $q->where('name_ar', $question->name)
+                    ->orWhere('name_en', $question->name)->orWhere('code', $question->name));
+            }
+            array_push($matches, ...$query->limit(2)->sharedLock()->get());
+        }
+        if (count($matches) !== 1) {
+            throw new InvalidArgumentException('Select a customer or vendor.');
+        }
+
+        return $matches[0];
+    }
+
+    /** @return array{id:string,label:string} */
+    private function identity(string $id, string $label): array
+    {
+        if (! preg_match('/^[0-7][0-9A-HJKMNP-TV-Z]{25}$/D', $id)
+            || ! preg_match('/^(?=.*\S)[^\x00-\x1f\x7f\x{202a}-\x{202e}\x{2066}-\x{2069}]{1,200}$/uD', $label)) {
+            throw new InvalidArgumentException('Unsupported record label.');
+        }
+
+        return compact('id', 'label');
+    }
+}
