@@ -345,6 +345,44 @@ final class PlatformBugReportTriageTest extends TestCase
         $this->assertNull($report->fresh()->verified_at);
     }
 
+    public function test_invalid_triage_retry_preserves_cleared_fields_for_the_same_revision(): void
+    {
+        $manager = $this->grantOperator(PlatformAccess::DIAGNOSTIC_PERMISSIONS);
+        $this->post('/login', ['email' => $manager->email, 'password' => 'password'])->assertRedirect();
+        $report = $this->createBugReport();
+        $ref = $report->public_ref;
+        $url = route('platform.bug-reports.triage', $ref);
+        $show = route('platform.bug-reports.show', $ref);
+        $previous = [
+            'status' => 'fixed', 'fixed_release_sha' => str_repeat('a', 40),
+            'triage_note' => 'Original review', 'resolution_evidence' => 'Verified only for the previous release.',
+            'verified' => '1', 'revision' => $this->revisionFor($ref),
+        ];
+        $this->from($show)->post($url, $previous)->assertSessionHas('platform_success');
+        $retry = [
+            'status' => 'fixed', 'fixed_release_sha' => str_repeat('b', 40),
+            'triage_note' => '', 'resolution_evidence' => '  ',
+            'verified' => '1', 'revision' => $this->revisionFor($ref),
+        ];
+        $this->post($url, $retry)->assertSessionHasErrors('resolution_evidence');
+        $page = HTMLDocument::createFromString($this->get($show)->assertOk()->getContent(), LIBXML_NOERROR, 'UTF-8');
+        $this->assertSame($retry['fixed_release_sha'], $page->querySelector('#triage-sha')?->getAttribute('value'));
+        $this->assertSame('', $page->querySelector('#triage-evidence')?->textContent);
+        $this->assertSame('', $page->querySelector('#triage-note')?->textContent);
+        $this->assertNull($page->querySelector('#triage input[name="verified"][checked]'));
+        $this->assertSame($previous['resolution_evidence'], $report->refresh()->resolution_evidence);
+        $this->assertSame($previous['fixed_release_sha'], $report->fixed_release_sha);
+
+        $target = $this->createBugReport();
+        $duplicate = ['status' => 'duplicate', 'duplicate_of_ref' => $target->public_ref, 'revision' => $retry['revision']];
+        $this->post($url, $duplicate)->assertSessionHas('platform_success');
+        $this->post($url, ['status' => 'duplicate', 'duplicate_of_ref' => '', 'revision' => $this->revisionFor($ref)])
+            ->assertSessionHasErrors('duplicate_of_ref');
+        $page = HTMLDocument::createFromString($this->get($show)->assertOk()->getContent(), LIBXML_NOERROR, 'UTF-8');
+        $this->assertSame('', $page->querySelector('#triage-dup')?->getAttribute('value'));
+        $this->assertSame($target->id, $report->refresh()->duplicate_of_id);
+    }
+
     public function test_triage_requires_deployed_sha_verification_cycle_guard_and_atomic_audit(): void
     {
         $manager = $this->grantOperator(['support.bug_reports.view', 'support.bug_reports.manage']);
