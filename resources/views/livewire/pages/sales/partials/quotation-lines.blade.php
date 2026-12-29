@@ -122,7 +122,7 @@
         </div>
 
         @if ($taxes->isNotEmpty())
-            <div class="document-entry-field min-w-0"><span class="block text-xs font-semibold text-text-secondary mb-1">{{ __('sales.tax') }}</span>
+            <div class="document-entry-field min-w-0 @max-md:col-span-full!"><span class="block text-xs font-semibold text-text-secondary mb-1">{{ __('sales.tax') }}</span>
                 <select wire:key="quote-tax-{{ $key }}" id="quotation-line-{{ $key }}-tax" @error('lines.'.$index.'.tax_rate_id') aria-invalid="true" aria-describedby="quotation-line-{{ $key }}-tax-error" @enderror aria-label="{{ __('sales.tax') }} {{ $index + 1 }}" wire:model.change="lines.{{ $index }}.tax_rate_id"
                         wire:change="recalculate"
                         class="w-full min-h-11 lg:min-h-9.5 px-1.5 rounded-control bg-canvas text-base lg:text-sm" :disabled="documentBusy || saving">

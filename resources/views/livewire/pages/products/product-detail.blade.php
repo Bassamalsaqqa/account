@@ -116,7 +116,7 @@
 
     <div role="tablist" aria-label="{{ __('inventory.product_details') }}"
          @keydown="window.handleTablistKeydown?.($event, $el)"
-         class="flex flex-wrap items-center gap-1 text-sm font-semibold">
+         class="flex flex-wrap items-center gap-1 text-sm font-semibold max-sm:[&>button]:px-2">
         @foreach ($tabs as $tab => $label)
             <button type="button" role="tab" id="tab-{{ $tab }}" aria-controls="panel-product"
                     aria-selected="{{ $activeTab === $tab ? 'true' : 'false' }}" tabindex="{{ $activeTab === $tab ? '0' : '-1' }}"

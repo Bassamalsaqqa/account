@@ -63,7 +63,7 @@ function focusSubmissionError(wire) {
     // Livewire morphing and the caller's saving=false must finish before focus.
     window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
         const root = wire.$el;
-        if (!root?.isConnected || !root.querySelector('[data-form-attention], [data-payment-amount], .app-settlement-panel [aria-invalid=true]')) return;
+        if (!root?.isConnected) return;
         const field = [...root.querySelectorAll('[aria-invalid=true]')].find(el => el.getClientRects().length && !el.disabled);
         const target = field ?? root.querySelector('[data-form-attention], [data-payment-error]');
         target?.focus();

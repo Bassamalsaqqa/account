@@ -10,6 +10,7 @@ use App\Application\Inventory\AvailableLotQuery;
 use App\Livewire\Pages\Inventory\ExpiryCenter;
 use App\Livewire\Pages\Inventory\StockAdjustmentForm;
 use App\Livewire\Pages\Inventory\StockTransferForm;
+use App\Livewire\Pages\Products\ProductDetail;
 use App\Models\CompanyInventorySettings;
 use App\Models\InventoryLot;
 use App\Models\InventoryLotBalance;
@@ -111,6 +112,9 @@ final class ExpiryLotUsabilityTest extends PositionTestCase
         }
         $lots = app(AvailableLotQuery::class)->get($this->company->id, $this->stockProduct->id, $this->warehouseA->id);
         $this->assertSame(['expired', 'today', 'later', 'unknown'], $lots->pluck('lot.lot_number')->all());
+        Livewire::test(ProductDetail::class, ['publicId' => $this->stockProduct->public_id])
+            ->call('setTab', 'lots')
+            ->assertViewHas('lots', fn ($page) => $page->getCollection()->pluck('lot.lot_number')->all() === ['expired', 'today', 'later', 'unknown']);
         $reader = $this->customActor(['inventory.stock.transfer', 'inventory.stock.adjust']);
         $this->activate($reader);
         $this->assertZeroEconomicWrites(function (): void {

@@ -93,6 +93,7 @@ class QuotationWorkflowTest extends Phase5ETestCase
             ->assertSeeHtml('aria-describedby="quotation-expiry-date-error"')
             ->assertSet('lines.0.quantity', '2')->assertSet('lines.0.unit_price', '17.25')
             ->assertSet('notes', 'Deliver on Friday')->assertSet('lines.0.row_key', $key);
+        $this->assertSame(1, substr_count($form->html(false), e(__('sales.quotation_date_order'))));
         $this->assertDatabaseCount('quotations', 0);
 
         $form->call('openQuickCustomerModal')->set('quick_customer_name_ar', 'متجر البلد')
