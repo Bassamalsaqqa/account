@@ -457,6 +457,9 @@
                 </div>
 
                 <!-- Per Currency Statements -->
+                @if (!empty($statementData['currencies']) && $statementData['to_date'] === null)
+                    <p class="text-sm text-text-secondary">{{ __('sales.aging_through_today') }}</p>
+                @endif
                 @foreach (($statementData['currencies'] ?? []) as $curr => $currencyStatement)
                     <div class="space-y-4 border border-border rounded-control p-4">
                         <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-border">
@@ -472,7 +475,7 @@
                             </div>
                         </div>
 
-                        <x-customer-aging :aging="$currencyStatement['aging']" :currency="$curr" />
+                        <x-customer-aging :statement="$currencyStatement" :to-date="$statementData['to_date']" />
 
                         <!-- Statement Entries Table -->
                         <div class="overflow-x-auto">

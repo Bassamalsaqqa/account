@@ -83,7 +83,7 @@
                 @endforeach
             </dl>
 
-            <x-customer-aging :aging="$currencyStatement['aging']" :currency="$curr" />
+            <x-customer-aging :statement="$currencyStatement" :to-date="$toDate" />
 
             <!-- Ledger Entries Table -->
             <div class="overflow-x-auto border border-border rounded-control">
