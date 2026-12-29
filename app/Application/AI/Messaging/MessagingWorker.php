@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace App\Application\AI\Messaging;
 
 use App\Application\AI\Operations\AssistantCommands;
+use App\Application\AI\Operations\AssistantFault;
 use App\Application\AI\Operations\AssistantIdentity;
 use App\Application\AI\Platform\AssistantBudget;
 use App\Application\AI\Platform\AssistantStopped;
 use App\Models\Company;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -69,7 +71,10 @@ final readonly class MessagingWorker
         $query = DB::table('assistant_message_inbox')->where('id', $event->id);
         try {
             $link = DB::table('assistant_message_links')->where('binding', $event->binding)->first();
-            if (! $link || ! MessagingChannel::enabled() || $event->expires_at <= now()->toDateTimeString()) {
+            if (! $link) {
+                throw new AuthorizationException;
+            }
+            if (! MessagingChannel::enabled() || $event->expires_at <= now()->toDateTimeString()) {
                 throw new AssistantStopped;
             }
             $this->authority->within($link, function (Company $company, User $actor) use ($event, $query) {
@@ -83,7 +88,11 @@ final readonly class MessagingWorker
 
                     return;
                 }
-                $lookup = $action === 'confirm' ? ['data' => Outbox::lookup($data), 'expected' => $command['expected']] : [];
+                $lookup = [];
+                if ($action === 'confirm') {
+                    $command['lookup'] = Outbox::lookup($data);
+                    $lookup = ['data' => $command['lookup'], 'expected' => $command['expected']];
+                }
                 $claim = MessagingChannel::claim($query, $event, $action, $lookup);
                 if ($claim === null) {
                     return;
@@ -97,13 +106,13 @@ final readonly class MessagingWorker
                 }, 3);
             });
         } catch (Throwable $e) {
-            $denied = $e instanceof AuthorizationException || $e instanceof AssistantStopped;
-            // Leave immutable lookup evidence for an uncertain confirmation. Never log request data.
+            $denied = $e instanceof AuthorizationException || ($e instanceof AssistantFault && $e->status === 403);
+            // A spend stop pauses only a previously claimed decision, never a pending approval.
             $states = ['pending', 'claimed'];
             if ($event->state === 'checking' && ($denied || $e instanceof InvalidArgumentException)) {
                 $states[] = 'checking';
             }
-            $query->whereIn('state', $states)->update(['state' => $denied ? 'suppressed' : 'unavailable', 'payload' => null]);
+            $query->whereIn('state', $states)->update(['state' => $denied || $e instanceof AssistantStopped ? 'suppressed' : 'unavailable', 'payload' => null]);
         }
     }
 
@@ -116,11 +125,14 @@ final readonly class MessagingWorker
             ? DB::table('assistant_message_enrollments')->where('challenge', $job->binding)->first()
             : DB::table('assistant_message_links')->where('binding', $job->binding)->first();
         try {
-            if (! $recipient || ! MessagingChannel::enabled() || $job->expires_at <= now()->toDateTimeString()) {
+            if (! $recipient || $job->expires_at <= now()->toDateTimeString()) {
+                throw new AuthorizationException;
+            }
+            $payload = MessagingChannel::open($job->payload);
+            if (! MessagingChannel::enabled()) {
                 throw new AssistantStopped;
             }
-            $this->authority->within($recipient, function (Company $company, User $actor) use ($proof, $job, $purpose, $query) {
-                $payload = MessagingChannel::open($job->payload);
+            $this->authority->within($recipient, function (Company $company, User $actor) use ($proof, $job, $purpose, $query, $payload) {
                 if ($purpose === 'alert') {
                     $link = $this->authority->current($company, $actor, $job->binding);
                     if ($payload['day'] !== now($company->timezone)->toDateString() || ! $this->alerts->needed($company, $actor, $link)) {
@@ -128,7 +140,7 @@ final readonly class MessagingWorker
                     }
                 }
                 $attempt = 'whatsapp:'.$job->delivery;
-                [$destination, $message] = DB::transaction(function () use ($proof, $job, $purpose, $payload, $company, $actor, $query, $attempt) {
+                [$row, $message, $profile, $policy] = DB::transaction(function () use ($proof, $job, $purpose, $payload, $company, $actor, $query, $attempt) {
                     if ($proof) {
                         $scope = $this->authority->snapshot($company, $actor, true);
                         $row = DB::table('assistant_message_enrollments')->where('challenge', $job->binding)
@@ -148,20 +160,51 @@ final readonly class MessagingWorker
                         $payload = app(CashMessages::class)->forDelivery($who, $job, $payload);
                     }
                     [$message, $retained] = $this->cards->render($job, $row, $payload);
-                    $destination = MessagingChannel::open($row->destination);
+                    $expires = $job->expires_at;
+                    if (($payload['card']['kind'] ?? null) === 'work_review') {
+                        $expires = min($expires, CarbonImmutable::parse($payload['card']['expires_at'])->timezone(config('app.timezone'))->toDateTimeString());
+                    }
                     $profile = $this->budget->route($purpose);
                     if (! $profile || $profile['provider'] !== 'synthetic' || $profile['delivery'] !== 1
                         || strlen(json_encode($message, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE)) > $profile['input']
-                        || (clone $query)->where('state', 'pending')->where('expires_at', '>', now())->update([
-                            'state' => 'sending', 'payload' => $retained ? MessagingChannel::seal($retained) : null,
-                        ]) !== 1
-                        || $this->budget->reserve($company, $actor, 'messaging', $purpose, $job->delivery, $attempt,
-                            $profile['maximum_units'], providerConsent: true, expectedProfile: $profile['id']) !== 'HELD') {
+                        || $expires <= now()->toDateTimeString()
+                        || (clone $query)->where('state', 'pending')->where('payload', $job->payload)->where('expires_at', '>', now())->update([
+                            'state' => 'sending', 'expires_at' => $expires, 'payload' => $retained ? MessagingChannel::seal($retained) : null,
+                        ]) !== 1) {
                         throw new AssistantStopped;
                     }
+                    $reservation = $this->budget->reserve($company, $actor, 'messaging', $purpose, $job->delivery, $attempt,
+                        $profile['maximum_units'], providerConsent: true, expectedProfile: $profile['id']);
+                    if ($reservation !== 'HELD') {
+                        throw $reservation === 'STOPPED' ? new AssistantStopped : new InvalidArgumentException;
+                    }
 
-                    return [$destination, $message];
+                    return [$row, $message, $profile, $this->heldPolicy($company, $actor, $attempt, $purpose)];
                 }, 3);
+
+                // A STOP or a grant change can commit as soon as the reservation releases its locks.
+                try {
+                    $destination = MessagingChannel::open($row->destination);
+                    if ($this->budget->route($purpose) !== $profile || $this->heldPolicy($company, $actor, $attempt, $purpose) !== $policy
+                        || (isset($payload['card']['workflow_version']) && $message['buttons']
+                            && in_array($payload['card']['state'], ['awaiting_confirmation', 'known_absent'], true)
+                            && config('assistant_platform.workflows_enabled') !== true)
+                        || ($proof && ! $this->enrollment->mayResume($row->sender, $row->phone, $row->created_at))) {
+                        throw new AssistantStopped;
+                    }
+                    $this->authority->verifyRecipient($company, $actor, $row, $purpose === 'alert', isset($message['template']));
+                    if (! (clone $query)->where('state', 'sending')->where('expires_at', '>', now())->exists()) {
+                        throw new AssistantStopped;
+                    }
+                } catch (Throwable) {
+                    // The adapter was never entered. This is definitive proof of a zero charge.
+                    DB::transaction(function () use ($company, $attempt, $query) {
+                        $this->budget->settle($company, $attempt, 0, failed: true);
+                        (clone $query)->where('state', 'sending')->update(['state' => 'suppressed', 'payload' => null]);
+                    }, 3);
+
+                    return;
+                }
 
                 try {
                     $delivery = $this->transport->deliver($destination, $message);
@@ -179,8 +222,37 @@ final readonly class MessagingWorker
                         ->update(['state' => 'uncertain', 'payload' => null]);
                 }
             });
-        } catch (Throwable) {
-            $query->where('state', 'pending')->update(['state' => 'suppressed', 'payload' => null]);
+        } catch (Throwable $e) {
+            if (isset($payload['inbox_id'], $payload['lookup']) && ! $e instanceof AuthorizationException
+                && ! $e instanceof InvalidArgumentException && ! $e instanceof AssistantFault) {
+                Outbox::defer($job);
+
+                return;
+            }
+            $query->where('state', 'pending')->where('payload', $job->payload)->update(['state' => 'suppressed', 'payload' => null]);
         }
+    }
+
+    /** Compare the funded policy on both sides of commit. The exact hold already consumes its capacity.
+     * @return array<string,mixed> */
+    private function heldPolicy(Company $company, User $actor, string $attempt, string $purpose): array
+    {
+        $policy = DB::table('assistant_charge_attempts as charge')
+            ->join('assistant_entitlements as shop', 'shop.company_id', '=', 'charge.company_id')
+            ->crossJoin('assistant_platform as pool')->where('pool.id', 1)
+            ->where('charge.attempt', hash('sha256', $attempt))->where('charge.state', 'held')->whereNull('charge.charged')
+            ->where('charge.company_id', $company->id)->where('charge.actor_id', $actor->id)
+            ->where('charge.channel', 'messaging')->where('charge.purpose', $purpose)
+            ->whereColumn('shop.held', '>=', 'charge.reserved')->whereColumn('pool.held', '>=', 'charge.reserved')
+            ->where('pool.verified_at', '>', now()->subHour())->where('pool.verified_at', '<=', now())
+            ->where('shop.starts_on', '<=', now()->toDateString())->where('shop.ends_on', '>=', now()->toDateString())
+            ->first(['pool.enabled', 'pool.alerts', 'pool.source', 'pool.ceiling', 'pool.buffer', 'pool.authority_revision',
+                'shop.paid', 'shop.ceiling as shop_ceiling', 'shop.authority_revision as shop_revision', 'charge.reserved', 'charge.route_digest']);
+        if (! $policy || config('assistant_platform.enabled') !== true || $policy->source !== 'synthetic'
+            || ! $policy->enabled || ! $policy->paid || ($purpose === 'alert' && ! $policy->alerts)) {
+            throw new AssistantStopped;
+        }
+
+        return (array) $policy;
     }
 }

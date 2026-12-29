@@ -96,6 +96,10 @@ final class MessageCards
                 case 'status':
                     if ($card['state'] === 'cancelled') {
                         $body = $ar ? 'تم إلغاء الطلب.' : 'Request cancelled.';
+                    } elseif ($cash && $card['state'] === 'known_absent') {
+                        $body = $ar
+                            ? 'تحقّقنا من الطلب ولم تُسجَّل العملية. انتهت صلاحية المراجعة. اطلب مراجعة جديدة قبل التأكيد.'
+                            : 'We checked this request and found no posting. The review expired. Request a fresh review before confirming.';
                     } elseif (isset($payload['lookup']) && in_array($card['state'], ['unknown', 'in_progress'], true)) {
                         $body = $ar ? 'النتيجة غير مؤكدة. لا تعد العملية.' : ($cash ? 'Outcome pending. Do not repeat the payment or transfer.' : 'Outcome pending. Do not repeat the sale.');
                         $actions[] = [$ar ? 'تحقق من النتيجة' : 'Check result', 'status', $payload['lookup']];

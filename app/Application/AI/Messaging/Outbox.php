@@ -10,25 +10,63 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
+use RuntimeException;
 
 final class Outbox
 {
     /** @param array<string,mixed> $payload */
     public static function enqueue(string $binding, string $kind, string $event, array $payload, string $expires): void
     {
-        DB::table('assistant_message_outbox')->insertOrIgnore([
+        $recoverable = $kind === 'reply' && isset($payload['lookup']);
+        if ($recoverable) {
+            // Completing a lookup must never start a new recovery window.
+            $inbox = DB::table('assistant_message_inbox')->where('provider_id', $event)->where('binding', $binding)
+                ->where('state', 'done')->firstOrFail(['id', 'expires_at']);
+            $payload['inbox_id'] = $inbox->id;
+            $expires = min($expires, $inbox->expires_at);
+        }
+        $values = [
             'binding' => $binding, 'kind' => $kind, 'delivery' => MessagingChannel::digest('delivery', $binding, $kind, $event),
             'state' => 'pending', 'payload' => MessagingChannel::seal($payload),
             'operation' => $payload['card']['operation_ref'] ?? null, 'revision' => $payload['card']['revision'] ?? null,
-            'created_at' => now(), 'expires_at' => $expires,
-        ]);
+            'expires_at' => $expires,
+        ];
+        if (DB::table('assistant_message_outbox')->insertOrIgnore($values + ['created_at' => now()]) !== 1 && $recoverable
+            && DB::table('assistant_message_outbox')->where('delivery', $values['delivery'])->where('state', 'deferred')
+                ->update($values) !== 1) {
+            // An ignored insert is not proof that this lookup was durably queued.
+            throw new RuntimeException;
+        }
+    }
+
+    /** Only an unreserved reply can return to checking. Recover its sealed lookup, never the command. */
+    public static function defer(object $job): void
+    {
+        $payload = MessagingChannel::open($job->payload);
+        DB::transaction(function () use ($job, $payload) {
+            $inbox = DB::table('assistant_message_inbox')->where('id', $payload['inbox_id'])->where('binding', $job->binding)
+                ->where('state', 'done')->where('expires_at', '>', now());
+            $event = (clone $inbox)->lockForUpdate()->first();
+            if (! $event || $job->delivery !== MessagingChannel::digest('delivery', $job->binding, 'reply', $event->provider_id)
+                || DB::table('assistant_message_outbox')->where('id', $job->id)->where('state', 'pending')->where('payload', $job->payload)
+                    ->update(['state' => 'deferred', 'payload' => null]) !== 1) {
+                return;
+            }
+            $status = ['action' => 'status', 'data' => $payload['lookup']];
+            if (isset($payload['expected'])) {
+                $status['expected'] = $payload['expected'];
+            }
+            $inbox->update(['state' => 'checking', 'payload' => MessagingChannel::seal($status)]);
+        }, 3);
     }
 
     public static function invalidate(string $binding, ?string $kind = null, ?string $operation = null): void
     {
-        DB::table('assistant_message_outbox')->where('binding', $binding)->whereIn('state', ['pending', 'sent'])
+        DB::table('assistant_message_outbox')->where('binding', $binding)
             ->when($kind, fn ($q) => $q->where('kind', $kind))->when($operation, fn ($q) => $q->where('operation', $operation))
-            ->whereNotNull('payload')->update(['state' => 'invalidated', 'payload' => null]);
+            ->where(fn ($q) => $q->where('state', 'sending')
+                ->orWhere(fn ($q) => $q->whereIn('state', ['pending', 'sent'])->whereNotNull('payload')))
+            ->update(['state' => 'invalidated', 'payload' => null]);
     }
 
     /** Only the local server command response supplies a proposal or an action, never the inbound message.
@@ -78,7 +116,7 @@ final class Outbox
         }
         $payload = ['card' => $card];
         if (in_array($command['action'], ['confirm', 'status'], true)) {
-            $payload['lookup'] = self::lookup($data);
+            $payload['lookup'] = $command['action'] === 'status' ? $data : $command['lookup'];
             $payload['expected'] = $command['expected'];
             if ($kind !== 'exception') {
                 if (($card['company_id'] ?? null) !== $company->public_id) {

@@ -235,6 +235,142 @@ final class AssistantMessagingCashTest extends TestCase
         }
     }
 
+    public function test_failed_receipt_reservation_and_funding_stop_preserve_only_the_original_lookup(): void
+    {
+        $this->enterIsolatedDisposableSchema();
+        try {
+            $this->startMessaging();
+            $this->sendText(self::RECEIVE);
+            $review = $this->delivery(1);
+            $this->ingest($this->button($review, 'Confirm receipt'));
+            $interrupt = true;
+            DB::listen(static function ($query) use (&$interrupt): void {
+                if ($interrupt && str_starts_with(strtolower($query->sql), 'insert into `assistant_charge_attempts`')) {
+                    $interrupt = false;
+                    throw new \RuntimeException('Reservation insert interrupted');
+                }
+            });
+            app(MessagingWorker::class)->drain();
+            self::assertFalse($interrupt);
+            $payment = DB::table('customer_payments')->sole();
+            $operation = DB::table('assistant_operations')->sole();
+            $event = DB::table('assistant_message_inbox')->where('state', 'checking')->sole();
+            $lookup = MessagingChannel::open($event->payload);
+            self::assertSame('status', $lookup['action']);
+            self::assertTrue(Str::isUuid($lookup['data']['lookup_id']));
+            self::assertEquals(['action' => 'status', 'data' => CashWorkflows::VERSION + [
+                'operation_ref' => $operation->operation_ref, 'request_key' => $operation->request_key,
+                'payload_digest' => $operation->payload_digest, 'client_event_id' => $operation->client_event_id,
+                'lookup_id' => $lookup['data']['lookup_id'],
+            ]], $lookup);
+            $this->assertDatabaseHas('assistant_message_outbox', ['state' => 'deferred', 'payload' => null]);
+            $this->assertDatabaseCount('assistant_charge_attempts', 2);
+            $this->travel(70)->seconds();
+            foreach ([2, 4] as $ceiling) {
+                // First no funding, then enough for admission but short of a full reservation.
+                DB::table('assistant_platform')->update(['ceiling' => $ceiling]);
+                app(MessagingWorker::class)->drain();
+                $paused = DB::table('assistant_message_inbox')->where('state', 'checking')->sole();
+                self::assertSame($event->id, $paused->id);
+                self::assertSame($event->expires_at, $paused->expires_at);
+                self::assertEquals($lookup, MessagingChannel::open($paused->payload));
+                self::assertCount(2, $this->transport->sent);
+                $this->assertDatabaseCount('assistant_charge_attempts', 2);
+                $this->assertDatabaseHas('assistant_platform', ['held' => 0, 'settled' => 2]);
+            }
+            DB::table('assistant_platform')->update(['ceiling' => 5]);
+            $receipt = $this->delivery(2);
+            self::assertStringContainsString($payment->payment_number, $receipt['message']['body']);
+            self::assertSame([], $receipt['message']['buttons']);
+            app(MessagingWorker::class)->drain();
+            self::assertCount(3, $this->transport->sent);
+            $this->assertDatabaseCount('assistant_message_outbox', 3);
+            $this->assertDatabaseHas('assistant_message_outbox', ['kind' => 'reply', 'state' => 'sent', 'expires_at' => $event->expires_at]);
+            $this->assertDatabaseHas('assistant_message_inbox', ['id' => $event->id, 'state' => 'done', 'payload' => null]);
+            $this->assertDatabaseHas('assistant_platform', ['held' => 0, 'settled' => 3]);
+            $this->assertDatabaseCount('customer_payments', 1);
+            $this->assertDatabaseCount('assistant_delivery_intents', 1);
+        } finally {
+            $this->exitAndVerifyIsolatedDisposableSchema();
+        }
+    }
+
+    public function test_expired_review_can_report_verified_absence_without_restoring_any_action(): void
+    {
+        $this->enterIsolatedDisposableSchema();
+        try {
+            $this->startMessaging();
+            $interrupt = false;
+            DB::listen(static function ($query) use (&$interrupt): void {
+                if ($interrupt && str_starts_with(strtolower($query->sql), 'insert into `assistant_delivery_intents`')) {
+                    $interrupt = false;
+                    throw new \RuntimeException('Posting rolled back');
+                }
+            });
+            $index = 1;
+            foreach ([['en', 'Confirm receipt', 'found no posting', 'fresh review'], ['ar', 'اعتماد القبض', 'لم تُسجَّل العملية', 'مراجعة جديدة']] as [$locale, $confirm, $absence, $instruction]) {
+                $this->owner->update(['locale' => $locale]);
+                $this->sendText(self::RECEIVE);
+                $review = $this->delivery($index++);
+                $this->ingest($this->button($review, $confirm));
+                $interrupt = true;
+                app(MessagingWorker::class)->drain();
+                self::assertFalse($interrupt);
+                $this->assertDatabaseHas('assistant_message_inbox', ['state' => 'checking']);
+                $this->travel(6)->minutes();
+                $result = $this->delivery($index++)['message'];
+                self::assertStringContainsString($absence, $result['body']);
+                self::assertStringContainsString($instruction, $result['body']);
+                self::assertStringNotContainsString('50.00', $result['body']);
+                self::assertSame([], $result['buttons']);
+                self::assertArrayNotHasKey('url', $result);
+                $this->assertDatabaseMissing('assistant_message_inbox', ['state' => 'checking']);
+                self::assertNull(DB::table('assistant_message_outbox')->latest('id')->value('payload'));
+                $this->ingest($this->button($review, $confirm));
+                $this->assertDatabaseMissing('assistant_message_inbox', ['state' => 'pending']);
+            }
+            $this->assertDatabaseCount('customer_payments', 0);
+            $this->assertDatabaseCount('assistant_delivery_intents', 0);
+        } finally {
+            $this->exitAndVerifyIsolatedDisposableSchema();
+        }
+    }
+
+    public function test_signed_stop_after_receipt_reservation_commit_prevents_delivery_and_settles_zero(): void
+    {
+        $this->enterIsolatedDisposableSchema();
+        try {
+            $link = $this->startMessaging();
+            $this->sendText(self::RECEIVE);
+            $this->ingest($this->button($this->delivery(1), 'Confirm receipt'));
+            $boundary = null;
+            DB::listen(function ($query) use (&$boundary): void {
+                if ($boundary === null && str_starts_with(strtolower($query->sql), 'insert into `assistant_charge_attempts`')) {
+                    DB::afterCommit(function () use (&$boundary): void {
+                        $boundary = [DB::transactionLevel(), DB::table('assistant_platform')->value('held'),
+                            DB::table('assistant_message_outbox')->where('state', 'sending')->count(), count($this->transport->sent)];
+                        $this->sendText('STOP');
+                    });
+                }
+            });
+            app(MessagingWorker::class)->drain();
+            self::assertSame([0, 3, 1, 2], $boundary);
+            $this->assertDatabaseHas('assistant_message_suppressions', ['sender' => $link->sender, 'reason' => 'stop']);
+            $this->assertDatabaseHas('assistant_message_outbox', ['kind' => 'reply', 'state' => 'invalidated', 'payload' => null]);
+            $this->assertDatabaseHas('assistant_charge_attempts', ['state' => 'failed', 'reserved' => 3, 'charged' => 0]);
+            $this->assertDatabaseHas('assistant_platform', ['held' => 0, 'settled' => 2]);
+            $this->assertDatabaseHas('assistant_entitlements', ['company_id' => $this->company->id, 'held' => 0, 'settled' => 2]);
+            $this->travel(70)->seconds();
+            app(MessagingWorker::class)->drain();
+            self::assertCount(2, $this->transport->sent);
+            $this->assertDatabaseCount('customer_payments', 1);
+            $this->assertDatabaseCount('assistant_delivery_intents', 1);
+            $this->assertDatabaseCount('assistant_charge_attempts', 3);
+        } finally {
+            $this->exitAndVerifyIsolatedDisposableSchema();
+        }
+    }
+
     private function enroll(): object
     {
         $this->withoutVite();

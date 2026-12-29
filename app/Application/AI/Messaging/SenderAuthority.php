@@ -25,10 +25,18 @@ final readonly class SenderAuthority
 
     public function current(Company $company, User $actor, string $binding, bool $lock = false): object
     {
+        $link = $this->link($company, $actor, $binding, $lock);
+        $this->access->requireAvailable($company, $actor, 'messaging', $lock);
+
+        return $link;
+    }
+
+    private function link(Company $company, User $actor, string $binding, bool $lock): object
+    {
         if (! preg_match('/^[a-f0-9]{64}$/D', $binding)) {
             throw new AuthorizationException;
         }
-        $authority = $this->snapshot($company, $actor, $lock);
+        $authority = $this->identity($company, $actor, $lock);
         $link = DB::table('assistant_message_links')->where('actor_id', $actor->id)->where('company_id', $company->id)
             ->where('binding', $binding)->whereNull('revoked_at')->where('expires_at', '>', now())
             ->when($lock, fn ($q) => $q->lockForUpdate())->first();
@@ -41,6 +49,37 @@ final readonly class SenderAuthority
     }
 
     public function snapshot(Company $company, User $actor, bool $lock = false): string
+    {
+        $authority = $this->identity($company, $actor, $lock);
+        $this->access->requireAvailable($company, $actor, 'messaging', $lock);
+
+        return $authority;
+    }
+
+    /** Recheck the reserved recipient without requiring a second unit of unreserved capacity. */
+    public function verifyRecipient(Company $company, User $actor, object $reserved, bool $alert, bool $template): void
+    {
+        if (isset($reserved->challenge)) {
+            if (! hash_equals($reserved->authority, $this->identity($company, $actor, false))
+                || ! DB::table('assistant_message_enrollments')->where('actor_id', $actor->id)->where('company_id', $company->id)
+                    ->where('challenge', $reserved->challenge)->where('authority', $reserved->authority)
+                    ->where('sender', $reserved->sender)->where('phone', $reserved->phone)->where('destination', $reserved->destination)
+                    ->where('proof', $reserved->proof)->whereNotNull('proved_at')->where('expires_at', '>', now())->exists()) {
+                throw new AuthorizationException;
+            }
+
+            return;
+        }
+        $link = $this->link($company, $actor, $reserved->binding, false);
+        if ($link->epoch !== $reserved->epoch || $link->authority !== $reserved->authority || $link->destination !== $reserved->destination
+            || $link->sender !== $reserved->sender || $link->phone !== $reserved->phone
+            || $link->private_device !== $reserved->private_device || ($alert && ! $link->alerts)
+            || (! $template && $link->last_inbound_at <= now()->subDay()->toDateTimeString())) {
+            throw new AuthorizationException;
+        }
+    }
+
+    private function identity(Company $company, User $actor, bool $lock): string
     {
         if (! MessagingChannel::enabled() || app(SupportViewContext::class)->active() || ($lock && ! DB::transactionLevel())
             || ! app(CompanyContext::class)->hasCompany() || ! $company->exists || ! $actor->exists
@@ -55,7 +94,6 @@ final readonly class SenderAuthority
             throw new AuthorizationException;
         }
         $permissions = $this->rights->readPermissions($fresh, $user, 'ai.assistant.use');
-        $this->access->requireAvailable($fresh, $user, 'messaging', $lock);
 
         return MessagingChannel::digest('authority', $fresh->public_id, $user->public_id, $user->mobilePasswordEpoch(),
             (string) $member->id, (string) $member->is_owner, json_encode($permissions, JSON_THROW_ON_ERROR));

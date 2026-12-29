@@ -97,7 +97,8 @@ final class CashMessages
                 return;
             }
             $expires = now()->addMinutes(10);
-            if (isset($card['expires_at'])) {
+            // The status proof outlives the approval. An unexpired retry is capped again when rendered.
+            if (isset($card['expires_at']) && $card['state'] !== 'known_absent') {
                 $expires = $expires->min(CarbonImmutable::parse($card['expires_at']));
             }
             $reference = CashWorkflows::VERSION + Arr::only($card, ['operation_ref', 'review_ref', 'revision', 'review_digest', 'kind', 'state']);
@@ -152,8 +153,12 @@ final class CashMessages
                 return ['card' => $status, 'lookup' => $lookup];
             }
             if ($status['state'] !== 'known_absent' || $ref['state'] !== 'known_absent'
-                || $status['lookup_id'] !== $lookup['lookup_id']) {
+                || $status['lookup_id'] !== $lookup['lookup_id'] || $status['revision'] !== $ref['revision']
+                || $status['review_ref'] !== $ref['review_ref'] || $status['review_digest'] !== $ref['review_digest']) {
                 throw AssistantFault::stale();
+            }
+            if (CarbonImmutable::parse($status['expires_at'])->lte(now())) {
+                return ['card' => $status];
             }
         } elseif ($row->state === 'committed' && $ref['kind'] === 'work_receipt') {
             $receipt = $this->workflows->receipt($who, $row, [], $permissions, $documentStatus);
@@ -167,7 +172,7 @@ final class CashMessages
             // Only exact absence evidence can authorize a second delivery of the same revision.
             throw AssistantFault::stale();
         }
-        if (! $review || config('assistant_platform.workflows_enabled') !== true) {
+        if (config('assistant_platform.workflows_enabled') !== true) {
             throw AssistantFault::stale();
         }
         $card = $this->workflows->review($who, $row, $permissions);

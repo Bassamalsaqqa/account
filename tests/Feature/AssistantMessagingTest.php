@@ -400,6 +400,86 @@ final class AssistantMessagingTest extends TestCase
         $this->assertStringContainsString('EX-2099', $this->last()['message']['body']);
     }
 
+    public function test_stopped_lookup_expires_at_the_original_deadline_without_reviving_approval(): void
+    {
+        $this->setupShop();
+        $this->link();
+        $this->text('prepare a sale');
+        $this->drain();
+        $this->commands->loseResponse = true;
+        $this->webhook($this->button($this->last(), 'Confirm sale'))->assertOk();
+        $this->drain();
+        $lookup = DB::table('assistant_message_inbox')->where('state', 'checking')->sole();
+        config(['assistant_platform.enabled' => false]);
+        $this->travel(70)->seconds();
+        $this->drain();
+        $this->assertDatabaseHas('assistant_message_inbox', ['id' => $lookup->id, 'state' => 'checking',
+            'expires_at' => $lookup->expires_at, 'payload' => $lookup->payload]);
+        $this->travel(9)->minutes();
+        config(['assistant_platform.enabled' => true]);
+        $this->drain();
+        $this->assertDatabaseHas('assistant_message_inbox', ['id' => $lookup->id, 'state' => 'expired', 'payload' => null]);
+        $this->assertSame(['turn', 'confirm'], array_column($this->commands->calls, 'action'));
+        $this->assertCount(2, $this->transport->sent);
+        $this->assertDatabaseCount('assistant_charge_attempts', 2);
+    }
+
+    public function test_epoch_and_permission_changes_after_reservation_prevent_disclosure(): void
+    {
+        $this->setupShop();
+        $this->link();
+        $this->commands->readCard = 'balance';
+        $changes = 0;
+        DB::listen(function ($query) use (&$changes): void {
+            if (str_starts_with(strtolower($query->sql), 'insert into `assistant_charge_attempts`')) {
+                DB::afterCommit(function () use (&$changes): void {
+                    if (++$changes === 1) {
+                        DB::table('assistant_message_links')->increment('epoch');
+                    } else {
+                        $this->actor->revokePermissionTo('ai.assistant.use');
+                    }
+                });
+            }
+        });
+        foreach ([1, 2] as $index) {
+            $this->text('how much is due?');
+            $this->drain();
+            $this->assertSame($index, $changes);
+            $this->assertCount(1, $this->transport->sent);
+            $this->assertSame($index, DB::table('assistant_charge_attempts')->where('state', 'failed')->where('charged', 0)->count());
+            $this->assertDatabaseHas('assistant_platform', ['held' => 0, 'settled' => 1]);
+        }
+        $this->assertSame(2, DB::table('assistant_message_outbox')->where('state', 'suppressed')->whereNull('payload')->count());
+    }
+
+    public function test_uncertain_receipt_dispatch_never_reopens_status_or_repeats_the_send(): void
+    {
+        $this->setupShop();
+        $this->link();
+        $this->text('prepare a sale');
+        $this->drain();
+        $this->webhook($this->button($this->last(), 'Confirm sale'))->assertOk();
+        $adapter = new class extends SyntheticWhatsApp
+        {
+            public function deliver(array $destination, array $message): array
+            {
+                parent::deliver($destination, $message);
+                throw new RuntimeException('Acknowledgement lost');
+            }
+        };
+        app()->instance(SyntheticWhatsApp::class, $adapter);
+        $this->drain();
+        $this->travel(70)->seconds();
+        $this->drain();
+        $this->assertCount(1, $adapter->sent);
+        $this->assertStringContainsString('EX-2099', $adapter->sent[0]['message']['body']);
+        $this->assertSame(['turn', 'confirm'], array_column($this->commands->calls, 'action'));
+        $this->assertDatabaseMissing('assistant_message_inbox', ['state' => 'checking']);
+        $this->assertDatabaseHas('assistant_message_outbox', ['state' => 'uncertain', 'payload' => null]);
+        $this->assertDatabaseHas('assistant_charge_attempts', ['state' => 'uncertain', 'reserved' => 3, 'charged' => null]);
+        $this->assertDatabaseHas('assistant_platform', ['held' => 3, 'settled' => 2]);
+    }
+
     public function test_expired_challenges_buttons_and_sender_links_are_inert(): void
     {
         $this->setupShop();
