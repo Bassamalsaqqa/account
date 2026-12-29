@@ -15,7 +15,7 @@ jobs:
       fail-fast: false
       max-parallel: 4
       matrix:
-        group: [history]
+        group: [timing]
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
@@ -56,6 +56,8 @@ jobs:
           if [[ -d ../original ]]; then
             cd ../original
             test "$(git rev-parse HEAD)" = "$BASE"
+            composer install --no-interaction --prefer-dist --no-progress --no-scripts --no-plugins
+            php artisan package:discover
             npm ci --ignore-scripts --no-audit --no-fund
             npm run build
           fi
