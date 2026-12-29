@@ -1120,7 +1120,7 @@ final class PaymentEntryTest extends Phase6TestCase
             Livewire::test($collection ? Collection::class : SupplierPayment::class, $params)
                 ->set('money_account_id', $account->id)->set('exchange_rate', '10.0001')
                 ->set('amount', $amount === '1.236' ? '0.01' : '')
-                ->assertSeeHtml('min="0.001"')->assertSee($amount.' KWD')
+                ->assertSeeHtml('data-minimum="0.001"')->assertSeeHtml('data-localized-decimal')->assertSee($amount.' KWD')
                 ->call('payRemaining', 0)->assertHasNoErrors()->assertSetStrict('amount', $amount)
                 ->assertSetStrict('allocatedTotal', $amount)->assertSetStrict('unallocatedAmount', '0.000')
                 ->call('save')->assertHasNoErrors();
