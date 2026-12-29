@@ -84,7 +84,7 @@
                         <select id="settlement-account" wire:model.live="settlement.money_account_id" @error('settlement.money_account_id') aria-invalid="true" aria-describedby="settlement-money_account_id-error" @enderror class="min-h-11 lg:min-h-9.5 w-full rounded-control bg-canvas px-3 text-base lg:text-sm">
                             <option value="">{{ __('fin1.choose') }}</option>
                             @foreach ($settlementAccounts as $account)
-                                <option value="{{ $account->id }}">{{ app()->getLocale() === 'ar' ? ($account->name_ar ?: $account->name_en) : ($account->name_en ?: $account->name_ar) }} — {{ $account->currency_code }}</option>
+                                <x-settlement-account-option :account="$account" />
                             @endforeach
                         </select>
                         @if ($settlementAccounts->isEmpty()) <p class="mt-1 text-sm text-text-secondary">{{ __('fin1.no_accounts') }}</p> @endif

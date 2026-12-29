@@ -56,3 +56,13 @@ test('increased contrast applies to search hint, action icons and whole-fill foc
     assert.match(css, /\.global-search-trigger\s*\{\s*color: var\(--ij-placeholder\)/);
     assert.match(css, /\.field-actions :is\(button, button:hover, button svg\) \{ color: var\(--ij-field-icon\)/);
 });
+
+test('standalone document gates use shared focus fills without merchant scripts or competing field styles', () => {
+    for (const file of ['sales/share-landing', 'catalogs/public']) {
+        const markup = readFileSync(new URL(`../../resources/views/${file}.blade.php`, import.meta.url), 'utf8');
+        assert.match(markup, /@vite\(\['resources\/css\/app\.css'\]\)/);
+        assert.doesNotMatch(markup, /resources\/js\/app\.js|@livewireScripts/);
+        assert.match(markup, /<x-text-input\s[^>]*type="password"/);
+        assert.doesNotMatch(markup, /\binput\b[^{<>]*\{[^}]*\b(?:border|outline|box-shadow)\s*:/);
+    }
+});

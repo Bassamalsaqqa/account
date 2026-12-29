@@ -218,7 +218,7 @@ body {
     font-variant-numeric: tabular-nums;
     scroll-margin-block: 5rem 8rem;
 
-    &:not([class*="pe-"], [class*="ps-"], [class*="pr-"], [class*="pl-"], [role="combobox"], [data-touch-stepper] input) { padding-inline: .92rem; }
+    &:not([class*="pe-"], [class*="ps-"], [class*="pr-"], [class*="pl-"], [role="combobox"], [data-touch-stepper] input, .line-price input) { padding-inline: .92rem; }
     &:is([type="date"]) { padding-inline: .5rem; }
     &:is(textarea) { min-height: 5rem; }
     &:hover { --field-bg: var(--ij-field-hover); }
@@ -464,7 +464,8 @@ input[type='radio']:focus {
 }
 .app-button { max-width: 100%; white-space: normal; overflow-wrap: anywhere; touch-action: manipulation; }
 .app-button > svg { width: 1.125rem; height: 1.125rem; flex-shrink: 0; }
-.document-summary-card { min-width: 0; overflow-wrap: anywhere; }
+/* Align the LTR amount with its own label in the surrounding reading direction. */
+.document-summary-card { align-items: flex-start; min-width: 0; overflow-wrap: anywhere; }
 .document-summary-card .num { max-width: 100%; font-variant-numeric: tabular-nums; }
 /* The same amount band can sit inside a padded header or span a full section. */
 @container summary (width < 16rem) {
@@ -786,10 +787,9 @@ input[type='radio']:focus {
         grid-template-columns: repeat(12,minmax(0,1fr));
         align-items: end;
         & > * { min-width: 0; grid-column: 1 / -1; }
-        & > :has(> #settlement-method) { grid-column: span 5; }
-        & > :has(> #settlement-account, > #settlement-currency) { grid-column: span 7; }
-        & > :has(> #purchase-settlement-payment_method, > #purchase-settlement-money_account_id,
-                  > #purchase-settlement-payment_date, > #purchase-settlement-amount) { grid-column: span 6; }
+        & > :has(> #settlement-method, > #purchase-settlement-payment_method) { grid-column: span 5; }
+        & > :has(> #settlement-account, > #settlement-currency, > #purchase-settlement-money_account_id) { grid-column: span 7; }
+        & > :has(> #purchase-settlement-payment_date, > #purchase-settlement-amount) { grid-column: span 6; }
         /* Bank names include the currency. Give both controls their own row so
            similar account names remain distinguishable before posting. */
         &:has(> div > select > option[value="bank_transfer"]:checked) > :has(
@@ -957,10 +957,11 @@ input[type='radio']:focus {
     .invoice-line:not(:has(.line-tax, details[open])) {
         /* Share part of the price column with the unit in the row above.
            This keeps the stepper and amount widths independent of the label. */
-        grid-template-columns: 136px minmax(3.375rem,1fr) 1.25rem minmax(6.5rem,1.15fr);
+        grid-template-columns: 136px minmax(3.75rem,1fr) 1.25rem minmax(6rem,1.15fr);
         gap: .125rem .375rem;
         & :is(.line-product, .line-unit, .line-price) { grid-column: span 2; }
         & .line-unit select { padding-inline: .375rem; }
+        & .line-price input[inputmode="decimal"] { padding-inline: .2rem; font-size: 1rem; }
         & .line-total {
             grid-column: auto;
             gap: .25rem 0;
@@ -978,7 +979,7 @@ input[type='radio']:focus {
 @container (min-width: 36rem) {
     .trade-headings, .invoice-line {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) 7.625rem 136px minmax(5.25rem, .62fr) minmax(7rem, .8fr);
+        grid-template-columns: minmax(0, 1fr) 7.625rem 136px minmax(6.625rem, .62fr) minmax(7rem, .8fr);
         column-gap: .5rem;
     }
     .trade-headings {
@@ -1012,7 +1013,7 @@ input[type='radio']:focus {
 @container (min-width: 44rem) {
     .document-entry-lines:has(.line-tax) {
         & :is(.trade-headings, .invoice-line) {
-            grid-template-columns: minmax(0, 1fr) 7.625rem 136px minmax(5.25rem,.62fr) minmax(5rem,.65fr) minmax(7rem,.8fr);
+            grid-template-columns: minmax(0, 1fr) 7.625rem 136px minmax(6.625rem,.62fr) minmax(5rem,.65fr) minmax(7rem,.8fr);
         }
         & .invoice-line :is(.line-tax, .line-total) { grid-column: auto; grid-row: auto; }
     }

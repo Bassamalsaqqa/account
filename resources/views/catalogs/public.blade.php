@@ -17,27 +17,10 @@
     <meta name="robots" content="noindex, nofollow">
     <meta name="referrer" content="no-referrer">
     <title>{{ filled($data['title'] ?? null) ? $data['title'].' - '.$data['company']['name'] : __('catalogs.public_view_title') }}</title>
+    @vite(['resources/css/app.css'])
+    @if(! $unavailable && ! $requiresPassword)
     <style>
-        :root {
-            --color-primary: #255fd6;
-            --color-primary-hover: #1f52bd;
-            --color-canvas: #f7f9fc;
-            --color-surface: #fff;
-            --color-border: #e4e9f1;
-            --color-border-control: #78869a;
-            --color-text-primary: #172033;
-            --color-text-secondary: #475467;
-            --color-danger: #b42318;
-        }
-        * { box-sizing: border-box; }
-        body {
-            margin: 0;
-            background: var(--color-canvas);
-            color: var(--color-text-primary);
-            font: 1rem/1.6 "IBM Plex Sans Arabic", system-ui, sans-serif;
-            overflow-wrap: anywhere;
-        }
-        h1, h2, p { margin: 0; }
+        h1, h2 { font-weight: 700; }
         h1 { font-size: 1.5rem; line-height: 1.4; }
         h2 { font-size: 1.125rem; }
         bdi[dir=ltr] { font-variant-numeric: tabular-nums; }
@@ -46,30 +29,28 @@
         .muted { color: var(--color-text-secondary); font-size: .9375rem; }
         .row > * { min-width: 0; }
         .actions { gap: .5rem; }
-        a, button, input {
+        a, button {
             border: 1px solid var(--color-border-control);
             background: var(--color-surface);
-            border-radius: .5rem;
+            border-radius: var(--radius-control);
             color: inherit;
             font: inherit;
             min-height: 44px;
             min-width: 44px;
             padding: .5rem .875rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            cursor: pointer;
         }
-        a, button { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; font-weight: 600; cursor: pointer; }
         [hidden] { display: none; }
         a:hover, button:hover { border-color: var(--color-primary); color: var(--color-primary); }
         a:active, button:active { filter: brightness(.94); }
-        :focus-visible { outline: 3px solid var(--color-primary); outline-offset: 3px; }
+        :is(a, button):focus-visible { outline: 3px solid var(--color-primary); outline-offset: 3px; }
         .primary, a[aria-current] { background: var(--color-primary); color: white; border-color: var(--color-primary); }
         .primary:hover, a[aria-current]:hover { background: var(--color-primary-hover); color: white; }
-        .panel { background: var(--color-surface); border-radius: .75rem; }
-        .gate { min-height: 100svh; display: grid; place-items: center; padding: 1rem; }
-        .gate section { width: min(100%, 26rem); padding: 1.5rem; }
-        .gate form { display: grid; gap: .625rem; margin-block-start: 1rem; }
-        .gate input { width: 100%; min-width: 0; }
-        [role=alert] { color: var(--color-danger); }
-        [aria-invalid=true] { border-color: var(--color-danger); }
+        .panel { background: var(--color-surface); border-radius: var(--radius-card); }
         header { background: var(--color-surface); border-block-end: 1px solid var(--color-border); padding-block: 1.25rem; }
         header .row { justify-content: space-between; }
         header .identity { flex: 1 1 18rem; }
@@ -91,30 +72,29 @@
             article { break-inside: avoid; }
         }
     </style>
+    @endif
 </head>
 <body>
 @if($unavailable || $requiresPassword)
-    <main class="gate">
-        <section class="panel">
-            @if($unavailable)
-                <h1>{{ __('catalogs.catalog_unavailable_title') }}</h1>
-                <p class="muted">{{ __('catalogs.catalog_unavailable_desc') }}</p>
-            @else
-                <h1>{{ __('catalogs.password_required_title') }}</h1>
-                <p class="muted">{{ __('catalogs.password_required_desc') }}</p>
-                <form method="POST" action="{{ $path }}">
-                    @csrf
-                    <label for="catalog-password">{{ __('catalogs.enter_password') }}</label>
-                    <input id="catalog-password" name="password" type="password" required minlength="8" maxlength="128"
-                           autocomplete="current-password" @if(session('error') || $errors->has('password')) aria-invalid="true" aria-describedby="password-error" @endif>
-                    @if(session('error') || $errors->has('password'))
-                        <p role="alert" id="password-error">{{ __('catalogs.invalid_password') }}</p>
-                    @endif
-                    <button type="submit" class="primary">{{ __('catalogs.unlock_catalog') }}</button>
-                </form>
-            @endif
-        </section>
-    </main>
+    <x-public-document-gate :title="$unavailable ? __('catalogs.catalog_unavailable_title') : __('catalogs.password_required_title')">
+        @if($unavailable)
+            <p class="text-text-secondary">{{ __('catalogs.catalog_unavailable_desc') }}</p>
+        @else
+            <p class="text-text-secondary">{{ __('catalogs.password_required_desc') }}</p>
+            <form method="POST" action="{{ $path }}" class="grid gap-3">
+                @csrf
+                @php($invalid = session('error') || $errors->has('password'))
+                <label for="catalog-password" class="font-semibold">{{ __('catalogs.enter_password') }}</label>
+                <x-text-input id="catalog-password" name="password" type="password" required minlength="8" maxlength="128"
+                              autocomplete="current-password" :aria-invalid="$invalid ? 'true' : null"
+                              :aria-describedby="$invalid ? 'password-error' : null" />
+                @if($invalid)
+                    <p role="alert" class="text-danger" id="password-error">{{ __('catalogs.invalid_password') }}</p>
+                @endif
+                <x-primary-button>{{ __('catalogs.unlock_catalog') }}</x-primary-button>
+            </form>
+        @endif
+    </x-public-document-gate>
 @else
     <header>
         <div class="wrap">

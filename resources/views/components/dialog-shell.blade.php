@@ -22,6 +22,7 @@
         saveTarget: '{{ $saveTarget }}',
         init() {
             this.dialogElement = this.$el;
+            this._stopWatching = window.watchDialogClose?.(this.$el, () => this.dismiss());
             this.returnTarget = window.captureDialogReturnTarget?.(this.$el);
             this.$nextTick(() => {
                 const target = this.$refs.firstInput || [...this.$el.querySelectorAll('input:not([type=hidden]):not([disabled]), select:not([disabled]), textarea:not([disabled]), [autofocus]')].find(el => el.getClientRects().length && !el.closest('details:not([open])'));
@@ -59,8 +60,10 @@
                 if (window.isDocumentBusy && window.isDocumentBusy($wire)) return;
             @endif
             {{ $wireClose }};
+            return true;
         },
         destroy() {
+            this._stopWatching?.();
             if (this._cleanupCommit) this._cleanupCommit();
             window.restoreDialogReturnTarget?.(this.returnTarget);
         }

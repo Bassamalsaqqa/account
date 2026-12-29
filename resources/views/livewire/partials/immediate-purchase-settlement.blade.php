@@ -57,9 +57,7 @@
                             :disabled="documentBusy || saving">
                         <option value="">{{ __('purchase_settlement.choose') }}</option>
                         @foreach ($settlementAccounts as $account)
-                            <option value="{{ $account->id }}">
-                                {{ app()->getLocale() === 'ar' ? ($account->name_ar ?: $account->name_en) : ($account->name_en ?: $account->name_ar) }} ({{ $account->currency_code }})
-                            </option>
+                            <x-settlement-account-option :account="$account" />
                         @endforeach
                     </select>
                     @error('settlement.money_account_id') <p id="purchase-settlement-money_account_id-error" role="alert" class="mt-1 text-sm text-danger">{{ $message }}</p> @enderror
