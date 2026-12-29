@@ -92,7 +92,7 @@
                               required
                               aria-invalid="{{ $errors->has('voidReason') ? 'true' : 'false' }}"
                               @if ($errors->has('voidReason')) aria-describedby="return-void-reason-error" @endif
-                              class="w-full p-2.5 rounded-control border border-border-control text-base lg:text-sm"></textarea>
+                              class="w-full p-2.5 rounded-control text-base lg:text-sm"></textarea>
                     @error('voidReason') <span id="return-void-reason-error" role="alert" class="text-danger text-xs block mt-1">{{ $message }}</span> @enderror
                 </div>
             </div>

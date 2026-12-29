@@ -14,12 +14,12 @@
             <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,11rem),1fr))] gap-3">
                 <div>
                     <label for="quick-vendor-phone" class="block text-sm font-bold text-text-primary mb-1">{{ __('workflow.phone') }}</label>
-                    <input id="quick-vendor-phone" type="tel" wire:model="quick_vendor_phone" maxlength="64" dir="ltr" class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-canvas text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden" :disabled="isSaving || (typeof documentBusy !== 'undefined' && documentBusy) || (typeof saving !== 'undefined' && saving)" />
+                    <input id="quick-vendor-phone" type="tel" wire:model="quick_vendor_phone" maxlength="64" dir="ltr" class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control bg-canvas text-base lg:text-sm text-text-primary" :disabled="isSaving || (typeof documentBusy !== 'undefined' && documentBusy) || (typeof saving !== 'undefined' && saving)" />
                     @error('quick_vendor_phone') <span class="text-danger text-xs block mt-1" role="alert">{{ $message }}</span> @enderror
                 </div>
                 <div>
                     <label for="quick-vendor-code" class="block text-sm font-bold text-text-primary mb-1">{{ __('workflow.code') }}</label>
-                    <input id="quick-vendor-code" type="text" wire:model="quick_vendor_code" maxlength="64" dir="ltr" class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-canvas text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden" :disabled="isSaving || (typeof documentBusy !== 'undefined' && documentBusy) || (typeof saving !== 'undefined' && saving)" />
+                    <input id="quick-vendor-code" type="text" wire:model="quick_vendor_code" maxlength="64" dir="ltr" class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control bg-canvas text-base lg:text-sm text-text-primary" :disabled="isSaving || (typeof documentBusy !== 'undefined' && documentBusy) || (typeof saving !== 'undefined' && saving)" />
                     @error('quick_vendor_code') <span class="text-danger text-xs block mt-1" role="alert">{{ $message }}</span> @enderror
                 </div>
             </div>

@@ -77,7 +77,7 @@
                         @if ($needsUnitRecovery)
                             x-on:invoice-draft-unit-rejected.window="if ($event.detail.rowKey === @js($line['row_key'])) $el.value = ''"
                         @endif
-                        class="w-full min-h-11 lg:min-h-9.5 px-1.5 rounded-control border border-border-control bg-canvas text-base lg:text-sm" :disabled="documentBusy || saving">
+                        class="w-full min-h-11 lg:min-h-9.5 px-1.5 rounded-control bg-canvas text-base lg:text-sm" :disabled="documentBusy || saving">
                     @if (empty($line['product_unit_id']))
                         <option value="" disabled selected>{{ __('inventory.select_unit') }}</option>
                     @endif
@@ -135,7 +135,7 @@
                    min="0"
                    dir="ltr"
                    @if (! $canChangePrice) readonly title="{{ __('sales.price_permission_required') }}" @endif
-                   class="w-full min-h-11 lg:min-h-9.5 px-2 rounded-control border border-border-control bg-canvas text-base lg:text-sm font-mono tabular-nums {{ ! $canChangePrice ? 'bg-surface-soft cursor-not-allowed' : '' }}"  :disabled="documentBusy || saving"/>
+                   class="w-full min-h-11 lg:min-h-9.5 px-2 rounded-control bg-canvas text-base lg:text-sm font-mono tabular-nums {{ ! $canChangePrice ? 'bg-surface-soft cursor-not-allowed' : '' }}"  :disabled="documentBusy || saving"/>
             <x-customer-last-price :price="$lastCustomerPrices[$line['product_id'] ?? 0] ?? null" />
             @error('lines.'.$index.'.unit_price')
                 <span id="invoice-line-{{ $line['row_key'] }}-unit-price-error" role="alert" class="text-danger text-xs block">{{ $message }}</span>
@@ -150,7 +150,7 @@
             <div class="document-entry-field min-w-0"><span class="block text-xs font-semibold text-text-secondary mb-1">{{ __('sales.tax') }}</span>
                 <select wire:key="inv-tax-{{ $line['row_key'] }}" id="invoice-line-{{ $line['row_key'] }}-tax-rate-id" aria-label="{{ __('sales.tax') }} {{ $index + 1 }}" @error('lines.'.$index.'.tax_rate_id') aria-invalid="true" aria-describedby="invoice-line-{{ $line['row_key'] }}-tax-rate-id-error" @enderror wire:model.change="lines.{{ $index }}.tax_rate_id"
                         wire:change="recalculate"
-                        class="w-full min-h-11 lg:min-h-9.5 px-1.5 rounded-control border border-border-control bg-canvas text-base lg:text-sm" :disabled="documentBusy || saving">
+                        class="w-full min-h-11 lg:min-h-9.5 px-1.5 rounded-control bg-canvas text-base lg:text-sm" :disabled="documentBusy || saving">
                     <option value="">{{ __('sales.none') }} (0%)</option>
                     @foreach ($taxes as $t)
                         <option value="{{ $t->id }}">

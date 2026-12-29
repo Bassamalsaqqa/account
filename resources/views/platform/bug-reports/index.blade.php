@@ -18,12 +18,12 @@
         <div class="sm:col-span-2">
             <label for="br-q" class="block text-xs font-semibold text-text-secondary mb-1">{{ __('platform.bug_report_ref') }} / {{ __('platform.bug_report_request_id') }}</label>
             <input id="br-q" name="q" value="{{ $filters['q'] ?? '' }}" maxlength="64" placeholder="{{ __('platform.bug_report_search_placeholder') }}"
-                   class="min-h-11 w-full rounded-control border border-border-control bg-surface px-3 text-sm text-text-primary">
+                   class="min-h-11 w-full rounded-control bg-surface px-3 text-sm text-text-primary">
         </div>
 
         <div>
             <label for="br-status" class="block text-xs font-semibold text-text-secondary mb-1">{{ __('platform.bug_report_status') }}</label>
-            <select id="br-status" name="status" class="min-h-11 w-full rounded-control border border-border-control bg-surface px-3 text-sm text-text-primary">
+            <select id="br-status" name="status" class="min-h-11 w-full rounded-control bg-surface px-3 text-sm text-text-primary">
                 <option value="">{{ __('platform.bug_report_filter_all') }}</option>
                 @foreach($statuses as $statusOption)
                     <option value="{{ $statusOption }}" @selected(($filters['status'] ?? '') === $statusOption)>{{ __('diagnostics.statuses.'.$statusOption) }}</option>
@@ -33,7 +33,7 @@
 
         <div>
             <label for="br-category" class="block text-xs font-semibold text-text-secondary mb-1">{{ __('platform.bug_report_category') }}</label>
-            <select id="br-category" name="category" class="min-h-11 w-full rounded-control border border-border-control bg-surface px-3 text-sm text-text-primary">
+            <select id="br-category" name="category" class="min-h-11 w-full rounded-control bg-surface px-3 text-sm text-text-primary">
                 <option value="">{{ __('platform.bug_report_filter_all') }}</option>
                 @foreach($categories as $categoryOption)
                     <option value="{{ $categoryOption }}" @selected(($filters['category'] ?? '') === $categoryOption)>{{ __('diagnostics.categories.'.$categoryOption) }}</option>
@@ -44,25 +44,25 @@
         <div>
             <label for="br-release" class="block text-xs font-semibold text-text-secondary mb-1">{{ __('platform.bug_report_release') }}</label>
             <input id="br-release" name="release" value="{{ $filters['release'] ?? '' }}" maxlength="64" placeholder="{{ __('platform.bug_report_release_placeholder') }}"
-                   class="min-h-11 w-full rounded-control border border-border-control bg-surface px-3 text-sm text-text-primary">
+                   class="min-h-11 w-full rounded-control bg-surface px-3 text-sm text-text-primary">
         </div>
 
         <div>
             <label for="br-company" class="block text-xs font-semibold text-text-secondary mb-1">{{ __('platform.bug_report_company') }}</label>
             <input id="br-company" name="company" value="{{ $filters['company'] ?? '' }}" maxlength="32" placeholder="{{ __('platform.bug_report_company_placeholder') }}"
-                   class="min-h-11 w-full rounded-control border border-border-control bg-surface px-3 text-sm text-text-primary">
+                   class="min-h-11 w-full rounded-control bg-surface px-3 text-sm text-text-primary">
         </div>
 
         <div>
             <label for="br-from" class="block text-xs font-semibold text-text-secondary mb-1">{{ __('platform.bug_report_from') }}</label>
             <input id="br-from" type="date" name="from" value="{{ $filters['from'] ?? '' }}"
-                   class="min-h-11 w-full rounded-control border border-border-control bg-surface px-3 text-sm text-text-primary">
+                   class="min-h-11 w-full rounded-control bg-surface px-3 text-sm text-text-primary">
         </div>
 
         <div>
             <label for="br-to" class="block text-xs font-semibold text-text-secondary mb-1">{{ __('platform.bug_report_to') }}</label>
             <input id="br-to" type="date" name="to" value="{{ $filters['to'] ?? '' }}"
-                   class="min-h-11 w-full rounded-control border border-border-control bg-surface px-3 text-sm text-text-primary">
+                   class="min-h-11 w-full rounded-control bg-surface px-3 text-sm text-text-primary">
         </div>
 
         <div class="sm:col-span-2 lg:col-span-4 flex flex-wrap items-center gap-2">

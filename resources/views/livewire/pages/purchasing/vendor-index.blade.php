@@ -9,7 +9,7 @@
         <x-slot:search>
             <input id="vendorSearch" type="search" dir="auto" aria-label="{{ __('parties.search') }}"
                    wire:model.live.debounce.300ms="search" placeholder="{{ __('parties.search') }}"
-                   class="min-h-11 w-full min-w-0 rounded-control border border-border-control bg-surface px-3 py-2 text-base lg:text-sm focus:border-primary focus:ring-1 focus:ring-primary" />
+                   class="min-h-11 w-full min-w-0 rounded-control bg-surface px-3 py-2 text-base lg:text-sm" />
         </x-slot:search>
     </x-refinement-filters>
     <section class="bg-surface rounded-card overflow-hidden">

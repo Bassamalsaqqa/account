@@ -85,14 +85,14 @@
                 <label for="return_date" class="block text-sm font-semibold text-text-primary mb-1.5">
                     {{ __('purchasing.return_date') }} <span class="text-danger">*</span>
                 </label>
-                <input type="date" id="return_date" wire:model="return_date" min="{{ $receiptDate ?? $purchaseDate }}" @error('return_date') aria-invalid="true" aria-describedby="return_date-error" @enderror required class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-canvas text-base lg:text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-hidden" :disabled="documentBusy || saving"/>
+                <input type="date" id="return_date" wire:model="return_date" min="{{ $receiptDate ?? $purchaseDate }}" @error('return_date') aria-invalid="true" aria-describedby="return_date-error" @enderror required class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control bg-canvas text-base lg:text-sm" :disabled="documentBusy || saving"/>
                 @error('return_date') <p id="return_date-error" role="alert" class="text-danger text-xs mt-1">{{ $message }}</p> @enderror
             </div>
             <div>
                 <label for="reason" class="block text-sm font-semibold text-text-primary mb-1.5">
                     {{ __('purchasing.return_reason') }}
                 </label>
-                <input type="text" id="reason" wire:model="reason" @error('reason') aria-invalid="true" aria-describedby="reason-error" @enderror placeholder="{{ __('purchasing.return_reason') }}" class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-canvas text-base lg:text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-hidden" :disabled="documentBusy || saving"/>
+                <input type="text" id="reason" wire:model="reason" @error('reason') aria-invalid="true" aria-describedby="reason-error" @enderror placeholder="{{ __('purchasing.return_reason') }}" class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control bg-canvas text-base lg:text-sm" :disabled="documentBusy || saving"/>
                 @error('reason') <p id="reason-error" role="alert" class="text-danger text-xs mt-1">{{ $message }}</p> @enderror
             </div>
         </div>
@@ -106,7 +106,7 @@
                 <label for="notes" class="block text-sm font-semibold text-text-primary mb-1.5">
                     {{ __('purchasing.notes') }}
                 </label>
-                <textarea id="notes" wire:model="notes" rows="2" @error('notes') aria-invalid="true" aria-describedby="notes-error" @enderror class="w-full p-2.5 rounded-control border border-border-control bg-canvas text-base lg:text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-hidden" :disabled="documentBusy || saving"></textarea>
+                <textarea id="notes" wire:model="notes" rows="2" @error('notes') aria-invalid="true" aria-describedby="notes-error" @enderror class="w-full p-2.5 rounded-control bg-canvas text-base lg:text-sm" :disabled="documentBusy || saving"></textarea>
                 @error('notes') <p id="notes-error" role="alert" class="text-danger text-xs mt-1">{{ $message }}</p> @enderror
             </div>
         </details>
@@ -153,7 +153,7 @@
                                                @endif
                                                @error("lines.{$idx}.allocations.{$aIdx}.quantity") aria-invalid="true" aria-describedby="alloc_qty_{{ $idx }}_{{ $aIdx }}-error" @enderror
                                                placeholder="0"
-                                               class="w-full min-h-11 lg:min-h-9.5 px-2 rounded-control border border-border-control bg-canvas text-base lg:text-sm font-mono tabular-nums text-end"
+                                               class="w-full min-h-11 lg:min-h-9.5 px-2 rounded-control bg-canvas text-base lg:text-sm font-mono tabular-nums text-end"
                                                dir="ltr"
                                                inputmode="decimal"
                                                :disabled="documentBusy || saving || ($wire.staged && !$wire.sourceReady)"/>

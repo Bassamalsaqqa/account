@@ -54,7 +54,7 @@
                                        @if ($errors->has('sequences.'.$idx.'.prefix')) aria-describedby="sequence-{{ $idx }}-prefix-error" @endif
                                        type="text" dir="ltr" maxlength="32"
                                        wire:model="sequences.{{ $idx }}.prefix"
-                                       class="w-24 lg:w-20 min-h-11 lg:min-h-9 px-2 rounded-control border border-border-control bg-canvas text-base lg:text-sm font-mono font-bold uppercase" />
+                                       class="w-24 lg:w-20 min-h-11 lg:min-h-9 px-2 rounded-control bg-canvas text-base lg:text-sm font-mono font-bold uppercase" />
                                     @error('sequences.'.$idx.'.prefix')
                                         <span id="sequence-{{ $idx }}-prefix-error" role="alert" class="block text-xs font-sans text-danger mt-1">{{ $message }}</span>
                                     @enderror
@@ -79,7 +79,7 @@
                                        min="1"
                                        max="10"
                                        wire:model="sequences.{{ $idx }}.padding"
-                                       class="w-20 lg:w-16 min-h-11 lg:min-h-9 px-2 rounded-control border border-border-control bg-canvas text-base lg:text-sm font-mono" />
+                                       class="w-20 lg:w-16 min-h-11 lg:min-h-9 px-2 rounded-control bg-canvas text-base lg:text-sm font-mono" />
                                     @error('sequences.'.$idx.'.padding')
                                         <span id="sequence-{{ $idx }}-padding-error" role="alert" class="block text-xs font-sans text-danger mt-1">{{ $message }}</span>
                                     @enderror
@@ -91,7 +91,7 @@
                                        aria-invalid="{{ $errors->has('sequences.'.$idx.'.reset_policy') ? 'true' : 'false' }}"
                                        @if ($errors->has('sequences.'.$idx.'.reset_policy')) aria-describedby="sequence-{{ $idx }}-reset_policy-error" @endif
                                        wire:model="sequences.{{ $idx }}.reset_policy"
-                                        class="min-h-11 lg:min-h-9 px-2 rounded-control border border-border-control bg-canvas text-base lg:text-sm">
+                                        class="min-h-11 lg:min-h-9 px-2 rounded-control bg-canvas text-base lg:text-sm">
                                     <option value="yearly">{{ __('sales.yearly') }}</option>
                                     <option value="never">{{ __('sales.never') }}</option>
                                 </select>

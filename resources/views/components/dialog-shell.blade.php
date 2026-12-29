@@ -1,7 +1,7 @@
 @props([
     'title',
     'titleId' => null,
-    'maxWidth' => 'max-w-md',
+    'maxWidth' => 'max-w-[480px]',
     'padding' => 'p-4 sm:p-5',
     'closeAction' => null,
     'saveTarget' => null,
@@ -63,7 +63,7 @@
      @keydown.escape.window.stop.prevent="dismiss()"
      @click.self="dismiss()"
      @dialog-close.stop="dismiss()"
-     class="app-dialog-enter fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-text-primary/50"
+     class="app-dialog-enter dialog-shell fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-text-primary/50"
      role="dialog"
      aria-modal="true"
      aria-labelledby="{{ $id }}"
@@ -84,7 +84,7 @@
         {{ $slot }}
 
         @if(isset($footer))
-            <div class="flex flex-wrap items-center justify-end gap-2 pt-1 [&>*]:max-w-full [&>*]:wrap-anywhere">
+            <div class="dialog-footer flex flex-wrap items-center justify-end gap-2 pt-1 [&>*]:max-w-full [&>*]:wrap-anywhere">
                 {{ $footer }}
             </div>
         @endif

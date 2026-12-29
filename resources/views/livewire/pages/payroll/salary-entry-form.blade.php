@@ -23,7 +23,7 @@
                            aria-invalid="{{ $errors->has('baseSalary') ? 'true' : 'false' }}"
                            @if ($errors->has('baseSalary')) aria-describedby="salary-entry-base-salary-error" @endif
                            placeholder="0.00"
-                           class="w-full min-h-11 lg:min-h-9.5 rounded-control border border-border-control bg-canvas px-3 text-base lg:text-sm font-mono tabular-nums focus:border-primary focus:ring-primary"
+                           class="w-full min-h-11 lg:min-h-9.5 rounded-control bg-canvas px-3 text-base lg:text-sm font-mono tabular-nums"
                            required>
                     @error('baseSalary') <span id="salary-entry-base-salary-error" role="alert" class="mt-1 block text-xs text-danger">{{ $message }}</span> @enderror
                 </div>
@@ -40,7 +40,7 @@
                            aria-invalid="{{ $errors->has('bonus') ? 'true' : 'false' }}"
                            @if ($errors->has('bonus')) aria-describedby="salary-entry-bonus-error" @endif
                            placeholder="0.00"
-                           class="w-full min-h-11 lg:min-h-9.5 rounded-control border border-border-control bg-canvas px-3 text-base lg:text-sm font-mono tabular-nums focus:border-primary focus:ring-primary">
+                           class="w-full min-h-11 lg:min-h-9.5 rounded-control bg-canvas px-3 text-base lg:text-sm font-mono tabular-nums">
                     @error('bonus') <span id="salary-entry-bonus-error" role="alert" class="mt-1 block text-xs text-danger">{{ $message }}</span> @enderror
                 </div>
                 <div>
@@ -53,7 +53,7 @@
                            aria-invalid="{{ $errors->has('deduction') ? 'true' : 'false' }}"
                            @if ($errors->has('deduction')) aria-describedby="salary-entry-deduction-error" @endif
                            placeholder="0.00"
-                           class="w-full min-h-11 lg:min-h-9.5 rounded-control border border-border-control bg-canvas px-3 text-base lg:text-sm font-mono tabular-nums focus:border-primary focus:ring-primary">
+                           class="w-full min-h-11 lg:min-h-9.5 rounded-control bg-canvas px-3 text-base lg:text-sm font-mono tabular-nums">
                     @error('deduction') <span id="salary-entry-deduction-error" role="alert" class="mt-1 block text-xs text-danger">{{ $message }}</span> @enderror
                 </div>
             </div>
@@ -66,7 +66,7 @@
                            wire:model="recognitionDate"
                            aria-invalid="{{ $errors->has('recognitionDate') ? 'true' : 'false' }}"
                            @if ($errors->has('recognitionDate')) aria-describedby="salary-entry-recognition-date-error" @endif
-                           class="w-full min-h-11 lg:min-h-9.5 rounded-control border border-border-control bg-canvas px-3 text-base lg:text-sm focus:border-primary focus:ring-primary"
+                           class="w-full min-h-11 lg:min-h-9.5 rounded-control bg-canvas px-3 text-base lg:text-sm"
                            required>
                     @error('recognitionDate') <span id="salary-entry-recognition-date-error" role="alert" class="mt-1 block text-xs text-danger">{{ $message }}</span> @enderror
                 </div>
@@ -77,7 +77,7 @@
                            wire:model="periodStart"
                            aria-invalid="{{ $errors->has('periodStart') ? 'true' : 'false' }}"
                            @if ($errors->has('periodStart')) aria-describedby="salary-entry-period-start-error" @endif
-                           class="w-full min-h-11 lg:min-h-9.5 rounded-control border border-border-control bg-canvas px-3 text-base lg:text-sm focus:border-primary focus:ring-primary"
+                           class="w-full min-h-11 lg:min-h-9.5 rounded-control bg-canvas px-3 text-base lg:text-sm"
                            required>
                     @error('periodStart') <span id="salary-entry-period-start-error" role="alert" class="mt-1 block text-xs text-danger">{{ $message }}</span> @enderror
                 </div>
@@ -88,7 +88,7 @@
                            wire:model="periodEnd"
                            aria-invalid="{{ $errors->has('periodEnd') ? 'true' : 'false' }}"
                            @if ($errors->has('periodEnd')) aria-describedby="salary-entry-period-end-error" @endif
-                           class="w-full min-h-11 lg:min-h-9.5 rounded-control border border-border-control bg-canvas px-3 text-base lg:text-sm focus:border-primary focus:ring-primary"
+                           class="w-full min-h-11 lg:min-h-9.5 rounded-control bg-canvas px-3 text-base lg:text-sm"
                            required>
                     @error('periodEnd') <span id="salary-entry-period-end-error" role="alert" class="mt-1 block text-xs text-danger">{{ $message }}</span> @enderror
                 </div>

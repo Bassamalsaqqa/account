@@ -1,4 +1,4 @@
-import { isMobileLayout, mobileActionFocus, mobileLayoutQuery } from './mobile-action-focus.js';
+import { mobileActionFocus } from './mobile-action-focus.js';
 
 // Viewport geometry affects presentation only; transaction values stay on Livewire.
 export function mobileShell(browser = window, page = document) {
@@ -6,10 +6,11 @@ export function mobileShell(browser = window, page = document) {
     let focusChanged;
     let navigating;
     let actionFocus;
-    const layout = browser.matchMedia?.(mobileLayoutQuery);
+    const layout = browser.matchMedia?.('(width < 68.1875rem)');
+    const isMobileLayout = () => layout?.matches ?? browser.innerWidth < 1091;
     return {
         mobileMenuOpen: false,
-        mobileLayout: isMobileLayout(browser),
+        mobileLayout: isMobileLayout(),
         sidebarCollapsed: (() => {
             try {
                 return browser.localStorage?.getItem('accounting.sidebar.collapsed') === 'true';
@@ -28,7 +29,7 @@ export function mobileShell(browser = window, page = document) {
             page.documentElement.setAttribute?.('data-sidebar-collapsed', String(this.sidebarCollapsed));
             actionFocus = mobileActionFocus(browser, page);
             viewportChanged = () => {
-                this.mobileLayout = isMobileLayout(browser);
+                this.mobileLayout = isMobileLayout();
                 const editing = page.activeElement?.matches('input, textarea, select, [contenteditable="true"]');
                 const viewport = browser.visualViewport;
                 const keyboard = this.mobileLayout && editing && viewport && browser.innerHeight - viewport.height > 150;

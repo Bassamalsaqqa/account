@@ -151,7 +151,7 @@
                        type="date"
                        wire:model="applicationDate"
                        @error('applicationDate') aria-invalid="true" aria-describedby="vendor-payment-application-date-error" @enderror
-                       class="w-full min-h-11 px-3 rounded-control border border-border-control bg-surface text-sm"
+                       class="w-full min-h-11 px-3 rounded-control bg-surface text-sm"
                        required />
                 @error('applicationDate') <span id="vendor-payment-application-date-error" role="alert" class="text-danger text-sm mt-1 block">{{ $message }}</span> @enderror
             </div>
@@ -180,7 +180,7 @@
                                        wire:model="creditAmounts.{{ $purchase['id'] }}"
                                        @error('creditAmounts.' . $purchase['id']) aria-invalid="true" aria-describedby="vendor-credit-amount-{{ $purchase['id'] }}-error" @enderror
                                        placeholder="0.00"
-                                       class="w-full min-h-11 px-2 rounded-control border border-border-control bg-surface text-sm font-mono font-bold text-end"
+                                       class="w-full min-h-11 px-2 rounded-control bg-surface text-sm font-mono font-bold text-end"
                                        dir="ltr" />
                                 <span class="text-sm shrink-0" dir="ltr">{{ $purchase['currency'] }}</span>
                             </div>
@@ -193,7 +193,7 @@
                                        inputmode="decimal"
                                        wire:model="creditPaymentAmounts.{{ $purchase['id'] }}"
                                        @error('creditPaymentAmounts.' . $purchase['id']) aria-invalid="true" aria-describedby="vendor-credit-payment-amount-{{ $purchase['id'] }}-error" @enderror
-                                       class="w-full min-h-11 border border-border-control bg-surface rounded-control p-2 font-mono text-sm"
+                                       class="w-full min-h-11 bg-surface rounded-control p-2 font-mono text-sm"
                                        dir="ltr" />
                             @endif
                             @error('creditAmounts.' . $purchase['id']) <span id="vendor-credit-amount-{{ $purchase['id'] }}-error" role="alert" class="text-danger text-sm block mt-1">{{ $message }}</span> @enderror

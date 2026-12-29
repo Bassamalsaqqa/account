@@ -8,16 +8,16 @@
             <input aria-label="{{ __('refinement_lists.find_receipt') }}" type="search" dir="auto"
                    wire:model.live.debounce.300ms="search"
                    placeholder="{{ __('refinement_lists.find_receipt') }}"
-                   class="min-h-11 w-full min-w-0 rounded-control border border-border-control bg-surface px-3 py-2 text-sm focus:border-primary focus:ring-primary" />
+                   class="min-h-11 w-full min-w-0 rounded-control bg-surface px-3 py-2 text-sm" />
         </x-slot:search>
 
-        <select aria-label="{{ __('sales.select_customer') }}" wire:model.live="customerFilter" class="w-full min-w-0 min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-surface text-sm text-text-primary">
+        <select aria-label="{{ __('sales.select_customer') }}" wire:model.live="customerFilter" class="w-full min-w-0 min-h-11 lg:min-h-9.5 px-3 rounded-control bg-surface text-sm text-text-primary">
                 <option value="">{{ __('sales.select_customer') }}</option>
                 @foreach ($customers as $c)
                     <option value="{{ $c->id }}">{{ $c->displayName() }}</option>
                 @endforeach
             </select>
-        <select aria-label="{{ __('sales.select_money_account') }}" wire:model.live="accountFilter" class="w-full min-w-0 min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-surface text-sm text-text-primary">
+        <select aria-label="{{ __('sales.select_money_account') }}" wire:model.live="accountFilter" class="w-full min-w-0 min-h-11 lg:min-h-9.5 px-3 rounded-control bg-surface text-sm text-text-primary">
                 <option value="">{{ __('sales.select_money_account') }}</option>
                 @foreach ($accounts as $acc)
                     <option value="{{ $acc->id }}">{{ $acc->displayName() }} ({{ $acc->currency_code }})</option>

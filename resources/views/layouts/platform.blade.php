@@ -36,8 +36,8 @@
         $hasCompanyNavigation = in_array('company.read', $platformPermissions, true) || in_array('company.provision', $platformPermissions, true);
     @endphp
 
-    <!-- Fixed Desktop Sidebar (width 264px, matching the tenant workspace) -->
-    <aside id="platform-sidebar" class="hidden lg:flex lg:flex-col lg:w-[264px] lg:fixed lg:inset-y-0 lg:start-0 lg:z-30 overflow-y-auto bg-surface border-e border-border" aria-label="{{ __('platform.title') }}">
+    <!-- Fixed Desktop Sidebar (fluid width, matching the tenant workspace) -->
+    <aside id="platform-sidebar" class="hidden shell:flex shell:flex-col shell:w-[var(--ij-rail)] shell:fixed shell:inset-y-0 shell:start-0 shell:z-30 overflow-y-auto bg-surface border-e border-border" aria-label="{{ __('platform.title') }}">
         <!-- Control Plane Identity -->
         <div class="min-h-16 flex items-center gap-3 px-4 border-b border-border/70 shrink-0">
             <div class="grid place-items-center text-primary shrink-0">
@@ -130,7 +130,7 @@
 
     <!-- Mobile Navigation Drawer (<dialog> Modal Sheet) -->
     <dialog aria-label="{{ __('platform.title') }}" id="platform-mobile-drawer" style="display: none;" class="fixed inset-0 z-50 p-0 m-0 h-full max-h-none w-full max-w-none bg-black/40 backdrop-blur-xs backdrop:bg-black/40 border-0 outline-none">
-        <div id="platform-drawer-content" class="w-[264px] max-w-[85vw] h-full max-h-dvh overflow-y-auto bg-surface flex flex-col outline-none ms-0 me-auto">
+        <div id="platform-drawer-content" class="w-[min(320px,88vw)] max-w-[88vw] h-full max-h-dvh overflow-y-auto bg-surface flex flex-col outline-none ms-0 me-auto">
             <!-- Drawer Header -->
             <div class="h-16 flex items-center justify-between px-4 border-b border-border/70 shrink-0">
                 <div class="flex items-center gap-2.5 min-w-0">
@@ -226,16 +226,16 @@
     </dialog>
 
     <!-- Main Outer Wrapper (Offset on desktop for fixed sidebar) -->
-    <div class="lg:ps-[264px] flex-1 flex flex-col min-w-0">
+    <div class="shell:ps-[var(--ij-rail)] flex-1 flex flex-col min-w-0">
         <!-- Compact Context Header (Top Bar) -->
-        <header class="sticky top-0 z-20 bg-surface/95 backdrop-blur-xs border-b border-border h-[64px] flex items-center justify-between px-4 sm:px-6">
+        <header class="sticky top-0 z-20 bg-surface/95 backdrop-blur-xs border-b border-border h-[var(--app-header)] flex items-center justify-between px-4 sm:px-6">
             <div class="flex items-center gap-3 min-w-0">
                 <!-- Mobile Drawer Toggle Trigger -->
                 <button type="button"
                         id="platform-drawer-open"
                         aria-controls="platform-mobile-drawer" aria-expanded="false"
                         aria-label="{{ __('platform.open_menu') }}"
-                        class="lg:hidden min-h-11 min-w-11 inline-flex items-center justify-center rounded-control text-text-secondary hover:bg-surface-soft hover:text-text-primary transition-colors cursor-pointer">
+                        class="shell:hidden min-h-11 min-w-11 inline-flex items-center justify-center rounded-control text-text-secondary hover:bg-surface-soft hover:text-text-primary transition-colors cursor-pointer">
                     <x-icon name="menu" class="w-5 h-5" />
                 </button>
 
@@ -279,7 +279,7 @@
         </header>
 
         <!-- Main Page Content -->
-        <main id="platform-main" tabindex="-1" class="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1440px] w-full mx-auto outline-none">
+        <main id="platform-main" tabindex="-1" class="flex-1 p-4 sm:p-6 shell:p-8 max-w-[1536px] w-full mx-auto outline-none">
             @if(session('platform_success'))
                 <div role="status" class="mb-6 flex items-start gap-3 rounded-card border border-success/20 bg-success-bg/90 p-4 text-sm text-success">
                     <x-icon name="check-circle" class="w-5 h-5 text-success shrink-0 mt-0.5" />
@@ -291,7 +291,7 @@
         </main>
 
         <!-- Platform Footer -->
-        <footer class="mt-auto border-t border-border bg-surface py-4 px-4 sm:px-6 lg:px-8 text-xs text-text-muted">
+        <footer class="mt-auto border-t border-border bg-surface py-4 px-4 sm:px-6 shell:px-8 text-xs text-text-muted">
             <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
                 <p>{{ __('platform.permission_help') }}</p>
                 <p>{{ __('app.app_name') }} &copy; {{ date('Y') }}</p>
@@ -345,7 +345,7 @@
             });
 
             function closeOnDesktop() {
-                if (window.innerWidth >= 1024 && drawer.open) {
+                if (window.matchMedia('(width >= 68.1875rem)').matches && drawer.open) {
                     closeDrawer();
                 }
             }

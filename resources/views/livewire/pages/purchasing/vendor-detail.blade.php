@@ -297,9 +297,9 @@
             <div class="bg-surface p-4 rounded-card flex flex-wrap gap-4 items-center">
                 <div class="flex flex-wrap items-center gap-2 text-xs">
                     <label for="statement-from" class="font-bold text-text-secondary">{{ __('purchasing.statement_from') }}:</label>
-                    <input id="statement-from" type="date" wire:model.live="statementFrom" class="min-h-11 lg:min-h-9.5 px-2.5 rounded-control border border-border-control text-base lg:text-sm" />
+                    <input id="statement-from" type="date" wire:model.live="statementFrom" class="min-h-11 lg:min-h-9.5 px-2.5 rounded-control text-base lg:text-sm" />
                     <label for="statement-to" class="font-bold text-text-secondary">{{ __('purchasing.statement_to') }}:</label>
-                    <input id="statement-to" type="date" wire:model.live="statementTo" class="min-h-11 lg:min-h-9.5 px-2.5 rounded-control border border-border-control text-base lg:text-sm" />
+                    <input id="statement-to" type="date" wire:model.live="statementTo" class="min-h-11 lg:min-h-9.5 px-2.5 rounded-control text-base lg:text-sm" />
                 </div>
             </div>
 

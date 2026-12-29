@@ -23,7 +23,7 @@
                     <p class="text-sm text-text-secondary">{{ __('assistant_policy.consent_help') }}</p>
                     <label class="block max-w-sm text-sm">
                         <span>{{ __('assistant_policy.password') }}</span>
-                        <input type="password" x-model="password" autocomplete="current-password" class="mt-1 block w-full rounded-control border border-border-control bg-surface px-3 py-2" />
+                        <input type="password" x-model="password" autocomplete="current-password" class="mt-1 block w-full rounded-control bg-surface px-3 py-2" />
                     </label>
                     <div class="flex flex-wrap gap-3">
                         <button type="submit" :disabled="busy" wire:loading.attr="disabled" wire:target="saveReportPolicy" class="rounded-control bg-primary px-4 py-2 text-sm font-bold text-white">{{ __('assistant_policy.save') }}</button>

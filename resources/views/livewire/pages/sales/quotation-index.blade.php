@@ -12,12 +12,12 @@
         <x-slot:search>
             <input id="quotations-search" aria-label="{{ __('quotation.find') }}" placeholder="{{ __('quotation.find') }}"
                    type="search" wire:model.live.debounce.300ms="search"
-                   class="min-h-11 lg:min-h-9.5 w-full min-w-0 rounded-control border border-border-control bg-surface px-3 text-base lg:text-sm focus:border-primary focus:ring-primary" />
+                   class="min-h-11 lg:min-h-9.5 w-full min-w-0 rounded-control bg-surface px-3 text-base lg:text-sm" />
         </x-slot:search>
         <x-slot:statuses>
             <label for="quotations-status" class="text-sm font-semibold">{{ __('sales.status') }}</label>
             <select id="quotations-status" wire:model.live="statusFilter"
-                    class="min-h-11 lg:min-h-9.5 min-w-0 flex-1 rounded-control border border-border-control bg-surface px-3 text-base lg:text-sm focus:border-primary focus:ring-primary">
+                    class="min-h-11 lg:min-h-9.5 min-w-0 flex-1 rounded-control bg-surface px-3 text-base lg:text-sm">
                 <option value="all">{{ __('quotation.all_statuses') }}</option>
                 @foreach (['draft', 'sent', 'accepted', 'converted', 'rejected', 'expired'] as $status)
                     <option value="{{ $status }}">{{ __('sales.status_'.$status) }}</option>
@@ -25,7 +25,7 @@
             </select>
         </x-slot:statuses>
         <select id="quotations-customer" aria-label="{{ __('quotation.customer') }}" wire:model.live="customerFilter"
-                class="min-h-11 lg:min-h-9.5 min-w-0 rounded-control border border-border-control bg-surface px-3 focus:border-primary focus:ring-primary">
+                class="min-h-11 lg:min-h-9.5 min-w-0 rounded-control bg-surface px-3">
             <option value="">{{ __('quotation.all_customers') }}</option>
             @foreach ($customers as $customer)
                 <option value="{{ $customer->id }}">{{ $customer->displayName() }}</option>

@@ -107,13 +107,13 @@
     @if($showCreditForm)
         <form wire:submit="applyCredit" data-pwa-protect class="bg-surface p-4 rounded-card space-y-4">
             <h2 class="font-bold">{{ __('sales.allocate_customer_credit') }}</h2>
-            <label class="block text-sm">{{ __('sales.application_date') }}<input type="date" wire:model="applicationDate" class="block border border-border-control p-2 rounded-control" required></label>
+            <label class="block text-sm">{{ __('sales.application_date') }}<input type="date" wire:model="applicationDate" class="block p-2 rounded-control" required></label>
             @error('applicationDate')<p class="text-danger text-sm">{{ $message }}</p>@enderror
             @foreach($openInvoices as $invoice)
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 border-b border-border pb-3">
                     <span dir="ltr">{{ $invoice['number'] }}</span>
                     <span>{{ __('sales.invoice_outstanding') }}: <span dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($invoice['outstanding']) }} {{ $invoice['currency'] }}</span></span>
-                    <label>{{ __('sales.allocated') }}<input type="text" inputmode="decimal" wire:model="creditAmounts.{{ $invoice['id'] }}" class="block w-full border border-border-control rounded-control p-2" dir="ltr"></label>
+                    <label>{{ __('sales.allocated') }}<input type="text" inputmode="decimal" wire:model="creditAmounts.{{ $invoice['id'] }}" class="block w-full rounded-control p-2" dir="ltr"></label>
                             <span class="text-sm" dir="ltr">{{ $invoice['currency'] }}</span>
                             @if($invoice['currency'] !== $payment->currency_code)
                             <label class="block text-sm">{{ __('money.payment_consumed') }} ({{ $payment->currency_code }})<input type="text" inputmode="decimal" wire:model="creditPaymentAmounts.{{ $invoice['id'] }}" class="w-full border-border rounded-control p-2" dir="ltr" /></label>

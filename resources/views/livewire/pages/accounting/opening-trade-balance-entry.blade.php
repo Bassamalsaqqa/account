@@ -133,7 +133,7 @@
                         id="opening-amount" aria-invalid="{{ $errors->has('amount') ? 'true' : 'false' }}"
                         wire:model.live.debounce.300ms="amount"
                         placeholder="0.00"
-                        class="block w-full min-h-11 lg:min-h-9.5 rounded-control border border-border-control bg-canvas pl-3 pr-16 text-base lg:text-sm font-mono font-semibold tabular-nums text-text-primary focus:border-primary focus:ring-1 focus:ring-primary text-left"
+                        class="block w-full min-h-11 lg:min-h-9.5 rounded-control bg-canvas pl-3 pr-16 text-base lg:text-sm font-mono font-semibold tabular-nums text-text-primary text-left"
                         dir="ltr"
                         required
                     />
@@ -152,7 +152,7 @@
                 <select
                     id="opening-currency" aria-invalid="{{ $errors->has('currency_code') ? 'true' : 'false' }}"
                     wire:model.live="currency_code"
-                    class="block w-full min-h-11 lg:min-h-9.5 rounded-control border border-border-control bg-canvas text-base lg:text-sm px-3 text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden"
+                    class="block w-full min-h-11 lg:min-h-9.5 rounded-control bg-canvas text-base lg:text-sm px-3 text-text-primary"
                 >
                     @foreach ($currencies as $curr)
                         <option value="{{ $curr }}">{{ $curr }}</option>
@@ -182,7 +182,7 @@
                         id="opening-exchange-rate" aria-invalid="{{ $errors->has('exchange_rate') ? 'true' : 'false' }}"
                         wire:model.live.debounce.300ms="exchange_rate"
                         placeholder="1.0000000000"
-                        class="block w-full min-h-11 lg:min-h-9.5 rounded-control border border-border-control bg-canvas px-2.5 text-base lg:text-sm font-mono tabular-nums text-text-primary focus:border-primary focus:ring-1 focus:ring-primary text-left"
+                        class="block w-full min-h-11 lg:min-h-9.5 rounded-control bg-canvas px-2.5 text-base lg:text-sm font-mono tabular-nums text-text-primary text-left"
                     />
                 </div>
                 <x-input-error :messages="$errors->get('exchange_rate')" class="mt-0.5" />
@@ -203,7 +203,7 @@
                         id="opening-reference" aria-invalid="{{ $errors->has('original_reference') ? 'true' : 'false' }}"
                         wire:model="original_reference"
                         placeholder="{{ __('accounting.original_reference_placeholder') }}"
-                        class="block w-full min-h-11 lg:min-h-9.5 rounded-control border border-border-control bg-canvas text-base lg:text-sm px-2.5 text-text-primary focus:border-primary focus:ring-1 focus:ring-primary"
+                        class="block w-full min-h-11 lg:min-h-9.5 rounded-control bg-canvas text-base lg:text-sm px-2.5 text-text-primary"
                     />
                     <x-input-error :messages="$errors->get('original_reference')" class="mt-0.5" />
                 </div>
@@ -213,7 +213,7 @@
                         type="date"
                         id="opening-due-date" aria-invalid="{{ $errors->has('due_date') ? 'true' : 'false' }}"
                         wire:model="due_date"
-                        class="block w-full min-h-11 lg:min-h-9.5 rounded-control border border-border-control bg-canvas text-base lg:text-sm px-2.5 text-text-primary focus:border-primary focus:ring-1 focus:ring-primary"
+                        class="block w-full min-h-11 lg:min-h-9.5 rounded-control bg-canvas text-base lg:text-sm px-2.5 text-text-primary"
                     />
                     <x-input-error :messages="$errors->get('due_date')" class="mt-0.5" />
                 </div>
@@ -224,7 +224,7 @@
                         id="opening-notes" aria-invalid="{{ $errors->has('notes') ? 'true' : 'false' }}"
                         wire:model="notes"
                         placeholder="{{ __('accounting.notes_placeholder') }}"
-                        class="block w-full min-h-11 lg:min-h-9.5 rounded-control border border-border-control bg-canvas text-base lg:text-sm px-2.5 text-text-primary focus:border-primary focus:ring-1 focus:ring-primary"
+                        class="block w-full min-h-11 lg:min-h-9.5 rounded-control bg-canvas text-base lg:text-sm px-2.5 text-text-primary"
                     />
                     <x-input-error :messages="$errors->get('notes')" class="mt-0.5" />
                 </div>

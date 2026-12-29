@@ -59,7 +59,7 @@ export function computeOverlayGeometry({
     desiredMaxHeight = 256,
     minPopupHeight = 96,
     margin = 8,
-    gap = 4,
+    gap = 6,
     isMobileSheetPreferred = false,
 } = {}) {
     const vpWidth = Math.max(240, Number(viewportWidth) || 1280);

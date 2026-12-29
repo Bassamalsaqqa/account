@@ -1,5 +1,5 @@
 @props(['disabled' => false])
-<div class="relative" x-data="{ revealed: false }">
+<div class="relative field-actions" x-data="{ revealed: false }">
     <x-text-input type="password" x-bind:type="revealed ? 'text' : 'password'" :disabled="$disabled" {{ $attributes->class(['w-full pe-12']) }} />
     <button type="button" @disabled($disabled) x-on:click="revealed = !revealed"
             x-bind:aria-pressed="revealed" aria-controls="{{ $attributes->get('id') }}"

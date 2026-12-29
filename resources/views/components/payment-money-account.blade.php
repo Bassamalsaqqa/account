@@ -8,7 +8,7 @@
             wire:model.live="money_account_id"
             @error('money_account_id') aria-invalid="true" aria-describedby="{{ $id }}-error" @enderror
             required
-            class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-canvas text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden"
+            class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control bg-canvas text-base lg:text-sm text-text-primary"
             :disabled="documentBusy || saving">
         <option value="">{{ $placeholder }}</option>
         @foreach ($accounts as $account)

@@ -67,7 +67,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 items-end gap-4 mt-4">
                 <div>
                     <label for="vendorLocale" class="block text-sm font-semibold text-text-primary mb-1.5">{{ __('purchasing.preferred_locale') }}</label>
-                    <select id="vendorLocale" @error('preferred_locale') aria-invalid="true" aria-describedby="vendorLocale-error" @enderror wire:model="preferred_locale" class="w-full min-h-11 lg:min-h-9.5 px-3 border border-border-control bg-canvas rounded-control text-base lg:text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-hidden">
+                    <select id="vendorLocale" @error('preferred_locale') aria-invalid="true" aria-describedby="vendorLocale-error" @enderror wire:model="preferred_locale" class="w-full min-h-11 lg:min-h-9.5 px-3 bg-canvas rounded-control text-base lg:text-sm">
                         <option value="">{{ __('purchasing.language_' . $companyDefaultLocale) }} — {{ __('purchasing.company_default_short') }}</option>
                         @foreach ($locales as $language)<option value="{{ $language->locale }}">{{ __('purchasing.language_' . $language->locale) }}</option>@endforeach
                     </select>
@@ -75,7 +75,7 @@
                 </div>
                 <div>
                     <label for="vendorCurrency" class="block text-sm font-semibold text-text-primary mb-1.5">{{ __('purchasing.default_currency') }}</label>
-                    <select id="vendorCurrency" @error('default_currency_code') aria-invalid="true" aria-describedby="vendorCurrency-error" @enderror wire:model="default_currency_code" class="w-full min-h-11 lg:min-h-9.5 px-3 border border-border-control bg-canvas rounded-control text-base lg:text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-hidden">
+                    <select id="vendorCurrency" @error('default_currency_code') aria-invalid="true" aria-describedby="vendorCurrency-error" @enderror wire:model="default_currency_code" class="w-full min-h-11 lg:min-h-9.5 px-3 bg-canvas rounded-control text-base lg:text-sm">
                         <option value="">{{ $companyDefaultCurrencyCode }} — {{ __('purchasing.company_default_short') }}</option>
                         @foreach ($currencies as $currency)<option value="{{ $currency->currency_code }}">{{ $currency->currency_code }}</option>@endforeach
                     </select>

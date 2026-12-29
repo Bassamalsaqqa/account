@@ -63,7 +63,7 @@ test('the drawer follows the CSS breakpoint when the default browser font change
     };
     const browser = {
         innerWidth: 1024, innerHeight: 768,
-        matchMedia(query) { assert.equal(query, '(width < 64rem)'); return media; },
+        matchMedia(query) { assert.ok(['(width < 68.1875rem)', '(width < 64rem)'].includes(query)); return media; },
         addEventListener() {}, removeEventListener() {}, requestAnimationFrame: () => 0, cancelAnimationFrame() {},
     };
     const page = {

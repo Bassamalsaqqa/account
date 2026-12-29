@@ -8,10 +8,10 @@
         <x-slot:search>
             <input id="invoices-search" type="search" wire:model.live.debounce.300ms="search"
                    aria-label="{{ __('refinement_lists.find_invoice') }}" placeholder="{{ __('refinement_lists.find_invoice') }}"
-                   class="min-h-11 w-full min-w-0 rounded-control border border-border-control bg-surface px-3 text-base lg:min-h-9.5 lg:text-sm focus:border-primary focus:ring-primary" />
+                   class="min-h-11 w-full min-w-0 rounded-control bg-surface px-3 text-base lg:min-h-9.5 lg:text-sm" />
         </x-slot:search>
         <select id="invoices-customerFilter" aria-label="{{ __('sales.invoice_customer') }}" wire:model.live="customerFilter"
-                class="min-h-11 min-w-0 rounded-control border border-border-control bg-surface px-3 lg:min-h-9.5">
+                class="min-h-11 min-w-0 rounded-control bg-surface px-3 lg:min-h-9.5">
             <option value="">{{ __('sales.select_customer') }}</option>
             @foreach ($customers as $customer)
                 <option value="{{ $customer->id }}">{{ $customer->displayName() }}</option>

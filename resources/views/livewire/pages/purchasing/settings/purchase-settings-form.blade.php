@@ -8,13 +8,13 @@
         <form wire:submit="save" class="bg-surface rounded-card p-4 sm:p-5 space-y-5">
             <div>
                 <label for="paymentTerms" class="block text-sm font-semibold text-text-primary mb-1.5">{{ __('purchasing.default_payment_terms_days') }}</label>
-                <input id="paymentTerms" type="number" inputmode="decimal" min="0" max="3650" step="1" wire:model="default_payment_terms_days" dir="ltr" class="w-full min-h-11 lg:min-h-9.5 px-3 border border-border-control bg-canvas rounded-control text-base lg:text-sm font-mono tabular-nums" />
+                <input id="paymentTerms" type="number" inputmode="decimal" min="0" max="3650" step="1" wire:model="default_payment_terms_days" dir="ltr" class="w-full min-h-11 lg:min-h-9.5 px-3 bg-canvas rounded-control text-base lg:text-sm font-mono tabular-nums" />
                 <p class="text-xs text-text-secondary mt-2">{{ __('purchasing.payment_terms_hint') }}</p>
                 @error('default_payment_terms_days')<p role="alert" class="text-xs text-danger">{{ $message }}</p>@enderror
             </div>
             <div>
                 <label for="receivingWarehouse" class="block text-sm font-semibold text-text-primary mb-1.5">{{ __('purchasing.default_receiving_warehouse') }}</label>
-                <select id="receivingWarehouse" wire:model="default_receiving_warehouse_id" class="w-full min-h-11 lg:min-h-9.5 px-3 border border-border-control bg-canvas rounded-control text-base lg:text-sm">
+                <select id="receivingWarehouse" wire:model="default_receiving_warehouse_id" class="w-full min-h-11 lg:min-h-9.5 px-3 bg-canvas rounded-control text-base lg:text-sm">
                     <option value="">{{ __('purchasing.no_default_warehouse') }}</option>
                     @foreach ($warehouses as $warehouse)<option value="{{ $warehouse->id }}">{{ $warehouse->displayName() }}</option>@endforeach
                 </select>

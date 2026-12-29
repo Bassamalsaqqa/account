@@ -74,7 +74,7 @@
                            type="text"
                            wire:model="reference_number"
                            @error('reference_number') aria-invalid="true" aria-describedby="purchasing-payment-{{ $this->getId() }}-reference_number-error" @enderror
-                           class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-canvas text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden"
+                           class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control bg-canvas text-base lg:text-sm text-text-primary"
                            :disabled="documentBusy || saving"/>
                     @error('reference_number') <span id="purchasing-payment-{{ $this->getId() }}-reference_number-error" role="alert" class="text-danger text-xs mt-1 block">{{ $message }}</span> @enderror
                 </div>
@@ -86,7 +86,7 @@
                               wire:model="notes"
                               rows="2"
                               @error('notes') aria-invalid="true" aria-describedby="purchasing-payment-{{ $this->getId() }}-notes-error" @enderror
-                              class="w-full p-2.5 rounded-control border border-border-control bg-canvas text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden"
+                              class="w-full p-2.5 rounded-control bg-canvas text-base lg:text-sm text-text-primary"
                               :disabled="documentBusy || saving"></textarea>
                     @error('notes') <span id="purchasing-payment-{{ $this->getId() }}-notes-error" role="alert" class="text-danger text-xs mt-1 block">{{ $message }}</span> @enderror
                 </div>

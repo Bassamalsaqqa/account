@@ -5,7 +5,7 @@
             {{ __('sales.warehouse') }}
         </label>
         <select id="invoice-warehouse-id" @error('warehouse_id') aria-invalid="true" aria-describedby="invoice-warehouse-id-error" @enderror wire:model.live="warehouse_id"
-                class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-canvas text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden" :disabled="documentBusy || saving">
+                class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control bg-canvas text-base lg:text-sm text-text-primary" :disabled="documentBusy || saving">
             <option value="">{{ __('sales.select_warehouse') }}</option>
             @foreach ($warehouses as $w)
                 <option value="{{ $w->id }}">{{ $w->displayName() }}</option>
@@ -20,7 +20,7 @@
             {{ __('sales.currency') }} <span class="text-danger">*</span>
         </label>
         <select id="invoice-currency-code" @error('currency_code') aria-invalid="true" aria-describedby="invoice-currency-code-error" @enderror wire:model.live="currency_code"
-                class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-canvas text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden" :disabled="documentBusy || saving">
+                class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control bg-canvas text-base lg:text-sm text-text-primary" :disabled="documentBusy || saving">
             @foreach ($currencies as $curr)
                 <option value="{{ $curr->currency_code }}">{{ $curr->currency_code }}</option>
             @endforeach
@@ -36,7 +36,7 @@
         <input id="invoice-issue-date" @error('issue_date') aria-invalid="true" aria-describedby="invoice-issue-date-error" @enderror type="date" dir="ltr"
                wire:model="issue_date"
                required
-               class="w-full min-w-0 min-h-11 lg:min-h-9.5 px-1.5 rounded-control border border-border-control bg-canvas text-base lg:text-sm text-text-primary tabular-nums focus:border-primary focus:ring-1 focus:ring-primary outline-hidden" :disabled="documentBusy || saving"/>
+               class="w-full min-w-0 min-h-11 lg:min-h-9.5 px-1.5 rounded-control bg-canvas text-base lg:text-sm text-text-primary tabular-nums" :disabled="documentBusy || saving"/>
         @error('issue_date') <span id="invoice-issue-date-error" role="alert" class="text-danger text-xs mt-1 block">{{ $message }}</span> @enderror
     </div>
 
@@ -47,7 +47,7 @@
         </label>
         <input id="invoice-due-date" @error('due_date') aria-invalid="true" aria-describedby="invoice-due-date-error" @enderror type="date" dir="ltr"
                wire:model="due_date"
-               class="w-full min-w-0 min-h-11 lg:min-h-9.5 px-1.5 rounded-control border border-border-control bg-canvas text-base lg:text-sm text-text-primary tabular-nums focus:border-primary focus:ring-1 focus:ring-primary outline-hidden" :disabled="documentBusy || saving"/>
+               class="w-full min-w-0 min-h-11 lg:min-h-9.5 px-1.5 rounded-control bg-canvas text-base lg:text-sm text-text-primary tabular-nums" :disabled="documentBusy || saving"/>
         @error('due_date') <span id="invoice-due-date-error" role="alert" class="text-danger text-xs mt-1 block">{{ $message }}</span> @enderror
     </div>
     @if ($currency_code !== $baseCurrencyCode)
@@ -61,7 +61,7 @@
                    wire:model.lazy="exchange_rate"
                    dir="ltr"
                    required
-                   class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-canvas text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden font-mono tabular-nums"  :disabled="documentBusy || saving"/>
+                   class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control bg-canvas text-base lg:text-sm text-text-primary font-mono tabular-nums"  :disabled="documentBusy || saving"/>
             @error('exchange_rate') <span id="invoice-exchange-rate-error" role="alert" class="text-danger text-xs mt-1 block">{{ $message }}</span> @enderror
         </div>
     @endif

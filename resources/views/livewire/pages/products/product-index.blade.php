@@ -42,10 +42,10 @@
                           :active-count="(int) filled($categoryFilter) + (int) filled($brandFilter) + (int) $lowStockOnly + (int) $expiryOnly"
                           class="max-[25rem]:[&>div:first-child]:flex max-[25rem]:[&>div:first-child]:flex-wrap max-[25rem]:[&>div:first-child>div:first-child]:basis-full max-[25rem]:[&>div:first-child>div:last-child]:flex-wrap">
         <x-slot:search>
-            <div data-entry-start="first" class="flex min-w-0 items-center rounded-control border border-border-control bg-surface">
+            <div data-entry-start="first" class="scanner-field flex min-w-0 items-center rounded-control">
                 <input id="products-search" aria-label="{{ __('inventory.search_products_placeholder') }}" type="search"
                        wire:model.live.debounce.300ms="search" placeholder="{{ __('products.search') }}"
-                       class="min-h-11 w-full min-w-0 rounded-control border-0 bg-transparent px-3 text-base text-text-primary outline-hidden focus:ring-0 lg:min-h-9.5 lg:text-sm" />
+                       class="min-h-11 w-full min-w-0 rounded-control border-0 bg-transparent px-3 text-base text-text-primary lg:min-h-9.5 lg:text-sm" />
                 <x-camera-scanner :compact="true" button-class="min-h-11 min-w-11 lg:min-h-9.5 lg:min-w-9.5 inline-flex items-center justify-center rounded-control text-primary hover:bg-surface-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" />
             </div>
         </x-slot:search>

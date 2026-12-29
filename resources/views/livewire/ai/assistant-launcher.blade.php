@@ -219,14 +219,14 @@
                             @foreach ($questions as $index => $question)
                                 <label class="block text-sm font-semibold">{{ __('assistant_v2.question', ['field' => __('assistant_v2.field_'.preg_replace('/^lines\.\d+\./', '', $question['path']))]) }}
                                     @if ($question['candidates'] !== [])
-                                        <select wire:model="answers.{{ $index }}" class="mt-1 min-h-11 w-full rounded-control border border-border-control px-2">
+                                        <select wire:model="answers.{{ $index }}" class="mt-1 min-h-11 w-full rounded-control px-2">
                                             <option value="">{{ __('assistant_v2.choose') }}</option>
                                             @foreach ($question['candidates'] as $candidate)
                                                 <option value="{{ $candidate['value'] }}">{{ $candidate['label'] }}</option>
                                             @endforeach
                                         </select>
                                     @elseif (in_array($question['path'], ['currency', 'exchange_rate'], true) || str_ends_with($question['path'], '.quantity'))
-                                        <input wire:model="answers.{{ $index }}" maxlength="32" dir="ltr" class="mt-1 min-h-11 w-full rounded-control border border-border-control px-3" />
+                                        <input wire:model="answers.{{ $index }}" maxlength="32" dir="ltr" class="mt-1 min-h-11 w-full rounded-control px-3" />
                                     @else
                                         <span class="mt-1 block text-sm font-normal text-text-secondary">{{ __('assistant_v2.revise_description') }}</span>
                                     @endif

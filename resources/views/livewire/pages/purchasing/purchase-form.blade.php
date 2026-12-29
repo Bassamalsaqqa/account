@@ -161,7 +161,7 @@
             ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($totals['total'] ?? null)
             : '—';
     @endphp
-    <div wire:key="purchase-workspace" class="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(22rem,35%)]">
+    <div wire:key="purchase-workspace" class="document-workspace grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(22rem,35%)]">
         <section wire:key="purchase-cart" aria-label="{{ __('purchasing.purchase_lines') }}"
                  class="@container min-w-0 rounded-card bg-surface p-3 sm:p-4 space-y-3
                         [&_#purchase-scan_[data-row-mutation-action]]:border [&_#purchase-scan_[data-row-mutation-action]]:border-border-control

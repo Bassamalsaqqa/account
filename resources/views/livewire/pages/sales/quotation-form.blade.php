@@ -104,7 +104,7 @@
                         <label for="quotation-{{ $field }}" class="block text-sm font-semibold text-text-primary mb-1">{{ __('sales.'.$field) }}</label>
                         <textarea id="quotation-{{ $field }}" wire:model="{{ $field }}" rows="{{ $rows }}"
                                   @error($field) aria-invalid="true" aria-describedby="quotation-{{ $field }}-error" @enderror
-                                  class="w-full p-2.5 rounded-control border border-border-control bg-canvas text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary" :disabled="documentBusy || saving"></textarea>
+                                  class="w-full p-2.5 rounded-control bg-canvas text-base lg:text-sm text-text-primary" :disabled="documentBusy || saving"></textarea>
                         @error($field) <span id="quotation-{{ $field }}-error" role="alert" class="mt-1 block text-sm text-danger">{{ $message }}</span> @enderror
                     </div>
                 @endforeach

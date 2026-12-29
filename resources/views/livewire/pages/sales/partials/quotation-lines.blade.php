@@ -60,7 +60,7 @@
                 <select wire:key="quote-unit-{{ $key }}" id="quotation-line-{{ $key }}-unit"
                         @error('lines.'.$index.'.product_unit_id') aria-invalid="true" aria-describedby="quotation-line-{{ $key }}-unit-error" @enderror
                         wire:change="changeUnit('{{ $key }}', $event.target.value)"
-                        class="w-full min-h-11 lg:min-h-9.5 px-1.5 rounded-control border border-border-control bg-canvas text-base lg:text-sm" :disabled="documentBusy || saving">
+                        class="w-full min-h-11 lg:min-h-9.5 px-1.5 rounded-control bg-canvas text-base lg:text-sm" :disabled="documentBusy || saving">
                     @if (!$unit)
                         <option value="" disabled selected>{{ __('inventory.select_unit') }}</option>
                     @endif
@@ -110,7 +110,7 @@
                    required
                    min="0"
                    dir="ltr"
-                   class="w-full min-h-11 lg:min-h-9.5 px-2 rounded-control border border-border-control bg-canvas text-base lg:text-sm font-mono tabular-nums"  :disabled="documentBusy || saving"/>
+                   class="w-full min-h-11 lg:min-h-9.5 px-2 rounded-control bg-canvas text-base lg:text-sm font-mono tabular-nums"  :disabled="documentBusy || saving"/>
             @error('lines.'.$index.'.unit_price')
                 <span id="quotation-line-{{ $key }}-price-error" role="alert" class="text-danger text-xs block">{{ $message }}</span>
             @else
@@ -125,7 +125,7 @@
             <div class="document-entry-field min-w-0"><span class="block text-xs font-semibold text-text-secondary mb-1">{{ __('sales.tax') }}</span>
                 <select wire:key="quote-tax-{{ $key }}" id="quotation-line-{{ $key }}-tax" @error('lines.'.$index.'.tax_rate_id') aria-invalid="true" aria-describedby="quotation-line-{{ $key }}-tax-error" @enderror aria-label="{{ __('sales.tax') }} {{ $index + 1 }}" wire:model.change="lines.{{ $index }}.tax_rate_id"
                         wire:change="recalculate"
-                        class="w-full min-h-11 lg:min-h-9.5 px-1.5 rounded-control border border-border-control bg-canvas text-base lg:text-sm" :disabled="documentBusy || saving">
+                        class="w-full min-h-11 lg:min-h-9.5 px-1.5 rounded-control bg-canvas text-base lg:text-sm" :disabled="documentBusy || saving">
                     <option value="">{{ __('sales.none') }} (0%)</option>
                     @foreach ($taxes as $t)
                         <option value="{{ $t->id }}">

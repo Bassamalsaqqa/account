@@ -116,16 +116,16 @@ final class DashboardDetailSliceComponentTest extends TestCase
         $this->assertStringContainsString('2026-11-26', $html);
     }
 
-    public function test_text_input_and_buttons_enforce_control_border_and_auth_preservation(): void
+    public function test_text_input_and_buttons_preserve_auth_attributes_and_filled_controls(): void
     {
         $input = Blade::render('<x-text-input id="code" class="tracking-widest font-mono text-lg" type="text" />');
         $secondary = Blade::render('<x-secondary-button>Cancel</x-secondary-button>');
         $danger = Blade::render('<x-danger-button>Void</x-danger-button>');
 
-        $this->assertStringContainsString('border-border-control', $input);
-        $this->assertStringContainsString('min-h-11 lg:min-h-9.5', $input);
+        $this->assertStringNotContainsString('border', $input);
+        $this->assertStringContainsString('min-h-12', $input);
         $this->assertStringContainsString('tracking-widest font-mono text-lg', $input);
-        $this->assertStringContainsString('border-border-control', $secondary);
+        $this->assertStringContainsString('bg-primary-50', $secondary);
         $this->assertStringContainsString('cursor-pointer', $secondary);
         $this->assertStringContainsString('hover:bg-danger-hover', $danger);
         $this->assertStringContainsString('app-button', $danger);
@@ -139,7 +139,7 @@ final class DashboardDetailSliceComponentTest extends TestCase
 
         $this->assertStringContainsString('bg-surface', $card);
         $this->assertStringNotContainsString('bg-info-bg', $card);
-        $this->assertStringContainsString('bg-primary-50 text-primary', $badge);
+        $this->assertStringContainsString('bg-warning-bg text-warning', $badge);
         $this->assertStringContainsString('bg-surface-soft text-text-secondary', $muted);
     }
 
@@ -170,13 +170,15 @@ final class DashboardDetailSliceComponentTest extends TestCase
         $this->assertStringNotContainsString('border-block-start: 3px solid', $appCss);
 
         $this->assertStringContainsString('background: var(--color-surface);', $dashboardCss);
-        $this->assertDoesNotMatchRegularExpression('/\.home-(total|wallet)-(sales|purchases|cash|bank|checks)\s*\{/', $dashboardCss);
+        $this->assertDoesNotMatchRegularExpression('/\.home-(total|wallet)-(cash|bank|checks)\s*\{/', $dashboardCss);
 
+        $this->assertStringContainsString('background: var(--ij-sales)', $dashboardCss);
+        $this->assertStringContainsString('background: var(--ij-purchases)', $dashboardCss);
         $this->assertStringNotContainsString('font-size: 11px', $tablesCss);
         $this->assertStringContainsString('.data-table thead th', $tablesCss);
 
         $this->assertStringNotContainsString('w-8 h-8 rounded-lg', $dashboardBlade);
-        $this->assertStringContainsString('border-border-control', $dashboardBlade);
+        $this->assertStringNotContainsString('border-border-control', $dashboardBlade);
 
         $this->assertStringNotContainsString('bg-slate-100', $purchaseBlade);
         $this->assertStringNotContainsString("__('purchasing.all_statuses')", $purchaseBlade);

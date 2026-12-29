@@ -88,66 +88,11 @@
     @include('livewire.ai.unsaved-notice')
 
     <div wire:key="invoice-workspace" @include('livewire.partials.sales-preview-attributes')
-         class="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(21rem,33%)]">
+         class="document-workspace grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(21rem,33%)]">
         <section wire:key="invoice-cart" aria-label="{{ __('sales.invoice_details') }}"
                  class="@container min-w-0 rounded-card bg-surface p-3 sm:p-4 space-y-3
                         [&_#invoice-scan_[data-row-mutation-action]]:border [&_#invoice-scan_[data-row-mutation-action]]:border-border-control
                         [&_#invoice-scan_[data-row-mutation-action]]:bg-surface [&_#invoice-scan_[data-row-mutation-action]]:text-primary">
-            @include('livewire.partials.trade-item-search', [
-                'prefix' => 'invoice',
-                'context' => 'sales',
-                'searchHint' => __('sales.find_product'),
-                'searchLabel' => __('sales.search_products'),
-            ])
-            <p data-row-mutation-status data-retry-label="{{ __('workflow.retry_after_line_update') }}" data-busy-label="{{ __('workflow.updating_lines') }}" role="status" class="text-sm text-text-secondary empty:hidden"></p>
-
-            @if ($hideStarter || !$lines)
-                <x-draft-operation-feedback />
-            @else
-                @include('livewire.pages.sales.partials.invoice-lines')
-            @endif
-
-            @include('livewire.pages.sales.partials.invoice-defaults')
-            @include('livewire.pages.sales.partials.invoice-discount')
-
-            @php
-                $hasOptionalErrors = $errors->hasAny(['terms', 'notes']);
-                $optionalDetailsOpen = $hasOptionalErrors
-                    || trim((string) ($terms ?? '')) !== ''
-                    || trim((string) ($notes ?? '')) !== '';
-            @endphp
-            <details id="invoice-optional-details" class="entry-options" data-entry-disclosure data-auto-open="{{ $optionalDetailsOpen ? '1' : '0' }}" @if ($optionalDetailsOpen) open @endif>
-                <summary>{{ __('sales.invoice_options') }}</summary>
-                <div class="space-y-4 pt-3">
-                    @if ($canChangePrice)
-                        <button type="button" data-row-mutation-action @click="describeItem()"
-                                :disabled="documentBusy || saving" class="min-h-11 rounded-control text-sm font-semibold text-primary hover:underline focus-visible:ring-2 focus-visible:ring-primary">
-                            {{ __('sales.describe_unlisted_item') }}
-                        </button>
-                    @endif
-                    <div>
-                        <label for="invoice-terms" class="block text-sm font-semibold text-text-primary mb-1.5">
-                            {{ __('sales.terms') }}
-                        </label>
-                        <textarea id="invoice-terms" wire:model="terms" @error('terms') aria-invalid="true" aria-describedby="invoice-terms-error" @enderror
-                                  rows="3"
-                                  class="w-full p-2.5 rounded-control border border-border-control bg-canvas text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden" :disabled="documentBusy || saving"></textarea>
-                        @error('terms') <span id="invoice-terms-error" role="alert" class="mt-1 block text-xs text-danger">{{ $message }}</span> @enderror
-                    </div>
-                    <div>
-                        <label for="invoice-notes" class="block text-sm font-semibold text-text-primary mb-1.5">
-                            {{ __('sales.notes') }}
-                        </label>
-                        <textarea id="invoice-notes" wire:model="notes" @error('notes') aria-invalid="true" aria-describedby="invoice-notes-error" @enderror
-                                  rows="2"
-                                  class="w-full p-2.5 rounded-control border border-border-control bg-canvas text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden" :disabled="documentBusy || saving"></textarea>
-                        @error('notes') <span id="invoice-notes-error" role="alert" class="mt-1 block text-xs text-danger">{{ $message }}</span> @enderror
-                    </div>
-                </div>
-            </details>
-        </section>
-
-        <section wire:key="invoice-summary" aria-label="{{ __('sales.invoice_summary') }}" class="min-w-0 rounded-card bg-surface p-3 sm:p-4 space-y-3">
             <!-- Customer -->
             <div>
                 <div class="flex flex-wrap items-baseline gap-x-2 mb-1">
@@ -183,6 +128,65 @@
                 @error('customer_id') <span id="invoice-customer-id-error" role="alert" class="text-danger text-xs mt-1 block">{{ $message }}</span> @enderror
             </div>
 
+            @include('livewire.pages.sales.partials.invoice-defaults')
+            @include('livewire.partials.trade-item-search', [
+                'prefix' => 'invoice',
+                'context' => 'sales',
+                'searchHint' => __('sales.find_product'),
+                'searchLabel' => __('sales.search_products'),
+            ])
+            <p data-row-mutation-status data-retry-label="{{ __('workflow.retry_after_line_update') }}" data-busy-label="{{ __('workflow.updating_lines') }}" role="status" class="text-sm text-text-secondary empty:hidden"></p>
+
+            @if ($hideStarter || !$lines)
+                <x-draft-operation-feedback />
+                <div class="grid justify-items-center gap-2 py-6 text-text-secondary">
+                    <x-icon name="box" class="size-7" aria-hidden="true" />
+                    <p>{{ __('sales.invoice_empty') }}</p>
+                </div>
+            @else
+                @include('livewire.pages.sales.partials.invoice-lines')
+            @endif
+
+            @include('livewire.pages.sales.partials.invoice-discount')
+
+            @php
+                $hasOptionalErrors = $errors->hasAny(['terms', 'notes']);
+                $optionalDetailsOpen = $hasOptionalErrors
+                    || trim((string) ($terms ?? '')) !== ''
+                    || trim((string) ($notes ?? '')) !== '';
+            @endphp
+            <details id="invoice-optional-details" class="entry-options" data-entry-disclosure data-auto-open="{{ $optionalDetailsOpen ? '1' : '0' }}" @if ($optionalDetailsOpen) open @endif>
+                <summary>{{ __('sales.invoice_options') }}</summary>
+                <div class="space-y-4 pt-3">
+                    @if ($canChangePrice)
+                        <button type="button" data-row-mutation-action @click="describeItem()"
+                                :disabled="documentBusy || saving" class="min-h-11 rounded-control text-sm font-semibold text-primary hover:underline focus-visible:ring-2 focus-visible:ring-primary">
+                            {{ __('sales.describe_unlisted_item') }}
+                        </button>
+                    @endif
+                    <div>
+                        <label for="invoice-terms" class="block text-sm font-semibold text-text-primary mb-1.5">
+                            {{ __('sales.terms') }}
+                        </label>
+                        <textarea id="invoice-terms" wire:model="terms" @error('terms') aria-invalid="true" aria-describedby="invoice-terms-error" @enderror
+                                  rows="3"
+                                  class="w-full p-2.5 rounded-control bg-canvas text-base lg:text-sm text-text-primary" :disabled="documentBusy || saving"></textarea>
+                        @error('terms') <span id="invoice-terms-error" role="alert" class="mt-1 block text-xs text-danger">{{ $message }}</span> @enderror
+                    </div>
+                    <div>
+                        <label for="invoice-notes" class="block text-sm font-semibold text-text-primary mb-1.5">
+                            {{ __('sales.notes') }}
+                        </label>
+                        <textarea id="invoice-notes" wire:model="notes" @error('notes') aria-invalid="true" aria-describedby="invoice-notes-error" @enderror
+                                  rows="2"
+                                  class="w-full p-2.5 rounded-control bg-canvas text-base lg:text-sm text-text-primary" :disabled="documentBusy || saving"></textarea>
+                        @error('notes') <span id="invoice-notes-error" role="alert" class="mt-1 block text-xs text-danger">{{ $message }}</span> @enderror
+                    </div>
+                </div>
+            </details>
+        </section>
+
+        <section wire:key="invoice-summary" aria-label="{{ __('sales.invoice_summary') }}" class="min-w-0 rounded-card bg-surface p-3 sm:p-4 space-y-3">
             <x-sales-preview class="space-y-1 text-sm">
                 @include('livewire.pages.sales.partials.invoice-totals')
             </x-sales-preview>

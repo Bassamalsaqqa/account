@@ -36,14 +36,14 @@
           data-quantum="{{ $quantum }}"
           data-min="{{ $minVal }}"
           data-max="{{ $maxVal ?? '' }}"></span>
-    <div class="inline-flex min-w-0 max-w-full items-stretch border border-border-control rounded-control bg-surface overflow-hidden">
+    <div class="inline-flex min-w-0 max-w-full items-stretch w-[136px] rounded-control bg-surface-soft overflow-hidden">
         <!-- Decrement Button (>=44px touch target, clear contrast) -->
         <button type="button"
                 wire:loading.attr="disabled"
                 wire:target="save,saveDraft,selectProduct,quickAddProduct,changeUnit,scanCameraBarcode,addLine,removeLine"
                 :disabled="failed || recovering || (typeof saving !== 'undefined' && saving) || @js((bool) $disabled)"
                 @click="tap('down')"
-                class="min-h-[44px] min-w-[44px] lg:min-h-9.5 lg:pointer-fine:min-w-[38px] shrink-0 flex items-center justify-center bg-danger-bg hover:bg-danger-bg active:bg-rose-200 text-danger text-xl font-bold transition-colors select-none cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                class="min-h-[44px] min-w-[44px] lg:min-h-9.5  shrink-0 flex items-center justify-center bg-surface-soft hover:bg-primary-50 text-primary text-xl font-bold transition-colors select-none cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                 aria-label="{{ __('mobile.decrement') }} {{ $index + 1 }}">
             <span aria-hidden="true">−</span>
         </button>
@@ -73,7 +73,7 @@
                :readonly="pending > 0"
                :disabled="(typeof documentBusy !== 'undefined' && documentBusy) || failed || recovering || (typeof saving !== 'undefined' && saving) || @js((bool) $disabled)"
                @disabled($disabled)
-               class="min-h-[44px] lg:min-h-9.5 w-16 min-w-0 text-center border-0 bg-transparent text-base lg:text-sm font-mono tabular-nums font-bold text-text-primary focus:ring-1 focus:ring-primary focus:outline-hidden disabled:opacity-60" />
+               class="min-h-[44px] lg:min-h-9.5 w-12 min-w-0 text-center border-0 bg-transparent text-base lg:text-sm font-mono tabular-nums font-bold text-text-primary disabled:opacity-60" />
 
         <!-- Increment Button (>=44px touch target, clear contrast) -->
         <button type="button"
@@ -81,7 +81,7 @@
                 wire:target="save,saveDraft,selectProduct,quickAddProduct,changeUnit,scanCameraBarcode,addLine,removeLine"
                 :disabled="failed || recovering || (typeof saving !== 'undefined' && saving) || @js((bool) $disabled)"
                 @click="tap('up')"
-                class="min-h-[44px] min-w-[44px] lg:min-h-9.5 lg:pointer-fine:min-w-[38px] shrink-0 flex items-center justify-center bg-success-bg hover:bg-success-bg active:bg-emerald-200 text-success text-xl font-bold transition-colors select-none cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                class="min-h-[44px] min-w-[44px] lg:min-h-9.5  shrink-0 flex items-center justify-center bg-surface-soft hover:bg-primary-50 text-primary text-xl font-bold transition-colors select-none cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                 aria-label="{{ __('mobile.increment') }} {{ $index + 1 }}">
             <span aria-hidden="true">+</span>
         </button>

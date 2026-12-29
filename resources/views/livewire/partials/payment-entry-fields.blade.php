@@ -77,7 +77,7 @@
                        required
                        min="{{ $amountMinimum }}"
                        dir="ltr"
-                       class="min-w-0 grow basis-32 min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-canvas text-xl font-mono tabular-nums font-bold text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden text-start"
+                       class="min-w-0 grow basis-32 min-h-11 lg:min-h-9.5 px-3 rounded-control bg-canvas text-xl font-mono tabular-nums font-bold text-text-primary text-start"
                        inputmode="decimal"
                        :disabled="documentBusy || saving"/>
                 @if (($area !== 'sales' || $canAllocate) && $selectedParty?->status === 'active' && ! $selectedParty->deleted_at && $money_account_id && ($simplePayment || $sourceAllocation === null))
@@ -163,7 +163,7 @@
                        @error('exchange_rate') aria-invalid="true" aria-describedby="{{ $prefix }}-exchange_rate-error" @enderror
                        dir="ltr"
                        required
-                       class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-canvas text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden font-mono tabular-nums text-start"
+                       class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control bg-canvas text-base lg:text-sm text-text-primary font-mono tabular-nums text-start"
                        inputmode="decimal"
                        :disabled="documentBusy || saving"/>
                 @error('exchange_rate') <span id="{{ $prefix }}-exchange_rate-error" role="alert" class="text-danger text-sm mt-1 block">{{ $message }}</span> @enderror
@@ -180,7 +180,7 @@
                    @if ($dateIssue) aria-invalid="true" aria-describedby="{{ $prefix }}-payment_date-error" @endif
                    required
                    dir="ltr"
-                   class="w-full min-w-0 min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-canvas text-base lg:text-sm text-text-primary tabular-nums focus:border-primary focus:ring-1 focus:ring-primary outline-hidden"
+                   class="w-full min-w-0 min-h-11 lg:min-h-9.5 px-3 rounded-control bg-canvas text-base lg:text-sm text-text-primary tabular-nums"
                    :disabled="documentBusy || saving"/>
             @if ($dateIssue)
                 <span id="{{ $prefix }}-payment_date-error" role="alert" class="text-danger text-sm mt-1 block">{{ $dateIssue }}</span>
@@ -192,7 +192,7 @@
             <select id="{{ $prefix }}-document_locale"
                     wire:model="document_locale"
                     @error('document_locale') aria-invalid="true" aria-describedby="{{ $prefix }}-document_locale-error" @enderror
-                    class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-canvas text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden"
+                    class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control bg-canvas text-base lg:text-sm text-text-primary"
                     :disabled="documentBusy || saving">
                 @foreach ($company->languages()->where('enabled', true)->get() as $language)
                     <option value="{{ $language->locale }}" @selected($document_locale === $language->locale)>{{ __($area.'.language_'.$language->locale) }}</option>
@@ -210,7 +210,7 @@
                         wire:model.live="payment_method"
                         @error('payment_method') aria-invalid="true" aria-describedby="{{ $prefix }}-payment_method-error" @enderror
                         required
-                        class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-canvas text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden"
+                        class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control bg-canvas text-base lg:text-sm text-text-primary"
                         :disabled="documentBusy || saving">
                     @foreach ($methods as $method => $methodLabel)
                         <option value="{{ $method }}" @selected($payment_method === $method)>{{ $methodLabel }}</option>

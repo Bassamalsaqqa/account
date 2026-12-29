@@ -61,7 +61,7 @@
                     <button type="button" x-ref="toggle" @click="$wire.editingDates = !$wire.editingDates"
                             :aria-expanded="$wire.editingDates.toString()" aria-controls="home-dates"
                             wire:loading.attr="disabled" wire:target="choosePeriod,applyPeriod"
-                            class="home-range inline-flex max-w-full cursor-pointer items-center gap-2 rounded-control border border-border-control bg-surface px-3 text-sm font-semibold hover:bg-surface-soft md:row-span-2">
+                            class="home-range inline-flex max-w-full cursor-pointer items-center gap-2 rounded-control px-3 font-semibold md:row-span-2">
                         <x-icon name="calendar" class="size-4 shrink-0 text-primary" aria-hidden="true" />
                         <span class="sr-only">{{ __('dashboard.custom_dates') }}</span>
                         <bdi dir="ltr" class="font-mono tabular-nums" aria-live="polite">
@@ -113,7 +113,7 @@
                                 <x-icon name="arrow-right" class="size-4 shrink-0 rtl:rotate-180" aria-hidden="true" />
                             </div>
                             <p class="home-total-value">
-                                <bdi dir="ltr" class="font-mono tabular-nums">{{ $metric['display'] }} <span class="home-currency">{{ $metric['currency'] }}</span></bdi>
+                                <bdi dir="ltr" class="tabular-nums">{{ $metric['display'] }} <span class="home-currency">{{ $metric['currency'] }}</span></bdi>
                             </p>
                         </a>
                     @endforeach
@@ -135,127 +135,129 @@
         </section>
     @endif
 
-    @if ($data !== null && ($data['accounts_url'] || $data['checks'] !== null))
-        <section class="flex min-w-0 flex-col gap-2" aria-labelledby="home-balances">
-            <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-                <div class="flex flex-wrap items-baseline gap-x-3">
-                    <h2 id="home-balances" class="text-lg font-bold">{{ __('dashboard.money_now') }}</h2>
-                    <span class="text-sm text-text-secondary">{{ __('dashboard.as_of') }} <bdi dir="ltr" class="font-mono tabular-nums">{{ $data['today'] }}</bdi></span>
-                </div>
-                @if ($data['accounts_url'])
-                    <a href="{{ $data['accounts_url'] }}" wire:navigate class="home-action home-action-secondary">
-                        <x-icon name="bank" aria-hidden="true" />
-                        <span>{{ __('dashboard.all_accounts') }}</span>
-                        <x-icon name="arrow-right" class="rtl:rotate-180" aria-hidden="true" />
-                    </a>
-                @endif
-            </div>
-            <div class="home-wallets">
-                @foreach ($data['accounts'] as $account)
-                    <a href="{{ $data['accounts_url'] }}" wire:navigate class="home-wallet home-wallet-{{ $account['type'] }}">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <bdi class="home-wallet-label">{{ $account['name'] }}</bdi>
-                            <span class="home-wallet-type">{{ __('dashboard.account_'.$account['type']) }}</span>
-                        </div>
-                        <div class="home-wallet-value">
-                            @if ($account['display'] !== null)
-                                <bdi dir="ltr" class="font-mono tabular-nums">{{ $account['display'] }} <span class="home-currency">{{ $account['currency'] }}</span></bdi>
-                            @else
-                                <span class="text-sm font-normal text-text-secondary">{{ __('money.unavailable') }} <bdi dir="ltr">{{ $account['currency'] }}</bdi></span>
-                            @endif
-                        </div>
-                    </a>
-                @endforeach
-                @if ($data['accounts_url'] && $data['accounts'] === [])
-                    <p class="text-sm text-text-secondary">{{ __('dashboard.no_balances') }}</p>
-                @endif
-                @if ($data['checks'] !== null)
-                    <a href="{{ $data['checks']['url'] }}" wire:navigate class="home-wallet home-wallet-checks">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <span class="home-wallet-label">{{ __('dashboard.checks_held') }}</span>
-                            <x-icon name="check" class="size-5 shrink-0 text-checks" aria-hidden="true" />
-                        </div>
-                        <div class="home-wallet-value">
-                            @forelse ($data['checks']['amounts'] as $amount)
-                                <bdi dir="ltr" class="font-mono tabular-nums">{{ $amount['display'] }} <span class="home-currency">{{ $amount['currency'] }}</span></bdi>
-                            @empty
-                                <span class="text-sm font-normal text-text-secondary">{{ __('dashboard.no_checks') }}</span>
-                            @endforelse
-                        </div>
-                    </a>
-                @endif
-            </div>
-        </section>
-    @elseif ($data !== null && $data['activity'] === [])
-        <p role="status" class="rounded-card bg-surface p-4 text-sm text-text-secondary">{{ __('dashboard.restricted_notice') }}</p>
-    @endif
-
-    @if (!empty($data['recent']))
-        <section aria-labelledby="recent-invoices" data-home-recent wire:loading.attr="inert" wire:target="choosePeriod,applyPeriod">
-            <h2 id="recent-invoices" class="mb-2 text-lg font-bold">
-                {{ __($data['activity'] ? 'dashboard.recent_in_period' : 'dashboard.today_invoices') }}
-            </h2>
-            <ul class="divide-y divide-border rounded-card bg-surface">
-                @foreach ($data['recent'] as $row)
-                    <li>
-                        <a id="recent-{{ $row['public_id'] }}" data-restore-focus href="{{ route('invoices.show', $row['public_id']) }}"
-                           class="grid grid-cols-[minmax(0,1fr)_fit-content(48%)] wrap-anywhere items-center gap-x-3 gap-y-0.5 px-3 py-2 hover:bg-surface-soft focus-visible:outline-2 focus-visible:outline-primary">
-                            <span class="min-w-0 wrap-anywhere font-semibold">{{ $row['party'] ?? __('sales.statement_type_invoice') }}</span>
-                            <bdi dir="ltr" class="text-end font-mono font-bold tabular-nums">{{ $row['amount'] }} {{ $row['currency'] }}</bdi>
-                            <span class="flex flex-wrap gap-x-2 text-sm text-text-secondary">
-                                @if ($row['number'])<bdi dir="ltr" class="wrap-anywhere">{{ $row['number'] }}</bdi>@endif
-                                <bdi dir="ltr" class="tabular-nums">{{ $row['day'] }}</bdi>
-                            </span>
-                            <span class="text-end text-sm text-text-secondary">{{ __('sales.'.$row['status']) }}</span>
+    <div class="home-ledger">
+        @if ($data !== null && ($data['accounts_url'] || $data['checks'] !== null))
+            <section class="flex min-w-0 flex-col gap-2" aria-labelledby="home-balances">
+                <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                    <div class="flex flex-wrap items-baseline gap-x-3">
+                        <h2 id="home-balances" class="text-lg font-bold">{{ __('dashboard.money_now') }}</h2>
+                        <span class="text-sm text-text-secondary">{{ __('dashboard.as_of') }} <bdi dir="ltr" class="font-mono tabular-nums">{{ $data['today'] }}</bdi></span>
+                    </div>
+                    @if ($data['accounts_url'])
+                        <a href="{{ $data['accounts_url'] }}" wire:navigate class="home-action home-action-secondary">
+                            <x-icon name="bank" aria-hidden="true" />
+                            <span>{{ __('dashboard.all_accounts') }}</span>
+                            <x-icon name="arrow-right" class="rtl:rotate-180" aria-hidden="true" />
                         </a>
-                    </li>
-                @endforeach
-            </ul>
-        </section>
-    @endif
+                    @endif
+                </div>
+                <div class="home-wallets">
+                    @foreach ($data['accounts'] as $account)
+                        <a href="{{ $data['accounts_url'] }}" wire:navigate class="home-wallet home-wallet-{{ $account['type'] }}">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <bdi class="home-wallet-label">{{ $account['name'] }}</bdi>
+                                <span class="home-wallet-type">{{ __('dashboard.account_'.$account['type']) }}</span>
+                            </div>
+                            <div class="home-wallet-value">
+                                @if ($account['display'] !== null)
+                                    <bdi dir="ltr" class="font-mono tabular-nums">{{ $account['display'] }} <span class="home-currency">{{ $account['currency'] }}</span></bdi>
+                                @else
+                                    <span class="text-sm font-normal text-text-secondary">{{ __('money.unavailable') }} <bdi dir="ltr">{{ $account['currency'] }}</bdi></span>
+                                @endif
+                            </div>
+                        </a>
+                    @endforeach
+                    @if ($data['accounts_url'] && $data['accounts'] === [])
+                        <p class="text-sm text-text-secondary">{{ __('dashboard.no_balances') }}</p>
+                    @endif
+                    @if ($data['checks'] !== null)
+                        <a href="{{ $data['checks']['url'] }}" wire:navigate class="home-wallet home-wallet-checks">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="home-wallet-label">{{ __('dashboard.checks_held') }}</span>
+                                <x-icon name="check" class="size-5 shrink-0 text-checks" aria-hidden="true" />
+                            </div>
+                            <div class="home-wallet-value">
+                                @forelse ($data['checks']['amounts'] as $amount)
+                                    <bdi dir="ltr" class="font-mono tabular-nums">{{ $amount['display'] }} <span class="home-currency">{{ $amount['currency'] }}</span></bdi>
+                                @empty
+                                    <span class="text-sm font-normal text-text-secondary">{{ __('dashboard.no_checks') }}</span>
+                                @endforelse
+                            </div>
+                        </a>
+                    @endif
+                </div>
+            </section>
+        @elseif ($data !== null && $data['activity'] === [])
+            <p role="status" class="rounded-card bg-surface p-4 text-sm text-text-secondary">{{ __('dashboard.restricted_notice') }}</p>
+        @endif
 
-    @php($reportsInMenu = $canViewReports && empty($data['activity']))
-    @if ($reportsInMenu || auth()->user()->canAny(['sales.invoice.view', 'sales.quote.view', 'purchasing.purchase.view', 'money.expense.view', 'inventory.stock.view', 'inventory.product.manage']))
-        <nav aria-labelledby="home-shortcuts" class="flex min-w-0 flex-col gap-2">
-            <h2 id="home-shortcuts" class="text-lg font-bold">{{ __('dashboard.quick_navigation') }}</h2>
-            <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))] gap-1 rounded-card bg-surface p-1">
-                @can('sales.invoice.view')
-                    <a href="{{ route('invoices.index') }}" wire:navigate class="home-shortcut">
-                        <x-icon name="receipt" aria-hidden="true" />
-                        <span>{{ __('app.nav_sales_invoices') }}</span>
-                    </a>
-                @endcan
-                @can('sales.quote.view')
-                    <a href="{{ route('quotations.index') }}" wire:navigate class="home-shortcut">
-                        <x-icon name="quote" aria-hidden="true" />
-                        <span>{{ __('app.nav_quotes') }}</span>
-                    </a>
-                @endcan
-                @can('purchasing.purchase.view')
-                    <a href="{{ route('purchases.index') }}" wire:navigate class="home-shortcut">
-                        <x-icon name="cart" aria-hidden="true" />
-                        <span>{{ __('app.nav_purchase_invoices') }}</span>
-                    </a>
-                @endcan
-                @can('money.expense.view')
-                    <a href="{{ route('expenses.index') }}" wire:navigate class="home-shortcut">
-                        <x-icon name="money" aria-hidden="true" />
-                        <span>{{ __('app.nav_expenses') }}</span>
-                    </a>
-                @endcan
-                @canany(['inventory.stock.view', 'inventory.product.manage'])
-                    <a href="{{ route('inventory.expiry') }}" wire:navigate class="home-shortcut">
-                        <x-icon name="expiry" aria-hidden="true" />
-                        <span>{{ __('app.nav_expiry_center') }}</span>
-                    </a>
-                @endcanany
-                @if ($reportsInMenu)
-                    <a href="{{ route('reports.index') }}" wire:navigate class="home-shortcut">
-                        <x-icon name="chart" aria-hidden="true" />
-                        <span>{{ __('reports.title') }}</span>
-                    </a>
-                @endif
-            </div>
-        </nav>
-    @endif
+        @if (!empty($data['recent']))
+            <section aria-labelledby="recent-invoices" data-home-recent wire:loading.attr="inert" wire:target="choosePeriod,applyPeriod">
+                <h2 id="recent-invoices" class="mb-2 text-lg font-bold">
+                    {{ __($data['activity'] ? 'dashboard.recent_in_period' : 'dashboard.today_invoices') }}
+                </h2>
+                <ul class="divide-y divide-border rounded-card bg-surface">
+                    @foreach ($data['recent'] as $row)
+                        <li>
+                            <a id="recent-{{ $row['public_id'] }}" data-restore-focus href="{{ route('invoices.show', $row['public_id']) }}"
+                               class="grid grid-cols-[minmax(0,1fr)_fit-content(48%)] wrap-anywhere items-center gap-x-3 gap-y-0.5 px-3 py-2 hover:bg-surface-soft focus-visible:outline-2 focus-visible:outline-primary">
+                                <span class="min-w-0 wrap-anywhere font-semibold">{{ $row['party'] ?? __('sales.statement_type_invoice') }}</span>
+                                <bdi dir="ltr" class="text-end font-mono font-bold tabular-nums">{{ $row['amount'] }} {{ $row['currency'] }}</bdi>
+                                <span class="flex flex-wrap gap-x-2 text-sm text-text-secondary">
+                                    @if ($row['number'])<bdi dir="ltr" class="wrap-anywhere">{{ $row['number'] }}</bdi>@endif
+                                    <bdi dir="ltr" class="tabular-nums">{{ $row['day'] }}</bdi>
+                                </span>
+                                <span class="text-end text-sm text-text-secondary">{{ __('sales.'.$row['status']) }}</span>
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
+            </section>
+        @endif
+
+        @php($reportsInMenu = $canViewReports && empty($data['activity']))
+        @if ($reportsInMenu || auth()->user()->canAny(['sales.invoice.view', 'sales.quote.view', 'purchasing.purchase.view', 'money.expense.view', 'inventory.stock.view', 'inventory.product.manage']))
+            <nav aria-labelledby="home-shortcuts" class="flex min-w-0 flex-col gap-2">
+                <h2 id="home-shortcuts" class="text-lg font-bold">{{ __('dashboard.quick_navigation') }}</h2>
+                <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))] gap-1 rounded-card bg-surface p-1">
+                    @can('sales.invoice.view')
+                        <a href="{{ route('invoices.index') }}" wire:navigate class="home-shortcut">
+                            <x-icon name="receipt" aria-hidden="true" />
+                            <span>{{ __('app.nav_sales_invoices') }}</span>
+                        </a>
+                    @endcan
+                    @can('sales.quote.view')
+                        <a href="{{ route('quotations.index') }}" wire:navigate class="home-shortcut">
+                            <x-icon name="quote" aria-hidden="true" />
+                            <span>{{ __('app.nav_quotes') }}</span>
+                        </a>
+                    @endcan
+                    @can('purchasing.purchase.view')
+                        <a href="{{ route('purchases.index') }}" wire:navigate class="home-shortcut">
+                            <x-icon name="cart" aria-hidden="true" />
+                            <span>{{ __('app.nav_purchase_invoices') }}</span>
+                        </a>
+                    @endcan
+                    @can('money.expense.view')
+                        <a href="{{ route('expenses.index') }}" wire:navigate class="home-shortcut">
+                            <x-icon name="money" aria-hidden="true" />
+                            <span>{{ __('app.nav_expenses') }}</span>
+                        </a>
+                    @endcan
+                    @canany(['inventory.stock.view', 'inventory.product.manage'])
+                        <a href="{{ route('inventory.expiry') }}" wire:navigate class="home-shortcut">
+                            <x-icon name="expiry" aria-hidden="true" />
+                            <span>{{ __('app.nav_expiry_center') }}</span>
+                        </a>
+                    @endcanany
+                    @if ($reportsInMenu)
+                        <a href="{{ route('reports.index') }}" wire:navigate class="home-shortcut">
+                            <x-icon name="chart" aria-hidden="true" />
+                            <span>{{ __('reports.title') }}</span>
+                        </a>
+                    @endif
+                </div>
+            </nav>
+        @endif
+    </div>
 </div>

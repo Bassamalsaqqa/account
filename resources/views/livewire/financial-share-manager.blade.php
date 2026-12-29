@@ -102,7 +102,7 @@
                 <label for="{{ $shareScope }}-link" class="block text-sm font-bold text-text-primary mb-1.5">{{ __('sharing.link') }}</label>
                 <div class="flex flex-col sm:flex-row gap-2" wire:loading.attr="inert">
                     <input id="{{ $shareScope }}-link" x-ref="link" readonly value="{{ $url }}" dir="ltr"
-                           class="min-h-11 w-full min-w-0 sm:flex-1 rounded-control border border-border-control px-3 text-sm bg-surface font-mono select-all text-text-primary">
+                           class="min-h-11 w-full min-w-0 sm:flex-1 rounded-control px-3 text-sm bg-surface font-mono select-all text-text-primary">
                     <button type="button" @click="await copy($wire.url); if (feedback === 'copy-failed' && $refs.link) { $refs.link.focus(); $refs.link.select(); }" :disabled="busy"
                             class="min-h-11 px-4 rounded-control bg-primary text-white hover:bg-primary-hover font-bold text-sm transition cursor-pointer disabled:opacity-50 inline-flex items-center justify-center gap-1.5 shrink-0">
                         <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -172,7 +172,7 @@
                        wire:model.live="from"
                        aria-invalid="{{ $errors->has('from') ? 'true' : 'false' }}"
                        @error('from') aria-describedby="{{ $shareScope }}-from-error" @enderror
-                       class="min-h-11 lg:min-h-9.5 w-full min-w-0 rounded-control border border-border-control px-3 py-1.5 bg-surface text-base md:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary aria-invalid:border-danger">
+                       class="min-h-11 lg:min-h-9.5 w-full min-w-0 rounded-control px-3 py-1.5 bg-surface text-base md:text-sm text-text-primary">
                 @error('from')<p id="{{ $shareScope }}-from-error" role="alert" aria-live="assertive" class="text-xs font-semibold text-danger mt-1">{{ $message }}</p>@enderror
             </div>
             <div class="min-w-0">
@@ -183,7 +183,7 @@
                        wire:model.live="to"
                        aria-invalid="{{ $errors->has('to') ? 'true' : 'false' }}"
                        @error('to') aria-describedby="{{ $shareScope }}-to-error" @enderror
-                       class="min-h-11 lg:min-h-9.5 w-full min-w-0 rounded-control border border-border-control px-3 py-1.5 bg-surface text-base md:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary aria-invalid:border-danger">
+                       class="min-h-11 lg:min-h-9.5 w-full min-w-0 rounded-control px-3 py-1.5 bg-surface text-base md:text-sm text-text-primary">
                 @error('to')<p id="{{ $shareScope }}-to-error" role="alert" aria-live="assertive" class="text-xs font-semibold text-danger mt-1">{{ $message }}</p>@enderror
             </div>
             <div class="min-w-0">
@@ -192,7 +192,7 @@
                         wire:model.live="locale"
                         aria-invalid="{{ $errors->has('locale') ? 'true' : 'false' }}"
                         @error('locale') aria-describedby="{{ $shareScope }}-locale-error" @enderror
-                        class="min-h-11 lg:min-h-9.5 w-full min-w-0 rounded-control border border-border-control px-3 py-1.5 bg-surface text-base md:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary aria-invalid:border-danger">
+                        class="min-h-11 lg:min-h-9.5 w-full min-w-0 rounded-control px-3 py-1.5 bg-surface text-base md:text-sm text-text-primary">
                     <option value="ar">العربية</option>
                     <option value="en">English</option>
                 </select>
@@ -209,7 +209,7 @@
                        wire:model.live="expiryDays"
                        aria-invalid="{{ $errors->has('expiryDays') ? 'true' : 'false' }}"
                        @error('expiryDays') aria-describedby="{{ $shareScope }}-expiry-days-error" @enderror
-                       class="min-h-11 lg:min-h-9.5 w-full min-w-0 rounded-control border border-border-control px-3 py-1.5 bg-surface text-base md:text-sm font-mono tabular-nums text-text-primary focus:border-primary focus:ring-1 focus:ring-primary aria-invalid:border-danger">
+                       class="min-h-11 lg:min-h-9.5 w-full min-w-0 rounded-control px-3 py-1.5 bg-surface text-base md:text-sm font-mono tabular-nums text-text-primary">
                 @error('expiryDays')<p id="{{ $shareScope }}-expiry-days-error" role="alert" aria-live="assertive" class="text-xs font-semibold text-danger mt-1">{{ $message }}</p>@enderror
             </div>
             <div class="sm:col-span-2 flex flex-wrap items-center gap-3 pt-1">
@@ -268,7 +268,7 @@
                                 wire:model.live="locale"
                                 aria-invalid="{{ $errors->has('locale') ? 'true' : 'false' }}"
                                 @error('locale') aria-describedby="{{ $shareScope }}-locale-error" @enderror
-                                class="min-h-11 lg:min-h-9.5 w-full min-w-0 rounded-control border border-border-control px-3 py-1.5 bg-surface text-base md:text-sm text-text-primary aria-invalid:border-danger">
+                                class="min-h-11 lg:min-h-9.5 w-full min-w-0 rounded-control px-3 py-1.5 bg-surface text-base md:text-sm text-text-primary">
                             <option value="ar">العربية</option>
                             <option value="en">English</option>
                         </select>
@@ -285,7 +285,7 @@
                                wire:model.live="expiryDays"
                                aria-invalid="{{ $errors->has('expiryDays') ? 'true' : 'false' }}"
                                @error('expiryDays') aria-describedby="{{ $shareScope }}-expiry-days-error" @enderror
-                               class="min-h-11 lg:min-h-9.5 w-full min-w-0 rounded-control border border-border-control px-3 py-1.5 bg-surface text-base md:text-sm font-mono tabular-nums text-text-primary aria-invalid:border-danger">
+                               class="min-h-11 lg:min-h-9.5 w-full min-w-0 rounded-control px-3 py-1.5 bg-surface text-base md:text-sm font-mono tabular-nums text-text-primary">
                         @error('expiryDays')<p id="{{ $shareScope }}-expiry-days-error" role="alert" aria-live="assertive" class="text-xs font-semibold text-danger mt-1">{{ $message }}</p>@enderror
                     </div>
                     <div class="sm:col-span-2 min-w-0">

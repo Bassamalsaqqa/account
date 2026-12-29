@@ -30,7 +30,7 @@
                 <!-- Warehouse Select -->
                 <div class="md:col-span-2">
                     <label for="opening-stock-warehouse-id" class="block text-sm font-semibold text-text-primary mb-1.5">{{ __('inventory.warehouse') }} <span class="text-danger">*</span></label>
-                    <x-select-input id="opening-stock-warehouse-id" wire:model.live="warehouse_id" required class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control text-base lg:text-sm bg-canvas focus:outline-none focus:border-primary" ::disabled="documentBusy || saving" :aria-invalid="$errors->has('warehouse_id') ? 'true' : 'false'" :aria-describedby="$errors->has('warehouse_id') ? 'opening-stock-warehouse-id-error' : null">
+                    <x-select-input id="opening-stock-warehouse-id" wire:model.live="warehouse_id" required class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control text-base lg:text-sm bg-canvas" ::disabled="documentBusy || saving" :aria-invalid="$errors->has('warehouse_id') ? 'true' : 'false'" :aria-describedby="$errors->has('warehouse_id') ? 'opening-stock-warehouse-id-error' : null">
                         <option value="">— {{ __('inventory.select_warehouse') }} —</option>
                         @foreach ($warehouses as $w)
                             <option value="{{ $w->id }}">{{ $w->name() }} {{ $w->is_default ? ('(' . __('inventory.default') . ')') : '' }}</option>
@@ -49,7 +49,7 @@
                 <div>
                     <label for="opening-stock-unit-cost" class="block text-sm font-semibold text-text-primary mb-1.5">{{ __('stock_workflow.base_cost') }} @if ($selectedProduct?->baseUnit) · {{ $selectedProduct->baseUnit->name() }} @endif <span class="text-danger">*</span></label>
                     <x-text-input id="opening-stock-unit-cost" type="text" wire:model="unit_cost_base" dir="ltr" placeholder="0.00" required
-                           class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-canvas text-base lg:text-sm font-mono tabular-nums focus:outline-none focus:border-primary" inputmode="decimal" ::disabled="documentBusy || saving" :aria-invalid="$errors->has('unit_cost_base') ? 'true' : 'false'" :aria-describedby="$errors->has('unit_cost_base') ? 'opening-stock-unit-cost-error' : null" />
+                           class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control bg-canvas text-base lg:text-sm font-mono tabular-nums" inputmode="decimal" ::disabled="documentBusy || saving" :aria-invalid="$errors->has('unit_cost_base') ? 'true' : 'false'" :aria-describedby="$errors->has('unit_cost_base') ? 'opening-stock-unit-cost-error' : null" />
                     <span class="text-xs text-text-muted mt-0.5 block">{{ __('inventory.base_currency') }}: <bdi dir="ltr">{{ $company->base_currency_code }}</bdi></span>
                     @error('unit_cost_base') <p id="opening-stock-unit-cost-error" role="alert" class="mt-1 text-danger text-sm">{{ $message }}</p> @enderror
                 </div>
@@ -58,7 +58,7 @@
                 <div>
                     <label for="opening-stock-movement-date" class="block text-sm font-semibold text-text-primary mb-1.5">{{ __('inventory.opening_stock_date') }} <span class="text-danger">*</span></label>
                     <x-text-input id="opening-stock-movement-date" type="date" wire:model="movement_date" required dir="ltr"
-                           class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-canvas text-base lg:text-sm font-mono focus:outline-none focus:border-primary" ::disabled="documentBusy || saving" :aria-invalid="$errors->has('movement_date') ? 'true' : 'false'" :aria-describedby="$errors->has('movement_date') ? 'opening-stock-movement-date-error' : null" />
+                           class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control bg-canvas text-base lg:text-sm font-mono" ::disabled="documentBusy || saving" :aria-invalid="$errors->has('movement_date') ? 'true' : 'false'" :aria-describedby="$errors->has('movement_date') ? 'opening-stock-movement-date-error' : null" />
                     @error('movement_date') <p id="opening-stock-movement-date-error" role="alert" class="mt-1 text-danger text-sm">{{ $message }}</p> @enderror
                 </div>
 
@@ -67,7 +67,7 @@
                     <div>
                         <label for="opening-stock-lot-number" class="block text-sm font-semibold text-text-primary mb-1.5">{{ __('inventory.lot_number_optional') }}</label>
                         <x-text-input id="opening-stock-lot-number" type="text" wire:model="lot_number" dir="ltr" placeholder="LOT-001"
-                               class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-canvas text-base lg:text-sm font-mono focus:outline-none focus:border-primary" ::disabled="documentBusy || saving" :aria-invalid="$errors->has('lot_number') ? 'true' : 'false'" :aria-describedby="$errors->has('lot_number') ? 'opening-stock-lot-number-error' : null" />
+                               class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control bg-canvas text-base lg:text-sm font-mono" ::disabled="documentBusy || saving" :aria-invalid="$errors->has('lot_number') ? 'true' : 'false'" :aria-describedby="$errors->has('lot_number') ? 'opening-stock-lot-number-error' : null" />
                         @error('lot_number') <p id="opening-stock-lot-number-error" role="alert" class="mt-1 text-danger text-sm">{{ $message }}</p> @enderror
                     </div>
 
@@ -75,7 +75,7 @@
                     <div>
                         <label for="opening-stock-expiry-date" class="block text-sm font-semibold text-text-primary mb-1.5">{{ __('inventory.expiry_date') }} <span class="text-danger">*</span></label>
                         <x-text-input id="opening-stock-expiry-date" type="date" wire:model="expiry_date" required dir="ltr"
-                               class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-canvas text-base lg:text-sm font-mono focus:outline-none focus:border-primary" ::disabled="documentBusy || saving" :aria-invalid="$errors->has('expiry_date') ? 'true' : 'false'" :aria-describedby="$errors->has('expiry_date') ? 'opening-stock-expiry-date-error' : null" />
+                               class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control bg-canvas text-base lg:text-sm font-mono" ::disabled="documentBusy || saving" :aria-invalid="$errors->has('expiry_date') ? 'true' : 'false'" :aria-describedby="$errors->has('expiry_date') ? 'opening-stock-expiry-date-error' : null" />
                         @error('expiry_date') <p id="opening-stock-expiry-date-error" role="alert" class="mt-1 text-danger text-sm">{{ $message }}</p> @enderror
                     </div>
                 @endif
@@ -85,7 +85,7 @@
             <div class="pt-2 text-sm">
                 <label for="opening-stock-reason" class="block text-sm font-semibold text-text-primary mb-1.5">{{ __('stock_workflow.optional_reason') }}</label>
                 <x-text-input id="opening-stock-reason" type="text" wire:model="reason"
-                       class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-canvas text-base lg:text-sm focus:outline-none focus:border-primary" ::disabled="documentBusy || saving" :aria-invalid="$errors->has('reason') ? 'true' : 'false'" :aria-describedby="$errors->has('reason') ? 'opening-stock-reason-error' : null" />
+                       class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control bg-canvas text-base lg:text-sm" ::disabled="documentBusy || saving" :aria-invalid="$errors->has('reason') ? 'true' : 'false'" :aria-describedby="$errors->has('reason') ? 'opening-stock-reason-error' : null" />
                 @error('reason') <p id="opening-stock-reason-error" role="alert" class="mt-1 text-danger text-sm">{{ $message }}</p> @enderror
             </div>
 

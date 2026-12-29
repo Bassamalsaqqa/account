@@ -432,13 +432,13 @@
                         <label for="statement-from" class="font-bold text-text-primary">{{ __('sales.from_date') }}:</label>
                         <input type="date" id="statement-from" wire:model.live="statementFrom"
                                @error('statementDates') aria-invalid="true" aria-describedby="statement-dates-error" @enderror
-                               class="min-h-11 lg:min-h-9.5 px-2.5 rounded-control border border-border-control bg-surface text-base lg:text-sm" />
+                               class="min-h-11 lg:min-h-9.5 px-2.5 rounded-control bg-surface text-base lg:text-sm" />
                     </div>
                     <div class="flex items-center gap-2">
                         <label for="statement-to" class="font-bold text-text-primary">{{ __('sales.to_date') }}:</label>
                         <input type="date" id="statement-to" wire:model.live="statementTo"
                                @error('statementDates') aria-invalid="true" aria-describedby="statement-dates-error" @enderror
-                               class="min-h-11 lg:min-h-9.5 px-2.5 rounded-control border border-border-control bg-surface text-base lg:text-sm" />
+                               class="min-h-11 lg:min-h-9.5 px-2.5 rounded-control bg-surface text-base lg:text-sm" />
                     </div>
                     @error('statementDates')
                         <p class="text-danger" id="statement-dates-error" role="alert">{{ $message }}</p>

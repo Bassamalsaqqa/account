@@ -19,7 +19,7 @@
                 :aria-describedby="retryAction ? 'purchase-retry' : @js($warehouseDescription)"
                 @if ($warehouseDescription !== null) aria-describedby="{{ $warehouseDescription }}" @endif
                 @error('warehouse_id') aria-invalid="true" @enderror
-                wire:model="warehouse_id" required class="w-full min-h-11 lg:min-h-9.5 px-3 border border-border-control bg-canvas rounded-control text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden" :disabled="documentBusy || saving || !!retryAction">
+                wire:model="warehouse_id" required class="w-full min-h-11 lg:min-h-9.5 px-3 bg-canvas rounded-control text-base lg:text-sm text-text-primary" :disabled="documentBusy || saving || !!retryAction">
                 <option value="" disabled @selected($warehouse_id === null)>{{ __('purchasing.select_warehouse') }}</option>
                 @if ($unavailableWarehouse !== null)
                     <option value="{{ $warehouse_id }}" disabled selected>{{ $unavailableWarehouse }}</option>
@@ -42,7 +42,7 @@
             <label for="purchase-currency" class="block text-sm font-semibold text-text-primary mb-1.5">
                 {{ __('purchasing.currency') }} <span class="text-danger">*</span>
             </label>
-            <select id="purchase-currency" @error('currency_code') aria-invalid="true" aria-describedby="purchase-currency-error" @enderror wire:model.live="currency_code" dir="ltr" class="w-full min-h-11 lg:min-h-9.5 px-3 border border-border-control bg-canvas rounded-control text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden" :disabled="documentBusy || saving">
+            <select id="purchase-currency" @error('currency_code') aria-invalid="true" aria-describedby="purchase-currency-error" @enderror wire:model.live="currency_code" dir="ltr" class="w-full min-h-11 lg:min-h-9.5 px-3 bg-canvas rounded-control text-base lg:text-sm text-text-primary" :disabled="documentBusy || saving">
                 @foreach($currencies as $currency)
                     <option value="{{ $currency->currency_code }}">{{ $currency->currency_code }}</option>
                 @endforeach
@@ -55,7 +55,7 @@
             <label for="purchase-rate" class="block text-sm font-semibold text-text-primary mb-1.5">
                 {{ __('purchasing.exchange_rate') }} <span class="text-danger">*</span>
             </label>
-            <input id="purchase-rate" @error('exchange_rate') aria-invalid="true" aria-describedby="purchase-rate-error" @enderror wire:model="exchange_rate" data-purchase-preview-input inputmode="decimal" dir="ltr" class="w-full min-w-0 min-h-11 lg:min-h-9.5 px-3 border border-border-control bg-canvas rounded-control text-base lg:text-sm font-mono tabular-nums text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden" :disabled="documentBusy || saving"/>
+            <input id="purchase-rate" @error('exchange_rate') aria-invalid="true" aria-describedby="purchase-rate-error" @enderror wire:model="exchange_rate" data-purchase-preview-input inputmode="decimal" dir="ltr" class="w-full min-w-0 min-h-11 lg:min-h-9.5 px-3 bg-canvas rounded-control text-base lg:text-sm font-mono tabular-nums text-text-primary" :disabled="documentBusy || saving"/>
             @error('exchange_rate') <span id="purchase-rate-error" role="alert" class="text-danger text-xs mt-1 block">{{ $message }}</span> @enderror
         </div>
         @endif
@@ -77,7 +77,7 @@
         <label for="purchase-purchase_date" class="block text-sm font-semibold text-text-primary mb-1.5">
             {{ __('purchasing.purchase_date') }} <span class="text-danger">*</span>
         </label>
-        <input id="purchase-purchase_date" @error('purchase_date') aria-invalid="true" aria-describedby="purchase-purchase_date-error" @enderror type="date" dir="ltr" wire:model="purchase_date" class="w-full min-w-0 min-h-11 lg:min-h-9.5 px-3 border border-border-control bg-canvas rounded-control text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden" required :disabled="documentBusy || saving"/>
+        <input id="purchase-purchase_date" @error('purchase_date') aria-invalid="true" aria-describedby="purchase-purchase_date-error" @enderror type="date" dir="ltr" wire:model="purchase_date" class="w-full min-w-0 min-h-11 lg:min-h-9.5 px-3 bg-canvas rounded-control text-base lg:text-sm text-text-primary" required :disabled="documentBusy || saving"/>
         @error('purchase_date') <span id="purchase-purchase_date-error" role="alert" class="text-danger text-xs mt-1 block">{{ $message }}</span> @enderror
     </div>
     <div class="col-span-12 sm:col-span-6 flex sm:justify-end">
@@ -99,7 +99,7 @@
         <label for="supplier-number" class="block text-xs font-semibold text-text-secondary mb-1">
             {{ __('purchasing.vendor_invoice_number') }}
         </label>
-        <input id="supplier-number" @error('vendor_invoice_number') aria-invalid="true" aria-describedby="supplier-number-error" @enderror wire:model.blur="vendor_invoice_number" maxlength="128" dir="ltr" class="w-full min-h-11 lg:min-h-9.5 px-2.5 border border-border-control bg-surface rounded-control text-base lg:text-sm font-mono tabular-nums" placeholder="PUR-..." :disabled="documentBusy || saving"/>
+        <input id="supplier-number" @error('vendor_invoice_number') aria-invalid="true" aria-describedby="supplier-number-error" @enderror wire:model.blur="vendor_invoice_number" maxlength="128" dir="ltr" class="w-full min-h-11 lg:min-h-9.5 px-2.5 bg-surface rounded-control text-base lg:text-sm font-mono tabular-nums" placeholder="PUR-..." :disabled="documentBusy || saving"/>
         @error('vendor_invoice_number') <span id="supplier-number-error" role="alert" class="text-danger text-xs mt-1 block">{{ $message }}</span> @enderror
     </div>
 
@@ -107,7 +107,7 @@
         <label for="purchase-due_date" class="block text-xs font-semibold text-text-secondary mb-1">
             {{ __('purchasing.due_date') }}
         </label>
-        <input id="purchase-due_date" @error('due_date') aria-invalid="true" aria-describedby="purchase-due_date-error" @enderror type="date" dir="ltr" wire:model="due_date" class="w-full min-w-0 min-h-11 lg:min-h-9.5 px-2.5 border border-border-control bg-surface rounded-control text-base lg:text-sm" :disabled="documentBusy || saving"/>
+        <input id="purchase-due_date" @error('due_date') aria-invalid="true" aria-describedby="purchase-due_date-error" @enderror type="date" dir="ltr" wire:model="due_date" class="w-full min-w-0 min-h-11 lg:min-h-9.5 px-2.5 bg-surface rounded-control text-base lg:text-sm" :disabled="documentBusy || saving"/>
         @error('due_date') <span id="purchase-due_date-error" role="alert" class="text-danger text-xs mt-1 block">{{ $message }}</span> @enderror
     </div>
 
@@ -115,7 +115,7 @@
         <label for="purchase-locale" class="block text-xs font-semibold text-text-secondary mb-1">
             {{ __('purchasing.document_language') }}
         </label>
-        <select id="purchase-locale" wire:model="document_locale" @error('document_locale') aria-invalid="true" aria-describedby="purchase-locale-error" @enderror class="w-full min-h-11 lg:min-h-9.5 px-2.5 border border-border-control bg-surface rounded-control text-base lg:text-sm" :disabled="documentBusy || saving">
+        <select id="purchase-locale" wire:model="document_locale" @error('document_locale') aria-invalid="true" aria-describedby="purchase-locale-error" @enderror class="w-full min-h-11 lg:min-h-9.5 px-2.5 bg-surface rounded-control text-base lg:text-sm" :disabled="documentBusy || saving">
             @if (in_array($document_locale, ['ar', 'en'], true) && ! $languages->contains('locale', $document_locale))
                 <option value="{{ $document_locale }}" disabled>{{ __('purchasing.locale_'.$document_locale) }}</option>
             @endif
@@ -130,7 +130,7 @@
         <label for="purchase-notes" class="block text-xs font-semibold text-text-secondary mb-1">
             {{ __('purchasing.notes') }}
         </label>
-        <textarea id="purchase-notes" wire:model="notes" @error('notes') aria-invalid="true" aria-describedby="purchase-notes-error" @enderror rows="2" class="w-full border border-border-control bg-surface rounded-control p-2.5 text-base lg:text-sm" placeholder="{{ __('purchasing.notes') }}" :disabled="documentBusy || saving"></textarea>
+        <textarea id="purchase-notes" wire:model="notes" @error('notes') aria-invalid="true" aria-describedby="purchase-notes-error" @enderror rows="2" class="w-full bg-surface rounded-control p-2.5 text-base lg:text-sm" placeholder="{{ __('purchasing.notes') }}" :disabled="documentBusy || saving"></textarea>
         @error('notes') <span id="purchase-notes-error" role="alert" class="mt-1 block text-xs text-danger">{{ $message }}</span> @enderror
     </div>
 </div>

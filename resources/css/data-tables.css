@@ -531,3 +531,9 @@ tbody tr:has(a[href]):hover,
     .data-table.trade-register tbody td.td-end { text-align: start; }
     .data-table.trade-register tbody td.table-actions--inline { grid-column: 1 / -1; }
 }
+
+:is(#app-main, #platform-main) thead :is(th, td) { background: var(--ij-ledger-head); color: var(--ij-on-ledger-head); }
+[data-entry-form] thead th { background: var(--ij-row-header); color: var(--ij-on-row-header); }
+:is(#app-main, #platform-main) tbody tr:nth-child(even):not([aria-selected="true"], [class*="bg-"]) { background: var(--ij-row-alt); }
+:is(#app-main, #platform-main) tbody tr:has(a[href]):hover { background: var(--ij-row-over); }
+.data-table .rounded-full:not(button, a) { border-radius: .6rem; }

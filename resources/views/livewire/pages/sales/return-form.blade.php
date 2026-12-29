@@ -45,7 +45,7 @@
                         @disabled($draftPublicId !== null)
                         @error('sales_invoice_id') aria-invalid="true" aria-describedby="sales-return-invoice-error" @enderror
                         required
-                        class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-canvas text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden"
+                        class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control bg-canvas text-base lg:text-sm text-text-primary"
                         :disabled="{{ $draftPublicId !== null ? 'true' : 'false' }} || documentBusy || saving">
                     <option value="">-- {{ __('sales.original_invoice') }} --</option>
                     @foreach ($invoices as $inv)
@@ -71,7 +71,7 @@
                        wire:model="issue_date"
                        @error('issue_date') aria-invalid="true" aria-describedby="sales-return-date-error" @enderror
                        required
-                       class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-canvas text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden"
+                       class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control bg-canvas text-base lg:text-sm text-text-primary"
                        :disabled="documentBusy || saving"/>
                 @error('issue_date') <span id="sales-return-date-error" role="alert" class="text-danger text-xs mt-1 block">{{ $message }}</span> @enderror
             </div>
@@ -85,7 +85,7 @@
                        wire:model="reason"
                        @error('reason') aria-invalid="true" aria-describedby="sales-return-reason-error" @enderror
                        placeholder="{{ __('sales.return_reason_hint') }}"
-                       class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-canvas text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden"
+                       class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control bg-canvas text-base lg:text-sm text-text-primary"
                        :disabled="documentBusy || saving"/>
                 @error('reason') <span id="sales-return-reason-error" role="alert" class="text-danger text-xs mt-1 block">{{ $message }}</span> @enderror
             </div>
@@ -124,7 +124,7 @@
                           wire:model="notes"
                           rows="2"
                           @error('notes') aria-invalid="true" aria-describedby="sales-return-notes-error" @enderror
-                          class="w-full p-2.5 rounded-control border border-border-control bg-canvas text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden"
+                          class="w-full p-2.5 rounded-control bg-canvas text-base lg:text-sm text-text-primary"
                           :disabled="documentBusy || saving"></textarea>
                 @error('notes') <span id="sales-return-notes-error" role="alert" class="text-danger text-xs mt-1 block">{{ $message }}</span> @enderror
             </div>

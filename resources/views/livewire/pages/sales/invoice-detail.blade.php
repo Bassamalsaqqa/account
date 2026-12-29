@@ -383,7 +383,7 @@
             <div class="space-y-3 text-xs">
                 <div>
                     <label for="invoice-void-reason" class="block font-bold text-text-primary mb-1">{{ __('sales.void_reason') }} <span class="text-danger">*</span></label>
-                    <textarea id="invoice-void-reason" wire:model="voidReason" rows="3" required class="w-full p-2.5 rounded-control border border-border-control bg-surface text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary"></textarea>
+                    <textarea id="invoice-void-reason" wire:model="voidReason" rows="3" required class="w-full p-2.5 rounded-control bg-surface text-sm text-text-primary"></textarea>
                     @error('voidReason') <span role="alert" class="text-danger text-xs block mt-1">{{ $message }}</span> @enderror
                 </div>
             </div>

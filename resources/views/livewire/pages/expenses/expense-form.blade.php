@@ -33,7 +33,7 @@
         <div class="grid gap-3 sm:grid-cols-2">
             <div>
                 <label for="expense-category" class="block text-sm font-semibold text-text-secondary mb-1">{{ __('expenses.category') }} *</label>
-                <select aria-invalid="{{ $errors->has('categoryId') ? 'true' : 'false' }}" @if ($errors->has('categoryId')) aria-describedby="expense-category-error" @endif id="expense-category" wire:model="categoryId" class="w-full min-h-11 lg:min-h-9.5 rounded-control border border-border-control bg-canvas px-3 text-base lg:text-sm focus:border-primary focus:ring-primary" required>
+                <select aria-invalid="{{ $errors->has('categoryId') ? 'true' : 'false' }}" @if ($errors->has('categoryId')) aria-describedby="expense-category-error" @endif id="expense-category" wire:model="categoryId" class="w-full min-h-11 lg:min-h-9.5 rounded-control bg-canvas px-3 text-base lg:text-sm" required>
                     <option value="">{{ __('expenses.select_category') }}</option>
                     @foreach($categories as $cat)
                         <option value="{{ $cat->id }}">{{ app()->getLocale() === 'en' ? ($cat->name_en ?: $cat->name_ar) : $cat->name_ar }}</option>
@@ -44,14 +44,14 @@
 
             <div>
                 <label for="expense-date" class="block text-sm font-semibold text-text-secondary mb-1">{{ __('expenses.expense_date') }} *</label>
-                <input aria-invalid="{{ $errors->has('expenseDate') ? 'true' : 'false' }}" @if ($errors->has('expenseDate')) aria-describedby="expense-date-error" @endif id="expense-date" type="date" dir="ltr" wire:model="expenseDate" class="w-full min-h-11 lg:min-h-9.5 rounded-control border border-border-control bg-canvas px-3 text-base lg:text-sm focus:border-primary focus:ring-primary" required>
+                <input aria-invalid="{{ $errors->has('expenseDate') ? 'true' : 'false' }}" @if ($errors->has('expenseDate')) aria-describedby="expense-date-error" @endif id="expense-date" type="date" dir="ltr" wire:model="expenseDate" class="w-full min-h-11 lg:min-h-9.5 rounded-control bg-canvas px-3 text-base lg:text-sm" required>
                 @error('expenseDate') <span role="alert" id="expense-date-error" class="text-xs text-danger">{{ $message }}</span> @enderror
             </div>
         </div>
 
         <div>
             <label for="expense-description" class="block text-sm font-semibold text-text-secondary mb-1">{{ __('expenses.description') }} *</label>
-            <input aria-invalid="{{ $errors->has('description') ? 'true' : 'false' }}" @if ($errors->has('description')) aria-describedby="expense-description-error" @endif id="expense-description" type="text" wire:model="description" placeholder="{{ __('expenses.description') }}" class="w-full min-h-11 lg:min-h-9.5 rounded-control border border-border-control bg-canvas px-3 text-base lg:text-sm focus:border-primary focus:ring-primary" required>
+            <input aria-invalid="{{ $errors->has('description') ? 'true' : 'false' }}" @if ($errors->has('description')) aria-describedby="expense-description-error" @endif id="expense-description" type="text" wire:model="description" placeholder="{{ __('expenses.description') }}" class="w-full min-h-11 lg:min-h-9.5 rounded-control bg-canvas px-3 text-base lg:text-sm" required>
             @error('description') <span role="alert" id="expense-description-error" class="text-xs text-danger">{{ $message }}</span> @enderror
         </div>
 

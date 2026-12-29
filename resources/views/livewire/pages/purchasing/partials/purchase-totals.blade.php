@@ -33,7 +33,7 @@
                 <div class="grid @if($discount_type !== 'none') min-[360px]:grid-cols-2 @else grid-cols-1 @endif gap-2">
                     <div>
                         <label for="purchase-discount-type" class="block text-xs font-semibold text-text-secondary mb-1">{{ __('purchasing.discount') }}</label>
-                        <select id="purchase-discount-type" wire:model.live="discount_type" class="w-full min-h-11 lg:min-h-9.5 px-2.5 border border-border-control bg-surface rounded-control text-base lg:text-sm" :disabled="documentBusy || saving">
+                        <select id="purchase-discount-type" wire:model.live="discount_type" class="w-full min-h-11 lg:min-h-9.5 px-2.5 bg-surface rounded-control text-base lg:text-sm" :disabled="documentBusy || saving">
                             <option value="none">{{ __('purchasing.discount_none') }}</option>
                             <option value="percent">{{ __('purchasing.discount_percent') }}</option>
                             <option value="fixed">{{ __('purchasing.discount_fixed') }}</option>
@@ -42,7 +42,7 @@
                     @if ($discount_type !== 'none')
                         <div>
                             <label for="purchase-discount-value" class="block text-xs font-semibold text-text-secondary mb-1">{{ __('purchasing.discount_value') }} <bdi dir="ltr">({{ $discount_type === 'percent' ? '%' : $currency_code }})</bdi></label>
-                            <input id="purchase-discount-value" @error('discount_value') aria-invalid="true" aria-describedby="purchase-discount-value-error" @enderror type="text" inputmode="decimal" dir="ltr" wire:model="discount_value" data-purchase-preview-input class="w-full min-h-11 lg:min-h-9.5 px-2.5 border border-border-control bg-surface rounded-control text-base lg:text-sm font-mono tabular-nums" placeholder="0.00" :disabled="documentBusy || saving" />
+                            <input id="purchase-discount-value" @error('discount_value') aria-invalid="true" aria-describedby="purchase-discount-value-error" @enderror type="text" inputmode="decimal" dir="ltr" wire:model="discount_value" data-purchase-preview-input class="w-full min-h-11 lg:min-h-9.5 px-2.5 bg-surface rounded-control text-base lg:text-sm font-mono tabular-nums" placeholder="0.00" :disabled="documentBusy || saving" />
                         </div>
                     @endif
                 </div>
@@ -67,7 +67,7 @@
             <bdi dir="ltr" class="font-semibold tabular-nums">{{ $showTotals ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($totals['tax'] ?? null) : '—' }} {{ $currency_code }}</bdi>
         </div>
     @endif
-    <div class="flex flex-wrap items-baseline justify-between gap-2 pt-2 border-t border-border">
+    <div class="document-total flex flex-wrap items-baseline justify-between gap-2">
         <span class="font-bold">{{ __('purchasing.total') }}</span>
         @if ($cartEmpty)
             <span class="text-text-secondary">{{ __('purchase_entry.choose_product') }}</span>

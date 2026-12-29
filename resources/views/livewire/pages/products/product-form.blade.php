@@ -334,7 +334,7 @@
                         <div>
                             <label for="product-new-alt-unit-id" class="block text-sm font-bold text-text-secondary mb-1">{{ __('inventory.alternate_unit') }}</label>
                             <select id="product-new-alt-unit-id" @error('new_alt_unit_id') aria-invalid="true" aria-describedby="product-new-alt-unit-id-error" @enderror wire:model="new_alt_unit_id"
-                                    class="w-full min-h-11 lg:min-h-9.5 px-2.5 rounded-control border border-border-control bg-canvas text-base lg:text-sm text-text-primary">
+                                    class="w-full min-h-11 lg:min-h-9.5 px-2.5 rounded-control bg-canvas text-base lg:text-sm text-text-primary">
                                 <option value="">{{ __('inventory.select_unit') }}</option>
                                 @foreach ($units as $u)
                                     @if ($u->id !== $product->base_unit_id)
@@ -347,7 +347,7 @@
                         <div>
                             <label for="product-new-alt-conversion" class="block text-sm font-bold text-text-secondary mb-1">{{ __('inventory.conversion_factor') }}</label>
                             <input id="product-new-alt-conversion" @error('new_alt_conversion') aria-invalid="true" aria-describedby="product-new-alt-conversion-error" @enderror type="text" wire:model="new_alt_conversion" dir="ltr" placeholder="{{ __('inventory.example_conversion') }}"
-                                   class="w-full min-h-11 lg:min-h-9.5 px-2.5 rounded-control border border-border-control bg-canvas text-base lg:text-sm font-mono tabular-nums" inputmode="decimal" />
+                                   class="w-full min-h-11 lg:min-h-9.5 px-2.5 rounded-control bg-canvas text-base lg:text-sm font-mono tabular-nums" inputmode="decimal" />
                             @error('new_alt_conversion') <span id="product-new-alt-conversion-error" role="alert" class="text-xs text-danger">{{ $message }}</span> @enderror
                         </div>
                         <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -491,7 +491,7 @@
                     <input id="inline-brand-name-ar" type="text" wire:model="new_brand_name_ar" dir="rtl"
                            aria-invalid="{{ $errors->has('new_brand_name_ar') ? 'true' : 'false' }}"
                            @if ($errors->has('new_brand_name_ar')) aria-describedby="inline-brand-name-ar-error" @endif
-                           class="w-full min-h-11 lg:min-h-9.5 px-2.5 rounded-control border border-border-control bg-canvas text-base lg:text-sm focus:outline-none focus:border-primary @error('new_brand_name_ar') border-danger @enderror" />
+                           class="w-full min-h-11 lg:min-h-9.5 px-2.5 rounded-control bg-canvas text-base lg:text-sm @error('new_brand_name_ar') border-danger @enderror" />
                     @error('new_brand_name_ar')
                         <span role="alert" id="inline-brand-name-ar-error" class="text-danger text-xs">{{ $message }}</span>
                     @enderror
@@ -503,7 +503,7 @@
                     <input id="inline-brand-name-en" type="text" wire:model="new_brand_name_en" dir="ltr"
                            aria-invalid="{{ $errors->has('new_brand_name_en') ? 'true' : 'false' }}"
                            @if ($errors->has('new_brand_name_en')) aria-describedby="inline-brand-name-en-error" @endif
-                           class="w-full min-h-11 lg:min-h-9.5 px-2.5 rounded-control border border-border-control bg-canvas text-base lg:text-sm focus:outline-none focus:border-primary @error('new_brand_name_en') border-danger @enderror" />
+                           class="w-full min-h-11 lg:min-h-9.5 px-2.5 rounded-control bg-canvas text-base lg:text-sm @error('new_brand_name_en') border-danger @enderror" />
                     @error('new_brand_name_en')
                         <span role="alert" id="inline-brand-name-en-error" class="text-danger text-xs">{{ $message }}</span>
                     @enderror

@@ -38,8 +38,8 @@
             <option value="bank">{{ __('expenses.bank') }}</option>
             <option value="check">{{ __('expenses.check') }}</option>
         </x-select-input>
-        <label class="grid gap-1 text-sm text-text-secondary">{{ __('inventory.date_from') }}<input aria-label="{{ __('inventory.date_from') }}" id="expense-from-date" type="date" dir="ltr" wire:model.live="fromDate" class="min-h-11 lg:min-h-9.5 w-full min-w-0 rounded-control border border-border-control bg-surface px-3 text-base lg:text-sm focus:border-primary focus:ring-primary"></label>
-        <label class="grid gap-1 text-sm text-text-secondary">{{ __('inventory.date_to') }}<input aria-label="{{ __('inventory.date_to') }}" id="expense-to-date" type="date" dir="ltr" wire:model.live="toDate" class="min-h-11 lg:min-h-9.5 w-full min-w-0 rounded-control border border-border-control bg-surface px-3 text-base lg:text-sm focus:border-primary focus:ring-primary"></label>
+        <label class="grid gap-1 text-sm text-text-secondary">{{ __('inventory.date_from') }}<input aria-label="{{ __('inventory.date_from') }}" id="expense-from-date" type="date" dir="ltr" wire:model.live="fromDate" class="min-h-11 lg:min-h-9.5 w-full min-w-0 rounded-control bg-surface px-3 text-base lg:text-sm"></label>
+        <label class="grid gap-1 text-sm text-text-secondary">{{ __('inventory.date_to') }}<input aria-label="{{ __('inventory.date_to') }}" id="expense-to-date" type="date" dir="ltr" wire:model.live="toDate" class="min-h-11 lg:min-h-9.5 w-full min-w-0 rounded-control bg-surface px-3 text-base lg:text-sm"></label>
     </x-refinement-filters>
 
     <!-- Table -->

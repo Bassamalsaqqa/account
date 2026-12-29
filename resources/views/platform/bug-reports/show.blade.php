@@ -162,7 +162,7 @@
                 @csrf
                 <div>
                     <label for="triage-status" class="block text-sm font-semibold text-text-primary mb-1.5">{{ __('platform.bug_report_status') }}</label>
-                    <select id="triage-status" name="status" class="min-h-11 w-full rounded-control border border-border-control bg-surface px-3 text-sm text-text-primary">
+                    <select id="triage-status" name="status" class="min-h-11 w-full rounded-control bg-surface px-3 text-sm text-text-primary">
                         @foreach($statuses as $statusOption)
                             <option value="{{ $statusOption }}" @selected(old('status', $report->status) === $statusOption)>{{ __('diagnostics.statuses.'.$statusOption) }}</option>
                         @endforeach
@@ -172,25 +172,25 @@
                 <div>
                     <label for="triage-dup" class="block text-sm font-semibold text-text-primary mb-1.5">{{ __('platform.bug_report_duplicate_of') }}</label>
                     <input id="triage-dup" name="duplicate_of_ref" value="{{ old('duplicate_of_ref', $duplicateOfRef ?? '') }}" maxlength="26" dir="ltr"
-                           class="min-h-11 w-full rounded-control border border-border-control bg-surface px-3 font-mono text-sm text-text-primary">
+                           class="min-h-11 w-full rounded-control bg-surface px-3 font-mono text-sm text-text-primary">
                 </div>
 
                 <div class="sm:col-span-2">
                     <label for="triage-sha" class="block text-sm font-semibold text-text-primary mb-1.5">{{ __('platform.bug_report_fixed_sha') }}</label>
                     <input id="triage-sha" name="fixed_release_sha" value="{{ old('fixed_release_sha', $report->fixed_release_sha ?? '') }}" maxlength="40" dir="ltr"
-                           class="min-h-11 w-full rounded-control border border-border-control bg-surface px-3 font-mono text-sm text-text-primary">
+                           class="min-h-11 w-full rounded-control bg-surface px-3 font-mono text-sm text-text-primary">
                 </div>
 
                 <div>
                     <label for="triage-note" class="block text-sm font-semibold text-text-primary mb-1.5">{{ __('platform.bug_report_triage_note') }}</label>
                     <textarea id="triage-note" name="triage_note" rows="3" maxlength="1000"
-                              class="w-full rounded-control border border-border-control bg-surface p-3 text-sm text-text-primary">{{ old('triage_note', $report->triage_note ?? '') }}</textarea>
+                              class="w-full rounded-control bg-surface p-3 text-sm text-text-primary">{{ old('triage_note', $report->triage_note ?? '') }}</textarea>
                 </div>
 
                 <div>
                     <label for="triage-evidence" class="block text-sm font-semibold text-text-primary mb-1.5">{{ __('platform.bug_report_resolution_evidence') }}</label>
                     <textarea id="triage-evidence" name="resolution_evidence" rows="3" maxlength="1000"
-                              class="w-full rounded-control border border-border-control bg-surface p-3 text-sm text-text-primary">{{ old('resolution_evidence', $report->resolution_evidence ?? '') }}</textarea>
+                              class="w-full rounded-control bg-surface p-3 text-sm text-text-primary">{{ old('resolution_evidence', $report->resolution_evidence ?? '') }}</textarea>
                 </div>
 
                 <div class="sm:col-span-2">

@@ -17,7 +17,7 @@
     <button type="button"
             @click="openModal()"
             aria-label="{{ __('search.open_search') }}"
-            class="hidden lg:flex items-center justify-between w-64 xl:w-72 max-w-[min(18rem,100%)] h-10 px-3 rounded-control border border-border-control bg-surface hover:bg-surface-soft text-text-muted hover:text-text-secondary transition-colors cursor-pointer focus:outline-hidden focus:ring-2 focus:ring-primary/40">
+            class="hidden lg:flex items-center justify-between w-64 xl:w-72 max-w-[min(18rem,100%)] min-h-12 px-3 rounded-control bg-[var(--ij-field)] hover:bg-[var(--ij-field-hover)] text-text-muted hover:text-text-secondary transition-colors cursor-pointer focus:outline-hidden focus:ring-2 focus:ring-primary/40">
         <div class="flex items-center gap-2 min-w-0">
             <x-icon name="search" class="w-4 h-4 text-text-muted shrink-0" />
             <span class="text-xs truncate font-medium">{{ __('search.search_placeholder') }}</span>
@@ -64,7 +64,7 @@
                 <h2 id="global-search-title" class="sr-only">{{ __('search.title') }}</h2>
 
                 <!-- Search Input Header -->
-                <div class="relative flex items-center border-b border-border px-2 min-[24rem]:px-4 py-3 bg-surface-soft/40">
+                <div class="scanner-field relative flex items-center px-2 min-[24rem]:px-4 py-3 bg-surface-soft/40">
                     <x-icon name="search" class="hidden min-[24rem]:block w-5 h-5 text-text-muted shrink-0 me-3" />
 
                     <input type="text"
@@ -83,7 +83,7 @@
                            :aria-expanded="isModalVisible() && !dirty && !searching"
                            aria-controls="global-search-results-list"
                            :aria-activedescendant="activeId"
-                           class="w-full min-w-0 bg-transparent text-sm md:text-base text-text-primary placeholder:text-text-muted focus:outline-hidden border-0 p-0 font-medium" />
+                           class="w-full min-w-0 bg-transparent text-sm md:text-base text-text-primary placeholder:text-text-muted border-0 p-0 font-medium" />
 
                     <!-- Action / Loading indicator -->
                     <div class="flex items-center gap-2 shrink-0 {{ $isRtl ? 'mr-2' : 'ml-2' }}">

@@ -26,8 +26,9 @@
                             $summary = $summaries[$document->id];
                             $due = $summary['outstanding'];
                             $credit = $due->isNegative() ? $due->negated() : null;
-                            $status = $document->isPosted() ? __('sales.'.\App\Domain\Sales\Formatters\InvoiceSettlementLabel::key($summary))
-                                : ($document->isVoid() ? __('sales.voided') : __('sales.draft'));
+                            $statusKey = $document->isPosted() ? \App\Domain\Sales\Formatters\InvoiceSettlementLabel::key($summary)
+                                : ($document->isVoid() ? 'voided' : 'draft');
+                            $status = __('sales.'.$statusKey);
                         } else {
                             $party = $document->vendor;
                             $partyHref = $canViewVendor && $party?->public_id ? route('vendors.show', $party->public_id) : null;
@@ -37,7 +38,8 @@
                             $position = $withCost ? ($payablePositions[$document->id] ?? null) : null;
                             $due = $position?->outstanding;
                             $credit = $position?->hasCredit() ? $position->credit : null;
-                            $status = __('purchasing.'.($position?->status ?? $document->status));
+                            $statusKey = $position?->status ?? $document->status;
+                            $status = __('purchasing.'.$statusKey);
                         }
                         $name = $party?->displayName() ?: '—';
                         $hasReturn = $sales && $document->isPosted() && $summary['returned']->isPositive();
@@ -67,7 +69,11 @@
                             @endif
                         </td>
                         <td class="trade-register-status {{ $settled && ! $hasReturn ? 'text-success' : 'text-text-secondary' }}">
-                            {{ $status }}
+                            @if (in_array($statusKey, ['paid', 'settled', 'partially_paid', 'unpaid'], true))
+                                <x-badge :variant="$statusKey">{{ $status }}</x-badge>
+                            @else
+                                {{ $status }}
+                            @endif
                         </td>
                         <td class="td-end text-end">
                             @if ($hasBalance)

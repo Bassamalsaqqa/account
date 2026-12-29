@@ -235,7 +235,7 @@ test('fallback follows measured keyboard height and returns focus when anchored 
         viewport.height = 320;
         comp.$refs.searchInput.getBoundingClientRect = () => ({ top: 240, bottom: 284, left: 16, right: 374, width: 358 });
         comp.repositionOverlay();
-        assert.match(comp.overlayStyle, /top: 236px/);
+        assert.match(comp.overlayStyle, /top: 234px/);
         assert.match(comp.overlayStyle, /transform: translateY\(-100%\)/);
     } finally {
         comp.open = false;

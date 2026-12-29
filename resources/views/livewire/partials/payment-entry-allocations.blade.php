@@ -62,7 +62,7 @@
                                        wire:model.blur="{{ $model }}" wire:change="recalculateAllocations"
                                    @endif
                                    @error($model) aria-invalid="true" aria-describedby="{{ $id }}-error" @enderror
-                                   class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-canvas text-base lg:text-sm font-mono tabular-nums focus:border-primary focus:ring-1 focus:ring-primary"
+                                   class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control bg-canvas text-base lg:text-sm font-mono tabular-nums"
                                    :disabled="documentBusy || saving" />
                             @error($model) <p id="{{ $id }}-error" role="alert" class="mt-1 text-sm text-danger">{{ $message }}</p> @enderror
                         </div>

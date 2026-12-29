@@ -255,7 +255,7 @@
                         <div class="grid sm:grid-cols-3 gap-3">
                             <div>
                                 <label class="block text-sm font-medium text-text-secondary mb-1">{{ __('purchasing.select_expense') }}</label>
-                                <select wire:model.live="selectedExpenseId" class="w-full min-h-11 lg:min-h-9.5 text-sm rounded-control border border-border-control bg-surface px-2.5 py-2 text-text-primary">
+                                <select wire:model.live="selectedExpenseId" class="w-full min-h-11 lg:min-h-9.5 text-sm rounded-control bg-surface px-2.5 py-2 text-text-primary">
                                     <option value="">-- {{ __('purchasing.select_expense') }} --</option>
                                     @foreach($availableExpenses as $availExp)
                                         <option value="{{ $availExp->id }}">
@@ -266,7 +266,7 @@
                             </div>
                             <div>
                                 <label class="block text-sm font-medium text-text-secondary mb-1">{{ __('purchasing.allocation_method') }}</label>
-                                <select wire:model.live="allocationMethod" class="w-full min-h-11 lg:min-h-9.5 text-sm rounded-control border border-border-control bg-surface px-2.5 py-2 text-text-primary">
+                                <select wire:model.live="allocationMethod" class="w-full min-h-11 lg:min-h-9.5 text-sm rounded-control bg-surface px-2.5 py-2 text-text-primary">
                                     <option value="value">{{ __('purchasing.method_value') }}</option>
                                     <option value="quantity">{{ __('purchasing.method_quantity') }}</option>
                                     <option value="manual">{{ __('purchasing.method_manual') }}</option>
@@ -285,7 +285,7 @@
                                 @foreach($document['lines'] as $line)
                                     <div class="flex items-center justify-between gap-3 text-xs">
                                         <span>{{ $line['item_description'] }} (<bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayQuantity($line['quantity']) }}</bdi> {{ $line['unit_name'] }})</span>
-                                        <input type="text" inputmode="decimal" dir="ltr" wire:model="manualAllocations.{{ $line['id'] }}" placeholder="0.00" class="w-32 min-h-11 lg:min-h-9.5 rounded-control border border-border-control bg-surface px-2.5 py-1 text-sm text-end tabular-nums text-text-primary">
+                                        <input type="text" inputmode="decimal" dir="ltr" wire:model="manualAllocations.{{ $line['id'] }}" placeholder="0.00" class="w-32 min-h-11 lg:min-h-9.5 rounded-control bg-surface px-2.5 py-1 text-sm text-end tabular-nums text-text-primary">
                                     </div>
                                 @endforeach
                             </div>
