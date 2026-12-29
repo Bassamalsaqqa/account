@@ -41,6 +41,18 @@ class EnvironmentSecurityTest extends TestCase
         $this->assertSame('ar', session('locale'));
     }
 
+    public function test_expired_form_uses_browser_language_only_when_the_session_preference_is_missing(): void
+    {
+        $this->enableRequestForgeryProtection();
+        $this->withHeader('Accept-Language', 'en-GB,en;q=0.9')->post('/locale', ['locale' => 'ar'])
+            ->assertStatus(419)->assertSee('lang="en" dir="ltr"', false);
+        $this->assertNull(session('locale'));
+
+        $this->withSession(['locale' => 'ar'])->post('/locale', ['locale' => 'en'])
+            ->assertStatus(419)->assertSee('lang="ar" dir="rtl"', false);
+        $this->assertSame('ar', session('locale'));
+    }
+
     public function test_locale_switch_accepts_matching_csrf_token(): void
     {
         $this->enableRequestForgeryProtection();

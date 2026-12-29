@@ -1010,6 +1010,14 @@ input[type='radio']:focus {
         & .line-total { grid-column: 5; grid-row: 2; }
     }
 }
+/* Keep a readable product column on small laptops without borrowing space
+   from the quantity stepper or the editable eight-character price. */
+@container (36rem <= width < 40rem) {
+    .trade-headings, .invoice-line {
+        grid-template-columns: minmax(0, 1fr) 7.125rem 136px 6.625rem 6.625rem;
+        column-gap: .375rem;
+    }
+}
 @container (min-width: 44rem) {
     .document-entry-lines:has(.line-tax) {
         & :is(.trade-headings, .invoice-line) {

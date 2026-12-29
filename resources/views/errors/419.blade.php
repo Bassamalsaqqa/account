@@ -1,6 +1,12 @@
 @php
     try {
-        $activeLocale = app()->getLocale();
+        // The request guard can reject an expired form before the locale middleware runs.
+        // Ignore the submitted form, even when it was a language switch.
+        $browser = request();
+        $activeLocale = $browser->hasSession() ? $browser->session()->get('locale') : null;
+        $activeLocale ??= $browser->headers->has('Accept-Language')
+            ? $browser->getPreferredLanguage(['ar', 'en'])
+            : app()->getLocale();
     } catch (\Throwable) {
         $activeLocale = 'ar';
     }
