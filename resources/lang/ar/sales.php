@@ -78,6 +78,7 @@ return [
     'updated_successfully' => 'تم التحديث بنجاح',
     'posted_successfully' => 'تم الاعتماد بنجاح',
     'voided_successfully' => 'تم الإلغاء بنجاح',
+    'reversed' => 'معكوس',
     'reversed_successfully' => 'تم العكس بنجاح',
     'cannot_modify_posted' => 'لا يمكن تعديل المستند بعد اعتماده. استخدم خيارات الإلغاء أو الإرجاع.',
 

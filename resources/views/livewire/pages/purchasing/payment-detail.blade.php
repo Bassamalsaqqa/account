@@ -8,9 +8,9 @@
 
     <!-- Header Card -->
     <div class="bg-surface rounded-card p-4 sm:p-5 space-y-4">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div>
-                <div class="flex items-center gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+            <div class="min-w-0 wrap-anywhere">
+                <div class="flex flex-wrap items-center gap-3">
                     <h1 class="text-2xl font-mono font-bold tracking-tight text-text-primary wrap-anywhere" dir="ltr">
                         {{ $payment->payment_number }}
                     </h1>
@@ -44,8 +44,8 @@
                 @endif
                 @if ($canReverse)
                     <button type="button"
-                            wire:click="openReversalReview"
-                            class="px-3.5 py-1.5 rounded-control bg-danger-bg text-danger border border-danger/30 text-sm font-bold hover:bg-danger hover:text-white transition-colors cursor-pointer">
+                            wire:click="openReversalReview" aria-haspopup="dialog" wire:loading.attr="disabled" wire:target="openReversalReview"
+                            class="touch-action px-3.5 py-1.5 rounded-control bg-danger-bg text-danger border border-danger/30 text-sm font-bold hover:bg-danger hover:text-white transition-colors cursor-pointer">
                         ✕ {{ __('purchasing.reverse_payment') }}
                     </button>
                 @endif
