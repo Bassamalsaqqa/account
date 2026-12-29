@@ -360,3 +360,46 @@ test('dropdownMenu: toggles, closes with focus return, dismisses on escape and n
     assert.equal(navigatingListener, null);
     assert.equal(popstateListener, null);
 });
+
+test('quick add keeps Escape reachable when the mobile close control disappears', () => {
+    const body = {};
+    const page = { body, activeElement: body };
+    const menu = quickAddMenu({matchMedia: () => ({matches: false})}, page);
+    let open = true;
+    const trigger = {focus() { page.activeElement = this; }};
+    menu.$el = {hasAttribute: () => open, removeAttribute: () => { open = false; }};
+    menu.$refs = {trigger};
+    menu.$nextTick = fn => fn();
+    menu.sheet = true;
+    menu.syncSheet();
+    assert.equal(page.activeElement, trigger);
+    menu.handleKeydown({key: 'Escape', preventDefault() {}, stopPropagation() {}});
+    assert.equal(open, false);
+
+    const action = {};
+    page.activeElement = action;
+    menu.sheet = open = true;
+    menu.syncSheet();
+    assert.equal(page.activeElement, action);
+});
+
+test('drawer returns to the actual opener after the trap is removed, without stealing focus', () => {
+    const body = {};
+    const page = {body, activeElement: body};
+    const shell = mobileShell({innerWidth: 390}, page);
+    let settle;
+    shell.$nextTick = fn => { settle = fn; };
+    const opener = { isConnected: true, focus() { page.activeElement = this; } };
+    shell.toggleMobileMenu(opener);
+    assert.ok(shell.mobileMenuOpen);
+    shell.closeMobileMenu();
+    assert.equal(shell.mobileMenuOpen, false);
+    settle();
+    assert.equal(page.activeElement, opener);
+    shell.toggleMobileMenu(opener);
+    shell.closeMobileMenu();
+    const other = {};
+    page.activeElement = other;
+    settle();
+    assert.equal(page.activeElement, other);
+});

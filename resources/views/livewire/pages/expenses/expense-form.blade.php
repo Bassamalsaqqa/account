@@ -118,7 +118,7 @@
                         <progress max="100" x-bind:value="uploadProgress" aria-label="{{ __('documents.uploading') }}" class="block w-full"></progress>
                     </div>
                     <div x-cloak x-show="uploadFailed" class="mt-2 space-y-2">
-                        <p role="alert" class="text-sm text-danger">{{ __('expenses.upload_failed_choice') }}</p>
+                        <p :role="uploadFailed ? 'alert' : null" class="text-sm text-danger">{{ __('expenses.upload_failed_choice') }}</p>
                         <button type="button" x-bind:disabled="discardingUpload"
                                 x-on:click="discardingUpload = true; try { if (await $wire.discardAttachment() === true) { $refs.expenseAttachment.value = ''; uploadFailed = false; } } catch { uploadFailed = true; } finally { discardingUpload = false; }"
                                 class="min-h-11 inline-flex items-center rounded-control border border-border-control px-3 text-sm font-semibold text-text-secondary">

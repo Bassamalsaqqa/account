@@ -50,7 +50,7 @@
 </head>
 <body class="business-app bg-canvas text-text-primary antialiased font-arabic selection:bg-primary-100 selection:text-primary min-h-screen"
       x-data="accountingMobileShell"
-      @keydown.escape.window="if (mobileMenuOpen) { mobileMenuOpen = false; $refs.navToggle?.focus(); }">
+      @keydown.escape.window="closeMobileMenu()">
 
     @php
         $isRtl = app()->getLocale() === 'ar';
@@ -77,7 +77,7 @@
          x-transition:leave-start="opacity-100"
          x-transition:leave-end="opacity-0"
          class="fixed inset-0 z-40 bg-[var(--ij-scrim)] shell:hidden"
-         @click="mobileMenuOpen = false"
+         @click="closeMobileMenu()"
          style="display: none;"></div>
 
     <!-- Sidebar Navigation -->
@@ -88,7 +88,7 @@
                mobileMenuOpen ? 'translate-x-0!' : '',
                'w-[min(320px,88vw)]'
            ]"
-           :inert="mobileLayout && !mobileMenuOpen" x-trap.inert.noscroll="mobileLayout && mobileMenuOpen">
+           :inert="mobileLayout && !mobileMenuOpen" x-trap.inert.noscroll.noreturn="mobileLayout && mobileMenuOpen">
 
         <!-- Sidebar Header / Brand -->
         <div class="p-4 pb-3 border-b border-border transition-colors">
@@ -560,7 +560,7 @@
 
         <!-- Left / Start Area (Mobile button + Search) -->
         <div class="flex items-center gap-3 flex-1 min-w-0">
-            <button x-ref="navToggle" @click="mobileMenuOpen = !mobileMenuOpen" :aria-expanded="mobileMenuOpen.toString()" aria-controls="app-sidebar" aria-label="{{ __('app.open_navigation') }}"
+            <button @click="toggleMobileMenu($event.currentTarget)" :aria-expanded="mobileMenuOpen.toString()" aria-controls="app-sidebar" aria-label="{{ __('app.open_navigation') }}"
                     type="button"
                     class="shell:hidden w-[44px] h-[44px] shrink-0 rounded-control flex items-center justify-center text-text-secondary hover:bg-surface-soft">
                 <x-icon name="menu" class="w-5 h-5" />

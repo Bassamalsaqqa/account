@@ -6,6 +6,7 @@ export function mobileShell(browser = window, page = document) {
     let focusChanged;
     let navigating;
     let actionFocus;
+    let menuOpener;
     const layout = browser.matchMedia?.('(width < 68.1875rem)');
     const isMobileLayout = () => layout?.matches ?? browser.innerWidth < 1091;
     return {
@@ -18,6 +19,23 @@ export function mobileShell(browser = window, page = document) {
                 return false;
             }
         })(),
+        toggleMobileMenu(trigger) {
+            if (this.mobileMenuOpen) return this.closeMobileMenu();
+            menuOpener = trigger;
+            this.mobileMenuOpen = true;
+        },
+        closeMobileMenu() {
+            if (!this.mobileMenuOpen) return;
+            this.mobileMenuOpen = false;
+            const trigger = menuOpener;
+            menuOpener = null;
+            this.$nextTick(() => {
+                if (this.mobileMenuOpen || !this.mobileLayout || !trigger?.isConnected) return;
+                if (page.activeElement === page.body || page.activeElement?.closest?.('#app-sidebar')) {
+                    trigger.focus({preventScroll: true});
+                }
+            });
+        },
         toggleSidebarCollapse() {
             this.sidebarCollapsed = !this.sidebarCollapsed;
             page.documentElement.setAttribute?.('data-sidebar-collapsed', String(this.sidebarCollapsed));
@@ -110,7 +128,17 @@ export function quickAddMenu(browser = window, page = document) {
     return {
         sheet: false,
         syncSheet() {
+            const wasSheet = this.sheet;
             this.sheet = this.isOpen() && browser.matchMedia('(max-width: 720px)').matches;
+            if (wasSheet && !this.sheet && this.isOpen()) {
+                // Desktop hides the sheet close button. Keep Escape reachable
+                // when that change drops focus back onto the page.
+                this.$nextTick(() => {
+                    if (!this.sheet && this.isOpen() && page.activeElement === page.body) {
+                        this.$refs.trigger?.focus({preventScroll: true});
+                    }
+                });
+            }
         },
         init() {
             onNav = () => this.close(false);

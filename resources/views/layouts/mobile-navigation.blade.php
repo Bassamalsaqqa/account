@@ -29,7 +29,7 @@
     @else
         <a href="{{ route('profile') }}" @if(request()->routeIs('profile')) aria-current="page" @endif><x-icon name="users" aria-hidden="true" /><span>{{ __('app.profile') }}</span></a>
     @endif
-    <button type="button" @click="mobileMenuOpen = !mobileMenuOpen; $nextTick(() => $refs.navToggle?.focus())" :aria-expanded="mobileMenuOpen.toString()" aria-controls="app-sidebar"><x-icon name="menu" aria-hidden="true" /><span>{{ __('mobile_shell.menu') }}</span></button>
+    <button type="button" @click="toggleMobileMenu($event.currentTarget)" :aria-expanded="mobileMenuOpen.toString()" aria-controls="app-sidebar"><x-icon name="menu" aria-hidden="true" /><span>{{ __('mobile_shell.menu') }}</span></button>
 
     @if ($mobileCanScan && ! $mobileOnScanPage)
         <section x-cloak x-show="scanChoices" role="dialog" aria-modal="true" aria-labelledby="mobile-scan-destinations" x-trap.inert.noscroll.noreturn="scanChoices" @keydown.escape.stop.prevent="scanChoices = false; $nextTick(() => $refs.scanTrigger?.focus())" class="mobile-scan-choices" @click.self="scanChoices = false; $nextTick(() => $refs.scanTrigger?.focus())">

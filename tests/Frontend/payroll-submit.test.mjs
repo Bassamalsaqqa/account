@@ -173,6 +173,8 @@ test('expense payment changes share the guard without bypassing upload recovery'
     for (const event of ['error', 'cancel']) {
         assert.match(expense, new RegExp('x-on:livewire-upload-' + event + '="[^"]*uploadFailed = true; \\$refs.attachmentDetails.open = true'));
     }
+    // A hidden error must not trigger the shared disclosure's server-error heuristic.
+    assert.match(expense, /:role="uploadFailed \? 'alert' : null"/);
     const paymentFields = expense.match(/<fieldset[^>]*x-bind:disabled="([^"]+)"[^>]*>([\s\S]*?)<\/fieldset>/);
     assert.match(paymentFields[2], /expenses\.partials\.currency/);
     assert.match(paymentFields[2], /expenses\.partials\.outgoing-payment/);
