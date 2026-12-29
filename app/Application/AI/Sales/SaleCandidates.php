@@ -8,6 +8,7 @@ use App\Models\Company;
 use App\Models\Customer;
 use App\Models\MoneyAccount;
 use App\Models\Product;
+use App\Models\ProductBarcode;
 use App\Models\ProductUnit;
 use App\Models\Unit;
 use App\Models\Warehouse;
@@ -66,24 +67,89 @@ final class SaleCandidates
         $id = $company->id;
         yield 'customer' => ['customer', Customer::where('company_id', $id)->where('status', 'active')
             ->where(fn ($q) => $q->whereIn('name_en', $input['customer'])->orWhereIn('name_ar', $input['customer']))
-            ->limit(9)->lockForUpdate()->get()];
+            ->limit(9)->lockForUpdate()->get()->filter(fn ($record) => self::exact($record, $input['customer']))];
         yield 'warehouse' => ['warehouse', Warehouse::where('company_id', $id)->where('active', true)
             ->where('is_transit', false)->limit(9)->lockForUpdate()->get()];
         yield 'cash_account' => ['cash_account', MoneyAccount::where('company_id', $id)->where('is_active', true)
             ->where('account_type', 'cash')->where('currency_code', 'ILS')->limit(9)->lockForUpdate()->get()];
 
         foreach ($input['lines'] as $index => $line) {
+            // A label can itself begin with a unit. Keep each interpretation paired
+            // with its own unit evidence, including the unit encoded by a barcode.
+            $readings = $this->readings($line);
+            $names = array_map('strval', array_keys($readings));
+            $barcodes = ProductBarcode::where('company_id', $id)->whereIn('barcode', $names)
+                ->limit(9)->lockForUpdate()->get()->filter(fn ($code) => isset($readings[$code->barcode]));
             $products = Product::where('company_id', $id)->where('active', true)
-                ->whereIn($input['locale'] === 'en' ? 'sku' : 'name_ar', $line['names'])->limit(9)->lockForUpdate()->get();
+                ->where(fn ($q) => $q->whereIn('sku', $names)->orWhereIn('name_en', $names)
+                    ->orWhereIn('name_ar', $names)->orWhereIn('id', $barcodes->pluck('product_id')))
+                ->limit(9)->lockForUpdate()->get();
+            if ($products->count() > 8) {
+                throw new InvalidArgumentException('Narrow the product selection.');
+            }
+            $matches = [];
+            foreach ($products as $product) {
+                foreach ($readings as $name => $aliases) {
+                    $barcode = $barcodes->where('product_id', $product->id)->firstWhere('barcode', '===', (string) $name);
+                    $direct = self::exact($product, [(string) $name]) || strtolower((string) $product->sku) === strtolower((string) $name);
+                    if (! $direct && ! $barcode) {
+                        continue;
+                    }
+                    if (isset($matches[$product->id]) || ($direct && $barcode?->unit_id !== null)) {
+                        throw new InvalidArgumentException('Specify an unambiguous product and unit.');
+                    }
+                    $matches[$product->id] = [$aliases, $barcode?->unit_id];
+                }
+            }
+            $products = $products->filter(fn ($product) => isset($matches[$product->id]));
             yield 'product'.$index => ['product', $products];
             $product = isset($input['selected']['product'.$index])
                 ? $products->firstWhere('public_id', $input['selected']['product'.$index]) : $products->first();
+            [$aliases, $barcodeUnit] = $matches[$product->id];
             $units = ProductUnit::where('company_id', $id)->where('product_id', $product->id)->where('active', true)
-                ->when(! $line['unit'], fn ($q) => $q->where('is_default_sale', true))->lockForUpdate()->pluck('unit_id');
+                ->when($barcodeUnit, fn ($q) => $q->where('unit_id', $barcodeUnit))
+                ->when(! $aliases && ! $barcodeUnit, fn ($q) => $q->where('is_default_sale', true))->lockForUpdate()->pluck('unit_id');
             yield 'unit'.$index => ['unit', Unit::where('company_id', $id)->whereIn('id', $units)->where('active', true)
-                ->when($line['unit'], fn ($q) => $q->where(fn ($q) => $q->whereIn('name_en', $line['unit'])->orWhereIn('name_ar', $line['unit'])))
-                ->limit(9)->lockForUpdate()->get()];
+                ->when($aliases, fn ($q) => $q->where(fn ($q) => $q->whereIn('name_en', $aliases)
+                    ->orWhereIn('name_ar', $aliases)->orWhereIn('code', $aliases)))
+                ->limit(9)->lockForUpdate()->get()->filter(fn ($unit) => ! $aliases || self::exact($unit, $aliases)
+                    || in_array(strtolower($unit->code), $aliases, true))];
         }
+    }
+
+    /** @param list<string> $names */
+    private static function exact(Model $record, array $names): bool
+    {
+        $names = array_map('strtolower', $names);
+
+        return in_array(strtolower((string) $record->getAttribute('name_en')), $names, true)
+            || in_array(strtolower((string) $record->getAttribute('name_ar')), $names, true);
+    }
+
+    /** @param array<string,mixed> $line
+     * @return array<int|string,list<string>>
+     */
+    private function readings(array $line): array
+    {
+        $result = [];
+        foreach ($line['names'] as $name) {
+            $result[$name] = $line['unit'];
+            if ($line['unit']) {
+                continue;
+            }
+            // Retain the established plural forms where the catalogue uses singular nouns.
+            if (in_array($name, ['دفاتر جامعية', 'دفاتر ملاحظات'], true)) {
+                $result[$name === 'دفاتر جامعية' ? 'دفتر جامعي' : 'دفتر ملاحظات'] = [];
+            }
+            $words = explode(' ', $name);
+            $prefix = [];
+            while (count($words) > 1 && count($prefix) < 3) {
+                $prefix[] = array_shift($words);
+                $result[implode(' ', $words)] = PartialSaleText::units(strtolower(implode(' ', $prefix)));
+            }
+        }
+
+        return $result;
     }
 
     public static function token(): string
