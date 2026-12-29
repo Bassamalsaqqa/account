@@ -46,6 +46,13 @@ final class AssistantWorkspaceViewTest extends TestCase
         self::assertNull(WorkspaceContext::forRequest($request));
         self::assertSame($stopped, WorkspaceContext::forRequest($request, full: true));
         $request->session()->migrate();
+        $renewed = WorkspaceContext::forRequest($request, full: true);
+        self::assertSame($stopped['key'], $renewed['key']);
+        self::assertNotSame($stopped['proof'], $renewed['proof']);
+        $actor->public_id = (string) Str::ulid();
+        self::assertNotSame($stopped['key'], WorkspaceContext::forRequest($request, full: true)['key']);
+        $actor->public_id = $stopped['actor'];
+        $company->public_id = (string) Str::ulid();
         self::assertNotSame($stopped['key'], WorkspaceContext::forRequest($request, full: true)['key']);
     }
 

@@ -51,7 +51,13 @@ final readonly class ProfileCommands
                 return $this->capabilities($who, $permissions, WorkspaceContext::linkedReview($request) !== null);
             }
 
-            $prior = $verb === 'workspace' ? null : $this->operations->claim($who, 'profiles/'.$verb, $input);
+            // A disabled profile can erase remaining private context or replay
+            // the exact erasure. It cannot allocate unbounded empty requests.
+            $allowNew = $verb !== 'forget'
+                || (config('assistant_platform.profiles_enabled') === true && config('assistant_platform.enabled') === true)
+                || WorkspaceContext::linkedReview($request) !== null
+                || $this->preferences->hasContext($who->company, $who->actor);
+            $prior = $verb === 'workspace' ? null : $this->operations->claim($who, 'profiles/'.$verb, $input, $allowNew);
             if ($verb === 'consent') {
                 $entry = $this->preferences->change($who, $input, $prior !== null);
                 if (! $prior && ! $input['allowed']) {

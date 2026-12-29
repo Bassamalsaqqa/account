@@ -16,8 +16,17 @@ final class AssistantPlatformFixture
     public static function enable(Company $company, int $global = 1000, int $limit = 500, int $buffer = 0): void
     {
         config(['assistant_platform.enabled' => true, 'assistant_platform.source' => 'synthetic']);
+        self::companyPolicy($company);
         DB::table('assistant_platform')->where('id', 1)->update(['source' => 'synthetic', 'enabled' => true, 'alerts' => true, 'ceiling' => $global, 'verified_at' => now(), 'buffer' => $buffer]);
         DB::table('assistant_entitlements')->updateOrInsert(['company_id' => $company->id], ['paid' => true, 'starts_on' => today(), 'ends_on' => today()->addDay(), 'ceiling' => $limit]);
+    }
+
+    public static function companyPolicy(Company $company): void
+    {
+        if (! app()->environment('testing')) {
+            throw new \LogicException('Only disposable assistant pairing is supported.');
+        }
+        DB::table('ai_company_policies')->updateOrInsert(['company_id' => $company->id], ['enabled' => true]);
     }
 
     public static function cashWorkflows(Company $company, User $owner): void

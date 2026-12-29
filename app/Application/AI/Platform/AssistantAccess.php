@@ -48,8 +48,10 @@ final class AssistantAccess
         }
         $pool = DB::table('assistant_platform')->where('id', 1)->when($lock, fn ($q) => $q->lockForUpdate())->first();
         $shop = DB::table('assistant_entitlements')->where('company_id', $company->id)->when($lock, fn ($q) => $q->lockForUpdate())->first();
+        $policy = DB::table('ai_company_policies')->where('company_id', $company->id)
+            ->when($lock, fn ($q) => $q->lockForUpdate())->first(['enabled']);
         $now = now();
-        if (! $pool || ! $shop || $pool->enabled !== 1 || ($alert && $pool->alerts !== 1)
+        if (! $pool || ! $shop || $policy?->enabled !== 1 || $pool->enabled !== 1 || ($alert && $pool->alerts !== 1)
             || ! $pool->source || $pool->source !== config('assistant_platform.source')
             || ! $pool->verified_at || $pool->verified_at > $now->toDateTimeString() || $pool->verified_at <= $now->copy()->subHour()->toDateTimeString()
             || $shop->paid !== 1 || $shop->starts_on > $now->toDateString() || $shop->ends_on < $now->toDateString()

@@ -38,7 +38,7 @@ final class AssistantReviewedMediaTest extends TestCase
         parent::setUp();
         $this->freezeTime();
         // Dispatch must run after a real commit. Isolate every written table on this connection.
-        foreach (['users', 'companies', 'company_user', 'sessions', 'permissions', 'model_has_permissions',
+        foreach (['users', 'companies', 'company_user', 'ai_company_policies', 'sessions', 'permissions', 'model_has_permissions',
             'model_has_roles', 'assistant_media', 'assistant_platform', 'assistant_entitlements',
             'assistant_provider_routes', 'assistant_charge_attempts', 'assistant_preferences', 'assistant_message_links',
             'assistant_operations', 'assistant_operation_requests', 'assistant_handoffs'] as $table) {

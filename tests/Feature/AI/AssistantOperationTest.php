@@ -47,6 +47,7 @@ final class AssistantOperationTest extends TestCase
         parent::setUp();
         $this->assistantSaleFixture();
         AssistantPlatformFixture::enable($this->company);
+        config(['assistant_platform.workflows_enabled' => true]);
         config(['session.driver' => 'database', 'session.connection' => null]);
         app('session')->forgetDrivers();
         app()->forgetInstance('session.store');
@@ -141,6 +142,92 @@ final class AssistantOperationTest extends TestCase
         $stock = app(InventoryReconciliationService::class)->auditCompany($this->company);
         self::assertSame([], $stock->discrepancies);
         self::assertTrue($stock->isHealthy);
+    }
+
+    public function test_company_switch_stops_new_turns_and_both_financial_approvals_but_preserves_recovery(): void
+    {
+        config(['assistant_platform.workflows_enabled' => true, 'assistant_platform.profiles_enabled' => true]);
+        $memory = collect($this->profile('capabilities')->assertOk()->json('consent'))->firstWhere('purpose', 'memory');
+        $grant = $this->profile('consent', ['allowed' => true] + $memory)->assertOk()->json();
+        $sale = $this->confirm($this->api('turn', $this->turn())->assertOk()->json());
+        $payment = $this->workApproval($this->work('prepare', ['request_key' => (string) Str::uuid(),
+            'text' => 'Receive 50 ILS cash from customer "Al Nada Books" into "Cash - ILS" today unallocated'])->assertOk()->json());
+        $posted = $this->confirm($this->api('turn', $this->turn())->assertOk()->json());
+        $result = $this->api('confirm', $posted)->assertOk()->json();
+        $policy = DB::table('ai_company_policies')->where('company_id', $this->company->id);
+        $policy->update(['enabled' => false, 'revision' => 2]);
+        $this->api('turn', $this->turn())->assertStatus(503);
+        $this->api('confirm', $sale)->assertStatus(503);
+        $this->work('confirm', $payment)->assertStatus(503);
+        $this->api('status', $this->lookup($posted))->assertExactJson($result);
+        $this->profile('consent', ['purpose' => 'memory', 'allowed' => false, 'revision' => $grant['revision']])->assertOk();
+        $policy->update(['enabled' => true, 'revision' => 3]);
+        $this->api('confirm', $sale)->assertStatus(409);
+        $this->work('confirm', $payment)->assertStatus(409);
+        $this->assertDatabaseCount('customer_payments', 1);
+        $this->assertDatabaseCount('assistant_delivery_intents', 1);
+    }
+
+    public function test_workflow_stop_also_disables_the_original_sale_profile(): void
+    {
+        config(['assistant_platform.workflows_enabled' => true]);
+        $sale = $this->confirm($this->api('turn', $this->turn())->assertOk()->json());
+        config(['assistant_platform.workflows_enabled' => false]);
+        $this->api('capabilities', ['card_versions' => [1]])->assertOk()->assertJsonMissing(['sale.cash.partial']);
+        $this->api('turn', $this->turn())->assertForbidden();
+        $this->api('confirm', $sale)->assertForbidden();
+        $this->api('status', $this->lookup($sale))->assertOk()->assertJsonPath('state', 'known_absent');
+        $this->assertDatabaseCount('customer_payments', 0);
+    }
+
+    public function test_pending_receipt_is_recoverable_after_a_real_login_but_an_old_review_cannot_post(): void
+    {
+        config(['assistant_platform.workflows_enabled' => true]);
+        $unposted = $this->confirm($this->api('turn', $this->turn())->assertOk()->json());
+        $payment = $this->workApproval($this->work('prepare', ['request_key' => (string) Str::uuid(),
+            'text' => 'Receive 50 ILS cash from customer "Al Nada Books" into "Cash - ILS" today unallocated'])->assertOk()->json());
+        $before = $this->withoutVite()->withCookie(config('session.cookie'), $this->sessionId)
+            ->get('/assistant')->assertOk()->viewData('assistantWorkspace');
+        $result = $this->work('confirm', $payment)->assertOk()->json();
+        $expired = $this->sessionId;
+        DB::table('sessions')->where('id', $expired)->update(['last_activity' => now()->subDays(3)->timestamp]);
+        app('session')->forgetDrivers();
+        app()->forgetInstance('session.store');
+        auth()->forgetGuards();
+        app(CompanyContext::class)->clearSessionless();
+        $this->withCookie(config('session.cookie'), $expired)
+            ->post('/login', ['email' => $this->owner->email, 'password' => 'password'])->assertRedirect('/dashboard');
+        $this->assertAuthenticatedAs($this->owner);
+        $this->sessionId = session()->getId();
+        self::assertNotSame($expired, $this->sessionId);
+        $after = $this->withCookie(config('session.cookie'), $this->sessionId)
+            ->get('/assistant')->assertOk()->viewData('assistantWorkspace');
+        $this->token = session()->token();
+        $this->selection = (string) session('assistant_company_generation');
+        self::assertSame($before['key'], $after['key']);
+        self::assertNotSame($before['proof'], $after['proof']);
+        $this->api('confirm', $unposted, ['X-Assistant-Workspace' => $before['proof']])->assertForbidden();
+        $this->api('confirm', $unposted)->assertStatus(409);
+        $this->work('status', $this->lookup($payment))->assertExactJson($result);
+        $this->assertDatabaseCount('customer_payments', 1);
+        $this->assertDatabaseCount('assistant_delivery_intents', 1);
+    }
+
+    public function test_disabled_profiles_cannot_accumulate_fresh_forget_requests(): void
+    {
+        config(['assistant_platform.profiles_enabled' => false, 'assistant_platform.enabled' => false]);
+        $this->profile('forget')->assertNotFound();
+        $this->profile('forget')->assertNotFound();
+        $this->assertDatabaseCount('assistant_operation_requests', 0);
+        config(['assistant_platform.enabled' => true, 'assistant_platform.workflows_enabled' => true]);
+        $review = $this->api('turn', $this->turn())->assertOk()->json();
+        config(['assistant_platform.enabled' => false]);
+        $forget = ['request_key' => (string) Str::uuid()];
+        $this->profile('forget', $forget)->assertOk();
+        $this->profile('forget', $forget)->assertOk();
+        $this->profile('forget')->assertNotFound();
+        $this->assertDatabaseCount('assistant_operation_requests', 2);
+        $this->assertDatabaseHas('assistant_operations', ['operation_ref' => $review['operation_ref'], 'state' => 'cancelled']);
     }
 
     public function test_untrusted_requests_and_missing_membership_cannot_resolve_cards(): void
@@ -265,6 +352,7 @@ final class AssistantOperationTest extends TestCase
 
     public function test_cash_workflow_requires_the_exact_current_human_decision_and_recovers_the_official_document(): void
     {
+        config(['assistant_platform.workflows_enabled' => false]);
         $this->work('capabilities')->assertNotFound();
         config(['assistant_platform.workflows_enabled' => true]);
         $this->work('capabilities')->assertOk()->assertJsonFragment(['customer.receipt']);

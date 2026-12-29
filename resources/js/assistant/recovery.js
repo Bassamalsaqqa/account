@@ -55,7 +55,8 @@ const decode = value => Uint8Array.from(atob(value), byte => byte.charCodeAt(0))
 const encode = bytes => btoa(String.fromCharCode(...new Uint8Array(bytes)));
 
 // One encrypted entry per attempt so two tabs cannot overwrite each other's
-// recovery. The authenticated page supplies a session- and workspace-bound key.
+// recovery. The authenticated page supplies the same actor/shop key on a fresh
+// login. This evidence contains no approval handle and cannot authorize a write.
 export function recoveryStore(secret, storage = localStorage) {
     const prefix = async () => 'assistant.v1.' + await digest(secret) + '.';
     const slot = async saved => await prefix() + await digest(saved.client_event_id);

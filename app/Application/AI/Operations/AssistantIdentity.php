@@ -147,7 +147,8 @@ final readonly class AssistantIdentity
     /** @param list<string> $permissions */
     public function maySell(array $permissions): bool
     {
-        return ! array_diff(self::SALE, $permissions) && $this->company->base_currency_code === 'ILS'
+        return config('assistant_platform.workflows_enabled') === true
+            && ! array_diff(self::SALE, $permissions) && $this->company->base_currency_code === 'ILS'
             && ($this->channel !== 'native' || (config('mobile.v2_cash_slice_enabled') === true && config('mobile.merchant_api_enabled') === true));
     }
 
@@ -173,6 +174,9 @@ final readonly class AssistantIdentity
         $shop = DB::table('assistant_entitlements')->where('company_id', $this->company->id)->lockForUpdate()
             ->first(['authority_revision', 'paid', 'starts_on', 'ends_on', 'ceiling']);
 
-        return hash('sha256', json_encode([$this->ids(), $this->channel, $this->binding, $permissions, $service, $shop], JSON_THROW_ON_ERROR));
+        $policy = DB::table('ai_company_policies')->where('company_id', $this->company->id)->lockForUpdate()
+            ->first(['id', 'revision', 'enabled']);
+
+        return hash('sha256', json_encode([$this->ids(), $this->channel, $this->binding, $permissions, $service, $shop, $policy], JSON_THROW_ON_ERROR));
     }
 }

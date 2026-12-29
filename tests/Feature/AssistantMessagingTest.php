@@ -424,7 +424,7 @@ final class AssistantMessagingTest extends TestCase
     private function inventoryAlert(): Product
     {
         config(['ai_assistant.enabled' => true, 'ai_assistant.questions.enabled' => true]);
-        AiCompanyPolicy::create(['company_id' => $this->company->id, 'enabled' => true,
+        AiCompanyPolicy::updateOrCreate(['company_id' => $this->company->id], ['enabled' => true,
             'settings' => ['questions' => ['enabled' => true, 'allowed_reports' => ['inventory.low-stock', 'inventory.expiry']]]]);
         $unit = Unit::create(['company_id' => $this->company->id, 'code' => 'EACH', 'name_ar' => 'حبة']);
         $product = Product::create(['company_id' => $this->company->id, 'base_unit_id' => $unit->id, 'track_stock' => true,

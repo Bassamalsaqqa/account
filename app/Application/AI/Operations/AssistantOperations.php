@@ -103,7 +103,7 @@ final class AssistantOperations
     /** Deduplicate before any effect. Failed transactions do not consume the key.
      * @param  array<string,mixed>  $input
      */
-    public function claim(AssistantIdentity $who, string $action, array $input): ?stdClass
+    public function claim(AssistantIdentity $who, string $action, array $input, bool $allowNew = true): ?stdClass
     {
         $key = $who->ids() + ['request_key' => $input['request_key']];
         $fingerprint = hash('sha256', $who->binding.'|'.$who->channel.'|'.$action.'|'.Json::serialize($input));
@@ -114,6 +114,9 @@ final class AssistantOperations
             }
 
             return $prior;
+        }
+        if (! $allowNew) {
+            throw new AssistantFault(404, 'NOT_FOUND');
         }
         DB::table('assistant_operation_requests')->insert($key + ['fingerprint' => $fingerprint, 'created_at' => now()]);
 

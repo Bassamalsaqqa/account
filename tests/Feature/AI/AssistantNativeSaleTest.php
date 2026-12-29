@@ -43,6 +43,7 @@ final class AssistantNativeSaleTest extends TestCase
         config(['mobile.enabled' => true, 'mobile.v2_enabled' => true, 'mobile.merchant_api_enabled' => true, 'mobile.v2_cash_slice_enabled' => true]);
         $this->assistantSaleFixture();
         AssistantPlatformFixture::enable($this->company);
+        config(['assistant_platform.workflows_enabled' => true]);
         $this->device = (string) Str::uuid();
         MobileDevice::create(['user_id' => $this->owner->id, 'device_id' => $this->device,
             'device_name' => 'Synthetic counter', 'platform' => 'android', 'app_version' => '2.0.0']);

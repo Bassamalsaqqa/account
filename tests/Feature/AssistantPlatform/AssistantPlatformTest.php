@@ -99,6 +99,8 @@ final class AssistantPlatformTest extends TestCase
         $this->postJson('/platform/assistant', $fund)->assertUnprocessable();
         config(['assistant_platform.source' => 'synthetic', 'assistant_platform.enabled' => true]);
         $this->post('/platform/assistant', $fund)->assertRedirect();
+        $this->assertFalse(app(AssistantAccess::class)->available($company, $actor, 'web'));
+        AssistantPlatformFixture::companyPolicy($company);
         $this->assertTrue(app(AssistantAccess::class)->available($company, $actor, 'web'));
         $provider = ['revision' => 4, 'operation' => 'provider', 'purpose' => 'text', 'primary_profile' => 'primary', 'fallback_profile' => 'fallback'];
         $this->postJson('/platform/assistant', $provider)->assertUnprocessable();

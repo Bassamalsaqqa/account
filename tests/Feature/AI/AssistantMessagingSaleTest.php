@@ -148,6 +148,7 @@ final class AssistantMessagingSaleTest extends TestCase
         }
         app()->instance(SyntheticWhatsApp::class, $this->transport = new SyntheticWhatsApp);
         AssistantPlatformFixture::enable($this->company);
+        config(['assistant_platform.workflows_enabled' => true]);
         AssistantPlatformFixture::providers('delivery');
         config(['assistant_platform.profiles.primary.input' => 8192, 'assistant_platform.profiles.primary.maximum_units' => 3,
             'assistant_messaging' => ['business_id' => '701', 'phone_number_id' => '702', 'app_secret' => 'test-app',

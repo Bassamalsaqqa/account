@@ -41,7 +41,9 @@ final class WorkspaceContext
             return null;
         }
 
-        $scope = self::scope($request);
+        // Only read-only recovery evidence outlives a login. Approval, record
+        // context and handoff authority remain bound to the current session.
+        $recovery = implode('|', ['assistant-recovery-v1', $actor->public_id, $company->public_id]);
 
         return [
             'enabled' => $enabled,
@@ -55,7 +57,7 @@ final class WorkspaceContext
             'actor' => $actor->public_id,
             'proof' => self::proof($request->session()->getId(), $actor->public_id, $company->public_id,
                 (string) $request->session()->get('assistant_company_generation')),
-            'key' => base64_encode(hash_hmac('sha256', 'assistant.workspace.v1:'.$scope, app('encrypter')->getKey(), true)),
+            'key' => base64_encode(hash_hmac('sha256', $recovery, app('encrypter')->getKey(), true)),
             'canChangePrice' => $enabled && $actor->can('sales.invoice.change_price'),
             'context' => $full ? null : self::capture($request),
         ];
