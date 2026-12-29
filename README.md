@@ -7,7 +7,9 @@ Arabic-first, bilingual invoicing, inventory and double-entry accounting for sho
 
 ## Current status
 
-Deploy and verify **b1.6** before distributing **Android 1.4.15 (21)**. In a disposable company, retry product creation after a lost reply with the original request and key. Expect one product with the selected unit and no stock change.
+**b1.7 is the Ink & Jade review candidate.** The production predecessor is [b1.6](https://github.com/Bassamalsaqqa/account/commit/6a5656ecc33d4a7855edc20b84f5c6808099fd7d). Follow the [controlled release checklist](docs/CONTROLLED_RELEASE_CHECKLIST.md) for the exact candidate. This UI release does not require a migration or a feature switch change.
+
+Android 1.4.15 (21) requires b1.6 or a verified compatible successor. In a disposable company, retry product creation after a lost reply with the original request and key. Expect one product with the selected unit and no stock change.
 
 Identify the source with `VERSION` and `git rev-parse HEAD`. Match the deployed commit, release metadata and both asset manifests to the private receipt. Unstamped builds show “Build unverified”.
 

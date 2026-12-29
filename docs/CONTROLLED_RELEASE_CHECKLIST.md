@@ -4,6 +4,12 @@ Record the approved source, build, restoration and checks in the private release
 
 Run the clean-source qualification runner for the accepted commit; its PHPUnit inventory includes the offline recovery inspector harness. This is local evidence, not proof of a live restore.
 
+### Ink & Jade b1.7
+
+Verify the serving b1.6 installation against the private release record and `6a5656ecc33d4a7855edc20b84f5c6808099fd7d`. Retain its matching dependencies, metadata and both builds. The standalone redesign changes the Livewire dependency. Install the reviewed production lockfile in the isolated build, verify the complete vendor and asset inventories, and check their file hashes again after staging. Leave migrations, bootstraps and existing feature settings unchanged. Requalify any later release with schema changes separately.
+
+Check both languages and the operator console. In a disposable environment, confirm a discounted three-line sale and purchase, recover a dropped response and reconcile the recorded amounts and inventory. Apply a different currency in a report, download the CSV and compare it with the visible rows, then clear the filter and repeat. Test stale and invalid report triage submissions. Keep these write tests off the live company.
+
 ## 1. Before Any Source or Asset Change
 
 For the b1.5 cutover, check any reported product creation with a lost reply against the catalog first. Android code 20 used a new key per attempt and b1.5 stored no create receipt. Search by name, unit and barcode before entering a missing product. Preserve possible duplicates for owner review.
@@ -36,6 +42,8 @@ Defaults skip migrations and bootstraps; pass `--run-migrations`, `--run-purchas
 - Older Android clients `19f04eb` and `257313f` omit the PUT key and receive 422. Route these users to web editing. A flat display echo is a no-op. A changed legacy payload receives 409. Never infer originals from rounded amounts or add a key to bypass review.
 
 ## 4. Explicit Reopening Gate
+
+For b1.7, only the verified b1.6 predecessor is a rollback candidate while maintenance is held and no intervening writes have occurred. Confirm the entire business history and file fingerprints before changing code. Restore the matching dependencies and build with the source and metadata. Recheck the held deployment before reopening. Once service has reopened or writes are possible, preserve accepted history and roll forward.
 
 On failure hold or restore maintenance and stop all writers. **The prior release has reopened. The old rollback window to `4430e39d` has expired.** For a future release, consider only its independently verified immediate predecessor, with explicit approval before reopening and proven unchanged economic history. Compare full pre-change fingerprints including purchase hashes, payments, catalog rows and command receipts. Only then restore matching code/build and release metadata against the retained database and repeat verification.
 
