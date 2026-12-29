@@ -14,6 +14,33 @@ use Livewire\Livewire;
 
 class VendorStatementAndAgingTest extends Phase5ETestCase
 {
+    public function test_statement_headers_wrap_at_words_and_only_positive_over_90_day_debt_is_red(): void
+    {
+        $this->travelTo(Carbon::parse('2026-10-05 12:00:00', 'UTC'));
+        $this->createAndPostPurchase(['purchase_date' => '2026-06-01', 'due_date' => '2026-06-15']);
+
+        foreach (['ar', 'en'] as $locale) {
+            $this->owner->update(['locale' => $locale]);
+            app()->setLocale($locale);
+            $this->withSession(['locale' => $locale]);
+            $page = Livewire::test(VendorDetail::class, ['publicId' => $this->vendor->public_id])
+                ->set('activeTab', 'statement');
+            foreach (['2026-07-15' => '0.00', '2026-10-05' => '100.00'] as $cutoff => $amount) {
+                $page->set('statementTo', $cutoff);
+                $dom = new \DOMDocument;
+                $dom->loadHTML('<?xml encoding="utf-8" ?>'.$page->html(), LIBXML_NOERROR | LIBXML_NOWARNING);
+                $xpath = new \DOMXPath($dom);
+                $debit = __('purchasing.statement_debit', [], $locale);
+                $header = "//thead[.//th[normalize-space()='$debit']]";
+                $this->assertStringContainsString('[overflow-wrap:normal]', $xpath->evaluate("string($header/@class)"));
+                $label = __('purchasing.days_90_plus', [], $locale);
+                $value = "//span[normalize-space()='$label']/following-sibling::span[@dir='ltr'][1]";
+                $this->assertSame($amount, $xpath->evaluate("normalize-space($value)"));
+                $this->assertSame($amount !== '0.00', $xpath->evaluate("contains($value/@class, 'text-danger')"));
+            }
+        }
+    }
+
     public function test_vendor_entry_labels_match_print_in_both_languages_and_screen_layouts(): void
     {
         $this->travelTo(Carbon::parse('2026-10-06 12:00:00', 'UTC'));

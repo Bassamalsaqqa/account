@@ -321,7 +321,7 @@
                     <!-- Entries Table -->
                     <div class="overflow-x-auto">
                         <table class="data-table data-table--responsive merchant-table w-full text-xs">
-                            <thead class="bg-surface-soft text-text-muted font-bold text-xs uppercase">
+                            <thead class="bg-surface-soft text-text-muted font-bold text-xs uppercase [overflow-wrap:normal]">
                                 <tr>
                                     <th class="py-2 px-3 text-start">{{ __('purchasing.statement_date') }}</th>
                                     <th class="py-2 px-3 text-start">{{ __('purchasing.statement_type') }}</th>
@@ -392,8 +392,11 @@
                                 <span class="font-mono font-bold text-text-primary mt-1 block" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($s['aging']['days_61_90']) }}</span>
                             </div>
                             <div class="p-3 rounded-control bg-canvas">
+                                @php $over90 = $s['aging']['days_90_plus']; @endphp
                                 <span class="text-text-muted block text-xs uppercase">{{ __('purchasing.days_90_plus') }}</span>
-                                <span class="font-mono font-bold text-danger mt-1 block" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($s['aging']['days_90_plus']) }}</span>
+                                <span dir="ltr" class="font-mono font-bold mt-1 block {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive($over90) ? 'text-danger' : 'text-text-primary' }}">
+                                    {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($over90) }}
+                                </span>
                             </div>
                             <div class="p-3 rounded-control bg-canvas">
                                 <span class="text-text-muted block text-xs uppercase">{{ __('purchasing.unspecified') }}</span>

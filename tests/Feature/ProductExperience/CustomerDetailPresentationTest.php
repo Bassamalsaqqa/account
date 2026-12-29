@@ -6,7 +6,10 @@ namespace Tests\Feature\ProductExperience;
 
 use App\Actions\Company\CreateCompanyAction;
 use App\Actions\Company\UpdateCompanyCurrenciesAction;
+use App\Actions\Sales\ApplyCustomerPaymentCreditAction;
+use App\Actions\Sales\CreateMoneyAccountAction;
 use App\Actions\Sales\CreateSalesInvoiceDraftAction;
+use App\Actions\Sales\ReverseCustomerPaymentAction;
 use App\Livewire\Pages\Customers\CustomerDetail;
 use App\Livewire\Pages\Sales\CustomerStatementView;
 use App\Livewire\Pages\Sales\InvoiceDetail;
@@ -174,18 +177,77 @@ class CustomerDetailPresentationTest extends TestCase
             ->assertSee($locale === 'ar' ? 'سند قبض' : 'Receipt')
             ->assertDontSee('(invoice)')->assertDontSee('(payment)')
             ->assertSee('10.00 USD');
+        $this->assertAgingFigures($page->html(), [
+            'ILS' => ['unspecified' => '132.75', 'days_1_30' => '17.25', 'total' => '150.00', 'unapplied_credit' => '0.00', 'net_due' => '150.00'],
+            'USD' => ['unspecified' => '15.00', 'days_1_30' => '0.00', 'total' => '15.00', 'unapplied_credit' => '5.00', 'net_due' => '10.00'],
+        ], $locale);
+    }
+
+    public function test_open_invoices_and_unused_credit_follow_the_statement_cutoff_even_when_the_receipt_predates_the_period(): void
+    {
+        $this->travelTo(now('UTC')->setDate(2026, 10, 10)->setTime(12, 0));
+        $usd = $this->invoice();
+        $this->receipt('40', '3.50', [['sales_invoice_id' => $usd->id, 'allocated_amount' => '40']], 'usd-receipt');
+        $ils = $this->invoice('500', '1', 'ILS', ['due_date' => '2026-10-02']);
+        $this->cash = app(CreateMoneyAccountAction::class)->execute($this->company, $this->owner, [
+            'account_type' => 'cash', 'name_ar' => 'صندوق الشيكل', 'currency_code' => 'ILS',
+        ]);
+        $receipt = $this->receipt('150', '1', [['sales_invoice_id' => $ils->id, 'allocated_amount' => '120']], 'ils-receipt');
+        app(ApplyCustomerPaymentCreditAction::class)->execute($receipt, $this->owner, [
+            'application_date' => '2026-10-06', 'idempotency_key' => 'apply-remainder',
+            'allocations' => [['sales_invoice_id' => $ils->id, 'allocated_amount' => '30']],
+        ]);
+        app(ReverseCustomerPaymentAction::class)->execute($receipt, $this->owner, 'Correction', '2026-10-08');
+
+        $page = Livewire::withQueryParams(['from' => '2026-10-03', 'to' => '2026-10-05'])
+            ->test(CustomerStatementView::class, ['publicId' => $this->customer->public_id]);
+        $this->assertAgingFigures($page->html(), [
+            'ILS' => ['total' => '380.00', 'days_1_30' => '380.00', 'unapplied_credit' => '30.00', 'net_due' => '350.00'],
+            'USD' => ['total' => '60.00', 'unapplied_credit' => '0.00', 'net_due' => '60.00'],
+        ]);
+        $page->set('toDate', '2026-10-06');
+        $this->assertAgingFigures($page->html(), [
+            'ILS' => ['total' => '350.00', 'unapplied_credit' => '0.00', 'net_due' => '350.00'],
+        ]);
+        $page->set('toDate', '2026-10-08');
+        $this->assertAgingFigures($page->html(), [
+            'ILS' => ['total' => '500.00', 'unapplied_credit' => '0.00', 'net_due' => '500.00'],
+        ]);
+    }
+
+    public function test_net_customer_credit_requires_a_common_cutoff(): void
+    {
+        $this->travelTo(now('UTC')->setDate(2026, 10, 1)->setTime(12, 0));
+        $this->invoice('20.04', extra: ['issue_date' => '2026-10-01']);
+        $this->receipt('25.07'); // Tomorrow's receipt is included in the unbounded ledger.
+        $page = Livewire::test(CustomerDetail::class, ['publicId' => $this->customer->public_id])
+            ->set('activeTab', 'statement')->set('statementTo', '')
+            ->assertSee(__('sales.aging_through_today'))
+            ->assertDontSeeHtml('data-aging="unapplied_credit"')->assertDontSeeHtml('data-aging="net_credit"');
+        $page->set('statementTo', '2026-10-02')->assertDontSee(__('sales.aging_through_today'))
+            ->assertDontSeeHtml('data-aging="net_due"');
+        $this->assertAgingFigures($page->html(), [
+            'USD' => ['total' => '20.04', 'unapplied_credit' => '25.07', 'net_credit' => '5.03'],
+        ]);
+    }
+
+    /** @param array<string, array<string, string>> $currencies */
+    private function assertAgingFigures(string $html, array $currencies, ?string $locale = null): void
+    {
         $dom = new \DOMDocument;
-        $dom->loadHTML('<?xml encoding="utf-8" ?>'.$page->html(), LIBXML_NOERROR | LIBXML_NOWARNING);
+        $dom->loadHTML('<?xml encoding="utf-8" ?>'.$html, LIBXML_NOERROR | LIBXML_NOWARNING);
         $xpath = new \DOMXPath($dom);
-        foreach (['ILS' => ['132.75', '17.25', '150.00'], 'USD' => ['15.00', '0.00', '15.00']] as $currency => $figures) {
+        foreach ($currencies as $currency => $figures) {
             $selector = "//dl[@data-aging-currency='$currency']";
-            $this->assertSame(7, $xpath->query("$selector/div/dd")->length);
-            foreach (['unspecified', 'days_1_30', 'total'] as $index => $bucket) {
+            $this->assertSame(9, $xpath->query("$selector/div/dd")->length);
+            foreach ($figures as $bucket => $amount) {
                 $row = "$selector/div[@data-aging='$bucket']";
-                $this->assertSame($figures[$index].' '.$currency, $xpath->evaluate("normalize-space($row/dd/bdi[@dir='ltr'])"));
-                $this->assertSame(__('sales.'.match ($bucket) {
-                    'total' => 'aging_outstanding', 'days_1_30' => 'aging_1_30', default => 'aging_unspecified',
-                }, [], $locale), $xpath->evaluate("normalize-space($row/dt)"));
+                $this->assertSame($amount.' '.$currency, $xpath->evaluate("normalize-space($row/dd/bdi[@dir='ltr'])"));
+                $key = 'sales.'.match ($bucket) {
+                    'total' => 'aging_outstanding', 'days_1_30' => 'aging_1_30', default => 'aging_'.$bucket,
+                };
+                $this->assertNotSame($key, __($key, [], $locale));
+                $this->assertSame(__($key, [], $locale), $xpath->evaluate("normalize-space($row/dt)"));
             }
         }
     }
