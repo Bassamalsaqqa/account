@@ -39,6 +39,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Testing\Constraints\SeeInOrder;
 use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -199,8 +200,14 @@ final class PurchaseFormSimplificationCandidateTest extends TestCase
             ->set('warehouse_id', $this->warehouse->id)
             ->call('selectProduct', 0, $this->product->id)
             ->set('lines.0.quantity', '2')
-            ->set('lines.0.unit_cost', '25.00')
-            ->call('saveDraft');
+            ->set('lines.0.unit_cost', '25.00');
+
+        $this->assertThat([
+            'trade-summary-body', '</section>', 'id="purchase-confirm-hint"',
+            __('purchase_entry.confirm_hint'), 'data-mobile-actions', 'data-mobile-confirm',
+        ], new SeeInOrder($test->html()));
+
+        $test->call('saveDraft');
 
         $test->assertHasNoErrors();
         $this->assertNotNull($test->get('savedDraftPublicId'));

@@ -72,7 +72,8 @@
                     <input id="purchase-settlement-payment_date"
                            type="date"
                            wire:model="settlement.payment_date"
-                           @error('settlement.payment_date') aria-invalid="true" aria-describedby="purchase-settlement-payment_date-error" @enderror
+                           @error('settlement.payment_date') aria-invalid="true" aria-describedby="purchase-settlement-payment_date-error"
+                           @else aria-describedby="settlement-date-help" @enderror
                            class="min-h-11 lg:min-h-9.5 w-full rounded-control bg-canvas px-3 max-[400px]:px-1 text-base lg:text-sm"
                            :disabled="documentBusy || saving" />
                     @error('settlement.payment_date') <p id="purchase-settlement-payment_date-error" role="alert" class="mt-1 text-sm text-danger">{{ $message }}</p> @enderror

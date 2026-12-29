@@ -396,7 +396,7 @@ return [
     'duplicate_line_public_id' => 'Duplicate line identifier in purchase draft.',
     'invalid_exchange_rate' => 'Exchange rate is invalid.',
     'more_details' => 'More Details',
-    'hide_more_details' => 'Hide Additional Details',
+    'hide_more_details' => 'Hide details',
     'resolved_warehouse' => 'Warehouse',
     'row_options' => 'Row Options',
     'updating_totals' => 'Updating totals…',

@@ -250,11 +250,12 @@
                 @if ($showPreview && ! empty($previewData['settlement']))
                     @include('livewire.partials.immediate-purchase-review', ['review' => $previewData['settlement']])
                 @endif
-
-                @if ($canPost && ! $cartEmpty)
-                    <p x-show="!retryAction" class="text-sm text-text-secondary">{{ __('purchase_entry.confirm_hint') }}</p>
-                @endif
             </section>
+
+            {{-- Keep the consequence with the buttons when the payment fields scroll. --}}
+            @if ($canPost && ! $cartEmpty)
+                <p id="purchase-confirm-hint" x-show="!retryAction" class="px-3 py-1 text-sm leading-snug text-text-secondary">{{ __('purchase_entry.confirm_hint') }}</p>
+            @endif
 
             {{-- One action bar. Both commands must flush queued steps and resume deferred purchase previews on failure. --}}
             <footer data-mobile-actions class="mobile-document-actions inset-x-0 z-30 border-t border-border-control bg-surface px-3 py-2 lg:static lg:px-0 lg:pb-0">
@@ -279,6 +280,7 @@
                         </x-dynamic-component>
                         @if ($canPost)
                             <x-primary-button type="button" data-mobile-confirm data-row-mutation-action x-on:click="submitPurchase('saveAndConfirm')"
+                                x-bind:aria-describedby="retryAction || {{ $cartEmpty ? 'true' : 'false' }} ? null : 'purchase-confirm-hint'"
                                 x-bind:disabled="purchaseBlocked('saveAndConfirm')">
                                 {{ __('purchasing.post_purchase') }}
                             </x-primary-button>
