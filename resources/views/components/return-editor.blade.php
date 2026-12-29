@@ -1,6 +1,6 @@
 @props(['editing', 'title', 'backUrl'])
 
-<div data-entry-form class="max-w-4xl mx-auto space-y-4 pb-28 md:pb-6" x-data="{
+<div data-entry-form data-document-save-review class="max-w-4xl mx-auto space-y-4 pb-28 md:pb-6" x-data="{
         saving: false, documentBusy: false, operationBlocked: window.isDocumentBlocked($wire), operationFailed: false,
         edited: false, discardOnce: false, stopListening: null,
         init() {
@@ -13,6 +13,11 @@
         destroy() { this.stopListening?.(); },
         canEdit() {
             return !this.saving && !this.documentBusy && !this.operationBlocked && !window.isDocumentBlocked($wire);
+        },
+        changeSource(select, current) {
+            const requested = select.value;
+            select.value = current ?? '';
+            if (this.canEdit() && !window.isDocumentBusy($wire)) this.run('selectSource', [requested], true);
         },
         run(method, args = [], terminal = false) {
             if (this.saving || window.isDocumentBlocked($wire)) return;

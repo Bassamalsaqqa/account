@@ -2,11 +2,14 @@
 @php
     // Keep existing parent errors mounted so closing a modal restores the trigger's focus.
     $summary = collect($errors->getMessages())->except($inlineFields)
-        ->reject(fn ($messages, $key) => $quickCreateOpen && str_starts_with($key, 'quick_'))
-        // Keep a focusable summary. Field-specific instructions already appear beside these inputs.
-        ->map(fn ($messages, $key) => count($messages) === 1 && \Illuminate\Support\Str::is($summarizeFields, $key)
-            ? [__('platform.check_fields')] : $messages)
-        ->flatten()->unique();
+        ->reject(fn ($messages, $key) => $quickCreateOpen && str_starts_with($key, 'quick_'));
+    // Some forms attach the same error to both the field and the save action.
+    // Keep the focusable summary and any distinct errors that have no inline copy.
+    $inlineMessages = $summary->filter(fn ($messages, $key) => count($messages) === 1 && \Illuminate\Support\Str::is($summarizeFields, $key))->flatten();
+    $summary = $summary->flatten()->unique()->diff($inlineMessages);
+    if ($inlineMessages->isNotEmpty()) {
+        $summary->prepend(__('platform.check_fields'));
+    }
 @endphp
 
 @if ($summary->isNotEmpty())

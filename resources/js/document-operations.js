@@ -425,8 +425,8 @@ export function touchQuantityStepper(wire, config = {}) {
             if (detail.blocked) {
                 const targets = Array.isArray(detail.failedTargets) ? detail.failedTargets : [];
                 const method = queues.get(keyFor(wire))?.failed[0]?.method;
-                // Keep the stepper locked, but leave a save-only failure to the form's review control.
-                if (!targets.length && ['saveDraft', 'saveAndConfirm'].includes(method)
+                // A failed form action locks the stepper without claiming that quantity taps were lost.
+                if (!targets.length && ['save', 'saveDraft', 'saveAndConfirm', 'selectSource', 'returnFullRemaining'].includes(method)
                     && wire.$el?.hasAttribute?.('data-document-save-review')) {
                     this.recovering = true;
                     return;

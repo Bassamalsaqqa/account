@@ -790,3 +790,27 @@ test('two quarantined rows elect one recovery card and share recovery admission'
         else globalThis.window = previous;
     }
 });
+
+test('switching return source with rows uses form recovery, never a quantity alert or automatic replay', async t => {
+    const previous = globalThis.window;
+    t.after(() => { if (previous === undefined) delete globalThis.window; else globalThis.window = previous; });
+    let attempts = 0;
+    const wire = {
+        $id: 'return-change-with-items',
+        $el: {hasAttribute: name => name === 'data-document-save-review'},
+        lines: [{return_quantity: '3'}],
+        async selectSource() { attempts++; throw Error('body interrupted'); },
+        async $refresh() {},
+    };
+    const row = touchQuantityStepper(wire, {index: 0, field: 'return_quantity'});
+    row.$refs = {qtyInput: {value: '3'}};
+    globalThis.window = {dispatchEvent(event) { row.onOperationState(event.detail); }};
+    await assert.rejects(enqueueDocumentOperation(wire, 'selectSource', ['7']), /interrupted/);
+    assert.equal(row.recovering, true);
+    assert.equal(row.failed, false);
+    assert.equal(row.shouldShowRecoveryCard(), false);
+    await resyncDocumentQueue(wire, true);
+    assert.equal(row.recovering, false);
+    assert.equal(attempts, 1);
+    assert.equal(row.$refs.qtyInput.value, '3');
+});
