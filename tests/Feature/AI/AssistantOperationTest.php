@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Feature\AI;
 
+use App\Services\Inventory\InventoryReconciliationService;
 use App\Support\Mobile\Contract\CanonicalJsonSerializer as Json;
+use App\Support\Tenancy\CompanyContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
@@ -118,8 +120,8 @@ final class AssistantOperationTest extends TestCase
         $this->assertDatabaseCount('customer_payment_allocations', 1);
         $this->assertDatabaseCount('assistant_delivery_intents', 1);
         $this->actingAs($this->owner);
-        app(\App\Support\Tenancy\CompanyContext::class)->setCompany($this->company, $this->owner);
-        $stock = app(\App\Services\Inventory\InventoryReconciliationService::class)->auditCompany($this->company);
+        app(CompanyContext::class)->setCompany($this->company, $this->owner);
+        $stock = app(InventoryReconciliationService::class)->auditCompany($this->company);
         self::assertSame([], $stock->discrepancies);
         self::assertTrue($stock->isHealthy);
     }
@@ -149,5 +151,77 @@ final class AssistantOperationTest extends TestCase
         $this->api('cancel', $this->parentOf($refreshed))->assertOk()->assertJsonPath('state', 'cancelled');
         $this->api('confirm', $this->confirm($refreshed))->assertStatus(409);
         $this->assertDatabaseCount('sales_invoices', 1);
+    }
+
+    /** @param array<string,mixed> $fields */
+    private function profile(string $verb, array $fields = []): TestResponse
+    {
+        return $this->api('profiles/'.$verb, $fields + ['profile_version' => 1] +
+            (in_array($verb, ['workspace', 'capabilities'], true) ? [] : ['request_key' => (string) Str::uuid()]));
+    }
+
+    public function test_private_workspace_is_optional_and_cannot_reuse_a_review_after_handoff(): void
+    {
+        $this->profile('capabilities')->assertNotFound();
+        config(['assistant_platform.profiles_enabled' => true]);
+        $this->profile('capabilities', ['company_id' => 'forged'])->assertStatus(400);
+        $this->profile('capabilities', ['profile_version' => 2])->assertStatus(422);
+        $caps = $this->profile('capabilities')->assertOk()->assertJsonPath('kind', 'profiles')->json();
+        $memory = collect($caps['consent'])->firstWhere('purpose', 'memory');
+        self::assertFalse($memory['allowed']);
+        $this->profile('workspace')->assertForbidden();
+        $accept = ['allowed' => true, 'request_key' => (string) Str::uuid()] + $memory;
+        $accepted = $this->profile('consent', $accept)->assertOk()->assertJsonPath('allowed', true)->json();
+        $this->profile('consent', $accept)->assertExactJson($accepted);
+        $this->profile('consent', ['allowed' => false] + $accept)->assertStatus(409);
+        $this->profile('consent', ['request_key' => (string) Str::uuid()] + $accept)->assertStatus(409);
+        $ask = ['request_key' => (string) Str::uuid(), 'text' => self::SALE_AR];
+        $review = $this->profile('ask', $ask)->assertOk()->assertJsonPath('terms.total', '172.00')->json();
+        $this->profile('ask', $ask)->assertExactJson($review);
+        $this->api('turn', ['request_key' => $ask['request_key']] + $this->turn())->assertStatus(409);
+        $pending = $this->profile('workspace')->assertOk()->assertJsonCount(1, 'pending')->json('pending.0');
+        self::assertSame($review['operation_ref'], $pending['operation_ref']);
+        self::assertArrayNotHasKey('action_ref', $pending);
+        $this->profile('handoff', $this->parentOf($review) + ['destination' => 'native'])->assertForbidden();
+        $ticket = $this->profile('handoff', $this->parentOf($review) + ['destination' => 'web'])->assertOk()->json();
+        $resume = ['request_key' => (string) Str::uuid()] + Arr::only($ticket, ['operation_ref', 'handoff_ref']);
+        $this->profile('resume', ['handoff_ref' => str_repeat('X', 43)] + $resume)->assertStatus(409);
+        $new = $this->profile('resume', $resume)->assertOk()->assertJsonPath('revision', 2)->json();
+        self::assertNotSame($review['action_ref'], $new['action_ref']);
+        self::assertSame($review['operation_ref'], $new['operation_ref']);
+        $this->profile('resume', $resume)->assertExactJson($new);
+        $this->profile('resume', ['request_key' => (string) Str::uuid()] + $resume)->assertStatus(409);
+        $this->api('confirm', $this->confirm($review))->assertStatus(409);
+        $posted = $this->api('confirm', $this->confirm($new))->assertOk()->assertJsonPath('state', 'committed')->json();
+        $this->profile('workspace')->assertOk()->assertJsonCount(0, 'pending');
+        $this->profile('forget')->assertOk();
+        $this->assertDatabaseHas('assistant_operations', ['operation_ref' => $posted['operation_ref'], 'state' => 'committed']);
+        $this->assertDatabaseCount('customer_payments', 1);
+    }
+
+    public function test_stop_permits_only_withdrawal_and_forgetting_without_reactivating_stale_requests(): void
+    {
+        config(['assistant_platform.profiles_enabled' => true]);
+        $memory = collect($this->profile('capabilities')->assertOk()->json('consent'))->firstWhere('purpose', 'memory');
+        $grant = $this->profile('consent', ['allowed' => true] + $memory)->assertOk()->json();
+        $review = $this->api('turn', $this->turn())->assertOk()->json();
+        $this->profile('handoff', $this->parentOf($review) + ['destination' => 'web'])->assertOk();
+        DB::table('assistant_platform')->where('id', 1)->update(['held' => 1000]);
+        $caps = $this->profile('capabilities')->assertOk()->json();
+        self::assertEqualsCanonicalizing(['consent', 'forget'], $caps['actions']);
+        self::assertSame([], $caps['metrics']);
+        $this->profile('ask', ['text' => self::SALE_AR])->assertStatus(503);
+        $this->profile('workspace')->assertStatus(503);
+        $withdrawn = $this->profile('consent', ['purpose' => 'memory', 'allowed' => false, 'revision' => $grant['revision']])->assertOk()->json();
+        $this->profile('consent', ['purpose' => 'memory', 'allowed' => true, 'revision' => $withdrawn['revision']])->assertStatus(503);
+        $forget = ['request_key' => (string) Str::uuid()];
+        $this->profile('forget', $forget)->assertOk()->assertJsonPath('kind', 'forgotten');
+        $this->assertDatabaseCount('assistant_handoffs', 0);
+        $this->assertDatabaseHas('assistant_operations', ['operation_ref' => $review['operation_ref'], 'state' => 'cancelled', 'sealed_review' => null]);
+        DB::table('assistant_platform')->where('id', 1)->update(['held' => 0]);
+        $this->api('confirm', $this->confirm($review))->assertStatus(409);
+        $new = $this->api('turn', $this->turn())->assertOk()->json();
+        $this->profile('forget', $forget)->assertOk();
+        $this->assertDatabaseHas('assistant_operations',['operation_ref' => $new['operation_ref'], 'state' => 'awaiting_confirmation']);
     }
 }

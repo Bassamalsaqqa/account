@@ -16,7 +16,7 @@ final class WorkspaceContext
 {
     private const RECORDS = 'assistant_workspace_records';
 
-    /** @return array{enabled:bool, full:bool, company:string, actor:string, key:string, canChangePrice:bool, context:?array{ref:string,type:string}}|null */
+    /** @return array{enabled:bool, profiles:bool, full:bool, company:string, actor:string, key:string, canChangePrice:bool, context:?array{ref:string,type:string}}|null */
     public static function forRequest(Request $request, bool $full = false): ?array
     {
         $tenant = app(CompanyContext::class);
@@ -40,6 +40,7 @@ final class WorkspaceContext
 
         return [
             'enabled' => $enabled,
+            'profiles' => config('assistant_platform.profiles_enabled') === true,
             'full' => $full,
             'company' => $company->public_id,
             'actor' => $actor->public_id,
@@ -85,6 +86,13 @@ final class WorkspaceContext
         }
 
         return $item['record'];
+    }
+
+    public static function forget(Request $request): void
+    {
+        if ($request->hasSession()) {
+            $request->session()->forget(self::RECORDS);
+        }
     }
 
     private static function scope(Request $request): string

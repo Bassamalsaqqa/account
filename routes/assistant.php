@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Application\AI\Profiles\ProfileCommands;
 use App\Http\Controllers\AssistantController;
 use App\Http\Middleware\AssistantSession;
 use App\Http\Middleware\MobileV2Authenticate;
@@ -9,7 +10,8 @@ use App\Http\Middleware\Phase11ApiGuard;
 use App\Http\Middleware\SetCompanyContext;
 use Illuminate\Support\Facades\Route;
 
-foreach (['capabilities', 'turn', 'media/prepare', 'media/transfer', 'revise', 'confirm', 'cancel', 'status'] as $action) {
+$profiles = array_map(static fn (string $verb): string => 'profiles/'.$verb, ProfileCommands::ACTIONS);
+foreach ([...$profiles, 'capabilities', 'turn', 'media/prepare', 'media/transfer', 'revise', 'confirm', 'cancel', 'status'] as $action) {
     Route::post('/api/assistant/v1/'.$action, AssistantController::class)
         ->middleware(['web', 'auth', 'auth.session', AssistantSession::class, Phase11ApiGuard::class])
         ->withoutMiddleware(SetCompanyContext::class)

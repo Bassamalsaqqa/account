@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Support;
 
+use App\Application\AI\Media\SyntheticAdapter;
 use App\Models\Company;
 use Illuminate\Support\Facades\DB;
 
@@ -18,16 +19,44 @@ final class AssistantPlatformFixture
 
     public static function providers(string $purpose = 'text'): void
     {
+        self::configure($purpose, now()->timestamp);
+        self::seedRoute($purpose);
+    }
+
+    /** Stable catalog timestamps across independent PHP requests. Never use a live decoder or provider service. */
+    public static function pairedAudio(int $verifiedAt, bool $seed = false): void
+    {
+        if (! app()->environment('testing') || $verifiedAt <= 0 || $verifiedAt > now()->timestamp) {
+            throw new \LogicException('Only disposable assistant pairing is supported.');
+        }
+        config(['assistant_platform.enabled' => true, 'assistant_platform.profiles_enabled' => true,
+            'assistant_platform.source' => 'synthetic', 'assistant_media.enabled' => true, 'assistant_media.decoder' => 'ffmpeg']);
+        self::configure('audio', $verifiedAt);
+        config(['assistant_platform.profiles.primary.input' => 2097152, 'assistant_platform.profiles.primary.output' => 16384]);
+        app()->instance(SyntheticAdapter::class, new SyntheticAdapter(json_encode([
+            'transcript' => 'قبضت خمس…', 'uncertain' => true,
+        ], JSON_THROW_ON_ERROR), 1));
+        if ($seed) {
+            self::seedRoute('audio');
+        }
+    }
+
+    private static function configure(string $purpose, int $verifiedAt): void
+    {
         $profiles = [];
         foreach (['primary', 'fallback'] as $id) {
             $profiles[$id] = [
                 'provider' => 'synthetic', 'model' => $id, 'version' => '1', 'region' => 'test', 'credential' => 'test-binding',
                 'source' => 'synthetic', 'purpose' => $purpose, 'terms' => 'test-terms', 'price' => 'test-price',
-                'verified_at' => now()->timestamp, 'expires_at' => now()->addHour()->timestamp, 'tested' => true,
+                'verified_at' => $verifiedAt, 'expires_at' => $verifiedAt + 3600, 'tested' => true,
                 'input' => 100, 'output' => 10, 'reasoning' => 0, 'media' => in_array($purpose, ['vision', 'audio'], true) ? 1 : 0, 'delivery' => in_array($purpose, ['alert', 'delivery'], true) ? 1 : 0, 'maximum_units' => 1,
             ];
         }
         config(['assistant_platform.profiles' => $profiles]);
+    }
+
+    private static function seedRoute(string $purpose): void
+    {
         DB::table('assistant_provider_routes')->updateOrInsert(compact('purpose'), ['primary_profile' => 'primary', 'fallback_profile' => 'fallback']);
     }
 }

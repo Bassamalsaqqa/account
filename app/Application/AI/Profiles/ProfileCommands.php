@@ -1,0 +1,145 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Application\AI\Profiles;
+
+use App\Application\AI\Insights\AssistantInsights;
+use App\Application\AI\Media\ReviewedMedia;
+use App\Application\AI\Operations\AssistantCommands;
+use App\Application\AI\Operations\AssistantFault;
+use App\Application\AI\Operations\AssistantIdentity;
+use App\Application\AI\Operations\AssistantOperations;
+use App\Application\AI\Platform\AssistantAccess;
+use App\Application\AI\Platform\AssistantStopped;
+use App\Application\AI\Reads\AssistantReads;
+use App\Support\Assistant\WorkspaceContext;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+
+final readonly class ProfileCommands
+{
+    public const ACTIONS = ['capabilities', 'workspace', 'ask', 'forget', 'consent', 'handoff', 'resume', 'media/review', 'media/accept'];
+
+    public const VERSION = ['protocol_version' => 1, 'profile_version' => 1];
+
+    public function __construct(private AssistantOperations $operations, private AssistantCommands $commands,
+        private Preferences $preferences, private Handoff $handoff) {}
+
+    /** @param array<string,mixed> $input
+     * @return array<string,mixed> */
+    public function handle(AssistantIdentity $who, string $verb, array $input, Request $request): array
+    {
+        if (config('assistant_platform.profiles_enabled') !== true) {
+            throw new AssistantFault(404, 'NOT_FOUND');
+        }
+        if ($verb === 'media/review') {
+            DB::transaction(function () use ($who, $input) {
+                $who->lock(true);
+                $this->operations->claim($who, 'profiles/media/review', $input);
+            });
+
+            // Encrypted, single-use evidence owns duplicate detection across provider calls.
+            return app(ReviewedMedia::class)->review($who, $input);
+        }
+
+        return DB::transaction(function () use ($who, $verb, $input, $request) {
+            $work = ! in_array($verb, ['capabilities', 'forget'], true) && ! ($verb === 'consent' && ! $input['allowed']);
+            $permissions = $who->lock($work);
+            if ($verb === 'capabilities') {
+                return $this->capabilities($who, $permissions);
+            }
+
+            $prior = $verb === 'workspace' ? null : $this->operations->claim($who, 'profiles/'.$verb, $input);
+            if ($verb === 'consent') {
+                $entry = $this->preferences->change($who, $input, $prior !== null);
+                if (! $prior && ! $input['allowed']) {
+                    if ($input['purpose'] === 'memory') {
+                        $this->handoff->discard($who);
+                    } elseif (in_array($input['purpose'], ['audio', 'vision'], true)) {
+                        app(ReviewedMedia::class)->forget($who);
+                    }
+                }
+
+                return self::VERSION + ['kind' => 'consent'] + $entry;
+            }
+            if ($verb === 'forget') {
+                if (! $prior) {
+                    $this->handoff->discard($who);
+                    app(ReviewedMedia::class)->forget($who);
+                    WorkspaceContext::forget($request);
+                }
+
+                return self::VERSION + ['kind' => 'forgotten'];
+            }
+            if ($prior?->operation_ref) {
+                return $this->commands->replay($who, $prior, $permissions);
+            }
+            if ($verb === 'ask' || $verb === 'media/accept') {
+                $text = $verb === 'ask' ? $input['text'] : app(ReviewedMedia::class)->accept($who, $input);
+                $card = $this->commands->propose($who, $permissions, $request, $text, $input['context_ref'] ?? null,
+                    $input['operation_ref'] ?? null, $verb === 'ask', $prior !== null);
+            } else {
+                $who->requireSale($permissions);
+                if (! $this->preferences->remembers($who)) {
+                    throw AssistantFault::denied();
+                }
+                if ($verb === 'workspace') {
+                    return self::VERSION + $who->labels() + ['kind' => 'workspace', 'pending' => $this->handoff->workspace($who)];
+                }
+                if ($verb === 'handoff') {
+                    return self::VERSION + $this->handoff->issue($who, $input, $prior !== null);
+                }
+                if ($verb !== 'resume') {
+                    throw AssistantFault::denied();
+                }
+                $card = $this->handoff->resume($who, $input, $who->authority($permissions));
+            }
+            if (isset($card['operation_ref'])) {
+                $this->operations->attach($who, $input['request_key'], $card);
+            }
+
+            return $card;
+        }, 3);
+    }
+
+    /** @param list<string> $permissions
+     * @return array<string,mixed> */
+    private function capabilities(AssistantIdentity $who, array $permissions): array
+    {
+        $active = in_array('ai.assistant.use', $permissions, true);
+        if ($active) {
+            try {
+                app(AssistantAccess::class)->requireAvailable($who->company, $who->actor, $who->channel, true);
+            } catch (AssistantStopped) {
+                $active = false;
+            }
+        }
+        $actions = ['consent', 'forget'];
+        $consent = $this->preferences->list($who, $active);
+        $metrics = $media = [];
+        if ($active) {
+            $metrics = app(AssistantInsights::class)->available($who->company, $who->actor);
+            $sell = $who->maySell($permissions);
+            if ($sell || $metrics || app(AssistantReads::class)->available($who->company, $who->actor)) {
+                $actions[] = 'ask';
+            }
+            if ($sell && $this->preferences->remembers($who)) {
+                array_push($actions, 'workspace', 'handoff', 'resume');
+            }
+            foreach ($consent as $item) {
+                if ($item['allowed'] && in_array($item['purpose'], ['audio', 'vision'], true)) {
+                    $media[] = $item['purpose'];
+                }
+            }
+            if ($media) {
+                $actions[] = 'media/review';
+                if (in_array('audio', $media, true)) {
+                    $actions[] = 'media/accept';
+                }
+            }
+        }
+
+        return self::VERSION + $who->labels() + ['kind' => 'profiles'] + compact('actions','metrics','media','consent');
+    }
+}

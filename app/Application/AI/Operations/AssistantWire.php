@@ -28,6 +28,29 @@ final class AssistantWire
         }
 
         $parent = ['operation_ref', 'review_ref', 'revision'];
+        if (str_starts_with($action, 'profiles/')) {
+            self::check(is_int($message['profile_version'] ?? null));
+            if ($message['profile_version'] !== 1) {
+                throw new AssistantFault(422, 'UNSUPPORTED_VERSION');
+            }
+            $fields = match ($action) {
+                'profiles/capabilities','profiles/workspace' => [],
+                'profiles/forget' => ['request_key'],
+                'profiles/ask' => array_key_exists('context_ref', $message) ? ['request_key', 'text', 'context_ref'] : ['request_key', 'text'],
+                'profiles/consent' => ['request_key', 'purpose', 'allowed', 'revision'],
+                'profiles/handoff' => [...$parent, 'request_key', 'destination'],
+                'profiles/resume' => ['request_key', 'operation_ref', 'handoff_ref'],
+                'profiles/media/review' => ['request_key', 'operation_ref', 'media_ref'],
+                'profiles/media/accept' => [...$parent, 'request_key', 'text'],
+                default => throw new AssistantFault(404, 'NOT_FOUND'),
+            };
+            self::fields($message, ['protocol_version', 'profile_version', ...$fields]);
+            if (isset($message['text'])) {
+                self::check(! preg_match('/[\x7f\x{202a}-\x{202e}\x{2066}-\x{2069}]/u', $message['text']));
+            }
+
+            return $message;
+        }
         $identity = ['operation_ref', 'client_event_id', 'payload_digest'];
         $fields = match ($action) {
             'capabilities' => ['card_versions'],
@@ -77,21 +100,30 @@ final class AssistantWire
         self::check(count($fields) === count($data) && array_diff($fields, array_keys($data)) === []);
         foreach ($data as $key => $value) {
             $valid = match ($key) {
-                'kind', 'protocol_version', 'card_versions' => true,
+                'kind', 'protocol_version', 'profile_version', 'card_versions' => true,
+                'allowed' => is_bool($value),
+                'purpose' => in_array($value, ['memory', 'audio', 'vision', 'alerts'], true),
+                'destination' => in_array($value, ['web', 'native', 'messaging'], true),
                 'input', 'change' => self::variant($key, $value),
-                'byte_count', 'revision' => is_int($value) && $value > 0 && $value <= 2147483647,
+                'byte_count', 'revision' => $key === 'revision' && isset($data['purpose']) ? self::uuid($value)
+                    : is_int($value) && $value > 0 && $value <= 2147483647,
                 'content_type' => in_array($value, ['image/jpeg', 'image/png', 'audio/mp4', 'audio/ogg'], true),
                 'text' => is_string($value) && mb_strlen($value) <= 4096 && preg_match('/\S/u', $value)
                     && ! preg_match('/[\x00-\x08\x0b\x0c\x0e-\x1f]/u', $value),
                 'quantity' => is_string($value) && preg_match('/^(?:0\.(?=[0-9]{1,6}$)[0-9]*[1-9][0-9]*|[1-9][0-9]{0,13}(?:\.[0-9]{1,6})?)$/D', $value),
                 'unit_price', 'cash_received' => is_string($value) && preg_match('/^(?:0|[1-9][0-9]{0,13})\.[0-9]{2}$/D', $value),
                 'payload_digest','review_digest' => is_string($value) && preg_match('/^sha256:[a-f0-9]{64}$/D', $value),
-                'choice_ref','action_ref','media_ref' => is_string($value) && preg_match('/^[a-zA-Z0-9_-]{43}$/D', $value),
-                'context_ref','request_key','client_event_id','lookup_id','operation_ref','review_ref','line_ref' => is_string($value) && preg_match('/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/D', $value),
+                'choice_ref','action_ref','media_ref','handoff_ref' => is_string($value) && preg_match('/^[a-zA-Z0-9_-]{43}$/D', $value),
+                'context_ref','request_key','client_event_id','lookup_id','operation_ref','review_ref','line_ref' => self::uuid($value),
                 default => false,
             };
             self::check((bool) $valid);
         }
+    }
+
+    private static function uuid(mixed $value): bool
+    {
+        return is_string($value) && preg_match('/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/D', $value) === 1;
     }
 
     private static function variant(string $key, mixed $value): bool

@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Application\AI\Operations;
 
 use App\Application\AI\AssistantRecordContext;
+use App\Application\AI\Insights\AssistantInsights;
 use App\Application\AI\Media\AssistantMedia;
 use App\Application\AI\Media\InvoiceDocument;
+use App\Application\AI\Profiles\ProfileCommands;
 use App\Application\AI\Reads\AssistantReads;
 use App\Application\AI\Sales\SaleQuote;
 use App\Models\Company;
@@ -64,6 +66,10 @@ final readonly class AssistantCommands
         }
         // Decode and charge only after admission, with no provider work inside a transaction.
         $transcript = null;
+        if (($input['input']['kind'] ?? null) === 'media' && config('assistant_platform.profiles_enabled') === true) {
+            // Once review is negotiated, the legacy turn route cannot bypass a transcript correction.
+            throw new AssistantFault(422, 'CANNOT_PREPARE');
+        }
         if ($action === 'media/transfer' || ($input['input']['kind'] ?? null) === 'media') {
             DB::transaction(fn () => $who->lock(true));
             if ($action === 'media/transfer' && $request) {
@@ -141,21 +147,13 @@ final readonly class AssistantCommands
                 return $this->replay($who, $prior, $permissions);
             }
             if ($action === 'turn') {
-                $context = null;
-                if (isset($input['context_ref'])) {
-                    if ($who->channel !== 'web' || ! $request
-                        || ! ($context = WorkspaceContext::find($request, $input['context_ref']))) {
-                        throw AssistantFault::denied();
-                    }
-                    AssistantRecordContext::resolve($who->company, $who->actor, $context['type'], $context['public_id']);
+                $card = $this->propose($who, $permissions, $request, $transcript ?? $input['input']['text'],
+                    $input['context_ref'] ?? null, $input['input']['operation_ref'] ?? null, false, $prior !== null && $transcript === null);
+                if (isset($card['operation_ref'])) {
+                    $this->operations->attach($who, $input['request_key'], $card);
                 }
-                $text = $transcript ?? $input['input']['text'];
-                $answer = $this->reads->answer($who->company, $who->actor, $text, $context);
-                if ($answer !== null) {
-                    return $answer;
-                }
-                $who->requireSale($permissions);
-                $quote = $this->quotes->start($who->company, $who->actor, $text);
+
+                return $card;
             } elseif ($action === 'revise' && $row) {
                 $who->requireSale($permissions);
                 $refresh = $input['change']['kind'] === 'refresh';
@@ -175,10 +173,45 @@ final readonly class AssistantCommands
         }, 3);
     }
 
+    /**
+     * A reviewed transcript and a typed turn enter the same read/proposal boundary.
+     *
+     * @param  list<string>  $permissions
+     * @return array<string,mixed>
+     */
+    public function propose(AssistantIdentity $who, array $permissions, ?Request $request, string $text, ?string $ref,
+        ?string $operation, bool $insights, bool $readReplay): array
+    {
+        $context = null;
+        if ($ref !== null) {
+            if ($who->channel !== 'web' || ! $request || ! ($context = WorkspaceContext::find($request, $ref))) {
+                throw AssistantFault::denied();
+            }
+            AssistantRecordContext::resolve($who->company, $who->actor, $context['type'], $context['public_id']);
+        }
+        $answer = $this->reads->answer($who->company, $who->actor, $text, $context);
+        if ($answer !== null) {
+            return $answer;
+        }
+        if ($insights) {
+            $report = app(AssistantInsights::class)->answer($who->company, $who->actor, $text, $context);
+            if ($report !== null) {
+                return ProfileCommands::VERSION + $who->labels() + ['kind' => 'insight'] + $report;
+            }
+        }
+        if ($readReplay) {
+            throw AssistantFault::conflict();
+        }
+        $who->requireSale($permissions);
+        $quote = $this->quotes->start($who->company, $who->actor, $text);
+
+        return $this->operations->save($who, $quote, $who->authority($permissions), null, $operation);
+    }
+
     /** @param list<string> $permissions
      * @return array<string,mixed>
      */
-    private function replay(AssistantIdentity $who, stdClass $prior, array $permissions): array
+    public function replay(AssistantIdentity $who, stdClass $prior, array $permissions): array
     {
         $who->requireSale($permissions);
         $previous = $this->operations->load($who, $prior->operation_ref);

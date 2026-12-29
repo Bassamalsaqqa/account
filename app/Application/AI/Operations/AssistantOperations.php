@@ -74,14 +74,13 @@ final class AssistantOperations
                 'review_digest' => Json::computeDigest($quote['terms']), 'action_ref' => SaleCandidates::token(),
                 'changes' => $quote['changes']];
         }
-        $values = $identity + ['state' => $card['state'], 'authority' => $authority, 'binding' => $who->binding, 'expires_at' => $expires,
+        $values = $identity + ['channel' => $who->channel, 'workspace' => $who->workspace(), 'state' => $card['state'], 'authority' => $authority, 'binding' => $who->binding, 'expires_at' => $expires,
             'review_digest' => $card['review_digest'] ?? null, 'updated_at' => $now,
             'sealed_review' => Crypt::encryptString(json_encode(compact('card', 'quote'), JSON_THROW_ON_ERROR))];
         if ($previous) {
             DB::table('assistant_operations')->where('operation_ref', $previous->operation_ref)->update($values);
         } else {
-            DB::table('assistant_operations')->insert($values + $who->ids() + ['channel' => $who->channel,
-                'workspace' => $who->workspace(), 'binding' => $who->binding, 'created_at' => $now]);
+            DB::table('assistant_operations')->insert($values + $who->ids() + ['created_at' => $now]);
         }
 
         return $card;
