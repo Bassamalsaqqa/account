@@ -26,6 +26,11 @@ export function originalSaleReceipt(saved, card, time) {
         && card.invoice_id !== card.payment_id && saved.dispatched <= card.posted_at && card.posted_at <= time;
 }
 
+export function originalWorkReceipt(saved, card, time) {
+    return validWorkflow(card, 'WorkReceipt') && matches(saved, card, [...event, 'company_id', 'action', 'review_digest'])
+        && saved.dispatched <= card.posted_at && card.posted_at <= time;
+}
+
 // A receipt records the original posting. Every other observation must be
 // produced during this particular lookup, even a rejection or cancellation.
 export function observe(saved, card, {
@@ -40,9 +45,8 @@ export function observe(saved, card, {
     }
     const workflow = saved.workflow_version === 1;
     if (workflow !== (request.workflow_version === 1) || workflow !== (card.workflow_version === 1)) return 'lookup_only';
-    if (workflow && validWorkflow(card, 'WorkReceipt')) {
-        return matches(saved, card, ['action', 'review_digest']) && saved.dispatched <= card.posted_at
-            && card.posted_at <= time ? 'show_original' : 'lookup_only';
+    if (workflow && card.kind === 'work_receipt') {
+        return originalWorkReceipt(saved, card, time) ? 'show_original' : 'lookup_only';
     }
     if (card.kind === 'receipt') return originalSaleReceipt(saved, card, time) ? 'show_original' : 'lookup_only';
     if (!(requested <= card.checked_at && card.checked_at <= time)) return 'lookup_only';
@@ -85,15 +89,28 @@ export function recoveryStore(secret, storage = localStorage) {
         return { previous, next, position, count };
     }
 
+    // Keep only the opaque key for an unreadable entry. Never overwrite or
+    // delete it, and let the user check a different attempt independently.
+    let damaged = null;
     async function browse(current = null, direction = 0) {
-        const { previous, next, position, count } = locate(await prefix, current && await slot(current));
-        const target = !current || direction === 1 ? next : direction === -1 ? previous : null;
-        if (!target) return { saved: current, position, count };
-        const [iv, data] = storage.getItem(target).split('.');
-        const plaintext = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: decode(iv) }, await key(), decode(data));
-        const saved = parseWire(new TextDecoder().decode(plaintext));
-        check(await slot(saved) === target);
-        return { saved, position: position + (current ? direction : 1), count };
+        const here = current ? await slot(current) : direction ? damaged : null;
+        const { previous, next, position, count } = locate(await prefix, here);
+        const target = !here || direction === 1 ? next : direction === -1 ? previous : null;
+        if (!target) return { saved: current, damaged: !!here && !current, position, count };
+        const page = { position: position + (here ? direction : 1), count };
+        try {
+            const pieces = storage.getItem(target).split('.');
+            check(pieces.length === 2);
+            const [iv, data] = pieces;
+            const plaintext = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: decode(iv) }, await key(), decode(data));
+            const saved = parseWire(new TextDecoder().decode(plaintext));
+            check(await slot(saved) === target);
+            damaged = null;
+            return { ...page, saved };
+        } catch {
+            damaged = target;
+            return { ...page, saved: null, damaged: true };
+        }
     }
 
     return {
@@ -110,7 +127,11 @@ export function recoveryStore(secret, storage = localStorage) {
             return { position, count };
         },
         browse,
-        async read() { return (await browse()).saved; },
+        async read() {
+            const page = await browse();
+            check(!page.damaged, 'storage');
+            return page.saved;
+        },
         async forget(saved) {
             storage.removeItem(await slot(saved));
             return locate(await prefix).count;

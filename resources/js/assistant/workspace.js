@@ -3,7 +3,7 @@ import { checkWorkflow, checkWorkReview, workflowVersion } from './workflows.js'
 import { check, digest, post, transfer, valid, validWorkflow } from './protocol.js';
 import { mediaInput } from './media.js';
 import { checkCard, confirmation, decimalInput, quantityLabel, references, saleAction } from './sale.js';
-import { evidence, lookup, observe, originalSaleReceipt, recoveryStore } from './recovery.js';
+import { evidence, lookup, observe, originalSaleReceipt, originalWorkReceipt, recoveryStore } from './recovery.js';
 
 const mutation = () => ({ protocol_version: 1, request_key: crypto.randomUUID() });
 const userErrors = new Set(['INVALID_REQUEST', 'UNSUPPORTED_VERSION', 'CANNOT_PREPARE', 'RATE_LIMITED',
@@ -42,7 +42,7 @@ export function workspace(config, services = {}) {
         workActions: [], workAction: '',
         attemptCount: 0, attemptPosition: 0,
         get canBrowseAttempts() {
-            return this.attemptCount > 1 && ['pending', 'refresh', 'retry'].includes(this.phase) && !this.message;
+            return this.attemptCount > 1 && ['pending', 'refresh', 'retry', 'unreadable'].includes(this.phase) && !this.message;
         },
         get useTransactionLabels() {
             return !!this.workAction || (this.phase === 'pending' && !this.card);
@@ -217,8 +217,8 @@ export function workspace(config, services = {}) {
             if (pending) check(pending.company_id === config.company, 'DENIED_WITHOUT_DATA');
             this.attemptCount = page.count ?? (pending ? 1 : 0);
             this.attemptPosition = page.position ?? this.attemptCount;
-            if (!pending) return;
-            if (pending.client_event_id !== saved?.client_event_id) {
+            if (!pending && !page.damaged) return;
+            if (page.damaged || pending.client_event_id !== saved?.client_event_id) {
                 // Approval, draft and privacy controls never travel between attempts.
                 clearTimeout(timer);
                 this.resetProfiles();
@@ -230,14 +230,18 @@ export function workspace(config, services = {}) {
                 replacement = null;
             }
             saved = pending;
+            if (page.damaged) {
+                this.storageReady = false;
+                this.phase = 'unreadable';
+            }
         },
         async moveAttempt(direction) {
-            if (this.busy || !this.canBrowseAttempts || !saved || ![-1, 1].includes(direction)
+            if (this.busy || !this.canBrowseAttempts || (!saved && this.phase !== 'unreadable') || ![-1, 1].includes(direction)
                 || this.attemptPosition + direction < 1 || this.attemptPosition + direction > this.attemptCount) return;
             return this.run('recovery', async token => {
                 await this.loadAttempt(token, direction);
                 if (!active(token)) return;
-                this.phase = 'pending';
+                if (saved) this.phase = 'pending';
                 this.focusResult();
             });
         },
@@ -252,8 +256,8 @@ export function workspace(config, services = {}) {
                     this.storageReady = false;
                 }
                 if (!active(token)) return;
-                if (saved) {
-                    this.phase = 'pending';
+                if (saved || this.phase === 'unreadable') {
+                    if (saved) this.phase = 'pending';
                     this.focusResult();
                     return;
                 }
@@ -485,6 +489,7 @@ export function workspace(config, services = {}) {
                     ...mutation(), ...(this.workAction ? workflowVersion : {}), ...references(previous),
                 });
                 if (this.workAction && card.kind === 'work_receipt') {
+                    if (saved) check(saved.dispatched <= started && started <= time && originalWorkReceipt(saved, card, time));
                     check(validWorkflow(card, 'WorkReceipt') && card.company_id === config.company
                         && card.operation_ref === previous.operation_ref && card.review_digest === previous.review_digest
                         && card.posted_at <= time);
@@ -585,7 +590,7 @@ export function workspace(config, services = {}) {
             }
             const decision = observe(saved, card, {
                 requested: started, time, request, active: request.lookup_id ? activeLookup : undefined,
-                mayApprove: config.enabled && (!saved.workflow_version || config.workflows === true),
+                mayApprove: this.storageReady && config.enabled && (!saved.workflow_version || config.workflows === true),
                 retained: Boolean(command && parent && parent.review_ref === saved.review_ref),
             });
             if (decision === 'show_original' || decision === 'stop') {

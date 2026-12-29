@@ -466,6 +466,7 @@ final class AssistantOperationTest extends TestCase
         $this->work('confirm', $this->workApproval($card))->assertStatus(409);
         config(['assistant_platform.workflows_enabled' => false, 'assistant_platform.enabled' => false]);
         $this->work('status', $this->lookup($approval))->assertExactJson($receipt);
+        $this->work('cancel', $this->parentOf($first))->assertStatus(409)->assertJsonMissingPath('document');
         $this->work('cancel', $this->parentOf($card))->assertExactJson($receipt);
         $this->assertDatabaseHas('customer_payments', ['public_id' => $receipt['document']['id'], 'payment_number' => $receipt['document']['number'], 'amount' => '40.00']);
         $this->assertDatabaseCount('customer_payments', 1);

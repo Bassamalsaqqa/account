@@ -6,12 +6,35 @@ const directions = {
     'customer.receipt': 'in', 'vendor.payment': 'out', 'expense.cash': 'out', 'account.transfer': 'transfer',
 };
 
+// The server resolves a single eligible drawer, bank or delivery category.
+// The short forms do not permit a second instruction, date or fee.
+function checkShortForm(text, transfer, terms, shopDate) {
+    const statement = text.replace(/^ +| +$/gu, '').toLowerCase();
+    const amount = statement.match(/[0-9٠-٩۰-۹.٫]{1,17}/u)?.[0];
+    check(amount && decimalInput(amount, 'amount') === terms.amount && terms.currency === 'ILS' && terms.date === shopDate);
+    const phrase = statement.replace(amount, '#').replace(/# (?:شيكل|شواكل|₪|ils) /u, '# ');
+    const normalized = phrase.replace(/ from (?:the )?(?:cash(?: drawer| box)?|cashbox|drawer|till)(?= |$)/u, ' from cash');
+    if (transfer) {
+        const ar = /^حطّ? # من (?:الصندوق|الدرج) (?:بالبنك|للبنك|إلى البنك|الى البنك)(?: اليوم)?$/u.test(phrase);
+        check(ar || /^(?:put|move|transfer) # from cash (?:in|into|to) (?:the )?bank(?: account)?(?: today)?$/u.test(normalized));
+        check(terms.description === (ar ? 'تحويل داخلي' : 'Internal transfer'));
+    } else {
+        check(/^دفعت # توصيل من (?:الصندوق|الدرج)(?: اليوم)?$/u.test(phrase)
+            || /^(?:i )?paid # (?:for )?delivery from cash(?: today)?$/u.test(normalized));
+        check(terms.description === terms.counterparty.label
+            && ['توصيل', 'Delivery', 'delivery', 'خدمات التوصيل والشحن', 'Delivery & Shipping'].includes(terms.description));
+    }
+}
+
 // Compare the explicit statement to the proposed direction, amount, ordered
 // names and invoice. Keep quoted labels intact, including case and digits.
 function checkStatement(text, action, terms, shopDate, time) {
     const parts = text.split('"');
     const allocation = terms.allocations[0];
     const transfer = action === 'account.transfer';
+    if (parts.length === 1 && (transfer || action === 'expense.cash')) {
+        return checkShortForm(text, transfer, terms, shopDate);
+    }
     const names = [terms.counterparty.label, terms.account.label];
     if (transfer) names.reverse();
     if (allocation) names.push(allocation.label);

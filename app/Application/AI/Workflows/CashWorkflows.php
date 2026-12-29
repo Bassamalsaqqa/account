@@ -88,10 +88,10 @@ final readonly class CashWorkflows
             $prior = $this->operations->claim($who, 'workflows/'.$verb, $input);
             if ($verb === 'cancel' && $row) {
                 $this->authorize($who, $row->action_family, $permissions, true);
+                $this->operations->checkParent($row, $input, true);
                 if ($row->state === 'committed') {
                     return $this->receipt($who, $row, [], $permissions, $documentStatus);
                 }
-                $this->operations->checkParent($row, $input, true);
                 if (! in_array($row->state, ['awaiting_confirmation', 'cancelled'], true)) {
                     throw AssistantFault::conflict();
                 }

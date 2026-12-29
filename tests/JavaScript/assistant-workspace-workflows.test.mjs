@@ -317,3 +317,51 @@ test('privacy withdrawal survives provider removal and keeps a pending receipt r
     assert.equal(ui.phase, 'retry');
     assert.equal(calls.filter(item => item.path === 'workflows/confirm').length, 1);
 });
+
+test('a cancellation after recovery can only settle the exact original confirmation', async () => {
+    const { create, replies, proof } = await interrupted();
+    const saved = proof();
+    const receipt = { ...card('confirm'), ...event(saved) };
+    for (const replacement of [{ client_event_id: crypto.randomUUID() }, { request_key: crypto.randomUUID() },
+        { payload_digest: 'sha256:' + '1'.repeat(64) }, { posted_at: '2026-12-29T08:01:59Z' }, {}]) {
+        const ui = create();
+        await ui.start();
+        await ui.checkStatus();
+        assert.equal(ui.phase, 'refresh');
+        replies['workflows/cancel'] = { ...receipt, ...replacement };
+        await ui.cancel();
+        const original = !Object.keys(replacement).length;
+        assert.equal(ui.phase, original ? 'committed' : 'pending');
+        assert.deepEqual(ui.card, original ? receipt : null);
+        assert.equal(proof(), original ? undefined : saved);
+    }
+});
+
+test('the short transfer and delivery forms require a complete same-day ILS statement', async () => {
+    for (const [index, text, expected, override = {}] of [
+        [3, 'حط ٢٠٠ من الصندوق بالبنك', true],
+        [3, 'Move 200.00 ILS from the cash drawer into the bank today', true],
+        [2, 'دفعت ٣٠ توصيل من الدرج', true],
+        [2, 'I paid 30 for delivery from the till', true],
+        [3, 'حط ٢١٠ من الصندوق بالبنك', false],
+        [3, 'حط ٢٠٠ من البنك بالصندوق', false],
+        [3, 'Move 200 from the drawer to the bank plus fee', false],
+        [3, 'حط ٢٠٠ من الصندوق بالبنك', false, { date: '2026-12-28' }],
+        [2, 'ما دفعت ٣٠ توصيل من الدرج', false],
+        [2, 'paid 30 USD for delivery from cash', false],
+        [2, 'paid 30 for delivery from cash', false, { description: 'Rent' }],
+        [2, 'دفعت ٣٠ توصيل من الدرج', false, { description: 'كهرباء' }],
+    ]) {
+        const { ui, prepare, replies } = fixture(index);
+        const review = replies['workflows/prepare'];
+        const ar = /[ء-ي]/u.test(text);
+        const description = index === 2 ? (ar ? 'خدمات التوصيل والشحن' : 'Delivery')
+            : (ar ? 'تحويل داخلي' : 'Internal transfer');
+        Object.assign(review.terms, { amount: index === 2 ? '30.00' : '200.00', description }, override);
+        if (index === 2) review.terms.counterparty.label = review.terms.description;
+        review.review_digest = await digest({ action: review.action, terms: review.terms });
+        await prepare(text);
+        assert.equal(ui.ready, expected, text);
+        ui.invalidate();
+    }
+});
