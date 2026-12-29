@@ -30,7 +30,7 @@ final readonly class AssistantCommands
      */
     public function fromMessage(Company $company, User $actor, string $binding, string $action, array $data): array
     {
-        if (! in_array($action, ['turn', 'revise', 'confirm', 'cancel', 'status'], true) || DB::transactionLevel() !== 0) {
+        if (! in_array($action, ['turn', 'revise', 'confirm', 'cancel', 'status', 'cash'], true) || DB::transactionLevel() !== 0) {
             throw AssistantFault::denied();
         }
         $context = app(CompanyContext::class);
@@ -44,6 +44,12 @@ final readonly class AssistantCommands
             $guard->setUser($actor);
             $context->setCompany($company, $actor);
             $who = AssistantIdentity::sender($company, $actor, $binding);
+
+            if ($action === 'cash' && array_keys($data) === ['inbox_id'] && is_int($data['inbox_id'])) {
+                app(\App\Application\AI\Messaging\CashMessages::class)->process($who, $data['inbox_id']);
+
+                return [];
+            }
 
             return $this->handle($who, $action, AssistantWire::parse($action, json_encode($data, JSON_THROW_ON_ERROR)));
         } finally {

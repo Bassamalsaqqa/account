@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Application\AI\Messaging;
 
 use App\Application\AI\Operations\AssistantCommands;
+use App\Application\AI\Operations\AssistantIdentity;
 use App\Application\AI\Platform\AssistantBudget;
 use App\Application\AI\Platform\AssistantStopped;
 use App\Models\Company;
@@ -76,6 +77,11 @@ final readonly class MessagingWorker
                 $data = $command['data'];
                 $action = $command['action'];
                 $commands = app(AssistantCommands::class);
+                if (isset($data['workflow_version'])) {
+                    $commands->fromMessage($company, $actor, $event->binding, 'cash', ['inbox_id' => $event->id]);
+
+                    return;
+                }
                 // Losing a confirmation reply can only schedule a read of the original identity.
                 $claim = $action === 'confirm' ? ['state' => 'checking', 'expires_at' => now()->addMinutes(10),
                     'payload' => MessagingChannel::seal(['action' => 'status', 'data' => Outbox::lookup($data), 'expected' => $command['expected']])]
@@ -133,6 +139,10 @@ final readonly class MessagingWorker
                         if ($purpose === 'alert' && ! $row->alerts) {
                             throw new AssistantStopped;
                         }
+                    }
+                    if (isset($payload['card']['workflow_version'])) {
+                        $who = AssistantIdentity::sender($company, $actor, $job->binding);
+                        $payload = app(CashMessages::class)->forDelivery($who, $job, $payload);
                     }
                     [$message, $retained] = $this->cards->render($job, $row, $payload);
                     $destination = MessagingChannel::open($row->destination);

@@ -171,18 +171,20 @@ final readonly class WebhookController
             return;
         }
         $command = null;
+        if (isset($message['context']['from']) && $message['context']['from'] !== preg_replace('/[^0-9]/', '', config('assistant_messaging.display_number'))) {
+            return;
+        }
         if ($type === 'interactive' && ($message['interactive']['type'] ?? null) === 'button_reply') {
-            if (isset($message['context']['from']) && $message['context']['from'] !== preg_replace('/[^0-9]/', '', config('assistant_messaging.display_number'))) {
-                return;
-            }
             $command = $this->consume($link, $message['context']['id'] ?? null, $message['interactive']['button_reply']['id'] ?? null);
+        } elseif ($text !== '' && mb_strlen($text) <= 2000 && isset($message['context']['id'])) {
+            $command = $this->consume($link, $message['context']['id'], null, $text);
         } elseif ($text !== '' && ! isset($message['context']) && mb_strlen($text) <= 2000
             && ! preg_match('/^(?:START\b|yes|ok|confirm|approve|نعم|موافق|تأكيد|اعتمد)[.! ]*$/iuD', $text)
             && ! str_starts_with($text, 'START ')) {
-            $command = ['action' => 'turn', 'data' => ['protocol_version' => 1, 'request_key' => (string) Str::uuid(),
+            $command = CashMessages::prepare($text) ?? ['action' => 'turn', 'data' => ['protocol_version' => 1, 'request_key' => (string) Str::uuid(),
                 'input' => ['kind' => 'text', 'text' => $text]]];
         }
-        if ($command === null) {
+        if ($command === null || (isset($command['data']['workflow_version']) && ! $link->private_device)) {
             return;
         }
         DB::table('assistant_message_links')->where('binding', $link->binding)->where('last_inbound_at', '<', $sent)
@@ -220,9 +222,9 @@ final readonly class WebhookController
 
     /** Consume every sibling button on the exact sent card in the same transaction as inbox deduplication.
      * @return array<string,mixed>|null */
-    private function consume(object $link, mixed $context, mixed $token): ?array
+    private function consume(object $link, mixed $context, mixed $token, ?string $text = null): ?array
     {
-        if (! is_string($context) || ! is_string($token) || ! preg_match('/^[0-9a-f]{64}$/D', $token)) {
+        if (! is_string($context) || ($text === null && (! is_string($token) || ! preg_match('/^[0-9a-f]{64}$/D', $token)))) {
             return null;
         }
         $query = DB::table('assistant_message_outbox')->where('binding', $link->binding)->where('state', 'sent')
@@ -231,7 +233,17 @@ final readonly class WebhookController
         if (! $row || ! $row->payload) {
             return null;
         }
-        $command = MessagingChannel::open($row->payload)['actions'][MessagingChannel::digest('button', $token)] ?? null;
+        $retained = MessagingChannel::open($row->payload);
+        if ($text !== null) {
+            $parent = $retained['correction'] ?? null;
+            $replacement = $parent ? CashMessages::prepare($text) : null;
+            if (! $replacement || $replacement['family'] !== $parent['family']) {
+                return null;
+            }
+            $command = ['action' => 'revise', 'data' => $parent['data'] + ['text' => $text]];
+        } else {
+            $command = $retained['actions'][MessagingChannel::digest('button', $token)] ?? null;
+        }
         if (! $command || ! in_array($command['action'], ['confirm', 'revise', 'cancel', 'status'], true)
             || $command['data']['operation_ref'] !== $row->operation || ($command['data']['revision'] ?? null) !== $row->revision) {
             return null;

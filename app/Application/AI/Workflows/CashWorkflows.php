@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Application\AI\Workflows;
 
+use App\Application\AI\Messaging\CashMessages;
 use App\Application\AI\Operations\AssistantFault;
 use App\Application\AI\Operations\AssistantIdentity;
 use App\Application\AI\Operations\AssistantOperations;
@@ -29,7 +30,7 @@ final readonly class CashWorkflows
     {
         if (config('assistant_platform.workflows_enabled') !== true ||
             ($who->channel === 'native' && config('mobile.merchant_api_enabled') !== true)
-            || ! in_array($who->channel, ['web', 'native'], true)) {
+            || (! in_array($who->channel, ['web', 'native'], true) && ! CashMessages::admits($who))) {
             throw new AssistantFault(404, 'NOT_FOUND');
         }
     }
@@ -62,6 +63,9 @@ final readonly class CashWorkflows
      * @return array<string,mixed> */
     public function handle(AssistantIdentity $who, string $verb, array $input, ?string &$documentStatus = null): array
     {
+        if ($who->channel === 'messaging' && ! CashMessages::admits($who)) {
+            throw AssistantFault::denied();
+        }
         if ($verb === 'confirm') {
             return WorkflowApproval::confirm($who, $input, $documentStatus);
         }

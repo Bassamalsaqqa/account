@@ -1,0 +1,189 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Application\AI\Messaging;
+
+use App\Application\AI\Operations\AssistantFault;
+use App\Application\AI\Operations\AssistantIdentity;
+use App\Application\AI\Operations\AssistantWire;
+use App\Application\AI\Workflows\CashWorkflows;
+use App\Application\AI\Workflows\ExpenseTransferText;
+use App\Application\AI\Workflows\PartyPaymentInput;
+use Carbon\CarbonImmutable;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use InvalidArgumentException;
+
+/** Only a claimed, signed inbox row can enter a messaging workflow. No caller-supplied economic command. */
+final class CashMessages
+{
+    private static ?AssistantIdentity $active = null;
+
+    public function __construct(private readonly CashWorkflows $workflows, private readonly SenderAuthority $authority) {}
+
+    public static function admits(AssistantIdentity $who): bool
+    {
+        return $who->channel === 'messaging' && self::$active === $who;
+    }
+
+    /** @return array<string,mixed>|null */
+    public static function prepare(string $text): ?array
+    {
+        if (config('assistant_platform.workflows_enabled') !== true) {
+            return null;
+        }
+        try {
+            $form = ExpenseTransferText::parse($text) ?? PartyPaymentInput::parse($text);
+        } catch (InvalidArgumentException) {
+            return null;
+        }
+
+        return $form ? ['family' => $form->kind, 'action' => 'prepare',
+            'data' => CashWorkflows::VERSION + ['request_key' => (string) Str::uuid(), 'text' => $text]] : null;
+    }
+
+    private function requirePrivate(AssistantIdentity $who, bool $lock): void
+    {
+        if ($who->channel !== 'messaging' || config('assistant_platform.source') !== 'synthetic'
+            || ! $this->authority->current($who->company, $who->actor, $who->binding, $lock)->private_device) {
+            throw AssistantFault::denied();
+        }
+    }
+
+    public function process(AssistantIdentity $who, int $id): void
+    {
+        if (DB::transactionLevel() || self::$active !== null) {
+            throw AssistantFault::denied();
+        }
+        $this->requirePrivate($who, false);
+        $query = DB::table('assistant_message_inbox')->where('id', $id)->where('binding', $who->binding);
+        $event = (clone $query)->where('expires_at', '>', now())->whereIn('state', ['pending', 'checking'])->first();
+        if (! $event || ! $event->payload || ($event->state === 'checking' && $event->created_at >= now()->subMinute()->toDateTimeString())) {
+            return;
+        }
+        $command = MessagingChannel::open($event->payload);
+        $action = $command['action'];
+        if (! in_array($action, ['prepare', 'revise', 'confirm', 'cancel', 'status'], true)
+            || ($event->state === 'checking' && $action !== 'status')) {
+            throw AssistantFault::denied();
+        }
+        $data = AssistantWire::parse('workflows/'.$action, json_encode($command['data'], JSON_THROW_ON_ERROR));
+        $lookup = match ($action) {
+            'confirm' => CashWorkflows::VERSION + Outbox::lookup($data),
+            'status' => $data,
+            default => null,
+        };
+        // Never replay a write after a lost response. Persist only the exact read identity before posting.
+        $claim = $action === 'confirm' ? ['state' => 'checking', 'expires_at' => now()->addMinutes(10),
+            'payload' => MessagingChannel::seal(['action' => 'status', 'data' => $lookup])]
+            : ['state' => 'claimed', 'payload' => null];
+        if ((clone $query)->where('state', $event->state)->where('expires_at', '>', now())->update($claim) !== 1) {
+            return;
+        }
+
+        $card = DB::transaction(function () use ($who, $action, $data, $query, $claim, $event) {
+            $who->lock(! in_array($action, ['cancel', 'status'], true));
+            $this->requirePrivate($who, true);
+            if (! (clone $query)->where('state', $claim['state'])->lockForUpdate()->first()
+                || $event->expires_at <= now()->toDateTimeString()) {
+                throw AssistantFault::stale();
+            }
+
+            return $this->execute($who, $action, $data);
+        }, 3);
+
+        DB::transaction(function () use ($who, $event, $claim, $query, $card, $lookup) {
+            $this->requirePrivate($who, true);
+            if ((clone $query)->where('state', $claim['state'])->update(['state' => 'done', 'payload' => null]) !== 1) {
+                return;
+            }
+            $expires = now()->addMinutes(10);
+            if (isset($card['expires_at'])) {
+                $expires = $expires->min(CarbonImmutable::parse($card['expires_at']));
+            }
+            $reference = CashWorkflows::VERSION + Arr::only($card, ['operation_ref', 'review_ref', 'revision', 'review_digest', 'kind', 'state']);
+            Outbox::invalidate($who->binding, 'reply', $card['operation_ref']);
+            Outbox::enqueue($who->binding, 'reply', $event->provider_id, [
+                'card' => $reference, 'lookup' => $lookup,
+            ], $expires->toDateTimeString());
+        }, 3);
+    }
+
+    /** Keep the admitted identity private even from the caller that requested the inbox drain.
+     * @param array<string,mixed> $data
+     * @return array<string,mixed> */
+    private function execute(AssistantIdentity $who, string $action, array $data): array
+    {
+        if (self::$active !== null) {
+            throw AssistantFault::denied();
+        }
+        $sender = AssistantIdentity::sender($who->company, $who->actor, $who->binding);
+        self::$active = $sender;
+        try {
+            return $this->workflows->handle($sender, $action, $data);
+        } finally {
+            self::$active = null;
+        }
+    }
+
+    /** Resolve the canonical result again under delivery locks. Never render a queued financial snapshot.
+     * @param array<string,mixed> $payload
+     * @return array<string,mixed> */
+    public function forDelivery(AssistantIdentity $who, object $job, array $payload): array
+    {
+        $this->requirePrivate($who, true);
+        $ref = $payload['card'];
+        $lookup = $payload['lookup'];
+        if ($job->operation !== $ref['operation_ref'] || $job->revision !== ($ref['revision'] ?? null)
+            || ($lookup && $lookup['operation_ref'] !== $job->operation)) {
+            throw AssistantFault::denied();
+        }
+        $review = in_array($ref['state'], ['awaiting_confirmation', 'known_absent'], true);
+        $permissions = $who->lock($review);
+        $row = $this->workflows->load($who, $job->operation);
+        if ($row->binding !== $who->binding) {
+            throw AssistantFault::denied();
+        }
+        if ($lookup !== null) {
+            $status = $this->execute($who, 'status', AssistantWire::parse('workflows/status', json_encode($lookup, JSON_THROW_ON_ERROR)));
+            if ($status['kind'] === 'work_receipt') {
+                return ['card' => $status + $who->labels()];
+            }
+            if ($status['state'] === 'unknown') {
+                return ['card' => $status, 'lookup' => $lookup];
+            }
+            if ($status['state'] !== 'known_absent' || $ref['state'] !== 'known_absent'
+                || $status['lookup_id'] !== $lookup['lookup_id']) {
+                throw AssistantFault::stale();
+            }
+        } elseif ($row->state === 'committed' && $ref['kind'] === 'work_receipt') {
+            return ['card' => $this->workflows->receipt($who, $row, [], $permissions) + $who->labels()];
+        } elseif ($row->state === 'cancelled' && $ref['state'] === 'cancelled') {
+            return ['card' => $ref];
+        } elseif ($ref['state'] !== 'awaiting_confirmation'
+            || DB::table('assistant_message_outbox')->where('binding', $who->binding)->where('operation', $job->operation)
+                ->where('revision', $job->revision)->where('id', '<', $job->id)->exists()) {
+            // Only exact absence evidence can authorize a second delivery of the same revision.
+            throw AssistantFault::stale();
+        }
+        if (! $review || config('assistant_platform.workflows_enabled') !== true) {
+            throw AssistantFault::stale();
+        }
+        $card = $this->workflows->review($who, $row, $permissions);
+        foreach (['review_ref', 'revision', 'review_digest'] as $field) {
+            if ($ref[$field] !== $card[$field]) {
+                throw AssistantFault::stale();
+            }
+        }
+        $saved = $this->workflows->unpack($row);
+        $labels = $who->labels();
+        if ($card['company'] !== $labels['company'] || $card['actor'] !== $labels['actor']
+            || $this->workflows->service($card['action'])->prepare($who, $saved['text']) !== $saved['quote']) {
+            throw AssistantFault::stale();
+        }
+
+        return ['card' => $card, 'retry' => $lookup];
+    }
+}

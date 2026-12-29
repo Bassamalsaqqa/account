@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Application\AI\Messaging;
 
+use App\Application\AI\Workflows\CashWorkflows;
 use App\Support\Mobile\Contract\CanonicalJsonSerializer;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 
@@ -26,6 +28,10 @@ final class MessageCards
             return [$message, []];
         }
         $outside = $recipient->last_inbound_at <= now()->subDay()->toDateTimeString();
+        $cash = isset($payload['card']['workflow_version']);
+        if ($cash && (! $recipient->private_device || $outside)) {
+            throw new InvalidArgumentException;
+        }
         if ($job->kind === 'alert' || $outside) {
             $template = ($job->kind === 'alert' ? 'inventory_digest_' : 'open_assistant_').app()->getLocale();
             if (! in_array($template, config('assistant_messaging.approved_templates'), true)) {
@@ -47,6 +53,13 @@ final class MessageCards
         $body = null;
         if ($recipient->private_device) {
             switch ($card['kind']) {
+                case 'work_review':
+                case 'work_receipt':
+                    [$body, $actions] = $this->cash($card, $ar, $payload['retry'] ?? null);
+                    if ($card['kind'] === 'work_review') {
+                        $retained['correction'] = ['family' => $card['action'], 'data' => CashWorkflows::VERSION + $this->parent($card)];
+                    }
+                    break;
                 case 'review':
                     [$body, $actions] = $this->sale($card, $ar);
                     break;
@@ -84,7 +97,7 @@ final class MessageCards
                     if ($card['state'] === 'cancelled') {
                         $body = $ar ? 'تم إلغاء الطلب.' : 'Request cancelled.';
                     } elseif (isset($payload['lookup']) && in_array($card['state'], ['unknown', 'in_progress'], true)) {
-                        $body = $ar ? 'النتيجة غير مؤكدة. لا تعد العملية.' : 'Outcome pending. Do not repeat the sale.';
+                        $body = $ar ? 'النتيجة غير مؤكدة. لا تعد العملية.' : ($cash ? 'Outcome pending. Do not repeat the payment or transfer.' : 'Outcome pending. Do not repeat the sale.');
                         $actions[] = [$ar ? 'تحقق من النتيجة' : 'Check result', 'status', $payload['lookup']];
                     }
                     break;
@@ -94,6 +107,9 @@ final class MessageCards
             }
         }
         if ($body === null || mb_strlen($body) + mb_strlen($support) > 1024 || count($actions) > 3) {
+            if ($cash) {
+                throw new InvalidArgumentException;
+            }
             $message['body'] = $ar ? 'افتح التطبيق بأمان للمراجعة.' : 'Sign in to review in the app.';
             $message['url'] = $base.'/assistant';
             if ($job->operation) {
@@ -108,17 +124,102 @@ final class MessageCards
             $id = bin2hex(random_bytes(32));
             $message['buttons'][] = compact('id', 'label');
             $entry = compact('action', 'data');
-            if ($action === 'confirm') {
+            if (! $cash && $action === 'confirm') {
                 $entry['expected'] = ['review_digest' => $card['review_digest']] + array_intersect_key(
                     $card['terms'], array_flip(['currency', 'minor_units', 'total', 'cash_received', 'due'])
                 );
-            } elseif ($action === 'status') {
+            } elseif (! $cash && $action === 'status') {
                 $entry['expected'] = $payload['expected'];
             }
             $retained['actions'][MessagingChannel::digest('button', $id)] = $entry;
         }
 
         return [$message, $retained];
+    }
+
+    /** @param array<string,mixed> $card
+     * @param array<string,mixed>|null $retry
+     * @return array{string,list<array<mixed>>} */
+    private function cash(array $card, bool $ar, ?array $retry): array
+    {
+        $t = $card['terms'];
+        $posted = $card['kind'] === 'work_receipt';
+        [$direction, $title, $confirm, $other] = match ($card['action']) {
+            'customer.receipt' => ['in', $ar ? 'قبض نقدي من عميل' : 'Cash receipt from customer',
+                $ar ? 'اعتماد القبض' : 'Confirm receipt', $ar ? 'من العميل ' : 'From customer '],
+            'vendor.payment' => ['out', $ar ? 'دفع نقدي لمورد' : 'Cash payment to supplier',
+                $ar ? 'اعتماد الدفع' : 'Confirm payment', $ar ? 'للمورد ' : 'To supplier '],
+            'expense.cash' => ['out', $ar ? 'مصروف تشغيلي نقدي' : 'Cash operating expense',
+                $ar ? 'اعتماد المصروف' : 'Confirm expense', $ar ? 'الفئة ' : 'Category '],
+            'account.transfer' => ['transfer', $ar ? 'تحويل داخلي' : 'Internal transfer',
+                $ar ? 'اعتماد التحويل' : 'Confirm transfer', $ar ? 'إلى حساب ' : 'To account '],
+            default => throw new InvalidArgumentException,
+        };
+        if (($card['workflow_version'] ?? null) !== 1 || $card['protocol_version'] !== 1
+            || $card['state'] !== ($posted ? 'committed' : 'awaiting_confirmation')
+            || $t['direction'] !== $direction || $t['currency'] !== 'ILS' || $t['amount'] === '0.00'
+            || ! preg_match('/^\d{4}-\d{2}-\d{2}$/D', $t['date'])
+            || array_diff(array_keys($t), ['direction', 'amount', 'currency', 'date', 'account', 'counterparty', 'description', 'allocations', 'unallocated'])
+            || ! hash_equals(CanonicalJsonSerializer::computeDigest(Arr::only($card, ['action', 'terms'])), $card['review_digest'])) {
+            throw new InvalidArgumentException;
+        }
+        $body = ($posted ? ($ar ? 'تم التسجيل · ' : 'Posted · ') : ($ar ? 'مراجعة · ' : 'Review · ')).$title;
+        if ($posted) {
+            $body .= ' · '.($ar ? 'رقم المستند ' : 'Document ').$this->cashLabel($card['document']['number']);
+        }
+        $body .= "\n".$this->cashLabel($card['company']['label']).' · '.($ar ? 'الموظف ' : 'Staff ').$this->cashLabel($card['actor']['label'])
+            ."\n\u{2066}".$t['date']."\u{2069} · ".$this->money($t['amount']).' ILS'
+            ."\n".($direction === 'in' ? ($ar ? 'إلى حساب ' : 'Into account ') : ($ar ? 'من حساب ' : 'From account ')).$this->cashLabel($t['account']['label'])
+            ."\n".$other.$this->cashLabel($t['counterparty']['label']);
+        if ($t['description'] !== $title && $t['description'] !== $t['counterparty']['label']) {
+            $body .= "\n".($ar ? 'الوصف ' : 'Description ').$this->cashLabel($t['description']);
+        }
+        if (in_array($card['action'], ['customer.receipt', 'vendor.payment'], true)) {
+            if (! array_is_list($t['allocations']) || count($t['allocations']) > 1
+                || $t['unallocated'] !== ($t['allocations'] === [] ? $t['amount'] : '0.00')) {
+                throw new InvalidArgumentException;
+            }
+            foreach ($t['allocations'] as $invoice) {
+                if ($invoice['amount'] !== $t['amount'] || array_diff(array_keys($invoice), ['id', 'label', 'amount', 'outstanding'])) {
+                    throw new InvalidArgumentException;
+                }
+                $body .= "\n".($ar ? 'الفاتورة ' : 'Invoice ').$this->cashLabel($invoice['label'])
+                    .' · '.($ar ? 'المستحق قبل الدفعة ' : 'Due before payment ').$this->money($invoice['outstanding']).' ILS'
+                    ."\n".($ar ? 'المخصّص للفاتورة ' : 'Allocated ').$this->money($invoice['amount']).' ILS';
+            }
+            $body .= "\n".($ar ? 'على الحساب ' : 'Unallocated ').$this->money($t['unallocated']).' ILS';
+        } elseif ($t['allocations'] !== [] || $t['unallocated'] !== null) {
+            throw new InvalidArgumentException;
+        }
+        if ($posted) {
+            return [$body, []];
+        }
+        if (! preg_match('/^[a-zA-Z0-9_-]{43}$/D', $card['action_ref'])) {
+            throw new InvalidArgumentException;
+        }
+        $parent = CashWorkflows::VERSION + $this->parent($card);
+        $approval = $parent + ['client_event_id' => (string) Str::uuid(), 'review_digest' => $card['review_digest'], 'action_ref' => $card['action_ref']];
+        if ($retry) {
+            $approval['request_key'] = $retry['request_key'];
+            $approval['client_event_id'] = $retry['client_event_id'];
+            $body .= "\n".($ar ? 'لم تُسجّل العملية. راجعها قبل إعادة المحاولة.' : 'No posting found. Review before retrying.');
+        }
+        $approval['payload_digest'] = CanonicalJsonSerializer::computeDigest($approval);
+        if ($retry && ! hash_equals($retry['payload_digest'], $approval['payload_digest'])) {
+            throw new InvalidArgumentException;
+        }
+        $body .= "\n".($ar ? 'للتعديل، ردّ على هذه الرسالة بالطلب الكامل.' : 'To edit, reply to this message with the full corrected request.');
+
+        return [$body, [[$confirm, 'confirm', $approval], [$ar ? 'إلغاء' : 'Cancel', 'cancel', CashWorkflows::VERSION + $this->parent($card)]]];
+    }
+
+    private function cashLabel(string $label): string
+    {
+        if (preg_match('/[\p{Zl}\p{Zp}*~`_@]|\p{L}[.]\p{L}/u', $label)) {
+            throw new InvalidArgumentException;
+        }
+
+        return $this->label($label);
     }
 
     /** @param array<string,mixed> $card

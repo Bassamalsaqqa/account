@@ -1,0 +1,285 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\AI;
+
+use App\Application\AI\Messaging\MessagingChannel;
+use App\Application\AI\Messaging\MessagingWorker;
+use App\Application\AI\Messaging\SyntheticWhatsApp;
+use App\Application\AI\Operations\AssistantCommands;
+use App\Application\AI\Operations\AssistantFault;
+use App\Application\AI\Operations\AssistantIdentity;
+use App\Application\AI\Workflows\CashWorkflows;
+use App\Support\Tenancy\CompanyContext;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Str;
+use Tests\Support\AssistantPlatformFixture;
+use Tests\Support\AssistantSaleFixture;
+use Tests\Support\EnforcesDisposableDatabaseOwnership;
+use Tests\TestCase;
+
+final class AssistantMessagingCashTest extends TestCase
+{
+    use AssistantSaleFixture;
+    use EnforcesDisposableDatabaseOwnership;
+
+    private const SENDER = 'PS.123456TEST7788';
+
+    private const RECEIVE = 'Receive 50 ILS cash from customer "Al Nada Books" into "Cash - ILS" today unallocated';
+
+    private SyntheticWhatsApp $transport;
+
+    private function startMessaging(): object
+    {
+        Http::preventStrayRequests();
+        $this->freezeTime();
+        $this->assistantSaleFixture();
+        $this->owner->update(['name' => 'Test merchant']);
+        AssistantPlatformFixture::cashWorkflows($this->company, $this->owner);
+        $link = $this->enroll();
+        auth()->forgetGuards();
+        app(CompanyContext::class)->clearSessionless();
+
+        return $link;
+    }
+
+    public function test_only_reviewed_cash_buttons_post_and_recover_the_official_numbers(): void
+    {
+        $this->enterIsolatedDisposableSchema();
+        try {
+            $link = $this->startMessaging();
+            $this->sendText(self::RECEIVE);
+            $first = $this->delivery(1);
+            self::assertStringContainsString('Unallocated', $first['message']['body']);
+            $parent = DB::table('assistant_operations')->sole();
+            foreach (['Confirm receipt', '40 ILS', 'Record cash expense 5 ILS for "Electricity" from "Cash - ILS" today'] as $invalid) {
+                $this->ingest(['type' => 'text', 'context' => ['id' => $first['id']], 'text' => ['body' => $invalid]]);
+            }
+            $this->assertDatabaseMissing('assistant_message_inbox', ['state' => 'pending']);
+            $this->ingest(['type' => 'text', 'context' => ['id' => $first['id']],
+                'text' => ['body' => str_replace('unallocated', 'invoice "INV-1032"', self::RECEIVE)]]);
+            $review = $this->delivery(2);
+            $this->assertDatabaseHas('assistant_operations', ['operation_ref' => $parent->operation_ref,
+                'binding' => $link->binding, 'revision' => 2, 'channel' => 'messaging']);
+            foreach (['Al Nada Books', 'Cash - ILS', '50.00', 'ILS', 'INV-1032', '144.00', 'Allocated', 'Unallocated'] as $field) {
+                self::assertStringContainsString($field, $review['message']['body']);
+            }
+            $this->sendText('نعم');
+            $this->ingest($this->button($first, 'Confirm receipt'));
+            $this->ingest($this->button($review, 'Confirm receipt'), 'PS.OTHER1234');
+            $this->ingest(['context' => ['id' => $first['id']]] + $this->button($review, 'Confirm receipt'));
+            app(MessagingWorker::class)->drain();
+            $this->assertDatabaseCount('customer_payments', 0);
+            $tap = $this->button($review, 'Confirm receipt');
+            $this->ingest($tap);
+            $this->ingest($tap);
+            $receipt = $this->delivery(3);
+            $this->ingest($this->button($review, 'Confirm receipt'));
+            app(MessagingWorker::class)->drain();
+            $payment = DB::table('customer_payments')->sole();
+            self::assertStringContainsString($payment->payment_number, $receipt['message']['body']);
+            $this->assertDatabaseHas('customer_payment_allocations', ['sales_invoice_id' => $this->priorInvoice->id, 'allocated_amount' => '50.00']);
+            $this->owner->update(['locale' => 'ar']);
+            $index = 4;
+            foreach ([
+                ['دفعت ٢٥ شيكل نقدا للمورد "الورق" من "الصندوق - ILS" اليوم على الحساب', 'اعتماد الدفع', 'vendor_payments', 'payment_number', '25.00', 'على الحساب'],
+                ['دفعت مصروف نقدي ٣٠٫٢٥ شيكل لفئة "كهرباء" من "الصندوق - ILS" اليوم', 'اعتماد المصروف', 'expenses', 'expense_number', '30.25', 'كهرباء'],
+                ['Record internal transfer 20 ILS from "Cash - ILS" to "Main Bank" today', 'اعتماد التحويل', 'money_transfers', 'transfer_number', '20.00', 'Main Bank'],
+            ] as [$text, $label, $table, $number, $amount, $detail]) {
+                $this->sendText($text);
+                $review = $this->delivery($index++);
+                $this->assertDatabaseCount($table, 0);
+                $this->ingest($this->button($review, $label));
+                $receipt = $this->delivery($index++);
+                $document = DB::table($table)->sole();
+                self::assertNotNull($document->posting_batch_id);
+                self::assertStringContainsString($document->$number, $receipt['message']['body']);
+                self::assertSame([], $receipt['message']['buttons']);
+                foreach ([$review, $receipt] as $delivery) {
+                    foreach ([$amount, $detail, 'ILS'] as $value) {
+                        self::assertStringContainsString($value, $delivery['message']['body']);
+                    }
+                    self::assertStringNotContainsString($document->public_id, $delivery['message']['body']);
+                }
+            }
+            $this->assertDatabaseCount('assistant_operations', 4);
+            $this->assertDatabaseCount('assistant_delivery_intents', 4);
+        } finally {
+            $this->exitAndVerifyIsolatedDisposableSchema();
+        }
+    }
+
+    public function test_cancel_stale_unsafe_shared_and_stop_cannot_release_cash(): void
+    {
+        $this->enterIsolatedDisposableSchema();
+        try {
+            $link = $this->startMessaging();
+            // Change eligibility after preparation, while only an opaque reference waits in the outbox.
+            $this->sendText(self::RECEIVE);
+            $event = DB::table('assistant_message_inbox')->where('state', 'pending')->sole();
+            app(AssistantCommands::class)->fromMessage($this->company, $this->owner, $link->binding, 'cash', ['inbox_id' => $event->id]);
+            $queued = DB::table('assistant_message_outbox')->where('state', 'pending')->sole();
+            self::assertArrayNotHasKey('terms', MessagingChannel::open($queued->payload)['card']);
+            DB::table('customers')->where('id', $this->customer->id)->update(['active' => false]);
+            app(MessagingWorker::class)->drain();
+            $this->assertDatabaseHas('assistant_message_outbox', ['id' => $queued->id, 'state' => 'suppressed', 'payload' => null]);
+            self::assertCount(1, $this->transport->sent);
+            DB::table('customers')->where('id', $this->customer->id)->update(['active' => true]);
+            $this->sendText(self::RECEIVE);
+            $review = $this->delivery(1);
+            $this->ingest($this->button($review, 'Cancel'));
+            self::assertStringContainsString('cancelled', $this->delivery(2)['message']['body']);
+            $this->ingest($this->button($review, 'Confirm receipt'));
+            $this->sendText(self::RECEIVE);
+            $stale = $this->delivery(3);
+            DB::table('customers')->where('id', $this->customer->id)->update(['active' => false]);
+            $this->ingest($this->button($stale, 'Confirm receipt'));
+            app(MessagingWorker::class)->drain();
+            $this->travel(70)->seconds();
+            app(MessagingWorker::class)->drain();
+            $this->assertDatabaseCount('customer_payments', 0);
+            self::assertCount(4, $this->transport->sent);
+            $this->assertDatabaseHas('assistant_message_outbox', ['kind' => 'reply', 'state' => 'suppressed', 'revision' => 1]);
+            DB::table('customers')->where('id', $this->customer->id)->update(['active' => true, 'name_en' => 'https://example.test']);
+            $this->sendText(str_replace('Al Nada Books', 'https://example.test', self::RECEIVE));
+            app(MessagingWorker::class)->drain();
+            DB::table('customers')->where('id', $this->customer->id)->update(['name_en' => 'Al Nada Books']);
+            DB::table('assistant_message_links')->update(['private_device' => false]);
+            $this->sendText(self::RECEIVE);
+            app(MessagingWorker::class)->drain();
+            self::assertCount(4, $this->transport->sent);
+            DB::table('assistant_message_links')->update(['private_device' => true]);
+            $this->sendText(self::RECEIVE);
+            $this->ingest($this->button($this->delivery(4), 'Confirm receipt'));
+            $this->sendText('STOP');
+            app(MessagingWorker::class)->drain();
+            $this->assertDatabaseHas('assistant_message_suppressions', ['sender' => $link->sender, 'reason' => 'stop']);
+            $this->assertDatabaseCount('customer_payments', 0);
+            $this->assertDatabaseCount('assistant_delivery_intents', 0);
+        } finally {
+            $this->exitAndVerifyIsolatedDisposableSchema();
+        }
+    }
+
+    public function test_lost_confirmation_checks_exact_status_before_same_request_retry_and_receipt_recovery(): void
+    {
+        $this->enterIsolatedDisposableSchema();
+        try {
+            $link = $this->startMessaging();
+            $this->sendText(self::RECEIVE);
+            $review = $this->delivery(1);
+            $payload = DB::table('assistant_message_outbox')->where('kind', 'reply')->sole()->payload;
+            $command = collect(MessagingChannel::open($payload)['actions'])->sole('action', 'confirm');
+            $this->actingAs($this->owner);
+            app(CompanyContext::class)->setCompany($this->company, $this->owner);
+            $who = AssistantIdentity::sender($this->company, $this->owner, $link->binding);
+            try {
+                app(CashWorkflows::class)->handle($who, 'confirm', $command['data']);
+                self::fail('An unconsumed button authorized a payment.');
+            } catch (AssistantFault) {
+                $this->assertDatabaseCount('customer_payments', 0);
+            }
+            $fault = 'insert into `assistant_delivery_intents`';
+            DB::listen(static function ($query) use (&$fault): void {
+                if ($fault !== null && str_starts_with(strtolower($query->sql), $fault)) {
+                    $fault = null;
+                    throw new \RuntimeException('Synthetic interruption');
+                }
+            });
+            $this->ingest($this->button($review, 'Confirm receipt'));
+            app(MessagingWorker::class)->drain();
+            self::assertNull($fault);
+            $this->assertDatabaseCount('customer_payments', 0);
+            $this->assertDatabaseHas('assistant_message_inbox', ['state' => 'checking']);
+            $this->travel(70)->seconds();
+            $retry = $this->delivery(2);
+            $this->assertDatabaseCount('customer_payments', 0);
+            $reissued = DB::table('assistant_message_outbox')->where('kind', 'reply')->where('state', 'sent')->sole();
+            $retryCommand = collect(MessagingChannel::open($reissued->payload)['actions'])->sole('action', 'confirm');
+            self::assertSame($command['data'], $retryCommand['data']);
+            $this->ingest($this->button($retry, 'Confirm receipt'));
+            $fault = 'insert ignore into `assistant_message_outbox`';
+            app(MessagingWorker::class)->drain();
+            self::assertNull($fault);
+            $this->assertDatabaseCount('customer_payments', 1);
+            $this->travel(70)->seconds();
+            $receipt = $this->delivery(3);
+            $payment = DB::table('customer_payments')->sole();
+            self::assertSame('assistant-work:'.$command['data']['request_key'], $payment->idempotency_key);
+            self::assertStringContainsString($payment->payment_number, $receipt['message']['body']);
+            $this->assertDatabaseCount('assistant_delivery_intents', 1);
+        } finally {
+            $this->exitAndVerifyIsolatedDisposableSchema();
+        }
+    }
+
+    private function enroll(): object
+    {
+        $this->withoutVite();
+        if (! Route::has('assistant.messaging.index')) {
+            require base_path('routes/assistant-messaging.php');
+            Route::getRoutes()->refreshNameLookups();
+        }
+        app()->instance(SyntheticWhatsApp::class, $this->transport = new SyntheticWhatsApp);
+        AssistantPlatformFixture::enable($this->company);
+        AssistantPlatformFixture::providers('delivery');
+        config(['assistant_platform.profiles.primary.input' => 8192, 'assistant_platform.profiles.primary.maximum_units' => 3,
+            'assistant_messaging' => ['business_id' => '701', 'phone_number_id' => '702', 'app_secret' => 'test-app',
+                'verify_token' => 'test-token', 'display_number' => '+000 000', 'enabled' => true,
+                'support' => 'help@example.test', 'approved_templates' => []]]);
+        $this->withSession(['active_company_id' => $this->company->id, 'locale' => 'en']);
+        $shop = ['company' => $this->company->public_id];
+        $this->post('/assistant/whatsapp/start', $shop)->assertRedirect('/assistant/whatsapp');
+        $this->withCookie(config('session.cookie'), session()->getId());
+        $html = $this->get('/assistant/whatsapp')->assertOk()->getContent();
+        self::assertSame(1, preg_match('/START [a-f0-9]{32}/', (string) $html, $challenge));
+        $this->sendText($challenge[0]);
+        self::assertSame(1, preg_match('/[0-9]{6}$/', $this->delivery(0)['message']['body'], $proof));
+        $this->post('/assistant/whatsapp/confirm', $shop + ['code' => $proof[0], 'private_device' => 1, 'alerts' => 0])
+            ->assertSessionHas('messaging', 'linked');
+        $this->travel(1)->second();
+
+        return DB::table('assistant_message_links')->where('company_id', $this->company->id)->where('actor_id', $this->owner->id)->sole();
+    }
+
+    /** @return array<string,mixed> */
+    private function delivery(int $index): array
+    {
+        app(MessagingWorker::class)->drain();
+        self::assertCount($index + 1, $this->transport->sent);
+        $delivery = $this->transport->sent[$index];
+        self::assertSame(['user_id' => self::SENDER], $delivery['destination']);
+
+        return $delivery;
+    }
+
+    private function sendText(string $body): void
+    {
+        $this->ingest(['type' => 'text', 'text' => compact('body')]);
+    }
+
+    /** @param array<string,mixed> $delivery
+     * @return array<string,mixed> */
+    private function button(array $delivery, string $label): array
+    {
+        $id = collect($delivery['message']['buttons'])->sole('label', $label)['id'];
+
+        return ['id' => 'wamid.'.Str::uuid(), 'type' => 'interactive', 'context' => ['id' => $delivery['id']],
+            'interactive' => ['type' => 'button_reply', 'button_reply' => ['id' => $id, 'title' => 'untrusted']]];
+    }
+
+    /** @param array<string,mixed> $message */
+    private function ingest(array $message, string $sender = self::SENDER): void
+    {
+        $message += ['id' => 'wamid.'.Str::uuid(), 'timestamp' => (string) now()->timestamp, 'from_user_id' => $sender];
+        $raw = json_encode(['object' => 'whatsapp_business_account',
+            'entry' => [['id' => '701', 'changes' => [['field' => 'messages', 'value' => [
+                'messaging_product' => 'whatsapp', 'metadata' => ['phone_number_id' => '702'], 'messages' => [$message],
+            ]]]]]], JSON_THROW_ON_ERROR);
+        $this->call('POST', '/webhooks/assistant/whatsapp', [], [], [], ['CONTENT_TYPE' => 'application/json',
+            'HTTP_X_HUB_SIGNATURE_256' => 'sha256='.hash_hmac('sha256', $raw, 'test-app')], $raw)->assertOk();
+    }
+}
