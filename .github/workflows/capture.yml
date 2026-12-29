@@ -19,7 +19,9 @@ jobs:
           path: approved
           persist-credentials: false
           ref: ${{ env.REFERENCE }}
-          sparse-checkout: references/ui/ink-jade
+          sparse-checkout: |
+            references/ui/ink-jade
+            resources/fonts/ibm-plex-sans-arabic
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
         with:
           node-version: '24'
@@ -35,7 +37,7 @@ jobs:
           node selftest.cjs
           export CHROME_BIN=$(command -v google-chrome)
           export OUT="$root/out"
-          node --require "$root/browser.cjs" capture.cjs
+          node --require "$root/browser.cjs" capture.cjs || { head -c 420 "$OUT/issues.json";exit 1; }
           git diff --exit-code -- .
           test "$(find "$OUT" -name '*.png' | wc -l)" = 556
           printf '%s\n' "$REFERENCE" "$(google-chrome --version)" "$(node -v)" >"$OUT/runtime-reference.txt"
