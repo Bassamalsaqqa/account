@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Application\AI\Platform\AssistantAccess;
 use App\Application\AI\Platform\AssistantBudget;
 use App\Models\Company;
 use App\Models\User;
@@ -12,7 +13,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Tests\Support\DisposableMariaDbSchema;
 use Tests\Support\EnforcesDisposableDatabaseOwnership;
-use Tests\Support\StrictBarrier;
 
 require dirname(__DIR__, 2).'/vendor/autoload.php';
 
@@ -29,18 +29,6 @@ $app->make(Kernel::class)->bootstrap();
 $input = json_decode(stream_get_contents(STDIN), true, flags: JSON_THROW_ON_ERROR);
 config(['assistant_platform.enabled' => true, 'assistant_platform.source' => 'synthetic',
     'assistant_platform.workflows_enabled' => true, 'session.connection' => null]);
-$table = isset($input['confirm']) ? 'companies' : 'assistant_platform';
-$connection = DB::scalar('SELECT CONNECTION_ID()');
-
-// Signal only once the actual command is about to contend on the parent's row lock.
-DB::connection()->beforeExecuting(static function (string $sql) use ($table, $connection): void {
-    static $ready = false;
-
-    if (! $ready && (new StrictBarrier)->observe($sql, $table)) {
-        $ready = true;
-        fwrite(STDOUT, $connection."\n");
-    }
-});
 
 if (isset($input['confirm'])) {
     $body = json_encode($input['confirm'], JSON_THROW_ON_ERROR);
@@ -50,6 +38,7 @@ if (isset($input['confirm'])) {
         'HTTP_X_ASSISTANT_WORKSPACE' => $input['workspace'],
     ], $body);
     $kernel = app(HttpKernel::class);
+    fwrite(STDOUT, DB::scalar('SELECT CONNECTION_ID()')."\n");
     $response = $kernel->handle($request);
     $kernel->terminate($request, $response);
     // Compare the complete response with authenticated status recovery without emitting a receipt.
@@ -62,6 +51,13 @@ if (isset($input['confirm'])) {
     setPermissionsTeamId($company->id);
     config(['assistant_platform.profiles' => $input['profiles']]);
     $channel = $input['channel'];
-    echo app(AssistantBudget::class)->reserve($company, $actor, $channel, 'text',
-        'job-'.$channel, 'attempt-'.$channel, 1, providerConsent: true);
+    app(AssistantAccess::class)->requireAvailable($company, $actor, $channel);
+    $budget = app(AssistantBudget::class);
+    $profile = $budget->route('text');
+    if (! $profile || $profile['id'] !== 'primary' || $profile['provider'] !== 'synthetic' || $profile['maximum_units'] !== 1) {
+        throw new RuntimeException('Expected the one-unit synthetic text route.');
+    }
+    fwrite(STDOUT, DB::scalar('SELECT CONNECTION_ID()')."\n");
+    echo $budget->reserve($company, $actor, $channel, 'text',
+        'job-'.$channel, 'attempt-'.$channel, 1, providerConsent: true, expectedProfile: $profile['id']);
 }

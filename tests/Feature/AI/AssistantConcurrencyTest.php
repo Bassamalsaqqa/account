@@ -5,11 +5,17 @@ declare(strict_types=1);
 namespace Tests\Feature\AI;
 
 use App\Application\AI\Platform\AssistantBudget;
+use App\Models\SalesInvoice;
 use App\Services\Accounting\AccountingReconciliationService;
+use App\Services\Accounting\Phase7ReconciliationService;
 use App\Services\Inventory\InventoryReconciliationService;
+use App\Services\Money\MoneyReconciliationService;
+use App\Services\Purchasing\PayablesReconciliationService;
+use App\Services\Sales\SalesReconciliationService;
 use App\Support\Assistant\WorkspaceContext;
 use App\Support\Mobile\Contract\CanonicalJsonSerializer as Json;
 use App\Support\Tenancy\CompanyContext;
+use Brick\Math\BigDecimal;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -104,16 +110,33 @@ final class AssistantConcurrencyTest extends TestCase
         $confirm = ['protocol_version' => 1, 'request_key' => (string) Str::uuid(), 'client_event_id' => (string) Str::uuid()]
             + Arr::only($review, ['operation_ref', 'review_ref', 'revision', 'action_ref', 'review_digest']);
         $confirm['payload_digest'] = Json::computeDigest($confirm);
+        $lookup = function () use ($confirm, $headers) {
+            auth()->forgetGuards();
+
+            return $this->postJson('https://localhost/api/assistant/v1/status', [
+                'protocol_version' => 1, 'lookup_id' => (string) Str::uuid(),
+            ] + Arr::only($confirm, ['request_key', 'operation_ref', 'client_event_id', 'payload_digest']), $headers)->assertOk();
+        };
+        $before = $this->saleSnapshot();
+        $interrupted = false;
+        DB::listen(static function ($query) use (&$interrupted): void {
+            if (! $interrupted && str_starts_with(strtolower($query->sql), 'insert into `assistant_delivery_intents`')) {
+                $interrupted = true;
+                throw new \RuntimeException('Synthetic interruption after delivery intent');
+            }
+        });
+        auth()->forgetGuards();
+        $this->postJson('https://localhost/api/assistant/v1/confirm', $confirm, $headers)->assertStatus(500);
+        self::assertTrue($interrupted);
+        $lookup()->assertJsonPath('state', 'known_absent');
+        self::assertSame($before, $this->saleSnapshot());
+
         $job = compact('confirm', 'csrf', 'workspace') + ['cookies' => $this->prepareCookiesForRequest()];
         $batches = DB::table('posting_batches')->count();
         $movements = DB::table('stock_movements')->count();
         $results = $this->race('companies', $this->company->id, [$job, $job]);
 
-        auth()->forgetGuards();
-        $status = $this->postJson('https://localhost/api/assistant/v1/status', [
-            'protocol_version' => 1, 'lookup_id' => (string) Str::uuid(),
-        ] + Arr::only($confirm, ['request_key', 'operation_ref', 'client_event_id', 'payload_digest']), $headers)
-            ->assertOk()->assertJsonPath('state', 'committed')->assertJsonPath('cash_received', '100.00')
+        $status = $lookup()->assertJsonPath('state', 'committed')->assertJsonPath('cash_received', '100.00')
             ->assertJsonPath('total', '172.00')->assertJsonPath('due', '72.00')->assertJsonPath('invoice_number', 'INV-1033');
         $expected = '200:'.hash('sha256', $status->getContent());
         self::assertSame([$expected, $expected], $results);
@@ -129,22 +152,74 @@ final class AssistantConcurrencyTest extends TestCase
         $this->assertDatabaseHas('document_sequences', ['document_type' => 'customer_payment', 'next_number' => 2]);
         $this->assertDatabaseCount('posting_batches', $batches + 2);
         $this->assertDatabaseCount('stock_movements', $movements + 3);
-        $invoice = DB::table('sales_invoices')->where('public_id', $status->json('invoice_id'))->sole();
+        $this->actingAs($this->owner);
+        app(CompanyContext::class)->setCompany($this->company, $this->owner);
+        $invoice = SalesInvoice::where('public_id', $status->json('invoice_id'))->sole();
+        $payment = DB::table('customer_payments')->where('public_id', $status->json('payment_id'))->sole();
+        self::assertSame($this->customer->id, $invoice->customer_id);
+        self::assertSame($this->cash->id, $payment->money_account_id);
+        self::assertTrue($invoice->calculateOutstanding()->isEqualTo('72'));
         $this->assertDatabaseCount('command_receipts', 3);
         self::assertEqualsCanonicalizing(['sales_invoice.create', 'sales_invoice.execute', 'sales_invoice.immediate_settlement'],
             DB::table('command_receipts')->where('sales_invoice_id', $invoice->id)->where('user_id', $this->owner->id)
                 ->pluck('action')->all());
         $this->assertDatabaseHas('customer_payment_allocations', ['sales_invoice_id' => $invoice->id,
-            'customer_payment_id' => DB::table('customer_payments')->where('public_id', $status->json('payment_id'))->sole()->id,
-            'allocated_amount' => '100.00']);
-        foreach (['-4', '-3', '-2'] as $index => $quantity) {
+            'customer_payment_id' => $payment->id, 'allocated_amount' => '100.00']);
+        $cost = BigDecimal::zero();
+        self::assertCount(3, $invoice->lines);
+        foreach ([['4', '25'], ['3', '12'], ['2', '18']] as $index => [$quantity, $price]) {
+            $product = $this->products[$index];
+            $line = $invoice->lines->sole('product_id', $product->id);
+            self::assertTrue(BigDecimal::of($line->quantity)->isEqualTo($quantity));
+            self::assertTrue(BigDecimal::of($line->unit_price)->isEqualTo($price));
+            $lineCost = BigDecimal::of($quantity)->multipliedBy('4');
+            $cost = $cost->plus($lineCost);
             $this->assertDatabaseHas('stock_movements', ['source_type' => 'sales_invoice', 'source_id' => $invoice->id,
-                'product_id' => $this->products[$index]->id, 'quantity_delta_base' => $quantity]);
+                'warehouse_id' => $this->warehouse->id, 'product_id' => $product->id,
+                'quantity_delta_base' => '-'.$quantity, 'value_delta_base' => (string) $lineCost->negated()]);
         }
-        $this->actingAs($this->owner);
-        app(CompanyContext::class)->setCompany($this->company, $this->owner);
+        $accounts = DB::table('ledger_accounts')->where('company_id', $this->company->id)
+            ->whereNotNull('system_key')->pluck('id', 'system_key');
+        $this->assertJournal($invoice->posting_batch_id, [
+            $accounts['accounts_receivable'] => ['172', '0'], $accounts['sales_revenue'] => ['0', '172'],
+            $accounts['cogs'] => [(string) $cost, '0'], $accounts['inventory'] => ['0', (string) $cost],
+        ]);
+        $this->assertJournal($payment->posting_batch_id, [
+            $this->cash->ledger_account_id => ['100', '0'], $accounts['accounts_receivable'] => ['0', '100'],
+        ]);
         self::assertTrue(app(InventoryReconciliationService::class)->auditCompany($this->company)->isHealthy);
         self::assertTrue(app(AccountingReconciliationService::class)->reconcile($this->company)->isHealthy);
+        self::assertTrue(app(SalesReconciliationService::class)->reconcile($this->company)->isHealthy);
+        self::assertTrue(app(PayablesReconciliationService::class)->reconcile($this->company)->isHealthy);
+        self::assertTrue(app(MoneyReconciliationService::class)->reconcile($this->company)->isHealthy);
+        self::assertTrue(app(Phase7ReconciliationService::class)->reconcile($this->company)->isHealthy);
+    }
+
+    /** @return array<string,string> */
+    private function saleSnapshot(): array
+    {
+        $snapshot = [];
+        foreach (['document_sequences', 'sales_invoices', 'sales_invoice_lines', 'customer_payments',
+            'customer_payment_allocations', 'command_receipts', 'posting_batches', 'posting_lines', 'stock_movements',
+            'inventory_operations', 'inventory_balances', 'inventory_cost_states', 'assistant_operations',
+            'assistant_operation_requests', 'assistant_delivery_intents'] as $table) {
+            $key = in_array($table, ['assistant_operations', 'assistant_delivery_intents'], true) ? 'operation_ref' : 'id';
+            $snapshot[$table] = hash('sha256', serialize(DB::table($table)->orderBy($key)->get()->all()));
+        }
+
+        return $snapshot;
+    }
+
+    /** @param array<int,array{string,string}> $expected */
+    private function assertJournal(int $batch, array $expected): void
+    {
+        $lines = DB::table('posting_lines')->where('company_id', $this->company->id)->where('posting_batch_id', $batch)->get();
+        self::assertCount(count($expected), $lines);
+        foreach ($expected as $account => [$debit, $credit]) {
+            $line = $lines->sole('ledger_account_id', $account);
+            self::assertTrue(BigDecimal::of($line->debit_base)->isEqualTo($debit));
+            self::assertTrue(BigDecimal::of($line->credit_base)->isEqualTo($credit));
+        }
     }
 
     /**
@@ -167,18 +242,29 @@ final class AssistantConcurrencyTest extends TestCase
                     base_path(), $environment, json_encode($job, JSON_THROW_ON_ERROR), 45);
                 $workers[$key]->start();
             }
-            StrictBarrier::await(
-                static fn () => array_all($workers, static fn (Process $worker) => str_contains($worker->getOutput(), "\n")),
-                static fn () => array_all($workers, static fn (Process $worker) => $worker->isRunning()),
-                20000,
-            );
-            $connections = [];
-            foreach ($workers as $worker) {
-                self::assertTrue($worker->isRunning());
-                self::assertTrue(ctype_digit(trim($worker->getOutput())));
-                $connections[] = trim($worker->getOutput());
-            }
-            self::assertCount(count($jobs), array_unique($connections));
+            $database = $this->requireIsolatedDisposableSchema()->schemaName();
+            $alive = static fn () => array_all($workers, static fn (Process $worker) => $worker->isRunning());
+            StrictBarrier::await(static function () use ($workers, $database, $table): bool {
+                $pending = [];
+                foreach ($workers as $worker) {
+                    $output = $worker->getOutput();
+                    if (! str_ends_with($output, "\n") || ! ctype_digit(trim($output))) {
+                        return false;
+                    }
+                    $pending[trim($output)] = true;
+                }
+                self::assertCount(count($workers), $pending);
+                // All IDs must be executing SELECT ... FOR UPDATE in the same server snapshot.
+                foreach (DB::select('SHOW FULL PROCESSLIST') as $row) {
+                    if (isset($pending[$row->Id]) && $row->db === $database
+                        && (new StrictBarrier)->observe((string) $row->Info, $table)) {
+                        unset($pending[$row->Id]);
+                    }
+                }
+
+                return $pending === [];
+            }, $alive, 20000);
+            self::assertTrue($alive());
             DB::commit();
 
             $results = [];
