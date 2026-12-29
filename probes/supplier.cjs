@@ -281,8 +281,11 @@ async function localeRun(browser, s, lang, output, result, flush) {
       await p.waitForFunction(() => !!window.Livewire && !!window.Alpine)
       await frames()
     }
+    let serverHasPicker = false
     const goto = async target => {
-      assert.equal((await p.goto(origin + target)).status(), 200)
+      const response = await p.goto(origin + target)
+      assert.equal(response.status(), 200)
+      if(target===create) serverHasPicker=(await response.text()).includes('id="purchase-product-search"')
       assert.equal(here(), target)
       await mounted()
     }
@@ -392,8 +395,9 @@ async function localeRun(browser, s, lang, output, result, flush) {
           for(let node=document.querySelector('#purchase-product-search');node;node=node.parentElement) result.parents.push(watch(node))
           return result
         })
-        events.push({where,...state})
+        events.push({where,serverHasPicker,...state})
         write(path.join(output, 'visibility-' + lang + '.json'), events)
+        assert(serverHasPicker)
         assert(await $('#purchase-product-search').isVisible())
       }
       await productState('ready')

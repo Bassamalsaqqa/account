@@ -555,6 +555,8 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     await waitFormReady(p)
     await p.waitForFunction(account => document.querySelector('#expense-money-account option:checked')?.textContent.includes(account), spec.bankLabel)
     const selectedAccountId = await p.locator('#expense-money-account').inputValue()
+    const accountLabels = await p.locator('#expense-money-account option').allTextContents()
+    check(accountLabels.every(t => !/\b([A-Z]{3})\s*\(\1\)\s*$/.test(t)), 'No duplicated currency suffix on expense accounts')
     const selectedAccountText = clean(await p.locator('#expense-money-account option:checked').innerText())
     check(
       /^[1-9]\d*$/.test(selectedAccountId) && selectedAccountText.includes(spec.bankLabel),

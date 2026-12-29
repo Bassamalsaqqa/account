@@ -31,6 +31,23 @@ for (const [width,height] of require('./checks/scenes.json').viewports){
  await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))))
  checks.push({width,focus:await toggle.evaluate(n=>document.activeElement===n),closed:true})
 }
+const bottom=p.locator('.mobile-bottom-nav [aria-controls=app-sidebar]')
+await p.setViewportSize({width:390,height:844})
+await bottom.click()
+await p.waitForFunction(()=>!document.getElementById('app-sidebar').inert)
+await delay()
+const scrim=await p.evaluate(()=>{
+ const cover=document.querySelector('[class*="ij-scrim"][class*="inset-0"]')
+ const nav=document.querySelector('.mobile-bottom-nav')
+ return {cover:Number(getComputedStyle(cover).zIndex),nav:Number(getComputedStyle(nav).zIndex)}
+})
+await p.setViewportSize({width:1024,height:768})
+await bottom.waitFor({state:'hidden'})
+await delay()
+await p.keyboard.press('Escape')
+await p.waitForFunction(()=>document.activeElement===document.querySelector('header [aria-controls=app-sidebar]'))
+const fallback=await toggle.evaluate(el=>el.getAttribute('aria-expanded')==='false'&&el.getClientRects().length>0)
+if(!fallback||scrim.cover<=scrim.nav)throw Error('Drawer stacking or focus lost across resize')
 const state=()=>p.evaluate(()=>({
  open:document.querySelector('.app-quick-add').open,
  role:document.querySelector('.app-quick-actions').getAttribute('role'),
@@ -50,7 +67,7 @@ const escaped=await state()
 await p.setViewportSize({width:390,height:844})
 await delay()
 const restored=await state()
-const result={lang,commit:process.env.CANDIDATE,checks,sheet,desktop,escaped,restored}
+const result={lang,commit:process.env.CANDIDATE,checks,scrim,fallback,sheet,desktop,escaped,restored}
 fs.writeFileSync(out+'/behavior-'+lang+'.json',JSON.stringify(result,null,2))
 if(!sheet.open||!sheet.within||!desktop.within||escaped.open||restored.open||restored.inert||checks.length!==4||checks.some(c=>!c.focus))process.exitCode=1
 await p.close()}
