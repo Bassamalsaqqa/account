@@ -239,11 +239,16 @@ class StockAdjustmentForm extends Component
 
         $availableUnits = $this->inventoryUnitOptions($selectedProduct);
         $availableLots = collect();
+        $today = now($company->timezone)->startOfDay();
+        $reference = $today;
+        if (preg_match('/\A(\d{4})-(\d{2})-(\d{2})\z/', $this->movement_date, $date)
+            && checkdate((int) $date[2], (int) $date[3], (int) $date[1])) {
+            $reference = $today->copy()->setDate((int) $date[1], (int) $date[2], (int) $date[3]);
+        }
 
         if ($selectedProduct?->track_expiry && $this->warehouse_id) {
             $availableLots = app(AvailableLotQuery::class)->get($company->id, $selectedProduct->id, $this->warehouse_id);
-            $referenceDate = preg_match('/\A\d{4}-\d{2}-\d{2}\z/', $this->movement_date) === 1
-                ? $this->movement_date : now($company->timezone)->toDateString();
+            $referenceDate = $reference->toDateString();
             $availableLots = $availableLots->filter(fn ($balance) => $balance->lot?->expiry_date === null || $balance->lot->expiry_date->toDateString() >= $referenceDate);
         }
 
@@ -257,7 +262,8 @@ class StockAdjustmentForm extends Component
             'availableLots' => $availableLots,
             'canViewCost' => $canViewCost,
             'company' => $company,
-            'lotReferenceDate' => now($company->timezone)->startOfDay(),
+            'lotReferenceDate' => $reference,
+            'lotReferenceIsToday' => $reference->isSameDay($today),
         ]);
     }
 }

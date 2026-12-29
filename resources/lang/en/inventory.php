@@ -377,6 +377,7 @@ return [
     'lot_unknown_expiry' => 'Unknown expiry',
     'lot_expired_status' => 'Expired',
     'lot_valid_status' => 'Not expired',
+    'lot_on_date_status' => 'Expires on the movement date',
     'lot_today_status' => 'Expires today',
     'base_available' => 'Available (base unit)',
     'lot_status_reference' => 'Expiry status as of today (:date). Stock availability is current.',

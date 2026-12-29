@@ -7,7 +7,8 @@
             $status = match (true) {
                 $expiry === null => __('inventory.lot_unknown_expiry'),
                 $expiry < $lotReferenceDate->toDateString() => __('inventory.lot_expired_status'),
-                $expiry === $lotReferenceDate->toDateString() => __('inventory.lot_today_status'),
+                $expiry === $lotReferenceDate->toDateString() => ($lotReferenceIsToday ?? true)
+                    ? __('inventory.lot_today_status') : __('inventory.lot_on_date_status'),
                 default => __('inventory.lot_valid_status'),
             };
         @endphp

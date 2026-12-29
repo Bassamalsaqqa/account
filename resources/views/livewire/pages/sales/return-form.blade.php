@@ -34,7 +34,7 @@
                             @error('sales_invoice_id') aria-invalid="true" aria-describedby="sales-return-invoice-error" @enderror
                             required
                             class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control bg-canvas text-base lg:text-sm text-text-primary"
-                            :disabled="documentBusy || saving">
+                            :disabled="!canEdit()">
                         <option value="">-- {{ __('sales.original_invoice') }} --</option>
                         @foreach ($invoices as $inv)
                             <option value="{{ $inv->id }}">

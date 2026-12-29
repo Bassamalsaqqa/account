@@ -99,6 +99,17 @@ final class ExpiryLotUsabilityTest extends PositionTestCase
         });
     }
 
+    public function test_historical_adjustment_labels_lots_on_the_same_date_used_for_eligibility(): void
+    {
+        $this->postOpeningStock($this->stockProduct, $this->warehouseA, '3', '17', lotNumber: 'historical', expiryDate: '2026-10-14');
+        Livewire::test(StockAdjustmentForm::class)->set('warehouse_id', $this->warehouseA->id)
+            ->set('type', StockMovement::TYPE_ADJUSTMENT_DECREASE)->set('product_id', $this->stockProduct->id)
+            ->set('movement_date', '2026-10-14')->assertSee('historical')
+            ->assertSee(__('inventory.lot_on_date_status'))->assertDontSee(__('inventory.lot_today_status'))
+            ->set('movement_date', '2026-10-15')->assertViewHas('availableLots', fn ($lots) => $lots->isEmpty())
+            ->set('movement_date', '2026-02-31')->assertViewHas('lotReferenceIsToday', true);
+    }
+
     public function test_invalid_warning_values_do_not_save_and_readers_cannot_change_the_preference(): void
     {
         foreach (['0', '366', '1.5', 'abc', ''] as $value) {

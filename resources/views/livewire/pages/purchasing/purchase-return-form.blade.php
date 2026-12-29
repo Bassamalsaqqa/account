@@ -19,19 +19,10 @@
     <section class="bg-surface rounded-card p-4 space-y-4">
         @if($staged)
             <div x-data="{
-                async changeSource(select) {
+                changeSource(select) {
                     const source = select.value;
                     select.value = $wire.returnSource;
-                    if (saving || window.isDocumentBusy($wire) || window.isDocumentBlocked($wire)) return;
-                    saving = true;
-                    operationFailed = false;
-                    try {
-                        await $wire.selectSource(source);
-                    } catch {
-                        operationFailed = true;
-                    } finally {
-                        saving = false;
-                    }
+                    if (canEdit() && !window.isDocumentBusy($wire)) run('selectSource', [source], true);
                 }
             }">
                 <label for="return-source" class="block text-sm font-semibold mb-1.5">{{ __('staged_return.source') }}</label>

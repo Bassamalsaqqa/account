@@ -99,12 +99,17 @@ final class StandaloneReversalReview
                 }
             }
         }
-        if (in_array($kind, ['customer', 'vendor'])) {
-            $rows[] = ['record' => __('standalone.credit'), 'amount' => $record->unallocated_amount, 'currency_code' => $record->currency_code];
-        }
         $reversed = in_array($kind, ['customer', 'vendor', 'transfer'], true)
             ? (bool) $record->getAttribute('is_reversed')
             : $record->getAttribute('status') === 'reversed';
+        if (in_array($kind, ['customer', 'vendor'], true)) {
+            if ($reversed) {
+                // Current balances are zero after reversal, not a history of the amount released.
+                unset($rows[0]['allocated_amount']);
+            } else {
+                $rows[] = ['record' => __('standalone.credit'), 'amount' => $record->unallocated_amount, 'currency_code' => $record->currency_code];
+            }
+        }
         $blocked = $reversed || $record->check_id !== null;
         if (in_array($kind, ['customer', 'vendor'])) {
             $events = ($kind === 'customer' ? CustomerPaymentApplicationEvent::class : VendorPaymentApplicationEvent::class)::where('company_id', $companyId)->where($kind === 'customer' ? 'customer_payment_id' : 'vendor_payment_id', $record->id)->orderBy('id')->limit(201)->when($lock, fn ($q) => $q->lockForUpdate())->get();

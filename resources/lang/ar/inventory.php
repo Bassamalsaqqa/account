@@ -377,6 +377,7 @@ return [
     'lot_unknown_expiry' => 'صلاحية غير معروفة',
     'lot_expired_status' => 'منتهية الصلاحية',
     'lot_valid_status' => 'غير منتهية',
+    'lot_on_date_status' => 'تنتهي في تاريخ الحركة',
     'lot_today_status' => 'تنتهي اليوم',
     'base_available' => 'المتاح (الوحدة الأساسية)',
     'lot_status_reference' => 'حالة الصلاحية بتاريخ اليوم (:date). الكمية المتاحة هي الكمية الحالية.',

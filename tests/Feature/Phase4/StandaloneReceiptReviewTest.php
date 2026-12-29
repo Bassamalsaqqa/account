@@ -42,6 +42,20 @@ class StandaloneReceiptReviewTest extends TestCase
         $this->assertFalse($payment->fresh()->is_reversed);
     }
 
+    public function test_reversed_receipt_does_not_describe_zero_active_credit_as_the_historical_release(): void
+    {
+        $invoice = $this->invoice('30');
+        $payment = $this->receipt('100', '3.50', [['sales_invoice_id' => $invoice->id, 'allocated_amount' => '30']]);
+        $open = fn () => Livewire::test(PaymentDetail::class, ['publicId' => $payment->public_id])
+            ->call('openReversalReview')->assertSee(__('standalone.credit'))->assertSee('70.00');
+        $otherTab = $open();
+        $open()->set('reversalReason', 'Correct receipt')->call('confirmReversalReview')->assertHasNoErrors();
+        $otherTab->call('$refresh')->assertSet('reversalReview.blocked', true)
+            ->assertSee(__('standalone.already_reversed'))->assertDontSee(__('standalone.credit'))
+            ->assertSee($invoice->invoice_number)->assertDontSeeHtml('wire:submit="confirmReversalReview"');
+        $this->assertArrayNotHasKey('allocated_amount', $otherTab->get('reversalReview.rows.0'));
+    }
+
     public function test_open_review_redacts_document_rows_after_view_permission_revocation(): void
     {
         $invoice = $this->invoice('30');
