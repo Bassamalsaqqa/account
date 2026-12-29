@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\AI;
 
+use App\Actions\Sales\ReverseCustomerPaymentAction;
 use App\Application\AI\Messaging\MessagingChannel;
 use App\Application\AI\Messaging\MessagingWorker;
 use App\Application\AI\Messaging\Outbox;
@@ -12,6 +13,7 @@ use App\Application\AI\Operations\AssistantCommands;
 use App\Application\AI\Operations\AssistantFault;
 use App\Application\AI\Operations\AssistantIdentity;
 use App\Application\AI\Operations\SaleConfirmation;
+use App\Application\AI\Profiles\Handoff;
 use App\Models\CustomerPayment;
 use App\Models\SalesInvoice;
 use App\Services\Accounting\AccountingReconciliationService;
@@ -166,8 +168,12 @@ final class AssistantMessagingSaleTest extends TestCase
             self::assertSame($button['expected'], $status['expected']);
             self::assertSame($lookup['payload_digest'], $status['data']['payload_digest']);
             self::assertArrayNotHasKey('action_ref', $status['data']);
-            $this->travel(70)->seconds();
-            app(MessagingWorker::class)->drain();
+            $this->travel(6)->minutes();
+            $absence = $this->delivery(count($this->transport->sent));
+            self::assertStringContainsString('no posting', $absence['message']['body']);
+            self::assertStringContainsString('fresh review', $absence['message']['body']);
+            self::assertSame([], $absence['message']['buttons']);
+            self::assertArrayNotHasKey('url', $absence['message']);
             $this->assertDatabaseHas('assistant_message_inbox', ['id' => $event->id, 'state' => 'done', 'payload' => null]);
             $this->assertDatabaseCount('sales_invoices', 1);
             $this->assertDatabaseCount('customer_payments', 0);
@@ -186,13 +192,66 @@ final class AssistantMessagingSaleTest extends TestCase
             foreach (['operation_ref', 'request_key', 'client_event_id', 'payload_digest'] as $field) {
                 self::assertSame($operation->$field, $status['data'][$field]);
             }
+            $this->actingAs($this->owner);
+            app(CompanyContext::class)->setCompany($this->company, $this->owner);
+            app(ReverseCustomerPaymentAction::class)->execute(CustomerPayment::query()->sole(), $this->owner, reason: 'Synthetic correction');
+            app(CompanyContext::class)->clearSessionless();
+            auth()->forgetGuards();
             $this->travel(70)->seconds();
             $receipt = $this->delivery(count($this->transport->sent));
             self::assertStringContainsString('Sale confirmed', $receipt['message']['body']);
+            self::assertStringContainsString('collection was later reversed', $receipt['message']['body']);
+            self::assertSame($operation->sealed_receipt, DB::table('assistant_operations')->where('state', 'committed')->sole()->sealed_receipt);
             $this->assertDatabaseHas('assistant_message_inbox', ['id' => $event->id, 'state' => 'done', 'payload' => null]);
             $this->assertDatabaseCount('sales_invoices', 2);
             $this->assertDatabaseCount('customer_payments', 1);
             $this->assertDatabaseCount('assistant_delivery_intents', 1);
+        } finally {
+            $this->exitAndVerifyIsolatedDisposableSchema();
+        }
+    }
+
+    public function test_forgotten_and_workflow_stopped_sales_cannot_disclose_a_queued_review(): void
+    {
+        $this->enterIsolatedDisposableSchema();
+        try {
+            Http::preventStrayRequests();
+            $this->freezeTime();
+            $this->assistantSaleFixture();
+            $link = $this->enroll();
+            $this->actingAs($this->owner);
+            app(CompanyContext::class)->setCompany($this->company, $this->owner);
+            $who = AssistantIdentity::sender($this->company, $this->owner, $link->binding);
+            $interrupt = 'insert ignore into `assistant_message_outbox`';
+            DB::listen(static function ($query) use (&$interrupt, $who): void {
+                if ($interrupt === null || ! str_starts_with(strtolower($query->sql), $interrupt)) {
+                    return;
+                }
+                $forget = str_contains($interrupt, 'outbox');
+                $interrupt = null;
+                DB::afterCommit(static function () use ($who, $forget): void {
+                    if ($forget) {
+                        DB::transaction(fn () => app(Handoff::class)->discard($who));
+                    } else {
+                        config(['assistant_platform.workflows_enabled' => false]);
+                    }
+                });
+            });
+            $this->sendText(self::SALE_EN);
+            app(MessagingWorker::class)->drain();
+            self::assertNull($interrupt);
+            $this->assertDatabaseHas('assistant_operations', ['state' => 'cancelled', 'sealed_review' => null]);
+            $this->assertDatabaseCount('assistant_charge_attempts', 1);
+            self::assertCount(1, $this->transport->sent);
+
+            $interrupt = 'insert into `assistant_charge_attempts`';
+            $this->sendText(self::SALE_EN);
+            app(MessagingWorker::class)->drain();
+            self::assertNull($interrupt);
+            self::assertCount(1, $this->transport->sent);
+            $this->assertDatabaseHas('assistant_charge_attempts', ['state' => 'failed', 'charged' => 0]);
+            $this->assertDatabaseHas('assistant_platform', ['held' => 0, 'settled' => 1]);
+            $this->assertDatabaseCount('customer_payments', 0);
         } finally {
             $this->exitAndVerifyIsolatedDisposableSchema();
         }
