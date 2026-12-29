@@ -28,6 +28,8 @@ test('only the matching verified result opens the existing shop detail route', a
         ui.recordCard.company_id = sale.enabled.actor.id;
         assert.equal(ui.savedRecordUrl(), null);
         ui.recordCard.company_id = config.company;
+        ui.recordCard.record.id = sale.enabled.actor.id;
+        assert.equal(ui.savedRecordUrl(), null);
         ui.recordCard.record.id = '../customers';
         assert.equal(ui.savedRecordUrl(), null);
     }
@@ -346,4 +348,138 @@ test('missing or unsupported lifecycle never invents a current status', async ()
         assert.equal(recovered.recordStatus, 'unverified');
         ui.invalidate();
     }
+});
+
+test('unresolved cash and record saves stay reachable together through either unreadable namespace during a pause', async () => {
+    for (const damaged of [null, 'cash', 'record']) {
+        const storage = new Map();
+        const browser = {
+            get length() { return storage.size; },
+            key: i => [...storage.keys()][i],
+            getItem: k => storage.get(k) ?? null,
+            setItem: (k, v) => storage.set(k, v),
+            removeItem: k => storage.delete(k),
+        };
+        const secret = btoa('k'.repeat(32));
+        const f = await interrupted();
+        const record = f.proof();
+        const cash = { company_id: f.config.company, client_event_id: crypto.randomUUID() };
+        const store = recoveryStore(secret, browser);
+        const recordStore = recoveryStore(secret, browser, 'assistant.web.records.v1');
+        await store.save(cash);
+        await recordStore.save(record);
+        if (damaged) storage.set([...storage.keys()][damaged === 'cash' ? 0 : 1], 'damaged');
+        const ui = workspace({ ...f.config, records: false, enabled: false }, { ...f.services, store, recordStore });
+        await ui.start();
+        assert.equal(ui.phase, damaged === 'cash' ? 'unreadable' : 'pending');
+        assert.equal(ui.attemptCount, 2);
+        assert.equal(ui.attemptPosition, 1);
+        await ui.moveAttempt(1);
+        assert.equal(ui.attemptPosition, 2);
+        assert.equal(ui.phase, damaged === 'record' ? 'recordUnreadable' : 'recordPending');
+        await ui.moveAttempt(-1);
+        assert.equal(ui.phase, damaged === 'cash' ? 'unreadable' : 'pending');
+        await ui.moveAttempt(1);
+        assert.equal(storage.size, 2);
+        if (damaged !== 'record') {
+            f.replies['records/status'] = { ...card('confirm'), ...event(record) };
+            await ui.checkRecord();
+            assert.equal(ui.phase, 'recordSaved');
+            assert.equal(ui.attemptCount, 1);
+            assert.equal(storage.size, 1);
+            await ui.newConversation();
+            assert.equal(ui.phase, damaged === 'cash' ? 'unreadable' : 'pending');
+        }
+        assert.equal(f.calls.filter(call => call.path === 'records/confirm').length, 1);
+    }
+});
+
+test('closing a completed save purges its result before rediscovery with revoked grants', async () => {
+    const { ui, revise, replies } = fixture();
+    await revise();
+    await ui.saveRecord(ui.recordCard.review_ref);
+    assert.equal(ui.phase, 'recordSaved');
+    ui.detach = () => {};
+    ui.close();
+    assert.equal(ui.recordCard, null);
+    replies['records/capabilities'].actions = [];
+    await ui.start();
+    assert.equal(ui.phase, 'idle');
+    assert.equal(ui.recordStatus, null);
+});
+
+test('unchanged selectors cannot move to a different record even under a new digest on revise', async () => {
+    for (const [index, select] of [[2, t => t.unit], [3, t => t.customer], [4, t => t.warehouse],
+        [4, t => t.lines[0].product], [3, t => t.lines[0].unit]]) {
+        const { ui, replies, revise } = fixture(index);
+        const rev = replies['records/revise'];
+        select(rev.terms).id = card('prepare').actor.id;
+        rev.review_digest = await digest({ action: rev.action, terms: rev.terms });
+        await revise();
+        assert.notEqual(ui.phase, 'recordReview');
+        assert.equal(ui.error, 'UNVERIFIED');
+    }
+});
+
+test('a lost revision must be recovered under its own key before another edit or cancellation', async () => {
+    const { ui, calls, replies, revise } = fixture();
+    replies['records/revise'] = Error('UNAVAILABLE');
+    await revise();
+    const sent = structuredClone(calls.at(-1).body);
+    assert.equal(ui.phase, 'recordInterrupted');
+    await ui.cancelRecord();
+    assert.equal(calls.length, 4);
+    replies['records/revise'] = card('revise');
+    await ui.retryRecord();
+    assert.deepEqual(calls.at(-1).body, sent);
+    assert.equal(ui.phase, 'recordReview');
+    replies['records/cancel'] = { ...card('cancel'), ...refs(ui.recordCard) };
+    await ui.cancelRecord();
+    assert.equal(calls.at(-1).body.revision, 2);
+    assert.equal(ui.phase, 'recordCancelled');
+});
+
+test('stopped revisions keep cancellation but remove the ability to edit or save', async () => {
+    const { ui, replies, revise, calls } = fixture();
+    replies['records/revise'] = Error('STOPPED');
+    await revise();
+    assert.equal(ui.phase, 'recordPaused');
+    assert.equal(ui.recordForm, null);
+    assert.equal(ui.recordCard, null);
+    await ui.editRecord();
+    await ui.saveRecord(card('prepare').review_ref);
+    assert.equal(calls.length, 4);
+    replies['records/cancel'] = { ...card('cancel'), ...refs(card('prepare')) };
+    await ui.cancelRecord();
+    assert.equal(ui.phase, 'recordCancelled');
+});
+
+test('a late replay of an interrupted revision can only edit or cancel the expired successor', async () => {
+    const { ui, replies, revise, calls, advance } = fixture();
+    replies['records/revise'] = Error('UNAVAILABLE');
+    await revise();
+    advance(460000);
+    const expired = card('revise');
+    expired.expires_at = '2026-12-29T09:01:00Z';
+    replies['records/revise'] = expired;
+    await ui.retryRecord();
+    assert.equal(ui.phase, 'recordStale');
+    assert.equal(ui.recordCard.revision, 2);
+    await ui.saveRecord(expired.review_ref);
+    ui.editRecord();
+    assert.equal(ui.phase, 'recordEdit');
+    assert.deepEqual(ui.recordForm, examples.revise[0].request.form);
+    assert.equal(calls.filter(c => c.path === 'records/confirm').length, 0);
+});
+
+test('an undispatched cancellation race needs evidence of the reviewed confirmation digest', async () => {
+    const { ui, replies, revise } = fixture();
+    await revise();
+    replies['records/cancel'] = { ...card('confirm'), payload_digest: card('confirm', 2).payload_digest };
+    await ui.cancelRecord();
+    assert.notEqual(ui.phase, 'recordSaved');
+    assert.equal(ui.error, 'UNVERIFIED');
+    replies['records/cancel'] = card('confirm');
+    await ui.cancelRecord();
+    assert.equal(ui.phase, 'recordSaved');
 });

@@ -13,6 +13,7 @@
     ]));
     $workspace['labels']['state'] += array_intersect_key(__('assistant_workspace.records'), array_flip([
         'recordPending', 'recordAbsent', 'recordStale', 'recordUnreadable', 'recordSaved', 'recordCancelled',
+        'recordPaused', 'recordInterrupted',
     ]));
     $shop = app(\App\Support\Tenancy\CompanyContext::class)->company()->displayName();
 @endphp

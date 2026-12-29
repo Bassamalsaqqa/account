@@ -7,7 +7,9 @@ import {
 } from './record-terms.js';
 
 export function recordControls(config, services, call, active, now) {
-    let store, saved, review, replacement, timer, reviewedAt;
+    let store, saved, review, replacement, timer, reviewedAt, verified;
+    const storage = () => store ??= services.recordStore ?? (config.key
+        ? recoveryStore(config.key, localStorage, 'assistant.web.records.v1') : null);
     const focus = ui => ui.$nextTick?.(() => {
         const target = ui.$refs.recordTitle;
         target?.focus();
@@ -29,6 +31,7 @@ export function recordControls(config, services, call, active, now) {
         if (!active(token)) return;
         clearTimeout(timer);
         ui.recordCard = result?.card ?? null;
+        verified = result ? { id: result.card.record.id, action: result.card.action } : null;
         ui.recordStatus = status;
         ui.phase = result ? 'recordSaved' : 'recordCancelled';
         review = ui.recordForm = replacement = null;
@@ -37,7 +40,7 @@ export function recordControls(config, services, call, active, now) {
         if (attempt) {
             try {
                 const count = await store.forget(attempt);
-                if (active(token)) ui.attemptCount = count ?? 0;
+                if (active(token)) await ui.showAttempts(token, { count: count ?? 0, position: 0 }, true);
             } catch {
                 if (active(token)) ui.storageReady = false;
             }
@@ -50,7 +53,8 @@ export function recordControls(config, services, call, active, now) {
         recordParent: false, recordDate: '',
         savedRecordUrl() {
             const card = this.recordCard;
-            if (this.phase !== 'recordSaved' || !validRecord(card, 'Result') || card.company_id !== config.company) return null;
+            if (this.phase !== 'recordSaved' || !verified || !validRecord(card, 'Result') || card.company_id !== config.company
+                || card.action !== verified.action || card.record.id !== verified.id) return null;
             // Only use a named detail route from the authenticated page, never an address from a reply.
             const template = config.recordRoutes?.[card.action];
             return template?.startsWith('/') && !template.startsWith('//') && !template.includes('\\')
@@ -58,26 +62,41 @@ export function recordControls(config, services, call, active, now) {
         },
         resetRecords() {
             clearTimeout(timer);
-            saved = review = replacement = reviewedAt = null;
+            saved = review = replacement = reviewedAt = verified = null;
             this.recordActions = [];
             this.recordAction = this.recordDate = '';
             this.recordCard = this.recordForm = this.recordStatus = null;
             this.recordParent = false;
         },
+        pauseRecord() {
+            clearTimeout(timer);
+            this.recordActions = [];
+            this.recordAction = '';
+            this.recordCard = this.recordForm = replacement = null;
+            if (!review) {
+                this.phase = 'blocked';
+                return;
+            }
+            const { action, company, action_ref, review_digest } = review;
+            review = { ...references(review), action, company: { id: company.id }, action_ref, review_digest };
+            this.phase = 'recordPaused';
+        },
+        async recordCount() {
+            return await storage()?.count?.() ?? 0;
+        },
         async recoverRecord(token, direction = 0) {
-            if (!config.key && !services.recordStore) return false;
-            store ??= services.recordStore ?? recoveryStore(config.key, localStorage, 'assistant.web.records.v1');
+            if (!storage()) return false;
             const page = store.browse ? await store.browse(saved, direction) : { saved: saved ?? await store.read() };
             if (!active(token)) return true;
             if (!page.saved && !page.damaged) return false;
             if (page.saved) check(page.saved.company_id === config.company && page.saved.record_version === 1, 'DENIED_WITHOUT_DATA');
+            await this.showAttempts(token, page, true);
+            if (!active(token)) return true;
             this.resetRecords();
             this.resetProfiles();
             this.lines = this.actions = this.workActions = [];
             this.message = this.workAction = '';
             saved = page.saved;
-            this.attemptCount = page.count ?? 1;
-            this.attemptPosition = page.position ?? 1;
             this.phase = saved ? 'recordPending' : 'recordUnreadable';
             focus(this);
             return true;
@@ -124,6 +143,12 @@ export function recordControls(config, services, call, active, now) {
             this.error = '';
             focus(this);
         },
+        retryRecord() {
+            if (this.busy || this.phase !== 'recordInterrupted' || !replacement || !review) return;
+            this.phase = 'recordEdit';
+            this.recordForm = replacement.request.form;
+            return this.prepareRecord();
+        },
         prepareRecord() {
             const action = this.recordAction;
             if (this.busy || this.phase !== 'recordEdit' || !this.recordActions.includes(action) || saved) return;
@@ -131,10 +156,22 @@ export function recordControls(config, services, call, active, now) {
                 const request = recordRequest(action, this.recordForm, review);
                 const fingerprint = await digest({ ...request, request_key: null });
                 if (!active(token)) return;
-                if (replacement?.fingerprint === fingerprint) request.request_key = replacement.key;
-                replacement = { fingerprint, key: request.request_key };
-                const result = await call(token, review ? 'records/revise' : 'records/prepare', request);
-                await checkRecordReview(result, config, request, review);
+                const replay = replacement?.fingerprint === fingerprint;
+                if (replay) request.request_key = replacement.request.request_key;
+                replacement = { fingerprint, request };
+                let result;
+                try {
+                    result = await call(token, review ? 'records/revise' : 'records/prepare', request);
+                } catch (error) {
+                    if (active(token) && review && !['STALE_REVIEW', 'DENIED_WITHOUT_DATA', 'STOPPED',
+                        'INVALID_REQUEST', 'CANNOT_PREPARE', 'CONFLICT', 'RATE_LIMITED'].includes(error.message)) {
+                        // The server may already have replaced the parent. Only replay the identical edit.
+                        this.phase = 'recordInterrupted';
+                        this.recordCard = this.recordForm = null;
+                    }
+                    throw error;
+                }
+                await checkRecordReview(result, config, request, review, replay);
                 if (!active(token)) return;
                 replacement = null;
                 reviewedAt = result.time;
@@ -164,7 +201,8 @@ export function recordControls(config, services, call, active, now) {
                 const proof = { ...version, ...references(review), ...event(command), review_digest,
                     action_digest, company_id: config.company, expires_at, dispatched };
                 try {
-                    await store.save(proof);
+                    const page = await store.save(proof);
+                    if (active(token)) await this.showAttempts(token, page, true);
                 } catch {
                     throw Error('storage');
                 }
@@ -207,7 +245,7 @@ export function recordControls(config, services, call, active, now) {
             });
         },
         cancelRecord() {
-            if (this.busy || !['recordEdit', 'recordReview', 'recordStale', 'recordAbsent'].includes(this.phase)) return;
+            if (this.busy || !['recordEdit', 'recordReview', 'recordStale', 'recordAbsent', 'recordPaused'].includes(this.phase)) return;
             const parent = saved ?? review;
             if (!parent) {
                 this.recordForm = replacement = null;
@@ -216,7 +254,7 @@ export function recordControls(config, services, call, active, now) {
                 return;
             }
             clearTimeout(timer);
-            this.phase = saved ? 'recordPending' : 'recordStale';
+            this.phase = saved ? 'recordPending' : this.phase === 'recordPaused' ? 'recordPaused' : 'recordStale';
             return this.run('recordCancel', async token => {
                 const result = await call(token, 'records/cancel', { ...mutation(), ...references(parent) });
                 checkClock(result, parent.dispatched ?? reviewedAt);

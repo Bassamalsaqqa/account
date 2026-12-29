@@ -22,6 +22,7 @@ export function workspace(config, services = {}) {
     const elapsed = services.elapsed ?? (() => performance.now());
     let epoch = 0;
     let store, saved, command, activeLookup, parent, timer, viewport;
+    let cashCount = 0;
     let anchor, lastStatement = '', replacement;
     const endpoint = (verb, source) => source?.workflow_version === 1 ? 'workflows/' + verb : verb;
     // Age a server observation monotonically. Never trust the device calendar.
@@ -114,6 +115,10 @@ export function workspace(config, services = {}) {
         close() {
             if (this.busy) return;
             this.open = false;
+            if (this.phase === 'recordSaved') {
+                this.resetRecords();
+                this.phase = 'idle';
+            }
             this.resetProfiles();
             this.media.clear();
             this.detach();
@@ -178,8 +183,7 @@ export function workspace(config, services = {}) {
                     this.invalidate();
                 } else if (this.inRecords && name !== 'capabilities') {
                     if (code === 'STOPPED' && !this.recovering) {
-                        this.resetRecords();
-                        this.phase = 'blocked';
+                        this.pauseRecord();
                     } else if (code === 'STALE_REVIEW' && this.phase === 'recordReview') {
                         this.phase = 'recordStale';
                     }
@@ -225,17 +229,31 @@ export function workspace(config, services = {}) {
                 if (active(token)) this.busy = '';
             }
         },
-        async loadAttempt(token, direction = 0) {
-            const page = store.browse ? await store.browse(saved, direction) : { saved: saved ?? await store.read() };
+        // The two encrypted stores retain independent keys and validation. Only
+        // the counts cross the boundary until the merchant selects a neighbour.
+        async showAttempts(token, page, record = false) {
+            const count = page?.count ?? 1;
+            const other = record ? await store.count?.() : await this.recordCount();
+            if (!active(token)) return;
+            cashCount = record ? other ?? 0 : count;
+            this.attemptCount = count + (other ?? 0);
+            this.attemptPosition = (record ? cashCount : 0) + (page?.position ?? 1);
+        },
+        async loadAttempt(token, direction = 0, fromEnd = false) {
+            const page = store.browse ? await store.browse(saved, direction, fromEnd) : { saved: saved ?? await store.read() };
             if (!active(token)) return;
             const pending = page.saved;
             if (pending) check(pending.company_id === config.company, 'DENIED_WITHOUT_DATA');
-            this.attemptCount = page.count ?? (pending ? 1 : 0);
-            this.attemptPosition = page.position ?? this.attemptCount;
-            if (!pending && !page.damaged) return;
+            if (!pending && !page.damaged) {
+                this.attemptCount = this.attemptPosition = cashCount = 0;
+                return;
+            }
+            await this.showAttempts(token, page);
+            if (!active(token)) return;
             if (page.damaged || pending.client_event_id !== saved?.client_event_id) {
                 // Approval, draft and privacy controls never travel between attempts.
                 clearTimeout(timer);
+                this.resetRecords();
                 this.resetProfiles();
                 this.media.clear();
                 this.card = this.edit = this.documentStatus = parent = command = activeLookup = null;
@@ -254,8 +272,18 @@ export function workspace(config, services = {}) {
             if (this.busy || !this.canBrowseAttempts || (!saved && !this.inRecords && this.phase !== 'unreadable') || ![-1, 1].includes(direction)
                 || this.attemptPosition + direction < 1 || this.attemptPosition + direction > this.attemptCount) return;
             return this.run('recovery', async token => {
-                if (this.inRecords) return this.recoverRecord(token, direction);
-                await this.loadAttempt(token, direction);
+                const wasRecord = this.inRecords;
+                if (this.attemptPosition + direction > cashCount) {
+                    if (await this.recoverRecord(token, wasRecord ? direction : 0) && active(token)) {
+                        clearTimeout(timer);
+                        this.media.clear();
+                        this.card = this.edit = this.documentStatus = saved = parent = command = activeLookup = null;
+                        lastStatement = '';
+                        replacement = null;
+                    }
+                    return;
+                }
+                await this.loadAttempt(token, wasRecord ? 0 : direction, wasRecord);
                 if (!active(token)) return;
                 if (saved) this.phase = 'pending';
                 this.focusResult();
@@ -577,8 +605,8 @@ export function workspace(config, services = {}) {
                     if (!active(token)) return;
                     saved = proof;
                     command = draft;
-                    this.attemptCount = page?.count ?? 1;
-                    this.attemptPosition = page?.position ?? 1;
+                    await this.showAttempts(token, page);
+                    if (!active(token)) return;
                 }
                 check(command && saved);
                 this.phase = 'pending';
@@ -653,7 +681,8 @@ export function workspace(config, services = {}) {
             this.attemptCount = this.attemptPosition = 0;
             try {
                 const remaining = await store.forget(resolved);
-                if (active(token)) this.attemptCount = remaining ?? 0;
+                const records = await this.recordCount();
+                if (active(token)) this.attemptCount = (remaining ?? 0) + records;
             } catch {
                 if (active(token)) this.storageReady = false;
             }

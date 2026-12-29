@@ -114,8 +114,9 @@
         </template>
         <div class="aw-actions">
             <x-primary-button type="button" x-show="phase === 'recordPending'" @click="checkRecord()" x-bind:disabled="!!busy">{{ $r['check'] }}</x-primary-button>
+            <x-primary-button type="button" x-show="phase === 'recordInterrupted'" @click="retryRecord()" x-bind:disabled="!!busy">{{ $r['retry'] }}</x-primary-button>
             <x-secondary-button x-show="phase === 'recordStale'" @click="editRecord()" x-bind:disabled="!!busy">{{ __('assistant_workspace.work_edit') }}</x-secondary-button>
-            <button type="button" class="aw-cancel" x-show="['recordReview','recordStale','recordAbsent'].includes(phase)"
+            <button type="button" class="aw-cancel" x-show="['recordReview','recordStale','recordAbsent','recordPaused'].includes(phase)"
                 @click="cancelRecord()" :disabled="!!busy">{{ $r['cancel'] }}</button>
         </div>
     </section>

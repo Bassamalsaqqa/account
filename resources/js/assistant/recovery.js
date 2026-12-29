@@ -73,7 +73,7 @@ export function recoveryStore(secret, storage = localStorage, namespace = 'assis
     // Storage order can change between tabs. Find just the two neighbours of
     // the current opaque key, without materializing or decrypting a list.
     function locate(start, here) {
-        let previous, next;
+        let previous, next, last;
         let position = here ? 1 : 0;
         let count = position;
         const size = storage.length;
@@ -81,23 +81,24 @@ export function recoveryStore(secret, storage = localStorage, namespace = 'assis
             const name = storage.key(i);
             if (!name?.startsWith(start) || name === here) continue;
             count++;
+            if (!last || name > last) last = name;
             if (here && name < here) {
                 position++;
                 if (!previous || name > previous) previous = name;
             } else if (!next || name < next) next = name;
         }
-        return { previous, next, position, count };
+        return { previous, next, position, count, last };
     }
 
     // Keep only the opaque key for an unreadable entry. Never overwrite or
     // delete it, and let the user check a different attempt independently.
     let damaged = null;
-    async function browse(current = null, direction = 0) {
+    async function browse(current = null, direction = 0, fromEnd = false) {
         const here = current ? await slot(current) : direction ? damaged : null;
-        const { previous, next, position, count } = locate(await prefix, here);
-        const target = !here || direction === 1 ? next : direction === -1 ? previous : null;
+        const { previous, next, position, count, last } = locate(await prefix, here);
+        const target = fromEnd ? last : !here || direction === 1 ? next : direction === -1 ? previous : null;
         if (!target) return { saved: current, damaged: !!here && !current, position, count };
-        const page = { position: position + (here ? direction : 1), count };
+        const page = { position: fromEnd ? count : position + (here ? direction : 1), count };
         try {
             const pieces = storage.getItem(target).split('.');
             check(pieces.length === 2);
@@ -127,6 +128,7 @@ export function recoveryStore(secret, storage = localStorage, namespace = 'assis
             return { position, count };
         },
         browse,
+        count: async () => locate(await prefix).count,
         async read() {
             const page = await browse();
             check(!page.damaged, 'storage');
