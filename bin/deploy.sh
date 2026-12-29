@@ -413,6 +413,7 @@ mkdir "$BUILD_STAGE/next"
 cp -rp "$APP_DIR/public/build/." "$BUILD_STAGE/next/"
 normalize_static_build_permissions "$BUILD_STAGE/next"
 cmp -s "$APP_DIR/public/build/manifest.json" "$BUILD_STAGE/next/manifest.json"
+"$PHP_BIN" bin/release-identity.php --check --expected-code="$RELEASE_EXPECTED_CODE" --assets="$BUILD_STAGE/next"
 if [ -d "$PUBLIC_DIR/build" ]; then
     mv -- "$PUBLIC_DIR/build" "$BUILD_STAGE/previous"
 fi

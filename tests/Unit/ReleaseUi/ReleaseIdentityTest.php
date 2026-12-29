@@ -80,7 +80,12 @@ final class ReleaseIdentityTest extends TestCase
         symlink($root.'/vendor', $this->directory.'/vendor');
         copy($root.'/bin/release-identity.php', $this->directory.'/bin/release-identity.php');
         file_put_contents($this->directory.'/.gitignore', "/vendor\n/bootstrap/cache\n/public/build\n");
-        file_put_contents($this->directory.'/public/build/manifest.json', '{}');
+        $build = $this->directory.'/public/build';
+        $manifest = '{"app":{"file":"assets/app.js","css":["assets/app.css"]}}';
+        mkdir($build.'/assets');
+        file_put_contents($build.'/manifest.json', $manifest);
+        file_put_contents($build.'/assets/app.js', 'void 0;');
+        file_put_contents($build.'/assets/app.css', 'body{}');
         $run = function (array $arguments): Process {
             $process = new Process($arguments, $this->directory);
             $process->setTimeout(15)->run();
@@ -96,7 +101,31 @@ final class ReleaseIdentityTest extends TestCase
         $this->assertSame(0, $write->getExitCode(), $write->getErrorOutput());
         $identity = ReleaseIdentity::read($this->directory.'/VERSION', $this->directory.'/bootstrap/cache/release.json');
         $this->assertSame($sha, $identity['source_sha']);
-        $this->assertSame(hash('sha256', '{}'), $identity['asset_manifest_sha256']);
+        $this->assertSame(hash('sha256', $manifest), $identity['asset_manifest_sha256']);
+        $check = [...$command, '--check', '--expected-code='.$sha];
+        $stage = $this->directory.'/bootstrap/cache/stage';
+        mkdir($stage.'/assets', 0700, true);
+        foreach (['manifest.json', 'assets/app.js', 'assets/app.css'] as $asset) {
+            copy($build.'/'.$asset, $stage.'/'.$asset);
+        }
+        $staged = [...$check, '--assets='.$stage];
+        $this->assertSame(0, $run($staged)->getExitCode());
+        file_put_contents($stage.'/assets/app.js', 'void 1;');
+        $this->assertSame(1, $run($staged)->getExitCode());
+        file_put_contents($build.'/assets/app.css', 'body{color:red}');
+        $this->assertSame(1, $run($check)->getExitCode());
+        file_put_contents($build.'/assets/app.css', 'body{}');
+        foreach (['old.js', 'app.js.map'] as $unexpected) {
+            file_put_contents($build.'/assets/'.$unexpected, '');
+            $this->assertSame(1, $run([...$command, '--write', '--expected-code='.$sha])->getExitCode());
+            unlink($build.'/assets/'.$unexpected);
+        }
+        unlink($build.'/assets/app.js');
+        $this->assertSame(1, $run($check)->getExitCode());
+        symlink($stage.'/assets/app.js', $build.'/assets/app.js');
+        $this->assertSame(1, $run($check)->getExitCode());
+        unlink($build.'/assets/app.js');
+        file_put_contents($build.'/assets/app.js', 'void 0;');
         $missing = $run([...$command, '--check-cache', '--expected-code='.$sha]);
         $this->assertSame(1, $missing->getExitCode());
         $this->assertStringContainsString('Cached release identity', $missing->getErrorOutput());

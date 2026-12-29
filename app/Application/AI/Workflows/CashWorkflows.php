@@ -206,8 +206,10 @@ final readonly class CashWorkflows
     }
 
     /** @param array<string,mixed> $input
-     * @param list<string> $permissions
+     * @param  list<string>  $permissions
+     *
      * @param-out string $documentStatus
+     *
      * @return array<string,mixed> */
     public function receipt(AssistantIdentity $who, stdClass $row, array $input, array $permissions, ?string &$documentStatus = null): array
     {
