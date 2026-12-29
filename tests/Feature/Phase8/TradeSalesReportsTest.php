@@ -20,14 +20,44 @@ use App\Application\Reporting\Queries\SalesReturnsReportQuery;
 use App\Application\Reporting\Queries\SalesSummaryReportQuery;
 use App\Application\Reporting\Queries\SalesUnpaidInvoicesReportQuery;
 use App\Application\Reporting\Security\ReportPermissionCatalog;
+use App\Livewire\Pages\Reporting\ReportView;
 use App\Models\Customer;
 use App\Models\ProductCategory;
 use Brick\Math\BigDecimal;
 use Carbon\Carbon;
+use Dom\HTMLDocument;
 use Illuminate\Auth\Access\AuthorizationException;
+use Livewire\Livewire;
 
 final class TradeSalesReportsTest extends TradeTestCase
 {
+    public function test_currency_changes_replace_the_hidden_export_link_and_download_only_the_applied_rows(): void
+    {
+        $this->activateUser($this->owner);
+        $service = ['lines' => [['product_id' => null, 'item_description' => 'Service', 'quantity' => '2', 'unit_price' => '23']]];
+        $local = $this->createAndPostSalesInvoice($service);
+        $usd = $this->createAndPostSalesInvoice($service + ['currency_code' => 'USD', 'exchange_rate' => '3.5']);
+        $report = Livewire::test(ReportView::class, ['reportKey' => 'sales.summary']);
+        $previousKey = null;
+        foreach (['', 'USD', ''] as $currency) {
+            $report->set('filters.currency_code', $currency)->call('applyFilters')->assertHasNoErrors();
+            $document = HTMLDocument::createFromString($report->html(false), LIBXML_NOERROR, 'UTF-8');
+            $export = $document->querySelector('[data-report-export]');
+            $this->assertNotNull($export);
+            $key = $export->getAttribute('wire:key');
+            $this->assertNotEmpty($key);
+            $this->assertNotSame($previousKey, $key);
+            $previousKey = $key;
+            $csv = $this->get($export->getAttribute('href'))->assertOk()->streamedContent();
+            $this->assertStringContainsString($usd->invoice_number, $csv);
+            if ($currency === 'USD') {
+                $this->assertStringNotContainsString($local->invoice_number, $csv);
+            } else {
+                $this->assertStringContainsString($local->invoice_number, $csv);
+            }
+        }
+    }
+
     public function test_sales_summary_report_executes_with_period_and_calculates_correct_totals(): void
     {
         // Supply stock first
