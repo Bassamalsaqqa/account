@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Application\AI\Media;
 
+use App\Application\AI\Profiles\Preferences;
 use App\Models\Company;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -45,7 +46,9 @@ final readonly class AssistantProvider
             MediaUnavailable::check(is_int($route[$key] ?? null) && $route[$key] > 0);
         }
         $until = config('assistant_media.consents.'.self::consentKey($company, $actor, $channel, $route));
-        MediaUnavailable::check(is_int($until) && $until > now()->timestamp);
+        MediaUnavailable::check((is_int($until) && $until > now()->timestamp)
+            || ($purpose !== 'text' && class_exists(Preferences::class)
+                && app(Preferences::class)->permits($company, $actor, $channel, $purpose, $route)));
 
         return $route;
     }
@@ -56,7 +59,7 @@ final readonly class AssistantProvider
     }
 
     public function extract(Company $company, User $actor, string $channel, string $job, string $consent,
-        string $format, #[\SensitiveParameter] string $content): string|InvoiceDocument
+        string $format, #[\SensitiveParameter] string $content, bool $editableAudio = false): string|InvoiceDocument|AudioTranscript
     {
         $purpose = match ($format) {
             'image/jpeg' => 'vision',
@@ -82,7 +85,7 @@ final readonly class AssistantProvider
         }
         try {
             MediaUnavailable::check($result['units'] <= $route['maximum_units'] && strlen($result['json']) <= $limit);
-            $value = Extraction::parse($purpose, $result['json']);
+            $value = Extraction::parse($purpose, $result['json'], $editableAudio);
         } catch (Throwable) {
             $this->platform->settle($company, $attempt, $result['units'], true);
             throw new MediaUnavailable;

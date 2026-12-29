@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Application\AI\Media;
 
+use App\Application\AI\Operations\AssistantIdentity;
 use App\Models\Company;
 use App\Models\User;
 use Illuminate\Database\Query\Builder;
@@ -136,8 +137,16 @@ final readonly class AssistantMedia
             'expires_at' => gmdate('Y-m-d\TH:i:s\Z', $row->expires)];
     }
 
-    /** @param array<string,mixed> $input */
-    public function consume(Company $company, User $actor, string $channel, string $binding, #[\SensitiveParameter] array $input): string|InvoiceDocument
+    public function forReview(AssistantIdentity $who, string $operation): Builder
+    {
+        return $this->active($this->scope($who->company, $who->actor, $who->channel, $who->binding), $operation);
+    }
+
+    /** @param array<string,mixed> $input
+     * @return ($editableAudio is true ? AudioTranscript|InvoiceDocument : string|InvoiceDocument)
+     */
+    public function consume(Company $company, User $actor, string $channel, string $binding,
+        #[\SensitiveParameter] array $input, bool $editableAudio = false): string|InvoiceDocument|AudioTranscript
     {
         $scope = $this->scope($company, $actor, $channel, $binding);
         $input = $input['input'] ?? $input;
@@ -158,7 +167,7 @@ final readonly class AssistantMedia
         $content = Crypt::decryptString($row->ciphertext);
         MediaUnavailable::check(str_starts_with($content, $operation));
         $format = MediaDecoder::purpose($row->mime) === 'vision' ? 'image/jpeg' : 'audio/pcm';
-        $result = $this->provider->extract($company, $actor, $channel, $operation, $row->consent, $format, substr($content, 36));
+        $result = $this->provider->extract($company, $actor, $channel, $operation, $row->consent, $format, substr($content, 36), $editableAudio);
         MediaUnavailable::check(($result instanceof InvoiceDocument) === ($format === 'image/jpeg'));
         $active = $this->active($scope, $operation);
         if ($result instanceof InvoiceDocument) {
