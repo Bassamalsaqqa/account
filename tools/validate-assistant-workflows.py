@@ -9,7 +9,7 @@ from assistant_wire import parse, require
 
 root = Path(__file__).resolve().parents[1] / "contracts/assistant"
 folder = root / "workflows/v1"
-digest = "2e28ebd2995c27430da10bd14db396ba9c57ca585af9974a9cf48bf0861cbeb7"
+digest = "c34fe5ae2fe23081323f69f4c886e80bf0ed73e9043da74e47ea952ca518f2e3"
 manifest = (folder / "manifest.sha256").read_bytes()
 require(sha256(manifest).hexdigest() == digest, "Workflow manifest mismatch")
 names = ["README.md", "examples.json", "workflows.json"]
@@ -40,3 +40,21 @@ for name, rows in fixtures.items():
                 require(not validator.is_valid(bad), name + " accepted an inconsistent " + side)
                 rejected += 1
 print(f"Assistant workflows {digest}: {len(verbs)} operations, {checked} messages, {rejected} negative checks")
+
+def fingerprint(payload):
+    raw = json.dumps(payload, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
+    return "sha256:" + sha256(raw.encode()).hexdigest()
+
+
+for records in fixtures.values():
+    for record in records:
+        for side in record.values():
+            identifiers = [side[key] for key in ("operation_ref", "request_key", "client_event_id", "lookup_id", "review_ref") if key in side]
+            require(len(set(identifiers)) == len(identifiers), "Reused workflow identifiers")
+            if "terms" in side:
+                require(fingerprint({key: side[key] for key in ("action", "terms")}) == side["review_digest"], "Review drift")
+for record in fixtures["confirm"]:
+    confirm = record["request"]
+    require(fingerprint({k: v for k, v in confirm.items() if k != "payload_digest"}) == confirm["payload_digest"], "Payload drift")
+    for key in ("request_key", "client_event_id", "payload_digest", "review_digest", "operation_ref"):
+        require(record["response"][key] == confirm[key], "Receipt drift")
