@@ -1,48 +1,7 @@
-<div data-entry-form class="max-w-4xl mx-auto space-y-4 pb-28 md:pb-6" x-data="{
-        saving: false, documentBusy: false, operationFailed: false,
-        async changeSource(select) {
-            const source = select.value;
-            select.value = $wire.returnSource;
-            if (this.saving || window.isDocumentBusy($wire) || window.isDocumentBlocked($wire)) return;
-            this.saving = true;
-            this.operationFailed = false;
-            try {
-                await $wire.selectSource(source);
-            } catch {
-                this.operationFailed = true;
-            } finally {
-                this.saving = false;
-            }
-        },
-        run(method, args = [], terminal = false) {
-            if (this.saving || window.isDocumentBlocked($wire)) return;
-            if (terminal &amp;&amp; [...document.querySelectorAll('[role=dialog]')].some(el => el.getClientRects().length > 0)) return;
-            if (terminal) this.saving = true;
-            this.operationFailed = false;
-            window.enqueueDocumentOperation($wire, method, args)
-                .catch(() => { this.operationFailed = true; })
-                .finally(() => { if (terminal) this.saving = false; });
-        }
-    }" x-init="$nextTick(() => {
-        if (matchMedia('(min-width: 1024px) and (pointer: fine)').matches && !location.hash && !$el.querySelector('[aria-invalid=true]')) {
-            const target = $el.querySelector('[data-touch-stepper] input:not([disabled])') || $el.querySelector('select:not([disabled])');
-            target?.focus({ preventScroll: true });
-        }
-    })" @document-operation-state.window="if ($event.detail.id === $wire.$id) documentBusy = $event.detail.busy">
-    <x-draft-operation-feedback />
-    <p x-cloak x-show="operationFailed" role="alert" class="text-sm text-danger">{{ __('return_workflow.unknown_result') }}</p>
-    <x-form-attention :focus="false" />
-    <header class="flex items-center justify-between gap-4">
-        <div>
-            <h1 class="text-2xl font-bold tracking-tight text-text-primary">
-                {{ $mode === 'create' ? __('purchasing.create_purchase_return') : __('purchasing.edit_purchase_return') }}
-            </h1>
-        </div>
-        <a href="{{ $mode === 'create' ? route('purchases.show', $purchasePublicId) : route('purchase-returns.show', $returnPublicId) }}" class="min-h-11 lg:min-h-9.5 inline-flex items-center justify-center gap-2 px-3 active:bg-surface-soft focus-visible:ring-2 focus-visible:ring-primary rounded-control border border-border-control bg-surface text-sm font-semibold text-text-secondary hover:bg-surface-soft hover:text-text-primary transition-colors">
-            {{ __('purchasing.back') }}
-        </a>
-    </header>
-
+<x-return-editor :editing="$mode === 'edit'"
+                 :title="$mode === 'create' ? __('purchasing.create_purchase_return') : __('purchasing.edit_purchase_return')"
+                 :back-url="$mode === 'create' ? route('purchases.show', $purchasePublicId) : route('purchase-returns.show', $returnPublicId)"
+                 :back-label="__('purchasing.back')">
     <form novalidate :aria-busy="saving || documentBusy" @submit.prevent="run('saveDraft', [], true)" class="space-y-4">
     <div class="flex flex-wrap items-center gap-x-3 gap-y-1 wrap-anywhere border-b border-border pb-3 text-sm">
         <strong class="text-base"><bdi>{{ $vendorName }}</bdi></strong>
@@ -60,7 +19,22 @@
     @endphp
     <section class="bg-surface rounded-card p-4 space-y-4">
         @if($staged)
-            <div>
+            <div x-data="{
+                async changeSource(select) {
+                    const source = select.value;
+                    select.value = $wire.returnSource;
+                    if (saving || window.isDocumentBusy($wire) || window.isDocumentBlocked($wire)) return;
+                    saving = true;
+                    operationFailed = false;
+                    try {
+                        await $wire.selectSource(source);
+                    } catch {
+                        operationFailed = true;
+                    } finally {
+                        saving = false;
+                    }
+                }
+            }">
                 <label for="return-source" class="block text-sm font-semibold mb-1.5">{{ __('staged_return.source') }}</label>
                 <x-select-input id="return-source" class="w-full" required
                     :disabled="! $sourceOptions" x-bind:disabled="documentBusy || saving || window.isDocumentBlocked($wire) || $el.options.length === 1"
@@ -173,4 +147,4 @@
     @include('livewire.partials.return-summary', ['sales' => false, 'mayConfirm' => !$needsTransfer])
     @endif
     </form>
-</div>
+</x-return-editor>
