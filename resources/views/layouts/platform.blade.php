@@ -246,7 +246,7 @@
                     @else
                         <span class="font-semibold text-text-secondary shrink-0">{{ __('platform.breadcrumb_platform') }}</span>
                     @endif
-                    <div class="flex items-center gap-1.5 min-w-0 overflow-hidden truncate">
+                    <div class="hidden lg:flex items-center gap-1.5 min-w-0 overflow-hidden truncate">
                         @yield('breadcrumb')
                     </div>
                 </nav>

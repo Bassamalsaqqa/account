@@ -15,6 +15,9 @@
     </div>
 
     <form method="GET" action="{{ route('platform.bug-reports.index') }}" class="rounded-card bg-surface p-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-6 items-end">
+        @if (isset($listQuery['per_page']))
+            <input type="hidden" name="per_page" value="{{ $listQuery['per_page'] }}">
+        @endif
         <div class="sm:col-span-2">
             <label for="br-q" class="block text-xs font-semibold text-text-secondary mb-1">{{ __('platform.bug_report_ref') }} / {{ __('platform.bug_report_request_id') }}</label>
             <input id="br-q" name="q" value="{{ $filters['q'] ?? '' }}" maxlength="64" placeholder="{{ __('platform.bug_report_search_placeholder') }}"
@@ -101,7 +104,7 @@
                             default => 'alert',
                         };
                     @endphp
-                    <tr class="hover:bg-surface-soft/60 transition-colors">
+                    <tr id="report-table-{{ $row->public_ref }}" tabindex="-1" class="scroll-mt-20 hover:bg-surface-soft/60 transition-colors">
                         <td class="px-4 py-3 text-xs font-mono font-bold text-text-primary" dir="ltr">
                             <div>{{ $row->public_ref }}</div>
                             @if($row->failed_request_id || $row->request_id)
@@ -129,7 +132,7 @@
                         </td>
                         <td class="px-4 py-3 text-xs font-mono text-text-muted" dir="ltr">{{ $row->created_at }} UTC</td>
                         <td class="table-actions px-4 py-3 text-end">
-                            <a href="{{ route('platform.bug-reports.show', $row->public_ref) }}"
+                            <a href="{{ route('platform.bug-reports.show', ['publicRef' => $row->public_ref, 'list' => $listQuery + ['layout' => 'table']]) }}"
                                class="inline-flex min-h-9 items-center justify-center rounded-control bg-surface px-3.5 text-xs font-semibold text-text-secondary hover:bg-surface-soft hover:text-text-primary">
                                 {{ __('platform.view') }}
                             </a>
@@ -155,7 +158,7 @@
                     default => 'alert',
                 };
             @endphp
-            <article class="flex min-w-0 flex-col gap-2.5 rounded-card bg-surface p-4">
+            <article id="report-card-{{ $row->public_ref }}" tabindex="-1" class="scroll-mt-20 flex min-w-0 flex-col gap-2.5 rounded-card bg-surface p-4">
                 <div class="flex items-start justify-between gap-2">
                     <span class="font-mono text-xs font-bold text-text-primary break-all" dir="ltr">{{ $row->public_ref }}</span>
                     <x-badge :variant="$badgeVariant">{{ __('diagnostics.statuses.'.$row->status) }}</x-badge>
@@ -198,7 +201,7 @@
                         <dd class="font-mono text-text-muted" dir="ltr">{{ $row->created_at }} UTC</dd>
                     </div>
                 </dl>
-                <a href="{{ route('platform.bug-reports.show', $row->public_ref) }}"
+                <a href="{{ route('platform.bug-reports.show', ['publicRef' => $row->public_ref, 'list' => $listQuery + ['layout' => 'card']]) }}"
                    class="inline-flex min-h-11 w-full items-center justify-center rounded-control bg-surface px-4 text-xs font-semibold text-text-secondary hover:bg-surface-soft">
                     {{ __('platform.view') }}
                 </a>

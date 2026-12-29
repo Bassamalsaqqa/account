@@ -269,6 +269,35 @@ final class PlatformBugReportTriageTest extends TestCase
         $this->assertDatabaseMissing('platform_audit_events', ['event_key' => 'bug_report.status_updated']);
     }
 
+    public function test_report_return_keeps_only_validated_list_state_separate_from_triage(): void
+    {
+        $manager = $this->grantOperator(['support.bug_reports.view', 'support.bug_reports.manage']);
+        $this->post('/login', ['email' => $manager->email, 'password' => 'password'])->assertRedirect();
+        $ref = $this->createBugReport()->public_ref;
+        $query = ['q' => $ref, 'per_page' => 100];
+        $list = route('platform.bug-reports.index', $query);
+        $listing = $this->get($list)->assertOk();
+        foreach (['table', 'card'] as $layout) {
+            $context = ['publicRef' => $ref, 'list' => $query + ['layout' => $layout]];
+            $detail = route('platform.bug-reports.show', $context);
+            $listing->assertSee($detail)->assertSee('id="report-'.$layout.'-'.$ref.'"', false);
+            $this->get($detail)->assertOk()->assertSee($list.'#report-'.$layout.'-'.$ref)
+                ->assertSee(route('platform.bug-reports.triage', $context));
+        }
+
+        $page = ['status' => 'new', 'page' => 2, 'per_page' => 100];
+        $context = ['publicRef' => $ref, 'list' => $page + ['layout' => 'card']];
+        $detail = route('platform.bug-reports.show', $context);
+        $this->post(route('platform.bug-reports.triage', $context), ['status' => 'triaged'])->assertRedirect($detail);
+        $this->get($detail)->assertOk()->assertSee(route('platform.bug-reports.index', $page).'#report-card-'.$ref);
+        $this->assertDatabaseHas('bug_reports', ['public_ref' => $ref, 'status' => 'triaged']);
+
+        $invalid = ['publicRef' => $ref, 'list' => ['layout' => 'card', 'q' => ['invalid'], 'next' => '//invalid.test']];
+        $this->get(route('platform.bug-reports.show', $invalid))->assertOk()
+            ->assertSee('href="'.route('platform.bug-reports.index').'"', false)
+            ->assertDontSee('invalid.test')->assertDontSee('#report-card-');
+    }
+
     public function test_triage_requires_deployed_sha_verification_cycle_guard_and_atomic_audit(): void
     {
         $manager = $this->grantOperator(['support.bug_reports.view', 'support.bug_reports.manage']);

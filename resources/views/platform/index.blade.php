@@ -18,15 +18,15 @@
         <h1 class="text-xl sm:text-2xl font-bold text-text-primary">{{ __('platform.companies') }}</h1>
         @if(in_array('company.provision', request()->attributes->get('platform_permissions', []), true))
             <a href="{{ route('platform.companies.create') }}"
-               class="inline-flex min-h-11 lg:min-h-9.5 items-center gap-2 rounded-control border border-border-control bg-surface px-3 text-sm font-semibold hover:bg-surface-soft">
+               class="inline-flex min-h-11 shell:min-h-9.5 items-center gap-2 rounded-control border border-border-control bg-surface px-3 text-sm font-semibold hover:bg-surface-soft">
                 <x-icon name="plus" class="size-4" />
                 {{ __('platform.create') }}
             </a>
         @endif
     </div>
 
-    <form role="search" method="GET" action="{{ route('platform.index') }}" class="flex items-end gap-2">
-        <div class="min-w-0 flex-1">
+    <form role="search" method="GET" action="{{ route('platform.index') }}" class="flex flex-wrap items-end gap-2 rounded-card bg-surface p-3">
+        <div class="min-w-0 flex-1 basis-48">
             <x-input-label for="platform-search" class="mb-1" :value="__('platform.search')" />
             <x-text-input type="search" id="platform-search" name="q" dir="auto" maxlength="100" class="w-full" :value="$search"
                           :aria-invalid="$errors->has('q') ? 'true' : null"
@@ -35,7 +35,7 @@
         @if(isset($directory['directory_size']))
             <input type="hidden" name="per_page" value="{{ $directory['directory_size'] }}">
         @endif
-        <x-primary-button>
+        <x-primary-button class="max-sm:w-full">
             <x-icon name="search" class="size-4" />
             {{ __('platform.find') }}
         </x-primary-button>
