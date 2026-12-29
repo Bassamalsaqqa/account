@@ -47,7 +47,16 @@ async function enter(selector,value){
 }
 
  await p.goto(url+'/invoices/create')
+ async function checkWarehouse(phase){
+   const match=await p.evaluate(()=>{
+     const w=document.getElementById('invoice-warehouse-id')
+     return !!w.value && w.selectedOptions[0].textContent.trim()===document.querySelector('.trade-defaults-toggle bdi').textContent.trim()
+   })
+   capture('location-'+phase,match)
+   if (!match) throw Error('warehouse mismatch')
+ }
  const capture=(kind,status)=>console.log('DRAFT',lang,kind,status)
+ await checkWarehouse('initial')
  await choose('invoice-customer-id','الندى','draft-party')
  await choose('invoice-product-search','ST-301','draft-item')
  const price=p.locator('.line-price input').first()
@@ -66,6 +75,7 @@ async function enter(selector,value){
  await price.waitFor({timeout:10000})
  capture('resumed',await price.inputValue())
  await snap('resumed-draft')
+ await checkWarehouse('resumed')
  await p.goto(detail)
  const remove=p.locator('button[wire\\:click=deleteDraft]')
  await remove.locator('xpath=ancestor::details[1]/summary').click()

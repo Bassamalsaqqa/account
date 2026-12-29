@@ -35,9 +35,17 @@ case "$GROUP" in
   dialogs) scripts=(sheets lifecycle deeper interactions);;
   reports) scripts=(business reports);;
   timing)
-    mkdir -p perf-base/{storage/framework/views,resources,public}
-    cp -a "$repo/original/public/build" perf-base/public/
-    cp -a "$repo/original/resources/"{views,lang} perf-base/resources/
+    mkdir -p base/app
+    cp start-local end-local fixture.json base/
+    git -C "$repo/original" archive "$BASE" | tar x -C base/app
+    cp -a "$repo/original/vendor" base/app/
+    cp -a "$repo/original/public/build" base/app/public/
+    (cd base/app; git apply ../../synthetic-fixtures.patch)
+    sed -i 's/3342/3393/g' base/start-local
+    sed -i 's/3342/3393/g;s/8088/8096/g;s/8099/8096/g' base/app/tests/Support/ReleaseUi/serve.php
+    bash base/start-local > base/supervisor.log 2>&1 &
+    before=$!
+    until grep -qs '^SERVER_STARTED_OK' base/serve.log;do kill -0 "$before";sleep 1;done
     scripts=(paired);;
   *) exit 2;;
 esac
@@ -45,6 +53,11 @@ bash start-local > supervisor.log 2>&1 &
 owner=$!
 cleanup() {
   if grep -qs '^SERVER_STARTED_OK' serve.log; then bash end-local || return 1;fi
+  if [[ "$GROUP" == timing ]];then
+    bash base/end-local
+    wait "$before"
+    grep -q 'Release UI session cleanly terminated' base/serve.log
+  fi
   wait "$owner"
   grep -q 'Release UI session cleanly terminated' serve.log
 }
@@ -53,7 +66,7 @@ until grep -qs '^SERVER_STARTED_OK' serve.log;do kill -0 "$owner";sleep 1;done
 rc=0
 for script in "${scripts[@]}";do
  echo "Running $script"
- node "$script.cjs" "$script-final" > "$script-final.log" 2>&1 || rc=1
+ node "$script.cjs" "$script-final" > "$script-final.log" 2>&1 || { rc=1; grep -E "^Error: (unexpected|invoice|wrong)" "$script-final.log" | head -1 || true; }
 done
   if [[ "$GROUP" == history && "$rc" -ne 0 ]];then grep -E "(Error|failed|missing|denied|terminated|Traceback|Could not|^node:)" "$work/history.log" |grep -v -i -E "password|token|credentials|heading|key=|json|: *[{]" | cut -c1-122 | tail -12 || true; fi
 python3 "$repo/collect.py" "$work" "$repo/out"

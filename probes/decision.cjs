@@ -13,7 +13,7 @@ if(name==='purchase'||name==='purchase-expanded'||name==='purchase-share'){
    const button=document.querySelector('[data-mobile-confirm]'),hint=document.getElementById('purchase-confirm-hint')
    if(!hint||!button)return {missing:true}
    const note=hint.getBoundingClientRect(),act=button.getBoundingClientRect()
-   return {linked:button.getAttribute('aria-describedby')===hint.id,adjacent:hint.nextElementSibling?.hasAttribute('data-mobile-actions'),visible:note.top>=0&&note.height>0&&note.bottom<=innerHeight&&note.bottom<=act.top,top:Math.round(note.top),bottom:Math.round(note.bottom),buttonTop:Math.round(act.top)}
+   return {linked:button.getAttribute('aria-describedby')===hint.id,adjacent:hint.closest('[data-mobile-actions]')===button.closest('[data-mobile-actions]') && !!button.closest('[data-mobile-actions]'),visible:note.top>=0&&note.height>0&&note.bottom<=innerHeight&&note.bottom<=act.top,top:Math.round(note.top),bottom:Math.round(note.bottom),buttonTop:Math.round(act.top)}
  })
  console.log('WARNING',JSON.stringify({name,lang,width,height,...warning}))
 }

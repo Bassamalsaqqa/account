@@ -342,7 +342,13 @@ async function main() {
           await editor(390, draftEdit)
           const original = await identity()
           check('reopened draft has the saved line', original.length === 1 && original[0].product.includes(code) &&
-            /^1(?:\.0+)?$/.test(original[0].qty) && /^25\.00(?:0+)?$/.test(original[0].price))
+            original[0].qty === '1' && original[0].price === '25.00')
+          check('draft presents the current warehouse and unclipped price', await p.evaluate(() => {
+            const wh = document.getElementById('invoice-warehouse-id')
+            const field = document.querySelector('.line-price input')
+            return !!wh.value && wh.selectedOptions[0].textContent.trim() === document.querySelector('.trade-defaults-toggle bdi').textContent.trim()
+              && field.scrollWidth <= field.clientWidth + 1
+          }))
           await selectParty()
           const stateOfDraft = async () => JSON.stringify([await $(party).inputValue(), await $('input[name=customer_id]').inputValue(),
             await $('[data-combobox-id=invoice-customer-id]').getAttribute('data-selected-id'), await identity(), await seen(total)])
