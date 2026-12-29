@@ -1,76 +1,47 @@
-name: Synthetic review evidence
+name: Render pinned Ink and Jade reference
 on:
   push:
     branches: [qa/ink-jade-d32e7d77]
 permissions:
   contents: read
 env:
-  CANDIDATE: d32e7d772f7848bdef316db4e7246c22b4d66111
-  BASE: 6a5656ecc33d4a7855edc20b84f5c6808099fd7d
+  REFERENCE: b89953d4cd20d092be82bff18137e8424be02191
 jobs:
-  capture:
+  original:
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
-    strategy:
-      fail-fast: false
-      max-parallel: 4
-      matrix:
-        group: [lookup, supplier, decision, register, dialogs, history, reports, timing, zoom]
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
           persist-credentials: false
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
-          ref: ${{ env.CANDIDATE }}
-          path: candidate
+          path: approved
           persist-credentials: false
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
-        if: matrix.group == 'timing'
-        with:
-          ref: ${{ env.BASE }}
-          path: original
-          persist-credentials: false
+          ref: ${{ env.REFERENCE }}
+          sparse-checkout: references/ui/ink-jade
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
         with:
           node-version: '24'
           package-manager-cache: false
-      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a
-        with:
-          php-version: '8.4'
-          extensions: bcmath, curl, gd, intl, mbstring, pdo_mysql, xml, zip
-          coverage: none
-          tools: composer:v2
-      - name: Prepare disposable database tools and locked builds
+      - name: Use the identical Chrome executable and launch settings as the application
         run: |
           set -euo pipefail
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends mariadb-server mariadb-client xvfb xauth xdotool
-          sudo systemctl stop mariadb
-          cd candidate
-          test "$(git rev-parse HEAD)" = "$CANDIDATE"
-          composer install --no-interaction --prefer-dist --no-progress --no-scripts --no-plugins
-          php artisan package:discover
-          npm ci --ignore-scripts --no-audit --no-fund
-          npm run build
-          if [[ -d ../original ]]; then
-            cd ../original
-            test "$(git rev-parse HEAD)" = "$BASE"
-            composer install --no-interaction --prefer-dist --no-progress --no-scripts --no-plugins
-            php artisan package:discover
-            npm ci --ignore-scripts --no-audit --no-fund
-            npm run build
-          fi
-      - name: Run real workflows with synthetic records on loopback
-        env:
-          GROUP: ${{ matrix.group }}
-          MARIADB_ROOT: /usr
-        run: xvfb-run -a -s '-screen 0 1600x1100x24' bash run-capture
-      - name: Save only the public observations
-        if: always()
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+          test "$(git -C approved rev-parse HEAD)" = "$REFERENCE"
+          root="$PWD"
+          cd approved/references/ui/ink-jade/implementation/checks
+          cp "$root/package-lock.json" .
+          npm ci --ignore-scripts --no-fund --no-audit
+          node selftest.cjs
+          export CHROME_BIN=$(command -v google-chrome)
+          export OUT="$root/out"
+          node --require "$root/browser.cjs" capture.cjs
+          git diff --exit-code -- .
+          test "$(find "$OUT" -name '*.png' | wc -l)" = 556
+          printf '%s\n' "$REFERENCE" "$(google-chrome --version)" "$(node -v)" >"$OUT/runtime-reference.txt"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
-          name: jade-d32e7d77-${{ matrix.group }}
+          name: jade-reference
           path: out/
           if-no-files-found: error
           retention-days: 5
