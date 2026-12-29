@@ -5,7 +5,8 @@
 
     <x-refinement-filters :active-count="(int) filled($customerFilter) + (int) filled($accountFilter)">
         <x-slot:search>
-            <x-list-search id="receipts-search" :label="__('refinement_lists.find_receipt')" />
+            <x-list-search id="receipts-search" :label="__('refinement_lists.find_receipt')"
+                           :placeholder="__('refinement_lists.find_receipt')" :aria-label="__('refinement_lists.find_receipt')" />
         </x-slot:search>
 
         <select aria-label="{{ __('sales.select_customer') }}" wire:model.live="customerFilter" class="w-full min-w-0 min-h-11 lg:min-h-9.5 px-3 rounded-control bg-surface text-sm text-text-primary">
