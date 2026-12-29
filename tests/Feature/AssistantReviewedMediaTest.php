@@ -27,9 +27,9 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Spatie\Permission\Models\Permission;
 use Symfony\Component\Process\Process;
 use Tests\Support\AssistantPlatformFixture;
-use Tests\TestCase;
+use Tests\Support\AssistantMediaTestCase;
 
-final class AssistantReviewedMediaTest extends TestCase
+final class AssistantReviewedMediaTest extends AssistantMediaTestCase
 {
     private AssistantIdentity $who;
 
@@ -37,15 +37,6 @@ final class AssistantReviewedMediaTest extends TestCase
     {
         parent::setUp();
         $this->freezeTime();
-        // Dispatch must run after a real commit. Isolate every written table on this connection.
-        foreach (['users', 'companies', 'company_user', 'ai_company_policies', 'sessions', 'permissions', 'model_has_permissions',
-            'model_has_roles', 'assistant_media', 'assistant_platform', 'assistant_entitlements',
-            'assistant_provider_routes', 'assistant_charge_attempts', 'assistant_preferences', 'assistant_message_links',
-            'assistant_operations', 'assistant_operation_requests', 'assistant_handoffs'] as $table) {
-            DB::statement("CREATE TEMPORARY TABLE media_template LIKE $table");
-            DB::statement("CREATE TEMPORARY TABLE $table LIKE media_template");
-            DB::statement('DROP TEMPORARY TABLE media_template');
-        }
         $actor = User::factory()->create();
         $company = Company::factory()->create();
         $company->users()->attach($actor->id, ['status' => 'active']);
