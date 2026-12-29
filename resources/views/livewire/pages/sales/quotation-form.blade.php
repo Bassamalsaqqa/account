@@ -1,6 +1,6 @@
 <div data-entry-form class="mx-auto space-y-4 pb-4"
      x-data="{
-         saving: false, documentBusy: false, operationFailed: false,
+         saving: false, documentBusy: false, operationBlocked: window.isDocumentBlocked($wire), operationFailed: false,
          edited: false, lastField: null, stopListening: null,
          init() {
              this.stopListening = $wire.$interceptMessage(({ message, onSuccess }) => {
@@ -47,7 +47,10 @@
      @focusin="if (!$event.target.closest('[role=dialog]')) lastField = $event.target.closest('[data-document-row]') ? $event.target : null"
      @pageshow.window="if ($event.persisted && document.activeElement === document.body && lastField?.isConnected) lastField.focus({ preventScroll: true })"
      @beforeunload.window="if (edited || $wire.showQuickProductModal || $wire.showQuickCustomerModal) { $event.preventDefault(); $event.returnValue = true; }"
-     @document-operation-state.window="if ($event.detail.id === $wire.$id) documentBusy = $event.detail.busy"
+     @document-operation-state.window="if ($event.detail.id === $wire.$id) {
+         documentBusy = $event.detail.busy || $event.detail.recovering;
+         operationBlocked = $event.detail.blocked;
+     }"
      @keydown.window.prevent.ctrl.s="if (!$event.repeat) handleSaveDraft()"
      @keydown.window.prevent.meta.s="if (!$event.repeat) handleSaveDraft()"
      @keydown.window.prevent.alt.n="if (!$event.repeat && canEdit()) document.getElementById('quotation-product-search')?.focus()">
@@ -65,7 +68,7 @@
     </header>
 
     <p x-cloak x-show="operationFailed" role="alert" class="text-sm text-danger">{{ __('camera.network_error') }}</p>
-    <x-form-attention :quick-create-open="$showQuickCustomerModal || $showQuickProductModal"
+    <x-form-attention :summarize-fields="['lines.*.quantity']" :quick-create-open="$showQuickCustomerModal || $showQuickProductModal"
                       :inline-fields="['issue_date', 'expiry_date']" />
     @if ($hideStarter || !$lines)
         <x-draft-operation-feedback />

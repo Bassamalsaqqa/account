@@ -140,3 +140,42 @@ test('return quantity operations protect unsaved work through recovery until red
     form.redirect();
     assert.equal(form.unload(), false);
 });
+
+test('interrupted return source locks both selectors until review, without claiming a failed save', async () => {
+    const form = editor('return');
+    const { scope } = form;
+    const requests = [];
+    scope.window.enqueueDocumentOperation = async (_wire, name) => {
+        requests.push(name);
+        form.queue({ busy: false, blocked: true, recovering: false });
+        throw Error('lost response');
+    };
+    const fields = [
+        view('livewire/pages/sales/return-form').split('id="sales-return-invoice"')[2].match(/:disabled="([^"]+)"/)[1],
+        view('livewire/pages/purchasing/purchase-return-form').split('id="return-source"')[1].match(/x-bind:disabled="([^"]+)"/)[1],
+        view('livewire/partials/return-summary').match(/:disabled="([^"]+)"/)[1],
+    ];
+    scope.$el = { options: [{}, {}] };
+    const locked = expected => {
+        for (const expression of fields) assert.equal(Boolean(vm.runInNewContext(expression, scope)), expected, expression);
+    };
+    locked(false);
+    scope.run('selectSource', ['transit'], true);
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(scope.saving, false);
+    assert.equal(scope.operationFailed, false);
+    // The queue is outside Alpine. Disablement must survive a refresh of the
+    // rendered controls and observe the final event even if busy stays false.
+    scope.window.isDocumentBlocked = () => false;
+    for (const recovering of [true, false, true]) {
+        form.queue({ busy: false, blocked: true, recovering });
+        locked(true);
+    }
+    form.queue({ busy: false, blocked: false, recovering: false });
+    locked(false);
+    assert.deepEqual(requests, ['selectSource']);
+    assert.equal(form.unload(), true);
+    scope.run('saveDraft', [], true);
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(scope.operationFailed, true);
+});

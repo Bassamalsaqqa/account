@@ -35,7 +35,7 @@ class StandaloneReceiptReviewTest extends TestCase
                 ->assertSeeHtml('x-on:click="dismiss()"')
                 ->assertSeeHtmlInOrder([__('standalone.effect_customer'), __('standalone.receipt'), $payment->payment_number,
                     __('standalone.credit'), __('standalone.fields.allocated_amount'), $invoice->invoice_number,
-                    __('standalone.status.posted'), __('workflow.cancel'), __('standalone.confirm')]);
+                    __('standalone.status.posted'), __('workflow.cancel'), 'bg-danger text-white', __('standalone.confirm')]);
             $page->call('closeReversalReview')->assertSet('reversalReview', [])
                 ->assertDontSee(__('standalone.effect_customer'));
         }

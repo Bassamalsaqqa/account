@@ -50,7 +50,7 @@
                     :aria-label="__('refinement.return_quantity').' · '.$line['item_description'].' · '.$unit.' · '.__('return_workflow.source_line').' '.$line['source_line']" />
             </div>
             <button type="button" @click="run('returnFullRemaining', [{{ $idx }}])"
-                    :disabled="saving || window.isDocumentBlocked($wire)" wire:loading.attr="disabled"
+                    :disabled="saving || operationBlocked" wire:loading.attr="disabled"
                     class="min-h-11 cursor-pointer rounded-control border border-border-control px-3 text-sm font-semibold text-primary hover:bg-surface-soft disabled:opacity-50 lg:min-h-9.5">
                 {{ __('refinement.return_remaining') }}
             </button>

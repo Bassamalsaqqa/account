@@ -43,7 +43,7 @@
             @endforeach
             <div class="flex flex-wrap items-center justify-end gap-2 pt-2">
                 <x-secondary-button type="button" x-on:click="dismiss()" wire:loading.attr="disabled" wire:target="closeReversalReview,confirmReversalReview">{{ __('workflow.cancel') }}</x-secondary-button>
-                <x-primary-button type="submit" wire:loading.attr="disabled" wire:target="closeReversalReview,confirmReversalReview" class="min-h-11">{{ __('standalone.confirm') }}</x-primary-button>
+                <x-danger-button type="submit" wire:loading.attr="disabled" wire:target="closeReversalReview,confirmReversalReview" class="min-h-11">{{ __('standalone.confirm') }}</x-danger-button>
             </div>
         </form>
     @endif
