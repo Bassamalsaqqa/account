@@ -563,8 +563,8 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
 
     // Open optional details and fill vendor, payee, notes, and harmless synthetic PDF attachment
     const wasOpen = await p.locator('#expense-optional-details').evaluate(n=>n.open)
-    console.log('diagnostic bankDetailsInitiallyOpen',lang,wasOpen)
-    if (!wasOpen) await p.locator('#expense-optional-details > summary').click()
+    check(!wasOpen,'Bank selection leaves unused optional details closed')
+    await p.locator('#expense-optional-details > summary').click()
     await p.waitForFunction(() => document.querySelector('#expense-optional-details')?.hasAttribute('open'))
     const vendorOptionValue = await p.evaluate(label => {
       const sel = document.querySelector('#expense-vendor')

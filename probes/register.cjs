@@ -22,7 +22,11 @@ await shots(name)
 if(name==='home'){
 await p.locator('.home-range').click();await delay();await shots('period');await p.keyboard.press('Escape');await delay()
 await p.keyboard.press('Control+k');await delay();if(await p.locator('#global-search-dialog[open]').count())await shots('search');await p.keyboard.press('Escape')
-await p.setViewportSize({width:390,height:844});await p.click('.app-quick-add-trigger');await shots('actions',true);await p.keyboard.press('Escape')
+await p.setViewportSize({width:390,height:844});await p.click('.app-quick-add-trigger');await shots('actions',true)
+await p.locator('.app-quick-actions[role="group"]').waitFor()
+await p.waitForFunction(()=>document.activeElement.closest('.app-quick-add'))
+await p.keyboard.press('Escape')
+await p.locator('.app-quick-add[open]').waitFor({state:'detached'})
 await p.setViewportSize({width:390,height:844});await p.click('header [aria-controls=app-sidebar]');await delay();await shots('drawer',true);await p.keyboard.press('Escape')}
 if(['sales','purchases','customers','suppliers'].includes(name)){
 const link=p.locator('main a[data-row-link]').first()
