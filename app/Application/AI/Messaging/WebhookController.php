@@ -241,7 +241,7 @@ final readonly class WebhookController
                 return null;
             }
             if ($parent['family'] === 'sale.cash.partial') {
-                $change = PartialSaleText::correction($text, $parent['lines']);
+                $change = PartialSaleText::correction($text, $parent['lines'], $parent['customer'] ?? null);
                 if (! $change) {
                     return null;
                 }

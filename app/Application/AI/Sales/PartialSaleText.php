@@ -41,15 +41,27 @@ final class PartialSaleText
      * Only a reply to a specific private review supplies these lines. Reject
      * ambiguous units even when the old quantity would appear to disambiguate.
      *
-     * @param  list<array{line_ref:string,quantity:string,unit:string}>  $lines
+     * @param  list<array{line_ref:string,quantity:string,unit:string,choice_ref?:?string}>  $lines
      * @return array<string,string>|null
      */
-    public static function correction(string $text, array $lines): ?array
+    public static function correction(string $text, array $lines, ?string $customer = null): ?array
     {
         if (mb_strlen($text) > 128 || preg_match('/[\p{Cf}\p{Cc}]/u', $text) !== 0) {
             return null;
         }
         $text = self::normalize($text);
+        // A price reply can only select an offer on the exact displayed review.
+        // Match the unit across every line, including those without an offer.
+        if ($customer !== null && (preg_match('/^خلّ?ي ال([\p{L}]+) بآخر سعر بعناه (ل.+)$/uD', $text, $match)
+            || preg_match('/^use the last ([a-z]+) price for (.+)$/iuD', $text, $match))) {
+            $expected = str_starts_with($text, 'خل') ? 'ل'.(str_starts_with($customer, 'ال') ? mb_substr($customer, 1) : $customer) : $customer;
+            if ($match[2] !== $expected) {
+                return null;
+            }
+            $line = self::matchingLine($lines, $match[1]);
+
+            return isset($line['choice_ref']) ? ['kind' => 'choose', 'choice_ref' => $line['choice_ref']] : null;
+        }
         if (preg_match('/^(?:قبضت|cash received) ((?:0|[1-9][0-9]{0,13})(?:\.[0-9]{1,2})?)(?: ILS| شيكل)?$/iuD', $text, $match)) {
             $cash = BigDecimal::of($match[1])->toScale(2);
 
@@ -64,13 +76,24 @@ final class PartialSaleText
             || $next === $previous) {
             return null;
         }
-        $units = self::units($match[2]);
-        $matches = array_values(array_filter($lines, static fn ($line) => in_array(strtolower($line['unit']), $units, true)));
-        if (count($matches) !== 1 || ! BigDecimal::of($matches[0]['quantity'])->isEqualTo($previous)) {
+        $line = self::matchingLine($lines, $match[2]);
+        if ($line === null || ! BigDecimal::of($line['quantity'])->isEqualTo($previous)) {
             return null;
         }
 
-        return ['kind' => 'set_quantity', 'line_ref' => $matches[0]['line_ref'], 'quantity' => $next];
+        return ['kind' => 'set_quantity', 'line_ref' => $line['line_ref'], 'quantity' => $next];
+    }
+
+    /**
+     * @param  list<array{line_ref:string,quantity:string,unit:string,choice_ref?:?string}>  $lines
+     * @return array{line_ref:string,quantity:string,unit:string,choice_ref?:?string}|null
+     */
+    private static function matchingLine(array $lines, string $unit): ?array
+    {
+        $units = self::units($unit);
+        $matches = array_values(array_filter($lines, static fn ($line) => in_array(strtolower($line['unit']), $units, true)));
+
+        return count($matches) === 1 ? $matches[0] : null;
     }
 
     /** @return array<string,mixed> */

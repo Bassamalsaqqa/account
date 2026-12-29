@@ -135,8 +135,10 @@ final class MessageCards
         if ($card['kind'] === 'review') {
             $retained['correction'] = [
                 'family' => 'sale.cash.partial', 'data' => $this->parent($card),
+                'customer' => $card['terms']['customer']['label'],
                 'lines' => array_map(static fn ($line) => [
                     'line_ref' => $line['line_ref'], 'unit' => $line['unit']['label'], 'quantity' => $line['quantity'],
+                    'choice_ref' => $line['offer']['choice_ref'] ?? null,
                 ], $card['terms']['lines']),
             ];
         }
