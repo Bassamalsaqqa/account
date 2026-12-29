@@ -27,9 +27,14 @@
                      data-auto-open="{{ $productError ? '1' : '0' }}" @if ($productError) open @endif>
                 <summary class="cursor-pointer wrap-anywhere rounded-control text-base font-semibold text-text-primary hover:text-primary focus-visible:ring-2 focus-visible:ring-primary">
                     <bdi>{{ $selectedProduct?->displayName() ?? __('sales.product') }}</bdi>
-                    @if ($selectedProduct?->sku)
-                        <bdi dir="ltr" class="text-xs font-normal text-text-secondary">{{ $selectedProduct->sku }}</bdi>
-                    @endif
+                    <span class="flex flex-wrap gap-x-2 text-xs font-normal text-text-secondary">
+                        @if ($selectedProduct?->sku)
+                            <bdi dir="ltr">{{ $selectedProduct->sku }}</bdi>
+                        @endif
+                        @if (isset($line['available_quantity']) && $line['available_quantity'] !== '')
+                            <span data-line-stock>{{ __('sales.available') }}: <span class="font-bold tabular-nums" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayQuantity($line['available_quantity']) }}</span></span>
+                        @endif
+                    </span>
                 </summary>
                 <x-searchable-combobox
                     id="invoice-line-{{ $line['row_key'] }}-product-id"
@@ -55,11 +60,6 @@
                     <p class="text-sm text-text-secondary">{{ __('sales.tax') }}
                         <bdi dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($line['tax_amount']) }} {{ $currency_code }}</bdi>
                     </p>
-                @endif
-                @if (!empty($line['available_quantity']))
-                    <div class="text-xs text-text-secondary wrap-anywhere">
-                        {{ __('sales.available') }}: <span class="font-bold tabular-nums" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayQuantity($line['available_quantity']) }}</span>
-                    </div>
                 @endif
                 <x-customer-last-price :price="$lastCustomerPrices[$line['product_id'] ?? 0] ?? null" />
             </details>

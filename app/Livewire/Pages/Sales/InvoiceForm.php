@@ -593,66 +593,9 @@ class InvoiceForm extends Component
             return;
         }
 
-        $selectedUnitId = (int) $selected['product_unit_id'];
-        $selectedPrice = (string) $selected['unit_price'];
-        $selectedDescription = (string) $selected['item_description'];
-
-        // Preserve lot/line data; safest append or fill truly empty row, do not silently merge differing unit/lot/cost/price/discount/tax/description lines.
-        $existingIndex = null;
-        foreach ($this->lines as $idx => $line) {
-            $linePid = ! empty($line['product_id']) ? (int) $line['product_id'] : null;
-            $lineUnitId = ! empty($line['product_unit_id']) ? (int) $line['product_unit_id'] : null;
-            $linePrice = (string) ($line['unit_price']);
-            $lineDesc = (string) ($line['item_description']);
-            $discountType = $line['discount_type'];
-            $taxRateId = $line['tax_rate_id'] ?? null;
-
-            if ($linePid === (int) $product->id
-                && $lineUnitId === $selectedUnitId
-                && $linePrice === $selectedPrice
-                && $lineDesc === $selectedDescription
-                && $discountType === 'none'
-                && empty($taxRateId)
-            ) {
-                $existingIndex = $idx;
-                break;
-            }
-        }
-
-        if ($existingIndex !== null) {
-            if (! is_string($this->lines[$existingIndex]['quantity']) || preg_match('/^\d+(?:\.\d{1,6})?$/D', $this->lines[$existingIndex]['quantity']) !== 1) {
-                $this->addError("lines.{$existingIndex}.quantity", __('commands.exact_string_required'));
-
-                return;
-            }
-            $curQty = BigDecimal::of((string) ($this->lines[$existingIndex]['quantity'] ?: '0'));
-            $this->lines[$existingIndex]['quantity'] = (string) $curQty->plus(1);
-        } else {
-            $isTrulyEmptyFirstRow = count($this->lines) === 1
-                && $this->firstTrulyEmptyLineIndex($this->lines, 'unit_price') === 0;
-
-            $newLine = [
-                'row_key' => $isTrulyEmptyFirstRow ? $this->lineRowKey(0) : $this->newUiIdentityKey(),
-                'product_id' => (int) $product->id,
-                'product_unit_id' => $selectedUnitId,
-                'item_description' => $selectedDescription,
-                'quantity' => '1',
-                'unit_price' => $selectedPrice,
-                'discount_type' => 'none',
-                'discount_value' => '0',
-                'tax_rate_id' => null,
-                'available_quantity' => $selected['available_quantity'] ?? null,
-                'subtotal' => '0.00',
-                'discount_amount' => '0.00',
-                'tax_amount' => '0.00',
-                'line_total' => '0.00',
-            ];
-
-            if ($isTrulyEmptyFirstRow) {
-                $this->lines[0] = $newLine;
-            } else {
-                $this->lines[] = $newLine;
-            }
+        $starter = count($this->lines) === 1 ? $this->firstTrulyEmptyLineIndex($this->lines, 'unit_price') : null;
+        if (! $this->addInvoiceSelection($selected, $starter)) {
+            return;
         }
 
         $this->barcodeSearch = '';
@@ -721,21 +664,62 @@ class InvoiceForm extends Component
         }
 
         $emptyIndex = $this->firstTrulyEmptyLineIndex($this->lines, 'unit_price');
+        if (! $this->addInvoiceSelection($selected, $emptyIndex)) {
+            return false;
+        }
+
+        $this->resetErrorBag('quickProduct');
+        $this->recalculate();
+
+        return true;
+    }
+
+    /**
+     * Searching twice and scanning twice use the same exact match. Picking a
+     * product in an explicit row still preserves the user's separate line.
+     *
+     * @param  array{product_id: int, product_unit_id: int, item_description: string, unit_price: string, available_quantity: ?string}  $selected
+     */
+    private function addInvoiceSelection(array $selected, ?int $emptyIndex): bool
+    {
+        foreach ($this->lines as $index => $line) {
+            if ((int) ($line['product_id'] ?? 0) !== $selected['product_id']
+                || (int) ($line['product_unit_id'] ?? 0) !== $selected['product_unit_id']
+                || (string) $line['unit_price'] !== $selected['unit_price']
+                || $line['item_description'] !== $selected['item_description']
+                || $line['discount_type'] !== 'none'
+                || ! empty($line['tax_rate_id'])) {
+                continue;
+            }
+
+            $quantity = $line['quantity'];
+            if (! is_string($quantity) || preg_match('/^\d+(?:\.\d{1,6})?$/D', $quantity) !== 1) {
+                $this->addError("lines.{$index}.quantity", __('commands.exact_string_required'));
+
+                return false;
+            }
+
+            $this->lines[$index]['quantity'] = (string) BigDecimal::of($quantity)->plus(1);
+            $this->lines[$index]['available_quantity'] = $selected['available_quantity'];
+
+            return true;
+        }
+
         $rowKey = $emptyIndex !== null
             ? $this->lineRowKey($emptyIndex)
             : $this->newUiIdentityKey();
 
         $newLine = [
             'row_key' => $rowKey,
-            'product_id' => (int) $product->id,
-            'product_unit_id' => (int) $selected['product_unit_id'],
-            'item_description' => (string) $selected['item_description'],
+            'product_id' => $selected['product_id'],
+            'product_unit_id' => $selected['product_unit_id'],
+            'item_description' => $selected['item_description'],
             'quantity' => '1',
-            'unit_price' => (string) $selected['unit_price'],
+            'unit_price' => $selected['unit_price'],
             'discount_type' => 'none',
             'discount_value' => '0',
             'tax_rate_id' => null,
-            'available_quantity' => $selected['available_quantity'] ?? null,
+            'available_quantity' => $selected['available_quantity'],
             'subtotal' => '0.00',
             'discount_amount' => '0.00',
             'tax_amount' => '0.00',
@@ -747,9 +731,6 @@ class InvoiceForm extends Component
         } else {
             $this->lines[] = $newLine;
         }
-
-        $this->resetErrorBag('quickProduct');
-        $this->recalculate();
 
         return true;
     }

@@ -109,6 +109,30 @@ final class CompactSaleTest extends Phase5ETestCase
             ->assertDontSee(__('sales.give_change'));
     }
 
+    public function test_repeating_a_selection_increments_only_a_matching_invoice_line(): void
+    {
+        $this->unit->update(['default_sale_price_base' => '42.50']);
+        $cart = Livewire::test(InvoiceForm::class);
+        $key = $cart->get('lines.0.row_key');
+        $cart->call('quickAddProduct', $this->product->id, $this->unit->id)
+            ->call('quickAddProduct', $this->product->id, $this->unit->id)
+            ->assertReturned(true)->assertCount('lines', 1)
+            ->assertSetStrict('lines.0.quantity', '2')->assertSet('lines.0.row_key', $key)
+            ->assertSetStrict('previewGrandTotal', '85.00')
+            ->set('lines.0.unit_price', '39.25')
+            ->call('quickAddProduct', $this->product->id, $this->unit->id)
+            ->assertCount('lines', 2)->assertSetStrict('lines.0.unit_price', '39.25')
+            ->assertSetStrict('lines.1.unit_price', '42.50')
+            ->set('lines.1.item_description', 'Separate packing')
+            ->call('quickAddProduct', $this->product->id, $this->unit->id)
+            ->assertCount('lines', 3)->assertSetStrict('lines.1.quantity', '1')
+            ->set('lines.2.quantity', '1e2')
+            ->call('quickAddProduct', $this->product->id, $this->unit->id)
+            ->assertReturned(false)->assertHasErrors('lines.2.quantity')
+            ->assertCount('lines', 3)->assertSetStrict('lines.2.quantity', '1e2');
+        $this->assertDatabaseCount('sales_invoices', 0);
+    }
+
     public function test_exact_scan_and_quick_create_return_to_the_same_cart_with_distinct_row_keys(): void
     {
         ProductBarcode::create([
