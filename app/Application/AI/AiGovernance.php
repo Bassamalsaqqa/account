@@ -31,9 +31,15 @@ final class AiGovernance
     /** A configured platform must never fall back to the old unmetered channel after a stop. */
     public static function legacyEnabled(): bool
     {
-        return config('ai_assistant.enabled') === true && config('assistant_platform.enabled') !== true
-            && DB::table('assistant_platform')->where('id', 1)->where('revision', 1)->where('enabled', false)
+        if (config('ai_assistant.enabled') !== true || config('assistant_platform.enabled') === true) {
+            return false;
+        }
+        try {
+            return DB::table('assistant_platform')->where('id', 1)->where('revision', 1)->where('enabled', false)
                 ->whereNull('source')->exists();
+        } catch (\Illuminate\Database\QueryException) {
+            return false;
+        }
     }
 
     public function authorizeCapability(Company $company, User $actor, string $permission): void

@@ -117,6 +117,11 @@ final class AssistantOperationTest extends TestCase
         $this->assertDatabaseCount('customer_payments', 1);
         $this->assertDatabaseCount('customer_payment_allocations', 1);
         $this->assertDatabaseCount('assistant_delivery_intents', 1);
+        $this->actingAs($this->owner);
+        app(\App\Support\Tenancy\CompanyContext::class)->setCompany($this->company, $this->owner);
+        $stock = app(\App\Services\Inventory\InventoryReconciliationService::class)->auditCompany($this->company);
+        self::assertSame([], $stock->discrepancies);
+        self::assertTrue($stock->isHealthy);
     }
 
     public function test_untrusted_requests_and_missing_membership_cannot_resolve_cards(): void

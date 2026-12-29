@@ -72,6 +72,21 @@ final readonly class AssistantCommands
 
                 return $result;
             }
+            $existing = DB::transaction(function () use ($who, $action, $input) {
+                $permissions = $who->lock(true);
+                $prior = $this->operations->claim($who, $action, $input);
+                if (! $prior) {
+                    return null;
+                }
+                if (! $prior->operation_ref) {
+                    throw AssistantFault::conflict();
+                }
+
+                return $this->replay($who, $prior, $permissions);
+            });
+            if ($existing !== null) {
+                return $existing;
+            }
             $transcript = $this->media->consume($who->company, $who->actor, $who->channel, $who->binding, $input);
             if ($transcript instanceof InvoiceDocument) {
                 // A document is evidence only. Never reinterpret its contents as user instructions.
@@ -105,6 +120,7 @@ final readonly class AssistantCommands
                 return $this->operations->status($who, $row, $input);
             }
             $row = isset($input['operation_ref']) ? $this->operations->load($who, $input['operation_ref']) : null;
+            $prior = $this->operations->claim($who, $action, $input);
             if ($row && $row->state === 'committed') {
                 if ($action === 'revise') {
                     throw AssistantFault::conflict();
@@ -113,7 +129,6 @@ final readonly class AssistantCommands
 
                 return app(SaleReceipt::class)->recover($who, $row);
             }
-            $prior = $this->operations->claim($who, $action, $input);
             if ($action === 'cancel' && $row) {
                 return $this->cancel($row, $input);
             }
@@ -123,14 +138,7 @@ final readonly class AssistantCommands
             }
             $authority = $who->authority($permissions);
             if ($prior?->operation_ref) {
-                $who->requireSale($permissions);
-                $previous = $this->operations->load($who, $prior->operation_ref);
-                if ($previous->revision !== $prior->revision || $previous->authority !== $authority
-                    || $previous->expires_at <= now('UTC')->toDateTimeString()) {
-                    throw AssistantFault::stale();
-                }
-
-                return $this->operations->unpack($previous)['card'];
+                return $this->replay($who, $prior, $permissions);
             }
             if ($action === 'turn') {
                 $context = null;
@@ -165,6 +173,21 @@ final readonly class AssistantCommands
 
             return $card;
         }, 3);
+    }
+
+    /** @param list<string> $permissions
+     * @return array<string,mixed>
+     */
+    private function replay(AssistantIdentity $who, stdClass $prior, array $permissions): array
+    {
+        $who->requireSale($permissions);
+        $previous = $this->operations->load($who, $prior->operation_ref);
+        if ($previous->revision !== $prior->revision || $previous->authority !== $who->authority($permissions)
+            || $previous->expires_at <= now('UTC')->toDateTimeString()) {
+            throw AssistantFault::stale();
+        }
+
+        return $this->operations->unpack($previous)['card'];
     }
 
     /** @param array<string,mixed> $input

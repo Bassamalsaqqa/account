@@ -107,7 +107,9 @@ final class MobileV2Authenticate
 
         // 3. Explicit route company vs payload company disagreement check BEFORE lookups
         $routeCompanyId = $request->route('companyId') ?? $request->route('company_id');
-        if ($routeCompanyId !== null) {
+        // Assistant uses only the explicit route identity and a separate closed JSON schema.
+        // Never buffer private media here. Upload authorization precedes streaming.
+        if ($routeCompanyId !== null && ! $request->is('api/mobile/assistant/*')) {
             $rawBody = (string) $request->getContent();
             if ($rawBody !== '') {
                 $decoded = json_decode($rawBody, true);

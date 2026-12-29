@@ -50,7 +50,7 @@ trait AssistantSaleFixture
                 'track_stock' => true, 'base_unit_id' => $unit->id, 'default_sale_price_base' => $price,
                 'active' => true, 'created_by' => $this->owner->id]);
             ProductUnit::create(['company_id' => $this->company->id, 'product_id' => $product->id,
-                'unit_id' => $unit->id, 'is_base' => true, 'is_default_sale' => true, 'conversion_to_base' => '1']);
+                'unit_id' => $unit->id, 'is_base' => true, 'is_default_sale' => true, 'is_default_purchase' => true, 'conversion_to_base' => '1']);
             app(PostOpeningStockAction::class)->execute(company: $this->company, product: $product,
                 warehouse: $this->warehouse, quantity: Quantity::of(50), unitCostBase: '4', user: $this->owner,
                 idempotencyKey: (string) Str::ulid(), unitId: $unit->id, movementDate: $today->copy()->subDays(10)->toDateString());

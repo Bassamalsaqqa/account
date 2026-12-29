@@ -243,6 +243,8 @@ final class MobileEventReceiptManager
                             ->lockForUpdate()
                             ->first();
 
+                        // Each retried root transaction gets its own one-use capability.
+                        $assistant = $assistant === null ? null : clone $assistant;
                         $assistant?->beginNative($company, $user, $canonicalBytes, $receipt);
                         $activeExecutor = $this->getExecutor();
                         if ($receipt !== null) {

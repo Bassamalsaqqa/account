@@ -9,6 +9,7 @@ use App\Application\AI\Media\MediaUnavailable;
 use App\Application\AI\Operations\AssistantFault;
 use App\Application\AI\Platform\AssistantStopped;
 use App\Application\AI\Sales\StaleQuote;
+use App\Support\Mobile\Receipt\Exceptions as Mobile;
 use App\Support\Tenancy\CompanyContext;
 use Closure;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -65,7 +66,7 @@ final class AssistantBoundary
     {
         $native = $request->is('api/mobile/assistant/*');
         if (! $request->isSecure() || $request->getQueryString() !== null || $request->headers->has('X-HTTP-Method-Override')
-            || $request->headers->has('Content-Encoding')) {
+            || $request->headers->has('Content-Encoding') || $request->headers->has('Transfer-Encoding')) {
             throw new AssistantFault;
         }
         if ($request->getRealMethod() !== 'POST' || ! $request->isMethod('POST')) {
@@ -79,7 +80,7 @@ final class AssistantBoundary
             throw new AssistantFault(415, 'UNSUPPORTED_MEDIA_TYPE');
         }
         $limit = $transfer ? 2097152 : ($native ? 1048576 : 65536);
-        if ((int) $request->header('Content-Length') > $limit || strlen((string) $request->getContent()) > $limit) {
+        if ((int) $request->header('Content-Length') > $limit || (! $transfer && strlen((string) $request->getContent()) > $limit)) {
             throw new AssistantFault(413, 'TOO_LARGE');
         }
         if ($native && (! config('mobile.enabled') || ! config('mobile.v2_enabled'))) {
@@ -104,7 +105,10 @@ final class AssistantBoundary
         return match (true) {
             $error instanceof AssistantFault => self::error($request, $error->status, $error->reason),
             $error instanceof AssistantStopped => self::error($request, 503, 'STOPPED'),
-            $error instanceof AuthenticationException => self::error($request, 401),
+            $error instanceof Mobile\MobileEventDuplicatePayloadException => self::error($request, 409),
+            $error instanceof Mobile\MobileEventTenantDeniedException, $error instanceof Mobile\MobileEventForeignScopeException,
+            $error instanceof Mobile\FinancialExecutionDeniedException, $error instanceof Mobile\SalePermissionDeniedException => self::error($request, 403),
+            $error instanceof Mobile\MobileEventAuthenticationException, $error instanceof AuthenticationException => self::error($request, 401),
             $error instanceof AssistantUnavailable, $error instanceof AuthorizationException, $error instanceof TokenMismatchException => self::error($request, 403),
             $error instanceof StaleQuote => self::error($request, 409, 'STALE_REVIEW'),
             $error instanceof MediaUnavailable, $error instanceof InvalidArgumentException => self::error($request, 422),
