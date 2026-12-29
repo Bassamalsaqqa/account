@@ -34,18 +34,18 @@
 
 :root{
  --nav:#102440;--nav-hover:#203b5d;--nav-text:#e0ebfa;--nav-label:#adbfdb;--active:#2558d8;
- --ground:#e6edf5;--surface:#fff;--inset:#edf3fa;--band:#d9e5f3;--line:#dbe4ef;--field:#74869d;
+ --ground:#e3ebf4;--surface:#fff;--inset:#edf3fa;--band:#d9e5f3;--line:#dbe4ef;--field:#e4edf8;--field-over:#d5e4f7;--focus-fill:#153f70;--open-bg:#eae5fb;--open-ink:#553589;
  --ink:#112543;--sub:#455c76;--primary:#194fc9;--hover:#113da3;--select:#d9e7ff;
  --jade:#00645b;--good:#075e43;--good-bg:#d2f3e5;--warn:#774200;--warn-bg:#ffebc5;--bad:#a12532;--bad-bg:#ffe0e3;
- --shadow:0 2px 5px #0d294810,0 6px 20px #1c365606;--rail:15.25rem;--gap:1.25rem;--pad:clamp(20px,2.4vw,42px);
+ --shadow:0 3px 12px #223f600b;--rail:15.25rem;--gap:1.25rem;--pad:clamp(20px,2.4vw,42px);
  color:var(--ink);font:100%/1.55 'IBM Plex Sans Arabic',Tahoma,Arial,sans-serif;font-variant-numeric:tabular-nums;
  background:var(--ground);text-rendering:optimizeLegibility
 }
-*{box-sizing:border-box}body,h1,h2,h3,p,ul,fieldset{margin:0}body{min-width:0}button,input,select{font:inherit;color:inherit}
+*{box-sizing:border-box}body,h1,h2,h3,p,ul,fieldset{margin:0}body{min-width:0}button,input,select,textarea{font:inherit;color:inherit}
 button,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 button{border:0;background:none;cursor:pointer;padding:0;font-weight:600;transition:background .12s,color .12s}
 button:disabled{cursor:default;color:#4a6079;background:#dde5ef}
-button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--primary);outline-offset:3px;box-shadow:0 0 0 3px white}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--primary);outline-offset:3px;box-shadow:0 0 0 3px white}
 [hidden]{display:none!important}button,a,input,select{min-width:0}
 h1,h2,h3{line-height:1.38}h1{font-size:1.85rem;letter-spacing:-.02em}html[dir=rtl] h1{letter-spacing:0}
 h2{font-size:1.22rem}h3{font-size:1.05rem}strong,b{font-weight:700}small,.small{font-size:.875rem}
@@ -70,16 +70,22 @@ nav{display:flex;gap:.6rem;flex-wrap:wrap}.boards{margin-top:1.1rem;display:flex
 </style></head>
 <body><div class="between"><h1></h1><nav></nav></div><div class="boards"></div>
 <script>
-let ar=location.hash!=='#en',set=0;
+const groups=['sales','store','menu','fields'];
+let [language,section]=location.hash.slice(1).split('/'),ar=language!=='en',set=Math.max(0,groups.indexOf(section));
 const t=(a,e)=>ar?a:e;
 function show(){
  document.documentElement.dir=t('rtl','ltr');document.documentElement.lang=t('ar','en');
  document.querySelector('h1').textContent=t('التاجر الصغير  /  الهاتف','Small Trader  /  Mobile');
- let names=[t('البيع والقبض','Sales & payments'),t('المتجر','Store'),t('القائمة والتقارير','Menu & reports'),t('EN','عربي'),t('التطبيق','Open app')];
- document.querySelector('nav').innerHTML=names.map((n,i)=>'<button class="btn '+(set===i?'primary':'')+'" onclick="pick('+i+')">'+n+'</button>').join('');
- let pages=[['home','edit/sale/example','detail/INV-1048/payment'],['stock','edit/buy/example','party/b1'],['home/drawer','sales','reports']][set];
- document.querySelector('.boards').innerHTML=pages.map(p=>'<div class="frameBox"><div class="bezel"><iframe title="'+p+'" src="index.html#'+t('ar','en')+'/'+p+'"></iframe></div></div>').join('');
+ let names=[t('البيع والقبض','Sales & payments'),t('المتجر','Store'),t('القائمة والتقارير','Menu & reports'),t('الحقول','Fields'),t('EN','عربي'),t('التطبيق','Open app')];
+ document.querySelector('nav').innerHTML=names.map((n,i)=>'<button class="btn '+(set===i?'primary':'')+'" '+(i<4?'aria-pressed="'+String(i===set)+'"':'')+' onclick="pick('+i+')">'+n+'</button>').join('');
+ let pages=[['home','edit/sale/example','detail/INV-1048/payment'],['stock','edit/buy/example','party/b1'],['home/drawer','sales','reports'],['design','edit/sale/search','detail/INV-1048/error']][set];
+ let src=p=>'index.html#'+t('ar','en')+'/'+p;
+ let boards=document.querySelector('.boards');
+ boards.innerHTML=pages.map(p=>'<div class="frameBox"><div class="bezel"><iframe title="'+p+'"></iframe></div></div>').join('');
+ let views=boards.querySelectorAll('iframe');
+ if(set===3)views[2].addEventListener('load',()=>{views[1].src=src(pages[1])},{once:true});
+ pages.forEach((p,i)=>{if(i!==1||set!==3)views[i].src=src(p)});
 }
-function pick(n){if(n===4){location.href='index.html#'+t('ar','en')+'/home';return}if(n===3){ar=!ar;location.hash=t('ar','en')}else set=n;show()}
+function pick(n){if(n===5){location.href='index.html#'+t('ar','en')+'/home';return}if(n===4){ar=!ar}else set=n;history.replaceState(null,'','#'+t('ar','en')+(set?'/'+groups[set]:''));show()}
 show();
 </script></body></html>
