@@ -23,7 +23,9 @@
                 {{ __('reports.title') }}
             </a>
             @if ($result)
-                <a data-report-export href="{{ $exportUrl }}" x-show="!changed"
+                {{-- A hidden Alpine link can keep its old href during a morph. Replace it when the applied scope changes. --}}
+                <a data-report-export wire:key="report-export-{{ md5($exportUrl) }}" href="{{ $exportUrl }}"
+                   x-show="!changed" x-cloak wire:loading.attr="inert"
                    class="touch-action inline-flex items-center gap-2 rounded-control border border-border-control bg-surface px-3 text-sm font-semibold text-text-primary hover:bg-surface-soft">
                     <x-icon name="file" class="size-4 text-primary" aria-hidden="true" />
                     {{ __('reports.export') }}
