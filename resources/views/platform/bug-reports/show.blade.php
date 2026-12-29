@@ -162,7 +162,10 @@
                 @csrf
                 <input type="hidden" name="revision" value="{{ $revision }}">
                 @php
-                    $submitted = old('revision') === $revision ? array_filter(session()->getOldInput(), 'is_string') : [];
+                    // Laravel converts cleared fields to null. Only absent fields should use saved values.
+                    $submitted = old('revision') === $revision
+                        ? array_map(static fn ($value) => is_string($value) ? $value : '', session()->getOldInput())
+                        : [];
                 @endphp
                 <div>
                     <label for="triage-status" class="block text-sm font-semibold text-text-primary mb-1.5">{{ __('platform.bug_report_status') }}</label>
