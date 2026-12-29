@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Application\AI\Media;
 
+use App\Application\AI\Operations\AssistantFault;
 use App\Application\AI\Operations\AssistantIdentity;
 use App\Models\Company;
 use App\Models\User;
@@ -72,6 +73,7 @@ final readonly class AssistantMedia
                 MediaUnavailable::check(DB::table('assistant_media')->where('scope', $scope)
                     ->where('expires', '>', now()->timestamp)->count() < 10);
                 $row = (object) [
+                    'owner_scope' => self::ownerScope($company, $actor), 'channel' => $channel,
                     'operation' => (string) Str::uuid(), 'request_hash' => $key, 'scope' => $scope,
                     'mime' => $input['content_type'], 'bytes' => $input['byte_count'], 'consent' => $consent,
                     'permit' => Crypt::encryptString($this->token()), 'expires' => now()->timestamp + 300,
@@ -181,6 +183,48 @@ final readonly class AssistantMedia
         }
 
         return $result;
+    }
+
+    private static function ownerScope(Company $company, User $actor): string
+    {
+        return hash_hmac('sha256', 'assistant-media-owner|'.$company->id.'|'.$actor->id, app('encrypter')->getKey());
+    }
+
+    /** Erase unexpired media across sessions. Withdrawing one channel purpose leaves the others intact. */
+    public function forgetOwned(AssistantIdentity $who, ?string $purpose = null): void
+    {
+        $query = DB::table('assistant_media')->where('owner_scope', self::ownerScope($who->company, $who->actor));
+        if ($purpose !== null) {
+            $query->where('channel', $who->channel)->whereIn('mime', match ($purpose) {
+                'audio' => ['audio/mp4', 'audio/ogg'],
+                'vision' => ['image/png', 'image/jpeg'],
+                default => throw AssistantFault::denied(),
+            });
+        }
+        $query->delete();
+    }
+
+    /** Store the accepted question only until the upload expires. Never cache financial answers. */
+    public function rememberRead(AssistantIdentity $who, string $operation, string $key, #[\SensitiveParameter] string $text): void
+    {
+        $sealed = Crypt::encryptString(json_encode(compact('key', 'operation', 'text'), JSON_THROW_ON_ERROR));
+        $changed = $this->forReview($who, $operation)->whereNull('sealed_read')->whereNull('ciphertext')
+            ->whereNull('reference_hash')->whereNull('permit')->whereNull('sealed_review')->update(['sealed_read' => $sealed]);
+        MediaUnavailable::check($changed === 1);
+    }
+
+    public function repeatRead(AssistantIdentity $who, string $operation, string $key): string
+    {
+        $row = $this->forReview($who, $operation)->lockForUpdate()->first(['consent', 'mime', 'sealed_read']);
+        if (! $row?->sealed_read) {
+            throw AssistantFault::conflict();
+        }
+        $consent = $this->provider->consent($who->company, $who->actor, $who->channel, MediaDecoder::purpose($row->mime));
+        MediaUnavailable::check(hash_equals($row->consent, $consent));
+        $verified = json_decode(Crypt::decryptString($row->sealed_read), true, flags: JSON_THROW_ON_ERROR);
+        MediaUnavailable::check($verified['key'] === $key && $verified['operation'] === $operation);
+
+        return $verified['text'];
     }
 
     public function forget(Company $company, User $actor, string $channel, string $binding): void

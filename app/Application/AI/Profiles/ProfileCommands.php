@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Application\AI\Profiles;
 
 use App\Application\AI\Insights\AssistantInsights;
+use App\Application\AI\Media\AssistantMedia;
 use App\Application\AI\Media\ReviewedMedia;
 use App\Application\AI\Operations\AssistantCommands;
 use App\Application\AI\Operations\AssistantFault;
@@ -47,7 +48,7 @@ final readonly class ProfileCommands
             $work = ! in_array($verb, ['capabilities', 'forget'], true) && ! ($verb === 'consent' && ! $input['allowed']);
             $permissions = $who->lock($work);
             if ($verb === 'capabilities') {
-                return $this->capabilities($who, $permissions);
+                return $this->capabilities($who, $permissions, WorkspaceContext::linkedReview($request) !== null);
             }
 
             $prior = $verb === 'workspace' ? null : $this->operations->claim($who, 'profiles/'.$verb, $input);
@@ -57,7 +58,7 @@ final readonly class ProfileCommands
                     if ($input['purpose'] === 'memory') {
                         $this->handoff->discard($who);
                     } elseif (in_array($input['purpose'], ['audio', 'vision'], true)) {
-                        app(ReviewedMedia::class)->forget($who);
+                        app(AssistantMedia::class)->forgetOwned($who, $input['purpose']);
                     }
                 }
 
@@ -66,7 +67,7 @@ final readonly class ProfileCommands
             if ($verb === 'forget') {
                 if (! $prior) {
                     $this->handoff->discard($who);
-                    app(ReviewedMedia::class)->forget($who);
+                    app(AssistantMedia::class)->forgetOwned($who);
                     WorkspaceContext::forget($request);
                 }
 
@@ -76,16 +77,21 @@ final readonly class ProfileCommands
                 return $this->commands->replay($who, $prior, $permissions);
             }
             if ($verb === 'ask' || $verb === 'media/accept') {
-                $text = $verb === 'ask' ? $input['text'] : app(ReviewedMedia::class)->accept($who, $input);
+                $text = match (true) {
+                    $verb === 'ask' => $input['text'],
+                    $prior !== null => app(AssistantMedia::class)->repeatRead($who, $input['operation_ref'], $input['request_key']),
+                    default => app(ReviewedMedia::class)->accept($who, $input),
+                };
                 $card = $this->commands->propose($who, $permissions, $request, $text, $input['context_ref'] ?? null,
                     $input['operation_ref'] ?? null, $verb === 'ask', $prior !== null);
             } else {
                 $who->requireSale($permissions);
-                if (! $this->preferences->remembers($who)) {
+                $only = WorkspaceContext::linkedReview($request);
+                if (! $this->preferences->remembers($who) && (! $only || ($verb !== 'workspace' && $input['operation_ref'] !== $only))) {
                     throw AssistantFault::denied();
                 }
                 if ($verb === 'workspace') {
-                    return self::VERSION + $who->labels() + ['kind' => 'workspace', 'pending' => $this->handoff->workspace($who)];
+                    return self::VERSION + $who->labels() + ['kind' => 'workspace', 'pending' => $this->handoff->workspace($who, $only)];
                 }
                 if ($verb === 'handoff') {
                     return self::VERSION + $this->handoff->issue($who, $input, $prior !== null);
@@ -94,9 +100,14 @@ final readonly class ProfileCommands
                     throw AssistantFault::denied();
                 }
                 $card = $this->handoff->resume($who, $input, $who->authority($permissions));
+                if ($only && $only === $card['operation_ref']) {
+                    $request->session()->forget('assistant_linked_review');
+                }
             }
             if (isset($card['operation_ref'])) {
                 $this->operations->attach($who, $input['request_key'], $card);
+            } elseif ($verb === 'media/accept' && ! $prior) {
+                app(AssistantMedia::class)->rememberRead($who, $input['operation_ref'], $input['request_key'], $input['text']);
             }
 
             return $card;
@@ -105,7 +116,7 @@ final readonly class ProfileCommands
 
     /** @param list<string> $permissions
      * @return array<string,mixed> */
-    private function capabilities(AssistantIdentity $who, array $permissions): array
+    private function capabilities(AssistantIdentity $who, array $permissions, bool $linked): array
     {
         $active = in_array('ai.assistant.use', $permissions, true);
         if ($active) {
@@ -124,7 +135,7 @@ final readonly class ProfileCommands
             if ($sell || $metrics || app(AssistantReads::class)->available($who->company, $who->actor)) {
                 $actions[] = 'ask';
             }
-            if ($sell && $this->preferences->remembers($who)) {
+            if ($sell && ($linked || $this->preferences->remembers($who))) {
                 array_push($actions, 'workspace', 'handoff', 'resume');
             }
             foreach ($consent as $item) {
@@ -140,6 +151,6 @@ final readonly class ProfileCommands
             }
         }
 
-        return self::VERSION + $who->labels() + ['kind' => 'profiles'] + compact('actions','metrics','media','consent');
+        return self::VERSION + $who->labels() + ['kind' => 'profiles'] + compact('actions', 'metrics', 'media', 'consent');
     }
 }

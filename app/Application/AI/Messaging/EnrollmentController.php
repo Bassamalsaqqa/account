@@ -8,6 +8,7 @@ use App\Application\AI\Platform\AssistantStopped;
 use App\Application\Platform\SupportViewContext;
 use App\Models\Company;
 use App\Models\User;
+use App\Support\Assistant\WorkspaceContext;
 use App\Support\Tenancy\CompanyContext;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\RedirectResponse;
@@ -100,6 +101,8 @@ final readonly class EnrollmentController
         } catch (AuthorizationException|AssistantStopped) {
             abort(404);
         }
+
+        WorkspaceContext::selectMessagingReview($request, $job->operation);
 
         return redirect('/assistant?operation_ref='.$job->operation)->header('Referrer-Policy', 'no-referrer');
     }

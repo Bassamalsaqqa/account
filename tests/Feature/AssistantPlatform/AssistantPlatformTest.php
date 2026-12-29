@@ -148,11 +148,11 @@ final class AssistantPlatformTest extends TestCase
         $budget = app(AssistantBudget::class);
         DB::beginTransaction();
         $this->assertSame('HELD', $budget->reserve($company, $actor, 'native', 'text', 'j', 'a', $units, 'reserve', true));
-        $this->assertFalse(app(AssistantAccess::class)->available($company,$actor,'native'));
-        $this->assertDatabaseHas('assistant_platform',['held' => $units]);
+        $this->assertFalse(app(AssistantAccess::class)->available($company, $actor, 'native'));
+        $this->assertDatabaseHas('assistant_platform', ['held' => $units]);
         DB::rollBack();
-        $this->assertDatabaseCount('assistant_charge_attempts',0);
-        $this->assertDatabaseHas('assistant_platform',['held' => 0]);
-        $this->assertDatabaseHas('assistant_entitlements',['held' => 0]);
+        $this->assertDatabaseCount('assistant_charge_attempts', 0);
+        $this->assertDatabaseHas('assistant_platform', ['held' => 0]);
+        $this->assertDatabaseHas('assistant_entitlements', ['held' => 0]);
     }
 }

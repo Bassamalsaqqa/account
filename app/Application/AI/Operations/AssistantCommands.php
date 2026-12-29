@@ -78,14 +78,17 @@ final readonly class AssistantCommands
 
                 return $result;
             }
-            $existing = DB::transaction(function () use ($who, $action, $input) {
+            $existing = DB::transaction(function () use ($who, $action, $input, $request) {
                 $permissions = $who->lock(true);
                 $prior = $this->operations->claim($who, $action, $input);
                 if (! $prior) {
                     return null;
                 }
                 if (! $prior->operation_ref) {
-                    throw AssistantFault::conflict();
+                    $operation = $input['input']['operation_ref'];
+                    $text = $this->media->repeatRead($who, $operation, $input['request_key']);
+
+                    return $this->propose($who, $permissions, $request, $text, $input['context_ref'] ?? null, $operation, false, true);
                 }
 
                 return $this->replay($who, $prior, $permissions);
@@ -151,6 +154,8 @@ final readonly class AssistantCommands
                     $input['context_ref'] ?? null, $input['input']['operation_ref'] ?? null, false, $prior !== null && $transcript === null);
                 if (isset($card['operation_ref'])) {
                     $this->operations->attach($who, $input['request_key'], $card);
+                } elseif (is_string($transcript)) {
+                    $this->media->rememberRead($who, $input['input']['operation_ref'], $input['request_key'], $transcript);
                 }
 
                 return $card;

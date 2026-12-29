@@ -55,13 +55,16 @@ final readonly class AssistantPlatformController
             $changes = match ($data['operation']) {
                 'service' => $request->validate(['enabled' => 'required|boolean', 'alerts' => 'required|boolean']),
                 'funding' => $this->funding($request, $pool),
-                'company' => $this->company($request),
+                'company' => $this->company($request, $pool->revision + 1),
                 'provider' => $this->provider($request),
                 default => abort(422),
             };
             $revision = $pool->revision + 1;
             $global = in_array($data['operation'], ['funding', 'service'], true) ? $changes : [];
             unset($global['reference']);
+            if ($global && (array_diff_assoc(array_intersect_key($global, array_flip(['source', 'ceiling', 'buffer', 'enabled'])), (array) $pool) !== [])) {
+                $global['authority_revision'] = $revision;
+            }
             DB::table('assistant_platform')->where('id', 1)->update(compact('revision') + $global);
             DB::table('assistant_operator_events')->insert([
                 'actor_id' => $grant->user_id, 'grant_revision' => $grant->revision, 'operation' => $data['operation'],
@@ -85,13 +88,13 @@ final readonly class AssistantPlatformController
     }
 
     /** @return array<string,mixed> */
-    private function company(Request $request): array
+    private function company(Request $request, int $revision): array
     {
         $data = $request->validate(['company' => 'required|ulid', 'paid' => 'required|boolean', 'starts_on' => 'required|date_format:Y-m-d', 'ends_on' => 'required|date_format:Y-m-d|after_or_equal:starts_on', 'ceiling' => self::UNITS]);
         $company = Company::query()->where('public_id', $data['company'])->firstOrFail();
         unset($data['company']);
         $key = ['company_id' => $company->id];
-        DB::table('assistant_entitlements')->updateOrInsert($key, $data);
+        DB::table('assistant_entitlements')->updateOrInsert($key, $data + ['authority_revision' => $revision]);
 
         return $key + $data;
     }
@@ -106,7 +109,7 @@ final readonly class AssistantPlatformController
         if (($data['primary_profile'] !== null && ! $primary) || ($data['fallback_profile'] !== null && (! $primary || ! $this->profiles->compatible($primary, $fallback)))) {
             throw ValidationException::withMessages(['primary_profile' => __('assistant_platform.invalid_profile')]);
         }
-        DB::table('assistant_provider_routes')->updateOrInsert(compact('purpose'),$data);
+        DB::table('assistant_provider_routes')->updateOrInsert(compact('purpose'), $data);
 
         return $data;
     }

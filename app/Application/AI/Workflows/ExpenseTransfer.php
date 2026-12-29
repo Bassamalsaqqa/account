@@ -41,6 +41,10 @@ final class ExpenseTransfer
      */
     public function available(AssistantIdentity $who, array $permissions, bool $viewOnly = false): array
     {
+        if (! $viewOnly && $who->company->base_currency_code !== 'ILS') {
+            return [];
+        }
+
         return array_values(array_filter(array_keys(self::GRANTS),
             fn (string $kind) => $this->accountTypes($kind, $permissions, $viewOnly) !== []));
     }
@@ -90,7 +94,7 @@ final class ExpenseTransfer
         }
         [$company, $types] = $this->authorize($who, $input->kind);
         // This review has no exchange-rate field. A rate of one is authoritative only for base currency.
-        if ($input->currency !== $company->base_currency_code) {
+        if ($input->currency !== 'ILS' || $input->currency !== $company->base_currency_code) {
             throw new InvalidArgumentException;
         }
         $scale = app(CurrencyMinorUnitsResolver::class)->resolveFreshForCompany($company, $input->currency);

@@ -18,6 +18,7 @@ use App\Services\Audit\AuditService;
 use App\Services\Sales\SalesActorGuard;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -37,7 +38,7 @@ final class AiGovernance
         try {
             return DB::table('assistant_platform')->where('id', 1)->where('revision', 1)->where('enabled', false)
                 ->whereNull('source')->exists();
-        } catch (\Illuminate\Database\QueryException) {
+        } catch (QueryException) {
             return false;
         }
     }

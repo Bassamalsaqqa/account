@@ -23,7 +23,7 @@ final readonly class Handoff
     private function pending(AssistantIdentity $who): Builder
     {
         return DB::table('assistant_operations')->where($who->ids())
-            ->whereIn('state', ['needs_choice', 'awaiting_confirmation'])->whereNull('request_key')
+            ->where('action_family', 'sale.cash.partial')->whereIn('state', ['needs_choice', 'awaiting_confirmation'])->whereNull('request_key')
             ->whereNotNull('sealed_review')->where('expires_at', '>', now('UTC'));
     }
 
@@ -35,10 +35,10 @@ final readonly class Handoff
     }
 
     /** @return list<array<string,mixed>> */
-    public function workspace(AssistantIdentity $who): array
+    public function workspace(AssistantIdentity $who, ?string $only = null): array
     {
         $pending = [];
-        $rows = $this->pending($who)->select('operation_ref', 'review_ref', 'revision', 'channel', 'state', 'expires_at', 'binding')
+        $rows = $this->pending($who)->when($only, fn ($q) => $q->where('operation_ref', $only)->where('channel', 'messaging'))->select('operation_ref', 'review_ref', 'revision', 'channel', 'state', 'expires_at', 'binding')
             ->orderByDesc('updated_at')->orderBy('operation_ref')->limit(8)->get();
         foreach ($rows as $row) {
             try {
@@ -126,7 +126,7 @@ final readonly class Handoff
     {
         $rows = DB::table('assistant_operations')->where($who->ids());
         DB::table('assistant_handoffs')->whereIn('operation_ref', (clone $rows)->select('operation_ref'))->delete();
-        $rows->whereIn('state',['needs_choice', 'awaiting_confirmation'])->whereNull('request_key')
+        $rows->whereIn('state', ['needs_choice', 'awaiting_confirmation'])->whereNull('request_key')
             ->update(['state' => 'cancelled', 'sealed_review' => null, 'updated_at' => now()]);
     }
 }

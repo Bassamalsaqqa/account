@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Application\AI\Operations;
 
+use App\Application\AI\Workflows\CashWorkflows;
 use App\Support\Mobile\Contract\CanonicalJsonSerializer as Json;
 use App\Support\Mobile\Contract\Exceptions\CanonicalSerializationException;
 use JsonException;
@@ -51,23 +52,39 @@ final class AssistantWire
 
             return $message;
         }
+        $cash = str_starts_with($action, 'workflows/');
+        if ($cash) {
+            self::check(is_int($message['workflow_version'] ?? null));
+            if ($message['workflow_version'] !== 1) {
+                throw new AssistantFault(422, 'UNSUPPORTED_VERSION');
+            }
+            $action = substr($action, 10);
+            self::check(in_array($action, CashWorkflows::VERBS, true));
+        }
         $identity = ['operation_ref', 'client_event_id', 'payload_digest'];
         $fields = match ($action) {
-            'capabilities' => ['card_versions'],
+            'capabilities' => $cash ? [] : ['card_versions'],
+            'prepare' => $cash ? ['text'] : throw new AssistantFault,
             'turn' => array_key_exists('context_ref', $message) ? ['input', 'context_ref'] : ['input'],
             'media/prepare' => ['content_type', 'byte_count'],
-            'revise' => [...$parent, 'change'],
+            'revise' => [...$parent, $cash ? 'text' : 'change'],
             'confirm' => [...$parent, 'client_event_id', 'payload_digest', 'review_digest', 'action_ref'],
             'status' => [...$identity, 'lookup_id'],
             'cancel' => $parent,
             default => throw new AssistantFault(404, 'NOT_FOUND'),
         };
+        if ($cash) {
+            $fields[] = 'workflow_version';
+            if (is_string($message['text'] ?? null)) {
+                self::check(! preg_match('/[\x7f\x{202a}-\x{202e}\x{2066}-\x{2069}]/u', $message['text']));
+            }
+        }
         $fields[] = 'protocol_version';
         if ($action !== 'capabilities') {
             $fields[] = 'request_key';
         }
         self::fields($message, $fields);
-        if ($action === 'capabilities') {
+        if (! $cash && $action === 'capabilities') {
             $versions = $object->card_versions;
             self::check(is_array($versions) && count($versions) >= 1 && count($versions) <= 8);
             foreach ($versions as $version) {
@@ -89,6 +106,11 @@ final class AssistantWire
             self::check($message['client_event_id'] !== $message['request_key']);
         }
 
+        if ($cash) {
+            $ids = array_intersect_key($message, array_flip(['operation_ref', 'review_ref', 'lookup_id', 'request_key', 'client_event_id']));
+            self::check(count($ids) === count(array_unique($ids)));
+        }
+
         return $message;
     }
 
@@ -100,7 +122,7 @@ final class AssistantWire
         self::check(count($fields) === count($data) && array_diff($fields, array_keys($data)) === []);
         foreach ($data as $key => $value) {
             $valid = match ($key) {
-                'kind', 'protocol_version', 'profile_version', 'card_versions' => true,
+                'kind', 'protocol_version', 'profile_version','workflow_version', 'card_versions' => true,
                 'allowed' => is_bool($value),
                 'purpose' => in_array($value, ['memory', 'audio', 'vision', 'alerts'], true),
                 'destination' => in_array($value, ['web', 'native', 'messaging'], true),

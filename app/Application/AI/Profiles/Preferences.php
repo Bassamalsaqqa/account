@@ -123,6 +123,6 @@ final readonly class Preferences
                 ? now('UTC')->addDays(30) : null];
         DB::table('assistant_preferences')->updateOrInsert($state['key'], $values + ($state['row'] ? [] : ['created_at' => now()]));
 
-        return $this->current($who,$purpose)['entry'];
+        return $this->current($who, $purpose)['entry'];
     }
 }

@@ -22,7 +22,7 @@ final class AssistantOperations
     public function load(AssistantIdentity $who, string $ref): stdClass
     {
         $row = DB::table('assistant_operations')->where($who->ids())->where('operation_ref', $ref)
-            ->where('channel', $who->channel)->where('workspace', $who->workspace())->lockForUpdate()->first();
+            ->where('action_family', 'sale.cash.partial')->where('channel', $who->channel)->where('workspace', $who->workspace())->lockForUpdate()->first();
         if (! $row) {
             throw AssistantFault::denied();
         }

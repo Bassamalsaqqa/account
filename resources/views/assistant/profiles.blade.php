@@ -3,7 +3,7 @@
         <template x-if="canSend && supports('workspace')">
             <div>
                 <button type="button" class="aw-link" @click="loadUnfinished()" :disabled="!!busy">
-                    {{ __('assistant_workspace.unfinished') }}
+                    {{ __(!empty($workspace['linkedReview']) ? 'assistant_workspace.linked_review' : 'assistant_workspace.unfinished') }}
                 </button>
                 <template x-if="unfinished">
                     <div class="aw-answer">
@@ -28,6 +28,9 @@
                 </template>
             </div>
         </template>
+        @if ($workspace['messaging'] ?? false)
+            <a class="aw-link" href="{{ route('assistant.messaging.index') }}">{{ __('assistant_workspace.whatsapp') }}</a>
+        @endif
         <details x-show="supports('consent') || supports('forget')" @toggle="if (!$el.open) confirmForget = false">
             <summary>{{ __('assistant_workspace.privacy') }}</summary>
             <template x-if="supports('consent')">

@@ -157,8 +157,13 @@ final readonly class AssistantIdentity
     /** @param list<string> $permissions */
     public function authority(array $permissions): string
     {
-        $revision = DB::table('assistant_platform')->where('id', 1)->lockForUpdate()->value('revision');
+        // The dashboard revision tracks concurrent edits across all shops. A sale depends
+        // on global service policy and its own shop only, never other shops' coverage.
+        $service = DB::table('assistant_platform')->where('id', 1)->lockForUpdate()
+            ->first(['authority_revision', 'source', 'ceiling', 'buffer', 'enabled']);
+        $shop = DB::table('assistant_entitlements')->where('company_id', $this->company->id)->lockForUpdate()
+            ->first(['authority_revision', 'paid', 'starts_on', 'ends_on', 'ceiling']);
 
-        return hash('sha256', json_encode([$this->ids(), $this->channel, $this->binding, $permissions, $revision], JSON_THROW_ON_ERROR));
+        return hash('sha256', json_encode([$this->ids(), $this->channel, $this->binding, $permissions, $service, $shop], JSON_THROW_ON_ERROR));
     }
 }

@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace App\Support\Assistant;
 
 use App\Application\AI\AssistantRecordContext;
+use App\Application\AI\Messaging\MessagingChannel;
 use App\Application\AI\Platform\AssistantAccess;
 use App\Application\Platform\SupportViewContext;
 use App\Models\User;
+use App\Services\Purchasing\VendorFinancialRead;
 use App\Support\Tenancy\CompanyContext;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -16,7 +18,7 @@ final class WorkspaceContext
 {
     private const RECORDS = 'assistant_workspace_records';
 
-    /** @return array{enabled:bool, profiles:bool, full:bool, company:string, actor:string, key:string, canChangePrice:bool, context:?array{ref:string,type:string}}|null */
+    /** @return array{enabled:bool, profiles:bool, workflows:bool, messaging:bool, linkedReview:?string, full:bool, company:string, actor:string, key:string, canChangePrice:bool, context:?array{ref:string,type:string}}|null */
     public static function forRequest(Request $request, bool $full = false): ?array
     {
         $tenant = app(CompanyContext::class);
@@ -30,9 +32,9 @@ final class WorkspaceContext
             && $actor->can('ai.assistant.use')
             && app(AssistantAccess::class)->available($company, $actor, 'web');
 
-        // The dedicated destination can recover an interrupted sale during a
-        // stop. Ordinary pages get neither a new entry nor any new assets.
-        if (! $enabled && (! $full || ! $actor->can('sales.invoice.view') || ! $actor->can('money.receipt.view'))) {
+        // Recovery remains accessible during a stop. Each lookup separately
+        // locks the current membership and reauthorizes the exact document.
+        if (! $enabled && (! $full || ! self::canRecover($actor))) {
             return null;
         }
 
@@ -40,6 +42,9 @@ final class WorkspaceContext
 
         return [
             'enabled' => $enabled,
+            'messaging' => MessagingChannel::enabled(),
+            'linkedReview' => $full ? self::linkedReview($request) : null,
+            'workflows' => config('assistant_platform.workflows_enabled') === true,
             'profiles' => config('assistant_platform.profiles_enabled') === true,
             'full' => $full,
             'company' => $company->public_id,
@@ -48,6 +53,22 @@ final class WorkspaceContext
             'canChangePrice' => $enabled && $actor->can('sales.invoice.change_price'),
             'context' => $full ? null : self::capture($request),
         ];
+    }
+
+    private static function canRecover(User $actor): bool
+    {
+        if ($actor->can('money.receipt.view') && $actor->can('sales.invoice.view')) {
+            return true;
+        }
+        if (config('assistant_platform.profiles_enabled') === true && $actor->can('ai.assistant.use')) {
+            return true;
+        }
+        $cash = $actor->can('money.cash.view');
+
+        return ($actor->can('money.transfer.view') && ($cash || $actor->can('money.bank.view')))
+            || ($cash && ($actor->can('money.expense.view')
+                || ($actor->can('money.receipt.view') && $actor->can('customers.view'))
+                || ($actor->can('vendors.view') && VendorFinancialRead::matchesPermissions($actor->can(...)))));
     }
 
     /** Capture only the originating route. No closed-panel record query.
@@ -88,10 +109,26 @@ final class WorkspaceContext
         return $item['record'];
     }
 
+    /** The link selects an operation for display. Every action still rechecks the original verified sender. */
+    public static function selectMessagingReview(Request $request, string $operation): void
+    {
+        $request->session()->put('assistant_linked_review', [
+            'scope' => self::scope($request), 'operation' => $operation, 'expires' => time() + 300,
+        ]);
+    }
+
+    public static function linkedReview(Request $request): ?string
+    {
+        $item = $request->hasSession() ? $request->session()->get('assistant_linked_review') : null;
+
+        return $item && $item['expires'] > time() && $item['scope'] === self::scope($request)
+            ? $item['operation'] : null;
+    }
+
     public static function forget(Request $request): void
     {
         if ($request->hasSession()) {
-            $request->session()->forget(self::RECORDS);
+            $request->session()->forget([self::RECORDS, 'assistant_linked_review']);
         }
     }
 

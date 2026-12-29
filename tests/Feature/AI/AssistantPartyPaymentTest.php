@@ -24,6 +24,7 @@ final class AssistantPartyPaymentTest extends TestCase
     {
         $this->assistantSaleFixture();
         $this->cash->update(['name_en' => 'Drawer', 'name_ar' => 'الصندوق']);
+        request()->setUserResolver(fn () => $this->owner);
         request()->setLaravelSession(session()->driver());
 
         return AssistantIdentity::http(request());
@@ -49,6 +50,22 @@ final class AssistantPartyPaymentTest extends TestCase
         }
         $this->assertDatabaseCount('customer_payments', 0);
         $this->assertDatabaseCount('vendor_payments', 0);
+    }
+
+    public function test_receipt_and_payment_labels_need_current_party_and_cash_visibility(): void
+    {
+        $who = $this->identity();
+        $service = app(PartyPayment::class);
+        foreach ([
+            'customer.receipt' => ['customers.view', 'money.receipt.view', 'money.receipt.create'],
+            'vendor.payment' => ['vendors.view', 'purchasing.cost.view', 'money.vendor_payment.create'],
+        ] as $kind => $grants) {
+            foreach ([false, true] as $recovery) {
+                self::assertSame([$kind], $service->available($who, [...$grants, 'money.cash.view'], $recovery));
+                self::assertSame([], $service->available($who, $grants, $recovery));
+                self::assertSame([], $service->available($who, [...array_slice($grants, 1), 'money.cash.view'], $recovery));
+            }
+        }
     }
 
     public function test_fresh_invoice_evidence_and_canonical_document_identity(): void
@@ -78,7 +95,7 @@ final class AssistantPartyPaymentTest extends TestCase
         $terms = $service->prepare($who, $text)['terms'];
         $this->assertSame('144.00', $terms['allocations'][0]['outstanding']);
         $this->assertSame($this->priorInvoice->public_id, $terms['allocations'][0]['id']);
-        $this->assertNull($terms['unallocated']);
+        $this->assertSame('0.00', $terms['unallocated']);
         $this->assertNull($service->prepare($who, 'Sales report'));
         $this->assertSame([], $service->available($who, ['money.vendor_payment.create']));
         foreach (['50' => '-50', '50 ILS' => '50.001 ILS', 'customer' => 'supplier',

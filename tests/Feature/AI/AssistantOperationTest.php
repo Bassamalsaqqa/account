@@ -4,7 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Feature\AI;
 
+use App\Services\Accounting\AccountingReconciliationService;
+use App\Services\Accounting\Phase7ReconciliationService;
 use App\Services\Inventory\InventoryReconciliationService;
+use App\Services\Money\MoneyReconciliationService;
+use App\Services\Purchasing\PayablesReconciliationService;
+use App\Services\Sales\SalesReconciliationService;
 use App\Support\Mobile\Contract\CanonicalJsonSerializer as Json;
 use App\Support\Tenancy\CompanyContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -222,6 +227,142 @@ final class AssistantOperationTest extends TestCase
         $this->api('confirm', $this->confirm($review))->assertStatus(409);
         $new = $this->api('turn', $this->turn())->assertOk()->json();
         $this->profile('forget', $forget)->assertOk();
-        $this->assertDatabaseHas('assistant_operations',['operation_ref' => $new['operation_ref'], 'state' => 'awaiting_confirmation']);
+        $this->assertDatabaseHas('assistant_operations', ['operation_ref' => $new['operation_ref'], 'state' => 'awaiting_confirmation']);
+    }
+
+    /** @param array<string,mixed> $fields */
+    private function work(string $verb, array $fields = []): TestResponse
+    {
+        return $this->api('workflows/'.$verb, $fields + ['workflow_version' => 1]);
+    }
+
+    /** @param array<string,mixed> $card
+     * @return array<string,mixed> */
+    private function workApproval(array $card): array
+    {
+        $confirm = $this->confirm($card) + ['workflow_version' => 1];
+        unset($confirm['payload_digest']);
+
+        return $confirm + ['payload_digest' => Json::computeDigest($confirm)];
+    }
+
+    public function test_cash_workflow_requires_the_exact_current_human_decision_and_recovers_the_official_document(): void
+    {
+        $this->work('capabilities')->assertNotFound();
+        config(['assistant_platform.workflows_enabled' => true]);
+        $this->work('capabilities')->assertOk()->assertJsonFragment(['customer.receipt']);
+        $this->work('capabilities', ['actor' => 'forged'])->assertStatus(400);
+        $input = ['request_key' => (string) Str::uuid(), 'text' => 'Receive 50 ILS cash from customer "Al Nada Books" into "Cash - ILS" today unallocated'];
+        $first = $this->work('prepare', $input)->assertOk()->assertJsonPath('terms.amount', '50.00')->assertJsonPath('terms.direction', 'in')->json();
+        self::assertSame(Json::computeDigest(Arr::only($first, ['action', 'terms'])), $first['review_digest']);
+        $this->work('prepare', $input)->assertExactJson($first);
+        $this->work('prepare', ['text' => 'changed'] + $input)->assertStatus(409);
+        $this->api('confirm', $this->confirm($first))->assertForbidden();
+        $this->work('confirm', $this->confirm($first))->assertStatus(409);
+        $retired = $this->workApproval($first);
+        $this->work('status', $this->lookup($retired))->assertOk()->assertJsonPath('state', 'known_absent');
+        $edit = $this->parentOf($first) + ['text' => str_replace('50', '40', $input['text'])];
+        $card = $this->work('revise', $edit)->assertOk()->assertJsonPath('revision', 2)->assertJsonPath('terms.unallocated', '40.00')->json();
+        $this->work('revise', $edit)->assertExactJson($card);
+        $this->work('status', $this->lookup($retired))->assertOk()->assertJsonPath('state', 'cancelled')
+            ->assertJsonMissingPath('action_ref')->assertJsonMissingPath('review_ref');
+        $this->work('status', ['payload_digest' => 'sha256:'.str_repeat('e', 64)] + $this->lookup($retired))
+            ->assertOk()->assertJsonPath('state', 'unknown');
+        $this->work('confirm', $this->workApproval($first))->assertStatus(409);
+        $approval = $this->workApproval($card);
+        $this->work('status', $this->lookup($approval))->assertOk()->assertJsonPath('state', 'known_absent');
+        $this->work('confirm', ['action_ref' => str_repeat('z', 43)] + $approval)->assertStatus(409);
+        $this->assertDatabaseCount('customer_payments', 0);
+        $receipt = $this->work('confirm', $approval)->assertOk()->assertJsonPath('state', 'committed')
+            ->assertJsonPath('action', 'customer.receipt')->assertJsonPath('terms.amount', '40.00')->json();
+        $this->work('confirm', $approval)->assertExactJson($receipt);
+        $this->work('confirm', $this->workApproval($card))->assertStatus(409);
+        config(['assistant_platform.workflows_enabled' => false, 'assistant_platform.enabled' => false]);
+        $this->work('status', $this->lookup($approval))->assertExactJson($receipt);
+        $this->work('cancel', $this->parentOf($card))->assertExactJson($receipt);
+        $this->assertDatabaseHas('customer_payments', ['public_id' => $receipt['document']['id'], 'payment_number' => $receipt['document']['number'], 'amount' => '40.00']);
+        $this->assertDatabaseCount('customer_payments', 1);
+        $this->assertDatabaseCount('customer_payment_allocations', 0);
+        $this->assertDatabaseCount('assistant_delivery_intents', 1);
+    }
+
+    public function test_arabic_cash_expense_is_distinct_from_a_supplier_payment(): void
+    {
+        config(['assistant_platform.workflows_enabled' => true]);
+        $this->work('prepare', ['request_key' => (string) Str::uuid(),
+            'text' => 'دفعت مصروف نقدي ٣٠٫٢٥ شيكل لفئة "Electricity" من "Cash - ILS" اليوم'])
+            ->assertOk()->assertJsonPath('action', 'expense.cash')->assertJsonPath('terms.amount', '30.25');
+        $this->assertDatabaseCount('expenses', 0);
+        $this->assertDatabaseCount('vendor_payments', 0);
+    }
+
+    public function test_expense_has_a_scoped_stale_check_and_a_cancellable_review(): void
+    {
+        config(['assistant_platform.workflows_enabled' => true]);
+        $input = ['request_key' => (string) Str::uuid(), 'text' => 'Record cash expense 30.25 ILS for "Electricity" from "Cash - ILS" today'];
+        $review = $this->work('prepare', $input)->assertOk()->assertJsonPath('action', 'expense.cash')->json();
+        $this->work('cancel', $this->parentOf($review))->assertOk()->assertJsonPath('state', 'cancelled');
+        $this->work('confirm', $this->workApproval($review))->assertStatus(409);
+        $this->assertDatabaseCount('expenses', 0);
+        $review = $this->work('prepare', ['request_key' => (string) Str::uuid()] + $input)->assertOk()->json();
+        $confirm = $this->workApproval($review);
+        DB::table('assistant_platform')->update(['held' => 1000]);
+        $this->work('confirm', $confirm)->assertStatus(503);
+        $this->assertDatabaseCount('expenses', 0);
+        DB::table('assistant_platform')->update(['held' => 0]);
+        $receipt = $this->work('confirm', $confirm)->assertOk()->assertJsonPath('terms.amount', '30.25')->json();
+        $this->work('status', $this->lookup($confirm))->assertExactJson($receipt);
+        $this->assertDatabaseHas('expenses', ['public_id' => $receipt['document']['id'], 'amount' => '30.25']);
+        $this->assertDatabaseCount('expenses', 1);
+    }
+
+    public function test_all_four_cash_actions_commit_once_or_roll_back_together_with_their_outcome(): void
+    {
+        $this->actingAs($this->owner);
+        app(CompanyContext::class)->setCompany($this->company, $this->owner);
+        AssistantPlatformFixture::cashWorkflows($this->company, $this->owner);
+        $fault = false;
+        DB::listen(static function ($query) use (&$fault): void {
+            if ($fault && str_starts_with(strtolower($query->sql), 'insert into `assistant_delivery_intents`')) {
+                $fault = false;
+                throw new \RuntimeException('Synthetic post-outcome failure');
+            }
+        });
+        foreach ([
+            'customer.receipt' => ['Receive 50.00 ILS cash from customer "Al Nada Books" into "Cash - ILS" today invoice "INV-1032"', 'customer_payments', '50.00'],
+            'vendor.payment' => ['دفعت ٢٥ شيكل نقدا للمورد "الورق" من "الصندوق - ILS" اليوم على الحساب', 'vendor_payments', '25.00'],
+            'expense.cash' => ['Record cash expense 30.25 ILS for "Electricity" from "Cash - ILS" today', 'expenses', '30.25'],
+            'account.transfer' => ['سجّل تحويل داخلي ٢٠ شيكل من "الصندوق - ILS" إلى "البنك الرئيسي" اليوم', 'money_transfers', '20.00'],
+        ] as $action => [$text,$table,$amount]) {
+            $review = $this->work('prepare', ['request_key' => (string) Str::uuid(), 'text' => $text])->assertOk()
+                ->assertJsonPath('action', $action)->assertJsonPath('terms.amount', $amount)->json();
+            if ($action === 'customer.receipt') {
+                self::assertSame('144.00', $review['terms']['allocations'][0]['outstanding']);
+                self::assertSame('0.00', $review['terms']['unallocated']);
+            }
+            $input = $this->workApproval($review);
+            $fault = true;
+            $this->work('confirm', $input)->assertStatus(500);
+            self::assertFalse($fault, 'The canonical writer and outcome insert must both have run before failure.');
+            $this->assertDatabaseCount($table, 0);
+            $this->assertDatabaseMissing('assistant_delivery_intents', ['operation_ref' => $review['operation_ref']]);
+            $this->work('status', $this->lookup($input))->assertOk()->assertJsonPath('state', 'known_absent');
+            $result = $this->work('confirm', $input)->assertOk()->assertJsonPath('state', 'committed')->json();
+            $this->work('confirm', $input)->assertExactJson($result);
+            $this->work('status', $this->lookup($input))->assertExactJson($result);
+            $this->assertDatabaseCount($table, 1);
+            $this->assertDatabaseHas($table, ['public_id' => $result['document']['id'], 'idempotency_key' => 'assistant-work:'.$input['request_key']]);
+        }
+        $this->assertDatabaseCount('assistant_delivery_intents', 4);
+        $this->assertDatabaseCount('customer_payment_allocations', 1);
+        $this->assertDatabaseCount('vendor_payment_allocations', 0);
+        $this->actingAs($this->owner);
+        app(CompanyContext::class)->setCompany($this->company, $this->owner);
+        self::assertTrue(app(InventoryReconciliationService::class)->auditCompany($this->company)->isHealthy);
+        self::assertTrue(app(AccountingReconciliationService::class)->reconcile($this->company)->isHealthy);
+        self::assertTrue(app(SalesReconciliationService::class)->reconcile($this->company)->isHealthy);
+        self::assertTrue(app(PayablesReconciliationService::class)->reconcile($this->company)->isHealthy);
+        self::assertTrue(app(MoneyReconciliationService::class)->reconcile($this->company)->isHealthy);
+        self::assertTrue(app(Phase7ReconciliationService::class)->reconcile($this->company)->isHealthy);
     }
 }

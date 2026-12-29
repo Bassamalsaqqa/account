@@ -36,15 +36,15 @@ final class PartyPayment
      */
     public function available(AssistantIdentity $who, array $permissions, bool $viewOnly = false): array
     {
-        if (! $viewOnly && $who->company->base_currency_code !== 'ILS') {
+        if ((! $viewOnly && $who->company->base_currency_code !== 'ILS') || ! in_array('money.cash.view', $permissions, true)) {
             return [];
         }
         $has = static fn (string $name): bool => in_array($name, $permissions, true);
         $kinds = [];
-        if ($has('money.receipt.view') && ($viewOnly || $has('money.receipt.create'))) {
+        if ($has('customers.view') && $has('money.receipt.view') && ($viewOnly || $has('money.receipt.create'))) {
             $kinds[] = self::RECEIPT;
         }
-        if (VendorFinancialRead::matchesPermissions($has) && ($viewOnly || $has('money.vendor_payment.create'))) {
+        if ($has('vendors.view') && VendorFinancialRead::matchesPermissions($has) && ($viewOnly || $has('money.vendor_payment.create'))) {
             $kinds[] = self::PAYMENT;
         }
 
@@ -136,7 +136,7 @@ final class PartyPayment
                 'counterparty' => ['id' => $party->public_id, 'label' => $input->party],
                 'description' => $input->arabic ? ($receipt ? 'قبض نقدي من عميل' : 'دفع نقدي لمورد')
                     : ($receipt ? 'Cash receipt from customer' : 'Cash payment to supplier'),
-                'allocations' => $allocations, 'unallocated' => $allocations === [] ? $input->amount : null,
+                'allocations' => $allocations, 'unallocated' => $allocations === [] ? $input->amount : '0.00',
             ],
             'private' => ['command' => $command, 'ledger' => $account->ledger_account_id,
                 'party_revision' => $party->getRawOriginal('updated_at'), 'account_revision' => $account->getRawOriginal('updated_at')],
@@ -200,7 +200,7 @@ final class PartyPayment
         // Later applications of on-account credit do not change the original instruction.
         $rows = $payment->allocations()->whereNull('application_event_id')->get();
         if ($rows->count() !== count($terms['allocations']) || $rows->count() > 1
-            || $terms['unallocated'] !== ($rows->isEmpty() ? $terms['amount'] : null)) {
+            || $terms['unallocated'] !== ($rows->isEmpty() ? $terms['amount'] : '0.00')) {
             throw new InvalidArgumentException;
         }
         foreach ($rows as $row) {

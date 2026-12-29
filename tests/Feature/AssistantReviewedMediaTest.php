@@ -244,9 +244,14 @@ final class AssistantReviewedMediaTest extends TestCase
         $this->rejected($accept);
         config(['assistant_media.consents' => $consents]);
         DB::table('assistant_platform')->increment('revision');
+        self::assertSame($card, $review(), 'Unrelated dashboard edits do not change this actor’s approval.');
+        DB::table('assistant_entitlements')->where('company_id', $this->who->company->id)->increment('authority_revision');
+        $this->rejected($review, 'STALE_REVIEW');
+        DB::table('assistant_entitlements')->where('company_id', $this->who->company->id)->decrement('authority_revision');
+        DB::table('assistant_platform')->increment('authority_revision');
         $this->rejected($review, 'STALE_REVIEW');
         $this->rejected($accept, 'STALE_REVIEW');
-        DB::table('assistant_platform')->decrement('revision');
+        DB::table('assistant_platform')->decrement('authority_revision');
         self::assertSame($card, $review());
         $this->travel(5)->minutes();
         $this->rejected($review, 'STALE_REVIEW');
@@ -264,7 +269,7 @@ final class AssistantReviewedMediaTest extends TestCase
             public function settle(Company $company, string $attempt, int $units, bool $failed): void
             {
                 parent::settle($company, $attempt, $units, $failed);
-                DB::table('assistant_platform')->increment('revision');
+                DB::table('assistant_platform')->increment('authority_revision');
             }
         });
         $service = app(ReviewedMedia::class);
@@ -273,5 +278,27 @@ final class AssistantReviewedMediaTest extends TestCase
         $this->assertDatabaseHas('assistant_media', ['sealed_review' => null, 'reference_hash' => null, 'ciphertext' => null]);
         $this->assertDatabaseHas('assistant_platform', ['settled' => 1, 'held' => 0]);
         $this->assertDatabaseCount('assistant_charge_attempts', 1);
+    }
+
+    public function test_accepted_question_can_be_reexecuted_only_while_its_consent_and_scoped_evidence_remain(): void
+    {
+        $input = $this->audio();
+        $service = app(ReviewedMedia::class);
+        $card = $service->review($this->who, $input);
+        $media = app(AssistantMedia::class);
+        $request = $this->correction($card);
+        DB::transaction(function () use ($service, $request, $media) {
+            $text = $service->accept($this->who, $request);
+            $media->rememberRead($this->who, $request['operation_ref'], $request['request_key'], $text);
+        });
+        $repeat = fn () => DB::transaction(fn () => $media->repeatRead($this->who, $request['operation_ref'], $request['request_key']));
+        self::assertSame($request['text'], $repeat());
+        self::assertStringNotContainsString($request['text'], DB::table('assistant_media')->value('sealed_read'));
+        $this->rejected(fn () => DB::transaction(fn () => $media->repeatRead($this->who, $request['operation_ref'], (string) Str::uuid())));
+        $media->forgetOwned($this->who, 'vision');
+        self::assertSame($request['text'], $repeat());
+        $media->forgetOwned($this->who, 'audio');
+        $this->rejected($repeat, 'CONFLICT');
+        $this->assertDatabaseCount('assistant_charge_attempts',1);
     }
 }

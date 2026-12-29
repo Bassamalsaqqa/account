@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Support;
 
+use App\Actions\Sales\CreateMoneyAccountAction;
 use App\Application\AI\Media\SyntheticAdapter;
 use App\Models\Company;
+use App\Models\User;
+use App\Models\Vendor;
 use Illuminate\Support\Facades\DB;
 
 final class AssistantPlatformFixture
@@ -15,6 +18,18 @@ final class AssistantPlatformFixture
         config(['assistant_platform.enabled' => true, 'assistant_platform.source' => 'synthetic']);
         DB::table('assistant_platform')->where('id', 1)->update(['source' => 'synthetic', 'enabled' => true, 'alerts' => true, 'ceiling' => $global, 'verified_at' => now(), 'buffer' => $buffer]);
         DB::table('assistant_entitlements')->updateOrInsert(['company_id' => $company->id], ['paid' => true, 'starts_on' => today(), 'ends_on' => today()->addDay(), 'ceiling' => $limit]);
+    }
+
+    public static function cashWorkflows(Company $company, User $owner): void
+    {
+        if (! app()->environment('testing')) {
+            throw new \LogicException('Only disposable assistant pairing is supported.');
+        }
+        config(['assistant_platform.workflows_enabled' => true]);
+        Vendor::create(['company_id' => $company->id, 'name_en' => 'Paper', 'name_ar' => 'الورق', 'status' => 'active', 'created_by' => $owner->id]);
+        app(CreateMoneyAccountAction::class)->execute($company, $owner, [
+            'account_type' => 'bank', 'currency_code' => 'ILS', 'name_en' => 'Main Bank', 'name_ar' => 'البنك الرئيسي',
+        ]);
     }
 
     public static function providers(string $purpose = 'text'): void

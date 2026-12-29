@@ -80,7 +80,11 @@ final class AssistantBoundary
             throw new AssistantFault(415, 'UNSUPPORTED_MEDIA_TYPE');
         }
         $limit = $transfer ? 2097152 : ($native ? 1048576 : 65536);
-        if ((int) $request->header('Content-Length') > $limit || (! $transfer && strlen((string) $request->getContent()) > $limit)) {
+        $length = $request->headers->all('Content-Length');
+        if (count($length) !== 1 || ! preg_match('/^[1-9][0-9]*$/D', (string) $length[0])) {
+            throw new AssistantFault;
+        }
+        if ((int) $length[0] > $limit) {
             throw new AssistantFault(413, 'TOO_LARGE');
         }
         if ($native && (! config('mobile.enabled') || ! config('mobile.v2_enabled'))) {
@@ -100,6 +104,18 @@ final class AssistantBoundary
         RateLimiter::hit($key, 60);
     }
 
+    /** Read after channel authentication. Reject size mismatches before JSON decoding. */
+    public static function message(Request $request): string
+    {
+        $length = (int) $request->header('Content-Length');
+        $raw = stream_get_contents($request->getContent(true), $length + 1);
+        if (! is_string($raw) || strlen($raw) !== $length) {
+            throw new AssistantFault;
+        }
+
+        return $raw;
+    }
+
     public static function failure(Request $request, Throwable $error): JsonResponse
     {
         return match (true) {
@@ -109,6 +125,7 @@ final class AssistantBoundary
             $error instanceof Mobile\MobileEventTenantDeniedException, $error instanceof Mobile\MobileEventForeignScopeException,
             $error instanceof Mobile\FinancialExecutionDeniedException, $error instanceof Mobile\SalePermissionDeniedException => self::error($request, 403),
             $error instanceof Mobile\MobileEventAuthenticationException, $error instanceof AuthenticationException => self::error($request, 401),
+            $error instanceof AssistantUnavailable && $error->reason === 'output_limit_exceeded' => self::error($request, 422),
             $error instanceof AssistantUnavailable, $error instanceof AuthorizationException, $error instanceof TokenMismatchException => self::error($request, 403),
             $error instanceof StaleQuote => self::error($request, 409, 'STALE_REVIEW'),
             $error instanceof MediaUnavailable, $error instanceof InvalidArgumentException => self::error($request, 422),

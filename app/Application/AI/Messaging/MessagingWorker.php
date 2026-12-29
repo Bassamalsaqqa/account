@@ -17,6 +17,11 @@ use Throwable;
 /** Bounded after-response / cron work. Never hold a posting transaction across a command or a transport. */
 final readonly class MessagingWorker
 {
+    private static function validDelivery(mixed $id): bool
+    {
+        return is_string($id) && trim($id) !== '' && strlen($id) <= 255 && ! preg_match('/[\x00-\x1F\x7F]/', $id);
+    }
+
     public function __construct(
         private SenderAuthority $authority,
         private AssistantBudget $budget,
@@ -148,7 +153,7 @@ final readonly class MessagingWorker
                 try {
                     $delivery = $this->transport->deliver($destination, $message);
                     DB::transaction(function () use ($company, $delivery, $attempt, $query) {
-                        if (! is_string($delivery['id']) || $delivery['id'] === ''
+                        if (! self::validDelivery($delivery['id'])
                             || $this->budget->settle($company, $attempt, $delivery['units']) !== 'SETTLED') {
                             throw new AssistantStopped;
                         }

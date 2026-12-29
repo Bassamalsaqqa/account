@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 return [
+    'whatsapp' => 'Manage WhatsApp messages',
+    'linked_review' => 'Review the sale from WhatsApp',
     'title' => 'Merchant assistant',
     'open' => 'Ask about this page',
     'short' => 'Assistant',

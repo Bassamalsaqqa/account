@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 return [
+    'whatsapp' => 'إدارة رسائل واتساب',
+    'linked_review' => 'مراجعة البيع من واتساب',
     'title' => 'مساعد التاجر',
     'open' => 'اسأل عن هذه الصفحة',
     'short' => 'المساعد',

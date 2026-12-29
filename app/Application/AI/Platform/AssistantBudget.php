@@ -127,7 +127,7 @@ final readonly class AssistantBudget
     /** @return list<Builder> */
     private function counters(Company $company): array
     {
-        return [DB::table('assistant_platform')->where('id', 1), DB::table('assistant_entitlements')->where('company_id',$company->id)];
+        return [DB::table('assistant_platform')->where('id', 1), DB::table('assistant_entitlements')->where('company_id', $company->id)];
     }
 
     private function lockCounters(Company $company): void
