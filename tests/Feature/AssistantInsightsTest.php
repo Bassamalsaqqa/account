@@ -88,6 +88,32 @@ final class AssistantInsightsTest extends TestCase
         Http::assertNothingSent();
     }
 
+    public function test_named_month_to_date_is_bounded_by_the_persisted_shop_clock(): void
+    {
+        $this->travelTo(now()->parse('2026-12-29 00:15:00 UTC'));
+        $this->company->update(['timezone' => 'Asia/Hebron']);
+        $this->invoice('19.25', '1', 'ILS', ['issue_date' => '2026-12-05']);
+        $this->invoice('91.00', '1', 'ILS', ['issue_date' => '2026-11-30']);
+        $this->company->timezone = 'America/Vancouver';
+        $insights = app(AssistantInsights::class);
+        foreach (['ar' => 'كم كانت مبيعاتنا بشهر كانون أول لليوم؟', 'en' => 'Sales in December to date?'] as $locale => $text) {
+            app()->setLocale($locale);
+            $answer = $insights->answer($this->company, $this->owner, $text);
+            self::assertSame('sales.summary', $answer['metric']);
+            self::assertContains('2026-12-01 - 2026-12-29', array_column($answer['rows'], 'value'));
+            self::assertContains(['label' => __('reports.sales_answer'), 'value' => '19.25', 'currency' => 'ILS'], $answer['rows']);
+        }
+        foreach (['Sales in November to date', 'المبيعات في شهر كانون الثاني حتى اليوم', 'Sales in May to date and issue an invoice'] as $text) {
+            try {
+                self::assertNull($insights->answer($this->company, $this->owner, $text));
+            } catch (AssistantUnavailable $error) {
+                self::assertSame('question_invalid', $error->reason);
+            }
+        }
+        $this->assertDatabaseCount('sales_invoices', 2);
+        Http::assertNothingSent();
+    }
+
     public function test_catalog_answers_are_bounded_and_never_write_or_send_records(): void
     {
         $this->invoice('21.20', '1', 'ILS');

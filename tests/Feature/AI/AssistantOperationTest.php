@@ -242,6 +242,11 @@ final class AssistantOperationTest extends TestCase
         self::assertNotSame($before['proof'], $after['proof']);
         $this->api('confirm', $unposted, ['X-Assistant-Workspace' => $before['proof']])->assertForbidden();
         $this->api('confirm', $unposted)->assertStatus(409);
+        DB::table('assistant_platform')->where('id', 1)->update(['enabled' => false]);
+        $this->api('status', $this->lookup($unposted))->assertOk()->assertJsonPath('state', 'known_absent');
+        $this->work('status', $this->lookup($payment))->assertExactJson($result);
+        $this->api('cancel', $this->parentOf($unposted))->assertOk()->assertJsonPath('state', 'cancelled');
+        $this->assertDatabaseHas('assistant_operations', ['operation_ref' => $unposted['operation_ref'], 'state' => 'cancelled']);
         $this->work('status', $this->lookup($payment))->assertExactJson($result);
         $this->assertDatabaseCount('customer_payments', 1);
         $this->assertDatabaseCount('assistant_delivery_intents', 1);
@@ -382,6 +387,9 @@ final class AssistantOperationTest extends TestCase
         $this->profile('forget', $forget)->assertOk()->assertJsonPath('kind', 'forgotten');
         $this->assertDatabaseCount('assistant_handoffs', 0);
         $this->assertDatabaseHas('assistant_operations', ['operation_ref' => $review['operation_ref'], 'state' => 'cancelled', 'sealed_review' => null]);
+        $this->profile('capabilities')->assertOk()->assertJsonPath('actions', ['consent']);
+        $this->profile('forget')->assertNotFound();
+        $this->profile('forget', $forget)->assertOk()->assertJsonPath('kind', 'forgotten');
         $withdrawn = $this->profile('consent', ['purpose' => 'memory', 'allowed' => false, 'revision' => $grant['revision']])->assertOk()->json();
         $this->profile('consent', ['purpose' => 'memory', 'allowed' => true, 'revision' => $withdrawn['revision']])->assertStatus(503);
         $this->profile('forget')->assertNotFound();

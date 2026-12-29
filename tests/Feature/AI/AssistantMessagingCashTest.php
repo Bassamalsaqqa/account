@@ -386,6 +386,44 @@ final class AssistantMessagingCashTest extends TestCase
         }
     }
 
+    public function test_reversal_immediately_after_reservation_is_visible_on_both_receipts(): void
+    {
+        $this->enterIsolatedDisposableSchema();
+        try {
+            $this->startMessaging();
+            $armed = false;
+            $sealed = [];
+            DB::listen(function ($query) use (&$armed, &$sealed): void {
+                if ($armed && str_starts_with(strtolower($query->sql), 'insert into `assistant_charge_attempts`')) {
+                    $armed = false;
+                    DB::afterCommit(function () use (&$sealed): void {
+                        $sealed = DB::table('assistant_operations')->orderBy('operation_ref')->pluck('sealed_receipt')->all();
+                        app(ReverseCustomerPaymentAction::class)->execute(
+                            CustomerPayment::where('is_reversed', false)->sole(), $this->owner, reason: 'Synthetic correction'
+                        );
+                    });
+                }
+            });
+            $index = 1;
+            foreach ([[self::RECEIVE, 'Confirm receipt', 'transaction was later reversed'],
+                [self::SALE_EN, 'Confirm sale', 'collection was later reversed']] as [$text, $button, $warning]) {
+                $this->sendText($text);
+                $this->ingest($this->button($this->delivery($index++), $button));
+                $armed = true;
+                $receipt = $this->delivery($index++);
+                self::assertFalse($armed);
+                self::assertStringContainsString($warning, $receipt['message']['body']);
+                self::assertSame([], $receipt['message']['buttons']);
+                self::assertSame($sealed, DB::table('assistant_operations')->orderBy('operation_ref')->pluck('sealed_receipt')->all());
+            }
+            $this->assertDatabaseCount('customer_payments', 2);
+            $this->assertDatabaseCount('assistant_delivery_intents', 2);
+            $this->assertDatabaseHas('assistant_platform', ['held' => 0, 'settled' => 5]);
+        } finally {
+            $this->exitAndVerifyIsolatedDisposableSchema();
+        }
+    }
+
     public function test_signed_stop_after_receipt_reservation_commit_prevents_delivery_and_settles_zero(): void
     {
         $this->enterIsolatedDisposableSchema();

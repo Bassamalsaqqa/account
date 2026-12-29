@@ -513,6 +513,70 @@ final class AssistantMessagingTest extends TestCase
         $this->assertSame(2, DB::table('assistant_message_outbox')->where('state', 'suppressed')->whereNull('payload')->count());
     }
 
+    public function test_funding_pause_after_reservation_preserves_only_the_original_lookup(): void
+    {
+        $this->setupShop();
+        $this->link();
+        $this->text('prepare a sale');
+        $this->drain();
+        $this->webhook($this->button($this->last(), 'Confirm sale'))->assertOk();
+        $pause = true;
+        DB::listen(static function ($query) use (&$pause): void {
+            if ($pause && str_starts_with(strtolower($query->sql), 'insert into `assistant_charge_attempts`')) {
+                $pause = false;
+                DB::afterCommit(fn () => DB::table('assistant_platform')->update(['enabled' => false]));
+            }
+        });
+        $this->drain();
+        $this->assertFalse($pause);
+        $this->assertCount(2, $this->transport->sent);
+        $this->assertDatabaseHas('assistant_charge_attempts', ['state' => 'failed', 'charged' => 0]);
+        $this->assertDatabaseHas('assistant_platform', ['held' => 0, 'settled' => 2]);
+        $event = DB::table('assistant_message_inbox')->where('state', 'checking')->sole();
+        $lookup = MessagingChannel::open($event->payload);
+        $this->assertSame('status', $lookup['action']);
+        $this->assertArrayNotHasKey('action_ref', $lookup['data']);
+        $this->assertSame($this->commands->calls[1]['data']['request_key'], $lookup['data']['request_key']);
+        $this->travel(70)->seconds();
+        $this->drain();
+        $this->assertDatabaseHas('assistant_message_inbox', ['id' => $event->id, 'state' => 'checking', 'expires_at' => $event->expires_at]);
+        DB::table('assistant_platform')->update(['enabled' => true]);
+        $this->drain();
+        $this->drain();
+        $this->assertSame(['turn', 'confirm', 'status'], array_column($this->commands->calls, 'action'));
+        $this->assertCount(3, $this->transport->sent);
+        $this->assertSame([], $this->last()['message']['buttons']);
+        $this->assertDatabaseHas('assistant_charge_attempts', ['kind' => 'retry', 'state' => 'succeeded', 'charged' => 1]);
+        $this->assertDatabaseHas('assistant_platform', ['held' => 0, 'settled' => 3]);
+    }
+
+    public function test_recurring_underfunded_receipt_does_not_starve_another_shops_proof(): void
+    {
+        $this->setupShop();
+        $paused = $this->link();
+        $this->text('prepare a sale');
+        $this->drain();
+        $this->webhook($this->button($this->last(), 'Confirm sale'))->assertOk();
+        DB::table('assistant_entitlements')->where('company_id', $paused->company_id)->update(['ceiling' => 4]);
+        $worker = app(MessagingWorker::class);
+        $worker->drain(1);
+        $deferred = DB::table('assistant_message_outbox')->where('state', 'deferred')->sole();
+        $this->actor = User::factory()->create(['locale' => 'en']);
+        $this->switchShop();
+        $sender = 'PS.OTHER123456';
+        $this->text('START '.$this->start(), $sender);
+        $this->travel(70)->seconds();
+        $worker->drain(1);
+        $worker->drain(1);
+        $this->assertSame(['user_id' => $sender], $this->last()['destination']);
+        $this->assertCount(3, $this->transport->sent);
+        $this->assertDatabaseHas('assistant_message_outbox', ['id' => $deferred->id, 'state' => 'deferred']);
+        DB::table('assistant_entitlements')->where('company_id', $paused->company_id)->update(['ceiling' => 5]);
+        $worker->drain(1);
+        $this->assertDatabaseHas('assistant_message_outbox', ['id' => $deferred->id, 'state' => 'sent']);
+        $this->assertSame(1, array_count_values(array_column($this->commands->calls, 'action'))['confirm']);
+    }
+
     public function test_a_second_final_policy_interruption_exhausts_delivery_without_replaying_confirmation(): void
     {
         $this->setupShop();

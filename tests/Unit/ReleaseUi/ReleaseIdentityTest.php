@@ -81,9 +81,16 @@ final class ReleaseIdentityTest extends TestCase
         copy($root.'/bin/release-identity.php', $this->directory.'/bin/release-identity.php');
         file_put_contents($this->directory.'/.gitignore', "/vendor\n/bootstrap/cache\n/public/build\n");
         $build = $this->directory.'/public/build';
-        $manifest = '{"app":{"file":"assets/app.js","css":["assets/app.css"]}}';
+        $entries = [
+            'resources/js/app.js' => ['file' => 'assets/app.js', 'isEntry' => true],
+            'resources/css/app.css' => ['file' => 'assets/app.css', 'isEntry' => true],
+        ];
+        $assistant = [
+            'resources/js/assistant/workspace.js' => ['file' => 'assets/workspace.js', 'isEntry' => true],
+            'resources/css/assistant-workspace.css' => ['file' => 'assets/workspace.css', 'isEntry' => true],
+        ];
         mkdir($build.'/assets');
-        file_put_contents($build.'/manifest.json', $manifest);
+        file_put_contents($build.'/manifest.json', json_encode($entries, JSON_THROW_ON_ERROR));
         file_put_contents($build.'/assets/app.js', 'void 0;');
         file_put_contents($build.'/assets/app.css', 'body{}');
         $run = function (array $arguments): Process {
@@ -97,6 +104,15 @@ final class ReleaseIdentityTest extends TestCase
         $this->assertSame(0, $run(['git', '-c', 'user.name=Release test', '-c', 'user.email=release@example.test', 'commit', '-qm', 'Synthetic release fixture'])->getExitCode());
         $sha = trim($run(['git', 'rev-parse', 'HEAD'])->getOutput());
         $command = [PHP_BINARY, 'bin/release-identity.php'];
+        // A complete redesign build alone is not an Assistant build.
+        $oldBuild = $run([...$command, '--write', '--expected-code='.$sha]);
+        $this->assertSame(1, $oldBuild->getExitCode());
+        $this->assertStringContainsString('Vite entry', $oldBuild->getErrorOutput());
+        $this->assertFileDoesNotExist($this->directory.'/bootstrap/cache/release.json');
+        file_put_contents($build.'/assets/workspace.js', 'void 1;');
+        file_put_contents($build.'/assets/workspace.css', 'main{}');
+        $manifest = json_encode($entries + $assistant, JSON_THROW_ON_ERROR);
+        file_put_contents($build.'/manifest.json', $manifest);
         $write = $run([...$command, '--write', '--expected-code='.$sha]);
         $this->assertSame(0, $write->getExitCode(), $write->getErrorOutput());
         $identity = ReleaseIdentity::read($this->directory.'/VERSION', $this->directory.'/bootstrap/cache/release.json');
@@ -105,7 +121,7 @@ final class ReleaseIdentityTest extends TestCase
         $check = [...$command, '--check', '--expected-code='.$sha];
         $stage = $this->directory.'/bootstrap/cache/stage';
         mkdir($stage.'/assets', 0700, true);
-        foreach (['manifest.json', 'assets/app.js', 'assets/app.css'] as $asset) {
+        foreach (['manifest.json', ...array_column($entries + $assistant, 'file')] as $asset) {
             copy($build.'/'.$asset, $stage.'/'.$asset);
         }
         $staged = [...$check, '--assets='.$stage];
