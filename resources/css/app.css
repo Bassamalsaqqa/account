@@ -608,7 +608,7 @@ input[type='radio']:focus {
 }
 
 .document-workspace { gap: var(--ij-gap); }
-.document-workspace > section { box-shadow: var(--ij-shadow); }
+.document-workspace > section:not(.trade-cart), .trade-panel { box-shadow: var(--ij-shadow); }
 @media (width > 856px) {
     .document-workspace { grid-template-columns: minmax(0,1fr) clamp(304px,26vw,372px); }
 }
@@ -700,4 +700,30 @@ input[type='radio']:focus {
     .invoice-line .line-product { grid-column: 1 / -1; }
     .invoice-line .line-price { grid-column: 1 / -1; grid-row: 2; }
     .invoice-line :is(.line-quantity, .line-total) { grid-row: 3; }
+}
+@container (width < 260px) {
+    .invoice-line :is(.line-product, .line-price, .line-quantity, .line-total, .line-unit) {
+        grid-column: 1 / -1;
+        grid-row: auto;
+    }
+}
+
+.trade-panel {
+    container-type: inline-size;
+    border-radius: 1rem;
+    background: var(--ij-paper);
+    padding: min(1rem, 4%);
+    & > :not(:last-child) { margin-block-end: .75rem; }
+    & [data-document-row] { border: 0; padding-block: .75rem; }
+    & [data-document-row]:nth-child(odd of [data-document-row]) {
+        background: var(--ij-row-alt);
+        box-shadow: 0 0 0 .5rem var(--ij-row-alt);
+    }
+    & .line-total :is(output, bdi) { font: 700 1rem/1.5 var(--ij-font); }
+}
+[data-touch-stepper] > .inline-flex > button {
+    background: transparent;
+    color: var(--color-success);
+    &:first-child { color: var(--color-danger); }
+    &:hover { background: var(--ij-field-hover); }
 }

@@ -5,7 +5,7 @@
     'lg:static lg:px-0 lg:pb-0' => $integrated,
 ])>
     <div class="mx-auto flex max-w-lg flex-wrap items-center justify-between gap-2">
-        <div @class(['min-w-20 flex-1' , 'lg:hidden' => $integrated])>
+        <div data-mobile-total @class(['min-w-20 flex-1' , 'lg:hidden' => $integrated])>
             <span class="block text-xs text-text-secondary">{{ __('mobile.grand_total') }}</span>
             <x-sales-preview>
                 @if ($valid)

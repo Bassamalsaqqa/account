@@ -17,7 +17,7 @@
             || (! $selectedProduct && $line['row_key'] === $descriptionRowKey);
     @endphp
     <article wire:key="inv-line-{{ $line['row_key'] }}" data-document-row="{{ $line['row_key'] }}"
-             class="document-entry-row invoice-line grid-cols-2! @md:grid-cols-[minmax(0,1fr)_10rem_minmax(0,1fr)]! @2xl:grid-cols-[var(--entry-columns)]!">
+             class="document-entry-row invoice-line grid-cols-[minmax(136px,1fr)_minmax(0,1fr)]! @md:grid-cols-[minmax(0,1fr)_10rem_minmax(0,1fr)]! @2xl:grid-cols-[var(--entry-columns)]!">
         <div class="document-entry-field line-product min-w-0 @2xl:col-auto!">
             <details wire:key="inv-product-{{ $line['row_key'] }}" data-entry-disclosure
                      data-auto-open="{{ $productError ? '1' : '0' }}" @if ($productError) open @endif>

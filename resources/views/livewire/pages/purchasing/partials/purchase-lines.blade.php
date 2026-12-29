@@ -23,8 +23,8 @@
              class="border-t border-border pt-2 space-y-2">
         {{-- Keep the keyed row and its option state through the first selection. --}}
         @unless ($hideStarter)
-            <div class="document-entry-row grid-cols-2! @xs:grid-cols-[minmax(0,1fr)_9.75rem]! @xl:grid-cols-[minmax(0,1fr)_9.75rem_minmax(0,1fr)_minmax(0,1fr)]! @2xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_9.75rem_minmax(0,1fr)_minmax(0,1fr)]! border-b-0! py-0!">
-                <div class="min-w-0 col-span-full @2xl:col-auto">
+            <div class="document-entry-row invoice-line grid-cols-[minmax(136px,1fr)_minmax(0,1fr)]! @xs:grid-cols-[minmax(0,1fr)_9.75rem]! @xl:grid-cols-[minmax(0,1fr)_9.75rem_minmax(0,1fr)_minmax(0,1fr)]! @2xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_9.75rem_minmax(0,1fr)_minmax(0,1fr)]! border-b-0! py-0!">
+                <div class="line-product min-w-0 col-span-full @2xl:col-auto">
                     <details wire:key="purchase-product-{{ $line['row_key'] }}" data-entry-disclosure
                              data-auto-open="{{ $productError ? '1' : '0' }}" @if ($productError) open @endif>
                         <summary class="min-h-11 lg:min-h-9.5 cursor-pointer wrap-anywhere rounded-control text-base font-semibold hover:text-primary focus-visible:ring-2 focus-visible:ring-primary">
@@ -55,7 +55,7 @@
                     @endif
                 </div>
 
-                <div class="min-w-0 col-span-2 @xs:col-span-1">
+                <div class="line-unit min-w-0 col-span-2 @xs:col-span-1">
                     <label for="line-unit-{{ $index }}" class="block text-xs font-semibold text-text-secondary mb-1">{{ __('purchasing.unit') }}</label>
                     <select wire:key="pf-unit-{{ $line['row_key'] }}" id="line-unit-{{ $index }}" @error('lines.'.$index.'.product_unit_id') aria-invalid="true" aria-describedby="line-unit-{{ $index }}-error" @enderror wire:change="changeUnit('{{ $line['row_key'] }}', $event.target.value)" class="w-full min-h-11 lg:min-h-9.5 px-2 bg-canvas rounded-control text-base lg:text-sm" @disabled(empty($line['product_id'])) :disabled="documentBusy || saving">
                         <option value="" disabled @selected(! $selectedUnit)>{{ __('purchasing.select_unit') }}</option>
@@ -66,7 +66,7 @@
                     @error('lines.'.$index.'.product_unit_id') <span id="line-unit-{{ $index }}-error" role="alert" class="text-danger text-xs block mt-1">{{ $message }}</span> @enderror
                 </div>
 
-                <div class="min-w-0 col-span-2 @xs:col-span-1">
+                <div class="line-quantity min-w-0 col-span-2 @xs:col-span-1">
                     <label for="line-quantity-{{ $index }}" class="block text-xs font-semibold text-text-secondary mb-1">{{ __('purchasing.quantity') }} <span class="text-danger">*</span></label>
                     <x-touch-quantity-stepper
                         :index="$index"
@@ -80,7 +80,7 @@
                     @error('lines.'.$index.'.quantity') <span id="line-quantity-{{ $index }}-error" role="alert" class="text-danger text-xs block mt-1">{{ $message }}</span> @enderror
                 </div>
 
-                <div class="min-w-0">
+                <div class="line-price min-w-0">
                     <label for="line-unit_cost-{{ $index }}" class="block text-xs font-semibold text-text-secondary mb-1">{{ __('purchasing.unit_cost') }} <span class="text-danger">*</span></label>
                     <input wire:key="pf-cost-{{ $line['row_key'] }}" id="line-unit_cost-{{ $index }}" @error('lines.'.$index.'.unit_cost') aria-invalid="true" aria-describedby="line-unit_cost-{{ $index }}-error" @enderror wire:model="lines.{{ $index }}.unit_cost" data-purchase-preview-input inputmode="decimal" dir="ltr" class="w-full min-w-0 min-h-11 lg:min-h-9.5 px-2 bg-canvas rounded-control text-base lg:text-sm font-mono tabular-nums text-end" placeholder="0.00" :disabled="documentBusy || saving"/>
                     @error('lines.'.$index.'.unit_cost') <span id="line-unit_cost-{{ $index }}-error" role="alert" class="text-danger text-xs block mt-1">{{ $message }}</span> @enderror
@@ -103,7 +103,7 @@
                     @endif
                 </div>
 
-                <div class="min-w-0">
+                <div class="line-total min-w-0">
                     <span class="block text-xs font-semibold text-text-secondary mb-1">{{ __('purchasing.line_total') }}</span>
                     <output class="block min-h-11 lg:min-h-9.5 py-2 px-2 text-sm font-bold bg-surface-soft rounded-control text-end tabular-nums wrap-anywhere"><bdi dir="ltr">{{ isset($line['preview_total']) ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($line['preview_total']) : '—' }}</bdi></output>
                 </div>

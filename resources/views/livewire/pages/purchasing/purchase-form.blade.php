@@ -163,63 +163,67 @@
     @endphp
     <div wire:key="purchase-workspace" class="document-workspace grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(22rem,35%)]">
         <section wire:key="purchase-cart" aria-label="{{ __('purchasing.purchase_lines') }}"
-                 class="@container min-w-0 rounded-card bg-surface p-3 sm:p-4 space-y-3
+                 class="trade-cart min-w-0
                         [&_#purchase-scan_[data-row-mutation-action]]:border [&_#purchase-scan_[data-row-mutation-action]]:border-border-control
                         [&_#purchase-scan_[data-row-mutation-action]]:bg-surface [&_#purchase-scan_[data-row-mutation-action]]:text-primary">
             {{-- Keep the sent values locked through review, but allow recovery of a step that failed before dispatch. --}}
             <fieldset wire:ignore.self :disabled="!!sentAction" class="min-w-0 space-y-3">
-                @include('livewire.partials.trade-item-search', [
-                    'prefix' => 'purchase',
-                    'context' => 'purchasing',
-                    'searchHint' => __('sales.find_product'),
-                    'searchLabel' => __('purchasing.search_products'),
-                ])
+                <div class="trade-panel">
+                    <div>
+                        @php
+                            $vendorLabel = $selectedVendor?->displayName() ?? '';
+                        @endphp
+                        <div class="flex flex-wrap items-baseline gap-x-2 mb-1">
+                            <label for="purchase-vendor" class="text-sm font-bold text-text-primary">
+                                {{ __('purchasing.vendor') }} <span class="text-danger">*</span>
+                            </label>
+                            @if ($selectedVendor)
+                                <bdi class="min-w-0 wrap-anywhere text-sm font-semibold text-text-primary">{{ $vendorLabel }}</bdi>
+                            @endif
+                        </div>
+                        <div class="party-picker">
+                            <x-searchable-combobox
+                                id="purchase-vendor"
+                                type="vendor"
+                                context="purchasing"
+                                wire-model="vendor_id"
+                                :selected-id="$vendor_id"
+                                :selected-label="$vendorLabel"
+                                :placeholder="__('purchasing.select_vendor')"
+                                :aria-label="__('purchasing.vendor')"
+                                :has-error="$errors->has('vendor_id')"
+                                required
+                            />
+                            @if ($canManageVendors)
+                                <button type="button" id="purchase-create-vendor" wire:click="openQuickVendorModal" class="party-create-button" aria-haspopup="dialog" wire:loading.attr="disabled" wire:target="openQuickVendorModal" :disabled="documentBusy || saving">
+                                    + {{ __('workflow.quick_vendor') }}
+                                </button>
+                            @endif
+                        </div>
+                        @error('vendor_id') <span id="purchase-vendor-error" role="alert" class="text-danger text-xs mt-1 block">{{ $message }}</span> @enderror
+                    </div>
 
-                <p data-row-mutation-status data-retry-label="{{ __('workflow.retry_after_line_update') }}" data-busy-label="{{ __('workflow.updating_lines') }}"
-                   wire:loading.attr="aria-busy" wire:target="selectProduct,quickAddProduct,saveQuickProduct,scanCameraBarcode"
-                   role="status" class="text-sm text-text-secondary empty:hidden"></p>
-                @include('livewire.pages.purchasing.partials.purchase-lines')
-                @include('livewire.pages.purchasing.partials.purchase-details')
+                    @include('livewire.pages.purchasing.partials.purchase-details')
+                </div>
+                <div class="trade-panel">
+                    @include('livewire.partials.trade-item-search', [
+                        'prefix' => 'purchase',
+                        'context' => 'purchasing',
+                        'searchHint' => __('sales.find_product'),
+                        'searchLabel' => __('purchasing.search_products'),
+                    ])
+
+                    <p data-row-mutation-status data-retry-label="{{ __('workflow.retry_after_line_update') }}" data-busy-label="{{ __('workflow.updating_lines') }}"
+                       wire:loading.attr="aria-busy" wire:target="selectProduct,quickAddProduct,saveQuickProduct,scanCameraBarcode"
+                       role="status" class="text-sm text-text-secondary empty:hidden"></p>
+                    @include('livewire.pages.purchasing.partials.purchase-lines')
+                </div>
             </fieldset>
         </section>
 
         <section wire:key="purchase-summary" aria-label="{{ __('purchasing.purchase_summary') }}"
                  class="min-w-0 rounded-card bg-surface p-3 sm:p-4 space-y-3 wrap-anywhere">
             <fieldset wire:ignore.self :disabled="!!sentAction" class="min-w-0 space-y-3">
-                <div>
-                    @php
-                        $vendorLabel = $selectedVendor?->displayName() ?? '';
-                    @endphp
-                    <div class="flex flex-wrap items-baseline gap-x-2 mb-1">
-                        <label for="purchase-vendor" class="text-sm font-bold text-text-primary">
-                            {{ __('purchasing.vendor') }} <span class="text-danger">*</span>
-                        </label>
-                        @if ($selectedVendor)
-                            <bdi class="min-w-0 wrap-anywhere text-sm font-semibold text-text-primary">{{ $vendorLabel }}</bdi>
-                        @endif
-                    </div>
-                    <div class="party-picker">
-                        <x-searchable-combobox
-                            id="purchase-vendor"
-                            type="vendor"
-                            context="purchasing"
-                            wire-model="vendor_id"
-                            :selected-id="$vendor_id"
-                            :selected-label="$vendorLabel"
-                            :placeholder="__('purchasing.select_vendor')"
-                            :aria-label="__('purchasing.vendor')"
-                            :has-error="$errors->has('vendor_id')"
-                            required
-                        />
-                        @if ($canManageVendors)
-                            <button type="button" id="purchase-create-vendor" wire:click="openQuickVendorModal" class="party-create-button" aria-haspopup="dialog" wire:loading.attr="disabled" wire:target="openQuickVendorModal" :disabled="documentBusy || saving">
-                                + {{ __('workflow.quick_vendor') }}
-                            </button>
-                        @endif
-                    </div>
-                    @error('vendor_id') <span id="purchase-vendor-error" role="alert" class="text-danger text-xs mt-1 block">{{ $message }}</span> @enderror
-                </div>
-
                 @include('livewire.pages.purchasing.partials.purchase-totals')
 
                 @if ($canPay)
@@ -243,7 +247,7 @@
                 <p wire:loading.delay wire:target="saveDraft" role="status" class="text-sm text-text-secondary">{{ __('purchase_entry.saving') }}</p>
                 <p wire:loading.delay wire:target="saveAndConfirm" role="status" class="text-sm text-text-secondary">{{ __('purchase_entry.confirming') }}</p>
                 <div class="mx-auto flex max-w-lg flex-wrap items-center justify-between gap-2">
-                    <div class="min-w-20 flex-1 lg:hidden">
+                    <div data-mobile-total class="min-w-20 flex-1 lg:hidden">
                         @if ($cartEmpty)
                             <span class="text-sm font-semibold">{{ __('purchase_entry.choose_product') }}</span>
                         @elseif ($documentTotalsValid)

@@ -311,7 +311,8 @@ final class PurchaseFormSnapshotReplayTest extends Phase5ETestCase
         $this->assertSame(__('purchase_entry.update_waiting'), $html->querySelector($waiting.' [x-show="!sentAction"]')?->textContent);
         $form->assertDontSee(__('mobile.operation_waiting'));
         $cart = $html->querySelector('#line-unit_cost-0')?->closest('fieldset');
-        $summary = $html->querySelector('#purchase-vendor')?->closest('fieldset');
+        $summary = $html->querySelector('#purchase-settlement-mode-unpaid')?->closest('section > fieldset');
+        $this->assertSame('purchase-vendor', $cart?->querySelector('input[role="combobox"]')?->getAttribute('id'));
         $this->assertSame('!!sentAction', $cart?->getAttribute(':disabled'));
         $this->assertSame('!!sentAction', $summary?->getAttribute(':disabled'));
         $this->assertNotNull($cart?->querySelector('#purchase-product-search'));
