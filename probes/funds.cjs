@@ -645,6 +645,24 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     check(await p.locator('[role=dialog][aria-modal=true]:visible').count() === 1, 'Only one active modal is visible')
     const dlgText = await dialog.innerText()
     check(dlgText.includes(L.reviewTitle), 'Standalone reversal review dialog opened')
+    // Compare the original and its inverse directly to the scoped synthetic row, including currencies.
+    const paired = await dialog.locator('dl').first().evaluate(dl => Object.fromEntries(
+      [...dl.querySelectorAll('dt')].map(dt => [dt.innerText.trim(),dt.nextElementSibling.innerText.trim()])
+    ))
+    const labels = lang === 'ar'
+      ? ['المبلغ الأصلي','يزيد رصيد الحساب بمقدار','ينقص رصيد الحساب بمقدار','صافي الراتب الأصلي','ينقص الراتب المستحق بمقدار','المبلغ المُرسل أصلاً','يرجع إلى المصدر','المبلغ المُستلم أصلاً','يُسحب من الوجهة']
+      : ['Original amount','Account increases by','Account decreases by','Original net salary','Salary due decreases by','Originally sent','Returned to source','Originally received','Removed from destination']
+    const movements = table === 'money_transfers'
+      ? [['from_amount','from_currency_code',5,6],['to_amount','to_currency_code',7,8]]
+      : table === 'salary_entries' ? [['net_payable','currency_code',3,4]]
+      : [['amount','currency_code',0,table === 'customer_payments' ? 2 : 1]]
+    for (const [amount,currency,original,effect] of movements) {
+      const by = byPublicId ? 'public_id' : 'id'
+      const economic = session.sql(`SELECT CONCAT(FORMAT(${amount},2,'en_US'),' ',${currency}) FROM ${table} WHERE company_id=${session.companyId} AND ${by}=${sqlStr(recordId)}`)
+      check(paired[labels[original]] === economic, 'Original movement agrees with stored amount and currency', {table,amount})
+      check(expectBlocked ? !(labels[effect] in paired) : paired[labels[effect]] === economic,
+        'Inverse shows the appropriate direction and currency only for available actions', {table,amount,expectBlocked})
+    }
     for (const token of expectedTokens) {
       check(dlgText.includes(token), 'Reversal review displays expected detail', { hasToken: true })
     }
@@ -1312,7 +1330,7 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
 
     end('J28', 'PASS', 'Web only. Covers authorized advance post, salary allocation preview (excess rejected, exact due, USD isolation), statement, advance reversal review cancel, and denied salary/statement views.')
     end('J26', 'PASS', 'Web only. Covers cash-to-bank transfer (incl. USD FX field toggle), incoming/outgoing cheque forms, direction, metadata, confirm dismiss, single post, detail, return confirm cancel, and denied views. Actual cheque clearing/return execution remains open.')
-    end('J20', 'PARTIAL', 'Covers StandaloneReversalReview modal + cancel across advance, blocked salary entry, salary payment, transfer, customer payment, vendor payment, and expense, plus check return confirm cancel. Executing reversals and invoice/purchase/return void modals are separate.')
+    end('J20', 'PASS', 'Scoped to reviewing then cancelling. Original and inverse movements checked against stored amounts and currency, blocked items omit unavailable changes. Covers StandaloneReversalReview modal + cancel across advance, blocked salary entry, salary payment, transfer, customer payment, vendor payment, and expense, plus check return confirm cancel. Executing reversals and invoice/purchase/return void modals are separate.')
     for (const key of ['W093', 'W094', 'W095', 'W096', 'W097', 'W098', 'W104', 'W107', 'W108', 'W109', 'W110']) {
       end(key, 'PASS')
     }

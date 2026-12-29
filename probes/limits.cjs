@@ -194,18 +194,51 @@ async function probe(browser, session, lang, viewer) {
       await note.fill('QA')
       await el('[data-pr-submit]').click()
       await shot('W017-validation', '[data-pr-error]')
+      const reportFrame = async state => {
+        for (const size of [desktop,{width:390,height:844}]) {
+          await p.setViewportSize(size)
+          const dialog = el('#problem-reporter-dialog')
+          must(!pageLeakScan.test(await dialog.innerText()) && !await dialog.locator('input[type=password],iframe,canvas').count())
+          const file = 'W017-'+state+'__'+lang+'__'+size.width+'x'+size.height+'.png'
+          check(await dialog.evaluate(d=>d.open && d.scrollWidth <= d.clientWidth+1), 'Bilingual report fits '+size.width+'px')
+          await dialog.screenshot({path:path.join(out,file), animations:'disabled',caret:'hide'})
+          row.screenshots.push(file)
+          l.frames[file] = {...size,region:'report dialog'}
+        }
+        await p.setViewportSize(desktop)
+      }
+      check(await note.evaluate(n => n === document.activeElement), 'Invalid note receives focus')
+      await reportFrame('invalid')
       await p.keyboard.press('Escape')
       await el('#problem-reporter-dialog').waitFor({ state: 'hidden' })
       check(count() === before, 'Cancel leaves intake unchanged')
       await open()
       check(await note.inputValue() === 'QA' && !await el('[data-pr-include]').isChecked(), 'Reopen retains draft with optional diagnostics off')
       await note.fill(lang === 'ar' ? 'اختبار نموذج المساعدة' : 'Synthetic help form test')
+      const preserved = await note.inputValue()
+      let unblock
+      const held = new Promise(resolve=>{ unblock=resolve })
+      await p.route(origin + report, async route => {
+        await held
+        await route.fulfill({status:503,contentType:'application/json',body:'{}'})
+      }, {times:1})
+      await el('[data-pr-submit]').click()
+      try {
+        await el('[data-pr-submit]:disabled').waitFor()
+        check(await el('[data-pr-submit]').isDisabled() && count()===before,'Pending submit prevents duplicate intake')
+        await reportFrame('pending')
+      } finally { unblock() }
+      await el('[data-pr-error]').waitFor()
+      check(await note.inputValue()===preserved && await el('[data-pr-submit]').isEnabled() &&
+        !await el('[data-pr-include]').isChecked() && count()===before,'Synthetic service failure preserves edits and consent for retry')
+      await reportFrame('retry')
       const [r] = await Promise.all([p.waitForResponse(r => r.url() === origin + report), el('[data-pr-submit]').click()])
       await el('[data-pr-ref]').waitFor()
       const ref = await el('[data-pr-ref]').innerText()
       check(r.status() === 201 && /^[A-Z0-9]{26}$/i.test(ref) && count() === before + 1 &&
         sql(`SELECT COUNT(*) FROM bug_reports WHERE public_ref='${ref}' AND company_id=${companyId} AND reporter_user_id=${uid} AND effective_user_id=${uid} AND locale='${lang}' AND include_diagnostics=0 AND request_id IS NULL AND route_name IS NULL AND sanitized_context IS NULL AND failed_request_id IS NULL`) === '1', 'Receipt matches one scoped opt-out report')
       await shot('W017-received', '[data-pr-success] p:first-child')
+      await reportFrame('success')
       await el('[data-pr-another]').click()
       check(await note.inputValue() === '', 'New report starts empty')
       await el('[data-pr-include]').check()

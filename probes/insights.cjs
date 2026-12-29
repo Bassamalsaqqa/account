@@ -290,7 +290,7 @@ function queryExpected(sql, co, from, to) {
 function queryBalances(sql, co, asOf) {
   must(isoDate.test(asOf), 'safe balance date')
   const raw = sql(`
-    SELECT m.account_type, m.currency_code, COALESCE(SUM(l.debit_base - l.credit_base), 0)
+    SELECT m.account_type, m.currency_code, COALESCE(SUM(CASE WHEN b.id IS NOT NULL THEN l.debit_base - l.credit_base ELSE 0 END), 0)
     FROM money_accounts m
     LEFT JOIN posting_lines l ON l.company_id=m.company_id AND l.ledger_account_id=m.ledger_account_id
     LEFT JOIN posting_batches b ON b.id=l.posting_batch_id AND b.company_id=m.company_id AND b.posting_date <= '${asOf}'
@@ -335,7 +335,7 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
       colorScheme: 'light',
       reducedMotion: 'reduce',
       serviceWorkers: 'block',
-      acceptDownloads: false,
+      acceptDownloads: true,
     }
   }
 
@@ -365,7 +365,7 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
           must(local(u), 'non-loopback blocked')
           if (req.method() === 'GET') {
             if (req.isNavigationRequest()) {
-              must(/^\/(login|dashboard|reports(?:\/[a-z][a-z0-9.-]*)?|invoices\/[0-7][0-9A-HJKMNP-TV-Z]{25}|returns\/[0-7][0-9A-HJKMNP-TV-Z]{25})$/.test(u.pathname),
+              must(/^\/(login|dashboard|reports(?:\/[a-z][a-z0-9.-]*(?:\/csv)?)?|invoices\/[0-7][0-9A-HJKMNP-TV-Z]{25}|returns\/[0-7][0-9A-HJKMNP-TV-Z]{25})$/.test(u.pathname),
                 'unexpected navigation path')
             } else {
               must(/^\/(build\/|fonts\/|images\/|favicon|livewire|dashboard|reports(?:\/[a-z][a-z0-9.-]*(?:\/csv)?)?|invoices\/[0-7][0-9A-HJKMNP-TV-Z]{25}|returns\/[0-7][0-9A-HJKMNP-TV-Z]{25})/.test(u.pathname),
@@ -531,6 +531,16 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
       check(res.nosniff.toLowerCase() === 'nosniff', 'CSV nosniff header')
       check(/attachment/i.test(res.disposition) && /\.csv"?/i.test(res.disposition), 'CSV attachment filename')
       check(res.bom === true, 'CSV UTF-8 BOM marker')
+      const control = p.locator('[data-report-export]')
+      must(await control.isVisible() && new URL(await control.getAttribute('href'),origin).href === u.href, 'visible current export control')
+      const [download] = await Promise.all([p.waitForEvent('download'), control.click()])
+      try {
+        const contents = fs.readFileSync(await download.path(), 'utf8')
+        check(download.url() === u.href && /\.csv$/i.test(download.suggestedFilename()) &&
+          contents === '\uFEFF' + res.text, 'Click downloads exact CSV for the displayed filters')
+      } finally {
+        await download.delete()
+      }
       const rows = parseCsv(res.text)
       must(rows.length >= 1, 'CSV header row present')
       return { ...res, header: rows[0], rows: rows.slice(1) }
@@ -657,6 +667,9 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
 
     // Filter search, empty state, reset, group filter.
     step('W025', 'Report hub search, empty, group and reset')
+    const filterRequests = []
+    const onFilterRequest = req => { if (['xhr','fetch','document'].includes(req.resourceType())) filterRequests.push(new URL(req.url()).pathname) }
+    p.on('request', onFilterRequest)
     const totalCount = await p.locator('#report-list li[data-report]').count()
     check(totalCount >= 20, 'Owner sees full report directory', { count: totalCount })
     await p.locator('#report-search').fill(strings.searchTerm)
@@ -675,15 +688,23 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     check(salesOnlyOk, 'Group select isolates sales reports')
     await p.locator('#report-group').selectOption('')
 
+    await p.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+    p.off('request', onFilterRequest)
+    check(!filterRequests.length && await p.locator('#report-list li[data-report]:not([hidden])').count() === totalCount &&
+      !await p.locator('main [aria-busy=true]:visible').count(), 'Local filtering restores the complete list with no pending load or server trip')
+
     // Return position from report back to hub.
     const salesLink = p.locator('#return-report-sales\\.summary')
+    const hubTop = await salesLink.evaluate(a => { a.scrollIntoView({block:'center',behavior:'instant'});return scrollY })
     await Promise.all([p.waitForURL(u => local(u) && u.pathname === '/reports/sales.summary'), salesLink.click()])
     await ready(p)
     const backHref = await p.locator('a[data-report-directory]').getAttribute('href')
     check(!!backHref && backHref.includes('from=' + qa.last_month_date), 'Directory back link retains dates')
     await Promise.all([p.waitForURL(u => local(u) && u.pathname === '/reports'), p.goBack()])
     await ready(p)
-    check(await salesLink.isVisible(), 'Back navigation returns to report directory')
+    await p.waitForFunction(() => document.activeElement?.id === 'return-report-sales.summary')
+    check(await salesLink.isVisible() && await p.evaluate(n=>Math.abs(scrollY-n)<=1,hubTop),
+      'Back restores exact report and directory scroll position', { hubTop, returned: await p.evaluate(()=>scrollY) })
 
     // Invalid hub dates recovery (scope inside main#app-main; global-search has a hidden role="alert" in header).
     await go(p, '/reports?from=2026-12-30&to=2026-12-01')

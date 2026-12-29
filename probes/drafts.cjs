@@ -250,6 +250,13 @@ async function localeRun(browser, session, lang, output, flush) {
     must(!await p.locator('iframe,canvas:visible,[role=dialog]:visible,#account-options:visible,input[type=password]:visible').count())
     const size = p.viewportSize(), a = await p.evaluate(audit)
     const file = key + '-' + label + '__' + lang + '__' + size.width + 'x' + size.height + '.png'
+    if (size.width === mobile.width) {
+      const frame = file.replace('__','-viewport__')
+      await p.screenshot({path:path.join(out,frame), animations:'disabled',caret:'hide'})
+      output[key].screenshots.push(frame)
+      output.frames[frame] = {...size, region:'original viewport',overflow:a.overflow,
+        fieldCount:a.fields.length,fieldProblems:a.fields.filter(x => x.problems.length).length}
+    }
     // Exclude fixed chrome even if it overlaps a full-height main screenshot.
     const png = await main.screenshot({ animations:'disabled', caret:'hide', style:'.app-topbar, #app-sidebar { visibility: hidden !important }' })
     fs.writeFileSync(path.join(out, file), png, { flag: 'wx', mode: 0o600 })
@@ -289,10 +296,12 @@ async function localeRun(browser, session, lang, output, flush) {
       return
     }
     const qty = sale ? '2' : '3', cap = sale ? '4' : '14'
+    const sourceSummary = sale ? await textOf(p,'#sales-return-invoice') : ''
     const source = sale ? f.sales_invoice.number : d.purchaseNumber
     const form = await textOf(p,'[data-entry-form]')
     check(!!source && form.includes(source) && form.includes(sale ? customer : vendor) &&
-      (sale ? await p.isDisabled('#sales-return-invoice') && await value('#sales-return-invoice') === String(f.sales_invoice.id)
+      (sale ? !await p.locator('select#sales-return-invoice, input#sales-return-invoice').count() &&
+        [source,customer,d.invoiceDate,'ILS'].every(v => sourceSummary.includes(v))
         : await p.getAttribute('#return_date','min') === d.purchaseDate && !await p.locator('#return-source').count()),
       'Posted source and party retained with no source switch')
     const note = sale ? '#sales-return-notes' : '#notes'
@@ -361,6 +370,21 @@ async function localeRun(browser, session, lang, output, flush) {
       if (size === mobile) check(await p.locator('[data-mobile-actions]').evaluate(e =>
         ['fixed','sticky'].includes(getComputedStyle(e).position)), 'Mobile action bar anchored')
       await input.evaluate(e => e.scrollIntoView({ block:'center', behavior:'instant' }))
+      check(await input.evaluate(e => e.scrollWidth <= e.clientWidth + 1 && e.getBoundingClientRect().height >= 44),
+        'Saved quantity fits in the visible field', {width:size.width})
+      check(await p.locator('.app-skip-link').evaluate(e => !e.matches(':focus') && e.getBoundingClientRect().bottom <= 0),
+        'Unfocused skip link remains outside the viewport', {width:size.width})
+      if (!bill) {
+        const last = p.locator('[data-entry-form] article').last()
+        await last.evaluate(e => e.scrollIntoView({block:'start',behavior:'instant'}))
+        await ready(p)
+        check(await last.evaluate(e => {
+          const action = document.querySelector('[data-mobile-actions]').getBoundingClientRect()
+          const r = e.getBoundingClientRect()
+          return r.bottom <= Math.min(action.top,innerHeight)+1
+        }), 'Last return line clears the action bar on scroll', {width:size.width})
+        await input.evaluate(e => e.scrollIntoView({ block:'center', behavior:'instant' }))
+      }
       await capture(p,'saved')
     }
 
@@ -389,7 +413,7 @@ async function localeRun(browser, session, lang, output, flush) {
 
     stage = 'Back without saving'
     await p.fill(invalid, bill ? '4' : sale ? d.invoiceDate : d.purchaseDate)
-    if (bill) {
+    {
       const back = p.locator('#document-back')
       await back.click()
       await p.locator('#discard-impact').waitFor()
@@ -399,10 +423,6 @@ async function localeRun(browser, session, lang, output, flush) {
       check(await p.inputValue(note) === 'QA-UNSAVED', 'Cancel keeps draft edits')
       await back.click()
       await link(p, '[data-discard-edits]', detail)
-    } else {
-      gate.leaving = p
-      await link(p, editLink(detail), detail)
-      gate.leaving = null
     }
     await p.locator(editLink(edit)).click({trial:true})
     check(here(p) === detail && !((await textOf(p,'main')).includes('QA-UNSAVED')), 'Back returns to same draft with Edit reachable')

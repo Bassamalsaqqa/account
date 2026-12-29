@@ -417,6 +417,8 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     await tab('lots',['IJ-EARLY','IJ-LATE','IJ-UNKNOWN',early,late])
     const list = await p.locator('#panel-product').innerText()
     check(list.indexOf('IJ-EARLY') < list.indexOf('IJ-LATE') && list.indexOf('IJ-LATE') < list.indexOf('IJ-UNKNOWN'), 'Soonest expiry appears first, unknown expiry last')
+    const productStatus = await p.locator('#panel-product tbody tr').evaluateAll(els =>
+      els.map(tr=>tr.cells[3].innerText.replace(/\s+/g,'')))
     await capture(p,'J25-lots-'+role)
     step('J25 W044','Expiry filters '+role)
     await overview()
@@ -428,9 +430,24 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
       await verify(row,[name,wh,unit,date==='unknown'?'—':date],'Expiry row '+tag)
       check((await row.locator('td').nth(5).locator('bdi').innerText()).trim()===qty,'Exact lot balance '+tag)
     }
+    const statuses = await rows.evaluateAll(els => els.map(tr=>tr.cells[4].innerText.replace(/\s+/g,'')))
+    check(productStatus.length===3 && JSON.stringify(productStatus)===JSON.stringify(statuses) &&
+      (await rows.last().innerText()).includes('IJ-UNKNOWN'),'Expiry and product views agree on local day and sort undated lots last')
+    if (!restricted) check(await rows.evaluateAll(els => els.every(tr=>{
+      const box = tr.cells[6].getBoundingClientRect(), actions = tr.cells[7].getBoundingClientRect()
+      return box.right <= actions.left+1 || actions.right <= box.left+1
+    })), 'Valuation stays clear of the action column')
     await capture(p,'J25-expiry-'+role)
-    await p.selectOption('#expiry-timeframe','unknown')
+    await p.selectOption('#expiry-timeframe','30')
+    await rows.filter({hasText:'IJ-LATE'}).waitFor({state:'detached'})
+    check(await rows.count()===1 && (await rows.innerText()).includes('IJ-EARLY'),'Thirty-day expiry window isolates early lot')
+    await capture(p,'J25-soon-'+role)
+    await p.selectOption('#expiry-timeframe','expired')
     await rows.filter({hasText:'IJ-EARLY'}).waitFor({state:'detached'})
+    check(await rows.count()===1 && !await rows.locator('td + td').count(),'Expired filter shows an empty list')
+    await capture(p,'J25-expired-'+role)
+    await p.selectOption('#expiry-timeframe','unknown')
+    await rows.filter({hasText:'IJ-UNKNOWN'}).waitFor()
     check(await rows.count()===1 && (await rows.innerText()).includes('IJ-UNKNOWN'),'Unknown expiry filter isolates undated lot')
     await capture(p,'J25-unknown-'+role)
     step('J25 W039','Movement detail '+role)
@@ -445,7 +462,10 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     await verify(issue,[wh,unit,early],'Outbound movement uses earliest lot')
     await issue.locator('summary').click()
     await verify(issue,restricted?[]:['73.61','147.22'],'Expanded issue details follow cost permission')
+    await capture(p,'J25-expanded-'+role)
     await issue.locator('summary').click()
+    check((await main.locator('button[aria-expanded] span[aria-label]').allTextContents()).some(x=>x.trim()==='2'),
+      'Active filters count includes product and warehouse')
     await capture(p,'J25-movements-'+role)
     check(lots()===snapshot && economic()===before,'Read workflow preserved stock, lot movements and journal counts')
     if (restricted && output.ownerComplete) {

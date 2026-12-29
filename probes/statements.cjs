@@ -859,6 +859,8 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
       v22StmtText.includes(spec.j22VendorRef),
       'Vendor statement displays USD opening balance direction, date, reference, and amount'
     )
+    recordCheck(v22StmtText.includes((lang==='ar'?'رصيد افتتاحي':'Opening Balance')+' #'+spec.j22VendorRef),
+      'Opening balance description and reference are in the selected language')
     await capture(p, 'J22-vendor-statement')
 
     out.J22.deltas = { customer: c22Delta, vendor: v22Delta }
@@ -945,6 +947,8 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
       'Customer receipt detail separates received 150.00, allocated 120.00, and credit 30.00 ILS',
       { cards: cPay1Cards }
     )
+    recordCheck(clean(await p.locator('main').innerText()).includes((lang==='ar'?'المبلغ المقبوض':'Received Amount')+': 150.00 ILS'),
+      'Footer labels full 150.00 ILS with payment direction rather than allocation total')
     await capture(p, 'J23-customer-receipt-credit')
 
     // --- J23 Customer Collection #2: 40.00 USD (allocated 40.00 USD @ 3.70) ---
@@ -1119,6 +1123,8 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
       'Vendor payment detail separates paid 130.00, allocated 100.00, and unallocated advance 30.00 ILS',
       { cards: vPay1Cards }
     )
+    recordCheck(clean(await p.locator('main').innerText()).includes((lang==='ar'?'المبلغ المدفوع':'Paid Amount')+': 130.00 ILS'),
+      'Footer labels full 130.00 ILS with payment direction rather than allocation total')
     await capture(p, 'J23-vendor-payment-credit')
 
     // --- J23 Vendor Payment #2: 25.00 USD (allocated 25.00 USD @ 3.70) ---
