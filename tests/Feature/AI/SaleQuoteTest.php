@@ -4,8 +4,18 @@ declare(strict_types=1);
 
 namespace Tests\Feature\AI;
 
+use App\Actions\Sales\CreateMoneyAccountAction;
+use App\Actions\Sales\VoidSalesInvoiceAction;
 use App\Application\AI\Sales\SaleQuote;
+use App\Application\AI\Sales\StaleQuote;
+use App\Models\ProductUnit;
+use App\Models\Unit;
+use App\Models\User;
+use App\Support\Tenancy\CompanyContext;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use InvalidArgumentException;
+use Spatie\Permission\Models\Role;
 use Tests\Support\AssistantSaleFixture;
 use Tests\TestCase;
 
@@ -26,11 +36,108 @@ final class SaleQuoteTest extends TestCase
             $offer = $quote['terms']['lines'][0]['offer'];
             $this->assertSame('INV-1032', $offer['source']['source_number']);
             $revised = $service->revise($this->company, $this->owner, $quote, ['kind' => 'choose', 'choice_ref' => $offer['choice_ref']]);
+            $this->assertSame(['unit_price', 'source', 'total', 'due'], $revised['changes']);
+            $this->assertSame(array_column($quote['terms']['lines'], 'line_ref'), array_column($revised['terms']['lines'], 'line_ref'));
             $this->assertSame('168.00', $revised['terms']['total']);
             $this->assertSame('68.00', $revised['terms']['due']);
             $service->recheck($this->company, $this->owner, $revised);
         }
         $this->assertDatabaseCount('sales_invoices', 1);
         $this->assertDatabaseCount('customer_payments', 0);
+    }
+
+    public function test_prior_excludes_a_different_unit_currency_and_void_and_becomes_stale_after_a_new_sale(): void
+    {
+        $this->assistantSaleFixture();
+        $product = $this->products[0];
+        $carton = Unit::create(['company_id' => $this->company->id, 'code' => 'test-carton', 'name_ar' => 'كرتونة', 'name_en' => 'Carton', 'active' => true]);
+        $large = ProductUnit::create(['company_id' => $this->company->id, 'product_id' => $product->id, 'unit_id' => $carton->id,
+            'conversion_to_base' => '4', 'active' => true]);
+        $line = ['product_id' => $product->id, 'item_description' => 'A4 paper', 'quantity' => '1', 'unit_price' => '20'];
+        $header = ['warehouse_id' => $this->warehouse->id, 'issue_date' => now($this->company->timezone)->subDay()->toDateString()];
+        $this->invoice('20', '1', 'ILS', $header + ['lines' => [['product_unit_id' => $large->id] + $line]]);
+        $this->invoice('20', '3.5', 'USD', $header + ['lines' => [$line]]);
+        $void = $this->invoice('20', '1', 'ILS', $header + ['lines' => [$line]]);
+        app(VoidSalesInvoiceAction::class)->execute($void, $this->owner, 'Synthetic correction');
+        $service = app(SaleQuote::class);
+        $quote = $service->start($this->company, $this->owner, self::SALE_EN);
+        $offer = $quote['terms']['lines'][0]['offer'];
+        $this->assertSame($this->priorInvoice->public_id, $offer['source']['source_invoice_id']);
+        $selected = $service->revise($this->company, $this->owner, $quote, ['kind' => 'choose', 'choice_ref' => $offer['choice_ref']]);
+        $this->invoice('20', '1', 'ILS', $header + ['lines' => [$line]]);
+        $fresh = $service->revise($this->company, $this->owner, $selected, ['kind' => 'refresh']);
+        $this->assertSame('catalogue', $fresh['terms']['lines'][0]['basis']['kind']);
+        $this->assertSame('20.00', $fresh['terms']['lines'][0]['offer']['source']['unit_price']);
+        $this->assertSame('172.00', $fresh['terms']['total']);
+        $this->expectException(StaleQuote::class);
+        $service->recheck($this->company, $this->owner, $selected);
+    }
+
+    public function test_ambiguous_cash_requires_a_fresh_choice_even_on_refresh(): void
+    {
+        $this->assistantSaleFixture();
+        $second = app(CreateMoneyAccountAction::class)->execute($this->company, $this->owner, [
+            'account_type' => 'cash', 'name_ar' => 'الصندوق الثاني', 'name_en' => 'Second drawer', 'currency_code' => 'ILS',
+        ]);
+        $service = app(SaleQuote::class);
+        $choice = $service->start($this->company, $this->owner, self::SALE_EN);
+        $this->assertSame('cash_account', $choice['choice']['field']);
+        $this->assertCount(2, $choice['choice']['options']);
+        $second->update(['is_active' => false]);
+        $fresh = $service->revise($this->company, $this->owner, $choice, ['kind' => 'refresh']);
+        $this->assertCount(1, $fresh['choice']['options']);
+        $quote = $service->revise($this->company, $this->owner, $fresh, ['kind' => 'choose', 'choice_ref' => $fresh['choice']['options'][0]['choice_ref']]);
+        $this->assertSame($this->cash->public_id, $quote['terms']['cash_account']['id']);
+        $this->expectException(InvalidArgumentException::class);
+        $service->revise($this->company, $this->owner, $fresh, ['kind' => 'choose', 'choice_ref' => $choice['choice']['options'][0]['choice_ref']]);
+    }
+
+    public function test_exact_edits_preserve_the_line_and_reject_changed_catalogue_on_recheck(): void
+    {
+        $this->assistantSaleFixture();
+        $service = app(SaleQuote::class);
+        $quote = $service->start($this->company, $this->owner, self::SALE_AR);
+        $ref = $quote['terms']['lines'][0]['line_ref'];
+        $quote = $service->revise($this->company, $this->owner, $quote, ['kind' => 'set_unit_price', 'line_ref' => $ref, 'unit_price' => '24.00']);
+        $quote = $service->revise($this->company, $this->owner, $quote, ['kind' => 'set_cash_received', 'cash_received' => '80.50']);
+        $this->assertSame('87.50', $quote['terms']['due']);
+        $quote = $service->revise($this->company, $this->owner, $quote, ['kind' => 'set_quantity', 'quantity' => '5', 'line_ref' => $ref]);
+        $this->assertSame('111.50', $quote['terms']['due']);
+        $this->assertSame($ref, $quote['terms']['lines'][0]['line_ref']);
+        $this->assertSame('manual', $quote['terms']['lines'][0]['basis']['kind']);
+        $this->products[0]->update(['default_sale_price_base' => '26']);
+        $this->expectException(StaleQuote::class);
+        $service->recheck($this->company, $this->owner, $quote);
+    }
+
+    public function test_clerk_without_price_grant_cannot_select_or_enter_a_price(): void
+    {
+        $this->assistantSaleFixture();
+        $actor = User::factory()->create();
+        $this->company->users()->attach($actor->id, ['is_owner' => false, 'status' => 'active']);
+        app(CompanyContext::class)->setCompany($this->company, $actor);
+        $this->actingAs($actor);
+        $role = Role::create(['name' => 'Quote clerk', 'guard_name' => 'web', 'company_id' => $this->company->id]);
+        $role->givePermissionTo(['sales.invoice.view', 'sales.invoice.create', 'sales.invoice.post', 'money.receipt.create', 'money.receipt.allocate', 'reports.sales.view']);
+        $actor->assignRole($role);
+        $service = app(SaleQuote::class);
+        $quote = $service->start($this->company, $actor, self::SALE_EN);
+        $this->assertArrayNotHasKey('offer', $quote['terms']['lines'][0]);
+        $this->expectException(AuthorizationException::class);
+        $service->revise($this->company, $actor, $quote, ['kind' => 'set_unit_price', 'unit_price' => '24.00', 'line_ref' => $quote['terms']['lines'][0]['line_ref']]);
+    }
+
+    public function test_invalid_payment_stock_or_unrecognized_instructions_cannot_produce_a_review(): void
+    {
+        $this->assistantSaleFixture();
+        foreach ([self::SALE_AR.' لا، خلّيها عالحساب', str_replace('100', '172', self::SALE_EN),
+            str_replace('4 reams', '45 reams', self::SALE_EN), str_replace('100', '100.001', self::SALE_EN)] as $text) {
+            try {
+                app(SaleQuote::class)->start($this->company, $this->owner, $text);
+                $this->fail('Invalid payment, stock or instructions accepted.');
+            } catch (InvalidArgumentException) {
+                $this->assertDatabaseCount('sales_invoices', 1);
+            }
+        }
     }
 }

@@ -59,7 +59,7 @@ final class SaleQuote
             foreach ($input['lines'] as $i => $line) {
                 unset($input['lines'][$i]['token']);
             }
-            $next = $this->pricing->build($company, $actor, $input);
+            $next = $this->pricing->build($company, $actor, $input, $kind === 'refresh');
             if (isset($quote['terms'], $next['terms'])) {
                 $next['changes'] = $this->changes($quote, $next);
             }
@@ -133,8 +133,15 @@ final class SaleQuote
                 $changed[] = $field;
             }
         }
-        if ($old['private']['availability'] !== $new['private']['availability']) {
+        if ($old['private']['availability'] !== $new['private']['availability']
+            || $old['private']['allocations'] != $new['private']['allocations']) {
             $changed[] = 'availability';
+        }
+
+        foreach (['company', 'actor', 'customer', 'warehouse', 'cash_account', 'business_date'] as $field) {
+            if ($old['terms'][$field] != $new['terms'][$field]) {
+                $changed[] = 'terms';
+            }
         }
 
         return array_values(array_unique($changed));

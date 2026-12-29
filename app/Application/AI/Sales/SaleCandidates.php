@@ -49,7 +49,7 @@ final class SaleCandidates
                 $input['choices'][$ref] = $record->public_id;
                 $label = self::named($record, $input['locale'])['label'];
                 $suffix = $record instanceof Product && $record->sku ? $record->sku : substr($record->public_id, -6);
-                $options[] = ['choice_ref' => $ref, 'label' => $label.' · '.$suffix];
+                $options[] = ['choice_ref' => $ref, 'label' => self::label($label.' · '.$suffix)];
             }
 
             return ['choice' => ['field' => $field, 'options' => $options], 'private' => ['input' => $input]];
@@ -94,6 +94,15 @@ final class SaleCandidates
     /** @return array{id:string,label:string} */
     public static function named(Model $model, string $locale): array
     {
-        return ['id' => $model->getAttribute('public_id'), 'label' => $model->getAttribute('name_'.$locale) ?: ($model->getAttribute('name_ar') ?: $model->getAttribute('name_en'))];
+        return ['id' => $model->getAttribute('public_id'), 'label' => self::label($model->getAttribute('name_'.$locale) ?: ($model->getAttribute('name_ar') ?: $model->getAttribute('name_en')))];
+    }
+
+    public static function label(?string $value, int $limit = 200): string
+    {
+        if ($value === null || mb_strlen($value) > $limit || ! preg_match('/^(?=.*\S)[^\x00-\x1f\x7f\x{202a}-\x{202e}\x{2066}-\x{2069}]+$/uD', $value)) {
+            throw new InvalidArgumentException('Record label cannot be displayed safely.');
+        }
+
+        return $value;
     }
 }
