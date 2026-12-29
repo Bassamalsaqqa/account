@@ -3,6 +3,12 @@
 declare(strict_types=1);
 
 return [
+    'discard_draft_title' => 'حذف المسودة؟',
+    'discard_draft_impact' => 'ستفقد التغييرات غير المحفوظة في هذه المسودة.',
+    'discard_draft' => 'حذف المسودة',
+    'discard_changes_title' => 'تجاهل التغييرات؟',
+    'discard_changes_impact' => 'ستبقى المسودة المحفوظة كما هي. ستفقد التغييرات غير المحفوظة.',
+    'discard_changes' => 'تجاهل التغييرات',
     'review_changed_draft' => 'تغيّرت المسودة. حدّث الصفحة وراجع العميل أو المورد والأصناف والإجمالي قبل الاعتماد.',
     'retry_after_line_update' => 'انتظر اكتمال تحديث البنود، ثم أعد المحاولة.',
     'updating_lines' => 'جارٍ تحديث البنود…',

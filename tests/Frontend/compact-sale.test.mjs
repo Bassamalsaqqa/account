@@ -102,6 +102,22 @@ test('Back protects edits after failed validation, but a successful redirect can
     page.form.destroy();
 });
 
+test('discard approval covers one navigation and leaves cached edits protected', () => {
+    const page = invoice();
+    page.form.edited = true;
+    page.form.discardOnce = true;
+    let prompts = 0;
+    const unload = () => page.event('beforeunload.window', {preventDefault() { prompts++; }});
+    unload();
+    assert.equal(prompts, 0);
+    assert.equal(page.form.discardOnce, false);
+    assert.equal(page.form.edited, true);
+    unload();
+    assert.equal(prompts, 1);
+    assert.deepEqual(page.calls, []);
+    page.form.destroy();
+});
+
 test('restored pages only refocus a retained row when the browser has left focus unset', () => {
     const page = invoice();
     let focused = 0;

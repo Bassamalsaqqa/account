@@ -3,6 +3,12 @@
 declare(strict_types=1);
 
 return [
+    'discard_draft_title' => 'Discard draft?',
+    'discard_draft_impact' => 'Unsaved changes in this draft will be lost.',
+    'discard_draft' => 'Discard draft',
+    'discard_changes_title' => 'Discard changes?',
+    'discard_changes_impact' => 'Your saved draft will stay unchanged. Unsaved changes will be lost.',
+    'discard_changes' => 'Discard changes',
     'review_changed_draft' => 'This draft changed. Refresh and review the party, items and total before confirming.',
     'retry_after_line_update' => 'Wait for items to finish updating, then retry.',
     'updating_lines' => 'Updating items…',
