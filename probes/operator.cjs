@@ -9,7 +9,7 @@ const { randomBytes } = require('node:crypto')
 const { execFileSync } = require('node:child_process')
 
 const origin = 'http://127.0.0.1:8088'
-const sha = '46c81fe8776d5b2ae607245a3701963c05fb3852'
+const sha = '9b0f04572078ddee1b8766ad6b8ca3f55361d12c'
 const desktop = { width: 1363, height: 936 }
 const tablet = { width: 1024, height: 768 }
 const phone = { width: 390, height: 844 }
@@ -372,7 +372,7 @@ async function localeRun(browser, s, lang, results, flush) {
         colorScheme: 'light',
         reducedMotion: 'reduce',
         serviceWorkers: 'block',
-        acceptDownloads: false,
+        acceptDownloads: true,
       })
       await ctx.route('**/*', async route => {
         let ok = false
@@ -1133,7 +1133,31 @@ async function localeRun(browser, s, lang, results, flush) {
     await shot('platform-bug-reports', [desktop, phone, narrow])
 
     // Filters
-    await go('/platform/bug-reports?status=new&category=ui_layout&release=qa-synth&company=' + s.q.primary + '&q=' + lq.primary_report, 200)
+    for(const [size,layout] of [[desktop,'table'],[narrow,'card']]){
+      await p.setViewportSize(size)
+      await go('/platform/bug-reports?per_page=100')
+      await $('#br-q').fill(lq.primary_report)
+      await $('#br-status').selectOption('new')
+      await $('#br-category').selectOption('ui_layout')
+      await $('#br-release').fill('qa-synth')
+      await $('#br-company').fill(s.q.primary)
+      await Promise.all([p.waitForEvent('domcontentloaded'),$('main form:has(#br-q) button[type=submit]').click()])
+      const row='report-'+layout+'-'+lq.primary_report
+      const link=$('#'+row+' a[href*="/platform/bug-reports/"]')
+      await link.waitFor()
+      await Promise.all([p.waitForEvent('domcontentloaded'),link.click()])
+      check(here()===reportUrl,'Open filtered report from '+layout)
+      const back=$('main a[href*="#'+row+'"]')
+      await back.waitFor()
+      await Promise.all([p.waitForEvent('domcontentloaded'),back.click()])
+      const u=new URL(p.url())
+      await $('#'+row).waitFor()
+      check(u.hash==='#'+row && u.searchParams.get('per_page')==='100' &&
+        u.searchParams.get('q')===lq.primary_report && await $('#br-status').inputValue()==='new' &&
+        await $('#br-category').inputValue()==='ui_layout' && await $('#br-release').inputValue()==='qa-synth' &&
+        await $('#br-company').inputValue()===s.q.primary,'Restored all list filters and original '+layout+' anchor')
+      await shot('platform-report-return',[size])
+    }
     check(
       (await $('main').innerText()).includes(lq.primary_report) &&
       !(await $('main').innerText()).includes(lq.dup_report),
@@ -1153,6 +1177,7 @@ async function localeRun(browser, s, lang, results, flush) {
       'Untrusted note appears in warning box and is omitted from sanitized brief preview'
     )
     check(s.auditCount('bug_report.viewed', lq.operator_id, s.q.primary_id) > viewedBefore, 'Bug report view audited')
+    check((await $('main').innerText()).includes(s.q.primary), 'Authorized detail identifies the reported company')
     await shot('platform-bug-report-detail', [desktop, phone, narrow])
     await go('/platform/bug-reports/not-a-ulid', 404)
     await go('/platform/bug-reports/01AAAAAAAAAAAAAAAAAAAAAAAA', 404)
@@ -1165,6 +1190,18 @@ async function localeRun(browser, s, lang, results, flush) {
     const dlHref = await $('a[href$="/brief"]').getAttribute('href')
     const dlPath = new URL(dlHref, origin).pathname
     check(dlPath === briefUrl, 'Download control targets canonical brief endpoint')
+    const [attachment] = await Promise.all([p.waitForEvent('download'), $('a[href$="/brief"]').click()])
+    try {
+      const stream = await attachment.createReadStream()
+      const chunks = []
+      for await (const part of stream) chunks.push(part)
+      const text = Buffer.concat(chunks).toString('utf8')
+      check(!await attachment.failure() && attachment.suggestedFilename()==='brief-'+lq.primary_report+'.txt' &&
+          text.includes('public_ref: '+lq.primary_report) && text.includes('free_text: OMITTED') && !text.includes(lq.note_sentinel),
+          'Download click produces the correct sanitized report')
+    } finally {
+      await attachment.delete()
+    }
     const briefCheck = await p.evaluate(async url => {
       const r = await fetch(url, { credentials: 'same-origin', redirect: 'error' })
       const body = await r.text()
@@ -1204,7 +1241,10 @@ async function localeRun(browser, s, lang, results, flush) {
 
     // W015 triage validations & transitions
     step('W015', 'Bug report triage validation and audited transitions')
-    await go(reportUrl, 200)
+    await go('/platform/bug-reports?per_page=100&q='+lq.primary_report)
+    const sourceRow='report-table-'+lq.primary_report
+    await Promise.all([p.waitForEvent('domcontentloaded'),$('#'+sourceRow+' a[href*="/platform/bug-reports/"]').click()])
+    check(here()===reportUrl,'Enter triage from filtered list')
     const triageBefore = s.auditCount('bug_report.status_updated', lq.operator_id, s.q.primary_id)
     // Negative 1: fixed without SHA/evidence/verified
     await $('#triage-status').selectOption('fixed')
@@ -1241,6 +1281,11 @@ async function localeRun(browser, s, lang, results, flush) {
     await $('#triage-evidence').fill('Verified in isolated synthetic browser harness.')
     await $('input[name=verified]').check()
     await postClick('#triage button[type=submit]', reportUrl + '/triage', reportUrl, 302)
+    const returnLink = $('main a[href*="#'+sourceRow+'"]')
+    const returnUrl = new URL(await returnLink.getAttribute('href'), origin)
+    check(returnUrl.pathname==='/platform/bug-reports' && returnUrl.hash==='#'+sourceRow &&
+      returnUrl.searchParams.get('per_page')==='100' && returnUrl.searchParams.get('q')===lq.primary_report,
+      'Return context survived errors and confirmed status transitions')
     const fixedState = s.bugReportState(lq.primary_report)
     check(
       fixedState.status === 'fixed' &&
