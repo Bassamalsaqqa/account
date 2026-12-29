@@ -201,6 +201,7 @@ test('quickAddMenu: opens, closes with focus return, dismisses on escape and nav
         },
     };
     const fakeBrowser = {
+        matchMedia: () => ({ matches: true }),
         addEventListener: (event, handler) => {
             if (event === 'popstate') popstateListener = handler;
         },
@@ -230,11 +231,16 @@ test('quickAddMenu: opens, closes with focus return, dismisses on escape and nav
     assert.equal(typeof popstateListener, 'function');
     assert.equal(menu.isOpen(), true);
 
+    menu.syncSheet();
+    assert.equal(menu.sheet, true);
+
     // Escape closes and returns focus
     let prevented = false;
     let stopped = false;
     menu.handleKeydown({ key: 'Escape', preventDefault: () => { prevented = true; }, stopPropagation: () => { stopped = true; } });
     assert.equal(menu.isOpen(), false);
+    menu.syncSheet();
+    assert.equal(menu.sheet, false);
     assert.equal(prevented, true);
     assert.equal(stopped, true);
     assert.equal(focused, true);

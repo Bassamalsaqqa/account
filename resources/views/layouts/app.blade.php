@@ -595,10 +595,30 @@
                 <span class="rounded-control border border-primary/20 bg-primary-50 px-3 py-2 text-xs font-bold text-primary">{{ __('support.title') }}</span>
             @endif
 
-            @if($navActor->can('sales.invoice.create') || $canCreatePurchaseNav)
+            @php
+                $quickActions = [];
+                if ($navActor->can('sales.invoice.create')) {
+                    $quickActions[] = ['invoices.create', 'plus', __('dashboard.new_sale')];
+                }
+                if ($canCreatePurchaseNav) {
+                    $quickActions[] = ['purchases.create', 'cart', __('dashboard.new_purchase')];
+                }
+                if ($navActor->can('money.receipt.create')) {
+                    $quickActions[] = ['payments.create', 'money', __('app.receive_money')];
+                }
+                if ($navActor->can('money.vendor_payment.create') && $navActor->can('purchasing.cost.view')) {
+                    $quickActions[] = ['vendor-payments.create', 'truck', __('app.pay_supplier')];
+                }
+                if ($navActor->can('money.expense.manage')) {
+                    $quickActions[] = ['expenses.create', 'receipt', __('expenses.expense')];
+                }
+            @endphp
+            @if ($quickActions)
                 <details class="relative app-quick-add"
                          x-data="accountingQuickAdd"
                          x-ref="quickAdd"
+                         @toggle.self="syncSheet()"
+                         @resize.window="syncSheet()"
                          @click.outside="close(false)"
                          @focusin.outside="close(false)"
                          @keydown="handleKeydown($event)">
@@ -606,14 +626,23 @@
                         <x-icon name="plus" class="w-4 h-4" aria-hidden="true" />
                         <span class="hidden sm:inline">{{ __('app.quick_add') }}</span>
                     </summary>
-                    <div class="app-quick-add-panel absolute end-0 mt-2 w-52 rounded-card border border-border-control bg-surface p-2 z-50"
-                         @click="close(false)">
-                        @can('sales.invoice.create')
-                            <a href="{{ route('invoices.create') }}" class="block rounded-control px-3 py-3 text-sm hover:bg-surface-soft">{{ __('dashboard.new_sale') }}</a>
-                        @endcan
-                        @if($canCreatePurchaseNav)
-                            <a href="{{ route('purchases.create') }}" class="block rounded-control px-3 py-3 text-sm hover:bg-surface-soft">{{ __('dashboard.new_purchase') }}</a>
-                        @endif
+                    <div class="app-quick-add-panel" @click.self="close()">
+                        <div class="app-quick-actions" x-trap.inert.noscroll.noreturn="sheet"
+                             :role="sheet ? 'dialog' : 'group'" :aria-modal="sheet ? 'true' : null"
+                             aria-label="{{ __('app.quick_add') }}">
+                            <div class="app-quick-heading">
+                                <h2>{{ __('app.create') }}</h2>
+                                <button type="button" aria-label="{{ __('workflow.close') }}" @click="close()">
+                                    <x-icon name="close" class="size-5" aria-hidden="true" />
+                                </button>
+                            </div>
+                            @foreach ($quickActions as [$destination, $symbol, $label])
+                                <a href="{{ route($destination) }}" @click="close(false)">
+                                    <x-icon :name="$symbol" class="size-5 shrink-0" aria-hidden="true" />
+                                    {{ $label }}
+                                </a>
+                            @endforeach
+                        </div>
                     </div>
                 </details>
             @endif

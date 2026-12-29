@@ -108,6 +108,10 @@ export function sidebarNavigation(browser = window) {
 export function quickAddMenu(browser = window, page = document) {
     let onNav;
     return {
+        sheet: false,
+        syncSheet() {
+            this.sheet = this.isOpen() && browser.matchMedia('(max-width: 720px)').matches;
+        },
         init() {
             onNav = () => this.close(false);
             page.addEventListener('livewire:navigating', onNav);

@@ -46,7 +46,7 @@
                 </x-select-input>
                 @if ($data !== null)
                     <button type="button" x-ref="toggle" @click="$wire.editingDates = !$wire.editingDates"
-                            :aria-expanded="$wire.editingDates.toString()" aria-controls="home-dates"
+                            :aria-expanded="$wire.editingDates.toString()" aria-controls="home-dates" aria-haspopup="dialog"
                             wire:loading.attr="disabled" wire:target="choosePeriod,applyPeriod"
                             class="home-range inline-flex max-w-full cursor-pointer items-center gap-2 rounded-control px-3 font-semibold md:row-span-2">
                         <x-icon name="calendar" class="size-4 shrink-0 text-primary" aria-hidden="true" />
@@ -66,27 +66,55 @@
                 <x-form-attention id="home-period-error" />
             @enderror
 
-            <form id="home-dates" x-ref="dates" x-cloak x-show="$wire.editingDates" wire:submit="applyPeriod"
-                  @keydown.escape.stop="if ($refs.toggle) $wire.editingDates = false"
-                  class="grid min-w-0 grid-cols-1 items-end gap-3 rounded-card bg-surface p-3 sm:grid-cols-[1fr_1fr_auto]"
-                  aria-label="{{ __('dashboard.custom_dates') }}">
-                @foreach (['from', 'to'] as $field)
-                    <div class="min-w-0">
-                        <x-input-label for="home-{{ $field }}" :value="__('dashboard.'.$field.'_date')" class="mb-1" />
-                        <x-text-input id="home-{{ $field }}" type="date" dir="ltr" wire:model="{{ $field }}"
-                                      class="box-border w-full min-w-0 font-mono tabular-nums"
-                                      wire:loading.attr="disabled" wire:target="choosePeriod,applyPeriod"
-                                      :aria-invalid="$errors->has($field) ? 'true' : null"
-                                      :aria-describedby="$errors->has($field) ? 'home-dates-error' : null" />
+            <div x-cloak x-show="$wire.editingDates" x-trap.inert.noscroll="$wire.editingDates"
+                 @keydown.escape.stop="if ($refs.toggle) $wire.editingDates = false"
+                 @click.self="if ($refs.toggle) $wire.editingDates = false"
+                 class="dialog-shell fixed inset-0 z-[80] flex items-center justify-center"
+                 role="dialog" aria-modal="true" aria-labelledby="home-period-title">
+                <div class="max-h-[90dvh] w-full max-w-xl space-y-4 overflow-y-auto overscroll-contain bg-surface">
+                    <div class="flex items-center justify-between gap-2">
+                        <h2 id="home-period-title" class="text-lg font-bold">{{ __('reports.preset') }}</h2>
+                        @if ($data !== null)
+                            <button type="button" @click="$wire.editingDates = false" aria-label="{{ __('workflow.close') }}"
+                                    class="grid size-11 shrink-0 cursor-pointer place-items-center">
+                                <x-icon name="close" class="size-5" aria-hidden="true" />
+                            </button>
+                        @endif
                     </div>
-                @endforeach
-                <x-secondary-button type="submit" wire:loading.attr="disabled" wire:target="choosePeriod,applyPeriod">
-                    {{ __('dashboard.apply') }}
-                </x-secondary-button>
-                @if ($errors->hasAny(['from', 'to']))
-                    <x-form-attention id="home-dates-error" class="col-span-full" />
-                @endif
-            </form>
+                    <div class="grid gap-1">
+                        @foreach ($quickPeriods as $choice)
+                            <button type="button" wire:click="choosePeriod('{{ $choice }}')"
+                                    wire:loading.attr="disabled" wire:target="choosePeriod,applyPeriod"
+                                    aria-pressed="{{ $preset === $choice ? 'true' : 'false' }}"
+                                    class="flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-control px-3 text-start font-semibold hover:bg-surface-soft">
+                                {{ __('dashboard.'.$choice) }}
+                                <x-icon :name="$preset === $choice ? 'check-circle' : 'chevron'" class="size-5" aria-hidden="true" />
+                            </button>
+                        @endforeach
+                    </div>
+                    <h3 class="text-sm font-semibold">{{ __('dashboard.custom_dates') }}</h3>
+                    <form id="home-dates" x-ref="dates" wire:submit="applyPeriod"
+                          class="grid min-w-0 grid-cols-1 items-end gap-3 sm:grid-cols-[1fr_1fr_auto]"
+                          aria-label="{{ __('dashboard.custom_dates') }}">
+                        @foreach (['from', 'to'] as $field)
+                            <div class="min-w-0">
+                                <x-input-label for="home-{{ $field }}" :value="__('dashboard.'.$field.'_date')" class="mb-1" />
+                                <x-text-input id="home-{{ $field }}" type="date" dir="ltr" wire:model="{{ $field }}"
+                                              class="box-border w-full min-w-0 font-mono tabular-nums"
+                                              wire:loading.attr="disabled" wire:target="choosePeriod,applyPeriod"
+                                              :aria-invalid="$errors->has($field) ? 'true' : null"
+                                              :aria-describedby="$errors->has($field) ? 'home-dates-error' : null" />
+                            </div>
+                        @endforeach
+                        <x-secondary-button type="submit" wire:loading.attr="disabled" wire:target="choosePeriod,applyPeriod">
+                            {{ __('dashboard.apply') }}
+                        </x-secondary-button>
+                        @if ($errors->hasAny(['from', 'to']))
+                            <x-form-attention id="home-dates-error" class="col-span-full" />
+                        @endif
+                    </form>
+                </div>
+            </div>
             @if ($data !== null)
                 <p wire:dirty wire:target="from,to"
                    role="status" class="text-sm font-semibold text-warning">{{ __('dashboard.dates_edited') }}</p>

@@ -139,7 +139,9 @@
             </div>
         </details>
 
-        <div class="flex justify-end border-t border-border pt-3">
+        <div class="expense-actions flex flex-wrap items-center justify-end gap-3 bg-surface pt-3">
+            <a href="{{ $canViewExpenses ? route('expenses.index') : route('dashboard') }}"
+               class="inline-flex min-h-11 items-center rounded-control bg-surface-soft px-4 font-semibold">{{ __('workflow.cancel') }}</a>
             <x-primary-button x-bind:disabled="calculation !== 'ready' || uploading || uploadFailed || discardingUpload" wire:loading.attr="disabled" wire:target="save" class="min-h-11 w-full sm:w-auto">
                 <span wire:loading.remove wire:target="save">{{ __('expenses.record_expense') }}</span>
                 <span wire:loading wire:target="save" role="status">{{ __('expenses.saving') }}</span>

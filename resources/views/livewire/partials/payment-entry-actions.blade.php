@@ -1,5 +1,5 @@
 <p wire:loading role="status" class="text-sm font-semibold text-primary">{{ __('refinement.working') }}</p>
-<div class="flex flex-wrap items-center justify-end gap-2 bg-surface">
+<div class="flex flex-wrap items-center justify-end gap-2 bg-surface {{ $isModal ? 'payment-dialog-actions' : '' }}">
     @if (! $invalidPaymentSource && $money_account_id && $sourceOpen && ! $errors->hasAny(['amount', 'allocations', 'allocations.*', 'exchange_rate']))
         <div role="status" aria-atomic="true"
              @if ($fromDocument) x-cloak x-show="previewCurrent"

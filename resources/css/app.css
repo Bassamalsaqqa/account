@@ -454,13 +454,12 @@ input[type='radio']:focus {
 .app-topbar { background: var(--color-surface); border-bottom: 1px solid var(--color-border); }
 /* An open menu must clear the fixed phone navigation, including in landscape. */
 .app-topbar:has(.app-quick-add[open], [aria-controls="account-options"][aria-expanded="true"]) { z-index: 48; }
-.app-quick-add-panel, #account-options { max-height: calc(100dvh - 76px); overflow-y: auto; }
+#account-options { max-height: calc(100dvh - 76px); overflow-y: auto; }
 @media (width < 40rem) {
     .app-topbar { padding-inline: 8px; }
     .app-topbar, .app-topbar > div { gap: 4px; }
     .app-topbar .app-locale-switch button { padding-inline: 4px; justify-content: center; }
     .app-locale-switch svg { display: none; }
-    .app-quick-add-panel { position: fixed; inset-inline: 8px; top: 56px; width: auto; }
 }
 .app-button { max-width: 100%; white-space: normal; overflow-wrap: anywhere; touch-action: manipulation; }
 .app-button > svg { width: 1.125rem; height: 1.125rem; flex-shrink: 0; }
@@ -590,6 +589,83 @@ input[type='radio']:focus {
         & :focus-visible { outline-color: var(--ij-focus-inverse); }
     }
 }
+.app-quick-add-panel {
+    position: absolute;
+    inset-inline-end: 0;
+    top: calc(100% + .5rem);
+    z-index: 50;
+    width: 16rem;
+    color: var(--ij-ink);
+}
+.app-quick-actions {
+    display: grid;
+    gap: .5rem;
+    padding: .5rem;
+    max-height: calc(100dvh - 6rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--ij-paper);
+    border-radius: 1.15rem;
+    box-shadow: 0 8px 28px rgb(8 24 48 / 20%);
+    & a {
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+        padding: .5rem .75rem;
+        min-height: 2.375rem;
+        font-weight: 600;
+        border-radius: var(--radius-control);
+    }
+    & a:hover { background: var(--ij-tray); }
+}
+.app-quick-heading { display: none; }
+.search-sheet-heading, .app-quick-heading {
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+    color: var(--ij-ink);
+    background: var(--ij-overlay-title);
+    font: 700 1.125rem/1.45 var(--ij-font);
+    padding: 1rem;
+    & button { display: grid; place-items: center; flex: none; width: 44px; height: 44px; cursor: pointer; }
+}
+.search-sheet-heading { display: flex; }
+.search-sheet .scanner-field { border-radius: var(--radius-control); margin: 1rem 1rem 0; flex-shrink: 0; }
+@media (pointer: coarse) { .app-quick-actions a { min-height: 44px; } }
+@media (width <= 720px) {
+    .app-quick-add-panel {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        align-items: end;
+        width: 100%;
+        background: var(--ij-scrim);
+    }
+    .app-quick-actions {
+        width: 100%;
+        max-height: 92dvh;
+        gap: 1rem;
+        padding: 0 1rem calc(1rem + env(safe-area-inset-bottom));
+        border-radius: 1.15rem 1.15rem 0 0;
+        box-shadow: none;
+        & a { justify-content: center; min-height: 45px; background: var(--ij-tray); }
+        & a:hover { background: var(--ij-field-hover); }
+        & a:first-of-type { background: var(--color-primary); color: var(--ij-paper); }
+    }
+    .app-quick-heading { display: flex; margin-inline: -1rem; }
+    .app-topbar .app-quick-actions :focus-visible { outline: 3px solid var(--ij-focus); outline-offset: 2px; }
+    #global-search-dialog[open] {
+        display: flex;
+        align-items: end;
+        padding: 0;
+        & .search-sheet {
+            border-radius: 1.15rem 1.15rem 0 0;
+            max-height: 92dvh;
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+        & .search-key-hints { display: none; }
+    }
+}
 .dialog-shell { background: var(--ij-scrim); padding: 1rem; }
 .dialog-shell > div {
     border-radius: 1.18rem;
@@ -605,6 +681,17 @@ input[type='radio']:focus {
         border-radius: 1.15rem 1.15rem 0 0;
         padding-bottom: calc(1.3rem + env(safe-area-inset-bottom));
     }
+}
+
+@media (min-height: 26rem) {
+    .dialog-shell > div:has(.payment-dialog-actions) { scroll-padding-bottom: 6rem; }
+    .payment-dialog-actions, .expense-actions {
+        position: sticky;
+        z-index: 2;
+        bottom: 0;
+        padding-block: .625rem;
+    }
+    .expense-actions { bottom: var(--mobile-nav-height); }
 }
 
 .document-workspace { gap: var(--ij-gap); }

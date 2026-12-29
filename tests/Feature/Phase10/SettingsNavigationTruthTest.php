@@ -111,6 +111,31 @@ class SettingsNavigationTruthTest extends TestCase
         }
     }
 
+    public function test_quick_actions_only_offer_authorized_destinations(): void
+    {
+        $cases = [
+            [$this->owner, ['invoices.create', 'purchases.create', 'payments.create', 'vendor-payments.create', 'expenses.create']],
+            [$this->createMemberWithPermissions(['money.receipt.create']), ['payments.create']],
+            [$this->createMemberWithPermissions(['money.vendor_payment.create']), []],
+            [$this->createMemberWithPermissions(['purchasing.cost.view', 'money.vendor_payment.create']), ['vendor-payments.create']],
+            [$this->createMemberWithPermissions(['money.expense.manage']), ['expenses.create']],
+            [$this->createMemberWithPermissions([]), []],
+        ];
+        foreach ($cases as [$actor, $expected]) {
+            $this->context->setCompany($this->company, $actor);
+            $response = $this->actingAs($actor)->get(route('dashboard'))->assertOk();
+            $document = HTMLDocument::createFromString($response->getContent(), \Dom\HTML_NO_DEFAULT_NS | LIBXML_NOERROR);
+            $xpath = new XPath($document);
+            $menu = '//header//details[contains(@class, "app-quick-add")]';
+            $this->assertSame($expected === [] ? 0 : 1, $xpath->query($menu)->length);
+            $hrefs = [];
+            foreach ($xpath->query($menu.'//a') as $link) {
+                $hrefs[] = $link->getAttribute('href');
+            }
+            $this->assertSame(array_map(fn (string $name) => route($name), $expected), $hrefs);
+        }
+    }
+
     public function test_sidebar_only_offers_openable_destinations_and_skips_empty_groups(): void
     {
         $cases = [
