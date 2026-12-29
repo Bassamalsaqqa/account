@@ -6,14 +6,17 @@ namespace App\Application\AI\Messaging;
 
 use App\Application\AI\Operations\AssistantCommands;
 use App\Application\AI\Operations\AssistantFault;
+use App\Application\AI\Operations\AssistantIdentity;
 use App\Application\AI\Platform\AssistantBudget;
 use App\Application\AI\Platform\AssistantStopped;
 use App\Models\Company;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Collection;
 use InvalidArgumentException;
 use RuntimeException;
 use Throwable;
@@ -55,23 +58,31 @@ final readonly class MessagingWorker
             DB::table($table)->whereNotNull('payload')->where('expires_at', '<=', now())->limit($limit)
                 ->update(['state' => 'expired', 'payload' => null]);
         }
-        // Rotate past paused lookups without scanning more than one batch per drain.
-        $key = 'assistant-messaging:inbox-cursor';
-        $cursor = (int) Cache::get($key, 0);
-        $eligible = DB::table('assistant_message_inbox')->where('expires_at', '>', now())->where(fn ($q) => $q->where('state', 'pending')
-            ->orWhere(fn ($q) => $q->where('state', 'checking')->where('created_at', '<', now()->subMinute())))
-            ->orderBy('id');
-        $inbox = (clone $eligible)->where('id', '>', $cursor)->limit($limit)->get();
-        if ($cursor && $inbox->count() < $limit) {
-            $inbox = $inbox->concat($eligible->where('id', '<=', $cursor)->limit($limit - $inbox->count())->get());
-        }
-        Cache::put($key, $inbox->last()->id ?? 0, now()->addHour());
-        foreach ($inbox as $event) {
+        $inbox = DB::table('assistant_message_inbox')->where('expires_at', '>', now())->where(fn ($q) => $q->where('state', 'pending')
+            ->orWhere(fn ($q) => $q->where('state', 'checking')->where('created_at', '<', now()->subMinute())));
+        foreach ($this->slice($inbox, 'inbox', $limit) as $event) {
             $this->process($event);
         }
-        foreach (DB::table('assistant_message_outbox')->where('state', 'pending')->orderBy('id')->limit($limit)->get() as $job) {
+        $outbox = DB::table('assistant_message_outbox')->where('state', 'pending')->where('expires_at', '>', now());
+        foreach ($this->slice($outbox, 'outbox', $limit) as $job) {
             $this->send($job);
         }
+    }
+
+    /** Deferred replies reuse their IDs. Rotate both queues to give newer work a turn.
+     * @return Collection<int,object> */
+    private function slice(Builder $eligible, string $queue, int $limit): Collection
+    {
+        $key = 'assistant-messaging:'.$queue.'-cursor';
+        $cursor = (int) Cache::get($key, 0);
+        $eligible->orderBy('id');
+        $batch = (clone $eligible)->where('id', '>', $cursor)->limit($limit)->get();
+        if ($cursor && $batch->count() < $limit) {
+            $batch = $batch->concat($eligible->where('id', '<=', $cursor)->limit($limit - $batch->count())->get());
+        }
+        Cache::put($key, $batch->last()->id ?? 0, now()->addHour());
+
+        return $batch;
     }
 
     private function process(object $event): void
