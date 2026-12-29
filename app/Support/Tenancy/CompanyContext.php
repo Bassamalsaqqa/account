@@ -226,6 +226,10 @@ class CompanyContext
             throw new AuthorizationException('User is not an active member of this company.');
         }
 
+        if ((int) session('active_company_id') !== (int) $targetCompany->id) {
+            // The user can return to the same shop before a pending review expires.
+            session(['assistant_company_generation' => bin2hex(random_bytes(16))]);
+        }
         session(['active_company_id' => $targetCompany->id]);
 
         $user->updateQuietly(['last_active_company_id' => $targetCompany->id]);

@@ -46,17 +46,17 @@ final class WorkflowApproval
 
     /** @param array<string,mixed> $input
      * @return array<string,mixed> */
-    public static function confirm(AssistantIdentity $who, array $input): array
+    public static function confirm(AssistantIdentity $who, array $input, ?string &$documentStatus = null): array
     {
         $input = AssistantWire::parse('workflows/confirm', json_encode($input, JSON_THROW_ON_ERROR));
 
-        return DB::transaction(function () use ($who, $input) {
+        return DB::transaction(function () use ($who, $input, &$documentStatus) {
             $book = app(CashWorkflows::class);
             $ops = app(AssistantOperations::class);
             $view = $who->lock(false);
             $row = $book->load($who, $input['operation_ref']);
             if ($row->state === 'committed') {
-                return $book->receipt($who, $row, $input, $view);
+                return $book->receipt($who, $row, $input, $view, $documentStatus);
             }
             $book->requireEnabled($who);
             $permissions = $who->lock(true);
@@ -86,7 +86,10 @@ final class WorkflowApproval
                 || ! preg_match('/^[0-7][0-9A-HJKMNP-TV-Z]{25}$/D', $document['id'])) {
                 throw AssistantFault::unavailable();
             }
-            $service->verify($who, $quote['kind'], $quote['terms'], $document, $key);
+            $documentStatus = $service->verify($who, $quote['kind'], $quote['terms'], $document, $key);
+            if ($documentStatus !== 'posted') {
+                throw AssistantFault::unavailable();
+            }
             app(AssistantAccess::class)->requireAvailable($who->company, $who->actor, $who->channel, true);
             $proof = Arr::only($input, ['client_event_id', 'request_key', 'payload_digest']);
             $receipt = CashWorkflows::VERSION + $proof + ['kind' => 'work_receipt', 'state' => 'committed',

@@ -22,7 +22,14 @@ final class AssistantController
         $data = $action === 'media/transfer' ? [] : AssistantWire::parse($action, AssistantBoundary::message($request));
 
         if (str_starts_with($action, 'workflows/')) {
-            return response()->json(app(CashWorkflows::class)->handle($identity, substr($action, 10), $data));
+            $card = app(CashWorkflows::class)->handle($identity, substr($action, 10), $data, $documentStatus);
+            $response = response()->json($card)->header('X-Assistant-Shop-Date', now($identity->company->timezone)->toDateString());
+            // Preserve the original committed receipt exactly. A later reversal is a separate business event.
+            if ($card['kind'] === 'work_receipt' && $documentStatus !== null) {
+                $response->headers->set('X-Assistant-Document-Status', $documentStatus);
+            }
+
+            return $response;
         }
         if (str_starts_with($action, 'profiles/')) {
             return response()->json(app(ProfileCommands::class)->handle($identity, substr($action, 9), $data, $request));

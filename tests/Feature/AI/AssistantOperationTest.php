@@ -4,12 +4,22 @@ declare(strict_types=1);
 
 namespace Tests\Feature\AI;
 
+use App\Actions\Company\CreateCompanyAction;
+use App\Actions\Expenses\ReverseExpenseAction;
+use App\Actions\Money\ReverseMoneyTransferAction;
+use App\Actions\Purchasing\ReverseVendorPaymentAction;
+use App\Actions\Sales\ReverseCustomerPaymentAction;
+use App\Models\CustomerPayment;
+use App\Models\Expense;
+use App\Models\MoneyTransfer;
+use App\Models\VendorPayment;
 use App\Services\Accounting\AccountingReconciliationService;
 use App\Services\Accounting\Phase7ReconciliationService;
 use App\Services\Inventory\InventoryReconciliationService;
 use App\Services\Money\MoneyReconciliationService;
 use App\Services\Purchasing\PayablesReconciliationService;
 use App\Services\Sales\SalesReconciliationService;
+use App\Support\Assistant\WorkspaceContext;
 use App\Support\Mobile\Contract\CanonicalJsonSerializer as Json;
 use App\Support\Tenancy\CompanyContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -29,6 +39,8 @@ final class AssistantOperationTest extends TestCase
     private string $sessionId;
 
     private string $token;
+
+    private string $selection = '';
 
     protected function setUp(): void
     {
@@ -59,7 +71,7 @@ final class AssistantOperationTest extends TestCase
 
         return $this->withCredentials()->withCookie(config('session.cookie'), $this->sessionId)
             ->json('POST', 'https://localhost/api/assistant/v1/'.$action, $input + ['protocol_version' => 1],
-                $headers + ['Origin' => 'https://localhost', 'X-CSRF-TOKEN' => $this->token])
+                $headers + ['Origin' => 'https://localhost', 'X-CSRF-TOKEN' => $this->token, 'X-Assistant-Workspace' => WorkspaceContext::proof($this->sessionId, $this->owner->public_id, $this->company->public_id, $this->selection)])
             ->assertHeader('X-Assistant-Time')->assertHeader('X-Assistant-Started-At');
     }
 
@@ -138,6 +150,7 @@ final class AssistantOperationTest extends TestCase
         $this->api('turn', $turn, ['Authorization' => 'Bearer mixed'])->assertUnauthorized();
         $this->api('turn', $turn + ['company_id' => 1])->assertStatus(400);
         $this->api('turn', $turn, ['X-CSRF-TOKEN' => 'bad'])->assertForbidden();
+        $this->api('turn', $turn, ['X-Assistant-Workspace' => 'bad'])->assertForbidden();
         $this->api('turn', $turn, ['Accept' => '*/*'])->assertStatus(406);
         DB::table('sessions')->where('id', $this->sessionId)->delete();
         $this->api('turn', $turn)->assertUnauthorized();
@@ -153,6 +166,10 @@ final class AssistantOperationTest extends TestCase
         $this->api('status', $this->lookup($first))->assertOk()->assertJsonPath('state', 'known_absent');
         $refreshed = $this->api('revise', $this->parentOf($review) + ['change' => ['kind' => 'refresh']])->assertOk()->assertJsonPath('revision', 2)->json();
         self::assertNotSame($review['action_ref'], $refreshed['action_ref']);
+        $this->api('status', $this->lookup($first))->assertOk()->assertJsonPath('state', 'cancelled')
+            ->assertJsonMissingPath('action_ref')->assertJsonMissingPath('review_ref');
+        $this->api('status', ['payload_digest' => 'sha256:'.str_repeat('a', 64)] + $this->lookup($first))
+            ->assertOk()->assertJsonPath('state', 'unknown');
         $this->api('cancel', $this->parentOf($refreshed))->assertOk()->assertJsonPath('state', 'cancelled');
         $this->api('confirm', $this->confirm($refreshed))->assertStatus(409);
         $this->assertDatabaseCount('sales_invoices', 1);
@@ -286,6 +303,47 @@ final class AssistantOperationTest extends TestCase
         $this->assertDatabaseCount('assistant_delivery_intents', 1);
     }
 
+    public function test_returning_to_the_same_company_cannot_revive_an_approval_or_a_stale_tab(): void
+    {
+        config(['assistant_platform.workflows_enabled' => true, 'assistant_platform.profiles_enabled' => true]);
+        app(CompanyContext::class)->clear();
+        $other = app(CreateCompanyAction::class)->execute($this->owner, [
+            'name_ar' => 'المحل الآخر', 'name_en' => 'Other shop', 'base_currency_code' => 'ILS',
+        ]);
+        $approval = $this->workApproval($this->work('prepare', ['request_key' => (string) Str::uuid(),
+            'text' => 'Receive 50 ILS cash from customer "Al Nada Books" into "Cash - ILS" today unallocated'])->assertOk()->json());
+        $sale = $this->confirm($this->api('turn', $this->turn())->assertOk()->json());
+        $context = app(CompanyContext::class);
+        $context->switchCompany($this->owner, $other);
+        $context->switchCompany($this->owner, $this->company);
+        session()->save();
+        $this->profile('forget')->assertForbidden();
+        $this->selection = (string) session('assistant_company_generation');
+        self::assertNotEmpty($this->selection);
+        $this->work('confirm', $approval)->assertStatus(409);
+        $this->api('confirm', $sale)->assertStatus(409);
+        $this->assertDatabaseCount('sales_invoices', 1);
+        $this->assertDatabaseCount('customer_payments', 0);
+    }
+
+    public function test_recovering_a_transfer_or_allocation_requires_every_referenced_view_grant(): void
+    {
+        $this->actingAs($this->owner);
+        app(CompanyContext::class)->setCompany($this->company, $this->owner);
+        AssistantPlatformFixture::cashWorkflows($this->company, $this->owner);
+        foreach ([
+            'money.bank.view' => 'Internal transfer 20 ILS from "Cash - ILS" to "Main Bank" today',
+            'sales.invoice.view' => 'Receive 50 ILS cash from customer "Al Nada Books" into "Cash - ILS" today invoice "INV-1032"',
+        ] as $grant => $text) {
+            $approval = $this->workApproval($this->work('prepare', ['request_key' => (string) Str::uuid(), 'text' => $text])->assertOk()->json());
+            $this->work('status', $this->lookup($approval))->assertOk()->assertJsonPath('state', 'known_absent');
+            $this->actingAs($this->owner);
+            app(CompanyContext::class)->setCompany($this->company, $this->owner);
+            $this->owner->roles()->firstOrFail()->revokePermissionTo($grant);
+            $this->work('status', $this->lookup($approval))->assertForbidden()->assertJsonMissingPath('review_ref');
+        }
+    }
+
     public function test_arabic_cash_expense_is_distinct_from_a_supplier_payment(): void
     {
         config(['assistant_platform.workflows_enabled' => true]);
@@ -347,11 +405,25 @@ final class AssistantOperationTest extends TestCase
             $this->assertDatabaseCount($table, 0);
             $this->assertDatabaseMissing('assistant_delivery_intents', ['operation_ref' => $review['operation_ref']]);
             $this->work('status', $this->lookup($input))->assertOk()->assertJsonPath('state', 'known_absent');
-            $result = $this->work('confirm', $input)->assertOk()->assertJsonPath('state', 'committed')->json();
+            $result = $this->work('confirm', $input)->assertOk()->assertJsonPath('state', 'committed')
+                ->assertHeader('X-Assistant-Shop-Date', now($this->company->timezone)->toDateString())
+                ->assertHeader('X-Assistant-Document-Status', 'posted')->json();
             $this->work('confirm', $input)->assertExactJson($result);
             $this->work('status', $this->lookup($input))->assertExactJson($result);
             $this->assertDatabaseCount($table, 1);
             $this->assertDatabaseHas($table, ['public_id' => $result['document']['id'], 'idempotency_key' => 'assistant-work:'.$input['request_key']]);
+            $this->actingAs($this->owner);
+            app(CompanyContext::class)->setCompany($this->company, $this->owner);
+            [$reverse, $model] = match ($action) {
+                'customer.receipt' => [ReverseCustomerPaymentAction::class, CustomerPayment::class],
+                'vendor.payment' => [ReverseVendorPaymentAction::class, VendorPayment::class],
+                'expense.cash' => [ReverseExpenseAction::class, Expense::class],
+                'account.transfer' => [ReverseMoneyTransferAction::class, MoneyTransfer::class],
+            };
+            app($reverse)->execute($model::where('public_id', $result['document']['id'])->firstOrFail(), $this->owner, reason: 'Synthetic correction');
+            $this->work('status', $this->lookup($input))->assertExactJson($result)->assertHeader('X-Assistant-Document-Status', 'reversed');
+            $this->work('confirm', $input)->assertExactJson($result)->assertHeader('X-Assistant-Document-Status', 'reversed');
+            $this->assertDatabaseCount($table, 1);
         }
         $this->assertDatabaseCount('assistant_delivery_intents', 4);
         $this->assertDatabaseCount('customer_payment_allocations', 1);

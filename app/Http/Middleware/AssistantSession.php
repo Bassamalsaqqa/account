@@ -7,6 +7,7 @@ namespace App\Http\Middleware;
 use App\Application\AI\Operations\AssistantFault;
 use App\Application\Platform\SupportViewContext;
 use App\Models\User;
+use App\Support\Assistant\WorkspaceContext;
 use App\Support\Tenancy\CompanyContext;
 use Closure;
 use Illuminate\Http\Request;
@@ -26,7 +27,10 @@ final class AssistantSession
         }
         // An assistant request never auto-selects a different shop.
         $active = $actor->activeCompanies()->where('companies.id', $company)->first();
-        if ($active === null) {
+        $proof = $request->header('X-Assistant-Workspace');
+        if ($active === null || ! is_string($proof)
+            || ! hash_equals(WorkspaceContext::proof($request->session()->getId(), $actor->public_id, $active->public_id,
+                (string) $request->session()->get('assistant_company_generation')), $proof)) {
             throw AssistantFault::denied();
         }
         app(CompanyContext::class)->setCompany($active, $actor);

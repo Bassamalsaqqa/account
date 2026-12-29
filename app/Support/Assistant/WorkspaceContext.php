@@ -7,6 +7,7 @@ namespace App\Support\Assistant;
 use App\Application\AI\AssistantRecordContext;
 use App\Application\AI\Messaging\MessagingChannel;
 use App\Application\AI\Platform\AssistantAccess;
+use App\Application\AI\Profiles\Preferences;
 use App\Application\Platform\SupportViewContext;
 use App\Models\User;
 use App\Services\Purchasing\VendorFinancialRead;
@@ -18,7 +19,7 @@ final class WorkspaceContext
 {
     private const RECORDS = 'assistant_workspace_records';
 
-    /** @return array{enabled:bool, profiles:bool, workflows:bool, messaging:bool, linkedReview:?string, full:bool, company:string, actor:string, key:string, canChangePrice:bool, context:?array{ref:string,type:string}}|null */
+    /** @return array{enabled:bool, profiles:bool, privacy:bool, workflows:bool, messaging:bool, linkedReview:?string, full:bool, company:string, actor:string, key:string, proof:string, canChangePrice:bool, context:?array{ref:string,type:string}}|null */
     public static function forRequest(Request $request, bool $full = false): ?array
     {
         $tenant = app(CompanyContext::class);
@@ -34,7 +35,9 @@ final class WorkspaceContext
 
         // Recovery remains accessible during a stop. Each lookup separately
         // locks the current membership and reauthorizes the exact document.
-        if (! $enabled && (! $full || ! self::canRecover($actor))) {
+        $privacy = $full && $actor->exists && $company->exists &&
+            (self::linkedReview($request) || app(Preferences::class)->hasRecovery($company, $actor, 'web'));
+        if (! $enabled && ! $privacy && (! $full || ! self::canRecover($actor))) {
             return null;
         }
 
@@ -42,6 +45,7 @@ final class WorkspaceContext
 
         return [
             'enabled' => $enabled,
+            'privacy' => $privacy,
             'messaging' => MessagingChannel::enabled(),
             'linkedReview' => $full ? self::linkedReview($request) : null,
             'workflows' => config('assistant_platform.workflows_enabled') === true,
@@ -49,10 +53,18 @@ final class WorkspaceContext
             'full' => $full,
             'company' => $company->public_id,
             'actor' => $actor->public_id,
+            'proof' => self::proof($request->session()->getId(), $actor->public_id, $company->public_id,
+                (string) $request->session()->get('assistant_company_generation')),
             'key' => base64_encode(hash_hmac('sha256', 'assistant.workspace.v1:'.$scope, app('encrypter')->getKey(), true)),
             'canChangePrice' => $enabled && $actor->can('sales.invoice.change_price'),
             'context' => $full ? null : self::capture($request),
         ];
+    }
+
+    // Intentionally distinct from the encryption key used for recovering an original outcome.
+    public static function proof(string $sessionId, string $actor, string $company, string $selection): string
+    {
+        return hash_hmac('sha256', implode('|', ['assistant-origin-v1', $sessionId, $actor, $company, $selection]), app('encrypter')->getKey());
     }
 
     private static function canRecover(User $actor): bool

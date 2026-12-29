@@ -1,4 +1,5 @@
-<template x-if="profile && !workAction && !preview && ['idle', 'blocked'].includes(phase)">
+<button x-show="canOpenPrivacy" class="aw-link" type="button" :disabled="!!busy" @click="openPrivacy()">{{ __('assistant_workspace.privacy') }}</button>
+<template x-if="profile && !preview && (phase === 'pending' || (!workAction && ['idle', 'blocked'].includes(phase)))">
     <div class="aw-profiles">
         <template x-if="canSend && supports('workspace')">
             <div>
@@ -37,9 +38,10 @@
                 <div>
                     <template x-for="item in profile.consent" :key="item.purpose">
                         <label class="aw-permission">
-                            <input type="checkbox" role="switch" :checked="item.allowed" :disabled="!canManage || (phase === 'blocked' && !item.allowed)"
+                            <input type="checkbox" role="switch" :checked="item.allowed" :disabled="!canManage || (withdrawalOnly && !item.allowed)"
                                 @change="$event.target.checked = item.allowed; changeConsent(item)" />
                             <span x-text="labels.purpose[item.purpose]"></span>
+                            <small x-show="previousPermission(item)">{{ __('assistant_workspace.previous_permission') }}</small>
                         </label>
                     </template>
                 </div>

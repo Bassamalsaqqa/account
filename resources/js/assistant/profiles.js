@@ -9,6 +9,12 @@ export function profileControls(config, call, active, now) {
 
     return {
         profile: null, unfinished: null, preview: null, transcript: '', confirmForget: false, notice: '',
+        previousPermission(item) {
+            return item.allowed && ['audio', 'vision'].includes(item.purpose) && !this.profile.media.includes(item.purpose);
+        },
+        openPrivacy() {
+            if (!this.busy && this.phase === 'pending') return this.run('privacy', token => this.loadProfiles(token));
+        },
         supports(verb) {
             return this.profile?.actions.includes(verb) ?? false;
         },
@@ -43,7 +49,15 @@ export function profileControls(config, call, active, now) {
             return result;
         },
         async loadProfiles(token) {
-            const { card } = await this.profileCall(token, 'capabilities');
+            let card;
+            try {
+                ({ card } = await this.profileCall(token, 'capabilities'));
+            } catch (error) {
+                if (!active(token) || error.message !== 'NOT_FOUND') throw error;
+                // With rollout off, the final withdrawal removes the recovery-only capability.
+                this.profile = this.unfinished = null;
+                return;
+            }
             check(active(token) && new Set(card.consent.map(item => item.purpose)).size === card.consent.length);
             this.profile = card;
         },
@@ -77,7 +91,7 @@ export function profileControls(config, call, active, now) {
         },
         changeConsent(item) {
             if (!this.canManage || !this.supports('consent') || !this.profile.consent.includes(item)
-                || (this.phase === 'blocked' && !item.allowed)) return;
+                || (this.withdrawalOnly && !item.allowed)) return;
             const { purpose, revision } = item;
             const allowed = !item.allowed;
             return this.run('consent', async token => {

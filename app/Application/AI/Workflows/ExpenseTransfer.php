@@ -241,7 +241,7 @@ final class ExpenseTransfer
     /** @param array<string,mixed> $terms
      * @param  array<string,mixed>  $document
      */
-    public function verify(AssistantIdentity $who, string $kind, array $terms, array $document, string $key): void
+    public function verify(AssistantIdentity $who, string $kind, array $terms, array $document, string $key): string
     {
         [$company] = $this->authorize($who, $kind, true);
         $this->requireKey($key);
@@ -258,9 +258,12 @@ final class ExpenseTransfer
         }
         if ($record instanceof Expense) {
             $this->verifyExpense($record, $terms);
-        } else {
-            $this->verifyTransfer($record, $terms);
+
+            return $record->status;
         }
+        $this->verifyTransfer($record, $terms);
+
+        return $record->is_reversed ? 'reversed' : 'posted';
     }
 
     /** @param array<string,mixed> $terms */
@@ -271,7 +274,7 @@ final class ExpenseTransfer
             ->where('account_type', MoneyAccount::TYPE_CASH)->whereKey($expense->money_account_id)->value('public_id');
         $category = ExpenseCategory::withTrashed()->where('company_id', $expense->company_id)
             ->whereKey($expense->category_id)->value('public_id');
-        if ($expense->status !== Expense::STATUS_POSTED || $expense->classification !== Expense::CLASSIFICATION_OPERATING
+        if (! in_array($expense->status, [Expense::STATUS_POSTED, Expense::STATUS_REVERSED], true) || $expense->classification !== Expense::CLASSIFICATION_OPERATING
             || $expense->payment_method !== Expense::METHOD_CASH || $expense->vendor_id !== null || $expense->payee_name !== null
             || $expense->notes !== null || $expense->attachment_path !== null || $expense->attachment_name !== null
             || $expense->attachment_mime !== null || $expense->attachment_size !== null
@@ -292,7 +295,7 @@ final class ExpenseTransfer
             ->whereIn('id', [$transfer->from_money_account_id, $transfer->to_money_account_id])
             ->get(['id', 'public_id', 'account_type'])->keyBy('id');
         app(MoneyActorGuard::class)->authorizeAccountTypes($transfer->company_id, $accounts->pluck('account_type')->all());
-        if ($transfer->is_reversed || ($terms['direction'] ?? null) !== 'transfer'
+        if (($terms['direction'] ?? null) !== 'transfer'
             || $transfer->transfer_date->toDateString() !== ($terms['date'] ?? null)
             || $transfer->from_currency_code !== $terms['currency'] || $transfer->to_currency_code !== $terms['currency']
             || ! BigDecimal::of($transfer->from_amount)->isEqualTo($terms['amount']) || ! BigDecimal::of($transfer->to_amount)->isEqualTo($terms['amount'])

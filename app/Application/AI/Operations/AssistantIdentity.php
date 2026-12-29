@@ -53,7 +53,8 @@ final readonly class AssistantIdentity
             return new self($company, $actor, 'native', hash('sha256', $device->device_id.'|'.$token->id.'|'.$token->password_epoch), $token, $device);
         }
 
-        return new self($company, $actor, 'web', hash('sha256', $request->session()->getId().'|'.$request->session()->get('phase11_session_started_at')));
+        return new self($company, $actor, 'web', hash('sha256', implode('|', [$request->session()->getId(),
+            $request->session()->get('phase11_session_started_at'), $request->session()->get('assistant_company_generation')])));
     }
 
     public function workspace(): string
@@ -97,6 +98,14 @@ final readonly class AssistantIdentity
         }
         if ($this->channel === 'web') {
             app(CommandSessionGuard::class)->authorize($this->actor);
+            // A concurrent switch may have completed while we waited for the database session lock.
+            $session = clone request()->session();
+            $session->flush();
+            $session->start();
+            if ((int) $session->get('active_company_id') !== (int) $this->company->id
+                || $session->get('assistant_company_generation') !== session('assistant_company_generation')) {
+                throw AssistantFault::denied();
+            }
         } elseif ($this->channel === 'native') {
             $this->checkDevice();
         } else {

@@ -34,7 +34,7 @@ test('workflow routes, strict schemas and both digest versions match the pinned 
     assert.deepEqual(await confirmation(card('revise'), () => ids.shift()), request);
 });
 
-function fixture(index = 0, config = {}, saveDelay = 0) {
+function fixture(index = 0, config = {}, saveDelay = 0, documentStatus) {
     let saved, elapsed = 0;
     const calls = [];
     const replies = {
@@ -57,7 +57,7 @@ function fixture(index = 0, config = {}, saveDelay = 0) {
         send: async (path, body) => {
             calls.push({ path, body });
             const reply = replies[path];
-            return { started: time, time, card: typeof reply === 'function' ? reply(body) : structuredClone(reply) };
+            return { started: time, time, shopDate: time.slice(0, 10), documentStatus, card: typeof reply === 'function' ? reply(body) : structuredClone(reply) };
         },
     });
     const ui = create();
@@ -254,4 +254,60 @@ test('a lost replacement cannot restore the superseded approval from an earlier 
     assert.equal(ui.phase, 'refresh');
     await ui.approve(card('revise').review_ref);
     assert.equal(calls.filter(call => call.path === 'workflows/confirm').length, 1);
+});
+
+test('expense and transfer variants bind the exact date, amount, account and direction', async () => {
+    for (const [i, text, valid] of [
+        [2, 'دفعت مصروف نقدي ٣٠٫٢٥ شيكل لفئة "Electricity" من "Cash - ILS" اليوم', true],
+        [2, 'مصروف نقدي 30.25 ₪ لفئة "Electricity" من "Cash - ILS" بتاريخ ٢٠٢٦-١٢-٢٩', true],
+        [2, 'Cash expense 30.25 ILS for "Electricity" from "Cash - ILS" on 2026-12-28', false],
+        [2, 'Do not record cash expense 30.25 ILS for "Electricity" from "Cash - ILS" today', false],
+        [3, 'سجل تحويل داخلي 50 شواكل من "Cash - ILS" الى "Main Bank" اليوم', true],
+        [3, 'Internal transfer 50 ILS from "Main Bank" to "Cash - ILS" today', false],
+    ]) {
+        const { ui, prepare } = fixture(i);
+        await prepare(text);
+        assert.equal(ui.ready, valid, text);
+    }
+    const wrong = fixture(2);
+    wrong.replies['workflows/prepare'].terms.date = '2026-12-30';
+    const { action, terms } = wrong.replies['workflows/prepare'];
+    wrong.replies['workflows/prepare'].review_digest = await digest({ action, terms });
+    await wrong.prepare();
+    assert.equal(wrong.ui.ready, false);
+});
+
+test('a reversed receipt remains a completed historical outcome without a repeat action', async () => {
+    const { ui, prepare, proof } = fixture(2, {}, 0, 'reversed');
+    await prepare();
+    await ui.approve(ui.card.review_ref);
+    assert.equal(ui.phase, 'committed');
+    assert.equal(ui.documentStatus, 'reversed');
+    assert.equal(ui.ready, false);
+    assert.equal(proof(), undefined);
+});
+
+test('privacy withdrawal survives provider removal and keeps a pending receipt recoverable', async () => {
+    const { ui, replies, calls, proof } = await interrupted();
+    const before = structuredClone(proof());
+    const audio = { purpose: 'audio', allowed: true, revision: crypto.randomUUID() };
+    const denied = { purpose: 'vision', allowed: false, revision: crypto.randomUUID() };
+    replies['profiles/capabilities'] = { actions: ['consent', 'forget'], kind: 'profiles',
+        company: sale.enabled.company, actor: sale.enabled.actor, consent: [audio, denied], metrics: [], media: [] };
+    await ui.openPrivacy();
+    const [item, withheld] = ui.profile.consent;
+    assert.equal(ui.previousPermission(item), true);
+    await ui.changeConsent(withheld);
+    assert.equal(calls.at(-1).path, 'profiles/capabilities');
+    replies['profiles/consent'] = { ...audio, allowed: false, revision: crypto.randomUUID() };
+    replies['profiles/capabilities'] = () => { throw Error('NOT_FOUND'); };
+    await ui.changeConsent(item);
+    assert.equal(ui.profile, null);
+    assert.equal(ui.notice, 'updated');
+    assert.equal(ui.error, '');
+    assert.equal(ui.phase, 'pending');
+    assert.deepEqual(proof(), before);
+    await ui.checkStatus();
+    assert.equal(ui.phase, 'retry');
+    assert.equal(calls.filter(item => item.path === 'workflows/confirm').length, 1);
 });

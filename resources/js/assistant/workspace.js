@@ -12,8 +12,12 @@ const userErrors = new Set(['INVALID_REQUEST', 'UNSUPPORTED_VERSION', 'CANNOT_PR
 
 export function workspace(config, services = {}) {
     const csrf = () => document.querySelector('meta[name=csrf-token]').content;
-    const send = services.send ?? ((action, data) => post(action, data, csrf()));
-    const upload = services.upload ?? ((file, permit) => transfer(file, permit, csrf()));
+    const scopedFetch = (url, options) => {
+        check(/^[0-9a-f]{64}$/.test(config.proof), 'DENIED_WITHOUT_DATA');
+        return fetch(url, { ...options, headers: { ...options.headers, 'X-Assistant-Workspace': config.proof } });
+    };
+    const send = services.send ?? ((action, data) => post(action, data, csrf(), scopedFetch));
+    const upload = services.upload ?? ((file, permit) => transfer(file, permit, csrf(), scopedFetch));
     const elapsed = services.elapsed ?? (() => performance.now());
     let epoch = 0;
     let store, saved, command, activeLookup, parent, timer, viewport;
@@ -32,7 +36,7 @@ export function workspace(config, services = {}) {
 
     return {
         ...profileControls(config, call, active, now),
-        open: false, busy: '', phase: 'idle', error: '', message: '', lines: [], card: null, edit: null,
+        open: false, busy: '', phase: 'idle', error: '', message: '', lines: [], card: null, edit: null, documentStatus: null,
         actions: [], context: config.context, storageReady: true, composing: false, quantityLabel,
         labels: config.labels, media: mediaInput(),
         workActions: [], workAction: '',
@@ -46,9 +50,15 @@ export function workspace(config, services = {}) {
             return this.phase === 'idle' && !this.preview
                 && (this.actions.length > 0 || (this.supports('ask') && this.profile.metrics.length > 0));
         },
+        get canOpenPrivacy() {
+            return !this.profile && this.phase === 'pending' && (config.profiles || config.privacy);
+        },
+        get withdrawalOnly() {
+            return this.phase !== 'idle' || !config.enabled || !config.profiles;
+        },
         get canManage() {
-            return !this.workAction && this.profile && !this.busy && !this.preview && !this.media.loading && !this.media.recording
-                && !this.media.file && ['idle', 'blocked'].includes(this.phase);
+            return this.profile && !this.busy && !this.preview && !this.media.loading && !this.media.recording
+                && !this.media.file && (this.phase === 'pending' || (!this.workAction && ['idle', 'blocked'].includes(this.phase)));
         },
         get canResume() {
             return this.canSend && this.canManage && !this.message.trim() && this.actions.includes(saleAction)
@@ -201,7 +211,7 @@ export function workspace(config, services = {}) {
                     this.storageReady = false;
                 }
                 if (!active(token)) return;
-                if (config.profiles === true && ['idle', 'blocked', 'unavailable'].includes(this.phase)) {
+                if ((config.profiles || config.privacy) && ['idle', 'blocked', 'unavailable'].includes(this.phase)) {
                     try {
                         await this.loadProfiles(token);
                     } catch (error) {
@@ -295,8 +305,8 @@ export function workspace(config, services = {}) {
                 if (!active(token)) return;
                 if (replacement?.fingerprint === fingerprint) body.request_key = replacement.key;
                 replacement = { fingerprint, key: body.request_key };
-                const { card, time } = await call(token, 'workflows/' + verb, body);
-                await checkWorkReview(card, config, action, previous, text, time);
+                const { card, time, shopDate } = await call(token, 'workflows/' + verb, body);
+                await checkWorkReview(card, config, action, previous, text, time, shopDate);
                 if (!active(token)) return;
                 if (saved) await this.finishAttempt();
                 if (!active(token)) return;
@@ -424,7 +434,7 @@ export function workspace(config, services = {}) {
             const previous = parent ?? saved;
             if (this.busy || !this.canCancel || !previous) return;
             return this.run('cancel', async token => {
-                const { card, time } = await call(token, endpoint('cancel', previous), {
+                const { card, time, documentStatus } = await call(token, endpoint('cancel', previous), {
                     ...mutation(), ...(this.workAction ? workflowVersion : {}), ...references(previous),
                 });
                 if (this.workAction && card.kind === 'work_receipt') {
@@ -433,6 +443,7 @@ export function workspace(config, services = {}) {
                         && card.posted_at <= time);
                     await checkWorkflow(card, previous.action);
                     if (!active(token)) return;
+                    this.documentStatus = documentStatus;
                     this.card = card;
                     this.phase = 'committed';
                 } else if (!this.workAction && card.kind === 'receipt') {
@@ -508,7 +519,7 @@ export function workspace(config, services = {}) {
                 if (active(token)) await this.receive(result, request, token);
             });
         },
-        async receive({ card, started, time }, request, token) {
+        async receive({ card, started, time, documentStatus }, request, token) {
             if (!active(token) || !saved || this.terminal || (request.lookup_id && request.lookup_id !== activeLookup)) return;
             if (saved.workflow_version === 1 && card.kind === 'work_receipt') {
                 check(validWorkflow(card, 'WorkReceipt'));
@@ -524,6 +535,7 @@ export function workspace(config, services = {}) {
                 await this.finishAttempt();
                 if (!active(token)) return;
                 this.card = decision === 'show_original' ? card : null;
+                this.documentStatus = this.card?.kind === 'work_receipt' ? documentStatus : null;
                 this.phase = card.state;
                 this.message = lastStatement = '';
                 replacement = null;

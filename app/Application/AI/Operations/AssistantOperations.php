@@ -48,6 +48,19 @@ final class AssistantOperations
         return $data;
     }
 
+    /** Keep only confirmation proofs for the last eight superseded reviews.
+     * @param array<string,mixed> $saved
+     * @return list<array<string,mixed>> */
+    public static function retire(array $saved): array
+    {
+        $proofs = $saved['retired'] ?? [];
+        if (isset($saved['card']['action_ref'])) {
+            $proofs[] = Arr::only($saved['card'], ['review_ref', 'revision', 'review_digest', 'action_ref']);
+        }
+
+        return array_values(array_slice($proofs, -8));
+    }
+
     /** @param array<string,mixed> $input */
     public function checkParent(stdClass $row, array $input, bool $expiredAllowed = false): void
     {
@@ -74,9 +87,10 @@ final class AssistantOperations
                 'review_digest' => Json::computeDigest($quote['terms']), 'action_ref' => SaleCandidates::token(),
                 'changes' => $quote['changes']];
         }
+        $retired = $previous ? self::retire($this->unpack($previous)) : [];
         $values = $identity + ['channel' => $who->channel, 'workspace' => $who->workspace(), 'state' => $card['state'], 'authority' => $authority, 'binding' => $who->binding, 'expires_at' => $expires,
             'review_digest' => $card['review_digest'] ?? null, 'updated_at' => $now,
-            'sealed_review' => Crypt::encryptString(json_encode(compact('card', 'quote'), JSON_THROW_ON_ERROR))];
+            'sealed_review' => Crypt::encryptString(json_encode(compact('card', 'quote', 'retired'), JSON_THROW_ON_ERROR))];
         if ($previous) {
             DB::table('assistant_operations')->where('operation_ref', $previous->operation_ref)->update($values);
         } else {
@@ -143,13 +157,19 @@ final class AssistantOperations
         $identity = self::CARD + ['kind' => 'status', 'company_id' => $who->company->public_id]
             + Arr::only($input, ['operation_ref', 'request_key', 'client_event_id', 'payload_digest']);
         $state = in_array($row->state, ['rejected', 'cancelled'], true) ? $row->state : 'unknown';
-        if ($row->state === 'awaiting_confirmation' && isset($input['lookup_id']) && $row->request_key === null
+        if (in_array($row->state, ['awaiting_confirmation', 'needs_choice'], true) && isset($input['lookup_id']) && $row->request_key === null
             && ! DB::table('assistant_operation_requests')->where($who->ids())->where('request_key', $input['request_key'])->lockForUpdate()->first()
             && ! $this->otherEvidence($who, $input)) {
-            $card = $this->unpack($row)['card'];
-            $check = ['protocol_version' => 1] + Arr::only($identity, ['operation_ref', 'request_key', 'client_event_id'])
-                + Arr::only($card, ['review_ref', 'review_digest', 'revision', 'action_ref']);
-            if (hash_equals(Json::computeDigest($check), $input['payload_digest'])) {
+            $saved = $this->unpack($row);
+            $card = $saved['card'];
+            $base = ['protocol_version' => 1] + Arr::only($identity, ['operation_ref', 'request_key', 'client_event_id']);
+            foreach ($saved['retired'] ?? [] as $old) {
+                if (hash_equals(Json::computeDigest($base + $old), $input['payload_digest'])) {
+                    return $identity + ['state' => 'cancelled', 'checked_at' => now('UTC')->toIso8601ZuluString()];
+                }
+            }
+            $check = $base + Arr::only($card, ['review_ref', 'review_digest', 'revision', 'action_ref']);
+            if (isset($card['action_ref']) && hash_equals(Json::computeDigest($check), $input['payload_digest'])) {
                 $state = 'known_absent';
                 $identity += Arr::only($card, ['review_ref', 'revision', 'review_digest', 'expires_at']) + ['lookup_id' => $input['lookup_id']];
             }

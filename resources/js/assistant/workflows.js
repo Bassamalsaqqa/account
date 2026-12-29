@@ -8,7 +8,7 @@ const directions = {
 
 // Compare the explicit statement to the proposed direction, amount, ordered
 // names and invoice. Keep quoted labels intact, including case and digits.
-function checkStatement(text, action, terms) {
+function checkStatement(text, action, terms, shopDate, time) {
     const parts = text.split('"');
     const allocation = terms.allocations[0];
     const transfer = action === 'account.transfer';
@@ -18,8 +18,24 @@ function checkStatement(text, action, terms) {
     check(parts.length === names.length * 2 + 1 && names.every((name, i) => name === parts[2 * i + 1]));
     const amount = parts[0].match(/[0-9٠-٩۰-۹]+(?:[.٫][0-9٠-٩۰-۹]+)?/u)?.[0];
     check(amount && decimalInput(amount, 'amount') === terms.amount);
-    const statement = parts.filter((_, i) => i % 2 === 0).join('""').replace(amount, '#')
-        .replace(/\s+/gu, ' ').toLowerCase();
+    let statement = parts.filter((_, i) => i % 2 === 0).join('""').replace(amount, '#')
+        .trim().replace(/\s+/gu, ' ').toLowerCase().replace(/[٠-٩۰-۹]/gu, d => String(d.charCodeAt(0) & 15));
+    const explicit = statement.match(/ (on|بتاريخ) (\d{4}-\d{2}-\d{2})$/u);
+    if (explicit) {
+        check(['expense.cash', 'account.transfer'].includes(action) && explicit[2] === terms.date);
+        statement = statement.slice(0, explicit.index) + (explicit[1] === 'on' ? ' today' : ' اليوم');
+    } else if (shopDate) {
+        check(terms.date === shopDate);
+    } else {
+        // Older hosts expose only UTC. Bound the date by the range of valid shop offsets.
+        const day = hours => new Date(Date.parse(time) + hours * 3600000).toISOString().slice(0, 10);
+        check(terms.date >= day(-12) && terms.date <= day(14));
+    }
+    if (action === 'expense.cash' || transfer) {
+        statement = statement.replace(/^record /u, '').replace(/^سجّ?ل /u, '')
+            .replace(/# (?:شيكل|شواكل|₪|ils) /u, '# ils ').replace(' الى ', ' إلى ');
+        if (!transfer) statement = statement.replace(/^(?:paid |دفعت )/u, '');
+    }
     const payment = allocation ? 'invoice ""' : 'unallocated';
     const arabic = allocation ? 'لفاتورة ""' : 'على الحساب';
     const patterns = {
@@ -27,8 +43,8 @@ function checkStatement(text, action, terms) {
             'قبضت # شيكل نقدا من العميل "" في "" اليوم ' + arabic],
         'vendor.payment': ['pay # ils cash to supplier "" from "" today ' + payment,
             'دفعت # شيكل نقدا للمورد "" من "" اليوم ' + arabic],
-        'expense.cash': ['record cash expense # ils for "" from "" today', 'سجّل مصروف نقدي # شيكل لفئة "" من "" اليوم'],
-        'account.transfer': ['record internal transfer # ils from "" to "" today', 'سجّل تحويل داخلي # شيكل من "" إلى "" اليوم'],
+        'expense.cash': ['cash expense # ils for "" from "" today', 'مصروف نقدي # ils لفئة "" من "" اليوم'],
+        'account.transfer': ['internal transfer # ils from "" to "" today', 'تحويل داخلي # ils من "" إلى "" اليوم'],
     };
     check(patterns[action].includes(statement));
 }
@@ -49,7 +65,7 @@ export async function checkWorkflow(card, action) {
     check(await digest({ action, terms }) === card.review_digest);
 }
 
-export async function checkWorkReview(card, config, action, previous, text, time) {
+export async function checkWorkReview(card, config, action, previous, text, time, shopDate) {
     check(validWorkflow(card, 'WorkReview'));
     check(card.company.id === config.company && card.actor.id === config.actor, 'DENIED_WITHOUT_DATA');
     check(card.operation_ref !== card.review_ref && card.expires_at > time, 'STALE_REVIEW');
@@ -59,5 +75,5 @@ export async function checkWorkReview(card, config, action, previous, text, time
             && action === previous.action);
     } else check(card.revision === 1);
     await checkWorkflow(card, action);
-    checkStatement(text, action, card.terms);
+    checkStatement(text, action, card.terms, shopDate, time);
 }

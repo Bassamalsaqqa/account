@@ -49,7 +49,11 @@ final class AssistantReviewedMediaTest extends TestCase
         $actor = User::factory()->create();
         $company = Company::factory()->create();
         $company->users()->attach($actor->id, ['status' => 'active']);
-        $this->actingAs($actor)->withSession(['phase11_session_started_at' => now()->timestamp]);
+        config(['session.driver' => 'database', 'session.connection' => null]);
+        app('session')->forgetDrivers();
+        app()->forgetInstance('session.store');
+        auth()->forgetGuards();
+        $this->actingAs($actor)->withSession(['phase11_session_started_at' => now()->timestamp, 'active_company_id' => $company->id]);
         app(CompanyContext::class)->setCompany($company, $actor);
         $actor->givePermissionTo(Permission::findOrCreate('ai.assistant.use', 'web'));
         request()->setUserResolver(fn () => $actor);
@@ -64,8 +68,8 @@ final class AssistantReviewedMediaTest extends TestCase
         request()->setLaravelSession(session()->driver());
         request()->attributes->set('phase11_api_session', ['authentication_origin' => 'api_v1_session',
             'actor_id' => $actor->id, 'session_id' => session()->getId()]);
-        DB::table('sessions')->insert(['id' => session()->getId(), 'user_id' => $actor->id,
-            'last_activity' => now()->timestamp, 'payload' => '']);
+        session()->save();
+        session()->start();
 
         return AssistantIdentity::http(request());
     }
@@ -433,14 +437,15 @@ final class AssistantReviewedMediaTest extends TestCase
     public function test_authority_change_during_inference_discards_evidence_without_retrying_or_releasing_the_charge(): void
     {
         $input = $this->invoice();
-        app()->instance(MediaPlatform::class, new class extends MediaPlatform
+        $changingPlatform = new class extends MediaPlatform
         {
             public function settle(Company $company, string $attempt, int $units, bool $failed): void
             {
                 parent::settle($company, $attempt, $units, $failed);
                 DB::table('assistant_platform')->increment('authority_revision');
             }
-        });
+        };
+        app()->instance(MediaPlatform::class, $changingPlatform);
         $service = app(ReviewedMedia::class);
         $this->rejected(fn () => $service->review($this->who, $input), 'STALE_REVIEW');
         $this->rejected(fn () => $service->review($this->who, $input));

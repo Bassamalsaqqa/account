@@ -8,6 +8,7 @@ use App\Application\AI\Operations\AssistantFault;
 use App\Application\AI\Operations\AssistantIdentity;
 use App\Application\AI\Operations\AssistantOperations;
 use App\Application\AI\Sales\SaleCandidates;
+use App\Services\Money\MoneyActorGuard;
 use App\Support\Mobile\Contract\CanonicalJsonSerializer as Json;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Crypt;
@@ -59,17 +60,17 @@ final readonly class CashWorkflows
 
     /** @param array<string,mixed> $input
      * @return array<string,mixed> */
-    public function handle(AssistantIdentity $who, string $verb, array $input): array
+    public function handle(AssistantIdentity $who, string $verb, array $input, ?string &$documentStatus = null): array
     {
         if ($verb === 'confirm') {
-            return WorkflowApproval::confirm($who, $input);
+            return WorkflowApproval::confirm($who, $input, $documentStatus);
         }
         $work = ! in_array($verb, ['status', 'cancel'], true);
         if ($work) {
             $this->requireEnabled($who);
         }
 
-        return DB::transaction(function () use ($who, $verb, $input, $work) {
+        return DB::transaction(function () use ($who, $verb, $input, $work, &$documentStatus) {
             $permissions = $who->lock($work);
             if ($verb === 'capabilities') {
                 return self::VERSION + $who->labels() + ['kind' => 'workflows', 'actions' => [
@@ -78,13 +79,13 @@ final readonly class CashWorkflows
             }
             $row = isset($input['operation_ref']) ? $this->load($who, $input['operation_ref']) : null;
             if ($verb === 'status' && $row) {
-                return $this->status($who, $row, $input, $permissions);
+                return $this->status($who, $row, $input, $permissions, $documentStatus);
             }
             $prior = $this->operations->claim($who, 'workflows/'.$verb, $input);
             if ($verb === 'cancel' && $row) {
                 $this->authorize($who, $row->action_family, $permissions, true);
                 if ($row->state === 'committed') {
-                    return $this->receipt($who, $row, [], $permissions);
+                    return $this->receipt($who, $row, [], $permissions, $documentStatus);
                 }
                 $this->operations->checkParent($row, $input, true);
                 if (! in_array($row->state, ['awaiting_confirmation', 'cancelled'], true)) {
@@ -137,12 +138,7 @@ final readonly class CashWorkflows
             'expires_at' => $expires->toIso8601ZuluString()];
         // Preserve only the evidence needed to distinguish a lost revision from an
         // unknown command. No old economic payload or approval is returned to a client.
-        $retired = [];
-        if ($row) {
-            $old = $this->unpack($row, true);
-            $retired = array_slice($old['retired'] ?? [], -7);
-            $retired[] = Arr::only($old['card'], ['review_ref', 'revision', 'review_digest', 'action_ref']);
-        }
+        $retired = $row ? AssistantOperations::retire($this->unpack($row, true)) : [];
         $values = $identity + ['binding' => $who->binding, 'action_family' => $quote['kind'], 'authority' => $authority, 'updated_at' => now(), 'expires_at' => $expires,
             'sealed_review' => Crypt::encryptString(json_encode(compact('text', 'quote', 'card', 'retired'), JSON_THROW_ON_ERROR))];
         if ($row) {
@@ -208,7 +204,7 @@ final readonly class CashWorkflows
     /** @param array<string,mixed> $input
      * @param list<string> $permissions
      * @return array<string,mixed> */
-    public function receipt(AssistantIdentity $who, stdClass $row, array $input, array $permissions): array
+    public function receipt(AssistantIdentity $who, stdClass $row, array $input, array $permissions, ?string &$documentStatus = null): array
     {
         $this->authorize($who, $row->action_family, $permissions, true);
         if (! $row->sealed_receipt || $row->state !== 'committed') {
@@ -227,7 +223,7 @@ final readonly class CashWorkflows
             || Json::computeDigest(Arr::only($card, ['action', 'terms'])) !== $row->review_digest) {
             throw AssistantFault::unavailable();
         }
-        $this->service($card['action'])->verify($who, $card['action'], $card['terms'], $card['document'], 'assistant-work:'.$row->request_key);
+        $documentStatus = $this->service($card['action'])->verify($who, $card['action'], $card['terms'], $card['document'], 'assistant-work:'.$row->request_key);
 
         return $card;
     }
@@ -235,10 +231,10 @@ final readonly class CashWorkflows
     /** @param array<string,mixed> $input
      * @param list<string> $permissions
      * @return array<string,mixed> */
-    private function status(AssistantIdentity $who, stdClass $row, array $input, array $permissions): array
+    private function status(AssistantIdentity $who, stdClass $row, array $input, array $permissions, ?string &$documentStatus = null): array
     {
         if ($row->state === 'committed') {
-            return $this->receipt($who, $row, $input, $permissions);
+            return $this->receipt($who, $row, $input, $permissions, $documentStatus);
         }
         $this->authorize($who, $row->action_family, $permissions, true);
         $identity = Arr::only($input, ['operation_ref', 'request_key', 'payload_digest', 'client_event_id']);
@@ -257,6 +253,16 @@ final readonly class CashWorkflows
             }
             $proof = $base + Arr::only($card, ['review_ref', 'revision', 'review_digest', 'action_ref']);
             if (hash_equals(Json::computeDigest($proof), $input['payload_digest'])) {
+                // A proof of absence can restore a retained card. Check its actual
+                // accounts and allocation, even if another action of this kind is allowed.
+                if ($card['action'] === 'account.transfer') {
+                    $terms = $saved['quote']['private'];
+                    app(MoneyActorGuard::class)->authorizeAccountTypes($who->company->id,
+                        [$terms['account']['account_type'], $terms['counterparty']['account_type']]);
+                } elseif ($card['terms']['allocations'] !== []
+                    && ! in_array($card['action'] === 'customer.receipt' ? 'sales.invoice.view' : 'purchasing.purchase.view', $permissions, true)) {
+                    throw AssistantFault::denied();
+                }
                 $state = 'known_absent';
                 $result += Arr::only($card, ['review_ref', 'revision', 'review_digest', 'expires_at']) + ['lookup_id' => $input['lookup_id']];
             }

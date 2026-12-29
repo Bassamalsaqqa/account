@@ -126,7 +126,8 @@ export async function post(action, request, csrf, send = fetch) {
         : expected && schema(responses[refName(expected)]);
     check(rule && valid(result.card, rule, contract?.$defs) && (contract !== workflows || distinctWorkflowIds(result.card)));
     if (result.status !== 200) throw Object.assign(Error(result.card.code), { status: result.status });
-    return { card: result.card, started: result.started, time: result.time };
+    const { card, started, time, shopDate, documentStatus } = result;
+    return contract === workflows ? { card, started, time, shopDate, documentStatus } : { card, started, time };
 }
 
 async function exchange(send, path, csrf, body, headers) {
@@ -144,7 +145,11 @@ async function exchange(send, path, csrf, body, headers) {
     check(valid(time, 'Instant') && valid(started, 'Instant') && started <= time
         && /^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(response.headers.get('Content-Type'))
         && /(?:^|,)\s*no-store\s*(?:,|$)/i.test(response.headers.get('Cache-Control')));
-    return { status: response.status, card: await readBody(response), started, time };
+    const shopDate = response.headers.get('X-Assistant-Shop-Date');
+    const documentStatus = response.headers.get('X-Assistant-Document-Status');
+    check(!shopDate || /^\d{4}-\d{2}-\d{2}$/.test(shopDate));
+    check(!documentStatus || ['posted', 'reversed'].includes(documentStatus));
+    return { status: response.status, card: await readBody(response), started, time, shopDate, documentStatus };
 }
 
 export async function digest(value) {

@@ -169,7 +169,7 @@ final class PartyPayment
      * @param  array<string, mixed>  $terms
      * @param  array<string, string>  $document
      */
-    public function verify(AssistantIdentity $who, string $kind, array $terms, array $document, string $key): void
+    public function verify(AssistantIdentity $who, string $kind, array $terms, array $document, string $key): string
     {
         $this->authorize($who, $kind, $terms['allocations'] !== [], true);
         $receipt = $kind === self::RECEIPT;
@@ -179,7 +179,7 @@ final class PartyPayment
         if (! $payment || $payment->idempotency_key !== $key || $payment->created_by !== $who->actor->id
             || $payment->public_id !== $document['id'] || $payment->payment_number !== $document['number']
             || trim($document['number']) === '' || mb_strlen($document['number']) > 120
-            || ! $payment->posting_batch_id || $payment->is_reversed || $payment->payment_method !== 'cash'
+            || ! $payment->posting_batch_id || $payment->payment_method !== 'cash'
             || $payment->getRawOriginal('payment_date') !== $terms['date'] || $terms['direction'] !== ($receipt ? 'in' : 'out')
             || $payment->currency_code !== 'ILS' || $terms['currency'] !== 'ILS'
             || ! BigDecimal::of($payment->amount)->isEqualTo($terms['amount'])
@@ -212,5 +212,7 @@ final class PartyPayment
                 throw new InvalidArgumentException;
             }
         }
+
+        return $payment->is_reversed ? 'reversed' : 'posted';
     }
 }
