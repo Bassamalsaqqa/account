@@ -38,7 +38,7 @@ let step='launch'
    await last.fill(['25.00','12.00','12308.67'][i]);await last.press('Tab');await delay()
   }
   await l('.document-total [data-document-total]').filter({hasText:'12,345.67'}).first().waitFor({state:'attached'})
-  step='real browser zoom';await p.bringToFront()
+  const cdp=await p.context().newCDPSession(p);step='real browser zoom';await p.bringToFront()
   const id=x('search','--onlyvisible','--class','google-chrome').split('\n').pop()
   assert.match(id,/^\d+$/);x('windowfocus','--sync',id);x('key','ctrl+0');await delay(500)
   const base=await p.evaluate(()=>window.devicePixelRatio)
@@ -50,20 +50,26 @@ let step='launch'
    }
    await delay(1400)
    step='last line'
-   await last.focus();await last.press('Shift+Tab');await last.press('Tab');await delay(420)
+   await last.focus()
+   await p.keyboard.press('Shift+Tab')
+   const previous=await p.evaluate(()=>document.activeElement.closest('[data-touch-stepper]')!==null)
+   await p.keyboard.press('Tab');await delay(420)
    const metrics=await last.evaluate(el=>{
      const r=el.getBoundingClientRect(),probe=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)
      const amounts=[...document.querySelectorAll('[data-document-total]')].filter(n=>n.getClientRects().length)
      return {width:innerWidth,height:innerHeight,scale:devicePixelRatio,lang:document.documentElement.lang,dir:document.dir,focused:document.activeElement===el,visible:probe===el,overflow:document.documentElement.scrollWidth>innerWidth+1,rows:document.querySelectorAll('[data-document-row]').length,totals:amounts.map(n=>({value:n.textContent.trim(),direction:getComputedStyle(n).direction,clipped:n.scrollWidth>n.clientWidth+1}))}
    })
-   const shot=async label=>p.screenshot({path:out+'/'+label+'-'+lang+'-'+target*100+'.png',animations:'disabled',caret:'hide'})
+   const shot=async label=>{
+    const result=await cdp.send('Page.captureScreenshot',{format:'png',captureBeyondViewport:false,fromSurface:true})
+    fs.writeFileSync(out+'/'+label+'-'+lang+'-'+target*100+'.png',Buffer.from(result.data,'base64'))
+   }
    await shot('price')
    const confirm=l('[data-mobile-confirm]')
    await confirm.focus();await delay(400)
    const button=await confirm.evaluate(el=>{const r=el.getBoundingClientRect();return {focused:document.activeElement===el,visible:el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)),size:[r.width,r.height]}})
    await shot('confirm')
-   const pass=Math.abs(metrics.scale/base-target)<.02&&metrics.rows===3&&metrics.lang===lang&&metrics.focused&&metrics.visible&&!metrics.overflow&&metrics.totals.length>0&&metrics.totals.every(t=>t.value.includes('12,345.67')&&t.value.includes('ILS')&&!t.clipped&&t.direction==='ltr')&&button.focused&&button.visible
-   record({lang,target,base,...metrics,button,pass})
+   const pass=previous&&Math.abs(metrics.scale/base-target)<.02&&metrics.rows===3&&metrics.lang===lang&&metrics.focused&&metrics.visible&&!metrics.overflow&&metrics.totals.length>0&&metrics.totals.every(t=>t.value.includes('12,345.67')&&t.value.includes('ILS')&&!t.clipped&&t.direction==='ltr')&&button.focused&&button.visible
+   record({lang,target,base,...metrics,button,previous,pass})
   }
   await p.close()
  }
