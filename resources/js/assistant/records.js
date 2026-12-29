@@ -1,0 +1,221 @@
+import { check, digest, validRecord } from './protocol.js';
+import { recoveryStore } from './recovery.js';
+import { references } from './sale.js';
+import {
+    actionDigest, blankLine, checkClock, checkRecordReview, checkScope, emptyForm, event,
+    matches, mutation, recordRequest, verifyResult, version,
+} from './record-terms.js';
+
+export function recordControls(config, services, call, active, now) {
+    let store, saved, review, replacement, timer, reviewedAt;
+    const focus = ui => ui.$nextTick?.(() => {
+        const target = ui.$refs.recordTitle;
+        target?.focus();
+        target?.scrollIntoView({ block: 'start' });
+    });
+    function expire(ui) {
+        clearTimeout(timer);
+        if (!review || ui.phase !== 'recordReview') return;
+        const delay = Date.parse(review.expires_at) - Date.parse(now());
+        if (delay <= 0) {
+            ui.phase = 'recordStale';
+            return;
+        }
+        timer = setTimeout(() => expire(ui), Math.min(delay, 2147483647));
+        timer.unref?.();
+    }
+    async function finish(ui, token, result) {
+        const status = result ? await verifyResult(result, saved ?? review) : null;
+        if (!active(token)) return;
+        clearTimeout(timer);
+        ui.recordCard = result?.card ?? null;
+        ui.recordStatus = status;
+        ui.phase = result ? 'recordSaved' : 'recordCancelled';
+        review = ui.recordForm = replacement = null;
+        const attempt = saved;
+        saved = null;
+        if (attempt) {
+            try {
+                const count = await store.forget(attempt);
+                if (active(token)) ui.attemptCount = count ?? 0;
+            } catch {
+                if (active(token)) ui.storageReady = false;
+            }
+        }
+        if (active(token)) focus(ui);
+    }
+
+    return {
+        recordActions: [], recordAction: '', recordForm: null, recordCard: null, recordStatus: null,
+        recordParent: false, recordDate: '',
+        resetRecords() {
+            clearTimeout(timer);
+            saved = review = replacement = reviewedAt = null;
+            this.recordActions = [];
+            this.recordAction = this.recordDate = '';
+            this.recordCard = this.recordForm = this.recordStatus = null;
+            this.recordParent = false;
+        },
+        async recoverRecord(token, direction = 0) {
+            if (!config.key && !services.recordStore) return false;
+            store ??= services.recordStore ?? recoveryStore(config.key, localStorage, 'assistant.web.records.v1');
+            const page = store.browse ? await store.browse(saved, direction) : { saved: saved ?? await store.read() };
+            if (!active(token)) return true;
+            if (!page.saved && !page.damaged) return false;
+            if (page.saved) check(page.saved.company_id === config.company && page.saved.record_version === 1, 'DENIED_WITHOUT_DATA');
+            this.resetRecords();
+            this.resetProfiles();
+            this.lines = this.actions = this.workActions = [];
+            this.message = this.workAction = '';
+            saved = page.saved;
+            this.attemptCount = page.count ?? 1;
+            this.attemptPosition = page.position ?? 1;
+            this.phase = saved ? 'recordPending' : 'recordUnreadable';
+            focus(this);
+            return true;
+        },
+        async loadRecords(token) {
+            this.recordActions = [];
+            let result;
+            try {
+                result = await call(token, 'records/capabilities', version);
+            } catch (error) {
+                // Absence of this optional route never grants authority or disables ordinary sales.
+                if (error.message === 'DENIED_WITHOUT_DATA' && error.status !== 403) throw error;
+                return;
+            }
+            if (!active(token)) return;
+            checkClock(result);
+            check(validRecord(result.card, 'Capabilities'));
+            checkScope(result.card, config);
+            this.recordDate = result.shopDate;
+            this.recordActions = result.card.actions;
+        },
+        chooseRecord(action) {
+            if (this.busy || this.phase !== 'idle' || !this.recordActions.includes(action) || this.workAction
+                || !this.storageReady || this.message.trim() || this.preview || this.media.file || this.media.recording || this.media.loading) return;
+            this.recordAction = action;
+            this.recordForm = emptyForm(action, config.locale === 'ar' ? 'ar' : 'en');
+            this.error = this.notice = '';
+            this.phase = 'recordEdit';
+            focus(this);
+        },
+        changeRecordLine(index) {
+            const lines = this.recordForm?.lines;
+            if (this.busy || this.phase !== 'recordEdit' || !lines) return;
+            if (index === undefined && lines.length < 12) lines.push(blankLine());
+            else if (lines.length > 1 && Number.isInteger(index) && index >= 0 && index < lines.length) lines.splice(index, 1);
+            else return;
+            this.$nextTick?.(() => this.$refs.recordLines.querySelectorAll('fieldset')[Math.min(index ?? lines.length, lines.length - 1)]
+                ?.querySelector('input')?.focus());
+        },
+        editRecord() {
+            if (this.busy || !review || !['recordReview', 'recordStale'].includes(this.phase)) return;
+            clearTimeout(timer);
+            this.phase = 'recordEdit';
+            this.error = '';
+            focus(this);
+        },
+        prepareRecord() {
+            const action = this.recordAction;
+            if (this.busy || this.phase !== 'recordEdit' || !this.recordActions.includes(action) || saved) return;
+            return this.run('recordPrepare', async token => {
+                const request = recordRequest(action, this.recordForm, review);
+                const fingerprint = await digest({ ...request, request_key: null });
+                if (!active(token)) return;
+                if (replacement?.fingerprint === fingerprint) request.request_key = replacement.key;
+                replacement = { fingerprint, key: request.request_key };
+                const result = await call(token, review ? 'records/revise' : 'records/prepare', request);
+                await checkRecordReview(result, config, request, review);
+                if (!active(token)) return;
+                replacement = null;
+                reviewedAt = result.time;
+                this.recordDate = result.shopDate;
+                this.recordParent = true;
+                this.recordForm = request.form;
+                review = this.recordCard = Object.freeze(result.card);
+                this.phase = 'recordReview';
+                expire(this);
+                focus(this);
+            });
+        },
+        saveRecord(ref) {
+            if (this.busy || this.phase !== 'recordReview' || !review || ref !== review.review_ref
+                || saved || !this.storageReady || !this.recordActions.includes(review.action) || this.recordAction !== review.action) return;
+            return this.run('recordSave', async token => {
+                const { action, terms, action_ref, review_digest, expires_at } = review;
+                checkScope(review, config);
+                check(validRecord(review, 'Review') && await digest({ action, terms }) === review_digest);
+                const command = { ...mutation(), ...references(review), client_event_id: crypto.randomUUID(), action_ref, review_digest };
+                command.payload_digest = await digest(command);
+                check(validRecord(command, 'ConfirmRequest'));
+                const action_digest = await actionDigest(review);
+                if (!active(token)) return;
+                const dispatched = now();
+                if (expires_at <= dispatched) return expire(this);
+                const proof = { ...version, ...references(review), ...event(command), review_digest,
+                    action_digest, company_id: config.company, expires_at, dispatched };
+                try {
+                    await store.save(proof);
+                } catch {
+                    throw Error('storage');
+                }
+                if (!active(token)) return;
+                if (expires_at <= now()) {
+                    expire(this);
+                    await store.forget(proof);
+                    return;
+                }
+                clearTimeout(timer);
+                saved = proof;
+                review = this.recordCard = this.recordForm = null;
+                this.recordAction = '';
+                this.phase = 'recordPending';
+                const result = await call(token, 'records/confirm', command);
+                checkClock(result, dispatched);
+                await finish(this, token, result);
+            });
+        },
+        checkRecord() {
+            if (this.busy || !saved || this.phase !== 'recordPending') return;
+            return this.run('recordCheck', async token => {
+                const request = { ...version, ...event(saved), lookup_id: crypto.randomUUID() };
+                check(validRecord(request, 'StatusRequest') && request.lookup_id !== saved.review_ref);
+                const result = await call(token, 'records/status', request);
+                checkClock(result, saved.dispatched);
+                const { card, started, time } = result;
+                if (card.kind === 'record_result') return finish(this, token, result);
+                check(matches(card, event(saved)) && card.company_id === config.company
+                    && started <= card.checked_at && card.checked_at <= time);
+                if (validRecord(card, 'ProvenAbsence')) {
+                    check(matches(card, references(saved)) && card.lookup_id === request.lookup_id
+                        && card.expires_at === saved.expires_at && card.review_digest === saved.review_digest);
+                    this.phase = 'recordAbsent';
+                } else {
+                    check(validRecord(card, 'Status'));
+                    if (card.state === 'cancelled') return finish(this, token, null);
+                }
+                focus(this);
+            });
+        },
+        cancelRecord() {
+            if (this.busy || !['recordEdit', 'recordReview', 'recordStale', 'recordAbsent'].includes(this.phase)) return;
+            const parent = saved ?? review;
+            if (!parent) {
+                this.recordForm = replacement = null;
+                this.error = this.recordAction = '';
+                this.phase = 'idle';
+                return;
+            }
+            clearTimeout(timer);
+            this.phase = saved ? 'recordPending' : 'recordStale';
+            return this.run('recordCancel', async token => {
+                const result = await call(token, 'records/cancel', { ...mutation(), ...references(parent) });
+                checkClock(result, parent.dispatched ?? reviewedAt);
+                if (result.card.kind === 'record_result') return finish(this, token, result);
+                check(validRecord(result.card, 'Cancelled') && matches(result.card, references(parent)));
+                await finish(this, token, null);
+            });
+        },
+    };
+}

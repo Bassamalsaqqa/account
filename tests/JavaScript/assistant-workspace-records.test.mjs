@@ -1,0 +1,296 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import examples from '../../contracts/assistant/records/v1/examples.json' with { type: 'json' };
+import sale from '../../contracts/assistant/v1/examples/sale.json' with { type: 'json' };
+import { digest, post } from '../../resources/js/assistant/protocol.js';
+import { workspace } from '../../resources/js/assistant/workspace.js';
+
+const time = '2026-12-29T09:00:00Z';
+const shopDate = time.slice(0, 10);
+const card = (verb, i = 0) => structuredClone(examples[verb][i].response);
+const response = data => Response.json(data, { headers: {
+    'Cache-Control': 'no-store', 'X-Assistant-Started-At': time, 'X-Assistant-Time': time,
+    'X-Assistant-Shop-Date': shopDate, 'X-Assistant-Record-Status': 'changed',
+} });
+
+test('records wire accepts all pinned exchanges and empty grants, rejects additions and missing names', async () => {
+    for (const [verb, cases] of Object.entries(examples)) {
+        for (const { request, response: reply } of cases) {
+            const path = 'records/' + verb;
+            const result = await post(path, request, 'csrf', async (url, options) => {
+                assert.equal(url, '/api/assistant/v1/' + path);
+                assert.deepEqual(JSON.parse(options.body), request);
+                return response(reply);
+            });
+            assert.deepEqual(result.card, reply);
+            assert.equal(result.recordStatus, 'changed');
+            await assert.rejects(post(path, { ...request, post: true }, 'csrf', assert.fail), /INVALID_REQUEST/);
+            await assert.rejects(post(path, request, 'csrf', async () => response({ ...reply, extra: true })), /UNVERIFIED/);
+        }
+    }
+    await post('records/capabilities', examples.capabilities[0].request, 'csrf',
+        async () => response({ ...card('capabilities'), actions: [] }));
+    const { request } = examples.prepare[0];
+    await assert.rejects(post('records/prepare', { ...request, form: { ...request.form, name_en: null } }, 'csrf', assert.fail), /INVALID_REQUEST/);
+});
+
+const event = ({ request_key, client_event_id, payload_digest, operation_ref }) =>
+    ({ request_key, client_event_id, payload_digest, operation_ref });
+
+function fixture(i = 0) {
+    let proof, elapsed = 0;
+    const calls = [];
+    const config = { company: sale.enabled.company.id, actor: sale.enabled.actor.id, enabled: true, records: true };
+    const replies = {
+        capabilities: sale.enabled,
+        'records/capabilities': card('capabilities'),
+        'records/prepare': card('prepare', i),
+        'records/revise': card('revise', i),
+        'records/confirm': body => ({ ...card('confirm', i), ...event(body) }),
+    };
+    const services = {
+        elapsed: () => elapsed,
+        store: { read: async () => null },
+        recordStore: {
+            read: async () => proof,
+            save: async data => { proof = structuredClone(data); },
+            forget: async () => { proof = null; },
+        },
+        send: async (path, body) => {
+            calls.push({ path, body });
+            const reply = replies[path];
+            if (reply instanceof Error) throw reply;
+            return { started: '2026-12-29T09:02:00Z', time: '2026-12-29T09:02:00Z', shopDate,
+                recordStatus: 'changed', card: typeof reply === 'function' ? reply(body) : structuredClone(reply) };
+        },
+    };
+    const create = () => workspace(config, services);
+    const ui = create();
+    const prepare = async () => {
+        await ui.start();
+        ui.chooseRecord(examples.prepare[i].request.action);
+        ui.recordForm = structuredClone(examples.prepare[i].request.form);
+        await ui.prepareRecord();
+    };
+    const revise = async () => {
+        await prepare();
+        ui.editRecord();
+        ui.recordForm = structuredClone(examples.revise[i].request.form);
+        await ui.prepareRecord();
+    };
+    return { ui, prepare, revise, calls, replies, create, config, services, proof: () => proof, advance: ms => { elapsed += ms; } };
+}
+
+test('no discovery by default or when disabled, absent, unavailable or empty profile preserves primary actions', async () => {
+    for (const records of [undefined, false, true]) {
+        for (const reply of [Error('NOT_FOUND'), Error('UNAVAILABLE'), { ...card('capabilities'), actions: [] }]) {
+            const { ui, config, calls, replies } = fixture();
+            config.records = records;
+            replies['records/capabilities'] = reply;
+            await ui.start();
+            ui.chooseRecord('sale.draft');
+            assert.equal(ui.phase, 'idle');
+            assert.equal(ui.canSend, true);
+            assert.equal(ui.recordForm, null);
+            assert.deepEqual(ui.recordActions, []);
+            assert.equal(calls.length, records ? 2 : 1);
+        }
+    }
+});
+
+test('all bilingual reviews require explicit save of exact revised terms', async () => {
+    for (const [i, example] of examples.revise.entries()) {
+        const { ui, calls, revise, proof } = fixture(i);
+        await revise();
+        assert.equal(ui.phase, 'recordReview', ui.error);
+        assert.deepEqual(calls.at(-1).body.form, example.request.form);
+        await ui.saveRecord(card('prepare', i).review_ref);
+        assert.equal(calls.length, 4);
+        await ui.saveRecord(example.response.review_ref);
+        assert.equal(ui.phase, 'recordSaved', ui.error);
+        const { payload_digest, ...command } = calls.at(-1).body;
+        assert.equal(payload_digest, await digest(command));
+        assert.equal(ui.recordStatus, 'changed');
+        assert.equal(proof(), null);
+    }
+});
+
+test('record discovery checks actor and company, respects action grants and supports record-only access', async () => {
+    for (const field of ['actor', 'company']) {
+        const { ui, replies } = fixture();
+        replies['records/capabilities'][field].id = card('prepare', 3).terms.customer.id;
+        await ui.start();
+        assert.equal(ui.phase, 'blocked');
+        assert.deepEqual(ui.recordActions, []);
+    }
+    const { ui, replies } = fixture();
+    replies.capabilities = Object.assign(Error('DENIED_WITHOUT_DATA'), { status: 403 });
+    replies['records/capabilities'].actions = ['product.create'];
+    await ui.start();
+    ui.chooseRecord('sale.draft');
+    assert.equal(ui.recordForm, null);
+    ui.chooseRecord('product.create');
+    assert.equal(ui.recordForm.barcode, '');
+    assert.equal(ui.canSend, false);
+});
+
+test('complete editable forms preserve leading zeroes, normalize prices and codes and enforce line limits', async () => {
+    const { ui, calls, config } = fixture(1);
+    config.locale = 'ar';
+    await ui.start();
+    ui.chooseRecord('sale.draft');
+    assert.equal(ui.recordForm.document_locale, 'ar');
+    for (let i = 0; i < 13; i++) ui.changeRecordLine();
+    assert.equal(ui.recordForm.lines.length, 12);
+    for (let i = 0; i < 13; i++) ui.changeRecordLine(0);
+    assert.equal(ui.recordForm.lines.length, 1);
+    Object.assign(ui.recordForm.lines[0], { quantity: '٠٫١٢٣٤٥٦٧', product: ' دفاتر ', unit_price: '١٫٢' });
+    ui.recordForm.customer = ' أمل ';
+    await ui.prepareRecord();
+    assert.equal(ui.error, 'quantity_error');
+    assert.equal(calls.length, 2);
+    ui.recordForm.lines[0].quantity = '۰٫۱۲۳۴۵۶';
+    await ui.prepareRecord();
+    assert.deepEqual(calls.at(-1).body.form.lines[0], {
+        quantity: '0.123456', product: 'دفاتر', unit_price: '1.20', unit_code: null, tax_code: null,
+    });
+    ui.cancelRecord();
+    ui.chooseRecord('product.create');
+    Object.assign(ui.recordForm, { name_en: ' Toy ', barcode: ' 000987 ', unit_code: 'ea', sale_price: '0' });
+    await ui.prepareRecord();
+    assert.equal(calls.at(-1).body.form.barcode, '000987');
+    assert.equal(calls.at(-1).body.form.sale_price, '0.00');
+    ui.cancelRecord();
+    ui.chooseRecord('vendor.create');
+    Object.assign(ui.recordForm, { ...examples.prepare[1].request.form, code: ' v-01 ' });
+    await ui.prepareRecord();
+    assert.equal(ui.phase, 'recordReview');
+    assert.equal(calls.at(-1).body.form.code, 'V-01');
+});
+
+test('even a matching digest cannot authorize contradictory review terms', async () => {
+    for (const [index, change] of [
+        [0, t => t.code = null], [1, t => t.name_en = 'Other'], [2, t => t.barcode = '1234'],
+        [3, t => t.issue_date = '2026-12-30'], [4, t => t.form.customer = 'Other'],
+        [4, t => t.lines[0].basis = 'manual'], [4, t => t.lines[0].quantity = '3'],
+        [4, t => t.lines.push(t.lines[0])], [8, t => t.tax_amount = '1.11'],
+        [8, t => t.lines[0].tax.code = 'Other'], [8, t => t.lines[0].tax.calculation = 'exclusive'],
+        [9, t => t.lines[0].tax_amount = '1.27'], [9, t => t.total = '8.00'], [9, t => t.subtotal = '8.01'],
+    ]) {
+        const { ui, replies, prepare } = fixture(index);
+        const review = replies['records/prepare'];
+        change(review.terms);
+        review.review_digest = await digest({ action: review.action, terms: review.terms });
+        await prepare();
+        assert.equal(ui.phase, 'recordEdit');
+        assert.equal(ui.error, 'UNVERIFIED');
+    }
+});
+
+test('review parent, revision, digest, handle rotation, server clock and expiry gates survive delayed storage', async () => {
+    for (const key of ['operation_ref', 'review_ref', 'revision', 'review_digest', 'action_ref']) {
+        const { ui, replies, revise } = fixture();
+        replies['records/revise'][key] = key === 'operation_ref' ? card('prepare', 2).operation_ref : card('prepare')[key];
+        await revise();
+        assert.equal(ui.phase, 'recordEdit', key);
+    }
+    const { ui, calls, revise, services, advance } = fixture();
+    await revise();
+    services.recordStore.save = async () => advance(300000);
+    await ui.saveRecord(ui.recordCard.review_ref);
+    assert.equal(ui.phase, 'recordStale');
+    assert.equal(calls.length, 4);
+});
+
+const refs = ({ operation_ref, review_ref, revision }) => ({ operation_ref, review_ref, revision });
+const observed = (proof, state) => ({
+    protocol_version: 1, record_version: 1, kind: 'record_status', state, company_id: proof.company_id,
+    checked_at: '2026-12-29T09:02:00Z', ...event(proof),
+});
+const absent = (proof, request) => ({
+    ...observed(proof, 'known_absent'), ...refs(proof), review_digest: proof.review_digest,
+    expires_at: proof.expires_at, lookup_id: request.lookup_id,
+});
+
+async function interrupted() {
+    const f = fixture();
+    f.replies['records/confirm'] = Error('UNAVAILABLE');
+    await f.revise();
+    await f.ui.saveRecord(f.ui.recordCard.review_ref);
+    assert.equal(f.ui.phase, 'recordPending');
+    return f;
+}
+
+test('paused recovery preserves only evidence, never replays and requires exact parent cancellation after absence', async () => {
+    const { create, config, proof, calls, replies } = await interrupted();
+    const original = proof();
+    assert.deepEqual(Object.keys(original).sort(), ['action_digest', 'client_event_id', 'company_id', 'dispatched',
+        'expires_at', 'operation_ref', 'payload_digest', 'protocol_version', 'record_version', 'request_key',
+        'review_digest', 'review_ref', 'revision']);
+    assert.equal(original.dispatched, '2026-12-29T09:02:00Z');
+    config.enabled = config.records = false;
+    const ui = create();
+    await ui.start();
+    assert.equal(calls.length, 5);
+    assert.equal(ui.phase, 'recordPending');
+    for (const reply of [Error('NOT_FOUND'), observed(original, 'unknown'), observed(original, 'rejected'),
+        { ...observed(original, 'cancelled'), checked_at: time }, absent(original, { lookup_id: card('prepare', 3).review_ref })]) {
+        replies['records/status'] = reply;
+        await ui.checkRecord();
+        assert.equal(ui.phase, 'recordPending');
+        assert.equal(proof(), original);
+    }
+    replies['records/status'] = request => absent(original, request);
+    await ui.checkRecord();
+    assert.equal(ui.phase, 'recordAbsent');
+    await ui.saveRecord(original.review_ref);
+    ui.chooseRecord('sale.draft');
+    assert.equal(ui.phase, 'recordAbsent');
+    replies['records/cancel'] = { ...card('cancel'), ...refs(original), revision: 1 };
+    await ui.cancelRecord();
+    assert.equal(ui.phase, 'recordPending');
+    assert.equal(proof(), original);
+    await ui.checkRecord();
+    replies['records/cancel'] = { ...card('cancel'), ...refs(original) };
+    await ui.cancelRecord();
+    assert.deepEqual(refs(calls.at(-1).body), refs(original));
+    assert.equal(ui.phase, 'recordCancelled');
+    assert.equal(proof(), null);
+    assert.equal(calls.filter(call => call.path === 'records/confirm').length, 1);
+});
+
+test('saved evidence binds exact operation, action and digests even when cancellation loses the race', async () => {
+    const { ui, proof, replies } = await interrupted();
+    const result = { ...card('confirm'), ...event(proof()) };
+    for (const key of ['request_key', 'client_event_id', 'company_id', 'operation_ref', 'review_digest',
+        'review_ref', 'payload_digest', 'revision', 'action', 'saved_at']) {
+        replies['records/status'] = { ...result, [key]: key === 'saved_at' ? time : key === 'revision' ? 1
+            : key === 'company_id' ? card('prepare').actor.id : card('confirm', 2)[key] };
+        await ui.checkRecord();
+        assert.equal(ui.phase, 'recordPending', key);
+    }
+    replies['records/status'] = request => absent(proof(), request);
+    await ui.checkRecord();
+    replies['records/cancel'] = result;
+    await ui.cancelRecord();
+    assert.equal(ui.phase, 'recordSaved');
+    assert.equal(ui.recordStatus, 'changed');
+    assert.equal(proof(), null);
+});
+
+test('missing or unsupported lifecycle never invents a current status', async () => {
+    for (const recordStatus of [undefined, 'posted', 'unsupported']) {
+        const { ui, services, proof, replies } = await interrupted();
+        const send = services.send;
+        replies['records/status'] = { ...card('confirm'), ...event(proof()) };
+        // The workspace captures send at construction, so recover on a fresh instance.
+        const recovered = workspace({ company: sale.enabled.company.id, actor: sale.enabled.actor.id }, {
+            ...services, send: async (...args) => ({ ...await send(...args), recordStatus }),
+        });
+        await recovered.start();
+        await recovered.checkRecord();
+        assert.equal(recovered.phase, 'recordSaved');
+        assert.equal(recovered.recordStatus, 'unverified');
+        ui.invalidate();
+    }
+});

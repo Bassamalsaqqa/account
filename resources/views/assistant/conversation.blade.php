@@ -12,7 +12,7 @@
                 </button>
             </template>
         </div>
-        <div class="aw-history" x-show="busy !== 'capabilities' && !(isWide && workAction)" role="log" aria-live="polite" aria-label="{{ __('assistant_workspace.conversation') }}">
+        <div class="aw-history" x-show="busy !== 'capabilities' && !(isWide && workAction) && (!inRecords || (recovering && privacyAvailable))" role="log" aria-live="polite" aria-label="{{ __('assistant_workspace.conversation') }}">
             <div class="aw-welcome" x-show="!workAction && canSend && !lines.length">
                 <h2>{{ __('assistant_workspace.welcome') }}</h2>
                 <p x-show="actions.includes('sale.cash.partial')">{{ __('assistant_workspace.sale_help') }}</p>
@@ -33,6 +33,16 @@
                     </template>
                 </div>
             </template>
+            <template x-if="!preview && phase === 'idle' && recordActions.length && !workAction">
+                <div class="aw-actions aw-record-choices">
+                    <template x-for="action in recordActions" :key="action">
+                        <x-secondary-button @click="chooseRecord(action)" x-bind:data-record-action="action"
+                            x-bind:disabled="!!busy || !!message.trim() || media.loading || media.recording || !!media.file">
+                            <span x-text="labels.records[action]"></span>
+                        </x-secondary-button>
+                    </template>
+                </div>
+            </template>
             <template x-if="writingWork">
                 <div class="aw-welcome">
                     <h2 x-text="labels.work[workAction].title"></h2>
@@ -44,7 +54,7 @@
                 </div>
             </template>
             @include('assistant.profiles')
-            <template x-for="(line, i) in (workAction ? [] : lines)" :key="i">
+            <template x-for="(line, i) in (workAction || inRecords ? [] : lines)" :key="i">
                 <div class="aw-turn">
                     <p class="aw-sent" dir="auto" x-text="line.text"></p>
                     <template x-if="line.answer?.kind === 'answer'">
@@ -92,6 +102,7 @@
                 </p>
             </template>
         </div>
+        @include('assistant.records')
         <div class="aw-feedback" x-ref="result" tabindex="-1" role="status" aria-live="polite" aria-atomic="true"
              :aria-describedby="paymentReversed ? 'aw-payment-reversed' : null">
             <span x-show="busy" x-text="(useTransactionLabels && labels.workProgress[busy]) || labels.progress[busy]"></span>

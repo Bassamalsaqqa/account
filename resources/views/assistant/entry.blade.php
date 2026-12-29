@@ -1,5 +1,12 @@
 @php
+    $workspace['locale'] = app()->getLocale();
     $workspace['labels'] = __('assistant_workspace.dynamic');
+    $workspace['labels']['recordValues'] = array_intersect_key(__('assistant_workspace.records'), array_flip([
+        'yes', 'no', 'en', 'ar', 'automatic', 'none', 'catalogue', 'manual', 'inclusive', 'exclusive',
+    ]));
+    $workspace['labels']['state'] += array_intersect_key(__('assistant_workspace.records'), array_flip([
+        'recordPending', 'recordAbsent', 'recordStale', 'recordUnreadable', 'recordSaved', 'recordCancelled',
+    ]));
     $shop = app(\App\Support\Tenancy\CompanyContext::class)->company()->displayName();
 @endphp
 <div class="aw-root" x-data="assistantWorkspace(@js($workspace))"

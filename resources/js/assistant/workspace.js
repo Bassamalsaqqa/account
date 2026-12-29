@@ -1,3 +1,4 @@
+import { recordControls } from './records.js';
 import { profileControls } from './profiles.js';
 import { checkWorkflow, checkWorkReview, workflowVersion } from './workflows.js';
 import { check, digest, post, transfer, valid, validWorkflow } from './protocol.js';
@@ -8,7 +9,7 @@ import { evidence, lookup, observe, originalSaleReceipt, originalWorkReceipt, re
 const mutation = () => ({ protocol_version: 1, request_key: crypto.randomUUID() });
 const userErrors = new Set(['INVALID_REQUEST', 'UNSUPPORTED_VERSION', 'CANNOT_PREPARE', 'RATE_LIMITED',
     'UNVERIFIED', 'CONFLICT', 'STALE_REVIEW', 'STOPPED', 'DENIED_WITHOUT_DATA', 'storage', 'amount_error', 'quantity_error',
-    'media_invalid', 'TOO_LARGE', 'UNSUPPORTED_MEDIA_TYPE', 'cash_error']);
+    'media_invalid', 'TOO_LARGE', 'UNSUPPORTED_MEDIA_TYPE', 'cash_error', 'record_name', 'record_fields']);
 
 export function workspace(config, services = {}) {
     const csrf = () => document.querySelector('meta[name=csrf-token]').content;
@@ -35,14 +36,16 @@ export function workspace(config, services = {}) {
     };
 
     return {
+        ...recordControls(config, services, call, active, now),
         ...profileControls(config, call, active, now),
         open: false, busy: '', phase: 'idle', error: '', message: '', lines: [], card: null, edit: null, documentStatus: null,
         actions: [], context: config.context, storageReady: true, composing: false, quantityLabel,
         labels: config.labels, media: mediaInput(),
         workActions: [], workAction: '',
         attemptCount: 0, attemptPosition: 0,
+        get inRecords() { return this.phase.startsWith('record'); },
         get canBrowseAttempts() {
-            return this.attemptCount > 1 && ['pending', 'refresh', 'retry', 'unreadable'].includes(this.phase) && !this.message;
+            return this.attemptCount > 1 && ['pending', 'refresh', 'retry', 'unreadable', 'recordPending', 'recordUnreadable', 'recordAbsent'].includes(this.phase) && !this.message;
         },
         get useTransactionLabels() {
             return !!this.workAction || (this.phase === 'pending' && !this.card);
@@ -57,7 +60,7 @@ export function workspace(config, services = {}) {
             return this.phase === 'idle' && !this.preview
                 && (this.actions.length > 0 || (this.supports('ask') && this.profile.metrics.length > 0));
         },
-        get recovering() { return this.phase === 'pending' || this.phase === 'unreadable'; },
+        get recovering() { return ['pending', 'unreadable', 'recordPending', 'recordUnreadable'].includes(this.phase); },
         get canOpenPrivacy() {
             return !this.profile && this.recovering && this.privacyAvailable;
         },
@@ -76,7 +79,7 @@ export function workspace(config, services = {}) {
         get hasReview() { return this.card?.kind === 'review' && this.canReview; },
         get canEdit() { return !this.busy && this.phase === 'review'; },
         get ready() { return this.canReview && !this.edit && !this.busy && this.storageReady; },
-        get terminal() { return ['cancelled', 'committed', 'rejected'].includes(this.phase); },
+        get terminal() { return ['cancelled', 'committed', 'rejected', 'recordSaved', 'recordCancelled'].includes(this.phase); },
         get paymentReversed() { return this.card?.kind === 'receipt' && this.documentStatus === 'reversed'; },
         get canCancel() {
             return ['review', 'choice', 'stale', 'replace'].includes(this.phase)
@@ -133,6 +136,7 @@ export function workspace(config, services = {}) {
         },
         invalidate() {
             epoch++;
+            this.resetRecords();
             this.resetProfiles();
             clearTimeout(timer);
             this.media.clear();
@@ -172,7 +176,16 @@ export function workspace(config, services = {}) {
                 }
                 if (code === 'DENIED_WITHOUT_DATA') {
                     this.invalidate();
+                } else if (this.inRecords && name !== 'capabilities') {
+                    if (code === 'STOPPED' && !this.recovering) {
+                        this.resetRecords();
+                        this.phase = 'blocked';
+                    } else if (code === 'STALE_REVIEW' && this.phase === 'recordReview') {
+                        this.phase = 'recordStale';
+                    }
+                    this.focusResult();
                 } else if (code === 'STOPPED') {
+                    this.resetRecords();
                     this.clearPreview();
                     this.unfinished = null;
                     this.message = '';
@@ -192,6 +205,7 @@ export function workspace(config, services = {}) {
                         && ['STALE_REVIEW', 'CANNOT_PREPARE'].includes(code);
                     if (!refused) this.phase = 'pending';
                 } else if (name === 'capabilities') {
+                    this.resetRecords();
                     this.resetProfiles();
                     this.actions = this.workActions = [];
                     if (this.workAction) this.message = '';
@@ -237,9 +251,10 @@ export function workspace(config, services = {}) {
             }
         },
         async moveAttempt(direction) {
-            if (this.busy || !this.canBrowseAttempts || (!saved && this.phase !== 'unreadable') || ![-1, 1].includes(direction)
+            if (this.busy || !this.canBrowseAttempts || (!saved && !this.inRecords && this.phase !== 'unreadable') || ![-1, 1].includes(direction)
                 || this.attemptPosition + direction < 1 || this.attemptPosition + direction > this.attemptCount) return;
             return this.run('recovery', async token => {
+                if (this.inRecords) return this.recoverRecord(token, direction);
                 await this.loadAttempt(token, direction);
                 if (!active(token)) return;
                 if (saved) this.phase = 'pending';
@@ -251,6 +266,7 @@ export function workspace(config, services = {}) {
                 try {
                     store ??= services.store ?? recoveryStore(config.key);
                     await this.loadAttempt(token);
+                    if (active(token) && !saved && this.phase !== 'unreadable' && await this.recoverRecord(token)) return;
                 } catch (error) {
                     if (!active(token)) return;
                     if (error.message === 'DENIED_WITHOUT_DATA') throw error;
@@ -277,6 +293,11 @@ export function workspace(config, services = {}) {
                     return;
                 }
                 await this.negotiate(token);
+                if (config.records === true && this.storageReady && active(token)) {
+                    await this.loadRecords(token);
+                    if (!active(token)) return;
+                    if (this.recordAction && !this.recordActions.includes(this.recordAction)) throw Error('DENIED_WITHOUT_DATA');
+                }
                 if (config.workflows === true && this.storageReady && active(token)) {
                     await this.loadWorkflows(token);
                     if (!active(token)) return;
@@ -285,7 +306,7 @@ export function workspace(config, services = {}) {
                     }
                 }
                 if (['unavailable', 'blocked'].includes(this.phase)) this.phase = 'idle';
-                if (this.phase === 'idle' && !this.canSend && !this.workActions.length
+                if (this.phase === 'idle' && !this.canSend && !this.workActions.length && !this.recordActions.length
                     && !this.supports('consent') && !this.supports('forget')) this.phase = 'blocked';
                 if (!config.full && this.canSend) this.$nextTick?.(() => this.$refs.composer?.focus());
             });
@@ -296,7 +317,7 @@ export function workspace(config, services = {}) {
             try {
                 result = await call(token, 'capabilities', { protocol_version: 1, card_versions: [1] });
             } catch (error) {
-                if ((this.profile || config.workflows === true) && !saved && (!parent || parent.kind === 'work_review')
+                if ((this.profile || config.workflows === true || config.records === true) && !saved && (!parent || parent.kind === 'work_review')
                     && ((error.status === 503 && error.message === 'STOPPED')
                         || (error.status === 403 && error.message === 'DENIED_WITHOUT_DATA'))) {
                     this.lines = [];
@@ -639,6 +660,7 @@ export function workspace(config, services = {}) {
         },
         async newConversation() {
             if (this.busy || !this.terminal) return;
+            this.resetRecords();
             this.card = null;
             this.documentStatus = null;
             this.workAction = '';

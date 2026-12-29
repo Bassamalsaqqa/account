@@ -1,8 +1,9 @@
 import extension from '../../../contracts/assistant/profiles/v1/profiles.json' with { type: 'json' };
+import records from '../../../contracts/assistant/records/v1/records.json' with { type: 'json' };
 import workflows from '../../../contracts/assistant/workflows/v1/workflows.json' with { type: 'json' };
 import api from '../../../contracts/assistant/v1/openapi.json' with { type: 'json' };
 
-const extensions = { profiles: extension, workflows };
+const extensions = { profiles: extension, workflows, records };
 
 export function check(condition, code = 'UNVERIFIED') {
     if (!condition) throw new Error(code);
@@ -23,10 +24,12 @@ export function valid(value, rule, definitions = extension.$defs) {
     switch (rule.type) {
     case 'object':
         return value !== null && typeof value === 'object' && !Array.isArray(value)
+            && (!rule.anyOf || rule.anyOf.some(branch => Object.entries(branch.properties)
+                .every(([key, field]) => valid(value[key], field, definitions))))
             && rule.required.every(key => Object.hasOwn(value, key))
             && Object.keys(value).every(key => Object.hasOwn(rule.properties, key) && valid(value[key], rule.properties[key], definitions));
     case 'array':
-        return Array.isArray(value) && value.length >= rule.minItems && value.length <= rule.maxItems
+        return Array.isArray(value) && value.length >= (rule.minItems ?? 0) && value.length <= rule.maxItems
             && (!rule.uniqueItems || new Set(value).size === value.length)
             && value.every(item => valid(item, rule.items, definitions));
     case 'integer':
@@ -51,14 +54,17 @@ export function valid(value, rule, definitions = extension.$defs) {
     }
 }
 
-function distinctWorkflowIds(value) {
+function distinctIds(value) {
     const ids = ['operation_ref', 'request_key', 'client_event_id', 'lookup_id', 'review_ref']
         .filter(key => Object.hasOwn(value, key)).map(key => value[key]);
     return new Set(ids).size === ids.length;
 }
 
+export const validRecord = (value, rule) => valid(value, records.$defs[rule], records.$defs)
+    && distinctIds(value);
+
 export const validWorkflow = (value, rule) => valid(value, workflows.$defs[rule], workflows.$defs)
-    && distinctWorkflowIds(value);
+    && distinctIds(value);
 
 // JSON.parse alone loses duplicate keys and numeric spelling. Check the lexical
 // constraints before handing the grammar and escaping to the native parser.
@@ -116,7 +122,7 @@ export async function post(action, request, csrf, send = fetch) {
     const operations = contract?.['x-operations'];
     const optional = operations && Object.hasOwn(operations, verb) ? operations[verb] : null;
     const body = JSON.stringify(request);
-    check(csrf && (optional || operation) && (contract !== workflows || distinctWorkflowIds(request)) && encoder.encode(body).length <= 65536
+    check(csrf && (optional || operation) && ((contract !== workflows && contract !== records) || distinctIds(request)) && encoder.encode(body).length <= 65536
         && valid(request, optional?.request ?? schema(requestBodies[refName(operation.requestBody)]), contract?.$defs), 'INVALID_REQUEST');
 
     const result = await exchange(send, path, csrf, body, { 'Content-Type': 'application/json' });
@@ -124,9 +130,13 @@ export async function post(action, request, csrf, send = fetch) {
     const rule = optional
         ? (result.status === 200 ? optional.response : schemas['Error' + result.status])
         : expected && schema(responses[refName(expected)]);
-    check(rule && valid(result.card, rule, contract?.$defs) && (contract !== workflows || distinctWorkflowIds(result.card)));
+    check(rule && valid(result.card, rule, contract?.$defs) && ((contract !== workflows && contract !== records) || distinctIds(result.card)));
     if (result.status !== 200) throw Object.assign(Error(result.card.code), { status: result.status });
     const { card, started, time, shopDate, documentStatus } = result;
+    if (contract === records) {
+        check(valid(shopDate, 'BusinessDate'));
+        return { card, started, time, shopDate, recordStatus: result.recordStatus };
+    }
     if (contract === workflows) return { card, started, time, shopDate, documentStatus };
     return card.kind === 'receipt' && documentStatus ? { card, started, time, documentStatus } : { card, started, time };
 }
@@ -150,7 +160,8 @@ async function exchange(send, path, csrf, body, headers) {
     const documentStatus = response.headers.get('X-Assistant-Document-Status');
     check(!shopDate || /^\d{4}-\d{2}-\d{2}$/.test(shopDate));
     check(!documentStatus || ['posted', 'reversed'].includes(documentStatus));
-    return { status: response.status, card: await readBody(response), started, time, shopDate, documentStatus };
+    return { status: response.status, card: await readBody(response), started, time, shopDate, documentStatus,
+        recordStatus: response.headers.get('X-Assistant-Record-Status') };
 }
 
 export async function digest(value) {

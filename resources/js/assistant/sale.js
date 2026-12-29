@@ -20,12 +20,21 @@ export const quantityLabel = value => value.includes('.') ? value.replace(/0+$/,
 
 // Cross-check the v1 profile in integer minor units. The UI only shows server
 // amounts. No client calculation or price is ever sent in a confirmation.
-const cents = amount => BigInt(amount.replace('.', ''));
-const millionths = value => {
+export const cents = amount => BigInt(amount.replace('.', ''));
+export const millionths = value => {
     const [whole, fraction = ''] = value.split('.');
     return BigInt(whole + fraction.padEnd(6, '0'));
 };
 const roundHalfUp = (n, d) => (n + d / 2n) / d;
+
+export function lineAmounts(quantity, price, percentage, inclusive) {
+    const subtotal = roundHalfUp(millionths(quantity) * cents(price), 1000000n);
+    const rate = millionths(percentage);
+    const tax = inclusive
+        ? subtotal - roundHalfUp(subtotal * 100000000n, 100000000n + rate)
+        : roundHalfUp(subtotal * rate, 100000000n);
+    return { subtotal, tax, total: inclusive ? subtotal : subtotal + tax };
+}
 
 function checkTerms(terms) {
     const ids = new Set();
@@ -49,12 +58,7 @@ function checkTerms(terms) {
         const quantity = millionths(line.quantity);
         const base = quantity * millionths(line.conversion);
         check(base % 1000000n === 0n && base / 1000000n < 10n ** 20n);
-        const subtotal = roundHalfUp(quantity * cents(line.unit_price), 1000000n);
-        const rate = millionths(line.tax_rate);
-        const lineTax = line.tax_inclusive
-            ? subtotal - roundHalfUp(subtotal * 100000000n, 100000000n + rate)
-            : roundHalfUp(subtotal * rate, 100000000n);
-        const gross = line.tax_inclusive ? subtotal : subtotal + lineTax;
+        const { tax: lineTax, total: gross } = lineAmounts(line.quantity, line.unit_price, line.tax_rate, line.tax_inclusive);
         check(lineTax === cents(line.tax) && gross === cents(line.line_total));
         tax += lineTax;
         total += gross;

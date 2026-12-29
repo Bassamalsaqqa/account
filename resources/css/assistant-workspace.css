@@ -208,3 +208,24 @@
 .aw-workflow .aw-chat { max-block-size: min(15rem, calc(var(--aw-height, 100dvh) * .32)); }
 .aw-workflow .aw-details bdi { white-space: pre-wrap; }
 .aw-workflow .aw-actions > .app-button { flex-basis: 12rem; }
+
+.aw-record-choices { margin-block: .75rem; }
+.aw-record-choices > .app-button { flex-basis: 12rem; }
+.aw-records { scroll-padding-block: 1rem; }
+.aw-records h2 { font-size: 1.22rem; margin-block-end: .75rem; }
+.aw-record-details, .aw-fields {
+    display: grid;
+    gap: .75rem;
+    margin-block: .8rem;
+}
+.aw-fields { grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); align-items: end; }
+.aw-fields :is(input:not([type="checkbox"]), select) {
+    display: block;
+    inline-size: 100%;
+    margin-block-start: .3rem;
+    font-size: 1rem;
+}
+.aw-record-form .aw-actions, .aw-record-form .aw-row { margin-block-start: 1rem; }
+.aw-record-form legend { font-weight: 700; }
+.aw-record-details .aw-between { padding-block: .35rem; }
+.aw-record-details bdi { white-space: pre-wrap; }
