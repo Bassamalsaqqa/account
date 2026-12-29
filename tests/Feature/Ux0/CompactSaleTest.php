@@ -95,6 +95,9 @@ final class CompactSaleTest extends Phase5ETestCase
             ->assertSeeHtml('id="invoice-actions"');
 
         $draft = SalesInvoice::sole();
+        $form->assertSeeHtml('id="document-back" href="'.route('invoices.show', $draft->public_id).'"')
+            ->assertSee(__('workflow.discard_changes_impact'))
+            ->assertDontSee(__('workflow.discard_draft_title'));
         $this->assertTrue($draft->isDraft());
         $this->assertDatabaseCount('customer_payments', 0);
         Livewire::test(InvoiceForm::class, ['publicId' => $draft->public_id])

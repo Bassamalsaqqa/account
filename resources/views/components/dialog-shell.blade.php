@@ -86,7 +86,7 @@
                     @click="dismiss()"
                     aria-label="{{ __('workflow.close') }}"
                     class="min-h-11 min-w-11 shrink-0 rounded-control text-text-muted hover:text-text-primary hover:bg-surface-soft flex items-center justify-center text-sm font-bold cursor-pointer transition-colors"
-                    wire:loading.attr="disabled"
+                    @if($closeAction || $saveTarget) wire:loading.attr="disabled" @endif
                     @if($wireCloseTarget) wire:target="{{ $wireCloseTarget }}" @endif>
                 <x-icon name="close" class="size-5" />
             </button>

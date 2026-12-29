@@ -116,8 +116,11 @@
       @keydown.window.prevent.alt.n="if (!$event.repeat && !sentAction && canEdit()) document.getElementById('purchase-product-search')?.focus()">
     <header class="flex items-center justify-between gap-3">
         <h1 class="text-xl sm:text-2xl font-bold tracking-tight">{{ __($publicId ? 'purchasing.edit_purchase' : 'purchasing.new_purchase') }}</h1>
-        <x-document-back :href="$publicId && auth()->user()->can('purchasing.purchase.view') ? route('purchases.show', $publicId) : route('purchases.index')"
-                         :editing="(bool) $publicId" purchase />
+        @php
+            $backDraft = $publicId ?? $savedDraftPublicId;
+        @endphp
+        <x-document-back :href="$backDraft && auth()->user()->can('purchasing.purchase.view') ? route('purchases.show', $backDraft) : route('purchases.index')"
+                         :editing="$backDraft !== null" purchase />
     </header>
 
     <div id="purchase-retry" x-cloak x-show="saving || documentRecovering ? null : retryAction" tabindex="-1" role="alert"

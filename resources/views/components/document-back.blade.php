@@ -1,6 +1,7 @@
 @props(['href', 'editing', 'preview' => false, 'purchase' => false])
 
-<div x-data="{ reviewExit: false }" class="shrink-0">
+<div wire:key="document-back-{{ $editing ? 'saved' : 'new' }}-{{ $preview ? 'preview' : 'edit' }}-{{ md5($href) }}"
+     x-data="{ reviewExit: false }" class="shrink-0">
     <a id="document-back" href="{{ $href }}"
        @if ($preview)
            wire:click.prevent="cancelPreview"
