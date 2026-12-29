@@ -27,6 +27,7 @@ $app->make(Kernel::class)->bootstrap();
 })->verify();
 
 $input = json_decode(stream_get_contents(STDIN), true, flags: JSON_THROW_ON_ERROR);
+Illuminate\Support\Carbon::setTestNow(now()->setTimestamp($input['test_timestamp']));
 config(['assistant_platform.enabled' => true, 'assistant_platform.source' => 'synthetic',
     'assistant_platform.workflows_enabled' => true, 'session.connection' => null]);
 

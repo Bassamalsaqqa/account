@@ -37,6 +37,7 @@ final class AssistantConcurrencyTest extends TestCase
     {
         parent::setUp();
         $this->enterIsolatedDisposableSchema();
+        $this->freezeTime();
     }
 
     protected function tearDown(): void
@@ -249,6 +250,7 @@ final class AssistantConcurrencyTest extends TestCase
             DB::beginTransaction();
             DB::table($table)->where('id', $id)->lockForUpdate()->sole();
             foreach ($jobs as $key => $job) {
+                $job['test_timestamp'] = now()->timestamp;
                 $workers[$key] = new Process([PHP_BINARY, base_path('tests/Support/assistant-race-worker.php')],
                     base_path(), $environment, json_encode($job, JSON_THROW_ON_ERROR), 45);
                 $workers[$key]->start();
@@ -268,6 +270,7 @@ final class AssistantConcurrencyTest extends TestCase
                 // All IDs must be executing SELECT ... FOR UPDATE in the same server snapshot.
                 foreach (DB::select('SHOW FULL PROCESSLIST') as $row) {
                     if (isset($pending[$row->Id]) && $row->db === $database
+                        && in_array($row->Command, ['Query', 'Execute'], true) && $row->Time >= 1
                         && (new StrictBarrier)->observe((string) $row->Info, $table)) {
                         unset($pending[$row->Id]);
                     }
