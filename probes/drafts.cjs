@@ -180,6 +180,18 @@ async function protect(ctx, session, paths, gate, run) {
       const [{ snapshot, calls, updates }] = components
       const { memo, data } = JSON.parse(snapshot)
       must(memo.origin === origin && '/' + memo.path === current)
+      if (current === '/returns/create') {
+        must(memo.name.endsWith('return-form') && !data.draftPublicId)
+        must(Object.keys(updates).every(k => k==='lines.0.return_quantity' && updates[k]==='1'))
+        must(calls.length <= 1)
+        for (const {method,params} of calls) {
+          if (method==='selectSource') {
+            must(params.length===1 && ['',String(session.f.sales_invoice.id)].includes(params[0]))
+            gate.picks.push(params[0])
+          } else must(['$refresh','$commit','recalculate'].includes(method) && !params.length)
+        }
+        return await route.continue()
+      }
       const bill = current === gate.bill + '/edit'
       const detail = current === gate.bill
       must(detail || (paths.has(current) && current.endsWith('/edit')))
@@ -219,7 +231,7 @@ async function invoke(p, gate, method, action, stale = {}) {
 async function localeRun(browser, session, lang, output, flush) {
   const ar = lang === 'ar', { f, d } = session, db = proof(session, lang)
   const details = Object.fromEntries(Object.keys(routes).map(k => [k, routes[k] + '/' + (k === 'W076' ? d[k][lang] : d[k])]))
-  const paths = new Set(['/login','/dashboard', ...Object.values(routes), ...Object.values(details), ...Object.values(details).map(s => s+'/edit')])
+  const paths = new Set(['/login','/dashboard','/returns/create', ...Object.values(routes), ...Object.values(details), ...Object.values(details).map(s => s+'/edit')])
   const vendor = ar ? 'مورد التوريدات الشاملة' : 'Global Supplies Vendor'
   const customer = ar ? 'شركة التجارة الحديثة' : 'Modern Trade Customer'
   const oil = ar ? 'زيت زيتون ممتاز' : 'Extra Virgin Olive Oil'
@@ -328,6 +340,57 @@ async function localeRun(browser, session, lang, output, flush) {
     const invalid = bill ? qty : sale ? '#sales-return-date' : '#return_date'
     const note = bill ? '#purchase-notes' : sale ? '#sales-return-notes' : '#notes'
     const before = db.snapshot()
+    if (sale) {
+      stage = 'Interrupted invoice replacement in populated new return'
+      gate.picks = []
+      const q = await p.context().newPage()
+      check((await q.goto(origin+'/returns/create')).status()===200,'Return form opened')
+      await localized(q)
+      const source=q.locator('select#sales-return-invoice')
+      const original=String(f.sales_invoice.id)
+      await source.selectOption(original)
+      await q.locator(qty).waitFor()
+      await q.locator(qty).fill('1')
+      const [preview] = await Promise.all([
+        q.waitForResponse(r=>wireUpdate.test(new URL(r.url()).pathname) && r.request().method()==='POST' &&
+          r.request().postDataJSON().components.some(c=>c.updates['lines.0.return_quantity']==='1')),
+        q.locator(qty).blur()
+      ])
+      check(preview.status()===200 && !await preview.finished(),'Quantity change returned a successful preview')
+      await ready(q)
+      await q.waitForFunction(()=>!document.querySelector('select#sales-return-invoice').disabled)
+      check(await source.inputValue()===original,'Selected the posted invoice using the guarded form')
+      await q.evaluate(() => {
+        const read=Response.prototype.text
+        window.returnsLost=0
+        Response.prototype.text=async function() {
+          const body=await read.call(this)
+          if(this.ok && this.url && new URL(this.url).origin===location.origin && /livewire.*update/.test(this.url)){
+            if (++window.returnsLost===2) Response.prototype.text=read
+            throw new TypeError('fixture: interrupted response body')
+          }
+          return body
+        }
+      })
+      await source.selectOption('')
+      const review=q.locator('[data-operation-review]:visible')
+      await review.waitFor()
+      check(await source.isDisabled() && await source.inputValue()===original &&
+        await q.locator(qty).inputValue()==='1' && !await q.locator('[data-stepper-recovery-card]').count(),
+        'Source loss retains the original invoice and quantity with one form recovery action')
+      await review.click()
+      await q.waitForFunction(()=>window.returnsLost===2 && !document.querySelector('[data-operation-review]').disabled)
+      check(await source.isDisabled() && await review.isVisible(),'Failed refresh keeps source locked')
+      await review.click()
+      await q.waitForFunction(()=>!document.querySelector('select#sales-return-invoice').disabled)
+      check(await source.inputValue()===original && await q.locator(qty).inputValue()==='1' &&
+        JSON.stringify(gate.picks)===JSON.stringify([original,'']),'Review restores original inputs without replay')
+      await source.selectOption('')
+      await q.locator(qty).waitFor({state:'detached'})
+      check(await source.inputValue()==='' && gate.picks.length===3,'Only explicit reselection clears the previous source')
+      await q.close()
+      untouched(before)
+    }
     stage = 'Register to saved draft'
     check((await p.goto(origin + routes[id])).status() === 200, 'Register returned HTTP 200')
     await localized(p)
