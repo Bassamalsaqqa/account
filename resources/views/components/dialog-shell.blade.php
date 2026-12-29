@@ -70,6 +70,7 @@
      }"
      x-trap.inert.noscroll="true"
      @keydown.escape.window.stop.prevent="dismiss()"
+     @mousedown.self="$event.preventDefault()"
      @click.self="dismiss()"
      @dialog-close.stop="dismiss()"
      class="app-dialog-enter dialog-shell fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-text-primary/50"
