@@ -602,12 +602,25 @@ async function localeRun(browser,s,lang,results,flush) {
       await ready()
       await row.first().waitFor()
       const name = ['شركة التجارة الحديثة','Modern Trade Customer'][ix]
-      const proof = [await $('#invoice-customer-id').inputValue(),await $('input[name=customer_id]').inputValue(),
-        await row.locator('.line-product > details[data-entry-disclosure] > summary').innerText(),await row.locator('.line-quantity input').inputValue(),
-        await row.locator('.line-price input').inputValue(),await row.locator('.line-total bdi').first().innerText()]
-      check(here()===edit && await row.count()===1 && proof[0].includes(name) && !!proof[1] &&
-        proof[2].includes('PRD-OIL-01') && proof[3]==='2' && proof[4]==='37.00' && proof[5].includes('74.00'),
-        'Same draft route, expected customer, item, quantity, price and total')
+      const proof = await p.evaluate(() => {
+        const rows = Array.from(document.querySelectorAll('article.invoice-line[data-document-row]'))
+        const line = rows[0], value = sel => line?.querySelector(sel)?.value
+        return [
+          document.querySelector('#invoice-customer-id')?.value,
+          document.querySelector('input[name=customer_id]')?.value,
+          line?.querySelector('.line-product > details[data-entry-disclosure] > summary')?.innerText,
+          value('.line-quantity input[id$="-quantity"]'),
+          value('.line-price input[id$="-unit-price"]'),
+          line?.querySelector('.line-total bdi')?.innerText,
+          rows.length
+        ]
+      })
+      check(here()===edit && proof[6]===1,'One saved invoice line on its edit route',{rows:proof[6]})
+      check(proof[0]?.includes(name) && !!proof[1], 'Original customer and server identifier')
+      check(proof[2]?.includes('PRD-OIL-01'),'Original product SKU')
+      check(proof[3]==='2','Saved quantity')
+      check(proof[4]==='37.00','Saved unit price')
+      check(proof[5]?.includes('74.00'),'Saved line total')
       return JSON.stringify(proof)
     }
     const original = await identity()
