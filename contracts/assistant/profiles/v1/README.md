@@ -1,0 +1,14 @@
+# Optional Assistant profiles 1
+
+Negotiate these extensions independently of the original v1 cards. Post to the same web or company-specific mobile base with `/profiles/` and a verb from `profiles.json` under `x-operations`. Both channels keep their original session or bearer, transport limits, UTC response clocks, closed exception codes and no-store policy. Do not send the profile fields to a base v1 operation. Unknown or unavailable actions remain unavailable. Keep ordinary checkout and authorized v1 receipt recovery independent.
+
+Clients may call capabilities with only protocol_version and profile_version, both integer 1. Require feature availability and current grants on the server for every request. A capability is a presentation hint. A stopped account can withdraw consent or forget pending context. It cannot enable consent, access history, start work or approve. Never show an opt-in as effective unless it is returned for the current purpose and revision.
+
+- **Ask** can return a bounded authorized report, balance, choice or review. Each row is plain text and isolated numbers. Currency is explicit or null. No markup, link targets, selectors or executable actions come from extraction.
+- **Review media** consumes the verified private reference after upload. Display the transcript as editable untrusted text. An uncertain result must be corrected or retaken. **Accept media** submits the deliberately reviewed text and can produce a new proposal only. Image evidence is unverified and never treated as a spoken command, physical goods receipt or posting.
+- **Workspace** contains at most eight unexpired references owned by the signed-in person in the active shop. Require an explicit resume. **Handoff** creates a short-lived ticket for the authenticated destination. Keep the ticket in memory and never in links, logs or notifications. **Resume** verifies destination, ownership, expiry, grant and original revision, then replaces the old approval and recalculates all effects on the same operation. Any competing revision or final result blocks the ticket. No automatic execution.
+- **Forget** clears editable context, tickets and pending actions. Preserve posted documents, outcome evidence, accounting and billing history and suppression. **Consent** is purpose-specific. Neither provider consent nor a messaging link substitutes for the other.
+
+The request ID, operation ID, review ID and lookup ID remain distinct. Repeat a request key only with its exact original input. Keep evidence for an uncertain confirmation and use the basic status route with the original IDs. A conflict never indicates absence. No new endpoint authorizes posting from text.
+
+Run `python3 -OB tools/validate-assistant-profiles.py` from the repository root. The extension references the frozen v1 schemas without modifying that manifest.

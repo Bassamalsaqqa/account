@@ -1,0 +1,523 @@
+{
+  "capabilities": [
+    {
+      "request": {
+        "protocol_version": 1,
+        "profile_version": 1
+      },
+      "response": {
+        "protocol_version": 1,
+        "profile_version": 1,
+        "kind": "profiles",
+        "company": {
+          "id": "01JSZX6QRP3T8X14AA00000001",
+          "label": "مكتبة الساحة"
+        },
+        "actor": {
+          "id": "01JSZX6QRP3T8X14AA00000002",
+          "label": "موظف التجربة"
+        },
+        "actions": [
+          "workspace",
+          "forget",
+          "handoff",
+          "resume",
+          "media/review",
+          "media/accept",
+          "ask",
+          "consent"
+        ],
+        "metrics": [
+          "sales.summary",
+          "customers.balances",
+          "purchases.summary",
+          "vendors.balances",
+          "inventory.low-stock",
+          "inventory.expiry",
+          "money.balances",
+          "sales.by-period",
+          "sales.by-customer",
+          "sales.by-product",
+          "sales.unpaid",
+          "customers.top",
+          "customers.aging",
+          "purchases.by-period",
+          "purchases.by-vendor",
+          "purchases.by-product",
+          "purchases.unpaid",
+          "vendors.aging",
+          "inventory.stock",
+          "inventory.movements",
+          "expenses.summary",
+          "expenses.by-period",
+          "expenses.by-category",
+          "sales.last-invoice"
+        ],
+        "media": [
+          "audio",
+          "vision"
+        ],
+        "consent": [
+          {
+            "purpose": "memory",
+            "allowed": true,
+            "revision": "a1fee531-5923-4c54-8ef4-000000000300"
+          }
+        ]
+      }
+    }
+  ],
+  "workspace": [
+    {
+      "request": {
+        "protocol_version": 1,
+        "profile_version": 1
+      },
+      "response": {
+        "protocol_version": 1,
+        "profile_version": 1,
+        "kind": "workspace",
+        "company": {
+          "id": "01JSZX6QRP3T8X14AA00000001",
+          "label": "مكتبة الساحة"
+        },
+        "actor": {
+          "id": "01JSZX6QRP3T8X14AA00000002",
+          "label": "موظف التجربة"
+        },
+        "pending": [
+          {
+            "operation_ref": "a1fee531-5923-4c54-8ef4-000000000101",
+            "review_ref": "a1fee531-5923-4c54-8ef4-000000000201",
+            "revision": 1,
+            "expires_at": "2026-12-29T08:05:00Z",
+            "channel": "web",
+            "state": "awaiting_confirmation"
+          }
+        ]
+      }
+    }
+  ],
+  "forget": [
+    {
+      "request": {
+        "protocol_version": 1,
+        "profile_version": 1,
+        "request_key": "a1fee531-5923-4c54-8ef4-000000000952"
+      },
+      "response": {
+        "protocol_version": 1,
+        "profile_version": 1,
+        "kind": "forgotten"
+      }
+    }
+  ],
+  "consent": [
+    {
+      "request": {
+        "protocol_version": 1,
+        "profile_version": 1,
+        "purpose": "memory",
+        "allowed": false,
+        "revision": "a1fee531-5923-4c54-8ef4-000000000300",
+        "request_key": "a1fee531-5923-4c54-8ef4-000000000953"
+      },
+      "response": {
+        "protocol_version": 1,
+        "profile_version": 1,
+        "kind": "consent",
+        "purpose": "memory",
+        "allowed": false,
+        "revision": "a1fee531-5923-4c54-8ef4-000000000400"
+      }
+    }
+  ],
+  "handoff": [
+    {
+      "request": {
+        "protocol_version": 1,
+        "profile_version": 1,
+        "operation_ref": "a1fee531-5923-4c54-8ef4-000000000101",
+        "review_ref": "a1fee531-5923-4c54-8ef4-000000000201",
+        "revision": 1,
+        "destination": "native",
+        "request_key": "a1fee531-5923-4c54-8ef4-000000000954"
+      },
+      "response": {
+        "protocol_version": 1,
+        "profile_version": 1,
+        "kind": "handoff",
+        "operation_ref": "a1fee531-5923-4c54-8ef4-000000000101",
+        "destination": "native",
+        "handoff_ref": "MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM",
+        "expires_at": "2026-12-29T08:05:00Z"
+      }
+    }
+  ],
+  "resume": [
+    {
+      "request": {
+        "protocol_version": 1,
+        "profile_version": 1,
+        "operation_ref": "a1fee531-5923-4c54-8ef4-000000000101",
+        "handoff_ref": "MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM",
+        "request_key": "a1fee531-5923-4c54-8ef4-000000000955"
+      },
+      "response": {
+        "protocol_version": 1,
+        "kind": "review",
+        "card_version": 1,
+        "operation_ref": "a1fee531-5923-4c54-8ef4-000000000101",
+        "review_ref": "a1fee531-5923-4c54-8ef4-000000000202",
+        "revision": 2,
+        "state": "awaiting_confirmation",
+        "terms": {
+          "company": {
+            "id": "01JSZX6QRP3T8X14AA00000001",
+            "label": "مكتبة الساحة"
+          },
+          "actor": {
+            "id": "01JSZX6QRP3T8X14AA00000002",
+            "label": "موظف التجربة"
+          },
+          "intent": "sale.cash.partial",
+          "business_date": "2026-12-29",
+          "customer": {
+            "id": "01JSZX6QRP3T8X14AA00000008",
+            "label": "دار اللوز"
+          },
+          "warehouse": {
+            "id": "01JSZX6QRP3T8X14AA00000009",
+            "label": "المخزن الأول"
+          },
+          "cash_account": {
+            "id": "01JSZX6QRP3T8X14AA00000010",
+            "label": "صندوق المبيعات"
+          },
+          "lines": [
+            {
+              "line_ref": "a1fee531-5923-4c54-8ef4-000000000701",
+              "product": {
+                "id": "01JSZX6QRP3T8X14AA00000020",
+                "label": "ورق أبيض A4"
+              },
+              "unit": {
+                "id": "01JSZX6QRP3T8X14AA00000030",
+                "label": "رزمة"
+              },
+              "conversion": "1",
+              "quantity": "4",
+              "unit_price": "24.00",
+              "basis": {
+                "kind": "selected_prior",
+                "source": {
+                  "source_invoice_id": "01JSZX6QRP3T8X14AA00000201",
+                  "source_number": "EX-2041",
+                  "source_date": "2026-12-17",
+                  "customer_id": "01JSZX6QRP3T8X14AA00000008",
+                  "product_id": "01JSZX6QRP3T8X14AA00000020",
+                  "unit_id": "01JSZX6QRP3T8X14AA00000030",
+                  "unit_label": "رزمة",
+                  "conversion": "1",
+                  "currency": "ILS",
+                  "unit_price": "24.00",
+                  "prior_quantity": "6"
+                }
+              },
+              "discount": "0.00",
+              "tax_rate": "0",
+              "tax_inclusive": false,
+              "tax": "0.00",
+              "line_total": "96.00"
+            },
+            {
+              "line_ref": "a1fee531-5923-4c54-8ef4-000000000702",
+              "product": {
+                "id": "01JSZX6QRP3T8X14AA00000021",
+                "label": "دفتر ملاحظات"
+              },
+              "unit": {
+                "id": "01JSZX6QRP3T8X14AA00000031",
+                "label": "دفتر"
+              },
+              "conversion": "1",
+              "quantity": "3",
+              "unit_price": "12.00",
+              "basis": {
+                "kind": "catalogue"
+              },
+              "discount": "0.00",
+              "tax_rate": "0",
+              "tax_inclusive": false,
+              "tax": "0.00",
+              "line_total": "36.00"
+            },
+            {
+              "line_ref": "a1fee531-5923-4c54-8ef4-000000000703",
+              "product": {
+                "id": "01JSZX6QRP3T8X14AA00000022",
+                "label": "قلم حبر أزرق"
+              },
+              "unit": {
+                "id": "01JSZX6QRP3T8X14AA00000032",
+                "label": "علبة"
+              },
+              "conversion": "12",
+              "quantity": "2",
+              "unit_price": "18.00",
+              "basis": {
+                "kind": "catalogue"
+              },
+              "discount": "0.00",
+              "tax_rate": "0",
+              "tax_inclusive": false,
+              "tax": "0.00",
+              "line_total": "36.00"
+            }
+          ],
+          "discount": "0.00",
+          "tax": "0.00",
+          "currency": "ILS",
+          "minor_units": 2,
+          "total": "168.00",
+          "cash_received": "100.00",
+          "due": "68.00"
+        },
+        "review_digest": "sha256:b74e468bcad34e4fb64a5ded4bb83f663fc9aed1ec34f6dbe05798f85e4f7f9c",
+        "action_ref": "brsdM7hwX1pITWD3hv9KE2bgfBvko1kKOEZYArDq_4A",
+        "expires_at": "2026-12-29T08:06:00Z",
+        "changes": [
+          "unit_price",
+          "source",
+          "total",
+          "due"
+        ]
+      }
+    }
+  ],
+  "media/review": [
+    {
+      "request": {
+        "protocol_version": 1,
+        "profile_version": 1,
+        "operation_ref": "a1fee531-5923-4c54-8ef4-000000000101",
+        "media_ref": "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG",
+        "request_key": "a1fee531-5923-4c54-8ef4-000000000956"
+      },
+      "response": {
+        "protocol_version": 1,
+        "profile_version": 1,
+        "kind": "transcript",
+        "operation_ref": "a1fee531-5923-4c54-8ef4-000000000101",
+        "review_ref": "a1fee531-5923-4c54-8ef4-000000000201",
+        "revision": 1,
+        "expires_at": "2026-12-29T08:05:00Z",
+        "source": "audio",
+        "text": "قبضت مية شيكل",
+        "uncertain": true
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "profile_version": 1,
+        "operation_ref": "a1fee531-5923-4c54-8ef4-000000000101",
+        "media_ref": "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
+        "request_key": "a1fee531-5923-4c54-8ef4-000000000957"
+      },
+      "response": {
+        "protocol_version": 1,
+        "profile_version": 1,
+        "kind": "invoice_document",
+        "operation_ref": "a1fee531-5923-4c54-8ef4-000000000101",
+        "review_ref": "a1fee531-5923-4c54-8ef4-000000000201",
+        "revision": 1,
+        "expires_at": "2026-12-29T08:05:00Z",
+        "source": "image",
+        "supplier": "Test supplier",
+        "number": "P-431",
+        "page": 1,
+        "confidence": "unverified"
+      }
+    }
+  ],
+  "media/accept": [
+    {
+      "request": {
+        "protocol_version": 1,
+        "profile_version": 1,
+        "operation_ref": "a1fee531-5923-4c54-8ef4-000000000101",
+        "review_ref": "a1fee531-5923-4c54-8ef4-000000000201",
+        "revision": 1,
+        "text": "لدار اللوز ٤ رزم ورق A4 و٣ دفاتر ملاحظات وعلبتين أقلام زرق، قبضت ١٠٠ شيكل نقدي والباقي عليهم",
+        "request_key": "a1fee531-5923-4c54-8ef4-000000000957"
+      },
+      "response": {
+        "protocol_version": 1,
+        "kind": "review",
+        "card_version": 1,
+        "operation_ref": "a1fee531-5923-4c54-8ef4-000000000101",
+        "review_ref": "a1fee531-5923-4c54-8ef4-000000000201",
+        "revision": 1,
+        "state": "awaiting_confirmation",
+        "terms": {
+          "company": {
+            "id": "01JSZX6QRP3T8X14AA00000001",
+            "label": "مكتبة الساحة"
+          },
+          "actor": {
+            "id": "01JSZX6QRP3T8X14AA00000002",
+            "label": "موظف التجربة"
+          },
+          "intent": "sale.cash.partial",
+          "business_date": "2026-12-29",
+          "customer": {
+            "id": "01JSZX6QRP3T8X14AA00000008",
+            "label": "دار اللوز"
+          },
+          "warehouse": {
+            "id": "01JSZX6QRP3T8X14AA00000009",
+            "label": "المخزن الأول"
+          },
+          "cash_account": {
+            "id": "01JSZX6QRP3T8X14AA00000010",
+            "label": "صندوق المبيعات"
+          },
+          "lines": [
+            {
+              "line_ref": "a1fee531-5923-4c54-8ef4-000000000701",
+              "product": {
+                "id": "01JSZX6QRP3T8X14AA00000020",
+                "label": "ورق أبيض A4"
+              },
+              "unit": {
+                "id": "01JSZX6QRP3T8X14AA00000030",
+                "label": "رزمة"
+              },
+              "conversion": "1",
+              "quantity": "4",
+              "unit_price": "25.00",
+              "basis": {
+                "kind": "catalogue"
+              },
+              "discount": "0.00",
+              "tax_rate": "0",
+              "tax_inclusive": false,
+              "tax": "0.00",
+              "line_total": "100.00",
+              "offer": {
+                "choice_ref": "92X_1Fb2xWUMohtgkQAKSgWzSKJ-nw5Q15RC2l00mJ8",
+                "source": {
+                  "source_invoice_id": "01JSZX6QRP3T8X14AA00000201",
+                  "source_number": "EX-2041",
+                  "source_date": "2026-12-17",
+                  "customer_id": "01JSZX6QRP3T8X14AA00000008",
+                  "product_id": "01JSZX6QRP3T8X14AA00000020",
+                  "unit_id": "01JSZX6QRP3T8X14AA00000030",
+                  "unit_label": "رزمة",
+                  "conversion": "1",
+                  "currency": "ILS",
+                  "unit_price": "24.00",
+                  "prior_quantity": "6"
+                }
+              }
+            },
+            {
+              "line_ref": "a1fee531-5923-4c54-8ef4-000000000702",
+              "product": {
+                "id": "01JSZX6QRP3T8X14AA00000021",
+                "label": "دفتر ملاحظات"
+              },
+              "unit": {
+                "id": "01JSZX6QRP3T8X14AA00000031",
+                "label": "دفتر"
+              },
+              "conversion": "1",
+              "quantity": "3",
+              "unit_price": "12.00",
+              "basis": {
+                "kind": "catalogue"
+              },
+              "discount": "0.00",
+              "tax_rate": "0",
+              "tax_inclusive": false,
+              "tax": "0.00",
+              "line_total": "36.00"
+            },
+            {
+              "line_ref": "a1fee531-5923-4c54-8ef4-000000000703",
+              "product": {
+                "id": "01JSZX6QRP3T8X14AA00000022",
+                "label": "قلم حبر أزرق"
+              },
+              "unit": {
+                "id": "01JSZX6QRP3T8X14AA00000032",
+                "label": "علبة"
+              },
+              "conversion": "12",
+              "quantity": "2",
+              "unit_price": "18.00",
+              "basis": {
+                "kind": "catalogue"
+              },
+              "discount": "0.00",
+              "tax_rate": "0",
+              "tax_inclusive": false,
+              "tax": "0.00",
+              "line_total": "36.00"
+            }
+          ],
+          "discount": "0.00",
+          "tax": "0.00",
+          "currency": "ILS",
+          "minor_units": 2,
+          "total": "172.00",
+          "cash_received": "100.00",
+          "due": "72.00"
+        },
+        "review_digest": "sha256:122dfc4d0f34ca3b2e19bce5f4eb5425fd46c6f1d1cfd87bc1fef21ed9348aa3",
+        "action_ref": "D1nTKIJXZrZrG0C1DnPpTQOzHQ3o3-8j72yN9Je6BQc",
+        "expires_at": "2026-12-29T08:05:00Z",
+        "changes": []
+      }
+    }
+  ],
+  "ask": [
+    {
+      "request": {
+        "protocol_version": 1,
+        "profile_version": 1,
+        "text": "Sales today",
+        "request_key": "a1fee531-5923-4c54-8ef4-000000000958"
+      },
+      "response": {
+        "protocol_version": 1,
+        "profile_version": 1,
+        "kind": "insight",
+        "company": {
+          "id": "01JSZX6QRP3T8X14AA00000001",
+          "label": "مكتبة الساحة"
+        },
+        "actor": {
+          "id": "01JSZX6QRP3T8X14AA00000002",
+          "label": "موظف التجربة"
+        },
+        "title": "Sales today",
+        "metric": "sales.summary",
+        "as_of": "2026-12-29T08:05:00Z",
+        "rows": [
+          {
+            "label": "Invoices",
+            "value": "1",
+            "currency": null
+          },
+          {
+            "label": "Total",
+            "value": "168.00",
+            "currency": "ILS"
+          }
+        ]
+      }
+    }
+  ]
+}
