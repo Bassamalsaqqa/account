@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\Feature\AI;
 
 use App\Application\AI\Platform\AssistantBudget;
+use App\Application\Reporting\Queries\CustomerBalancesReportQuery;
+use App\Application\Reporting\Queries\MoneyBalanceReportQuery;
 use App\Models\SalesInvoice;
 use App\Services\Accounting\AccountingReconciliationService;
 use App\Services\Accounting\Phase7ReconciliationService;
@@ -159,6 +161,15 @@ final class AssistantConcurrencyTest extends TestCase
         self::assertSame($this->customer->id, $invoice->customer_id);
         self::assertSame($this->cash->id, $payment->money_account_id);
         self::assertTrue($invoice->calculateOutstanding()->isEqualTo('72'));
+        $cash = app(MoneyBalanceReportQuery::class)->execute($this->company, ['money_account_id' => $this->cash->id], $this->owner);
+        self::assertCount(1, $cash->rows);
+        self::assertSame('ILS', $cash->rows[0]['currency_code']);
+        self::assertTrue(BigDecimal::of($cash->rows[0]['balance_currency'])->isEqualTo('100'));
+        $dues = app(CustomerBalancesReportQuery::class)->execute($this->company, ['customer_id' => $this->customer->id], $this->owner);
+        self::assertCount(1, $dues->rows);
+        self::assertSame('ILS', $dues->rows[0]['currency_code']);
+        // The earlier six reams at 24 remain due alongside the new sale's 72.
+        self::assertTrue(BigDecimal::of($dues->rows[0]['outstanding_balance'])->isEqualTo('216'));
         $this->assertDatabaseCount('command_receipts', 3);
         self::assertEqualsCanonicalizing(['sales_invoice.create', 'sales_invoice.execute', 'sales_invoice.immediate_settlement'],
             DB::table('command_receipts')->where('sales_invoice_id', $invoice->id)->where('user_id', $this->owner->id)
