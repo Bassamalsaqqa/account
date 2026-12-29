@@ -14,7 +14,7 @@ return [
     'money_account_id' => 'حساب الدفع',
     'currency_code' => 'عملة الشيك',
     'choose' => 'اختر…',
-    'amount' => 'المبلغ المدفوع (بعملة الدفع)',
+    'amount' => 'المدفوع',
     'exchange_rate' => 'سعر صرف الدفع إلى العملة الأساسية',
     'payment_date' => 'تاريخ الدفع',
     'purchase_amount' => 'المبلغ المسدد (بعملة المشتريات)',

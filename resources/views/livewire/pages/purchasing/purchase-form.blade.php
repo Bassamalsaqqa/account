@@ -168,7 +168,7 @@
                         [&_#purchase-scan_[data-row-mutation-action]]:bg-surface [&_#purchase-scan_[data-row-mutation-action]]:text-primary">
             {{-- Keep the sent values locked through review, but allow recovery of a step that failed before dispatch. --}}
             <fieldset wire:ignore.self :disabled="!!sentAction" class="min-w-0 space-y-3">
-                <div class="trade-panel">
+                <div class="trade-panel trade-party">
                     <div>
                         @php
                             $vendorLabel = $selectedVendor?->displayName() ?? '';
@@ -177,9 +177,6 @@
                             <label for="purchase-vendor" class="text-sm font-bold text-text-primary">
                                 {{ __('purchasing.vendor') }} <span class="text-danger">*</span>
                             </label>
-                            @if ($selectedVendor)
-                                <bdi class="min-w-0 wrap-anywhere text-sm font-semibold text-text-primary">{{ $vendorLabel }}</bdi>
-                            @endif
                         </div>
                         <div class="party-picker">
                             <x-searchable-combobox
@@ -217,30 +214,29 @@
                        wire:loading.attr="aria-busy" wire:target="selectProduct,quickAddProduct,saveQuickProduct,scanCameraBarcode"
                        role="status" class="text-sm text-text-secondary empty:hidden"></p>
                     @include('livewire.pages.purchasing.partials.purchase-lines')
+                    @include('livewire.pages.purchasing.partials.purchase-discount')
                 </div>
             </fieldset>
         </section>
 
-        <section wire:key="purchase-summary" aria-label="{{ __('purchasing.purchase_summary') }}"
-                 class="min-w-0 rounded-card bg-surface p-3 sm:p-4 space-y-3 wrap-anywhere">
-            <fieldset wire:ignore.self :disabled="!!sentAction" class="min-w-0 space-y-3">
-                @include('livewire.pages.purchasing.partials.purchase-totals')
+        <div wire:key="purchase-summary"
+                 class="trade-summary min-w-0 rounded-card bg-surface wrap-anywhere">
+            <section class="trade-summary-body space-y-3" aria-label="{{ __('purchasing.purchase_summary') }}">
+                <fieldset wire:ignore.self :disabled="!!sentAction" class="min-w-0 space-y-3">
+                    @include('livewire.pages.purchasing.partials.purchase-totals')
 
-                @if ($canPay)
-                    <div class="[&_fieldset]:bg-surface [&_fieldset]:px-0 [&_fieldset]:pb-0
-                                [&_legend]:px-0 [&_fieldset_.grid.gap-3]:grid-cols-1 sm:[&_fieldset_.grid.gap-3]:grid-cols-2 xl:[&_fieldset_.grid.gap-3]:grid-cols-1
-                                [&_fieldset_label:has(input)]:px-2">
+                    @if ($canPay)
                         @include('livewire.partials.immediate-purchase-settlement')
-                    </div>
+                    @endif
+                </fieldset>
+                @if ($showPreview && ! empty($previewData['settlement']))
+                    @include('livewire.partials.immediate-purchase-review', ['review' => $previewData['settlement']])
                 @endif
-            </fieldset>
-            @if ($showPreview && ! empty($previewData['settlement']))
-                @include('livewire.partials.immediate-purchase-review', ['review' => $previewData['settlement']])
-            @endif
 
-            @if ($canPost && ! $cartEmpty)
-                <p x-show="!retryAction" class="text-sm text-text-secondary">{{ __('purchase_entry.confirm_hint') }}</p>
-            @endif
+                @if ($canPost && ! $cartEmpty)
+                    <p x-show="!retryAction" class="text-sm text-text-secondary">{{ __('purchase_entry.confirm_hint') }}</p>
+                @endif
+            </section>
 
             {{-- One action bar. Both commands must flush queued steps and resume deferred purchase previews on failure. --}}
             <footer data-mobile-actions class="mobile-document-actions inset-x-0 z-30 border-t border-border-control bg-surface px-3 py-2 lg:static lg:px-0 lg:pb-0">
@@ -272,7 +268,7 @@
                     </div>
                 </div>
             </footer>
-        </section>
+        </div>
     </div>
 
     @include('livewire.partials.quick-vendor-modal')

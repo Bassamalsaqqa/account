@@ -70,6 +70,8 @@ return [
     'quantity' => 'Quantity',
     'unit' => 'Unit',
     'unit_price' => 'Unit Price',
+    'after_discount' => 'After discount',
+    'discount_share' => 'Discount share',
     'discount' => 'Discount',
     'tax' => 'Tax',
     'total' => 'Total',

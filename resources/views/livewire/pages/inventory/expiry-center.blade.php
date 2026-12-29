@@ -41,9 +41,7 @@
 
     <x-refinement-filters :active-count="(int) ($timeframeFilter !== 'all') + (int) filled($productFilter) + (int) filled($warehouseFilter)">
         <x-slot:search>
-            <x-text-input id="expiry-search" type="search" dir="auto" wire:model.live.debounce.300ms="search"
-                          aria-label="{{ __('stock_workflow.search_lots') }}" placeholder="{{ __('stock_workflow.search_lots') }}"
-                          class="min-w-0 w-full text-base lg:text-sm" />
+            <x-list-search id="expiry-search" :label="__('stock_workflow.search_lots')" />
         </x-slot:search>
         <x-select-input aria-label="{{ __('inventory.filter_timeframe') }}" id="expiry-timeframe" wire:model.live="timeframeFilter" class="min-w-0 w-full">
             <option value="all">{{ __('inventory.filter_all_lots') }}</option>

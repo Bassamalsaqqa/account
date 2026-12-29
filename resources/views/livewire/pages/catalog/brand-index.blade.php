@@ -11,13 +11,11 @@
         <x-catalog-feedback :success-message="$successMessage" :error-message="$errorMessage" />
     @endunless
 
-    <div class="relative max-w-md">
-        <x-text-input id="brands-search" type="search" dir="auto" class="w-full px-10!"
-                      wire:model.live.debounce.300ms="search"
-                      :aria-label="__('inventory.search_brands_placeholder')"
-                      :placeholder="__('inventory.search_brands_placeholder')" />
-        <x-icon name="search" aria-hidden="true" class="pointer-events-none absolute start-3 top-1/2 size-5 -translate-y-1/2 text-text-muted" />
-    </div>
+    <x-refinement-filters class="max-w-md">
+        <x-slot:search>
+            <x-list-search id="brands-search" :label="__('inventory.search_brands_placeholder')" />
+        </x-slot:search>
+    </x-refinement-filters>
 
     <!-- Brands Table -->
     <x-card padding="p-0">

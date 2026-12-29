@@ -38,7 +38,7 @@
                             $position = $withCost ? ($payablePositions[$document->id] ?? null) : null;
                             $due = $position?->outstanding;
                             $credit = $position?->hasCredit() ? $position->credit : null;
-                            $statusKey = $position?->status ?? $document->status;
+                            $statusKey = $document->isPosted() ? ($position?->status ?? $document->status) : $document->status;
                             $status = __('purchasing.'.$statusKey);
                         }
                         $name = $party?->displayName() ?: '—';
@@ -69,7 +69,7 @@
                             @endif
                         </td>
                         <td class="trade-register-status {{ $settled && ! $hasReturn ? 'text-success' : 'text-text-secondary' }}">
-                            @if (in_array($statusKey, ['paid', 'settled', 'partially_paid', 'unpaid'], true))
+                            @if (in_array($statusKey, ['paid', 'settled', 'partially_paid', 'unpaid', 'credit', 'partially_returned', 'fully_returned', 'settled_after_return'], true))
                                 <x-badge :variant="$statusKey">{{ $status }}</x-badge>
                             @else
                                 {{ $status }}

@@ -44,6 +44,92 @@ final class PaymentEntryTest extends Phase6TestCase
     }
 
     #[DataProvider('sides')]
+    public function test_register_keeps_query_and_filters_on_payment_dismissal_then_clears_only_the_query(bool $collection): void
+    {
+        $document = $collection ? $this->invoice('ILS', '1') : $this->createAndPostPurchase();
+        $party = $collection ? 'customerFilter' : 'vendorFilter';
+        $partyId = $collection ? $document->customer_id : $document->vendor_id;
+        $query = $collection ? $document->invoice_number : $document->purchase_number;
+        $id = $collection ? 'invoices-search' : 'purchases-search';
+
+        foreach (['ar', 'en'] as $locale) {
+            app()->setLocale($locale);
+            $this->withSession(['locale' => $locale]);
+            Livewire::withQueryParams(['q' => $query, 'status' => 'posted', $collection ? 'customer' : 'vendor' => $partyId])
+                ->test($collection ? InvoiceIndex::class : PurchaseIndex::class)
+                ->assertSetStrict('search', $query)
+                ->assertSeeHtmlInOrder(['<label for="'.$id.'"', __('refinement_lists.'.($collection ? 'find_invoice' : 'find_purchase')), '</label>', '<svg', 'id="'.$id.'"'])
+                ->assertSeeHtml('aria-label="'.__('search.clear_search').'"')
+                ->assertSeeHtml('data-dialog-empty="'.$id.'"')
+                ->call('openPaymentModal', $document->id)->assertSeeHtml('role="dialog"')
+                ->call('closePaymentModal')->assertSetStrict('search', $query)
+                ->assertSeeHtml('id="collect-trade-'.$document->public_id.'"')
+                ->set('search', '')->assertSetStrict('search', '')
+                ->assertSetStrict('statusFilter', 'posted')->assertSetStrict($party, $partyId);
+        }
+    }
+
+    #[DataProvider('sides')]
+    public function test_zero_payment_has_one_linked_correction_and_keeps_the_draft_and_advance_policy(bool $collection): void
+    {
+        $this->travelTo(Carbon::parse('2026-10-06 12:00:00', 'UTC'));
+        $document = $collection ? $this->invoice('ILS', '1', '480')
+            : $this->createAndPostPurchase(['lines' => [['quantity' => '1', 'unit_cost' => '480']]]);
+        $link = [$collection ? 'invoice_id' : 'purchase_id' => $document->id, 'isModal' => true];
+
+        foreach (['ar', 'en'] as $locale) {
+            app()->setLocale($locale);
+            $this->withSession(['locale' => $locale]);
+            $page = Livewire::test($collection ? Collection::class : SupplierPayment::class, $link);
+            $key = $page->get('idempotency_key');
+            $account = $page->get('money_account_id');
+            $page->set('notes', 'Keep this note')->set('reference_number', 'TR-42')
+                ->set('amount', '0')->call('save')->assertHasErrors(['amount'])
+                ->assertDontSeeHtml('data-form-attention')->assertSeeHtml('aria-invalid="true"')
+                ->assertSetStrict('amount', '0')->assertNotDispatched('close-payment-modal');
+            $html = $page->html(true);
+            $this->assertSame(1, substr_count($html, __('payment_entry.amount_error')));
+            $this->assertMatchesRegularExpression('/aria-describedby="([^"]+-amount-error)".*?id="\1"/s', $html);
+            $page->set('amount', '500.00')->assertHasNoErrors()->assertSetStrict('unallocatedAmount', '20.00')
+                ->assertSee(__('refinement.extra_payment.'.($collection ? 'sales' : 'purchasing')))
+                ->set('amount', '100.50')->assertHasNoErrors()->assertDontSee(__('payment_entry.amount_error'))
+                ->assertSeeHtmlInOrder(['>480.00 ILS<', '>100.50 ILS<', '>379.50 ILS<'])
+                ->assertSetStrict('unallocatedAmount', '0.00')->assertSetStrict('money_account_id', $account)
+                ->assertSetStrict('idempotency_key', $key)->assertSetStrict('reference_number', 'TR-42')
+                ->assertSetStrict('notes', 'Keep this note');
+        }
+        $this->assertDatabaseCount($collection ? 'customer_payments' : 'vendor_payments', 0);
+        $this->assertTrue($document->refresh()->calculateOutstanding()->isEqualTo('480'));
+    }
+
+    #[DataProvider('sides')]
+    public function test_manual_overallocation_points_to_the_row_and_correction_posts_only_the_edited_amount(bool $collection): void
+    {
+        $this->travelTo(Carbon::parse('2026-10-06 12:00:00', 'UTC'));
+        $document = $collection ? $this->invoice('ILS', '1', '480')
+            : $this->createAndPostPurchase(['lines' => [['quantity' => '1', 'unit_cost' => '480']]]);
+        $party = $collection ? ['customer_id' => $document->customer_id] : ['vendor_id' => $document->vendor_id];
+        $page = Livewire::test($collection ? Collection::class : SupplierPayment::class, $party);
+        $key = $page->get('idempotency_key');
+        $field = 'allocations.0.allocated_amount';
+        $page->set('amount', '500.00')->set($field, '500.00')->call('recalculateAllocations')
+            ->call('save')->assertHasErrors($field)->assertSetStrict($field, '500.00')
+            ->assertSetStrict('amount', '500.00')->assertSetStrict('idempotency_key', $key)
+            ->assertDontSeeHtml('data-form-attention');
+        $html = $page->html(true);
+        $this->assertSame(1, substr_count($html, $page->errors()->first($field)));
+        $this->assertMatchesRegularExpression('/<input id="([^"]+-allocations-0-allocated_amount)"[^>]*data-localized-decimal[^>]*aria-invalid="true" aria-describedby="\1-error"[^>]*>.*?<p id="\1-error" role="alert"/s', $html);
+        $this->assertDatabaseCount($collection ? 'customer_payments' : 'vendor_payments', 0);
+        $this->assertTrue($document->refresh()->calculateOutstanding()->isEqualTo('480'));
+
+        $page->set($field, '100.50')->call('recalculateAllocations')->assertHasNoErrors()
+            ->set('amount', '100.50')->assertSetStrict('unallocatedAmount', '0.00')
+            ->assertSetStrict('idempotency_key', $key)->call('save')->assertHasNoErrors();
+        $this->assertDatabaseCount($collection ? 'customer_payments' : 'vendor_payments', 1);
+        $this->assertTrue($document->refresh()->calculateOutstanding()->isEqualTo('379.50'));
+    }
+
+    #[DataProvider('sides')]
     public function test_reversed_advance_and_partial_allocation_have_no_active_amounts(bool $collection): void
     {
         $this->travelTo(Carbon::parse('2026-10-06 12:00:00', 'UTC'));

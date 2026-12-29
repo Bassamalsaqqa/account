@@ -7,8 +7,11 @@
                href="{{ route('money.transfers.create', $registerQuery ?? []) }}">{{ __('money.new_transfer') }}</a>
         @endif
     </div>
-    <x-text-input type="search" wire:model.live.debounce.300ms="search" class="w-full min-w-0" dir="auto"
-        :aria-label="__('check_transfer.find_transfer')" :placeholder="__('check_transfer.find_transfer')" />
+    <x-refinement-filters>
+        <x-slot:search>
+            <x-list-search id="transfers-search" :label="__('check_transfer.find_transfer')" />
+        </x-slot:search>
+    </x-refinement-filters>
     <p wire:loading.delay wire:target="search,perPage,gotoPage" role="status" class="text-sm text-text-secondary">{{ __('refinement.working') }}</p>
     <div class="overflow-hidden rounded-card bg-surface">
         <ul class="divide-y divide-border">

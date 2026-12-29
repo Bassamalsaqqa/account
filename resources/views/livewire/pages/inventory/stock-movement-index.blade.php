@@ -13,6 +13,10 @@
             @php
                 $selectedProduct = $productFilter ? $products->firstWhere('id', (int) $productFilter) : null;
             @endphp
+            <label for="stock-movement-product-filter" class="mb-1.5 flex items-center gap-2 font-semibold text-text-primary">
+                <x-icon name="search" class="size-5 shrink-0" aria-hidden="true" />
+                {{ __('inventory.all_products') }}
+            </label>
             <x-searchable-combobox
                 id="stock-movement-product-filter"
                 type="product"

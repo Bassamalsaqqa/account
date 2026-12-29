@@ -271,7 +271,7 @@
                     @if($withCost)
                         <th style="width: 10%;" class="number">{{ __('purchasing_documents.unit_cost') }}</th>
                         <th style="width: 10%;" class="number">{{ __('purchasing_documents.discount') }}</th>
-                        <th style="width: 10%;" class="number">{{ __('purchasing_documents.total') }}</th>
+                        <th style="width: 10%;" class="number">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive($data['document']['discount_total'] ?? null) ? __('documents.after_discount') : __('purchasing_documents.total') }}</th>
                     @endif
                 </tr>
             </thead>
@@ -281,6 +281,9 @@
                         <td dir="ltr">{{ $line['line_number'] ?? $loop->iteration }}</td>
                         <td>
                             <strong dir="auto">{!! nl2br(e($line['item_description'])) !!}</strong>
+                            @if($withCost)
+                                @include('partials.line-adjustments', ['discount' => null, 'tax' => $line['tax'] ?? null])
+                            @endif
                             @if(!empty($line['lots']))
                                 <ul class="lots-list">
                                     @foreach($line['lots'] as $lot)

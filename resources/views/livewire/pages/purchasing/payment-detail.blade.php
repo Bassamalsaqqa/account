@@ -169,7 +169,7 @@
                         </div>
                         <div>
                             <span class="text-text-muted block text-sm uppercase">{{ __('purchasing.outstanding_balance') }}</span>
-                            <span class="font-mono font-bold text-danger" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($purchase['outstanding']) }} {{ $purchase['currency'] }}</span>
+                            <span class="font-mono font-bold text-text-primary" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($purchase['outstanding']) }} {{ $purchase['currency'] }}</span>
                         </div>
                         <div class="space-y-1">
                             <label for="vendor-credit-amount-{{ $purchase['id'] }}" class="block text-sm text-text-muted uppercase">{{ __('purchasing.allocated') }}</label>

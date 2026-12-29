@@ -11,6 +11,7 @@
          data-entry-disclosure data-auto-open="{{ $autoOpen ? '1' : '0' }}"
          @if ($autoOpen) open @endif>
     <summary class="inline-flex items-center gap-1 py-0.5">
+        <x-icon name="edit" class="hidden size-5" />
         <span>+ {{ __('sales.description') }}</span>
     </summary>
     <input wire:key="{{ $wireKey }}-{{ $rowKey }}"

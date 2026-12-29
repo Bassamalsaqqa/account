@@ -9,6 +9,24 @@
     $dateIssue = $errors->first('payment_date') ?: $paymentDateIssue;
 @endphp
 
+{{-- The save queue focuses the first invalid field after the controls are enabled again. --}}
+@if ($errors->any())
+    @php
+        $inlineFields = [$partyField, 'amount', 'money_account_id', 'payment_method', 'payment_date', 'document_locale', 'reference_number', 'notes'];
+        if ($foreign) $inlineFields[] = 'exchange_rate';
+        if ($area === 'purchasing' || $canAllocate) {
+            $inlineFields[] = 'allocations';
+            if (! $simplePayment && $partyId && $money_account_id) {
+                foreach ($allocations as $index => $row) {
+                    $inlineFields[] = "allocations.$index.allocated_amount";
+                    if ($row['document_currency_code'] !== $currency_code) $inlineFields[] = "allocations.$index.payment_currency_amount";
+                }
+            }
+        }
+    @endphp
+    <x-form-attention :focus="false" :inline-fields="$inlineFields" />
+@endif
+
 {{-- A previous response can clear wire:dirty while a newer edit is still pending. --}}
 <div class="space-y-2 sm:space-y-3"
      @if ($fromDocument)
@@ -20,7 +38,7 @@
                 <p data-payment-party class="text-base text-text-primary wrap-anywhere">
                     <span class="font-semibold">{{ $partyLabel }}:</span> <bdi>{{ filled($partyName) ? $partyName : '—' }}</bdi>
                 </p>
-                @error($partyField) <span role="alert" class="text-danger text-sm mt-1 block">{{ $message }}</span> @enderror
+                @error($partyField) <span data-payment-error tabindex="-1" role="alert" class="text-danger text-sm mt-1 block">{{ $message }}</span> @enderror
             </section>
         @else
             <div>
@@ -59,9 +77,8 @@
             <div class="flex flex-wrap items-stretch gap-2">
                 <input id="{{ $prefix }}-amount" data-payment-amount
                        wire:key="{{ $prefix }}-amount-{{ $simplePayment ? 'automatic' : 'manual' }}"
-                       type="number"
-                       step="any"
                        @if ($simplePayment)
+                           type="text" data-localized-decimal
                            wire:model="amount"
                            x-data="{ previewPending: false }"
                            @input="previewPending = true"
@@ -71,11 +88,11 @@
                                $wire.$commit();
                            }"
                        @else
+                           type="text" data-localized-decimal data-minimum="{{ $amountMinimum }}"
                            wire:model.live.blur="amount"
                        @endif
                        @error('amount') aria-invalid="true" aria-describedby="{{ $prefix }}-amount-error" @enderror
                        required
-                       min="{{ $amountMinimum }}"
                        dir="ltr"
                        class="min-w-0 grow basis-32 min-h-11 lg:min-h-9.5 px-3 rounded-control bg-canvas text-xl font-mono tabular-nums font-bold text-text-primary text-start"
                        inputmode="decimal"
@@ -92,7 +109,11 @@
                 @endif
             </div>
             <x-payment-currency-notice :cleared="$amountClearedForCurrency && $amount === ''" :currency="$currency_code" />
-            @error('amount') <span id="{{ $prefix }}-amount-error" role="alert" class="text-danger text-sm mt-1 block">{{ $message }}</span> @enderror
+            @error('amount')
+                <span id="{{ $prefix }}-amount-error" x-bind:role="saving ? null : 'alert'" class="text-danger text-sm mt-1 block">
+                    <span aria-hidden="true">⚠</span> {{ $message }}
+                </span>
+            @enderror
         </div>
 
         <div>
@@ -103,7 +124,7 @@
                 <p id="{{ $prefix }}-payment_method" class="mt-1 text-sm text-text-secondary">
                     {{ __($area.'.payment_method') }}: {{ $money_account_id === null ? '—' : ($methods[$payment_method] ?? '—') }}
                 </p>
-                @error('payment_method') <span id="{{ $prefix }}-payment_method-error" role="alert" class="text-danger text-sm mt-1 block">{{ $message }}</span> @enderror
+                @error('payment_method') <span id="{{ $prefix }}-payment_method-error" data-payment-error tabindex="-1" role="alert" class="text-danger text-sm mt-1 block">{{ $message }}</span> @enderror
             @endif
         </div>
     </div>
@@ -216,7 +237,7 @@
                         <option value="{{ $method }}" @selected($payment_method === $method)>{{ $methodLabel }}</option>
                     @endforeach
                 </select>
-                @error('payment_method') <span id="{{ $prefix }}-payment_method-error" role="alert" class="text-danger text-sm mt-1 block">{{ $message }}</span> @enderror
+                @error('payment_method') <span id="{{ $prefix }}-payment_method-error" data-payment-error tabindex="-1" role="alert" class="text-danger text-sm mt-1 block">{{ $message }}</span> @enderror
             </div>
         @endunless
     </div>

@@ -1,3 +1,9 @@
+@php
+    $hasTradeDiscount = $documentTotalsValid && \App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive($totals['discount'] ?? null);
+@endphp
+@unless ($hideStarter)
+<x-trade-line-headings purchase :discount="$hasTradeDiscount" />
+@endunless
 @foreach($lines as $index => $line)
     @php
         $lineProd = !empty($line['product_id']) ? $selectedProducts->get($line['product_id']) : null;
@@ -20,11 +26,11 @@
     @endphp
     <article wire:key="purchase-line-{{ $line['row_key'] }}"
              @if ($hideStarter) hidden @else data-document-row="{{ $line['row_key'] }}" @endif
-             class="border-t border-border pt-2 space-y-2">
+             class="purchase-entry">
         {{-- Keep the keyed row and its option state through the first selection. --}}
         @unless ($hideStarter)
-            <div class="document-entry-row invoice-line grid-cols-[minmax(136px,1fr)_minmax(0,1fr)]! @xs:grid-cols-[minmax(0,1fr)_9.75rem]! @xl:grid-cols-[minmax(0,1fr)_9.75rem_minmax(0,1fr)_minmax(0,1fr)]! @2xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_9.75rem_minmax(0,1fr)_minmax(0,1fr)]! border-b-0! py-0!">
-                <div class="line-product min-w-0 col-span-full @2xl:col-auto">
+            <div class="document-entry-row invoice-line">
+                <div class="line-product min-w-0">
                     <details wire:key="purchase-product-{{ $line['row_key'] }}" data-entry-disclosure
                              data-auto-open="{{ $productError ? '1' : '0' }}" @if ($productError) open @endif>
                         <summary class="min-h-11 lg:min-h-9.5 cursor-pointer wrap-anywhere rounded-control text-base font-semibold hover:text-primary focus-visible:ring-2 focus-visible:ring-primary">
@@ -47,7 +53,35 @@
                             :has-error="$errors->has('lines.'.$index.'.product_id')"
                         />
                         @error('lines.'.$index.'.product_id') <span id="line-product-{{ $index }}-error" role="alert" class="text-danger text-xs block mt-1">{{ $message }}</span> @enderror
+                        @if(isset($lastPriceHints[$index]))
+                            <p class="text-sm text-text-secondary mt-1 leading-snug wrap-anywhere" dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}">
+                                @php
+                                    $hintPrice = (string) $lastPriceHints[$index]['unit_cost'];
+                                    $hintTrimmed = strpos($hintPrice, '.') !== false ? rtrim(rtrim($hintPrice, '0'), '.') : $hintPrice;
+                                    $hintParts = explode('.', $hintTrimmed);
+                                    $hintDecimals = isset($hintParts[1]) ? strlen($hintParts[1]) : 0;
+                                    $formattedHintPrice = $hintDecimals > 2 ? $hintTrimmed : \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($hintPrice, $lastPriceHints[$index]['currency_code']);
+                                @endphp
+                                {{ __('purchasing.last_purchased_hint', [
+                                    'price' => $formattedHintPrice,
+                                    'currency' => $lastPriceHints[$index]['currency_code'],
+                                    'unit' => $lastPriceHints[$index]['unit_name'] ?: '—',
+                                    'date' => $lastPriceHints[$index]['purchase_date'],
+                                ]) }}
+                            </p>
+                        @endif
+                        @if ($documentTotalsValid && \App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive($line['preview_discount'] ?? null))
+                            <p class="text-sm text-text-secondary">{{ __('documents.discount_share') }}
+                                <bdi dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($line['preview_discount']) }} {{ $currency_code }}</bdi>
+                            </p>
+                        @endif
+                        @if ($documentTotalsValid && \App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive($line['preview_tax'] ?? null))
+                            <p class="text-sm text-text-secondary">{{ __('purchasing.tax') }}
+                                <bdi dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($line['preview_tax']) }} {{ $currency_code }}</bdi>
+                            </p>
+                        @endif
                     </details>
+                    @include('livewire.pages.purchasing.partials.purchase-row-options')
                     @if ($hasLegacyDiscount)
                         <span class="text-sm font-semibold text-warning">
                             {{ __('purchasing.legacy_discount_badge', ['value' => $line['discount_value'] . ($line['discount_type'] === 'percent' ? '%' : ' ' . $currency_code)]) }}
@@ -55,7 +89,7 @@
                     @endif
                 </div>
 
-                <div class="line-unit min-w-0 col-span-2 @xs:col-span-1">
+                <div class="line-unit min-w-0">
                     <label for="line-unit-{{ $index }}" class="block text-xs font-semibold text-text-secondary mb-1">{{ __('purchasing.unit') }}</label>
                     <select wire:key="pf-unit-{{ $line['row_key'] }}" id="line-unit-{{ $index }}" @error('lines.'.$index.'.product_unit_id') aria-invalid="true" aria-describedby="line-unit-{{ $index }}-error" @enderror wire:change="changeUnit('{{ $line['row_key'] }}', $event.target.value)" class="w-full min-h-11 lg:min-h-9.5 px-2 bg-canvas rounded-control text-base lg:text-sm" @disabled(empty($line['product_id'])) :disabled="documentBusy || saving">
                         <option value="" disabled @selected(! $selectedUnit)>{{ __('purchasing.select_unit') }}</option>
@@ -66,7 +100,7 @@
                     @error('lines.'.$index.'.product_unit_id') <span id="line-unit-{{ $index }}-error" role="alert" class="text-danger text-xs block mt-1">{{ $message }}</span> @enderror
                 </div>
 
-                <div class="line-quantity min-w-0 col-span-2 @xs:col-span-1">
+                <div class="line-quantity min-w-0">
                     <label for="line-quantity-{{ $index }}" class="block text-xs font-semibold text-text-secondary mb-1">{{ __('purchasing.quantity') }} <span class="text-danger">*</span></label>
                     <x-touch-quantity-stepper
                         :index="$index"
@@ -84,42 +118,24 @@
                     <label for="line-unit_cost-{{ $index }}" class="block text-xs font-semibold text-text-secondary mb-1">{{ __('purchasing.unit_cost') }} <span class="text-danger">*</span></label>
                     <input wire:key="pf-cost-{{ $line['row_key'] }}" id="line-unit_cost-{{ $index }}" @error('lines.'.$index.'.unit_cost') aria-invalid="true" aria-describedby="line-unit_cost-{{ $index }}-error" @enderror wire:model="lines.{{ $index }}.unit_cost" data-purchase-preview-input inputmode="decimal" dir="ltr" class="w-full min-w-0 min-h-11 lg:min-h-9.5 px-2 bg-canvas rounded-control text-base lg:text-sm font-mono tabular-nums text-end" placeholder="0.00" :disabled="documentBusy || saving"/>
                     @error('lines.'.$index.'.unit_cost') <span id="line-unit_cost-{{ $index }}-error" role="alert" class="text-danger text-xs block mt-1">{{ $message }}</span> @enderror
-                    @if(isset($lastPriceHints[$index]))
-                        <p class="text-sm text-text-secondary mt-1 leading-snug wrap-anywhere" dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}">
-                            @php
-                                $hintPrice = (string) $lastPriceHints[$index]['unit_cost'];
-                                $hintTrimmed = strpos($hintPrice, '.') !== false ? rtrim(rtrim($hintPrice, '0'), '.') : $hintPrice;
-                                $hintParts = explode('.', $hintTrimmed);
-                                $hintDecimals = isset($hintParts[1]) ? strlen($hintParts[1]) : 0;
-                                $formattedHintPrice = $hintDecimals > 2 ? $hintTrimmed : \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($hintPrice, $lastPriceHints[$index]['currency_code']);
-                            @endphp
-                            {{ __('purchasing.last_purchased_hint', [
-                                'price' => $formattedHintPrice,
-                                'currency' => $lastPriceHints[$index]['currency_code'],
-                                'unit' => $lastPriceHints[$index]['unit_name'] ?: '—',
-                                'date' => $lastPriceHints[$index]['purchase_date'],
-                            ]) }}
-                        </p>
-                    @endif
                 </div>
 
-                <div class="line-total min-w-0">
-                    <span class="block text-xs font-semibold text-text-secondary mb-1">{{ __('purchasing.line_total') }}</span>
-                    <output class="block min-h-11 lg:min-h-9.5 py-2 px-2 text-sm font-bold bg-surface-soft rounded-control text-end tabular-nums wrap-anywhere"><bdi dir="ltr">{{ isset($line['preview_total']) ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($line['preview_total']) : '—' }}</bdi></output>
+                <div class="line-total flex items-center justify-between gap-1 min-w-0">
+                    <div class="min-w-0">
+                        <span class="block text-xs font-semibold text-text-secondary mb-1">{{ $hasTradeDiscount ? __('documents.after_discount') : __('purchasing.line_total') }}</span>
+                        <output class="block py-1 font-bold tabular-nums"><bdi dir="ltr">{{ isset($line['preview_total']) ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($line['preview_total']) : '—' }}</bdi></output>
+                    </div>
+                    <button type="button" aria-label="{{ __('purchasing.remove_line') }} {{ $index + 1 }}" wire:click="removeLine('{{ $line['row_key'] }}')"
+                            wire:loading.attr="disabled" wire:target="removeLine" :disabled="documentBusy || saving"
+                            class="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-control text-danger hover:bg-danger-bg" title="{{ __('purchasing.remove_line') }}">
+                        <x-icon name="trash" class="size-5" />
+                    </button>
                 </div>
             </div>
+        @else
+            @include('livewire.pages.purchasing.partials.purchase-row-options')
         @endunless
 
-        <div class="flex flex-wrap items-center justify-between gap-2">
-            <button type="button" :disabled="documentBusy || saving" wire:click="toggleRowOptions('{{ $line['row_key'] }}')" aria-expanded="{{ $isRowOptionsOpen ? 'true' : 'false' }}" aria-controls="purchase-line-options-{{ $index }}" class="min-h-11 lg:min-h-9.5 px-2.5 text-sm font-semibold text-text-secondary hover:text-text-primary border border-border-control rounded-control hover:bg-surface-soft transition-colors cursor-pointer">
-                {{ __('purchasing.row_options') }}
-            </button>
-            @unless ($hideStarter)
-                <button type="button" aria-label="{{ __('purchasing.remove_line') }} {{ $index + 1 }}" wire:click="removeLine('{{ $line['row_key'] }}')" class="min-h-11 lg:min-h-9.5 px-2.5 text-danger text-sm font-bold cursor-pointer hover:bg-danger/10 rounded-control transition-colors" wire:loading.attr="disabled" wire:target="removeLine" :disabled="documentBusy || saving">
-                    {{ __('purchasing.remove_line') }}
-                </button>
-            @endunless
-        </div>
         <div id="purchase-line-options-{{ $index }}" @class([
             'bg-surface-soft p-3 rounded-control',
             'hidden' => ! $isRowOptionsOpen,

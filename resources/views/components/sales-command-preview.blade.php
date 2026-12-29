@@ -186,7 +186,7 @@
             <div>
                 <span class="text-text-muted block text-xs">{{ __('commands.discount_total') }} / {{ __('commands.tax_total') }}</span>
                 <span class="font-bold font-mono text-text-primary break-all" dir="ltr">
-                    <span class="text-danger">-{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($discountTotal) }}</span> /
+                    <span>-{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($discountTotal) }}</span> /
                     <span>+{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($taxTotal) }}</span>
                 </span>
             </div>
@@ -256,7 +256,7 @@
                         <th class="py-2 px-3 text-start">{{ __('commands.unit') }}</th>
                         <th class="py-2 px-3 text-start">{{ __('commands.quantity') }}</th>
                         <th class="py-2 px-3 text-start">{{ __('commands.unit_price') }}</th>
-                        <th class="py-2 px-3 text-end">{{ __('commands.line_total') }}</th>
+                        <th class="py-2 px-3 text-end">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive($discountTotal) ? __('documents.after_discount') : __('commands.line_total') }}</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-border">
@@ -278,6 +278,7 @@
                             <td class="py-2 px-3 text-text-muted">{{ $lineNumber }}</td>
                             <td class="py-2 px-3">
                                 <span class="font-bold text-text-primary">{{ $description ?: $productName }}</span>
+                                @include('partials.line-adjustments', ['discount' => $line['line_discount'] ?? null, 'tax' => $line['line_tax'] ?? null])
                                 @if (!empty($line['product_sku']))
                                     <span class="text-xs text-text-muted font-mono block">{{ __('commands.sku') }}: {{ $line['product_sku'] }}</span>
                                 @endif

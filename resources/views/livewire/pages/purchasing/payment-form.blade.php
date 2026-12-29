@@ -22,7 +22,6 @@
         }
     }">
     <x-draft-operation-feedback :payment="true" />
-    <x-form-attention />
     @unless ($isModal)
         <x-payment-entry-header
             :title="__('payment_entry.purchasing.title')"

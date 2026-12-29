@@ -82,7 +82,7 @@
                     <div>
                         <div class="flex flex-wrap items-baseline justify-between gap-x-3">
                             <span class="text-base font-semibold">{{ __('parties.vendor_balance.'.$position->getSign()) }}</span>
-                            <bdi dir="ltr" class="text-2xl font-bold tabular-nums {{ $position->isPositive() ? 'text-danger' : 'text-text-primary' }}">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($position, $curr) }} {{ $curr }}</bdi>
+                            <bdi dir="ltr" class="text-2xl font-bold tabular-nums text-text-primary">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($position, $curr) }} {{ $curr }}</bdi>
                         </div>
                         <div class="grid grid-cols-1 gap-2 pt-2 text-sm [overflow-wrap:anywhere] sm:grid-cols-3">
                             <div class="flex flex-wrap items-baseline justify-between gap-x-2">
@@ -412,7 +412,7 @@
                             </div>
                             <div>
                                 <span class="text-text-muted block text-xs uppercase">{{ __('purchasing.net_payable') }}</span>
-                                <span class="font-mono font-bold text-danger" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($s['aging']['net_payable']) }}</span>
+                                <span class="font-mono font-bold text-text-primary" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($s['aging']['net_payable']) }}</span>
                             </div>
                             <div>
                                 <span class="text-text-muted block text-xs uppercase">{{ __('purchasing.net_credit') }}</span>
@@ -608,7 +608,7 @@
                                         </td>
                                         <td class="td-secondary py-3 px-4 text-end font-mono whitespace-nowrap" data-label="{{ __('purchasing.discount') }}" dir="ltr">
                                             @if ($line->discount_type && $line->discount_type !== 'none')
-                                                <span class="text-danger">
+                                                <span class="text-text-primary">
                                                     {{ $line->discount_type === 'percent' ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayQuantity($line->discount_value) : \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($line->discount_value) }}
                                                     {{ $line->discount_type === 'percent' ? '%' : $line->currency_code }}
                                                 </span>

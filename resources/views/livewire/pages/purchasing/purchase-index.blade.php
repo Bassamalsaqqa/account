@@ -6,9 +6,7 @@
     <x-refinement-filters :active-count="(int) filled($vendorFilter)" :status="$statusFilter"
                           :status-options="['all' => __('sales.all'), 'draft' => __('purchasing.draft'), 'posted' => __('purchasing.posted'), 'void' => __('purchasing.void')]">
         <x-slot:search>
-            <input id="purchases-search" type="search" wire:model.live.debounce.300ms="search"
-                   aria-label="{{ __('refinement_lists.find_purchase') }}" placeholder="{{ __('refinement_lists.find_purchase') }}"
-                   class="min-h-11 w-full min-w-0 rounded-control bg-surface px-3 text-base lg:min-h-9.5 lg:text-sm" />
+            <x-list-search id="purchases-search" :label="__('refinement_lists.find_purchase')" />
         </x-slot:search>
         <select id="purchases-vendorFilter" aria-label="{{ __('purchasing.vendor') }}" wire:model.live="vendorFilter"
                 class="min-h-11 min-w-0 rounded-control bg-surface px-3 lg:min-h-9.5">

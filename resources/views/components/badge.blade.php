@@ -7,6 +7,8 @@ $icon = match ($variant) {
     'paid', 'settled' => 'check-circle',
     'partial', 'partially_paid' => 'half',
     'unpaid' => 'clock',
+    'credit' => 'money',
+    'partially_returned', 'fully_returned', 'settled_after_return' => 'history',
     default => null,
 };
 $classes = match($variant) {

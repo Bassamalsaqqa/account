@@ -5,7 +5,7 @@
         $isSameCurrency = $paymentCurrency === $currency_code;
     @endphp
 
-    <x-inline-panel tag="fieldset" padding="p-4 max-[400px]:px-1 sm:p-5" aria-describedby="settlement-help" :legend="__('purchase_settlement.title')">
+    <x-inline-panel tag="fieldset" class="app-settlement-panel" padding="p-2" aria-describedby="settlement-help" :legend="__('purchase_settlement.title')">
         <p id="settlement-help" class="text-sm text-text-secondary">{{ __('purchase_settlement.help') }}</p>
 
         <div class="space-y-2">

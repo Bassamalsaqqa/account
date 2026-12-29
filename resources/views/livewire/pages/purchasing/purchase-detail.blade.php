@@ -14,8 +14,8 @@
                     <x-badge :variant="$document['status'] === 'posted' ? 'success' : ($document['status'] === 'void' ? 'danger' : 'draft')">
                         {{ __('purchasing.'.$document['status']) }}
                     </x-badge>
-                    @if($payablePosition && $withCost)
-                        <x-badge :variant="$payablePosition->status === 'settled' ? 'success' : ($payablePosition->status === 'partially_paid' ? 'warn' : ($payablePosition->status === 'credit' ? 'info' : 'neutral'))">
+                    @if($payablePosition && $withCost && $document['status'] === 'posted')
+                        <x-badge :variant="$payablePosition->status">
                             {{ __('purchasing.'.$payablePosition->status) }}
                         </x-badge>
                     @endif
@@ -161,7 +161,20 @@
                     <div><dt class="text-xs text-text-secondary">{{ __('purchasing.quantity') }}</dt><dd><bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::formatQuantity($line['quantity']) }}</bdi> {{ $line['unit_name'] }}</dd></div>
                     @if($withCost)
                         <div><dt class="text-xs text-text-secondary">{{ __('purchasing.unit_cost') }}</dt><dd><bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($line['unit_cost']) }}</bdi></dd></div>
-                        @foreach(['line_discount', 'line_tax', 'line_total'] as $field)<div><dt class="text-xs text-text-secondary">{{ __('purchasing.'.$field) }}</dt><dd><bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($line[$field]) }}</bdi></dd></div>@endforeach
+                        @php
+                            $discounted = \App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive($line['line_discount']);
+                            $lineLabels = [
+                                'line_discount' => $discounted && ($document['discount_scope'] ?? null) === 'document' ? __('documents.discount_share') : __('purchasing.line_discount'),
+                                'line_tax' => __('purchasing.line_tax'),
+                                'line_total' => $discounted ? __('documents.after_discount') : __('purchasing.line_total'),
+                            ];
+                        @endphp
+                        @foreach ($lineLabels as $field => $label)
+                            <div>
+                                <dt class="text-xs text-text-secondary">{{ $label }}</dt>
+                                <dd><bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($line[$field]) }}</bdi></dd>
+                            </div>
+                        @endforeach
                         @if(!empty($line['landed_cost_allocated_base']) && \Brick\Math\BigDecimal::of($line['landed_cost_allocated_base'])->isPositive())
                             <div><dt class="text-xs text-text-secondary">{{ __('purchasing.landed_cost') }}</dt><dd><bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($line['landed_cost_allocated_base']) }} {{ $document['base_currency_code'] }}</bdi></dd></div>
                             @if(!empty($line['inventory_unit_cost_base']))
@@ -179,7 +192,7 @@
     </section>
     @if($withCost)
         <section class="bg-surface rounded-card overflow-hidden">
-            <div class="@container/summary grid grid-cols-2 md:grid-cols-4 gap-px bg-border">
+            <div class="@container/summary grid grid-cols-2 md:grid-cols-4">
                 @foreach(['subtotal_currency' => 'subtotal', 'discount_total_currency' => 'discount', 'tax_total_currency' => 'tax', 'grand_total_currency' => 'total'] as $field => $label)
                     <div class="document-summary-card bg-surface p-3.5 sm:p-4">
                         <span class="text-xs font-medium text-text-secondary block">{{ __('purchasing.'.$label) }}</span>

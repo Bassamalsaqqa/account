@@ -17,7 +17,7 @@
                           :status-options="['' => __('expenses.all_statuses'), 'posted' => __('expenses.posted'), 'reversed' => __('expenses.reversed')]"
                           :active-count="(int) filled($categoryId) + (int) filled($classification) + (int) filled($paymentMethod) + (int) filled($fromDate) + (int) filled($toDate)">
         <x-slot:search>
-            <x-text-input aria-label="{{ __('expenses.search') }}" id="expense-search" type="search" wire:model.live.debounce.300ms="search" placeholder="{{ __('expenses.search') }}" class="w-full min-w-0 text-base lg:text-sm" />
+            <x-list-search id="expense-search" :label="__('expenses.search')" />
         </x-slot:search>
         <x-select-input aria-label="{{ __('expenses.all_categories') }}" id="expense-category-filter" wire:model.live="categoryId" class="w-full min-w-0 text-base lg:text-sm">
             <option value="">{{ __('expenses.all_categories') }}</option>

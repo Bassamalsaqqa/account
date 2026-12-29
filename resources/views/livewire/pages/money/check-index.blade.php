@@ -17,8 +17,7 @@
     @php($filtered = $activeCount > 0 || filled($search) || filled($attention))
     <x-refinement-filters :active-count="$activeCount">
         <x-slot:search>
-            <x-text-input type="search" wire:model.live.debounce.300ms="search" class="w-full min-w-0" dir="auto"
-                :aria-label="__('check_transfer.find_check')" :placeholder="__('check_transfer.find_check')" />
+            <x-list-search id="checks-search" :label="__('check_transfer.find_check')" />
         </x-slot:search>
         <x-slot:statuses>
             <div role="group" aria-label="{{ __('money.quick_filters') }}" class="flex flex-wrap gap-2">

@@ -10,9 +10,7 @@
 
     <x-refinement-filters :active-count="(int) filled($customerFilter)">
         <x-slot:search>
-            <input id="quotations-search" aria-label="{{ __('quotation.find') }}" placeholder="{{ __('quotation.find') }}"
-                   type="search" wire:model.live.debounce.300ms="search"
-                   class="min-h-11 lg:min-h-9.5 w-full min-w-0 rounded-control bg-surface px-3 text-base lg:text-sm" />
+            <x-list-search id="quotations-search" :label="__('quotation.find')" />
         </x-slot:search>
         <x-slot:statuses>
             <label for="quotations-status" class="text-sm font-semibold">{{ __('sales.status') }}</label>

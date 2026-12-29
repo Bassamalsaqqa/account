@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import { enqueueDocumentOperation } from '../../resources/js/document-operations.js';
 
 const template = readFileSync(new URL('../../resources/views/livewire/partials/payment-entry-fields.blade.php', import.meta.url), 'utf8');
 const linked = template.split('@if ($simplePayment)')[1].split('@else')[0];
@@ -29,6 +30,30 @@ function mount() {
         debounceElapsed() { vm.runInContext(expression('@input.debounce.300ms'), state); },
     };
 }
+
+test('after Save the queue focuses the inline amount once, without a banner or focus after dismissal', async t => {
+    const frames = [];
+    globalThis.window = { dispatchEvent() {}, requestAnimationFrame(callback) { frames.push(callback); } };
+    t.after(() => { delete globalThis.window; });
+    let focusCount = 0;
+    const field = { disabled: true, getClientRects: () => [1], focus() { focusCount++; }, scrollIntoView() {} };
+    const wire = {
+        $id: 'collection-correction', async save() {},
+        $el: {
+            isConnected: true,
+            querySelector: selector => selector.includes('[data-payment-amount]') ? field : null,
+            querySelectorAll: selector => selector === '[aria-invalid=true]' ? [field] : [],
+        },
+    };
+    for (const connected of [true, false]) {
+        await enqueueDocumentOperation(wire, 'save');
+        frames.shift()();
+        field.disabled = false;
+        wire.$el.isConnected = connected;
+        frames.shift()();
+        assert.equal(focusCount, 1);
+    }
+});
 
 test('a linked preview uses the latest local edit and ignores other forms', () => {
     const form = mount();

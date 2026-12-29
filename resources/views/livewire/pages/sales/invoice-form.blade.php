@@ -93,16 +93,13 @@
                  class="trade-cart min-w-0 space-y-3
                         [&_#invoice-scan_[data-row-mutation-action]]:border [&_#invoice-scan_[data-row-mutation-action]]:border-border-control
                         [&_#invoice-scan_[data-row-mutation-action]]:bg-surface [&_#invoice-scan_[data-row-mutation-action]]:text-primary">
-            <div class="trade-panel">
+            <div class="trade-panel trade-party">
                 <!-- Customer -->
                 <div>
                     <div class="flex flex-wrap items-baseline gap-x-2 mb-1">
                         <label for="invoice-customer-id" class="text-sm font-bold text-text-primary">
                             {{ __('sales.invoice_customer') }} <span class="text-danger">*</span>
                         </label>
-                        @if ($selectedCustomer)
-                            <bdi class="min-w-0 wrap-anywhere text-sm font-semibold text-text-primary">{{ $selectedCustomer->displayName() }}</bdi>
-                        @endif
                     </div>
                     @php
                         $customerLabel = $selectedCustomer ? $selectedCustomer->displayName() . ' (' . ($selectedCustomer->default_currency_code ?? $baseCurrencyCode) . ')' : '';
@@ -190,12 +187,14 @@
             </div>
         </section>
 
-        <section wire:key="invoice-summary" aria-label="{{ __('sales.invoice_summary') }}" class="min-w-0 rounded-card bg-surface p-3 sm:p-4 space-y-3">
-            <x-sales-preview class="space-y-1 text-sm">
-                @include('livewire.pages.sales.partials.invoice-totals')
-            </x-sales-preview>
+        <section wire:key="invoice-summary" aria-label="{{ __('sales.invoice_summary') }}" class="trade-summary min-w-0 rounded-card bg-surface">
+            <div class="trade-summary-body space-y-3">
+                <x-sales-preview class="space-y-1 text-sm">
+                    @include('livewire.pages.sales.partials.invoice-totals')
+                </x-sales-preview>
 
-            @include('livewire.partials.immediate-sale-settlement')
+                @include('livewire.partials.immediate-sale-settlement')
+            </div>
 
             @if (! $showPreview)
                 <div id="invoice-actions" tabindex="-1"

@@ -6,9 +6,7 @@
     <x-refinement-filters :active-count="(int) filled($customerFilter)" :status="$statusFilter"
                           :status-options="['all' => __('sales.all'), 'outstanding' => __('refinement_lists.unpaid'), 'draft' => __('sales.draft'), 'posted' => __('sales.posted'), 'void' => __('sales.voided')]">
         <x-slot:search>
-            <input id="invoices-search" type="search" wire:model.live.debounce.300ms="search"
-                   aria-label="{{ __('refinement_lists.find_invoice') }}" placeholder="{{ __('refinement_lists.find_invoice') }}"
-                   class="min-h-11 w-full min-w-0 rounded-control bg-surface px-3 text-base lg:min-h-9.5 lg:text-sm" />
+            <x-list-search id="invoices-search" :label="__('refinement_lists.find_invoice')" />
         </x-slot:search>
         <select id="invoices-customerFilter" aria-label="{{ __('sales.invoice_customer') }}" wire:model.live="customerFilter"
                 class="min-h-11 min-w-0 rounded-control bg-surface px-3 lg:min-h-9.5">

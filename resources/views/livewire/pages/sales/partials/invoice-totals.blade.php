@@ -20,15 +20,17 @@
         }
     @endphp
     @if($hasDiscountAmount)
-        <div class="flex flex-wrap items-baseline justify-between gap-x-2 py-1 text-danger">
+        <div class="flex flex-wrap items-baseline justify-between gap-x-2 py-1 text-text-secondary">
             <span>{{ ($discount_scope ?? 'document') === 'line' ? __('sales.manual_discount') : __('sales.discount') }}</span>
             <span class="font-mono font-bold tabular-nums wrap-anywhere" dir="ltr">-{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($previewDiscountTotal) }} {{ $currency_code }}</span>
         </div>
     @endif
+    @if ($taxes->isNotEmpty() || \App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive($previewTaxTotal))
     <div class="flex flex-wrap items-baseline justify-between gap-x-2 py-1">
         <span class="text-text-secondary">{{ __('sales.tax') }}</span>
         <span class="font-mono font-bold tabular-nums wrap-anywhere" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($previewTaxTotal) }} {{ $currency_code }}</span>
     </div>
+    @endif
 @elseif (! $hideStarter && $lines !== [])
     <p role="status" class="text-sm font-semibold text-warning">{{ __('camera.totals_unavailable') }}</p>
 @else

@@ -70,6 +70,8 @@ return [
     'quantity' => 'الكمية',
     'unit' => 'الوحدة',
     'unit_price' => 'سعر الوحدة',
+    'after_discount' => 'بعد الخصم',
+    'discount_share' => 'حصة الصنف من الخصم',
     'discount' => 'الخصم',
     'tax' => 'الضريبة',
     'total' => 'الإجمالي',

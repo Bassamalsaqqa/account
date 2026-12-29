@@ -44,13 +44,15 @@ final class DashboardDetailSliceComponentTest extends TestCase
         $this->assertStringNotContainsString('wire:click=', $html);
     }
 
-    public function test_document_summary_cards_render_single_neutral_divided_band(): void
+    public function test_document_summary_cards_render_single_neutral_band(): void
     {
         $html = Blade::render(
             '<x-document-summary-cards total="12180.00" paid="6000.00" remaining="5640.00" currency="ILS" due-date="2026-12-20" returned="540.00" />'
         );
 
-        $this->assertStringContainsString('gap-px bg-border border border-border rounded-card', $html);
+        $this->assertStringContainsString('bg-surface rounded-card', $html);
+        $this->assertStringNotContainsString('gap-px bg-border', $html);
+        $this->assertStringNotContainsString('text-danger', $html);
         $this->assertSame(4, substr_count($html, 'document-summary-card bg-surface'));
         $this->assertStringContainsString('12,180.00', $html);
         $this->assertStringContainsString('6,000.00', $html);

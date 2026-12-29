@@ -21,9 +21,8 @@
                           :status-options="['all' => __('sales.all'), 'draft' => __('return_workflow.draft'), 'posted' => __('return_workflow.posted'), 'void' => __('return_workflow.void')]"
                           :active-count="(int) filled($selectedParty)">
         <x-slot:search>
-            <x-text-input id="{{ $route }}-search" type="search" wire:model.live.debounce.300ms="search"
-                          :aria-label="$searchLabel" :placeholder="$searchLabel" class="w-full min-w-0 text-base lg:text-sm"
-                          x-init="if (matchMedia('(min-width: 1024px) and (pointer: fine)').matches && !location.hash && !history.state?.rowReturn) $el.focus({ preventScroll: true })" />
+            <x-list-search id="{{ $route }}-search" :label="$searchLabel"
+                           x-init="if (matchMedia('(min-width: 1024px) and (pointer: fine)').matches && !location.hash && !history.state?.rowReturn) $el.focus({ preventScroll: true })" />
         </x-slot:search>
         <x-select-input id="{{ $route }}-party" wire:model.live="{{ $partyFilter }}" :aria-label="$partyLabel" class="min-w-0">
             <option value="">{{ __($sales ? 'sales.select_customer' : 'purchasing.all_vendors') }}</option>

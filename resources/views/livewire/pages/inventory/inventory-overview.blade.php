@@ -24,9 +24,7 @@
     </div>
     <x-refinement-filters :active-count="(int) filled($selectedWarehouseId) + (int) ($stockFilter !== 'all')">
         <x-slot:search>
-            <x-text-input type="search" id="inventory-stock-search" dir="auto" wire:model.live.debounce.300ms="search"
-                          aria-label="{{ __('inventory.search_products_placeholder') }}" placeholder="{{ __('inventory.search_products_placeholder') }}"
-                          class="min-w-0 w-full text-base lg:text-sm" />
+            <x-list-search id="inventory-stock-search" :label="__('inventory.search_products_placeholder')" />
         </x-slot:search>
         <x-select-input wire:model.live="selectedWarehouseId" id="inventory-stock-warehouse" aria-label="{{ __('inventory.warehouse') }}" class="min-w-0 w-full">
             <option value="">{{ __('inventory.all_warehouses') }}</option>

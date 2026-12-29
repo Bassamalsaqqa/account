@@ -14,7 +14,7 @@ return [
     'money_account_id' => 'Payment account',
     'currency_code' => 'Check currency',
     'choose' => 'Choose…',
-    'amount' => 'Amount paid (payment currency)',
+    'amount' => 'Paid',
     'exchange_rate' => 'Payment exchange rate to base currency',
     'payment_date' => 'Payment date',
     'purchase_amount' => 'Applied amount (purchase currency)',

@@ -1330,6 +1330,8 @@ class PurchaseForm extends Component
                         $disc, $tax?->rate, $tax?->calculation === TaxRate::CALC_INCLUSIVE, $this->currency_code, $this->exchange_rate, $minor);
                 }
 
+                $this->lines[$index]['preview_discount'] = (string) $result->discount;
+                $this->lines[$index]['preview_tax'] = (string) $result->tax;
                 $this->lines[$index]['preview_total'] = (string) $result->total;
                 $results[] = $result;
             }
@@ -1366,7 +1368,7 @@ class PurchaseForm extends Component
         $this->previewGrandTotal = '0';
         $this->totals = [];
         foreach ($this->lines as &$line) {
-            unset($line['preview_total']);
+            unset($line['preview_discount'], $line['preview_tax'], $line['preview_total']);
         }
     }
 
@@ -2098,7 +2100,7 @@ class PurchaseForm extends Component
 
         $lines = $this->lines;
         foreach ($lines as &$line) {
-            unset($line['preview_total'], $line['row_key']);
+            unset($line['preview_discount'], $line['preview_tax'], $line['preview_total'], $line['row_key']);
             if (isset($line['lots']) && is_array($line['lots'])) {
                 $line['lots'] = $this->stripUiKeysFromLots($line['lots']);
             }

@@ -5,7 +5,7 @@
 @endphp
 
 @error('allocations')
-    <p id="{{ $prefix }}-allocations-error" role="alert" class="text-danger text-sm font-semibold">{{ $message }}</p>
+    <p id="{{ $prefix }}-allocations-error" data-payment-error tabindex="-1" role="alert" class="text-danger text-sm font-semibold">{{ $message }}</p>
 @enderror
 
 @if (! $simplePayment && $partyId && $money_account_id)
@@ -55,7 +55,7 @@
                         @endphp
                         <div class="min-w-0">
                             <label for="{{ $id }}" class="mb-1 block text-sm font-semibold text-text-primary">{{ $label }} (<bdi dir="ltr">{{ $unit }}</bdi>)</label>
-                            <input id="{{ $id }}" type="text" inputmode="decimal" dir="ltr"
+                            <input id="{{ $id }}" type="text" inputmode="decimal" dir="ltr" data-localized-decimal
                                    @if ($fromDocument)
                                        wire:model="{{ $model }}" wire:change="$refresh"
                                    @else

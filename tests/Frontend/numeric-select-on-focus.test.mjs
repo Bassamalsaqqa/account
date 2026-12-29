@@ -94,6 +94,22 @@ test('isSelectableNumericInput targets semantic numeric inputs and excludes OTP,
     assert.equal(isSelectableNumericInput(createFakeInput({ tagName: 'TEXTAREA', inputMode: 'decimal' })), false);
 });
 
+test('payment edits normalize Arabic digits before binding without dropping separators, precision or caret position', () => {
+    const doc = createFakeDocument();
+    const stop = installNumericSelectOnFocus(doc);
+    for (const [value, expected] of [['١٠٠٫٥٠', '100.50'], ['۱۲۳٫۰۰۴۰۰۰', '123.004000'], ['١٬٠٠٠', '1٬000'], ['1e2', '1e2']]) {
+        const input = createFakeInput({ value, inputMode: 'decimal', attrs: { 'data-localized-decimal': '' } });
+        Object.assign(input, { selectionStart: 2, selectionEnd: 3, setSelectionRange(start, end) { this.selectionRange = [start, end]; } });
+        doc.emit('input', createEvent(input, { type: 'input' }));
+        assert.equal(input.value, expected);
+        if (expected !== value) assert.deepEqual(input.selectionRange, [2, 3]);
+    }
+    const other = createFakeInput({ value: '١٠٠٫٥٠', inputMode: 'decimal' });
+    doc.emit('input', createEvent(other, { type: 'input' }));
+    assert.equal(other.value, '١٠٠٫٥٠');
+    stop();
+});
+
 test('selectInputValue skips empty values without clearing valid inputs', () => {
     const empty = createFakeInput({ inputMode: 'decimal', value: '' });
     const zero = createFakeInput({ inputMode: 'decimal', value: '0' });

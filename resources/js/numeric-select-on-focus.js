@@ -3,6 +3,18 @@ const NUMERIC_INPUT_MODES = new Set(['decimal', 'numeric']);
 const NON_EDITING_KEYS = new Set(['Tab', 'Shift', 'Control', 'Alt', 'Meta', 'Escape']);
 const installedRoots = new WeakSet();
 
+// Capture before Livewire reads the edit. Only translate unambiguous digits and
+// the Arabic decimal point. Leave grouping, scale and malformed input to validation.
+function normalizeDecimalInput(input) {
+    const normalized = input.value.replace(/[٠-٩۰-۹٫]/g, char =>
+        '01234567890123456789.'['٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹٫'.indexOf(char)]
+    );
+    if (normalized === input.value) return;
+    const { selectionStart, selectionEnd } = input;
+    input.value = normalized;
+    input.setSelectionRange(selectionStart, selectionEnd);
+}
+
 export function isSelectableNumericInput(el) {
     if (!el || typeof el !== 'object') return false;
     if (String(el.tagName || '').toUpperCase() !== 'INPUT') return false;
@@ -136,6 +148,9 @@ export function installNumericSelectOnFocus(root = typeof document !== 'undefine
         const target = event?.target;
         if (!isSelectableNumericInput(target)) return;
         if (event.type === 'keydown' && NON_EDITING_KEYS.has(event.key)) return;
+        if (event.type === 'input' && !event.isComposing && target.type === 'text' && target.hasAttribute('data-localized-decimal')) {
+            normalizeDecimalInput(target);
+        }
         typedSinceFocus = true;
         suppressMouseUpFor = null;
         reselectPointerUpFor = null;

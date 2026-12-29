@@ -1,4 +1,8 @@
-<div class="document-entry-lines @container" style="--entry-columns: minmax(0, 2fr) minmax(4.25rem, 1fr) 10rem minmax(5rem, 1fr) {{ $taxes->isNotEmpty() ? 'minmax(5rem, 1fr)' : '' }} minmax(7.5rem, 1.5fr)">
+<div class="document-entry-lines @container">
+@php
+    $hasTradeDiscount = $documentTotalsValid && \App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive($previewDiscountTotal);
+@endphp
+<x-trade-line-headings :tax="$taxes->isNotEmpty()" :discount="$hasTradeDiscount" />
 @foreach ($lines as $index => $line)
     @php
         $selectedProduct = !empty($line['product_id']) ? $selectedProducts->get($line['product_id']) : null;
@@ -17,8 +21,8 @@
             || (! $selectedProduct && $line['row_key'] === $descriptionRowKey);
     @endphp
     <article wire:key="inv-line-{{ $line['row_key'] }}" data-document-row="{{ $line['row_key'] }}"
-             class="document-entry-row invoice-line grid-cols-[minmax(136px,1fr)_minmax(0,1fr)]! @md:grid-cols-[minmax(0,1fr)_10rem_minmax(0,1fr)]! @2xl:grid-cols-[var(--entry-columns)]!">
-        <div class="document-entry-field line-product min-w-0 @2xl:col-auto!">
+             class="document-entry-row invoice-line">
+        <div class="document-entry-field line-product min-w-0">
             <details wire:key="inv-product-{{ $line['row_key'] }}" data-entry-disclosure
                      data-auto-open="{{ $productError ? '1' : '0' }}" @if ($productError) open @endif>
                 <summary class="cursor-pointer wrap-anywhere rounded-control text-base font-semibold text-text-primary hover:text-primary focus-visible:ring-2 focus-visible:ring-primary">
@@ -42,6 +46,21 @@
                     :has-error="$errors->has('lines.'.$index.'.product_id')"
                 />
                 @error('lines.'.$index.'.product_id') <span id="invoice-line-{{ $line['row_key'] }}-product-id-error" role="alert" class="text-danger text-xs block">{{ $message }}</span> @enderror
+                @if ($documentTotalsValid && \App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive($line['discount_amount'] ?? null))
+                    <p class="text-sm text-text-secondary">{{ __('documents.discount_share') }}
+                        <bdi dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($line['discount_amount']) }} {{ $currency_code }}</bdi>
+                    </p>
+                @endif
+                @if ($documentTotalsValid && \App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive($line['tax_amount'] ?? null))
+                    <p class="text-sm text-text-secondary">{{ __('sales.tax') }}
+                        <bdi dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($line['tax_amount']) }} {{ $currency_code }}</bdi>
+                    </p>
+                @endif
+                @if (!empty($line['available_quantity']))
+                    <div class="text-xs text-text-secondary wrap-anywhere">
+                        {{ __('sales.available') }}: <span class="font-bold tabular-nums" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayQuantity($line['available_quantity']) }}</span>
+                    </div>
+                @endif
             </details>
             @include('livewire.partials.line-description-toggle', [
                 'rowKey' => $line['row_key'],
@@ -71,7 +90,7 @@
             @endif
         </div>
 
-        <div class="document-entry-field line-unit min-w-0 col-span-2 @xs:col-span-1"><span class="block text-xs font-semibold text-text-secondary mb-1">{{ __('sales.unit') }}</span>
+        <div class="document-entry-field line-unit min-w-0"><span class="block text-xs font-semibold text-text-secondary mb-1">{{ __('sales.unit') }}</span>
             @if ($selectedProduct && $selectedProduct->productUnits->isNotEmpty())
                 <select wire:key="inv-unit-{{ $line['row_key'] }}" id="{{ $unitInputId }}" aria-label="{{ __('sales.unit') }} {{ $index + 1 }}" @error($unitErrorKey) aria-invalid="true" @enderror @if($unitDescriptions) aria-describedby="{{ implode(' ', $unitDescriptions) }}" @endif wire:change="changeUnit('{{ $line['row_key'] }}', $event.target.value)"
                         @if ($needsUnitRecovery)
@@ -98,7 +117,7 @@
             @endif
         </div>
 
-        <div class="document-entry-field line-quantity min-w-0 col-span-2 @xs:col-span-1"><span class="block text-xs font-semibold text-text-secondary mb-1">{{ __('sales.quantity') }}</span>
+        <div class="document-entry-field line-quantity min-w-0"><span class="block text-xs font-semibold text-text-secondary mb-1">{{ __('sales.quantity') }}</span>
             @php
                 $selectedProductUnit = $selectedProduct && !empty($line['product_unit_id']) ? $selectedProduct->productUnits->firstWhere('id', $line['product_unit_id']) : null;
                 $lineAllowsFraction = $selectedProductUnit?->unit?->allows_fraction ?? false;
@@ -119,11 +138,6 @@
                     <span role="status" class="mt-1 block text-xs text-text-secondary">{{ __('sales.finish_quantity') }}</span>
                 @endif
             @enderror
-            @if (!empty($line['available_quantity']))
-                <div class="text-xs text-text-secondary wrap-anywhere">
-                    {{ __('sales.available') }}: <span class="font-bold tabular-nums" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayQuantity($line['available_quantity']) }}</span>
-                </div>
-            @endif
         </div>
 
         <div class="document-entry-field line-price min-w-0"><span class="block text-xs font-semibold text-text-secondary mb-1">{{ __('sales.unit_price') }}</span>
@@ -147,7 +161,7 @@
         </div>
 
         @if ($taxes->isNotEmpty())
-            <div class="document-entry-field min-w-0"><span class="block text-xs font-semibold text-text-secondary mb-1">{{ __('sales.tax') }}</span>
+            <div class="document-entry-field line-tax min-w-0"><span class="block text-xs font-semibold text-text-secondary mb-1">{{ __('sales.tax') }}</span>
                 <select wire:key="inv-tax-{{ $line['row_key'] }}" id="invoice-line-{{ $line['row_key'] }}-tax-rate-id" aria-label="{{ __('sales.tax') }} {{ $index + 1 }}" @error('lines.'.$index.'.tax_rate_id') aria-invalid="true" aria-describedby="invoice-line-{{ $line['row_key'] }}-tax-rate-id-error" @enderror wire:model.change="lines.{{ $index }}.tax_rate_id"
                         wire:change="recalculate"
                         class="w-full min-h-11 lg:min-h-9.5 px-1.5 rounded-control bg-canvas text-base lg:text-sm" :disabled="documentBusy || saving">
@@ -161,9 +175,9 @@
             </div>
         @endif
 
-        <div class="document-entry-field line-total col-span-full flex min-w-0 items-center justify-between gap-1 @md:col-span-2 @2xl:col-auto">
+        <div class="document-entry-field line-total flex min-w-0 items-center justify-between gap-1">
             <div class="min-w-0">
-                <span class="block text-xs font-semibold text-text-secondary mb-1">{{ __('sales.total') }}</span>
+                <span class="block text-xs font-semibold text-text-secondary mb-1">{{ $hasTradeDiscount ? __('documents.after_discount') : __('sales.total') }}</span>
                 <bdi dir="ltr" x-bind:style="previewVisibility" class="block wrap-anywhere font-mono text-base font-bold tabular-nums">
                     {{ $documentTotalsValid ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($line['line_total'] ?? '0') : '—' }}
                 </bdi>

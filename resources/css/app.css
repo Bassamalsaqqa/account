@@ -212,7 +212,7 @@ body {
     background-color: var(--field-bg);
     color: var(--field-fg);
     font-size: 1rem;
-    font-weight: 500;
+    font-weight: 400;
     line-height: 1.52;
     font-variant-numeric: tabular-nums;
     scroll-margin-block: 5rem 8rem;
@@ -655,14 +655,66 @@ input[type='radio']:focus {
 @media (width <= 720px) {
     .dialog-shell > .max-w-md { max-width: none; }
 }
-@media (width >= 857px) {
-    .document-workspace > section:last-child {
-        position: sticky;
-        top: calc(var(--app-header) + 1rem);
-        max-height: calc(100dvh - var(--app-header) - 2rem);
-        overflow: auto;
-        scroll-padding-block: 1rem;
+.trade-summary {
+    container-type: inline-size;
+    box-shadow: var(--ij-shadow);
+}
+.trade-summary-body { padding: .75rem; overflow-wrap: anywhere; }
+.trade-summary .mobile-document-actions { border: 0; }
+.trade-summary .settlement-choices { padding: .5rem; }
+.trade-summary .settlement-choices > div:first-of-type { gap: .125rem; }
+.trade-summary .settlement-choices label:has(input[type="radio"]) { padding-inline: .25rem; }
+.trade-summary :is(#settlement-date-help, #settlement-help) { line-height: 1.35; }
+.trade-summary :is(.settlement-choices, .app-settlement-panel) > .grid.gap-3 { gap: .5rem; }
+.trade-summary .app-settlement-panel {
+    padding: .5rem;
+    box-shadow: none;
+    & > :not(:last-child) { margin-bottom: .5rem; }
+    & > legend { padding-inline: 0; }
+    & .grid.gap-3 { grid-template-columns: minmax(0,1fr); }
+    & label:has(input[type="radio"]) { border: 0; padding-inline: .25rem; justify-content: center; gap: .25rem; }
+    & label:has(input[type="radio"]:checked) { color: white; background: var(--ij-primary); }
+    & label:has(input:focus-visible) { outline: 2px solid var(--ij-focus); outline-offset: 2px; }
+}
+@container (min-width: 20rem) {
+    .trade-summary .app-settlement-panel .grid:has(> label > [name="purchase_settlement_mode"]) {
+        grid-template-columns: repeat(3, minmax(0,1fr)); gap: .125rem;
+        background: var(--ij-stepper); padding: .25rem; border-radius: var(--ij-radius-control);
     }
+}
+@container (min-width: 20rem) {
+    .trade-summary-body :is(.settlement-choices, .app-settlement-panel) > .grid.gap-3 {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+        align-items: end;
+        & > * { min-width: 0; grid-column: 1 / -1; }
+        & > :has(> #settlement-amount, > #settlement-method) {
+            grid-column: auto;
+        }
+        & > :has([data-cash-excess]) { grid-column: 1 / -1; }
+        /* Account names include a currency. Keep date and tender equally wide. */
+        &:has(#purchase-settlement-money_account_id) {
+            grid-template-columns: repeat(12,minmax(0,1fr));
+            & > :has(> #purchase-settlement-payment_method) { grid-column: span 5; }
+            & > :has(> #purchase-settlement-money_account_id) { grid-column: span 7; }
+            & > :has(> #purchase-settlement-payment_date, > #purchase-settlement-amount) { grid-column: span 6; }
+        }
+        & select, & input[type="date"] { padding-inline: .375rem; }
+    }
+}
+@media (width >= 857px) {
+    #app-main .trade-summary [data-mobile-actions] button { min-height: 44px; }
+    .trade-summary {
+        display: grid;
+        grid-template-rows: minmax(0,1fr) auto;
+        position: sticky;
+        top: calc(var(--app-header) + .5rem);
+        max-height: calc(100dvh - var(--app-header) - 6rem);
+        & .trade-summary-body { overflow: auto; scroll-padding-block: 1rem; }
+        & .mobile-document-actions { padding: .5rem .875rem .875rem; border-radius: 0 0 1rem 1rem; }
+    }
+}
+@media (width >= 857px) and (height < 36rem) {
+    .trade-summary { position: static; max-height: none; }
 }
 
 .global-search-trigger {
@@ -685,32 +737,185 @@ input[type='radio']:focus {
     .field-actions:has(input[aria-invalid="true"]) button:focus-visible { outline-color: var(--ij-on-error); }
 }
 
-/* Keep price, quantity and total together without duplicating editable fields. */
-@container (width < 28rem) {
-    .invoice-line { row-gap: .5rem; align-items: start; }
-    .invoice-line .line-product { grid-column: 1; grid-row: 1; }
-    .invoice-line .line-price { grid-column: 2; grid-row: 1; }
-    .invoice-line .line-quantity { grid-column: 1; grid-row: 2; }
-    .invoice-line .line-total { grid-column: 2; grid-row: 2; align-items: start; }
-    .invoice-line .line-unit { grid-column: 1; }
-    .invoice-line .line-price input { padding-inline: .45rem; }
-    .invoice-line .line-total { flex-wrap: wrap; }
-    .invoice-line .line-total > div { flex: 1 0 max-content; max-width: 100%; }
-    .invoice-line .line-total button { align-self: center; }
+/* The available cart width varies with the navigation rail and the summary. */
+.trade-party {
+    display: grid;
+    column-gap: .875rem;
+    grid-template-columns: minmax(0, 1fr);
+    & > * { min-width: 0; }
+    & :is(.trade-defaults, #extendedDetailsDrawer) { grid-column: 1 / -1; }
 }
-@media (width < 360px) {
-    .invoice-line .line-product { grid-column: 1 / -1; }
-    .invoice-line .line-price { grid-column: 1 / -1; grid-row: 2; }
-    .invoice-line :is(.line-quantity, .line-total) { grid-row: 3; }
+@container (min-width: 37rem) {
+    .trade-party > :first-child { grid-column: 1; }
+    .trade-party > .trade-dates { grid-area: 1 / 2; }
 }
-/* The 136px stepper and a full monetary amount must both fit at enlarged text sizes. */
-@container (width < 20rem) {
-    .invoice-line .line-total { grid-column: 1 / -1; grid-row: auto; }
+.trade-cart { container-type: inline-size; }
+@container (min-width: 39rem) {
+    .trade-party { grid-template-columns: minmax(0, 1fr) minmax(19rem, 48%); }
 }
-@container (width < 260px) {
-    .invoice-line :is(.line-product, .line-price, .line-quantity, .line-total, .line-unit) {
+.trade-date-summary { display: none; }
+@container (width < 37rem) {
+    .trade-date-summary:has(+ .trade-date-fields:not(.is-editing)) {
+        display: flex;
+        gap: .5rem;
+        align-items: center;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        font-size: .875rem;
+        background: var(--ij-payment-tray);
+        border-radius: var(--ij-radius-control);
+        min-height: 44px;
+        width: 100%;
+        text-align: start;
+        padding-inline: .5rem;
+        cursor: pointer;
+    }
+    .trade-date-summary + .trade-date-fields:not(.is-editing, :focus-within) { display: none; }
+}
+.trade-defaults-toggle {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .4rem .75rem;
+    width: 100%;
+    border-radius: var(--ij-radius-control);
+    padding: .375rem .75rem;
+    min-height: 44px;
+    text-align: start;
+    font-size: .875rem;
+    background: var(--ij-payment-tray);
+    cursor: pointer;
+    &:hover { background: var(--ij-field-hover); }
+    &[aria-expanded="true"] { margin-bottom: .5rem; }
+}
+.trade-headings { display: none; }
+.invoice-line {
+    grid-template-columns: minmax(136px,1fr) minmax(0,1fr);
+    align-items: start;
+    gap: .25rem .5rem;
+    & > * { grid-column: auto; min-width: 0; }
+    & > .line-product { grid-column: auto; }
+    & .line-product { overflow-wrap: anywhere; }
+    & .line-price input { padding-inline: .45rem; appearance: textfield; }
+    & .line-price input::-webkit-inner-spin-button { appearance: none; }
+    & .line-total { flex-wrap: wrap; }
+    & .line-total > div { flex: 1 0 max-content; max-width: 100%; }
+    & .line-total button { align-self: center; }
+}
+@container (width < 36rem) {
+    .trade-panel { --panel-space: .5rem; }
+    .trade-party { row-gap: 0; }
+    .invoice-line .line-product summary bdi[dir="ltr"] { display: block; }
+    .invoice-line .line-total > div > :first-child { margin-bottom: 0; }
+    .invoice-line .line-total > div > output { padding: 0; }
+
+    .invoice-line .line-product:has(details[open]) { grid-column: 1 / -1; }
+    .trade-panel > [data-document-row]:not(:last-child) { margin-bottom: 0; }
+    .invoice-line .line-product:not(:has(details[open])) {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: .125rem;
+        & > details:first-child { flex: 1 1 6rem; min-width: 0; }
+        & :is(.entry-line-details, .line-options) { flex: 0 0 44px; }
+    }
+    .invoice-line :is(.entry-line-details summary, .line-options) {
+        width: 44px; padding: 0; justify-content: center;
+        & > span { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+        & > svg { display: inline; }
+    }
+    .invoice-line .line-total > div { align-self: center; }
+    .invoice-line .line-price input { padding-inline: .5rem; }
+    .invoice-line .line-unit > :first-child { margin-bottom: .125rem; }
+    .invoice-line { row-gap: .125rem; }
+    .invoice-line:not(:has(.line-tax)) .line-total {
         grid-column: 1 / -1;
-        grid-row: auto;
+        & > div { display: flex; flex-wrap: wrap; gap: .5rem; align-items: baseline; }
+    }
+    .line-product summary, .invoice-line .line-unit > :first-child { font-size: .875rem; }
+    .line-product summary { min-height: 44px; }
+
+}
+/* Two complete rows on a typical phone. Keep selectors in source order and
+   let the remove action wrap when the net amount needs the whole column. */
+@container (21rem <= width < 36rem) {
+    .trade-panel .invoice-line[data-document-row], .trade-panel .purchase-entry[data-document-row] { padding-block: .25rem; }
+    /* Keep the live status and its pending dot beside the quantity label.
+       Failed operations retain the full explanation below the stepper. */
+    .invoice-line .line-quantity [data-stepper-feedback]:not(.text-danger) {
+        position: absolute;
+        top: -1.5rem;
+        inset-inline-end: 0;
+        width: .75rem;
+        & .truncate { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; }
+    }
+    .invoice-line:not(:has(.line-tax, details[open])) {
+        grid-template-columns: 136px minmax(5rem,1fr) minmax(6.5rem,1.15fr);
+        gap: .125rem .375rem;
+        & .line-product { grid-column: span 2; }
+        & .line-unit select { padding-inline: .375rem; }
+        & .line-total {
+            grid-column: auto;
+            gap: .25rem 0;
+            & > div { display: contents; }
+            & > div > span { flex-basis: 100%; }
+            & > div > :is(output,bdi) { max-width: 100%; }
+            & button { margin-inline-start: auto; }
+        }
+    }
+}
+/* When text grows, keep controls in DOM order and give large sums the full line. */
+@container (width < 17rem) {
+    .invoice-line { grid-template-columns: minmax(0,1fr); }
+}
+@container (min-width: 36rem) {
+    .trade-headings, .invoice-line {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 5.625rem 136px minmax(5.25rem, .62fr) minmax(7rem, .8fr);
+        column-gap: .5rem;
+    }
+    .trade-headings {
+        background: #dce7f3;
+        color: #314c6d;
+        font-size: .875rem;
+        font-weight: 600;
+        align-items: center;
+        padding-block: .5rem;
+        margin-bottom: .5rem;
+    }
+    .invoice-line :is(.line-unit, .line-quantity, .line-price, .line-tax) > :first-child,
+    .invoice-line .line-total > span:first-child, .invoice-line .line-total > div > span:first-child {
+        position: absolute;
+        height: 1px;
+        width: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+    .trade-headings > :last-child { padding-inline-end: 2.75rem; }
+    .invoice-line .line-total { min-height: 48px; align-items: center; }
+    .invoice-line .line-total output { padding-block: .75rem; }
+    .invoice-line .line-unit select { padding-inline: .25rem; }
+    .invoice-line .line-product bdi[dir="ltr"] { display: block; }
+
+    .document-entry-lines:has(.line-tax) {
+        & .line-tax { grid-column: 2 / 5; grid-row: 2; }
+        & .line-total { grid-column: 5; grid-row: 2; }
+    }
+}
+@container (min-width: 44rem) {
+    .document-entry-lines:has(.line-tax) {
+        & :is(.trade-headings, .invoice-line) {
+            grid-template-columns: minmax(0, 1fr) 5rem 136px minmax(5.25rem,.62fr) minmax(5rem,.65fr) minmax(7rem,.8fr);
+        }
+        & .invoice-line :is(.line-tax, .line-total) { grid-column: auto; grid-row: auto; }
+    }
+}
+@container (36rem <= width < 44rem) {
+    .document-entry-lines:has(.line-tax) {
+        & .trade-headings { display: none; }
+        & .invoice-line :is(.line-unit, .line-quantity, .line-price, .line-tax, .line-total > div) > :first-child {
+            position: static; clip-path: none; width: auto; height: auto;
+        }
     }
 }
 
@@ -718,9 +923,10 @@ input[type='radio']:focus {
     container-type: inline-size;
     border-radius: 1rem;
     background: var(--ij-paper);
-    padding: min(1rem, 4%);
-    & > :not(:last-child) { margin-block-end: .75rem; }
-    & [data-document-row] { border: 0; padding-block: .75rem; }
+    padding: var(--panel-space, min(1rem, 4%));
+    & > :not(:last-child) { margin-block-end: var(--panel-space, .75rem); }
+    & [data-document-row] { border: 0; padding-block: .5rem; }
+    & .purchase-entry .invoice-line { padding: 0; border: 0; }
     & [data-document-row]:nth-child(odd of [data-document-row]) {
         background: var(--ij-row-alt);
         box-shadow: 0 0 0 .5rem var(--ij-row-alt);
