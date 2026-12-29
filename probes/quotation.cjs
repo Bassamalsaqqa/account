@@ -1,0 +1,579 @@
+'use strict'
+// J21. Hosted disposable ReleaseUi session only, synthetic then quotation fixture patches.
+// CANDIDATE=<pinned revision> node quotation.cjs quotation-final
+const fs = require('node:fs')
+const path = require('node:path')
+const { execFileSync } = require('node:child_process')
+
+const origin = 'http://127.0.0.1:8088'
+const desktop = { width: 1363, height: 936 }
+const mobile = { width: 390, height: 844 }
+const sizes = [desktop, mobile]
+const ids = ['J21','W050','W051','W052','W053']
+const ulid = /^[0-7][0-9A-HJKMNP-TV-Z]{25}$/
+const sha40 = /^[0-9a-f]{40}$/
+const wireUpdate = /^\/livewire(?:-[a-f0-9]{8})?\/update$/
+const secretScan = /password|cookie|authorization:|CSRF_TOKEN|APP_KEY|eyJ[A-Za-z0-9_-]{40}|@|https?:\/\/|\/home\/|\/tmp\/|req_[a-f0-9]{32}/i
+const pageLeakScan = /@|https?:\/\/|[A-Za-z0-9_-]{38,}|stack trace|traceback|exception|SQLSTATE|\/(?:home|tmp|var|vendor)\/|\.php:\d|APP_DEBUG|Whoops|dev_ui_tester/i
+const read = f => fs.readFileSync(f, 'utf8')
+const must = ok => { if (!ok) throw Error('check failed') }
+const local = u => u.origin === origin && !u.username && !u.password
+function loadSession() {
+  const log = read('serve.log')
+  const get = key => {
+    const hits = [...log.matchAll(new RegExp('^' + key + ': (.+)$', 'gm'))]
+    must(hits.length === 1)
+    return hits[0][1]
+  }
+  must(/^SERVER_STARTED_OK$/m.test(log) && get('URL') === origin)
+  const dir = get('STATE_DIR')
+  const root = path.dirname(dir)
+  must(path.dirname(root) === __dirname && /^session\.[a-zA-Z0-9]{8}$/.test(path.basename(root)))
+  must(/^release_ui_[a-f0-9]{16}$/.test(path.basename(dir)) && fs.realpathSync(dir) === dir)
+  const owned = f => {
+    const s = fs.lstatSync(f)
+    must(s.uid === process.getuid() && !(s.mode & 0o077))
+    return s
+  }
+  must(owned(dir).isDirectory())
+  const privateJson = f => {
+    must(owned(f).isFile())
+    return JSON.parse(read(f))
+  }
+  const state = privateJson(path.join(dir, 'state.json'))
+  const pid = get('SERVER_PID')
+  const db = get('SCHEMA')
+  must(state.port === 8088 && state.app_url === origin && state.state_dir === dir &&
+    state.credential_file === path.join(dir, 'credentials.json') && state.schema === db &&
+    /^accounting_p8_tmp_[a-f0-9]{12}$/.test(db) && /^[1-9]\d*$/.test(pid) && pid === String(state.server_pid))
+
+  const verifyServer = () => {
+    must(fs.realpathSync('/proc/' + pid + '/cwd') === path.join(__dirname, 'app/public'))
+    must(read('/proc/' + pid + '/cmdline').split('\0').slice(1, 4).join(' ') ===
+      '-S 127.0.0.1:8088 ' + path.join(__dirname, 'app/tests/Support/ReleaseUi/router.php'))
+  }
+  verifyServer()
+
+  const user = privateJson(state.credential_file)
+  const companyId = Number(state.fixtures.company_id)
+  must(/^dev_ui_tester_[0-9a-f]{8}@example\.test$/.test(user.email) && user.email === state.user_email)
+  must(Number.isInteger(companyId) && companyId > 0)
+  must(user.reader.email === 'quote.' + user.email && user.reader.password.length > 16)
+  const base = process.env.MARIADB_ROOT
+  must(base && path.isAbsolute(base) && fs.lstatSync(path.join(root, 'socket')).isSocket())
+  const sql = query => {
+    verifyServer()
+    must(/^\s*SELECT\b/i.test(query) && !query.includes(';'))
+    return execFileSync(path.join(base, 'bin/mariadb'), [
+      '--no-defaults', '--protocol=SOCKET', '--socket=' + path.join(root, 'socket'), '-NB', db,
+      '-e', 'START TRANSACTION READ ONLY; ' + query + '; ROLLBACK'
+    ], {
+      encoding: 'utf8', timeout: 10000, stdio: ['ignore', 'pipe', 'pipe'],
+      env: { ...process.env, LD_LIBRARY_PATH: path.join(base, 'lib/x86_64-linux-gnu') }
+    }).trimEnd()
+  }
+
+  must(sql('SELECT @@datadir,@@port,DATABASE()') === path.join(root, 'data') + '/\t3342\t' + db)
+
+  return {verifyServer, user, companyId, sql}
+}
+
+async function runLocale(browser, session, auditFn, lang, outDir, results, flush) {
+  const spec = {browserLocale: lang === 'ar' ? 'ar-PS' : 'en-GB'}
+  const output = results.locales[lang]
+  let targets = [], stage = 'setup'
+  const {sql, companyId: co} = session
+  const economic = () => sql('SELECT '+['stock_movements','inventory_lots','inventory_lot_balances','inventory_balances','posting_batches','posting_lines'].map(t=>`(SELECT COUNT(*) FROM ${t} WHERE company_id=${co})`).join(','))
+  let quote, armed, reader = false
+  const step = (keys, label) => {
+    targets = keys.split(' ')
+    stage = label
+  }
+  const check = (ok, label, evidence = {}) => {
+    for (const key of targets) {
+      const row = output[key]
+      row.assertions.push({ stage, check: label, ok: !!ok, ...evidence })
+      if (!ok) row.status = 'FAIL'
+    }
+    must(ok)
+  }
+  const end = (keys, status = 'PASS', reason = null) => {
+    for (const key of keys.split(' ')) {
+      const row = output[key]
+      if (row.status !== 'FAIL') row.status = status
+      if (reason) row.exceptions.push(reason)
+    }
+  }
+
+  function makeContextOptions() {
+    return {
+      viewport: desktop,
+      deviceScaleFactor: 1,
+      locale: spec.browserLocale,
+      timezoneId: 'Asia/Hebron',
+      colorScheme: 'light',
+      reducedMotion: 'reduce',
+      serviceWorkers: 'block',
+      acceptDownloads: false
+    }
+  }
+
+  async function withContext(label, keys, fn) {
+    step(keys, label)
+    let blocked = 0
+    let runtimeErrors = 0
+    let ctx
+    let p
+    try {
+      session.verifyServer()
+      ctx = await browser.newContext(makeContextOptions())
+      let setup = true
+      let loginSent = false
+      await ctx.route('**/*', async route => {
+        const req = route.request()
+        try {
+          session.verifyServer()
+          const u = new URL(req.url())
+          must(local(u))
+          if (req.method() === 'GET') {
+            if (req.isNavigationRequest()) must(/^\/(login|dashboard|quotations(?:\/(?:create|[0-9A-Z]{26}(?:\/edit)?))?|invoices\/[0-9A-Z]{26}\/edit)$/.test(u.pathname))
+            return await route.continue()
+          }
+          must(req.method() === 'POST' && !blocked)
+          if (setup && ['/locale','/login'].includes(u.pathname)) {
+            must(here(p) === '/login' || (here(p) === '/dashboard' && u.pathname === '/locale'))
+            must(req.isNavigationRequest() && !u.search)
+            if (u.pathname === '/login') {
+              must(!loginSent)
+              loginSent = true
+            }
+            return await route.continue()
+          }
+          must(!setup && !reader && wireUpdate.test(u.pathname))
+          const components = req.postDataJSON().components
+          must(components.length === 1)
+          const [{snapshot, calls, updates}] = components
+          const memo = JSON.parse(snapshot).memo
+          const routePath = here(p)
+          must(memo.origin === origin && '/' + memo.path === routePath)
+          const form = routePath === '/quotations/create' || (quote && routePath === quote+'/edit')
+          const detail = quote && routePath === quote
+          const list = routePath === '/quotations'
+          // The invoice editor may resolve its preselected customer on mount.
+          if (/^\/invoices\/[0-9A-Z]{26}\/edit$/.test(routePath)) {
+            must(memo.name.endsWith('invoice-form') && !Object.keys(updates).length &&
+              calls.length === 1 && calls[0].method === 'searchSelector' && calls[0].params[0] === 'customer')
+            return await route.continue()
+          }
+          must((form || detail || list) && memo.name.endsWith('quotation-'+(form?'form':detail?'detail':'index')))
+          for (const key of Object.keys(updates)) {
+            if (list) must(key === 'search')
+            else must(form && /^(customer_id|currency_code|exchange_rate|document_locale|issue_date|expiry_date|lines\.0\.(item_description|quantity|unit_price|tax_rate_id))$/.test(key))
+          }
+          for (const {method,params} of calls) {
+            if (['$commit','$refresh'].includes(method) && !params.length) continue
+            if (form && method === 'searchSelector' && ['customer','product'].includes(params[0])) continue
+            if (form && method === '$set' && params[0] === 'customer_id' && String(params[1]) === customer) continue
+            if (form && method === 'recalculate' && !params.length) continue
+            if (form && method === 'addLine' && JSON.stringify(params)==='[true]') continue
+            must(calls.length === 1 && !params.length && armed === method)
+            must((form && method === 'saveDraft') ||
+              (detail && ['markAsSent','markAsAccepted','convertToInvoice'].includes(method)))
+            armed = null
+          }
+          return await route.continue()
+        } catch {
+          blocked++
+          await route.abort().catch(()=>{})
+        }
+      })
+      await ctx.routeWebSocket('**/*', socket => { blocked++; socket.close() })
+      p = await ctx.newPage()
+      p.setDefaultTimeout(12000)
+      p.setDefaultNavigationTimeout(20000)
+      p.on('pageerror', () => { runtimeErrors++ })
+      await fn(p, () => { setup = false })
+      session.verifyServer()
+      must(!blocked && !runtimeErrors)
+    } catch (err) {
+      const line = Array.from((err.stack||'').matchAll(/quotation\.cjs:(\d+):/g),x=>Number(x[1])).filter(x=>x>70)[0]||null
+      for (const key of targets) {
+        output[key].status = 'FAIL'
+        output[key].exceptions.push({
+          stage,
+          line,
+          reason: err.name === 'TimeoutError' ? 'timeout' : 'workflow stopped'
+        })
+      }
+      console.log(`WARNING ${lang} ${stage.replace(/\s+/g, '_')} line=${line ?? 0}`)
+    } finally {
+      if (ctx) await ctx.close().catch(() => {})
+      output.runs.push({ name: label, blocked, runtimeErrors })
+      flush()
+    }
+  }
+
+  const here = p => {
+    const u = new URL(p.url())
+    must(local(u))
+    return u.pathname
+  }
+  const go = async (p, route, status = 200, dest = route) => {
+    const target = new URL(route, origin)
+    must(local(target))
+    const res = await p.goto(target.href, { waitUntil: 'domcontentloaded' })
+    check(res.status() === status && here(p) === dest, 'Expected destination and HTTP status', { http: res.status() })
+    return res
+  }
+  const localized = async (p, expected = lang) => {
+    const ok = await p.evaluate(([l, d]) =>
+      document.documentElement.lang === l &&
+      document.documentElement.dir === d &&
+      getComputedStyle(document.documentElement).direction === d,
+    [expected, expected === 'ar' ? 'rtl' : 'ltr'])
+    check(ok, 'Page language and computed direction', { locale: expected })
+  }
+  const ready = async p => {
+    await p.waitForFunction(() => !!window.Livewire && !!window.Alpine)
+    await p.evaluate(async () => {
+      await document.fonts.ready
+      await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))
+    })
+  }
+  const postNative = async (p, selector, endpoint, dest, status = 302) => {
+    const button = p.locator(selector)
+    await button.waitFor()
+    const [response] = await Promise.all([
+      p.waitForResponse(r => r.request().method() === 'POST' && new URL(r.url()).pathname === endpoint),
+      p.waitForEvent('domcontentloaded'),
+      button.click()
+    ])
+    check(response.status() === status && here(p) === dest, 'Native submit and destination', { http: response.status() })
+  }
+  const ensureLocale = async p => {
+    if (await p.locator('html').getAttribute('lang') !== lang) {
+      await postNative(p, `form[action$="/locale"]:has(input[value="${lang}"]) button[type="submit"]`, '/locale', here(p))
+    }
+    await localized(p)
+  }
+  const login = async (p, email = session.user.email, secret = session.user.password, dest = '/dashboard') => {
+    await go(p, '/login')
+    await ensureLocale(p)
+    await ready(p)
+    await p.locator('#email').fill(email)
+    await p.locator('#password').fill(secret)
+    await postNative(p, 'form:has(#email) button[type="submit"]', '/login', dest)
+    await ensureLocale(p)
+  }
+  const capture = async (p,name) => {
+    await localized(p)
+    const main = p.locator('main#app-main')
+    for (const size of sizes) {
+      await p.setViewportSize(size)
+      await ready(p)
+      const text = await main.innerText()
+      must(!pageLeakScan.test(text) && !/UI Release Tester|Synthetic Reader/.test(text))
+      must(!await main.locator('canvas,iframe,#account-options').count())
+      const values = await main.locator('input:visible,textarea:visible').evaluateAll(els=>els.map(e=>e.value).join(' '))
+      must(!pageLeakScan.test(values) && !await main.locator('input[type=password]:visible').count())
+      const audit = await p.evaluate(auditFn)
+      if (audit.overflow > 1) {
+        for (const k of targets) {
+          output[k].status = 'FAIL'
+          output[k].exceptions.push({stage, width:size.width, reason:'Horizontal page overflow'})
+        }
+      }
+      const file = name+'__'+lang+'__'+size.width+'x'+size.height+'.png'
+      await main.screenshot({path:path.join(outDir,file), animations:'disabled',caret:'hide'})
+      for (const k of targets) output[k].screenshots.push(file)
+      output.frames[file] = {...size,region:'main#app-main',overflow:audit.overflow,
+        fieldCount:audit.fields.length,fieldProblems:audit.fields.filter(f=>f.problems.length).length}
+    }
+    await p.setViewportSize(desktop)
+    await ready(p)
+  }
+  const clickLink = async (p, link, dest) => {
+    await Promise.all([p.waitForURL(u=>local(u) && u.pathname===dest),link.click()])
+    await ready(p)
+    await localized(p)
+  }
+  const tag = 'IJ-J21-'+lang
+  const doc = lang === 'ar' ? 'en' : 'ar'
+  const [issue, invalid, expiry, extended] = sql('SELECT CURDATE()-INTERVAL 1 DAY,CURDATE()-INTERVAL 2 DAY,CURDATE()+INTERVAL 14 DAY,CURDATE()+INTERVAL 21 DAY').split('\t')
+  must([issue,invalid,expiry,extended].every(d=>/^\d{4}-\d\d-\d\d$/.test(d)))
+  const customer = sql(`SELECT id FROM customers WHERE company_id=${co} AND code='CUST-BASE'`)
+  const tax = sql(`SELECT id FROM tax_rates WHERE company_id=${co} AND code='IJQ10' AND rate=10 AND active=1`)
+  must([customer,tax].every(x=>/^[1-9]\d*$/.test(x)))
+  const count = table => Number(sql(`SELECT COUNT(*) FROM ${table} WHERE company_id=${co}`))
+  const initial = count('quotations'), invoices = count('sales_invoices'), baseline = economic()
+  const source = `FROM quotations q JOIN quotation_lines l ON l.quotation_id=q.id AND l.company_id=q.company_id
+    WHERE q.company_id=${co} AND l.item_description='${tag}'`
+  const identity = () => sql('SELECT q.public_id '+source)
+  let id, number
+  const persisted = (status, edited) => {
+    const [price,subtotal,vat,total,base] = edited ? ['25','50','5','55','192.5'] : ['20','40','4','44','154']
+    check(count('quotations')===initial+1 && identity()===id && sql(`SELECT COUNT(*) ${source}
+      AND q.status='${status}' AND q.customer_id=${customer} AND q.issue_date='${issue}'
+      AND q.expiry_date='${edited?extended:expiry}' AND q.document_locale='${doc}'
+      AND q.currency_code='USD' AND q.exchange_rate=3.5 AND q.subtotal_currency=${subtotal}
+      AND q.tax_total_currency=${vat} AND q.grand_total_currency=${total} AND q.grand_total_base=${base}
+      AND l.quantity=2 AND l.unit_price=${price} AND l.tax_rate_id=${tax} AND l.tax_rate_snapshot=10
+      AND l.line_tax=${vat} AND l.line_total=${total} AND l.line_total_base=${base}
+      AND (SELECT COUNT(*) FROM quotation_lines WHERE quotation_id=q.id)=1
+      AND JSON_VALUE(q.customer_snapshot,'$.name_en')='Modern Trade Customer'
+      AND JSON_VALUE(q.company_snapshot,'$.name_en')='Horizon Test Trading'`) === '1',
+      'One quotation, exact amounts, dates, document language and party and tax snapshots',
+      {status, subtotal, vat, total, base, currency:'USD', documentLocale:doc})
+  }
+  const wire = async (p, action, match, navigate=false) => {
+    const [res] = await Promise.all([p.waitForResponse(r=>r.request().method()==='POST' &&
+      wireUpdate.test(new URL(r.url()).pathname) && r.request().postDataJSON().components.some(match)),action()])
+    must(res.status()===200)
+    if (!navigate) {
+      must(!await res.finished())
+      await ready(p)
+      await p.waitForFunction(()=>!document.querySelector('[data-row-mutation-busy=true], [data-entry-form] form[aria-busy=true]'))
+    }
+  }
+  const invoke = async (p,method,act,navigate=false) => {
+    armed = method
+    await wire(p,act,c=>c.calls.some(call=>call.method===method),navigate)
+    must(armed===null)
+  }
+  const nav = async (p,dest) => {
+    await p.waitForURL(u=>local(u) && u.pathname===dest)
+    await ready(p)
+    await localized(p)
+  }
+  const field = key => '#quotation-'+key
+  const save = '[data-mobile-actions] button[data-row-mutation-action]'
+  const price = 'input[id^=quotation-line-][id$="-price"]'
+  const qty = 'input[id^=quote-line-][id$="-quantity"]'
+  const desc = 'input[id^=quotation-line-][id$="-description"]'
+  const rate = 'select[id^=quotation-line-][id$="-tax"]'
+  const change = async (p,selector,value,key) => {
+    await p.fill(selector,value)
+    await wire(p,()=>p.press(selector,'Tab'),c=>Object.hasOwn(c.updates,key) || c.calls.some(a=>a.method==='recalculate'))
+  }
+  const validate = async (p,original) => {
+    await p.fill(field('expiry-date'),invalid)
+    await invoke(p,'saveDraft',()=>p.keyboard.press('Control+s'))
+    await p.locator('#quotation-expiry-date-error').waitFor()
+    check(await p.getAttribute(field('expiry-date'),'aria-invalid')==='true' &&
+      count('quotations')===initial+Number(original) && count('sales_invoices')===invoices,
+      'Invalid expiry rejected with a field error and no creation')
+    if (original) persisted('draft',false)
+    await capture(p,original?'W052-invalid':'W051-invalid')
+  }
+  const verifyDetail = async (p,edited) => {
+    const content = await p.locator('main#app-main').innerText()
+    check([number,tag,issue,edited?extended:expiry,'USD',edited?'55.00':'44.00'].every(t=>content.includes(t)),
+      'Detail displays the saved number, line, dates, currency and total')
+  }
+  await withContext('Quotation owner','J21 W050',async (p,finishSetup)=>{
+    await login(p)
+    finishSetup()
+    check(!identity(),'Unused locale-specific description')
+    await go(p,'/quotations')
+    await ready(p)
+    await clickLink(p,p.locator('main a[href$="/quotations/create"]'),'/quotations/create')
+    await clickLink(p,p.locator('main a[data-list]'),'/quotations')
+    check(count('quotations')===initial,'Back from untouched form created no record')
+    await clickLink(p,p.locator('main a[href$="/quotations/create"]'),'/quotations/create')
+    step('J21 W051','Create from keyboard and recover from invalid expiry')
+    await p.locator('#quotation-product-search').waitFor()
+    await p.keyboard.press('Alt+n')
+    check(await p.locator('#quotation-product-search').evaluate(el=>el===document.activeElement),'Product shortcut focuses search')
+    await p.keyboard.press('Escape')
+    const picker = p.locator(field('customer-id'))
+    await picker.fill('CUST-BASE')
+    await p.locator('#quotation-customer-id[aria-expanded=true]:not([aria-busy=true])').waitFor()
+    const option = p.locator('[role=option]:visible').filter({hasText:lang==='ar'?'التجارة الحديثة':'Modern Trade'})
+    await option.waitFor()
+    await wire(p,()=>option.click(),c=>Object.hasOwn(c.updates,'customer_id') || c.calls.some(a=>a.method==='$set'))
+    check(await p.inputValue('input[name=customer_id]')===customer,'Selected base customer')
+    check(await p.inputValue(field('currency-code'))==='ILS' && await p.inputValue(field('document-locale'))===lang,
+      'Initial currency and document language')
+    await wire(p,()=>p.selectOption(field('currency-code'),'USD'),c=>c.updates.currency_code==='USD')
+    await change(p,field('exchange-rate'),'3.5','exchange_rate')
+    await p.selectOption(field('document-locale'),doc)
+    await p.fill(field('issue-date'),issue)
+    await wire(p,()=>p.locator('button[\\@click="describeItem()"]').click(),c=>c.calls.some(a=>a.method==='addLine'))
+    await p.waitForFunction(sel=>document.activeElement.matches(sel),desc)
+    await p.fill(desc,tag)
+    await change(p,qty,'2','lines.0.quantity')
+    await change(p,price,'20','lines.0.unit_price')
+    await wire(p,()=>p.selectOption(rate,tax),c=>Object.hasOwn(c.updates,'lines.0.tax_rate_id'))
+    await validate(p,false)
+    await p.fill(field('expiry-date'),expiry)
+    await p.press(field('expiry-date'),'Tab')
+    await p.setViewportSize(mobile)
+    await ready(p)
+    await p.locator(save).scrollIntoViewIfNeeded()
+    check((await p.locator(save).boundingBox()).height>=44,'Mobile save target at least 44 pixels high')
+    // Two synchronous activations exercise the form's saving lock before the response.
+    await invoke(p,'saveDraft',()=>p.locator(save).evaluate(el=>{el.click(); el.click()}),true)
+    id = identity()
+    must(ulid.test(id))
+    quote = '/quotations/'+id
+    await nav(p,quote)
+    persisted('draft',false)
+    number = sql('SELECT q.quotation_number '+source)
+    must(number && !pageLeakScan.test(number))
+    step('J21 W053','Initial detail')
+    await verifyDetail(p,false)
+    await clickLink(p,p.locator('main a[data-list]'),'/quotations')
+    await p.setViewportSize(desktop)
+    step('J21 W050','Empty search, exact match and back to filtered row')
+    const find = value=>wire(p,()=>p.fill('#quotations-search',value),c=>c.updates.search===value)
+    await find('IJ-NO-MATCH-'+lang)
+    await p.locator('main tbody td[colspan]').waitFor()
+    check(!await p.locator('main [data-row-link]').count(),'No rows for missing number')
+    await capture(p,'W050-empty')
+    await find(number)
+    const row = p.locator('#return-quotation-'+id)
+    await row.waitFor()
+    await capture(p,'W050-filtered')
+    await clickLink(p,row,quote)
+    await clickLink(p,p.locator('main a[data-list]'),'/quotations')
+    check(await p.inputValue('#quotations-search')===number && await row.isVisible() &&
+      new URL(p.url()).hash==='#return-quotation-'+id,'Back restores search and row anchor')
+    const edit = p.locator('#edit-quotation-'+id)
+    await clickLink(p,edit,quote+'/edit')
+    await clickLink(p,p.locator('main a[data-list]'),'/quotations')
+    persisted('draft',false)
+    await clickLink(p,edit,quote+'/edit')
+    step('J21 W052','Edit persisted quotation')
+    check(await p.inputValue(desc)===tag && await p.inputValue(rate)===tax &&
+      await p.inputValue(field('document-locale'))===doc && await p.inputValue(field('expiry-date'))===expiry &&
+      await p.inputValue(field('currency-code'))==='USD','Draft fields reloaded')
+    await validate(p,true)
+    await p.fill(field('expiry-date'),extended)
+    await change(p,price,'25','lines.0.unit_price')
+    await capture(p,'W052-edited')
+    await invoke(p,'saveDraft',()=>p.keyboard.press('Control+s'),true)
+    await nav(p,quote)
+    persisted('draft',true)
+    step('J21 W053','Verify detail, send, accept and convert once')
+    await verifyDetail(p,true)
+    await capture(p,'W053-draft')
+    const button = method=>p.locator('button[wire\\:click="'+method+'"]')
+    const transition = async (method,status,next) => {
+      if (method!=='markAsSent') p.once('dialog',d=>d.type()==='confirm'?d.accept():d.dismiss())
+      await invoke(p,method,()=>button(method).click(),!next)
+      if (next) await button(next).waitFor()
+      persisted(status,true)
+    }
+    check(!await button('convertToInvoice').count(),'Draft cannot convert')
+    await transition('markAsSent','sent','markAsAccepted')
+    await transition('markAsAccepted','accepted','convertToInvoice')
+    const snapshots = ()=>sql('SELECT q.customer_snapshot,q.company_snapshot '+source)
+    const accepted = snapshots()
+    await capture(p,'W053-accepted')
+    p.once('dialog',d=>d.dismiss())
+    await button('convertToInvoice').click()
+    check(count('sales_invoices')===invoices && await button('convertToInvoice').isVisible(),
+      'Cancelled confirmation created no invoice')
+    await transition('convertToInvoice','converted')
+    const linked = `FROM sales_invoices i JOIN quotations q ON q.id=i.quotation_id AND q.company_id=i.company_id
+      WHERE q.company_id=${co} AND q.public_id='${id}'`
+    const invoice = sql('SELECT i.public_id '+linked)
+    must(ulid.test(invoice))
+    await nav(p,'/invoices/'+invoice+'/edit')
+    await go(p,quote)
+    await ready(p)
+    check(count('sales_invoices')===invoices+1 && snapshots()===accepted && sql(`SELECT COUNT(*) ${linked}
+      AND q.converted_to_invoice_id=i.id AND i.status='draft' AND i.invoice_number IS NULL
+      AND i.customer_id=q.customer_id AND i.document_locale=q.document_locale AND i.currency_code=q.currency_code
+      AND i.exchange_rate=q.exchange_rate AND i.grand_total_currency=55 AND i.grand_total_base=192.5
+      AND i.customer_snapshot=q.customer_snapshot AND i.company_snapshot=q.company_snapshot
+      AND (SELECT COUNT(*) FROM sales_invoice_lines WHERE sales_invoice_id=i.id)=1
+      AND EXISTS (SELECT 1 FROM sales_invoice_lines WHERE sales_invoice_id=i.id AND company_id=${co}
+        AND item_description='${tag}' AND quantity=2 AND unit_price=25 AND tax_rate_snapshot=10 AND line_tax=5 AND line_total=55)`)==='1',
+      'Single linked unnumbered invoice draft with accepted snapshots and exact economics')
+    check(!await button('convertToInvoice').count() && await p.locator('main a[href$="/invoices/'+invoice+'"]').count()>0 &&
+      baseline===economic(),'Reload links invoice without repeat conversion, stock movements or journals')
+    await capture(p,'W053-converted')
+    end('J21','PASS','Description line. Confirmation cancellation and reload checked. No simultaneous requests or lost-response replay.')
+    end('W050 W051 W052 W053','PARTIAL','Focused quotation workflow. No full busy-state, unsaved exit, print or sharing qualification.')
+  })
+
+  reader = true
+  await withContext('Stock-only user','J21 W050 W051 W052 W053',async (p,finishSetup)=>{
+    await login(p,session.user.reader.email,session.user.reader.password)
+    finishSetup()
+    must(quote)
+    for (const [key,url] of [['W050','/quotations'],['W051','/quotations/create'],['W052',quote+'/edit'],['W053',quote]]) {
+      step('J21 '+key,'Restricted role '+key)
+      await go(p,url,403)
+      check(!(await p.content()).includes(tag) && !(await p.content()).includes(number) &&
+        !await p.locator('#quotation-customer-id').count(),'No quotation content or form returned')
+    }
+  })
+}
+async function main() {
+  process.umask(0o077)
+  process.chdir(__dirname)
+  must(process.argv.length === 3 && process.argv[2] === 'quotation-final')
+  const outDir = 'quotation-final'
+  fs.mkdirSync(outDir, { mode: 0o700 })
+
+  const candidate = process.env.CANDIDATE || ''
+  const validCandidate = sha40.test(candidate) && candidate === '30baef30b2fe89c6d0e0d1becedd5d6e96ee3b81' ? candidate : null
+  const results = {
+    candidate: validCandidate,
+    scope: 'Web only — J21 quotation',
+    desktop,
+    mobile,
+    sizes,
+    theme: 'light',
+    deviceScaleFactor: 1,
+    timezone: 'Asia/Hebron',
+    motion: 'reduce',
+    authFixturesApplied: false,
+    safety: 'Synthetic disposable ReleaseUi data only. Only sanitized assertions and main regions exported.',
+    locales: {},
+    executedWithoutErrors: false
+  }
+  for (const lang of ['ar', 'en']) {
+    const row = results.locales[lang] = { direction: lang === 'ar' ? 'rtl' : 'ltr', runs: [], frames: {} }
+    for (const key of ids) row[key] = { status: 'NOT_RUN', assertions: [], screenshots: [], exceptions: [] }
+  }
+  const flush = () => {
+    const payload = JSON.stringify(results, null, 2) + '\n'
+    must(!secretScan.test(payload))
+    fs.writeFileSync(path.join(outDir, 'results.json'), payload, { mode: 0o600 })
+  }
+  flush()
+
+  let browser
+  try {
+    must(validCandidate !== null)
+    const session = loadSession()
+    results.authFixturesApplied = true
+    const auditFn = require('./checks/audit.cjs')
+    browser = await require('./browser.cjs')()
+    for (const lang of ['ar', 'en']) {
+      await runLocale(browser, session, auditFn, lang, outDir, results, flush)
+    }
+    const allRows = Object.values(results.locales).flatMap(l => ids.map(id => l[id]))
+    results.totals = {
+      assertions: allRows.reduce((acc, r) => acc + r.assertions.length, 0),
+      failures: allRows.filter(r => r.status === 'FAIL').length,
+      unrun: allRows.filter(r => r.status === 'NOT_RUN').length,
+      partial: allRows.filter(r => r.status === 'PARTIAL').length
+    }
+    results.executedWithoutErrors = !results.totals.failures && !results.totals.unrun &&
+      Object.values(results.locales).every(l => l.runs.every(r => !r.blocked && !r.runtimeErrors))
+  } catch (err) {
+    const line = Array.from((err.stack||'').matchAll(/quotation\.cjs:(\d+):/g),x=>Number(x[1])).filter(x=>x>1)[0]||null
+    results.stopped = { reason: 'Candidate, disposable session, or runtime verification failed', line }
+    console.log(`WARNING stopped line=${line ?? 0}`)
+  } finally {
+    if (browser) await browser.close().catch(() => {})
+    flush()
+  }
+  if (!results.executedWithoutErrors) process.exitCode = 1
+}
+
+main().catch(() => { process.exitCode = 1 })

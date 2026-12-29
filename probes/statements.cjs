@@ -68,7 +68,7 @@ const localeSpecs = {
     customerOwesCard: 'لنا على الزبون',
     vendorOwesCard: 'علينا للمورّد',
     customerOwesStmt: 'لنا عند العميل',
-    vendorOwesStmt: 'علينا للمورد',
+    vendorOwesStmt: 'علينا للمورّد',
     openingType: 'رصيد افتتاحي',
     customerOpeningLink: 'تسجيل دين سابق على الزبون',
     vendorOpeningLink: 'تسجيل دين سابق علينا للمورّد'
@@ -86,7 +86,7 @@ const localeSpecs = {
     customerOwesCard: 'Customer owes us',
     vendorOwesCard: 'We owe the supplier',
     customerOwesStmt: 'This customer owes us',
-    vendorOwesStmt: 'We owe this supplier',
+    vendorOwesStmt: 'We owe the supplier',
     openingType: 'Opening balance',
     customerOpeningLink: 'Record what the customer already owes',
     vendorOpeningLink: 'Record what we already owe the supplier'
@@ -373,34 +373,38 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
       await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => done())))
     })
   }
-  const mounted = async p => {
-    await p.locator(`html[lang="${lang}"][dir="${spec.dir}"]`).waitFor()
+  const mounted = async (p, checkLocale = true) => {
+    if (checkLocale) {
+      await p.locator(`html[lang="${lang}"][dir="${spec.dir}"]`).waitFor()
+    }
     await p.waitForFunction(() => !!window.Livewire && !!window.Alpine)
     await frames(p)
   }
-  const goto = async (p, route, status = 200, expectedPath = route.split('?')[0]) => {
+  const goto = async (p, route, status = 200, expectedPath = route.split('?')[0], checkLocale = true) => {
     const res = await p.goto(origin + route, { waitUntil: 'domcontentloaded' })
     assert.equal(res.status(), status)
     assert.equal(here(p), expectedPath)
-    if (status === 200) await mounted(p)
+    if (status === 200) await mounted(p, checkLocale)
     return res
   }
   const ensureLocale = async p => {
     if (await p.locator('html').getAttribute('lang') !== lang) {
-      const btn = p.locator(`form.app-locale-switch:has(input[value="${lang}"]) button, form[action$="/locale"]:has(input[value="${lang}"]) button`).first()
+      const btn = p.locator(`form.app-locale-switch:has(input[value="${lang}"]) button[type="submit"], form[action$="/locale"]:has(input[value="${lang}"]) button[type="submit"]`).first()
       await btn.waitFor()
-      await Promise.all([
+      const [response] = await Promise.all([
         p.waitForResponse(r => r.request().method() === 'POST' && new URL(r.url()).pathname === '/locale'),
+        p.waitForEvent('domcontentloaded'),
         btn.click()
       ])
-      await p.waitForLoadState('domcontentloaded')
+      assert.equal(response.status(), 302)
     }
     await p.locator(`html[lang="${lang}"][dir="${spec.dir}"]`).waitFor()
+    await frames(p)
   }
   const loginAs = async (p, email, secret) => {
     gate.allowAuth = true
     gate.mode = 'readonly'
-    await goto(p, '/login')
+    await goto(p, '/login', 200, '/login', false)
     await ensureLocale(p)
     const form = p.locator('form:has(#email)')
     assert.equal(await form.evaluate(f => f.action), origin + '/login')
@@ -410,10 +414,26 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
       p.waitForURL(u => local(u) && u.pathname !== '/login'),
       form.locator('button[type="submit"]').click()
     ])
-    await goto(p, '/dashboard')
+    await goto(p, '/dashboard', 200, '/dashboard', false)
     await ensureLocale(p)
     await mounted(p)
     gate.allowAuth = false
+  }
+  const entrySubmit = async p => {
+    const btn = p.locator('[data-entry-form] form button[type="submit"]')
+    assert.equal(await btn.count(), 1)
+    return btn
+  }
+  const selectAccount = async (p, accountId) => {
+    const sel = p.locator('[data-entry-form] select[id$="-money_account_id"]')
+    assert.equal(await sel.count(), 1)
+    const target = String(accountId)
+    if (await sel.inputValue() !== target) {
+      await syncWire(p, async () => {
+        await sel.selectOption(target)
+      }, comps => comps.some(c => Object.hasOwn(c.updates || {}, 'money_account_id')))
+    }
+    assert.equal(await sel.inputValue(), target)
   }
   const syncWire = async (p, action, matchFn) => {
     const [response] = await Promise.all([
@@ -488,11 +508,11 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
   }
   const setDateInput = async (p, selector, targetDate) => {
     const input = p.locator(selector)
+    assert.equal(await input.count(), 1)
     const current = await input.inputValue()
-    if (current > targetDate) {
+    if (current !== targetDate) {
       await syncWire(p, async () => {
         await input.fill(targetDate)
-        await input.dispatchEvent('change')
       }, comps => comps.some(c => Object.keys(c.updates || {}).some(k => /from/i.test(k))))
     }
     assert.equal(await input.inputValue(), targetDate)
@@ -501,6 +521,10 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
   // 1. Guest authorization gates (J22 & J23)
   currentJourney = 'J22'
   await withContext('Guest authorization gates', async p => {
+    gate.allowAuth = true
+    await goto(p, '/login', 200, '/login', false)
+    await ensureLocale(p)
+    gate.allowAuth = false
     for (const route of [
       '/accounting/opening-balances/trade',
       `/customers/${fx.j22_customer.public_id}/statement`,
@@ -578,29 +602,52 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     }, comps => comps.some(c => Object.hasOwn(c.updates || {}, 'amount')))
     await capture(p, 'J22-customer-opening-form')
 
-    // Negative check: blank opening_date is rejected, amount retained, zero DB effect
+    // Negative check 1: blank opening_date blocked by native required constraint, zero network/DB effect
     stage = 'J22 customer invalid blank opening date'
+    const submitBtn = await entrySubmit(p)
     await p.locator('#opening-date').fill('')
+    const missingDate = await p.locator('#opening-date').evaluate(el => !el.checkValidity() && el.validity.valueMissing)
+    await submitBtn.click()
+    recordCheck(
+      missingDate &&
+      here(p) === '/accounting/opening-balances/trade' &&
+      await p.locator('#opening-amount').inputValue() === spec.j22CustomerAmount,
+      'Blank opening date blocked by required constraint with amount retained'
+    )
+    recordCheck(JSON.stringify(session.counts()) === JSON.stringify(c22Before), 'Blank opening date created zero DB rows')
+
+    // Negative check 2: server-side Livewire rejection of negative amount with fields retained
+    stage = 'J22 customer invalid negative opening amount'
+    await p.locator('#opening-date').fill(openingDate)
+    await syncWire(p, async () => {
+      await p.locator('#opening-amount').fill('-10.00')
+    }, comps => comps.some(c => Object.hasOwn(c.updates || {}, 'amount')))
     gate.allowInvalid = true
     await syncWire(p, async () => {
-      await p.locator('form button[type="submit"]').click()
+      await submitBtn.click()
     }, comps => comps.some(c => (c.calls || []).some(call => call.method === 'save' || call.method === 'postOpeningBalance')))
     recordCheck(
       here(p) === '/accounting/opening-balances/trade' &&
-      await p.locator('#opening-amount').inputValue() === spec.j22CustomerAmount &&
-      await p.locator('#opening-date').getAttribute('aria-invalid') === 'true',
-      'Invalid blank opening date rejected with amount retained'
+      await p.locator('#opening-amount').getAttribute('aria-invalid') === 'true' &&
+      await p.locator('#opening-date').inputValue() === openingDate &&
+      await p.locator('#opening-reference').inputValue() === spec.j22CustomerRef &&
+      await p.locator('#opening-due-date').inputValue() === overdueDueDate &&
+      await p.locator('#opening-notes').inputValue() === spec.j22CustomerNote,
+      'Server rejected negative opening amount with entered metadata retained'
     )
     recordCheck(JSON.stringify(session.counts()) === JSON.stringify(c22Before), 'Invalid opening submit created zero DB rows')
 
     // Valid single post
     stage = 'J22 customer post opening debt'
+    await syncWire(p, async () => {
+      await p.locator('#opening-amount').fill(spec.j22CustomerAmount)
+    }, comps => comps.some(c => Object.hasOwn(c.updates || {}, 'amount')))
     await p.locator('#opening-date').fill(openingDate)
     gate.armed = true
     gate.sent = false
     await Promise.all([
       p.waitForURL(origin + `/customers/${fx.j22_customer.public_id}`),
-      p.locator('form button[type="submit"]').click()
+      submitBtn.click()
     ])
     assert(gate.sent)
     gate.mode = 'readonly'
@@ -660,7 +707,7 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     // Inspect Customer Statement
     stage = 'J22 customer statement inspection'
     await goto(p, `/customers/${fx.j22_customer.public_id}/statement`)
-    await setDateInput(p, 'input[id$="-from"]', openingDate)
+    await setDateInput(p, 'input[id^="customer-statement-"][id$="-from"]', openingDate)
     const c22Stmt = p.locator('section:has([data-aging-currency="ILS"])')
     await c22Stmt.waitFor()
     const c22StmtText = clean(await c22Stmt.innerText())
@@ -712,11 +759,12 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     await capture(p, 'J22-vendor-opening-form')
 
     stage = 'J22 vendor post opening debt'
+    const vSubmitBtn = await entrySubmit(p)
     gate.armed = true
     gate.sent = false
     await Promise.all([
       p.waitForURL(origin + `/vendors/${fx.j22_vendor.public_id}`),
-      p.locator('form button[type="submit"]').click()
+      vSubmitBtn.click()
     ])
     assert(gate.sent)
     gate.mode = 'readonly'
@@ -779,9 +827,12 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
       await p.locator('#tab-vendor-statement').click()
     }, comps => comps.some(c => Object.hasOwn(c.updates || {}, 'activeTab')))
     await setDateInput(p, '#statement-from', openingDate)
-    const v22StmtText = clean(await p.locator('#panel-vendor').innerText())
+    const v22UsdBlock = p.locator('#panel-vendor > div > div').filter({ has: p.locator('h2', { hasText: '(USD)' }) })
+    assert.equal(await v22UsdBlock.count(), 1)
+    const v22StmtText = clean(await v22UsdBlock.innerText())
     recordCheck(
       v22StmtText.includes('(USD)') &&
+      !v22StmtText.includes('ILS') &&
       v22StmtText.includes(spec.vendorOwesStmt) &&
       v22StmtText.includes(`${spec.j22VendorAmount} USD`) &&
       v22StmtText.includes(openingDate) &&
@@ -809,7 +860,7 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
       'Customer detail separates ILS and USD balances'
     )
     await goto(p, `/customers/${fx.j23_customer.public_id}/statement`)
-    await setDateInput(p, 'input[id$="-from"]', docDate)
+    await setDateInput(p, 'input[id^="customer-statement-"][id$="-from"]', docDate)
     const cIlsBefore = clean(await p.locator('section:has([data-aging-currency="ILS"])').innerText())
     const cUsdBefore = clean(await p.locator('section:has([data-aging-currency="USD"])').innerText())
     recordCheck(
@@ -826,38 +877,42 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     await goto(p, `${cPayPath}?customer_id=${fx.j23_customer.id}`)
     gate.mode = 'payment'
     gate.expectedPath = cPayPath
+    await selectAccount(p, session.q.ils_cash_id)
     await syncWire(p, async () => {
-      await p.locator('select[id$="-money_account_id"]').selectOption(String(session.q.ils_cash_id))
-    }, comps => comps.some(c => Object.hasOwn(c.updates || {}, 'money_account_id')))
-    await syncWire(p, async () => {
-      const amt = p.locator('input[data-payment-amount]')
+      const amt = p.locator('[data-entry-form] input[data-payment-amount]')
+      assert.equal(await amt.count(), 1)
       await amt.fill('150.00')
       await amt.press('Tab')
     }, comps => comps.some(c => Object.hasOwn(c.updates || {}, 'amount')))
-    const cIlsRow = p.locator('fieldset').filter({ hasText: fx.j23_customer.ils_invoice.number })
+    const cIlsRow = p.locator('[data-entry-form] fieldset').filter({ hasText: fx.j23_customer.ils_invoice.number })
     await cIlsRow.waitFor()
+    assert.equal(await cIlsRow.count(), 1)
     await syncWire(p, async () => {
       const alloc = cIlsRow.locator('input[id$="-allocated_amount"]')
+      assert.equal(await alloc.count(), 1)
       await alloc.fill('120.00')
-      await alloc.dispatchEvent('change')
+      await alloc.press('Tab')
     }, comps => comps.some(c => (c.calls || []).some(call => call.method === 'recalculateAllocations') || Object.keys(c.updates || {}).some(k => k.startsWith('allocations.'))))
-    await p.locator('text=30.00 ILS').first().waitFor()
+    await p.locator('[data-entry-form] [role="status"]').filter({ hasText: '30.00 ILS' }).waitFor()
     // Toggle party balance disclosure and confirm separate currencies
     await syncWire(p, async () => {
-      await p.locator('[data-party-balance] button').click()
-    }, comps => comps.some(c => (c.calls || []).some(call => call.method === '$toggle')))
-    const balText = clean(await p.locator('[data-party-balance]').innerText())
+      const toggle = p.locator('[data-entry-form] [data-party-balance] button')
+      assert.equal(await toggle.count(), 1)
+      await toggle.click()
+    }, comps => comps.some(c => Object.hasOwn(c.updates || {}, 'showPartyBalance') || (c.calls || []).some(call => call.method === '$toggle' || call.method === '$set')))
+    const balText = clean(await p.locator('[data-entry-form] [data-party-balance]').innerText())
     recordCheck(
       balText.includes('500.00 ILS') && balText.includes('100.00 USD'),
       'Receipt form shows separate pre-receipt ILS and USD balances'
     )
     await capture(p, 'J23-customer-collect-form')
 
+    const cPay1Submit = await entrySubmit(p)
     gate.armed = true
     gate.sent = false
     await Promise.all([
       p.waitForURL(u => local(u) && /^\/payments\/[A-Z0-9]{26}$/.test(u.pathname)),
-      p.locator('form button[type="submit"]').click()
+      cPay1Submit.click()
     ])
     assert(gate.sent)
     gate.mode = 'readonly'
@@ -877,32 +932,35 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     await goto(p, `${cPayPath}?customer_id=${fx.j23_customer.id}`)
     gate.mode = 'payment'
     gate.expectedPath = cPayPath
+    await selectAccount(p, session.q.usd_cash_id)
+    const cUsdFx = p.locator('[data-entry-form] input[id$="-exchange_rate"]')
+    await cUsdFx.waitFor()
+    assert.equal(await cUsdFx.count(), 1)
     await syncWire(p, async () => {
-      await p.locator('select[id$="-money_account_id"]').selectOption(String(session.q.usd_cash_id))
-    }, comps => comps.some(c => Object.hasOwn(c.updates || {}, 'money_account_id')))
-    await p.locator('input[id$="-exchange_rate"]').waitFor()
-    await syncWire(p, async () => {
-      const fxInput = p.locator('input[id$="-exchange_rate"]')
-      await fxInput.fill(session.q.usd_rate)
-      await fxInput.press('Tab')
+      await cUsdFx.fill(session.q.usd_rate)
+      await cUsdFx.press('Tab')
     }, comps => comps.some(c => Object.hasOwn(c.updates || {}, 'exchange_rate')))
     await syncWire(p, async () => {
-      const amt = p.locator('input[data-payment-amount]')
+      const amt = p.locator('[data-entry-form] input[data-payment-amount]')
+      assert.equal(await amt.count(), 1)
       await amt.fill('40.00')
       await amt.press('Tab')
     }, comps => comps.some(c => Object.hasOwn(c.updates || {}, 'amount')))
-    const cUsdRow = p.locator('fieldset').filter({ hasText: fx.j23_customer.usd_invoice.number })
+    const cUsdRow = p.locator('[data-entry-form] fieldset').filter({ hasText: fx.j23_customer.usd_invoice.number })
     await cUsdRow.waitFor()
+    assert.equal(await cUsdRow.count(), 1)
     await syncWire(p, async () => {
       const alloc = cUsdRow.locator('input[id$="-allocated_amount"]')
+      assert.equal(await alloc.count(), 1)
       await alloc.fill('40.00')
-      await alloc.dispatchEvent('change')
+      await alloc.press('Tab')
     }, comps => comps.some(c => (c.calls || []).some(call => call.method === 'recalculateAllocations') || Object.keys(c.updates || {}).some(k => k.startsWith('allocations.'))))
+    const cPay2Submit = await entrySubmit(p)
     gate.armed = true
     gate.sent = false
     await Promise.all([
       p.waitForURL(u => local(u) && /^\/payments\/[A-Z0-9]{26}$/.test(u.pathname)),
-      p.locator('form button[type="submit"]').click()
+      cPay2Submit.click()
     ])
     assert(gate.sent)
     gate.mode = 'readonly'
@@ -934,7 +992,7 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
       'Customer card shows net account balances 350.00 ILS and 60.00 USD separately'
     )
     await goto(p, `/customers/${fx.j23_customer.public_id}/statement`)
-    await setDateInput(p, 'input[id$="-from"]', docDate)
+    await setDateInput(p, 'input[id^="customer-statement-"][id$="-from"]', docDate)
     const cIlsAfter = p.locator('section:has([data-aging-currency="ILS"])')
     const cUsdAfter = p.locator('section:has([data-aging-currency="USD"])')
     recordCheck(
@@ -976,9 +1034,15 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
       await p.locator('#tab-vendor-statement').click()
     }, comps => comps.some(c => Object.hasOwn(c.updates || {}, 'activeTab')))
     await setDateInput(p, '#statement-from', docDate)
-    const v23BeforeStmt = clean(await p.locator('#panel-vendor').innerText())
+    const vIlsBeforeBlock = p.locator('#panel-vendor > div > div').filter({ has: p.locator('h2', { hasText: '(ILS)' }) })
+    const vUsdBeforeBlock = p.locator('#panel-vendor > div > div').filter({ has: p.locator('h2', { hasText: '(USD)' }) })
+    assert.equal(await vIlsBeforeBlock.count(), 1)
+    assert.equal(await vUsdBeforeBlock.count(), 1)
+    const vIlsBeforeText = clean(await vIlsBeforeBlock.innerText())
+    const vUsdBeforeText = clean(await vUsdBeforeBlock.innerText())
     recordCheck(
-      v23BeforeStmt.includes('400.00 ILS') && v23BeforeStmt.includes('80.00 USD'),
+      vIlsBeforeText.includes('400.00 ILS') && !vIlsBeforeText.includes('USD') &&
+      vUsdBeforeText.includes('80.00 USD') && !vUsdBeforeText.includes('ILS'),
       'Vendor statement displays ILS and USD sections separately before payment'
     )
     await capture(p, 'J23-vendor-statement-before')
@@ -990,29 +1054,31 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     await goto(p, `${vPayPath}?vendor_id=${fx.j23_vendor.id}`)
     gate.mode = 'payment'
     gate.expectedPath = vPayPath
+    await selectAccount(p, session.q.ils_cash_id)
     await syncWire(p, async () => {
-      await p.locator('select[id$="-money_account_id"]').selectOption(String(session.q.ils_cash_id))
-    }, comps => comps.some(c => Object.hasOwn(c.updates || {}, 'money_account_id')))
-    await syncWire(p, async () => {
-      const amt = p.locator('input[data-payment-amount]')
+      const amt = p.locator('[data-entry-form] input[data-payment-amount]')
+      assert.equal(await amt.count(), 1)
       await amt.fill('130.00')
       await amt.press('Tab')
     }, comps => comps.some(c => Object.hasOwn(c.updates || {}, 'amount')))
-    const vIlsRow = p.locator('fieldset').filter({ hasText: fx.j23_vendor.ils_purchase.number })
+    const vIlsRow = p.locator('[data-entry-form] fieldset').filter({ hasText: fx.j23_vendor.ils_purchase.number })
     await vIlsRow.waitFor()
+    assert.equal(await vIlsRow.count(), 1)
     await syncWire(p, async () => {
       const alloc = vIlsRow.locator('input[id$="-allocated_amount"]')
+      assert.equal(await alloc.count(), 1)
       await alloc.fill('100.00')
-      await alloc.dispatchEvent('change')
+      await alloc.press('Tab')
     }, comps => comps.some(c => (c.calls || []).some(call => call.method === 'recalculateAllocations') || Object.keys(c.updates || {}).some(k => k.startsWith('allocations.'))))
-    await p.locator('text=30.00 ILS').first().waitFor()
+    await p.locator('[data-entry-form] [role="status"]').filter({ hasText: '30.00 ILS' }).waitFor()
     await capture(p, 'J23-vendor-pay-form')
 
+    const vPay1Submit = await entrySubmit(p)
     gate.armed = true
     gate.sent = false
     await Promise.all([
       p.waitForURL(u => local(u) && /^\/vendor-payments\/[A-Z0-9]{26}$/.test(u.pathname)),
-      p.locator('form button[type="submit"]').click()
+      vPay1Submit.click()
     ])
     assert(gate.sent)
     gate.mode = 'readonly'
@@ -1032,32 +1098,35 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     await goto(p, `${vPayPath}?vendor_id=${fx.j23_vendor.id}`)
     gate.mode = 'payment'
     gate.expectedPath = vPayPath
+    await selectAccount(p, session.q.usd_cash_id)
+    const vUsdFx = p.locator('[data-entry-form] input[id$="-exchange_rate"]')
+    await vUsdFx.waitFor()
+    assert.equal(await vUsdFx.count(), 1)
     await syncWire(p, async () => {
-      await p.locator('select[id$="-money_account_id"]').selectOption(String(session.q.usd_cash_id))
-    }, comps => comps.some(c => Object.hasOwn(c.updates || {}, 'money_account_id')))
-    await p.locator('input[id$="-exchange_rate"]').waitFor()
-    await syncWire(p, async () => {
-      const fxInput = p.locator('input[id$="-exchange_rate"]')
-      await fxInput.fill(session.q.usd_rate)
-      await fxInput.press('Tab')
+      await vUsdFx.fill(session.q.usd_rate)
+      await vUsdFx.press('Tab')
     }, comps => comps.some(c => Object.hasOwn(c.updates || {}, 'exchange_rate')))
     await syncWire(p, async () => {
-      const amt = p.locator('input[data-payment-amount]')
+      const amt = p.locator('[data-entry-form] input[data-payment-amount]')
+      assert.equal(await amt.count(), 1)
       await amt.fill('25.00')
       await amt.press('Tab')
     }, comps => comps.some(c => Object.hasOwn(c.updates || {}, 'amount')))
-    const vUsdRow = p.locator('fieldset').filter({ hasText: fx.j23_vendor.usd_purchase.number })
+    const vUsdRow = p.locator('[data-entry-form] fieldset').filter({ hasText: fx.j23_vendor.usd_purchase.number })
     await vUsdRow.waitFor()
+    assert.equal(await vUsdRow.count(), 1)
     await syncWire(p, async () => {
       const alloc = vUsdRow.locator('input[id$="-allocated_amount"]')
+      assert.equal(await alloc.count(), 1)
       await alloc.fill('25.00')
-      await alloc.dispatchEvent('change')
+      await alloc.press('Tab')
     }, comps => comps.some(c => (c.calls || []).some(call => call.method === 'recalculateAllocations') || Object.keys(c.updates || {}).some(k => k.startsWith('allocations.'))))
+    const vPay2Submit = await entrySubmit(p)
     gate.armed = true
     gate.sent = false
     await Promise.all([
       p.waitForURL(u => local(u) && /^\/vendor-payments\/[A-Z0-9]{26}$/.test(u.pathname)),
-      p.locator('form button[type="submit"]').click()
+      vPay2Submit.click()
     ])
     assert(gate.sent)
     gate.mode = 'readonly'
@@ -1092,12 +1161,19 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
       await p.locator('#tab-vendor-statement').click()
     }, comps => comps.some(c => Object.hasOwn(c.updates || {}, 'activeTab')))
     await setDateInput(p, '#statement-from', docDate)
-    const v23AfterStmt = clean(await p.locator('#panel-vendor').innerText())
+    const vIlsAfterBlock = p.locator('#panel-vendor > div > div').filter({ has: p.locator('h2', { hasText: '(ILS)' }) })
+    const vUsdAfterBlock = p.locator('#panel-vendor > div > div').filter({ has: p.locator('h2', { hasText: '(USD)' }) })
+    assert.equal(await vIlsAfterBlock.count(), 1)
+    assert.equal(await vUsdAfterBlock.count(), 1)
+    const vIlsAfterText = clean(await vIlsAfterBlock.innerText())
+    const vUsdAfterText = clean(await vUsdAfterBlock.innerText())
     recordCheck(
-      v23AfterStmt.includes('270.00 ILS') &&
-      v23AfterStmt.includes('300.00') &&
-      v23AfterStmt.includes('30.00') &&
-      v23AfterStmt.includes('55.00 USD'),
+      vIlsAfterText.includes('270.00 ILS') &&
+      vIlsAfterText.includes('300.00') &&
+      vIlsAfterText.includes('30.00') &&
+      !vIlsAfterText.includes('USD') &&
+      vUsdAfterText.includes('55.00 USD') &&
+      !vUsdAfterText.includes('ILS'),
       'Vendor statement separates ILS closing 270.00, gross open 300.00, unapplied credit 30.00, and USD closing 55.00'
     )
     await capture(p, 'J23-vendor-statement-after')

@@ -42,6 +42,15 @@ case "$GROUP" in
   statements)
     (cd app && git apply --check ../statements-fixtures.patch && git apply ../statements-fixtures.patch)
     scripts=(statements);;
+  quotation)
+    (cd app && git apply --check ../quotation-fixtures.patch && git apply ../quotation-fixtures.patch)
+    scripts=(quotation);;
+  insights)
+    (cd app && git apply --check ../insights-fixtures.patch && git apply ../insights-fixtures.patch)
+    scripts=(insights);;
+  settings)
+    (cd app && git apply --check ../settings-fixtures.patch && git apply ../settings-fixtures.patch)
+    scripts=(settings);;
   operator)
     (cd app && git apply --check ../operator-fixtures.patch && git apply ../operator-fixtures.patch)
     scripts=(operator);;
