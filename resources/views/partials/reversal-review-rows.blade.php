@@ -13,7 +13,7 @@
                 @php
                     $label = match ($field) {
                         'account' => $row['record'],
-                        'amount' => $row['record'] === __('standalone.credit')
+                        'amount' => ($row['record'] ?? null) === __('standalone.credit')
                             ? $row['record'] : __('standalone.fields.amount'),
                         'is_reversed' => __('standalone.fields.status'),
                         'payment_number' => match ($kind) {

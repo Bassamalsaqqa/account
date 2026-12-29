@@ -15,8 +15,6 @@ use App\Models\EmployeeAdvance;
 use App\Models\SalaryEntry;
 use App\Models\SalaryPayment;
 use App\Services\Payroll\PayrollReadService;
-use App\Support\Tenancy\CompanyContext;
-use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
@@ -54,8 +52,6 @@ class EmployeeDetail extends Component
         $this->publicId = $publicId;
         $this->authorizeMoney('employees.view');
 
-        $company = app(CompanyContext::class)->company();
-        $this->reversalDate = Carbon::now($company->timezone)->toDateString();
     }
 
     private function validateReversal(): void

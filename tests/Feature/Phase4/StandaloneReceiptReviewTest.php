@@ -47,11 +47,25 @@ class StandaloneReceiptReviewTest extends TestCase
         $payment = $this->receipt('100', '3.50', [['sales_invoice_id' => $invoice->id, 'allocated_amount' => '30']]);
         $page = Livewire::test(PaymentDetail::class, ['publicId' => $payment->public_id])
             ->call('openReversalReview')->assertSee($invoice->invoice_number);
+        $this->assertNoReviewIdentifiers($page->get('reversalReview')['rows']);
         $this->owner->roles()->firstOrFail()->revokePermissionTo('sales.invoice.view');
         $page->call('$refresh');
         $rows = $page->get('reversalReview')['rows'];
+        $this->assertNoReviewIdentifiers($rows);
         $this->assertSame([], array_values(array_filter($rows, fn ($row) => isset($row['invoice_number']))));
         $this->assertFalse($payment->fresh()->is_reversed);
+    }
+
+    /** @param list<array<string, string>> $rows */
+    private function assertNoReviewIdentifiers(array $rows): void
+    {
+        $this->assertNotEmpty($rows);
+        foreach ($rows as $row) {
+            $this->assertDoesNotMatchRegularExpression('/#\d+/', $row['record'] ?? '');
+            foreach (array_keys($row) as $field) {
+                $this->assertStringEndsNotWith('_id', $field);
+            }
+        }
     }
 
     public function test_required_reason_matches_validation_in_both_languages(): void
