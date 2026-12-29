@@ -5,7 +5,7 @@ on:
 permissions:
   contents: read
 env:
-  CANDIDATE: b00fcda6f9598a62d33bb5f2cf640fd08ba172b2
+  CANDIDATE: 0f1406069148ce9964109432716bf90c48f9f83f
   BASE: 6a5656ecc33d4a7855edc20b84f5c6808099fd7d
 jobs:
   capture:
@@ -15,7 +15,7 @@ jobs:
       fail-fast: false
       max-parallel: 4
       matrix:
-        group: [drafts, decision, reversal]
+        group: [funds, settings, decision, register, insights, statements, quotation, inventory, operator, supplier, lookup, expense, drawer, identity, history, dialogs, reports, zoom, gates, timing, drafts, limits, reversal]
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
@@ -52,7 +52,6 @@ jobs:
           composer install --no-interaction --prefer-dist --no-progress --no-scripts --no-plugins
           php artisan package:discover
           npm ci --ignore-scripts --no-audit --no-fund
-          if [[ "${{ matrix.group }}" != reversal ]]; then git apply ../probes/document-back.patch; fi
           npm run build
           if [[ -d ../original ]]; then
             cd ../original
@@ -72,7 +71,7 @@ jobs:
         if: always() && matrix.group != 'reversal'
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
-          name: jade-b00fcda6-${{ matrix.group }}
+          name: jade-0f140606-${{ matrix.group }}
           path: out/
           if-no-files-found: error
           retention-days: 5

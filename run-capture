@@ -24,7 +24,7 @@ mkdir app rendered
 git -C "$repo/candidate" archive "$CANDIDATE" | tar x -C app
 cp -a "$repo/candidate/vendor" app/
 cp -a "$repo/candidate/public/build" app/public/
-(cd app; git apply ../document-back.patch; git apply ../synthetic-fixtures.patch)
+(cd app; git apply ../synthetic-fixtures.patch)
 case "$GROUP" in
   zoom) cp zoom-data.json fixture.json; scripts=(zoom);;
   gates)

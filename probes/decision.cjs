@@ -177,7 +177,10 @@ for(const quotation of fixture.drafts.slice(0,2)){
  await p.waitForURL(u=>u.origin===url && new RegExp('^/'+(buy?'purchases':'invoices')+'/[a-zA-Z0-9-]{12,}$').test(u.pathname),{timeout:21000})
  await p.reload()
  const values=[quotation.remaining,quotation.total,quotation.paid,buy?'75.59':'98.84',buy?'1.21':'1.16']
- console.log('POSTED',lang,name,values,await p.locator('body').evaluate((e,v)=>v.map(x=>e.innerText.includes(x)),values))
+ const amounts = text=>text.match(/(?<![\d.])\d+[.]\d{2}(?!\d)/g)||[]
+ const posted=amounts(await p.locator('body').innerText())
+ console.log('POSTED',lang,name,values,values.map(v=>posted.includes(v)))
+ if(!values.every(v=>posted.includes(v))) throw Error('posted amount missing')
  await shots(name+'-posted')
  const documentKey=new URL(p.url()).pathname.split('/').pop()
  const persisted=JSON.parse(require('node:child_process').execFileSync('bash',['document-proof',name,documentKey],{encoding:'utf8'}))
@@ -192,7 +195,12 @@ for(const quotation of fixture.drafts.slice(0,2)){
  await p.goto(doc+'print')
  await p.evaluate(()=>document.fonts.ready)
  const text=await p.locator('body').innerText()
- console.log('PRINT',lang,name,values.map(v=>text.includes(v)))
+ const printAmounts=amounts(text)
+ const printed={afterDiscount:text.includes(lang==='ar'?'بعد الخصم':'After discount'),
+   subtotal:printAmounts.includes(buy?'127.30':'172.00'),discount:printAmounts.includes('2.00'),total:printAmounts.includes(quotation.total),
+   line:printAmounts.includes(values[3]),share:printAmounts.includes(values[4])}
+ console.log('PRINT',lang,name,JSON.stringify({printed,paidPresent:printAmounts.includes(quotation.paid),duePresent:printAmounts.includes(quotation.remaining)}))
+ if(!Object.values(printed).every(Boolean))throw Error('discounted print column or amount missing')
  await p.screenshot({path:out+'/'+name+'-print-'+lang+'.png',fullPage:true})
  await p.pdf({path:out+'/'+name+'-print-'+lang+'.pdf',format:'A4',printBackground:false})
  await p.emulateMedia({media:'screen'})
