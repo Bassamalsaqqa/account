@@ -389,7 +389,7 @@ test('drawer returns to the actual opener after the trap is removed, without ste
     const shell = mobileShell({innerWidth: 390}, page);
     let settle;
     shell.$nextTick = fn => { settle = fn; };
-    const opener = { isConnected: true, focus() { page.activeElement = this; } };
+    const opener = { isConnected: true, getClientRects: () => [{}], focus() { page.activeElement = this; } };
     shell.toggleMobileMenu(opener);
     assert.ok(shell.mobileMenuOpen);
     shell.closeMobileMenu();
@@ -402,4 +402,14 @@ test('drawer returns to the actual opener after the trap is removed, without ste
     page.activeElement = other;
     settle();
     assert.equal(page.activeElement, other);
+
+    const header = {focus() { page.activeElement = this; }};
+    page.querySelector = selector => selector === 'header [aria-controls="app-sidebar"]' ? header : null;
+    page.activeElement = body;
+    shell.toggleMobileMenu(opener);
+    // The bottom bar disappears at 1024px, before the persistent sidebar appears.
+    opener.getClientRects = () => [];
+    shell.closeMobileMenu();
+    settle();
+    assert.equal(page.activeElement, header);
 });

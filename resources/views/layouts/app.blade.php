@@ -76,7 +76,7 @@
          x-transition:leave="transition-opacity ease-linear duration-200"
          x-transition:leave-start="opacity-100"
          x-transition:leave-end="opacity-0"
-         class="fixed inset-0 z-40 bg-[var(--ij-scrim)] shell:hidden"
+         class="fixed inset-0 z-49 bg-[var(--ij-scrim)] shell:hidden"
          @click="closeMobileMenu()"
          style="display: none;"></div>
 

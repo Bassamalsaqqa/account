@@ -12,6 +12,24 @@ use Tests\TestCase;
 
 final class TradeFinancialClarityTest extends TestCase
 {
+    public function test_payment_account_options_preserve_selection_and_show_the_currency_once(): void
+    {
+        $this->withViewErrors([]);
+        $accounts = [
+            (object) ['id' => 1, 'name_ar' => 'الصندوق - ILS', 'name_en' => 'Cash - ILS', 'currency_code' => 'ILS'],
+            (object) ['id' => 2, 'name_ar' => 'البنك', 'name_en' => 'Bank', 'currency_code' => 'USD'],
+        ];
+
+        foreach (['ar', 'en'] as $locale) {
+            app()->setLocale($locale);
+            $html = Blade::render('<x-payment-money-account id="pay" :accounts="$accounts" :selected="2" label="Account" placeholder="Choose" />', compact('accounts'));
+            $this->assertSame(1, substr_count($html, 'ILS'));
+            $this->assertSame(1, substr_count($html, 'selected='));
+            $this->assertStringContainsString($locale === 'ar' ? 'الصندوق - ILS' : 'Cash - ILS', $html);
+            $this->assertMatchesRegularExpression('/<option value="2"[^>]* selected[^>]*>'.($locale === 'ar' ? 'البنك' : 'Bank').' — USD<\/option>/u', $html);
+        }
+    }
+
     public function test_payment_badges_have_text_and_an_icon_with_distinct_tones(): void
     {
         foreach (['paid' => 'text-success', 'settled' => 'text-success', 'partially_paid' => 'text-warning', 'unpaid' => '--ij-on-unpaid', 'credit' => 'text-primary'] as $status => $tone) {

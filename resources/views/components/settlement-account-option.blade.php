@@ -4,4 +4,4 @@
     $currency = $account->currency_code;
     $hasCurrency = $name === $currency || str_ends_with($name, ' '.$currency) || str_ends_with($name, '('.$currency.')');
 @endphp
-<option value="{{ $account->id }}">{{ $hasCurrency ? $name : $name.' — '.$currency }}</option>
+<option value="{{ $account->id }}" {{ $attributes }}>{{ $hasCurrency ? $name : $name.' — '.$currency }}</option>

@@ -35,7 +35,7 @@
             :aria-describedby="$errors->has($accountField) ? ($sharedReviewError ? $confirmationId : $accountId).'-error' : null">
             <option value="">{{ __('expenses.select_account') }}</option>
             @foreach ($accounts as $account)
-                <option value="{{ $account->id }}">{{ $account->displayName() }} ({{ $account->currency_code }})</option>
+                <x-settlement-account-option :account="$account" />
             @endforeach
         </x-select-input>
         @error($accountField)

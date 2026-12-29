@@ -12,7 +12,7 @@
             :disabled="documentBusy || saving">
         <option value="">{{ $placeholder }}</option>
         @foreach ($accounts as $account)
-            <option value="{{ $account->id }}" wire:key="{{ $id }}-{{ $account->id }}" @selected($selected === $account->id)>{{ $account->displayName() }} ({{ $account->currency_code }})</option>
+            <x-settlement-account-option :account="$account" wire:key="{{ $id }}-{{ $account->id }}" :selected="$selected === $account->id" />
         @endforeach
     </select>
     @error('money_account_id') <span id="{{ $id }}-error" role="alert" class="text-danger text-xs mt-1 block">{{ $message }}</span> @enderror

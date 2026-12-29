@@ -30,9 +30,12 @@ export function mobileShell(browser = window, page = document) {
             const trigger = menuOpener;
             menuOpener = null;
             this.$nextTick(() => {
-                if (this.mobileMenuOpen || !this.mobileLayout || !trigger?.isConnected) return;
+                if (this.mobileMenuOpen || !this.mobileLayout) return;
                 if (page.activeElement === page.body || page.activeElement?.closest?.('#app-sidebar')) {
-                    trigger.focus({preventScroll: true});
+                    const opener = trigger?.isConnected && trigger.getClientRects().length
+                        ? trigger
+                        : page.querySelector('header [aria-controls="app-sidebar"]');
+                    opener?.focus({preventScroll: true});
                 }
             });
         },
