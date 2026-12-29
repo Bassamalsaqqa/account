@@ -462,7 +462,7 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
         output[key].exceptions.push({
           stage,
           line,
-          reason: err.name === 'TimeoutError' ? 'timeout' : err.name === 'AssertionError' ? 'mismatch' : 'workflow stopped'
+          reason: /strict mode violation/i.test(err.message) ? 'ambiguous locator' : err.name === 'TimeoutError' ? 'timeout' : err.name === 'AssertionError' ? 'mismatch' : 'workflow stopped'
         })
       }
       console.log(`WARNING ${lang} ${stage.replace(/\s+/g, '_')} line=${line ?? 0}`)
@@ -639,8 +639,9 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     const statusBefore = table ? session.recordStatus(table, recordId, byPublicId) : null
     const countsBefore = session.counts()
     await waitWire(p, () => p.locator(triggerSelector).click(), 'openReversalReview')
-    const dialog = p.locator('[role="dialog"][aria-modal="true"]')
+    const dialog = p.locator('.dialog-shell[role="dialog"][aria-modal="true"]:visible')
     await dialog.waitFor()
+    check(await p.locator('[role=dialog][aria-modal=true]:visible').count() === 1, 'Only one active modal is visible')
     const dlgText = await dialog.innerText()
     check(dlgText.includes(L.reviewTitle), 'Standalone reversal review dialog opened')
     for (const token of expectedTokens) {
@@ -661,6 +662,7 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     }
     if (screenshotName) await capture(p, screenshotName, [desktop])
     await waitWire(p, () => dialog.locator(`button[aria-label="${spec.closeLabel}"]`).click(), 'closeReversalReview')
+    await dialog.waitFor({state:'hidden'})
     check(await dialog.count() === 0, 'Reversal review dialog closed cleanly')
     check(JSON.stringify(session.counts()) === JSON.stringify(countsBefore), 'Cancelling reversal review made zero DB writes')
     if (table) {

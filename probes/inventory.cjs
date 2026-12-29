@@ -314,7 +314,21 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     check(dropped && saves===1 && persisted(),'One committed product with exact fields, no opening stock or journal before retry')
     await retained()
     await capture(p,'J24-lost')
-    step('J24 W031','Repeat original form')
+    step('J24 W031','Repeat the uncertain operation in the same tab')
+    // A rejected save quarantines the original document queue. A second press
+    // must be refused locally without authorizing another server request.
+    await submit.click()
+    await p.waitForFunction(() => document.activeElement === document.querySelector('[x-ref=failure]'))
+    check(saves===1 && persisted() && await p.locator('[x-ref=failure]').isVisible(),
+      'The uncertain save stays blocked, explains the failure and returns focus')
+    await retained()
+    await capture(p,'J24-blocked')
+    step('J24 W031','Deliberately resubmit identical SKU on a fresh create form')
+    await go(p,'/products/create')
+    await ready(p)
+    await select.selectOption({label})
+    for (const [key,value] of Object.entries(fields)) await p.fill('#product-'+key,value)
+    await retained()
     armed = true
     await submit.click()
     await p.locator('#product-sku-error').waitFor()
@@ -336,7 +350,7 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     const text = await p.locator('main').innerText()
     check([sku,label,'42.75',fields['name-'+lang]].every(v=>text.includes(v)) && persisted(),'Reloaded product matches original submission')
     await capture(p,'J24-recovered')
-    end('J24','PASS','Web with a unique SKU. Recovery is manual after duplicate validation. No general replay guarantee for blank SKUs.')
+    end('J24','PASS','Web with a unique SKU. Same-tab repeat is blocked. An intentional new identical submission is rejected and the saved record can be found by SKU. No general replay guarantee for blank SKUs.')
     end('W030 W031 W033','PARTIAL','Product recovery scope only.')
   })
   const inventoryKeys = 'J25 W038 W033 W044 W039'
