@@ -1,0 +1,243 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Application\AI\Records;
+
+use App\Actions\Sales\CreateQuotationAction;
+use App\Actions\Sales\CreateSalesInvoiceDraftAction;
+use App\Application\AI\Operations\AssistantIdentity;
+use App\Application\AI\Sales\SaleCandidates;
+use App\Application\Reporting\Security\ReportingGuard;
+use App\Domain\Inventory\Exceptions\InvalidQuantityException;
+use App\Domain\Inventory\Exceptions\InvalidUnitConversionException;
+use App\Domain\Money\Exceptions\InvalidMoneyException;
+use App\Domain\Money\ValueObjects\MoneyAmount;
+use App\Domain\Sales\Calculators\SalesDocumentTotalsCalculator;
+use App\Domain\Sales\Calculators\SalesLineCalculationInput;
+use App\Domain\Sales\Calculators\SalesLineCalculator;
+use App\Exceptions\NoActiveCompanyException;
+use App\Models\Company;
+use App\Models\CompanyLanguage;
+use App\Models\Quotation;
+use App\Models\SalesInvoice;
+use App\Models\TaxRate;
+use App\Services\Money\CurrencyMinorUnitsResolver;
+use App\Services\Sales\SalesDocumentRules;
+use Brick\Math\BigDecimal;
+use Brick\Math\Exception\MathException;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use InvalidArgumentException;
+
+final class SalesDrafts
+{
+    private const ACTIONS = ['sale.draft' => 'sales.invoice', 'quotation.draft' => 'sales.quote'];
+
+    /**
+     * @param  list<string>  $permissions
+     * @return list<string>
+     */
+    public function available(AssistantIdentity $who, array $permissions, bool $viewOnly = false): array
+    {
+        if (! in_array($who->channel, ['web', 'native'], true) || ! in_array('customers.view', $permissions, true)
+            || (! $viewOnly && ($who->company->base_currency_code !== 'ILS' || array_diff(['ai.assistant.use', 'ai.sales.use'], $permissions)))) {
+            return [];
+        }
+        $actions = [];
+        foreach (self::ACTIONS as $action => $prefix) {
+            if (in_array($prefix.'.view', $permissions, true) && ($viewOnly || in_array($prefix.'.create', $permissions, true))) {
+                $actions[] = $action;
+            }
+        }
+
+        return $actions;
+    }
+
+    /** @return list<string> */
+    private function authorize(AssistantIdentity $who, string $action, bool $viewOnly = false): array
+    {
+        if (! isset(self::ACTIONS[$action])) {
+            throw new InvalidArgumentException;
+        }
+        if (! DB::transactionLevel()) {
+            throw new AuthorizationException;
+        }
+        try {
+            $permissions = app(ReportingGuard::class)->readPermissions($who->company, $who->actor);
+        } catch (NoActiveCompanyException) {
+            throw new AuthorizationException;
+        }
+        if (! in_array($action, $this->available($who, $permissions, $viewOnly), true)) {
+            throw new AuthorizationException;
+        }
+
+        return $permissions;
+    }
+
+    /**
+     * @param  array<string,mixed>  $form
+     * @return array<string,mixed>
+     */
+    public function prepare(AssistantIdentity $who, string $action, array $form): array
+    {
+        $permissions = $this->authorize($who, $action);
+        $company = Company::whereKey($who->company->id)->where('status', 'active')->lockForUpdate()->first();
+        if (! $company || $company->base_currency_code !== 'ILS') {
+            throw new AuthorizationException;
+        }
+        $sale = $action === 'sale.draft';
+        $date = now($company->timezone)->toDateString();
+        $form = SalesDraftForm::normalize($form, $sale, $date);
+        $locale = $form['document_locale'];
+        $rules = app(SalesDocumentRules::class);
+        $fx = BigDecimal::one();
+        $language = CompanyLanguage::where('company_id', $company->id)->where('locale', $locale)->lockForUpdate()->first();
+        if (! $language?->enabled || app(CurrencyMinorUnitsResolver::class)->resolveFreshForCompany($company, 'ILS') !== 2) {
+            throw new InvalidArgumentException;
+        }
+        $rules->header($company, 'ILS', $fx, $date, $locale);
+        $catalogue = new SalesDraftCatalogue($company->id);
+        $customer = $catalogue->customer($form['customer']);
+        $warehouse = $sale ? $catalogue->warehouse($form['warehouse']) : null;
+        $terms = ['form' => $form, 'customer' => self::named($customer, $locale),
+            'warehouse' => $warehouse ? self::named($warehouse, $locale) : null,
+            'issue_date' => $date, 'currency' => 'ILS', 'lines' => []];
+        $data = ['customer_id' => $customer->id, 'currency_code' => 'ILS', 'exchange_rate' => '1',
+            'issue_date' => $date, 'document_locale' => $locale, 'lines' => []]
+            + ($sale ? ['warehouse_id' => $warehouse?->id, 'due_date' => $form['due_date']]
+                : ['expiry_date' => $form['expiry_date'], 'include_product_images' => false]);
+        $dependencies = [$company, $language, $customer, $warehouse];
+        $results = [];
+        $ratios = [];
+        try {
+            foreach ($form['lines'] as $line) {
+                $quantity = $rules->quantity($line['quantity']);
+                [$product, $mapping, $unit, $barcode] = $catalogue->item($line['product'], $line['unit_code'], $quantity);
+                $tax = $catalogue->tax($line['tax_code']);
+                array_push($dependencies, $product, $mapping, $unit, $barcode, $tax);
+                $ratios[] = (string) $mapping->conversion_to_base;
+                $manual = $line['unit_price'] !== null;
+                if ($manual && ! in_array('sales.invoice.change_price', $permissions, true)) {
+                    throw new AuthorizationException;
+                }
+                $price = $manual ? BigDecimal::of($line['unit_price']) : $rules->suggestedPrice($product, $mapping, $fx);
+                if ($price === null) {
+                    throw new InvalidArgumentException;
+                }
+                $rules->price($product, $mapping, $who->actor, $fx, $price);
+                $result = app(SalesLineCalculator::class)->calculate(new SalesLineCalculationInput(
+                    quantity: $line['quantity'], unitPrice: $price, taxRate: $tax?->rate,
+                    taxInclusive: $tax?->calculation === TaxRate::CALC_INCLUSIVE,
+                ));
+                $results[] = $result;
+                $item = self::named($product, $locale);
+                $terms['lines'][] = ['product' => $item, 'unit' => self::named($unit, $locale),
+                    'quantity' => $line['quantity'], 'unit_price' => self::money($price), 'basis' => $manual ? 'manual' : 'catalogue',
+                    'tax' => $tax ? ['code' => $tax->code, 'rate' => $tax->rate, 'calculation' => $tax->calculation] : null,
+                    'tax_amount' => self::money($result->tax), 'total' => self::money($result->total)];
+                $data['lines'][] = ['product_id' => $product->id, 'product_unit_id' => $mapping->id,
+                    'item_description' => $item['label'], 'quantity' => $line['quantity'],
+                    'unit_price' => self::money($price), 'tax_rate_id' => $tax?->id];
+            }
+            $totals = app(SalesDocumentTotalsCalculator::class)->calculate($results, $fx);
+            $terms += ['subtotal' => self::money($totals->subtotalCurrency), 'tax_amount' => self::money($totals->taxTotalCurrency),
+                'total' => self::money($totals->grandTotalCurrency)];
+        } catch (InvalidQuantityException|InvalidUnitConversionException|InvalidMoneyException|MathException) {
+            throw new InvalidArgumentException;
+        }
+
+        // Bind snapshot and catalogue changes, including values invisible after currency rounding.
+        $versions = array_map(static fn (?Model $model) => $model?->getRawOriginal(), $dependencies);
+
+        return ['action' => $action, 'terms' => $terms, 'private' => ['data' => $data, 'ratios' => $ratios,
+            'dependencies' => hash('sha256', json_encode($versions, JSON_THROW_ON_ERROR))]];
+    }
+
+    /** @return array{id:string,label:string} */
+    private static function named(Model $model, string $locale): array
+    {
+        $name = SaleCandidates::named($model, $locale);
+        if (! Str::isUlid($name['id'])) {
+            throw new InvalidArgumentException;
+        }
+
+        return $name;
+    }
+
+    private static function money(BigDecimal $amount): string
+    {
+        return (string) MoneyAmount::from($amount)->getAmount()->toScale(2);
+    }
+
+    /**
+     * @param  array<string,mixed>  $quote
+     * @return array{id:string,number:?string}
+     */
+    public function save(AssistantIdentity $who, array $quote, string $key, RecordApproval $approval): array
+    {
+        if (! is_string($quote['action'] ?? null) || ! is_array($quote['terms']['form'] ?? null)) {
+            throw new InvalidArgumentException;
+        }
+        $fresh = $this->prepare($who, $quote['action'], $quote['terms']['form']);
+        if ($quote !== $fresh) {
+            throw new InvalidArgumentException;
+        }
+        $approval->consume($who, $quote, $key);
+        $company = Company::whereKey($who->company->id)->lockForUpdate()->firstOrFail();
+        $data = $fresh['private']['data'];
+        $document = $quote['action'] === 'sale.draft'
+            ? app(CreateSalesInvoiceDraftAction::class)->execute($company, $who->actor, $data)
+            : app(CreateQuotationAction::class)->execute($company, $who->actor, $data);
+        $number = $document instanceof Quotation ? SaleCandidates::label($document->quotation_number, 64) : null;
+        $record = ['id' => $document->public_id, 'number' => $number];
+        if ($this->lifecycle($who, $quote['action'], $fresh['terms'], $record) !== 'draft') {
+            throw new InvalidArgumentException;
+        }
+        foreach ($document->lines as $index => $line) {
+            $expected = $data['lines'][$index];
+            if ((int) $line->product_unit_id !== (int) $expected['product_unit_id'] || $line->tax_rate_id !== $expected['tax_rate_id']
+                || ! BigDecimal::of($line->unit_conversion_ratio)->isEqualTo($fresh['private']['ratios'][$index])
+                || ! BigDecimal::of($line->quantity_base)->isEqualTo(BigDecimal::of($expected['quantity'])->multipliedBy($fresh['private']['ratios'][$index]))) {
+                throw new InvalidArgumentException;
+            }
+        }
+
+        return $record;
+    }
+
+    /**
+     * @param  array<string,mixed>  $terms
+     * @param  array<string,mixed>  $record
+     */
+    public function lifecycle(AssistantIdentity $who, string $action, array $terms, array $record): string
+    {
+        $this->authorize($who, $action, true);
+        if (! is_string($record['id'] ?? null) || ! Str::isUlid($record['id']) || ! array_key_exists('number', $record)) {
+            throw new InvalidArgumentException;
+        }
+        $query = $action === 'sale.draft' ? SalesInvoice::query() : Quotation::query();
+        $document = $query->where('company_id', $who->company->id)->where('created_by', $who->actor->id)
+            ->where('public_id', $record['id'])->lockForUpdate()->first();
+        if (! $document || $document->public_id !== $record['id']
+            || ($document instanceof Quotation ? $document->quotation_number : null) !== $record['number']) {
+            throw new AuthorizationException;
+        }
+        if ($document->status !== 'draft') {
+            return $document instanceof SalesInvoice
+                ? match ($document->status) {
+                    'posted' => 'posted',
+                    'void' => 'cancelled',
+                    default => throw new InvalidArgumentException,
+                }
+                : match ($document->status) {
+                    'sent', 'accepted', 'rejected', 'converted', 'expired' => $document->status,
+                    default => throw new InvalidArgumentException,
+                };
+        }
+
+        return SalesDraftMatch::matches($document, $terms) ? 'draft' : 'changed';
+    }
+}
