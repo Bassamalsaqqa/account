@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import examples from '../../contracts/assistant/records/v1/examples.json' with { type: 'json' };
 import sale from '../../contracts/assistant/v1/examples/sale.json' with { type: 'json' };
 import { digest, post } from '../../resources/js/assistant/protocol.js';
+import { recoveryStore } from '../../resources/js/assistant/recovery.js';
 import { workspace } from '../../resources/js/assistant/workspace.js';
 
 const time = '2026-12-29T09:00:00Z';
@@ -12,6 +13,58 @@ const response = data => Response.json(data, { headers: {
     'Cache-Control': 'no-store', 'X-Assistant-Started-At': time, 'X-Assistant-Time': time,
     'X-Assistant-Shop-Date': shopDate, 'X-Assistant-Record-Status': 'changed',
 } });
+
+test('only the matching verified result opens the existing shop detail route', async () => {
+    const paths = ['customers', 'vendors', 'products', 'quotations', 'invoices'];
+    for (const [i, path] of paths.entries()) {
+        const { ui, config, revise } = fixture(i);
+        const result = card('confirm', i);
+        config.recordRoutes = { [result.action]: '/' + path + '/RECORD_ID' };
+        await revise();
+        assert.equal(ui.savedRecordUrl(), null);
+        await ui.saveRecord(ui.recordCard.review_ref);
+        assert.equal(ui.phase, 'recordSaved');
+        assert.equal(ui.savedRecordUrl(), '/' + path + '/' + result.record.id);
+        ui.recordCard.company_id = sale.enabled.actor.id;
+        assert.equal(ui.savedRecordUrl(), null);
+        ui.recordCard.company_id = config.company;
+        ui.recordCard.record.id = '../customers';
+        assert.equal(ui.savedRecordUrl(), null);
+    }
+});
+
+test('an interrupted save uses a separate encrypted records namespace after a reload', async () => {
+    const storage = new Map();
+    const browser = {
+        get length() { return storage.size; },
+        key: i => [...storage.keys()][i],
+        getItem: k => storage.get(k) ?? null,
+        setItem: (k, v) => storage.set(k, v),
+        removeItem: k => storage.delete(k),
+    };
+    const secret = btoa('k'.repeat(32));
+    const f = fixture();
+    f.services.recordStore = recoveryStore(secret, browser, 'assistant.web.records.v1');
+    f.replies['records/confirm'] = Error('UNAVAILABLE');
+    await f.revise();
+    await f.ui.saveRecord(f.ui.recordCard.review_ref);
+    assert.equal(f.ui.phase, 'recordPending');
+    assert.equal(storage.size, 1);
+    assert.equal(await recoveryStore(secret, browser).read(), null);
+    assert.equal(await recoveryStore(btoa('b'.repeat(32)), browser, 'assistant.web.records.v1').read(), null);
+    const pending = await f.services.recordStore.read();
+    for (const key of ['action', 'action_ref', 'terms', 'record', 'form', 'phone', 'name_en']) assert.ok(!(key in pending));
+    f.config.enabled = f.config.records = false;
+    f.services.recordStore = recoveryStore(secret, browser, 'assistant.web.records.v1');
+    const restored = f.create();
+    await restored.start();
+    assert.equal(restored.phase, 'recordPending');
+    f.replies['records/status'] = body => ({ ...card('confirm'), ...event(body) });
+    await restored.checkRecord();
+    assert.equal(restored.phase, 'recordSaved');
+    assert.equal(storage.size, 0);
+    assert.equal(f.calls.filter(x => x.path === 'records/confirm').length, 1);
+});
 
 test('records wire accepts all pinned exchanges and empty grants, rejects additions and missing names', async () => {
     for (const [verb, cases] of Object.entries(examples)) {

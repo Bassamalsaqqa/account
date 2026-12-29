@@ -105,10 +105,11 @@
         <template x-if="phase === 'recordSaved'">
             <div class="aw-record-details">
                 <div class="aw-between">{{ $r['saved_at'] }} <bdi dir="ltr" x-text="recordCard.saved_at"></bdi></div>
-                <div class="aw-between">{{ $r['id'] }} <bdi dir="ltr" x-text="recordCard.record.id"></bdi></div>
                 <div class="aw-between" x-show="recordCard.record.number">{{ $r['number'] }} <bdi dir="ltr" x-text="recordCard.record.number"></bdi></div>
                 <p>{{ $r['effect'] }}</p>
                 <div class="aw-between">{{ $r['status'] }} <strong x-text="labels.recordStatus[recordStatus]"></strong></div>
+                <a class="aw-link" x-show="savedRecordUrl()" :href="savedRecordUrl()"
+                   x-text="labels.openRecord[recordCard.action]"></a>
             </div>
         </template>
         <div class="aw-actions">

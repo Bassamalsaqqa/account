@@ -48,6 +48,14 @@ export function recordControls(config, services, call, active, now) {
     return {
         recordActions: [], recordAction: '', recordForm: null, recordCard: null, recordStatus: null,
         recordParent: false, recordDate: '',
+        savedRecordUrl() {
+            const card = this.recordCard;
+            if (this.phase !== 'recordSaved' || !validRecord(card, 'Result') || card.company_id !== config.company) return null;
+            // Only use a named detail route from the authenticated page, never an address from a reply.
+            const template = config.recordRoutes?.[card.action];
+            return template?.startsWith('/') && !template.startsWith('//') && !template.includes('\\')
+                ? template.replace('RECORD_ID', card.record.id) : null;
+        },
         resetRecords() {
             clearTimeout(timer);
             saved = review = replacement = reviewedAt = null;

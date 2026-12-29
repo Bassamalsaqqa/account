@@ -1,5 +1,12 @@
 @php
     $workspace['locale'] = app()->getLocale();
+    $workspace['recordRoutes'] = [
+        'customer.create' => route('customers.show', 'RECORD_ID', false),
+        'vendor.create' => route('vendors.show', 'RECORD_ID', false),
+        'product.create' => route('products.show', 'RECORD_ID', false),
+        'quotation.draft' => route('quotations.show', 'RECORD_ID', false),
+        'sale.draft' => route('invoices.show', 'RECORD_ID', false),
+    ];
     $workspace['labels'] = __('assistant_workspace.dynamic');
     $workspace['labels']['recordValues'] = array_intersect_key(__('assistant_workspace.records'), array_flip([
         'yes', 'no', 'en', 'ar', 'automatic', 'none', 'catalogue', 'manual', 'inclusive', 'exclusive',

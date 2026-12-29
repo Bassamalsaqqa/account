@@ -141,7 +141,6 @@ return [
         'status' => 'الحالة الحالية',
         'saved_at' => 'وقت الحفظ',
         'number' => 'الرقم أو الرمز',
-        'id' => 'مرجع السجل',
         'check' => 'التحقق من الحفظ',
         'effect' => 'لا ينتج عن هذا الحفظ أي قيد محاسبي أو دفعة أو حركة مخزون.',
         'draft' => 'مسودة فقط. لا تُحجز بضاعة ولا تُرحّل عملية بيع.',
@@ -157,6 +156,13 @@ return [
         'recordSaved' => 'تم الحفظ بنجاح.',
     ],
     'dynamic' => [
+        'openRecord' => [
+            'customer.create' => 'فتح العميل',
+            'vendor.create' => 'فتح المورّد',
+            'product.create' => 'فتح الصنف',
+            'quotation.draft' => 'فتح عرض السعر',
+            'sale.draft' => 'فتح فاتورة البيع',
+        ],
         'records' => [
             'customer.create' => 'زبون جديد',
             'vendor.create' => 'مورّد جديد',

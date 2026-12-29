@@ -141,7 +141,6 @@ return [
         'status' => 'Current status',
         'saved_at' => 'Saved at',
         'number' => 'Number or code',
-        'id' => 'Record reference',
         'check' => 'Check save status',
         'effect' => 'This save makes no accounting entries, payments or stock movements.',
         'draft' => 'Draft only. No stock is reserved and no sale is posted.',
@@ -157,6 +156,13 @@ return [
         'recordSaved' => 'Saved successfully.',
     ],
     'dynamic' => [
+        'openRecord' => [
+            'customer.create' => 'Open customer',
+            'vendor.create' => 'Open supplier',
+            'product.create' => 'Open product',
+            'quotation.draft' => 'Open quotation',
+            'sale.draft' => 'Open sales invoice',
+        ],
         'records' => [
             'customer.create' => 'New customer',
             'vendor.create' => 'New supplier',
