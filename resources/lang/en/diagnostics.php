@@ -83,6 +83,7 @@ return [
     'validation_failed' => 'Some report fields are invalid.',
     'idempotency_conflict' => 'This submission key was already used for a different report.',
     'rate_limited' => 'Too many reports submitted. Please retry later.',
+    'triage_changed' => 'The report changed or the form expired. Review the current details before saving again.',
     'triage_updated' => 'Bug report triage status updated.',
     'triage_unsaved' => 'Your changes were not saved. Review the report, re-enter your changes and save again.',
     'invalid_triage_status' => 'Select a valid triage status.',

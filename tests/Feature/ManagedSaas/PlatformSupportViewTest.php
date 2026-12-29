@@ -174,7 +174,10 @@ final class PlatformSupportViewTest extends TestCase
         $this->put('/user/password', ['password' => 'must-not-change'])->assertForbidden();
         $this->get('/profile')->assertForbidden();
         $this->get('/companies/select')->assertForbidden();
-        $this->get('/platform')->assertForbidden();
+        $this->get('/platform')->assertForbidden()
+            ->assertSee('action="'.route('platform.support.locale').'"', false)
+            ->assertDontSee('action="'.route('locale.switch').'"', false)
+            ->assertDontSee('href="'.route('profile').'"', false);
         $this->assertEquals($before, DB::table('users')->where('id', $this->owner->id)->first());
         $this->assertDatabaseCount('stock_movements', 0);
         $this->assertDatabaseCount('posting_batches', 0);
