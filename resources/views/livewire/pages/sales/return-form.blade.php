@@ -1,6 +1,6 @@
 <x-return-editor :editing="$draftPublicId !== null"
                  :title="$draftPublicId ? __('corrections.edit') : __('sales.new_return')"
-                 :back-url="$backUrl ?? route('returns.index')" :back-label="__('sales.back')">
+                 :back-url="$backUrl ?? route('returns.index')">
     <form novalidate :aria-busy="saving || documentBusy" @submit.prevent="run('save', [false], true)" class="space-y-4">
         <!-- Invoice & Date Selection -->
         <div class="entry-grid grid grid-cols-1 gap-3 rounded-card bg-surface p-4 md:grid-cols-3">

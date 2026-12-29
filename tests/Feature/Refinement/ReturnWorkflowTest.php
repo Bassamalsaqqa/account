@@ -171,7 +171,9 @@ final class ReturnWorkflowTest extends Phase5ETestCase
     #[DataProvider('returnKinds')]
     public function test_confirming_the_same_saved_partial_return_twice_recovers_the_original_posting(bool $sale): void
     {
-        $this->partialReturnForm($sale)->call(...($sale ? ['save', false] : ['saveDraft']))->assertHasNoErrors();
+        $this->partialReturnForm($sale)->assertSeeHtml('id="document-back"')
+            ->assertSee(__('workflow.discard_draft_impact'))
+            ->call(...($sale ? ['save', false] : ['saveDraft']))->assertHasNoErrors();
         $return = $sale ? SalesReturn::sole() : PurchaseReturn::sole();
         $edit = Livewire::test($sale ? ReturnForm::class : PurchaseReturnForm::class, ['publicId' => $return->public_id]);
         $edit->assertSeeHtml('id="document-back"')->assertSeeHtml('data-discard-edits')

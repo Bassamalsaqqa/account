@@ -1,7 +1,6 @@
 <x-return-editor :editing="$mode === 'edit'"
                  :title="$mode === 'create' ? __('purchasing.create_purchase_return') : __('purchasing.edit_purchase_return')"
-                 :back-url="$mode === 'create' ? route('purchases.show', $purchasePublicId) : route('purchase-returns.show', $returnPublicId)"
-                 :back-label="__('purchasing.back')">
+                 :back-url="$mode === 'create' ? route('purchases.show', $purchasePublicId) : route('purchase-returns.show', $returnPublicId)">
     <form novalidate :aria-busy="saving || documentBusy" @submit.prevent="run('saveDraft', [], true)" class="space-y-4">
     <div class="flex flex-wrap items-center gap-x-3 gap-y-1 wrap-anywhere border-b border-border pb-3 text-sm">
         <strong class="text-base"><bdi>{{ $vendorName }}</bdi></strong>

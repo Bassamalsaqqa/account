@@ -21,7 +21,6 @@ function editor(page, aiFormToken = null) {
         $id: 'current', aiFormToken,
         $el: {
             dataset: {},
-            hasAttribute: name => returning && name === 'data-saved-return',
             querySelector(selector) {
                 if (selector === '[data-row-mutation-status]') return status;
                 if (selector === '[data-operation-review]' && !/<button[^>]*\bdata-operation-review\b/.test(recovery)) return null;
@@ -109,7 +108,7 @@ test('purchase keeps a failed unchanged submission available after queue review'
     assert.equal(form.unload(), false);
 });
 
-test('saved return Back reviews edits and explicit discard bypasses only one unload', () => {
+test('return Back reviews edits and explicit discard bypasses only one unload', () => {
     const form = editor('return');
     assert.equal(form.back(), false);
     assert.equal(form.unload(), false);
