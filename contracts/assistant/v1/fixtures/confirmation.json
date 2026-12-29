@@ -1,0 +1,72 @@
+[
+  {"name":"already replaced","request":"stale_confirm","outcome":"STALE_REVIEW"},
+  {"name":"changed price","request":"confirm","outcome":"STALE_REVIEW","dependency_current":false},
+  {"name":"expired action","request":"confirm","outcome":"STALE_REVIEW","now":"2026-12-29T08:06:00Z"},
+  {
+    "name": "moved to new channel",
+    "request": "confirm",
+    "outcome": "DENIED_WITHOUT_DATA",
+    "binding_current": false
+  },
+  {"name":"current","request":"confirm","outcome":"COMMIT_ONCE"},
+  {"name":"matching replay","request":"confirm","outcome":"ORIGINAL_RECEIPT","committed":true},
+  {
+    "name": "lost reply",
+    "request": "confirm",
+    "outcome": "ORIGINAL_RECEIPT",
+    "committed": true,
+    "now": "2026-12-29T09:06:00Z"
+  },
+  {
+    "name": "after commit authority lost",
+    "request": "confirm",
+    "outcome": "DENIED_WITHOUT_DATA",
+    "committed": true,
+    "authorized": false
+  },
+  {
+    "name": "same key changed payload",
+    "request": "stale_confirm",
+    "outcome": "CONFLICT",
+    "committed": true,
+    "reuse": "request_key"
+  },
+  {
+    "name": "same event changed key",
+    "request": "stale_confirm",
+    "outcome": "CONFLICT",
+    "committed": true,
+    "reuse": "client_event_id"
+  },
+  {
+    "name": "no conflict leak",
+    "request": "stale_confirm",
+    "outcome": "DENIED_WITHOUT_DATA",
+    "committed": true,
+    "reuse": "request_key",
+    "authorized": false
+  },
+  {"name":"unspent retry forbidden","request":"confirm","outcome":"STOPPED","enabled":false},
+  {
+    "name": "committed with disabled assistant",
+    "request": "confirm",
+    "outcome": "STOPPED",
+    "enabled": false,
+    "committed": true
+  },
+  {"name":"cancel won","request":"confirm","outcome":"STALE_REVIEW","cancelled":true},
+  {
+    "name": "late button after commit",
+    "request": "stale_confirm",
+    "outcome": "STALE_REVIEW",
+    "committed": true
+  },
+  {"name":"in flight","request":"confirm","outcome":"PENDING","in_flight":true},
+  {
+    "name": "fresh transport key does not authorize second post",
+    "request": "confirm",
+    "outcome": "CONFLICT",
+    "committed": true,
+    "reuse": "action_ref"
+  }
+]

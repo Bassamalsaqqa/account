@@ -1,0 +1,129 @@
+[
+  {"name":"edited sale","steps":["quote","edit","approve","post"],"state":"committed"},
+  {
+    "name": "clarify then edit",
+    "steps": ["clarify","clarify","select","edit","approve","post"],
+    "state": "committed"
+  },
+  {
+    "name": "handoff needs another review",
+    "steps": ["quote","handoff","approve","post"],
+    "state": "committed"
+  },
+  {"name":"cancel before decision","steps":["clarify","cancel"],"state":"cancelled"},
+  {"name":"expired choice","steps":["clarify","expire","cancel"],"state":"cancelled"},
+  {"name":"cancel reviewed sale","steps":["quote","cancel"],"state":"cancelled"},
+  {
+    "name": "refresh after stale",
+    "steps": ["quote","dependency_changed","refresh","approve","post"],
+    "state": "committed"
+  },
+  {"name":"expired review","steps":["quote","expire","refresh","cancel"],"state":"cancelled"},
+  {"name":"business rejection","steps":["quote","approve","reject"],"state":"rejected"},
+  {
+    "name": "proven absence plus explicit reapproval",
+    "steps": ["quote","approve","rollback_verified","approve","post"],
+    "state": "committed"
+  },
+  {"name":"no bypass","steps":["approve"],"state":"empty","forbidden":"approve"},
+  {
+    "name": "no ambiguous approval",
+    "steps": ["clarify","approve"],
+    "state": "needs_choice",
+    "forbidden": "approve"
+  },
+  {"name":"late expiry","steps":["quote","expire","approve"],"state":"stale","forbidden":"approve"},
+  {
+    "name": "no stale commit",
+    "steps": ["quote","dependency_changed","approve"],
+    "state": "stale",
+    "forbidden": "approve"
+  },
+  {
+    "name": "no commit after cancellation",
+    "steps": ["quote","cancel","approve"],
+    "state": "cancelled",
+    "forbidden": "approve"
+  },
+  {
+    "name": "no post before approval",
+    "steps": ["quote","post"],
+    "state": "awaiting_confirmation",
+    "forbidden": "post"
+  },
+  {
+    "name": "in flight cancellation waits",
+    "steps": ["quote","approve","cancel"],
+    "state": "in_progress",
+    "forbidden": "cancel"
+  },
+  {
+    "name": "no silent retry",
+    "steps": ["quote","approve","approve"],
+    "state": "in_progress",
+    "forbidden": "approve"
+  },
+  {
+    "name": "no double post",
+    "steps": ["quote","approve","post","post"],
+    "state": "committed",
+    "forbidden": "post"
+  },
+  {
+    "name": "no posted mutation",
+    "steps": ["quote","approve","post","edit"],
+    "state": "committed",
+    "forbidden": "edit"
+  },
+  {
+    "name": "no reverse via cancel",
+    "steps": ["quote","approve","post","cancel"],
+    "state": "committed",
+    "forbidden": "cancel"
+  },
+  {
+    "name": "no revive after terminal rejection",
+    "steps": ["quote","approve","reject","refresh"],
+    "state": "rejected",
+    "forbidden": "refresh"
+  },
+  {
+    "name": "unresolved choice survives expiry",
+    "steps": ["clarify","expire","refresh","approve"],
+    "state": "needs_choice",
+    "forbidden": "approve"
+  },
+  {
+    "name": "unresolved choice cannot be quoted",
+    "steps": ["clarify","quote"],
+    "state": "needs_choice",
+    "forbidden": "quote"
+  },
+  {
+    "name": "new answer to refreshed choice",
+    "steps": ["clarify","expire","refresh","select","approve","post"],
+    "state": "committed"
+  },
+  {
+    "name": "fresh review after lost request",
+    "steps": ["quote","approve","rollback_verified","refresh","approve","post"],
+    "state": "committed"
+  },
+  {
+    "name": "fresh review after expired rollback",
+    "steps": ["quote","approve","rollback_expired","refresh","approve","post"],
+    "state": "committed"
+  },
+  {
+    "name": "recheck ambiguity",
+    "steps": ["quote","dependency_changed","clarify","select","approve","post"],
+    "state": "committed"
+  },
+  {
+    "name": "expired rollback cannot autoapprove",
+    "steps": ["quote","approve","rollback_expired","approve"],
+    "state": "stale",
+    "forbidden": "approve"
+  },
+  {"name":"expired review discarded","steps":["quote","expire","cancel"],"state":"cancelled"}
+]

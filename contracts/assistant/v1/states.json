@@ -1,0 +1,41 @@
+{
+  "initial": "empty",
+  "transitions": {
+    "empty": {"clarify":"needs_choice","quote":"awaiting_confirmation"},
+    "needs_choice": {
+      "clarify": "needs_choice",
+      "select": "awaiting_confirmation",
+      "expire": "choice_expired",
+      "cancel": "cancelled"
+    },
+    "awaiting_confirmation": {
+      "edit": "awaiting_confirmation",
+      "handoff": "awaiting_confirmation",
+      "expire": "stale",
+      "dependency_changed": "stale",
+      "cancel": "cancelled",
+      "approve": "in_progress",
+      "refresh": "awaiting_confirmation"
+    },
+    "stale": {"refresh":"awaiting_confirmation","cancel":"cancelled","clarify":"needs_choice"},
+    "in_progress": {
+      "post": "committed",
+      "reject": "rejected",
+      "rollback_verified": "awaiting_confirmation",
+      "rollback_expired": "stale"
+    },
+    "committed": {},
+    "cancelled": {},
+    "rejected": {},
+    "choice_expired": {"refresh":"needs_choice","cancel":"cancelled"}
+  },
+  "recovery": {
+    "committed": "show_original",
+    "cancelled": "stop",
+    "rejected": "stop",
+    "in_progress": "lookup_only",
+    "unknown": "lookup_only",
+    "known_absent": "manual_same_request",
+    "absent_without_reusable_command": "fresh_review"
+  }
+}

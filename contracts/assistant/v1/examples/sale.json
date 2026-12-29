@@ -1,0 +1,455 @@
+{
+  "capabilities": {
+    "protocol_version": 1,
+    "card_versions": [
+      1
+    ]
+  },
+  "enabled": {
+    "protocol_version": 1,
+    "company": {
+      "id": "01JSZX6QRP3T8X14AA00000001",
+      "label": "مكتبة الساحة"
+    },
+    "actor": {
+      "id": "01JSZX6QRP3T8X14AA00000002",
+      "label": "موظف التجربة"
+    },
+    "card_version": 1,
+    "actions": [
+      "sale.cash.partial",
+      "record.balance",
+      "media.prepare"
+    ]
+  },
+  "turn": {
+    "protocol_version": 1,
+    "request_key": "a1fee531-5923-4c54-8ef4-000000000300",
+    "input": {
+      "kind": "text",
+      "text": "لدار اللوز ٤ رزم ورق A4 و٣ دفاتر ملاحظات وعلبتين أقلام زرق، قبضت ١٠٠ شيكل نقدي والباقي عليهم"
+    }
+  },
+  "prior": {
+    "protocol_version": 1,
+    "kind": "review",
+    "card_version": 1,
+    "operation_ref": "a1fee531-5923-4c54-8ef4-000000000101",
+    "review_ref": "a1fee531-5923-4c54-8ef4-000000000201",
+    "revision": 1,
+    "state": "awaiting_confirmation",
+    "terms": {
+      "company": {
+        "id": "01JSZX6QRP3T8X14AA00000001",
+        "label": "مكتبة الساحة"
+      },
+      "actor": {
+        "id": "01JSZX6QRP3T8X14AA00000002",
+        "label": "موظف التجربة"
+      },
+      "intent": "sale.cash.partial",
+      "business_date": "2026-12-29",
+      "customer": {
+        "id": "01JSZX6QRP3T8X14AA00000008",
+        "label": "دار اللوز"
+      },
+      "warehouse": {
+        "id": "01JSZX6QRP3T8X14AA00000009",
+        "label": "المخزن الأول"
+      },
+      "cash_account": {
+        "id": "01JSZX6QRP3T8X14AA00000010",
+        "label": "صندوق المبيعات"
+      },
+      "lines": [
+        {
+          "line_ref": "a1fee531-5923-4c54-8ef4-000000000701",
+          "product": {
+            "id": "01JSZX6QRP3T8X14AA00000020",
+            "label": "ورق أبيض A4"
+          },
+          "unit": {
+            "id": "01JSZX6QRP3T8X14AA00000030",
+            "label": "رزمة"
+          },
+          "conversion": "1",
+          "quantity": "4",
+          "unit_price": "25.00",
+          "basis": {
+            "kind": "catalogue"
+          },
+          "discount": "0.00",
+          "tax_rate": "0",
+          "tax_inclusive": false,
+          "tax": "0.00",
+          "line_total": "100.00",
+          "offer": {
+            "choice_ref": "92X_1Fb2xWUMohtgkQAKSgWzSKJ-nw5Q15RC2l00mJ8",
+            "source": {
+              "source_invoice_id": "01JSZX6QRP3T8X14AA00000201",
+              "source_number": "EX-2041",
+              "source_date": "2026-12-17",
+              "customer_id": "01JSZX6QRP3T8X14AA00000008",
+              "product_id": "01JSZX6QRP3T8X14AA00000020",
+              "unit_id": "01JSZX6QRP3T8X14AA00000030",
+              "unit_label": "رزمة",
+              "conversion": "1",
+              "currency": "ILS",
+              "unit_price": "24.00",
+              "prior_quantity": "6"
+            }
+          }
+        },
+        {
+          "line_ref": "a1fee531-5923-4c54-8ef4-000000000702",
+          "product": {
+            "id": "01JSZX6QRP3T8X14AA00000021",
+            "label": "دفتر ملاحظات"
+          },
+          "unit": {
+            "id": "01JSZX6QRP3T8X14AA00000031",
+            "label": "دفتر"
+          },
+          "conversion": "1",
+          "quantity": "3",
+          "unit_price": "12.00",
+          "basis": {
+            "kind": "catalogue"
+          },
+          "discount": "0.00",
+          "tax_rate": "0",
+          "tax_inclusive": false,
+          "tax": "0.00",
+          "line_total": "36.00"
+        },
+        {
+          "line_ref": "a1fee531-5923-4c54-8ef4-000000000703",
+          "product": {
+            "id": "01JSZX6QRP3T8X14AA00000022",
+            "label": "قلم حبر أزرق"
+          },
+          "unit": {
+            "id": "01JSZX6QRP3T8X14AA00000032",
+            "label": "علبة"
+          },
+          "conversion": "12",
+          "quantity": "2",
+          "unit_price": "18.00",
+          "basis": {
+            "kind": "catalogue"
+          },
+          "discount": "0.00",
+          "tax_rate": "0",
+          "tax_inclusive": false,
+          "tax": "0.00",
+          "line_total": "36.00"
+        }
+      ],
+      "discount": "0.00",
+      "tax": "0.00",
+      "currency": "ILS",
+      "minor_units": 2,
+      "total": "172.00",
+      "cash_received": "100.00",
+      "due": "72.00"
+    },
+    "review_digest": "sha256:122dfc4d0f34ca3b2e19bce5f4eb5425fd46c6f1d1cfd87bc1fef21ed9348aa3",
+    "action_ref": "D1nTKIJXZrZrG0C1DnPpTQOzHQ3o3-8j72yN9Je6BQc",
+    "expires_at": "2026-12-29T08:05:00Z",
+    "changes": []
+  },
+  "edit": {
+    "protocol_version": 1,
+    "request_key": "a1fee531-5923-4c54-8ef4-000000000400",
+    "operation_ref": "a1fee531-5923-4c54-8ef4-000000000101",
+    "review_ref": "a1fee531-5923-4c54-8ef4-000000000201",
+    "revision": 1,
+    "change": {
+      "kind": "choose",
+      "choice_ref": "92X_1Fb2xWUMohtgkQAKSgWzSKJ-nw5Q15RC2l00mJ8"
+    }
+  },
+  "revised": {
+    "protocol_version": 1,
+    "kind": "review",
+    "card_version": 1,
+    "operation_ref": "a1fee531-5923-4c54-8ef4-000000000101",
+    "review_ref": "a1fee531-5923-4c54-8ef4-000000000202",
+    "revision": 2,
+    "state": "awaiting_confirmation",
+    "terms": {
+      "company": {
+        "id": "01JSZX6QRP3T8X14AA00000001",
+        "label": "مكتبة الساحة"
+      },
+      "actor": {
+        "id": "01JSZX6QRP3T8X14AA00000002",
+        "label": "موظف التجربة"
+      },
+      "intent": "sale.cash.partial",
+      "business_date": "2026-12-29",
+      "customer": {
+        "id": "01JSZX6QRP3T8X14AA00000008",
+        "label": "دار اللوز"
+      },
+      "warehouse": {
+        "id": "01JSZX6QRP3T8X14AA00000009",
+        "label": "المخزن الأول"
+      },
+      "cash_account": {
+        "id": "01JSZX6QRP3T8X14AA00000010",
+        "label": "صندوق المبيعات"
+      },
+      "lines": [
+        {
+          "line_ref": "a1fee531-5923-4c54-8ef4-000000000701",
+          "product": {
+            "id": "01JSZX6QRP3T8X14AA00000020",
+            "label": "ورق أبيض A4"
+          },
+          "unit": {
+            "id": "01JSZX6QRP3T8X14AA00000030",
+            "label": "رزمة"
+          },
+          "conversion": "1",
+          "quantity": "4",
+          "unit_price": "24.00",
+          "basis": {
+            "kind": "selected_prior",
+            "source": {
+              "source_invoice_id": "01JSZX6QRP3T8X14AA00000201",
+              "source_number": "EX-2041",
+              "source_date": "2026-12-17",
+              "customer_id": "01JSZX6QRP3T8X14AA00000008",
+              "product_id": "01JSZX6QRP3T8X14AA00000020",
+              "unit_id": "01JSZX6QRP3T8X14AA00000030",
+              "unit_label": "رزمة",
+              "conversion": "1",
+              "currency": "ILS",
+              "unit_price": "24.00",
+              "prior_quantity": "6"
+            }
+          },
+          "discount": "0.00",
+          "tax_rate": "0",
+          "tax_inclusive": false,
+          "tax": "0.00",
+          "line_total": "96.00"
+        },
+        {
+          "line_ref": "a1fee531-5923-4c54-8ef4-000000000702",
+          "product": {
+            "id": "01JSZX6QRP3T8X14AA00000021",
+            "label": "دفتر ملاحظات"
+          },
+          "unit": {
+            "id": "01JSZX6QRP3T8X14AA00000031",
+            "label": "دفتر"
+          },
+          "conversion": "1",
+          "quantity": "3",
+          "unit_price": "12.00",
+          "basis": {
+            "kind": "catalogue"
+          },
+          "discount": "0.00",
+          "tax_rate": "0",
+          "tax_inclusive": false,
+          "tax": "0.00",
+          "line_total": "36.00"
+        },
+        {
+          "line_ref": "a1fee531-5923-4c54-8ef4-000000000703",
+          "product": {
+            "id": "01JSZX6QRP3T8X14AA00000022",
+            "label": "قلم حبر أزرق"
+          },
+          "unit": {
+            "id": "01JSZX6QRP3T8X14AA00000032",
+            "label": "علبة"
+          },
+          "conversion": "12",
+          "quantity": "2",
+          "unit_price": "18.00",
+          "basis": {
+            "kind": "catalogue"
+          },
+          "discount": "0.00",
+          "tax_rate": "0",
+          "tax_inclusive": false,
+          "tax": "0.00",
+          "line_total": "36.00"
+        }
+      ],
+      "discount": "0.00",
+      "tax": "0.00",
+      "currency": "ILS",
+      "minor_units": 2,
+      "total": "168.00",
+      "cash_received": "100.00",
+      "due": "68.00"
+    },
+    "review_digest": "sha256:b74e468bcad34e4fb64a5ded4bb83f663fc9aed1ec34f6dbe05798f85e4f7f9c",
+    "action_ref": "brsdM7hwX1pITWD3hv9KE2bgfBvko1kKOEZYArDq_4A",
+    "expires_at": "2026-12-29T08:06:00Z",
+    "changes": [
+      "unit_price",
+      "source",
+      "total",
+      "due"
+    ]
+  },
+  "stale_confirm": {
+    "protocol_version": 1,
+    "request_key": "a1fee531-5923-4c54-8ef4-000000000497",
+    "client_event_id": "a1fee531-5923-4c54-8ef4-000000000498",
+    "operation_ref": "a1fee531-5923-4c54-8ef4-000000000101",
+    "review_ref": "a1fee531-5923-4c54-8ef4-000000000201",
+    "revision": 1,
+    "action_ref": "D1nTKIJXZrZrG0C1DnPpTQOzHQ3o3-8j72yN9Je6BQc",
+    "review_digest": "sha256:122dfc4d0f34ca3b2e19bce5f4eb5425fd46c6f1d1cfd87bc1fef21ed9348aa3",
+    "payload_digest": "sha256:df935c85317851c2355e748e824bac9768c0db6451034f9a0775cdbefd13694f"
+  },
+  "stale": {
+    "protocol_version": 1,
+    "kind": "exception",
+    "code": "STALE_REVIEW"
+  },
+  "confirm": {
+    "protocol_version": 1,
+    "request_key": "a1fee531-5923-4c54-8ef4-000000000500",
+    "client_event_id": "a1fee531-5923-4c54-8ef4-000000000501",
+    "operation_ref": "a1fee531-5923-4c54-8ef4-000000000101",
+    "review_ref": "a1fee531-5923-4c54-8ef4-000000000202",
+    "revision": 2,
+    "action_ref": "brsdM7hwX1pITWD3hv9KE2bgfBvko1kKOEZYArDq_4A",
+    "review_digest": "sha256:b74e468bcad34e4fb64a5ded4bb83f663fc9aed1ec34f6dbe05798f85e4f7f9c",
+    "payload_digest": "sha256:c9c51ff1c3c124302fb156690093b1883c85644fa9ca3abae333041973b1e327"
+  },
+  "lookup": {
+    "protocol_version": 1,
+    "operation_ref": "a1fee531-5923-4c54-8ef4-000000000101",
+    "request_key": "a1fee531-5923-4c54-8ef4-000000000500",
+    "client_event_id": "a1fee531-5923-4c54-8ef4-000000000501",
+    "payload_digest": "sha256:c9c51ff1c3c124302fb156690093b1883c85644fa9ca3abae333041973b1e327",
+    "lookup_id": "a1fee531-5923-4c54-8ef4-000000000506"
+  },
+  "receipt": {
+    "protocol_version": 1,
+    "kind": "receipt",
+    "card_version": 1,
+    "operation_ref": "a1fee531-5923-4c54-8ef4-000000000101",
+    "request_key": "a1fee531-5923-4c54-8ef4-000000000500",
+    "client_event_id": "a1fee531-5923-4c54-8ef4-000000000501",
+    "payload_digest": "sha256:c9c51ff1c3c124302fb156690093b1883c85644fa9ca3abae333041973b1e327",
+    "company_id": "01JSZX6QRP3T8X14AA00000001",
+    "review_digest": "sha256:b74e468bcad34e4fb64a5ded4bb83f663fc9aed1ec34f6dbe05798f85e4f7f9c",
+    "state": "committed",
+    "invoice_id": "01JSZX6QRP3T8X14AA00000202",
+    "invoice_number": "EX-2099",
+    "payment_id": "01JSZX6QRP3T8X14AA00000301",
+    "payment_receipt_number": "CASH-0086",
+    "posted_at": "2026-12-29T08:02:00Z",
+    "currency": "ILS",
+    "minor_units": 2,
+    "total": "168.00",
+    "cash_received": "100.00",
+    "due": "68.00"
+  },
+  "pending": {
+    "protocol_version": 1,
+    "kind": "status",
+    "card_version": 1,
+    "operation_ref": "a1fee531-5923-4c54-8ef4-000000000101",
+    "request_key": "a1fee531-5923-4c54-8ef4-000000000500",
+    "client_event_id": "a1fee531-5923-4c54-8ef4-000000000501",
+    "payload_digest": "sha256:c9c51ff1c3c124302fb156690093b1883c85644fa9ca3abae333041973b1e327",
+    "company_id": "01JSZX6QRP3T8X14AA00000001",
+    "checked_at": "2026-12-29T08:02:05Z",
+    "state": "in_progress"
+  },
+  "unknown": {
+    "protocol_version": 1,
+    "kind": "status",
+    "card_version": 1,
+    "operation_ref": "a1fee531-5923-4c54-8ef4-000000000101",
+    "request_key": "a1fee531-5923-4c54-8ef4-000000000500",
+    "client_event_id": "a1fee531-5923-4c54-8ef4-000000000501",
+    "payload_digest": "sha256:c9c51ff1c3c124302fb156690093b1883c85644fa9ca3abae333041973b1e327",
+    "company_id": "01JSZX6QRP3T8X14AA00000001",
+    "checked_at": "2026-12-29T08:02:05Z",
+    "state": "unknown"
+  },
+  "absent": {
+    "protocol_version": 1,
+    "kind": "status",
+    "card_version": 1,
+    "operation_ref": "a1fee531-5923-4c54-8ef4-000000000101",
+    "request_key": "a1fee531-5923-4c54-8ef4-000000000500",
+    "client_event_id": "a1fee531-5923-4c54-8ef4-000000000501",
+    "payload_digest": "sha256:c9c51ff1c3c124302fb156690093b1883c85644fa9ca3abae333041973b1e327",
+    "company_id": "01JSZX6QRP3T8X14AA00000001",
+    "checked_at": "2026-12-29T08:02:05Z",
+    "review_ref": "a1fee531-5923-4c54-8ef4-000000000202",
+    "revision": 2,
+    "review_digest": "sha256:b74e468bcad34e4fb64a5ded4bb83f663fc9aed1ec34f6dbe05798f85e4f7f9c",
+    "state": "known_absent",
+    "expires_at": "2026-12-29T08:06:00Z",
+    "lookup_id": "a1fee531-5923-4c54-8ef4-000000000506"
+  },
+  "rejected": {
+    "protocol_version": 1,
+    "kind": "status",
+    "card_version": 1,
+    "operation_ref": "a1fee531-5923-4c54-8ef4-000000000101",
+    "request_key": "a1fee531-5923-4c54-8ef4-000000000500",
+    "client_event_id": "a1fee531-5923-4c54-8ef4-000000000501",
+    "payload_digest": "sha256:c9c51ff1c3c124302fb156690093b1883c85644fa9ca3abae333041973b1e327",
+    "company_id": "01JSZX6QRP3T8X14AA00000001",
+    "checked_at": "2026-12-29T08:02:05Z",
+    "state": "rejected"
+  },
+  "cancel": {
+    "protocol_version": 1,
+    "request_key": "a1fee531-5923-4c54-8ef4-000000000601",
+    "operation_ref": "a1fee531-5923-4c54-8ef4-000000000101",
+    "review_ref": "a1fee531-5923-4c54-8ef4-000000000202",
+    "revision": 2
+  },
+  "cancelled": {
+    "protocol_version": 1,
+    "kind": "status",
+    "card_version": 1,
+    "operation_ref": "a1fee531-5923-4c54-8ef4-000000000101",
+    "review_ref": "a1fee531-5923-4c54-8ef4-000000000202",
+    "revision": 2,
+    "state": "cancelled"
+  },
+  "denied": {
+    "protocol_version": 1,
+    "kind": "exception",
+    "code": "DENIED_WITHOUT_DATA"
+  },
+  "conflict": {
+    "protocol_version": 1,
+    "kind": "exception",
+    "code": "CONFLICT"
+  },
+  "stopped": {
+    "protocol_version": 1,
+    "kind": "exception",
+    "code": "STOPPED"
+  },
+  "cancelled_status": {
+    "protocol_version": 1,
+    "kind": "status",
+    "card_version": 1,
+    "operation_ref": "a1fee531-5923-4c54-8ef4-000000000101",
+    "request_key": "a1fee531-5923-4c54-8ef4-000000000500",
+    "client_event_id": "a1fee531-5923-4c54-8ef4-000000000501",
+    "payload_digest": "sha256:c9c51ff1c3c124302fb156690093b1883c85644fa9ca3abae333041973b1e327",
+    "company_id": "01JSZX6QRP3T8X14AA00000001",
+    "checked_at": "2026-12-29T08:02:05Z",
+    "state": "cancelled"
+  }
+}

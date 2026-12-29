@@ -1,0 +1,289 @@
+[
+  {"name":"reply after commit","body":"receipt","outcome":"show_original"},
+  {
+    "name": "original after crash",
+    "body": "receipt",
+    "outcome": "show_original",
+    "request_retained": false,
+    "enabled": false
+  },
+  {"name":"verified but stopped receipt","body":"receipt","outcome":"show_original","enabled":false},
+  {"name":"revoked viewer","body":"receipt","outcome":"clear_scope","authorized":false},
+  {"name":"company switched","body":"receipt","outcome":"clear_scope","scope_current":false},
+  {"name":"sender rebound","body":"receipt","outcome":"clear_scope","binding_current":false},
+  {"name":"revoked even on pending","body":"pending","outcome":"clear_scope","authorized":false},
+  {
+    "name": "wrong payment ID",
+    "body": "receipt",
+    "outcome": "lookup_only",
+    "field": "payment_id",
+    "value": "01JSZX6QRP3T8X14AA00000202"
+  },
+  {
+    "name": "wrong company",
+    "body": "receipt",
+    "outcome": "lookup_only",
+    "field": "company_id",
+    "value": "01JSZX6QRP3T8X14AA00000002"
+  },
+  {
+    "name": "unrelated operation_ref",
+    "body": "receipt",
+    "outcome": "lookup_only",
+    "field": "operation_ref",
+    "value": "a1fee531-5923-4c54-8ef4-000000000999"
+  },
+  {
+    "name": "unrelated client_event_id",
+    "body": "receipt",
+    "outcome": "lookup_only",
+    "field": "client_event_id",
+    "value": "a1fee531-5923-4c54-8ef4-000000000998"
+  },
+  {
+    "name": "unrelated request_key",
+    "body": "receipt",
+    "outcome": "lookup_only",
+    "field": "request_key",
+    "value": "a1fee531-5923-4c54-8ef4-000000000997"
+  },
+  {
+    "name": "wrong digest",
+    "body": "receipt",
+    "outcome": "lookup_only",
+    "field": "payload_digest",
+    "value": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+  },
+  {
+    "name": "wrong quote",
+    "body": "receipt",
+    "outcome": "lookup_only",
+    "field": "review_digest",
+    "value": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  },
+  {
+    "name": "different total",
+    "body": "receipt",
+    "outcome": "lookup_only",
+    "field": "total",
+    "value": "168.01"
+  },
+  {
+    "name": "paid mismatch",
+    "body": "receipt",
+    "outcome": "lookup_only",
+    "field": "cash_received",
+    "value": "99.99"
+  },
+  {"name":"stale due","body":"receipt","outcome":"lookup_only","field":"due","value":"72.00"},
+  {"name":"wrong currency","body":"receipt","outcome":"lookup_only","field":"currency","value":"USD"},
+  {
+    "name": "malformed success",
+    "body": "receipt",
+    "outcome": "lookup_only",
+    "field": "payment_id",
+    "value": null
+  },
+  {"name":"blank status","body":"none","outcome":"lookup_only"},
+  {"name":"missing route","body":"none","outcome":"lookup_only","http":404},
+  {"name":"gateway error","body":"none","outcome":"lookup_only","http":503},
+  {"name":"forbidden response","body":"denied","outcome":"clear_scope","http":403},
+  {"name":"untrusted body","body":"receipt","outcome":"lookup_only","http":500},
+  {"name":"unknown state","body":"unknown","outcome":"lookup_only"},
+  {"name":"pending","body":"pending","outcome":"lookup_only"},
+  {"name":"rejected","body":"rejected","outcome":"stop"},
+  {"name":"absence","body":"absent","outcome":"manual_same_request"},
+  {"name":"expired absence","body":"absent","outcome":"fresh_review","now":"2026-12-29T08:06:00Z"},
+  {
+    "name": "future proof",
+    "body": "absent",
+    "outcome": "lookup_only",
+    "field": "checked_at",
+    "value": "2026-12-29T08:04:01Z"
+  },
+  {"name":"different review","body":"absent","outcome":"lookup_only","field":"revision","value":1},
+  {
+    "name": "proof missing review",
+    "body": "absent",
+    "outcome": "lookup_only",
+    "field": "review_ref",
+    "value": null
+  },
+  {
+    "name": "wrong confirmation",
+    "body": "absent",
+    "outcome": "lookup_only",
+    "field": "payload_digest",
+    "value": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  {"name":"exhausted cannot retry","body":"absent","outcome":"lookup_only","enabled":false},
+  {"name":"no retained request","body":"absent","outcome":"fresh_review","request_retained":false},
+  {"name":"can no longer post","body":"absent","outcome":"lookup_only","can_commit":false},
+  {"name":"cancel superseded","body":"absent","outcome":"lookup_only","review_current":false},
+  {"name":"reconnect never submits","body":"unknown","outcome":"lookup_only","reconnected":true},
+  {"name":"forbidden absence on error","body":"absent","outcome":"lookup_only","http":404},
+  {
+    "name": "stale proof",
+    "body": "absent",
+    "outcome": "lookup_only",
+    "field": "checked_at",
+    "value": "2001-01-01T00:00:00Z"
+  },
+  {
+    "name": "before latest lookup",
+    "body": "absent",
+    "outcome": "lookup_only",
+    "field": "checked_at",
+    "value": "2026-12-29T08:02:01Z"
+  },
+  {
+    "name": "obsolete lookup token",
+    "body": "absent",
+    "outcome": "lookup_only",
+    "field": "lookup_id",
+    "value": "a1fee531-5923-4c54-8ef4-000000000601"
+  },
+  {
+    "name": "future posting",
+    "body": "receipt",
+    "outcome": "lookup_only",
+    "field": "posted_at",
+    "value": "2099-01-01T00:00:00Z"
+  },
+  {
+    "name": "earlier posting",
+    "body": "receipt",
+    "outcome": "lookup_only",
+    "field": "posted_at",
+    "value": "2001-01-01T00:00:00Z"
+  },
+  {
+    "name": "impossible date",
+    "body": "receipt",
+    "outcome": "lookup_only",
+    "field": "posted_at",
+    "value": "2026-02-30T00:00:00Z"
+  },
+  {"name":"newer query active","body":"absent","outcome":"lookup_only","current_lookup":false},
+  {
+    "name": "proof from expired request",
+    "body": "absent",
+    "outcome": "fresh_review",
+    "now": "2026-12-29T08:07:00Z",
+    "requested_at": "2026-12-29T08:06:58Z",
+    "field": "checked_at",
+    "value": "2026-12-29T08:06:59Z",
+    "request_retained": false
+  },
+  {
+    "name": "unverified original after process death",
+    "body": "unknown",
+    "outcome": "lookup_only",
+    "request_retained": false
+  },
+  {
+    "name": "fresh review forbidden when stopped",
+    "body": "absent",
+    "outcome": "lookup_only",
+    "enabled": false,
+    "request_retained": false
+  },
+  {
+    "name": "ignore late unknown",
+    "body": "unknown",
+    "outcome": "keep_original",
+    "previous_terminal": "committed"
+  },
+  {
+    "name": "ignore late absent",
+    "body": "absent",
+    "outcome": "keep_original",
+    "previous_terminal": "committed"
+  },
+  {
+    "name": "ignore late pending",
+    "body": "pending",
+    "outcome": "keep_original",
+    "previous_terminal": "committed"
+  },
+  {
+    "name": "ignore late rejected",
+    "body": "rejected",
+    "outcome": "keep_original",
+    "previous_terminal": "committed"
+  },
+  {
+    "name": "clear even previously confirmed result",
+    "body": "absent",
+    "outcome": "clear_scope",
+    "previous_terminal": "committed",
+    "scope_current": false
+  },
+  {"name":"cannot revive rejection","body":"absent","outcome":"stop","previous_terminal":"rejected"},
+  {
+    "name": "cannot revive cancellation",
+    "body": "absent",
+    "outcome": "stop",
+    "previous_terminal": "cancelled"
+  },
+  {
+    "name": "rejected before active request",
+    "body": "rejected",
+    "field": "checked_at",
+    "value": "2026-12-29T08:02:01Z",
+    "outcome": "lookup_only"
+  },
+  {
+    "name": "rejected at request boundary",
+    "body": "rejected",
+    "field": "checked_at",
+    "value": "2026-12-29T08:02:03Z",
+    "outcome": "stop"
+  },
+  {
+    "name": "rejected after trusted observation",
+    "body": "rejected",
+    "field": "checked_at",
+    "value": "2026-12-29T08:02:07Z",
+    "outcome": "lookup_only"
+  },
+  {
+    "name": "rejected older lookup in same second",
+    "body": "rejected",
+    "current_lookup": false,
+    "outcome": "lookup_only"
+  },
+  {
+    "name": "cancelled_status before active request",
+    "body": "cancelled_status",
+    "field": "checked_at",
+    "value": "2026-12-29T08:02:01Z",
+    "outcome": "lookup_only"
+  },
+  {
+    "name": "cancelled_status at request boundary",
+    "body": "cancelled_status",
+    "field": "checked_at",
+    "value": "2026-12-29T08:02:03Z",
+    "outcome": "stop"
+  },
+  {
+    "name": "cancelled_status after trusted observation",
+    "body": "cancelled_status",
+    "field": "checked_at",
+    "value": "2026-12-29T08:02:07Z",
+    "outcome": "lookup_only"
+  },
+  {
+    "name": "cancelled_status older lookup in same second",
+    "body": "cancelled_status",
+    "current_lookup": false,
+    "outcome": "lookup_only"
+  },
+  {
+    "name": "earlier posting still recoverable",
+    "body": "receipt",
+    "requested_at": "2026-12-29T08:02:05Z",
+    "outcome": "show_original"
+  }
+]

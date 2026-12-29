@@ -1,0 +1,20 @@
+{
+  "Capabilities": {"requests":["capabilities"],"success":["enabled"]},
+  "Turn": {
+    "requests": ["turn","balance_request","ambiguous","media_turn"],
+    "success": ["balance","choice","prior"]
+  },
+  "Revise": {"requests":["edit"],"success":["revised","choice"]},
+  "PrepareMedia": {"requests":["prepare"],"success":["permit"]},
+  "Confirm": {
+    "requests": ["confirm","stale_confirm"],
+    "success": ["receipt","pending","unknown","rejected"],
+    "errors": {"403":"denied","409":"stale","503":"stopped"}
+  },
+  "Cancel": {"requests":["cancel"],"success":["cancelled","receipt"]},
+  "Status": {
+    "requests": ["lookup"],
+    "success": ["receipt","pending","unknown","absent","rejected","cancelled_status"],
+    "errors": {"403":"denied","409":"conflict"}
+  }
+}

@@ -8,6 +8,7 @@ head=$(git rev-parse HEAD)
 python3 -B tools/test_verify.py
 python3 tools/validate-mobile-contract.py
 python3 -O tools/validate-mobile-contract.py
+python3 -OB tools/validate-assistant-contract.py
 base=${MARIADB_BASE:-/usr}
 work=$(mktemp -d /tmp/trader-qa.XXXXXXXX)
 echo "QA directory $work"
