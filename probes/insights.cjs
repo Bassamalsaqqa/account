@@ -706,6 +706,24 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     check(await salesLink.isVisible() && await p.evaluate(n=>Math.abs(scrollY-n)<=1,hubTop),
       'Back restores exact report and directory scroll position', { hubTop, returned: await p.evaluate(()=>scrollY) })
 
+    await p.setViewportSize(mobile)
+    await ready(p)
+    const lastReport=p.locator('#report-list li[data-report]:not([hidden]) a[data-restore-focus]').last()
+    const distant=await lastReport.evaluate(a=>{
+      a.scrollIntoView({block:'center',behavior:'instant'})
+      return {id:a.id,top:scrollY,path:new URL(a.href).pathname}
+    })
+    check(distant.top > 0 && distant.id.startsWith('return-report-'), 'A later report requires actual scrolling on a phone')
+    await Promise.all([p.waitForURL(u=>local(u)&&u.pathname===distant.path),lastReport.click()])
+    await ready(p)
+    await Promise.all([p.waitForURL(u=>local(u)&&u.pathname==='/reports'),p.goBack()])
+    await ready(p)
+    await p.waitForFunction(id=>document.activeElement?.id===id,distant.id)
+    const restored=await p.evaluate(()=>scrollY)
+    check(Math.abs(restored-distant.top)<=1,'Back restores a later tile and nonzero scroll on mobile',{top:distant.top,restored})
+    await p.setViewportSize(desktop)
+    await ready(p)
+
     // Invalid hub dates recovery (scope inside main#app-main; global-search has a hidden role="alert" in header).
     await go(p, '/reports?from=2026-12-30&to=2026-12-01')
     const hubAlert = p.locator('main#app-main [role="alert"]')

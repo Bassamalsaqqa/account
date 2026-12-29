@@ -592,6 +592,45 @@ async function localeRun(browser, s, lang, output, result, flush) {
       const articles = $('[data-entry-form] article')
       const bags = articles.filter({hasText:'ST-308'}), ink = articles.filter({hasText:'QA-LOT'})
       const remaining = ar ? 'إرجاع المتبقي' : 'Return remaining'
+      stage = 'interrupted source selection and recovery'
+      // Consume two genuine responses on the loopback fixture. Simulate the
+      // browser losing the body after headers, first on source then on refresh.
+      await p.evaluate(() => {
+        window.interruptedReads = 0
+        window.returnEvents = []
+        window.addEventListener('document-operation-state', ({detail}) => {
+          const {busy,blocked,recovering} = detail
+          window.returnEvents.push({busy,blocked,recovering})
+        })
+        const read = Response.prototype.text
+        Response.prototype.text = async function() {
+          const body = await read.call(this)
+          if (this.ok && this.url && new URL(this.url).origin===location.origin && /livewire.*update/.test(this.url)) {
+            if (++window.interruptedReads===2) Response.prototype.text = read
+            throw new TypeError('fixture: response body interrupted')
+          }
+          return body
+        }
+      })
+      const recovery = $('[data-operation-review]:visible')
+      await source.selectOption('transit')
+      await recovery.waitFor()
+      await p.waitForFunction(() => window.returnEvents.at(-1)?.blocked && !window.returnEvents.at(-1).busy)
+      assert(await source.isDisabled())
+      assert.equal(await articles.count(),0)
+      await recovery.click()
+      await p.waitForFunction(() => window.interruptedReads === 2 && !window.returnEvents.at(-1).recovering)
+      assert(await source.isDisabled())
+      assert(await recovery.isVisible())
+      stage = 'deliberate second refresh'
+      await recovery.click()
+      await p.waitForFunction(() => !document.getElementById('return-source').disabled)
+      assert.equal(await source.inputValue(), '')
+      assert.equal(await articles.count(),0)
+      assert.equal(await $('[data-entry-form] [role=alert]:visible').filter({hasText: /No reply|تحقق من المرتجعات/}).count(),0)
+      assert.deepEqual(counts(s), initial.totals)
+      record.interruptions = await p.evaluate(() => ({reads:window.interruptedReads,events:window.returnEvents}))
+      assert.equal(record.interruptions.reads,2)
       record.sources = []
       for (const [id, bagQty, inkQty, a, b, credit, after] of [
         ['transit','5','5','2','3','340.00','626.00'],
@@ -655,6 +694,14 @@ async function localeRun(browser, s, lang, output, result, flush) {
       await p.setViewportSize(phone)
       await shot('mobile-preview', summary)
       await $(`[data-entry-form] header a[href$="${staged}"]`).tap()
+      await $('#discard-impact').waitFor()
+      assert.match(await $('#discard-impact').innerText(), ar ? /غير المحفوظة/ : /Unsaved changes/)
+      await p.keyboard.press('Escape')
+      await $('#discard-title').waitFor({state:'hidden'})
+      assert.equal(await source.inputValue(), q.notes['IJ-B'].key)
+      assert.deepEqual(await texts(summary.locator('dd bdi[dir=ltr]')), ['966.00 ILS','30.00 ILS','936.00 ILS'])
+      await $('#document-back').tap()
+      await $('[data-discard-edits]').tap()
       await p.waitForURL(origin + staged)
       await p.reload()
       await mounted()

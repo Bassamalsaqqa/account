@@ -675,6 +675,7 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     } else {
       check(
         await dialog.locator('#review-reason').isVisible() &&
+        await dialog.locator('button.bg-danger[type="submit"]').isVisible() &&
         await dialog.locator('button[type="submit"]').innerText().then(t => t.includes(L.confirmReversalBtn)),
         'Allowed reversal shows consequence, reason input and confirm button'
       )
