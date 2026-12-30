@@ -8,6 +8,7 @@ use App\Actions\Purchasing\CreatePurchaseDraftAction;
 use App\Application\AI\Operations\AssistantIdentity;
 use App\Application\AI\Platform\AssistantAccess;
 use App\Application\AI\Sales\SaleCandidates;
+use App\Application\Platform\SupportViewContext;
 use App\Application\Reporting\Security\ReportingGuard;
 use App\Domain\Inventory\Exceptions\InvalidQuantityException;
 use App\Domain\Inventory\Exceptions\InvalidUnitConversionException;
@@ -54,7 +55,12 @@ final class PurchaseDrafts implements DocumentRecord
         return [self::ACTION];
     }
 
-    private function authorize(AssistantIdentity $who, string $action, bool $viewOnly = false): Company
+    public function authorizeEdit(AssistantIdentity $who): Company
+    {
+        return $this->authorize($who, self::ACTION, editing: true);
+    }
+
+    private function authorize(AssistantIdentity $who, string $action, bool $viewOnly = false, bool $editing = false): Company
     {
         if ($action !== self::ACTION) {
             throw new InvalidArgumentException;
@@ -71,7 +77,8 @@ final class PurchaseDrafts implements DocumentRecord
         } catch (NoActiveCompanyException) {
             throw new AuthorizationException;
         }
-        if (! $this->available($who, $permissions, $viewOnly)) {
+        if (! $this->available($who, $permissions, $viewOnly)
+            || ($editing && (app(SupportViewContext::class)->active() || ! PurchaseEdits::enabled($permissions)))) {
             throw new AuthorizationException;
         }
         if (! $viewOnly) {
@@ -87,7 +94,29 @@ final class PurchaseDrafts implements DocumentRecord
      */
     public function prepare(AssistantIdentity $who, string $action, array $form): array
     {
-        $company = $this->authorize($who, $action);
+        return $this->quote($this->authorize($who, $action), $form);
+    }
+
+    /**
+     * @param  array<string,mixed>  $form
+     * @return array<string,mixed>
+     */
+    public function prepareForEdit(AssistantIdentity $who, Purchase $existing, array $form): array
+    {
+        $company = $this->authorizeEdit($who);
+        if ($existing->company_id !== $company->id || $existing->created_by !== $who->actor->id || ! $existing->isDraft()) {
+            throw new AuthorizationException;
+        }
+
+        return $this->quote($company, $form, $existing);
+    }
+
+    /**
+     * @param  array<string,mixed>  $form
+     * @return array<string,mixed>
+     */
+    private function quote(Company $company, array $form, ?Purchase $existing = null): array
+    {
         $date = now($company->timezone)->toDateString();
         $form = PurchaseDraftForm::normalize($form, $date);
         $locale = $form['document_locale'];
@@ -97,7 +126,7 @@ final class PurchaseDrafts implements DocumentRecord
         }
         $catalogue = new PurchaseDraftCatalogue($company->id);
         $taxes = new SalesDraftCatalogue($company->id);
-        $vendor = $catalogue->vendor($form['vendor'], $form['vendor_invoice_number']);
+        $vendor = $catalogue->vendor($form['vendor'], $form['vendor_invoice_number'], $existing);
         $warehouse = $catalogue->warehouse($form['warehouse']);
         $terms = ['form' => $form, 'vendor' => self::named($vendor, $locale), 'warehouse' => self::named($warehouse, $locale),
             'purchase_date' => $date, 'currency' => 'ILS', 'lines' => []];
@@ -128,7 +157,7 @@ final class PurchaseDrafts implements DocumentRecord
         }
 
         try {
-            $draft = app(PurchaseDraftBuilder::class)->prepare($company, $data);
+            $draft = app(PurchaseDraftBuilder::class)->prepare($company, $data, $existing);
             $header = $draft->header;
             if ($header['currency_minor_units'] !== 2 || $header['vendor_invoice_number'] !== $form['vendor_invoice_number']
                 || $header['vendor_snapshot'] !== app(PurchaseIdentitySnapshot::class)->vendor($vendor)) {
@@ -150,7 +179,7 @@ final class PurchaseDrafts implements DocumentRecord
             throw new InvalidArgumentException;
         }
 
-        return ['action' => $action, 'terms' => $terms, 'private' => ['data' => $data, 'selections' => $selections,
+        return ['action' => self::ACTION, 'terms' => $terms, 'private' => ['data' => $data, 'selections' => $selections,
             'dependencies' => $dependencies,
             'evidence' => PurchaseDraftMatch::evidence($terms, $header, array_column($draft->lines, 'attributes'))]];
     }

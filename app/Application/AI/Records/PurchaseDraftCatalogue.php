@@ -20,14 +20,20 @@ final readonly class PurchaseDraftCatalogue
 {
     public function __construct(private int $companyId) {}
 
-    public function vendor(string $name, string $reference): Vendor
+    public function vendor(string $name, string $reference, ?Purchase $existing = null): Vendor
     {
         $vendor = $this->exact(Vendor::where('company_id', $this->companyId)->where('status', 'active'),
             ['name_en', 'name_ar', 'code', 'business_name_en', 'business_name_ar'], $name);
         // The company lock serializes this check with ordinary draft creation.
-        if (Purchase::where('company_id', $this->companyId)->where('vendor_id', $vendor->id)
-            ->where('vendor_invoice_number', $reference)->where('status', '!=', Purchase::STATUS_VOID)
-            ->lockForUpdate()->first()) {
+        $duplicates = Purchase::where('company_id', $this->companyId)->where('vendor_id', $vendor->id)
+            ->where('vendor_invoice_number', $reference)->where('status', '!=', Purchase::STATUS_VOID);
+        if ($existing !== null) {
+            if ($existing->company_id !== $this->companyId || $existing->vendor_id !== $vendor->id) {
+                throw new InvalidArgumentException;
+            }
+            $duplicates->whereKeyNot($existing->id);
+        }
+        if ($duplicates->lockForUpdate()->first()) {
             throw new InvalidArgumentException;
         }
 

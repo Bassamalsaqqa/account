@@ -140,6 +140,12 @@ final class PurchaseDraftMatch
             $lines[] = $line->only([...self::LINE, ...self::LINE_DECIMALS]);
         }
 
-        return self::evidence($terms, $header, $lines) === $evidence ? 'draft' : 'changed';
+        if (self::evidence($terms, $header, $lines) !== $evidence) {
+            return 'changed';
+        }
+        // The edit builder and revision must use these same locked lines and lots.
+        $purchase->setRelation('lines', $rows);
+
+        return 'draft';
     }
 }
