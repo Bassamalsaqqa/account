@@ -111,6 +111,18 @@ final class AssistantRecordMenuTest extends TestCase
         $this->api('returns/capabilities', RecordProfile::Returns->version())->assertNotFound();
     }
 
+    public function test_supplier_returns_have_their_own_switch_and_current_cost_grant(): void
+    {
+        $request = self::VERSION + ['profiles' => ['records', 'returns']];
+        $this->api('records/menu', $request)->assertOk()->assertJsonPath('cards.1.actions', ['sale.return']);
+        config(['assistant_platform.purchase_returns_enabled' => true]);
+        $this->api('records/menu', $request)->assertOk()->assertJsonPath('cards.1.actions', ['sale.return', 'purchase.return']);
+        $this->actingAs($this->owner);
+        app(CompanyContext::class)->setCompany($this->company, $this->owner);
+        $this->owner->roles()->firstOrFail()->revokePermissionTo('purchasing.cost.view');
+        $this->api('records/menu', $request)->assertOk()->assertJsonPath('cards.1.actions', ['sale.return']);
+    }
+
     public function test_openings_require_separate_current_party_and_accounting_authority(): void
     {
         $request = self::VERSION + ['profiles' => ['records', 'openings']];

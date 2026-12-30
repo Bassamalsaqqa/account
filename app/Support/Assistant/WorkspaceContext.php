@@ -21,7 +21,7 @@ final class WorkspaceContext
 {
     private const RECORDS = 'assistant_workspace_records';
 
-    /** @return array{enabled:bool, profiles:bool, statements:bool, baseCurrency:string, privacy:bool, workflows:bool, records:bool, recordMenu:bool, updates:bool, drafts:bool, catalog:bool, directories:bool, quotes:bool, purchases:bool, inventory:bool, corrections:bool, stockOpenings:bool, openings:bool, returns:bool, posting:bool, receiving:bool, amendments:bool, messaging:bool, linkedReview:?string, full:bool, company:string, actor:string, key:string, proof:string, canChangePrice:bool, context:?array{ref:string,type:string}}|null */
+    /** @return array{enabled:bool, profiles:bool, statements:bool, baseCurrency:string, privacy:bool, workflows:bool, records:bool, recordMenu:bool, updates:bool, drafts:bool, catalog:bool, directories:bool, quotes:bool, purchases:bool, inventory:bool, corrections:bool, stockOpenings:bool, openings:bool, returns:bool, purchaseReturns:bool, posting:bool, receiving:bool, amendments:bool, messaging:bool, linkedReview:?string, full:bool, company:string, actor:string, key:string, proof:string, canChangePrice:bool, context:?array{ref:string,type:string}}|null */
     public static function forRequest(Request $request, bool $full = false): ?array
     {
         $tenant = app(CompanyContext::class);
@@ -69,6 +69,7 @@ final class WorkspaceContext
             'posting' => RecordProfile::Posting->enabled(),
             'openings' => RecordProfile::Openings->enabled(),
             'returns' => RecordProfile::Returns->enabled(),
+            'purchaseReturns' => RecordProfile::Returns->enabled() && config('assistant_platform.purchase_returns_enabled') === true,
             'profiles' => config('assistant_platform.profiles_enabled') === true,
             'statements' => $enabled && config('assistant_platform.profiles_enabled') === true
                 && config('assistant_platform.statements_enabled') === true,
@@ -141,6 +142,9 @@ final class WorkspaceContext
             if ($actor->can('purchasing.purchase.view') && $actor->can('purchasing.cost.view')) {
                 $actions[] = 'purchase.draft';
                 $actions[] = 'purchase.edit';
+                if ($actor->can('purchasing.return.view') && $actor->can('inventory.stock.view')) {
+                    $actions[] = 'purchase.return';
+                }
             }
         }
         if ($actor->can('inventory.stock.view')) {

@@ -14,6 +14,7 @@ use App\Application\AI\Records\PurchaseDraftForm;
 use App\Application\AI\Records\QuotationConversion;
 use App\Application\AI\Records\QuotationStatus;
 use App\Application\AI\Records\RecordProfile;
+use App\Application\AI\Records\PurchaseReturnForm;
 use App\Application\AI\Records\SaleReturnForm;
 use App\Application\AI\Records\SalesDraftForm;
 use App\Application\AI\Records\StockCorrectionForm;
@@ -144,6 +145,7 @@ final class AssistantWire
                         'stock.increase', 'stock.increase_priced', 'stock.decrease', 'stock.damage', 'stock.dispose', 'stock.opening' => StockCorrectionForm::normalize($message['action'], $message['form']),
                         'customer.opening', 'vendor.opening' => TradeOpeningForm::normalize($message['action'], $message['form']),
                         'sale.return' => SaleReturnForm::normalize($message['form']),
+                        'purchase.return' => PurchaseReturnForm::normalize($message['form']),
                         'stock.transfer' => StockTransferForm::normalize($message['form']),
                         'product.edit' => ProductEdits::normalize($message['action'], $message['form']),
                         'customer.edit', 'vendor.edit' => PartyEdits::normalize($message['action'], $message['form']),

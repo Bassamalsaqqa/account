@@ -62,7 +62,7 @@ enum RecordProfile: string
             self::Openings => TradeOpenings::ACTIONS,
             self::Posting => InvoicePosting::ACTIONS,
             self::Receiving => PurchaseReceiving::ACTIONS,
-            self::Returns => SaleReturns::ACTIONS,
+            self::Returns => [...SaleReturns::ACTIONS, ...PurchaseReturns::ACTIONS],
             self::Amendments => ['purchase.edit'],
         };
     }

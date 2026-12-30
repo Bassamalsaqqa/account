@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import supplierFixtures from '../../contracts/assistant/returns/v1/purchase-examples.json' with { type: 'json' };
 import fixtures from '../../contracts/assistant/returns/v1/examples.json' with { type: 'json' };
 import records from '../../contracts/assistant/records/v1/examples.json' with { type: 'json' };
 import sale from '../../contracts/assistant/v1/examples/sale.json' with { type: 'json' };
@@ -72,16 +73,32 @@ test('supplier reviews bind purchase identity, direction, date and economics acr
     }
 });
 
+test('the supplier fixtures bind the approved bill and the resulting payable reduction', async () => {
+    for (const [i, { request, response }] of supplierFixtures.prepare.entries()) {
+        await checkRecordReview(reply(response), purchaseConfig, request);
+        const revised = supplierFixtures.revise[i];
+        await checkRecordReview(reply(revised.response), purchaseConfig, revised.request, response);
+        const receipt = supplierFixtures.confirm[i].response;
+        for (const status of ['posted', 'void']) {
+            assert.equal(await verifyResult(reply(receipt, status), revised.response), status);
+        }
+    }
+});
+
 test('only the six return routes accept the pinned return examples', async () => {
     const headers = { 'Cache-Control': 'no-store', 'X-Assistant-Time': time, 'X-Assistant-Started-At': time,
         'X-Assistant-Shop-Date': shopDate, 'X-Assistant-Record-Status': 'posted' };
-    for (const [verb, examples] of Object.entries(fixtures)) {
+    for (const [verb, examples] of [...Object.entries(fixtures), ...Object.entries(supplierFixtures)]) {
         for (const { request, response } of examples) {
             const result = await post('returns/' + verb, request, 'csrf', async path => {
                 assert.equal(path, '/api/assistant/v1/returns/' + verb);
                 return Response.json(response, { headers });
             });
             assert.deepEqual(result.card, response);
+            if (request.action) {
+                const swapped = { ...request, action: request.action === purchase ? action : purchase };
+                await assert.rejects(post('returns/' + verb, swapped, 'csrf', assert.fail), /INVALID_REQUEST/);
+            }
             await assert.rejects(post('corrections/' + verb, request, 'csrf', assert.fail), /INVALID_REQUEST/);
         }
     }

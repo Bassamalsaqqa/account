@@ -38,6 +38,7 @@ final readonly class RecordWorkflows
         private StockCorrections $corrections,
         private TradeOpenings $openings,
         private SaleReturns $returns,
+        private PurchaseReturns $purchaseReturns,
         private InvoicePosting $posting,
         private PurchaseReceiving $receiving,
     ) {}
@@ -68,6 +69,7 @@ final readonly class RecordWorkflows
             'stock.transfer' => $this->transfers,
             'customer.opening', 'vendor.opening' => $this->openings,
             'sale.return' => $this->returns,
+            'purchase.return' => $this->purchaseReturns,
             'stock.increase', 'stock.increase_priced', 'stock.decrease', 'stock.damage', 'stock.dispose', StockCorrections::OPENING => $this->corrections,
             'purchase.edit' => $this->amendments,
             'unit.create', 'unit.edit', 'warehouse.create', 'warehouse.edit' => $this->directories,
@@ -120,7 +122,7 @@ final readonly class RecordWorkflows
             RecordProfile::Receiving => $this->receiving->available($who, $permissions),
             RecordProfile::Posting => $this->posting->available($who, $permissions),
             RecordProfile::Openings => $this->openings->available($who, $permissions),
-            RecordProfile::Returns => $this->returns->available($who, $permissions),
+            RecordProfile::Returns => [...$this->returns->available($who, $permissions), ...$this->purchaseReturns->available($who, $permissions)],
             RecordProfile::Corrections, RecordProfile::StockOpenings => array_values(array_intersect(
                 $profile->actions(), $this->corrections->available($who, $permissions),
             )),
@@ -237,6 +239,12 @@ final readonly class RecordWorkflows
     {
         $before = $oldQuote['terms'];
         $after = $newQuote['terms'];
+        if (in_array($newQuote['action'], PurchaseReturns::ACTIONS, true)) {
+            PurchaseReturns::checkSelections($oldQuote, $newQuote);
+
+            return;
+        }
+
         if (in_array($newQuote['action'], SaleReturns::ACTIONS, true)) {
             SaleReturns::checkSelections($oldQuote, $newQuote);
 
@@ -456,7 +464,10 @@ final readonly class RecordWorkflows
     ): string {
         if ($service instanceof PostedRecord) {
             $key = self::key($requestKey);
-            if ($service instanceof SaleReturns ? StockEvidence::exists($who->company->id, $key) : SaleReturns::hasEvidence($who->company->id, $key)) {
+            $returnsGoods = $service instanceof SaleReturns || $service instanceof PurchaseReturns;
+            if (($returnsGoods && StockEvidence::exists($who->company->id, $key))
+                || (! $service instanceof SaleReturns && SaleReturns::hasEvidence($who->company->id, $key))
+                || (! $service instanceof PurchaseReturns && PurchaseReturns::hasEvidence($who->company->id, $key))) {
                 throw AssistantFault::unavailable();
             }
             if (! $service instanceof TradeOpenings && TradeOpenings::hasEvidence($who->company->id, $key)) {
@@ -469,7 +480,7 @@ final readonly class RecordWorkflows
                 ? $service->lifecycle($who, $action, $terms, $record, $key, $evidence)
                 : $service->lifecycle($who, $action, $terms, $record, $key);
             if ($status !== 'posted' && ! ($service instanceof TradeOpenings && $status === 'reversed')
-                && ! ($service instanceof SaleReturns && $status === 'void')) {
+                && ! ($returnsGoods && $status === 'void')) {
                 throw AssistantFault::unavailable();
             }
 
@@ -496,6 +507,7 @@ final readonly class RecordWorkflows
 
         return DocumentPosting::hasEvidence($who->company->id, $key)
             || SaleReturns::hasEvidence($who->company->id, $key)
+            || PurchaseReturns::hasEvidence($who->company->id, $key)
             || TradeOpenings::hasEvidence($who->company->id, $key)
             || StockEvidence::exists($who->company->id, $key);
     }

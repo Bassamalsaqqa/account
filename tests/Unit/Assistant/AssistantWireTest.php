@@ -167,12 +167,21 @@ final class AssistantWireTest extends TestCase
 
     public function test_return_requests_require_an_original_document_and_a_distinct_posting_profile(): void
     {
-        $examples = json_decode(file_get_contents(__DIR__.'/../../../contracts/assistant/returns/v1/examples.json'), true, flags: JSON_THROW_ON_ERROR);
-        foreach ($examples as $verb => $pairs) {
-            foreach ($pairs as $pair) {
-                $wire = json_encode($pair['request'], JSON_THROW_ON_ERROR);
-                self::assertEquals($pair['request'], AssistantWire::parse('returns/'.$verb, $wire));
-                $this->reject('openings/'.$verb, $wire);
+        $dir = __DIR__.'/../../../contracts/assistant/returns/v1/';
+        $examples = json_decode(file_get_contents($dir.'examples.json'), true, flags: JSON_THROW_ON_ERROR);
+        $purchases = json_decode(file_get_contents($dir.'purchase-examples.json'), true, flags: JSON_THROW_ON_ERROR);
+        foreach ([$examples, $purchases] as $fixtures) {
+            foreach ($fixtures as $verb => $pairs) {
+                foreach ($pairs as $pair) {
+                    $request = $pair['request'];
+                    $wire = json_encode($request, JSON_THROW_ON_ERROR);
+                    self::assertEquals($request, AssistantWire::parse('returns/'.$verb, $wire));
+                    $this->reject('openings/'.$verb, $wire);
+                    if (isset($request['action'])) {
+                        $request['action'] = $request['action'] === 'sale.return' ? 'purchase.return' : 'sale.return';
+                        $this->reject('returns/'.$verb, json_encode($request, JSON_THROW_ON_ERROR));
+                    }
+                }
             }
         }
 
