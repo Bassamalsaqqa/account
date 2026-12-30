@@ -1,4 +1,4 @@
-name: Bilingual synthetic Assistant workflow
+name: Assistant restock and customer statements
 on:
   push:
     branches: [qa/ink-jade-d32e7d77]
@@ -6,7 +6,6 @@ permissions:
   contents: read
 env:
   CANDIDATE: f90866cdecf5e0964edcaf80f0699d839f9a2079
-  BASE: 6a5656ecc33d4a7855edc20b84f5c6808099fd7d
 jobs:
   capture:
     runs-on: ubuntu-24.04
@@ -15,7 +14,7 @@ jobs:
       fail-fast: false
       max-parallel: 4
       matrix:
-        group: [assistant]
+        group: [assistant-returns]
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
@@ -24,12 +23,6 @@ jobs:
         with:
           ref: ${{ env.CANDIDATE }}
           path: candidate
-          persist-credentials: false
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
-        if: matrix.group == 'timing'
-        with:
-          ref: ${{ env.BASE }}
-          path: original
           persist-credentials: false
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
         with:
@@ -53,22 +46,13 @@ jobs:
           php artisan package:discover
           npm ci --ignore-scripts --no-audit --no-fund
           npm run build
-          if [[ -d ../original ]]; then
-            cd ../original
-            test "$(git rev-parse HEAD)" = "$BASE"
-            composer install --no-interaction --prefer-dist --no-progress --no-scripts --no-plugins
-            php artisan package:discover
-            npm ci --ignore-scripts --no-audit --no-fund
-            npm run build
-          fi
       - name: Run real workflows with synthetic records on loopback
-        if: matrix.group != 'reversal'
         env:
           GROUP: ${{ matrix.group }}
           MARIADB_ROOT: /usr
         run: xvfb-run -a -s '-screen 0 1600x1100x24' bash run-capture
       - name: Save only the public observations
-        if: always() && matrix.group != 'reversal'
+        if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
           name: jade-f90866cd-${{ matrix.group }}
