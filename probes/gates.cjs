@@ -335,6 +335,12 @@ async function run() {
      assert.equal(reqCheck.hasValidationMessage,true)
      assert.equal(reqCheck.matchesInvalid,true)
      assert.equal(reqCheck.focused,true)
+     assert.equal(await field.getAttribute('aria-invalid'),'true')
+     assert.equal(await field.getAttribute('aria-describedby'),'password-error')
+     assert.equal(await $('#password-error[role=alert]').isVisible(),true)
+     assert.equal(/[؀-ۿ]/.test(await $('#password-error').innerText()),lang==='ar')
+     assert((await $('#password-error').innerText()).length>8)
+     reqCheck.localizedInlineError=true
      assert.equal(posts,0)
      reqCheck.postRequestsSent=posts
      record.requiredCheck=reqCheck
@@ -343,6 +349,8 @@ async function run() {
      if(!isShare){
       stage='minimum-length validation'
       await field.fill(shortCode)
+      assert.equal(await $('#password-error').isVisible(),false)
+      assert.equal(await field.getAttribute('aria-invalid'),null)
       await $('form button[type=submit]').click()
       await ready()
       const shortCheck=await field.evaluate(e=>({
@@ -359,6 +367,12 @@ async function run() {
       assert.equal(shortCheck.hasValidationMessage,true)
       assert.equal(shortCheck.matchesInvalid,true)
       assert.equal(shortCheck.focused,true)
+     assert.equal(await field.getAttribute('aria-invalid'),'true')
+     assert.equal(await field.getAttribute('aria-describedby'),'password-error')
+     assert.equal(await $('#password-error[role=alert]').isVisible(),true)
+     assert.equal(/[؀-ۿ]/.test(await $('#password-error').innerText()),lang==='ar')
+     assert((await $('#password-error').innerText()).length>8)
+     shortCheck.localizedInlineError=true
       assert.equal(posts,0)
       shortCheck.postRequestsSent=posts
       record.shortCheck=shortCheck
@@ -384,14 +398,18 @@ async function run() {
     record.wrongAttempt={status:wrongRes.status(),formCount:0,alertCount:1}
     await snap(record,'wrong')
 
-    stage='safe return to entry form'
-    await guestHeaders(await load(route),200)
+    stage='safe browser Back to entry form'
+    const backResponse=await p.goBack({waitUntil:'domcontentloaded'})
+    if(backResponse)await guestHeaders(backResponse,200)
+    assert.equal(new URL(p.url()).pathname,route)
     await field.waitFor()
     assert.equal(await field.inputValue(),'')
+    assert.equal(await $('form[aria-busy=true],button[aria-disabled=true],button:disabled').count(),0)
+    await snap(record,'back')
     const returnText=await $('body').innerText()
     if(isShare)assert(!returnText.includes(f.sales_invoice.number))
     else assertNoCatalogLeak(returnText)
-    record.safeReturn={status:200,inputEmpty:true}
+    record.safeReturn={navigation:'browser Back',status:backResponse?.status()??null,inputEmpty:true,enabled:true}
 
     stage='deliberate open with pending check'
     await field.fill(f.phrase)

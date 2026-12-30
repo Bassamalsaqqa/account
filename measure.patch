@@ -1,3 +1,79 @@
+diff --git a/app/Livewire/Concerns/ValidatesSalesLineAmounts.php b/app/Livewire/Concerns/ValidatesSalesLineAmounts.php
+index cf36d7af1fe0a0fbdccaf7d8ccb14506dc685e05..30a3a38cf19fc64c218f2bad7534bf65c0c3a089 100644
+--- a/app/Livewire/Concerns/ValidatesSalesLineAmounts.php
++++ b/app/Livewire/Concerns/ValidatesSalesLineAmounts.php
+@@ -14,6 +14,10 @@ private function salesLineAmountsAreExact(bool $editing = false): bool
+     {
+         $errors = $this->getErrorBag();
+         $message = __('commands.exact_string_required');
++        $prompts = [
++            'quantity' => __('sales.finish_quantity'),
++            'unit_price' => __('sales.finish_unit_price'),
++        ];
+         $valid = true;
+ 
+         foreach ($this->lines as $index => $line) {
+@@ -21,8 +25,9 @@ private function salesLineAmountsAreExact(bool $editing = false): bool
+                 $key = "lines.{$index}.{$field}";
+                 $value = $line[$field];
+                 if (! is_string($value) || preg_match('/^\d{1,14}(?:\.\d{1,6})?$/D', $value) !== 1) {
+-                    if (! $editing || $field === 'discount_value' || ! SalesLineInput::incomplete($value)) {
+-                        $this->addError($key, $message);
++                    $incomplete = isset($prompts[$field]) && SalesLineInput::incomplete($value);
++                    if (! $editing || ! $incomplete) {
++                        $this->addError($key, $incomplete ? $prompts[$field] : $message);
+                     }
+                     $valid = false;
+ 
+@@ -34,7 +39,8 @@ private function salesLineAmountsAreExact(bool $editing = false): bool
+                 }
+ 
+                 $previous = $errors->get($key);
+-                if (in_array($message, $previous, true)) {
++                $syntaxErrors = [$message, $prompts[$field] ?? $message];
++                if (array_intersect($syntaxErrors, $previous)) {
+                     // A refused step can share this error with a malformed decimal.
+                     // Validate the selected unit before retiring either warning.
+                     if ($field === 'quantity' && ! empty($line['product_id'])) {
+@@ -48,7 +54,7 @@ private function salesLineAmountsAreExact(bool $editing = false): bool
+ 
+                     $errors->forget($key);
+                     foreach ($previous as $error) {
+-                        if ($error !== $message) {
++                        if (! in_array($error, $syntaxErrors, true)) {
+                             $errors->add($key, $error);
+                         }
+                     }
+diff --git a/app/Livewire/Pages/Sales/InvoiceForm.php b/app/Livewire/Pages/Sales/InvoiceForm.php
+index dc4ea499f1b0d7cbc08be87d4be830f80a825f06..30f6259bec7849d439a7e2f65c1c46cc656f3a15 100644
+--- a/app/Livewire/Pages/Sales/InvoiceForm.php
++++ b/app/Livewire/Pages/Sales/InvoiceForm.php
+@@ -1140,25 +1140,6 @@ public function save(bool $andPost, SalesInvoiceCommands $commands): mixed
+             abort(403, 'Unauthorized to post invoices.');
+         }
+ 
+-        // Strict exact-string validation for economic values to reject raw floats/scientific notation
+-        foreach ($this->lines as $idx => $line) {
+-            if (! is_string($line['quantity'])) {
+-                $this->addError("lines.{$idx}.quantity", __('commands.exact_string_required'));
+-
+-                return null;
+-            }
+-            if (! is_string($line['unit_price'])) {
+-                $this->addError("lines.{$idx}.unit_price", __('commands.exact_string_required'));
+-
+-                return null;
+-            }
+-            if (! is_string($line['discount_value'])) {
+-                $this->addError("lines.{$idx}.discount_value", __('commands.exact_string_required'));
+-
+-                return null;
+-            }
+-        }
+-
+         if (! $this->salesLineAmountsAreExact()) {
+             $this->invalidatePreviewTotals();
+ 
 diff --git a/app/Services/Inventory/BarcodeLabelService.php b/app/Services/Inventory/BarcodeLabelService.php
 index 10b1c595a1304908af6db523e3034727ff5172f0..361448fc22d9a1aa8114f6d7a5b4611eddffc6c6 100644
 --- a/app/Services/Inventory/BarcodeLabelService.php
@@ -94,6 +170,88 @@ index 3eb2132772b0a1c062100a9d7c553542576f9a11..41f0eaf0b0fd4240b7300ccae2627865
  
              $safeTitle = htmlspecialchars($title, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
              $direction = $isRtl ? 'rtl' : 'ltr';
+diff --git a/resources/css/app.css b/resources/css/app.css
+index faea90e1a1fc442268789d4e1c89aa42a2cd5c05..6ac27a641ecaee9b1f0535ed26554916c1b93e4c 100644
+--- a/resources/css/app.css
++++ b/resources/css/app.css
+@@ -511,6 +511,15 @@ @media (max-width: 767px) {
+ 
+ @media (width < 64rem), (pointer: coarse) {
+     :is(.business-app #app-main, .platform-admin #platform-main, .guest-app) :is(button:not(.assistant-icon-button), .touch-action, .app-button, .home-action) { min-height: 44px; }
++    .platform-admin #platform-main :is(a, select, textarea, input:not([type='checkbox'], [type='radio'])) {
++        min-height: 44px;
++        min-width: 44px;
++    }
++    .platform-admin #platform-main a:not(.flex, .grid, .block, .hidden) {
++        display: inline-flex;
++        align-items: center;
++        max-width: 100%;
++    }
+     .guest-app :is(a, label:has(input[type='checkbox'])) { display: inline-flex; align-items: center; min-height: 44px; }
+     .app-quick-add-trigger, [data-entry-form] summary,
+     :is(.business-app #app-main, .platform-admin #platform-main) :is(details > summary, label:has(input:is([type='checkbox'], [type='radio']))) { min-height: 44px; }
+diff --git a/resources/views/catalogs/public.blade.php b/resources/views/catalogs/public.blade.php
+index 6d5764b6719ecc628ffe4ae94d1ef7bf4c259c90..e5d9572864c38d9856c1a2cf37fad9b868ad45e2 100644
+--- a/resources/views/catalogs/public.blade.php
++++ b/resources/views/catalogs/public.blade.php
+@@ -84,13 +84,8 @@
+             <form method="POST" action="{{ $path }}" class="grid gap-3">
+                 @csrf
+                 @php($invalid = session('error') || $errors->has('password'))
+-                <label for="catalog-password" class="font-semibold">{{ __('catalogs.enter_password') }}</label>
+-                <x-text-input id="catalog-password" name="password" type="password" required minlength="8" maxlength="128"
+-                              autocomplete="current-password" :aria-invalid="$invalid ? 'true' : null"
+-                              :aria-describedby="$invalid ? 'password-error' : null" />
+-                @if($invalid)
+-                    <p role="alert" class="text-danger" id="password-error">{{ __('catalogs.invalid_password') }}</p>
+-                @endif
++                <x-public-password-field id="catalog-password" :label="__('catalogs.enter_password')" :minimum="8"
++                                         :error="$invalid ? __('catalogs.invalid_password') : null" />
+                 <x-primary-button>{{ __('catalogs.unlock_catalog') }}</x-primary-button>
+             </form>
+         @endif
+diff --git a/resources/views/components/public-password-field.blade.php b/resources/views/components/public-password-field.blade.php
+new file mode 100644
+index 0000000000000000000000000000000000000000..dcd2bde43d2d4d0197f8205405dba23de33197c7
+--- /dev/null
++++ b/resources/views/components/public-password-field.blade.php
+@@ -0,0 +1,36 @@
++@props(['id', 'label', 'minimum' => null, 'error' => null])
++
++<label for="{{ $id }}" class="font-semibold">{{ $label }}</label>
++<x-text-input :id="$id" type="password" name="password" required :minlength="$minimum" maxlength="128"
++              autocomplete="current-password" :aria-invalid="$error ? 'true' : null"
++              :aria-describedby="$error ? 'password-error' : null" />
++<p role="alert" class="text-danger" id="password-error" @if(!$error) hidden @endif
++   data-missing="{{ __('validation.required', ['attribute' => __('validation.attributes.password')]) }}"
++   @if($minimum) data-short="{{ __('validation.min.string', ['attribute' => __('validation.attributes.password'), 'min' => $minimum]) }}" @endif>{{ $error }}</p>
++<script @if(request()->attributes->has('document_csp_nonce')) nonce="{{ request()->attributes->get('document_csp_nonce') }}" @endif>
++    (() => {
++        const error = document.currentScript.previousElementSibling;
++        const field = error.previousElementSibling;
++        field.addEventListener('invalid', event => {
++            const message = field.validity.valueMissing ? error.dataset.missing
++                : field.validity.tooShort ? error.dataset.short : null;
++            if (!message) return;
++            event.preventDefault();
++            error.textContent = message;
++            error.hidden = false;
++            field.setAttribute('aria-invalid', 'true');
++            field.setAttribute('aria-describedby', error.id);
++            field.focus();
++        });
++        function clearError() {
++            error.hidden = true;
++            error.textContent = '';
++            field.removeAttribute('aria-invalid');
++            field.removeAttribute('aria-describedby');
++        }
++        field.addEventListener('input', clearError);
++        window.addEventListener('pageshow', event => {
++            if (event.persisted) clearError();
++        });
++    })();
++</script>
 diff --git a/resources/views/components/refinement-filters.blade.php b/resources/views/components/refinement-filters.blade.php
 index cb9513643138d6fa57c421d8f9e97865027352f1..1e380b7fa90b5997490d9fd83072b6e22da468f9 100644
 --- a/resources/views/components/refinement-filters.blade.php
@@ -215,6 +373,49 @@ index 90ce2e9881aab7240e2fa793c7508a58591564ff..072a26820687307bb10ea0124e8ce048
                     @if ($invalidDate) aria-invalid="true" aria-describedby="invoice-date-error" @endif
                     class="min-h-11 min-w-0 w-full rounded-control px-3 lg:min-h-9.5" />
              @if ($invalidDate)
+diff --git a/resources/views/sales/share-landing.blade.php b/resources/views/sales/share-landing.blade.php
+index 90cdb2a0a77e405d06c45fae1cc1d523f73f6a65..de82f8b667596de95e4af8d188bfaebe32d5d7bf 100644
+--- a/resources/views/sales/share-landing.blade.php
++++ b/resources/views/sales/share-landing.blade.php
+@@ -17,8 +17,7 @@
+             <form method="POST" action="{{ route('public.share', ['token' => $token]) }}" class="grid gap-3">
+                 @csrf
+                 @if($requiresPassword ?? false)
+-                    <label for="share-password" class="font-semibold">{{ __('sharing.password') }}</label>
+-                    <x-text-input id="share-password" name="password" type="password" required maxlength="128" autocomplete="current-password" />
++                    <x-public-password-field id="share-password" :label="__('sharing.password')" />
+                 @endif
+                 <x-primary-button>{{ __('sharing.view_document') }}</x-primary-button>
+             </form>
+diff --git a/tests/Feature/MobileRelease/DocumentTouchControlsTest.php b/tests/Feature/MobileRelease/DocumentTouchControlsTest.php
+index ac931ae0c86a1004244802ce8716f40672a45d17..b742c6d015ac2af14495ad7076574b64bf8d8657 100644
+--- a/tests/Feature/MobileRelease/DocumentTouchControlsTest.php
++++ b/tests/Feature/MobileRelease/DocumentTouchControlsTest.php
+@@ -74,6 +74,24 @@ public function test_camera_and_quantity_refuse_fresh_company_or_membership_revo
+         $form->call('scanCameraBarcode', 'ANY')->assertForbidden();
+     }
+ 
++    public function test_incomplete_sales_lines_name_the_missing_value_and_recover_without_a_write(): void
++    {
++        $before = $this->economicCounts();
++        foreach ([InvoiceForm::class, QuotationForm::class] as $type) {
++            $form = Livewire::test($type)->call('selectProduct', 0, $this->product->id);
++            foreach (['quantity', 'unit_price'] as $field) {
++                $key = 'lines.0.'.$field;
++                $value = $form->get($key);
++                $form->set($key, '')->call('saveDraft')
++                    ->assertHasErrors($key)
++                    ->assertSee(__('sales.finish_'.$field))
++                    ->assertDontSee(__('commands.exact_string_required'))
++                    ->set($key, $value)->call('recalculate')->assertHasNoErrors($key);
++            }
++        }
++        $this->assertSame($before, $this->economicCounts());
++    }
++
+     public function test_scan_beside_invalid_line_warns_and_withholds_stale_totals_until_corrected(): void
+     {
+         $otherProduct = $this->product->replicate(['public_id'])->fill(['sku' => 'MOBILE-OTHER']);
 diff --git a/tests/Feature/Phase4/SalesInvoiceFinancialSummaryTest.php b/tests/Feature/Phase4/SalesInvoiceFinancialSummaryTest.php
 index 7840109c113349d8681f17c5c560d4cec555b3f7..d97d4c32d6a4467ecb6eb8ffd1a1eb683f8b56f4 100644
 --- a/tests/Feature/Phase4/SalesInvoiceFinancialSummaryTest.php
