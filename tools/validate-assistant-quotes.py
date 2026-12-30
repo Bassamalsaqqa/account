@@ -17,7 +17,7 @@ TRANSITIONS = {
     "quotation.reject": ("sent", "rejected"),
 }
 CURRENT_STATUSES = {"draft", "sent", "accepted", "rejected", "expired", "converted", "changed"}
-DATE_GUARDED_ACTIONS = {"quotation.mark_sent", "quotation.accept"}
+EXPIRY_GUARDED_ACTIONS = {"quotation.mark_sent", "quotation.accept"}
 ID_KEYS = ("operation_ref", "review_ref", "lookup_id", "request_key", "client_event_id")
 SHOP_DATE = "2026-12-30"
 EXPECTED_MANIFEST = "2181bbd3d1cdf0c37ee4c442ecd13f00ce551e29ba26c27f68c1f446136e05de"
@@ -56,8 +56,8 @@ def check_terms(action, terms, shop_date=SHOP_DATE):
     expiry = date.fromisoformat(source["expiry_date"]) if source["expiry_date"] is not None else None
     today = date.fromisoformat(shop_date)
     require(expiry is None or expiry >= issue, "Expiry precedes issue")
-    if action in DATE_GUARDED_ACTIONS:
-        require(issue <= today, "Future issue date")
+    require(issue <= today, "Future issue date")
+    if action in EXPIRY_GUARDED_ACTIONS:
         require(expiry is None or expiry >= today, "Expired quotation")
 
 
@@ -339,15 +339,13 @@ def main():
         for p, r, c in zip(fixtures["prepare"], fixtures["revise"], fixtures["confirm"], strict=True)
     }
     ms_start, ms_edit, ms_save = by_action["quotation.mark_sent"]
-    ac_start, _, _ = by_action["quotation.accept"]
 
     def neg(fn, name):
         nonlocal semantic_negatives
         expect_rejected(fn, name)
         semantic_negatives += 1
 
-    # Date rules on mark_sent and accept.
-    for action_name, start_pair in (("quotation.mark_sent", ms_start), ("quotation.accept", ac_start)):
+    for action_name, (start_pair, _, _) in by_action.items():
         future = deepcopy(start_pair["response"]["terms"])
         future["source"]["issue_date"] = "2026-12-31"
         future["source"]["expiry_date"] = "2027-01-15"
@@ -356,9 +354,12 @@ def main():
         expired = deepcopy(start_pair["response"]["terms"])
         expired["source"]["issue_date"] = "2026-12-10"
         expired["source"]["expiry_date"] = "2026-12-29"
-        neg(lambda e=expired, a=action_name: check_terms(a, e), f"past expiry on {action_name}")
+        if action_name in EXPIRY_GUARDED_ACTIONS:
+            neg(lambda e=expired, a=action_name: check_terms(a, e), f"past expiry on {action_name}")
+        else:
+            check_terms(action_name, expired)
 
-    inverted_dates = deepcopy(ms_start["response"]["terms"])
+    inverted_dates = deepcopy(by_action["quotation.reject"][0]["response"]["terms"])
     inverted_dates["source"]["issue_date"] = "2026-12-29"
     inverted_dates["source"]["expiry_date"] = "2026-12-20"
     neg(lambda: check_terms("quotation.reject", inverted_dates), "expiry precedes issue")

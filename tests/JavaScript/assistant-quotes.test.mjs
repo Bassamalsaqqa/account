@@ -53,6 +53,10 @@ test('preserves the exact number, rejects hidden changes and checks shop dates',
         assert.throws(() => recordRequest(action, { quotation_number }), /quote_number/);
     }
     assert.throws(() => recordRequest(action, { ...form, warehouse: 'A' }));
+    for (const pair of examples.prepare.filter(item => ['quotation.reopen', 'quotation.reject'].includes(item.request.action))) {
+        await assert.rejects(checkRecordReview({ ...reply(pair.response), shopDate: '2026-12-01' }, config, pair.request), /STALE_REVIEW/);
+        await checkRecordReview({ ...reply(pair.response), shopDate: '2027-02-01' }, config, pair.request);
+    }
     for (const pair of [examples.prepare[0], examples.prepare[2]]) {
         for (const shopDate of ['2026-12-01', '2027-02-01']) {
             await assert.rejects(checkRecordReview({ ...reply(pair.response), shopDate }, config, pair.request), /STALE_REVIEW/);
@@ -143,7 +147,7 @@ for (const [index, { request, response }] of examples.prepare.entries()) {
         assert.equal(proof.quote_version, 1);
         assert.equal(proof.target_digest, await digest(receipt.record));
         for (const key of ['action_ref', 'quotation_number', 'form', 'customer', 'total', 'terms', 'action']) assert.ok(!(key in proof));
-        const restored = workspace({ ...config, enabled: false, quotes: true }, services);
+        const restored = workspace({ ...config, enabled: false, records: false, quotes: false }, services);
         await restored.start();
         const wrong = [null, { ...receipt.record, number: receipt.record.number.slice(1) },
             { ...receipt.record, id: config.actor }];

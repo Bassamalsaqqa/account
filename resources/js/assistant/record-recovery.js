@@ -10,7 +10,8 @@ export function recordRecovery(config, services) {
         ['drafts', services.draftStore, [draftVersion]],
         ['catalog', services.catalogStore, [catalogVersion]],
         ['directories', services.directoryStore, [directoryVersion]],
-        ...(config.records === true && config.quotes === true ? [['quotes', services.quoteStore, [quoteVersion]]] : []),
+        // A rollout pause must preserve lookup of an uncertain outcome.
+        ['quotes', services.quoteStore, [quoteVersion]],
     ].map(([name, supplied, profiles]) => ({
         profiles, store: supplied ?? (config.key && typeof localStorage !== 'undefined'
             ? recoveryStore(config.key, localStorage, 'assistant.web.' + name + '.v1') : null),

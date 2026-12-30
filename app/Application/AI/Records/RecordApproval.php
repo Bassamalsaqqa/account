@@ -94,7 +94,10 @@ final class RecordApproval
             $recordStatus = $isDocument
                 ? $service->lifecycle($who, $row->action_family, $quote['terms'], $record, $evidence)
                 : $service->lifecycle($who, $row->action_family, $quote['terms'], $record);
-            if ($recordStatus !== ($isDocument ? 'draft' : 'active')) {
+            $expected = $service instanceof QuotationStatus
+                ? QuotationStatus::target($row->action_family)
+                : ($isDocument ? 'draft' : 'active');
+            if ($recordStatus !== $expected) {
                 throw AssistantFault::unavailable();
             }
             app(AssistantAccess::class)->requireAvailable($who->company, $who->actor, $who->channel, true);

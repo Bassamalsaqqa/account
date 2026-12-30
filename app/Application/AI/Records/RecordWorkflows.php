@@ -30,6 +30,8 @@ final readonly class RecordWorkflows
         private PartyEdits $parties,
         private ExistingDrafts $edits,
         private ProductEdits $products,
+        private InventoryDirectories $directories,
+        private QuotationStatus $quotations,
     ) {}
 
     public function requireEnabled(AssistantIdentity $who, RecordProfile $profile): void
@@ -42,7 +44,7 @@ final readonly class RecordWorkflows
     }
 
     /** @param list<string> $permissions */
-    public function service(AssistantIdentity $who, string $action, array $permissions, bool $view = false): MasterRecords|PartyEdits|ProductEdits|DocumentRecord
+    public function service(AssistantIdentity $who, string $action, array $permissions, bool $view = false): MasterRecords|PartyEdits|ProductEdits|InventoryDirectories|DocumentRecord
     {
         $service = match ($action) {
             'customer.create', 'vendor.create', 'product.create' => $this->masters,
@@ -51,6 +53,8 @@ final readonly class RecordWorkflows
             'customer.edit', 'vendor.edit' => $this->parties,
             'sale.edit', 'quotation.edit' => $this->edits,
             'product.edit' => $this->products,
+            'unit.create', 'unit.edit', 'warehouse.create', 'warehouse.edit' => $this->directories,
+            'quotation.mark_sent', 'quotation.reopen', 'quotation.accept', 'quotation.reject' => $this->quotations,
             default => throw AssistantFault::denied(),
         };
         if (! in_array($action, $service->available($who, $permissions, $view), true)) {
@@ -108,6 +112,8 @@ final readonly class RecordWorkflows
                     RecordProfile::Updates => [...$this->conversion->available($who, $permissions), ...$this->parties->available($who, $permissions)],
                     RecordProfile::Drafts => $this->edits->available($who, $permissions),
                     RecordProfile::Catalog => $this->products->available($who, $permissions),
+                    RecordProfile::Directories => $this->directories->available($who, $permissions),
+                    RecordProfile::Quotes => $this->quotations->available($who, $permissions),
                 };
 
                 return $profile->version() + $who->labels() + ['kind' => 'record_capabilities', 'actions' => $actions];
@@ -178,6 +184,21 @@ final readonly class RecordWorkflows
     {
         $before = $oldQuote['terms'];
         $after = $newQuote['terms'];
+        if (in_array($newQuote['action'], QuotationStatus::ACTIONS, true)) {
+            if ($oldQuote !== $newQuote) {
+                throw AssistantFault::stale();
+            }
+
+            return;
+        }
+        if (in_array($newQuote['action'], InventoryDirectories::ACTIONS, true)) {
+            if ($before['code'] !== $after['code'] || $before['before'] !== $after['before']
+                || $oldQuote['private'] !== $newQuote['private']) {
+                throw AssistantFault::stale();
+            }
+
+            return;
+        }
         if ($newQuote['action'] === 'product.edit') {
             if ($before['sku'] !== $after['sku'] || $oldQuote['private'] !== $newQuote['private']) {
                 throw AssistantFault::stale();

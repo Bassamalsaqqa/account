@@ -30,8 +30,9 @@ export function valid(value, rule, definitions = extension.$defs) {
         if (!rule.type) return true;
     }
     // Partial property constraints in the directory profile's if/then branches.
-    if (!rule.type && rule.properties) return value !== null && typeof value === 'object'
-        && Object.entries(rule.properties).every(([key, field]) => valid(value[key], field, definitions));
+    if (!rule.type && rule.properties) return value !== null && typeof value === 'object' && !Array.isArray(value)
+        && (rule.required ?? []).every(key => Object.hasOwn(value, key))
+        && Object.entries(rule.properties).every(([key, field]) => Object.hasOwn(value, key) && valid(value[key], field, definitions));
     if (rule.oneOf) return rule.oneOf.filter(branch => valid(value, branch, definitions)).length === 1;
     if ('const' in rule) return value === rule.const;
     if (rule.enum) return rule.enum.includes(value);

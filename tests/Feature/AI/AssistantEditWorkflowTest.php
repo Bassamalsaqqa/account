@@ -20,7 +20,8 @@ final class AssistantEditWorkflowTest extends TestCase
     use AssistantWebFixture;
     use RefreshDatabase;
 
-    private const VERSION = ['records' => 'record_version', 'drafts' => 'draft_version', 'catalog' => 'catalog_version'];
+    private const VERSION = ['records' => 'record_version', 'drafts' => 'draft_version', 'catalog' => 'catalog_version',
+        'directories' => 'directory_version', 'quotes' => 'quote_version', 'updates' => 'update_version'];
 
     private const STATUS = 'X-Assistant-Record-Status';
 
@@ -210,6 +211,91 @@ final class AssistantEditWorkflowTest extends TestCase
             $this->sendProfile('drafts', 'confirm', $event)->assertOk()->assertHeader(self::STATUS, 'draft');
         }
         $this->assertDatabaseCount('assistant_delivery_intents', 2);
+    }
+
+    /** @param array<string,mixed> $form
+     * @return array<string,mixed> */
+    private function reviewRecord(string $profile, string $action, array $form): array
+    {
+        return $this->sendProfile($profile, 'prepare', ['action' => $action, 'form' => $form,
+            'request_key' => (string) Str::uuid()])->assertOk()->assertJsonPath('action', $action)
+            ->assertJsonMissingPath('private')->assertJsonMissingPath('line_evidence')->json();
+    }
+
+    #[TestWith(['unit', 'units'])]
+    #[TestWith(['warehouse', 'warehouses'])]
+    public function test_new_directory_records_and_name_changes_preserve_codes_and_economics(string $type, string $table): void
+    {
+        $this->sendProfile('directories', 'capabilities', [])->assertNotFound();
+        config(['assistant_platform.directories_enabled' => true]);
+        $this->sendProfile('directories', 'capabilities', [])->assertOk()->assertJsonFragment([$type.'.edit']);
+        $form = ['code' => '0015', 'name_ar' => 'سجل تجريبي', 'name_en' => null]
+            + ($type === 'unit' ? ['allows_fraction' => true, 'decimal_places' => 4] : []);
+        $before = $this->effects();
+        $review = $this->reviewRecord('directories', $type.'.create', $form);
+        $event = $this->event('directories', $review);
+        $this->statusOf('directories', $event)->assertOk()->assertJsonPath('state', 'known_absent');
+        $create = $this->sendProfile('directories', 'confirm', $event)->assertOk()
+            ->assertJsonPath('record.number', '0015')->assertHeader(self::STATUS, 'active')->json();
+        $this->sendProfile('directories', 'confirm', $event)->assertOk()->assertExactJson($create);
+        $row = DB::table($table)->where('company_id', $this->company->id)->where('code', '0015');
+        self::assertSame($row->sole()->public_id, $create['record']['id']);
+        $edit = $this->reviewRecord('directories', $type.'.edit', ['code' => '0015', 'changes' => ['name_en' => 'Test directory']]);
+        self::assertSame($create['record']['id'], $edit['terms']['before']['id']);
+        $next = $this->event('directories', $edit);
+        $updated = $this->sendProfile('directories', 'confirm', $next)->assertOk()->assertHeader(self::STATUS, 'active')->json();
+        self::assertSame($create['record'], $updated['record']);
+        self::assertSame('Test directory', $row->sole()->name_en);
+        self::assertSame($form['name_ar'], $row->sole()->name_ar);
+        if ($type === 'unit') {
+            self::assertSame(4, (int) $row->sole()->decimal_places);
+        } else {
+            self::assertFalse((bool) $row->sole()->is_default);
+        }
+        config(['assistant_platform.directories_enabled' => false]);
+        $this->statusOf('directories', $event)->assertOk()->assertExactJson($create)->assertHeader(self::STATUS, 'changed');
+        $this->statusOf('directories', $next)->assertOk()->assertExactJson($updated)->assertHeader(self::STATUS, 'active');
+        if ($type === 'warehouse') {
+            $row->update(['deleted_at' => now()]);
+            $this->statusOf('directories', $next)->assertOk()->assertExactJson($updated)->assertHeader(self::STATUS, 'inactive');
+        }
+        self::assertSame($before, $this->effects());
+    }
+
+    #[TestWith(['accept', 'accepted'])]
+    #[TestWith(['reject', 'rejected'])]
+    public function test_marking_sent_is_a_state_record_only_and_reopening_retires_old_decisions(string $decision, string $status): void
+    {
+        [, $draft] = $this->createDraft('quotation');
+        $this->sendProfile('quotes', 'capabilities', [])->assertNotFound();
+        config(['assistant_platform.quotes_enabled' => true]);
+        $this->sendProfile('quotes', 'capabilities', [])->assertOk()->assertJsonFragment(['quotation.mark_sent']);
+        $before = $this->effects();
+        $outbox = DB::table('assistant_message_outbox')->count();
+        $target = ['quotation_number' => $draft['record']['number']];
+        $send = $this->reviewRecord('quotes', 'quotation.mark_sent', $target);
+        self::assertSame('status_only_no_contact', $send['terms']['effect']);
+        $first = $this->event('quotes', $send);
+        $receipt = $this->sendProfile('quotes', 'confirm', $first)->assertOk()->assertHeader(self::STATUS, 'sent')->json();
+        self::assertSame($draft['record'], $receipt['record']);
+        $old = $this->event('quotes', $this->reviewRecord('quotes', 'quotation.'.$decision, $target));
+        foreach (['reopen' => 'draft', 'mark_sent' => 'sent', $decision => $status] as $action => $state) {
+            if ($action === $decision) {
+                $this->sendProfile('quotes', 'confirm', $old)->assertConflict();
+            }
+            $approval = $this->event('quotes', $this->reviewRecord('quotes', 'quotation.'.$action, $target));
+            $result = $this->sendProfile('quotes', 'confirm', $approval)->assertOk()->assertHeader(self::STATUS, $state)->json();
+            $this->sendProfile('quotes', 'confirm', $approval)->assertOk()->assertExactJson($result);
+            $this->statusOf('quotes', $first)->assertOk()->assertHeader(self::STATUS, $state)->assertExactJson($receipt);
+        }
+        self::assertSame($before, $this->effects());
+        self::assertSame($outbox, DB::table('assistant_message_outbox')->count());
+        if ($decision === 'accept') {
+            config(['assistant_platform.updates_enabled' => true]);
+            $convert = $this->reviewRecord('updates', 'quotation.convert', $target + ['warehouse' => null]);
+            $this->sendProfile('updates', 'confirm', $this->event('updates', $convert))->assertOk()->assertHeader(self::STATUS, 'draft');
+            $this->statusOf('quotes', $first)->assertOk()->assertHeader(self::STATUS, 'converted')->assertExactJson($receipt);
+        }
     }
 
     public function test_failed_receipt_rolls_back_the_edit_and_leaves_the_same_approval_retryable(): void

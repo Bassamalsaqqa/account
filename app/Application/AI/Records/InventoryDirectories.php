@@ -22,7 +22,7 @@ use InvalidArgumentException;
 
 final class InventoryDirectories
 {
-    private const ACTIONS = ['unit.create', 'unit.edit', 'warehouse.create', 'warehouse.edit'];
+    public const ACTIONS = ['unit.create', 'unit.edit', 'warehouse.create', 'warehouse.edit'];
 
     private const GRANTS = ['inventory.stock.view', 'inventory.product.manage', 'ai.assistant.use'];
 
@@ -215,12 +215,13 @@ final class InventoryDirectories
         return ['id' => $current->public_id, 'number' => $current->code];
     }
 
-    private function load(Company $company, string $action, mixed $id): Unit|Warehouse
+    private function load(Company $company, string $action, mixed $id, bool $history = false): Unit|Warehouse
     {
         if (! is_string($id) || ! preg_match(self::PUBLIC_ID, $id)) {
             throw new InvalidArgumentException;
         }
-        $query = str_starts_with($action, 'unit.') ? Unit::query() : Warehouse::query();
+        $query = str_starts_with($action, 'unit.') ? Unit::query()
+            : ($history ? Warehouse::withTrashed() : Warehouse::query());
         $row = $query->where('company_id', $company->id)->where('public_id', $id)->lockForUpdate()->first();
         if (! $row || $row->public_id !== $id) {
             throw new InvalidArgumentException;
@@ -236,13 +237,13 @@ final class InventoryDirectories
     public function lifecycle(AssistantIdentity $who, string $action, array $terms, array $record): string
     {
         $company = $this->authorize($who, $action, true);
-        $row = $this->load($company, $action, $record['id'] ?? null);
+        $row = $this->load($company, $action, $record['id'] ?? null, true);
         if (! is_string($terms['code'] ?? null) || ($record['number'] ?? null) !== $terms['code']
             || ! is_array($terms['after'] ?? null)
             || (str_ends_with($action, '.edit') && ($terms['before']['id'] ?? null) !== $row->public_id)) {
             throw new InvalidArgumentException;
         }
-        if (! $row->active) {
+        if (! $row->active || ($row instanceof Warehouse && $row->trashed())) {
             return 'inactive';
         }
 

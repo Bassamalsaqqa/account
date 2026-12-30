@@ -387,6 +387,8 @@ final class AssistantConcurrencyTest extends TestCase
         $this->assertDatabaseMissing('assistant_delivery_intents', ['operation_ref' => $loser['operation_ref']]);
         self::assertSame($draftEffects, $this->draftEffectsSnapshot());
 
+        $this->actingAs($this->owner);
+        app(CompanyContext::class)->setCompany($this->company, $this->owner);
         $invoice = SalesInvoice::where('company_id', $this->company->id)->where('public_id', $record['id'])->sole();
         self::assertSame('draft', $invoice->status);
         self::assertNull($invoice->invoice_number);

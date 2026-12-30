@@ -21,7 +21,7 @@ final class WorkspaceContext
 {
     private const RECORDS = 'assistant_workspace_records';
 
-    /** @return array{enabled:bool, profiles:bool, privacy:bool, workflows:bool, records:bool, updates:bool, drafts:bool, catalog:bool, messaging:bool, linkedReview:?string, full:bool, company:string, actor:string, key:string, proof:string, canChangePrice:bool, context:?array{ref:string,type:string}}|null */
+    /** @return array{enabled:bool, profiles:bool, privacy:bool, workflows:bool, records:bool, updates:bool, drafts:bool, catalog:bool, directories:bool, quotes:bool, messaging:bool, linkedReview:?string, full:bool, company:string, actor:string, key:string, proof:string, canChangePrice:bool, context:?array{ref:string,type:string}}|null */
     public static function forRequest(Request $request, bool $full = false): ?array
     {
         $tenant = app(CompanyContext::class);
@@ -57,6 +57,8 @@ final class WorkspaceContext
             'updates' => RecordProfile::Updates->enabled(),
             'drafts' => RecordProfile::Drafts->enabled(),
             'catalog' => RecordProfile::Catalog->enabled(),
+            'directories' => RecordProfile::Directories->enabled(),
+            'quotes' => RecordProfile::Quotes->enabled(),
             'profiles' => config('assistant_platform.profiles_enabled') === true,
             'full' => $full,
             'company' => $company->public_id,
@@ -105,6 +107,7 @@ final class WorkspaceContext
             if ($actor->can('sales.quote.view')) {
                 $actions[] = 'quotation.draft';
                 $actions[] = 'quotation.edit';
+                array_push($actions, ...RecordProfile::Quotes->actions());
                 if ($actor->can('sales.invoice.view')) {
                     $actions[] = 'quotation.convert';
                 }
@@ -117,6 +120,7 @@ final class WorkspaceContext
         if ($actor->can('inventory.stock.view')) {
             $actions[] = 'product.create';
             $actions[] = 'product.edit';
+            array_push($actions, ...RecordProfile::Directories->actions());
         }
 
         return $actions !== [] && DB::table('assistant_operations')->where('company_id', $companyId)

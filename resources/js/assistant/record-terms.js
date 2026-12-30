@@ -10,8 +10,8 @@ export const quoteVersion = { protocol_version: 1, quote_version: 1 };
 export const quoteAction = action => validQuoteField(action, 'Action');
 export function quoteCurrent({ action, terms }, date) {
     const { issue_date, expiry_date } = terms.source;
-    return !['quotation.mark_sent', 'quotation.accept'].includes(action)
-        || (issue_date <= date && (!expiry_date || expiry_date >= date));
+    return issue_date <= date && (!expiry_date || expiry_date >= date
+        || ['quotation.reopen', 'quotation.reject'].includes(action));
 }
 export const directoryVersion = { protocol_version: 1, directory_version: 1 };
 export const directoryAction = action => validDirectoryField(action, 'Action');
