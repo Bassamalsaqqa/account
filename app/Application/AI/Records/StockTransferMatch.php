@@ -40,6 +40,7 @@ final class StockTransferMatch
         $value = $cost->multipliedBy($quantity)->toScale(6, RoundingMode::HALF_UP);
         if (! $quantity->isPositive() || (string) $quantity !== $terms['quantity_base'] || $cost->isNegative()
             || $out->quantity_after_product_company !== $in->quantity_after_product_company
+            || BigDecimal::of($out->quantity_after_product_company)->isLessThan($quantity)
             || $out->public_id !== $record['id'] || $in->public_id !== $record['incoming_id']
             || $out->warehouse_id !== $command->sourceWarehouseId || $in->warehouse_id !== $command->destinationWarehouseId
             || $out->movement_type !== StockMovement::TYPE_TRANSFER_OUT || $in->movement_type !== StockMovement::TYPE_TRANSFER_IN

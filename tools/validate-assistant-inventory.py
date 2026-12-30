@@ -19,7 +19,7 @@ from assistant_wire import digest, parse, require
 ACTION = "stock.transfer"
 VERBS = {"capabilities", "prepare", "revise", "confirm", "status", "cancel"}
 ID_KEYS = ("operation_ref", "review_ref", "lookup_id", "request_key", "client_event_id")
-EXPECTED_MANIFEST = "21e0bf8dae51c84519ba86ae4700dc751ebe908e3c6c9e4092b8902854648f9d"
+EXPECTED_MANIFEST = "b24d3fb5248d7fd75e90cdf6be48e11f5b4d345cdb3ea464d790ff161d4275f6"
 MANIFEST_FILES = ["README.md", "examples.json", "inventory.json"]
 FORBIDDEN_DISCRIMINATORS = (
     "record_version",
@@ -86,7 +86,7 @@ def check_clean_text(value, limit, label):
             f"{label} has leading/trailing whitespace")
     for ch in value:
         code = ord(ch)
-        require(not (code <= 0x1F or 0x7F <= code <= 0x9F or 0x202A <= code <= 0x202E or 0x2066 <= code <= 0x2069),
+        require(not (code <= 0x1F or 0x7F <= code <= 0x9F or code in (0x061C, 0x200E, 0x200F) or 0x202A <= code <= 0x202E or 0x2066 <= code <= 0x2069),
                 f"{label} contains forbidden control or bidi character")
 
 
@@ -372,7 +372,7 @@ def main():
     invalid_code100 = (
         "", "   ", " A", "A ", "\u00a0A", "A\u00a0", "\u2003A", "A\u2003",
         "\ufeffA", "A\ufeff", "A" * 101, "A\u0000B", "A\n", "A\tB",
-        "A\u0085B", "A\u202eB", "A\u2066B", 123, True, None,
+        "A\u0085B", "A\u061cB", "A\u200eB", "A\u200fB", "\u200bA", "A\u2060", "A\u202eB", "A\u2066B", 123, True, None,
     )
     invalid_warehouses = (*invalid_code100, "WH-TRANSIT", "wh-transit", "Wh-Transit")
     invalid_unit_codes = (

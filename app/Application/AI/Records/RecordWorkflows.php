@@ -420,9 +420,7 @@ final readonly class RecordWorkflows
     public function otherEvidence(AssistantIdentity $who, array $input): bool
     {
         return $this->operations->otherEvidence($who, $input)
-            || (isset($input['inventory_version']) && DB::table('inventory_operations')
-                ->where('company_id', $who->company->id)->where('idempotency_key', self::key($input['request_key']))
-                ->lockForUpdate()->first() !== null);
+            || (isset($input['inventory_version']) && StockTransfers::hasEvidence($who->company->id, self::key($input['request_key'])));
     }
 
     /** @param array<string,mixed> $input

@@ -34,7 +34,8 @@ final class StockTransferForm
             }
             $normalized[$field] = $value;
         }
-        if ($normalized['source'] === $normalized['destination']
+        if (mb_convert_case($normalized['source'], MB_CASE_FOLD, 'UTF-8') === mb_convert_case($normalized['destination'], MB_CASE_FOLD, 'UTF-8')
+            || strcasecmp($normalized['source'], 'WH-TRANSIT') === 0 || strcasecmp($normalized['destination'], 'WH-TRANSIT') === 0
             || ! preg_match('/\A(?:0|[1-9][0-9]{0,13})(?:[.][0-9]{1,6})?\z/', $normalized['quantity'])
             || ! BigDecimal::of($normalized['quantity'])->isPositive()) {
             throw new InvalidArgumentException;

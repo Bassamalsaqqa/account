@@ -59,6 +59,10 @@ test('exact selectors, explicit units, reasons and positive ASCII quantities onl
     ]) {
         for (const value of values) assert.throws(() => recordRequest(action, { ...form, [field]: value }, null, shopDate), { field });
     }
+    for (const [field, value] of [['source', 'Wh-Transit'], ['destination', 'WH-TRANSIT'],
+        ['destination', form.source.toLowerCase()], ['reason', '\u200bRestock'], ['unit_code', 'b\u061cx']]) {
+        assert.throws(() => recordRequest(action, { ...form, [field]: value }, null, shopDate), { field });
+    }
     assert.throws(() => recordRequest(action, { ...form, cost: '0' }, null, shopDate));
 });
 

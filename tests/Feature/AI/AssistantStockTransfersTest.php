@@ -103,7 +103,9 @@ final class AssistantStockTransfersTest extends TestCase
             self::assertSame($quantity, StockTransferForm::normalize(['quantity' => $quantity] + $form)['quantity']);
         }
         $invalid = [Arr::except($form, 'lot_number'), ['cost' => '2'] + $form, ['reason' => ''] + $form,
-            ['lot_number' => false] + $form, ['reason' => "a\u{202e}b"] + $form, ['source' => "a\nb"] + $form,
+            ['lot_number' => false] + $form, ['source' => 'WH-TRANSIT'] + $form, ['destination' => 'Wh-Transit'] + $form,
+            ['source' => 'shop'] + $form, ['unit_code' => "b\u{061c}x"] + $form, ['reason' => "\u{200b}Restock"] + $form,
+            ['reason' => "a\u{202e}b"] + $form, ['source' => "a\nb"] + $form,
             ['reason' => "restock\u{00a0}"] + $form, ['unit_code' => str_repeat('x', 33)] + $form,
             ['product' => str_repeat('x', 101)] + $form, ['reason' => str_repeat('x', 201)] + $form];
         foreach ([0, 2, '0', '0.000000', '.5', '01', '-1', '+2', '١', '1e2', '2.', '1.0000001', '100000000000000'] as $quantity) {
@@ -209,8 +211,22 @@ final class AssistantStockTransfersTest extends TestCase
             [new StockTransferLineCommand($other->id, Quantity::of(1), $other->base_unit_id)],
             'assistant-record:'.$event['request_key'], $this->owner->id,
         ));
+        $this->lookup($event)->assertOk()->assertJsonPath('state', 'unknown');
         $this->sendInventory('confirm', $event)->assertConflict()->assertJsonMissingPath('record');
         $this->assertDatabaseMissing('stock_movements', ['movement_type' => 'transfer_out', 'product_id' => $this->products[1]->id]);
+        $this->assertDatabaseCount('assistant_delivery_intents', 0);
+    }
+
+    public function test_stray_movement_evidence_cannot_authorize_a_retry(): void
+    {
+        $event = $this->event($this->reviewTransfer()->assertOk()->json());
+        $this->lookup($event)->assertOk()->assertJsonPath('state', 'known_absent');
+        // Simulate a damaged import inside this rolled back, synthetic fixture.
+        $movement = DB::table('stock_movements')->where('company_id', $this->company->id)->firstOrFail();
+        DB::table('stock_movements')->where('id', $movement->id)
+            ->update(['idempotency_key' => 'assistant-record:'.$event['request_key'].':out']);
+        $this->lookup($event)->assertOk()->assertJsonPath('state', 'unknown');
+        $this->sendInventory('confirm', $event)->assertConflict()->assertJsonMissingPath('record');
         $this->assertDatabaseCount('assistant_delivery_intents', 0);
     }
 

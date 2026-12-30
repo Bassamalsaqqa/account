@@ -93,6 +93,16 @@ final class StockTransfers
         return $row;
     }
 
+    private static function balanceAfter(?string $current, BigDecimal $delta): string
+    {
+        $before = BigDecimal::of($current ?? '0');
+        if ($before->isNegative()) {
+            throw new InvalidArgumentException;
+        }
+
+        return self::decimal($before->plus($delta));
+    }
+
     private static function decimal(BigDecimal $number): string
     {
         if ($number->isNegative() || $number->isGreaterThan('99999999999999.999999')) {
@@ -169,16 +179,23 @@ final class StockTransfers
             $where = ['company_id' => $company->id, 'product_id' => $product->id, 'warehouse_id' => $ids[$side]];
             $balance = InventoryBalance::where($where)->lockForUpdate()->first();
             $versions[$side.'_stock'] = self::version($balance);
-            $terms[$side.'_after'] = self::decimal(BigDecimal::of($balance?->quantity_base ?? '0')->plus($delta));
+            $terms[$side.'_after'] = self::balanceAfter($balance?->quantity_base, $delta);
             if ($lot) {
                 $lotBalance = InventoryLotBalance::where($where + ['lot_id' => $lot->id])->lockForUpdate()->first();
                 $versions[$side.'_lot'] = self::version($lotBalance);
-                $after[$side] = self::decimal(BigDecimal::of($lotBalance?->quantity_base ?? '0')->plus($delta));
+                $after[$side] = self::balanceAfter($lotBalance?->quantity_base, $delta);
             }
         }
         $terms['lot'] = $lot ? ['id' => $lot->public_id, 'number' => $lot->lot_number, 'expiry_date' => $lot->getRawOriginal('expiry_date')] : null;
 
         return ['action' => $action, 'terms' => $terms, 'private' => ['company' => $company->id] + compact('ids', 'versions', 'after')];
+    }
+
+    public static function hasEvidence(int $company, string $key): bool
+    {
+        return InventoryOperation::where('company_id', $company)->where('idempotency_key', $key)->lockForUpdate()->first() !== null
+            || StockMovement::where('company_id', $company)->whereIn('idempotency_key', [$key, $key.':out', $key.':in'])
+                ->lockForUpdate()->first() !== null;
     }
 
     private static function requireId(mixed $id): void
@@ -246,11 +263,6 @@ final class StockTransfers
         // Approval is bound to the freshly recomputed, locked quote in RecordApproval::confirm.
         $approval->consumeTransfer($who, $quote, $key);
         $company = $who->company->id;
-        if (InventoryOperation::where('company_id', $company)->where('idempotency_key', $key)->lockForUpdate()->first()
-            || StockMovement::where('company_id', $company)->whereIn('idempotency_key', [$key, $key.':out', $key.':in'])->lockForUpdate()->first()) {
-            throw AssistantFault::conflict();
-        }
-
         $terms = $quote['terms'];
         $ids = $quote['private']['ids'];
         $command = self::command($who, $terms, $ids, $key);

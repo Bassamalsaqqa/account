@@ -4,6 +4,8 @@ import { millionths } from './sale.js';
 export const inventoryVersion = { protocol_version: 1, inventory_version: 1 };
 export const transferAction = 'stock.transfer';
 
+const hiddenEdge = /[\u00ad\u034f\u115f\u1160\u17b4\u17b5\u180e\u200b-\u200d\u2060-\u2065\u206a-\u206f\u2800\u3164\uffa0\u{1d159}\u{1d173}-\u{1d17a}\u{e0020}]/u;
+
 const limits = { product: 100, source: 100, destination: 100, unit_code: 32, lot_number: 100, reason: 200 };
 
 export function transferForm(fields) {
@@ -13,9 +15,13 @@ export function transferForm(fields) {
         const value = form[field];
         if (field === 'lot_number' && value === null) continue;
         if (typeof value !== 'string' || !value || value.trim() !== value || [...value].length > limit
+            || hiddenEdge.test([...value].at(0)) || hiddenEdge.test([...value].at(-1))
             || /[\p{Cc}\p{Bidi_Control}\p{Cs}]/u.test(value)) throw Object.assign(Error('record_fields'), { field });
     }
-    if (form.source === form.destination) throw Object.assign(Error('record_fields'), { field: 'destination' });
+    for (const field of ['source', 'destination']) {
+        if (form[field].toLowerCase() === 'wh-transit') throw Object.assign(Error('record_fields'), { field });
+    }
+    if (form.source.toLowerCase() === form.destination.toLowerCase()) throw Object.assign(Error('record_fields'), { field: 'destination' });
     if (!valid(form.quantity, 'Quantity')) throw Object.assign(Error('quantity_error'), { field: 'quantity' });
     return form;
 }
