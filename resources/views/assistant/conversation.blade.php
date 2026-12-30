@@ -1,5 +1,5 @@
 <section class="aw-work" x-cloak :class="{ 'aw-split': isWide && !workAction, 'aw-workflow': isWide && workAction }" aria-label="{{ __('assistant_workspace.title') }}">
-    <div class="aw-chat">
+    <div class="aw-chat" @offline.window="clearCash()" @visibilitychange.document="if (document.hidden) clearCash()">
         <div class="aw-identity">
             <x-icon name="store" aria-hidden="true" />
             <strong><bdi>{{ $shop }}</bdi></strong>
@@ -12,7 +12,10 @@
                 </button>
             </template>
         </div>
-        <div class="aw-history" x-show="phase !== 'statement' && busy !== 'capabilities' && !(isWide && workAction) && (!inRecords || (recovering && privacyAvailable))" role="log" aria-live="polite" aria-label="{{ __('assistant_workspace.conversation') }}">
+        @if ($workspace['workflows'] ?? false)
+            @include('assistant.workflow-inputs')
+        @endif
+        <div class="aw-history" x-show="!guidingCash && phase !== 'statement' && busy !== 'capabilities' && !(isWide && workAction) && (!inRecords || (recovering && privacyAvailable))" role="log" aria-live="polite" aria-label="{{ __('assistant_workspace.conversation') }}">
             <div class="aw-welcome" x-show="!workAction && canSend && !lines.length">
                 <h2>{{ __('assistant_workspace.welcome') }}</h2>
                 <p x-show="actions.includes('sale.cash.partial')">{{ __('assistant_workspace.sale_help') }}</p>
@@ -57,9 +60,13 @@
                     </template>
                 </div>
             </template>
-            <template x-if="writingWork">
+            <template x-if="writingWork && !guidingCash">
                 <div class="aw-welcome">
                     <h2 x-text="labels.work[workAction].title"></h2>
+                    <x-secondary-button x-show="!message.trim()" x-bind:disabled="!!busy"
+                        @click="if (cashInputs) { cashText = false; focusCash() } else resetCash()">
+                        {{ __('assistant_workspace.cash_guide.fields') }}
+                    </x-secondary-button>
                     <p>{{ __('assistant_workspace.statement_help') }}</p>
                     <p><bdi x-text="labels.work[workAction].example"></bdi></p>
                     <p x-show="['customer.receipt', 'vendor.payment'].includes(workAction)">{{ __('assistant_workspace.allocate_help') }}</p>
@@ -160,7 +167,7 @@
                 <x-secondary-button x-show="terminal && !attemptCount" @click="newConversation()">{{ __('assistant_workspace.new') }}</x-secondary-button>
             @endif
         </div>
-        <form class="aw-composer" x-show="canSend" @submit.prevent="sendMessage()" :aria-busy="!!busy">
+        <form class="aw-composer" x-show="canSend && !guidingCash" @submit.prevent="sendMessage()" :aria-busy="!!busy">
             @include('assistant.media')
             <label for="aw-message" x-show="!media.file && !media.recording">
                 <span x-show="!workAction">{{ __('assistant_workspace.message') }}</span>

@@ -2,6 +2,7 @@ import { recordControls } from './records.js';
 import { statementControls } from './statements.js';
 import { profileControls } from './profiles.js';
 import { cashInstruction, checkWorkflow, checkWorkReview, workflowVersion } from './workflows.js';
+import { cashDraft, composeCash } from './workflow-inputs.js';
 import { check, digest, post, transfer, valid, validWorkflow } from './protocol.js';
 import { mediaInput } from './media.js';
 import { checkCard, confirmation, decimalInput, quantityLabel, references, saleAction } from './sale.js';
@@ -42,6 +43,7 @@ export function workspace(config, services = {}) {
     let store, saved, command, activeLookup, parent, timer, viewport, root;
     let cashCount = 0;
     let anchor, lastStatement = '', replacement;
+    let guidedReview = false;
     const endpoint = (verb, source) => source?.workflow_version === 1 ? 'workflows/' + verb : verb;
     // Age a server observation monotonically. Never trust the device calendar.
     const now = () => new Date(anchor.time + elapsed() - anchor.tick).toISOString().slice(0, 19) + 'Z';
@@ -67,6 +69,7 @@ export function workspace(config, services = {}) {
             return clock.format(new Date(instant));
         },
         workActions: [], workAction: '',
+        cashInputs: null, cashField: '', cashText: false,
         attemptCount: 0, attemptPosition: 0,
         get feedbackError() {
             return this.edit || (this.phase === 'recordEdit' && this.recordProblem) ? '' : this.error;
@@ -82,6 +85,7 @@ export function workspace(config, services = {}) {
             return this.workAction && ['idle', 'stale', 'refresh', 'replace'].includes(this.phase)
                 && this.workActions.includes(this.workAction);
         },
+        get guidingCash() { return this.writingWork && !!this.cashInputs && !this.cashText; },
         get canAttach() { return !this.workAction && this.canSend && this.actions.includes('media.prepare'); },
         get canSend() {
             if (this.workAction) return this.writingWork;
@@ -149,6 +153,7 @@ export function workspace(config, services = {}) {
             if (this.busy === 'statementRead') this.invalidate();
             if (this.busy) return;
             this.open = false;
+            this.clearCash();
             if (this.phase === 'recordSaved') {
                 this.resetRecords();
                 this.phase = 'idle';
@@ -175,6 +180,7 @@ export function workspace(config, services = {}) {
         },
         invalidate() {
             epoch++;
+            this.clearCash();
             this.resetRecords();
             this.resetProfiles();
             clearTimeout(timer);
@@ -209,6 +215,7 @@ export function workspace(config, services = {}) {
             } catch (error) {
                 if (!active(token)) return;
                 const code = userErrors.has(error.message) ? error.message : 'UNAVAILABLE';
+                if (['STOPPED', 'STALE_REVIEW', 'CONFLICT'].includes(code) || saved || name === 'revise') this.clearCash();
                 if (code === 'STALE_REVIEW' && name === 'turn') {
                     this.media.uploaded = null;
                     this.clearPreview();
@@ -331,6 +338,7 @@ export function workspace(config, services = {}) {
         },
         async start() {
             return this.run('capabilities', async token => {
+                this.clearCash();
                 this.resetStatements();
                 try {
                     store ??= services.store ?? recoveryStore(config.key);
@@ -433,20 +441,51 @@ export function workspace(config, services = {}) {
             check(card.company.id === config.company && card.actor.id === config.actor, 'DENIED_WITHOUT_DATA');
             this.workActions = card.actions;
         },
+        clearCash() {
+            this.cashInputs = null;
+            this.cashField = '';
+            this.cashText = false;
+            guidedReview = false;
+        },
+        focusCash(field = 'amount') {
+            this.$nextTick?.(() => this.$refs.cashForm?.querySelector('#aw-cash-' + field)?.focus());
+        },
+        resetCash() {
+            if (this.busy || !this.writingWork || !this.storageReady) return;
+            this.clearCash();
+            this.cashInputs = cashDraft();
+            this.error = '';
+            this.focusCash();
+        },
+        reviewCash() {
+            if (this.busy || this.composing || !this.cashInputs || this.cashText) return;
+            if (!this.writingWork || !this.storageReady || !config.enabled || !config.workflows) return this.clearCash();
+            const { text, field } = composeCash(this.workAction, this.cashInputs, config.locale);
+            this.cashField = field ?? '';
+            if (field) return this.focusCash(field);
+            return this.prepareWork(text, this.workAction, true);
+        },
         chooseWork(action) {
             if (this.busy || this.phase !== 'idle' || this.message.trim() || this.preview || this.media.file
                 || this.media.loading || this.media.recording || (action && !this.workActions.includes(action))) return;
             this.workAction = action;
             this.error = '';
+            if (action) return this.resetCash();
+            this.clearCash();
             this.$nextTick?.(() => this.$refs.composer?.focus());
         },
         editWork() {
             if (this.busy || !this.workAction || !this.canReview || !parent) return;
             this.phase = 'replace';
+            if (guidedReview && this.writingWork) {
+                this.cashInputs = cashDraft(parent.terms);
+                this.focusCash();
+                return;
+            }
             this.message = lastStatement;
             this.$nextTick?.(() => this.$refs.composer?.focus());
         },
-        prepareWork(text, action = this.workAction) {
+        prepareWork(text, action = this.workAction, guided = false) {
             const previous = parent ?? saved;
             if (this.busy || !this.storageReady || !this.workActions.includes(action)) return;
             if (this.workAction) {
@@ -467,7 +506,9 @@ export function workspace(config, services = {}) {
                 if (!active(token)) return;
                 replacement = null;
                 this.workAction = action;
-                lastStatement = text;
+                this.clearCash();
+                guidedReview = guided;
+                lastStatement = guided ? '' : text;
                 this.message = '';
                 this.present(Object.freeze(card));
             });
@@ -540,6 +581,7 @@ export function workspace(config, services = {}) {
             clearTimeout(timer);
             const delay = Date.parse(parent.expires_at) - Date.parse(now());
             if (delay <= 0) {
+                this.clearCash();
                 this.phase = saved ? 'refresh' : 'stale';
                 if (this.workAction && !this.message) this.message = lastStatement;
                 this.edit = null;
@@ -634,6 +676,7 @@ export function workspace(config, services = {}) {
                 if (saved) await this.finishAttempt();
                 if (!active(token)) return;
                 this.message = lastStatement = '';
+                this.clearCash();
                 replacement = null;
                 parent = this.edit = null;
                 clearTimeout(timer);
