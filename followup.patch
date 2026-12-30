@@ -1,0 +1,119 @@
+diff --git a/app/Livewire/Pages/Sales/QuotationForm.php b/app/Livewire/Pages/Sales/QuotationForm.php
+index 7630b2cd..1b8bb5f7 100644
+--- a/app/Livewire/Pages/Sales/QuotationForm.php
++++ b/app/Livewire/Pages/Sales/QuotationForm.php
+@@ -62,6 +62,11 @@ class QuotationForm extends Component
+     use ValidatesSalesHeaderDiscount;
+     use ValidatesSalesLineAmounts;
+ 
++    private const DATE_RULES = [
++        'issue_date' => ['required', 'date_format:Y-m-d'],
++        'expiry_date' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:issue_date'],
++    ];
++
+     protected function salesDiscountDocumentCurrencyMinorUnits(): ?int
+     {
+         return $this->quotation !== null && $this->quotation->currency_code === $this->currency_code
+@@ -346,6 +351,22 @@ protected function authorizeQuoteAction(): void
+         }
+     }
+ 
++    public function updated(string $property): void
++    {
++        // Either date can correct the order. Keep unrelated validation feedback intact.
++        if (! isset(self::DATE_RULES[$property]) || ! $this->getErrorBag()->hasAny(array_keys(self::DATE_RULES))) {
++            return;
++        }
++
++        $fields = array_keys(self::DATE_RULES);
++        $errors = validator($this->only($fields), self::DATE_RULES)->errors();
++        foreach ($fields as $field) {
++            if (! $errors->has($field)) {
++                $this->resetValidation($field);
++            }
++        }
++    }
++
+     public function updatedCustomerId(): void
+     {
+         $this->customerCurrencyHint = null;
+@@ -915,8 +936,7 @@ public function save(CreateQuotationAction $createAction, UpdateQuotationAction
+             'currency_code' => ['required', 'string', 'regex:/^[A-Z]{3}$/D'],
+             'exchange_rate' => ['required', 'numeric', 'gt:0'],
+             'document_locale' => ['required', Rule::in(['ar', 'en']), Rule::exists('company_languages', 'locale')->where('company_id', $company->id)->where('enabled', true)],
+-            'issue_date' => ['required', 'date_format:Y-m-d'],
+-            'expiry_date' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:issue_date'],
++            ...self::DATE_RULES,
+             'lines' => ['required', 'array', 'min:1'],
+             'lines.*.item_description' => ['required', 'string', 'max:255'],
+             'lines.*.quantity' => ['required', 'numeric', 'gt:0'],
+diff --git a/resources/css/data-tables.css b/resources/css/data-tables.css
+index bf0223fe..0f0f3b8c 100644
+--- a/resources/css/data-tables.css
++++ b/resources/css/data-tables.css
+@@ -298,12 +298,12 @@ @media (width >= 64rem) {
+ }
+ 
+ /* Wrap names and actions before a pinned expiry action can obscure a valuation. */
+-.data-table.expiry-table tbody :is(td:first-child, td:nth-child(3), .table-actions) {
++.data-table.expiry-table tbody :is(td:first-child, td:nth-child(3)) {
+     white-space: normal;
+     overflow-wrap: anywhere;
+ }
+-.data-table.expiry-table .table-actions { width: 8rem; }
+-.data-table.expiry-table .table-actions > :is(a, button) { white-space: normal; }
++.data-table.expiry-table .table-actions { min-width: 9rem; white-space: normal; }
++.data-table.expiry-table .table-actions > :is(a, button) { white-space: normal; overflow-wrap: normal; }
+ .data-table.expiry-table td:first-child { min-width: 9rem; }
+ .data-table.expiry-table td:nth-child(3) { min-width: 6rem; }
+ 
+diff --git a/resources/views/livewire/pages/sales/partials/quotation-defaults.blade.php b/resources/views/livewire/pages/sales/partials/quotation-defaults.blade.php
+index 7ee96c72..a10c3574 100644
+--- a/resources/views/livewire/pages/sales/partials/quotation-defaults.blade.php
++++ b/resources/views/livewire/pages/sales/partials/quotation-defaults.blade.php
+@@ -6,6 +6,7 @@
+                 {{ __('sales.'.$label) }} @if ($field === 'issue_date') <span class="text-danger">*</span> @endif
+             </label>
+             <input id="{{ $id }}" type="date" dir="ltr" wire:model="{{ $field }}" @required($field === 'issue_date')
++                   @if ($errors->hasAny(['issue_date', 'expiry_date'])) wire:change="$refresh" @endif
+                    @error($field) aria-invalid="true" aria-describedby="{{ $id }}-error" @enderror
+                    class="w-full min-w-0 min-h-11 lg:min-h-9.5 px-1.5 rounded-control bg-canvas text-base lg:text-sm tabular-nums" :disabled="documentBusy || saving" />
+             @error($field) <span id="{{ $id }}-error" role="alert" class="text-danger text-sm mt-1 block">{{ $message }}</span> @enderror
+diff --git a/resources/views/livewire/pages/sales/quotation-index.blade.php b/resources/views/livewire/pages/sales/quotation-index.blade.php
+index 10ee1fc7..b792efd5 100644
+--- a/resources/views/livewire/pages/sales/quotation-index.blade.php
++++ b/resources/views/livewire/pages/sales/quotation-index.blade.php
+@@ -8,7 +8,7 @@
+         @endif
+     </x-page-heading>
+ 
+-    <x-refinement-filters :active-count="(int) filled($customerFilter)">
++    <x-refinement-filters filter-targets="statusFilter,customerFilter" :active-count="(int) filled($customerFilter)">
+         <x-slot:search>
+             <x-list-search id="quotations-search" :label="__('quotation.find')" />
+         </x-slot:search>
+diff --git a/tests/Feature/BusinessWorkflow/QuotationWorkflowTest.php b/tests/Feature/BusinessWorkflow/QuotationWorkflowTest.php
+index a1bf1069..731b426d 100644
+--- a/tests/Feature/BusinessWorkflow/QuotationWorkflowTest.php
++++ b/tests/Feature/BusinessWorkflow/QuotationWorkflowTest.php
+@@ -94,6 +94,12 @@ public function test_selected_pack_survives_validation_quick_customer_and_draft_
+             ->assertSet('lines.0.quantity', '2')->assertSet('lines.0.unit_price', '17.25')
+             ->assertSet('notes', 'Deliver on Friday')->assertSet('lines.0.row_key', $key);
+         $this->assertSame(1, substr_count($form->html(false), e(__('sales.quotation_date_order'))));
++        $form->set('expiry_date', '2026-12-18')->assertHasErrors(['expiry_date'])
++            ->set('issue_date', '2026-12-18')->assertHasNoErrors(['expiry_date'])
++            ->assertHasErrors(['customer_id'])->assertDontSeeHtml('id="quotation-expiry-date-error"')
++            ->set('issue_date', '2026-12-20')->call('saveDraft')->assertHasErrors(['expiry_date'])
++            ->set('expiry_date', '2026-12-21')->assertHasNoErrors(['expiry_date'])
++            ->assertHasErrors(['customer_id'])->assertDontSeeHtml('aria-describedby="quotation-expiry-date-error"');
+         $this->assertDatabaseCount('quotations', 0);
+ 
+         $form->call('openQuickCustomerModal')->set('quick_customer_name_ar', 'متجر البلد')
+@@ -121,6 +127,7 @@ public function test_quote_viewer_gets_direct_filtered_rows_without_edit_decisio
+         $other = $this->quote();
+         $this->activate($this->customActor(['sales.quote.view']));
+         $index = Livewire::test(QuotationIndex::class)->set('search', 'Q-CUSTOMER')->set('statusFilter', 'sent')
++            ->assertSeeHtml('wire:target="resetFilters,statusFilter,customerFilter"')
+             ->assertSee($this->customer->displayName())->assertSee($quote->quotation_number)
+             ->assertDontSee($other->quotation_number)->assertSee(__('sales.status_sent'))
+             ->assertSeeHtml('id="return-quotation-'.$quote->public_id.'"')

@@ -220,7 +220,7 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
               (detail && ['markAsSent','markAsAccepted','convertToInvoice'].includes(method)))
             armed = null
           }
-          if (list && busyGate && !busyGate.hit && updates.search === busyGate.term) {
+          if (list && busyGate && !busyGate.hit && String(updates[busyGate.field || 'search']) === busyGate.term) {
             busyGate.hit = true
             busyGate.onSeen()
             let timer
@@ -500,7 +500,10 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     step('J21 W051','Invalid expiry on create')
     await validate(p,false)
     step('J21 W051','Cancel unsaved create exit and save corrected quotation twice')
-    await p.fill(field('expiry-date'),expiry)
+    await wire(p, () => p.fill(field('expiry-date'),expiry), c=>Object.hasOwn(c.updates,'expiry_date'))
+    await p.locator('#quotation-expiry-date-error').waitFor({state:'detached'})
+    check(!await p.getAttribute(field('expiry-date'),'aria-invalid') && !await p.getAttribute(field('expiry-date'),'aria-describedby'),
+      'Correction clears quotation date error before saving')
     await p.press(field('expiry-date'),'Tab')
     let createDismissed = false
     p.once('dialog', async d => {
@@ -579,7 +582,24 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
       await p.evaluate(() => document.activeElement?.id === 'quotations-search') &&
       await row.isVisible(),
       'Clear search recovers list and returns focus to search input')
-    await wire(p, () => p.selectOption('#quotations-status', 'expired'), c => c.updates.statusFilter === 'expired')
+    const pendingFilter = async (selector, field, term) => {
+      let release
+      const hold = new Promise(r => { release = r })
+      busyGate = { field, term, hit: false, onSeen: () => {}, release: hold }
+      const response = wire(p, () => p.selectOption(selector,term), c => String(c.updates[field]) === term)
+      const active = p.locator('section:has(#quotations-search) > [role="status"]')
+      try {
+        await active.waitFor({ state: 'visible', timeout: 3500 })
+        check(busyGate.hit && (await active.innerText()).trim() === (lang === 'ar' ? 'جارٍ التنفيذ…' : 'Working…'),
+          'Pending quotation filter is visible and localized: ' + field)
+      } finally {
+        release()
+        busyGate = null
+        await response
+      }
+      check(!await active.isVisible(), 'Quotation filter pending state clears: ' + field)
+    }
+    await pendingFilter('#quotations-status','statusFilter','expired')
     await p.locator('main tbody td[colspan]').waitFor()
     check(!await p.locator('main [data-row-link]').count(), 'Status filter shows empty state with no rows')
     await wire(p, () => p.selectOption('#quotations-status', 'draft'), c => c.updates.statusFilter === 'draft')
@@ -590,7 +610,7 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     await filtersToggle.click()
     await p.locator('#quotations-customer').waitFor({ state: 'visible' })
     check(await filtersToggle.getAttribute('aria-expanded') === 'true', 'Secondary filter panel opens')
-    await wire(p, () => p.selectOption('#quotations-customer', customer), c => String(c.updates.customerFilter) === customer)
+    await pendingFilter('#quotations-customer','customerFilter',customer)
     await row.waitFor()
     check(await row.isVisible(), 'Customer filter retains matching row')
     await wire(p, () => p.selectOption('#quotations-customer', ''), c => c.updates.customerFilter === null || c.updates.customerFilter === '')
@@ -651,7 +671,10 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
       await p.inputValue(field('document-locale'))===doc && await p.inputValue(field('expiry-date'))===expiry &&
       await p.inputValue(field('currency-code'))==='USD','Draft fields reloaded')
     await validate(p,true)
-    await p.fill(field('expiry-date'),extended)
+    await wire(p, () => p.fill(field('expiry-date'),extended), c=>Object.hasOwn(c.updates,'expiry_date'))
+    await p.locator('#quotation-expiry-date-error').waitFor({state:'detached'})
+    check(!await p.getAttribute(field('expiry-date'),'aria-invalid') && !await p.getAttribute(field('expiry-date'),'aria-describedby'),
+      'Correction clears quotation date error before saving')
     await change(p,price,'25','lines.0.unit_price')
     let editDismissed = false
     p.once('dialog', async d => {

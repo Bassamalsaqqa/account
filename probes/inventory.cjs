@@ -1225,6 +1225,23 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     } else {
       const disposeBtn = p.locator('#expiry-dispose-desktop-' + expLbId)
       check(await disposeBtn.isVisible() && await disposeBtn.isEnabled(), 'Owner sees enabled dispose button on expired lot')
+      const actions=await disposeBtn.evaluate(el => [...el.parentElement.querySelectorAll('a,button')].map(item => {
+        const words=[]
+        const walker=document.createTreeWalker(item,NodeFilter.SHOW_TEXT)
+        let node
+        while (node=walker.nextNode()) {
+          for (const m of node.textContent.matchAll(/\S+/gu)) {
+            const r=document.createRange()
+            r.setStart(node,m.index)
+            r.setEnd(node,m.index+m[0].length)
+            words.push(new Set([...r.getClientRects()].filter(x=>x.width>0).map(x=>Math.round(x.y))).size)
+          }
+        }
+        const rect=item.getBoundingClientRect()
+        return {words,width:rect.width,height:rect.height,visible:rect.left>=0 && rect.right<=innerWidth}
+      }))
+      check(actions.length===2 && actions.every(v=>v.visible && v.words.length>0 && v.words.every(n=>n===1) && v.height>=44),
+        'Expired stock movement and disposal actions display every word unbroken',actions)
       await capture(p, 'W044-expired-owner')
       allowDisposalPreview = true
       try {
