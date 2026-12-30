@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Application\AI;
 
+use App\Application\AI\Insights\StatementPolicy;
 use App\Application\Platform\SupportViewContext;
 use App\Application\Platform\TenantWriteAccess;
 use App\Application\Reporting\Security\ReportingGuard;
@@ -297,6 +298,17 @@ final class AiGovernance
             if ((bool) $values['enabled'] !== (bool) $policy->enabled
                 || (bool) $values['personal_credentials_enabled'] !== (bool) $policy->personal_credentials_enabled) {
                 $this->requireOwner($company, $actor);
+            }
+            // Ordinary settings forms may omit or echo protected statement grants.
+            // Only AssistantReportPolicySettings can change them under the same lock.
+            $current = $policy->settings['questions'] ?? [];
+            $submitted = $values['settings']['questions'];
+            if (array_key_exists('statement_reports', $submitted)
+                && $submitted['statement_reports'] !== ($current['statement_reports'] ?? null)) {
+                throw new AssistantUnavailable('policy_invalid');
+            }
+            if (is_array($current) && array_key_exists('statement_reports', $current)) {
+                $values['settings']['questions']['statement_reports'] = StatementPolicy::selection($current);
             }
             $settings = $values['settings'];
             foreach ($settings['allowed_connections'] as $id) {
@@ -783,7 +795,7 @@ final class AiGovernance
         }
         if (isset($settings['questions'])) {
             if (! is_array($settings['questions'])
-                || array_diff(array_keys($settings['questions']), ['enabled', 'allowed_reports']) !== []) {
+                || array_diff(array_keys($settings['questions']), ['enabled', 'allowed_reports', 'statement_reports']) !== []) {
                 throw new AssistantUnavailable('policy_invalid');
             }
             if (! is_bool($settings['questions']['enabled'] ?? null)
@@ -803,6 +815,9 @@ final class AiGovernance
                 'enabled' => (bool) $settings['questions']['enabled'],
                 'allowed_reports' => array_values(array_unique($settings['questions']['allowed_reports'])),
             ];
+            if (array_key_exists('statement_reports', $settings['questions'])) {
+                $data['questions']['statement_reports'] = StatementPolicy::selection($settings['questions']);
+            }
         } else {
             $data['questions'] = [
                 'enabled' => false,
