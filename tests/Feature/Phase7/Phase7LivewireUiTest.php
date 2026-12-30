@@ -41,7 +41,12 @@ class Phase7LivewireUiTest extends Phase7TestCase
             ->assertSee(__('expenses.title'));
 
         // 2. Create operating expense via form
+        $vendor = app(VendorCatalogService::class)->save($this->company, $this->owner, [
+            'name_ar' => 'مورد الضيافة',
+        ]);
         Livewire::test(ExpenseForm::class)
+            ->set('vendorId', $vendor->id)
+            ->set('payeeName', 'Event caterer')
             ->set('categoryId', $this->operatingCategory->id)
             ->set('classification', 'operating')
             ->set('description', 'نفقات ضيافة واجتماعات')
@@ -60,6 +65,7 @@ class Phase7LivewireUiTest extends Phase7TestCase
         Livewire::test(ExpenseDetail::class, ['publicId' => $expense->public_id])
             ->assertStatus(200)
             ->assertSee($expense->expense_number)
+            ->assertSeeInOrder([__('purchasing.vendor'), 'مورد الضيافة', __('expenses.payee'), 'Event caterer'])
             ->assertSee('75.50');
     }
 

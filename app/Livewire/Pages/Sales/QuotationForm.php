@@ -62,6 +62,11 @@ class QuotationForm extends Component
     use ValidatesSalesHeaderDiscount;
     use ValidatesSalesLineAmounts;
 
+    private const DATE_RULES = [
+        'issue_date' => ['required', 'date_format:Y-m-d'],
+        'expiry_date' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:issue_date'],
+    ];
+
     protected function salesDiscountDocumentCurrencyMinorUnits(): ?int
     {
         return $this->quotation !== null && $this->quotation->currency_code === $this->currency_code
@@ -343,6 +348,22 @@ class QuotationForm extends Component
         if ($this->isEditing) {
             $quote = Quotation::where('company_id', $this->pageCompanyId)->whereKey($this->quotation?->id)->firstOrFail();
             abort_unless($quote->status === Quotation::STATUS_DRAFT, 403);
+        }
+    }
+
+    public function updated(string $property): void
+    {
+        // Either date can correct the order. Keep unrelated validation feedback intact.
+        if (! isset(self::DATE_RULES[$property]) || ! $this->getErrorBag()->hasAny(array_keys(self::DATE_RULES))) {
+            return;
+        }
+
+        $fields = array_keys(self::DATE_RULES);
+        $errors = validator($this->only($fields), self::DATE_RULES)->errors();
+        foreach ($fields as $field) {
+            if (! $errors->has($field)) {
+                $this->resetValidation($field);
+            }
         }
     }
 
@@ -915,8 +936,7 @@ class QuotationForm extends Component
             'currency_code' => ['required', 'string', 'regex:/^[A-Z]{3}$/D'],
             'exchange_rate' => ['required', 'numeric', 'gt:0'],
             'document_locale' => ['required', Rule::in(['ar', 'en']), Rule::exists('company_languages', 'locale')->where('company_id', $company->id)->where('enabled', true)],
-            'issue_date' => ['required', 'date_format:Y-m-d'],
-            'expiry_date' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:issue_date'],
+            ...self::DATE_RULES,
             'lines' => ['required', 'array', 'min:1'],
             'lines.*.item_description' => ['required', 'string', 'max:255'],
             'lines.*.quantity' => ['required', 'numeric', 'gt:0'],

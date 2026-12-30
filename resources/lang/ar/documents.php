@@ -81,8 +81,8 @@ return [
 
     // Receipt Specific
     'invoice' => 'الفاتورة',
-    'invoice_principal' => 'أصل الفاتورة',
-    'payment_applied' => 'المبلغ المسدد',
+    'invoice_principal' => 'المُسدَّد من الرصيد',
+    'payment_applied' => 'من الدفعة',
     'settlement_base_value' => 'قيمة التسوية (الأساس)',
     'later_applications_private' => 'تسويات لاحقة (سجل داخلي)',
 

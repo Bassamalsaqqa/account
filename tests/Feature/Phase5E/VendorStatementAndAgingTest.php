@@ -7,6 +7,7 @@ namespace Tests\Feature\Phase5E;
 use App\Actions\Accounting\PostOpeningTradeItemAction;
 use App\Actions\Accounting\ReverseOpeningTradeItemAction;
 use App\Actions\Purchasing\ApplyVendorPaymentCreditAction;
+use App\Actions\Purchasing\PostPurchaseReturnAction;
 use App\Actions\Purchasing\PostVendorPaymentAction;
 use App\Actions\Purchasing\ReverseVendorPaymentAction;
 use App\Domain\Purchasing\Queries\VendorStatementQuery;
@@ -14,9 +15,61 @@ use App\Livewire\Pages\Purchasing\VendorDetail;
 use App\Models\OpeningTradeItem;
 use Carbon\Carbon;
 use Livewire\Livewire;
+use PHPUnit\Framework\Attributes\TestWith;
 
 class VendorStatementAndAgingTest extends Phase5ETestCase
 {
+    #[TestWith([0])]
+    #[TestWith([120])]
+    public function test_vendor_statement_follows_posting_order_through_return_and_reversal(int $delay): void
+    {
+        $day = '2026-10-05';
+        $this->travelTo(Carbon::parse($day.' 12:00:00', 'UTC'));
+        $purchase = $this->createAndPostPurchase([
+            'purchase_date' => $day,
+            'lines' => [['quantity' => '20', 'unit_cost' => '50']],
+        ]);
+        $draft = $this->createReturnDraft($purchase, [
+            'return_date' => $day,
+            'lines' => [['quantity' => '2']],
+        ]);
+        $this->travel($delay)->seconds();
+        $payment = app(PostVendorPaymentAction::class)->execute($this->company, $this->owner, [
+            'vendor_id' => $this->vendor->id,
+            'money_account_id' => $this->ilsCashAccount->id,
+            'payment_date' => $day,
+            'payment_method' => 'cash',
+            'amount' => '200.00',
+            'exchange_rate' => '1.0000000000',
+            'idempotency_key' => 'statement-same-second',
+            'allocations' => [['purchase_id' => $purchase->id, 'allocated_amount' => '200.00']],
+        ]);
+        $this->travel($delay)->seconds();
+        $return = app(PostPurchaseReturnAction::class)->execute($draft, $this->owner);
+
+        $query = app(VendorStatementQuery::class);
+        $group = $query->execute($this->vendor, $day, $day)['currencies']['ILS'];
+        $this->assertSame(['purchase', 'vendor_payment', 'purchase_return'], array_column($group['entries'], 'type'));
+        $this->assertSame([$purchase->purchase_number, $payment->payment_number, $return->return_number], array_column($group['entries'], 'number'));
+        $this->assertSame(['1000.00', '800.00', '700.00'], array_column($group['entries'], 'balance'));
+        $this->assertSame('0.00', $group['opening_balance']);
+        $this->assertSame('1000.00', $group['total_credits']);
+        $this->assertSame('300.00', $group['total_debits']);
+        $this->assertSame('700.00', $group['closing_balance']);
+
+        // The old comparator gives payment and reversal identical keys regardless of auto-increment offsets.
+        $reversal = app(ReverseVendorPaymentAction::class)->execute($payment, $this->owner, 'Statement order correction', $day);
+        $this->assertSame($day.' 12:00:00', (string) $purchase->fresh()->created_at);
+        $this->assertSame($day.' 12:00:00', (string) $return->fresh()->created_at);
+        $this->assertSame($day.($delay ? ' 12:02:00' : ' 12:00:00'), (string) $payment->fresh()->created_at);
+        $this->assertSame($day.($delay ? ' 12:04:00' : ' 12:00:00'), (string) $return->fresh()->posted_at);
+        $this->assertSame((string) $return->fresh()->posted_at, (string) $reversal->fresh()->reversed_at);
+        $after = $query->execute($this->vendor, $day, $day)['currencies']['ILS'];
+        $this->assertSame(['purchase', 'vendor_payment', 'purchase_return', 'payment_reversal'], array_column($after['entries'], 'type'));
+        $this->assertSame(['1000.00', '800.00', '700.00', '900.00'], array_column($after['entries'], 'balance'));
+        $this->assertSame('900.00', $after['closing_balance']);
+    }
+
     public function test_statement_headers_wrap_at_words_and_only_positive_over_90_day_debt_is_red(): void
     {
         $this->travelTo(Carbon::parse('2026-10-05 12:00:00', 'UTC'));

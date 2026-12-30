@@ -8,7 +8,7 @@
         @endif
     </x-page-heading>
 
-    <x-refinement-filters :active-count="(int) filled($customerFilter)">
+    <x-refinement-filters filter-targets="statusFilter,customerFilter" :active-count="(int) filled($customerFilter)">
         <x-slot:search>
             <x-list-search id="quotations-search" :label="__('quotation.find')" />
         </x-slot:search>

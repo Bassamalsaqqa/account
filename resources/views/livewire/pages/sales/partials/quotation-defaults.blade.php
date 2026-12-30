@@ -6,6 +6,7 @@
                 {{ __('sales.'.$label) }} @if ($field === 'issue_date') <span class="text-danger">*</span> @endif
             </label>
             <input id="{{ $id }}" type="date" dir="ltr" wire:model="{{ $field }}" @required($field === 'issue_date')
+                   @if ($errors->hasAny(['issue_date', 'expiry_date'])) wire:change="$refresh" @endif
                    @error($field) aria-invalid="true" aria-describedby="{{ $id }}-error" @enderror
                    class="w-full min-w-0 min-h-11 lg:min-h-9.5 px-1.5 rounded-control bg-canvas text-base lg:text-sm tabular-nums" :disabled="documentBusy || saving" />
             @error($field) <span id="{{ $id }}-error" role="alert" class="text-danger text-sm mt-1 block">{{ $message }}</span> @enderror

@@ -9,6 +9,7 @@ return [
     'movements' => 'Stock movements',
     'product_movements' => 'Product movements',
     'movement_hint' => 'Each row shows how much entered or left a warehouse. See current stock for the quantity on hand.',
+    'movement_dates' => 'Check the dates. The end date must be on or after the start date.',
     'in' => 'In',
     'out' => 'Out',
     'details' => 'Movement details',

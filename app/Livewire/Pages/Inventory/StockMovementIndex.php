@@ -106,12 +106,21 @@ class StockMovementIndex extends Component
             $query->where('movement_type', $this->typeFilter);
         }
 
-        if ($this->fromDate !== '') {
-            $query->where('movement_date', '>=', $this->fromDate);
-        }
+        $dateErrors = validator($this->only(['fromDate', 'toDate']), [
+            'fromDate' => ['nullable', 'date_format:Y-m-d'],
+            'toDate' => ['nullable', 'date_format:Y-m-d', ...($this->fromDate !== '' ? ['after_or_equal:fromDate'] : [])],
+        ])->errors();
 
-        if ($this->toDate !== '') {
-            $query->where('movement_date', '<=', $this->toDate);
+        if ($dateErrors->isNotEmpty()) {
+            // Do not show unfiltered history or let the database coerce a malformed URL date.
+            $query->whereRaw('1 = 0');
+        } else {
+            if ($this->fromDate !== '') {
+                $query->where('movement_date', '>=', $this->fromDate);
+            }
+            if ($this->toDate !== '') {
+                $query->where('movement_date', '<=', $this->toDate);
+            }
         }
 
         if (! $canViewCost) {
@@ -175,6 +184,7 @@ class StockMovementIndex extends Component
 
         return view('livewire.pages.inventory.stock-movement-index', [
             'movements' => $movements,
+            'dateErrors' => $dateErrors,
             'transferWarehouses' => $transferWarehouses,
             'origins' => $origins,
             'movementReasons' => $movementReasons,

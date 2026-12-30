@@ -78,9 +78,9 @@ return [
 
     // Payment & Allocations Specific
     'invoice' => 'فاتورة الشراء',
-    'purchase_principal' => 'أصل الفاتورة',
+    'purchase_principal' => 'المُسدَّد من الرصيد',
     'payment_amount' => 'مبلغ السند',
-    'payment_applied' => 'المبلغ المسدد',
+    'payment_applied' => 'من الدفعة',
     'settlement_base_value' => 'قيمة التسوية (الأساس)',
     'later_applications_appendix' => 'ملحق التسويات اللاحقة (سجل داخلي)',
     'application_date' => 'تاريخ التسوية',

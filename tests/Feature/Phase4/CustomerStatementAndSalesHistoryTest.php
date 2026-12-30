@@ -26,6 +26,7 @@ use App\Models\User;
 use App\Support\Tenancy\CompanyContext;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\TestCase;
 
 class CustomerStatementAndSalesHistoryTest extends TestCase
@@ -137,6 +138,37 @@ class CustomerStatementAndSalesHistoryTest extends TestCase
         ]);
 
         return $postAction->execute($invoice, $this->user);
+    }
+
+    #[TestWith([0])]
+    #[TestWith([120])]
+    public function test_receipt_precedes_the_return_even_when_the_return_was_drafted_first(int $delay): void
+    {
+        $this->travelTo(Carbon::parse('2026-10-05 12:00:00', 'UTC'));
+        $day = now()->toDateString();
+        $invoice = $this->postInvoice('ILS', '1.0000000000', '500.000000');
+        $return = app(CreateSalesReturnDraftAction::class)->execute($this->company, $this->user, [
+            'sales_invoice_id' => $invoice->id,
+            'issue_date' => $day,
+            'lines' => [['sales_invoice_line_id' => $invoice->lines()->sole()->id, 'quantity' => '0.200000']],
+        ]);
+        $this->travel($delay)->seconds();
+        app(PostCustomerPaymentAction::class)->execute($this->company, $this->user, [
+            'customer_id' => $this->customer->id,
+            'money_account_id' => $this->ilsCashAccount->id,
+            'payment_date' => $day,
+            'idempotency_key' => 'same-second-receipt',
+            'payment_method' => CustomerPayment::METHOD_CASH,
+            'amount' => '200.000000',
+            'exchange_rate' => '1.0000000000',
+            'allocations' => [['sales_invoice_id' => $invoice->id, 'allocated_amount' => '200.000000']],
+        ]);
+        $this->travel($delay)->seconds();
+        app(PostSalesReturnAction::class)->execute($return, $this->user);
+
+        $entries = app(CustomerStatementQuery::class)->execute($this->customer)['currencies']['ILS']['entries'];
+        $this->assertSame(['invoice', 'payment', 'return'], array_column($entries, 'type'));
+        $this->assertSame(['500.00', '300.00', '200.00'], array_column($entries, 'balance'));
     }
 
     public function test_customer_statement_groups_currencies_and_computes_running_balance(): void

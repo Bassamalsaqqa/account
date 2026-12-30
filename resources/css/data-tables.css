@@ -298,12 +298,12 @@ tbody tr:has(a[href]):hover,
 }
 
 /* Wrap names and actions before a pinned expiry action can obscure a valuation. */
-.data-table.expiry-table tbody :is(td:first-child, td:nth-child(3), .table-actions) {
+.data-table.expiry-table tbody :is(td:first-child, td:nth-child(3)) {
     white-space: normal;
     overflow-wrap: anywhere;
 }
-.data-table.expiry-table .table-actions { width: 8rem; }
-.data-table.expiry-table .table-actions > :is(a, button) { white-space: normal; }
+.data-table.expiry-table .table-actions { min-width: 9rem; white-space: normal; }
+.data-table.expiry-table .table-actions > :is(a, button) { white-space: normal; overflow-wrap: normal; }
 .data-table.expiry-table td:first-child { min-width: 9rem; }
 .data-table.expiry-table td:nth-child(3) { min-width: 6rem; }
 

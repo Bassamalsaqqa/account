@@ -94,6 +94,12 @@ class QuotationWorkflowTest extends Phase5ETestCase
             ->assertSet('lines.0.quantity', '2')->assertSet('lines.0.unit_price', '17.25')
             ->assertSet('notes', 'Deliver on Friday')->assertSet('lines.0.row_key', $key);
         $this->assertSame(1, substr_count($form->html(false), e(__('sales.quotation_date_order'))));
+        $form->set('expiry_date', '2026-12-18')->assertHasErrors(['expiry_date'])
+            ->set('issue_date', '2026-12-18')->assertHasNoErrors(['expiry_date'])
+            ->assertHasErrors(['customer_id'])->assertDontSeeHtml('id="quotation-expiry-date-error"')
+            ->set('issue_date', '2026-12-20')->call('saveDraft')->assertHasErrors(['expiry_date'])
+            ->set('expiry_date', '2026-12-21')->assertHasNoErrors(['expiry_date'])
+            ->assertHasErrors(['customer_id'])->assertDontSeeHtml('aria-describedby="quotation-expiry-date-error"');
         $this->assertDatabaseCount('quotations', 0);
 
         $form->call('openQuickCustomerModal')->set('quick_customer_name_ar', 'متجر البلد')
@@ -121,6 +127,7 @@ class QuotationWorkflowTest extends Phase5ETestCase
         $other = $this->quote();
         $this->activate($this->customActor(['sales.quote.view']));
         $index = Livewire::test(QuotationIndex::class)->set('search', 'Q-CUSTOMER')->set('statusFilter', 'sent')
+            ->assertSeeHtml('wire:target="resetFilters,statusFilter,customerFilter"')
             ->assertSee($this->customer->displayName())->assertSee($quote->quotation_number)
             ->assertDontSee($other->quotation_number)->assertSee(__('sales.status_sent'))
             ->assertSeeHtml('id="return-quotation-'.$quote->public_id.'"')
