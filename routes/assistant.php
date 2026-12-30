@@ -21,11 +21,14 @@ foreach (RecordProfile::cases() as $profile) {
         $records[] = $profile->value.'/'.$verb;
     }
 }
-foreach ([...$workflows, ...$records, ...$profiles, 'capabilities', 'turn', 'media/prepare', 'media/transfer', 'revise', 'confirm', 'cancel', 'status'] as $action) {
+foreach ([...$workflows, ...$records, 'records/menu', ...$profiles, 'capabilities', 'turn', 'media/prepare', 'media/transfer', 'revise', 'confirm', 'cancel', 'status'] as $action) {
     Route::post('/api/assistant/v1/'.$action, AssistantController::class)
         ->middleware(['web', 'auth', 'auth.session', AssistantSession::class, Phase11ApiGuard::class])
         ->withoutMiddleware(SetCompanyContext::class)
         ->defaults('assistantAction', $action);
+    if ($action === 'records/menu') {
+        continue;
+    }
     Route::post('/api/mobile/assistant/v1/companies/{companyId}/'.$action, AssistantController::class)
         ->where('companyId', '[0-7][0-9A-HJKMNP-TV-Z]{25}')
         ->middleware(MobileV2Authenticate::class)

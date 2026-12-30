@@ -11,7 +11,8 @@ import workflows from '../../../contracts/assistant/workflows/v1/workflows.json'
 import api from '../../../contracts/assistant/v1/openapi.json' with { type: 'json' };
 
 const extensions = { profiles: extension, workflows, records, updates, drafts, catalog, directories, quotes, purchases, inventory };
-const isRecord = profile => [records, updates, drafts, catalog, directories, quotes, purchases, inventory].includes(profile);
+const recordContracts = [records, updates, drafts, catalog, directories, quotes, purchases, inventory];
+const isRecord = profile => recordContracts.includes(profile);
 
 export function check(condition, code = 'UNVERIFIED') {
     if (!condition) throw new Error(code);
@@ -148,8 +149,38 @@ async function readBody(response) {
 
 const schema = definition => definition.content['application/json'].schema;
 
+const menuVersions = value => value?.protocol_version === 1 && value.record_version === 1 && value.menu_version === 1;
+
+export function checkRecordMenu(card, profiles) {
+    check(menuVersions(card) && card.kind === 'record_menu' && Object.keys(card).length === 5
+        && Array.isArray(card.cards) && card.cards.length === profiles.length);
+    for (const [index, name] of profiles.entries()) {
+        const definitions = extensions[name].$defs;
+        check(valid(card.cards[index], definitions.Capabilities, definitions));
+    }
+}
+
+async function postMenu(path, request, csrf, send) {
+    const profiles = request?.profiles;
+    check(csrf && menuVersions(request) && Object.keys(request).length === 4
+        && Array.isArray(profiles) && profiles[0] === 'records' && profiles.length <= recordContracts.length
+        && profiles.every(name => typeof name === 'string' && isRecord(extensions[name]))
+        && new Set(profiles).size === profiles.length, 'INVALID_REQUEST');
+    const expected = [...profiles];
+    const result = await exchange(send, path, csrf, JSON.stringify(request), { 'Content-Type': 'application/json' });
+    if (result.status !== 200) {
+        const rule = schemas['Error' + result.status];
+        check(rule && valid(result.card, rule));
+        throw Object.assign(Error(result.card.code), { status: result.status });
+    }
+    check(valid(result.shopDate, 'BusinessDate'));
+    checkRecordMenu(result.card, expected);
+    return result;
+}
+
 export async function post(action, request, csrf, send = fetch) {
     const path = '/api/assistant/v1/' + action;
+    if (action === 'records/menu') return postMenu(path, request, csrf, send);
     const operation = api.paths[path]?.post;
     const [family, ...parts] = action.split('/');
     const contract = Object.hasOwn(extensions, family) ? extensions[family] : null;
@@ -184,7 +215,8 @@ async function exchange(send, path, csrf, body, headers) {
     });
     // Clear visibility even if the session boundary returned an HTML denial.
     // Only a fully validated capabilities denial may leave independent grants intact.
-    check(![401, 419].includes(response.status) && (response.status !== 403 || path.endsWith('/capabilities')),
+    check(![401, 419].includes(response.status) && (response.status !== 403 || path.endsWith('/capabilities')
+        || path === '/api/assistant/v1/records/menu'),
         'DENIED_WITHOUT_DATA');
     const time = response.headers.get('X-Assistant-Time');
     const started = response.headers.get('X-Assistant-Started-At');

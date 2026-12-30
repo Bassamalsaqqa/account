@@ -1,5 +1,5 @@
 import { inventoryVersion, transferAction } from './record-inventory.js';
-import { check, digest, validRecord } from './protocol.js';
+import { check, checkRecordMenu, digest, validRecord } from './protocol.js';
 import { recordRecovery } from './record-recovery.js';
 import { references } from './sale.js';
 import {
@@ -19,6 +19,14 @@ export function recordControls(config, services, call, active, now, workspace) {
         checkClock(result);
         check(validRecord(result.card, 'Capabilities') && matches(result.card, type));
         checkScope(result.card, config);
+        return result;
+    }
+    async function discoverMenu(token, types) {
+        const profiles = types.map(type => endpoint(type, 'capabilities').split('/')[0]);
+        const result = await call(token, 'records/menu', { ...version, menu_version: 1, profiles });
+        checkClock(result);
+        checkRecordMenu(result.card, profiles);
+        for (const card of result.card.cards) checkScope(card, config);
         return result;
     }
     const draftAction = action => draftEdit(action) ? action
@@ -264,21 +272,27 @@ export function recordControls(config, services, call, active, now, workspace) {
             if (config.records === true && config.purchases === true) types.push(purchaseVersion);
             if (inventoryEnabled()) types.push(inventoryVersion);
             let found = false;
-            for (const type of types) {
+            const batches = config.recordMenu === true ? [types] : types.map(type => [type]);
+            for (const batch of batches) {
                 try {
-                    const result = await discover(token, type);
+                    const single = batch.length === 1;
+                    const result = single ? await discover(token, batch[0]) : await discoverMenu(token, batch);
                     if (!active(token)) return;
+                    const cards = single ? [result.card] : result.card.cards;
                     this.recordDate = result.shopDate;
-                    this.recordActions = [...this.recordActions, ...result.card.actions];
+                    this.recordActions = [...this.recordActions, ...cards.flatMap(card => card.actions)];
                     found = true;
                 } catch (error) {
                     if (!active(token)) return;
-                    if (this.inRecords && profile({ action: this.recordAction }) === type
+                    if (this.inRecords && batch.includes(profile({ action: this.recordAction }))
                         && error.message === 'STOPPED' && error.status === 503) {
                         this.pauseRecord();
                         return 'paused';
                     }
-                    if (error.message === 'DENIED_WITHOUT_DATA' && error.status !== 403) throw error;
+                    if (error.message === 'DENIED_WITHOUT_DATA' && error.status === 403) continue;
+                    if (error.message === 'STOPPED' && error.status === 503) continue;
+                    if (['NOT_FOUND', 'UNAVAILABLE'].includes(error.message)) continue;
+                    if (batch.length > 1 || ['UNVERIFIED', 'DENIED_WITHOUT_DATA'].includes(error.message)) throw error;
                 }
             }
             if (this.phase === 'recordReview' && staleOn(this.recordDate)) {

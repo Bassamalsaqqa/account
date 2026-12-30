@@ -21,7 +21,7 @@ final class WorkspaceContext
 {
     private const RECORDS = 'assistant_workspace_records';
 
-    /** @return array{enabled:bool, profiles:bool, privacy:bool, workflows:bool, records:bool, updates:bool, drafts:bool, catalog:bool, directories:bool, quotes:bool, purchases:bool, inventory:bool, messaging:bool, linkedReview:?string, full:bool, company:string, actor:string, key:string, proof:string, canChangePrice:bool, context:?array{ref:string,type:string}}|null */
+    /** @return array{enabled:bool, profiles:bool, privacy:bool, workflows:bool, records:bool, recordMenu:bool, updates:bool, drafts:bool, catalog:bool, directories:bool, quotes:bool, purchases:bool, inventory:bool, messaging:bool, linkedReview:?string, full:bool, company:string, actor:string, key:string, proof:string, canChangePrice:bool, context:?array{ref:string,type:string}}|null */
     public static function forRequest(Request $request, bool $full = false): ?array
     {
         $tenant = app(CompanyContext::class);
@@ -54,6 +54,7 @@ final class WorkspaceContext
             'linkedReview' => $full ? self::linkedReview($request) : null,
             'workflows' => config('assistant_platform.workflows_enabled') === true,
             'records' => RecordProfile::Records->enabled(),
+            'recordMenu' => true,
             'updates' => RecordProfile::Updates->enabled(),
             'drafts' => RecordProfile::Drafts->enabled(),
             'catalog' => RecordProfile::Catalog->enabled(),

@@ -74,6 +74,22 @@ final class AssistantWire
                 throw new AssistantFault(422, 'UNSUPPORTED_VERSION');
             }
             $action = explode('/', $action, 2)[1];
+            if ($profile === RecordProfile::Records && $action === 'menu') {
+                self::fields($message, ['protocol_version', 'record_version', 'menu_version', 'profiles']);
+                self::check(is_int($message['menu_version']));
+                if ($message['menu_version'] !== 1) {
+                    throw new AssistantFault(422, 'UNSUPPORTED_VERSION');
+                }
+                $profiles = $object->profiles;
+                self::check(is_array($profiles) && ($profiles[0] ?? null) === $profile->value
+                    && count($profiles) <= count(RecordProfile::cases()));
+                foreach ($profiles as $name) {
+                    self::check(is_string($name) && RecordProfile::tryFrom($name) !== null);
+                }
+                self::check(count(array_unique($profiles)) === count($profiles));
+
+                return $message;
+            }
             if ($profile === RecordProfile::Drafts && $action === 'open') {
                 self::fields($message, ['protocol_version', $recordVersion, 'action', 'source']);
                 self::check(in_array($message['action'], $profile->actions(), true));
@@ -186,7 +202,7 @@ final class AssistantWire
         self::check(count($fields) === count($data) && array_diff($fields, array_keys($data)) === []);
         foreach ($data as $key => $value) {
             $valid = match ($key) {
-                'kind', 'protocol_version', 'profile_version','workflow_version', 'card_versions', 'record_version', 'update_version', 'draft_version', 'catalog_version', 'directory_version', 'quote_version', 'purchase_version', 'inventory_version', 'action', 'form' => true,
+                'kind', 'protocol_version', 'profile_version','workflow_version', 'card_versions', 'menu_version', 'profiles', 'record_version', 'update_version', 'draft_version', 'catalog_version', 'directory_version', 'quote_version', 'purchase_version', 'inventory_version', 'action', 'form' => true,
                 'allowed' => is_bool($value),
                 'purpose' => in_array($value, ['memory', 'audio', 'vision', 'alerts'], true),
                 'destination' => in_array($value, ['web', 'native', 'messaging'], true),

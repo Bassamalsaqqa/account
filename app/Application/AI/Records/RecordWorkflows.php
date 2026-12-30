@@ -92,6 +92,24 @@ final readonly class RecordWorkflows
         return $row;
     }
 
+    /** @param list<string> $permissions
+     * @return array<string,mixed> */
+    private function capabilities(AssistantIdentity $who, RecordProfile $profile, array $permissions): array
+    {
+        $actions = ! $profile->enabled() ? [] : match ($profile) {
+            RecordProfile::Records => [...$this->masters->available($who, $permissions), ...$this->drafts->available($who, $permissions)],
+            RecordProfile::Updates => [...$this->conversion->available($who, $permissions), ...$this->parties->available($who, $permissions)],
+            RecordProfile::Drafts => $this->edits->available($who, $permissions),
+            RecordProfile::Catalog => $this->products->available($who, $permissions),
+            RecordProfile::Directories => $this->directories->available($who, $permissions),
+            RecordProfile::Quotes => $this->quotations->available($who, $permissions),
+            RecordProfile::Purchases => $this->purchases->available($who, $permissions),
+            RecordProfile::Inventory => $this->transfers->available($who, $permissions),
+        };
+
+        return $profile->version() + $who->labels() + ['kind' => 'record_capabilities', 'actions' => $actions];
+    }
+
     /** @param array<string,mixed> $input
      * @return array<string,mixed> */
     public function handle(AssistantIdentity $who, string $verb, array $input, ?string &$recordStatus = null): array
@@ -111,18 +129,18 @@ final readonly class RecordWorkflows
         return DB::transaction(function () use ($who, $verb, $input, $work, $profile, &$recordStatus) {
             $permissions = $who->lock($work);
             if ($verb === 'capabilities') {
-                $actions = match ($profile) {
-                    RecordProfile::Records => [...$this->masters->available($who, $permissions), ...$this->drafts->available($who, $permissions)],
-                    RecordProfile::Updates => [...$this->conversion->available($who, $permissions), ...$this->parties->available($who, $permissions)],
-                    RecordProfile::Drafts => $this->edits->available($who, $permissions),
-                    RecordProfile::Catalog => $this->products->available($who, $permissions),
-                    RecordProfile::Directories => $this->directories->available($who, $permissions),
-                    RecordProfile::Quotes => $this->quotations->available($who, $permissions),
-                    RecordProfile::Purchases => $this->purchases->available($who, $permissions),
-                    RecordProfile::Inventory => $this->transfers->available($who, $permissions),
-                };
+                return $this->capabilities($who, $profile, $permissions);
+            }
+            if ($verb === 'menu') {
+                if ($who->channel !== 'web' || $profile !== RecordProfile::Records) {
+                    throw AssistantFault::denied();
+                }
+                $cards = [];
+                foreach ($input['profiles'] as $name) {
+                    $cards[] = $this->capabilities($who, RecordProfile::from($name), $permissions);
+                }
 
-                return $profile->version() + $who->labels() + ['kind' => 'record_capabilities', 'actions' => $actions];
+                return $profile->version() + ['menu_version' => 1, 'kind' => 'record_menu', 'cards' => $cards];
             }
             if ($profile === RecordProfile::Drafts && $verb === 'open') {
                 $this->service($who, $input['action'], $permissions);
