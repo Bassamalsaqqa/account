@@ -16,22 +16,36 @@ export function emptyForm(action, locale) {
         : { ...names, code: '', phone: '', preferred_locale: locale, currency: 'ILS' };
 }
 
-function normalize(form) {
+function requireField(valid, field, message = 'record_fields') {
+    if (!valid) throw Object.assign(new Error(message), { field });
+}
+
+function normalize(form, date, row) {
     return Object.fromEntries(Object.entries(form).map(([key, input]) => {
-        if (key === 'lines') return [key, input.map(normalize)];
+        if (key === 'lines') return [key, input.map((line, i) => normalize(line, date, i))];
         const value = typeof input === 'string' ? input.trim() || null : input;
+        const field = row === undefined ? key : row + '-' + key;
         if (key === 'quantity' || (value && ['sale_price', 'unit_price'].includes(key))) {
-            return [key, decimalInput(value ?? '', key)];
+            try {
+                return [key, decimalInput(value ?? '', key)];
+            } catch (error) {
+                throw Object.assign(error, { field });
+            }
+        }
+        if (['customer', 'product', 'sku'].includes(key)) requireField(value, field);
+        if (typeof value === 'string') requireField(valid(value, 'Label'), field);
+        if (value && ['due_date', 'expiry_date'].includes(key)) {
+            requireField(valid(value, 'BusinessDate') && value >= date, field, 'record_date');
         }
         return [key, value];
     }));
 }
 
-export function recordRequest(action, fields, previous) {
-    const form = normalize(fields);
+export function recordRequest(action, fields, previous, date) {
+    const form = normalize(fields, date);
     if (action === 'vendor.create' && form.code) form.code = form.code.replace(/[a-z]/g, c => c.toUpperCase());
-    if (!form.lines) check(form.name_ar || form.name_en, 'record_name');
-    if (action === 'product.create') check(form.sku, 'record_fields');
+    if (!form.lines) requireField(form.name_ar || form.name_en, 'name_ar', 'record_name');
+    if (action === 'product.create') requireField(form.unit_code, 'unit_code');
     const body = { ...mutation(), action, form, ...(previous ? references(previous) : {}) };
     check(validRecord(body, previous ? 'ReviseRequest' : 'PrepareRequest'), 'record_fields');
     return body;

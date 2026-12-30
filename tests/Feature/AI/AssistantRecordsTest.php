@@ -183,9 +183,28 @@ final class AssistantRecordsTest extends TestCase
             ->get('/assistant')->assertOk()->assertSee('savedRecordUrl()', false)
             ->assertSee('recordInterrupted', false)->assertSee('recordPaused', false);
         self::assertTrue($page->viewData('assistantWorkspace')['records']);
+        $page->assertSee('x-model="line.unit_price"', false)
+            ->assertSee('x-bind:aria-describedby=', false);
         foreach (['customers', 'vendors', 'products', 'quotations', 'invoices'] as $section) {
             self::assertStringContainsString('RECORD_ID', route($section.'.show', 'RECORD_ID', false));
         }
+    }
+
+    public function test_web_record_creation_requires_a_code_and_hides_unavailable_manual_prices(): void
+    {
+        $this->company->languages()->where('locale', 'en')->update(['enabled' => false]);
+        $this->owner->roles()->firstOrFail()->revokePermissionTo('sales.invoice.change_price');
+        $page = $this->withoutVite()->withCookie(config('session.cookie'), $this->sessionId)
+            ->get('/assistant')->assertOk();
+        self::assertFalse($page->viewData('assistantWorkspace')['canChangePrice']);
+        $html = $page->getContent();
+        self::assertSame(1, preg_match('/<input\b(?=[^>]*\bx-model="recordForm\.sku")(?=[^>]*\srequired\b)[^>]*>/u', $html));
+        foreach (['preferred_locale', 'document_locale'] as $key) {
+            self::assertSame(1, preg_match('/<select\b[^>]*x-model="recordForm\.'.$key.'"[^>]*>(.*?)<\/select>/s', $html, $selection));
+            self::assertStringContainsString('value="ar"', $selection[1]);
+            self::assertStringNotContainsString('value="en"', $selection[1]);
+        }
+        $page->assertDontSee('x-model="line.unit_price"', false);
     }
 
     public function test_a_later_catalogue_edit_does_not_rewrite_the_receipt_or_override_withdrawn_view_access(): void

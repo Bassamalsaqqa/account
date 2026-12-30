@@ -14,7 +14,7 @@ final class SalesDraftMatch
     /** Compare the saved economics, never reprice an existing draft from today's catalogue.
      *
      * @param  array<string,mixed>  $terms
-     * @param list<array<string,mixed>> $evidence
+     * @param  list<array<string,mixed>>  $evidence
      */
     public static function matches(Quotation|SalesInvoice $document, array $terms, array $evidence): bool
     {

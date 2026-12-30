@@ -248,7 +248,12 @@ test('review parent, revision, digest, handle rotation, server clock and expiry 
         const { ui, replies, revise } = fixture();
         replies['records/revise'][key] = key === 'operation_ref' ? card('prepare', 2).operation_ref : card('prepare')[key];
         await revise();
-        assert.equal(ui.phase, 'recordEdit', key);
+        assert.equal(ui.phase, 'recordInterrupted', key);
+        assert.equal(ui.recordCard, null);
+        replies['records/revise'] = card('revise');
+        await ui.retryRecord();
+        assert.equal(ui.phase, 'recordReview');
+        assert.equal(ui.recordCard.revision, 2);
     }
     const { ui, calls, revise, services, advance } = fixture();
     await revise();
@@ -539,4 +544,48 @@ test('vendor codes use the same ASCII uppercase transformation as the server', a
     ui.recordForm = { ...examples.prepare[1].request.form, code: ' árß-01 ' };
     await ui.prepareRecord();
     assert.equal(calls.at(-1).body.form.code, 'áRß-01');
+});
+
+test('a row 10 precision error targets its own input and keeps all twelve lines', async () => {
+    const { ui, calls } = fixture(4);
+    await ui.start();
+    ui.chooseRecord('sale.draft');
+    const form = structuredClone(examples.prepare[4].request.form);
+    form.lines = Array.from({ length: 12 }, () => ({ ...form.lines[0] }));
+    form.lines[9].quantity = '٢٫٠٠٠٠٠٠١';
+    ui.recordForm = form;
+    let target;
+    ui.$nextTick = task => queueMicrotask(task);
+    ui.$refs = { recordFields: { querySelector: selector => ({ focus: () => { target = selector; } }) } };
+    await ui.prepareRecord();
+    assert.equal(ui.error, 'quantity_error');
+    assert.equal(ui.recordProblem, '9-quantity');
+    assert.equal(target, '[data-record-field="9-quantity"]');
+    assert.equal(ui.recordForm.lines.length, 12);
+    assert.equal(calls.length, 2);
+    form.lines[9].quantity = '٢';
+    form.lines[10].unit_price = '٢٫٠٠١';
+    await ui.prepareRecord();
+    assert.equal(ui.error, 'amount_error');
+    assert.equal(ui.recordProblem, '10-unit_price');
+    assert.equal(target, '[data-record-field="10-unit_price"]');
+    assert.equal(calls.length, 2);
+});
+
+test('record defaults use the enabled shop language and prevent stale document dates', async () => {
+    const { ui, config, calls } = fixture(3);
+    config.recordLocales = ['ar'];
+    config.locale = 'en';
+    await ui.start();
+    ui.chooseRecord('customer.create');
+    assert.equal(ui.recordForm.preferred_locale, 'ar');
+    ui.cancelRecord();
+    ui.chooseRecord('quotation.draft');
+    assert.equal(ui.recordForm.document_locale, 'ar');
+    ui.recordForm.customer = 'الندى';
+    ui.recordForm.lines[0] = { ...examples.prepare[3].request.form.lines[0] };
+    ui.recordForm.expiry_date = '2026-12-28';
+    await ui.prepareRecord();
+    assert.equal(ui.recordProblem, 'expiry_date');
+    assert.equal(calls.length, 2);
 });

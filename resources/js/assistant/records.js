@@ -50,7 +50,12 @@ export function recordControls(config, services, call, active, now) {
 
     return {
         recordActions: [], recordAction: '', recordForm: null, recordCard: null, recordStatus: null,
-        recordParent: false, recordDate: '',
+        recordParent: false, recordDate: '', recordProblem: '',
+        clearRecordProblem(field) {
+            if (field === this.recordProblem || (this.recordProblem === 'name_ar' && field === 'name_en')) {
+                this.error = this.recordProblem = '';
+            }
+        },
         savedRecordUrl() {
             const card = this.recordCard;
             if (this.phase !== 'recordSaved' || !verified || !validRecord(card, 'Result') || card.company_id !== config.company
@@ -64,7 +69,7 @@ export function recordControls(config, services, call, active, now) {
             clearTimeout(timer);
             saved = review = replacement = reviewedAt = verified = null;
             this.recordActions = [];
-            this.recordAction = this.recordDate = '';
+            this.recordAction = this.recordDate = this.recordProblem = '';
             this.recordCard = this.recordForm = this.recordStatus = null;
             this.recordParent = false;
         },
@@ -122,7 +127,9 @@ export function recordControls(config, services, call, active, now) {
             if (this.busy || this.phase !== 'idle' || !this.recordActions.includes(action) || this.workAction
                 || !this.storageReady || this.message.trim() || this.preview || this.media.file || this.media.recording || this.media.loading) return;
             this.recordAction = action;
-            this.recordForm = emptyForm(action, config.locale === 'ar' ? 'ar' : 'en');
+            const locales = config.recordLocales ?? ['en', 'ar'];
+            this.recordForm = emptyForm(action, locales.includes(config.locale) ? config.locale : locales[0]);
+            this.recordProblem = '';
             this.error = this.notice = '';
             this.phase = 'recordEdit';
             focus(this);
@@ -133,6 +140,7 @@ export function recordControls(config, services, call, active, now) {
             if (index === undefined && lines.length < 12) lines.push(blankLine());
             else if (lines.length > 1 && Number.isInteger(index) && index >= 0 && index < lines.length) lines.splice(index, 1);
             else return;
+            this.clearRecordProblem(this.recordProblem);
             this.$nextTick?.(() => this.$refs.recordLines.querySelectorAll('fieldset')[Math.min(index ?? lines.length, lines.length - 1)]
                 ?.querySelector('input')?.focus());
         },
@@ -153,7 +161,14 @@ export function recordControls(config, services, call, active, now) {
             const action = this.recordAction;
             if (this.busy || this.phase !== 'recordEdit' || !this.recordActions.includes(action) || saved) return;
             return this.run('recordPrepare', async token => {
-                const request = recordRequest(action, this.recordForm, review);
+                this.recordProblem = '';
+                let request;
+                try {
+                    request = recordRequest(action, this.recordForm, review, this.recordDate);
+                } catch (error) {
+                    this.recordProblem = error.field ?? '';
+                    throw error;
+                }
                 check(config.canChangePrice === true || !request.form.lines?.some(line => line.unit_price !== null), 'record_fields');
                 const fingerprint = await digest({ ...request, request_key: null });
                 if (!active(token)) return;
@@ -163,16 +178,16 @@ export function recordControls(config, services, call, active, now) {
                 let result;
                 try {
                     result = await call(token, review ? 'records/revise' : 'records/prepare', request);
+                    await checkRecordReview(result, config, request, review, replay);
                 } catch (error) {
-                    if (active(token) && review && !['STALE_REVIEW', 'DENIED_WITHOUT_DATA', 'STOPPED',
-                        'INVALID_REQUEST', 'CANNOT_PREPARE', 'CONFLICT', 'RATE_LIMITED'].includes(error.message)) {
+                    if (active(token) && review && (result || !['STALE_REVIEW', 'DENIED_WITHOUT_DATA', 'STOPPED',
+                        'INVALID_REQUEST', 'CANNOT_PREPARE', 'CONFLICT', 'RATE_LIMITED'].includes(error.message))) {
                         // The server may already have replaced the parent. Only replay the identical edit.
                         this.phase = 'recordInterrupted';
                         this.recordCard = this.recordForm = null;
                     }
                     throw error;
                 }
-                await checkRecordReview(result, config, request, review, replay);
                 if (!active(token)) return;
                 replacement = null;
                 reviewedAt = result.time;

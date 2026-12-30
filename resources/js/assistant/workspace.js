@@ -9,7 +9,7 @@ import { evidence, lookup, observe, originalSaleReceipt, originalWorkReceipt, re
 const mutation = () => ({ protocol_version: 1, request_key: crypto.randomUUID() });
 const userErrors = new Set(['INVALID_REQUEST', 'UNSUPPORTED_VERSION', 'CANNOT_PREPARE', 'RATE_LIMITED',
     'UNVERIFIED', 'CONFLICT', 'STALE_REVIEW', 'STOPPED', 'DENIED_WITHOUT_DATA', 'storage', 'amount_error', 'quantity_error',
-    'media_invalid', 'TOO_LARGE', 'UNSUPPORTED_MEDIA_TYPE', 'cash_error', 'record_name', 'record_fields']);
+    'media_invalid', 'TOO_LARGE', 'UNSUPPORTED_MEDIA_TYPE', 'cash_error', 'record_name', 'record_fields', 'record_date']);
 
 export function workspace(config, services = {}) {
     const csrf = () => document.querySelector('meta[name=csrf-token]').content;
@@ -187,7 +187,10 @@ export function workspace(config, services = {}) {
                     } else if (code === 'STALE_REVIEW' && this.phase === 'recordReview') {
                         this.phase = 'recordStale';
                     }
-                    this.focusResult();
+                    if (this.phase === 'recordEdit' && this.recordProblem) {
+                        this.$nextTick?.(() => this.$refs.recordFields?.querySelector(
+                            '[data-record-field="' + this.recordProblem + '"]')?.focus());
+                    } else this.focusResult();
                 } else if (code === 'STOPPED') {
                     this.resetRecords();
                     this.clearPreview();

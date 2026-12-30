@@ -198,7 +198,7 @@ final class SalesDrafts
 
     /** Keep internal catalogue identities and exact conversion out of the public receipt.
      *
-     * @param array<string,mixed> $quote
+     * @param  array<string,mixed>  $quote
      * @return list<array<string,mixed>>
      */
     public static function lineEvidence(array $quote): array
@@ -214,7 +214,7 @@ final class SalesDrafts
 
     /**
      * @param  array<string,mixed>  $terms
-     * @param  list<array<string,mixed>> $evidence
+     * @param  list<array<string,mixed>>  $evidence
      * @param  array<string,mixed>  $record
      */
     public function lifecycle(AssistantIdentity $who, string $action, array $terms, array $record, array $evidence): string

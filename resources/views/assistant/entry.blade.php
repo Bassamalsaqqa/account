@@ -1,5 +1,7 @@
 @php
     $workspace['locale'] = app()->getLocale();
+    $company = app(\App\Support\Tenancy\CompanyContext::class)->company();
+    $workspace['recordLocales'] = $workspace['records'] && $workspace['enabled'] && $company->isLanguageEnabled('en') ? ['ar', 'en'] : ['ar'];
     $workspace['recordRoutes'] = [
         'customer.create' => route('customers.show', 'RECORD_ID', false),
         'vendor.create' => route('vendors.show', 'RECORD_ID', false),
@@ -15,7 +17,7 @@
         'recordPending', 'recordAbsent', 'recordStale', 'recordUnreadable', 'recordSaved', 'recordCancelled',
         'recordPaused', 'recordInterrupted',
     ]));
-    $shop = app(\App\Support\Tenancy\CompanyContext::class)->company()->displayName();
+    $shop = $company->displayName();
 @endphp
 <div class="aw-root" x-data="assistantWorkspace(@js($workspace))"
      @ai-open-assistant.window="launch()" @pagehide.window="invalidate()"

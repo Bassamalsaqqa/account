@@ -1,4 +1,4 @@
-<form class="aw-record-form" autocomplete="off" @submit.prevent="prepareRecord()" :aria-busy="!!busy">
+<form class="aw-record-form" x-ref="recordFields" x-id="['record-error']" autocomplete="off" @submit.prevent="prepareRecord()" :aria-busy="!!busy">
     <fieldset :disabled="!!busy">
         <template x-if="!recordForm.lines">
             <div>
@@ -6,23 +6,24 @@
                 <div class="aw-fields">
                     @foreach (['ar', 'en'] as $language)
                         <label>{{ $r['name_'.$language] }}
-                            <x-text-input maxlength="200" dir="{{ $language === 'ar' ? 'rtl' : 'ltr' }}"
-                                x-model="recordForm.name_{{ $language }}" x-bind:required="!recordForm.name_{{ $language === 'ar' ? 'en' : 'ar' }}?.trim()" />
+                            <x-assistant.record-input field="name_{{ $language }}" maxlength="200" dir="{{ $language === 'ar' ? 'rtl' : 'ltr' }}"
+                                x-bind:required="!recordForm.name_{{ $language === 'ar' ? 'en' : 'ar' }}?.trim()" />
                         </label>
                     @endforeach
                 </div>
                 <template x-if="recordAction !== 'product.create'">
                     <div class="aw-fields">
                         <label>{{ $r['code'] }} <small>({{ $r['optional'] }})</small>
-                            <x-text-input dir="ltr" maxlength="64" x-model="recordForm.code" />
+                            <x-assistant.record-input field="code" dir="ltr" maxlength="64" />
                         </label>
                         <label>{{ $r['phone'] }} <small>({{ $r['optional'] }})</small>
-                            <x-text-input dir="ltr" type="tel" maxlength="64" x-model="recordForm.phone" />
+                            <x-assistant.record-input field="phone" dir="ltr" type="tel" maxlength="64" />
                         </label>
                         <label>{{ $r['preferred_locale'] }}
                             <x-select-input x-model="recordForm.preferred_locale">
-                                <option value="ar">{{ $r['ar'] }}</option>
-                                <option value="en">{{ $r['en'] }}</option>
+                                @foreach ($workspace['recordLocales'] as $locale)
+                                    <option value="{{ $locale }}">{{ $r[$locale] }}</option>
+                                @endforeach
                             </x-select-input>
                         </label>
                         <p>{{ $r['currency'] }} <bdi dir="ltr">ILS</bdi></p>
@@ -31,12 +32,15 @@
                 <template x-if="recordAction === 'product.create'">
                     <div class="aw-fields">
                         <label>{{ $r['unit_code'] }}
-                            <x-text-input required maxlength="32" dir="auto" x-model="recordForm.unit_code" />
+                            <x-assistant.record-input field="unit_code" required maxlength="32" dir="auto" />
                         </label>
-                        @foreach (['sku', 'barcode', 'sale_price'] as $key)
+                        <label>{{ $r['sku'] }}
+                            <x-assistant.record-input field="sku" required maxlength="64" dir="ltr" />
+                        </label>
+                        @foreach (['barcode', 'sale_price'] as $key)
                             <label>{{ $r[$key] }} <small>({{ $r['optional'] }})</small>
-                                <x-text-input dir="ltr" maxlength="{{ $key === 'sale_price' ? 17 : 64 }}"
-                                    inputmode="{{ $key === 'sale_price' ? 'decimal' : 'text' }}" x-model="recordForm.{{ $key }}" />
+                                <x-assistant.record-input field="{{ $key }}" dir="ltr" maxlength="{{ $key === 'sale_price' ? 17 : 64 }}"
+                                    inputmode="{{ $key === 'sale_price' ? 'decimal' : 'text' }}" />
                             </label>
                         @endforeach
                         <label class="aw-permission"><x-checkbox x-model="recordForm.track_expiry" /> {{ $r['track_expiry'] }}</label>
@@ -49,46 +53,49 @@
                 <p>{{ $r['issue_date'] }} <bdi dir="ltr" x-text="recordDate"></bdi></p>
                 <div class="aw-fields">
                     <label>{{ $r['customer'] }}
-                        <x-text-input required maxlength="200" dir="auto" x-model="recordForm.customer" />
+                        <x-assistant.record-input field="customer" required maxlength="200" dir="auto" />
                     </label>
                     <label>{{ $r['document_locale'] }}
                         <x-select-input x-model="recordForm.document_locale">
-                            <option value="ar">{{ $r['ar'] }}</option>
-                            <option value="en">{{ $r['en'] }}</option>
+                            @foreach ($workspace['recordLocales'] as $locale)
+                                <option value="{{ $locale }}">{{ $r[$locale] }}</option>
+                            @endforeach
                         </x-select-input>
                     </label>
                     <template x-if="recordAction === 'sale.draft'">
                         <label>{{ $r['warehouse'] }} <small>({{ $r['optional'] }})</small>
-                            <x-text-input maxlength="200" dir="auto" x-model="recordForm.warehouse" />
+                            <x-assistant.record-input field="warehouse" maxlength="200" dir="auto" />
                         </label>
                     </template>
                     @foreach (['expiry_date', 'due_date'] as $key)
                         <template x-if="'{{ $key }}' in recordForm">
                             <label>{{ $r[$key] }} <small>({{ $r['optional'] }})</small>
-                                <x-text-input type="date" dir="ltr" x-bind:min="recordDate" x-model="recordForm.{{ $key }}" />
+                                <x-assistant.record-input field="{{ $key }}" type="date" dir="ltr" x-bind:min="recordDate" />
                             </label>
                         </template>
                     @endforeach
                 </div>
-                <p>{{ $r['defaults'] }}</p>
+                <p>{{ $r[$workspace['canChangePrice'] ? 'defaults' : 'restricted_defaults'] }}</p>
                 <template x-for="(line, i) in recordForm.lines" :key="i">
                     <fieldset class="aw-row">
                         <legend>{{ $r['line'] }} <bdi dir="ltr" x-text="i + 1"></bdi></legend>
                         <div class="aw-fields">
                             <label>{{ $r['product'] }}
-                                <x-text-input required maxlength="200" dir="auto" x-model="line.product" />
+                                <x-assistant.record-input field="product" :line="true" required maxlength="200" dir="auto" />
                             </label>
                             <label>{{ $r['quantity'] }}
-                                <x-text-input required inputmode="decimal" dir="ltr" maxlength="21" x-model="line.quantity" />
+                                <x-assistant.record-input field="quantity" :line="true" required inputmode="decimal" dir="ltr" maxlength="21" />
                             </label>
                             <label>{{ $r['unit_code'] }}
-                                <x-text-input maxlength="32" dir="auto" x-model="line.unit_code" placeholder="{{ $r['automatic'] }}" />
+                                <x-assistant.record-input field="unit_code" :line="true" maxlength="32" dir="auto" placeholder="{{ $r['automatic'] }}" />
                             </label>
-                            <label>{{ $r['unit_price'] }}
-                                <x-text-input inputmode="decimal" dir="ltr" maxlength="17" x-model="line.unit_price" placeholder="{{ $r['catalogue'] }}" />
-                            </label>
+                            @if ($workspace['canChangePrice'])
+                                <label>{{ $r['unit_price'] }}
+                                    <x-assistant.record-input field="unit_price" :line="true" inputmode="decimal" dir="ltr" maxlength="17" placeholder="{{ $r['catalogue'] }}" />
+                                </label>
+                            @endif
                             <label>{{ $r['tax_code'] }}
-                                <x-text-input maxlength="32" dir="auto" x-model="line.tax_code" placeholder="{{ $r['none'] }}" />
+                                <x-assistant.record-input field="tax_code" :line="true" maxlength="32" dir="auto" placeholder="{{ $r['none'] }}" />
                             </label>
                             <button type="button" class="aw-cancel" x-show="recordForm.lines.length > 1" @click="changeRecordLine(i)">
                                 {{ $r['remove'] }} <bdi dir="ltr" x-text="i + 1"></bdi>

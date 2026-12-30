@@ -121,6 +121,7 @@ return [
         'line' => 'Item',
         'add' => 'Add item',
         'remove' => 'Remove item',
+        'restricted_defaults' => 'The catalogue sets the price. Leave the unit blank for the sales unit and leave tax blank for no tax.',
         'defaults' => 'Leave the unit or price blank to use the sales unit or catalogue price. Leave tax blank for no tax.',
         'optional' => 'Optional',
         'automatic' => 'Default',
@@ -335,6 +336,7 @@ return [
         ],
         'error' => [
             'record_name' => 'Enter at least one name.',
+            'record_date' => 'Choose today or a later date.',
             'record_fields' => 'Check the required fields, dates and codes.',
             'cash_error' => 'For a partial payment, enter more than zero and less than the invoice total.',
             'INVALID_REQUEST' => 'Check your message and try again.',
