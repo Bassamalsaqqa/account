@@ -22,6 +22,7 @@ if [[ "$GROUP" == history ]];then
 fi
 mkdir app rendered
 git -C "$repo/candidate" archive "$CANDIDATE" | tar x -C app
+(cd app; git apply "$repo/measure.patch")
 cp -a "$repo/candidate/vendor" app/
 cp -a "$repo/candidate/public/build" app/public/
 (cd app; git apply ../synthetic-fixtures.patch)
