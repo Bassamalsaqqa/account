@@ -152,7 +152,7 @@
         <label for="purchase-notes" class="block text-xs font-semibold text-text-secondary mb-1">
             {{ __('purchasing.notes') }}
         </label>
-        <textarea id="purchase-notes" wire:model="notes" @error('notes') aria-invalid="true" aria-describedby="purchase-notes-error" @enderror rows="2" class="block w-full @[18rem]:h-12 @xl:h-auto bg-surface rounded-control p-2.5 text-base lg:text-sm" placeholder="{{ __('purchasing.notes') }}" :disabled="documentBusy || saving"></textarea>
+        <textarea id="purchase-notes" wire:model="notes" @error('notes') aria-invalid="true" aria-describedby="purchase-notes-error" @enderror rows="2" class="block w-full bg-surface rounded-control p-2.5 text-base lg:text-sm" placeholder="{{ __('purchasing.notes') }}" :disabled="documentBusy || saving"></textarea>
         @error('notes') <span id="purchase-notes-error" role="alert" class="mt-1 block text-xs text-danger">{{ $message }}</span> @enderror
     </div>
 </div>

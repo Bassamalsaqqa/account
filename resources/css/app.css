@@ -967,6 +967,21 @@ input[type='radio']:focus {
     .line-product summary { min-height: 44px; }
 
 }
+/* Keep the expanded bill details and the first item together on phones.
+   Narrower or enlarged layouts fall back to stacked fields. */
+@container (18rem <= width < 32rem) {
+    .trade-party:has(> #extendedDetailsDrawer.grid) > :not(:last-child) { margin-block-end: .375rem; }
+    #extendedDetailsDrawer {
+        background: transparent;
+        padding: 0;
+        row-gap: .25rem;
+        & label.block { margin-block-end: .125rem; }
+        & textarea { height: 3rem; min-height: 3rem; }
+    }
+}
+@container (21rem <= width < 32rem) {
+    #extendedDetailsDrawer { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+}
 /* Two complete rows on a typical phone. Keep selectors in source order and
    let the remove action wrap when the net amount needs the whole column. */
 @container (21rem <= width < 36rem) {
