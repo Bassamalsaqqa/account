@@ -6,7 +6,9 @@ namespace Tests\Feature\AI;
 
 use App\Actions\Sales\ExecuteImmediateOnlineCashSaleAction;
 use App\Actions\Sales\ReverseCustomerPaymentAction;
+use App\Application\AI\Insights\StatementPolicy;
 use App\Http\Middleware\MobileV2ApiBoundary;
+use App\Models\AiCompanyPolicy;
 use App\Models\CompanyMobileSetting;
 use App\Models\CustomerPayment;
 use App\Models\MobileAccessToken;
@@ -101,6 +103,44 @@ final class AssistantNativeSaleTest extends TestCase
 
         return Arr::only($event, ['client_event_id', 'device_id', 'captured_at'])
             + ['event' => $event, 'payload_digest' => Json::computeDigest($event)];
+    }
+
+    public function test_native_statement_discovery_and_customer_read_recheck_the_current_device_session(): void
+    {
+        $this->enterIsolatedDisposableSchema();
+        try {
+            $this->nativeFixture();
+            config(['ai_assistant.enabled' => true, 'ai_assistant.questions.enabled' => true,
+                'assistant_platform.profiles_enabled' => true, 'assistant_platform.statements_enabled' => true]);
+            AiCompanyPolicy::where('company_id', $this->company->id)->sole()->update(['settings' => [
+                'questions' => ['enabled' => true, 'allowed_reports' => ['sales.summary'], 'statement_reports' => StatementPolicy::KEYS],
+            ]]);
+            $this->customer->update(['code' => '001-Ab']);
+            $this->signIn();
+
+            $version = ['statement_version' => 1];
+            $this->api('statements/capabilities', $version)->assertOk()
+                ->assertJsonPath('kind', 'statement_capabilities')->assertJsonPath('metrics', StatementPolicy::KEYS)
+                ->assertJsonPath('company.id', $this->company->public_id)->assertJsonPath('actor.id', $this->owner->public_id);
+
+            $today = now($this->company->timezone);
+            $read = $version + ['metric' => 'customers.statement', 'party_code' => '001-Ab', 'party_id' => null,
+                'currency' => 'ILS', 'page' => 1, 'from' => $today->copy()->subDays(7)->toDateString(), 'to' => $today->toDateString()];
+            $key = (string) Str::uuid();
+            $this->api('statements/read', $read + ['request_key' => $key])->assertOk()
+                ->assertJsonPath('kind', 'statement')->assertJsonPath('request_key', $key)
+                ->assertJsonPath('company.id', $this->company->public_id)->assertJsonPath('actor.id', $this->owner->public_id)
+                ->assertJsonPath('party_code', '001-Ab')->assertJsonPath('party.id', $this->customer->public_id)
+                ->assertJsonPath('total', 1)->assertJsonPath('rows.0.type', 'invoice')
+                ->assertJsonPath('rows.0.debit', '144.00')->assertJsonPath('summary.closing', '144.00');
+
+            MobileAccessToken::where('device_id', $this->device)->update(['revoked_at' => now()]);
+            $this->api('statements/capabilities', $version)->assertUnauthorized()->assertJsonMissingPath('metrics');
+            $this->api('statements/read', $read + ['request_key' => (string) Str::uuid()])->assertUnauthorized()
+                ->assertJsonMissingPath('party')->assertJsonMissingPath('rows')->assertJsonMissingPath('summary');
+        } finally {
+            $this->exitAndVerifyIsolatedDisposableSchema();
+        }
     }
 
     public function test_credit_invoice_requires_the_current_device_and_can_recover_after_a_funding_stop(): void
