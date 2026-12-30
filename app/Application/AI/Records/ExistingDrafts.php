@@ -239,8 +239,8 @@ final class ExistingDrafts implements DocumentRecord
     }
 
     /**
-     * @param list<string> $permissions
-     * @param array<string,mixed> ...$forms
+     * @param  list<string>  $permissions
+     * @param  array<string,mixed>  ...$forms
      */
     public static function requirePriceAccess(array $permissions, array ...$forms): void
     {

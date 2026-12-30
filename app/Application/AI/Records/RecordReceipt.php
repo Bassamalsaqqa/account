@@ -19,7 +19,7 @@ final class RecordReceipt
     private const PROOF = ['operation_ref', 'review_ref', 'revision', 'request_key', 'client_event_id', 'payload_digest', 'review_digest'];
 
     /**
-     * @param array<string,mixed> $input
+     * @param  array<string,mixed>  $input
      * @return array{card:array<string,mixed>,terms:array<string,mixed>,line_evidence?:array<mixed>}
      */
     public static function verified(AssistantIdentity $who, stdClass $row, array $input = []): array

@@ -524,7 +524,9 @@ final class AssistantQuotationConversionTest extends TestCase
         ]);
 
         $otherOwner = User::factory()->create();
+        app(CompanyContext::class)->clear();
         $otherCompany = app(CreateCompanyAction::class)->execute($otherOwner, ['name_ar' => 'أخرى', 'name_en' => 'Other Co', 'base_currency_code' => 'ILS']);
+        app(CompanyContext::class)->setCompany($this->company, $this->owner);
         $otherWh = CompanyScope::executeWithoutScope(fn () => Warehouse::create([
             'company_id' => $otherCompany->id, 'code' => 'WH-OTHER', 'name_ar' => 'آخر', 'name_en' => 'Other WH',
             'active' => true, 'is_transit' => false, 'created_by' => $otherOwner->id,

@@ -123,6 +123,7 @@ final class AssistantWireTest extends TestCase
                 foreach ([['sku' => 105], ['changes' => ['sale_price' => '0.001']], ['changes' => ['cost' => '1.00']]] as $change) {
                     $this->reject('catalog/prepare', json_encode(['form' => $change + $request['form']] + $request, JSON_THROW_ON_ERROR));
                 }
+
                 continue;
             }
             $open = $data['open'][0]['request'];

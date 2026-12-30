@@ -86,6 +86,9 @@ final class AssistantExistingDraftsTest extends TestCase
             ->assertJsonPath('state', 'saved')
             ->json();
 
+        $this->actingAs($this->owner);
+        app(CompanyContext::class)->setCompany($this->company, $this->owner);
+
         return compact('review', 'saved', 'form');
     }
 
@@ -209,11 +212,20 @@ final class AssistantExistingDraftsTest extends TestCase
         $who = $this->identity();
         $service = app(ExistingDrafts::class);
 
+        // RefreshDatabase wraps the fixture connection. Use a separate connection
+        // to verify that the guard rejects a caller with no active transaction.
+        $default = DB::getDefaultConnection();
+        config(['database.connections.draft_guard' => config('database.connections.'.$default)]);
+        DB::setDefaultConnection('draft_guard');
         try {
+            self::assertSame(0, DB::transactionLevel());
             $service->open($who, 'sale.edit', $sale['saved']['operation_ref']);
             self::fail('Expected AuthorizationException outside transaction.');
         } catch (AuthorizationException) {
             $this->addToAssertionCount(1);
+        } finally {
+            DB::setDefaultConnection($default);
+            DB::purge('draft_guard');
         }
 
         // Cross-action family rejected
@@ -233,6 +245,7 @@ final class AssistantExistingDraftsTest extends TestCase
         });
 
         // Cross-company actor rejected
+        app(CompanyContext::class)->clear();
         $otherUser = User::factory()->create(['locale' => 'en']);
         $otherCompany = app(CreateCompanyAction::class)->execute($otherUser, [
             'name_ar' => 'شركة أخرى',
@@ -568,12 +581,19 @@ final class AssistantExistingDraftsTest extends TestCase
         $who = $this->identity();
         $service = app(ExistingDrafts::class);
 
-        $prepared = DB::transaction(fn () => $service->prepare($who, 'sale.edit', [
-            'source' => $sale['saved']['operation_ref'],
-            'proposed' => $sale['review']['terms']['form'],
-        ]));
+        $proposal = ['source' => $sale['saved']['operation_ref'], 'proposed' => $sale['review']['terms']['form']];
+        $proposal['proposed']['lines'][0]['quantity'] = '3';
+        $prepared = DB::transaction(fn () => $service->prepare($who, 'sale.edit', $proposal));
         $evidence = ExistingDrafts::receiptEvidence($prepared);
-        $record = $sale['saved']['record'];
+        config(['assistant_platform.drafts_enabled' => true]);
+        $version = ['protocol_version' => 1, 'draft_version' => 1];
+        $review = $this->api('drafts/prepare', $version + ['request_key' => (string) Str::uuid(),
+            'action' => 'sale.edit', 'form' => $proposal])->assertOk()->json();
+        $confirm = $version + ['request_key' => (string) Str::uuid(), 'client_event_id' => (string) Str::uuid()]
+            + Arr::only($review, ['operation_ref', 'review_ref', 'revision', 'review_digest', 'action_ref']);
+        $record = $this->api('drafts/confirm', $confirm + ['payload_digest' => Json::computeDigest($confirm)])->assertOk()->json('record');
+        self::assertSame($sale['saved']['record'], $record);
+        $this->identity();
 
         $role = $this->owner->roles()->firstOrFail();
         $role->revokePermissionTo('ai.sales.use');

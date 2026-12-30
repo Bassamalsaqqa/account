@@ -16,9 +16,9 @@ final class SalesDraftMatch
      * A retained product and unit must carry exactly the same base quantity per
      * unit, even if the merchant switched from a barcode to a SKU or reordered lines.
      *
-     * @param array<string,mixed> $before
-     * @param list<array<string,mixed>> $evidence
-     * @param array<string,mixed> $proposal
+     * @param  array<string,mixed>  $before
+     * @param  list<array<string,mixed>>  $evidence
+     * @param  array<string,mixed>  $proposal
      */
     public static function preserveConversions(array $before, array $evidence, array $proposal): void
     {

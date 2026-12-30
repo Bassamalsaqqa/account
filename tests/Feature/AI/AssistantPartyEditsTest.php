@@ -413,7 +413,9 @@ final class AssistantPartyEditsTest extends TestCase
         $role->revokePermissionTo('ai.assistant.use');
         self::assertSame('active', $this->edits->lifecycle($who, 'customer.edit', $terms, $record));
 
+        $role->givePermissionTo('customers.manage');
         app(CustomerCatalogService::class)->save($who->company, $who->actor, ['active' => false], $customer->id);
+        $role->revokePermissionTo('customers.manage');
         self::assertSame('inactive', $this->edits->lifecycle($who, 'customer.edit', $terms, $record));
 
         $role->revokePermissionTo('customers.view');

@@ -37,6 +37,8 @@ final class AssistantUpdatesTest extends TestCase
         $this->freezeTime();
         $this->startWebAssistant();
         config(['assistant_platform.records_enabled' => true, 'assistant_platform.updates_enabled' => true]);
+        $this->actingAs($this->owner);
+        app(CompanyContext::class)->setCompany($this->company, $this->owner);
         $this->source = $this->accepted();
     }
 
@@ -58,7 +60,11 @@ final class AssistantUpdatesTest extends TestCase
     /** @param array<string,mixed> $data */
     private function callUpdate(string $verb, array $data = []): TestResponse
     {
-        return $this->api('updates/'.$verb, self::V + $data);
+        $response = $this->api('updates/'.$verb, self::V + $data);
+        $this->actingAs($this->owner);
+        app(CompanyContext::class)->setCompany($this->company, $this->owner);
+
+        return $response;
     }
 
     /** @return array<string,mixed> */
