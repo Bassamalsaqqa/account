@@ -778,6 +778,7 @@ return [
             'return_reference' => 'Enter up to 100 characters exactly as shown on the invoice, without spaces at either end.',
             'purchase_return_unavailable' => 'Check the internal purchase number, product code, returnable quantity and amount still owed to the supplier.',
             'return_unavailable' => 'Check the invoice number, product code, returnable quantity and unpaid balance.',
+            'record_single_line' => 'Paste one line at a time.',
             'record_fields' => 'Check the required fields, dates and codes.',
             'cash_error' => 'For a partial payment, enter more than zero and less than the invoice total.',
             'INVALID_REQUEST' => 'Check your message and try again.',

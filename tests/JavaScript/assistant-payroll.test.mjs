@@ -48,12 +48,28 @@ test('all six payroll operations use the pinned closed wire profile', async () =
             const result = await post('payroll/' + verb, request, 'csrf', async path => {
                 assert.equal(path, '/api/assistant/v1/payroll/' + verb);
                 return Response.json(response, { headers: { 'Cache-Control': 'no-store', 'X-Assistant-Time': time,
-                    'X-Assistant-Started-At': time, 'X-Assistant-Shop-Date': shopDate, 'X-Assistant-Record-Status': 'posted' } });
+                    'X-Assistant-Started-At': time, 'X-Assistant-Shop-Date': shopDate,
+                    ...(response.kind === 'record_result' ? { 'X-Assistant-Record-Status': 'posted' } : {}) } });
             });
-            assert.deepEqual(result, reply(response, 'posted'));
+            assert.deepEqual(result, reply(response, response.kind === 'record_result' ? 'posted' : null));
         }
     }
     await assert.rejects(post('staff/prepare', examples.prepare[0].request, 'csrf', assert.fail), /INVALID_REQUEST/);
+});
+
+test('a browser must not silently join payroll codes, labels or amounts across pasted lines', () => {
+    const ui = recordControls(config, {}, assert.fail, () => true);
+    for (const [field, value] of [['employee_code', '0\n01'], ['account', 'Box\r\n1'], ['amount', '١٢\n٣٤'],
+        ['salary_number', 'S\r12'], ['base_salary', '12\n34'], ['advance_amount', '10\u202800']]) {
+        let blocked = false;
+        const target = { dataset: { recordField: field }, value: 'prior' };
+        ui.guardRecordPaste({ target, clipboardData: { getData: () => value }, preventDefault() { blocked = true; } });
+        assert.equal(blocked, true);
+        assert.equal(target.value, 'prior');
+        assert.equal(ui.recordProblem, field);
+        assert.equal(ui.error, 'record_single_line');
+        ui.guardRecordPaste({ target, clipboardData: { getData: () => '0012' }, preventDefault: assert.fail });
+    }
 });
 
 test('combined menu requires explicit payroll opt-in and exact grants', async () => {
@@ -177,6 +193,15 @@ for (const [action, form] of Object.entries(forms)) {
             await restored.checkRecord();
             assert.equal(restored.phase, 'recordPending');
             assert.equal(items.size, 1);
+        }
+        const { request_key, operation_ref, client_event_id, payload_digest, company_id } = receipt;
+        for (const state of ['unknown', 'in_progress', 'rejected']) {
+            status = reply({ ...payrollVersion, kind: 'record_status', request_key, operation_ref,
+                client_event_id, payload_digest, company_id, state, checked_at: time }, null);
+            await restored.checkRecord();
+            assert.equal(restored.phase, 'recordPending', state);
+            assert.equal(restored.error, '');
+            assert.deepEqual(await payrollStore.read(), proof);
         }
         status = reply(receipt, action === 'salary.payment' ? 'reversed' : 'posted');
         await restored.checkRecord();

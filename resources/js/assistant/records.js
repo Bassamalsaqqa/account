@@ -183,7 +183,7 @@ export function recordControls(config, services, call, active, now, workspace) {
         const attempt = saved;
         saved = null;
         ui.receivingAttempt = ui.postingAttempt = ui.returnAttempt = ui.openingAttempt = ui.stockOpeningAttempt = ui.correctionAttempt = ui.inventoryAttempt = false;
-        ui.payrollAttempt = rejected && attempt?.payroll_version === 1;
+        ui.payrollAttempt = false;
         if (attempt) {
             try {
                 const count = await store.forget(attempt);
@@ -242,6 +242,18 @@ export function recordControls(config, services, call, active, now, workspace) {
         recordActions: [], recordAction: '', recordForm: null, recordCard: null, recordStatus: null,
         receiptWarehouse: '', receivingAttempt: false, postingAttempt: false, returnAttempt: false, openingAttempt: false, payrollAttempt: false,
         stockOpeningAttempt: false, correctionAttempt: false, inventoryAttempt: false, recordParent: false, recordDate: '', recordProblem: '',
+        guardRecordPaste(event) {
+            const input = event.target;
+            const field = input.dataset?.recordField;
+            if (!field || input.readOnly || input.disabled) return;
+            const text = (event.clipboardData ?? event.dataTransfer)?.getData('text/plain');
+            if (!/[\r\n\u2028\u2029]/u.test(text)) return;
+            event.preventDefault();
+            // Single-line inputs normally remove newlines before Alpine can validate the value.
+            this.recordProblem = field;
+            this.error = 'record_single_line';
+            this.focusRecordField(input);
+        },
         invalidRecordField(input) {
             // Native constraints fire once per invalid control, before submit.
             if (form(this)?.querySelector('[data-record-field]:invalid') !== input) return;
@@ -636,6 +648,7 @@ export function recordControls(config, services, call, active, now, workspace) {
         prepareRecord() {
             const action = this.recordAction;
             if (this.busy || action === postingAction || action === receivingAction || this.phase !== 'recordEdit' || !this.recordActions.includes(action) || saved) return;
+            if (this.error === 'record_single_line' && this.recordProblem) return this.focusRecordField();
             return this.run('recordPrepare', async token => {
                 this.recordProblem = '';
                 let request;
@@ -776,7 +789,7 @@ export function recordControls(config, services, call, active, now, workspace) {
                     this.phase = 'recordAbsent';
                 } else {
                     check(validRecord(card, 'Status'));
-                    if ((saved.payroll_version || saved.stock_opening_version) && card.state === 'rejected') return finish(this, token, null, { rejected: true });
+                    if (saved.stock_opening_version && card.state === 'rejected') return finish(this, token, null, { rejected: true });
                     if (card.state === 'cancelled') return finish(this, token, null);
                 }
                 focus(this);
