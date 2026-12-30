@@ -15,7 +15,7 @@ jobs:
       fail-fast: false
       max-parallel: 8
       matrix:
-        group: [timing, readability]
+        group: [drawer, dialogs, insights, drafts, expense, reversal]
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
@@ -49,6 +49,7 @@ jobs:
           sudo systemctl stop mariadb
           cd candidate
           test "$(git rev-parse HEAD)" = "$CANDIDATE"
+          git apply --index ../measure.patch
           composer install --no-interaction --prefer-dist --no-progress --no-scripts --no-plugins
           php artisan package:discover
           npm ci --ignore-scripts --no-audit --no-fund
@@ -62,13 +63,13 @@ jobs:
             npm run build
           fi
       - name: Run real workflows with synthetic records on loopback
-        if: matrix.group != 'static'
+        if: matrix.group != 'reversal'
         env:
           GROUP: ${{ matrix.group }}
           MARIADB_ROOT: /usr
         run: xvfb-run -a -s '-screen 0 1600x1100x24' bash run-capture
       - name: Save only the public observations
-        if: always() && matrix.group != 'static'
+        if: always() && matrix.group != 'reversal'
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
           name: jade-a1e3ec3f-${{ matrix.group }}
@@ -79,10 +80,19 @@ jobs:
         if: matrix.group == 'reversal'
         with:
           python-version: '3.13'
-      - name: Verify PHP callers and traits together using the application configuration
-        if: matrix.group == 'static'
+      - name: Retest cancellation, validation, permissions and unchanged posting
+        if: matrix.group == 'reversal'
         run: |
           set -euo pipefail
           cd candidate
           test "$(git rev-parse HEAD)" = "$CANDIDATE"
-          vendor/bin/phpstan analyse --no-progress --memory-limit=512M
+          git -c user.name="Disposable QA" -c user.email="qa@localhost" commit --quiet -m "Verify keyboard and date selector changes"
+          test "$(git rev-parse HEAD^)" = "$CANDIDATE"
+          git diff HEAD^ HEAD --full-index --binary | cmp - ../measure.patch
+          node --test --test-concurrency=1 tests/Frontend/*test.* tests/JavaScript/*test.*
+          python -m pip install --no-cache-dir -r tools/requirements-qa.txt
+          sed -n '1,/^rm "\$work\/init.sql"$/p' tools/verify-web.sh > ../confirm
+          grep -q '^rm "\$work/init.sql"$' ../confirm
+          echo 'php tests/Support/run-phase8-disposable.php -- tests/Feature/ProductExperience/DashboardReviewTest.php tests/Feature/Refinement/RemainingAccessibilitySliceTest.php tests/Feature/Phase4/SalesInvoiceFinancialSummaryTest.php tests/Feature/MobileRelease/DocumentTouchControlsTest.php tests/Feature/Ux0/ReturnsAndPaymentsDisclosureTest.php' >> ../confirm
+          sed -n '/^remaining=$(sql /,+1p' tools/verify-web.sh >> ../confirm
+          bash ../confirm

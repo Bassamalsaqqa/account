@@ -184,6 +184,7 @@ for(const quotation of fixture.drafts.slice(0,2)){
    await p.locator('[data-mobile-confirm]').click()
    await p.locator('#sales-command-preview-panel').waitFor({timeout:18000})
    await shots('sale-review')
+   if(!(await p.locator('#sales-command-preview-panel').innerText()).includes(lang==='ar'?'حصة الصنف من الخصم':'Discount share'))throw Error('unexpected allocation label in preview')
    console.log('REVIEW',lang,await p.locator('#sales-command-preview-panel').evaluate(el=>['1.16','98.84','170.00'].map(x=>el.innerText.includes(x))))
    await p.locator('#sales-command-preview-panel button[wire\\:click=cancelPreview]').click()
    await delay()
@@ -223,6 +224,7 @@ for(const quotation of fixture.drafts.slice(0,2)){
  await p.goto(doc+'print')
  await p.evaluate(()=>document.fonts.ready)
  const text=await p.locator('body').innerText()
+ if(!text.replace(/\s+/g,' ').includes(lang==='ar'?'حصة الصنف من الخصم':'Discount share'))throw Error('unexpected allocation label in print')
  const printAmounts=amounts(text)
  const printed={afterDiscount:text.includes(lang==='ar'?'بعد الخصم':'After discount'),
    subtotal:printAmounts.includes(buy?'127.30':'172.00'),discount:printAmounts.includes('2.00'),total:printAmounts.includes(quotation.total),
