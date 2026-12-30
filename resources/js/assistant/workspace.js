@@ -435,10 +435,12 @@ export function workspace(config, services = {}) {
             this.message = lastStatement;
             this.$nextTick?.(() => this.$refs.composer?.focus());
         },
-        prepareWork(text) {
+        prepareWork(text, action = this.workAction) {
             const previous = parent ?? saved;
-            const action = this.workAction;
-            if (this.busy || !this.writingWork || !this.storageReady || (this.phase !== 'idle' && !previous)) return;
+            if (this.busy || !this.storageReady || !this.workActions.includes(action)) return;
+            if (this.workAction) {
+                if (!this.writingWork || action !== this.workAction || (this.phase !== 'idle' && !previous)) return;
+            } else if (this.phase !== 'idle' || previous) return;
             const verb = previous ? 'revise' : 'prepare';
             return this.run(verb, async token => {
                 const body = { ...mutation(), ...workflowVersion, ...(previous ? references(previous) : {}), text };
@@ -453,6 +455,7 @@ export function workspace(config, services = {}) {
                 if (saved) await this.finishAttempt();
                 if (!active(token)) return;
                 replacement = null;
+                this.workAction = action;
                 lastStatement = text;
                 this.message = '';
                 this.present(Object.freeze(card));
@@ -463,10 +466,10 @@ export function workspace(config, services = {}) {
             const text = this.message.trim();
             const file = this.media.file;
             if ((!text && !file) || (file && (!this.canAttach || text))) return;
-            if (!file && !this.workAction && !this.context && !this.card && !parent && !saved
+            if (this.phase === 'idle' && !file && !this.workAction && !this.context && !this.card && !parent && !saved
                 && config.workflows === true && this.storageReady && this.workActions.length) {
                 const action = cashInstruction(text);
-                if (action && this.workActions.includes(action)) this.workAction = action;
+                if (action && this.workActions.includes(action)) return this.prepareWork(text, action);
             }
             if (this.workAction) return this.prepareWork(text);
             return this.run('turn', async token => {

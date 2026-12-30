@@ -320,7 +320,10 @@ export function recordControls(config, services, call, active, now, workspace) {
                     if (!active(token)) return;
                     const relevant = action && batch.includes(profile({ action }));
                     if (relevant && error.message === 'STOPPED' && error.status === 503) {
-                        if (suspended) throw Error('UNAVAILABLE');
+                        // Lost edits still need an exact retry. A suspended review can
+                        // be withdrawn without restoring any of its fields to the page.
+                        if (suspended && suspended.phase !== 'recordReview') throw Error('UNAVAILABLE');
+                        suspended = null;
                         this.pauseRecord();
                         return 'paused';
                     }

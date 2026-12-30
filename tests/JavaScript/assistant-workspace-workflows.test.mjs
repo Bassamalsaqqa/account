@@ -102,6 +102,30 @@ test('an explicit standalone cash instruction opens only its authorized review f
     }
 });
 
+test('failed inferred reviews leave chat usable and only an identical retry keeps its key', async () => {
+    const { ui, calls, replies, proof } = fixture();
+    await ui.start();
+    const text = examples.prepare[0].request.text;
+    replies['workflows/prepare'] = () => { throw Error('UNAVAILABLE'); };
+    ui.message = text;
+    await ui.sendMessage();
+    const key = calls.at(-1).body.request_key;
+    assert.equal(ui.phase, 'idle');
+    assert.equal(ui.workAction, '');
+    assert.equal(ui.message, text);
+    await ui.sendMessage();
+    assert.equal(calls.at(-1).body.request_key, key);
+    ui.message = text.replace('50', '51');
+    await ui.sendMessage();
+    assert.notEqual(calls.at(-1).body.request_key, key);
+    replies.turn = sale.prior;
+    ui.message = 'How much did I sell today?';
+    await ui.sendMessage();
+    assert.equal(calls.at(-1).path, 'turn');
+    assert.equal(proof(), undefined);
+    ui.invalidate();
+});
+
 test('a standalone Arabic instruction keeps exact names, direction and amount through review', async () => {
     for (const [text, ok] of [
         ['قبضت ٥٠ شيكل نقدا من العميل "نورا" في "الصندوق" اليوم على الحساب', true],
@@ -134,6 +158,8 @@ test('recognition rejects negative, partial, multi-action and conflicting direct
     for (const text of ['yes', 'لا', 'لا تسجل مصروف نقدي', 'ما دفعت ٣٠ توصيل من الدرج', 'دفعت ٥٠ شيكل',
         'paid 30 USD for delivery from cash', 'Move 10.222 from cash to bank', 'Put 10 from the bank into the drawer',
         'حط ٢٠٠ من الصندوق بالبنك وادفع ٥ توصيل', 'Pay 2 from cash', 'Pay # from cash',
+        'Cash expense 50 ILS for "Rent" from "Drawer" on 2026-02-31',
+        'مصروف نقدي ٥٠ شيكل لفئة "نقل" من "نقد" بتاريخ ٢٠٢٦-١٣-٤٥',
         'Did I pay 30 for delivery from cash?', 'Paid 0 for delivery from cash',
         'Do not ' + examples.prepare[0].request.text, examples.prepare[0].request.text + ' and pay 5',
         examples.prepare[0].request.text.replace('50', '50.001'), examples.prepare[1].request.text.replace('Paper', ''),

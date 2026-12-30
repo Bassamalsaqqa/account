@@ -668,6 +668,28 @@ test('a verified service pause during closure leaves only cancellation against t
     assert.deepEqual(refs(calls.at(-1).body), parent);
 });
 
+test('a confirmed pause after a discovery outage permits only withdrawal of the retained review', async () => {
+    const { ui, prepare, calls, replies } = fixture();
+    await prepare();
+    const parent = refs(ui.recordCard);
+    ui.detach = () => {};
+    ui.close();
+    replies['records/capabilities'] = Error('UNAVAILABLE');
+    await ui.start();
+    assert.equal(ui.phase, 'unavailable');
+    assert.equal(ui.recordCard, null);
+    replies['records/capabilities'] = Object.assign(Error('STOPPED'), { status: 503 });
+    await ui.start();
+    assert.equal(ui.phase, 'recordPaused');
+    assert.equal(ui.recordCard, null);
+    assert.equal(ui.recordForm, null);
+    replies['records/cancel'] = { ...card('cancel'), ...parent };
+    await ui.cancelRecord();
+    assert.equal(ui.phase, 'recordCancelled');
+    assert.deepEqual(refs(calls.at(-1).body), parent);
+    assert.ok(!calls.some(call => call.path === 'records/confirm'));
+});
+
 test('browser constraints show the localized inline message for the first failing input only', async () => {
     const { ui } = fixture(2);
     await ui.start();

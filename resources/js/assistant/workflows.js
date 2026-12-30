@@ -1,4 +1,4 @@
-import { check, digest, validWorkflow } from './protocol.js';
+import { check, digest, valid, validWorkflow } from './protocol.js';
 import { decimalInput } from './sale.js';
 
 export const workflowVersion = { workflow_version: 1 };
@@ -32,6 +32,7 @@ function statement(text) {
     let phrase = parts.filter((_, i) => i % 2 === 0).join('""').replace(amount, '#')
         .trim().toLowerCase().replace(/[٠-٩۰-۹]/gu, digit => String(digit.charCodeAt(0) & 15));
     const explicit = phrase.match(/ (on|بتاريخ) (\d{4}-\d{2}-\d{2})$/u);
+    if (explicit && !valid(explicit[2], { type: 'string', format: 'date' })) return;
     if (explicit) phrase = phrase.slice(0, explicit.index) + (explicit[1] === 'on' ? ' today' : ' اليوم');
     const payment = names.length === 3 ? 'invoice ""' : 'unallocated';
     const arabic = names.length === 3 ? 'لفاتورة ""' : 'على الحساب';
