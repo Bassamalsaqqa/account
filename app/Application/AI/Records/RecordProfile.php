@@ -14,6 +14,7 @@ enum RecordProfile: string
     case Catalog = 'catalog';
     case Directories = 'directories';
     case Quotes = 'quotes';
+    case Purchases = 'purchases';
 
     public function field(): string
     {
@@ -24,6 +25,7 @@ enum RecordProfile: string
             self::Catalog => 'catalog_version',
             self::Directories => 'directory_version',
             self::Quotes => 'quote_version',
+            self::Purchases => 'purchase_version',
         };
     }
 
@@ -37,6 +39,7 @@ enum RecordProfile: string
             self::Catalog => ['product.edit'],
             self::Directories => InventoryDirectories::ACTIONS,
             self::Quotes => QuotationStatus::ACTIONS,
+            self::Purchases => ['purchase.draft'],
         };
     }
 

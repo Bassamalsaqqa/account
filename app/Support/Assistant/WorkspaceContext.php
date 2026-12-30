@@ -21,7 +21,7 @@ final class WorkspaceContext
 {
     private const RECORDS = 'assistant_workspace_records';
 
-    /** @return array{enabled:bool, profiles:bool, privacy:bool, workflows:bool, records:bool, updates:bool, drafts:bool, catalog:bool, directories:bool, quotes:bool, messaging:bool, linkedReview:?string, full:bool, company:string, actor:string, key:string, proof:string, canChangePrice:bool, context:?array{ref:string,type:string}}|null */
+    /** @return array{enabled:bool, profiles:bool, privacy:bool, workflows:bool, records:bool, updates:bool, drafts:bool, catalog:bool, directories:bool, quotes:bool, purchases:bool, messaging:bool, linkedReview:?string, full:bool, company:string, actor:string, key:string, proof:string, canChangePrice:bool, context:?array{ref:string,type:string}}|null */
     public static function forRequest(Request $request, bool $full = false): ?array
     {
         $tenant = app(CompanyContext::class);
@@ -59,6 +59,7 @@ final class WorkspaceContext
             'catalog' => RecordProfile::Catalog->enabled(),
             'directories' => RecordProfile::Directories->enabled(),
             'quotes' => RecordProfile::Quotes->enabled(),
+            'purchases' => RecordProfile::Purchases->enabled(),
             'profiles' => config('assistant_platform.profiles_enabled') === true,
             'full' => $full,
             'company' => $company->public_id,
@@ -116,6 +117,9 @@ final class WorkspaceContext
         if ($actor->can('vendors.view')) {
             $actions[] = 'vendor.create';
             $actions[] = 'vendor.edit';
+            if ($actor->can('purchasing.purchase.view') && $actor->can('purchasing.cost.view')) {
+                $actions[] = 'purchase.draft';
+            }
         }
         if ($actor->can('inventory.stock.view')) {
             $actions[] = 'product.create';

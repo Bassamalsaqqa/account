@@ -32,6 +32,7 @@ final readonly class RecordWorkflows
         private ProductEdits $products,
         private InventoryDirectories $directories,
         private QuotationStatus $quotations,
+        private PurchaseDrafts $purchases,
     ) {}
 
     public function requireEnabled(AssistantIdentity $who, RecordProfile $profile): void
@@ -53,6 +54,7 @@ final readonly class RecordWorkflows
             'customer.edit', 'vendor.edit' => $this->parties,
             'sale.edit', 'quotation.edit' => $this->edits,
             'product.edit' => $this->products,
+            'purchase.draft' => $this->purchases,
             'unit.create', 'unit.edit', 'warehouse.create', 'warehouse.edit' => $this->directories,
             'quotation.mark_sent', 'quotation.reopen', 'quotation.accept', 'quotation.reject' => $this->quotations,
             default => throw AssistantFault::denied(),
@@ -114,6 +116,7 @@ final readonly class RecordWorkflows
                     RecordProfile::Catalog => $this->products->available($who, $permissions),
                     RecordProfile::Directories => $this->directories->available($who, $permissions),
                     RecordProfile::Quotes => $this->quotations->available($who, $permissions),
+                    RecordProfile::Purchases => $this->purchases->available($who, $permissions),
                 };
 
                 return $profile->version() + $who->labels() + ['kind' => 'record_capabilities', 'actions' => $actions];
@@ -184,6 +187,11 @@ final readonly class RecordWorkflows
     {
         $before = $oldQuote['terms'];
         $after = $newQuote['terms'];
+        if ($newQuote['action'] === 'purchase.draft') {
+            PurchaseDraftMatch::checkSelections($oldQuote, $newQuote);
+
+            return;
+        }
         if (in_array($newQuote['action'], QuotationStatus::ACTIONS, true)) {
             if ($oldQuote !== $newQuote) {
                 throw AssistantFault::stale();

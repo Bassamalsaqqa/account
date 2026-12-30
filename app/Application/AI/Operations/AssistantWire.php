@@ -8,6 +8,7 @@ use App\Application\AI\Records\InventoryDirectories;
 use App\Application\AI\Records\MasterRecordForm;
 use App\Application\AI\Records\PartyEdits;
 use App\Application\AI\Records\ProductEdits;
+use App\Application\AI\Records\PurchaseDraftForm;
 use App\Application\AI\Records\QuotationConversion;
 use App\Application\AI\Records\QuotationStatus;
 use App\Application\AI\Records\RecordProfile;
@@ -89,6 +90,7 @@ final class AssistantWire
                         'sale.edit', 'quotation.edit' => self::checkDraftForm($object->form, $message),
                         'unit.create', 'unit.edit', 'warehouse.create', 'warehouse.edit' => InventoryDirectories::normalize($message['action'], $message['form']),
                         'quotation.mark_sent', 'quotation.reopen', 'quotation.accept', 'quotation.reject' => QuotationStatus::normalize($message['form']),
+                        'purchase.draft' => PurchaseDraftForm::normalize($message['form']),
                         'product.edit' => ProductEdits::normalize($message['action'], $message['form']),
                         'customer.edit', 'vendor.edit' => PartyEdits::normalize($message['action'], $message['form']),
                         'quotation.convert' => QuotationConversion::normalize($message['form']),
@@ -182,7 +184,7 @@ final class AssistantWire
         self::check(count($fields) === count($data) && array_diff($fields, array_keys($data)) === []);
         foreach ($data as $key => $value) {
             $valid = match ($key) {
-                'kind', 'protocol_version', 'profile_version','workflow_version', 'card_versions', 'record_version', 'update_version', 'draft_version', 'catalog_version', 'directory_version', 'quote_version', 'action', 'form' => true,
+                'kind', 'protocol_version', 'profile_version','workflow_version', 'card_versions', 'record_version', 'update_version', 'draft_version', 'catalog_version', 'directory_version', 'quote_version', 'purchase_version', 'action', 'form' => true,
                 'allowed' => is_bool($value),
                 'purpose' => in_array($value, ['memory', 'audio', 'vision', 'alerts'], true),
                 'destination' => in_array($value, ['web', 'native', 'messaging'], true),

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\AI;
 
+use App\Models\Vendor;
 use App\Support\Mobile\Contract\CanonicalJsonSerializer as Json;
 use App\Support\Tenancy\CompanyContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -21,7 +22,7 @@ final class AssistantEditWorkflowTest extends TestCase
     use RefreshDatabase;
 
     private const VERSION = ['records' => 'record_version', 'drafts' => 'draft_version', 'catalog' => 'catalog_version',
-        'directories' => 'directory_version', 'quotes' => 'quote_version', 'updates' => 'update_version'];
+        'directories' => 'directory_version', 'quotes' => 'quote_version', 'updates' => 'update_version', 'purchases' => 'purchase_version'];
 
     private const STATUS = 'X-Assistant-Record-Status';
 
@@ -344,6 +345,54 @@ final class AssistantEditWorkflowTest extends TestCase
         $current = $this->openDraft('quotation', $draft['operation_ref'])->assertOk()->json();
         $fresh = $this->event('drafts', $this->propose($current, '5')->assertOk()->json());
         $this->sendProfile('drafts', 'confirm', $fresh)->assertOk()->assertHeader(self::STATUS, 'draft');
+    }
+
+    public function test_supplier_draft_save_is_exact_recoverable_and_separate_from_receiving_and_payment(): void
+    {
+        $vendor = Vendor::create(['company_id' => $this->company->id, 'name_en' => 'Paper',
+            'name_ar' => 'الورق', 'status' => 'active', 'created_by' => $this->owner->id]);
+        $form = ['vendor' => 'الورق', 'vendor_invoice_number' => '00023', 'warehouse' => null,
+            'document_locale' => 'ar', 'due_date' => null, 'lines' => [
+                ['product' => 'ST-301', 'unit_code' => null, 'quantity' => '2', 'unit_cost' => '1.02', 'tax_code' => null],
+                ['product' => 'ST-302', 'unit_code' => null, 'quantity' => '1', 'unit_cost' => '0.00', 'tax_code' => null],
+            ]];
+        $effects = $this->effects();
+        $payments = DB::table('vendor_payments')->count();
+        $this->sendProfile('purchases', 'capabilities', [])->assertNotFound();
+        config(['assistant_platform.purchases_enabled' => true]);
+        $this->sendProfile('purchases', 'capabilities', [])->assertOk()->assertJsonPath('actions', ['purchase.draft']);
+        $first = $this->reviewRecord('purchases', 'purchase.draft', $form);
+        self::assertSame('2.04', $first['terms']['total']);
+        self::assertSame($vendor->public_id, $first['terms']['vendor']['id']);
+        self::assertSame($form, $first['terms']['form']);
+        $other = $this->reviewRecord('purchases', 'purchase.draft', $form);
+        $form['lines'][0]['quantity'] = '3';
+        $review = $this->sendProfile('purchases', 'revise', ['action' => 'purchase.draft',
+            'request_key' => (string) Str::uuid(), 'form' => $form] + Arr::only($first, ['operation_ref', 'review_ref', 'revision']))
+            ->assertOk()->assertJsonPath('terms.total', '3.06')->assertJsonPath('terms.lines.1.unit_cost', '0.00')->json();
+        $this->sendProfile('purchases', 'confirm', $this->event('purchases', $first))->assertConflict();
+        $filter = ['company_id' => $this->company->id, 'vendor_id' => $vendor->id, 'vendor_invoice_number' => '00023'];
+        $this->assertDatabaseMissing('purchases', $filter);
+        $event = $this->event('purchases', $review);
+        $this->statusOf('purchases', $event)->assertOk()->assertJsonPath('state', 'known_absent');
+        $receipt = $this->sendProfile('purchases', 'confirm', $event)->assertOk()->assertHeader(self::STATUS, 'draft')
+            ->assertJsonMissingPath('terms')->assertJsonMissingPath('line_evidence')->assertJsonPath('record.number', null)->json();
+        $this->sendProfile('purchases', 'confirm', $this->event('purchases', $other))->assertConflict();
+        config(['assistant_platform.purchases_enabled' => false, 'assistant_platform.enabled' => false]);
+        $this->statusOf('purchases', $event)->assertOk()->assertHeader(self::STATUS, 'draft')->assertExactJson($receipt);
+        $this->sendProfile('purchases', 'confirm', $event)->assertOk()->assertExactJson($receipt);
+        $saved = DB::table('purchases')->where($filter)->sole();
+        self::assertSame($receipt['record']['id'], $saved->public_id);
+        self::assertSame('draft', $saved->status);
+        self::assertNull($saved->purchase_number);
+        self::assertSame('3.060000', $saved->grand_total_currency);
+        self::assertSame(2, DB::table('purchase_lines')->where('purchase_id', $saved->id)->count());
+        self::assertSame($effects, $this->effects());
+        self::assertSame($payments, DB::table('vendor_payments')->count());
+        $this->actingAs($this->owner);
+        app(CompanyContext::class)->setCompany($this->company, $this->owner);
+        $this->owner->roles()->firstOrFail()->revokePermissionTo('purchasing.cost.view');
+        $this->statusOf('purchases', $event)->assertForbidden()->assertJsonMissingPath('record')->assertDontSee('3.06');
     }
 
     public function test_failed_receipt_rolls_back_the_edit_and_leaves_the_same_approval_retryable(): void
