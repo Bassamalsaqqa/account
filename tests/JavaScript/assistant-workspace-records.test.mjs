@@ -723,3 +723,85 @@ test('a review from yesterday is stale on reopen even within its five minute lif
     await ui.saveRecord(ui.recordCard.review_ref);
     assert.equal(calls.filter(c => c.path === 'records/confirm').length, 0);
 });
+
+test('unavailable storage on reopen keeps an opaque dispatched proof available for status only', async () => {
+    const { ui, services, calls, replies, revise } = fixture();
+    await revise();
+    replies['records/confirm'] = Error('UNAVAILABLE');
+    await ui.saveRecord(ui.recordCard.review_ref);
+    const initial = calls.at(-1).body;
+    ui.detach = () => {};
+    ui.close();
+    services.store.read = async () => { throw Error('storage'); };
+    await ui.start();
+    assert.equal(ui.phase, 'recordPending');
+    assert.equal(ui.storageReady, false);
+    assert.equal(ui.recordForm, null);
+    assert.equal(ui.recordCard, null);
+    assert.equal(ui.recordAction, '');
+    replies['records/status'] = body => ({ ...card('confirm'), ...event(body) });
+    await ui.checkRecord();
+    assert.equal(ui.phase, 'recordSaved');
+    assert.deepEqual(event(calls.at(-1).body), event(initial));
+    assert.equal(calls.filter(c => c.path === 'records/confirm').length, 1);
+});
+
+test('leave an unrecoverable edit locally without sending the old approval or a stale cancellation', async () => {
+    const { ui, calls, replies, revise } = fixture();
+    replies['records/revise'] = Error('UNAVAILABLE');
+    await revise();
+    replies['records/revise'] = Error('CANNOT_PREPARE');
+    await ui.retryRecord();
+    assert.equal(ui.phase, 'recordInterrupted');
+    await ui.leaveRecordEdit();
+    assert.equal(ui.phase, 'idle');
+    assert.equal(ui.recordCard, null);
+    assert.equal(ui.recordParent, false);
+    await ui.retryRecord();
+    await ui.cancelRecord();
+    await ui.saveRecord(card('prepare').review_ref);
+    assert.equal(calls.filter(c => ['records/confirm', 'records/cancel'].includes(c.path)).length, 0);
+    assert.equal(calls.filter(c => c.path === 'records/revise').length, 2);
+});
+
+test('leaving an interrupted edit cannot erase an uncertain save', async () => {
+    const { ui, replies, revise } = fixture();
+    await revise();
+    replies['records/confirm'] = Error('UNAVAILABLE');
+    await ui.saveRecord(ui.recordCard.review_ref);
+    await ui.leaveRecordEdit();
+    assert.equal(ui.phase, 'recordPending');
+});
+
+test('review, edit and saved headings receive focus without first scrolling the page under fixed navigation', async () => {
+    const { ui, revise } = fixture();
+    const headings = [];
+    const pane = { scrollTop: 120 };
+    ui.$nextTick = fn => fn();
+    ui.$refs = { recordTitle: {
+        focus: options => headings.push([ui.phase, options]),
+        closest: () => pane,
+        scrollIntoView: options => assert.equal(options.block, 'nearest'),
+    } };
+    await revise();
+    assert.equal(ui.phase, 'recordReview');
+    await ui.saveRecord(ui.recordCard.review_ref);
+    assert.equal(ui.phase, 'recordSaved');
+    assert.deepEqual(headings.map(([step]) => step), ['recordEdit', 'recordReview', 'recordEdit', 'recordReview', 'recordSaved']);
+    for (const [, options] of headings) assert.deepEqual(options, { preventScroll: true });
+    assert.equal(pane.scrollTop, 0);
+});
+
+test('a record field correction is announced once, while a server error stays visible', async () => {
+    const { ui } = fixture();
+    await ui.start();
+    ui.chooseRecord('customer.create');
+    ui.recordForm.name_ar = ui.recordForm.name_en = '';
+    await ui.prepareRecord();
+    assert.equal(ui.recordProblem, 'name_ar');
+    assert.equal(ui.error, 'record_name');
+    assert.equal(ui.feedbackError, '');
+    ui.clearRecordProblem('name_en');
+    ui.error = 'CANNOT_PREPARE';
+    assert.equal(ui.feedbackError, 'CANNOT_PREPARE');
+});

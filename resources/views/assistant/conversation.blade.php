@@ -118,7 +118,7 @@
                 </span>
             </template>
             <span x-show="notice" x-text="labels.notice[notice]"></span>
-            <span x-show="error && !edit" class="aw-error" x-text="labels.error[error]"></span>
+            <span x-show="feedbackError" class="aw-error" x-text="labels.error[feedbackError]"></span>
             <span x-show="!storageReady" class="aw-error">{{ __('assistant_workspace.dynamic.error.storage') }}</span>
         </div>
         <div class="aw-recovery" x-show="!busy && (canBrowseAttempts || terminal || ['pending','stale','refresh','replace','unavailable'].includes(phase))">

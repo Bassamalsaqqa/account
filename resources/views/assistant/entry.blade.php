@@ -20,7 +20,7 @@
     $shop = $company->displayName();
 @endphp
 <div class="aw-root" x-data="assistantWorkspace(@js($workspace))"
-     @ai-open-assistant.window="launch()" @pagehide.window="invalidate()"
+     @ai-open-assistant.window="launch($event.target)" @pagehide.window="invalidate()"
      @pageshow.window="if ($event.persisted && open) start()"
      @visibilitychange.document="if (document.hidden && (media.recording || media.loading)) media.clear()">
     @if ($workspace['full'])

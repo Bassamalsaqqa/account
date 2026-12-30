@@ -151,6 +151,7 @@ return [
         'empty' => 'This product starts without stock.',
         'free' => 'The unit price is zero.',
         'recordPending' => 'Save not verified. Check the status before entering this again.',
+        'leave_edit' => 'Leave this edit',
         'recordInterrupted' => 'The reply was lost. Check your changes to continue reviewing.',
         'recordPaused' => 'The assistant is paused. You can still cancel this proposal.',
         'recordAbsent' => 'No save was found. Cancel this proposal before starting another review.',

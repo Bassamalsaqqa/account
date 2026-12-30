@@ -44,6 +44,9 @@ export function workspace(config, services = {}) {
         labels: config.labels, media: mediaInput(),
         workActions: [], workAction: '',
         attemptCount: 0, attemptPosition: 0,
+        get feedbackError() {
+            return this.edit || (this.phase === 'recordEdit' && this.recordProblem) ? '' : this.error;
+        },
         get inRecords() { return this.phase.startsWith('record'); },
         get canBrowseAttempts() {
             return this.attemptCount > 1 && ['pending', 'refresh', 'retry', 'unreadable', 'recordPending', 'recordUnreadable', 'recordAbsent'].includes(this.phase) && !this.message;
@@ -103,8 +106,11 @@ export function workspace(config, services = {}) {
             };
             if (config.full) this.launch();
         },
-        async launch() {
+        async launch(trigger) {
             if (this.open) return;
+            // Pointer activation does not focus buttons in every browser. Give
+            // the shared dialog the actual trigger to restore after trap teardown.
+            if (!config.full && trigger?.matches?.('.aw-trigger')) trigger.focus({ preventScroll: true });
             this.open = true;
             viewport();
             window.visualViewport?.addEventListener('resize', viewport);
@@ -188,8 +194,7 @@ export function workspace(config, services = {}) {
                         this.phase = 'recordStale';
                     }
                     if (this.phase === 'recordEdit' && this.recordProblem) {
-                        this.$nextTick?.(() => this.$refs.recordFields?.querySelector(
-                            '[data-record-field="' + this.recordProblem + '"]')?.focus());
+                        this.focusRecordField();
                     } else this.focusResult();
                 } else if (code === 'STOPPED') {
                     this.resetRecords();
@@ -310,6 +315,7 @@ export function workspace(config, services = {}) {
                     return;
                 }
                 if (!config.enabled || !config.records || !this.storageReady) {
+                    if (this.retainRecordAttempt()) return;
                     // Discovery will not run. A prior review cannot outlive its
                     // access check just because an unrelated read remains available.
                     this.resetRecords();

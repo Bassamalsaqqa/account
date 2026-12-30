@@ -182,6 +182,34 @@
 .aw-root[data-short] .aw-split:has(.aw-editor) .aw-details { display: none; }
 .aw-root[data-short] .aw-actions, .aw-root[data-short] .aw-composer { position: sticky; bottom: 0; }
 .aw-root[data-short] .aw-history { overflow: visible; }
+
+/* With enlarged type, a fixed-height page can leave no space between the
+   shop identity and the composer. Let the document scroll as one surface. */
+.aw-root:has(> .aw-page) { container: assistant-page / inline-size; }
+@container assistant-page (width < 21rem) {
+    .aw-page { block-size: auto; display: block; padding-block-end: var(--mobile-nav-height); }
+    .aw-page-heading { margin-block-end: .5rem; }
+    #app-main .aw-page-heading h1 { font-size: 1.25rem; }
+    .aw-page .aw-identity { gap: .25rem .45rem; padding-block: .45rem; }
+    .aw-page .aw-work { display: block; }
+    .aw-page .aw-work :is(.aw-chat, .aw-record, .aw-details, .aw-history) {
+        display: block;
+        max-block-size: none;
+        overflow: visible;
+    }
+    .aw-page .aw-record { margin-block-start: var(--ij-gap); }
+    .aw-root .aw-page :is(.aw-composer, .aw-actions) { position: static; }
+    .aw-page :is(button, a, label, [tabindex]) {
+        scroll-margin-block: calc(var(--app-header) + .4rem) calc(var(--mobile-nav-height) + .4rem);
+    }
+}
+@container (width < 21rem) {
+    .aw-dialog .aw-chat { display: block; }
+    .aw-dialog .aw-history { overflow: visible; }
+    .aw-work .aw-actions > .app-button { flex-basis: 100%; }
+    .aw-work .aw-compose-row textarea { flex-basis: 100%; }
+}
+
 @media (forced-colors: active) {
     .aw-root :is(button, a), .aw-trigger { border: 1px solid ButtonText; }
     .aw-root :focus-visible, .aw-trigger:focus-visible { outline-color: Highlight; }

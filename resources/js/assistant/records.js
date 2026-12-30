@@ -12,8 +12,11 @@ export function recordControls(config, services, call, active, now) {
         ? recoveryStore(config.key, localStorage, 'assistant.web.records.v1') : null);
     const focus = ui => ui.$nextTick?.(() => {
         const target = ui.$refs.recordTitle;
-        target?.focus();
-        target?.scrollIntoView({ block: 'start' });
+        if (!target || target.isConnected === false) return;
+        const pane = target.closest('.aw-records');
+        if (pane) pane.scrollTop = 0;
+        target.focus({ preventScroll: true });
+        target.scrollIntoView({ block: 'nearest' });
     });
     function expire(ui) {
         clearTimeout(timer);
@@ -81,7 +84,14 @@ export function recordControls(config, services, call, active, now) {
             if (this.$refs.recordFields.querySelector('[data-record-field]:invalid') !== input) return;
             this.recordProblem = input.dataset.recordField;
             this.error = input.type === 'date' ? 'record_date' : input.validity.valueMissing ? 'record_required' : 'record_fields';
-            this.$nextTick(() => input.focus());
+            this.focusRecordField(input);
+        },
+        focusRecordField(field) {
+            this.$nextTick?.(() => {
+                const input = field ?? this.$refs.recordFields?.querySelector('[data-record-field="' + this.recordProblem + '"]');
+                input?.focus({ preventScroll: true });
+                input?.closest?.('label')?.scrollIntoView({ block: 'center' });
+            });
         },
         clearRecordProblem(field) {
             if (field === this.recordProblem || (this.recordProblem === 'name_ar' && field === 'name_en')) {
@@ -118,6 +128,23 @@ export function recordControls(config, services, call, active, now) {
             const { action, company, action_ref, review_digest } = review;
             review = { ...references(review), action, company: { id: company.id }, action_ref, review_digest };
             this.phase = 'recordPaused';
+        },
+        retainRecordAttempt() {
+            if (!saved) return false;
+            const attempt = saved;
+            this.resetRecords();
+            saved = attempt;
+            this.phase = 'recordPending';
+            focus(this);
+            return true;
+        },
+        async leaveRecordEdit() {
+            if (this.busy || saved || this.phase !== 'recordInterrupted' || !replacement) return;
+            // Only a revision was requested. Drop the local edit without
+            // claiming that either review was cancelled on the server.
+            this.resetRecords();
+            this.phase = 'idle';
+            await this.start();
         },
         async recordCount() {
             return await storage()?.count?.() ?? 0;
