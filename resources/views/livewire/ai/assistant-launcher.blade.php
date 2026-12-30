@@ -71,9 +71,14 @@
                                             @if (!empty($reportResult['is_current']))
                                                 {{ __('assistant_v2.as_of') }} <span class="num" dir="ltr">{{ $reportResult['as_of'] ?? $reportResult['generated_at'] }}</span> ({{ $reportResult['timezone'] }})
                                             @else
-                                                {{ __('assistant_v2.preset_'.($reportResult['period_label'] ?? '')) }}
                                                 @if (!empty($reportResult['period']))
-                                                    (<span class="num" dir="ltr">{{ $reportResult['period']['start_date'] }}</span> – <span class="num" dir="ltr">{{ $reportResult['period']['end_date'] }}</span>)
+                                                    {{ __('reports.options.period') }}
+                                                    <bdi class="num" dir="ltr">
+                                                        {{ $reportResult['period']['start_date'] }}
+                                                        @if ($reportResult['period']['end_date'] !== $reportResult['period']['start_date'])
+                                                            – {{ $reportResult['period']['end_date'] }}
+                                                        @endif
+                                                    </bdi>
                                                 @endif
                                                 ({{ $reportResult['timezone'] }})
                                             @endif
@@ -86,9 +91,10 @@
                                     </div>
                                     @if (!empty($reportResult['source_url']))
                                         <a href="{{ $reportResult['source_url'] }}" target="_blank" rel="noopener noreferrer"
-                                            class="inline-flex min-h-9 items-center gap-1 rounded-control border border-border bg-surface px-2.5 py-1 text-sm font-semibold text-primary hover:bg-primary-50">
+                                            class="inline-flex min-h-11 items-center gap-1 rounded-control border border-border bg-surface px-2.5 py-1 text-sm font-semibold text-primary hover:bg-primary-50 lg:min-h-9">
                                             {{ __('assistant_v2.view_full_report') }}
-                                            <x-icon name="share" class="h-3.5 w-3.5" aria-hidden="true" />
+                                            <span class="sr-only">{{ __('assistant_v2.opens_in_new_tab') }}</span>
+                                            <x-icon name="external-link" class="h-3.5 w-3.5" aria-hidden="true" />
                                         </a>
                                     @endif
                                 </div>

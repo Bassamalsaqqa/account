@@ -31,6 +31,7 @@ $icons = [
     'plus' => '<path d="M12 5v14M5 12h14"/>',
     'message' => '<path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6 4V6a2 2 0 0 1 2-2Z"/><path d="M8 9h8m-8 4h5"/>',
     'microphone' => '<rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/>',
+    'external-link' => '<path d="M14 4h6v6m0-6L10 14M10 5H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5"/>',
     'arrow-up' => '<path d="M12 19V5m-6 6 6-6 6 6"/>',
     'arrow-right' => '<path d="M5 12h14m-6-6 6 6-6 6"/>',
     'close' => '<path d="M6 6l12 12M18 6 6 18"/>',

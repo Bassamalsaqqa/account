@@ -900,6 +900,8 @@ input[type='radio']:focus {
 
 /* The available cart width varies with the navigation rail and the summary. */
 .trade-party {
+    --party-label-height: 44px;
+    @media (min-width: 64rem) and (pointer: fine) { --party-label-height: 36px; }
     container-type: inline-size;
     display: grid;
     column-gap: .875rem;
@@ -912,6 +914,27 @@ input[type='radio']:focus {
     .trade-party { grid-template-columns: minmax(0, 1fr) minmax(19rem, 48%); }
     .trade-party > :first-child { grid-column: 1; }
     .trade-party > .trade-dates { grid-area: 1 / 2; }
+}
+/* Let the name use the whole field, preserving the keyboard order of the picker and action. */
+div:has(> .party-picker > .party-create-button) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) fit-content(60%);
+    align-items: center;
+    align-content: start;
+    & > :first-child { margin: 0; }
+    & .party-picker { display: contents; }
+    & .party-picker > div { grid-area: 2 / 1 / auto / -1; }
+    & .party-create-button { grid-area: 1 / 2; min-height: var(--party-label-height, 44px); padding-block: .25rem; }
+    & > [role="alert"] { grid-column: 1 / -1; }
+}
+@container (min-width: 37rem) {
+    #app-main .trade-party:has(.party-create-button) .trade-date-fields label {
+        display: flex;
+        align-items: center;
+        gap: .25rem;
+        min-height: var(--party-label-height);
+        margin: 0;
+    }
 }
 .trade-date-summary { display: none; }
 @container (width < 37rem) {
@@ -1036,7 +1059,7 @@ input[type='radio']:focus {
             align-items: center;
             flex-wrap: wrap;
             column-gap: .25rem;
-            & > span:first-child { flex-basis: 2.5rem; }
+            & > :is(span, label):first-child { flex-basis: 2.5rem; }
             & select {
                 flex: 1 1 auto;
                 width: auto;
@@ -1094,6 +1117,7 @@ input[type='radio']:focus {
         overflow: hidden;
         clip-path: inset(50%);
     }
+    .trade-headings > :first-child { padding-inline-start: .5rem; }
     .trade-headings > :last-child { padding-inline-end: 2.75rem; }
     .invoice-line .line-total { min-height: 48px; align-items: center; }
     .invoice-line .line-total output { padding-block: .75rem; }

@@ -205,6 +205,7 @@ return [
     'preset_this_year' => 'هذه السنة',
     'preset_last_year' => 'السنة الماضية',
     'ask_another' => 'طرح سؤال آخر',
+    'opens_in_new_tab' => 'يفتح في علامة تبويب جديدة',
     'view_full_report' => 'عرض التقرير الكامل',
     'as_of' => 'كما في',
     'timezone' => 'المنطقة الزمنية',

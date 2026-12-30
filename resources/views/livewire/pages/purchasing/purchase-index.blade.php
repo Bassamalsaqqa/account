@@ -8,13 +8,16 @@
         <x-slot:search>
             <x-list-search id="purchases-search" :label="__('refinement_lists.find_purchase')" />
         </x-slot:search>
-        <select id="purchases-vendorFilter" aria-label="{{ __('purchasing.vendor') }}" wire:model.live="vendorFilter"
-                class="min-h-11 min-w-0 rounded-control bg-surface px-3 lg:min-h-9.5">
-            <option value="">{{ __('purchasing.all_vendors') }}</option>
-            @foreach ($vendors as $vendor)
-                <option value="{{ $vendor->id }}">{{ $vendor->displayName() }}</option>
-            @endforeach
-        </select>
+        <div class="grid min-w-0 gap-1">
+            <label for="purchases-vendorFilter" class="text-sm font-semibold">{{ __('purchasing.vendor') }}</label>
+            <select id="purchases-vendorFilter" aria-label="{{ __('purchasing.vendor') }}" wire:model.live="vendorFilter"
+                    class="min-h-11 min-w-0 rounded-control bg-surface px-3 lg:min-h-9.5">
+                <option value="">{{ __('purchasing.all_vendors') }}</option>
+                @foreach ($vendors as $vendor)
+                    <option value="{{ $vendor->id }}">{{ $vendor->displayName() }}</option>
+                @endforeach
+            </select>
+        </div>
     </x-refinement-filters>
 
     @if(session()->has('success'))<p role="status" class="text-sm text-success font-semibold bg-success-bg p-3 rounded-control border border-success/20">{{ session('success') }}</p>@endif
