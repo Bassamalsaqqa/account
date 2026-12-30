@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Tests\Feature\AI;
 
 use App\Actions\Payroll\CreateEmployeeAction;
+use App\Actions\Payroll\ReverseSalaryEntryAction;
 use App\Actions\Payroll\ReverseSalaryPaymentAction;
 use App\Actions\Payroll\UpdateEmployeeAction;
 use App\Actions\Sales\CreateMoneyAccountAction;
 use App\Application\AI\Records\PayrollForm;
 use App\Models\Employee;
+use App\Models\SalaryEntry;
 use App\Models\SalaryPayment;
 use App\Services\Accounting\AccountingReconciliationService;
 use App\Services\Accounting\Phase7ReconciliationService;
@@ -141,6 +143,24 @@ final class AssistantPayrollRecordsTest extends TestCase
         self::assertTrue(app(Phase7ReconciliationService::class)->reconcile($this->company)->isHealthy);
         DB::table('salary_payment_allocations')->where('allocated_amount', '20.01')->update(['salary_book_relief_base' => '20.010001']);
         $this->lookup($pay)->assertStatus(503)->assertJsonMissingPath('record');
+    }
+
+    public function test_salary_period_stays_reserved_until_its_canonical_reversal_date(): void
+    {
+        $event = $this->event($this->review('salary.entry')->assertOk()->json());
+        $receipt = $this->payroll('confirm', $event)->assertOk()->json();
+        $this->context();
+        $tomorrow = now($this->company->timezone)->addDay();
+        app(ReverseSalaryEntryAction::class)->execute(SalaryEntry::query()->sole(), $this->owner, 'Correction', $tomorrow->toDateString());
+        $this->lookup($event)->assertOk()->assertExactJson($receipt)->assertHeader('X-Assistant-Record-Status', 'reversed');
+        $this->review('salary.entry')->assertStatus(503)->assertJsonMissingPath('review_ref');
+        $this->assertDatabaseCount('salary_entries', 1);
+
+        $this->travelTo($tomorrow);
+        $this->startAssistantSession();
+        $replacement = $this->review('salary.entry')->assertOk()->assertJsonPath('terms.date', $tomorrow->toDateString())->json();
+        $this->payroll('confirm', $this->event($replacement))->assertOk()->assertHeader('X-Assistant-Record-Status', 'posted');
+        $this->assertDatabaseCount('salary_entries', 2);
     }
 
     public function test_future_dated_canonical_reversal_is_immediately_recoverable_without_allowing_early_reuse(): void

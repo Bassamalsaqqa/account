@@ -109,19 +109,20 @@ final class PayrollRecords implements PostedRecord
         if ($action === 'employee.advance') {
             $matches = $employee->advances()->where(['advance_date' => $date, 'currency_code' => 'ILS', 'amount' => $form['amount']])
                 ->lockForUpdate()->get();
-            foreach ($matches as $prior) {
-                if ($prior->status !== 'reversed') {
-                    throw new InvalidArgumentException;
-                }
-                PayrollHistory::validate($prior, $date);
-            }
         } elseif ($action === 'salary.entry') {
-            if ($form['period_end'] > $date || $employee->salaryEntries()->where('status', 'posted')
-                ->where('period_start', '<=', $form['period_end'])->where('period_end', '>=', $form['period_start'])
-                ->lockForUpdate()->first(['id'])) {
+            if ($form['period_end'] > $date) {
                 throw new InvalidArgumentException;
             }
+            $matches = $employee->salaryEntries()
+                ->where('period_start', '<=', $form['period_end'])->where('period_end', '>=', $form['period_start'])
+                ->lockForUpdate()->get();
             [$earned, $net] = PayrollForm::totals($form);
+        }
+        foreach ($matches ?? [] as $prior) {
+            if ($prior->status !== 'reversed') {
+                throw new InvalidArgumentException;
+            }
+            PayrollHistory::validate($prior, $date);
         }
         [$advance, $salary, $source] = PayrollHistory::selection($employee, $form, $date);
         $terms = ['form' => $form, 'employee' => $identity, 'currency' => 'ILS', 'date' => $date,
