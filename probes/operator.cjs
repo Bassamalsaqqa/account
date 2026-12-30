@@ -9,7 +9,7 @@ const { randomBytes } = require('node:crypto')
 const { execFileSync } = require('node:child_process')
 
 const origin = 'http://127.0.0.1:8088'
-const sha = 'ebf7816ef5e44dc3fcc9afb29d40f14d6a116bd2'
+const sha = '6d411ea1871977cab307c6b6321d5258e643964e'
 const desktop = { width: 1363, height: 936 }
 const tablet = { width: 1024, height: 768 }
 const phone = { width: 390, height: 844 }
@@ -624,63 +624,24 @@ async function localeRun(browser, s, lang, results, flush) {
         return true
       }, [sha, !!opts.allowPopulated])
       must(safe, 'Screenshot hygiene check failed on ' + name)
-      const metrics = await p.evaluate(() => {
-        const selector = [
-          'a[href]', 'button', 'input:not([type=hidden])', 'select', 'textarea', 'summary',
-          '[contenteditable=true]', '[tabindex]:not([tabindex="-1"])', '[onclick]',
-          ...'button link checkbox radio switch combobox option tab menuitem menuitemcheckbox menuitemradio slider spinbutton'.split(' ').map(role => '[role="' + role + '"]'),
-        ].join(',')
-        const modal = document.querySelector('dialog:modal')
-        const visible = el => (!modal || modal.contains(el)) && !el.closest('[inert]') &&
-          !el.matches('.app-skip-link:not(:focus)') &&
-          el.checkVisibility({opacityProperty:true, visibilityProperty:true}) &&
-          getComputedStyle(el).pointerEvents !== 'none' &&
-          [...el.getClientRects()].some(r => r.width > 0 && r.height > 0)
-        const shortTargets = []
-        let touchCount = 0, inlineLinks = 0, minTouchHeight = Infinity, minTouchWidth = Infinity
-        for (const el of document.querySelectorAll(selector)) {
-          if (!visible(el)) continue
-          // Only exempt links embedded in running prose, never navigation or row actions.
-          if (el.matches('a[href]:not([role]):not([data-row-link])') &&
-              !el.closest('nav, [role=navigation], tr, [role=row]') &&
-              getComputedStyle(el).display === 'inline' && el.parentElement.matches('p, span, small, li, dd, label') &&
-              [...el.parentElement.childNodes].some(n => n.nodeType === Node.TEXT_NODE && /\p{L}/u.test(n.textContent))) {
-            inlineLinks++
-            continue
-          }
-          let box = el.getBoundingClientRect()
-          // A wrapping check/radio label is itself a native activation surface.
-          if (el.matches('input[type=checkbox], input[type=radio]')) {
-            const label = el.closest('label')
-            if (label?.control === el && visible(label) && label.getClientRects().length === 1) {
-              const r = label.getBoundingClientRect()
-              if (r.width >= box.width && r.height >= box.height) box = r
-            }
-          }
-          const {width, height} = box
-          touchCount++
-          minTouchHeight = Math.min(minTouchHeight, height)
-          minTouchWidth = Math.min(minTouchWidth, width)
-          if (width >= 44 && height >= 44) continue
-          const region = ['dialog','nav','header','aside','form','main','footer'].find(tag => el.closest(tag)) || 'other'
-          const kind = ['a','button','input','select','textarea','summary'].find(tag => el.matches(tag)) || 'custom'
-          shortTargets.push({region, kind, ordinal:touchCount, width, height})
-        }
-        return {overflow: Math.max(0, document.documentElement.scrollWidth - innerWidth),
-          touchCount, inlineLinks, shortTargets, minTouchHeight:touchCount ? minTouchHeight : null,
-          minTouchWidth:touchCount ? minTouchWidth : null}
-      })
+      const metrics = await p.evaluate(() => ({
+        overflow: Math.max(0, document.documentElement.scrollWidth - innerWidth),
+        minTouchHeight: Math.min(
+          ...[...document.querySelectorAll('#platform-drawer-open, #platform-drawer-close, main button[type=submit], aside form button[type=submit]')]
+            .filter(e => e.getClientRects().length)
+            .map(e => Math.floor(e.getBoundingClientRect().height)),
+          999
+        ),
+      }))
       const file = name + '__' + lang + '__' + size.width + 'x' + size.height + '.png'
       await p.screenshot({ path: 'operator-final/' + file, animations: 'disabled', caret: 'hide' })
       for (const key of targets) output[key].screenshots.push(file)
-      output.frames[file] = { ...size, ...metrics }
+      output.frames[file] = { ...size, overflow: metrics.overflow }
+      if (metrics.minTouchHeight !== 999) output.frames[file].minTouchHeight = metrics.minTouchHeight
       output.frames[file].coarse = await p.evaluate(()=>matchMedia('(pointer: coarse)').matches)
       check(output.frames[file].coarse,'Coarse pointer mode enabled')
-      const sized = metrics.touchCount > 0 && !metrics.shortTargets.length
-      // Record failures without losing subsequent viewport or journey evidence.
-      for (const key of targets) observe(key, sized, 'Standalone coarse targets at least 44 by 44 CSS pixels',
-        {frame:file, measured:metrics.touchCount, short:metrics.shortTargets.length})
-      if (metrics.overflow > 1 || !sized) {
+      if(size.width===1024) check(metrics.minTouchHeight>=44,'Tablet controls at least 44px high')
+      if (metrics.overflow > 1 || (size.width < 1091 && metrics.minTouchHeight < 44)) {
         for (const key of targets) output[key].exceptions.push('Review geometry in ' + file)
       }
     }

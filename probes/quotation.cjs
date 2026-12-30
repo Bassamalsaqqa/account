@@ -545,7 +545,7 @@ async function main() {
   fs.mkdirSync(outDir, { mode: 0o700 })
 
   const candidate = process.env.CANDIDATE || ''
-  const validCandidate = sha40.test(candidate) && candidate === 'ebf7816ef5e44dc3fcc9afb29d40f14d6a116bd2' ? candidate : null
+  const validCandidate = sha40.test(candidate) && candidate === 'f7262170804e60ab974c9b06225516969002d716' ? candidate : null
   const results = {
     candidate: validCandidate,
     scope: 'Web only — J21 quotation',
