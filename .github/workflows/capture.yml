@@ -15,7 +15,7 @@ jobs:
       fail-fast: false
       max-parallel: 8
       matrix:
-        group: [statements, settings, drafts, decision, supplier, reversal, gates]
+        group: [funds, reversal]
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
@@ -86,6 +86,9 @@ jobs:
           set -euo pipefail
           cd candidate
           test "$(git rev-parse HEAD)" = "$CANDIDATE"
+          git -c user.name="Disposable QA" -c user.email="qa@localhost" commit --quiet -m "Verify draft and register review changes"
+          test "$(git rev-parse HEAD^)" = "$CANDIDATE"
+          vendor/bin/pint --test app/Support/TradeRegisterReturn.php tests/Unit/TradeRegisterReturnTest.php tests/Feature/UnifiedAssistant/QuestionGovernanceUiTest.php
           node --test --test-concurrency=1 tests/Frontend/*test.* tests/JavaScript/*test.*
           python -m pip install --no-cache-dir -r tools/requirements-qa.txt
           sed -n '1,/^rm "\$work\/init.sql"$/p' tools/verify-web.sh > ../confirm

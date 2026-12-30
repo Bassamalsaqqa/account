@@ -52,6 +52,7 @@ const phaseMethods = {
   j28_salary_preview: new Set(['$set', '$commit', '$refresh']),
   j28_salary_pay_view: new Set(['$set', '$commit', '$refresh']),
   j28_detail_review: new Set(['$set', '$commit', '$refresh', 'openReversalReview', 'closeReversalReview']),
+  j26_invalid: new Set(['$set', '$commit', '$refresh', 'save']),
   j26_transfer: new Set(['$set', '$commit', '$refresh', 'save']),
   j26_transfer_review: new Set(['$set', '$commit', '$refresh', 'openReversalReview', 'closeReversalReview']),
   j26_check_incoming: new Set(['$set', '$commit', '$refresh', 'save']),
@@ -116,6 +117,13 @@ const localeSpecs = {
       sharedAmount: 'المبلغ المرسل والمستلم',
       differentAccounts: 'اختر حسابًا آخر لاستلام المبلغ.',
       advanceExcessMsg: 'أدخل مبلغًا لا يتجاوز المتبقي من السلفة.',
+      ratePositive: 'أدخل سعر صرف أكبر من صفر.',
+      amountGtZero: 'أكبر من 0',
+      afterOrEqual: 'لاحقاً أو مطابقاً',
+      reviewSalary: 'راجع فترة الراتب والخصومات والسلف.',
+      reviewPayment: 'راجع تاريخ الدفع والمبلغ المتبقي من كل راتب.',
+      allocationRequired: 'يجب تحديد قسط مدفوع لواحد على الأقل من قيود الرواتب المستحقة.',
+      overpaid: 'أدخل مبلغًا لا يتجاوز المتبقي من الراتب.',
       resetIncoming: 'مُسحت مبالغ الفواتير عند تغيير العملة',
       resetOutgoing: 'أُلغي اختيار البنك ومُسحت مبالغ الفواتير عند تغيير العملة',
       reviewTitle: 'مراجعة العكس',
@@ -206,6 +214,13 @@ const localeSpecs = {
       sharedAmount: 'Amount sent and received',
       differentAccounts: 'Choose a different receiving account.',
       advanceExcessMsg: 'Enter no more than the remaining advance.',
+      ratePositive: 'Enter an exchange rate greater than zero.',
+      amountGtZero: 'greater than 0',
+      afterOrEqual: 'after or equal',
+      reviewSalary: 'Check the salary period, deductions and advances.',
+      reviewPayment: 'Check the payment date and the amount remaining on each salary.',
+      allocationRequired: 'Allocate a payment to at least one outstanding salary entry.',
+      overpaid: 'Enter no more than the remaining salary.',
       resetIncoming: 'Changing currency cleared the invoice amounts.',
       resetOutgoing: 'Changing currency reset the bank and invoice amounts.',
       reviewTitle: 'Review reversal',
@@ -558,7 +573,7 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
 
   async function withContext(label, keys, fn) {
     step(keys, label)
-    const gate = { phase: 'setup', blocked: 0, runtimeErrors: 0, allowSingleSave: false, savedPhases: new Set() }
+    const gate = { phase: 'setup', blocked: 0, runtimeErrors: 0, allowSingleSave: false, savedPhases: new Set(), validationSubmit: null }
     let ctx
     let p
     const allowRequest = req => {
@@ -574,6 +589,24 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
       let body
       try { body = req.postDataJSON() } catch { return false }
       const calls = (body?.components || []).flatMap(c => c.calls || [])
+      const hasSave = calls.some(c => c.method === 'save')
+      // Narrowly authorize one malformed save on disposable fixtures to verify real
+      // server rejection without relaxing phaseMethods or allowing accidental writes.
+      if (hasSave && gate.validationSubmit) {
+        const v = gate.validationSubmit
+        if (!v.approved || v.sent || gate.blocked || gate.runtimeErrors ||
+            gate.phase !== v.phase || here(p) !== v.route ||
+            body.components.length !== 1 || calls.length !== 1 ||
+            calls[0].method !== 'save' || (calls[0].params || []).length !== 0) return false
+        const component = body.components[0]
+        let data
+        try { data = JSON.parse(component.snapshot).data } catch { return false }
+        if (Number(data.pageCompanyId) !== session.companyId) return false
+        if (typeof v.validatePayload !== 'function' || !v.validatePayload(data, component.updates || {})) return false
+        session.verifyServer()
+        v.sent = true
+        return true
+      }
       if (!calls.every(c => allowed.has(c.method))) return false
       // A settlement permits one UI call on one previously checked record. Consume
       // the allowance synchronously, before waiting for the loading state.
@@ -590,6 +623,21 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
         session.verifyServer()
         action.sent = true
         return action
+      }
+      // Separate one-shot permission for an incomplete draft. Never arm a posting phase.
+      if (gate.phase === 'j26_invalid' && calls.some(c => c.method === 'save')) {
+        const draft = gate.invalidDraft
+        if (!draft || gate.blocked || gate.runtimeErrors || gate.allowSingleSave ||
+            here(p) !== draft.route || body.components.length !== 1 || calls.length !== 1 ||
+            !same(calls[0].params, [])) return false
+        const { snapshot, updates } = body.components[0]
+        const { data } = JSON.parse(snapshot)
+        if (Number(data.pageCompanyId) !== session.companyId || data[draft.required] !== null ||
+            (draft.direction && data.direction !== draft.direction) ||
+            !same(Object.keys(updates), [draft.field]) || updates[draft.field] !== draft.value) return false
+        session.verifyServer()
+        gate.invalidDraft = null
+        return true
       }
       if (calls.some(c => c.method === 'save')) {
         if (!gate.allowSingleSave || gate.savedPhases.has(gate.phase) || calls.filter(c => c.method === 'save').length !== 1) return false
@@ -750,6 +798,62 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
       { http: status }
     )
   }
+  const errorShellViewports = async (p, status, forbiddenTokens, name) => {
+    for (const size of sizes) {
+      await p.setViewportSize(size)
+      await p.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))))
+      await errorShell(p, status, forbiddenTokens)
+      const metrics = await p.evaluate(() => {
+        const home = document.querySelector('main a[href="/"]')
+        const r = home ? home.getBoundingClientRect() : null
+        const x = r ? r.left + r.width / 2 : 0
+        const visible = Boolean(r && r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight &&
+          [r.top + 2, r.top + r.height / 2, r.bottom - 2].every(y => home.contains(document.elementFromPoint(x, y))))
+        return {
+          width: innerWidth,
+          height: innerHeight,
+          overflow: Math.max(0, document.documentElement.scrollWidth - innerWidth),
+          dir: getComputedStyle(document.documentElement).direction,
+          homeHeight: r ? Math.floor(r.height) : 0,
+          homeWidth: r ? Math.floor(r.width) : 0,
+          homeVisible: visible
+        }
+      })
+      const min = size.width < 1024 ? 44 : 36
+      check(metrics.overflow === 0 && metrics.homeVisible && metrics.homeHeight >= min && metrics.homeWidth >= min,
+        'Denied error shell fits viewport with reachable home action', { name, http: status, width: size.width, ...metrics })
+      const file = `${name}__${lang}__${size.width}x${size.height}.png`
+      await p.screenshot({
+        path: path.join(outDir, file),
+        animations: 'disabled',
+        fullPage: false,
+        mask: [p.locator('.ref-box code')],
+        caret: 'hide'
+      })
+      for (const key of targets) output[key].screenshots.push(file)
+      output.frames[file] = {
+        region: 'viewport',
+        width: size.width,
+        height: size.height,
+        overflow: metrics.overflow,
+        minActionHeight: metrics.homeHeight,
+        dir: metrics.dir
+      }
+    }
+    await p.setViewportSize(desktop)
+  }
+  const fieldVal = (data, updates, key) => {
+    if (Object.hasOwn(updates, key)) return updates[key]
+    if (!key.includes('.')) return data[key]
+    const dot = key.indexOf('.')
+    const raw = data[key.slice(0, dot)]
+    const map = Array.isArray(raw) ? raw[0] : raw
+    return map && typeof map === 'object' ? map[key.slice(dot + 1)] : undefined
+  }
+  const exactEq = (val, expected) => {
+    const s = String(val ?? '')
+    return /^-?\d+(?:\.\d+)?$/.test(s) && exact(s) === exact(expected)
+  }
   const capture = async (p, name, viewports = sizes, focusedViewport = false) => {
     await localized(p)
     if (targets.includes('W097')) {
@@ -829,14 +933,18 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
 
   // Observe actual control geometry inside the viewport, including fixed chrome.
   // For server validation, measure the application's own focus and scroll first.
-  const focusedControl = async (p, control, name, { automatic = false, frame = false, paymentLink = false, keyboardOnly = false } = {}) => {
+  const focusedControl = async (p, control, name, { automatic = false, summaryFocus = false, frame = false, paymentLink = false, keyboardOnly = false } = {}) => {
     await control.waitFor({ state: 'visible' })
     if (paymentLink) {
       // The linked receipt/payment is the next keyboard stop after Back.
       await p.locator('main a[href*="/money/checks#money-"]').focus()
       await p.keyboard.press('Tab')
     } else if (automatic) {
-      await p.waitForFunction(() => document.activeElement?.getAttribute('aria-invalid') === 'true')
+      if (summaryFocus) {
+        await p.waitForFunction(() => document.activeElement?.matches('[data-form-attention][role="alert"]'))
+      } else {
+        await p.waitForFunction(() => document.activeElement?.getAttribute('aria-invalid') === 'true')
+      }
     } else if (!keyboardOnly) {
       await p.keyboard.press('Shift')
       await control.focus()
@@ -1170,6 +1278,10 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     }
     await checkTransfer()
     await focusedControl(p, p.locator(`main a[href$="#money-${transfer}"]`), 'j20-reversed-transfer', { frame: true })
+    await size(mobile)
+    await checkTransfer()
+    await focusedControl(p, p.locator(`main a[href$="#money-${transfer}"]`), 'j20-reversed-transfer', { frame: true })
+    await size(desktop)
     step('J45 J20 J26 W093 W095', 'Reversed transfer survives register navigation and reload')
     await register('transfers', tr, L.status.reversed, tr.transfer_number)
     await checkTransfer()
@@ -1669,6 +1781,62 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
         await field('account').locator('option[value="' + cashIlsId + '"]').count() === 1, 'Cash restores cash choices and removes cheque fields')
     }
 
+    const submitRejected = async (gate, { phase, route, button, validatePayload, expectedErrors = [], summaryFragment = null, expectedFocusId = null, summaryFocus = false, countsBefore, label }) => {
+      check(!gate.validationSubmit && gate.phase === phase && here(p) === route &&
+        await button.isEnabled() && !gate.blocked && !gate.runtimeErrors,
+        'Armed rejected server submission on expected form', { label, route })
+      gate.validationSubmit = { approved: true, sent: false, phase, route, validatePayload }
+      let res
+      try {
+        res = await waitWire(p, () => button.click(), 'save')
+      } finally {
+        const wasSent = gate.validationSubmit?.sent === true
+        gate.validationSubmit = null
+        check(wasSent && here(p) === route && !gate.blocked && !gate.runtimeErrors,
+          'Single malformed save rejected without leaving route or blocking unrelated traffic', { label, route })
+      }
+      const payload = await res.json().catch(() => null)
+      check(!payload?.components?.[0]?.effects?.redirect, 'Rejected server submit issued no redirect', { label })
+      await waitPaymentFormReady(p)
+      const summary = p.locator('main [data-form-attention][role="alert"]')
+      await summary.waitFor({ state: 'visible' })
+      const summaryText = clean(await summary.innerText())
+      const summaryLocaleOk = lang === 'ar' ? /[\u0600-\u06ff]/.test(summaryText) : !/[\u0600-\u06ff]/.test(summaryText)
+      check(summaryText.length > 0 && summaryLocaleOk && (!summaryFragment || summaryText.includes(summaryFragment)),
+        'Error summary is visible, localized and matches expected rejection', { label })
+      for (const { fieldId, errorId, messageFragment = null, expectInvalidAttr = true } of expectedErrors) {
+        const targetErrorId = errorId || fieldId + '-error'
+        const errNode = p.locator('#' + targetErrorId + '[role="alert"]')
+        await errNode.waitFor({ state: 'visible' })
+        const errState = await p.evaluate(([fId, eId, isAr]) => {
+          const el = document.getElementById(fId)
+          const err = document.getElementById(eId)
+          const text = (err?.innerText || '').trim()
+          return {
+            text,
+            invalid: el?.getAttribute('aria-invalid') === 'true',
+            linked: (el?.getAttribute('aria-describedby') || '').split(/\s+/).includes(eId),
+            nonEmpty: text.length > 0,
+            localeMatch: /[\u0600-\u06ff]/.test(text) === isAr
+          }
+        }, [fieldId, targetErrorId, lang === 'ar'])
+        check(errState.nonEmpty && errState.localeMatch &&
+          (!expectInvalidAttr || (errState.invalid && errState.linked)) &&
+          (!messageFragment || errState.text.includes(messageFragment)),
+          'Rejected field shows localized linked alert', { label, fieldId, errorId: targetErrorId })
+      }
+      if (summaryFocus) {
+        await focusedControl(p, summary, label + '-summary-focus', { automatic: true, summaryFocus: true, frame: true })
+      } else if (expectedFocusId) {
+        const focusEl = p.locator('#' + expectedFocusId)
+        await p.waitForFunction(id => document.activeElement?.id === id, expectedFocusId)
+        await focusedControl(p, focusEl, label + '-field-focus', { automatic: true, frame: true })
+      }
+      check(JSON.stringify(session.counts()) === JSON.stringify(countsBefore),
+        'Rejected server submission caused zero DB writes', { label })
+      return summary
+    }
+
     // J28: Record authorized cash advance on dedicated locale employee
     step('J28 W108', 'Authorized employee advance form and currency guard')
     gate.phase = 'j28_advance'
@@ -1683,9 +1851,47 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     // Currency switch ILS -> USD reveals exchange rate, then back to ILS restores rate=1
     await guardedCurrency('employee-advance')
     check(await p.locator('#employee-advance-exchange-rate').isVisible(), 'Foreign currency reveals exchange rate field')
+    if (bankUsdId) {
+      step('J28 W108', 'Advance USD zero exchange rate rejected by server and cleared on ILS return')
+      await waitWire(p, () => p.locator('#employee-advance-method-bank').check())
+      await waitPaymentFormReady(p)
+      if (await p.locator('#employee-advance-account').inputValue() === '') {
+        await p.locator('#employee-advance-account').selectOption(bankUsdId)
+      }
+      check(await p.locator('#employee-advance-currency').inputValue() === 'USD' &&
+        await p.locator('#employee-advance-account').inputValue() === bankUsdId, 'USD bank selected before rate rejection')
+      await p.locator('#employee-advance-amount').fill('10.00')
+      await p.locator('#employee-advance-exchange-rate').fill('0')
+      check(await p.locator('main [data-form-attention]').count() === 0, 'Fresh form before USD rate rejection')
+      await submitRejected(gate, {
+        phase: 'j28_advance',
+        route: '/payroll/advances/create',
+        button: submitPayroll,
+        label: 'j28-advance-bad-rate',
+        countsBefore: beforeAdv,
+        summaryFragment: L.ratePositive,
+        expectedFocusId: 'employee-advance-exchange-rate',
+        expectedErrors: [{ fieldId: 'employee-advance-exchange-rate', messageFragment: L.ratePositive }],
+        validatePayload: (data, updates) =>
+          String(fieldVal(data, updates, 'employeeId')) === String(employeeMeta.id) &&
+          fieldVal(data, updates, 'currencyCode') === 'USD' &&
+          fieldVal(data, updates, 'paymentMethod') === 'bank' &&
+          String(fieldVal(data, updates, 'moneyAccountId') ?? '') === bankUsdId &&
+          exactEq(fieldVal(data, updates, 'amount'), '10.00') &&
+          String(fieldVal(data, updates, 'exchangeRate') ?? '') === '0'
+      })
+      check(await p.locator('#employee-advance-amount').inputValue() === '10.00' &&
+        await p.locator('#employee-advance-exchange-rate').inputValue() === '0', 'USD rate rejection retained entered amount and rate')
+      await payrollFrames('j28-advance-bad-rate', p.locator('#employee-advance-exchange-rate-error'))
+    }
     await waitWire(p, () => p.locator('#employee-advance-currency').selectOption('ILS'))
     await waitPaymentFormReady(p)
-    check(await p.locator('#employee-advance-exchange-rate').count() === 0, 'Base currency hides exchange rate field')
+    check(await p.locator('#employee-advance-exchange-rate').count() === 0 &&
+      await p.locator('main [data-form-attention]').count() === 0, 'Base currency hides exchange rate field and clears rate error')
+    if (bankUsdId) {
+      await waitWire(p, () => p.locator('#employee-advance-method-cash').check())
+      await waitPaymentFormReady(p)
+    }
 
     await payrollBack('employee-advance')
     check(JSON.stringify(session.counts()) === JSON.stringify(beforeAdv), 'Advance method preview and Back leave counts unchanged')
@@ -1693,9 +1899,46 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     await waitPaymentFormReady(p)
     check(await p.locator('#employee-advance-employee').inputValue() === String(employeeMeta.id) &&
       await p.locator('#employee-advance-method-cash').isChecked(), 'Reopened advance belongs to intended employee and uses cash')
+
+    // Reject negative amount and missing cash account on server, verify focus, retention and zero DB writes, then correct in place
+    step('J28 W108', 'Advance negative amount and missing account rejected by server, then corrected')
+    await p.locator('#employee-advance-amount').fill('-5.00')
+    await p.locator('#employee-advance-account').selectOption('')
+    await p.locator('#employee-advance-notes').fill(spec.advanceNote)
+    check(await p.locator('main [data-form-attention]').count() === 0, 'Fresh form before ILS advance validation rejection')
+    await submitRejected(gate, {
+      phase: 'j28_advance',
+      route: '/payroll/advances/create',
+      button: submitPayroll,
+      label: 'j28-advance-invalid',
+      countsBefore: beforeAdv,
+      expectedFocusId: 'employee-advance-amount',
+      expectedErrors: [
+        { fieldId: 'employee-advance-amount', messageFragment: L.amountGtZero },
+        { fieldId: 'employee-advance-account' }
+      ],
+      validatePayload: (data, updates) => {
+        const acct = fieldVal(data, updates, 'moneyAccountId')
+        return String(fieldVal(data, updates, 'employeeId')) === String(employeeMeta.id) &&
+          fieldVal(data, updates, 'currencyCode') === 'ILS' &&
+          fieldVal(data, updates, 'paymentMethod') === 'cash' &&
+          String(fieldVal(data, updates, 'amount') ?? '') === '-5.00' &&
+          (acct === '' || acct === null || acct === undefined)
+      }
+    })
+    check(await p.locator('#employee-advance-employee').inputValue() === String(employeeMeta.id) &&
+      await p.locator('#employee-advance-amount').inputValue() === '-5.00' &&
+      await p.locator('#employee-advance-account').inputValue() === '' &&
+      await p.locator('#employee-advance-notes').inputValue() === spec.advanceNote &&
+      await p.locator('#employee-advance-method-cash').isChecked(),
+      'Rejected advance retained employee, method, amount and notes')
+    await payrollFrames('j28-advance-invalid', p.locator('main [data-form-attention][role="alert"]'))
+
+    // Correct only invalid amount and account; rely on retained employee and notes
     await p.locator('#employee-advance-amount').fill(spec.advanceAmount)
     await p.locator('#employee-advance-account').selectOption(cashIlsId)
-    await p.locator('#employee-advance-notes').fill(spec.advanceNote)
+    check(await p.locator('#employee-advance-notes').inputValue() === spec.advanceNote &&
+      JSON.stringify(session.counts()) === JSON.stringify(beforeAdv), 'Correction keeps notes with zero prior writes')
 
     gate.allowSingleSave = true
     const advNav = p.waitForURL(u => u.pathname === '/employees/' + employeeMeta.public_id, { timeout: 20000 })
@@ -1755,7 +1998,32 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     await totals(spec.expectedEarned, '—', '—', 'ILS')
     await payrollFrames('j28-salary-excess', p.locator('#' + allocationError))
 
+    // Real server rejection on excess advance allocation -> summary alert, focus on invalid allocation, zero DB writes
+    step('J28 W109', 'Salary excess advance rejected by server without writes')
+    check(await p.locator('main [data-form-attention]').count() === 0, 'Fresh form before salary excess rejection')
+    await submitRejected(gate, {
+      phase: 'j28_salary_preview',
+      route: '/payroll/salary-entries/create',
+      button: submitPayroll,
+      label: 'j28-salary-excess',
+      countsBefore: beforePreview,
+      summaryFragment: L.reviewSalary,
+      expectedFocusId: 'salary-entry-advance-' + createdAdvance.id,
+      expectedErrors: [{ fieldId: 'salary-entry-advance-' + createdAdvance.id, errorId: allocationError, messageFragment: L.advanceExcessMsg }],
+      validatePayload: (data, updates) =>
+        String(fieldVal(data, updates, 'employeeId')) === String(employeeMeta.id) &&
+        fieldVal(data, updates, 'currencyCode') === 'ILS' &&
+        exactEq(fieldVal(data, updates, 'advanceAllocations.' + createdAdvance.id), spec.advanceExcess)
+    })
+    check(exactEq(await p.locator('#salary-entry-base-salary').inputValue(), spec.employeeDefaultSalary) &&
+      exactEq(await p.locator('#salary-entry-bonus').inputValue(), spec.bonus) &&
+      exactEq(await p.locator('#salary-entry-deduction').inputValue(), spec.deduction) &&
+      exactEq(await allocInput.inputValue(), spec.advanceExcess),
+      'Salary excess rejection retained earnings, deduction and advance input')
+    await payrollFrames('j28-salary-excess-rejected', p.locator('main [data-form-attention][role="alert"]'))
+
     // Valid partial advance allocation -> exact earned / applied / net payable
+    step('J28 W109', 'Salary allocation preview and exact due calculation')
     await waitWire(p, () => allocInput.fill(spec.advanceApplied))
     await p.waitForFunction(expected => document.querySelector('dl[role="status"]')?.innerText?.includes(expected), spec.expectedNetPayable)
     const previewNow = await summaryText()
@@ -1785,6 +2053,40 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     await waitPaymentFormReady(p)
     check(await allocInput.inputValue() === '', 'Returning to ILS does not reuse an earlier allocation')
     await totals(spec.expectedEarned, '0.00', spec.expectedEarned, 'ILS')
+
+    // Real server field-validation rejection: period end before period start, then correct in place
+    step('J28 W109', 'Salary period end before start rejected by server, then corrected')
+    check(await p.locator('main [data-form-attention]').count() === 0, 'Currency switch cleared prior salary rejection summary')
+    const origPeriodStart = await p.locator('#salary-entry-period-start').inputValue()
+    const origPeriodEnd = await p.locator('#salary-entry-period-end').inputValue()
+    const badPeriodEnd = shiftIsoDate(origPeriodStart, -1)
+    check(badPeriodEnd < origPeriodStart, 'Invalid period end precedes period start')
+    await p.locator('#salary-entry-period-end').fill(badPeriodEnd)
+    await submitRejected(gate, {
+      phase: 'j28_salary_preview',
+      route: '/payroll/salary-entries/create',
+      button: submitPayroll,
+      label: 'j28-salary-period',
+      countsBefore: beforePreview,
+      summaryFragment: L.afterOrEqual,
+      expectedFocusId: 'salary-entry-period-end',
+      expectedErrors: [{ fieldId: 'salary-entry-period-end', messageFragment: L.afterOrEqual }],
+      validatePayload: (data, updates) =>
+        String(fieldVal(data, updates, 'employeeId')) === String(employeeMeta.id) &&
+        fieldVal(data, updates, 'currencyCode') === 'ILS' &&
+        String(fieldVal(data, updates, 'periodEnd') ?? '') === badPeriodEnd &&
+        badPeriodEnd < String(fieldVal(data, updates, 'periodStart') ?? '')
+    })
+    check(await p.locator('#salary-entry-period-start').inputValue() === origPeriodStart &&
+      await p.locator('#salary-entry-period-end').inputValue() === badPeriodEnd &&
+      exactEq(await p.locator('#salary-entry-base-salary').inputValue(), spec.employeeDefaultSalary) &&
+      exactEq(await p.locator('#salary-entry-bonus').inputValue(), spec.bonus) &&
+      exactEq(await p.locator('#salary-entry-deduction').inputValue(), spec.deduction),
+      'Period rejection retained salary amounts and period dates')
+    await payrollFrames('j28-salary-period-error', p.locator('#salary-entry-period-end-error'))
+    await p.locator('#salary-entry-period-end').fill(origPeriodEnd)
+    check(await p.locator('#salary-entry-period-end').inputValue() === origPeriodEnd, 'Period end corrected back to valid range')
+
     await payrollBack('salary-entry')
 
     // Verify zero DB side effects from preview-only salary entry
@@ -1862,16 +2164,81 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     }
     await selectPayEmployee(unpaidEmployee.id)
     await cleared()
+    const rangePlacement = await payRow.locator('td:first-child p bdi').first().evaluate(el => {
+      const content = el.firstChild
+      const date = [...el.textContent.matchAll(/\d{4}-\d{2}-\d{2}/g)]
+      if (date.length !== 2 || !content || content.nodeType !== Node.TEXT_NODE) return null
+      const [start, end] = date.map(d => {
+        const range = document.createRange()
+        range.setStart(content, d.index)
+        range.setEnd(content, d.index + d[0].length)
+        const box = range.getBoundingClientRect()
+        return { x: box.x, y: box.y, width: box.width }
+      })
+      return { start, end, chronological: date[0][0] < date[1][0], direction: getComputedStyle(el).direction }
+    })
+    check(rangePlacement && rangePlacement.direction === 'ltr' && rangePlacement.chronological &&
+      rangePlacement.start.width && rangePlacement.end.width &&
+      (rangePlacement.start.y < rangePlacement.end.y || (rangePlacement.start.y === rangePlacement.end.y &&
+        rangePlacement.start.x < rangePlacement.end.x)), 'Salary period is chronological on screen in either language', { rangePlacement })
+    // Real server rejection: empty allocation focuses error summary (no invalid field), zero DB writes
+    step('W110', 'Salary payment zero allocation rejected by server with summary focus')
+    check(await p.locator('#salary-payment-account').inputValue() === cashIlsId &&
+      await p.locator('main [data-form-attention]').count() === 0, 'Cash account ready and no prior error summary')
+    await submitRejected(gate, {
+      phase: 'j28_salary_pay_view',
+      route: '/payroll/salary-payments/create',
+      button: submitPayroll,
+      label: 'j28-salary-payment-empty',
+      countsBefore: beforePreview,
+      summaryFragment: L.allocationRequired,
+      summaryFocus: true,
+      validatePayload: (data, updates) => {
+        const rawAlloc = fieldVal(data, updates, 'entryAllocations.' + unpaidEntry.id)
+        return String(fieldVal(data, updates, 'employeeId')) === String(unpaidEmployee.id) &&
+          fieldVal(data, updates, 'currencyCode') === 'ILS' &&
+          String(fieldVal(data, updates, 'moneyAccountId') ?? '') === cashIlsId &&
+          (rawAlloc === undefined || rawAlloc === null || String(rawAlloc).trim() === '')
+      }
+    })
+    check(unpaidState() === 'posted\t1\t0', 'Zero allocation rejection left salary unpaid')
+    await payrollFrames('j28-salary-payment-empty-rejected', p.locator('main [data-form-attention][role="alert"]'))
+    // Reset validation state via employee switch so the excess rejection tests fresh focus
+    await selectPayEmployee(employeeMeta.id)
+    await emptyPayment(noUnpaid, 'ILS')
+    await selectPayEmployee(unpaidEmployee.id)
+    await cleared()
+    check(await p.locator('main [data-form-attention]').count() === 0, 'Employee switch cleared prior payment error summary')
+
+    step('W110', 'Unpaid salary payment preview, excess rejection, recovery and clearing')
     await partial()
     await payrollFrames('j28-salary-payment-partial', left)
     await waitWire(p, () => allocation.fill('1834.57'))
     await waitPaymentFormReady(p)
     await payError.waitFor()
-    check(clean(await payError.innerText()) === (lang === 'ar' ? 'أدخل مبلغًا لا يتجاوز المتبقي من الراتب.' : 'Enter no more than the remaining salary.') &&
+    check(clean(await payError.innerText()) === L.overpaid &&
       await allocation.getAttribute('aria-invalid') === 'true' && await allocation.getAttribute('aria-describedby') === payId + '-error' &&
       !await left.count() && clean(await paying.innerText()) === '— ILS',
       'One cent excess suppresses payment and remainder and identifies localized error')
     await payrollFrames('j28-salary-payment-excess', payError)
+    // Real server rejection on 1-cent excess -> summary alert, focus on allocation field, zero DB writes
+    await submitRejected(gate, {
+      phase: 'j28_salary_pay_view',
+      route: '/payroll/salary-payments/create',
+      button: submitPayroll,
+      label: 'j28-salary-payment-excess',
+      countsBefore: beforePreview,
+      summaryFragment: L.reviewPayment,
+      expectedFocusId: payId,
+      expectedErrors: [{ fieldId: payId, errorId: payId + '-error', messageFragment: L.overpaid }],
+      validatePayload: (data, updates) =>
+        String(fieldVal(data, updates, 'employeeId')) === String(unpaidEmployee.id) &&
+        fieldVal(data, updates, 'currencyCode') === 'ILS' &&
+        exactEq(fieldVal(data, updates, 'entryAllocations.' + unpaidEntry.id), '1834.57')
+    })
+    check(await allocation.inputValue() === '1834.57' && unpaidState() === 'posted\t1\t0',
+      'Excess payment rejection retained entered value without allocating salary')
+    await payrollFrames('j28-salary-payment-excess-rejected', p.locator('main [data-form-attention][role="alert"]'))
     await partial()
     await payrollFrames('j28-salary-payment-recovered', paying)
     await waitWire(p, () => p.locator('#salary-payment-currency').selectOption('USD'))
@@ -1880,6 +2247,7 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     await waitWire(p, () => p.locator('#salary-payment-currency').selectOption('ILS'))
     await waitPaymentFormReady(p)
     await cleared()
+    check(await p.locator('main [data-form-attention]').count() === 0, 'Currency switch cleared payment error summary')
     await partial()
     await selectPayEmployee(employeeMeta.id)
     await emptyPayment(noUnpaid, 'ILS')
@@ -1896,10 +2264,29 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     check(JSON.stringify(session.counts()) === JSON.stringify(beforePreview) && !gate.blocked && !gate.runtimeErrors,
       'Salary forms exited without new records, blocked requests or runtime errors')
 
-    // J28 + J20: Employee detail statement, advances tab, and advance reversal review cancelled
-    step('J28 J20 W107', 'Employee detail tabs, statement and advance reversal review')
+    // J28 + J20: Employee detail overview, salaries, statement, advances tab, Back link, and reversal reviews cancelled
+    step('J28 J20 W107', 'Employee detail overview, Back link, tabs, statement and advance reversal review')
     gate.phase = 'j28_detail_review'
-    await go(p, '/employees/' + employeeMeta.public_id + '?tab=statement')
+    await go(p, '/employees/' + employeeMeta.public_id)
+    await ready(p)
+    const empBack = p.locator(`main header a[href$="/employees#employee-${employeeMeta.public_id}"]`)
+    const overviewPanel = p.locator('#panel-employee')
+    check(await p.locator('#tab-employee-overview').getAttribute('aria-selected') === 'true' &&
+      await overviewPanel.getAttribute('aria-labelledby') === 'tab-employee-overview' &&
+      (await overviewPanel.innerText()).includes(spec.employeeDefaultSalaryFormatted) &&
+      (await overviewPanel.innerText()).includes('ILS') &&
+      clean(await p.locator('main h1').innerText()) === spec.employeeName &&
+      (await p.locator('main header').innerText()).includes(spec.employeeCode),
+      'Employee overview displays identity and salary for authorized owner')
+    await capture(p, 'j28-employee-overview', sizes)
+    for (const size of sizes) {
+      await p.setViewportSize(size)
+      await ready(p)
+      await focusedControl(p, empBack, 'w107-employee-back-' + size.width)
+    }
+    await p.setViewportSize(desktop)
+
+    await waitWire(p, () => p.locator('#tab-employee-statement').click())
     await ready(p)
     check((await p.locator('#panel-employee').innerText()).includes(createdAdvance.advance_number), 'Statement lists posted advance')
     await capture(p, 'j28-employee-statement')
@@ -1916,12 +2303,22 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
       createdAdvance.id
     )
 
-    // J20: Seeded EMP-001 blocked salary entry reversal & allowed salary payment reversal review + cancel
-    step('J20 W107', 'Seeded employee blocked salary entry and payment reversal review')
+    // J20: Seeded EMP-001 salaries section at 390/1363, blocked salary entry reversal, payment reversal review & cancel, and employee Back
+    step('J20 W107', 'Seeded employee salaries section, blocked reversal review, payment review and Back')
     await go(p, '/employees/' + session.fx.employee.public_id + '?tab=salaries')
     await ready(p)
     const seededEntryId = Number(session.fx.payroll_salary_entry.id)
     const seededPayId = Number(session.fx.payroll_salary_payment.id)
+    const salariesText = await p.locator('#panel-employee').innerText()
+    check(await p.locator('#tab-employee-salaries').getAttribute('aria-selected') === 'true' &&
+      await p.locator('#panel-employee').getAttribute('aria-labelledby') === 'tab-employee-salaries' &&
+      salariesText.includes(session.fx.payroll_salary_entry.salary_number) &&
+      salariesText.includes('3,000.00') &&
+      salariesText.includes('300.00') &&
+      salariesText.includes('2,700.00') &&
+      await p.locator(`#review-salary-${seededEntryId}`).isVisible(),
+      'Salaries section shows exact seeded earned, advance applied and net payable amounts')
+    await capture(p, 'j28-employee-salaries', sizes)
     await openAndCancelReversal(
       p,
       `#review-salary-${seededEntryId}`,
@@ -1942,11 +2339,99 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
       'salary_payments',
       seededPayId
     )
+    const seededBack = p.locator(`main header a[href$="/employees#employee-${session.fx.employee.public_id}"]`)
+    for (const size of sizes) {
+      await p.setViewportSize(size)
+      await ready(p)
+      await focusedControl(p, seededBack, 'w107-seeded-back-' + size.width)
+    }
+    await p.setViewportSize(desktop)
+    await Promise.all([
+      p.waitForURL(u => local(u) && u.pathname === '/employees' && u.hash === '#employee-' + session.fx.employee.public_id),
+      seededBack.click()
+    ])
+    await ready(p)
+    check(await p.locator(`main a#employee-${session.fx.employee.public_id}`).isVisible(),
+      'Employee Back returns to employees directory at the original employee row')
   })
+
+  // Exercise validation independently from the three authorized successful saves.
+  const validateEntry = async (p, gate, direction) => {
+    const kind = direction ? 'check-' + direction : 'transfer'
+    const keys = direction ? 'J26 W097' : 'J26 W094'
+    const register = direction ? '/money/checks' : '/money/transfers'
+    const route = register + '/create' + (direction ? '/' + direction : '')
+    const required = direction ? 'partyId' : 'fromId'
+    const field = direction ? 'number' : 'notes'
+    const correction = direction ? (direction === 'incoming' ? customerId : vendorId) : cashIlsId
+    const prompt = direction ? (direction === 'incoming' ? L.confirmIncoming : L.confirmOutgoing) : L.confirmTransfer
+    gate.phase = 'j26_invalid'
+    for (const viewport of sizes) {
+      const width = viewport.width
+      const name = 'j26-' + kind
+      step(keys, kind + ' keyboard entry and invalid submission at ' + width)
+      const before = session.counts()
+      await p.setViewportSize(viewport)
+      await go(p, route)
+      await ready(p)
+      const form = p.locator('form[data-entry-form]')
+      const back = p.locator(`main a[href$="${register}"]`)
+      const first = form.locator(direction ? '#check-party' : '#transfer-from')
+      const retained = form.locator('#money-' + field)
+      const submit = form.locator('button[type="submit"]')
+      const errorId = direction ? 'check-party-error' : 'fromId-error'
+      const error = form.locator('#' + errorId)
+      const value = 'QA-' + kind + '-' + lang + '-' + width
+      // Neither page opts into autofocus. Reach Back and the first field by real Tab order.
+      let tabs = 0
+      while (tabs < 120 && !await back.evaluate(el => el === document.activeElement)) {
+        await p.keyboard.press('Tab')
+        tabs++
+      }
+      await focusedControl(p, back, name + '-back', { keyboardOnly: true })
+      await p.keyboard.press('Tab')
+      await focusedControl(p, first, name + '-first', { keyboardOnly: true, frame: true })
+      check(await first.inputValue() === '' && !await error.count(), 'First required selection starts blank without errors', { width, tabs })
+      await retained.fill(value)
+      if (direction) await focusedControl(p, form.locator('details > summary'), name + '-extra')
+      await p.keyboard.press('Tab')
+      await focusedControl(p, submit, name + '-submit', { keyboardOnly: true, frame: true })
+      check(await submit.isEnabled() && await first.inputValue() === '', 'Incomplete draft is ready for validation')
+      gate.invalidDraft = { route, direction, required, field, value }
+      await waitWire(p, () => expectConfirm(p, () => p.keyboard.press('Enter'), true, prompt), 'save')
+      check(gate.invalidDraft === null && here(p) === route && same(before, session.counts()),
+        'One incomplete submission stayed in the form and preserved all synthetic record counts', { width })
+      await error.waitFor()
+      await focusedControl(p, first, name + '-invalid', { automatic: true, frame: true })
+      const message = clean(await error.innerText())
+      const summary = form.locator('[data-form-attention][role="alert"]')
+      check(await first.getAttribute('aria-describedby') === errorId &&
+        (lang === 'ar' ? message.includes('مطلوب') : message.includes('is required')) &&
+        await summary.isVisible() && clean(await summary.innerText()).includes(message) &&
+        await retained.inputValue() === value, 'Localized summary and linked required error preserve draft input')
+      step(keys, kind + ' first-field recovery and keyboard Back at ' + width)
+      await waitWire(p, () => first.selectOption(correction))
+      await error.waitFor({ state: 'detached' })
+      check(await first.inputValue() === correction && await first.getAttribute('aria-invalid') !== 'true' &&
+        !await first.getAttribute('aria-describedby') && await retained.inputValue() === value &&
+        !clean(await summary.innerText()).includes(message), 'Correction clears the first error and keeps unrelated input')
+      await capture(p, name + '-corrected', [viewport], true)
+      await p.keyboard.press('Shift+Tab')
+      await focusedControl(p, back, name + '-cancel', { keyboardOnly: true, frame: true })
+      await Promise.all([p.waitForURL(u => local(u) && u.pathname === register), p.keyboard.press('Enter')])
+      await ready(p)
+      await localized(p)
+      check(here(p) === register && !await form.count() && !gate.blocked && !gate.runtimeErrors &&
+        same(before, session.counts()), 'Back returns to the register without changing synthetic record counts', { width })
+    }
+  }
 
   // 3. Owner J26: Cash/bank transfer + incoming & outgoing cheques + direction + metadata + reversal review
   await withContext('Owner J26 transfer, incoming and outgoing cheques', 'J26 J20 W093 W094 W095 W096 W097 W098', async (p, gate) => {
     await login(p, gate)
+
+    for (const direction of [null, 'incoming', 'outgoing']) await validateEntry(p, gate, direction)
+    await p.setViewportSize(desktop)
 
     // J26 Part A: Transfer form validation, multi-currency FX toggle, confirm dismiss, single post, detail & reversal review
     step('J26 W094', 'Cash-to-bank transfer form validation, direction and posting')
@@ -1954,7 +2439,9 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     const beforeTr = session.counts()
     await go(p, '/money/transfers/create')
     await ready(p)
-    await capture(p, 'j26-transfer-form')
+    await capture(p, 'j26-transfer-form', sizes, true)
+    await p.setViewportSize(desktop)
+    await ready(p)
 
     await waitWire(p, () => p.locator('#transfer-from').selectOption(cashIlsId))
     await waitWire(p, () => p.locator('#transfer-to').selectOption(bankIlsId))
@@ -2052,7 +2539,9 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
       await p.locator('#check-bank').count() === 0,
       'Incoming cheque form shows customer direction and omits drawn bank'
     )
-    await capture(p, 'j26-check-incoming-form')
+    await capture(p, 'j26-check-incoming-form', sizes, true)
+    await p.setViewportSize(desktop)
+    await ready(p)
 
     await waitWire(p, () => p.locator('#check-party').selectOption(customerId))
     await p.locator('input[id^="check-allocation-"][id$="-document"]').first().waitFor()
@@ -2141,7 +2630,9 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
       await p.locator('#check-bank').isVisible(),
       'Outgoing cheque form shows supplier direction and requires drawn bank'
     )
-    await capture(p, 'j26-check-outgoing-form')
+    await capture(p, 'j26-check-outgoing-form', sizes, true)
+    await p.setViewportSize(desktop)
+    await ready(p)
 
     await waitWire(p, () => p.locator('#check-party').selectOption(vendorId))
     await p.locator('input[id^="check-allocation-"][id$="-document"]').first().waitFor()
@@ -2307,7 +2798,8 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
       ]) {
         step(key, 'Restricted clerk forbidden')
         await go(p, route, 403)
-        await errorShell(p, 403, tokens)
+        if (key === 'W107') await errorShellViewports(p, 403, tokens, 'w107-restricted-403')
+        else await errorShell(p, 403, tokens)
       }
     })
 
@@ -2344,10 +2836,21 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
       await ready(p)
       check(
         await p.locator('#tab-employee-statement').count() === 0 &&
-        await p.locator('#tab-employee-overview').getAttribute('aria-selected') === 'true',
-        'Statement tab falls back to overview for advance-only actor'
+        await p.locator('#tab-employee-overview').getAttribute('aria-selected') === 'true' &&
+        !await p.locator('main a[href*="/payroll/salary-entries/create"], main a[href*="/payroll/salary-payments/create"]').count(),
+        'Statement tab falls back to overview and hides salary actions for advance-only actor'
       )
-      await capture(p, 'j28-denied-salary-view', [desktop])
+      const advOnlyBack = p.locator(`main header a[href$="/employees#employee-${employeeMeta.public_id}"]`)
+      for (const size of sizes) {
+        await p.setViewportSize(size)
+        await ready(p)
+        const vpText = await p.locator('main').innerText()
+        check(!vpText.includes(spec.employeeDefaultSalaryFormatted) && !vpText.includes(spec.employeeDefaultSalary),
+          'No salary leakage on denied employee profile viewport', { width: size.width })
+        await focusedControl(p, advOnlyBack, 'w107-denied-back-' + size.width)
+      }
+      await p.setViewportSize(desktop)
+      await capture(p, 'j28-denied-salary-view', sizes)
 
       step('W108', 'Advance-only clerk sees no salary or outgoing cheque option')
       await go(p, '/payroll/advances/create?employee=' + employeeMeta.public_id)
@@ -2482,7 +2985,8 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
       ]) {
         step(key, 'Cross-company owner gets 404')
         await go(p, route, 404)
-        await errorShell(p, 404, tokens)
+        if (key === 'W107') await errorShellViewports(p, 404, tokens, 'w107-foreign-404')
+        else await errorShell(p, 404, tokens)
       }
     })
 
