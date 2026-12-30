@@ -8,6 +8,7 @@ use App\Actions\Accounting\PostOpeningTradeItemAction;
 use App\Application\AI\AssistantReportCatalog;
 use App\Application\AI\Insights\StatementPolicy;
 use App\Models\AiCompanyPolicy;
+use App\Models\Customer;
 use App\Models\Vendor;
 use App\Support\Tenancy\CompanyContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -93,6 +94,27 @@ final class AssistantStatementsTest extends TestCase
         $this->api('statements/read', $second)->assertForbidden()->assertJsonMissingPath('rows');
         $this->api('statements/capabilities', self::VERSION)->assertJsonPath('metrics', ['vendors.statement']);
         Http::assertNothingSent();
+    }
+
+    public function test_reassigned_or_wrong_case_code_does_not_reveal_a_replacement_party(): void
+    {
+        $this->customer->update(['code' => 'Ab-001']);
+        $this->api('statements/read', ['party_code' => 'ab-001'] + $this->requestPage())
+            ->assertUnprocessable()->assertJsonMissingPath('party');
+        $original = $this->api('statements/read', ['party_code' => 'Ab-001'] + $this->requestPage())
+            ->assertOk()->json('party.id');
+        $this->tenant();
+        $this->customer->update(['code' => 'RETIRED']);
+        $replacement = Customer::create(['code' => 'Ab-001', 'company_id' => $this->company->id,
+            'name_ar' => 'عميل آخر', 'name_en' => 'Replacement', 'created_by' => $this->owner->id]);
+        $this->api('statements/read', ['party_code' => 'Ab-001', 'party_id' => $original] + $this->requestPage())
+            ->assertUnprocessable()->assertDontSee($replacement->public_id)->assertJsonMissingPath('summary');
+
+        $this->tenant();
+        $this->owner->roles()->firstOrFail()->revokePermissionTo('customers.view');
+        $this->api('statements/capabilities', self::VERSION)->assertOk()->assertJsonPath('metrics', ['vendors.statement']);
+        $this->api('statements/read', ['party_code' => 'Ab-001'] + $this->requestPage())->assertForbidden()
+            ->assertDontSee($replacement->public_id)->assertJsonMissingPath('rows');
     }
 
     public function test_vendor_credits_increase_the_payable_and_access_stops_immediately_with_cost_permission(): void
