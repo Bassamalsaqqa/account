@@ -30,7 +30,7 @@ final class TradeOpeningMatch
     }
 
     /** @param array<string,mixed> $terms */
-    public static function verify(AssistantIdentity $who, string $action, array $terms, string $id, string $key, int $party): string
+    public static function verify(AssistantIdentity $who, string $action, array $terms, string $id, string $key, int $party, string $today): string
     {
         $company = $who->company->id;
         $items = self::items($company, $key)->limit(2)->lockForUpdate()->get();
@@ -62,7 +62,7 @@ final class TradeOpeningMatch
             throw AssistantFault::unavailable();
         }
 
-        return self::journal($item);
+        return self::journal($item, $today);
     }
 
     /** @param array<string,mixed> $snapshot */
@@ -83,14 +83,14 @@ final class TradeOpeningMatch
         return ($snapshot['name_ar'] ?? '') === '' && ($snapshot['name_en'] ?? '') === '' && $label === $snapshot['code'];
     }
 
-    public static function reversed(OpeningTradeItem $item): bool
+    public static function reversed(OpeningTradeItem $item, string $today): bool
     {
         // A reciprocal pair of IDs is insufficient evidence of an offset.
         return $item->isReversed() && $item->currency_code === 'ILS' && $item->exchange_rate === '1.0000000000'
-            && $item->carrying_value_base === $item->amount_currency && self::journal($item) === 'reversed';
+            && $item->carrying_value_base === $item->amount_currency && self::journal($item, $today) === 'reversed';
     }
 
-    private static function journal(OpeningTradeItem $item): string
+    private static function journal(OpeningTradeItem $item, string $today): string
     {
         $company = $item->company_id;
         $key = 'oti-gl:'.$item->id;
@@ -102,6 +102,7 @@ final class TradeOpeningMatch
         if (! $original || $originals->count() !== 1 || $original->id !== $item->posting_batch_id
             || $original->idempotency_key !== $key || $original->source_type !== 'opening_trade_item' || $original->source_id !== $item->id
             || $original->posted_by !== $item->created_by || $original->reversal_of_id !== null || $original->status !== $item->status
+            || $original->getRawOriginal('posting_date') > $today
             || $original->getRawOriginal('posting_date') !== $item->getRawOriginal('opening_date')) {
             throw AssistantFault::unavailable();
         }
@@ -131,6 +132,7 @@ final class TradeOpeningMatch
         $reverse = $reversals->first();
         $item->setRelation('postingBatch', $original)->setRelation('reversalPostingBatch', $reverse);
         if (! $reverse || $reversals->count() !== 1 || ! $item->hasCanonicalReversal() || $reverse->id !== $item->reversal_posting_batch_id
+            || $reverse->getRawOriginal('posting_date') > $today
             || $reverse->idempotency_key !== $reverseKey || $reverse->reversed_by_batch_id !== null
             || $item->reversed_at === null || $item->reversed_by === null || $item->reversed_by !== $reverse->posted_by
             || trim((string) $item->correction_reason) === ''

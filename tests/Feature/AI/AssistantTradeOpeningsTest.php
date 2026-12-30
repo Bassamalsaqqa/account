@@ -222,6 +222,15 @@ final class AssistantTradeOpeningsTest extends TestCase
         $item = OpeningTradeItem::where('idempotency_key', 'assistant-record:'.$event['request_key'])->sole();
         $reversed = app(ReverseOpeningTradeItemAction::class)->execute($item, $this->owner, 'Mistaken amount');
         $candidate = $this->event($this->reviewOpening()->assertOk()->json());
+        $batch = DB::table('posting_batches')->where('id', $reversed->reversal_posting_batch_id);
+        $effective = $batch->value('posting_date');
+        $batch->update(['posting_date' => now($this->company->timezone)->addDay()->toDateString()]);
+        $this->lookup($event)->assertStatus(503)->assertJsonMissingPath('record');
+        $this->reviewOpening()->assertStatus(503)->assertJsonMissingPath('terms');
+        $this->opening('confirm', $candidate)->assertStatus(503)->assertJsonMissingPath('record');
+        $this->assertDatabaseCount('opening_trade_items', 1);
+        $batch->update(['posting_date' => $effective]);
+        $this->lookup($event)->assertOk()->assertHeader('X-Assistant-Record-Status', 'reversed');
         foreach ([$item->posting_batch_id, $reversed->reversal_posting_batch_id] as $batch) {
             $line = DB::table('posting_lines')->where('posting_batch_id', $batch)->where('line_number', 1);
             $line->update(['transaction_amount' => '120.010001']);

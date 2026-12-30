@@ -78,6 +78,7 @@ final class TradeOpenings implements PostedRecord
     public function prepare(AssistantIdentity $who, string $action, array $form): array
     {
         $company = $this->authorize($who, $action);
+        $today = now($company->timezone)->toDateString();
         $form = TradeOpeningForm::normalize($action, $form);
         $customer = $action === 'customer.opening';
         $side = $customer ? 'customer' : 'vendor';
@@ -87,7 +88,7 @@ final class TradeOpenings implements PostedRecord
         self::requireId($party->public_id);
         if ($party->status !== 'active' || in_array($party->public_id, [$company->public_id, $who->actor->public_id], true)
             || app(CurrencyMinorUnitsResolver::class)->resolveFreshForCompany($company, 'ILS', lockForUpdate: true) !== 2
-            || $form['opening_date'] > now($company->timezone)->toDateString()
+            || $form['opening_date'] > $today
             || ($customer && CompanyMobileSetting::where('company_id', $company->id)->lockForUpdate()->value('walk_in_customer_id') === $party->id)) {
             throw new InvalidArgumentException;
         }
@@ -112,7 +113,7 @@ final class TradeOpenings implements PostedRecord
             }
         })->lockForUpdate()->get();
         foreach ($matches as $item) {
-            if (! TradeOpeningMatch::reversed($item)) {
+            if (! TradeOpeningMatch::reversed($item, $today)) {
                 throw new InvalidArgumentException;
             }
         }
@@ -191,7 +192,7 @@ final class TradeOpenings implements PostedRecord
                 ? self::exact(Customer::withTrashed()->where('company_id', $company->id), 'public_id', $terms['party']['id'])
                 : self::exact(Vendor::withTrashed()->where('company_id', $company->id), 'public_id', $terms['party']['id']);
 
-            return TradeOpeningMatch::verify($who, $action, $terms, $record['id'], $key, $party->id);
+            return TradeOpeningMatch::verify($who, $action, $terms, $record['id'], $key, $party->id, now($company->timezone)->toDateString());
         } catch (InvalidArgumentException) {
             throw AssistantFault::unavailable();
         }
