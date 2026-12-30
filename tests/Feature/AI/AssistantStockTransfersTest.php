@@ -175,6 +175,7 @@ final class AssistantStockTransfersTest extends TestCase
 
     public function test_exact_company_selections_and_current_transfer_permission_are_required(): void
     {
+        app(CompanyContext::class)->clear();
         $other = app(CreateCompanyAction::class)->execute($this->owner, ['name_ar' => 'أخرى', 'base_currency_code' => 'ILS']);
         app(CompanyContext::class)->setCompany($other, $this->owner);
         Warehouse::create(['company_id' => $other->id, 'code' => 'ELSEWHERE', 'name_ar' => 'آخر',

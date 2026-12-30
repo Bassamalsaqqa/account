@@ -33,6 +33,8 @@ trait AssistantWebFixture
         app('session')->forgetDrivers();
         app()->forgetInstance('session.store');
         auth()->forgetGuards();
+        // DatabaseSessionHandler resolves the default guard from the container on each write.
+        app()->forgetInstance('auth.driver');
         $this->sessionId = Str::random(40);
         $this->token = Str::random(40);
         DB::table('sessions')->insert([

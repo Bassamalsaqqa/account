@@ -60,7 +60,7 @@ final class StockEvidence
             ->where(function ($query) use ($key, $row) {
                 $query->where('idempotency_key', $key)->orWhere('idempotency_key', 'like', $key.':%');
                 if ($row !== null) {
-                    $query->orWhere(['source_type' => $row->source_type, 'source_id' => $row->id]);
+                    $query->orWhere(fn ($source) => $source->where('source_type', $row->source_type)->where('source_id', $row->id));
                 }
             })->limit(2)->lockForUpdate()->get();
     }

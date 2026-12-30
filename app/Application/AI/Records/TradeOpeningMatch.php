@@ -110,7 +110,7 @@ final class TradeOpeningMatch
         $offset = 'opening_balance_equity';
         $accounts = LedgerAccount::where('company_id', $company)->whereIn('system_key', [$control, $offset])
             ->lockForUpdate()->pluck('id', 'system_key');
-        $route = $item->control_route;
+        $route = $item->getAttribute('control_route');
         if (! $accounts->has([$control, $offset]) || ! is_array($route) || count($route) !== 4
             || ($route['control_account_key'] ?? null) !== $control || ($route['control_account_id'] ?? null) !== $accounts[$control]
             || ($route['offset_account_key'] ?? null) !== $offset || ($route['offset_account_id'] ?? null) !== $accounts[$offset]) {

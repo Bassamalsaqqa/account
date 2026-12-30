@@ -32,11 +32,11 @@ final class StockCorrectionValue
             SUM(CASE WHEN warehouse_id = ? AND lot_id = ? THEN quantity_delta_base ELSE 0 END) AS lot_qty',
             [$warehouse, $warehouse, $lot])->first();
         $quantity = self::decimal(BigDecimal::of($totals->qty ?? '0'));
-        $average = self::decimal(BigDecimal::of($last?->average_cost_after ?? '0'));
+        $average = self::decimal(BigDecimal::of($last?->getRawOriginal('average_cost_after') ?? '0'));
         $value = self::decimal(BigDecimal::of($totals->amount ?? '0'));
         $stock = self::decimal(BigDecimal::of($totals->warehouse_qty ?? '0'));
         $tracked = self::decimal(BigDecimal::of($totals->lot_qty ?? '0'));
-        if (($last && $last->quantity_after_product_company !== $quantity)
+        if (($last && $last->getRawOriginal('quantity_after_product_company') !== $quantity)
             || (BigDecimal::of($quantity)->isZero() && ($value !== '0.000000' || $average !== '0.000000'))
             || BigDecimal::of($stock)->isGreaterThan($quantity) || BigDecimal::of($tracked)->isGreaterThan($stock)) {
             throw new InvalidArgumentException;

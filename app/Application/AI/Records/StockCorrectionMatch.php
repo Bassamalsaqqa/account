@@ -55,8 +55,8 @@ final class StockCorrectionMatch
             || $row->source_type !== $command->sourceType || $row->source_id !== $company || $row->source_line_id !== null
             || $row->reversal_of_id !== null || $row->reason !== $command->reason || $row->product_id !== $product
             || $row->warehouse_id !== $warehouse || $row->unit_id !== $unit || $row->lot_id !== $lot
-            || ! $quantity->isPositive() || (string) $quantity !== $terms['quantity_base'] || $row->quantity_delta_base !== (string) $delta
-            || $row->source_quantity !== $line->quantity->toScale() || $row->conversion_to_base !== $terms['conversion_to_base']
+            || ! $quantity->isPositive() || (string) $quantity !== $terms['quantity_base'] || $row->getRawOriginal('quantity_delta_base') !== (string) $delta
+            || $row->getRawOriginal('source_quantity') !== $line->quantity->toScale() || $row->getRawOriginal('conversion_to_base') !== $terms['conversion_to_base']
             || $terms['currency'] !== 'ILS' || ($terms['lot']['number'] ?? null) !== $form['lot_number']
             || ($lot !== null && (($terms['lot']['id'] === null) !== $new
                 || ! StockCorrectionForm::validDate($terms['lot']['expiry_date'])
@@ -68,9 +68,9 @@ final class StockCorrectionMatch
         }
         $history = StockCorrectionValue::history($company, $product, $warehouse, $lot, $row->id);
         $expected = StockCorrectionValue::expected($history, $delta, $line->unitCostBase);
-        if ($row->unit_cost_base !== $expected['unit_cost_base'] || $row->value_delta_base !== $expected['value_delta_base']
-            || $row->quantity_after_product_company !== $expected['quantity_after_product_company']
-            || $row->average_cost_after !== $expected['average_cost_after']
+        if ($row->getRawOriginal('unit_cost_base') !== $expected['unit_cost_base'] || $row->getRawOriginal('value_delta_base') !== $expected['value_delta_base']
+            || $row->getRawOriginal('quantity_after_product_company') !== $expected['quantity_after_product_company']
+            || $row->getRawOriginal('average_cost_after') !== $expected['average_cost_after']
             || (string) BigDecimal::of($history['stock'])->plus($delta) !== $terms['warehouse_after']
             || ($lot === null ? null : (string) BigDecimal::of($history['tracked'])->plus($delta)) !== $terms['lot_after']) {
             throw AssistantFault::unavailable();
@@ -80,7 +80,7 @@ final class StockCorrectionMatch
 
     private static function journal(StockMovement $row, string $key): void
     {
-        $value = BigDecimal::of($row->value_delta_base)->abs();
+        $value = BigDecimal::of($row->getRawOriginal('value_delta_base'))->abs();
         $batches = StockEvidence::journals($row->company_id, $key, $row);
         if ($value->isZero() && $batches->isEmpty()) {
             return;

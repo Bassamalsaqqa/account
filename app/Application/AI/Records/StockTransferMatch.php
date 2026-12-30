@@ -34,17 +34,17 @@ final class StockTransferMatch
         [$out, $in] = $pair->all();
         $line = $command->lines[0];
         $quantity = $line->quantity->toBigDecimal()->multipliedBy($terms['conversion_to_base'])->toScale(6);
-        $cost = BigDecimal::of($out->unit_cost_base);
+        $cost = BigDecimal::of($out->getRawOriginal('unit_cost_base'));
         $value = $cost->multipliedBy($quantity)->toScale(6, RoundingMode::HALF_UP);
         if (! $quantity->isPositive() || (string) $quantity !== $terms['quantity_base'] || $cost->isNegative()
-            || $out->quantity_after_product_company !== $in->quantity_after_product_company
-            || BigDecimal::of($out->quantity_after_product_company)->isLessThan($quantity)
+            || $out->getRawOriginal('quantity_after_product_company') !== $in->getRawOriginal('quantity_after_product_company')
+            || BigDecimal::of($out->getRawOriginal('quantity_after_product_company'))->isLessThan($quantity)
             || $out->public_id !== $record['id'] || $in->public_id !== $record['incoming_id']
             || $out->warehouse_id !== $command->sourceWarehouseId || $in->warehouse_id !== $command->destinationWarehouseId
             || $out->movement_type !== StockMovement::TYPE_TRANSFER_OUT || $in->movement_type !== StockMovement::TYPE_TRANSFER_IN
             || $out->idempotency_key !== $command->idempotencyKey.':out' || $in->idempotency_key !== $command->idempotencyKey.':in'
-            || $out->quantity_delta_base !== (string) $quantity->negated() || $in->quantity_delta_base !== (string) $quantity
-            || $out->value_delta_base !== (string) $value->negated() || $in->value_delta_base !== (string) $value) {
+            || $out->getRawOriginal('quantity_delta_base') !== (string) $quantity->negated() || $in->getRawOriginal('quantity_delta_base') !== (string) $quantity
+            || $out->getRawOriginal('value_delta_base') !== (string) $value->negated() || $in->getRawOriginal('value_delta_base') !== (string) $value) {
             throw AssistantFault::unavailable();
         }
         foreach ($pair as $row) {
@@ -52,8 +52,8 @@ final class StockTransferMatch
                 || $row->source_type !== $command->sourceType || $row->source_id !== $command->sourceId
                 || $row->source_line_id !== null || $row->reversal_of_id !== null || $row->reason !== $command->reason
                 || $row->product_id !== $line->productId || $row->unit_id !== $line->unitId || $row->lot_id !== $line->lotId
-                || $row->source_quantity !== $line->quantity->toScale() || $row->conversion_to_base !== $terms['conversion_to_base']
-                || $row->unit_cost_base !== $out->unit_cost_base || $row->average_cost_after !== $out->unit_cost_base) {
+                || $row->getRawOriginal('source_quantity') !== $line->quantity->toScale() || $row->getRawOriginal('conversion_to_base') !== $terms['conversion_to_base']
+                || $row->getRawOriginal('unit_cost_base') !== $out->getRawOriginal('unit_cost_base') || $row->getRawOriginal('average_cost_after') !== $out->getRawOriginal('unit_cost_base')) {
                 throw AssistantFault::unavailable();
             }
         }

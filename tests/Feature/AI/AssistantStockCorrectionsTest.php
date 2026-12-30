@@ -176,6 +176,7 @@ final class AssistantStockCorrectionsTest extends TestCase
 
     public function test_form_is_closed_and_selections_are_exact(): void
     {
+        app(CompanyContext::class)->clear();
         $other = app(CreateCompanyAction::class)->execute($this->owner, ['name_ar' => 'أخرى', 'base_currency_code' => 'ILS']);
         app(CompanyContext::class)->setCompany($other, $this->owner);
         Warehouse::create(['company_id' => $other->id, 'code' => 'ELSEWHERE', 'name_ar' => 'آخر',

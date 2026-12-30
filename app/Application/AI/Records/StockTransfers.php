@@ -116,8 +116,8 @@ final class StockTransfers implements PostedRecord
         // both legs. Reject an inconsistent source before offering approval.
         $state = InventoryCostState::where('company_id', $company->id)->where('product_id', $product->id)
             ->lockForUpdate()->first();
-        if (! $state || BigDecimal::of($state->quantity_base)->isLessThan($quantity)
-            || BigDecimal::of($state->average_cost_base)->isNegative()) {
+        if (! $state || BigDecimal::of($state->getRawOriginal('quantity_base'))->isLessThan($quantity)
+            || BigDecimal::of($state->getRawOriginal('average_cost_base'))->isNegative()) {
             throw new InvalidArgumentException;
         }
         $terms = ['form' => $form, 'movement_date' => $date];
@@ -150,11 +150,11 @@ final class StockTransfers implements PostedRecord
             $where = ['company_id' => $company->id, 'product_id' => $product->id, 'warehouse_id' => $ids[$side]];
             $balance = InventoryBalance::where($where)->lockForUpdate()->first();
             $versions[$side.'_stock'] = self::version($balance);
-            $terms[$side.'_after'] = self::balanceAfter($balance?->quantity_base, $delta);
+            $terms[$side.'_after'] = self::balanceAfter($balance?->getRawOriginal('quantity_base'), $delta);
             if ($lot) {
                 $lotBalance = InventoryLotBalance::where($where + ['lot_id' => $lot->id])->lockForUpdate()->first();
                 $versions[$side.'_lot'] = self::version($lotBalance);
-                $after[$side] = self::balanceAfter($lotBalance?->quantity_base, $delta);
+                $after[$side] = self::balanceAfter($lotBalance?->getRawOriginal('quantity_base'), $delta);
             }
         }
         $terms['lot'] = $lot ? ['id' => $lot->public_id, 'number' => $lot->lot_number, 'expiry_date' => $lot->getRawOriginal('expiry_date')] : null;

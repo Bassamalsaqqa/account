@@ -152,11 +152,11 @@ final class StockCorrections implements PostedRecord
         }
 
         $history = StockCorrectionValue::history($company->id, $product->id, $warehouse->id, $lot?->id);
-        if (($state?->quantity_base ?? '0.000000') !== $history['quantity']
-            || ($state?->average_cost_base ?? '0.000000') !== $history['average']
-            || ($state?->inventory_value_base ?? '0.000000') !== $history['value']
-            || ($balance?->quantity_base ?? '0.000000') !== $history['stock']
-            || ($lotBalance?->quantity_base ?? '0.000000') !== $history['tracked']) {
+        if (($state?->getRawOriginal('quantity_base') ?? '0.000000') !== $history['quantity']
+            || ($state?->getRawOriginal('average_cost_base') ?? '0.000000') !== $history['average']
+            || ($state?->getRawOriginal('inventory_value_base') ?? '0.000000') !== $history['value']
+            || ($balance?->getRawOriginal('quantity_base') ?? '0.000000') !== $history['stock']
+            || ($lotBalance?->getRawOriginal('quantity_base') ?? '0.000000') !== $history['tracked']) {
             throw new InvalidArgumentException;
         }
         $delta = self::type($action) === StockMovement::TYPE_ADJUSTMENT_INCREASE ? $quantity : $quantity->negated();
@@ -190,9 +190,9 @@ final class StockCorrections implements PostedRecord
             }
         }
         $terms += ['conversion_to_base' => $ratio, 'quantity_base' => $amount,
-            'warehouse_after' => self::balanceAfter($balance?->quantity_base, $delta),
+            'warehouse_after' => self::balanceAfter($balance?->getRawOriginal('quantity_base'), $delta),
             'lot' => $product->track_expiry ? ['id' => $lot?->public_id, 'number' => $form['lot_number'], 'expiry_date' => $expiry] : null,
-            'lot_after' => $product->track_expiry ? self::balanceAfter($lotBalance?->quantity_base, $delta) : null,
+            'lot_after' => $product->track_expiry ? self::balanceAfter($lotBalance?->getRawOriginal('quantity_base'), $delta) : null,
             'currency' => 'ILS'];
 
         return ['action' => $action, 'terms' => $terms, 'private' => ['company' => $company->id] + compact('ids', 'versions', 'expected')];
@@ -252,9 +252,9 @@ final class StockCorrections implements PostedRecord
         $scope = ['company_id' => $company->id, 'product_id' => $product->id];
         $where = $scope + ['warehouse_id' => $warehouse->id];
         $state = InventoryCostState::where($scope)->lockForUpdate()->first();
-        if (! $state || $state->quantity_base !== $expected['quantity_after_product_company']
-            || $state->average_cost_base !== $expected['average_cost_after'] || $state->inventory_value_base !== $expected['inventory_value_base']
-            || $movement->unit_cost_base !== $expected['unit_cost_base'] || $movement->value_delta_base !== $expected['value_delta_base']
+        if (! $state || $state->getRawOriginal('quantity_base') !== $expected['quantity_after_product_company']
+            || $state->getRawOriginal('average_cost_base') !== $expected['average_cost_after'] || $state->getRawOriginal('inventory_value_base') !== $expected['inventory_value_base']
+            || $movement->getRawOriginal('unit_cost_base') !== $expected['unit_cost_base'] || $movement->getRawOriginal('value_delta_base') !== $expected['value_delta_base']
             || ($result['batch'] === null) !== ($expected['value_delta_base'] === '0.000000')
             || InventoryBalance::where($where)->lockForUpdate()->value('quantity_base') !== $terms['warehouse_after']
             || ($terms['lot'] !== null && InventoryLotBalance::where($where + ['lot_id' => $movement->lot_id])
