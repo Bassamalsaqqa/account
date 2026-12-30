@@ -1,0 +1,1108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Assistant payroll reversals v1",
+  "$defs": {
+    "Action": {
+      "type": "string",
+      "enum": [
+        "employee.advance.reverse",
+        "salary.entry.reverse",
+        "salary.payment.reverse"
+      ]
+    },
+    "EmployeeCode": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 32,
+      "pattern": "^(?![\\s\\ufeff])(?!.*[\\s\\ufeff](?![\\s\\S]))[^\\u0000-\\u001f\\u007f-\\u009f\\u00ad\\u0600-\\u0605\\u061c\\u06dd\\u070f\\u0890-\\u0891\\u08e2\\u180e\\u200b-\\u200f\\u2028-\\u202e\\u2060-\\u2064\\u2066-\\u206f\\ufeff\\ufff9-\\ufffb𑂽𑃍𓐰-𓐿𛲠-𛲣𝅳-𝅺󠀁󠀠-󠁿]+(?![\\s\\S])"
+    },
+    "EmployeeName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255,
+      "pattern": "^(?![\\s\\ufeff])(?!.*[\\s\\ufeff](?![\\s\\S]))[^\\u0000-\\u001f\\u007f-\\u009f\\u00ad\\u0600-\\u0605\\u061c\\u06dd\\u070f\\u0890-\\u0891\\u08e2\\u180e\\u200b-\\u200f\\u2028-\\u202e\\u2060-\\u2064\\u2066-\\u206f\\ufeff\\ufff9-\\ufffb𑂽𑃍𓐰-𓐿𛲠-𛲣𝅳-𝅺󠀁󠀠-󠁿]+(?![\\s\\S])"
+    },
+    "AccountName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "pattern": "^(?![\\s\\ufeff])(?!.*[\\s\\ufeff](?![\\s\\S]))[^\\u0000-\\u001f\\u007f-\\u009f\\u00ad\\u0600-\\u0605\\u061c\\u06dd\\u070f\\u0890-\\u0891\\u08e2\\u180e\\u200b-\\u200f\\u2028-\\u202e\\u2060-\\u2064\\u2066-\\u206f\\ufeff\\ufff9-\\ufffb𑂽𑃍𓐰-𓐿𛲠-𛲣𝅳-𝅺󠀁󠀠-󠁿]+(?![\\s\\S])"
+    },
+    "DocumentNumber": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "pattern": "^(?![\\s\\ufeff])(?!.*[\\s\\ufeff](?![\\s\\S]))[^\\u0000-\\u001f\\u007f-\\u009f\\u00ad\\u0600-\\u0605\\u061c\\u06dd\\u070f\\u0890-\\u0891\\u08e2\\u180e\\u200b-\\u200f\\u2028-\\u202e\\u2060-\\u2064\\u2066-\\u206f\\ufeff\\ufff9-\\ufffb𑂽𑃍𓐰-𓐿𛲠-𛲣𝅳-𝅺󠀁󠀠-󠁿]+(?![\\s\\S])"
+    },
+    "Amount": {
+      "type": "string",
+      "pattern": "^(?:0\\.(?:0[1-9]|[1-9][0-9])|[1-9][0-9]{0,11}\\.[0-9]{2})(?![\\s\\S])"
+    },
+    "NonnegativeAmount": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Amount"
+        },
+        {
+          "const": "0.00"
+        }
+      ]
+    },
+    "Date": {
+      "type": "string",
+      "format": "date",
+      "pattern": "^(?!0)(?:[0-9]{4}-(?:(?:01|03|05|07|08|10|12)-31|(?:0[13-9]|1[0-2])-(?:29|30)|(?:0[1-9]|1[0-2])-(?:0[1-9]|1[0-9]|2[0-8]))|(?:[0-9]{2}(?:0[48]|[2468][048]|[13579][26])|(?:0[48]|[2468][048]|[13579][26])00)-02-29)(?![\\s\\S])"
+    },
+    "Employee": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "code",
+        "label"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "../../v1/openapi.json#/components/schemas/PublicId"
+        },
+        "code": {
+          "$ref": "#/$defs/EmployeeCode"
+        },
+        "label": {
+          "$ref": "#/$defs/EmployeeName"
+        }
+      }
+    },
+    "Account": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "../../v1/openapi.json#/components/schemas/PublicId"
+        },
+        "label": {
+          "$ref": "#/$defs/AccountName"
+        }
+      }
+    },
+    "Allocation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "number",
+        "amount"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "../../v1/openapi.json#/components/schemas/PublicId"
+        },
+        "number": {
+          "$ref": "#/$defs/DocumentNumber"
+        },
+        "amount": {
+          "$ref": "#/$defs/Amount"
+        }
+      }
+    },
+    "PayrollRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "number"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "../../v1/openapi.json#/components/schemas/PublicId"
+        },
+        "number": {
+          "$ref": "#/$defs/DocumentNumber"
+        }
+      }
+    },
+    "CapabilitiesRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "payroll_reversal_version"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "payroll_reversal_version": {
+          "type": "integer",
+          "const": 1
+        }
+      }
+    },
+    "Capabilities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "payroll_reversal_version",
+        "kind",
+        "company",
+        "actor",
+        "actions"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "payroll_reversal_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "kind": {
+          "const": "record_capabilities"
+        },
+        "company": {
+          "$ref": "../../v1/openapi.json#/components/schemas/NamedRecord"
+        },
+        "actor": {
+          "$ref": "../../v1/openapi.json#/components/schemas/NamedRecord"
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Action"
+          },
+          "maxItems": 3,
+          "uniqueItems": true
+        }
+      }
+    },
+    "PrepareRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "payroll_reversal_version",
+        "request_key",
+        "action",
+        "form"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "payroll_reversal_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "request_key": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "action": {
+          "$ref": "#/$defs/Action"
+        },
+        "form": {
+          "$ref": "#/$defs/Form"
+        }
+      }
+    },
+    "ReviseRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "payroll_reversal_version",
+        "request_key",
+        "operation_ref",
+        "review_ref",
+        "revision",
+        "action",
+        "form"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "payroll_reversal_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "request_key": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "operation_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "review_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "action": {
+          "$ref": "#/$defs/Action"
+        },
+        "form": {
+          "$ref": "#/$defs/Form"
+        }
+      }
+    },
+    "Review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "payroll_reversal_version",
+        "kind",
+        "state",
+        "company",
+        "actor",
+        "operation_ref",
+        "review_ref",
+        "revision",
+        "expires_at",
+        "action_ref",
+        "review_digest",
+        "action",
+        "terms"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "payroll_reversal_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "kind": {
+          "const": "record_review"
+        },
+        "state": {
+          "const": "awaiting_confirmation"
+        },
+        "company": {
+          "$ref": "../../v1/openapi.json#/components/schemas/NamedRecord"
+        },
+        "actor": {
+          "$ref": "../../v1/openapi.json#/components/schemas/NamedRecord"
+        },
+        "operation_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "review_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "expires_at": {
+          "$ref": "../../v1/openapi.json#/components/schemas/Instant"
+        },
+        "action_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/OpaqueToken"
+        },
+        "review_digest": {
+          "$ref": "../../v1/openapi.json#/components/schemas/Digest"
+        },
+        "action": {
+          "$ref": "#/$defs/Action"
+        },
+        "terms": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/AdvanceTerms"
+            },
+            {
+              "$ref": "#/$defs/EntryTerms"
+            },
+            {
+              "$ref": "#/$defs/PaymentTerms"
+            }
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "const": "employee.advance.reverse"
+              }
+            },
+            "required": [
+              "action"
+            ]
+          },
+          "then": {
+            "properties": {
+              "terms": {
+                "$ref": "#/$defs/AdvanceTerms"
+              }
+            },
+            "required": [
+              "terms"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "const": "salary.entry.reverse"
+              }
+            },
+            "required": [
+              "action"
+            ]
+          },
+          "then": {
+            "properties": {
+              "terms": {
+                "$ref": "#/$defs/EntryTerms"
+              }
+            },
+            "required": [
+              "terms"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "const": "salary.payment.reverse"
+              }
+            },
+            "required": [
+              "action"
+            ]
+          },
+          "then": {
+            "properties": {
+              "terms": {
+                "$ref": "#/$defs/PaymentTerms"
+              }
+            },
+            "required": [
+              "terms"
+            ]
+          }
+        }
+      ]
+    },
+    "ConfirmRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "payroll_reversal_version",
+        "request_key",
+        "operation_ref",
+        "client_event_id",
+        "payload_digest",
+        "review_ref",
+        "revision",
+        "review_digest",
+        "action_ref"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "payroll_reversal_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "request_key": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "operation_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "client_event_id": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "payload_digest": {
+          "$ref": "../../v1/openapi.json#/components/schemas/Digest"
+        },
+        "review_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "review_digest": {
+          "$ref": "../../v1/openapi.json#/components/schemas/Digest"
+        },
+        "action_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/OpaqueToken"
+        }
+      }
+    },
+    "Result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "payroll_reversal_version",
+        "kind",
+        "state",
+        "action",
+        "operation_ref",
+        "review_ref",
+        "revision",
+        "company_id",
+        "request_key",
+        "client_event_id",
+        "payload_digest",
+        "review_digest",
+        "record",
+        "saved_at"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "payroll_reversal_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "kind": {
+          "const": "record_result"
+        },
+        "state": {
+          "const": "saved"
+        },
+        "action": {
+          "$ref": "#/$defs/Action"
+        },
+        "operation_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "review_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "company_id": {
+          "$ref": "../../v1/openapi.json#/components/schemas/PublicId"
+        },
+        "request_key": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "client_event_id": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "payload_digest": {
+          "$ref": "../../v1/openapi.json#/components/schemas/Digest"
+        },
+        "review_digest": {
+          "$ref": "../../v1/openapi.json#/components/schemas/Digest"
+        },
+        "record": {
+          "$ref": "#/$defs/PayrollRecord"
+        },
+        "saved_at": {
+          "$ref": "../../v1/openapi.json#/components/schemas/Instant"
+        }
+      }
+    },
+    "StatusRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "payroll_reversal_version",
+        "request_key",
+        "operation_ref",
+        "client_event_id",
+        "payload_digest",
+        "lookup_id"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "payroll_reversal_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "request_key": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "operation_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "client_event_id": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "payload_digest": {
+          "$ref": "../../v1/openapi.json#/components/schemas/Digest"
+        },
+        "lookup_id": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        }
+      }
+    },
+    "Status": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "payroll_reversal_version",
+        "kind",
+        "request_key",
+        "operation_ref",
+        "client_event_id",
+        "payload_digest",
+        "company_id",
+        "state",
+        "checked_at"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "payroll_reversal_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "kind": {
+          "const": "record_status"
+        },
+        "request_key": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "operation_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "client_event_id": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "payload_digest": {
+          "$ref": "../../v1/openapi.json#/components/schemas/Digest"
+        },
+        "company_id": {
+          "$ref": "../../v1/openapi.json#/components/schemas/PublicId"
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "in_progress",
+            "unknown",
+            "rejected",
+            "cancelled"
+          ]
+        },
+        "checked_at": {
+          "$ref": "../../v1/openapi.json#/components/schemas/Instant"
+        }
+      }
+    },
+    "ProvenAbsence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "payroll_reversal_version",
+        "kind",
+        "request_key",
+        "operation_ref",
+        "client_event_id",
+        "payload_digest",
+        "review_ref",
+        "revision",
+        "company_id",
+        "state",
+        "checked_at",
+        "expires_at",
+        "review_digest",
+        "lookup_id"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "payroll_reversal_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "kind": {
+          "const": "record_status"
+        },
+        "request_key": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "operation_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "client_event_id": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "payload_digest": {
+          "$ref": "../../v1/openapi.json#/components/schemas/Digest"
+        },
+        "review_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "company_id": {
+          "$ref": "../../v1/openapi.json#/components/schemas/PublicId"
+        },
+        "state": {
+          "type": "string",
+          "const": "known_absent"
+        },
+        "checked_at": {
+          "$ref": "../../v1/openapi.json#/components/schemas/Instant"
+        },
+        "expires_at": {
+          "$ref": "../../v1/openapi.json#/components/schemas/Instant"
+        },
+        "review_digest": {
+          "$ref": "../../v1/openapi.json#/components/schemas/Digest"
+        },
+        "lookup_id": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        }
+      }
+    },
+    "CancelRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "payroll_reversal_version",
+        "request_key",
+        "operation_ref",
+        "review_ref",
+        "revision"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "payroll_reversal_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "request_key": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "operation_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "review_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        }
+      }
+    },
+    "Cancelled": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "payroll_reversal_version",
+        "kind",
+        "operation_ref",
+        "review_ref",
+        "revision",
+        "state"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "payroll_reversal_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "kind": {
+          "const": "record_status"
+        },
+        "operation_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "review_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "state": {
+          "type": "string",
+          "const": "cancelled"
+        }
+      }
+    },
+    "Reason": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "^(?![\\s\\ufeff])(?!.*[\\s\\ufeff](?![\\s\\S]))[^\\u0000-\\u001f\\u007f-\\u009f\\u00ad\\u0600-\\u0605\\u061c\\u06dd\\u070f\\u0890-\\u0891\\u08e2\\u180e\\u200b-\\u200f\\u2028-\\u202e\\u2060-\\u2064\\u2066-\\u206f\\ufeff\\ufff9-\\ufffb𑂽𑃍𓐰-𓐿𛲠-𛲣𝅳-𝅺󠀁󠀠-󠁿]+(?![\\s\\S])"
+    },
+    "Form": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "number",
+        "reason"
+      ],
+      "properties": {
+        "number": {
+          "$ref": "#/$defs/DocumentNumber"
+        },
+        "reason": {
+          "$ref": "#/$defs/Reason"
+        }
+      }
+    },
+    "Source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "number",
+        "date"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "../../v1/openapi.json#/components/schemas/PublicId"
+        },
+        "number": {
+          "$ref": "#/$defs/DocumentNumber"
+        },
+        "date": {
+          "$ref": "#/$defs/Date"
+        }
+      }
+    },
+    "Period": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "start",
+        "end",
+        "earned"
+      ],
+      "properties": {
+        "start": {
+          "$ref": "#/$defs/Date"
+        },
+        "end": {
+          "$ref": "#/$defs/Date"
+        },
+        "earned": {
+          "$ref": "#/$defs/Amount"
+        }
+      }
+    },
+    "AdvanceTerms": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "form",
+        "date",
+        "currency",
+        "source",
+        "employee",
+        "account",
+        "amount",
+        "period",
+        "allocation"
+      ],
+      "properties": {
+        "form": {
+          "$ref": "#/$defs/Form"
+        },
+        "date": {
+          "$ref": "#/$defs/Date"
+        },
+        "currency": {
+          "const": "ILS"
+        },
+        "source": {
+          "$ref": "#/$defs/Source"
+        },
+        "employee": {
+          "$ref": "#/$defs/Employee"
+        },
+        "account": {
+          "$ref": "#/$defs/Account"
+        },
+        "amount": {
+          "$ref": "#/$defs/Amount"
+        },
+        "period": {
+          "type": "null"
+        },
+        "allocation": {
+          "type": "null"
+        }
+      }
+    },
+    "PaymentTerms": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "form",
+        "date",
+        "currency",
+        "source",
+        "employee",
+        "account",
+        "amount",
+        "period",
+        "allocation"
+      ],
+      "properties": {
+        "form": {
+          "$ref": "#/$defs/Form"
+        },
+        "date": {
+          "$ref": "#/$defs/Date"
+        },
+        "currency": {
+          "const": "ILS"
+        },
+        "source": {
+          "$ref": "#/$defs/Source"
+        },
+        "employee": {
+          "$ref": "#/$defs/Employee"
+        },
+        "account": {
+          "$ref": "#/$defs/Account"
+        },
+        "amount": {
+          "$ref": "#/$defs/Amount"
+        },
+        "period": {
+          "type": "null"
+        },
+        "allocation": {
+          "$ref": "#/$defs/Allocation"
+        }
+      }
+    },
+    "EntryWithAdvanceTerms": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "form",
+        "date",
+        "currency",
+        "source",
+        "employee",
+        "account",
+        "amount",
+        "period",
+        "allocation"
+      ],
+      "properties": {
+        "form": {
+          "$ref": "#/$defs/Form"
+        },
+        "date": {
+          "$ref": "#/$defs/Date"
+        },
+        "currency": {
+          "const": "ILS"
+        },
+        "source": {
+          "$ref": "#/$defs/Source"
+        },
+        "employee": {
+          "$ref": "#/$defs/Employee"
+        },
+        "account": {
+          "type": "null"
+        },
+        "amount": {
+          "$ref": "#/$defs/NonnegativeAmount"
+        },
+        "period": {
+          "$ref": "#/$defs/Period"
+        },
+        "allocation": {
+          "$ref": "#/$defs/Allocation"
+        }
+      }
+    },
+    "EntryWithoutAdvanceTerms": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "form",
+        "date",
+        "currency",
+        "source",
+        "employee",
+        "account",
+        "amount",
+        "period",
+        "allocation"
+      ],
+      "properties": {
+        "form": {
+          "$ref": "#/$defs/Form"
+        },
+        "date": {
+          "$ref": "#/$defs/Date"
+        },
+        "currency": {
+          "const": "ILS"
+        },
+        "source": {
+          "$ref": "#/$defs/Source"
+        },
+        "employee": {
+          "$ref": "#/$defs/Employee"
+        },
+        "account": {
+          "type": "null"
+        },
+        "amount": {
+          "$ref": "#/$defs/Amount"
+        },
+        "period": {
+          "$ref": "#/$defs/Period"
+        },
+        "allocation": {
+          "type": "null"
+        }
+      }
+    },
+    "EntryTerms": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/EntryWithAdvanceTerms"
+        },
+        {
+          "$ref": "#/$defs/EntryWithoutAdvanceTerms"
+        }
+      ]
+    },
+    "Reviews": {
+      "$ref": "#/$defs/Review"
+    }
+  },
+  "x-operations": {
+    "capabilities": {
+      "request": {
+        "$ref": "#/$defs/CapabilitiesRequest"
+      },
+      "response": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/Capabilities"
+          }
+        ]
+      }
+    },
+    "prepare": {
+      "request": {
+        "$ref": "#/$defs/PrepareRequest"
+      },
+      "response": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/Reviews"
+          }
+        ]
+      }
+    },
+    "revise": {
+      "request": {
+        "$ref": "#/$defs/ReviseRequest"
+      },
+      "response": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/Reviews"
+          }
+        ]
+      }
+    },
+    "confirm": {
+      "request": {
+        "$ref": "#/$defs/ConfirmRequest"
+      },
+      "response": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/Result"
+          }
+        ]
+      }
+    },
+    "status": {
+      "request": {
+        "$ref": "#/$defs/StatusRequest"
+      },
+      "response": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/Result"
+          },
+          {
+            "$ref": "#/$defs/Status"
+          },
+          {
+            "$ref": "#/$defs/ProvenAbsence"
+          }
+        ]
+      }
+    },
+    "cancel": {
+      "request": {
+        "$ref": "#/$defs/CancelRequest"
+      },
+      "response": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/Cancelled"
+          },
+          {
+            "$ref": "#/$defs/Result"
+          }
+        ]
+      }
+    }
+  }
+}
