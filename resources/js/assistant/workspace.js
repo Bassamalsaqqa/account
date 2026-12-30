@@ -44,7 +44,6 @@ export function workspace(config, services = {}) {
     let store, saved, command, activeLookup, parent, timer, viewport, root;
     let cashCount = 0;
     let anchor, lastStatement = '', replacement;
-    let guidedReview = false;
     const endpoint = (verb, source) => source?.workflow_version === 1 ? 'workflows/' + verb : verb;
     // Age a server observation monotonically. Never trust the device calendar.
     const now = () => new Date(anchor.time + elapsed() - anchor.tick).toISOString().slice(0, 19) + 'Z';
@@ -80,7 +79,8 @@ export function workspace(config, services = {}) {
             return this.phase === 'recordSaved' && (this.recordCard?.return_version === 1 || this.recordCard?.opening_version === 1);
         },
         get canBrowseAttempts() {
-            return this.attemptCount > 1 && ['pending', 'refresh', 'retry', 'unreadable', 'recordPending', 'recordUnreadable', 'recordAbsent'].includes(this.phase) && !this.message;
+            return this.attemptCount > 1 && ['pending', 'refresh', 'retry', 'unreadable', 'recordPending', 'recordUnreadable', 'recordAbsent'].includes(this.phase) && !this.message
+                && (!this.cashInputs || !Object.values(this.cashInputs).some(Boolean));
         },
         get useTransactionLabels() {
             return !!this.workAction || (this.phase === 'pending' && !this.card);
@@ -219,7 +219,9 @@ export function workspace(config, services = {}) {
             } catch (error) {
                 if (!active(token)) return;
                 const code = userErrors.has(error.message) ? error.message : 'UNAVAILABLE';
-                if (['STOPPED', 'STALE_REVIEW', 'CONFLICT'].includes(code) || saved || name === 'revise') this.clearCash();
+                // A refused or lost correction may be edited in the same workspace.
+                // Only a new server review can make it approvable again.
+                if (['STOPPED', 'STALE_REVIEW', 'CONFLICT'].includes(code) || saved) this.clearCash();
                 if (code === 'STALE_REVIEW' && name === 'turn') {
                     this.media.uploaded = null;
                     this.clearPreview();
@@ -303,6 +305,7 @@ export function workspace(config, services = {}) {
             if (!active(token)) return;
             if (page.damaged || pending.client_event_id !== saved?.client_event_id) {
                 // Approval, draft and privacy controls never travel between attempts.
+                this.clearCash();
                 clearTimeout(timer);
                 this.resetRecords();
                 this.resetProfiles();
@@ -326,6 +329,7 @@ export function workspace(config, services = {}) {
                 const wasRecord = this.inRecords;
                 if (this.attemptPosition + direction > cashCount) {
                     if (await this.recoverRecord(token, wasRecord ? direction : 0) && active(token)) {
+                        this.clearCash();
                         clearTimeout(timer);
                         this.media.clear();
                         this.card = this.edit = this.documentStatus = saved = parent = command = activeLookup = null;
@@ -449,7 +453,6 @@ export function workspace(config, services = {}) {
             this.cashInputs = null;
             this.cashField = '';
             this.cashText = false;
-            guidedReview = false;
         },
         focusCash(field = 'amount') {
             this.$nextTick?.(() => this.$refs.cashForm?.querySelector('#aw-cash-' + field)?.focus());
@@ -492,7 +495,7 @@ export function workspace(config, services = {}) {
         editWork() {
             if (this.busy || !this.workAction || !this.canReview || !parent) return;
             this.phase = 'replace';
-            if (guidedReview && this.writingWork) {
+            if (!lastStatement && this.writingWork) {
                 this.cashInputs = cashDraft(parent.terms);
                 this.focusCash();
                 return;
@@ -522,7 +525,6 @@ export function workspace(config, services = {}) {
                 replacement = null;
                 this.workAction = action;
                 this.clearCash();
-                guidedReview = guided;
                 lastStatement = guided ? '' : text;
                 this.message = '';
                 this.present(Object.freeze(card));

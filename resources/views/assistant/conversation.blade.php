@@ -1,5 +1,5 @@
 <section class="aw-work" x-cloak :class="{ 'aw-split': isWide && !workAction, 'aw-workflow': isWide && workAction }" aria-label="{{ __('assistant_workspace.title') }}">
-    <div class="aw-chat" @offline.window="clearCash()" @visibilitychange.document="if (document.hidden) clearCash()">
+    <div class="aw-chat" @offline.window="clearCash()">
         <div class="aw-identity">
             <x-icon name="store" aria-hidden="true" />
             <strong><bdi>{{ $shop }}</bdi></strong>

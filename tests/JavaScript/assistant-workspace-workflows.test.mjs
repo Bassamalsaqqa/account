@@ -462,3 +462,44 @@ test('the short transfer and delivery forms require a complete same-day ILS stat
         ui.invalidate();
     }
 });
+
+test('unsubmitted guide data never follows another approval or a record across saved attempts', async () => {
+    const f = await interrupted();
+    const first = f.proof();
+    const second = { ...first, client_event_id: crypto.randomUUID(), action: 'vendor.payment' };
+    for (const record of [false, true]) {
+        const store = {
+            browse: async (_current, direction) => ({
+                saved: direction === 1 ? second : first, count: record ? 1 : 2, position: direction === 1 ? 2 : 1,
+            }),
+            count: async () => record ? 1 : 2,
+        };
+        const ui = workspace({ company: sale.enabled.company.id, actor: sale.enabled.actor.id, enabled: true, workflows: true }, {
+            store,
+            recordStore: {
+                count: async () => Number(record),
+                browse: async () => ({ saved: { record_version: 1 }, count: 1, position: 1 }),
+            },
+            send: async (path, body) => {
+                const reply = f.replies[path];
+                return { started: time, time, card: typeof reply === 'function' ? reply(body) : reply };
+            },
+        });
+        await ui.start();
+        await ui.checkStatus();
+        assert.equal(ui.phase, 'refresh', ui.error);
+        ui.resetCash();
+        ui.cashInputs.other = 'First customer';
+        assert.equal(ui.canBrowseAttempts, false);
+        await ui.moveAttempt(1);
+        assert.equal(ui.attemptPosition, 1);
+        ui.resetCash();
+        assert.equal(ui.canBrowseAttempts, true);
+        await ui.moveAttempt(1);
+        assert.equal(ui.attemptPosition, 2);
+        assert.equal(ui.cashInputs, null);
+        assert.equal(ui.workAction, '');
+        assert.equal(ui.phase, record ? 'recordPending' : 'pending');
+        ui.invalidate();
+    }
+});

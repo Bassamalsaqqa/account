@@ -68,6 +68,8 @@ async function fixture(denial) {
         send: async (path, body) => {
             calls.push({ path, body });
             if (denial === 'DENIED_WITHOUT_DATA' && path === 'workflows/prepare') throw Error(denial);
+            if (['lost', 'CANNOT_PREPARE'].includes(denial) && path === 'workflows/revise'
+                && calls.filter(c => c.path === path).length === 1) throw Error(denial);
             if (denial === 'stale' && path === 'workflows/revise') throw Error('STALE_REVIEW');
             const card = path === 'capabilities' ? sale.enabled : examples[path.split('/')[1]][0].response;
             return { card: structuredClone(card), time, started: time, shopDate: time.slice(0, 10) };
@@ -164,5 +166,44 @@ test('closing or expiring a guide drops private fields without reviving the old 
     assert.equal(ui.cashInputs, null);
     assert.equal(ui.ready, false);
     assert.equal(calls.at(-1).path, 'workflows/revise');
+    ui.invalidate();
+});
+
+test('a rejected or interrupted correction keeps the fields but never restores the old approval', async () => {
+    for (const reason of ['CANNOT_PREPARE', 'lost']) {
+        const { ui, calls } = await fixture(reason);
+        Object.assign(ui.cashInputs, cashDraft(receipt.terms));
+        await ui.reviewCash();
+        const old = ui.card.review_ref;
+        ui.editWork();
+        ui.cashInputs.amount = reason === 'lost' ? '40' : '60';
+        await ui.reviewCash();
+        assert.equal(ui.phase, 'stale');
+        assert.equal(ui.guidingCash, true);
+        assert.equal(ui.cashInputs.amount, reason === 'lost' ? '40' : '60');
+        assert.equal(ui.cashInputs.other, receipt.terms.counterparty.label);
+        assert.equal(ui.ready, false);
+        await ui.approve(old);
+        const attempted = calls.at(-1);
+        assert.equal(attempted.path, 'workflows/revise');
+        ui.cashInputs.amount = '40';
+        await ui.reviewCash();
+        assert.equal(ui.phase, 'review', ui.error);
+        assert.equal(calls.at(-1).body.request_key === attempted.body.request_key, reason === 'lost');
+        assert.equal(calls.some(c => c.path.endsWith('/confirm')), false);
+        ui.invalidate();
+    }
+});
+
+test('closing the entry guide clears local data, while an authorized review remains editable', async () => {
+    const { ui } = await fixture();
+    Object.assign(ui.cashInputs, cashDraft(receipt.terms));
+    await ui.reviewCash();
+    ui.detach = () => {};
+    ui.close();
+    assert.equal(ui.cashInputs, null);
+    await ui.start();
+    ui.editWork();
+    assert.deepEqual(ui.cashInputs, cashDraft(receipt.terms));
     ui.invalidate();
 });
