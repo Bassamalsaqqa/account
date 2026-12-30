@@ -317,7 +317,7 @@ async function localeRun(browser, s, lang, results, flush) {
   async function submitObserved(id, selector, method, endpoint, fail = false) {
     must(!planned, 'one pending observation')
     const operation = endpoint.split('/').pop()
-    const item = planned = { selector, method, endpoint, fail }
+    const item = planned = { handle: await $(selector).elementHandle(), method, endpoint, fail }
     try {
       await $(selector).click()
       check(item.seen, 'Expected native navigation intercepted once')
@@ -437,12 +437,12 @@ async function localeRun(browser, s, lang, results, flush) {
           item.seen = true
           if (item.fail) return route.fulfill({status:503, contentType:'text/plain', body:'Synthetic service unavailable'})
           await new Promise(resolve => setTimeout(resolve, 350))
-          item.state = await $(item.selector).evaluate(button => ({
+          item.state = await item.handle.evaluate(button => ({
             disabled: button.matches(':disabled,[aria-disabled=true]'),
             busy: !!button.closest('[aria-busy=true]'),
             status: Array.from(button.form.querySelectorAll('[role=status]')).some(el =>
               el.getClientRects().length && el.innerText.trim().length > 0),
-          }), undefined, {timeout:1500}).catch(() => ({ unavailable:true }))
+          })).catch(() => ({ unavailable:true }))
         }
         await (ok ? route.continue() : route.abort()).catch(() => {})
       })
@@ -503,7 +503,7 @@ async function localeRun(browser, s, lang, results, flush) {
     const [response] = await Promise.all([
       p.waitForResponse(r => r.request().method() === 'POST' && new URL(r.url()).pathname === endpoint),
       p.waitForEvent('domcontentloaded'),
-      endpoint.startsWith('/platform/') ? submitObserved(endpoint.startsWith(subUrl + '/') ? 'W007' : targets.find(k => k.startsWith('W')), selector, 'POST', endpoint) : button.click(),
+      endpoint.startsWith('/platform/') ? submitObserved(endpoint === '/platform/companies' ? 'W004' : endpoint.startsWith(subUrl + '/') ? 'W007' : targets.find(k => k.startsWith('W')), selector, 'POST', endpoint) : button.click(),
     ])
     check(response.status() === expectedStatus && here() === expectedDest, 'Native POST and destination', {
       http: response.status(),
