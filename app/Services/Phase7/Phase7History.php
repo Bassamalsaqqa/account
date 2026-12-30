@@ -243,11 +243,14 @@ final class Phase7History
         $advance = $target instanceof EmployeeAdvance;
         $this->require($target->posting_batch_id !== null && (int) $target->posting_batch_id < (int) $source->posting_batch_id
             && ($target->reversal_posting_batch_id === null || (int) $target->reversal_posting_batch_id > (int) $source->posting_batch_id), 'Target existed and was active at consumption');
-        $rows = $advance ? $target->salaryAdvanceAllocations()->get() : $target->paymentAllocations()->get();
+        $relation = $advance ? 'salaryEntry' : 'salaryPayment';
+        $rows = ($advance ? $target->salaryAdvanceAllocations() : $target->paymentAllocations())
+            ->with([$relation => fn ($query) => $query->where('company_id', $target->company_id)
+                ->select(['id', 'company_id', 'posting_batch_id', 'reversal_posting_batch_id'])])->get();
         $principal = BigDecimal::of($advance ? $target->amount : $target->net_payable);
         $base = BigDecimal::of($advance ? $target->base_amount : $target->base_payable);
         foreach ($rows as $row) {
-            $parent = $advance ? $row->salaryEntry()->first() : $row->salaryPayment()->first();
+            $parent = $row->getRelation($relation);
             $this->require($parent !== null && (int) $parent->company_id === (int) $target->company_id && (int) $row->company_id === (int) $target->company_id, 'Allocation parent');
             if ($parent->id === $source->id && $parent::class === $source::class) {
                 continue;

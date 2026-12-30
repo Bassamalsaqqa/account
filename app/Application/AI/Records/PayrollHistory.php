@@ -15,6 +15,7 @@ use App\Models\PostingBatch;
 use App\Models\SalaryAdvanceAllocation;
 use App\Models\SalaryEntry;
 use App\Models\SalaryPayment;
+use App\Models\SalaryPaymentAllocation;
 use App\Services\Phase7\Phase7History;
 use Brick\Math\BigDecimal;
 use Brick\Math\Exception\MathException;
@@ -47,8 +48,16 @@ final class PayrollHistory
         return $found;
     }
 
-    /** Phase7 reconstructs the original request, journals, exact book relief and inverse lines. */
     public static function validate(EmployeeAdvance|SalaryEntry|SalaryPayment $item, string $today): void
+    {
+        $inverse = self::document($item, $today);
+        if ($inverse && ! $item instanceof SalaryPayment) {
+            self::allocations($item, $today, $inverse);
+        }
+    }
+
+    /** Phase7 reconstructs the original request, journals, exact book relief and inverse lines. */
+    private static function document(EmployeeAdvance|SalaryEntry|SalaryPayment $item, string $today): ?PostingBatch
     {
         try {
             app(Phase7History::class)->validate($item);
@@ -68,9 +77,51 @@ final class PayrollHistory
                     || $inverse->id <= $original->id || $inverse->idempotency_key !== $key || $inverse->getRawOriginal('posting_date') > $today)) {
                 throw AssistantFault::unavailable();
             }
+
+            return $inverse;
         } catch (ImmutableRecordException|InvalidMoneyException|ModelNotFoundException|InvalidArgumentException|MathException|\JsonException|\TypeError) {
             throw AssistantFault::unavailable();
         }
+    }
+
+    /**
+     * Follow consumers only, from advance to entry to payment. A reversed target
+     * needs every release proved, even those after the receipt being recovered.
+     *
+     * @return list<array{SalaryAdvanceAllocation|SalaryPaymentAllocation,SalaryEntry|SalaryPayment}>
+     */
+    private static function allocations(EmployeeAdvance|SalaryEntry $target, string $today, ?PostingBatch $inverse, ?int $before = null): array
+    {
+        $advance = $target instanceof EmployeeAdvance;
+        $relation = $advance ? 'salaryEntry' : 'salaryPayment';
+        $rows = ($advance ? $target->salaryAdvanceAllocations() : $target->paymentAllocations())
+            ->with([$relation => fn ($query) => $query->where('company_id', $target->company_id)->lockForUpdate()])
+            ->orderBy('id')->lockForUpdate()->get();
+        $history = [];
+        foreach ($rows as $row) {
+            $parent = $row->getRelation($relation);
+            if (! $parent || $row->company_id !== $target->company_id || $parent->company_id !== $target->company_id
+                || $parent->posting_batch_id === null) {
+                throw AssistantFault::unavailable();
+            }
+            $prior = $before === null || $parent->posting_batch_id < $before;
+            if (! $prior && ! $inverse) {
+                continue;
+            }
+            $release = self::document($parent, $today);
+            if ($inverse && (! $release || $row->status !== 'reversed' || $row->reversed_at === null
+                || $release->id >= $inverse->id || $release->getRawOriginal('posting_date') > $inverse->getRawOriginal('posting_date'))) {
+                throw AssistantFault::unavailable();
+            }
+            if ($release && $parent instanceof SalaryEntry) {
+                self::allocations($parent, $today, $release);
+            }
+            if ($prior) {
+                $history[] = [$row, $parent];
+            }
+        }
+
+        return $history;
     }
 
     /**
@@ -94,21 +145,10 @@ final class PayrollHistory
             || $target->getRawOriginal($advance ? 'advance_date' : 'recognition_date') > $today) {
             throw new InvalidArgumentException;
         }
-        self::validate($target, $today);
+        $inverse = self::document($target, $today);
         $balance = BigDecimal::of($target instanceof EmployeeAdvance ? $target->amount : $target->net_payable);
-        $rows = $target instanceof EmployeeAdvance ? $target->salaryAdvanceAllocations() : $target->paymentAllocations();
         $versions = [];
-        foreach ($rows->orderBy('id')->lockForUpdate()->get() as $row) {
-            $parent = $row instanceof SalaryAdvanceAllocation
-                ? $row->salaryEntry()->lockForUpdate()->first()
-                : $row->salaryPayment()->lockForUpdate()->first();
-            if (! $parent || $parent->company_id !== $employee->company_id || $parent->posting_batch_id === null) {
-                throw AssistantFault::unavailable();
-            }
-            if ($before !== null && $parent->posting_batch_id >= $before) {
-                continue;
-            }
-            self::validate($parent, $today);
+        foreach (self::allocations($target, $today, $inverse, $before) as [$row, $parent]) {
             $versions[] = [self::version($row), self::version($parent)];
             if ($parent->reversal_posting_batch_id === null || ($before !== null && $parent->reversal_posting_batch_id > $before)) {
                 $balance = $balance->minus($row->allocated_amount);
