@@ -1,3 +1,4 @@
+import staffReports from '../../../contracts/assistant/staff_reports/v1/staff_reports.json' with { type: 'json' };
 import statements from '../../../contracts/assistant/statements/v1/statements.json' with { type: 'json' };
 import receiving from '../../../contracts/assistant/receiving/v1/receiving.json' with { type: 'json' };
 import posting from '../../../contracts/assistant/posting/v1/posting.json' with { type: 'json' };
@@ -20,7 +21,7 @@ import updates from '../../../contracts/assistant/updates/v1/updates.json' with 
 import workflows from '../../../contracts/assistant/workflows/v1/workflows.json' with { type: 'json' };
 import api from '../../../contracts/assistant/v1/openapi.json' with { type: 'json' };
 
-const extensions = { statements, profiles: extension, workflows, records, updates, drafts, catalog, directories, staff, payroll, quotes, purchases, inventory, amendments, corrections, openings, posting, receiving, stock_openings: stockOpenings, returns };
+const extensions = { staff_reports: staffReports, statements, profiles: extension, workflows, records, updates, drafts, catalog, directories, staff, payroll, quotes, purchases, inventory, amendments, corrections, openings, posting, receiving, stock_openings: stockOpenings, returns };
 const recordContracts = [records, updates, drafts, catalog, directories, staff, payroll, quotes, purchases, inventory, amendments, corrections, openings, posting, stockOpenings, returns];
 const isRecord = profile => profile === receiving || recordContracts.includes(profile);
 
@@ -49,7 +50,11 @@ export function valid(value, rule, definitions = extension.$defs) {
     }
     // Statement conditions refine a page number or row list already typed by the parent.
     if (!rule.type && rule.minimum !== undefined) return Number.isSafeInteger(value) && value >= rule.minimum;
-    if (!rule.type && rule.maxItems !== undefined) return Array.isArray(value) && value.length <= rule.maxItems;
+    if (!rule.type && (rule.minItems !== undefined || rule.maxItems !== undefined)) {
+        return Array.isArray(value) && value.length >= (rule.minItems ?? 0)
+            && (rule.maxItems === undefined || value.length <= rule.maxItems)
+            && (!rule.items || value.every(item => valid(item, rule.items, definitions)));
+    }
     if (!rule.type && rule.items) return Array.isArray(value) && value.every(item => valid(item, rule.items, definitions));
     if (rule.allOf) {
         if (!rule.allOf.every(branch => valid(value, branch, definitions))) return false;
@@ -113,6 +118,7 @@ function distinctIds(value) {
 }
 
 export const validStatement = (value, name) => valid(value, statements.$defs[name], statements.$defs);
+export const validStaffReport = (value, name) => valid(value, staffReports.$defs[name], staffReports.$defs);
 
 export const validReturnText = (value, limit) => valid(value, limit === 100 ? returns.$defs.Reference100 : returns.$defs.Text200)
     && value.normalize('NFC') === value && !/[\p{C}\p{Default_Ignorable_Code_Point}\u2800]/u.test(value);
@@ -236,7 +242,7 @@ export async function post(action, request, csrf, send = fetch) {
     check(rule && valid(result.card, rule, contract?.$defs) && ((contract !== workflows && !isRecord(contract)) || distinctIds(result.card)));
     if (result.status !== 200) throw Object.assign(Error(result.card.code), { status: result.status });
     const { card, started, time, shopDate, documentStatus } = result;
-    if (contract === statements) {
+    if (contract === statements || contract === staffReports) {
         check(valid(shopDate, 'BusinessDate'));
         return { card, started, time, shopDate };
     }

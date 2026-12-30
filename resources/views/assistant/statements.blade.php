@@ -6,14 +6,61 @@
             <h2 :id="$id('statement-title')" x-text="labels.statementTitle[statementForm.metric]"></h2>
             <button type="button" class="aw-link" @click="leaveStatement()" :disabled="!!busy">{{ __('assistant_workspace.back') }}</button>
         </div>
-        <form class="aw-record-form" autocomplete="off" novalidate x-id="['statement-error']"
-              @input="clearStatementPage()" @submit.prevent="readStatement()">
+        @if (($workspace['staffReports'] ?? false) === true)
+            <template x-if="statementForm.metric === 'payroll.statement'">
+                <div>
+                    <x-secondary-button @click="toggleStaffSearch()" x-bind:disabled="!!busy">
+                        <span x-show="!staffSearching">{{ $st['find_employee'] }}</span>
+                        <span x-show="staffSearching">{{ $st['use_code'] }}</span>
+                    </x-secondary-button>
+                    <form x-show="staffSearching" class="aw-record-form" autocomplete="off" novalidate
+                          x-id="['query-error']" @submit.prevent="searchStaff()">
+                        <fieldset :disabled="!!busy">
+                            <label class="block my-3">
+                                <span>{{ $st['query'] }}</span>
+                                <x-text-input class="block w-full mt-1" type="text" required dir="auto" autocorrect="off" spellcheck="false"
+                                    autocapitalize="off" x-model="staffQuery" x-ref="staffQuery" @input="clearStatementPage()"
+                                    x-bind:aria-invalid="statementProblem === 'staffQuery' ? 'true' : null"
+                                    x-bind:aria-describedby="$id('query-error')" />
+                            </label>
+                            <p class="aw-error" role="alert" :id="$id('query-error')"
+                               x-text="statementProblem === 'staffQuery' ? labels.statementProblem.staffQuery : ''"></p>
+                            <x-primary-button type="submit">{{ $st['search'] }}</x-primary-button>
+                        </fieldset>
+                        <template x-if="staffResults">
+                            <div>
+                                <p role="status" tabindex="-1" x-ref="staffResults">
+                                    <span x-show="!staffResults.matches.length">{{ $st['no_matches'] }}</span>
+                                    <span x-show="staffResults.matches.length">{{ $st['choose_employee'] }}</span>
+                                    <span x-show="staffResults.more">{{ $st['more_matches'] }}</span>
+                                </p>
+                                <ul class="grid gap-2">
+                                    <template x-for="person in staffResults.matches" :key="person.id">
+                                        <li>
+                                            <x-secondary-button class="w-full flex-wrap whitespace-pre-wrap [overflow-wrap:anywhere]" @click="chooseStaff(person.id)">
+                                                <bdi x-text="person.label"></bdi>
+                                                <bdi x-text="person.code"></bdi>
+                                            </x-secondary-button>
+                                        </li>
+                                    </template>
+                                </ul>
+                            </div>
+                        </template>
+                    </form>
+                </div>
+            </template>
+        @endif
+        <form x-show="!staffSearching" class="aw-record-form" autocomplete="off" novalidate x-id="['statement-error']"
+              @input="clearStatementPage($event.target === $refs.party_code)" @submit.prevent="readStatement()">
             <fieldset :disabled="!!busy">
                 <div class="aw-fields">
                     @foreach (['party_code', 'currency', 'from', 'to'] as $field)
                         <label>
                             @if ($field === 'party_code')
                                 <span x-text="labels.statementCode[statementForm.metric]"></span>
+                                <template x-if="staffChoice && !busy && !error && !statementProblem">
+                                    <bdi class="[overflow-wrap:anywhere]" x-text="staffChoice.label"></bdi>
+                                </template>
                             @else
                                 {{ $st[$field] }}
                             @endif
@@ -27,12 +74,13 @@
                         </label>
                     @endforeach
                 </div>
-                <p class="aw-error" role="alert" :id="$id('statement-error')" x-text="labels.statementProblem[statementProblem] || ''"></p>
+                <p class="aw-error" role="alert" :id="$id('statement-error')" x-text="statementProblem === 'party_code' && statementForm.metric === 'payroll.statement'
+                       ? labels.statementProblem.employeeCode : labels.statementProblem[statementProblem] || ''"></p>
                 <x-primary-button type="submit">{{ $st['show'] }}</x-primary-button>
             </fieldset>
         </form>
         <template x-for="report in (statementPage ? [statementPage] : [])" :key="report.request_key">
-            <div class="aw-record-details">
+            <div class="aw-record-details [overflow-wrap:anywhere]">
                 <h3 tabindex="-1" x-ref="statementResult" class="flex-wrap">
                     <bdi x-text="report.party.label"></bdi>
                     <bdi x-text="report.party_code"></bdi>
@@ -43,7 +91,20 @@
                     <span>{{ __('assistant_workspace.as_of') }} <time :datetime="report.as_of"><bdi x-text="shopTime(report.as_of)"></bdi></time></span>
                 </div>
                 <p x-show="!report.summary">{{ $st['empty'] }}</p>
-                <template x-if="report.summary">
+                <template x-if="report.kind === 'staff_statement'">
+                    <div>
+                        <p x-show="!report.total">{{ $st['no_activity'] }}</p>
+                        <dl>
+                            @foreach (['salary_outstanding', 'advance_outstanding'] as $key)
+                                <div class="aw-between">
+                                    <dt>{{ $st[$key] }}</dt>
+                                    <dd><strong><bdi dir="ltr" x-text="report.summary.{{ $key }}"></bdi></strong></dd>
+                                </div>
+                            @endforeach
+                        </dl>
+                    </div>
+                </template>
+                <template x-if="report.kind === 'statement' && report.summary">
                     <div>
                         <p x-show="!report.total">{{ $st['carried'] }}</p>
                         <dl>
@@ -66,14 +127,22 @@
                                 <bdi x-text="row.number"></bdi>
                                 <bdi dir="ltr" x-text="row.date"></bdi>
                             </div>
-                            <dl>
-                                @foreach (['debit', 'credit', 'balance'] as $key)
-                                    <div class="aw-between">
-                                        <dt>{{ $st[$key] }}</dt>
-                                        <dd><bdi dir="ltr" x-text="row.{{ $key }}"></bdi></dd>
-                                    </div>
-                                @endforeach
-                            </dl>
+                            <template x-if="report.kind === 'staff_statement'">
+                                <div class="aw-between">
+                                    <span>{{ $st['amount'] }}</span>
+                                    <bdi dir="ltr" x-text="row.amount"></bdi>
+                                </div>
+                            </template>
+                            <template x-if="report.kind === 'statement'">
+                                <dl>
+                                    @foreach (['debit', 'credit', 'balance'] as $key)
+                                        <div class="aw-between">
+                                            <dt>{{ $st[$key] }}</dt>
+                                            <dd><bdi dir="ltr" x-text="row.{{ $key }}"></bdi></dd>
+                                        </div>
+                                    @endforeach
+                                </dl>
+                            </template>
                         </li>
                     </template>
                 </ol>

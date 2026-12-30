@@ -156,7 +156,7 @@ export function workspace(config, services = {}) {
             await this.start();
         },
         close() {
-            if (this.busy === 'statementRead') this.invalidate();
+            if (['statementRead', 'staffSearch'].includes(this.busy)) this.invalidate();
             if (this.busy) return;
             this.open = false;
             this.clearCash();

@@ -1,4 +1,5 @@
-import { check, validStatement } from './protocol.js';
+import { checkMatches, checkPayroll, payroll, staffText, staffVersions } from './staff-reports.js';
+import { check, validStaffReport, validStatement } from './protocol.js';
 
 const versions = { protocol_version: 1, statement_version: 1 };
 const cents = value => BigInt(value.replace('.', ''));
@@ -9,8 +10,9 @@ function checkScope(card, config) {
         && card.company.id !== card.actor.id, 'DENIED_WITHOUT_DATA');
 }
 
-function checkPage({ card, started, time, shopDate }, request, config) {
-    check(validStatement(card, 'Statement'));
+function checkPage({ card, started, time, shopDate }, request, config, expectedLabel) {
+    const staff = request.metric === payroll;
+    check((staff ? validStaffReport : validStatement)(card, 'Statement'));
     checkScope(card, config);
     check(![config.actor, config.company].includes(card.party.id)
         && Object.entries(request).every(([key, value]) => key === 'party_id'
@@ -25,6 +27,7 @@ function checkPage({ card, started, time, shopDate }, request, config) {
     const { summary, rows, total } = card;
     const offset = (card.page - 1) * 5;
     check(rows.length === Math.max(0, Math.min(5, total - offset)));
+    if (staff) return checkPayroll(card, expectedLabel);
     if (summary === null) return check(total === 0);
 
     const sign = card.metric === 'customers.statement' ? 1n : -1n;
@@ -56,7 +59,9 @@ function checkPage({ card, started, time, shopDate }, request, config) {
 }
 
 function problem(form, today) {
-    if (!validStatement(form.party_code, 'PartyCode')) return 'party_code';
+    if (form.metric === payroll) {
+        if (!staffText(form.party_code, 'EmployeeCode')) return 'party_code';
+    } else if (!validStatement(form.party_code, 'PartyCode')) return 'party_code';
     if (!validStatement(form.currency, 'Currency')) return 'currency';
     if (!validStatement(form.from, 'BusinessDate') || form.from > today) return 'from';
     if (!validStatement(form.to, 'BusinessDate') || form.to > today || form.from > form.to
@@ -65,12 +70,18 @@ function problem(form, today) {
 }
 
 export function statementControls(config, call, active) {
-    let scope;
+    let scope, revision = 0;
     const inScope = () => scope?.company === config.company && scope?.actor === config.actor;
-    const enabled = () => config.enabled && config.profiles && config.statements === true && online();
+    const enabled = metric => config.enabled && config.profiles && config.statements === true && online()
+        && (metric !== payroll || config.staffReports === true);
+    const granted = (ui, metric) => enabled(metric) && inScope() && ui.statementMetrics.includes(metric);
     return {
         statementMetrics: [], statementDate: '', statementForm: null, statementPage: null, statementProblem: '',
-        clearStatementPage() {
+        staffSearching: false, staffQuery: '', staffResults: null, staffChoice: null,
+        clearStatementPage(codeChanged = false) {
+            revision++;
+            this.staffResults = null;
+            if (codeChanged) this.staffChoice = null;
             this.statementPage = null;
             this.statementProblem = this.error = '';
         },
@@ -85,6 +96,10 @@ export function statementControls(config, call, active) {
             });
         },
         resetStatementForm() {
+            revision++;
+            this.staffSearching = false;
+            this.staffQuery = '';
+            this.staffResults = this.staffChoice = null;
             this.statementForm = this.statementPage = null;
             this.statementProblem = '';
             if (this.phase === 'statement') this.phase = 'idle';
@@ -96,25 +111,81 @@ export function statementControls(config, call, active) {
             this.statementDate = '';
         },
         async loadStatements(token) {
-            if (!enabled()) return;
-            let result;
-            try {
-                result = await call(token, 'statements/capabilities', { ...versions });
-            } catch (error) {
-                // A validated optional denial leaves unrelated commands available.
-                if (error.message === 'DENIED_WITHOUT_DATA' && error.status !== 403) throw error;
+            for (const staff of [false, true]) {
+                const metric = staff ? payroll : null;
+                if (!active(token) || !enabled(metric)) return;
+                let result;
+                try {
+                    result = await call(token, staff ? 'staff_reports/capabilities' : 'statements/capabilities',
+                        staff ? { ...staffVersions } : { ...versions });
+                } catch (error) {
+                    // A validated optional denial leaves unrelated commands available.
+                    if (error.message === 'DENIED_WITHOUT_DATA' && error.status !== 403) throw error;
+                    continue;
+                }
+                if (!active(token) || !enabled(metric)) return;
+                const { card, shopDate } = result;
+                if (!(staff ? validStaffReport : validStatement)(card, 'Capabilities')
+                    || !validStatement(shopDate, 'BusinessDate')) continue;
+                checkScope(card, config);
+                if (scope) check(inScope(), 'DENIED_WITHOUT_DATA');
+                scope = { company: card.company.id, actor: card.actor.id };
+                this.statementMetrics = [...this.statementMetrics, ...card.metrics];
+                this.statementDate = shopDate;
+            }
+        },
+        toggleStaffSearch() {
+            if (this.busy || this.phase !== 'statement' || this.statementForm.metric !== payroll) return;
+            if (!granted(this, payroll)) return this.invalidate();
+            this.clearStatementPage(true);
+            this.statementForm.party_code = this.staffQuery = '';
+            this.staffSearching = !this.staffSearching;
+            this.$nextTick?.(() => this.$refs[this.staffSearching ? 'staffQuery' : 'party_code']?.focus());
+        },
+        searchStaff() {
+            if (this.busy || !this.staffSearching || this.statementForm?.metric !== payroll || this.phase !== 'statement') return;
+            if (!granted(this, payroll)) return this.invalidate();
+            this.clearStatementPage(true);
+            const query = this.staffQuery;
+            if (!staffText(query, 'Query')) {
+                this.statementProblem = 'staffQuery';
+                this.$nextTick?.(() => this.$refs.staffQuery?.focus());
                 return;
             }
-            if (!active(token) || !enabled()) return;
-            const { card, shopDate } = result;
-            if (!validStatement(card, 'Capabilities') || !validStatement(shopDate, 'BusinessDate')) return;
-            checkScope(card, config);
-            scope = { company: card.company.id, actor: card.actor.id };
-            this.statementMetrics = card.metrics;
-            this.statementDate = shopDate;
+            const current = revision;
+            return this.run('staffSearch', async token => {
+                const request = { ...staffVersions, request_key: crypto.randomUUID(), query };
+                check(validStaffReport(request, 'SearchRequest'));
+                try {
+                    const { card, shopDate } = await call(token, 'staff_reports/search', request);
+                    if (!active(token) || current !== revision || this.staffQuery !== query || !this.staffSearching
+                        || this.phase !== 'statement' || this.statementForm?.metric !== payroll) return;
+                    check(granted(this, payroll), 'DENIED_WITHOUT_DATA');
+                    checkMatches(card, request, config);
+                    checkScope(card, config);
+                    check(validStatement(shopDate, 'BusinessDate'));
+                    this.statementDate = shopDate;
+                    this.staffResults = card;
+                    this.$nextTick?.(() => this.$refs.staffResults?.focus());
+                } catch (error) {
+                    if (!active(token) || current !== revision) return;
+                    this.focusResult();
+                    throw error;
+                }
+            });
+        },
+        chooseStaff(id) {
+            if (this.busy || !this.staffSearching || this.phase !== 'statement' || !this.staffResults
+                || this.staffResults.query !== this.staffQuery) return;
+            if (!granted(this, payroll)) return this.invalidate();
+            const match = this.staffResults.matches.find(item => item.id === id);
+            if (!match) return;
+            this.toggleStaffSearch();
+            this.staffChoice = match;
+            this.statementForm.party_code = match.code;
         },
         chooseStatement(metric) {
-            if (!enabled() || this.busy || this.phase !== 'idle' || this.workAction || this.preview
+            if (!enabled(metric) || this.busy || this.phase !== 'idle' || this.workAction || this.preview
                 || this.message.trim() || this.media.file || this.media.loading || this.media.recording
                 || !this.statementMetrics.includes(metric)) return;
             if (!inScope()) return this.invalidate();
@@ -126,9 +197,12 @@ export function statementControls(config, call, active) {
             this.$nextTick?.(() => this.$refs.party_code?.focus());
         },
         readStatement(direction = 0) {
-            if (this.busy || this.phase !== 'statement' || ![-1, 0, 1].includes(direction)) return;
+            if (this.busy || this.staffSearching || this.phase !== 'statement' || ![-1, 0, 1].includes(direction)) return;
             const form = this.statementForm;
-            if (!enabled() || !inScope() || !this.statementMetrics.includes(form.metric)) return this.invalidate();
+            if (!granted(this, form.metric)) return this.invalidate();
+            const staff = form.metric === payroll;
+            const choice = staff ? this.staffChoice : null;
+            if (choice && choice.code !== form.party_code) return this.invalidate();
             const previous = this.statementPage;
             if (direction && (!previous || Object.entries(form).some(([key, value]) => previous[key] !== value)
                 || (direction < 0 ? previous.page === 1 : previous.page * 5 >= previous.total))) return;
@@ -138,22 +212,28 @@ export function statementControls(config, call, active) {
                 this.$nextTick?.(() => this.$refs[this.statementProblem]?.focus());
                 return;
             }
+            const current = revision;
             return this.run('statementRead', async token => {
-                const request = { ...versions, ...form, request_key: crypto.randomUUID(),
-                    party_id: direction ? previous.party.id : null, page: direction ? previous.page + direction : 1 };
-                check(validStatement(request, 'ReadRequest'));
+                const request = { ...(staff ? staffVersions : versions), ...form, request_key: crypto.randomUUID(),
+                    party_id: direction ? previous.party.id : choice?.id ?? null, page: direction ? previous.page + direction : 1 };
+                check((staff ? validStaffReport : validStatement)(request, 'ReadRequest'));
                 try {
-                    const result = await call(token, 'statements/read', request);
-                    if (!active(token)) return;
+                    const result = await call(token, staff ? 'staff_reports/read' : 'statements/read', request);
+                    if (!active(token) || current !== revision) return;
                     if (this.phase !== 'statement' || !this.statementForm) return;
-                    check(enabled() && inScope() && this.statementMetrics.includes(request.metric), 'DENIED_WITHOUT_DATA');
-                    checkPage(result, request, config);
+                    check(granted(this, request.metric), 'DENIED_WITHOUT_DATA');
+                    checkPage(result, request, config, direction ? previous.party.label : choice?.label);
                     if (this.phase !== 'statement' || Object.keys(form).some(key => this.statementForm[key] !== request[key])) return;
                     this.statementDate = result.shopDate;
                     this.statementPage = result.card;
                     this.$nextTick?.(() => this.$refs.statementResult?.focus());
                 } catch (error) {
-                    if (!active(token) || this.phase !== 'statement') return;
+                    if (!active(token) || current !== revision || this.phase !== 'statement') return;
+                    if (staff && choice && !['RATE_LIMITED', 'UNAVAILABLE'].includes(error.message)) {
+                        // Never retry a rejected selection as an unbound exact-code lookup.
+                        this.staffChoice = null;
+                        this.statementForm.party_code = '';
+                    }
                     if (['NOT_FOUND', 'UNSUPPORTED_VERSION'].includes(error.message)) this.resetStatements();
                     this.focusResult();
                     if (['INVALID_REQUEST', 'CANNOT_PREPARE'].includes(error.message)) throw Error('statement_unavailable');
