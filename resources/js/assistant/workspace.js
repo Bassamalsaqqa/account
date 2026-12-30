@@ -10,7 +10,7 @@ const mutation = () => ({ protocol_version: 1, request_key: crypto.randomUUID() 
 const userErrors = new Set(['INVALID_REQUEST', 'UNSUPPORTED_VERSION', 'CANNOT_PREPARE', 'RATE_LIMITED',
     'UNVERIFIED', 'CONFLICT', 'STALE_REVIEW', 'STOPPED', 'DENIED_WITHOUT_DATA', 'storage', 'amount_error', 'quantity_error',
     'media_invalid', 'TOO_LARGE', 'UNSUPPORTED_MEDIA_TYPE', 'cash_error', 'record_name',
-    'record_product_change', 'record_manual_price', 'record_draft_unavailable', 'record_change',
+    'record_product_change', 'record_manual_price', 'credit_unavailable', 'record_draft_unavailable', 'record_change',
     'purchase_reference', 'quote_number', 'directory_code', 'directory_change', 'record_fields', 'record_date',
     'opening_amount', 'opening_date', 'opening_due']);
 
@@ -342,6 +342,7 @@ export function workspace(config, services = {}) {
                     this.focusResult();
                     return;
                 }
+                if (this.pauseCreditIfDisabled()) return;
                 if (!config.enabled || !config.records || !this.storageReady) {
                     if (this.retainRecordAttempt()) return;
                     // Discovery will not run. A prior review cannot outlive its

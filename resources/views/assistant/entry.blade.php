@@ -16,6 +16,7 @@
         'purchase.draft' => route('purchases.show', 'RECORD_ID', false),
         'purchase.edit' => route('purchases.show', 'RECORD_ID', false),
         'sale.draft' => route('invoices.show', 'RECORD_ID', false),
+        'sale.post_credit' => route('invoices.show', 'RECORD_ID', false),
         'sale.edit' => route('invoices.show', 'RECORD_ID', false),
     ];
     $workspace['labels'] = __('assistant_workspace.dynamic');
