@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace App\Application\AI\Operations;
 
 use App\Application\AI\Records\MasterRecordForm;
+use App\Application\AI\Records\PartyEdits;
+use App\Application\AI\Records\QuotationConversion;
+use App\Application\AI\Records\RecordProfile;
 use App\Application\AI\Records\RecordWorkflows;
 use App\Application\AI\Records\SalesDraftForm;
 use App\Application\AI\Workflows\CashWorkflows;
@@ -57,20 +60,25 @@ final class AssistantWire
             return $message;
         }
         $cash = str_starts_with($action, 'workflows/');
-        $records = str_starts_with($action, 'records/');
+        $updates = str_starts_with($action, 'updates/');
+        $records = $updates || str_starts_with($action, 'records/');
+        $recordVersion = $updates ? 'update_version' : 'record_version';
         if ($records) {
-            self::check(is_int($message['record_version'] ?? null));
-            if ($message['record_version'] !== 1) {
+            self::check(is_int($message[$recordVersion] ?? null));
+            if ($message[$recordVersion] !== 1) {
                 throw new AssistantFault(422, 'UNSUPPORTED_VERSION');
             }
-            $action = substr($action, 8);
+            $action = explode('/', $action, 2)[1];
             self::check(in_array($action, RecordWorkflows::VERBS, true));
             if (in_array($action, ['prepare', 'revise'], true)) {
                 self::check(($object->form ?? null) instanceof stdClass && is_string($message['action'] ?? null));
+                self::check(($updates ? RecordProfile::Updates : RecordProfile::Records) === RecordProfile::forAction($message['action']));
                 // Preserve the difference between a list and a JSON object with numeric keys.
                 self::check(! property_exists($object->form, 'lines') || is_array($object->form->lines));
                 try {
                     match ($message['action']) {
+                        'customer.edit', 'vendor.edit' => PartyEdits::normalize($message['action'], $message['form']),
+                        'quotation.convert' => QuotationConversion::normalize($message['form']),
                         'customer.create', 'vendor.create', 'product.create' => MasterRecordForm::normalize($message['action'], $message['form']),
                         'sale.draft', 'quotation.draft' => SalesDraftForm::normalize($message['form'], $message['action'] === 'sale.draft'),
                         default => throw new AssistantFault,
@@ -107,7 +115,7 @@ final class AssistantWire
             }
         }
         if ($records) {
-            $fields[] = 'record_version';
+            $fields[] = $recordVersion;
         }
         $fields[] = 'protocol_version';
         if ($action !== 'capabilities') {
@@ -152,7 +160,7 @@ final class AssistantWire
         self::check(count($fields) === count($data) && array_diff($fields, array_keys($data)) === []);
         foreach ($data as $key => $value) {
             $valid = match ($key) {
-                'kind', 'protocol_version', 'profile_version','workflow_version', 'card_versions', 'record_version', 'action', 'form' => true,
+                'kind', 'protocol_version', 'profile_version','workflow_version', 'card_versions', 'record_version', 'update_version', 'action', 'form' => true,
                 'allowed' => is_bool($value),
                 'purpose' => in_array($value, ['memory', 'audio', 'vision', 'alerts'], true),
                 'destination' => in_array($value, ['web', 'native', 'messaging'], true),

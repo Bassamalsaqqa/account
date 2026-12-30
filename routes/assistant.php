@@ -15,7 +15,8 @@ use Illuminate\Support\Facades\Route;
 $profiles = array_map(static fn (string $verb): string => 'profiles/'.$verb, ProfileCommands::ACTIONS);
 $workflows = array_map(static fn (string $verb): string => 'workflows/'.$verb, CashWorkflows::VERBS);
 $records = array_map(static fn (string $verb): string => 'records/'.$verb, RecordWorkflows::VERBS);
-foreach ([...$workflows, ...$records, ...$profiles, 'capabilities', 'turn', 'media/prepare', 'media/transfer', 'revise', 'confirm', 'cancel', 'status'] as $action) {
+$updates = array_map(static fn (string $verb): string => 'updates/'.$verb, RecordWorkflows::VERBS);
+foreach ([...$workflows, ...$records, ...$updates, ...$profiles, 'capabilities', 'turn', 'media/prepare', 'media/transfer', 'revise', 'confirm', 'cancel', 'status'] as $action) {
     Route::post('/api/assistant/v1/'.$action, AssistantController::class)
         ->middleware(['web', 'auth', 'auth.session', AssistantSession::class, Phase11ApiGuard::class])
         ->withoutMiddleware(SetCompanyContext::class)

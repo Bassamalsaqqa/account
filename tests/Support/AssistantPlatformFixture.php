@@ -7,8 +7,10 @@ namespace Tests\Support;
 use App\Actions\Sales\CreateMoneyAccountAction;
 use App\Application\AI\Media\SyntheticAdapter;
 use App\Models\Company;
+use App\Models\Quotation;
 use App\Models\User;
 use App\Models\Vendor;
+use App\Models\Warehouse;
 use Illuminate\Support\Facades\DB;
 
 final class AssistantPlatformFixture
@@ -39,6 +41,23 @@ final class AssistantPlatformFixture
         app(CreateMoneyAccountAction::class)->execute($company, $owner, [
             'account_type' => 'bank', 'currency_code' => 'ILS', 'name_en' => 'Main Bank', 'name_ar' => 'البنك الرئيسي',
         ]);
+    }
+
+    public static function acceptQuotation(Company $company, User $owner, string $quotationPublicId): void
+    {
+        if (! app()->environment('testing')) {
+            throw new \LogicException('Only disposable assistant pairing is supported.');
+        }
+        DB::transaction(function () use ($company, $owner, $quotationPublicId) {
+            $quote = Quotation::where('company_id', $company->id)->where('created_by', $owner->id)
+                ->where('public_id', $quotationPublicId)->where('status', Quotation::STATUS_DRAFT)->lockForUpdate()->sole();
+            $quote->transition(Quotation::STATUS_SENT, $owner);
+            $quote->transition(Quotation::STATUS_ACCEPTED, $owner);
+            Warehouse::firstOrCreate(['company_id' => $company->id, 'code' => 'WH-SECOND'], [
+                'name_ar' => 'المستودع الثاني', 'name_en' => 'Second warehouse',
+                'active' => true, 'is_transit' => false, 'created_by' => $owner->id,
+            ]);
+        });
     }
 
     public static function providers(string $purpose = 'text'): void

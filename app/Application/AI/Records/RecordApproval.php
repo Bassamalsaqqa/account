@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
-/** A single use of a specific human-reviewed creation. Never authorizes posting or a later conversion. */
+/** A single use of a specific human-reviewed operation. Never authorizes posting. */
 final class RecordApproval
 {
     private bool $used = false;
@@ -48,17 +48,18 @@ final class RecordApproval
      * @return array<string,mixed> */
     public static function confirm(AssistantIdentity $who, array $input, ?string &$recordStatus = null): array
     {
-        $input = AssistantWire::parse('records/confirm', json_encode($input, JSON_THROW_ON_ERROR));
+        $profile = RecordProfile::of($input);
+        $input = AssistantWire::parse($profile->value.'/confirm', json_encode($input, JSON_THROW_ON_ERROR));
 
-        return DB::transaction(function () use ($who, $input, &$recordStatus) {
+        return DB::transaction(function () use ($who, $input, $profile, &$recordStatus) {
             $book = app(RecordWorkflows::class);
             $ops = app(AssistantOperations::class);
             $view = $who->lock(false);
-            $row = $book->load($who, $input['operation_ref']);
+            $row = $book->load($who, $input['operation_ref'], $profile);
             if ($row->state === 'committed') {
                 return $book->result($who, $row, $input, $view, $recordStatus);
             }
-            $book->requireEnabled($who);
+            $book->requireEnabled($who, $profile);
             $permissions = $who->lock(true);
             $service = $book->service($who, $row->action_family, $permissions);
             $ops->checkParent($row, $input);
@@ -66,7 +67,7 @@ final class RecordApproval
             if (! hash_equals($saved['card']['action_ref'], $input['action_ref']) || ! hash_equals($row->review_digest, $input['review_digest'])) {
                 throw AssistantFault::stale();
             }
-            if ($ops->otherEvidence($who, $input) || $ops->claim($who, 'records/confirm', $input)) {
+            if ($ops->otherEvidence($who, $input) || $ops->claim($who, $profile->value.'/confirm', $input)) {
                 throw AssistantFault::conflict();
             }
             try {
@@ -88,21 +89,22 @@ final class RecordApproval
                 || ($record['number'] !== null && ! preg_match('/^(?=.*\S)[^\x00-\x1f\x7f\x{202a}-\x{202e}\x{2066}-\x{2069}]{1,120}$/uD', $record['number']))) {
                 throw AssistantFault::unavailable();
             }
-            $evidence = $service instanceof SalesDrafts ? SalesDrafts::lineEvidence($quote) : [];
-            $recordStatus = $service instanceof SalesDrafts
+            $isDocument = $service instanceof SalesDrafts || $service instanceof QuotationConversion;
+            $evidence = $isDocument ? $service::lineEvidence($quote) : [];
+            $recordStatus = $isDocument
                 ? $service->lifecycle($who, $row->action_family, $quote['terms'], $record, $evidence)
                 : $service->lifecycle($who, $row->action_family, $quote['terms'], $record);
-            if ($recordStatus !== (str_ends_with($row->action_family, '.draft') ? 'draft' : 'active')) {
+            if ($recordStatus !== ($isDocument ? 'draft' : 'active')) {
                 throw AssistantFault::unavailable();
             }
             app(AssistantAccess::class)->requireAvailable($who->company, $who->actor, $who->channel, true);
             $proof = Arr::only($input, ['request_key', 'client_event_id', 'payload_digest']);
-            $card = RecordWorkflows::VERSION + $proof + Arr::only($input, ['operation_ref', 'review_ref', 'revision', 'review_digest']) + [
+            $card = $profile->version() + $proof + Arr::only($input, ['operation_ref', 'review_ref', 'revision', 'review_digest']) + [
                 'kind' => 'record_result', 'state' => 'saved', 'company_id' => $who->company->public_id,
                 'action' => $row->action_family, 'record' => $record, 'saved_at' => now('UTC')->toIso8601ZuluString(),
             ];
             $receipt = ['card' => $card, 'terms' => $quote['terms']];
-            if ($service instanceof SalesDrafts) {
+            if ($isDocument) {
                 $receipt['line_evidence'] = $evidence;
             }
             $sealed = Crypt::encryptString(json_encode($receipt, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE));

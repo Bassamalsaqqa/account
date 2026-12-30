@@ -23,8 +23,8 @@ final class AssistantController
         $action = (string) $request->route('assistantAction');
         $data = $action === 'media/transfer' ? [] : AssistantWire::parse($action, AssistantBoundary::message($request));
 
-        if (str_starts_with($action, 'records/')) {
-            $card = app(RecordWorkflows::class)->handle($identity, substr($action, 8), $data, $recordStatus);
+        if (str_starts_with($action, 'records/') || str_starts_with($action, 'updates/')) {
+            $card = app(RecordWorkflows::class)->handle($identity, explode('/', $action, 2)[1], $data, $recordStatus);
             $response = response()->json($card)->header('X-Assistant-Shop-Date', now($identity->company->timezone)->toDateString());
             if ($card['kind'] === 'record_result' && $recordStatus !== null) {
                 $response->headers->set('X-Assistant-Record-Status', $recordStatus);

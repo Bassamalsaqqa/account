@@ -79,8 +79,8 @@ final class QuotationConversionMatch
                 || $invoice->posting_batch_id !== null
                 || $invoice->getRawOriginal('issue_date') !== ($terms['issue_date'] ?? null)
                 || $invoice->getRawOriginal('due_date') !== ($terms['due_date'] ?? null)
-                || $invoice->document_locale !== ($terms['document_locale'] ?? null)
-                || $invoice->currency_code !== ($terms['currency'] ?? null)
+                || $invoice->document_locale !== $terms['document_locale']
+                || $invoice->currency_code !== $terms['currency']
                 || $invoice->currency_minor_units !== 2
                 || ! QuotationConversion::isOne($invoice->exchange_rate, 10)
                 || $invoice->notes !== null
@@ -163,7 +163,7 @@ final class QuotationConversionMatch
             || $line->product_unit_id === null
             || $line->product?->public_id !== ($expected['product']['id'] ?? null)
             || $line->productUnit?->product_id !== $line->product_id
-            || $line->productUnit?->unit?->public_id !== ($expected['unit']['id'] ?? null)
+            || $line->productUnit->unit?->public_id !== ($expected['unit']['id'] ?? null)
             || $line->item_description !== ($expected['product']['label'] ?? null)
             || ($line->tax_rate_id === null) !== ($tax === null)
             || ($evidence['tax_inclusive'] ?? null) !== (bool) $line->tax_inclusive

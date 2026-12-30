@@ -20,6 +20,7 @@ final class AssistantWorkspaceViewTest extends TestCase
     public function test_disabled_rollout_and_missing_assistant_grant_leave_only_authorized_recovery(): void
     {
         $company = new Company(['public_id' => (string) Str::ulid()]);
+        $company->id = 1;
         $tenant = $this->createStub(CompanyContext::class);
         $tenant->method('company')->willReturn($company);
         $tenant->method('hasCompany')->willReturn(true);
@@ -73,6 +74,8 @@ final class AssistantWorkspaceViewTest extends TestCase
                 $this->app->instance(Gate::class, $gate);
                 $workspace = [
                     'full' => $full, 'enabled' => true, 'context' => null, 'canChangePrice' => $full,
+                    'profiles' => false, 'workflows' => false, 'records' => false, 'updates' => false,
+                    'privacy' => false, 'linkedReview' => null, 'messaging' => false,
                     'actor' => $user->public_id, 'company' => $company->public_id, 'key' => base64_encode(random_bytes(32)),
                 ];
                 $html = view('assistant.entry', compact('workspace'))->render();

@@ -20,7 +20,7 @@ final class WorkspaceContext
 {
     private const RECORDS = 'assistant_workspace_records';
 
-    /** @return array{enabled:bool, profiles:bool, privacy:bool, workflows:bool, records:bool, messaging:bool, linkedReview:?string, full:bool, company:string, actor:string, key:string, proof:string, canChangePrice:bool, context:?array{ref:string,type:string}}|null */
+    /** @return array{enabled:bool, profiles:bool, privacy:bool, workflows:bool, records:bool, updates:bool, messaging:bool, linkedReview:?string, full:bool, company:string, actor:string, key:string, proof:string, canChangePrice:bool, context:?array{ref:string,type:string}}|null */
     public static function forRequest(Request $request, bool $full = false): ?array
     {
         $tenant = app(CompanyContext::class);
@@ -53,6 +53,8 @@ final class WorkspaceContext
             'linkedReview' => $full ? self::linkedReview($request) : null,
             'workflows' => config('assistant_platform.workflows_enabled') === true,
             'records' => config('assistant_platform.workflows_enabled') === true && config('assistant_platform.records_enabled') === true,
+            'updates' => config('assistant_platform.workflows_enabled') === true
+                && config('assistant_platform.records_enabled') === true && config('assistant_platform.updates_enabled') === true,
             'profiles' => config('assistant_platform.profiles_enabled') === true,
             'full' => $full,
             'company' => $company->public_id,
@@ -93,15 +95,20 @@ final class WorkspaceContext
         $actions = [];
         if ($actor->can('customers.view')) {
             $actions[] = 'customer.create';
+            $actions[] = 'customer.edit';
             if ($actor->can('sales.invoice.view')) {
                 $actions[] = 'sale.draft';
             }
             if ($actor->can('sales.quote.view')) {
                 $actions[] = 'quotation.draft';
+                if ($actor->can('sales.invoice.view')) {
+                    $actions[] = 'quotation.convert';
+                }
             }
         }
         if ($actor->can('vendors.view')) {
             $actions[] = 'vendor.create';
+            $actions[] = 'vendor.edit';
         }
         if ($actor->can('inventory.stock.view')) {
             $actions[] = 'product.create';

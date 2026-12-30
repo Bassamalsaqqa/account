@@ -103,7 +103,7 @@ final class PartyEdits
         if (! isset(self::GRANTS[$action])) {
             throw new InvalidArgumentException;
         }
-        if (app(SupportViewContext::class)->active()) {
+        if (! DB::transactionLevel() || app(SupportViewContext::class)->active()) {
             throw new AuthorizationException;
         }
         $company = app(SalesActorGuard::class)->lockAndAuthorize($who->company->id, $who->actor, self::GRANTS[$action][0]);
@@ -130,6 +130,17 @@ final class PartyEdits
             'phone' => $party->phone,
             'preferred_locale' => $party->preferred_locale,
         ];
+        foreach (['name_ar', 'name_en', 'phone'] as $field) {
+            if ($before[$field] !== null) {
+                self::text($before[$field], self::LIMITS[$field]);
+            }
+        }
+        if ($party->code !== null) {
+            self::text($party->code, 64);
+        }
+        if (! in_array($before['preferred_locale'], [null, 'en', 'ar'], true)) {
+            throw new InvalidArgumentException;
+        }
         $after = $before;
         $changed = [];
         foreach (self::FIELDS as $field) {
@@ -182,6 +193,7 @@ final class PartyEdits
             'party_id' => (int) $party->id,
             'party_public_id' => $party->public_id,
             'changed' => $changed,
+            'source' => hash('sha256', json_encode($party->getRawOriginal(), JSON_THROW_ON_ERROR)),
             'dependencies' => hash('sha256', json_encode([
                 'company' => Arr::only($company->getRawOriginal(), ['id', 'status', 'default_locale']),
                 'party' => $party->getRawOriginal(),
@@ -256,13 +268,18 @@ final class PartyEdits
 
     private function findActiveParty(Company $company, string $action, string $selector): Customer|Vendor
     {
+        $aliases = ['name_ar', 'name_en', 'code'];
+        if ($action === 'customer.edit') {
+            array_push($aliases, 'business_name_ar', 'business_name_en');
+        }
         $matches = $this->modelQuery($action)
             ->where('company_id', $company->id)
             ->where('status', 'active')
-            ->whereAny(['name_ar', 'name_en', 'code'], '=', $selector)
+            ->whereAny($aliases, '=', $selector)
             ->limit(2)
             ->lockForUpdate()
             ->get();
+        /** @var Customer|Vendor|null $party */
         $party = $matches->first();
         if (! $party || $matches->count() !== 1 || ! $party->active
             || ! in_array($selector, $party->only(['name_ar', 'name_en', 'code']), true)
@@ -401,8 +418,11 @@ final class PartyEdits
             return null;
         }
         $code = strtoupper(trim($currency));
+        if (! preg_match('/^[A-Z]{3}$/D', $code)) {
+            throw new InvalidArgumentException;
+        }
 
-        return $code === '' ? null : $code;
+        return $code;
     }
 
     private static function text(mixed $value, int $limit): string

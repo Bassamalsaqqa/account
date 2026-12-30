@@ -15,6 +15,7 @@ use App\Application\AI\Operations\AssistantFault;
 use App\Application\AI\Operations\AssistantIdentity;
 use App\Application\AI\Operations\SaleConfirmation;
 use App\Application\AI\Profiles\Handoff;
+use App\Application\AI\Records\QuotationConversion;
 use App\Models\CustomerPayment;
 use App\Models\SalesInvoice;
 use App\Services\Accounting\AccountingReconciliationService;
@@ -132,6 +133,12 @@ final class AssistantMessagingSaleTest extends TestCase
             $this->actingAs($this->owner);
             app(CompanyContext::class)->setCompany($this->company, $this->owner);
             $who = AssistantIdentity::sender($this->company, $this->owner, $link->binding);
+            $conversion = app(QuotationConversion::class);
+            $view = ['customers.view', 'sales.quote.view', 'sales.invoice.view'];
+            $work = [...$view, 'ai.assistant.use', 'ai.sales.use', 'sales.quote.convert', 'sales.invoice.create'];
+            self::assertSame([], $conversion->available($who, $work));
+            self::assertSame([], $conversion->available($who, $view, true));
+
             $commands = app(AssistantCommands::class);
             foreach ([
                 fn () => $commands->fromMessage($this->company, $this->owner, $link->binding, 'confirm', $data),

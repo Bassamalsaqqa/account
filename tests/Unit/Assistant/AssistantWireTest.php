@@ -67,6 +67,38 @@ final class AssistantWireTest extends TestCase
         $this->reject('records/revise', json_encode($party, JSON_THROW_ON_ERROR));
     }
 
+    public function test_update_profile_cannot_import_record_approvals_or_alter_a_quotation(): void
+    {
+        $cases = json_decode(file_get_contents(__DIR__.'/../../../contracts/assistant/updates/v1/examples.json'), true, flags: JSON_THROW_ON_ERROR);
+        foreach ($cases as $verb => $exchanges) {
+            foreach ($exchanges as $exchange) {
+                $request = $exchange['request'];
+                $wire = json_encode($request, JSON_THROW_ON_ERROR);
+                self::assertEquals($request, AssistantWire::parse('updates/'.$verb, $wire));
+                $this->reject('records/'.$verb, $wire);
+                foreach ([['update_version' => 2], ['record_version' => 1], ['post' => true], ['company_id' => 'foreign']] as $invalid) {
+                    $this->reject('updates/'.$verb, json_encode($invalid + $request, JSON_THROW_ON_ERROR));
+                }
+            }
+        }
+        $input = $cases['prepare'][0]['request'];
+        foreach ([['quotation_number' => null], ['warehouse' => 1], ['quotation_number' => str_repeat('Q', 65)],
+            ['lines' => []], ['discount' => '1.00'], ['invoice_id' => 1], ['customer' => 'another']] as $change) {
+            $this->reject('updates/prepare', json_encode(['form' => $change + $input['form']] + $input, JSON_THROW_ON_ERROR));
+        }
+        $this->reject('updates/prepare', json_encode(['action' => 'quotation.draft'] + $input, JSON_THROW_ON_ERROR));
+        unset($input['update_version']);
+        $this->reject('records/prepare', json_encode(['record_version' => 1] + $input, JSON_THROW_ON_ERROR));
+        $party = $cases['prepare'][1]['request'];
+        foreach ([[], ['phone' => ''], ['name_ar' => null], ['credit_limit' => '1.00'], ['preferred_locale' => 'fr']] as $invalid) {
+            $party['form']['changes'] = $invalid;
+            $this->reject('updates/prepare', json_encode($party, JSON_THROW_ON_ERROR));
+        }
+        $confirm = $cases['confirm'][0]['request'];
+        unset($confirm['update_version']);
+        $this->reject('records/confirm', json_encode(['record_version' => 1] + $confirm, JSON_THROW_ON_ERROR));
+    }
+
     private function reject(string $action, string $raw): void
     {
         try {

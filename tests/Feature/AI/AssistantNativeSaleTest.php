@@ -148,6 +148,42 @@ final class AssistantNativeSaleTest extends TestCase
         }
     }
 
+    public function test_bearer_update_rejects_cross_profile_parents_and_recovers_only_the_selected_contact(): void
+    {
+        $this->enterIsolatedDisposableSchema();
+        try {
+            $this->nativeFixture();
+            $this->signIn();
+            config(['assistant_platform.records_enabled' => true]);
+            $version = ['protocol_version' => 1, 'update_version' => 1];
+            $this->api('updates/capabilities', $version)->assertNotFound();
+            config(['assistant_platform.updates_enabled' => true]);
+            $this->api('updates/capabilities', $version)->assertOk()->assertJsonFragment(['customer.edit']);
+            $review = $this->api('updates/prepare', $version + ['action' => 'customer.edit', 'request_key' => (string) Str::uuid(),
+                'form' => ['party' => 'الندى', 'changes' => ['phone' => '00503']]])->assertOk()
+                ->assertJsonPath('terms.party.id', $this->customer->public_id)->json();
+            $parent = Arr::only($review, ['operation_ref', 'review_ref', 'revision']);
+            $this->api('records/cancel', ['record_version' => 1, 'request_key' => (string) Str::uuid()] + $parent)->assertForbidden();
+            $event = $version + $parent + Arr::only($review, ['review_digest', 'action_ref'])
+                + ['client_event_id' => (string) Str::uuid(), 'request_key' => (string) Str::uuid()];
+            $event['payload_digest'] = Json::computeDigest($event);
+            $saved = $this->api('updates/confirm', $event)->assertOk()->assertHeader('X-Assistant-Record-Status', 'active')
+                ->assertJsonPath('record.id', $this->customer->public_id)->json();
+            $this->api('updates/confirm', $event)->assertOk()->assertExactJson($saved);
+            $this->api('workflows/confirm', $this->cashApproval($event['client_event_id']))->assertConflict();
+            $this->signIn();
+            config(['mobile.merchant_api_enabled' => false, 'assistant_platform.updates_enabled' => false, 'assistant_platform.enabled' => false]);
+            $lookup = $version + Arr::only($event, ['request_key', 'operation_ref', 'client_event_id', 'payload_digest']);
+            $this->api('updates/status', $lookup + ['lookup_id' => (string) Str::uuid()])->assertOk()->assertExactJson($saved);
+            $this->assertDatabaseHas('customers', ['id' => $this->customer->id, 'company_id' => $this->company->id, 'phone' => '00503']);
+            $this->assertDatabaseCount('assistant_delivery_intents', 1);
+            $this->assertDatabaseCount('customer_payments', 0);
+            $this->assertDatabaseCount('assistant_charge_attempts', 0);
+        } finally {
+            $this->exitAndVerifyIsolatedDisposableSchema();
+        }
+    }
+
     public function test_cash_approvals_and_ordinary_online_and_offline_sales_share_company_event_ids(): void
     {
         $this->enterIsolatedDisposableSchema();
