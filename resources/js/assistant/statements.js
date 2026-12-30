@@ -224,6 +224,8 @@ export function statementControls(config, call, active) {
                     check(granted(this, request.metric), 'DENIED_WITHOUT_DATA');
                     checkPage(result, request, config, direction ? previous.party.label : choice?.label);
                     if (this.phase !== 'statement' || Object.keys(form).some(key => this.statementForm[key] !== request[key])) return;
+                    // A typed code becomes a bound selection as soon as its first page is verified.
+                    if (staff) this.staffChoice = { ...result.card.party, code: request.party_code };
                     this.statementDate = result.shopDate;
                     this.statementPage = result.card;
                     this.$nextTick?.(() => this.$refs.statementResult?.focus());

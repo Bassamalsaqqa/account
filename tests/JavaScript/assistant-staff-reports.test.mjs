@@ -175,6 +175,43 @@ test('search rejects ambiguous, unrelated, stale or over-disclosing responses', 
     }
 });
 
+test('typed codes remain bound on retry and cannot follow a reassignment after a rejected page', async () => {
+    for (const failure of ['INVALID_REQUEST', 'UNAVAILABLE']) {
+        const { ui, requests } = await setup({ respond(card) {
+            if (card.page === 2) throw Error(failure);
+            return reply(card);
+        } });
+        ui.statementForm.party_code = employee.code;
+        await ui.readStatement();
+        assert.equal(requests.at(-1).body.party_id, null);
+        await ui.readStatement(1);
+        assert.equal(ui.statementPage, null);
+        assert.equal(requests.at(-1).body.party_id, employee.id);
+        await ui.readStatement();
+        if (failure === 'UNAVAILABLE') {
+            assert.equal(requests.length, 4);
+            assert.equal(requests.at(-1).body.party_id, employee.id);
+        } else {
+            assert.equal(requests.length, 3);
+            assert.equal(ui.statementForm.party_code, '');
+        }
+    }
+});
+
+test('search respects exact prefixes and ascending Unicode code points', async () => {
+    for (const [query, codes, valid] of [['Ab', ['ab123'], false], ['سم', ['a1', 'Z1'], false],
+        ['سم', ['Z1', 'a1'], true], ['سم', ['\uE001', '𐀀'], true], ['سم', ['𐀀', '\uE001'], false]]) {
+        const { ui } = await setup({ respond(card, verb) {
+            if (verb === 'search') card.matches = codes.map((code, i) => ({ ...employee, id: i ? other : employee.id, code }));
+            return reply(card);
+        } });
+        ui.toggleStaffSearch();
+        ui.staffQuery = query;
+        await ui.searchStaff();
+        assert.equal(Boolean(ui.staffResults), valid);
+    }
+});
+
 test('employee, filters, freshness, signed amounts and page boundaries must all agree', async () => {
     for (const change of [c => c.party.id = other, c => c.party.label += ' Smith', c => c.party_code = '4',
         c => c.actor.id = other, c => c.currency = 'USD', c => c.timezone = 'Asia/Hebron',

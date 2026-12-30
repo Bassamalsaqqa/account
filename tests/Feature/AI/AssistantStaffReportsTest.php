@@ -149,6 +149,16 @@ final class AssistantStaffReportsTest extends TestCase
         $this->api('staff_reports/read', $request)->assertConflict()->assertJsonMissingPath('rows');
     }
 
+    public function test_search_uses_literal_case_and_code_point_order_independent_of_shop_collation(): void
+    {
+        $this->employee('a1', 'Mixed One');
+        $this->employee('Z1', 'Mixed Two');
+        $this->employee('ab123', 'Test');
+        $this->api('staff_reports/search', $this->search('Ab'))->assertOk()->assertJsonPath('matches', []);
+        $matches = $this->api('staff_reports/search', $this->search('Mi'))->assertOk()->json('matches');
+        self::assertSame(['Z1', 'a1'], array_column($matches, 'code'));
+    }
+
     public function test_search_is_literal_bounded_and_tenant_scoped_and_selection_cannot_follow_a_reassigned_code(): void
     {
         $other = app(CreateCompanyAction::class)->execute($this->owner, ['name_ar' => 'شركة', 'name_en' => 'Other', 'base_currency_code' => 'ILS']);

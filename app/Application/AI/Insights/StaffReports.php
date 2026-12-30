@@ -90,7 +90,7 @@ final readonly class StaffReports
         // Binary prefix comparison keeps %, _, backslashes and case literal regardless of shop collation.
         $employees = $this->employees($who)
             ->whereRaw('(LOCATE(BINARY ?, BINARY code) = 1 OR LOCATE(BINARY ?, BINARY name) = 1)', [$query, $query])
-            ->orderBy('code')->orderBy('id')->limit(StatementPage::SIZE + 1)->sharedLock()->get();
+            ->orderByRaw('BINARY code')->orderBy('id')->limit(StatementPage::SIZE + 1)->sharedLock()->get();
         $matches = [];
         foreach ($employees->take(StatementPage::SIZE) as $employee) {
             $matches[] = $this->matchEmployee($who, $employee);

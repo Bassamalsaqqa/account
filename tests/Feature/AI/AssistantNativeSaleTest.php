@@ -11,6 +11,7 @@ use App\Http\Middleware\MobileV2ApiBoundary;
 use App\Models\AiCompanyPolicy;
 use App\Models\CompanyMobileSetting;
 use App\Models\CustomerPayment;
+use App\Models\Employee;
 use App\Models\MobileAccessToken;
 use App\Models\MobileDevice;
 use App\Services\Accounting\AccountingReconciliationService;
@@ -111,11 +112,15 @@ final class AssistantNativeSaleTest extends TestCase
         try {
             $this->nativeFixture();
             config(['ai_assistant.enabled' => true, 'ai_assistant.questions.enabled' => true,
-                'assistant_platform.profiles_enabled' => true, 'assistant_platform.statements_enabled' => true]);
+                'assistant_platform.profiles_enabled' => true, 'assistant_platform.statements_enabled' => true,
+                'assistant_platform.records_enabled' => true, 'assistant_platform.payroll_enabled' => true,
+                'assistant_platform.staff_reports_enabled' => true]);
             AiCompanyPolicy::where('company_id', $this->company->id)->sole()->update(['settings' => [
                 'questions' => ['enabled' => true, 'allowed_reports' => ['sales.summary'], 'statement_reports' => StatementPolicy::KEYS],
             ]]);
             $this->customer->update(['code' => '001-Ab']);
+            $employee = Employee::create(['company_id' => $this->company->id, 'created_by' => $this->owner->id, 'active' => true,
+                'code' => '001-Ab', 'name' => 'Test Clerk', 'phone' => '5550103', 'default_salary' => '9401.23', 'salary_currency_code' => 'ILS']);
             $this->signIn();
 
             $version = ['statement_version' => 1];
@@ -134,7 +139,27 @@ final class AssistantNativeSaleTest extends TestCase
                 ->assertJsonPath('total', 1)->assertJsonPath('rows.0.type', 'invoice')
                 ->assertJsonPath('rows.0.debit', '144.00')->assertJsonPath('summary.closing', '144.00');
 
+            $this->api('payroll/capabilities', ['payroll_version' => 1])->assertOk()
+                ->assertJsonPath('actions', ['employee.advance', 'salary.entry', 'salary.payment']);
+            $staff = ['staff_report_version' => 1];
+            $this->api('staff_reports/capabilities', $staff)->assertOk()->assertJsonPath('metrics', [StatementPolicy::STAFF_KEY]);
+            $choice = $this->api('staff_reports/search', $staff + ['query' => 'Te', 'request_key' => (string) Str::uuid()])
+                ->assertOk()->assertJsonPath('matches', [['id' => $employee->public_id, 'code' => '001-Ab', 'label' => 'Test Clerk']])
+                ->assertDontSee('5550103')->assertDontSee('9401.23')->json('matches.0');
+            $page = $staff + ['party_code' => $choice['code'], 'party_id' => $choice['id'], 'metric' => StatementPolicy::STAFF_KEY]
+                + Arr::only($read, ['currency', 'page', 'from', 'to']);
+            $this->api('staff_reports/read', $page + ['request_key' => (string) Str::uuid()])->assertOk()
+                ->assertJsonPath('party.id', $employee->public_id)->assertJsonPath('total', 0)
+                ->assertJsonPath('summary.salary_outstanding', '0.00')->assertJsonPath('summary.advance_outstanding', '0.00');
+            $this->api('staff_reports/search', $staff + ['query' => '00', 'request_key' => (string) Str::uuid()])
+                ->assertOk()->assertJsonPath('matches.0.id', $choice['id']);
+
             MobileAccessToken::where('device_id', $this->device)->update(['revoked_at' => now()]);
+            $this->api('staff_reports/read', $page + ['request_key' => (string) Str::uuid()])->assertUnauthorized()
+                ->assertJsonMissingPath('party')->assertJsonMissingPath('summary');
+            $this->api('staff_reports/search', $staff + ['query' => 'Te', 'request_key' => (string) Str::uuid()])
+                ->assertUnauthorized()->assertJsonMissingPath('matches');
+            $this->api('payroll/capabilities', ['payroll_version' => 1])->assertUnauthorized()->assertJsonMissingPath('actions');
             $this->api('statements/capabilities', $version)->assertUnauthorized()->assertJsonMissingPath('metrics');
             $this->api('statements/read', $read + ['request_key' => (string) Str::uuid()])->assertUnauthorized()
                 ->assertJsonMissingPath('party')->assertJsonMissingPath('rows')->assertJsonMissingPath('summary');

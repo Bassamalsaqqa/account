@@ -9,18 +9,26 @@ function clean(value) {
 
 export const staffText = (value, type) => validStaffReport(value, type) && clean(value);
 
+// Match the server's binary UTF-8 order, including supplementary characters.
+function before(left, right) {
+    const a = [...left], b = [...right];
+    for (let i = 0; i < Math.min(a.length, b.length); i++) {
+        if (a[i] !== b[i]) return a[i].codePointAt(0) < b[i].codePointAt(0);
+    }
+    return a.length < b.length;
+}
+
 export function checkMatches(card, request, config) {
     check(validStaffReport(card, 'Matches') && card.query === request.query && card.request_key === request.request_key);
     check(!card.more || card.matches.length === 5);
     const ids = new Set([config.actor, config.company]);
-    const codes = new Set();
-    const prefix = request.query.toLowerCase();
+    let previous = '';
     for (const { id, code, label } of card.matches) {
-        check(!ids.has(id) && !codes.has(code.toLowerCase()));
+        check(!ids.has(id) && before(previous, code));
         check(staffText(code, 'EmployeeCode') && clean(label));
-        check(code.toLowerCase().startsWith(prefix) || label.toLowerCase().startsWith(prefix));
+        check(code.startsWith(request.query) || label.startsWith(request.query));
         ids.add(id);
-        codes.add(code.toLowerCase());
+        previous = code;
     }
 }
 
