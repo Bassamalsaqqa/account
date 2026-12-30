@@ -9,6 +9,7 @@ use App\Application\AI\Operations\AssistantIdentity;
 use App\Application\AI\Operations\AssistantOperations;
 use App\Application\AI\Operations\AssistantWire;
 use App\Application\AI\Platform\AssistantAccess;
+use App\Application\Platform\TenantWriteAccess;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
@@ -61,6 +62,7 @@ final class RecordApproval
             }
             $book->requireEnabled($who, $profile);
             $permissions = $who->lock(true);
+            app(TenantWriteAccess::class)->assertWritable($who->company->id);
             $service = $book->service($who, $row->action_family, $permissions);
             $ops->checkParent($row, $input);
             $saved = $book->current($who, $row, $permissions);

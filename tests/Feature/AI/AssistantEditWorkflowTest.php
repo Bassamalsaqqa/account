@@ -298,6 +298,54 @@ final class AssistantEditWorkflowTest extends TestCase
         }
     }
 
+    public function test_quotation_cannot_change_status_if_the_shop_became_read_only_after_review(): void
+    {
+        config(['assistant_platform.quotes_enabled' => true]);
+        [, $draft] = $this->createDraft('quotation');
+        $target = ['quotation_number' => $draft['record']['number']];
+        $approval = $this->event('quotes', $this->reviewRecord('quotes', 'quotation.mark_sent', $target));
+        $before = $this->effects();
+        DB::table('platform_subscriptions')->insert([
+            'company_id' => $this->company->id, 'plan' => 'Synthetic', 'fee' => '10.000000', 'currency' => 'ILS',
+            'starts_on' => today()->subYear()->toDateString(), 'renews_on' => today()->subMonth()->toDateString(),
+            'grace_days' => 0, 'reminder_days' => '[7,1]', 'enforcement_enabled' => true,
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+        config(['subscriptions.enforcement_enabled' => true]);
+
+        $this->sendProfile('quotes', 'confirm', $approval)->assertForbidden();
+        self::assertSame('draft', DB::table('quotations')->where('public_id', $draft['record']['id'])->value('status'));
+        self::assertSame('awaiting_confirmation', DB::table('assistant_operations')->where('operation_ref', $approval['operation_ref'])->value('state'));
+        $this->assertDatabaseMissing('assistant_operation_requests', ['request_key' => $approval['request_key']]);
+        self::assertSame($before, $this->effects());
+    }
+
+    public function test_same_second_quotation_round_trip_retires_an_edit_even_when_header_and_lines_match(): void
+    {
+        config(['assistant_platform.quotes_enabled' => true]);
+        [, $draft] = $this->createDraft('quotation');
+        $target = ['quotation_number' => $draft['record']['number']];
+        $cycle = function () use ($target): void {
+            foreach (['quotation.mark_sent', 'quotation.reopen'] as $action) {
+                $event = $this->event('quotes', $this->reviewRecord('quotes', $action, $target));
+                $this->sendProfile('quotes', 'confirm', $event)->assertOk();
+            }
+        };
+
+        $cycle();
+        $opened = $this->openDraft('quotation', $draft['operation_ref'])->assertOk()->json();
+        $old = $this->event('drafts', $this->propose($opened, '5')->assertOk()->json());
+        $document = DB::table('quotations')->where('public_id', $draft['record']['id']);
+        $header = $document->first();
+        $cycle();
+        self::assertEquals($header, $document->first());
+        $this->sendProfile('drafts', 'confirm', $old)->assertConflict()->assertJsonPath('code', 'STALE_REVIEW');
+        $this->assertDatabaseMissing('assistant_operation_requests', ['request_key' => $old['request_key']]);
+        $current = $this->openDraft('quotation', $draft['operation_ref'])->assertOk()->json();
+        $fresh = $this->event('drafts', $this->propose($current, '5')->assertOk()->json());
+        $this->sendProfile('drafts', 'confirm', $fresh)->assertOk()->assertHeader(self::STATUS, 'draft');
+    }
+
     public function test_failed_receipt_rolls_back_the_edit_and_leaves_the_same_approval_retryable(): void
     {
         [, $saved] = $this->createDraft('quotation');

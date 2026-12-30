@@ -4,10 +4,10 @@ Use this optional profile to create or rename units and warehouses in the active
 
 ## Scope and authorization
 
-Discover with `capabilities`. Offer only the returned actions supported by the client (`unit.create`, `unit.edit`, `warehouse.create`, `warehouse.edit`). An absent route, failed discovery or empty list grants nothing. All work requires the current authenticated actor, active shop, supported channel (`web` or `native`), active service policy and effective permissions:
+Discover with `capabilities`. Offer only the returned actions supported by the client (`unit.create`, `unit.edit`, `warehouse.create`, `warehouse.edit`). An absent route, failed discovery or empty list grants nothing. Every request requires the current authenticated actor, active shop, supported channel (`web` or `native`) and current permissions.
 
-- Work (`prepare`, `revise`, `confirm`, `cancel` for active proposals) requires `inventory.stock.view`, `inventory.product.manage` and `ai.assistant.use`.
-- Status recovery during a pause requires `inventory.stock.view` with the global Assistant read gates (no `ai.assistant.use` or `inventory.product.manage` required for lookup).
+- New work (`capabilities`, `prepare`, `revise` and `confirm`) requires active service policy, `inventory.stock.view`, `inventory.product.manage` and `ai.assistant.use`.
+- Looking up a previous result or cancelling an exact pending review remains available during a pause with `inventory.stock.view` and the ordinary recovery checks. Cancellation cannot change an already saved record.
 - Support-view sessions are denied.
 
 Show server terms, actor, shop and effects before the user deliberately confirms. Saving, current result evidence and approval consumption commit atomically. These actions never create stock movements, change inventory quantities, alter product mappings, symbols, addresses, default flags, active flags, barcodes, taxes or postings, and never produce financial effects.

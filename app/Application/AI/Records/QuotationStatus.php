@@ -142,9 +142,7 @@ final class QuotationStatus implements DocumentRecord
         }
 
         // Distinguish even a same-second reopen/resend that preserves the first sent_at.
-        $transition = AuditEvent::where('company_id', $company->id)->where('subject_type', Quotation::class)
-            ->where('subject_id', $source->id)->where('event_key', 'sales.quote.transitioned')
-            ->orderByDesc('id')->lockForUpdate()->value('id');
+        $transition = self::latestTransition($source);
 
         return [
             'action' => $action,
@@ -164,6 +162,14 @@ final class QuotationStatus implements DocumentRecord
                 'document' => self::document($source),
             ],
         ];
+    }
+
+    /** The quotation is already locked. A subsequent transition invalidates both edits and status decisions. */
+    public static function latestTransition(Quotation $source): ?int
+    {
+        return AuditEvent::where('company_id', $source->company_id)->where('subject_type', Quotation::class)
+            ->where('subject_id', $source->id)->where('event_key', 'sales.quote.transitioned')
+            ->orderByDesc('id')->lockForUpdate()->value('id');
     }
 
     /** Keep all raw economics, line revisions and identities across subsequent status changes. */

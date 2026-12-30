@@ -380,6 +380,7 @@ final class ExistingDrafts implements DocumentRecord
         $document->setRelation('lines', $lines);
         $sourceRevision = hash('sha256', json_encode([
             'document' => $document->getRawOriginal(),
+            ...($document instanceof Quotation ? ['transition' => QuotationStatus::latestTransition($document)] : []),
             'lines' => $lines->map(static fn (Model $line): array => $line->getRawOriginal())->all(),
         ], JSON_THROW_ON_ERROR));
         $draftRevision = $document instanceof SalesInvoice
