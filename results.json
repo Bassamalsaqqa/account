@@ -1,5 +1,5 @@
 {
-  "candidate": "435099d172fe83b1951be45fa8f368c80722fae0",
+  "candidate": "f90866cdecf5e0964edcaf80f0699d839f9a2079",
   "runs": [
     {
       "lang": "en",
@@ -7,6 +7,10 @@
       "height": 844,
       "large": false,
       "checks": [
+        {
+          "name": "expanded task belongs to the labelled list",
+          "pass": true
+        },
         {
           "name": "review visible record title focus",
           "pass": true
@@ -28,7 +32,19 @@
           "pass": true
         },
         {
+          "name": "approval-focus direction and page width",
+          "pass": true
+        },
+        {
+          "name": "keyboard focus reaches the whole approval above navigation",
+          "pass": true
+        },
+        {
           "name": "one posted return, +2 stock, +8 value, 48 ILS AR credit, unpaid 96, no cash",
+          "pass": true
+        },
+        {
+          "name": "saved message appears once",
           "pass": true
         },
         {
@@ -37,6 +53,10 @@
         },
         {
           "name": "saved direction and page width",
+          "pass": true
+        },
+        {
+          "name": "expanded task belongs to the labelled list",
           "pass": true
         },
         {
@@ -86,8 +106,8 @@
           "checkboxes": [],
           "expiry": [
             {
-              "visible": "Dec 30, 2026, 11:18:49 GMT+2",
-              "instant": "2026-12-30T09:18:49Z"
+              "visible": "Dec 30, 2026, 11:47:20 GMT+2",
+              "instant": "2026-12-30T09:47:20Z"
             }
           ],
           "controls": 4,
@@ -108,8 +128,30 @@
           "checkboxes": [],
           "expiry": [
             {
-              "visible": "Dec 30, 2026, 11:18:49 GMT+2",
-              "instant": "2026-12-30T09:18:49Z"
+              "visible": "Dec 30, 2026, 11:47:20 GMT+2",
+              "instant": "2026-12-30T09:47:20Z"
+            }
+          ],
+          "controls": 4,
+          "small": [],
+          "forms": [],
+          "clipped": 0
+        },
+        {
+          "file": "approval-focus__en__390x844.png",
+          "dir": "ltr",
+          "pageOverflow": 0,
+          "rootOverflow": 0,
+          "large": 16,
+          "focused": true,
+          "focusVisible": true,
+          "headingActive": false,
+          "headingClear": true,
+          "checkboxes": [],
+          "expiry": [
+            {
+              "visible": "Dec 30, 2026, 11:47:20 GMT+2",
+              "instant": "2026-12-30T09:47:20Z"
             }
           ],
           "controls": 4,
@@ -130,8 +172,8 @@
           "checkboxes": [],
           "expiry": [
             {
-              "visible": "Dec 30, 2026, 11:13:51 GMT+2",
-              "instant": "2026-12-30T09:13:51Z"
+              "visible": "Dec 30, 2026, 11:42:21 GMT+2",
+              "instant": "2026-12-30T09:42:21Z"
             }
           ],
           "controls": 2,
@@ -152,8 +194,8 @@
           "checkboxes": [],
           "expiry": [
             {
-              "visible": "Dec 30, 2026, 11:13:52 GMT+2",
-              "instant": "2026-12-30T09:13:52Z"
+              "visible": "Dec 30, 2026, 11:42:23 GMT+2",
+              "instant": "2026-12-30T09:42:23Z"
             }
           ],
           "controls": 9,
@@ -191,8 +233,8 @@
           "checkboxes": [],
           "expiry": [
             {
-              "visible": "Dec 30, 2026, 11:13:52 GMT+2",
-              "instant": "2026-12-30T09:13:52Z"
+              "visible": "Dec 30, 2026, 11:42:23 GMT+2",
+              "instant": "2026-12-30T09:42:23Z"
             }
           ],
           "controls": 9,
@@ -230,8 +272,8 @@
           "checkboxes": [],
           "expiry": [
             {
-              "visible": "Dec 30, 2026, 11:13:53 GMT+2",
-              "instant": "2026-12-30T09:13:53Z"
+              "visible": "Dec 30, 2026, 11:42:24 GMT+2",
+              "instant": "2026-12-30T09:42:24Z"
             }
           ],
           "controls": 7,
@@ -260,7 +302,14 @@
       "errors": 0,
       "blocked": 0,
       "http": [],
-      "stage": "done"
+      "stage": "done",
+      "approval": {
+        "focused": true,
+        "top": 633.859375,
+        "bottom": 688.453125,
+        "height": 54.59375,
+        "clear": true
+      }
     },
     {
       "lang": "en",
@@ -268,6 +317,10 @@
       "height": 740,
       "large": true,
       "checks": [
+        {
+          "name": "expanded task belongs to the labelled list",
+          "pass": true
+        },
         {
           "name": "review visible record title focus",
           "pass": true
@@ -289,7 +342,19 @@
           "pass": true
         },
         {
+          "name": "approval-focus direction and page width",
+          "pass": true
+        },
+        {
+          "name": "keyboard focus reaches the whole approval above navigation",
+          "pass": true
+        },
+        {
           "name": "one posted return, +2 stock, +8 value, 48 ILS AR credit, unpaid 96, no cash",
+          "pass": true
+        },
+        {
+          "name": "saved message appears once",
           "pass": true
         },
         {
@@ -298,6 +363,10 @@
         },
         {
           "name": "saved direction and page width",
+          "pass": true
+        },
+        {
+          "name": "expanded task belongs to the labelled list",
           "pass": true
         },
         {
@@ -347,8 +416,8 @@
           "checkboxes": [],
           "expiry": [
             {
-              "visible": "Dec 30, 2026, 11:18:55 GMT+2",
-              "instant": "2026-12-30T09:18:55Z"
+              "visible": "Dec 30, 2026, 11:47:27 GMT+2",
+              "instant": "2026-12-30T09:47:27Z"
             }
           ],
           "controls": 4,
@@ -369,8 +438,30 @@
           "checkboxes": [],
           "expiry": [
             {
-              "visible": "Dec 30, 2026, 11:18:55 GMT+2",
-              "instant": "2026-12-30T09:18:55Z"
+              "visible": "Dec 30, 2026, 11:47:27 GMT+2",
+              "instant": "2026-12-30T09:47:27Z"
+            }
+          ],
+          "controls": 4,
+          "small": [],
+          "forms": [],
+          "clipped": 0
+        },
+        {
+          "file": "approval-focus__en__320x740.png",
+          "dir": "ltr",
+          "pageOverflow": 0,
+          "rootOverflow": 0,
+          "large": 32,
+          "focused": true,
+          "focusVisible": true,
+          "headingActive": false,
+          "headingClear": true,
+          "checkboxes": [],
+          "expiry": [
+            {
+              "visible": "Dec 30, 2026, 11:47:27 GMT+2",
+              "instant": "2026-12-30T09:47:27Z"
             }
           ],
           "controls": 4,
@@ -391,8 +482,8 @@
           "checkboxes": [],
           "expiry": [
             {
-              "visible": "Dec 30, 2026, 11:13:56 GMT+2",
-              "instant": "2026-12-30T09:13:56Z"
+              "visible": "Dec 30, 2026, 11:42:28 GMT+2",
+              "instant": "2026-12-30T09:42:28Z"
             }
           ],
           "controls": 2,
@@ -413,8 +504,8 @@
           "checkboxes": [],
           "expiry": [
             {
-              "visible": "Dec 30, 2026, 11:13:58 GMT+2",
-              "instant": "2026-12-30T09:13:58Z"
+              "visible": "Dec 30, 2026, 11:42:30 GMT+2",
+              "instant": "2026-12-30T09:42:30Z"
             }
           ],
           "controls": 9,
@@ -452,8 +543,8 @@
           "checkboxes": [],
           "expiry": [
             {
-              "visible": "Dec 30, 2026, 11:13:58 GMT+2",
-              "instant": "2026-12-30T09:13:58Z"
+              "visible": "Dec 30, 2026, 11:42:30 GMT+2",
+              "instant": "2026-12-30T09:42:30Z"
             }
           ],
           "controls": 9,
@@ -491,8 +582,8 @@
           "checkboxes": [],
           "expiry": [
             {
-              "visible": "Dec 30, 2026, 11:13:58 GMT+2",
-              "instant": "2026-12-30T09:13:58Z"
+              "visible": "Dec 30, 2026, 11:42:30 GMT+2",
+              "instant": "2026-12-30T09:42:30Z"
             }
           ],
           "controls": 7,
@@ -521,7 +612,14 @@
       "errors": 0,
       "blocked": 0,
       "http": [],
-      "stage": "done"
+      "stage": "done",
+      "approval": {
+        "focused": true,
+        "top": 323.890625,
+        "bottom": 431.078125,
+        "height": 107.1875,
+        "clear": true
+      }
     },
     {
       "lang": "ar",
@@ -529,6 +627,10 @@
       "height": 844,
       "large": false,
       "checks": [
+        {
+          "name": "expanded task belongs to the labelled list",
+          "pass": true
+        },
         {
           "name": "review visible record title focus",
           "pass": true
@@ -550,7 +652,19 @@
           "pass": true
         },
         {
+          "name": "approval-focus direction and page width",
+          "pass": true
+        },
+        {
+          "name": "keyboard focus reaches the whole approval above navigation",
+          "pass": true
+        },
+        {
           "name": "one posted return, +2 stock, +8 value, 48 ILS AR credit, unpaid 96, no cash",
+          "pass": true
+        },
+        {
+          "name": "saved message appears once",
           "pass": true
         },
         {
@@ -559,6 +673,10 @@
         },
         {
           "name": "saved direction and page width",
+          "pass": true
+        },
+        {
+          "name": "expanded task belongs to the labelled list",
           "pass": true
         },
         {
@@ -608,8 +726,8 @@
           "checkboxes": [],
           "expiry": [
             {
-              "visible": "30 ديسمبر 2026، 11:19:01 غرينتش+2",
-              "instant": "2026-12-30T09:19:01Z"
+              "visible": "30 ديسمبر 2026، 11:47:33 غرينتش+2",
+              "instant": "2026-12-30T09:47:33Z"
             }
           ],
           "controls": 4,
@@ -630,8 +748,30 @@
           "checkboxes": [],
           "expiry": [
             {
-              "visible": "30 ديسمبر 2026، 11:19:01 غرينتش+2",
-              "instant": "2026-12-30T09:19:01Z"
+              "visible": "30 ديسمبر 2026، 11:47:33 غرينتش+2",
+              "instant": "2026-12-30T09:47:33Z"
+            }
+          ],
+          "controls": 4,
+          "small": [],
+          "forms": [],
+          "clipped": 0
+        },
+        {
+          "file": "approval-focus__ar__390x844.png",
+          "dir": "rtl",
+          "pageOverflow": 0,
+          "rootOverflow": 0,
+          "large": 16,
+          "focused": true,
+          "focusVisible": true,
+          "headingActive": false,
+          "headingClear": true,
+          "checkboxes": [],
+          "expiry": [
+            {
+              "visible": "30 ديسمبر 2026، 11:47:33 غرينتش+2",
+              "instant": "2026-12-30T09:47:33Z"
             }
           ],
           "controls": 4,
@@ -652,8 +792,8 @@
           "checkboxes": [],
           "expiry": [
             {
-              "visible": "30 ديسمبر 2026، 11:14:02 غرينتش+2",
-              "instant": "2026-12-30T09:14:02Z"
+              "visible": "30 ديسمبر 2026، 11:42:34 غرينتش+2",
+              "instant": "2026-12-30T09:42:34Z"
             }
           ],
           "controls": 2,
@@ -674,8 +814,8 @@
           "checkboxes": [],
           "expiry": [
             {
-              "visible": "30 ديسمبر 2026، 11:14:04 غرينتش+2",
-              "instant": "2026-12-30T09:14:04Z"
+              "visible": "30 ديسمبر 2026، 11:42:36 غرينتش+2",
+              "instant": "2026-12-30T09:42:36Z"
             }
           ],
           "controls": 9,
@@ -713,8 +853,8 @@
           "checkboxes": [],
           "expiry": [
             {
-              "visible": "30 ديسمبر 2026، 11:14:04 غرينتش+2",
-              "instant": "2026-12-30T09:14:04Z"
+              "visible": "30 ديسمبر 2026، 11:42:36 غرينتش+2",
+              "instant": "2026-12-30T09:42:36Z"
             }
           ],
           "controls": 9,
@@ -752,8 +892,8 @@
           "checkboxes": [],
           "expiry": [
             {
-              "visible": "30 ديسمبر 2026، 11:14:05 غرينتش+2",
-              "instant": "2026-12-30T09:14:05Z"
+              "visible": "30 ديسمبر 2026، 11:42:36 غرينتش+2",
+              "instant": "2026-12-30T09:42:36Z"
             }
           ],
           "controls": 7,
@@ -782,7 +922,14 @@
       "errors": 0,
       "blocked": 0,
       "http": [],
-      "stage": "done"
+      "stage": "done",
+      "approval": {
+        "focused": true,
+        "top": 633.859375,
+        "bottom": 688.453125,
+        "height": 54.59375,
+        "clear": true
+      }
     },
     {
       "lang": "ar",
@@ -790,6 +937,10 @@
       "height": 740,
       "large": true,
       "checks": [
+        {
+          "name": "expanded task belongs to the labelled list",
+          "pass": true
+        },
         {
           "name": "review visible record title focus",
           "pass": true
@@ -811,7 +962,19 @@
           "pass": true
         },
         {
+          "name": "approval-focus direction and page width",
+          "pass": true
+        },
+        {
+          "name": "keyboard focus reaches the whole approval above navigation",
+          "pass": true
+        },
+        {
           "name": "one posted return, +2 stock, +8 value, 48 ILS AR credit, unpaid 96, no cash",
+          "pass": true
+        },
+        {
+          "name": "saved message appears once",
           "pass": true
         },
         {
@@ -820,6 +983,10 @@
         },
         {
           "name": "saved direction and page width",
+          "pass": true
+        },
+        {
+          "name": "expanded task belongs to the labelled list",
           "pass": true
         },
         {
@@ -869,8 +1036,8 @@
           "checkboxes": [],
           "expiry": [
             {
-              "visible": "30 ديسمبر 2026، 11:19:07 غرينتش+2",
-              "instant": "2026-12-30T09:19:07Z"
+              "visible": "30 ديسمبر 2026، 11:47:39 غرينتش+2",
+              "instant": "2026-12-30T09:47:39Z"
             }
           ],
           "controls": 4,
@@ -891,8 +1058,30 @@
           "checkboxes": [],
           "expiry": [
             {
-              "visible": "30 ديسمبر 2026، 11:19:07 غرينتش+2",
-              "instant": "2026-12-30T09:19:07Z"
+              "visible": "30 ديسمبر 2026، 11:47:39 غرينتش+2",
+              "instant": "2026-12-30T09:47:39Z"
+            }
+          ],
+          "controls": 4,
+          "small": [],
+          "forms": [],
+          "clipped": 0
+        },
+        {
+          "file": "approval-focus__ar__320x740.png",
+          "dir": "rtl",
+          "pageOverflow": 0,
+          "rootOverflow": 0,
+          "large": 32,
+          "focused": true,
+          "focusVisible": true,
+          "headingActive": false,
+          "headingClear": true,
+          "checkboxes": [],
+          "expiry": [
+            {
+              "visible": "30 ديسمبر 2026، 11:47:39 غرينتش+2",
+              "instant": "2026-12-30T09:47:39Z"
             }
           ],
           "controls": 4,
@@ -913,8 +1102,8 @@
           "checkboxes": [],
           "expiry": [
             {
-              "visible": "30 ديسمبر 2026، 11:14:08 غرينتش+2",
-              "instant": "2026-12-30T09:14:08Z"
+              "visible": "30 ديسمبر 2026، 11:42:40 غرينتش+2",
+              "instant": "2026-12-30T09:42:40Z"
             }
           ],
           "controls": 2,
@@ -935,8 +1124,8 @@
           "checkboxes": [],
           "expiry": [
             {
-              "visible": "30 ديسمبر 2026، 11:14:10 غرينتش+2",
-              "instant": "2026-12-30T09:14:10Z"
+              "visible": "30 ديسمبر 2026، 11:42:42 غرينتش+2",
+              "instant": "2026-12-30T09:42:42Z"
             }
           ],
           "controls": 9,
@@ -974,8 +1163,8 @@
           "checkboxes": [],
           "expiry": [
             {
-              "visible": "30 ديسمبر 2026، 11:14:10 غرينتش+2",
-              "instant": "2026-12-30T09:14:10Z"
+              "visible": "30 ديسمبر 2026، 11:42:42 غرينتش+2",
+              "instant": "2026-12-30T09:42:42Z"
             }
           ],
           "controls": 9,
@@ -1013,8 +1202,8 @@
           "checkboxes": [],
           "expiry": [
             {
-              "visible": "30 ديسمبر 2026، 11:14:10 غرينتش+2",
-              "instant": "2026-12-30T09:14:10Z"
+              "visible": "30 ديسمبر 2026، 11:42:42 غرينتش+2",
+              "instant": "2026-12-30T09:42:42Z"
             }
           ],
           "controls": 7,
@@ -1043,7 +1232,14 @@
       "errors": 0,
       "blocked": 0,
       "http": [],
-      "stage": "done"
+      "stage": "done",
+      "approval": {
+        "focused": true,
+        "top": 283.515625,
+        "bottom": 431.296875,
+        "height": 147.78125,
+        "clear": true
+      }
     }
   ]
 }
