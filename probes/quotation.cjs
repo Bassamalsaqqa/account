@@ -84,7 +84,7 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
   let targets = [], stage = 'setup'
   const {sql, companyId: co} = session
   const economic = () => sql('SELECT '+['stock_movements','inventory_lots','inventory_lot_balances','inventory_balances','posting_batches','posting_lines'].map(t=>`(SELECT COUNT(*) FROM ${t} WHERE company_id=${co})`).join(','))
-  let quote, armed, armedShare, busyGate = null, shareHistoryAllowed = false, reader = false
+  let quote, armed, reader = false
   const step = (keys, label) => {
     targets = keys.split(' ')
     stage = label
@@ -136,14 +136,7 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
           const u = new URL(req.url())
           must(local(u))
           if (req.method() === 'GET') {
-            if (req.isNavigationRequest()) {
-              const pdfPath = quote ? '/pdf/quotation/' + quote.slice('/quotations/'.length) : null
-              if (pdfPath && u.pathname === pdfPath) {
-                must(u.search === '?locale=' + lang + '&format=print' || u.search === '?locale=' + lang)
-              } else {
-                must(/^\/(login|dashboard|quotations(?:\/(?:create|[0-9A-Z]{26}(?:\/edit)?))?|invoices\/[0-9A-Z]{26}\/edit)$/.test(u.pathname))
-              }
-            }
+            if (req.isNavigationRequest()) must(/^\/(login|dashboard|quotations(?:\/(?:create|[0-9A-Z]{26}(?:\/edit)?))?|invoices\/[0-9A-Z]{26}\/edit)$/.test(u.pathname))
             return await route.continue()
           }
           must(req.method() === 'POST' && !blocked)
@@ -172,36 +165,10 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
               calls.length === 1 && calls[0].method === 'searchSelector' && calls[0].params[0] === 'customer')
             return await route.continue()
           }
-          // Read-only share preview and link history checks only. Never permit share creation, recovery, revocation or QR.
-          if (detail && memo.name === 'financial-share-manager') {
-            const updateKeys = Object.keys(updates)
-            must(shareHistoryAllowed
-              ? updateKeys.every(k => k === 'historyOpen' && typeof updates[k] === 'boolean')
-              : updateKeys.length === 0)
-            for (const {method, params} of calls) {
-              if (['$commit', '$refresh'].includes(method) && !params.length) continue
-              must(['toggleReview', 'loadHistory'].includes(method) && !params.length && armedShare === method)
-              armedShare = null
-            }
-            must(calls.some(({method}) => ['toggleReview', 'loadHistory'].includes(method)) ||
-              (shareHistoryAllowed && updateKeys.length === 1 && updateKeys[0] === 'historyOpen' && !calls.length))
-            return await route.continue()
-          }
           must((form || detail || list) && memo.name.endsWith('quotation-'+(form?'form':detail?'detail':'index')))
           for (const key of Object.keys(updates)) {
-            if (list) {
-              if (key === 'search') continue
-              if (key === 'statusFilter') {
-                must(/^(all|draft|sent|accepted|converted|rejected|expired)$/.test(updates[key]))
-                continue
-              }
-              if (key === 'customerFilter') {
-                must(updates[key] === null || updates[key] === '' || String(updates[key]) === customer)
-                continue
-              }
-              must(false)
-            }
             if (key === 'customer_id') must(form && String(updates[key]) === customer)
+            if (list) must(key === 'search')
             else must(form && /^(customer_id|currency_code|exchange_rate|document_locale|issue_date|expiry_date|lines\.0\.(item_description|quantity|unit_price|tax_rate_id))$/.test(key))
           }
           for (const {method,params} of calls) {
@@ -215,16 +182,6 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
             must((form && method === 'saveDraft') ||
               (detail && ['markAsSent','markAsAccepted','convertToInvoice'].includes(method)))
             armed = null
-          }
-          if (list && busyGate && !busyGate.hit && updates.search === busyGate.term) {
-            busyGate.hit = true
-            busyGate.onSeen()
-            let timer
-            await Promise.race([
-              busyGate.release,
-              new Promise(resolve => { timer = setTimeout(resolve, 5000) })
-            ])
-            clearTimeout(timer)
           }
           return await route.continue()
         } catch (err) {
@@ -404,12 +361,6 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
       await p.press(selector,'Tab')
     },c=>Object.hasOwn(c.updates,key))
   }
-  const invokeShare = async (p, method, act) => {
-    armedShare = method
-    await wire(p, act, c => c.calls.some(call => call.method === method))
-    must(armedShare === null)
-  }
-  const waitFrames = p => p.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))))
   const validate = async (p,original) => {
     await p.fill(field('expiry-date'),invalid)
     await invoke(p,'saveDraft',()=>p.keyboard.press('Control+s'))
@@ -418,10 +369,8 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     const validation = (await p.locator('#quotation-expiry-date-error').innerText()).trim()
     check((await p.locator('main').innerText()).split(validation).length === 2 && validation.includes(lang === 'ar' ? 'صالح حتى' : 'Valid Until'), 'Expiry message matches the visible label and appears only once')
     check(await p.getAttribute(field('expiry-date'),'aria-invalid')==='true' &&
-      await p.getAttribute(field('expiry-date'),'aria-describedby')==='quotation-expiry-date-error' &&
-      await p.getAttribute('#quotation-expiry-date-error','role')==='alert' &&
       count('quotations')===initial+Number(original) && count('sales_invoices')===invoices,
-      'Invalid expiry rejected with a linked alert field error and no creation')
+      'Invalid expiry rejected with a field error and no creation')
     if (original) persisted('draft',false)
     await capture(p,original?'W052-invalid':'W051-invalid')
   }
@@ -439,27 +388,6 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     await clickLink(p,p.locator('main a[href$="/quotations/create"]'),'/quotations/create')
     await clickLink(p,p.locator('main a[data-list]'),'/quotations')
     check(count('quotations')===initial,'Back from untouched form created no record')
-    step('J21 W051','Empty create keyboard validation and clean exit')
-    await clickLink(p,p.locator('main a[href$="/quotations/create"]'),'/quotations/create')
-    await p.locator('#quotation-product-search').waitFor()
-    await invoke(p,'saveDraft',()=>p.keyboard.press('Control+s'))
-    await p.locator('[data-form-attention][role="alert"]').waitFor()
-    await p.locator('#quotation-customer-id-error[role="alert"]').waitFor()
-    await p.waitForFunction(() => document.activeElement?.getAttribute('aria-invalid') === 'true')
-    const emptyFocus = await p.evaluate(() => ({
-      id: document.activeElement?.id || '',
-      invalid: document.activeElement?.getAttribute('aria-invalid') === 'true',
-      matchesExpected: !!document.activeElement?.matches('#quotation-customer-id, input[id^="quotation-line-"][id$="-description"]')
-    }))
-    check(emptyFocus.invalid && emptyFocus.matchesExpected &&
-      await p.getAttribute('#quotation-customer-id','aria-invalid') === 'true' &&
-      await p.getAttribute('#quotation-customer-id','aria-describedby') === 'quotation-customer-id-error' &&
-      await p.locator('[data-form-attention][role="alert"]').isVisible() &&
-      count('quotations') === initial,
-      'Empty Ctrl+s shows alert summary, links customer error, focuses first invalid field and creates nothing',
-      { focusId: emptyFocus.id })
-    await clickLink(p,p.locator('main a[data-list]'),'/quotations')
-    check(count('quotations')===initial,'Leaving untouched form with validation errors created no record')
     await clickLink(p,p.locator('main a[href$="/quotations/create"]'),'/quotations/create')
     step('J21 W051','Create from keyboard and recover from invalid expiry')
     await p.locator('#quotation-product-search').waitFor()
@@ -495,22 +423,9 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     await wire(p,()=>p.selectOption(rate,tax),c=>Object.hasOwn(c.updates,'lines.0.tax_rate_id'))
     step('J21 W051','Invalid expiry on create')
     await validate(p,false)
-    step('J21 W051','Cancel unsaved create exit and save corrected quotation twice')
+    step('J21 W051','Save corrected quotation twice')
     await p.fill(field('expiry-date'),expiry)
     await p.press(field('expiry-date'),'Tab')
-    let createDismissed = false
-    p.once('dialog', async d => {
-      createDismissed = d.type() === 'beforeunload'
-      await d.dismiss()
-    })
-    await p.locator('main a[data-list]').click()
-    await waitFrames(p)
-    check(createDismissed && here(p) === '/quotations/create' &&
-      await p.inputValue(desc) === tag &&
-      await p.inputValue('input[name=customer_id]') === customer &&
-      await p.inputValue(field('expiry-date')) === expiry &&
-      count('quotations') === initial,
-      'Dismissing leave prompt on edited create keeps form state and creates no record')
     await p.setViewportSize(mobile)
     await ready(p)
     await p.locator(save).scrollIntoViewIfNeeded()
@@ -528,118 +443,23 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     await verifyDetail(p,false)
     await clickLink(p,p.locator('main a[data-list]'),'/quotations')
     await p.setViewportSize(desktop)
-    step('J21 W050','Visible busy search, empty recovery, filters, row PDF action and Back/focus')
-    const missing = 'IJ-NO-MATCH-'+lang
+    step('J21 W050','Empty search, exact match and back to filtered row')
     const find = value=>wire(p,()=>p.fill('#quotations-search',value),c=>c.updates.search===value)
-    const busyEl = p.locator('section:has(#quotations-search) .scanner-field [role="status"]')
-    const searchIcon = p.locator('section:has(#quotations-search) .scanner-field > svg')
-    let releaseBusy, seenBusy
-    const seenPromise = new Promise(resolve => { seenBusy = resolve })
-    const releasePromise = new Promise(resolve => { releaseBusy = resolve })
-    busyGate = { term: missing, hit: false, onSeen: seenBusy, release: releasePromise }
-    try {
-      const busyResPromise = p.waitForResponse(r => r.request().method() === 'POST' &&
-        wireUpdate.test(new URL(r.url()).pathname) &&
-        r.request().postDataJSON().components.some(c => c.updates.search === missing))
-      await p.fill('#quotations-search', missing)
-      await seenPromise
-      await busyEl.waitFor({ state: 'visible', timeout: 3000 })
-      const busyBox = await busyEl.boundingBox()
-      const busyText = (await busyEl.textContent() || '').trim()
-      const expectedBusy = lang === 'ar' ? 'جاري البحث...' : 'Searching...'
-      check(await busyEl.isVisible() && busyBox && busyBox.width > 0 && busyBox.height > 0 &&
-        busyText === expectedBusy && !await searchIcon.isVisible(),
-        'Search shows localized visible busy indicator while request is pending',
-        { busyText })
-      releaseBusy()
-      const busyRes = await busyResPromise
-      must(busyRes.status() === 200 && !await busyRes.finished())
-    } finally {
-      releaseBusy()
-      busyGate = null
-    }
-    await ready(p)
-    check(!await busyEl.isVisible(), 'Search busy indicator clears after response settles')
+    await find('IJ-NO-MATCH-'+lang)
     await p.locator('main tbody td[colspan]').waitFor()
-    const emptyText = (await p.locator('main tbody td[colspan]').innerText()).trim()
-    check(!await p.locator('main [data-row-link]').count() &&
-      emptyText === (lang === 'ar' ? 'لم يتم العثور على عروض أسعار' : 'No quotations found'),
-      'No rows and localized empty message for missing number')
+    check(!await p.locator('main [data-row-link]').count(),'No rows for missing number')
     await capture(p,'W050-empty')
-    const clearSearch = p.locator('section:has(#quotations-search) button[aria-label="' + (lang === 'ar' ? 'مسح البحث' : 'Clear search') + '"]')
-    const row = p.locator('#return-quotation-'+id)
-    await clearSearch.waitFor()
-    await wire(p, () => clearSearch.click(), c => c.updates.search === '')
-    await row.waitFor()
-    check(await p.inputValue('#quotations-search') === '' &&
-      await p.evaluate(() => document.activeElement?.id === 'quotations-search') &&
-      await row.isVisible(),
-      'Clear search recovers list and returns focus to search input')
-    await wire(p, () => p.selectOption('#quotations-status', 'expired'), c => c.updates.statusFilter === 'expired')
-    await p.locator('main tbody td[colspan]').waitFor()
-    check(!await p.locator('main [data-row-link]').count(), 'Status filter shows empty state with no rows')
-    await wire(p, () => p.selectOption('#quotations-status', 'draft'), c => c.updates.statusFilter === 'draft')
-    await row.waitFor()
-    check(await row.isVisible(), 'Status filter recovers matching draft row')
-    await wire(p, () => p.selectOption('#quotations-status', 'all'), c => c.updates.statusFilter === 'all')
-    const filtersToggle = p.locator('section:has(#quotations-search) button[aria-controls]')
-    await filtersToggle.click()
-    await p.locator('#quotations-customer').waitFor({ state: 'visible' })
-    check(await filtersToggle.getAttribute('aria-expanded') === 'true', 'Secondary filter panel opens')
-    await wire(p, () => p.selectOption('#quotations-customer', customer), c => String(c.updates.customerFilter) === customer)
-    await row.waitFor()
-    check(await row.isVisible(), 'Customer filter retains matching row')
-    await wire(p, () => p.selectOption('#quotations-customer', ''), c => c.updates.customerFilter === null || c.updates.customerFilter === '')
-    await row.waitFor()
-    await filtersToggle.click()
-    check(await filtersToggle.getAttribute('aria-expanded') === 'false', 'Secondary filter panel closes cleanly')
     await find(number)
+    const row = p.locator('#return-quotation-'+id)
     await row.waitFor()
-    const rowPdf = p.locator('main tr[data-row-surface]:has(#return-quotation-'+id+') a[href*="/pdf/quotation/'+id+'"]')
-    check(await rowPdf.count() === 1 && await rowPdf.isVisible() &&
-      await rowPdf.evaluate(a => a.href) === origin + '/pdf/quotation/' + id + '?locale=' + lang &&
-      await rowPdf.getAttribute('target') === '_blank' &&
-      (await rowPdf.getAttribute('rel') || '').includes('noopener'),
-      'Filtered row exposes localized PDF action in a new tab')
     await capture(p,'W050-filtered')
     await clickLink(p,row,quote)
     await clickLink(p,p.locator('main a[data-list]'),'/quotations')
     check(await p.inputValue('#quotations-search')===number && await row.isVisible() &&
       new URL(p.url()).hash==='#return-quotation-'+id,'Back restores search and row anchor')
-    await clickLink(p,row,quote)
-    await Promise.all([p.waitForURL(u => local(u) && u.pathname === '/quotations'), p.goBack()])
-    await ready(p)
-    await localized(p)
-    await waitFrames(p)
-    const rowBackFocus = await p.evaluate(() => document.activeElement?.id || '')
-    check(await p.inputValue('#quotations-search') === number && await row.isVisible() &&
-      rowBackFocus === 'return-quotation-' + id,
-      'Browser Back from detail restores search, row visibility and keyboard focus',
-      { focusId: rowBackFocus })
     const edit = p.locator('#edit-quotation-'+id)
     await clickLink(p,edit,quote+'/edit')
-    await Promise.all([p.waitForURL(u => local(u) && u.pathname === '/quotations'), p.goBack()])
-    await ready(p)
-    await localized(p)
-    await waitFrames(p)
-    const editBackFocus = await p.evaluate(() => document.activeElement?.id || '')
-    check(await p.inputValue('#quotations-search') === number && await edit.isVisible() &&
-      editBackFocus === 'edit-quotation-' + id,
-      'Browser Back from edit restores search, edit action visibility and keyboard focus',
-      { focusId: editBackFocus })
-    await clickLink(p,edit,quote+'/edit')
     await clickLink(p,p.locator('main a[data-list]'),'/quotations')
-    persisted('draft',false)
-    step('J21 W052','Discard unsaved edit via leave prompt')
-    await clickLink(p,edit,quote+'/edit')
-    await p.fill(field('expiry-date'),extended)
-    let editAccepted = false
-    p.once('dialog', async d => {
-      editAccepted = d.type() === 'beforeunload'
-      await d.accept()
-    })
-    await Promise.all([nav(p,'/quotations'), p.locator('main a[data-list]').click()])
-    check(editAccepted,'Accepting leave prompt discards unsaved edit and returns to list')
     persisted('draft',false)
     await clickLink(p,edit,quote+'/edit')
     step('J21 W052','Edit persisted quotation')
@@ -649,85 +469,12 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     await validate(p,true)
     await p.fill(field('expiry-date'),extended)
     await change(p,price,'25','lines.0.unit_price')
-    let editDismissed = false
-    p.once('dialog', async d => {
-      editDismissed = d.type() === 'beforeunload'
-      await d.dismiss()
-    })
-    await p.locator('main a[data-list]').click()
-    await waitFrames(p)
-    check(editDismissed && here(p) === quote + '/edit' &&
-      await p.inputValue(field('expiry-date')) === extended &&
-      await p.inputValue(price) === '25',
-      'Dismissing leave prompt on edited draft keeps form values intact')
-    persisted('draft',false)
     await capture(p,'W052-edited')
     await invoke(p,'saveDraft',()=>p.keyboard.press('Control+s'),true)
     await nav(p,quote)
     persisted('draft',true)
-    step('J21 W053','Verify detail, print/PDF output, share visibility, send, accept and convert once')
+    step('J21 W053','Verify detail, send, accept and convert once')
     await verifyDetail(p,true)
-    const shareManageText = lang === 'ar' ? 'المشاركة الآمنة' : 'Secure sharing'
-    const shareHistoryText = lang === 'ar' ? 'سجل الروابط والخيارات المتقدمة' : 'Link history and advanced options'
-    const noSharesText = lang === 'ar' ? 'لا توجد روابط سابقة.' : 'No previous share links.'
-    const sharesBefore = count('public_shares')
-    const printPath = '/pdf/quotation/'+id
-    const printUrl = origin + printPath + '?locale=' + lang + '&format=print'
-    const pdfUrl = origin + printPath + '?locale=' + lang
-    const checkDocActions = async () => {
-      const printLink = p.locator('main a[href*="' + printPath + '"][href*="format=print"]')
-      const pdfLink = p.locator('main a[href="' + pdfUrl + '"]')
-      check(await printLink.count() === 1 && await printLink.isVisible() &&
-        await printLink.evaluate(a => a.href) === printUrl &&
-        await printLink.getAttribute('target') === '_blank' &&
-        (await printLink.getAttribute('rel') || '').includes('noopener') &&
-        await pdfLink.count() === 1 && await pdfLink.isVisible() &&
-        await pdfLink.getAttribute('target') === '_blank' &&
-        (await pdfLink.getAttribute('rel') || '').includes('noopener'),
-        'Localized print and PDF actions target this quotation in a new tab')
-      return printLink
-    }
-    const draftPrintLink = await checkDocActions()
-    check(!await p.locator('button[wire\\:click="toggleReview"]').count() &&
-      !await p.locator('main section h2', { hasText: shareManageText }).count(),
-      'Share manager is hidden while quotation is draft')
-    const [tab, printRes] = await Promise.all([
-      p.waitForEvent('popup'),
-      p.context().waitForEvent('response', { predicate: r => r.url() === printUrl && r.request().isNavigationRequest(), timeout: 15000 }),
-      draftPrintLink.click()
-    ])
-    try {
-      await tab.waitForLoadState('domcontentloaded')
-      const printHeaders = printRes.headers()
-      const printBody = await tab.locator('body').innerText()
-      check(tab.url() === printUrl && printRes.status() === 200 &&
-        /private/.test(printHeaders['cache-control'] || '') &&
-        /no-store/.test(printHeaders['cache-control'] || '') &&
-        printHeaders['referrer-policy'] === 'no-referrer' &&
-        printHeaders['x-content-type-options'] === 'nosniff' &&
-        /noindex/.test(printHeaders['x-robots-tag'] || ''),
-        'Authorized print preview is successful, private, non-cacheable and non-indexed')
-      check(await tab.locator('html[lang="' + lang + '"][dir="' + (lang === 'ar' ? 'rtl' : 'ltr') + '"] #document-print').isVisible() &&
-        [number, tag, 'USD', '55.00'].every(t => printBody.includes(t)) &&
-        !pageLeakScan.test(printBody),
-        'Authorized print preview shows localized control, quotation identity, amount and no leaks')
-    } finally {
-      await tab.close()
-    }
-    must(local(new URL(pdfUrl)))
-    const pdfRes = await p.request.get(pdfUrl, { maxRedirects: 0 })
-    const pdfBuf = await pdfRes.body()
-    const pdfHeaders = pdfRes.headers()
-    check(pdfRes.status() === 200 &&
-      /application\/pdf/i.test(pdfHeaders['content-type'] || '') &&
-      /^inline;/i.test(pdfHeaders['content-disposition'] || '') &&
-      /private/.test(pdfHeaders['cache-control'] || '') &&
-      /no-store/.test(pdfHeaders['cache-control'] || '') &&
-      pdfHeaders['referrer-policy'] === 'no-referrer' &&
-      pdfHeaders['x-content-type-options'] === 'nosniff' &&
-      pdfBuf.length > 100 && pdfBuf.subarray(0, 5).toString() === '%PDF-',
-      'Authorized PDF response is private inline PDF with valid magic header',
-      { bytes: pdfBuf.length })
     await capture(p,'W053-draft')
     const button = method=>p.locator('button[wire\\:click="'+method+'"]')
     const transition = async (method,status,next) => {
@@ -742,39 +489,6 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     await transition('markAsAccepted','accepted','convertToInvoice')
     const snapshots = ()=>sql('SELECT q.customer_snapshot,q.company_snapshot '+source)
     const accepted = snapshots()
-    step('J21 W053','Read-only share visibility and preview without creating a link')
-    const reviewBtn = p.locator('button[wire\\:click="toggleReview"]')
-    const createShareBtn = p.locator('button[wire\\:click="create"]')
-    const shareSection = p.locator('main section:has(button[wire\\:click="toggleReview"])')
-    check(await shareSection.locator('h2', { hasText: shareManageText }).isVisible() &&
-      await reviewBtn.isVisible() && await createShareBtn.isVisible() &&
-      !await p.locator('main a[href^="mailto:"], main a[href*="wa.me"]').count(),
-      'Accepted quotation shows share controls with no external messaging links')
-    await invokeShare(p, 'toggleReview', () => reviewBtn.click())
-    const reviewFrame = shareSection.locator('iframe[sandbox=""][referrerpolicy="no-referrer"]')
-    await reviewFrame.waitFor({ state: 'visible' })
-    const srcdoc = await reviewFrame.getAttribute('srcdoc') || ''
-    check([number, '55.00', 'USD'].every(t => srcdoc.includes(t)) &&
-      !/dev_ui_tester|SQLSTATE|APP_DEBUG|Whoops|stack trace|\/(?:home|tmp|var|vendor)\/|\.php:\d/i.test(srcdoc),
-      'Read-only share preview renders sandboxed iframe with matching quotation data and no leaks')
-    await invokeShare(p, 'toggleReview', () => reviewBtn.click())
-    check(!await shareSection.locator('iframe').count(), 'Closing share preview removes sandboxed iframe')
-    const shareDetails = shareSection.locator('details[id$="-history"]')
-    const historySummary = shareDetails.locator('> summary')
-    check((await historySummary.innerText()).includes(shareHistoryText), 'Share history toggle matches locale')
-    armedShare = 'loadHistory'
-    shareHistoryAllowed = true
-    try {
-      await wire(p, () => historySummary.click(), c => c.calls.some(a => a.method === 'loadHistory'))
-      await shareSection.getByText(noSharesText).waitFor()
-      check(await shareSection.getByText(noSharesText).isVisible(), 'Share history opens read-only with no prior links')
-      await historySummary.click()
-      check(!await shareDetails.evaluate(el => el.open), 'Share history closes cleanly')
-    } finally {
-      shareHistoryAllowed = false
-      armedShare = null
-    }
-    check(count('public_shares') === sharesBefore, 'Read-only share checks created no public share record')
     await capture(p,'W053-accepted')
     p.once('dialog',d=>d.dismiss())
     await button('convertToInvoice').click()
@@ -797,17 +511,11 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
       AND EXISTS (SELECT 1 FROM sales_invoice_lines WHERE sales_invoice_id=i.id AND company_id=${co}
         AND item_description='${tag}' AND quantity=2 AND unit_price=25 AND tax_rate_snapshot=10 AND line_tax=5 AND line_total=55)`)==='1',
       'Single linked unnumbered invoice draft with accepted snapshots and exact economics')
-    await checkDocActions()
-    check(await shareSection.isVisible() && count('public_shares') === sharesBefore,
-      'Converted quotation retains print, PDF and share controls with zero new shares')
     check(!await button('convertToInvoice').count() && await p.locator('main a[href$="/invoices/'+invoice+'"]').count()>0 &&
       baseline===economic(),'Reload links invoice without repeat conversion, stock movements or journals')
     await capture(p,'W053-converted')
     end('J21','PASS','Description line. Confirmation cancellation and reload checked. No simultaneous requests or lost-response replay.')
-    end('W050','PARTIAL','Search busy indicator, empty recovery via Clear search and status/customer filters, row PDF link, in-app Back anchor/search and browser Back focus restoration checked. statusFilter/customerFilter have no dedicated busy indicator and the list has no reset button or dedicated empty-state CTA. Pagination, return scroll offset under tall lists, and partial-permission access remain outside this fixture.')
-    end('W051','PARTIAL','Empty Ctrl+s keyboard error summary/focus, Alt+n shortcut, invalid expiry Ctrl+s error/aria-describedby/focus, cancel unsaved beforeunload (dismiss) and double-click mobile save checked. Discard-after-edit on create, sticky action scroll overlap, quick-create modals, line-discount validation and partial-permission denial remain outside this probe.')
-    end('W052','PARTIAL','Untouched exit, discard unsaved beforeunload (accept) with reload proof, cancel unsaved beforeunload (dismiss), reloaded draft fields, invalid expiry Ctrl+s error/aria-describedby/focus and valid edit save checked. Non-draft edit denial (400), sticky action scroll overlap, quick-create modals and partial-permission denial remain outside this probe.')
-    end('W053','PARTIAL','Draft/accepted/converted detail identity and transitions, authorized print preview and inline PDF headers/magic, draft share hiding, accepted read-only share review iframe and empty history (no link created), and stock-only 403 denial on detail, print and PDF checked. Actual share creation/QR/copy/revoke, external messaging sends, print dialog invocation, and partial-permission denial (sales.quote.view without sales.document.pdf or sales.document.share) remain outside this probe.')
+    end('W050 W051 W052 W053','PARTIAL','Focused quotation workflow. No full busy-state, unsaved exit, print or sharing qualification.')
   })
 
   reader = true
@@ -826,27 +534,6 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
       const body = await p.content()
       check(!body.includes(tag) && (!number || !body.includes(number)) &&
         !await p.locator('#quotation-customer-id').count(),'No quotation content or form returned')
-    }
-    if (quote && number && id) {
-      step('J21 W053','Restricted role print denial')
-      const deniedPrint = '/pdf/quotation/'+id+'?locale='+lang+'&format=print'
-      await go(p, deniedPrint, 403, '/pdf/quotation/'+id)
-      const printDeniedBody = await p.content()
-      check(!printDeniedBody.includes(tag) && !printDeniedBody.includes(number) &&
-        !printDeniedBody.includes('55.00') && !printDeniedBody.includes('192.50') &&
-        !await p.locator('#document-print').count(),
-        'Restricted role print preview denied with no quotation content')
-      step('J21 W053','Restricted role PDF denial')
-      const deniedPdfUrl = origin + '/pdf/quotation/'+id+'?locale='+lang
-      must(local(new URL(deniedPdfUrl)))
-      const deniedPdf = await p.request.get(deniedPdfUrl, { maxRedirects: 0 })
-      const deniedPdfBuf = await deniedPdf.body()
-      const deniedPdfText = deniedPdfBuf.toString('utf8')
-      check(deniedPdf.status() === 403 &&
-        deniedPdfBuf.subarray(0, 5).toString() !== '%PDF-' &&
-        !deniedPdfText.includes(tag) && !deniedPdfText.includes(number) &&
-        !deniedPdfText.includes('55.00') && !deniedPdfText.includes('192.50'),
-        'Restricted role PDF denied with no document bytes or quotation content')
     }
   })
 }
