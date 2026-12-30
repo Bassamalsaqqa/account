@@ -12,6 +12,9 @@ python3 -OB tools/validate-assistant-contract.py
 python3 -OB tools/validate-assistant-profiles.py
 python3 -OB tools/validate-assistant-workflows.py
 python3 -OB tools/validate-assistant-records.py
+python3 -OB tools/validate-assistant-updates.py
+python3 -OB tools/validate-assistant-drafts.py
+python3 -OB tools/validate-assistant-catalog.py
 base=${MARIADB_BASE:-/usr}
 work=$(mktemp -d /tmp/trader-qa.XXXXXXXX)
 echo "QA directory $work"
