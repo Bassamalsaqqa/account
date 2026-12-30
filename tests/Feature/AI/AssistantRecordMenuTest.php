@@ -58,6 +58,29 @@ final class AssistantRecordMenuTest extends TestCase
             ->assertJsonPath('cards.2.actions', ['unit.create', 'unit.edit', 'warehouse.create', 'warehouse.edit']);
     }
 
+    public function test_payroll_menu_keeps_employee_identity_and_cash_grants_separate(): void
+    {
+        $request = self::VERSION + ['profiles' => ['records', 'payroll', 'staff']];
+        config(['assistant_platform.payroll_enabled' => 'true']);
+        $this->api('payroll/capabilities', RecordProfile::Payroll->version())->assertNotFound();
+        $this->api('records/menu', $request)->assertOk()->assertJsonPath('cards.1.actions', [])
+            ->assertJsonPath('cards.2.actions', ['employee.create', 'employee.edit']);
+        config(['assistant_platform.payroll_enabled' => true, 'assistant_platform.staff_enabled' => false]);
+        $this->api('records/menu', $request)->assertOk()->assertJsonPath('cards.2.actions', [])
+            ->assertJsonPath('cards.1.actions', ['employee.advance', 'salary.entry', 'salary.payment']);
+
+        $this->actingAs($this->owner);
+        app(CompanyContext::class)->setCompany($this->company, $this->owner);
+        $role = $this->owner->roles()->firstOrFail();
+        $role->revokePermissionTo('money.cash.view');
+        $this->api('records/menu', $request)->assertOk()->assertJsonPath('cards.1.actions', ['salary.entry']);
+        $this->actingAs($this->owner);
+        app(CompanyContext::class)->setCompany($this->company, $this->owner);
+        $role->revokePermissionTo('employees.view');
+        $this->api('records/menu', $request)->assertOk()->assertJsonPath('cards.1.actions', []);
+        $this->assertDatabaseCount('assistant_operations', 0);
+    }
+
     public function test_hidden_profiles_are_empty_and_permissions_are_rechecked(): void
     {
         $request = self::VERSION + ['profiles' => ['records', 'updates']];

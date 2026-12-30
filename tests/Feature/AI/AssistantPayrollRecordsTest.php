@@ -4,11 +4,19 @@ declare(strict_types=1);
 
 namespace Tests\Feature\AI;
 
+use App\Actions\Payroll\CreateEmployeeAction;
 use App\Actions\Payroll\ReverseSalaryPaymentAction;
+use App\Actions\Payroll\UpdateEmployeeAction;
 use App\Actions\Sales\CreateMoneyAccountAction;
 use App\Application\AI\Records\PayrollForm;
 use App\Models\Employee;
 use App\Models\SalaryPayment;
+use App\Services\Accounting\AccountingReconciliationService;
+use App\Services\Accounting\Phase7ReconciliationService;
+use App\Services\Inventory\InventoryReconciliationService;
+use App\Services\Money\MoneyReconciliationService;
+use App\Services\Purchasing\PayablesReconciliationService;
+use App\Services\Sales\SalesReconciliationService;
 use App\Support\Mobile\Contract\CanonicalJsonSerializer as Json;
 use App\Support\Tenancy\CompanyContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -124,6 +132,13 @@ final class AssistantPayrollRecordsTest extends TestCase
         $this->payroll('confirm', $final)->assertOk();
         $this->lookup($pay)->assertOk()->assertExactJson($receipt);
         $this->lookup($entryEvent)->assertOk()->assertJsonPath('record.id', $salary['id']);
+        $this->context();
+        self::assertTrue(app(AccountingReconciliationService::class)->reconcile($this->company)->isHealthy);
+        self::assertTrue(app(InventoryReconciliationService::class)->auditCompany($this->company)->isHealthy);
+        self::assertTrue(app(SalesReconciliationService::class)->reconcile($this->company)->isHealthy);
+        self::assertTrue(app(PayablesReconciliationService::class)->reconcile($this->company)->isHealthy);
+        self::assertTrue(app(MoneyReconciliationService::class)->reconcile($this->company)->isHealthy);
+        self::assertTrue(app(Phase7ReconciliationService::class)->reconcile($this->company)->isHealthy);
         DB::table('salary_payment_allocations')->where('allocated_amount', '20.01')->update(['salary_book_relief_base' => '20.010001']);
         $this->lookup($pay)->assertStatus(503)->assertJsonMissingPath('record');
     }
@@ -188,6 +203,25 @@ final class AssistantPayrollRecordsTest extends TestCase
         $this->assertDatabaseCount('salary_payments', 0);
         DB::table('posting_lines')->where('posting_batch_id', $batch)->where('line_number', 1)->update(['debit_base' => '101.010001']);
         $this->lookup($entry)->assertStatus(503)->assertJsonMissingPath('record');
+    }
+
+    public function test_an_employee_code_cannot_redirect_a_review_or_a_historical_advance(): void
+    {
+        $posted = $this->event($this->review('employee.advance')->assertOk()->json());
+        $receipt = $this->payroll('confirm', $posted)->assertOk()->json();
+        $review = $this->review('employee.advance', ['amount' => '25.00'])->assertOk()->json();
+        $this->context();
+        $former = Employee::where('company_id', $this->company->id)->where('code', 'E01')->sole();
+        app(UpdateEmployeeAction::class)->execute($former, $this->owner, ['code' => 'E02']);
+        $other = app(CreateEmployeeAction::class)->execute($this->company, $this->owner, [
+            'code' => 'E01', 'name' => $former->name,
+        ]);
+        $this->review('employee.advance', ['amount' => '24.99'], $review)->assertConflict();
+        $this->payroll('confirm', $this->event($review))->assertConflict();
+        $this->lookup($posted)->assertOk()->assertExactJson($receipt);
+        $this->assertDatabaseCount('employee_advances', 1);
+        $this->assertDatabaseHas('employee_advances', ['employee_id' => $former->id, 'public_id' => $receipt['record']['id']]);
+        $this->assertDatabaseMissing('employee_advances', ['employee_id' => $other->id]);
     }
 
     public function test_form_rejects_noncanonical_money_dates_hidden_text_extra_and_implicit_fields(): void

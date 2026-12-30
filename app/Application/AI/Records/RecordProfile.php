@@ -14,6 +14,7 @@ enum RecordProfile: string
     case Catalog = 'catalog';
     case Directories = 'directories';
     case Staff = 'staff';
+    case Payroll = 'payroll';
     case Quotes = 'quotes';
     case Purchases = 'purchases';
     case Inventory = 'inventory';
@@ -34,6 +35,7 @@ enum RecordProfile: string
             self::Catalog => 'catalog_version',
             self::Directories => 'directory_version',
             self::Staff => 'staff_version',
+            self::Payroll => 'payroll_version',
             self::Quotes => 'quote_version',
             self::Purchases => 'purchase_version',
             self::Inventory => 'inventory_version',
@@ -57,6 +59,7 @@ enum RecordProfile: string
             self::Catalog => ['product.edit'],
             self::Directories => InventoryDirectories::ACTIONS,
             self::Staff => StaffDirectory::ACTIONS,
+            self::Payroll => PayrollRecords::ACTIONS,
             self::Quotes => QuotationStatus::ACTIONS,
             self::Purchases => ['purchase.draft'],
             self::Inventory => StockTransfers::ACTIONS,
@@ -72,7 +75,7 @@ enum RecordProfile: string
 
     public function posts(): bool
     {
-        return in_array($this, [self::Inventory, self::Corrections, self::StockOpenings, self::Openings, self::Posting, self::Receiving, self::Returns], true);
+        return in_array($this, [self::Inventory, self::Corrections, self::StockOpenings, self::Openings, self::Payroll, self::Posting, self::Receiving, self::Returns], true);
     }
 
     public function editsDraft(): bool
