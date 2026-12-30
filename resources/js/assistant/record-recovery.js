@@ -1,6 +1,6 @@
 import { check } from './protocol.js';
 import { recoveryStore } from './recovery.js';
-import { catalogVersion, draftVersion, profile, updateVersion, version } from './record-terms.js';
+import { catalogVersion, directoryVersion, draftVersion, profile, updateVersion, version } from './record-terms.js';
 
 // Keep existing records and updates in their original namespace. Only open
 // the selected encrypted entry, even when stepping between profiles.
@@ -9,6 +9,7 @@ export function recordRecovery(config, services) {
         ['records', services.recordStore, [version, updateVersion]],
         ['drafts', services.draftStore, [draftVersion]],
         ['catalog', services.catalogStore, [catalogVersion]],
+        ['directories', services.directoryStore, [directoryVersion]],
     ].map(([name, supplied, profiles]) => ({
         profiles, store: supplied ?? (config.key && typeof localStorage !== 'undefined'
             ? recoveryStore(config.key, localStorage, 'assistant.web.' + name + '.v1') : null),
@@ -25,7 +26,7 @@ export function recordRecovery(config, services) {
         return { ...page, count: total, position: offset + (page.position ?? 1) };
     }
     function verify(group, data) {
-        const versions = ['record_version', 'update_version', 'draft_version', 'catalog_version'];
+        const versions = ['record_version', 'update_version', 'draft_version', 'catalog_version', 'directory_version'];
         check(group.profiles.includes(profile(data)) && data.company_id === config.company
             && versions.filter(key => Object.hasOwn(data, key)).length === 1
             && versions.some(key => data[key] === 1)

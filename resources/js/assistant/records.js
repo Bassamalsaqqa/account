@@ -3,7 +3,7 @@ import { recordRecovery } from './record-recovery.js';
 import { references } from './sale.js';
 import {
     actionDigest, blankLine, catalogVersion, checkClock, checkDraftSource, checkRecordReview, checkScope,
-    draftEdit, draftVersion, emptyForm, event,
+    directoryAction, directoryVersion, draftEdit, draftVersion, emptyForm, event,
     endpoint, matches, mutation, profile, recordRequest, targetProof, updateVersion, verifyResult, version,
 } from './record-terms.js';
 
@@ -247,6 +247,7 @@ export function recordControls(config, services, call, active, now) {
             if (config.updates === true) types.push(updateVersion);
             if (config.drafts === true) types.push(draftVersion);
             if (config.catalog === true) types.push(catalogVersion);
+            if (config.directories === true) types.push(directoryVersion);
             let found = false;
             for (const type of types) {
                 try {
@@ -272,6 +273,7 @@ export function recordControls(config, services, call, active, now) {
             }
             if (found) return 'verified';
         },
+        isDirectory() { return directoryAction(this.recordAction); },
         isDraftEdit() { return draftEdit(this.recordAction); },
         newRecordActions() { return this.recordActions.filter(action => !draftEdit(action)); },
         chooseRecord(action) {

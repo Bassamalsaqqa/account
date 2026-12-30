@@ -13,6 +13,15 @@
                 </div>
             </div>
         </template>
+        <template x-if="isDirectory()">
+            <div>
+                <label>{{ $r['code'] }}
+                    <x-assistant.record-input field="code" required maxlength="32" dir="ltr" autocapitalize="off" spellcheck="false" x-bind:readonly="recordParent" />
+                </label>
+                <p x-show="recordAction === 'warehouse.edit'">{{ $r['warehouse_limit'] }}</p>
+                <p x-show="recordAction === 'unit.edit'">{{ $r['unit_limit'] }}</p>
+            </div>
+        </template>
         <template x-if="recordForm.changes">
             <div>
                 <template x-if="recordAction === 'product.edit'">
@@ -20,7 +29,7 @@
                         <x-assistant.record-input field="sku" required maxlength="64" dir="ltr" x-bind:readonly="recordParent" />
                     </label>
                 </template>
-                <template x-if="recordAction !== 'product.edit'">
+                <template x-if="recordAction !== 'product.edit' && !isDirectory()">
                     <label>{{ $r['party'] }}
                         <x-assistant.record-input field="party" required maxlength="200" dir="auto" x-bind:readonly="recordParent" />
                     </label>
@@ -29,7 +38,7 @@
                 <div class="aw-fields">
                     @foreach (['ar', 'en'] as $language)
                         <label>{{ $r['name_'.$language] }}
-                            <x-assistant.record-input field="name_{{ $language }}" :change="true" maxlength="200" dir="{{ $language === 'ar' ? 'rtl' : 'ltr' }}" />
+                            <x-assistant.record-input field="name_{{ $language }}" :change="true" x-bind:maxlength="isDirectory() ? (recordAction.startsWith('unit.') ? 128 : 255) : 200" dir="{{ $language === 'ar' ? 'rtl' : 'ltr' }}" />
                         </label>
                     @endforeach
                     <template x-if="recordAction === 'product.edit'">
@@ -37,12 +46,12 @@
                             <x-assistant.record-input field="sale_price" :change="true" dir="ltr" maxlength="17" inputmode="decimal" />
                         </label>
                     </template>
-                    <template x-if="recordAction !== 'product.edit'">
+                    <template x-if="recordAction !== 'product.edit' && !isDirectory()">
                         <label>{{ $r['phone'] }}
                             <x-assistant.record-input field="phone" :change="true" dir="ltr" type="tel" maxlength="64" />
                         </label>
                     </template>
-                    <template x-if="recordAction !== 'product.edit'">
+                    <template x-if="recordAction !== 'product.edit' && !isDirectory()">
                         <label>{{ $r['preferred_locale'] }}
                             <x-select-input x-model="recordForm.changes.preferred_locale" @change="clearRecordProblem(recordProblem)">
                                 <option value="">{{ $r['keep'] }}</option>
@@ -57,16 +66,36 @@
         </template>
         <template x-if="recordAction.endsWith('.create')">
             <div>
-                <p>{{ $r['names'] }}</p>
+                <p x-show="!isDirectory()">{{ $r['names'] }}</p>
                 <div class="aw-fields">
                     @foreach (['ar', 'en'] as $language)
                         <label>{{ $r['name_'.$language] }}
-                            <x-assistant.record-input field="name_{{ $language }}" maxlength="200" dir="{{ $language === 'ar' ? 'rtl' : 'ltr' }}"
-                                x-bind:required="!recordForm.name_{{ $language === 'ar' ? 'en' : 'ar' }}?.trim()" />
+                            @if ($language === 'en')
+                                <small x-show="isDirectory()">({{ $r['optional'] }})</small>
+                            @endif
+                            <x-assistant.record-input field="name_{{ $language }}" x-bind:maxlength="isDirectory() ? (recordAction.startsWith('unit.') ? 128 : 255) : 200" dir="{{ $language === 'ar' ? 'rtl' : 'ltr' }}"
+                                x-bind:required="isDirectory() ? '{{ $language }}' === 'ar' : !recordForm.name_{{ $language === 'ar' ? 'en' : 'ar' }}?.trim()" />
                         </label>
                     @endforeach
                 </div>
-                <template x-if="recordAction !== 'product.create'">
+                <template x-if="recordAction === 'unit.create'">
+                    <div class="aw-fields">
+                        <label>{{ $r['allows_fraction'] }}
+                            <x-select-input x-model.boolean="recordForm.allows_fraction" @change="if ($event.target.value === 'false') recordForm.decimal_places = 0">
+                                <option value="false">{{ $r['no'] }}</option>
+                                <option value="true">{{ $r['yes'] }}</option>
+                            </x-select-input>
+                        </label>
+                        <label x-show="recordForm.allows_fraction">{{ $r['decimal_places'] }}
+                            <x-select-input x-model.number="recordForm.decimal_places" dir="ltr" class="tabular-nums">
+                                @foreach (range(0, 6) as $places)
+                                    <option value="{{ $places }}">{{ $places }}</option>
+                                @endforeach
+                            </x-select-input>
+                        </label>
+                    </div>
+                </template>
+                <template x-if="recordAction !== 'product.create' && !isDirectory()">
                     <div class="aw-fields">
                         <label>{{ $r['code'] }} <small>({{ $r['optional'] }})</small>
                             <x-assistant.record-input field="code" dir="ltr" maxlength="64" />

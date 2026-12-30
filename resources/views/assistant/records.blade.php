@@ -55,6 +55,31 @@
                         </template>
                     </div>
                 </template>
+                <template x-if="review.directory_version">
+                    <div>
+                        @foreach (['name_ar', 'name_en'] as $key)
+                            <strong>{{ $r[$key] }}</strong>
+                            <div class="aw-between" x-show="review.terms.before">
+                                <span>{{ $r['before'] }}</span>
+                                <bdi x-text="review.terms.before?.{{ $key }} ?? labels.recordValues.none"></bdi>
+                            </div>
+                            <div class="aw-between">
+                                <span x-show="review.terms.before">{{ $r['after'] }}</span>
+                                <bdi x-text="review.terms.after.{{ $key }} ?? labels.recordValues.none"></bdi>
+                            </div>
+                        @endforeach
+                        <template x-if="review.action.startsWith('unit.')">
+                            <div>
+                                <div class="aw-between">{{ $r['allows_fraction'] }}
+                                    <bdi x-text="review.terms.after.allows_fraction ? labels.recordValues.yes : labels.recordValues.no"></bdi>
+                                </div>
+                                <div class="aw-between">{{ $r['decimal_places'] }}
+                                    <bdi dir="ltr" class="tabular-nums" x-text="review.terms.after.decimal_places"></bdi>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </template>
                 <template x-if="review.draft_version">
                     <div>
                         <div class="aw-between">{{ $r['source_draft'] }}
@@ -135,9 +160,9 @@
                 <p>{{ $r['effect'] }}</p>
                 <div class="aw-actions">
                     <x-primary-button type="button" x-bind:disabled="!!busy || !storageReady" @click="saveRecord(review.review_ref)">
-                        <span x-show="!review.terms.lines && !review.draft_version && !review.catalog_version">{{ $r['save'] }}</span>
+                        <span x-show="!review.terms.lines && !review.draft_version && !review.catalog_version && !(review.directory_version && review.terms.before)">{{ $r['save'] }}</span>
                         <span x-show="review.terms.lines && !review.terms.source">{{ $r['save_draft'] }}</span>
-                        <span x-show="review.draft_version || review.catalog_version">{{ $r['save_changes'] }}</span>
+                        <span x-show="review.draft_version || review.catalog_version || (review.directory_version && review.terms.before)">{{ $r['save_changes'] }}</span>
                         <span x-show="review.update_version && review.terms.source">{{ $r['convert'] }}</span>
                     </x-primary-button>
                     <x-secondary-button @click="editRecord()" x-bind:disabled="!!busy">{{ __('assistant_workspace.work_edit') }}</x-secondary-button>
