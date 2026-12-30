@@ -26,7 +26,8 @@ final readonly class PurchaseDraftCatalogue
             ['name_en', 'name_ar', 'code', 'business_name_en', 'business_name_ar'], $name);
         // The company lock serializes this check with ordinary draft creation.
         if (Purchase::where('company_id', $this->companyId)->where('vendor_id', $vendor->id)
-            ->where('vendor_invoice_number', $reference)->lockForUpdate()->first()) {
+            ->where('vendor_invoice_number', $reference)->where('status', '!=', Purchase::STATUS_VOID)
+            ->lockForUpdate()->first()) {
             throw new InvalidArgumentException;
         }
 

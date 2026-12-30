@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\Feature\AI;
 
 use App\Actions\Purchasing\CreatePurchaseDraftAction;
+use App\Actions\Purchasing\PostPurchaseAction;
+use App\Actions\Purchasing\VoidPurchaseAction;
 use App\Application\AI\Operations\AssistantFault;
 use App\Application\AI\Operations\AssistantIdentity;
 use App\Application\AI\Records\PurchaseDraftForm;
@@ -32,7 +34,7 @@ final class AssistantPurchaseDraftsTest extends TestCase
 
     private const LINE = ['product' => 'ST-301', 'unit_code' => null, 'quantity' => '2', 'unit_cost' => '1.02', 'tax_code' => null];
 
-    private const FORM = ['vendor' => 'Paper', 'vendor_invoice_number' => ' 00023 ', 'warehouse' => null,
+    private const FORM = ['vendor' => 'Paper', 'vendor_invoice_number' => '00023', 'warehouse' => null,
         'document_locale' => 'en', 'due_date' => null, 'lines' => [self::LINE]];
 
     private function identity(): AssistantIdentity
@@ -52,7 +54,8 @@ final class AssistantPurchaseDraftsTest extends TestCase
     public function test_form_requires_exact_strings_and_excludes_effects(): void
     {
         self::assertSame('00023', PurchaseDraftForm::normalize(self::FORM)['vendor_invoice_number']);
-        $invalid = [['payment' => '1.00'], ['vendor_invoice_number' => '0'], ['vendor_invoice_number' => 23],
+        $invalid = [['vendor_invoice_number' => ' 00023 '], ['vendor_invoice_number' => "00023\u{00a0}"],
+            ['payment' => '1.00'], ['vendor_invoice_number' => '0'], ['vendor_invoice_number' => 23],
             ['vendor_invoice_number' => "a\nb"], ['due_date' => '2026-02-29'], ['due_date' => '2025-01-01'],
             ['lines' => array_fill(0, 13, self::LINE)]];
         foreach ([['lots' => []], ['discount_value' => '0'], ['unit_cost' => null], ['unit_cost' => '00.00'],
@@ -115,6 +118,23 @@ final class AssistantPurchaseDraftsTest extends TestCase
         app(CreatePurchaseDraftAction::class)->execute($this->company, $this->owner, $prepare()['private']['data']);
         $this->expectException(InvalidArgumentException::class);
         $prepare();
+    }
+
+    public function test_voided_purchase_allows_a_replacement_draft_with_the_same_supplier_reference(): void
+    {
+        $who = $this->identity();
+        $drafts = app(PurchaseDrafts::class);
+        $quote = $drafts->prepare($who, 'purchase.draft', self::FORM);
+        $draft = app(CreatePurchaseDraftAction::class)->execute($this->company, $this->owner, $quote['private']['data']);
+        $posted = app(PostPurchaseAction::class)->execute($draft, $this->owner);
+        $void = app(VoidPurchaseAction::class)->execute($posted, $this->owner, 'Supplier corrected the cost');
+        self::assertSame(Purchase::STATUS_VOID, $void->status);
+
+        $corrected = ['lines' => [['unit_cost' => '1.05'] + self::LINE]] + self::FORM;
+        $replacement = $drafts->prepare($who, 'purchase.draft', $corrected);
+        self::assertSame('00023', $replacement['terms']['form']['vendor_invoice_number']);
+        self::assertSame('2.10', $replacement['terms']['total']);
+        self::assertSame(1, Purchase::count());
     }
 
     public function test_repeated_mapping_and_fractional_whole_units_fail_closed(): void

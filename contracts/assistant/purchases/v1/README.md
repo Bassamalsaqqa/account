@@ -15,7 +15,7 @@ Prepare and revise submit the complete `purchase.draft` form. Revise replaces th
 Submit exact `form` keys `{vendor, vendor_invoice_number, warehouse, document_locale, due_date, lines}`:
 
 - `vendor`: exact active vendor code or EN/AR label (nonblank UTF-8 string, 1..200 chars, no control or bidirectional override characters).
-- `vendor_invoice_number`: required trimmed nonblank UTF-8 string (1..128 chars, no leading/trailing whitespace, no control or bidirectional override characters). Reject literal `"0"` because canonical `PurchaseDraftBuilder` treats PHP-falsy `"0"` as `null`. Longer leading-zero strings such as `"00"`, `"000"` and `"00042"` are accepted and retained verbatim. Reject invalid or colliding invoice numbers for the same supplier.
+- `vendor_invoice_number`: required trimmed nonblank UTF-8 string (1..128 chars, no leading/trailing whitespace, no control or bidirectional override characters). Reject literal `"0"` because canonical `PurchaseDraftBuilder` treats PHP-falsy `"0"` as `null`. Longer leading-zero strings such as `"00"`, `"000"` and `"00042"` are accepted and retained verbatim. Reject references already used on a draft or posted purchase for this supplier. As in ordinary purchasing, a voided invoice permits a replacement. The Assistant cannot override a duplicate warning.
 - `warehouse`: nullable exact non-transit warehouse code or label (1..200 chars). When `null`, default to the ordinary purchase receiving warehouse first, then the inventory fallback warehouse (non-transit), returning the resolved `{id, label}` in `terms.warehouse`.
 - `document_locale`: `"en"` or `"ar"`, must be enabled for the shop.
 - `due_date`: `null` or ISO business date `Y-m-d` on or after `purchase_date`.

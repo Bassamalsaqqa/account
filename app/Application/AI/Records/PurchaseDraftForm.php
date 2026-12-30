@@ -28,9 +28,9 @@ final class PurchaseDraftForm
             app(PurchaseDocumentRules::class)->date($form['due_date']);
         }
         $form['vendor'] = self::text($form['vendor']);
-        $form['vendor_invoice_number'] = self::text($form['vendor_invoice_number'], 128);
+        $reference = self::text($form['vendor_invoice_number'], 128);
         // The canonical builder would silently turn this reference into null.
-        if ($form['vendor_invoice_number'] === '0') {
+        if ($reference !== $form['vendor_invoice_number'] || $reference === '0') {
             throw new InvalidArgumentException;
         }
         if ($form['warehouse'] !== null) {
