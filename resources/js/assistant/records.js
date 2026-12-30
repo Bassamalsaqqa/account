@@ -1,3 +1,4 @@
+import { payrollAction, payrollEnabled, payrollInput, payrollVersion } from './record-payroll.js';
 import { purchaseReturn, returnAction, returnAllowed, returnInput, returnsEnabled, returnVersion } from './record-returns.js';
 import { checkOpeningActions, openingAction, openingInput, openingsEnabled, openingVersion } from './record-openings.js';
 import { checkCorrectionActions, correctionAction, correctionInput, correctionVersion, increase, singleWarehouseAction, stockOpeningAction, stockOpeningPosts, stockOpeningsEnabled, stockOpeningVersion } from './record-corrections.js';
@@ -55,6 +56,7 @@ export function recordControls(config, services, call, active, now, workspace) {
         if (review?.inventory_version || review?.correction_version || review?.stock_opening_version) return review.terms.movement_date !== date;
         if (review?.posting_version) return review.terms.invoice.issue_date !== date;
         if (review?.return_version) return review.terms.return_date !== date;
+        if (review?.payroll_version) return review.terms?.date !== date;
         if (review?.opening_version) return review.terms.form.opening_date > date;
         if (review?.quote_version) return !quoteCurrent(review, date);
         const document = review?.terms?.after?.lines ? review.terms.after : review?.terms;
@@ -91,6 +93,8 @@ export function recordControls(config, services, call, active, now, workspace) {
                 ui.phase = 'recordInterrupted';
                 ui.recordCard = ui.recordForm = null;
             }
+            if (active(token) && request.payroll_version && review && !result && error.message === 'STALE_REVIEW') ui.phase = 'recordStale';
+            if (request.payroll_version && error.message === 'CANNOT_PREPARE') throw Error('payroll_unavailable');
             if (request.return_version && error.message === 'CANNOT_PREPARE') throw Error(request.action === purchaseReturn ? 'purchase_return_unavailable' : 'return_unavailable');
             throw error;
         }
@@ -179,6 +183,7 @@ export function recordControls(config, services, call, active, now, workspace) {
         const attempt = saved;
         saved = null;
         ui.receivingAttempt = ui.postingAttempt = ui.returnAttempt = ui.openingAttempt = ui.stockOpeningAttempt = ui.correctionAttempt = ui.inventoryAttempt = false;
+        ui.payrollAttempt = rejected && attempt?.payroll_version === 1;
         if (attempt) {
             try {
                 const count = await store.forget(attempt);
@@ -235,7 +240,7 @@ export function recordControls(config, services, call, active, now, workspace) {
 
     return {
         recordActions: [], recordAction: '', recordForm: null, recordCard: null, recordStatus: null,
-        receiptWarehouse: '', receivingAttempt: false, postingAttempt: false, returnAttempt: false, openingAttempt: false,
+        receiptWarehouse: '', receivingAttempt: false, postingAttempt: false, returnAttempt: false, openingAttempt: false, payrollAttempt: false,
         stockOpeningAttempt: false, correctionAttempt: false, inventoryAttempt: false, recordParent: false, recordDate: '', recordProblem: '',
         invalidRecordField(input) {
             // Native constraints fire once per invalid control, before submit.
@@ -243,6 +248,7 @@ export function recordControls(config, services, call, active, now, workspace) {
             this.recordProblem = input.dataset.recordField;
             this.error = this.isOpening() && input.type === 'date'
                 ? (this.recordProblem === 'opening_date' ? 'opening_date' : 'opening_due')
+                : this.isPayroll() && input.type === 'date' ? 'payroll_dates'
                 : this.isStaff() && input.type === 'date' ? 'staff_date'
                 : input.type === 'date' ? 'record_date' : input.validity.valueMissing ? 'record_required' : 'record_fields';
             this.focusRecordField(input);
@@ -335,7 +341,7 @@ export function recordControls(config, services, call, active, now, workspace) {
             this.recordActions = [];
             this.recordAction = this.recordDate = this.recordProblem = '';
             this.recordCard = this.recordForm = this.recordStatus = null;
-            this.receivingAttempt = this.postingAttempt = this.returnAttempt = this.openingAttempt = this.stockOpeningAttempt = this.correctionAttempt = this.inventoryAttempt = this.recordParent = false;
+            this.receivingAttempt = this.postingAttempt = this.returnAttempt = this.payrollAttempt = this.openingAttempt = this.stockOpeningAttempt = this.correctionAttempt = this.inventoryAttempt = this.recordParent = false;
         },
         suspendRecord() {
             if (suspended) return true;
@@ -350,8 +356,8 @@ export function recordControls(config, services, call, active, now, workspace) {
             return true;
         },
         pausePostingIfDisabled() {
-            if (review?.stock_opening_version || review?.return_version) {
-                const enabled = review.return_version ? returnAllowed(config, review.action) : stockOpeningsEnabled(config);
+            if (review?.payroll_version || review?.stock_opening_version || review?.return_version) {
+                const enabled = review.payroll_version ? payrollEnabled(config) : review.return_version ? returnAllowed(config, review.action) : stockOpeningsEnabled(config);
                 if (enabled || this.phase === 'recordInterrupted' || suspended?.phase === 'recordInterrupted') return false;
             } else if (!invoicePosting(review) || (review.receiving_version ? receivingEnabled(config) : postingEnabled(config))) return false;
             suspended = null;
@@ -384,6 +390,7 @@ export function recordControls(config, services, call, active, now, workspace) {
             this.receivingAttempt = saved.receiving_version === 1;
             this.postingAttempt = saved.posting_version === 1;
             this.returnAttempt = saved.return_version === 1;
+            this.payrollAttempt = saved.payroll_version === 1;
             this.openingAttempt = saved.opening_version === 1;
             this.phase = 'recordPending';
             focus(this);
@@ -426,6 +433,7 @@ export function recordControls(config, services, call, active, now, workspace) {
             this.receivingAttempt = saved?.receiving_version === 1;
             this.postingAttempt = saved?.posting_version === 1;
             this.returnAttempt = saved?.return_version === 1;
+            this.payrollAttempt = saved?.payroll_version === 1;
             this.openingAttempt = saved?.opening_version === 1;
             this.phase = saved ? 'recordPending' : 'recordUnreadable';
             focus(this);
@@ -449,6 +457,7 @@ export function recordControls(config, services, call, active, now, workspace) {
             if (postingEnabled(config)) types.push(postingVersion);
             if (stockOpeningsEnabled(config)) types.push(stockOpeningVersion);
             if (returnsEnabled(config)) types.push(returnVersion);
+            if (payrollEnabled(config)) types.push(payrollVersion);
             let found = false;
             const batches = config.recordMenu === true ? [types] : types.map(type => [type]);
             if (action === receivingAction && receivingEnabled(config)) batches.push([receivingVersion]);
@@ -492,7 +501,7 @@ export function recordControls(config, services, call, active, now, workspace) {
                 suspended = null;
                 expire(this);
             }
-            if (this.phase === 'recordReview' && staleOn(this.recordDate)) {
+            if ((this.phase === 'recordReview' || (this.phase === 'recordEdit' && review?.payroll_version)) && staleOn(this.recordDate)) {
                 clearTimeout(timer);
                 this.phase = 'recordStale';
             }
@@ -523,6 +532,9 @@ export function recordControls(config, services, call, active, now, workspace) {
         isPurchaseReturn(action = this.recordCard?.action || this.recordAction) {
             return action === purchaseReturn;
         },
+        isPayroll() {
+            return payrollAction(this.recordAction) || this.recordCard?.payroll_version === 1 || this.payrollAttempt;
+        },
         isOpening() {
             return openingAction(this.recordAction) || this.recordCard?.opening_version === 1 || this.openingAttempt;
         },
@@ -542,6 +554,8 @@ export function recordControls(config, services, call, active, now, workspace) {
                 if (state === 'recordSave' && !this.recordAction && !this.recordCard) return this.labels.returns.posting;
                 return (this.isPurchaseReturn() && this.labels.purchaseReturns[state]) || this.labels.returns[state];
             }
+            if (this.isPayroll()) return this.labels.payroll[key === 'recordSaved'
+                ? (this.recordStatus === 'reversed' ? 'reversed' : this.recordCard.action) : key];
             if (this.isOpening()) return this.labels.openings[key === 'recordSaved' && this.recordStatus === 'reversed' ? 'reversed' : key];
             if (this.isStockOpening()) return this.labels.stockOpenings[key];
             if (this.isCorrection()) return this.labels.corrections[key];
@@ -554,6 +568,7 @@ export function recordControls(config, services, call, active, now, workspace) {
         isQuoteStatus() { return quoteAction(this.recordAction); },
         isPurchase() { return purchaseAction(this.recordAction) || this.recordAction === receivingAction; },
         canEditRecord() {
+            if (review?.payroll_version) return this.phase !== 'recordStale' && !staleOn(this.recordDate);
             return !this.isReceiving() && !this.isPosting() && (!this.isDraftEdit() || !!opened)
                 && (this.recordAction !== 'purchase.edit' || opened.terms.purchase_date === this.recordDate);
         },
@@ -565,6 +580,7 @@ export function recordControls(config, services, call, active, now, workspace) {
             if (this.busy || this.phase !== 'idle' || !this.newRecordActions().includes(action) || this.workAction
                 || !this.storageReady || this.message.trim() || this.preview || this.media.file || this.media.recording || this.media.loading) return;
             if (returnAction(action) && !returnAllowed(config, action)) return;
+            if (payrollAction(action) && !payrollEnabled(config)) return;
             if (openingAction(action) && !openingsEnabled(config)) return;
             if (action === stockOpeningAction && !stockOpeningsEnabled(config)) return;
             if (correctionAction(action) && !correctionsEnabled()) return;
@@ -603,6 +619,7 @@ export function recordControls(config, services, call, active, now, workspace) {
             // this request, including when a second attempt is rate limited.
             return this.run('recordPrepare', async token => {
                 if (review.return_version) check(returnAllowed(config, review.action), 'DENIED_WITHOUT_DATA');
+                if (review.payroll_version) check(payrollEnabled(config), 'DENIED_WITHOUT_DATA');
                 if (review.opening_version) check(openingsEnabled(config), 'DENIED_WITHOUT_DATA');
                 if (review.stock_opening_version) check(stockOpeningsEnabled(config), 'DENIED_WITHOUT_DATA');
                 if (review.correction_version) check(correctionsEnabled(), 'DENIED_WITHOUT_DATA');
@@ -623,10 +640,12 @@ export function recordControls(config, services, call, active, now, workspace) {
                 this.recordProblem = '';
                 let request;
                 try {
+                    if (payrollAction(action)) check(payrollEnabled(config), 'DENIED_WITHOUT_DATA');
                     if (staffAction(action)) check(staffEnabled(config), 'DENIED_WITHOUT_DATA');
                     if (openingAction(action)) check(openingsEnabled(config), 'DENIED_WITHOUT_DATA');
                     if (returnAction(action)) check(returnAllowed(config, action), 'DENIED_WITHOUT_DATA');
-                    const fields = returnAction(action) ? returnInput(this.recordForm)
+                    const fields = payrollAction(action) ? payrollInput(this.recordForm)
+                        : returnAction(action) ? returnInput(this.recordForm)
                         : openingAction(action) ? openingInput(this.recordForm)
                         : singleWarehouseAction(action) ? correctionInput(action, this.recordForm) : this.recordForm;
                     request = recordRequest(action, fields, review, this.recordDate, opened?.source.operation_ref);
@@ -658,7 +677,9 @@ export function recordControls(config, services, call, active, now, workspace) {
             });
         },
         saveRecord(ref, click) {
-            if ((invoicePosting(review) || review?.staff_version || review?.return_version || review?.stock_opening_version) && !trustedClick(click)) return;
+            if ((invoicePosting(review) || review?.payroll_version || review?.staff_version || review?.return_version || review?.stock_opening_version) && !trustedClick(click)) return;
+            if (review?.payroll_version && this.phase === 'recordReview' && !this.busy
+                && (!payrollEnabled(config) || this.recordCard !== review || !this.recordActions.includes(review.action))) return this.pauseRecord();
             if ((review?.stock_opening_version || review?.return_version) && this.phase === 'recordReview' && !this.busy
                 && !(review.return_version ? returnAllowed(config, review.action) : stockOpeningsEnabled(config))) return this.pauseRecord();
             if (review?.receiving_version && this.phase === 'recordReview' && !this.busy) {
@@ -672,8 +693,8 @@ export function recordControls(config, services, call, active, now, workspace) {
                 const { action, terms, action_ref, review_digest, expires_at } = review;
                 checkScope(review, config);
                 if (review.staff_version) check(staffEnabled(config) && this.recordCard === review, 'DENIED_WITHOUT_DATA');
-                if (invoicePosting(review) || review.return_version || review.opening_version || review.inventory_version || review.correction_version || review.stock_opening_version || review.amendment_version) {
-                    const enabled = review.receiving_version ? receivingEnabled(config) : review.posting_version ? postingEnabled(config)
+                if (invoicePosting(review) || review.payroll_version || review.return_version || review.opening_version || review.inventory_version || review.correction_version || review.stock_opening_version || review.amendment_version) {
+                    const enabled = review.payroll_version ? payrollEnabled(config) : review.receiving_version ? receivingEnabled(config) : review.posting_version ? postingEnabled(config)
                         : review.return_version ? returnAllowed(config, review.action)
                         : review.stock_opening_version ? stockOpeningsEnabled(config)
                         : review.opening_version ? openingsEnabled(config) : review.correction_version ? correctionsEnabled()
@@ -699,10 +720,11 @@ export function recordControls(config, services, call, active, now, workspace) {
                     throw Error('storage');
                 }
                 if (!active(token)) return;
-                if ((proof.staff_version || proof.receiving_version || proof.stock_opening_version || proof.return_version)
-                    && (!(proof.staff_version ? staffEnabled(config) : proof.receiving_version ? receivingEnabled(config)
+                if ((proof.payroll_version || proof.staff_version || proof.receiving_version || proof.stock_opening_version || proof.return_version)
+                    && (!(proof.payroll_version ? payrollEnabled(config) : proof.staff_version ? staffEnabled(config) : proof.receiving_version ? receivingEnabled(config)
                         : proof.return_version ? returnAllowed(config, action) : stockOpeningsEnabled(config)) || !this.recordActions.includes(action)
-                    || this.recordCard !== review || staleOn(this.recordDate))) {
+                    || this.recordCard !== review || staleOn(this.recordDate)
+                    || (proof.payroll_version && (this.recordAction !== action || config.company !== review.company.id || config.actor !== review.actor.id)))) {
                     this.pauseRecord();
                     await store.forget(proof);
                     return;
@@ -720,6 +742,7 @@ export function recordControls(config, services, call, active, now, workspace) {
                 this.receivingAttempt = proof.receiving_version === 1;
                 this.postingAttempt = proof.posting_version === 1;
                 this.returnAttempt = proof.return_version === 1;
+                this.payrollAttempt = proof.payroll_version === 1;
                 this.openingAttempt = proof.opening_version === 1;
                 // Keep the warehouse name only in this workspace, never in recovery storage.
                 receivingSource = purchaseAction(action) && receivingEnabled(config)
@@ -730,7 +753,7 @@ export function recordControls(config, services, call, active, now, workspace) {
                 this.phase = 'recordPending';
                 const result = await call(token, endpoint(command, 'confirm'), command);
                 checkClock(result, dispatched);
-                if (command.opening_version || command.return_version) check(result.recordStatus === 'posted');
+                if (command.payroll_version || command.opening_version || command.return_version) check(result.recordStatus === 'posted');
                 await finish(this, token, result);
             });
         },
@@ -744,6 +767,7 @@ export function recordControls(config, services, call, active, now, workspace) {
                 checkClock(result, saved.dispatched);
                 const { card, started, time } = result;
                 if (card.kind === 'record_result') return finish(this, token, result);
+                if (saved.payroll_version) check(result.recordStatus == null);
                 check(matches(card, profile(saved)) && matches(card, event(saved)) && card.company_id === config.company
                     && started <= card.checked_at && card.checked_at <= time);
                 if (validRecord(card, 'ProvenAbsence')) {
@@ -752,7 +776,7 @@ export function recordControls(config, services, call, active, now, workspace) {
                     this.phase = 'recordAbsent';
                 } else {
                     check(validRecord(card, 'Status'));
-                    if (saved.stock_opening_version && card.state === 'rejected') return finish(this, token, null, { rejected: true });
+                    if ((saved.payroll_version || saved.stock_opening_version) && card.state === 'rejected') return finish(this, token, null, { rejected: true });
                     if (card.state === 'cancelled') return finish(this, token, null);
                 }
                 focus(this);
@@ -788,6 +812,7 @@ export function recordControls(config, services, call, active, now, workspace) {
                 const result = await call(token, endpoint(parent, 'cancel'), request);
                 checkClock(result, parent.dispatched ?? reviewedAt);
                 if (result.card.kind === 'record_result') return finish(this, token, result);
+                if (parent.payroll_version) check(result.recordStatus == null);
                 check(validRecord(result.card, 'Cancelled') && matches(result.card, profile(parent)) && matches(result.card, references(parent)));
                 const currentDraft = withdrawingCurrent && parent.expires_at > result.time && !staleOn(result.shopDate)
                     && this.recordActions.includes(parent.action)

@@ -1,3 +1,4 @@
+import { checkPayroll, emptyPayroll, payrollAction, payrollEnabled, payrollEntities, payrollForm, payrollTarget, payrollText, payrollVersion } from './record-payroll.js';
 import { checkReturn, returnAction, returnAllowed, returnEntities, returnForm, returnNumber, returnVersion } from './record-returns.js';
 import { checkOpening, openingAction, openingForm, openingsEnabled, openingVersion } from './record-openings.js';
 import { checkCorrection, correctionAction, correctionForm, correctionVersion, singleWarehouseAction, stockOpeningAction, stockOpeningsEnabled, stockOpeningVersion } from './record-corrections.js';
@@ -46,6 +47,7 @@ export function profile(parent) {
     if (parent.inventory_version === 1 || parent.action === transferAction) return inventoryVersion;
     if (parent.purchase_version === 1 || parent.action === 'purchase.draft') return purchaseVersion;
     if (parent.quote_version === 1 || quoteAction(parent.action)) return quoteVersion;
+    if (parent.payroll_version === 1 || payrollAction(parent.action)) return payrollVersion;
     if (parent.staff_version === 1 || staffAction(parent.action)) return staffVersion;
     if (parent.directory_version === 1 || directoryAction(parent.action)) return directoryVersion;
     if (parent.draft_version === 1 || draftEdit(parent.action)) return draftVersion;
@@ -68,6 +70,10 @@ export function endpoint(parent, verb) {
     if (type === inventoryVersion) return 'inventory/' + verb;
     if (type === purchaseVersion) return 'purchases/' + verb;
     if (type === quoteVersion) return 'quotes/' + verb;
+    if (type === payrollVersion) {
+        check(['capabilities', 'prepare', 'revise', 'confirm', 'status', 'cancel'].includes(verb));
+        return 'payroll/' + verb;
+    }
     if (type === staffVersion) return 'staff/' + verb;
     if (type === directoryVersion) return 'directories/' + verb;
     return (type === draftVersion ? 'drafts/' : type === catalogVersion ? 'catalog/'
@@ -85,6 +91,7 @@ export function emptyForm(action, locale) {
         expiry_date: null, unit_cost_base: null, reason: '' };
     if (action === transferAction) return { product: '', source: '', destination: '', unit_code: '', quantity: '', lot_number: '', reason: '' };
     if (quoteAction(action)) return { quotation_number: '' };
+    if (payrollAction(action)) return emptyPayroll(action);
     if (staffAction(action)) {
         const details = { name: '', phone: '', job_title: '', hire_date: '' };
         return action === 'employee.edit' ? { code: '', changes: details } : { code: '', ...details };
@@ -190,14 +197,16 @@ export function recordRequest(action, fields, previous, date, source) {
     }
     if (action === 'product.edit') requireField(fields.sku === fields.sku?.trim(), 'sku');
     if (previous && (returnAction(action) || previous.return_version || openingAction(action) || previous.opening_version || singleWarehouseAction(action) || previous.correction_version || previous.stock_opening_version)) check(previous.action === action, 'record_fields');
-    const form = returnAction(action) ? returnForm(action, fields, previous?.terms)
+    if (previous && (payrollAction(action) || previous.payroll_version)) check(previous.action === action && previous.payroll_version === 1);
+    const form = payrollAction(action) ? payrollForm(action, fields, date, previous?.terms)
+        : returnAction(action) ? returnForm(action, fields, previous?.terms)
         : openingAction(action) ? openingForm(fields, date, previous?.terms)
         : singleWarehouseAction(action) ? correctionForm(action, fields, date)
         : action === transferAction ? transferForm(fields)
         : staffAction(action) ? staffForm(action, fields, previous)
         : quote ? { ...fields } : directoryAction(action) ? directoryForm(action, fields, previous) : normalize(fields, date);
     if (action === 'vendor.create' && form.code) form.code = form.code.replace(/[a-z]/g, c => c.toUpperCase());
-    if (!returnAction(action) && !openingAction(action) && !singleWarehouseAction(action) && action !== transferAction && !quote && !staffAction(action) && !directoryAction(action) && !form.lines && !update(action) && action !== 'product.edit') requireField(form.name_ar || form.name_en, 'name_ar', 'record_name');
+    if (!payrollAction(action) && !returnAction(action) && !openingAction(action) && !singleWarehouseAction(action) && action !== transferAction && !quote && !staffAction(action) && !directoryAction(action) && !form.lines && !update(action) && action !== 'product.edit') requireField(form.name_ar || form.name_en, 'name_ar', 'record_name');
     if (action === 'product.create') requireField(form.unit_code, 'unit_code');
     const body = { ...mutation({ action }), action,
         form: draftEdit(action) ? { source, proposed: form } : form, ...(previous ? references(previous) : {}) };
@@ -241,6 +250,7 @@ export function checkClock({ started, time, shopDate }, earliest) {
 }
 
 export function checkScope(card, config) {
+    if (card.payroll_version) check(card.company.id !== card.actor.id);
     if (card.return_version) check(card.company.id !== card.actor.id
         && validReturnText(card.company.label, 200) && validReturnText(card.actor.label, 200));
     check(card.company.id === config.company && card.actor.id === config.actor, 'DENIED_WITHOUT_DATA');
@@ -354,6 +364,11 @@ export async function checkRecordReview(result, config, request, previous, repla
             && await digest({ action, terms }) === card.review_digest);
         return;
     }
+    if (card.payroll_version) {
+        check(payrollEnabled(config) && request.payroll_version === 1 && validRecord(request, previous ? 'ReviseRequest' : 'PrepareRequest'));
+        if (previous) check(previous.payroll_version === 1 && matches(request, references(previous)));
+        checkPayroll(card, previous && replay && terms.date < shopDate ? terms.date : shopDate, previous?.terms);
+    }
     if (card.return_version) {
         check(returnAllowed(config, action) && validRecord(request, previous ? 'ReviseRequest' : 'PrepareRequest'));
         if (previous) check(matches(request, references(previous)) && previous.return_version === 1);
@@ -389,7 +404,7 @@ export async function checkRecordReview(result, config, request, previous, repla
             check(matches(request, references(previous)) && previous.review_digest === card.review_digest
                 && matches(card.company, previous.company) && matches(card.actor, previous.actor));
         } else if (draftEdit(action)) await checkSelections(previous.terms.after, terms.after, !!card.amendment_version);
-        else if (!card.return_version && !card.opening_version && !card.inventory_version && !card.correction_version && !card.stock_opening_version) await checkSelections(previous.terms, terms);
+        else if (!card.payroll_version && !card.return_version && !card.opening_version && !card.inventory_version && !card.correction_version && !card.stock_opening_version) await checkSelections(previous.terms, terms);
     } else check(card.revision === 1);
     if (draftEdit(action)) {
         const { before, after, source } = terms;
@@ -413,7 +428,7 @@ export async function checkRecordReview(result, config, request, previous, repla
         await checkSelections(before, after, !!card.amendment_version);
     }
     const echoed = draftEdit(action) ? { source: terms.source.operation_ref, proposed: terms.after.form } : terms.form ?? terms;
-    const submitted = card.staff_version || card.directory_version || card.quote_version ? echoed : Object.fromEntries(Object.keys(request.form).map(key => [key, echoed[key]]));
+    const submitted = card.payroll_version || card.staff_version || card.directory_version || card.quote_version ? echoed : Object.fromEntries(Object.keys(request.form).map(key => [key, echoed[key]]));
     check(await digest(submitted) === await digest(request.form));
     if (card.quote_version) {
         const { issue_date, expiry_date } = terms.source;
@@ -465,8 +480,13 @@ export const actionDigest = ({ action, review_digest }) => digest({ action, revi
 
 // A saved operation may change a party in place or create a distinct draft.
 // Store only the target digest so a later lookup can check that distinction.
-export async function targetProof({ action, terms, posting_version, receiving_version, return_version, opening_version, directory_version, staff_version, quote_version, inventory_version, correction_version, stock_opening_version, amendment_version,
+export async function targetProof({ action, terms, payroll_version, posting_version, receiving_version, return_version, opening_version, directory_version, staff_version, quote_version, inventory_version, correction_version, stock_opening_version, amendment_version,
     company, actor, review_digest }, includePurchaseInvoice = false) {
+    if (payroll_version) return {
+        target_digest: await payrollTarget(),
+        entity_digests: await Promise.all(payrollEntities({ company, actor, terms })
+            .map(entity => digest({ review_digest, id: entity?.id ?? null }))),
+    };
     if (posting_version || receiving_version) return {
         target_digest: await digest({ review_digest, id: terms.source.id }),
         scope_digest: await digest({ review_digest, actor: actor.id, company: company.id }),
@@ -516,6 +536,13 @@ export async function verifyResult(result, parent) {
         const command = { ...profile(parent), ...references(parent), request_key: card.request_key,
             client_event_id: card.client_event_id, action_ref: parent.action_ref, review_digest: parent.review_digest };
         check(await digest(command) === card.payload_digest);
+    }
+    if (card.payroll_version) {
+        const proof = parent.terms ? await targetProof(parent) : parent;
+        check(['posted', 'reversed'].includes(recordStatus) && payrollText(card.record.number, 120)
+            && proof.target_digest === await payrollTarget() && proof.entity_digests.length === 5
+            && !proof.entity_digests.includes(await digest({ review_digest: card.review_digest, id: card.record.id })));
+        return recordStatus;
     }
     if (invoicePosting(card)) {
         const proof = parent.terms ? await targetProof(parent) : parent;
