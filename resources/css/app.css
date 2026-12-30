@@ -839,17 +839,17 @@ input[type='radio']:focus {
         grid-template-columns: repeat(12,minmax(0,1fr));
         align-items: end;
         & > * { min-width: 0; grid-column: 1 / -1; }
-        & > :has(> #settlement-method) { grid-column: span 5; }
-        & > :has(> #settlement-account, > #settlement-currency) { grid-column: span 7; }
-        & > :has(> #purchase-settlement-payment_method, > #purchase-settlement-money_account_id,
-                 > #purchase-settlement-payment_date, > #purchase-settlement-amount) { grid-column: span 6; }
+        & > :has(> #settlement-method, > #purchase-settlement-payment_method) { grid-column: span 5; }
+        & > :has(> #settlement-account, > #settlement-currency, > #purchase-settlement-money_account_id) { grid-column: span 7; }
+        & > :has(> #purchase-settlement-payment_date, > #purchase-settlement-amount) { grid-column: span 6; }
         /* Bank names include the currency. Give both controls their own row so
            similar account names remain distinguishable before posting. */
         &:has(> div > select > option[value="bank_transfer"]:checked) > :has(
             > #settlement-method, > #settlement-account,
             > #purchase-settlement-payment_method, > #purchase-settlement-money_account_id
         ) { grid-column: 1 / -1; }
-        & select, & input[type="date"] { padding-inline: .375rem; }
+        & select { padding-inline-start: .375rem; }
+        & input[type="date"] { padding-inline: .375rem; }
     }
 }
 @media (width >= 857px) {
@@ -1027,8 +1027,8 @@ input[type='radio']:focus {
     .invoice-line:not(:has(.line-tax, details[open])) {
         /* Share part of the price column with the unit in the row above.
            This keeps the stepper and amount widths independent of the label. */
-        grid-template-columns: 136px minmax(3.75rem,1fr) 1.25rem minmax(6rem,1.45fr);
-        gap: .125rem .375rem;
+        grid-template-columns: 136px minmax(3.5rem,1fr) 2.25rem minmax(6rem,1.45fr);
+        gap: .125rem .25rem;
         & :is(.line-product, .line-unit, .line-price) { grid-column: span 2; }
         /* Keep the unit in reading order. Let long names and errors take their own line. */
         & .line-unit:has(select) {
@@ -1036,13 +1036,15 @@ input[type='radio']:focus {
             align-items: center;
             flex-wrap: wrap;
             column-gap: .25rem;
+            & > span:first-child { flex-basis: 2.5rem; }
             & select {
                 flex: 1 1 auto;
                 width: auto;
                 min-width: 5rem;
                 max-width: 100%;
                 field-sizing: content;
-                padding-inline: .375rem;
+                /* Leave the shared disclosure inset intact when the field wraps. */
+                padding-inline-start: .25rem;
             }
             & [role] { flex-basis: 100%; }
         }
@@ -1095,7 +1097,7 @@ input[type='radio']:focus {
     .trade-headings > :last-child { padding-inline-end: 2.75rem; }
     .invoice-line .line-total { min-height: 48px; align-items: center; }
     .invoice-line .line-total output { padding-block: .75rem; }
-    .invoice-line .line-unit select { padding-inline: .25rem; }
+    .invoice-line .line-unit select { padding-inline-start: .25rem; }
     .invoice-line .line-product bdi[dir="ltr"] { display: block; }
 
     .document-entry-lines:has(.line-tax) {
