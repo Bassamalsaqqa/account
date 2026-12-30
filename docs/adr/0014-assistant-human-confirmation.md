@@ -28,6 +28,10 @@ New work requires an enabled company master policy, a funded platform after expl
 
 An authenticated person can recover their exact original result after signing in again for the same shop. The session-bound approval cannot travel with that lookup. A later reversal is a separate event and the original receipt is immutable. A disabled profile accepts genuine withdrawal, cleanup of remaining private context and exact replay without recording fresh empty erasures.
 
+The [stock transfer](../../contracts/assistant/inventory/v1/README.md) profile is distinct from saving a draft. Only a human decision for that action can consume the transfer approval. Recheck the warehouse pair, stock, unit conversion and lot under lock. Use the ordinary inventory service to move stock and retain both public movement identifiers in the same transaction. During recovery verify both original movements under current stock access. An operation or movement without a matching receipt prevents a claim of absence. A failed lookup cannot authorize a second transfer.
+
+The [purchase amendment](../../contracts/assistant/amendments/v1/README.md) profile binds each edit to the latest saved draft and its current revision. A changed warehouse requires an explicit choice. Saving never receives goods or creates a liability. Keep the original receipt available to a currently authorized actor.
+
 Keep the deployment switches off. Suspending funded work must block new suggestions, approvals and delivery, including shortcuts. Preserve authenticated lookup of an existing outcome, suppression and withdrawal where supported. Keep ordinary checkout and offline work independent. A rollback of application availability must retain operation evidence, keys, documents and pending reservations. Do not drop the evidence tables or treat a provider timeout as a refund.
 
 ## Verification
