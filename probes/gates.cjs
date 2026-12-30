@@ -473,10 +473,12 @@ async function run() {
    }
    await test('W115',async record=>{
     stage='quotation output'
-    const pdf=await p.request.get(origin+'/pdf/quotation/'+f.quoteKey,{maxRedirects:0})
+    const pdf=await p.request.get(origin+'/pdf/quotation/'+f.quoteKey+'?locale='+lang,{maxRedirects:0})
     assert(pdf.ok());const buf=await pdf.body();assert.equal(buf.subarray(0,5).toString(),'%PDF-')
     fs.writeFileSync(out+'/W115-'+lang+'.pdf',buf)
     record.bytes=buf.length
+    stage='explicit language, receipt widths and page breaks'
+    await require('./capture.cjs')(p,origin,f,lang,'printcheck-final')
    })
    await p.close()
   }

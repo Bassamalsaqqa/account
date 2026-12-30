@@ -64,7 +64,7 @@ for(const [k,v] of Object.entries({W111:['purchase','purchase'],W112:['purchase-
  try {
  const f=fixtures[v[1]].public_id
  if(!f)throw Error('missing fixture')
- const pdf=await p.request.get(url+'/pdf/'+v[0]+'/'+f,{timeout:40000,maxRedirects:0})
+ const pdf=await p.request.get(url+'/pdf/'+v[0]+'/'+f+'?locale='+lang,{timeout:40000,maxRedirects:0})
  const data=await pdf.body()
  const ok=pdf.ok()&&data.subarray(0,5).toString()==='%PDF-'
  results.push({name:k,status:pdf.status(),ok})

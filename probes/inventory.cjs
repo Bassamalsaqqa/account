@@ -1118,6 +1118,16 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     await waitWire(p, c => c.updates?.fromDate === '2099-01-01', () => p.fill('#stock-movements-from-date', '2099-01-01'))
     check(await items.count() === 0 && (await main.locator('ul > li').innerText()).trim() === L.emptyMovements,
       'Future from-date shows localized empty movements state')
+    await waitWire(p, c=>c.updates?.toDate === '2098-01-01', () => p.fill('#stock-movements-to-date','2098-01-01'))
+    const dateError=main.locator('#movement-date-error[role=alert]')
+    const endInput=main.locator('#stock-movements-to-date')
+    check(await dateError.innerText() === (ar ? 'تحقّق من التواريخ. يجب ألا يسبق تاريخ النهاية تاريخ البداية.' : 'Check the dates. The end date must be on or after the start date.') &&
+     await endInput.getAttribute('aria-invalid') === 'true' && await endInput.getAttribute('aria-describedby')==='movement-date-error' &&
+     !(await main.innerText()).includes(L.emptyMovements) && await items.count()===0,'Reversed dates explain error at end date instead of no movements')
+    if(!restricted)await capture(p,'W039-reversed-dates')
+    await waitWire(p,c=>c.updates?.fromDate==='2098-01-01',()=>p.fill('#stock-movements-from-date','2098-01-01'))
+    check(await dateError.count()===0 && await endInput.getAttribute('aria-invalid')!=='true' && (await main.innerText()).includes(L.emptyMovements),'Same-day correction restores the valid empty indication')
+
     await waitWire(p, c => c.calls?.some(x => x.method === 'resetFilters'), () => resetBtn.click())
     await checkRedaction('Reader receives no fixture costs after /inventory/movements filters')
 
@@ -1132,6 +1142,12 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
       }
     )
 
+    await combo.press('ArrowDown')
+    await p.waitForFunction(()=>{const a=document.querySelector('#stock-movement-product-filter');return !!document.getElementById(a.getAttribute('aria-activedescendant'))})
+    await waitWire(p,c=>String(c.updates?.productFilter)===j25Pid,()=>combo.press('Enter'))
+    check(await items.count()>0 && new URL(p.url()).searchParams.get('product')===j25Pid,'Keyboard choice filters movement history to the selected product')
+    await waitWire(p, c => c.calls?.some(x=>x.method==='resetFilters'), () => resetBtn.click())
+    check(!new URL(p.url()).searchParams.has('product') && (await combo.inputValue())==='','Reset removes product selection and restores search')
     step('W039', 'Return focus after row link navigation ' + role)
     await go(p, '/inventory/movements?product=' + j25Pid, 200, '/inventory/movements')
     await ready(p)
