@@ -149,6 +149,18 @@ for(const quotation of fixture.drafts.slice(0,2)){
      console.log('currency',name,lang,percent,JSON.stringify(geometry))
      console.log('quantity',lang,percent,await p.locator('.line-quantity input').evaluateAll(els=>els.map(el=>[el.getBoundingClientRect().width,el.getBoundingClientRect().height])))
      await snap(name+'-quantity-'+percent)
+     if(percent===200){
+       await p.locator('[data-mobile-total] bdi').first().evaluate(el=>el.scrollIntoView({block:'center'}))
+       await p.waitForTimeout(150)
+       console.log('summary-visible',name,lang,JSON.stringify(await p.locator('[data-mobile-total] bdi').first().evaluate(el=>{
+         const box=el.getBoundingClientRect()
+         const range=document.createRange();range.selectNodeContents(el)
+         return {value:el.textContent.trim(),width:el.clientWidth,textWidth:el.scrollWidth,
+           wrapped:range.getClientRects().length>1,visible:box.top>=0&&box.bottom<=innerHeight&&box.left>=-1&&box.right<=innerWidth+1,
+           unobscured:document.elementFromPoint(box.left+box.width/2,box.top+box.height/2)===el}
+       })))
+       await snap(name+'-total-200')
+     }
    }
    await p.evaluate(()=>document.documentElement.style.removeProperty('font-size'))
    await price.fill(quotation.items[0].unit);await price.press('Tab');await delay()

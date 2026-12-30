@@ -1320,7 +1320,7 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
               req.postDataJSON().components.some(c => c.updates?.search === 'NO-MATCH-J23-RECEIPT')) {
             await p.waitForTimeout(450)
             sampled = true
-            observe(await p.locator('main [aria-busy=true]:visible, main [role=progressbar]:visible, main [wire\\:loading]:visible, main [role=status]:visible:not(:empty)').count() > 0,
+            observe(await p.locator('.scanner-field:has(#receipts-search) [role=status]:visible').count() === 1 && await p.locator('.scanner-field:has(#receipts-search) [role=status]:visible svg').isVisible(),
               'Visible busy or status indication while receipt search is pending')
           }
         } finally { await route.fallback() }
@@ -1347,7 +1347,7 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
       await openDetail(p, p.locator('main a[href*="/payments"]').filter({hasText: ar ? 'رجوع' : 'Back'}), '/payments')
       observe(await search.inputValue() === number && await customer.inputValue() === String(fx.j23_customer.id) &&
         await account.inputValue() === String(session.q.ils_cash_id) && await rows.count() === 1 &&
-        await link(receiptIds[0]).isVisible(), 'Receipt Back restores search, customer, cash account and selected row')
+        await link(receiptIds[0]).isVisible() && await link(receiptIds[0]).evaluate(el=>document.activeElement===el), 'Receipt Back restores search, customer, cash account and selected row')
     })
     await withContext('W064 authorized receipt preview', async p => {
       await loginAs(p, session.creds.email, session.creds.password)

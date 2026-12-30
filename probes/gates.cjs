@@ -138,66 +138,64 @@ async function run() {
      assert(/type=["']password["']/i.test(body))
      if(isShare)assert(!body.includes(f.sales_invoice.number))
      else assertNoCatalogLeak(body)
-     assertNoSecrets(body)
+     // Only the form action should contain the current, required path.
+     const form = await p.evaluate(raw=>{
+       const parsed=new DOMParser().parseFromString(raw,'text/html')
+       const action=parsed.querySelector('form[method="POST" i]')?.getAttribute('action')
+       return { action, total:parsed.querySelectorAll('form').length }
+     },body)
+     assert.equal(form.total,1)
+     assert.equal(new URL(form.action, origin).href, origin+route)
+     assertNoSecrets(body.replace('action="'+form.action+'"','action=""'))
      record.preUnlockFormats[fmt]=res.status()
     }
    }
+   let observed
+   await p.exposeFunction('reportPendingState', state=>{observed=state})
+   await p.addInitScript(()=>{
+    document.addEventListener('submit',event=>{
+     const button=event.submitter
+     const form=event.target
+     if(!form.querySelector('input[type=password]')||!button)return
+     setTimeout(()=>{
+      const bar=getComputedStyle(button,'::after')
+      const label=document.querySelector('[data-progress-label]')
+      window.reportPendingState({
+       inFlightObserved:true,
+       buttonDisabled:button.matches(':disabled,[aria-disabled=true]'),
+       formAriaBusy:form.getAttribute('aria-busy'),
+       statusRendered:!!label?.innerText.trim(),
+       indicator:bar.content!=='none' && parseFloat(bar.height)>0
+      })
+     },80)
+    },true)
+   })
    const submitWithPendingObservation=async(record,route,snapName,isShare)=>{
-    let releaseArrived, allowContinue
-    const postArrived=new Promise(r=>{releaseArrived=r})
-    const gate=new Promise(r=>{allowContinue=r})
+    observed=null
     let held=false
     const handler=async r=>{
-     const req=r.request()
-     if(!held&&req.method()==='POST'&&new URL(req.url()).pathname===route){
+     if(r.request().method()==='POST'){
       held=true
-      releaseArrived()
-      await gate
+      await new Promise(resolve=>setTimeout(resolve,425))
      }
-     await r.continue()
+     await r.fallback()
     }
-    const labelBefore=await $('form button[type=submit]').innerText()
-    const postResPromise=p.waitForResponse(r=>r.request().method()==='POST'&&new URL(r.url()).pathname===route)
-    const getResPromise=p.waitForResponse(r=>r.request().method()==='GET'&&new URL(r.url()).pathname===route)
-    postResPromise.catch(()=>{}); getResPromise.catch(()=>{})
-    const domDone=p.waitForEvent('domcontentloaded')
-    domDone.catch(()=>{})
     await p.route(origin+route,handler)
-    let clickDone
     try{
-     try{
-      clickDone=$('form button[type=submit]').click()
-      clickDone.catch(()=>{})
-      await postArrived
-      await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))))
-      const obs=await p.evaluate(before=>{
-       const form=document.querySelector('form')
-       const btn=form?.querySelector('button[type=submit]')
-       const labelNow=btn?.innerText||''
-       return {
-        inFlightObserved:true,
-        buttonDisabled:Boolean(btn?.disabled),
-        buttonAriaBusy:btn?.getAttribute('aria-busy'),
-        formAriaBusy:form?.getAttribute('aria-busy'),
-        statusCount:document.querySelectorAll('[role=status]').length,
-        labelChanged:labelNow.trim()!==before.trim(),
-       }
-      },labelBefore)
-      obs.pendingUiRendered=Boolean(obs.buttonDisabled||obs.buttonAriaBusy==='true'||obs.formAriaBusy==='true'||obs.statusCount>0||obs.labelChanged)
-      record.pendingObserved=obs
-      await snap(record,snapName)
-     }finally{
-      allowContinue()
-     }
-     const [,postRes,getRes]=await Promise.all([clickDone,postResPromise,getResPromise,domDone])
+     const [postRes,getRes]=await Promise.all([
+      p.waitForResponse(r=>r.request().method()==='POST'&&new URL(r.url()).pathname===route),
+      p.waitForResponse(r=>r.request().method()==='GET'&&new URL(r.url()).pathname===route),
+      p.waitForEvent('domcontentloaded'),
+      $('form button[type=submit]').click()
+     ])
+     record.pendingObserved=observed
+     assert(held && observed?.indicator && observed.statusRendered && observed.buttonDisabled && observed.formAriaBusy==='true')
      assert.equal(postRes.status(),302)
      assert.match(postRes.headers()['cache-control']||'',/no-store/)
      assert.equal(postRes.headers()['referrer-policy'],'no-referrer')
      await guestHeaders(getRes,200)
      if(isShare)assert.match(getRes.headers()['content-type']||'',/text\/html/i)
-    }finally{
-     await p.unroute(origin+route,handler)
-    }
+    }finally{await p.unroute(origin+route,handler)}
    }
 
    await setGuestLocale()
