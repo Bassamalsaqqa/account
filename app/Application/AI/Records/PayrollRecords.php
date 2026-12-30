@@ -49,6 +49,16 @@ final class PayrollRecords implements PostedRecord
             return [];
         }
 
+        if (! $viewOnly) {
+            try {
+                if (app(CurrencyMinorUnitsResolver::class)->resolveFreshForCompany($who->company, 'ILS', lockForUpdate: true) !== 2) {
+                    return [];
+                }
+            } catch (InvalidArgumentException) {
+                return [];
+            }
+        }
+
         $cash = in_array('money.cash.view', $permissions, true);
         $salary = in_array('payroll.salary.view', $permissions, true);
         $advance = in_array('payroll.advance.manage', $permissions, true);
@@ -77,14 +87,23 @@ final class PayrollRecords implements PostedRecord
     }
 
     /** @param array<string,mixed> $form
+     * @param array<string,string>|null $expectedEmployee
      * @return array<string,mixed> */
-    public function prepare(AssistantIdentity $who, string $action, array $form): array
+    public function prepare(AssistantIdentity $who, string $action, array $form, ?array $expectedEmployee = null): array
     {
         $company = $this->authorize($who, $action);
         $date = now($company->timezone)->toDateString();
         $form = PayrollForm::normalize($action, $form);
-        $employee = self::exact(Employee::where('company_id', $company->id)->where('active', true)
-            ->select(['id', 'company_id', 'public_id', 'code', 'name']), 'code', $form['employee_code']);
+        try {
+            $employee = self::exact(Employee::where('company_id', $company->id)->where('active', true)
+                ->select(['id', 'company_id', 'public_id', 'code', 'name']), 'code', $form['employee_code']);
+            $identity = ['id' => $employee->public_id, 'code' => $employee->code, 'label' => PayrollForm::text($employee->name, 255)];
+        } catch (InvalidArgumentException $error) {
+            throw $expectedEmployee === null ? $error : AssistantFault::stale();
+        }
+        if ($expectedEmployee !== null && $identity !== $expectedEmployee) {
+            throw AssistantFault::stale();
+        }
         $account = isset($form['account']) ? self::cash($company->id, $form['account']) : null;
         $earned = $net = null;
         if ($action === 'employee.advance') {
@@ -105,8 +124,7 @@ final class PayrollRecords implements PostedRecord
             [$earned, $net] = PayrollForm::totals($form);
         }
         [$advance, $salary, $source] = PayrollHistory::selection($employee, $form, $date);
-        $terms = ['form' => $form, 'employee' => ['id' => $employee->public_id, 'code' => $employee->code,
-            'label' => PayrollForm::text($employee->name, 255)], 'currency' => 'ILS', 'date' => $date,
+        $terms = ['form' => $form, 'employee' => $identity, 'currency' => 'ILS', 'date' => $date,
             'account' => $account ? ['id' => $account->public_id, 'label' => $form['account']] : null,
             'advance' => $advance, 'salary' => $salary, 'earned' => $earned, 'net' => $net];
         self::distinct($who, $terms);

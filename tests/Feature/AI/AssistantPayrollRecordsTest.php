@@ -170,6 +170,22 @@ final class AssistantPayrollRecordsTest extends TestCase
         $this->lookup($event)->assertForbidden();
     }
 
+    public function test_new_work_requires_enabled_two_place_ils_but_existing_receipts_remain_readable(): void
+    {
+        $event = $this->event($this->review('employee.advance')->assertOk()->json());
+        $receipt = $this->payroll('confirm', $event)->assertOk()->json();
+        $menu = ['record_version' => 1, 'menu_version' => 1, 'profiles' => ['records', 'payroll']];
+        $currency = DB::table('company_currencies')->where(['company_id' => $this->company->id, 'currency_code' => 'ILS']);
+        $currency->update(['enabled' => false]);
+        $this->payroll('capabilities')->assertOk()->assertJsonPath('actions', []);
+        $this->api('records/menu', $menu)->assertOk()->assertJsonPath('cards.1.actions', []);
+        $this->lookup($event)->assertOk()->assertExactJson($receipt);
+        $currency->update(['enabled' => true]);
+        DB::table('currencies')->where('code', 'ILS')->update(['minor_units' => 3]);
+        $this->payroll('capabilities')->assertOk()->assertJsonPath('actions', []);
+        $this->api('records/menu', $menu)->assertOk()->assertJsonPath('cards.1.actions', []);
+    }
+
     public function test_advance_without_salary_access_and_ambiguous_cash_alias_fail_closed(): void
     {
         $this->owner->roles()->firstOrFail()->revokePermissionTo('payroll.salary.view');
@@ -209,13 +225,28 @@ final class AssistantPayrollRecordsTest extends TestCase
     {
         $posted = $this->event($this->review('employee.advance')->assertOk()->json());
         $receipt = $this->payroll('confirm', $posted)->assertOk()->json();
+        $previous = now($this->company->timezone)->subDay()->toDateString();
+        $entry = $this->review('salary.entry', ['period_start' => $previous, 'period_end' => $previous])->assertOk()->json();
+        $this->payroll('confirm', $this->event($entry))->assertOk();
+        $offset = ['advance_number' => $receipt['record']['number'], 'advance_amount' => '1.00'];
+        $salary = $this->review('salary.entry', $offset)->assertOk()->json();
+        $payment = $this->review('salary.payment')->assertOk()->json();
         $review = $this->review('employee.advance', ['amount' => '25.00'])->assertOk()->json();
         $this->context();
         $former = Employee::where('company_id', $this->company->id)->where('code', 'E01')->sole();
         app(UpdateEmployeeAction::class)->execute($former, $this->owner, ['code' => 'E02']);
+        $this->review('salary.payment', ['amount' => '1.00'], $payment)->assertConflict();
+        $this->context();
         $other = app(CreateEmployeeAction::class)->execute($this->company, $this->owner, [
             'code' => 'E01', 'name' => $former->name,
         ]);
+        $this->review('salary.entry', ['bonus' => '1.00'] + $offset, $salary)->assertConflict();
+        $this->review('salary.payment', ['amount' => '1.00'], $payment)->assertConflict();
+        $this->payroll('confirm', $this->event($salary))->assertConflict();
+        $this->payroll('confirm', $this->event($payment))->assertConflict();
+        $this->assertDatabaseCount('salary_entries', 1);
+        $this->assertDatabaseCount('salary_payments', 0);
+        $this->assertDatabaseCount('salary_advance_allocations', 0);
         $this->review('employee.advance', ['amount' => '24.99'], $review)->assertConflict();
         $this->payroll('confirm', $this->event($review))->assertConflict();
         $this->lookup($posted)->assertOk()->assertExactJson($receipt);
