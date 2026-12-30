@@ -207,6 +207,214 @@ final class AssistantConcurrencyTest extends TestCase
         self::assertTrue(app(Phase7ReconciliationService::class)->reconcile($this->company)->isHealthy);
     }
 
+    public function test_concurrent_draft_edit_approvals_commit_one_successor_and_mark_other_stale(): void
+    {
+        $this->assistantSaleFixture();
+        AssistantPlatformFixture::enable($this->company);
+        config([
+            'assistant_platform.workflows_enabled' => true,
+            'assistant_platform.records_enabled' => true,
+            'assistant_platform.drafts_enabled' => true,
+            'session.driver' => 'database',
+            'session.connection' => null,
+        ]);
+        app('session')->forgetDrivers();
+        app()->forgetInstance('session.store');
+        auth()->forgetGuards();
+        $session = Str::random(40);
+        $csrf = Str::random(40);
+        DB::table('sessions')->insert([
+            'id' => $session, 'user_id' => $this->owner->id, 'last_activity' => now()->timestamp,
+            'payload' => base64_encode(serialize([
+                auth()->guard('web')->getName() => $this->owner->id, 'password_hash_web' => $this->owner->getAuthPassword(),
+                '_token' => $csrf, 'active_company_id' => $this->company->id, 'phase11_session_started_at' => now()->timestamp,
+            ])),
+        ]);
+        $workspace = WorkspaceContext::proof($session, $this->owner->public_id, $this->company->public_id, '');
+        $headers = ['Origin' => 'https://localhost', 'X-CSRF-TOKEN' => $csrf, 'X-Assistant-Workspace' => $workspace];
+        $this->withCredentials()->withCookie(config('session.cookie'), $session);
+        $today = now($this->company->timezone)->toDateString();
+
+        $post = function (string $path, array $payload) use ($headers) {
+            auth()->forgetGuards();
+
+            return $this->postJson('https://localhost/api/assistant/v1/'.$path, $payload, $headers);
+        };
+        $confirmEvent = static function (string $versionField, array $review): array {
+            $input = ['protocol_version' => 1, $versionField => 1,
+                'request_key' => (string) Str::uuid(), 'client_event_id' => (string) Str::uuid()]
+                + Arr::only($review, ['operation_ref', 'review_ref', 'revision', 'review_digest', 'action_ref']);
+
+            return $input + ['payload_digest' => Json::computeDigest($input)];
+        };
+        $lookup = static fn (string $profile, string $versionField, array $event) => $post($profile.'/status', [
+            'protocol_version' => 1, $versionField => 1, 'lookup_id' => (string) Str::uuid(),
+        ] + Arr::only($event, ['request_key', 'operation_ref', 'client_event_id', 'payload_digest']));
+
+        $form = [
+            'customer' => 'Al Nada Books', 'document_locale' => 'en', 'warehouse' => null, 'due_date' => null,
+            'lines' => [[
+                'product' => 'ST-301', 'unit_code' => 'test-ream', 'quantity' => '2', 'unit_price' => null, 'tax_code' => null,
+            ]],
+        ];
+        $draftReview = $post('records/prepare', [
+            'protocol_version' => 1, 'record_version' => 1, 'action' => 'sale.draft',
+            'request_key' => (string) Str::uuid(), 'form' => $form,
+        ])->assertOk()->assertHeader('X-Assistant-Shop-Date', $today)->assertJsonPath('kind', 'record_review')->json();
+        $originalEvent = $confirmEvent('record_version', $draftReview);
+        $created = $post('records/confirm', $originalEvent)
+            ->assertOk()->assertHeader('X-Assistant-Shop-Date', $today)->assertHeader('X-Assistant-Record-Status', 'draft')
+            ->assertJsonPath('kind', 'record_result')->assertJsonPath('state', 'saved')->json();
+        $record = $created['record'];
+        self::assertNull($record['number']);
+        $draftEffects = $this->draftEffectsSnapshot();
+        $invoiceCount = DB::table('sales_invoices')->count();
+        $commandReceiptCount = DB::table('command_receipts')->count();
+
+        $opened = $post('drafts/open', [
+            'protocol_version' => 1, 'draft_version' => 1, 'action' => 'sale.edit', 'source' => $created['operation_ref'],
+        ])->assertOk()->assertHeader('X-Assistant-Shop-Date', $today)
+            ->assertJsonPath('kind', 'draft_source')->assertJsonPath('source.id', $record['id'])
+            ->assertJsonPath('source.operation_ref', $created['operation_ref'])->assertJsonPath('terms.total', '50.00')->json();
+
+        $edits = ['first' => ['3', '75.00'], 'second' => ['5', '125.00']];
+        $confirms = [];
+        $sourceDigest = hash('sha256', $created['operation_ref']);
+        foreach ($edits as $key => [$quantity, $expectedTotal]) {
+            $proposed = $opened['terms']['form'];
+            $proposed['lines'][0]['quantity'] = $quantity;
+            $review = $post('drafts/prepare', [
+                'protocol_version' => 1, 'draft_version' => 1, 'action' => 'sale.edit',
+                'request_key' => (string) Str::uuid(),
+                'form' => ['source' => $opened['source']['operation_ref'], 'proposed' => $proposed],
+            ])->assertOk()->assertHeader('X-Assistant-Shop-Date', $today)
+                ->assertJsonPath('kind', 'record_review')
+                ->assertJsonPath('terms.before.total', '50.00')
+                ->assertJsonPath('terms.after.total', $expectedTotal)
+                ->json();
+            $this->assertDatabaseHas('assistant_operations', [
+                'operation_ref' => $review['operation_ref'], 'company_id' => $this->company->id,
+                'actor_id' => $this->owner->id, 'action_family' => 'sale.edit',
+                'state' => 'awaiting_confirmation', 'draft_source_ref' => null, 'draft_source_digest' => $sourceDigest,
+            ]);
+            $confirms[$key] = $confirmEvent('draft_version', $review);
+        }
+        self::assertNotSame($confirms['first']['operation_ref'], $confirms['second']['operation_ref']);
+        self::assertNotSame($confirms['first']['request_key'], $confirms['second']['request_key']);
+        self::assertNotSame($confirms['first']['client_event_id'], $confirms['second']['client_event_id']);
+        self::assertSame('50.000000', DB::table('sales_invoices')->where('public_id', $record['id'])->sole()->grand_total_currency);
+
+        $cookies = $this->prepareCookiesForRequest();
+        $jobs = [];
+        foreach ($confirms as $key => $confirm) {
+            $jobs[$key] = compact('confirm', 'csrf', 'workspace', 'cookies');
+        }
+        $results = $this->race('companies', $this->company->id, $jobs);
+
+        $statuses = array_map(static fn (string $result): string => explode(':', $result, 2)[0], $results);
+        self::assertEqualsCanonicalizing(['200', '409'], array_values($statuses));
+        $winnerKey = array_search('200', $statuses, true);
+        $loserKey = array_search('409', $statuses, true);
+        self::assertIsString($winnerKey);
+        self::assertIsString($loserKey);
+        self::assertNotSame($winnerKey, $loserKey);
+        $winner = $confirms[$winnerKey];
+        $loser = $confirms[$loserKey];
+        [$winnerQuantity, $winnerTotal] = $edits[$winnerKey];
+
+        $staleReplay = $post('drafts/confirm', $loser)
+            ->assertConflict()->assertJsonPath('code', 'STALE_REVIEW');
+        self::assertFalse($staleReplay->headers->has('X-Assistant-Record-Status'));
+        self::assertSame('409:'.hash('sha256', $staleReplay->getContent()).':', $results[$loserKey]);
+        $lookup('drafts', 'draft_version', $loser)->assertOk()->assertJsonPath('state', 'known_absent');
+
+        config(['assistant_platform.enabled' => false, 'assistant_platform.drafts_enabled' => false]);
+        $recovered = $lookup('drafts', 'draft_version', $winner)
+            ->assertOk()->assertHeader('X-Assistant-Shop-Date', $today)->assertHeader('X-Assistant-Record-Status', 'draft')
+            ->assertJsonPath('kind', 'record_result')->assertJsonPath('state', 'saved')
+            ->assertJsonPath('draft_version', 1)->assertJsonPath('action', 'sale.edit')
+            ->assertJsonPath('operation_ref', $winner['operation_ref'])
+            ->assertJsonPath('request_key', $winner['request_key'])
+            ->assertJsonPath('client_event_id', $winner['client_event_id'])
+            ->assertJsonPath('record', $record)->assertJsonMissingPath('terms');
+        self::assertSame('200:'.hash('sha256', $recovered->getContent()).':draft', $results[$winnerKey]);
+        $post('drafts/confirm', $winner)->assertOk()
+            ->assertHeader('X-Assistant-Record-Status', 'draft')->assertExactJson($recovered->json());
+        $lookup('records', 'record_version', $originalEvent)->assertOk()
+            ->assertHeader('X-Assistant-Shop-Date', $today)->assertHeader('X-Assistant-Record-Status', 'changed')
+            ->assertExactJson($created);
+        config(['assistant_platform.enabled' => true, 'assistant_platform.drafts_enabled' => true]);
+
+        $post('drafts/open', [
+            'protocol_version' => 1, 'draft_version' => 1, 'action' => 'sale.edit', 'source' => $created['operation_ref'],
+        ])->assertConflict()->assertJsonPath('code', 'STALE_REVIEW');
+        $post('drafts/open', [
+            'protocol_version' => 1, 'draft_version' => 1, 'action' => 'sale.edit', 'source' => $winner['operation_ref'],
+        ])->assertOk()->assertHeader('X-Assistant-Shop-Date', $today)
+            ->assertJsonPath('source.operation_ref', $winner['operation_ref'])
+            ->assertJsonPath('source.id', $record['id'])
+            ->assertJsonPath('terms.total', $winnerTotal)
+            ->assertJsonPath('terms.form.lines.0.quantity', $winnerQuantity);
+
+        $this->assertDatabaseCount('sales_invoices', $invoiceCount);
+        $this->assertDatabaseCount('assistant_operations', 3);
+        $this->assertDatabaseCount('assistant_operation_requests', 5);
+        $this->assertDatabaseCount('assistant_delivery_intents', 2);
+        $this->assertDatabaseHas('assistant_operations', [
+            'operation_ref' => $created['operation_ref'], 'company_id' => $this->company->id,
+            'actor_id' => $this->owner->id, 'action_family' => 'sale.draft',
+            'state' => 'committed', 'draft_source_ref' => null, 'draft_source_digest' => null,
+        ]);
+        $this->assertDatabaseHas('assistant_operations', [
+            'operation_ref' => $winner['operation_ref'], 'company_id' => $this->company->id,
+            'actor_id' => $this->owner->id, 'action_family' => 'sale.edit',
+            'state' => 'committed', 'draft_source_ref' => $created['operation_ref'], 'draft_source_digest' => null,
+            'request_key' => $winner['request_key'], 'sealed_review' => null,
+        ]);
+        $this->assertDatabaseHas('assistant_operations', [
+            'operation_ref' => $loser['operation_ref'], 'company_id' => $this->company->id,
+            'actor_id' => $this->owner->id, 'action_family' => 'sale.edit',
+            'state' => 'awaiting_confirmation', 'draft_source_ref' => null, 'draft_source_digest' => $sourceDigest,
+            'request_key' => null, 'sealed_receipt' => null,
+        ]);
+        self::assertNotNull(DB::table('assistant_operations')->where('operation_ref', $winner['operation_ref'])->value('sealed_receipt'));
+        self::assertNotNull(DB::table('assistant_operations')->where('operation_ref', $loser['operation_ref'])->value('sealed_review'));
+        $this->assertDatabaseHas('assistant_operation_requests', ['company_id' => $this->company->id,
+            'actor_id' => $this->owner->id, 'request_key' => $winner['request_key'], 'operation_ref' => $winner['operation_ref']]);
+        $this->assertDatabaseMissing('assistant_operation_requests', ['request_key' => $loser['request_key']]);
+        $this->assertDatabaseHas('assistant_delivery_intents', ['operation_ref' => $created['operation_ref'], 'channel' => 'web']);
+        $this->assertDatabaseHas('assistant_delivery_intents', ['operation_ref' => $winner['operation_ref'], 'channel' => 'web']);
+        $this->assertDatabaseMissing('assistant_delivery_intents', ['operation_ref' => $loser['operation_ref']]);
+        self::assertSame($draftEffects, $this->draftEffectsSnapshot());
+
+        $invoice = SalesInvoice::where('company_id', $this->company->id)->where('public_id', $record['id'])->sole();
+        self::assertSame('draft', $invoice->status);
+        self::assertNull($invoice->invoice_number);
+        self::assertSame($today, $invoice->getRawOriginal('issue_date'));
+        self::assertTrue(BigDecimal::of($invoice->grand_total_currency)->isEqualTo($winnerTotal));
+        self::assertCount(1, $invoice->lines);
+        self::assertTrue(BigDecimal::of($invoice->lines[0]->quantity)->isEqualTo($winnerQuantity));
+        self::assertTrue(BigDecimal::of($invoice->lines[0]->unit_price)->isEqualTo('25'));
+        self::assertSame($this->products[0]->id, $invoice->lines[0]->product_id);
+        $this->assertDatabaseCount('command_receipts', $commandReceiptCount + 1);
+        self::assertEqualsCanonicalizing(['sales_invoice.create', 'sales_invoice.update'],
+            DB::table('command_receipts')->where('sales_invoice_id', $invoice->id)->where('user_id', $this->owner->id)
+                ->pluck('action')->all());
+    }
+
+    /** @return array<string,string> */
+    private function draftEffectsSnapshot(): array
+    {
+        $snapshot = [];
+        foreach (['document_sequences', 'customer_payments', 'customer_payment_allocations',
+            'posting_batches', 'posting_lines', 'stock_movements', 'inventory_operations',
+            'inventory_balances', 'inventory_cost_states'] as $table) {
+            $snapshot[$table] = hash('sha256', serialize(DB::table($table)->orderBy('id')->get()->all()));
+        }
+
+        return $snapshot;
+    }
+
     /** @return array<string,string> */
     private function saleSnapshot(): array
     {

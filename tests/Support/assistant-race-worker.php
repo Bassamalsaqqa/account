@@ -33,8 +33,17 @@ config(['assistant_platform.enabled' => true, 'assistant_platform.source' => 'sy
     'assistant_platform.workflows_enabled' => true, 'session.connection' => null]);
 
 if (isset($input['confirm'])) {
-    $body = json_encode($input['confirm'], JSON_THROW_ON_ERROR);
-    $request = Request::create('https://localhost/api/assistant/v1/confirm', 'POST', [], $input['cookies'], [], [
+    $confirm = $input['confirm'];
+    $draftEdit = is_array($confirm) && array_key_exists('draft_version', $confirm);
+    if ($draftEdit) {
+        if ($confirm['draft_version'] !== 1) {
+            throw new RuntimeException('Expected draft confirmation protocol version 1.');
+        }
+        config(['assistant_platform.records_enabled' => true, 'assistant_platform.drafts_enabled' => true]);
+    }
+    $path = $draftEdit ? '/api/assistant/v1/drafts/confirm' : '/api/assistant/v1/confirm';
+    $body = json_encode($confirm, JSON_THROW_ON_ERROR);
+    $request = Request::create('https://localhost'.$path, 'POST', [], $input['cookies'], [], [
         'HTTP_ACCEPT' => 'application/json', 'CONTENT_TYPE' => 'application/json', 'CONTENT_LENGTH' => strlen($body),
         'HTTP_ORIGIN' => 'https://localhost', 'HTTP_X_CSRF_TOKEN' => $input['csrf'],
         'HTTP_X_ASSISTANT_WORKSPACE' => $input['workspace'],
@@ -44,7 +53,8 @@ if (isset($input['confirm'])) {
     $response = $kernel->handle($request);
     $kernel->terminate($request, $response);
     // Compare the complete response with authenticated status recovery without emitting a receipt.
-    echo $response->getStatusCode().':'.hash('sha256', $response->getContent());
+    echo $response->getStatusCode().':'.hash('sha256', $response->getContent())
+        .($draftEdit ? ':'.(string) $response->headers->get('X-Assistant-Record-Status', '') : '');
 } else {
     $company = Company::findOrFail($input['company']);
     $actor = User::findOrFail($input['actor']);
