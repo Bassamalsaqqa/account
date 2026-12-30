@@ -1,5 +1,5 @@
 import { decimalInput } from './sale.js';
-import { check, openingActions, valid } from './protocol.js';
+import { check, openingActions, valid, validOpeningCode } from './protocol.js';
 
 export const openingVersion = { protocol_version: 1, opening_version: 1 };
 export const openingAction = action => openingActions.includes(action);
@@ -35,7 +35,7 @@ export function openingForm(fields, date, previous) {
         if (!ok) throw Object.assign(Error(message), { field });
     }
     requireField(printable(party_code, 64)
-        && /^[\x20-\x7E\p{Script_Extensions=Arabic}]+$/u.test(party_code)
+        && validOpeningCode(party_code)
         && (!previous || previous.party.code === party_code), 'party_code');
     requireField(valid(opening_date, 'BusinessDate') && opening_date >= '1000-01-01' && opening_date <= date, 'opening_date', 'opening_date');
     requireField(due_date === null || (valid(due_date, 'BusinessDate') && due_date >= '1000-01-01'), 'due_date', 'opening_due');

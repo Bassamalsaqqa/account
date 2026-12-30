@@ -433,7 +433,11 @@ final readonly class RecordWorkflows
         AssistantIdentity $who, string $action, array $terms, array $record, string $requestKey, array $evidence,
     ): string {
         if ($service instanceof PostedRecord) {
-            $status = $service->lifecycle($who, $action, $terms, $record, self::key($requestKey));
+            $key = self::key($requestKey);
+            if (! $service instanceof TradeOpenings && TradeOpenings::hasEvidence($who->company->id, $key)) {
+                throw AssistantFault::unavailable();
+            }
+            $status = $service->lifecycle($who, $action, $terms, $record, $key);
             if ($status !== 'posted' && ! ($service instanceof TradeOpenings && $status === 'reversed')) {
                 throw AssistantFault::unavailable();
             }
@@ -449,10 +453,17 @@ final readonly class RecordWorkflows
     /** @param array<string,mixed> $input */
     public function otherEvidence(AssistantIdentity $who, array $input): bool
     {
-        return $this->operations->otherEvidence($who, $input)
-            || (isset($input['opening_version']) && TradeOpenings::hasEvidence($who->company->id, self::key($input['request_key'])))
-            || ((isset($input['correction_version']) || isset($input['inventory_version']))
-                && StockEvidence::exists($who->company->id, self::key($input['request_key'])));
+        if ($this->operations->otherEvidence($who, $input)) {
+            return true;
+        }
+        if (! RecordProfile::of($input)->posts()) {
+            return false;
+        }
+
+        // Claims are per actor, but all posting profiles share the company key space.
+        $key = self::key($input['request_key']);
+
+        return TradeOpenings::hasEvidence($who->company->id, $key) || StockEvidence::exists($who->company->id, $key);
     }
 
     /** @param array<string,mixed> $input

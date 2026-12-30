@@ -106,13 +106,13 @@ final class TradeOpenings implements PostedRecord
         $matches = (clone $prior)->where(function ($query) use ($form, $reference) {
             $query->where(['opening_date' => $form['opening_date'], 'currency_code' => 'ILS', 'amount_currency' => $form['amount']]);
             if ($reference !== null) {
-                // A different explicit source can legitimately have the same value.
-                // A missing reference on either side cannot establish that distinction.
+                // The same reference always conflicts for this party, even on a different date or amount.
+                // Equal dated amounts may coexist only with two distinct explicit references.
                 $query->whereNull('original_reference')->orWhere('original_reference', $reference);
             }
         })->lockForUpdate()->get();
         foreach ($matches as $item) {
-            if (! $item->hasCanonicalReversal()) {
+            if (! TradeOpeningMatch::reversed($item)) {
                 throw new InvalidArgumentException;
             }
         }
@@ -151,8 +151,7 @@ final class TradeOpenings implements PostedRecord
 
     public static function hasEvidence(int $company, string $key): bool
     {
-        return TradeOpeningMatch::items($company, $key)->lockForUpdate()->first() !== null
-            || StockEvidence::exists($company, $key);
+        return TradeOpeningMatch::items($company, $key)->lockForUpdate()->first() !== null;
     }
 
     /**

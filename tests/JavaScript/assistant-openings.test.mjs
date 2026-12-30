@@ -43,12 +43,12 @@ test('normalize the typed amount only, preserving Arabic references and leading 
 });
 
 test('exact opening fields and closed transport preserve codes, dates and decimal strings', async () => {
-    for (const party_code of ['0012', 'س-٠١', 'A'.repeat(64)]) {
+    for (const party_code of ['0012', 'س-٠١', 'أ\u0640م\u064eل،١', 'A'.repeat(64)]) {
         const fields = { ...form, party_code, amount: '0.01', due_date: null, original_reference: null };
         assert.deepEqual(recordRequest(customer, fields, null, shopDate).form, fields);
     }
     for (const [key, values] of Object.entries({
-        party_code: [12, '', ' A', 'A ', 'A'.repeat(65), 'A\u202eB', 'A\u200bB', '<A>'],
+        party_code: [12, '', ' A', 'A ', 'A'.repeat(65), 'A\u202eB', 'A\u200bB', '<A>', 'a\ufb50'],
         opening_date: ['2026-12-31', '2025-02-29', '2024-2-9', '0099-02-28'], due_date: ['2025-04-31', '', '0001-01-01'],
         amount: [1, '0.00', '00.01', '12', '12.0', '1.001', '1000000000000.00', '-1.00', '1e1', ' 1.00'],
         original_reference: ['e\u0301', 'a\nb', 'a\u2066', 'a'.repeat(101), '<a>', ' 01', '01 ', '\u2800'], extra: [null],

@@ -23,7 +23,7 @@ final class TradeOpeningForm
         }
         $code = self::text($form['party_code'], 64);
         $amount = $form['amount'];
-        if (! preg_match('/\A[\x20-\x7e\p{Arabic}]+\z/u', $code)
+        if (! preg_match('/\A[\x20-\x7e\x{0606}-\x{061b}\x{061d}-\x{06dc}\x{06de}-\x{06ff}\x{0750}-\x{077f}\x{08a0}-\x{08e1}\x{08e3}-\x{08ff}]+\z/u', $code)
             || ! is_string($amount) || ! preg_match('/\A(?:0|[1-9][0-9]{0,11})\.[0-9]{2}\z/', $amount) || $amount === '0.00') {
             throw new InvalidArgumentException;
         }

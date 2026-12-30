@@ -13,6 +13,7 @@ use App\Models\CompanyMobileSetting;
 use App\Models\MobileAccessToken;
 use App\Models\MobileDevice;
 use App\Models\OpeningTradeItem;
+use App\Models\User;
 use App\Models\Vendor;
 use App\Support\Mobile\Contract\CanonicalJsonSerializer as Json;
 use App\Support\Tenancy\CompanyContext;
@@ -127,7 +128,9 @@ final class AssistantTradeOpeningsTest extends TestCase
     {
         $form = ['amount' => '999999999999.99', 'due_date' => '2024-02-29', 'original_reference' => null] + $this->form();
         self::assertSame($form['amount'], TradeOpeningForm::normalize('customer.opening', $form)['amount']);
-        foreach ([['amount' => 1], ['amount' => '00.01'], ['amount' => '0.00'], ['amount' => '1.0'], ['amount' => '1.001'],
+        $code = "أ\u{0640}م\u{064e}ل،١";
+        self::assertSame($code, TradeOpeningForm::normalize('customer.opening', ['party_code' => $code] + $form)['party_code']);
+        foreach ([['party_code' => "a\u{fb50}"], ['original_reference' => "x\u{fe0f}"], ['amount' => 1], ['amount' => '00.01'], ['amount' => '0.00'], ['amount' => '1.0'], ['amount' => '1.001'],
             ['amount' => '1000000000000.00'], ['amount' => '1e2'], ['party_code' => 1], ['party_code' => ' 001'],
             ['party_code' => "00\u{200B}1"], ['opening_date' => '2025-02-29'], ['due_date' => '2026-04-31'],
             ['original_reference' => "e\u{301}"], ['original_reference' => "x\u{202E}y"], ['original_reference' => '<x>'],
@@ -209,6 +212,75 @@ final class AssistantTradeOpeningsTest extends TestCase
         self::assertSame([$debit, $credit], $lines->pluck('system_key')->all());
         self::assertSame(['120.010000', '0.000000'], $lines->pluck('debit_base')->all());
         self::assertSame(['0.000000', '120.010000'], $lines->pluck('credit_base')->all());
+    }
+
+    public function test_only_an_economically_verified_reversal_allows_replacement_of_a_prior_amount(): void
+    {
+        $event = $this->event($this->reviewOpening()->assertOk()->json());
+        $this->opening('confirm', $event)->assertOk();
+        $this->context();
+        $item = OpeningTradeItem::where('idempotency_key', 'assistant-record:'.$event['request_key'])->sole();
+        $reversed = app(ReverseOpeningTradeItemAction::class)->execute($item, $this->owner, 'Mistaken amount');
+        $candidate = $this->event($this->reviewOpening()->assertOk()->json());
+        foreach ([$item->posting_batch_id, $reversed->reversal_posting_batch_id] as $batch) {
+            $line = DB::table('posting_lines')->where('posting_batch_id', $batch)->where('line_number', 1);
+            $line->update(['transaction_amount' => '120.010001']);
+            $this->reviewOpening()->assertStatus(503)->assertJsonMissingPath('terms');
+            $this->opening('confirm', $candidate)->assertStatus(503)->assertJsonMissingPath('record');
+            $this->assertDatabaseCount('opening_trade_items', 1);
+            $line->update(['transaction_amount' => '120.010000']);
+        }
+        $this->opening('confirm', $candidate)->assertOk()->assertHeader('X-Assistant-Record-Status', 'posted');
+        $this->assertDatabaseCount('opening_trade_items', 2);
+    }
+
+    public function test_an_opening_key_blocks_another_shop_clerks_stock_command(): void
+    {
+        $this->assertSharedPostingKey('openings', 'corrections');
+    }
+
+    public function test_a_stock_key_blocks_another_shop_clerks_opening_command(): void
+    {
+        $this->assertSharedPostingKey('corrections', 'openings');
+    }
+
+    private function assertSharedPostingKey(string $first, string $next): void
+    {
+        config(['assistant_platform.inventory_enabled' => true, 'assistant_platform.corrections_enabled' => true]);
+        $shared = (string) Str::uuid();
+        $prepare = function (string $profile) use ($shared): array {
+            $version = $profile === 'openings' ? ['opening_version' => 1] : ['correction_version' => 1];
+            $input = $profile === 'openings'
+                ? ['action' => 'customer.opening', 'form' => $this->form()]
+                : ['action' => 'stock.damage', 'form' => [
+                    'product' => 'ST-302', 'warehouse' => $this->warehouse->code, 'expiry_date' => null,
+                    'unit_code' => 'test-notebook', 'quantity' => '2', 'lot_number' => null,
+                    'reason' => 'Damaged carton', 'unit_cost_base' => null,
+                ]];
+            $review = $this->api($profile.'/prepare', $version + $input + ['request_key' => (string) Str::uuid()])->assertOk()->json();
+            $event = $version + ['protocol_version' => 1, 'request_key' => $shared, 'client_event_id' => (string) Str::uuid()]
+                + Arr::only($review, ['operation_ref', 'review_ref', 'revision', 'review_digest', 'action_ref']);
+
+            return $event + ['payload_digest' => Json::computeDigest($event)];
+        };
+        $original = $prepare($first);
+        $receipt = $this->api($first.'/confirm', $original)->assertOk()->json();
+        $this->context();
+        $owner = $this->owner;
+        $clerk = User::factory()->create(['locale' => 'en']);
+        $this->company->users()->attach($clerk->id, ['status' => 'active', 'is_owner' => false]);
+        $clerk->givePermissionTo(['inventory.stock.view', 'inventory.stock.adjust', 'customers.view',
+            'customers.manage', 'settings.accounting.manage', 'ai.assistant.use']);
+        $this->owner = $clerk;
+        $this->startAssistantSession();
+        $duplicate = $prepare($next);
+        $this->api($next.'/status', ['lookup_id' => (string) Str::uuid()] + Arr::except($duplicate,
+            ['revision', 'review_ref', 'action_ref', 'review_digest']))->assertOk()->assertJsonPath('state', 'unknown');
+        $this->api($next.'/confirm', $duplicate)->assertConflict()->assertJsonMissingPath('record');
+        $this->assertDatabaseCount('assistant_delivery_intents', 1);
+        $this->owner = $owner;
+        $this->startAssistantSession();
+        $this->api($first.'/confirm', $original)->assertOk()->assertExactJson($receipt);
     }
 
     public function test_vendor_direction_and_cost_grant_are_required_even_for_recovery(): void

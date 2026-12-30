@@ -83,6 +83,13 @@ final class TradeOpeningMatch
         return ($snapshot['name_ar'] ?? '') === '' && ($snapshot['name_en'] ?? '') === '' && $label === $snapshot['code'];
     }
 
+    public static function reversed(OpeningTradeItem $item): bool
+    {
+        // A reciprocal pair of IDs is insufficient evidence of an offset.
+        return $item->isReversed() && $item->currency_code === 'ILS' && $item->exchange_rate === '1.0000000000'
+            && $item->carrying_value_base === $item->amount_currency && self::journal($item) === 'reversed';
+    }
+
     private static function journal(OpeningTradeItem $item): string
     {
         $company = $item->company_id;

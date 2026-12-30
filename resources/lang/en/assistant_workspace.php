@@ -110,6 +110,7 @@ return [
         'existing_lot_after' => 'Existing lot balance after adjustment',
         'new_lot_after' => 'New lot balance after adjustment',
         'correction_effect' => 'Approval changes stock immediately and posts any accounting entry required by the stock valuation. No payment is made.',
+        'opening_ref' => 'Opening balance reference',
         'movement_ref' => 'Stock movement reference',
         'check_correction' => 'Check adjustment status',
         'transfer_hint' => 'Use exact codes for two different warehouses. Enter a lot number only for products tracked by expiry date.',

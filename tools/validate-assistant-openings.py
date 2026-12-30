@@ -45,7 +45,8 @@ ALLOWED_KEYWORDS = {
 }
 HIDDEN_FORMAT_CHARS = {
     0x00AD, 0x034F, 0x061C, 0x06DD, 0x070F, 0x0890, 0x0891, 0x08E2,
-    0x115F, 0x1160, 0x17B4, 0x17B5, 0x180E, 0x2028, 0x2029,
+    0x115F, 0x1160, 0x17B4, 0x17B5, *range(0x180B, 0x1810), 0x2028, 0x2029,
+    *range(0xFE00, 0xFE10), *range(0xE0100, 0xE01F0),
     0x2800, 0x3164, 0xFEFF, 0xFFA0, 0xFFF9, 0xFFFA, 0xFFFB, 0x1D159,
 }
 AMOUNT_RE = re.compile(r"^(?:0\.(?:0[1-9]|[1-9][0-9])|[1-9][0-9]{0,11}\.[0-9]{2})\Z")
@@ -844,6 +845,9 @@ def main():
     t = deepcopy(cust_terms); t["form"]["amount"] = "100.000"
     neg(lambda: check_opening_terms("customer.opening", t), "3dp amount")
 
+    for hidden in ("\u180b", "\ufe0f", "\U000e0100"):
+        t = deepcopy(cust_terms); t["form"]["original_reference"] = "ref" + hidden
+        neg(lambda: check_opening_terms("customer.opening", t), "hidden variation selector")
     t = deepcopy(cust_terms); t["form"]["original_reference"] = "bad<ref>"
     neg(lambda: check_opening_terms("customer.opening", t), "unsafe bracket in reference")
 

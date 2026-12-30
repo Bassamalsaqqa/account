@@ -274,6 +274,14 @@
         </template>
         <template x-if="phase === 'recordSaved'">
             <div class="aw-record-details">
+                <template x-if="recordCard.opening_version">
+                    <div>
+                        <p x-text="stockLabel('recordSaved')"></p>
+                        <div class="aw-between">{{ $r['opening_ref'] }}
+                            <bdi dir="ltr" class="break-all tabular-nums" x-text="recordCard.record.id"></bdi>
+                        </div>
+                    </div>
+                </template>
                 <template x-if="recordCard.correction_version">
                     <div class="aw-between">{{ $r['movement_ref'] }}
                         <bdi dir="ltr" class="break-all tabular-nums" x-text="recordCard.record.id"></bdi>

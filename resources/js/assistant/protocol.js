@@ -91,6 +91,7 @@ function distinctIds(value) {
     return new Set(ids).size === ids.length;
 }
 
+export const validOpeningCode = value => valid(value, openings.$defs.PartyCode);
 export const openingActions = openings.$defs.Action.enum;
 export const correctionActions = corrections.$defs.Action.enum;
 export const validInvoiceNumber = value => valid(value, purchases.$defs.VendorInvoiceNumber);

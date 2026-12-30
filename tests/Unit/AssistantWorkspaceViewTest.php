@@ -83,6 +83,8 @@ final class AssistantWorkspaceViewTest extends TestCase
                 self::assertStringContainsString('&lt;b&gt;Operator&lt;/b&gt;', $html);
                 self::assertStringContainsString(__('assistant_workspace.message'), $html);
                 self::assertStringNotContainsString('assistant_workspace.', $html);
+                self::assertStringContainsString(__('assistant_workspace.records.opening_ref'), $html);
+                self::assertStringContainsString("stockLabel('recordSaved')", $html);
                 // Native maxlength truncates pasted numbers before exact validation can reject them.
                 preg_match_all('~<input\b(?=[^>]*\binputmode="decimal")[^>]*>~i', $html, $decimalInputs);
                 self::assertGreaterThanOrEqual(6, count($decimalInputs[0]));

@@ -24,6 +24,11 @@ trait AssistantWebFixture
         $this->assistantSaleFixture();
         AssistantPlatformFixture::enable($this->company);
         config(['assistant_platform.workflows_enabled' => true]);
+        $this->startAssistantSession();
+    }
+
+    private function startAssistantSession(): void
+    {
         config(['session.driver' => 'database', 'session.connection' => null]);
         app('session')->forgetDrivers();
         app()->forgetInstance('session.store');

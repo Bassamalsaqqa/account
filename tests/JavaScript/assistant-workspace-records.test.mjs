@@ -668,14 +668,21 @@ test('a verified service pause during closure leaves only cancellation against t
     assert.deepEqual(refs(calls.at(-1).body), parent);
 });
 
-for (const mode of ['recordReview', 'recordEdit', 'recordStale']) {
+for (const mode of ['recordReview', 'recordEdit', 'rejected edit', 'recordStale']) {
     test('a confirmed pause after a discovery outage permits only withdrawal of the retained ' + mode, async () => {
         const { ui, prepare, calls, replies } = fixture();
         await prepare();
         const parent = refs(ui.recordCard);
         if (mode === 'recordEdit') ui.editRecord();
         if (mode === 'recordStale') ui.phase = 'recordStale';
-        assert.equal(ui.phase, mode);
+        if (mode === 'rejected edit') {
+            ui.editRecord();
+            ui.recordForm = structuredClone(examples.revise[0].request.form);
+            replies['records/revise'] = Error('CONFLICT');
+            await ui.prepareRecord();
+            assert.equal(calls.at(-1).path, 'records/revise');
+            assert.equal(ui.phase, 'recordEdit');
+        } else assert.equal(ui.phase, mode);
         ui.detach = () => {};
         ui.close();
         replies['records/capabilities'] = Error('UNAVAILABLE');
