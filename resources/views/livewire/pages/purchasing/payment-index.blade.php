@@ -11,7 +11,7 @@
 
         <div class="grid min-w-0 gap-1">
             <label for="supplier-payments-vendor" class="text-sm font-semibold">{{ __('purchasing.vendor') }}</label>
-            <select id="supplier-payments-vendor" wire:model.live="vendorFilter" class="w-full min-w-0 min-h-11 lg:min-h-9.5 px-3 rounded-control bg-surface text-sm text-text-primary">
+            <select id="supplier-payments-vendor" aria-label="{{ __('purchasing.select_vendor') }}" wire:model.live="vendorFilter" class="w-full min-w-0 min-h-11 lg:min-h-9.5 px-3 rounded-control bg-surface text-sm text-text-primary">
                 <option value="">{{ __('purchasing.select_vendor') }}</option>
                 @foreach ($vendors as $v)
                     <option value="{{ $v->id }}">{{ $v->displayName() }}</option>

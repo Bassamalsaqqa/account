@@ -11,7 +11,7 @@
 
         <div class="grid min-w-0 gap-1">
             <label for="receipts-customer" class="text-sm font-semibold">{{ __('sales.invoice_customer') }}</label>
-            <select id="receipts-customer" wire:model.live="customerFilter" class="w-full min-w-0 min-h-11 lg:min-h-9.5 px-3 rounded-control bg-surface text-sm text-text-primary">
+            <select id="receipts-customer" aria-label="{{ __('sales.select_customer') }}" wire:model.live="customerFilter" class="w-full min-w-0 min-h-11 lg:min-h-9.5 px-3 rounded-control bg-surface text-sm text-text-primary">
                 <option value="">{{ __('sales.select_customer') }}</option>
                 @foreach ($customers as $c)
                     <option value="{{ $c->id }}">{{ $c->displayName() }}</option>

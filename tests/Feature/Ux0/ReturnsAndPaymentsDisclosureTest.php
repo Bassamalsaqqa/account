@@ -316,6 +316,8 @@ final class ReturnsAndPaymentsDisclosureTest extends Phase5ETestCase
             $xpath = $this->xpath(Livewire::test($index)->html(false));
             $this->assertSame(1, $xpath->query("//input[@placeholder='$hint' and @aria-label='$hint']")->length);
             $this->assertSame(1, $xpath->query("//select[@aria-label='$filter']/option[@value='' and normalize-space(.)='$filter']")->length);
+            $this->assertSame(1, $xpath->query("//label[@for=//select[@aria-label='$filter']/@id and normalize-space(.)!='']")->length);
+            $this->assertSame(1, $xpath->query("//label[@for=//select[contains(@id,'-account')]/@id and normalize-space(.)!='']")->length);
         }
     }
 

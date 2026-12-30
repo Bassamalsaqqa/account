@@ -1188,6 +1188,7 @@ div:has(> .party-picker > .party-create-button) {
         & .trade-cart > fieldset > .trade-party { margin-bottom: .5rem; }
         & .trade-panel { --panel-space: .5rem; }
         & .trade-panel [data-document-row], & .trade-headings { padding-block: .25rem; }
+        & .trade-headings { line-height: 1.25; }
         & .line-total { min-height: 2.375rem; }
         & .trade-summary-body { padding: .5rem; }
         & .document-total { padding: .5rem .75rem; }
