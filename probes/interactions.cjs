@@ -61,7 +61,25 @@ for(const [width,height] of [[1363,936],[390,844]]){
   await dates.click();await L('#home-dates').waitFor();await p.keyboard.press('Escape');await L('#home-dates').waitFor({state:'hidden'})
   await delay()
   const restored=await dates.evaluate(e=>e===document.activeElement)
-  const facts={before,after,initial,updated,restored}
+  await dates.click()
+  const panel=L('#home-dates[role=dialog]')
+  await panel.waitFor()
+  const item=panel.locator('button[aria-pressed=false]').first()
+  const icon=item.locator('svg')
+  const sign=await icon.evaluate(e=>{const s=getComputedStyle(e);return s.rotate==='180deg'?-1:s.transform==='none'?1:Math.sign(new DOMMatrix(s.transform).a)})
+  assert.equal(sign,lang==='ar'?1:-1)
+  await item.focus()
+  await p.keyboard.press('Escape')
+  await panel.waitFor({state:'hidden'})
+  await delay()
+  assert(await dates.evaluate(e=>e===document.activeElement))
+  await dates.click()
+  await panel.waitFor()
+  await panel.locator('button[aria-label]').first().click()
+  await panel.waitFor({state:'hidden'})
+  await delay()
+  assert(await dates.evaluate(e=>e===document.activeElement))
+  const facts={before,after,initial,updated,restored,sign,buttonRestored:true}
   assert(restored)
   return facts
  })
@@ -69,6 +87,15 @@ for(const [width,height] of [[1363,936],[390,844]]){
   await p.goto(url+'/dashboard'); await delay()
   await p.keyboard.press('Control+k')
   const dialog=L('#global-search-dialog[open]'),term=dialog.locator('[role=combobox]'),list=dialog.locator('[role=listbox]:visible')
+  if(width===390)await p.setViewportSize({width:320,height:720})
+  await term.waitFor()
+  await term.evaluate(async e=>{
+   await document.fonts.ready
+   const s=getComputedStyle(e),c=document.createElement('canvas').getContext('2d')
+   c.font=s.fontWeight+' '+s.fontSize+' '+s.fontFamily
+   if(c.measureText(e.placeholder).width>e.clientWidth-parseFloat(s.paddingLeft)-parseFloat(s.paddingRight)) throw Error('placeholder clipped')
+  })
+  if(width===390)await p.setViewportSize({width,height})
   await term.fill('ST-301');await delay(275);await term.fill('ZZ-NONE-541');await delay(1000)
   await list.waitFor();assert.equal(await list.locator('[role=option]').count(),0)
   await snap('no-result')

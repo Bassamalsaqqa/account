@@ -21,7 +21,7 @@ const isoDate = /^\d{4}-\d\d-\d\d$/
 const wireUpdate = /^\/livewire(?:-[a-f0-9]{8})?\/update$/
 const wireUpload = /^\/livewire(?:-[a-f0-9]{8})?\/upload-file$/
 const allowedWireMethods = new Set([
-  '$set', '$commit', '$refresh', 'save',
+  '$set', '$commit', '$refresh', 'save', 'createCategory',
   '_startUpload', '_finishUpload', '_uploadErrored', '_removeUpload', 'discardAttachment'
 ])
 const nativePosts = new Set(['/login', '/logout', '/locale'])
@@ -480,6 +480,63 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     await p.setViewportSize(desktop)
   }
 
+  const focusIs = async (p, id) => {
+    await p.waitForFunction(id => document.activeElement?.id === id, id)
+    check(await p.locator('#' + id).isVisible(), 'Visible keyboard focus on ' + id)
+  }
+  const enterLink = async (p, link, dest) => {
+    await link.focus()
+    check(await link.evaluate(el => el === document.activeElement && !!el.innerText.trim()), 'Named link takes keyboard focus')
+    await Promise.all([p.waitForURL(u => local(u) && u.pathname === dest), p.keyboard.press('Enter')])
+    await ready(p)
+    await localized(p)
+  }
+  // Hold only the intended real request, then fall through to the original
+  // context allowlist. Never fulfill a response or mutate the component.
+  const duringUpdate = async (p, matches, trigger, inspect) => {
+    const update = u => local(u) && wireUpdate.test(u.pathname)
+    const relevant = req => req.method() === 'POST' && update(new URL(req.url())) &&
+      req.postDataJSON().components.some(matches)
+    let release
+    const gate = new Promise(resolve => { release = resolve })
+    const pause = async route => {
+      if (relevant(route.request())) await gate
+      await route.fallback()
+    }
+    await p.route(update, pause)
+    try {
+      const [req] = await Promise.all([p.waitForRequest(relevant), trigger()])
+      try { await inspect() } finally { release() }
+      const res = await req.response()
+      check(res?.status() === 200, 'Observed update completed successfully')
+    } finally {
+      release()
+      await p.unroute(update, pause)
+    }
+  }
+  const busySubmit = async button => {
+    const status = button.locator('[role=status]')
+    await status.waitFor()
+    const disabled = await button.isDisabled()
+    check(disabled && !!clean(await status.innerText()), 'Pending submit disabled with visible saving status')
+    return disabled
+  }
+  const mobileDetails = async (p, row, detail) => {
+    await p.setViewportSize(mobile)
+    const toggle = row.locator('[data-row-details-toggle]')
+    await toggle.waitFor()
+    const size = await toggle.boundingBox()
+    check(size.width >= 44 && size.height >= 44 && !!await toggle.getAttribute('aria-label') &&
+      await toggle.getAttribute('aria-expanded') === 'false' && !await detail.isVisible(), 'Collapsed mobile details with labelled touch target')
+    await toggle.press('Space')
+    await detail.waitFor()
+    check(await toggle.getAttribute('aria-expanded') === 'true' && await toggle.evaluate(el => el === document.activeElement), 'Space reveals details and retains focus')
+    await toggle.press('Enter')
+    await detail.waitFor({ state: 'hidden' })
+    check(await toggle.getAttribute('aria-expanded') === 'false', 'Enter collapses details')
+    await p.setViewportSize(desktop)
+  }
+
   // 1. Guest authorization boundaries before posting
   await withContext('Guest authorization gates', 'W099 W100 W101 W102 W103', async (p, ctx) => {
     for (const [key, route] of [
@@ -507,6 +564,7 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     }
   })
 
+  let ownerCompleted = false
   // 2. Owner J27 end-to-end: clean form -> invalid submit -> retention -> correction -> single genuine post -> persistence -> download
   await withContext('Owner J27 invalid expense correction and post', 'J27 W099 W100 W101 W102 W103', async (p, ctx) => {
     const before = session.counts()
@@ -671,18 +729,10 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     await p.locator('#expense-description').fill(spec.description)
 
     // Submit once and immediately check loading disabled state (no duplicate post)
-    let secondClickDisabled = null
-    const saveNavPromise = p.waitForURL(u => /^\/expenses\/[0-7][0-9A-HJKMNP-TV-Z]{25}$/.test(u.pathname), { timeout: 20000 })
-    const saveRespPromise = p.waitForResponse(r => {
-      if (r.request().method() !== 'POST' || !wireUpdate.test(new URL(r.url()).pathname)) return false
-      try {
-        const calls = (r.request().postDataJSON()?.components || []).flatMap(c => c.calls || [])
-        return calls.some(c => c.method === 'save')
-      } catch { return false }
-    })
-    await submitBtn.click()
-    secondClickDisabled = await submitBtn.isDisabled().catch(() => true)
-    await Promise.all([saveRespPromise, saveNavPromise])
+    let secondClickDisabled
+    await duringUpdate(p, c => c.calls.some(call => call.method === 'save'),
+      () => submitBtn.press('Enter'), async () => { secondClickDisabled = await busySubmit(submitBtn) })
+    await p.waitForURL(u => /^\/expenses\/[0-7][0-9A-HJKMNP-TV-Z]{25}$/.test(u.pathname), { timeout: 20000 })
 
     postedPublicId = here(p).split('/')[2]
     check(ulid.test(postedPublicId), 'Genuine post navigated to created expense detail', { secondClickDisabled })
@@ -725,6 +775,14 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
       exact(rec.batch_credit) === exact(spec.amount),
       'Persisted expense row and journal match corrected inputs'
     )
+    check(session.sql(`SELECT COUNT(*) FROM expenses e
+      JOIN expense_categories c ON c.company_id=e.company_id AND c.id=e.category_id
+      JOIN money_accounts m ON m.company_id=e.company_id AND m.id=e.money_account_id
+      JOIN posting_lines l ON l.company_id=e.company_id AND l.posting_batch_id=e.posting_batch_id
+      WHERE e.company_id=${session.companyId} AND e.public_id=${sqlStr(postedPublicId)}
+      AND ((l.ledger_account_id=c.ledger_account_id AND l.debit_base=e.base_amount AND l.credit_base=0)
+        OR (l.ledger_account_id=m.ledger_account_id AND l.credit_base=e.base_amount AND l.debit_base=0))`) === '2',
+    'Exact debit to category ledger and credit to selected bank ledger')
     const pathRe = new RegExp(`^expenses/${session.companyId}/[A-Za-z0-9_-]+\\.pdf$`)
     check(
       pathRe.test(rec.attachment_path || '') &&
@@ -741,6 +799,9 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     const assertDetailView = async () => {
       await ready(p)
       const mainText = await p.locator('main').innerText()
+      const fields=await p.locator('main dl > div').evaluateAll(nodes=>nodes.map(n=>[n.querySelector('dt')?.innerText.trim(),n.querySelector('dd')?.innerText.trim()]))
+      check(fields.some(([k,v])=>k===(lang==='ar'?'المورد':'Supplier')&&v===spec.vendorLabel)&&
+            fields.some(([k,v])=>k===(lang==='ar'?'الجهة المستفيدة':'Payee')&&v===spec.payee),'Distinct saved supplier and payment recipient labels')
       check(
         mainText.includes(postedNumber) &&
         mainText.includes(`${spec.amount} ILS`) &&
@@ -804,7 +865,232 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     } finally {
       await guestDl.dispose()
     }
+    ownerCompleted = true
   })
+
+  if (postedPublicId && postedNumber) {
+    await withContext('Expense filters and row return', 'W099', async p => {
+      await login(p)
+      await go(p, '/expenses')
+      await ready(p)
+      await localized(p)
+      const list = p.locator('main tbody')
+      const link = list.locator('#expense-' + postedPublicId)
+      const row = list.locator('tr').filter({ has: p.locator('#expense-' + postedPublicId) })
+      const search = p.locator('#expense-search')
+      const reset = list.locator('a[href$="/expenses"]')
+      const empty = async () => {
+        await reset.waitFor()
+        check(await list.locator('[data-row-link]').count() === 0 &&
+          (await list.innerText()).includes(lang === 'ar' ? 'لا توجد مصروفات تطابق البحث.' : 'No expenses match these filters.'),
+        'Localized no-match message, zero rows and reset link')
+      }
+      step('W099', 'Search busy state and recovery')
+      check(await list.locator('[data-row-link]').count() >= 2, 'Seeded and newly posted records available')
+      await duringUpdate(p, c => c.updates?.search === postedNumber, () => search.fill(postedNumber), async () => {
+        const busy = p.locator('section[data-initial-filters] [role=status]')
+        await busy.waitFor()
+        check(!!clean(await busy.textContent()) && await p.locator('main .opacity-70 table').isVisible(),
+          'Search announces busy state and dims pending results')
+      })
+      await p.waitForFunction(() => document.querySelectorAll('main tbody [data-row-link]').length === 1)
+      await p.locator('section[data-initial-filters] [role=status]').waitFor({ state: 'hidden' })
+      check(await link.isVisible() && await search.inputValue() === postedNumber, 'Number search narrows to exact row')
+      await search.press('Tab')
+      check(await p.locator('.scanner-field button:focus').count() === 1, 'Tab reaches clear search')
+      await p.keyboard.press('Enter')
+      await p.waitForFunction(() => document.querySelectorAll('main tbody [data-row-link]').length >= 2)
+      await focusIs(p, 'expense-search')
+      check(await search.inputValue() === '', 'Clear restores all records')
+      step('W099', 'Payment and status filters')
+      await p.locator('section[data-initial-filters] button[aria-controls]').press('Enter')
+      const method = p.locator('#expense-payment-method-filter')
+      await method.selectOption('cash')
+      await link.waitFor({ state: 'detached' })
+      await method.selectOption('bank')
+      await link.waitFor()
+      check(await method.inputValue() === 'bank' && new URL(p.url()).searchParams.get('method') === 'bank',
+        'Cash excludes bank record and bank restores it with URL state')
+      const statuses = p.locator('section[data-initial-filters] button[aria-pressed]')
+      await statuses.nth(1).press('Space')
+      await p.locator('section[data-initial-filters] button[aria-pressed=true]').filter({ hasText: spec.postedBadge }).waitFor()
+      await duringUpdate(p, c => c.updates?.search === postedNumber, () => search.fill(postedNumber), async () => {
+        await p.locator('section[data-initial-filters] [role=status]').waitFor()
+      })
+      await p.waitForFunction(number => new URL(location.href).searchParams.get('q') === number &&
+        !document.querySelector('main .opacity-70 table'), postedNumber)
+      await p.reload()
+      await ready(p)
+      await link.waitFor()
+      const query = new URL(p.url()).searchParams
+      check(query.get('status') === 'posted' && query.get('method') === 'bank' && query.get('q') === postedNumber &&
+        await method.inputValue() === 'bank' && await search.inputValue() === postedNumber &&
+        await list.locator('[data-row-link]').count() === 1 && (await row.innerText()).includes(spec.description) &&
+        clean(await row.locator('.td-end bdi[dir=ltr]').innerText()) === spec.amount + ' ILS',
+      'Reload preserves combined filters and correct amount on matched record')
+      await mobileDetails(p, row, row.locator('td[title="' + spec.description + '"]'))
+      step('W099 W101', 'Keyboard detail and filtered Back')
+      await enterLink(p, link, '/expenses/' + postedPublicId)
+      check((await p.locator('main h1').innerText()).includes(postedNumber), 'Row opens matching expense')
+      await enterLink(p, p.locator('main header a[href*="#expense-"]'), '/expenses')
+      await focusIs(p, 'expense-' + postedPublicId)
+      const returned = new URL(p.url())
+      check(returned.hash === '#expense-' + postedPublicId && [...query].every(([k,v]) => returned.searchParams.get(k) === v) &&
+        await link.evaluate(el => { const r = el.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight &&
+          el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)) }),
+      'Back restores query, fragment and unobscured focused row')
+      step('W099', 'No matches and reset')
+      await statuses.nth(2).press('Enter')
+      await empty()
+      check(await statuses.nth(2).getAttribute('aria-pressed') === 'true', 'Reversed excludes posted expense')
+      await Promise.all([p.waitForURL(origin + '/expenses'), reset.press('Enter')])
+      await ready(p)
+      check(await link.isVisible() && await search.inputValue() === '' && await method.inputValue() === '' &&
+        await statuses.first().getAttribute('aria-pressed') === 'true' && await list.locator('[data-row-link]').count() >= 2,
+      'Reset clears all filters and restores list')
+    })
+  }
+
+  await withContext('Expense entry focus and cancel', 'W100', async p => {
+    await login(p)
+    const before = session.counts()
+    await go(p, '/expenses/create')
+    await waitFormReady(p)
+    await focusIs(p, 'expense-amount')
+    await p.keyboard.type('17.25')
+    await p.keyboard.press('Tab')
+    await focusIs(p, 'expense-currency')
+    const discard = 'Discard J27 ' + lang
+    await p.locator('#expense-description').fill(discard)
+    await p.locator('#expense-optional-details > summary').press('Enter')
+    await p.locator('#expense-notes').fill(spec.notes)
+    for (const size of sizes) {
+      await p.setViewportSize(size)
+      for (const top of [0, 120]) {
+        const geometry = await p.evaluate(async top => {
+          window.scrollTo({ top, behavior: 'instant' })
+          await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))
+          const bar = document.querySelector('.expense-actions')
+          const controls = [...bar.querySelectorAll('a,button[type=submit]')]
+          return { y: scrollY, sticky: getComputedStyle(bar).position === 'sticky',
+            usable: controls.length === 2 && controls.every(el => {
+              const r = el.getBoundingClientRect()
+              return !el.matches(':disabled') && !!el.innerText.trim() && r.height >= (innerWidth < 768 ? 44 : 36) && r.width >= 44 &&
+                r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight &&
+                el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))
+            }) }
+        }, top)
+        check(geometry.sticky && geometry.usable && (!top || size !== mobile || geometry.y > 0),
+          'Sticky cancel and submit remain visible and hit-testable', { width: size.width, ...geometry })
+      }
+    }
+    await p.locator('#expense-notes').focus()
+    await p.keyboard.press('Tab')
+    check(await p.locator('.expense-actions a:focus').count() === 1, 'Tab from notes reaches cancel')
+    await enterLink(p, p.locator('.expense-actions a'), '/expenses')
+    await enterLink(p, p.locator('main a[href$="/expenses/create"]'), '/expenses/create')
+    await waitFormReady(p)
+    check(await p.locator('#expense-amount').inputValue() === '' && await p.locator('#expense-description').inputValue() === '' &&
+      await p.locator('#expense-notes').inputValue() === '' && session.countByDescription(discard) === 0 &&
+      JSON.stringify(before) === JSON.stringify(session.counts()), 'Cancel discards input without expense, posting or check and reopens clean')
+  })
+
+  await withContext('Category validation and expense availability', 'W102', async p => {
+    await login(p)
+    await go(p, '/expenses')
+    await enterLink(p, p.locator('main a[href$="/settings/expense-categories"]'), '/settings/expense-categories')
+    await focusIs(p, 'category-nameAr')
+    const form = p.locator('form[data-entry-start=name]')
+    const ar = form.locator('#category-nameAr')
+    const en = form.locator('#category-nameEn')
+    const code = form.locator('#category-code')
+    const ledger = form.locator('#category-ledger')
+    const active = form.locator('#category-active')
+    const submit = form.locator('button[type=submit]')
+    const save = () => duringUpdate(p, c => c.calls.some(call => call.method === 'createCategory'),
+      () => submit.press('Enter'), () => busySubmit(submit))
+    const before = session.counts()
+    const cid = session.companyId
+    const categoryCount = () => Number(session.sql(`SELECT COUNT(*) FROM expense_categories WHERE company_id=${cid}`))
+    const auditCount = () => Number(session.sql(`SELECT COUNT(*) FROM audit_events WHERE company_id=${cid} AND event_key='expense_category.created'`))
+    const initial = categoryCount()
+    const audits = auditCount()
+    const ledgerId = await ledger.inputValue()
+    check(/^[1-9]\d*$/.test(ledgerId) && await active.isChecked() && await submit.isEnabled() &&
+      await ar.getAttribute('dir') === 'rtl' && await en.getAttribute('dir') === 'ltr' && await code.getAttribute('dir') === 'ltr',
+    'Active category defaults, assigned ledger and field directions')
+    await p.keyboard.press('Tab')
+    await focusIs(p, 'category-nameEn')
+    const nameEn = 'J27 repairs ' + lang
+    await en.fill(nameEn)
+    await ledger.selectOption('')
+    await save()
+    await form.locator('[data-form-attention][role=alert]').waitFor()
+    await focusIs(p, 'category-nameAr')
+    for (const field of [ar, code, ledger]) {
+      const id = await field.getAttribute('id')
+      const error = form.locator('#' + id + '-error[role=alert]')
+      await error.waitFor()
+      const message = clean(await error.innerText())
+      check(await field.getAttribute('aria-invalid') === 'true' && await field.getAttribute('aria-describedby') === id + '-error' &&
+        !!message && /[\u0600-\u06ff]/.test(message) === (lang === 'ar'), 'Linked localized category error', { field: id })
+    }
+    check(await en.inputValue() === nameEn && await ledger.inputValue() === '' && categoryCount() === initial && auditCount() === audits &&
+      JSON.stringify(session.counts()) === JSON.stringify(before), 'Rejected category retains input with zero business effects')
+
+    const saved = []
+    for (const enabled of [true, false]) {
+      step('W102', enabled ? 'Correct and create active category' : 'Create inactive category')
+      const suffix = enabled ? 'A' : 'B'
+      const key = 'j27-' + lang + '-' + suffix
+      const arabic = 'صيانة تجريبية ' + lang + ' ' + suffix
+      const english = enabled ? nameEn : nameEn + ' inactive'
+      await ar.fill(arabic)
+      if (!enabled) {
+        await en.fill(english)
+        await active.press('Space')
+      }
+      await code.fill(key)
+      await ledger.selectOption(ledgerId)
+      check(await active.isChecked() === enabled, 'Requested category availability selected')
+      await save()
+      const row = p.locator('main tbody tr').filter({ has: p.getByText(key, { exact: true }) })
+      await row.locator('td:first-child').waitFor()
+      const success = lang === 'ar' ? 'تمت إضافة تصنيف المصروفات.' : 'Expense category added.'
+      check(await p.locator('main p[role=status]').filter({ hasText: success }).isVisible() &&
+        !await form.locator('[aria-invalid=true], [role=alert]').count() &&
+        !await ar.inputValue() && !await en.inputValue() && !await code.inputValue(), 'Success announced and form errors and inputs cleared')
+      const result = session.sql(`SELECT c.id,c.name_ar,c.name_en,c.ledger_account_id,c.active,
+        (SELECT COUNT(*) FROM audit_events a WHERE a.company_id=c.company_id AND a.event_key='expense_category.created'
+         AND a.subject_id=c.id AND a.actor_user_id=c.created_by)
+        FROM expense_categories c WHERE c.company_id=${cid} AND c.code=${sqlStr(key)} AND c.deleted_at IS NULL`)
+      const [id] = result.split('\t')
+      saved.push({ id, enabled, arabic, english })
+      check(/^[1-9]\d*$/.test(id) && result === [id, arabic, english, ledgerId, Number(enabled), 1].join('\t') &&
+        categoryCount() === initial + saved.length && auditCount() === audits + saved.length &&
+        JSON.stringify(before) === JSON.stringify(session.counts()), 'One exact category and matching actor audit, no financial changes')
+      await p.reload()
+      await ready(p)
+      const status = enabled ? ['نشط', 'Active'] : ['معطل', 'Inactive']
+      check(await row.count() === 1 && clean(await row.locator('td:nth-child(2)').innerText()) === arabic &&
+        clean(await row.locator('td:nth-child(3)').innerText()) === english &&
+        clean(await row.locator('td:last-child').innerText()) === status[spec.ix], 'Bilingual category and status persist on reload')
+      await mobileDetails(p, row, row.locator('td:nth-child(3)'))
+    }
+    await enterLink(p, p.locator('main header a[href$="/expenses"]'), '/expenses')
+    for (const selector of ['#expense-category-filter', '#expense-category']) {
+      if (selector === '#expense-category') await enterLink(p, p.locator('main a[href$="/expenses/create"]'), '/expenses/create')
+      for (const item of saved) {
+        const opt = p.locator(selector + ' option[value="' + item.id + '"]')
+        check(item.enabled ? await opt.count() === 1 && clean(await opt.textContent()) === (lang === 'ar' ? item.arabic : item.english)
+          : await opt.count() === 0, 'Only active category offered in current language', { selector, active: item.enabled })
+      }
+    }
+  })
+
+  if (!ownerCompleted) {
+    for (const key of ids) end(key, 'PARTIAL', 'Owner workflow interrupted. Remaining assertions were not completed.')
+  }
 
   // 3. Optional authenticated negative/scoped authorization when expense-fixtures.patch is applied
   if (session.hasAuthFixtures && postedPublicId) {
@@ -860,9 +1146,9 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     })
 
     for (const key of ids) {
-      end(key, 'PASS', key === 'J27' ? 'Web only. Covers invalid submit, retention, synthetic PDF upload, single genuine bank expense post, reload persistence, and DB proof.' : null)
+      if (ownerCompleted) end(key, 'PASS', key === 'J27' ? 'Web only. Covers invalid submit, retention, synthetic PDF upload, single genuine bank expense post, reload persistence, and DB proof.' : null)
     }
-  } else {
+  } else if (ownerCompleted) {
     end('J27', 'PASS', 'Web only. Covers invalid submit, retention, synthetic PDF upload, single genuine bank expense post, reload persistence, and DB proof.')
     for (const key of ['W099', 'W100', 'W101', 'W102', 'W103']) {
       end(key, 'PARTIAL', 'Guest and owner paths verified. Apply optional expense-fixtures.patch to also test restricted, view-only, and cross-company authorization.')
