@@ -51,7 +51,7 @@ async function run() {
     result.checks.push(entry)
     stage=state||'setup'
     try{await work(entry);entry.pass=true}
-    catch(e){entry.pass=false;entry.stage=stage;entry.line=String(e.stack).match(/gates.cjs:(\d+)/)?.[1];entry.kind=e.name;process.exitCode=1}
+    catch(e){entry.pass=false;entry.stage=stage;entry.line=String(e.stack).match(/gates.cjs:(\d+)/)?.[1];entry.kind=e.name;entry.probe=String(e.stack).match(/capture.cjs:(\d+)/)?.[1];process.exitCode=1}
     flush()
    }
    const ready=()=>p.evaluate(async()=>{await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))})

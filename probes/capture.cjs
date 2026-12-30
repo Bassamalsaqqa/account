@@ -25,8 +25,7 @@ module.exports = async function capture(page,origin,f,lang,out){
     assert.equal(bytes.subarray(0,5).toString(),'%PDF-')
     fs.writeFileSync(prefix+'pdf.pdf',bytes,{flag:'wx'})
     await r.dispose()
-    const p=await page.context().newPage()
-    await p.route("**/*",r=>new URL(r.request().url()).origin===origin?r.continue():r.abort())
+    const p=page
     try{
       await p.emulateMedia({media:'print'})
       const resp=await p.goto(url+'print')
@@ -41,6 +40,6 @@ module.exports = async function capture(page,origin,f,lang,out){
         const bytes=await p.pdf({...size,printBackground:false,displayHeaderFooter:false,scale:1})
         fs.writeFileSync(prefix+mode+'.pdf',bytes,{flag:'wx'})
       }
-    }finally{await p.close()}
+    }finally{await p.emulateMedia({media:"screen"})}
   }
 }

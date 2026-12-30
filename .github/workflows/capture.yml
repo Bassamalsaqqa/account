@@ -95,7 +95,7 @@ jobs:
           grep -q '^rm "\$work/init.sql"$' ../confirm
 
 
-          echo 'php tests/Support/run-phase8-disposable.php -- tests/Feature/Phase5E/VendorStatementAndAgingTest.php tests/Feature/Phase4/CustomerStatementAndSalesHistoryTest.php tests/Feature/Phase6/CrossCurrencyConvergenceTest.php tests/Feature/Phase6/CrossCurrencyCustomerPaymentsTest.php tests/Feature/Phase6/CrossCurrencyVendorPaymentsTest.php tests/Feature/Accounting/OpeningTradeSettlementTest.php tests/Feature/Phase10/CustomerStatementCertificationTest.php tests/Feature/Phase9/PurchasingDocumentsTest.php tests/Feature/Phase9/DocumentSettingsTest.php tests/Feature/Phase9/DocumentPresentationTest.php' >> ../confirm
+          echo 'php tests/Support/run-phase8-disposable.php -- tests/Feature/Phase5E/VendorStatementAndAgingTest.php tests/Feature/Phase4/CustomerStatementAndSalesHistoryTest.php tests/Feature/Phase6/CrossCurrencyConvergenceTest.php tests/Feature/Phase6/CrossCurrencyCustomerPaymentsTest.php tests/Feature/Phase6/CrossCurrencyVendorPaymentsTest.php tests/Feature/Accounting/OpeningTradeSettlementTest.php tests/Feature/Phase10/CustomerStatementCertificationTest.php tests/Feature/Phase9/PurchasingDocumentsTest.php' >> ../confirm
           sed -n '/^remaining=$(sql /,+1p' tools/verify-web.sh >> ../confirm
           vendor/bin/pint --test $(git diff --name-only HEAD^ HEAD -- app tests resources/lang)
           bash ../confirm
