@@ -17,6 +17,13 @@ if(name==='purchase'||name==='purchase-expanded'||name==='purchase-share'){
  })
  console.log('WARNING',JSON.stringify({name,lang,width,height,...warning}))
 }
+if(name==="purchase-expanded"&&width===390&&height===844){
+ console.log('expanded-cart',lang,JSON.stringify(await p.evaluate(()=>{
+   const row=document.querySelector('[data-document-row]'),bar=document.querySelector('[data-mobile-actions]')
+   const bottom=row.getBoundingClientRect().bottom,top=bar.getBoundingClientRect().top
+   return {bottom,top,clearance:top-bottom,items:[...document.querySelectorAll('[data-document-row]')].filter(el=>el.getBoundingClientRect().bottom<=top).length}
+ })))
+}
 if(name==="sale"||name==="purchase"){
  console.log('GEOMETRY',JSON.stringify(await p.evaluate(key=>{
  const areas=['[data-document-row]','.line-unit select','.line-quantity input','.line-price input','.line-total bdi','#settlement-amount,#purchase-settlement-amount','.settlement-balance','[data-mobile-confirm]']
@@ -149,6 +156,18 @@ for(const quotation of fixture.drafts.slice(0,2)){
      console.log('currency',name,lang,percent,JSON.stringify(geometry))
      console.log('quantity',lang,percent,await p.locator('.line-quantity input').evaluateAll(els=>els.map(el=>[el.getBoundingClientRect().width,el.getBoundingClientRect().height])))
      await snap(name+'-quantity-'+percent)
+     if(percent===200){
+       await p.locator('[data-mobile-total] bdi').first().evaluate(el=>el.scrollIntoView({block:'center'}))
+       await p.waitForTimeout(150)
+       console.log('summary-visible',name,lang,JSON.stringify(await p.locator('[data-mobile-total] bdi').first().evaluate(el=>{
+         const box=el.getBoundingClientRect()
+         const range=document.createRange();range.selectNodeContents(el)
+         return {value:el.textContent.trim(),width:el.clientWidth,textWidth:el.scrollWidth,
+           wrapped:range.getClientRects().length>1,visible:box.top>=0&&box.bottom<=innerHeight&&box.left>=-1&&box.right<=innerWidth+1,
+           unobscured:document.elementFromPoint(box.left+box.width/2,box.top+box.height/2)===el}
+       })))
+       await snap(name+'-total-200')
+     }
    }
    await p.evaluate(()=>document.documentElement.style.removeProperty('font-size'))
    await price.fill(quotation.items[0].unit);await price.press('Tab');await delay()
