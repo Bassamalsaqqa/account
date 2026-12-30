@@ -224,7 +224,9 @@ final readonly class RecordWorkflows
                 }
                 $previous = $this->current($who, $row, $permissions, true);
             }
-            $quote = $service->prepare($who, $input['action'], $input['form']);
+            $quote = $service instanceof StaffDirectory
+                ? $service->prepare($who, $input['action'], $input['form'], $previous['quote']['private']['source'] ?? null)
+                : $service->prepare($who, $input['action'], $input['form']);
             if ($previous) {
                 $this->checkSelections($previous['quote'], $quote);
             }

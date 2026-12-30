@@ -9,7 +9,6 @@ use App\Actions\Payroll\CreateEmployeeAction;
 use App\Actions\Payroll\UpdateEmployeeAction;
 use App\Application\AI\Operations\AssistantIdentity;
 use App\Application\AI\Records\StaffDirectory;
-use App\Models\Employee;
 use App\Support\Mobile\Contract\CanonicalJsonSerializer as Json;
 use App\Support\Tenancy\CompanyContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;

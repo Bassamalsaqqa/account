@@ -6,6 +6,7 @@ namespace App\Application\AI\Records;
 
 use App\Actions\Payroll\CreateEmployeeAction;
 use App\Actions\Payroll\UpdateEmployeeAction;
+use App\Application\AI\Operations\AssistantFault;
 use App\Application\AI\Operations\AssistantIdentity;
 use App\Application\Platform\SupportViewContext;
 use App\Application\Platform\TenantWriteAccess;
@@ -121,17 +122,21 @@ final class StaffDirectory
      * @param  array<string,mixed>  $form
      * @return array{action:string,terms:array<string,mixed>,private:array<string,mixed>}
      */
-    public function prepare(AssistantIdentity $who, string $action, array $form): array
+    public function prepare(AssistantIdentity $who, string $action, array $form, ?string $expectedSource = null): array
     {
         $company = $this->authorize($who, $action);
         $form = self::normalize($action, $form);
         $code = $form['code'];
         $query = Employee::withTrashed()->where('company_id', $company->id)->lockForUpdate();
-        $row = null;
         $before = null;
         $after = Arr::except($form, 'code');
+        $row = $action === 'employee.edit' ? (clone $query)->where('code', $code)->first(self::COLUMNS) : null;
+        $source = hash('sha256', json_encode($row?->getRawOriginal(), JSON_THROW_ON_ERROR));
+        // A reassigned code or changed employee invalidates the review before field or alias checks.
+        if ($expectedSource !== null && $source !== $expectedSource) {
+            throw AssistantFault::stale();
+        }
         if ($action === 'employee.edit') {
-            $row = (clone $query)->where('code', $code)->first(self::COLUMNS);
             if (! $row || $row->code !== $code || ! $row->active || $row->trashed()
                 || ! preg_match(self::PUBLIC_ID, $row->public_id)) {
                 throw new InvalidArgumentException;
@@ -157,7 +162,7 @@ final class StaffDirectory
             'terms' => compact('form', 'code', 'before', 'after'),
             'private' => [
                 'company_id' => (int) $company->id,
-                'source' => hash('sha256', json_encode($row?->getRawOriginal(), JSON_THROW_ON_ERROR)),
+                'source' => $source,
             ],
         ];
     }
