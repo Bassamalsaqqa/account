@@ -7,6 +7,7 @@ namespace Tests\Feature\AI;
 use App\Application\AI\Platform\AssistantBudget;
 use App\Application\Reporting\Queries\CustomerBalancesReportQuery;
 use App\Application\Reporting\Queries\MoneyBalanceReportQuery;
+use App\Models\Employee;
 use App\Models\Purchase;
 use App\Models\SalesInvoice;
 use App\Models\Vendor;
@@ -341,6 +342,62 @@ final class AssistantConcurrencyTest extends TestCase
         self::assertTrue(app(InventoryReconciliationService::class)->auditCompany($this->company)->isHealthy);
         self::assertTrue(app(AccountingReconciliationService::class)->reconcile($this->company)->isHealthy);
         self::assertTrue(app(PayablesReconciliationService::class)->reconcile($this->company)->isHealthy);
+    }
+
+    public function test_concurrent_identical_employee_advance_approvals_post_once(): void
+    {
+        $this->startWebAssistant();
+        config(['assistant_platform.records_enabled' => true, 'assistant_platform.payroll_enabled' => true]);
+        $this->actingAs($this->owner);
+        app(CompanyContext::class)->setCompany($this->company, $this->owner);
+        $employee = Employee::create(['company_id' => $this->company->id, 'created_by' => $this->owner->id,
+            'code' => 'E01', 'name' => 'Test Clerk', 'active' => true, 'salary_currency_code' => 'ILS']);
+        $version = ['protocol_version' => 1, 'payroll_version' => 1];
+        $review = $this->api('payroll/prepare', $version + ['action' => 'employee.advance',
+            'request_key' => (string) Str::uuid(), 'form' => [
+                'employee_code' => $employee->code, 'account' => $this->cash->name_ar, 'amount' => '20.01',
+            ]])->assertOk()->json();
+        $confirm = $version + Arr::only($review, ['operation_ref', 'review_ref', 'revision', 'review_digest', 'action_ref'])
+            + ['client_event_id' => (string) Str::uuid(), 'request_key' => (string) Str::uuid()];
+        $confirm['payload_digest'] = Json::computeDigest($confirm);
+        $job = ['confirm' => $confirm, 'csrf' => $this->token, 'cookies' => $this->prepareCookiesForRequest(),
+            'workspace' => WorkspaceContext::proof($this->sessionId, $this->owner->public_id, $this->company->public_id, '')];
+        $batches = DB::table('posting_batches')->count();
+        $results = $this->race('companies', $this->company->id, [$job, $job]);
+
+        $proof = Arr::only($confirm, ['operation_ref', 'request_key', 'client_event_id', 'payload_digest']);
+        $status = $this->api('payroll/status', $version + $proof + ['lookup_id' => (string) Str::uuid()])
+            ->assertOk()->assertHeader('X-Assistant-Record-Status', 'posted')->assertJsonPath('state', 'saved')
+            ->assertJsonPath('action', 'employee.advance');
+        $expected = '200:'.hash('sha256', $status->getContent()).':posted';
+        self::assertSame([$expected, $expected], $results);
+        $this->assertDatabaseCount('assistant_operations', 1);
+        $this->assertDatabaseHas('assistant_operations', $proof + ['company_id' => $this->company->id,
+            'actor_id' => $this->owner->id, 'action_family' => 'employee.advance', 'state' => 'committed', 'sealed_review' => null]);
+        $this->assertDatabaseCount('assistant_operation_requests', 2);
+        $this->assertDatabaseHas('assistant_operation_requests', ['company_id' => $this->company->id,
+            'actor_id' => $this->owner->id, 'request_key' => $confirm['request_key'], 'operation_ref' => $confirm['operation_ref']]);
+        $this->assertDatabaseCount('assistant_delivery_intents', 1);
+        $this->assertDatabaseHas('assistant_delivery_intents', ['operation_ref' => $confirm['operation_ref'], 'channel' => 'web']);
+
+        $advance = DB::table('employee_advances')->sole();
+        self::assertSame($advance->public_id, $status->json('record.id'));
+        self::assertSame($advance->advance_number, $status->json('record.number'));
+        $this->assertDatabaseHas('employee_advances', ['company_id' => $this->company->id, 'employee_id' => $employee->id,
+            'posted_by' => $this->owner->id, 'status' => 'posted', 'idempotency_key' => 'assistant-record:'.$confirm['request_key'],
+            'money_account_id' => $this->cash->id, 'amount' => '20.010000']);
+        $this->assertDatabaseCount('posting_batches', $batches + 1);
+        $this->assertDatabaseHas('posting_batches', ['id' => $advance->posting_batch_id,
+            'company_id' => $this->company->id, 'source_type' => 'employee_advance', 'source_id' => $advance->id]);
+        $ledger = DB::table('ledger_accounts')->where('company_id', $this->company->id)->where('system_key', 'employee_advances')->sole();
+        $this->assertJournal($advance->posting_batch_id, [
+            $ledger->id => ['20.01', '0'], $this->cash->ledger_account_id => ['0', '20.01'],
+        ]);
+        $this->actingAs($this->owner);
+        app(CompanyContext::class)->setCompany($this->company, $this->owner);
+        $cash = app(MoneyBalanceReportQuery::class)->execute($this->company, ['money_account_id' => $this->cash->id], $this->owner);
+        self::assertCount(1, $cash->rows);
+        self::assertTrue(BigDecimal::of($cash->rows[0]['balance_currency'])->isEqualTo('-20.01'));
     }
 
     public function test_identical_stock_correction_approvals_return_one_posted_movement_and_journal(): void

@@ -67,7 +67,15 @@ if (isset($input['confirm'])) {
         config(['assistant_platform.records_enabled' => true, 'assistant_platform.purchases_enabled' => true,
             'assistant_platform.amendments_enabled' => true, 'assistant_platform.receiving_enabled' => true]);
     }
+    $payroll = is_array($confirm) && array_key_exists('payroll_version', $confirm);
+    if ($payroll) {
+        if ($draftEdit || $correction || $posting || $receiving || $amendment || $confirm['payroll_version'] !== 1) {
+            throw new RuntimeException('Expected payroll confirmation protocol version 1.');
+        }
+        config(['assistant_platform.records_enabled' => true, 'assistant_platform.payroll_enabled' => true]);
+    }
     $path = match (true) {
+        $payroll => '/api/assistant/v1/payroll/confirm',
         $receiving => '/api/assistant/v1/receiving/confirm',
         $amendment => '/api/assistant/v1/amendments/confirm',
         $posting => '/api/assistant/v1/posting/confirm',
@@ -87,7 +95,7 @@ if (isset($input['confirm'])) {
     $kernel->terminate($request, $response);
     // Compare the complete response with authenticated status recovery without emitting a receipt.
     echo $response->getStatusCode().':'.hash('sha256', $response->getContent())
-        .(($draftEdit || $correction || $posting || $receiving || $amendment) ? ':'.(string) $response->headers->get('X-Assistant-Record-Status', '') : '');
+        .(($draftEdit || $correction || $posting || $receiving || $amendment || $payroll) ? ':'.(string) $response->headers->get('X-Assistant-Record-Status', '') : '');
 } else {
     $company = Company::findOrFail($input['company']);
     $actor = User::findOrFail($input['actor']);
