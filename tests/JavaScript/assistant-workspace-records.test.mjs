@@ -977,6 +977,28 @@ test('record focus stays in the mounted workspace after form and review controls
     assert.deepEqual(visits.slice(-2), ['invalid', 'error']);
 });
 
+test('removing the last draft line focuses the remaining product even when its button detached', () => {
+    const { ui } = fixture();
+    const focused = [];
+    const form = { querySelectorAll: selector => {
+        assert.equal(selector, '.aw-row');
+        return ui.recordForm.lines.map((_, i) => ({ querySelector: () => ({ focus: () => focused.push(i) }) }));
+    } };
+    ui.$el = { querySelector: selector => selector === '.aw-record-form' ? form : null };
+    ui.init();
+    ui.phase = 'recordEdit';
+    ui.recordAction = 'purchase.draft';
+    ui.recordForm = { lines: [{}] };
+    ui.$nextTick = callback => {
+        ui.$root = undefined;
+        ui.$refs = {};
+        callback();
+    };
+    ui.changeRecordLine();
+    ui.changeRecordLine(1);
+    assert.deepEqual(focused, [1, 0]);
+});
+
 test('focus resolves the current record heading when the old template has detached', async () => {
     const { ui } = fixture();
     await ui.start();

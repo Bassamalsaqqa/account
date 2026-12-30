@@ -136,7 +136,7 @@
             </div>
         </template>
         <template x-if="recordForm.lines">
-            <div x-ref="recordLines">
+            <div>
                 <p><span x-text="labels.recordValues[recordAction === 'purchase.draft' ? 'purchase_date' : 'issue_date']"></span> <bdi dir="ltr" x-text="recordDate"></bdi></p>
                 <div class="aw-fields">
                     <template x-if="'customer' in recordForm">

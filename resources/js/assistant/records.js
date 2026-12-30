@@ -302,8 +302,10 @@ export function recordControls(config, services, call, active, now, workspace) {
             else if (lines.length > 1 && Number.isInteger(index) && index >= 0 && index < lines.length) lines.splice(index, 1);
             else return;
             this.clearRecordProblem(this.recordProblem);
-            this.$nextTick?.(() => this.$refs.recordLines.querySelectorAll('fieldset')[Math.min(index ?? lines.length, lines.length - 1)]
-                ?.querySelector('input')?.focus());
+            this.$nextTick?.(() => {
+                const row = Math.min(index ?? lines.length, lines.length - 1);
+                form(this)?.querySelectorAll('.aw-row')[row]?.querySelector('input')?.focus();
+            });
         },
         editRecord() {
             if (this.busy || !review || !['recordReview', 'recordStale'].includes(this.phase)) return;
