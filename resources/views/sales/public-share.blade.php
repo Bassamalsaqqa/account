@@ -131,7 +131,7 @@
                                 <th class="py-2.5 px-3 text-start">{{ __('sales.product') }}</th>
                                 <th class="py-2.5 px-3 text-start">{{ __('sales.quantity') }}</th>
                                 <th class="py-2.5 px-3 text-start">{{ __('sales.unit_price') }}</th>
-                                <th class="py-2.5 px-3 text-start">{{ __('sales.discount') }}</th>
+                                <th class="py-2.5 px-3 text-start">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive($doc['discount_total'] ?? null) ? __('documents.discount_share') : __('sales.discount') }}</th>
                                 <th class="py-2.5 px-3 text-start">{{ __('sales.tax') }}</th>
                                 <th class="py-2.5 px-3 text-end">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive($doc['discount_total'] ?? null) ? __('documents.after_discount') : __('sales.total') }}</th>
                             </tr>

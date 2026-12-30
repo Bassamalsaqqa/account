@@ -246,6 +246,7 @@ return [
 
     // Phase 5E Vendor Payments & AP
     'vendor_payments' => 'Supplier payments',
+    'payment_allocations' => 'Payment allocations by bill',
     'vendor_payment' => 'Vendor Payment',
     'new_vendor_payment' => 'New supplier payment',
     'payment_number' => 'Payment Number',

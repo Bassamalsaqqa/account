@@ -222,7 +222,7 @@
     <!-- Allocations Table -->
     <div class="bg-surface rounded-card overflow-hidden">
         <div class="p-4 border-b border-border font-bold text-sm text-text-primary">
-            {{ __('purchasing.purchase_lines') }} ({{ __('purchasing.allocated') }})
+            {{ __('purchasing.payment_allocations') }}
         </div>
         <div class="overflow-x-auto">
             <table class="data-table data-table--responsive merchant-table w-full text-start text-sm border-collapse">

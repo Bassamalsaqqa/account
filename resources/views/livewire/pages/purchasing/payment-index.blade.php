@@ -36,7 +36,7 @@
                         <th class="py-3 px-4 text-start">{{ __('purchasing.payment_date') }}</th>
                         <th class="py-3 px-4 text-start">{{ __('purchasing.payment_amount') }}</th>
                         <th class="py-3 px-4 text-start">{{ __('purchasing.allocated') }}</th>
-                        <th class="py-3 px-4 text-start">{{ __('purchasing.unallocated') }}</th>
+                        <th class="py-3 px-2 text-start"><span class="wrap-normal">{{ __('purchasing.unallocated') }}</span></th>
                         <th class="py-3 px-4 text-start">{{ __('purchasing.status') }}</th>
                         <th class="py-3 px-4 text-end">{{ __('sales.actions') }}</th>
                     </tr>

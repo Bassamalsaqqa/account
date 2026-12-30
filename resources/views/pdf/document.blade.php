@@ -380,7 +380,12 @@
                                 <img src="{{ $line['image'] }}" alt="" width="50" height="50" style="vertical-align: middle; margin-inline-end: 6px;">
                             @endif
                             <strong dir="auto">{!! nl2br(e($line['item_description'])) !!}</strong>
-                            @include('partials.line-adjustments', ['discount' => $line['discount'] ?? null, 'tax' => $line['tax'] ?? null])
+                            {{-- The issued snapshot contains each line's share of the total, not the original discount inputs. --}}
+                            @include('partials.line-adjustments', [
+                                'discountKey' => 'discount_share',
+                                'discount' => $line['discount'] ?? null,
+                                'tax' => $line['tax'] ?? null,
+                            ])
                             @if(!empty($line['sku']))
                                 <br><span class="code" dir="ltr" style="font-size: 8.5pt; color: #64748b;">{{ $line['sku'] }}</span>
                             @endif

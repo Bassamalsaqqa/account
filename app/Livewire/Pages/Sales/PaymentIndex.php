@@ -12,6 +12,7 @@ use App\Support\Tenancy\CompanyContext;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -21,6 +22,21 @@ class PaymentIndex extends Component
 {
     use HasTablePageSize;
     use WithPagination;
+
+    #[Locked]
+    public int $pageCompanyId;
+
+    public function mount(CompanyContext $context): void
+    {
+        $this->pageCompanyId = (int) $context->companyId();
+    }
+
+    public function boot(CompanyContext $context): void
+    {
+        if (isset($this->pageCompanyId)) {
+            abort_unless($context->hasCompany() && (int) $context->companyId() === $this->pageCompanyId, 403);
+        }
+    }
 
     #[Url(as: 'q')]
     public string $search = '';

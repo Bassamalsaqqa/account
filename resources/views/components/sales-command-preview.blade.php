@@ -278,7 +278,11 @@
                             <td class="py-2 px-3 text-text-muted">{{ $lineNumber }}</td>
                             <td class="py-2 px-3">
                                 <span class="font-bold text-text-primary">{{ $description ?: $productName }}</span>
-                                @include('partials.line-adjustments', ['discount' => $line['line_discount'] ?? null, 'tax' => $line['line_tax'] ?? null])
+                                @include('partials.line-adjustments', [
+                                    'discountKey' => $invoice?->discount_scope === 'document' ? 'discount_share' : 'discount',
+                                    'discount' => $line['line_discount'] ?? null,
+                                    'tax' => $line['line_tax'] ?? null,
+                                ])
                                 @if (!empty($line['product_sku']))
                                     <span class="text-xs text-text-muted font-mono block">{{ __('commands.sku') }}: {{ $line['product_sku'] }}</span>
                                 @endif
