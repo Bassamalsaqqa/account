@@ -1,3 +1,4 @@
+import { checkCorrection, correctionAction, correctionForm, correctionVersion } from './record-corrections.js';
 import { checkTransfer, inventoryVersion, transferAction, transferForm } from './record-inventory.js';
 import { check, digest, valid, validDirectoryField, validInvoiceNumber, validQuoteField, validRecord } from './protocol.js';
 import { cents, decimalInput, lineAmounts, millionths, references } from './sale.js';
@@ -23,6 +24,7 @@ export const catalogVersion = { protocol_version: 1, catalog_version: 1 };
 export const draftEdit = action => ['sale.edit', 'quotation.edit', 'purchase.edit'].includes(action);
 export function profile(parent) {
     if (parent.amendment_version === 1 || parent.action === 'purchase.edit') return amendmentVersion;
+    if (parent.correction_version === 1 || correctionAction(parent.action)) return correctionVersion;
     if (parent.inventory_version === 1 || parent.action === transferAction) return inventoryVersion;
     if (parent.purchase_version === 1 || parent.action === 'purchase.draft') return purchaseVersion;
     if (parent.quote_version === 1 || quoteAction(parent.action)) return quoteVersion;
@@ -34,6 +36,7 @@ export function profile(parent) {
 export function endpoint(parent, verb) {
     const type = profile(parent);
     if (type === amendmentVersion) return 'amendments/' + verb;
+    if (type === correctionVersion) return 'corrections/' + verb;
     if (type === inventoryVersion) return 'inventory/' + verb;
     if (type === purchaseVersion) return 'purchases/' + verb;
     if (type === quoteVersion) return 'quotes/' + verb;
@@ -47,6 +50,8 @@ export const blankLine = action => ({
 });
 
 export function emptyForm(action, locale) {
+    if (correctionAction(action)) return { product: '', warehouse: '', unit_code: '', quantity: '', lot_number: '',
+        expiry_date: null, unit_cost_base: null, reason: '' };
     if (action === transferAction) return { product: '', source: '', destination: '', unit_code: '', quantity: '', lot_number: '', reason: '' };
     if (quoteAction(action)) return { quotation_number: '' };
     if (directoryAction(action)) {
@@ -127,10 +132,12 @@ export function recordRequest(action, fields, previous, date, source) {
             && previous.terms.form.quotation_number === fields.quotation_number)), 'quotation_number', 'quote_number');
     }
     if (action === 'product.edit') requireField(fields.sku === fields.sku?.trim(), 'sku');
-    const form = action === transferAction ? transferForm(fields)
+    if (previous && (correctionAction(action) || previous.correction_version)) check(previous.action === action, 'record_fields');
+    const form = correctionAction(action) ? correctionForm(action, fields, date)
+        : action === transferAction ? transferForm(fields)
         : quote ? { ...fields } : directoryAction(action) ? directoryForm(action, fields, previous) : normalize(fields, date);
     if (action === 'vendor.create' && form.code) form.code = form.code.replace(/[a-z]/g, c => c.toUpperCase());
-    if (action !== transferAction && !quote && !directoryAction(action) && !form.lines && !update(action) && action !== 'product.edit') requireField(form.name_ar || form.name_en, 'name_ar', 'record_name');
+    if (!correctionAction(action) && action !== transferAction && !quote && !directoryAction(action) && !form.lines && !update(action) && action !== 'product.edit') requireField(form.name_ar || form.name_en, 'name_ar', 'record_name');
     if (action === 'product.create') requireField(form.unit_code, 'unit_code');
     const body = { ...mutation({ action }), action,
         form: draftEdit(action) ? { source, proposed: form } : form, ...(previous ? references(previous) : {}) };
@@ -251,11 +258,14 @@ export async function checkRecordReview(result, config, request, previous, repla
     check(card.expires_at > time || (previous && replay), 'STALE_REVIEW');
     const { terms, action } = card;
     check(action === request.action && ![card.operation_ref, card.review_ref].includes(request.request_key));
-    if (card.inventory_version) {
+    if (card.inventory_version || card.correction_version) {
         check(config.records === true && config.inventory === true);
         check(terms.movement_date === shopDate || (previous && replay && terms.movement_date < shopDate), 'STALE_REVIEW');
         if (previous) check(matches(request, references(previous)));
-        checkTransfer(terms, previous?.terms);
+        if (card.correction_version) {
+            check(config.corrections === true);
+            checkCorrection(card, previous?.terms);
+        } else checkTransfer(terms, previous?.terms);
     }
     if (card.purchase_version) {
         check(!config.recordLocales || config.recordLocales.includes(terms.form.document_locale));
@@ -269,7 +279,7 @@ export async function checkRecordReview(result, config, request, previous, repla
             check(matches(request, references(previous)) && previous.review_digest === card.review_digest
                 && matches(card.company, previous.company) && matches(card.actor, previous.actor));
         } else if (draftEdit(action)) await checkSelections(previous.terms.after, terms.after, !!card.amendment_version);
-        else if (!card.inventory_version) await checkSelections(previous.terms, terms);
+        else if (!card.inventory_version && !card.correction_version) await checkSelections(previous.terms, terms);
     } else check(card.revision === 1);
     if (draftEdit(action)) {
         const { before, after, source } = terms;
@@ -341,11 +351,12 @@ export const actionDigest = ({ action, review_digest }) => digest({ action, revi
 
 // A saved operation may change a party in place or create a distinct draft.
 // Store only the target digest so a later lookup can check that distinction.
-export async function targetProof({ terms, directory_version, quote_version, inventory_version, amendment_version,
+export async function targetProof({ terms, directory_version, quote_version, inventory_version, correction_version, amendment_version,
     company, actor, review_digest }) {
-    if (inventory_version) {
+    if (inventory_version || correction_version) {
         // Keep only per-review comparisons inside the encrypted pending proof.
-        const entities = [company, actor, terms.product, terms.source, terms.destination, terms.unit, terms.base_unit, terms.lot];
+        const places = correction_version ? [terms.warehouse] : [terms.source, terms.destination];
+        const entities = [company, actor, terms.product, ...places, terms.unit, terms.base_unit, terms.lot];
         return { entity_digests: await Promise.all(entities.map(entity => digest({ review_digest, id: entity?.id ?? null }))) };
     }
     if (quote_version) return { target_digest: await digest({ id: terms.source.id, number: terms.form.quotation_number }) };
@@ -382,11 +393,12 @@ export async function verifyResult(result, parent) {
             client_event_id: card.client_event_id, action_ref: parent.action_ref, review_digest: parent.review_digest };
         check(await digest(command) === card.payload_digest);
     }
-    if (card.inventory_version) {
+    if (card.inventory_version || card.correction_version) {
         check(recordStatus === 'posted');
-        const { entity_digests } = parent.dispatched ? parent : await targetProof(parent);
-        check(Array.isArray(entity_digests) && entity_digests.length === 8);
-        for (const id of [card.record.id, card.record.incoming_id]) {
+        // Pausing strips the review terms but preserves the same comparison hashes.
+        const { entity_digests } = parent.terms ? await targetProof(parent) : parent;
+        check(Array.isArray(entity_digests) && entity_digests.length === (card.correction_version ? 7 : 8));
+        for (const id of card.correction_version ? [card.record.id] : [card.record.id, card.record.incoming_id]) {
             check(!entity_digests.includes(await digest({ review_digest: parent.review_digest, id })));
         }
         return recordStatus;

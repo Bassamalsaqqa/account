@@ -1,23 +1,44 @@
 <form class="aw-record-form" x-ref="recordFields" x-id="['record-error']" autocomplete="off" @invalid.capture.prevent="invalidRecordField($event.target)" @submit.prevent="prepareRecord()" :aria-busy="!!busy">
     <fieldset :disabled="!!busy">
-        <template x-if="isInventory()">
+        <template x-if="isInventory() || isCorrection()">
             <div>
-                <p>{{ $r['transfer_hint'] }}</p>
+                <p x-show="isInventory()">{{ $r['transfer_hint'] }}</p>
+                <p x-show="isCorrection()">{{ $r['correction_hint'] }}</p>
+                <p x-show="recordAction === 'stock.increase'">{{ $r['average_hint'] }}</p>
+                <p x-show="recordAction === 'stock.dispose'">{{ $r['dispose_hint'] }}</p>
                 <div class="aw-fields">
-                    @foreach (['product', 'unit_code', 'source', 'destination'] as $key)
+                    @foreach (['product', 'unit_code'] as $key)
                         <label>{{ $r[$key === 'product' ? 'sku' : $key] }}
                             <x-assistant.record-input :field="$key" required dir="auto" autocapitalize="off" spellcheck="false" />
                         </label>
+                    @endforeach
+                    @foreach (['source', 'destination', 'warehouse'] as $key)
+                        <template x-if="{{ $key === 'warehouse' ? 'isCorrection()' : 'isInventory()' }}">
+                            <label>{{ $r[$key === 'warehouse' ? 'warehouse_code' : $key] }}
+                                <x-assistant.record-input :field="$key" required dir="auto" autocapitalize="off" spellcheck="false" />
+                            </label>
+                        </template>
                     @endforeach
                     <label>{{ $r['quantity'] }}
                         <x-assistant.record-input field="quantity" required dir="ltr" class="tabular-nums" inputmode="decimal" />
                     </label>
                     <label>{{ $r['lot_number'] }}
-                        <x-assistant.record-input field="lot_number" dir="auto" autocapitalize="off" spellcheck="false" />
+                        <x-assistant.record-input field="lot_number" x-bind:required="recordAction === 'stock.dispose' || !!recordForm.expiry_date" dir="auto" autocapitalize="off" spellcheck="false" />
                     </label>
+                    <template x-if="isIncrease()">
+                        <label>{{ $r['new_expiry'] }}
+                            <x-assistant.record-input field="expiry_date" type="date" dir="ltr" x-bind:min="recordDate" />
+                        </label>
+                    </template>
+                    <template x-if="recordAction === 'stock.increase_priced'">
+                        <label>{{ $r['base_cost'] }}
+                            <x-assistant.record-input field="unit_cost_base" required dir="ltr" class="tabular-nums" inputmode="decimal" />
+                        </label>
+                    </template>
                 </div>
                 <div class="aw-fields">
-                    <label>{{ $r['reason'] }}
+                    <label><span x-show="isInventory()">{{ $r['reason'] }}</span>
+                        <span x-show="isCorrection()">{{ $r['correction_reason'] }}</span>
                         <x-assistant.record-input field="reason" required dir="auto" />
                     </label>
                 </div>

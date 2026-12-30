@@ -105,12 +105,12 @@
         @include('assistant.records')
         <div class="aw-feedback" x-ref="result" tabindex="-1" role="status" aria-live="polite" aria-atomic="true"
              :aria-describedby="paymentReversed ? 'aw-payment-reversed' : null">
-            <span x-show="busy" x-text="(isInventory() && labels.inventory[busy]) || (useTransactionLabels && labels.workProgress[busy]) || labels.progress[busy]"></span>
+            <span x-show="busy" x-text="stockLabel(busy) || (useTransactionLabels && labels.workProgress[busy]) || labels.progress[busy]"></span>
             <span x-show="!busy && canBrowseAttempts">
                 {{ __('assistant_workspace.attempt') }} <bdi dir="ltr" x-text="attemptPosition"></bdi>
                 {{ __('assistant_workspace.of') }} <bdi dir="ltr" x-text="attemptCount"></bdi>
             </span>
-            <span x-show="!busy" x-text="(isInventory() && labels.inventory[phase]) || (useTransactionLabels ? labels.workState[phase] : (paymentReversed ? labels.original_sale : labels.state[phase]))"></span>
+            <span x-show="!busy" x-text="stockLabel(phase) || (useTransactionLabels ? labels.workState[phase] : (paymentReversed ? labels.original_sale : labels.state[phase]))"></span>
             <template x-if="!busy && absentSale">
                 <span>
                     {{ __('assistant_workspace.dynamic.change.total') }} <bdi dir="ltr" x-text="absentSale.total + ' ' + absentSale.currency"></bdi>

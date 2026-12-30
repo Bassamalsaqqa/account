@@ -19,6 +19,11 @@
         'sale.edit' => route('invoices.show', 'RECORD_ID', false),
     ];
     $workspace['labels'] = __('assistant_workspace.dynamic');
+    $stock = __('assistant_workspace.records');
+    $workspace['labels']['stockFields'] = [
+        'product' => $stock['sku'], 'unit' => $stock['unit_code'], 'warehouse' => $stock['warehouse_code'],
+        ...array_intersect_key($stock, array_flip(['source', 'destination', 'source_after', 'destination_after', 'warehouse_after'])),
+    ];
     $workspace['labels']['recordValues'] = array_intersect_key(__('assistant_workspace.records'), array_flip([
         'issue_date', 'purchase_date', 'unit_cost', 'before', 'after', 'yes', 'no', 'en', 'ar', 'automatic', 'none', 'catalogue', 'manual', 'quotation', 'inclusive', 'exclusive',
     ]));
