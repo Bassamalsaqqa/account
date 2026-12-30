@@ -24,7 +24,7 @@ else:
  for f in w.glob('*-final.log'):
   filtered=[]
   for row in f.read_text().splitlines():
-   if not re.match(r'^(?:[a-z-]+-final/[a-zA-Z0-9_-]+ \d+ \d+$|(?:TRIAL|SEARCH|WARM|payment-recovery|summary-visible|expanded-cart|GEOMETRY|ABOVE_BAR|WARNING|PERSISTED|KEYS|POSTED|PRINT|SHARE|PDF|REVIEW|DRAFT|SHEET|RETURN|VERIFY|GAP|diagnostic|action|line|currency|quantity|balanced|ar |en |skip )\b)',row):continue
+   if not re.match(r'^(?:[a-z-]+-final/[a-zA-Z0-9_-]+ \d+ \d+$|(?:TRIAL|SEARCH|WARM|GEOMETRY|ABOVE_BAR|WARNING|PERSISTED|KEYS|POSTED|PRINT|SHARE|PDF|REVIEW|DRAFT|SHEET|RETURN|VERIFY|GAP|diagnostic|action|line|currency|quantity|balanced|ar |en |skip )\b)',row):continue
    if re.search(r'(?i)(password|cookie|authorization:|CSRF_TOKEN|APP_KEY|eyJ[A-Za-z0-9_-]{40}|/home/|/tmp/|https?://)',row):continue
    filtered.append(row)
   (out/f.name).write_text('\n'.join(filtered)+'\n')

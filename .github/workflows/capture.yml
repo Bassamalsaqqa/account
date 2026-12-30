@@ -1,11 +1,11 @@
-name: Synthetic review evidence
+name: Bilingual synthetic Assistant workflow
 on:
   push:
     branches: [qa/ink-jade-d32e7d77]
 permissions:
   contents: read
 env:
-  CANDIDATE: a61b152f20ad121a2f1681009341f3a4e2a89a2a
+  CANDIDATE: 75080852a46fb7c4b2b6979df779370632b01194
   BASE: 6a5656ecc33d4a7855edc20b84f5c6808099fd7d
 jobs:
   capture:
@@ -13,9 +13,9 @@ jobs:
     timeout-minutes: 35
     strategy:
       fail-fast: false
-      max-parallel: 8
+      max-parallel: 4
       matrix:
-        group: [timing, readability]
+        group: [assistant]
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
@@ -45,7 +45,7 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends mariadb-server mariadb-client xvfb xauth xdotool
+          sudo apt-get install -y --no-install-recommends mariadb-server mariadb-client xvfb xauth xdotool mkcert libnss3-tools
           sudo systemctl stop mariadb
           cd candidate
           test "$(git rev-parse HEAD)" = "$CANDIDATE"
@@ -62,27 +62,16 @@ jobs:
             npm run build
           fi
       - name: Run real workflows with synthetic records on loopback
-        if: matrix.group != 'static'
+        if: matrix.group != 'reversal'
         env:
           GROUP: ${{ matrix.group }}
           MARIADB_ROOT: /usr
         run: xvfb-run -a -s '-screen 0 1600x1100x24' bash run-capture
       - name: Save only the public observations
-        if: always() && matrix.group != 'static'
+        if: always() && matrix.group != 'reversal'
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
-          name: jade-a61b152f-${{ matrix.group }}
+          name: jade-75080852-${{ matrix.group }}
           path: out/
           if-no-files-found: error
           retention-days: 5
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
-        if: matrix.group == 'reversal'
-        with:
-          python-version: '3.13'
-      - name: Verify PHP callers and traits together using the application configuration
-        if: matrix.group == 'static'
-        run: |
-          set -euo pipefail
-          cd candidate
-          test "$(git rev-parse HEAD)" = "$CANDIDATE"
-          vendor/bin/phpstan analyse --no-progress --memory-limit=512M
