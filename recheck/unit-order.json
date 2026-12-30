@@ -1,0 +1,130 @@
+{
+  "revision": "5552fd33ad5afb7c4dd13cbbcdc33fbe5bec3a6d",
+  "regionLeftTopRightBottomExclusive": [
+    108,
+    1149,
+    294,
+    1192
+  ],
+  "measurement": "Inclusive x intervals with ink in the Arabic 1 kg label. All three channels must be below 176 in at least one pixel of a column. This describes positions, not whole-image equality. See the Compose text layout assertions for glyph order.",
+  "earlier": {
+    "image": "expanded-refresh/ready/frames/transfer-ar.png",
+    "imageSha256": "29e5d19e45954aa5ff09d8bcd78924d735ece4a4bdcb9043888c12b5acf30777",
+    "width": 780,
+    "height": 1433,
+    "occupiedX": [
+      [
+        111,
+        117
+      ],
+      [
+        119,
+        143
+      ],
+      [
+        146,
+        155
+      ],
+      [
+        158,
+        164
+      ],
+      [
+        176,
+        216
+      ],
+      [
+        223,
+        235
+      ],
+      [
+        247,
+        255
+      ],
+      [
+        259,
+        291
+      ]
+    ]
+  },
+  "previous": {
+    "image": "expanded-mark/ready/frames/transfer-ar.png",
+    "imageSha256": "e7dd8acdc774d0d199f9548e59e5194088fdbb2da46846140fbf7658aa7bc545",
+    "width": 780,
+    "height": 1389,
+    "occupiedX": [
+      [
+        111,
+        123
+      ],
+      [
+        135,
+        143
+      ],
+      [
+        147,
+        179
+      ],
+      [
+        183,
+        189
+      ],
+      [
+        191,
+        215
+      ],
+      [
+        218,
+        227
+      ],
+      [
+        230,
+        236
+      ],
+      [
+        248,
+        288
+      ]
+    ]
+  },
+  "candidate": {
+    "image": "native-pos/journeys/selling-units-ar.png",
+    "imageSha256": "fe6cd4429455c3c94f686edae333909f101cb6e7577fb11e163049cf385f9a7e",
+    "width": 780,
+    "height": 1389,
+    "occupiedX": [
+      [
+        111,
+        117
+      ],
+      [
+        119,
+        143
+      ],
+      [
+        146,
+        155
+      ],
+      [
+        158,
+        164
+      ],
+      [
+        176,
+        216
+      ],
+      [
+        223,
+        235
+      ],
+      [
+        247,
+        255
+      ],
+      [
+        259,
+        291
+      ]
+    ]
+  }
+}

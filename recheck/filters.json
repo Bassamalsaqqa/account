@@ -1,0 +1,356 @@
+{
+  "commit": "5552fd33ad5afb7c4dd13cbbcdc33fbe5bec3a6d",
+  "tree": "7fffe138f0c3f666e9715a697049ccec31b7cb29",
+  "viewportDp": [
+    320,
+    720
+  ],
+  "density": "mdpi",
+  "fontScale": 2,
+  "method": "InkJadeCorrectionTest.everyAvailableInvoiceFilterIsWholeAndSelectableWithoutHorizontalScrollingAtDoubleText",
+  "sampling": "Solid 17 by 3 pixel core at the mark center against selected fill 16 px to either side. Contrast calculated using relative luminance of rendered sRGB pixels. Clear rows count continuous selected fill above the mark across 41 centered pixels.",
+  "frames": {
+    "invoice-en-light-320dp-200-ALL.png": {
+      "clearRowsAboveMark": 12,
+      "sha256": "38bddeef8c41930542086a7695294991eecbc9d2644b2fef307c20575aa1b6d1",
+      "language": "en",
+      "theme": "light",
+      "selection": "ALL",
+      "markCenterPx": [
+        68,
+        320
+      ],
+      "mark": "#153e8c",
+      "fill": "#d9e7ff",
+      "contrast": 8.0132
+    },
+    "invoice-en-light-320dp-200-PAID.png": {
+      "clearRowsAboveMark": 12,
+      "sha256": "cb4381aced2676613524d58a1fb3fe61d997c74bb9c0576360df715e255f90b9",
+      "language": "en",
+      "theme": "light",
+      "selection": "PAID",
+      "markCenterPx": [
+        194,
+        320
+      ],
+      "mark": "#153e8c",
+      "fill": "#d9e7ff",
+      "contrast": 8.0132
+    },
+    "invoice-en-light-320dp-200-PARTIAL.png": {
+      "clearRowsAboveMark": 16,
+      "sha256": "b820cf88b432b6c1976e764a11badf6d81268db773dcf34800ce57f5abebd122",
+      "language": "en",
+      "theme": "light",
+      "selection": "PARTIAL",
+      "markCenterPx": [
+        92,
+        384
+      ],
+      "mark": "#153e8c",
+      "fill": "#d9e7ff",
+      "contrast": 8.0132
+    },
+    "invoice-en-light-320dp-200-CREDIT.png": {
+      "clearRowsAboveMark": 16,
+      "sha256": "a7feb3b1ff0848095dccd24683b092cdac6bf73c7c238244803f707d795029aa",
+      "language": "en",
+      "theme": "light",
+      "selection": "CREDIT",
+      "markCenterPx": [
+        107,
+        446
+      ],
+      "mark": "#153e8c",
+      "fill": "#d9e7ff",
+      "contrast": 8.0132
+    },
+    "invoice-en-light-320dp-200-SETTLED.png": {
+      "clearRowsAboveMark": 16,
+      "sha256": "a52c1b07dfb41f1c7cd60ba11db3b819920086a70b92b6e146f61ea6acd8c16e",
+      "language": "en",
+      "theme": "light",
+      "selection": "SETTLED",
+      "markCenterPx": [
+        96,
+        510
+      ],
+      "mark": "#153e8c",
+      "fill": "#d9e7ff",
+      "contrast": 8.0132
+    },
+    "invoice-en-dark-320dp-200-ALL.png": {
+      "clearRowsAboveMark": 12,
+      "sha256": "2714cd4acd5e659a8df14952af87b36a2343bb8c3d07e0909316b6a7154cab9b",
+      "language": "en",
+      "theme": "dark",
+      "selection": "ALL",
+      "markCenterPx": [
+        68,
+        320
+      ],
+      "mark": "#e4f0ff",
+      "fill": "#224878",
+      "contrast": 8.0342
+    },
+    "invoice-en-dark-320dp-200-PAID.png": {
+      "clearRowsAboveMark": 12,
+      "sha256": "7fb8924827cdef88e2de2083e761aae95dab67d1e97ca34bd0a4b55dc5f1b1ed",
+      "language": "en",
+      "theme": "dark",
+      "selection": "PAID",
+      "markCenterPx": [
+        194,
+        320
+      ],
+      "mark": "#e4f0ff",
+      "fill": "#224878",
+      "contrast": 8.0342
+    },
+    "invoice-en-dark-320dp-200-PARTIAL.png": {
+      "clearRowsAboveMark": 16,
+      "sha256": "7d1ee57c881183b1f8fc22e70bf0f065348dacb0a75942d7268089002516227c",
+      "language": "en",
+      "theme": "dark",
+      "selection": "PARTIAL",
+      "markCenterPx": [
+        92,
+        384
+      ],
+      "mark": "#e4f0ff",
+      "fill": "#224878",
+      "contrast": 8.0342
+    },
+    "invoice-en-dark-320dp-200-CREDIT.png": {
+      "clearRowsAboveMark": 16,
+      "sha256": "4754d778a86e7d50717ece67de8730f1681aab319c8d623eec66c1f2bf419bfa",
+      "language": "en",
+      "theme": "dark",
+      "selection": "CREDIT",
+      "markCenterPx": [
+        107,
+        446
+      ],
+      "mark": "#e4f0ff",
+      "fill": "#224878",
+      "contrast": 8.0342
+    },
+    "invoice-en-dark-320dp-200-SETTLED.png": {
+      "clearRowsAboveMark": 16,
+      "sha256": "291cf292d2e020787a2eb1a5a12fdf772b2b46b7ffbc908712706867b3b90cdb",
+      "language": "en",
+      "theme": "dark",
+      "selection": "SETTLED",
+      "markCenterPx": [
+        96,
+        510
+      ],
+      "mark": "#e4f0ff",
+      "fill": "#224878",
+      "contrast": 8.0342
+    },
+    "invoice-ar-light-320dp-200-ALL.png": {
+      "clearRowsAboveMark": 9,
+      "sha256": "e8a381785185871df27ad6e27347f50ff488862ae4e5af9db983594092603933",
+      "language": "ar",
+      "theme": "light",
+      "selection": "ALL",
+      "markCenterPx": [
+        245,
+        320
+      ],
+      "mark": "#153e8c",
+      "fill": "#d9e7ff",
+      "contrast": 8.0132
+    },
+    "invoice-ar-light-320dp-200-PAID.png": {
+      "clearRowsAboveMark": 10,
+      "sha256": "b80299b4bbcb55dca9af70fc0fb94ba69872106d3b4cab55ae71791ff58ab59c",
+      "language": "ar",
+      "theme": "light",
+      "selection": "PAID",
+      "markCenterPx": [
+        100,
+        320
+      ],
+      "mark": "#153e8c",
+      "fill": "#d9e7ff",
+      "contrast": 8.0132
+    },
+    "invoice-ar-light-320dp-200-PARTIAL.png": {
+      "clearRowsAboveMark": 4,
+      "sha256": "3fdd6231b5d33ef983bc628ebf88debca75c345dd93885aec78ed802b0255074",
+      "language": "ar",
+      "theme": "light",
+      "selection": "PARTIAL",
+      "markCenterPx": [
+        221,
+        384
+      ],
+      "mark": "#153e8c",
+      "fill": "#d9e7ff",
+      "contrast": 8.0132
+    },
+    "invoice-ar-light-320dp-200-CREDIT.png": {
+      "clearRowsAboveMark": 12,
+      "sha256": "88e595959295e0bacd775047aa027131380df5bf8bea6d600b4e6dcf1ac4a928",
+      "language": "ar",
+      "theme": "light",
+      "selection": "CREDIT",
+      "markCenterPx": [
+        246,
+        446
+      ],
+      "mark": "#153e8c",
+      "fill": "#d9e7ff",
+      "contrast": 8.0132
+    },
+    "invoice-ar-light-320dp-200-SETTLED.png": {
+      "clearRowsAboveMark": 10,
+      "sha256": "7c0df8efd7c2fa19fd24078636be556b4aff9e1b44db72a0d2fb17605c0f6373",
+      "language": "ar",
+      "theme": "light",
+      "selection": "SETTLED",
+      "markCenterPx": [
+        108,
+        446
+      ],
+      "mark": "#153e8c",
+      "fill": "#d9e7ff",
+      "contrast": 8.0132
+    },
+    "invoice-ar-dark-320dp-200-ALL.png": {
+      "clearRowsAboveMark": 9,
+      "sha256": "a619d8562aed43a15624ad4f7a84322e4895de0a83fa03ae6c2ac93280543001",
+      "language": "ar",
+      "theme": "dark",
+      "selection": "ALL",
+      "markCenterPx": [
+        245,
+        320
+      ],
+      "mark": "#e4f0ff",
+      "fill": "#224878",
+      "contrast": 8.0342
+    },
+    "invoice-ar-dark-320dp-200-PAID.png": {
+      "clearRowsAboveMark": 10,
+      "sha256": "9137287be7870e60cdf23975a6c3487a7c01afce755dfa3f52b12e4114e9ec8e",
+      "language": "ar",
+      "theme": "dark",
+      "selection": "PAID",
+      "markCenterPx": [
+        100,
+        320
+      ],
+      "mark": "#e4f0ff",
+      "fill": "#224878",
+      "contrast": 8.0342
+    },
+    "invoice-ar-dark-320dp-200-PARTIAL.png": {
+      "clearRowsAboveMark": 4,
+      "sha256": "19578409d8af3f088b454a8b6052990241c84304851a179cfa739e91944d67d4",
+      "language": "ar",
+      "theme": "dark",
+      "selection": "PARTIAL",
+      "markCenterPx": [
+        221,
+        384
+      ],
+      "mark": "#e4f0ff",
+      "fill": "#224878",
+      "contrast": 8.0342
+    },
+    "invoice-ar-dark-320dp-200-CREDIT.png": {
+      "clearRowsAboveMark": 12,
+      "sha256": "1c751bfad2e19dc5cafeb070050fc8d8480c27fb5d1eab2973c822b62d1930a0",
+      "language": "ar",
+      "theme": "dark",
+      "selection": "CREDIT",
+      "markCenterPx": [
+        246,
+        446
+      ],
+      "mark": "#e4f0ff",
+      "fill": "#224878",
+      "contrast": 8.0342
+    },
+    "invoice-ar-dark-320dp-200-SETTLED.png": {
+      "clearRowsAboveMark": 10,
+      "sha256": "511e7641677d8134b3778e9b4bea6a0caf376c7202d9a5a65dd15d66bccdffc3",
+      "language": "ar",
+      "theme": "dark",
+      "selection": "SETTLED",
+      "markCenterPx": [
+        108,
+        446
+      ],
+      "mark": "#e4f0ff",
+      "fill": "#224878",
+      "contrast": 8.0342
+    }
+  },
+  "partialTotals": {
+    "partial-totals-200-en.png": {
+      "before": {
+        "clearRowsAboveMark": 12,
+        "sha256": "b5ca60d75b653cca6ef781a16d7bc027ee553992ab352283c542e908f1626505",
+        "language": "en",
+        "theme": "light",
+        "selection": "PARTIAL",
+        "markCenterPx": [
+          92,
+          248
+        ],
+        "mark": "#153e8c",
+        "fill": "#d9e7ff",
+        "contrast": 8.0132
+      },
+      "candidate": {
+        "clearRowsAboveMark": 16,
+        "sha256": "a640ed0a3727b79e5d7259792ed52a0cf5befd33dc38b40a04eaf90a51059db9",
+        "language": "en",
+        "theme": "light",
+        "selection": "PARTIAL",
+        "markCenterPx": [
+          92,
+          256
+        ],
+        "mark": "#153e8c",
+        "fill": "#d9e7ff",
+        "contrast": 8.0132
+      }
+    },
+    "partial-totals-200-ar.png": {
+      "before": {
+        "clearRowsAboveMark": 0,
+        "sha256": "b9ab67542241d9f8e8821adbbecd3636f15887e0d861eeafd4321b9a60f6a49f",
+        "language": "ar",
+        "theme": "light",
+        "selection": "PARTIAL",
+        "markCenterPx": [
+          221,
+          248
+        ],
+        "mark": "#153e8c",
+        "fill": "#d9e7ff",
+        "contrast": 8.0132
+      },
+      "candidate": {
+        "clearRowsAboveMark": 4,
+        "sha256": "0007db18f81aa7352c6d21fa36f97ae4b75ff18fcce97b8c6c28fc3cc69290f4",
+        "language": "ar",
+        "theme": "light",
+        "selection": "PARTIAL",
+        "markCenterPx": [
+          221,
+          256
+        ],
+        "mark": "#153e8c",
+        "fill": "#d9e7ff",
+        "contrast": 8.0132
+      }
+    }
+  }
+}

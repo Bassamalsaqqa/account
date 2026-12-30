@@ -8,7 +8,7 @@
       "state": "changed",
       "width": 320,
       "height": 720,
-      "changed": 89445,
+      "changed": 89598,
       "total": 230400,
       "maxDelta": 230,
       "bounds": [
@@ -23,7 +23,7 @@
       "state": "changed",
       "width": 360,
       "height": 800,
-      "changed": 131063,
+      "changed": 130912,
       "total": 288000,
       "maxDelta": 230,
       "bounds": [
@@ -38,12 +38,12 @@
       "state": "changed",
       "width": 390,
       "height": 844,
-      "changed": 147500,
+      "changed": 147409,
       "total": 329160,
       "maxDelta": 230,
       "bounds": [
         0,
-        11,
+        0,
         389,
         827
       ]
@@ -53,12 +53,12 @@
       "state": "changed",
       "width": 393,
       "height": 852,
-      "changed": 151469,
+      "changed": 151373,
       "total": 334836,
       "maxDelta": 230,
       "bounds": [
         0,
-        11,
+        0,
         392,
         835
       ]
@@ -68,7 +68,7 @@
       "state": "changed",
       "width": 320,
       "height": 720,
-      "changed": 91411,
+      "changed": 91503,
       "total": 230400,
       "maxDelta": 230,
       "bounds": [
@@ -83,7 +83,7 @@
       "state": "changed",
       "width": 360,
       "height": 800,
-      "changed": 128379,
+      "changed": 128543,
       "total": 288000,
       "maxDelta": 230,
       "bounds": [
@@ -98,12 +98,12 @@
       "state": "changed",
       "width": 390,
       "height": 844,
-      "changed": 154350,
+      "changed": 154278,
       "total": 329160,
       "maxDelta": 230,
       "bounds": [
         0,
-        11,
+        0,
         389,
         827
       ]
@@ -113,12 +113,12 @@
       "state": "changed",
       "width": 393,
       "height": 852,
-      "changed": 158401,
+      "changed": 158329,
       "total": 334836,
       "maxDelta": 230,
       "bounds": [
         0,
-        11,
+        0,
         392,
         835
       ]
@@ -128,7 +128,7 @@
       "state": "changed",
       "width": 1024,
       "height": 768,
-      "changed": 447719,
+      "changed": 447845,
       "total": 786432,
       "maxDelta": 255,
       "bounds": [
@@ -143,7 +143,7 @@
       "state": "changed",
       "width": 1363,
       "height": 936,
-      "changed": 579821,
+      "changed": 579962,
       "total": 1275768,
       "maxDelta": 255,
       "bounds": [
@@ -158,7 +158,7 @@
       "state": "changed",
       "width": 1366,
       "height": 768,
-      "changed": 573314,
+      "changed": 573452,
       "total": 1049088,
       "maxDelta": 255,
       "bounds": [
@@ -173,7 +173,7 @@
       "state": "changed",
       "width": 1440,
       "height": 900,
-      "changed": 612255,
+      "changed": 612395,
       "total": 1296000,
       "maxDelta": 255,
       "bounds": [
@@ -188,12 +188,12 @@
       "state": "changed",
       "width": 320,
       "height": 720,
-      "changed": 132365,
+      "changed": 132533,
       "total": 230400,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         319,
         712
       ]
@@ -203,12 +203,12 @@
       "state": "changed",
       "width": 360,
       "height": 800,
-      "changed": 169654,
+      "changed": 169822,
       "total": 288000,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         359,
         792
       ]
@@ -218,12 +218,12 @@
       "state": "changed",
       "width": 390,
       "height": 844,
-      "changed": 215700,
+      "changed": 215868,
       "total": 329160,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         389,
         836
       ]
@@ -233,12 +233,12 @@
       "state": "changed",
       "width": 393,
       "height": 852,
-      "changed": 220102,
+      "changed": 220270,
       "total": 334836,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         392,
         844
       ]
@@ -248,7 +248,7 @@
       "state": "changed",
       "width": 768,
       "height": 1024,
-      "changed": 395713,
+      "changed": 395839,
       "total": 786432,
       "maxDelta": 255,
       "bounds": [
@@ -263,7 +263,7 @@
       "state": "changed",
       "width": 1024,
       "height": 768,
-      "changed": 442137,
+      "changed": 442275,
       "total": 786432,
       "maxDelta": 255,
       "bounds": [
@@ -278,7 +278,7 @@
       "state": "changed",
       "width": 1363,
       "height": 936,
-      "changed": 543069,
+      "changed": 543200,
       "total": 1275768,
       "maxDelta": 255,
       "bounds": [
@@ -293,7 +293,7 @@
       "state": "changed",
       "width": 1366,
       "height": 768,
-      "changed": 540759,
+      "changed": 540890,
       "total": 1049088,
       "maxDelta": 255,
       "bounds": [
@@ -308,7 +308,7 @@
       "state": "changed",
       "width": 1440,
       "height": 900,
-      "changed": 574224,
+      "changed": 574354,
       "total": 1296000,
       "maxDelta": 255,
       "bounds": [
@@ -323,12 +323,12 @@
       "state": "changed",
       "width": 320,
       "height": 720,
-      "changed": 136059,
+      "changed": 136223,
       "total": 230400,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         319,
         712
       ]
@@ -338,12 +338,12 @@
       "state": "changed",
       "width": 360,
       "height": 800,
-      "changed": 167965,
+      "changed": 168129,
       "total": 288000,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         359,
         792
       ]
@@ -353,12 +353,12 @@
       "state": "changed",
       "width": 390,
       "height": 844,
-      "changed": 196487,
+      "changed": 196651,
       "total": 329160,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         389,
         836
       ]
@@ -368,12 +368,12 @@
       "state": "changed",
       "width": 393,
       "height": 852,
-      "changed": 200793,
+      "changed": 200957,
       "total": 334836,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         392,
         844
       ]
@@ -383,7 +383,7 @@
       "state": "changed",
       "width": 768,
       "height": 1024,
-      "changed": 383173,
+      "changed": 383309,
       "total": 786432,
       "maxDelta": 255,
       "bounds": [
@@ -398,7 +398,7 @@
       "state": "changed",
       "width": 1024,
       "height": 768,
-      "changed": 433677,
+      "changed": 433469,
       "total": 786432,
       "maxDelta": 248,
       "bounds": [
@@ -413,7 +413,7 @@
       "state": "changed",
       "width": 1363,
       "height": 936,
-      "changed": 721998,
+      "changed": 721805,
       "total": 1275768,
       "maxDelta": 248,
       "bounds": [
@@ -428,7 +428,7 @@
       "state": "changed",
       "width": 1366,
       "height": 768,
-      "changed": 538394,
+      "changed": 538198,
       "total": 1049088,
       "maxDelta": 248,
       "bounds": [
@@ -443,7 +443,7 @@
       "state": "changed",
       "width": 1440,
       "height": 900,
-      "changed": 722786,
+      "changed": 722592,
       "total": 1296000,
       "maxDelta": 248,
       "bounds": [
@@ -458,12 +458,12 @@
       "state": "changed",
       "width": 320,
       "height": 720,
-      "changed": 94079,
+      "changed": 93993,
       "total": 230400,
       "maxDelta": 248,
       "bounds": [
         0,
-        11,
+        0,
         319,
         712
       ]
@@ -473,12 +473,12 @@
       "state": "changed",
       "width": 360,
       "height": 800,
-      "changed": 129850,
+      "changed": 129732,
       "total": 288000,
       "maxDelta": 248,
       "bounds": [
         0,
-        11,
+        0,
         359,
         792
       ]
@@ -488,12 +488,12 @@
       "state": "changed",
       "width": 390,
       "height": 844,
-      "changed": 161545,
+      "changed": 161379,
       "total": 329160,
       "maxDelta": 248,
       "bounds": [
         0,
-        11,
+        0,
         389,
         836
       ]
@@ -503,12 +503,12 @@
       "state": "changed",
       "width": 393,
       "height": 852,
-      "changed": 165502,
+      "changed": 165336,
       "total": 334836,
       "maxDelta": 248,
       "bounds": [
         0,
-        11,
+        0,
         392,
         844
       ]
@@ -518,7 +518,7 @@
       "state": "changed",
       "width": 768,
       "height": 1024,
-      "changed": 476927,
+      "changed": 476719,
       "total": 786432,
       "maxDelta": 248,
       "bounds": [
@@ -533,7 +533,7 @@
       "state": "changed",
       "width": 1024,
       "height": 768,
-      "changed": 440851,
+      "changed": 440655,
       "total": 786432,
       "maxDelta": 248,
       "bounds": [
@@ -548,7 +548,7 @@
       "state": "changed",
       "width": 1363,
       "height": 936,
-      "changed": 707216,
+      "changed": 707061,
       "total": 1275768,
       "maxDelta": 248,
       "bounds": [
@@ -563,7 +563,7 @@
       "state": "changed",
       "width": 1366,
       "height": 768,
-      "changed": 527757,
+      "changed": 527602,
       "total": 1049088,
       "maxDelta": 248,
       "bounds": [
@@ -578,7 +578,7 @@
       "state": "changed",
       "width": 1440,
       "height": 900,
-      "changed": 707906,
+      "changed": 707702,
       "total": 1296000,
       "maxDelta": 248,
       "bounds": [
@@ -593,12 +593,12 @@
       "state": "changed",
       "width": 320,
       "height": 720,
-      "changed": 90820,
+      "changed": 90804,
       "total": 230400,
       "maxDelta": 248,
       "bounds": [
         0,
-        11,
+        0,
         319,
         712
       ]
@@ -608,12 +608,12 @@
       "state": "changed",
       "width": 360,
       "height": 800,
-      "changed": 116704,
+      "changed": 116534,
       "total": 288000,
       "maxDelta": 248,
       "bounds": [
         0,
-        11,
+        0,
         359,
         792
       ]
@@ -623,12 +623,12 @@
       "state": "changed",
       "width": 390,
       "height": 844,
-      "changed": 144051,
+      "changed": 143881,
       "total": 329160,
       "maxDelta": 248,
       "bounds": [
         0,
-        11,
+        0,
         389,
         836
       ]
@@ -638,12 +638,12 @@
       "state": "changed",
       "width": 393,
       "height": 852,
-      "changed": 147914,
+      "changed": 147744,
       "total": 334836,
       "maxDelta": 248,
       "bounds": [
         0,
-        11,
+        0,
         392,
         844
       ]
@@ -653,7 +653,7 @@
       "state": "changed",
       "width": 768,
       "height": 1024,
-      "changed": 507460,
+      "changed": 507262,
       "total": 786432,
       "maxDelta": 248,
       "bounds": [
@@ -668,7 +668,7 @@
       "state": "changed",
       "width": 320,
       "height": 720,
-      "changed": 93450,
+      "changed": 93618,
       "total": 230400,
       "maxDelta": 246,
       "bounds": [
@@ -683,7 +683,7 @@
       "state": "changed",
       "width": 360,
       "height": 800,
-      "changed": 110140,
+      "changed": 110308,
       "total": 288000,
       "maxDelta": 246,
       "bounds": [
@@ -698,7 +698,7 @@
       "state": "changed",
       "width": 390,
       "height": 844,
-      "changed": 135939,
+      "changed": 136107,
       "total": 329160,
       "maxDelta": 246,
       "bounds": [
@@ -713,7 +713,7 @@
       "state": "changed",
       "width": 393,
       "height": 852,
-      "changed": 139511,
+      "changed": 139679,
       "total": 334836,
       "maxDelta": 246,
       "bounds": [
@@ -728,7 +728,7 @@
       "state": "changed",
       "width": 320,
       "height": 720,
-      "changed": 97778,
+      "changed": 97942,
       "total": 230400,
       "maxDelta": 239,
       "bounds": [
@@ -743,7 +743,7 @@
       "state": "changed",
       "width": 360,
       "height": 800,
-      "changed": 115145,
+      "changed": 115309,
       "total": 288000,
       "maxDelta": 239,
       "bounds": [
@@ -758,7 +758,7 @@
       "state": "changed",
       "width": 390,
       "height": 844,
-      "changed": 140883,
+      "changed": 141047,
       "total": 329160,
       "maxDelta": 239,
       "bounds": [
@@ -773,7 +773,7 @@
       "state": "changed",
       "width": 393,
       "height": 852,
-      "changed": 144745,
+      "changed": 144909,
       "total": 334836,
       "maxDelta": 239,
       "bounds": [
@@ -818,7 +818,7 @@
       "state": "changed",
       "width": 1366,
       "height": 768,
-      "changed": 971669,
+      "changed": 971627,
       "total": 1049088,
       "maxDelta": 248,
       "bounds": [
@@ -833,7 +833,7 @@
       "state": "changed",
       "width": 1440,
       "height": 900,
-      "changed": 1254737,
+      "changed": 1254739,
       "total": 1296000,
       "maxDelta": 255,
       "bounds": [
@@ -848,7 +848,7 @@
       "state": "changed",
       "width": 320,
       "height": 720,
-      "changed": 203513,
+      "changed": 203515,
       "total": 230400,
       "maxDelta": 243,
       "bounds": [
@@ -863,7 +863,7 @@
       "state": "changed",
       "width": 360,
       "height": 800,
-      "changed": 226044,
+      "changed": 226297,
       "total": 288000,
       "maxDelta": 248,
       "bounds": [
@@ -908,7 +908,7 @@
       "state": "changed",
       "width": 768,
       "height": 1024,
-      "changed": 696408,
+      "changed": 696457,
       "total": 786432,
       "maxDelta": 255,
       "bounds": [
@@ -968,7 +968,7 @@
       "state": "changed",
       "width": 1440,
       "height": 900,
-      "changed": 1242056,
+      "changed": 1242058,
       "total": 1296000,
       "maxDelta": 248,
       "bounds": [
@@ -983,7 +983,7 @@
       "state": "changed",
       "width": 320,
       "height": 720,
-      "changed": 202770,
+      "changed": 202772,
       "total": 230400,
       "maxDelta": 243,
       "bounds": [
@@ -998,7 +998,7 @@
       "state": "changed",
       "width": 360,
       "height": 800,
-      "changed": 255439,
+      "changed": 255747,
       "total": 288000,
       "maxDelta": 245,
       "bounds": [
@@ -1013,7 +1013,7 @@
       "state": "changed",
       "width": 390,
       "height": 844,
-      "changed": 285100,
+      "changed": 285356,
       "total": 329160,
       "maxDelta": 255,
       "bounds": [
@@ -1028,7 +1028,7 @@
       "state": "changed",
       "width": 393,
       "height": 852,
-      "changed": 298963,
+      "changed": 299291,
       "total": 334836,
       "maxDelta": 255,
       "bounds": [
@@ -1058,14 +1058,14 @@
       "state": "changed",
       "width": 1024,
       "height": 768,
-      "changed": 264441,
+      "changed": 276414,
       "total": 786432,
       "maxDelta": 248,
       "bounds": [
         0,
         0,
         1023,
-        418
+        431
       ]
     },
     {
@@ -1073,7 +1073,7 @@
       "state": "changed",
       "width": 1363,
       "height": 936,
-      "changed": 368268,
+      "changed": 380240,
       "total": 1275768,
       "maxDelta": 248,
       "bounds": [
@@ -1088,7 +1088,7 @@
       "state": "changed",
       "width": 1366,
       "height": 768,
-      "changed": 361177,
+      "changed": 373198,
       "total": 1049088,
       "maxDelta": 248,
       "bounds": [
@@ -1103,7 +1103,7 @@
       "state": "changed",
       "width": 1440,
       "height": 900,
-      "changed": 386621,
+      "changed": 399501,
       "total": 1296000,
       "maxDelta": 248,
       "bounds": [
@@ -1118,12 +1118,12 @@
       "state": "changed",
       "width": 320,
       "height": 720,
-      "changed": 127803,
+      "changed": 127971,
       "total": 230400,
       "maxDelta": 239,
       "bounds": [
         0,
-        11,
+        0,
         319,
         705
       ]
@@ -1133,12 +1133,12 @@
       "state": "changed",
       "width": 360,
       "height": 800,
-      "changed": 128344,
+      "changed": 128512,
       "total": 288000,
       "maxDelta": 239,
       "bounds": [
         0,
-        11,
+        0,
         359,
         784
       ]
@@ -1148,12 +1148,12 @@
       "state": "changed",
       "width": 390,
       "height": 844,
-      "changed": 131598,
+      "changed": 131766,
       "total": 329160,
       "maxDelta": 239,
       "bounds": [
         0,
-        11,
+        0,
         389,
         828
       ]
@@ -1163,12 +1163,12 @@
       "state": "changed",
       "width": 393,
       "height": 852,
-      "changed": 132391,
+      "changed": 132559,
       "total": 334836,
       "maxDelta": 239,
       "bounds": [
         0,
-        11,
+        0,
         392,
         836
       ]
@@ -1178,7 +1178,7 @@
       "state": "changed",
       "width": 768,
       "height": 1024,
-      "changed": 264779,
+      "changed": 264915,
       "total": 786432,
       "maxDelta": 248,
       "bounds": [
@@ -1193,14 +1193,14 @@
       "state": "changed",
       "width": 1024,
       "height": 768,
-      "changed": 266786,
+      "changed": 278783,
       "total": 786432,
       "maxDelta": 248,
       "bounds": [
         0,
         0,
         1023,
-        418
+        431
       ]
     },
     {
@@ -1208,7 +1208,7 @@
       "state": "changed",
       "width": 1363,
       "height": 936,
-      "changed": 350620,
+      "changed": 362570,
       "total": 1275768,
       "maxDelta": 248,
       "bounds": [
@@ -1223,7 +1223,7 @@
       "state": "changed",
       "width": 1366,
       "height": 768,
-      "changed": 347795,
+      "changed": 359787,
       "total": 1049088,
       "maxDelta": 248,
       "bounds": [
@@ -1238,7 +1238,7 @@
       "state": "changed",
       "width": 1440,
       "height": 900,
-      "changed": 369005,
+      "changed": 381794,
       "total": 1296000,
       "maxDelta": 248,
       "bounds": [
@@ -1253,12 +1253,12 @@
       "state": "changed",
       "width": 320,
       "height": 720,
-      "changed": 140364,
+      "changed": 140528,
       "total": 230400,
       "maxDelta": 239,
       "bounds": [
         0,
-        11,
+        0,
         319,
         702
       ]
@@ -1268,12 +1268,12 @@
       "state": "changed",
       "width": 360,
       "height": 800,
-      "changed": 137622,
+      "changed": 137786,
       "total": 288000,
       "maxDelta": 239,
       "bounds": [
         0,
-        11,
+        0,
         359,
         782
       ]
@@ -1283,12 +1283,12 @@
       "state": "changed",
       "width": 390,
       "height": 844,
-      "changed": 134403,
+      "changed": 134567,
       "total": 329160,
       "maxDelta": 239,
       "bounds": [
         0,
-        11,
+        0,
         389,
         826
       ]
@@ -1298,12 +1298,12 @@
       "state": "changed",
       "width": 393,
       "height": 852,
-      "changed": 135241,
+      "changed": 135405,
       "total": 334836,
       "maxDelta": 239,
       "bounds": [
         0,
-        11,
+        0,
         392,
         834
       ]
@@ -1313,7 +1313,7 @@
       "state": "changed",
       "width": 768,
       "height": 1024,
-      "changed": 284099,
+      "changed": 284244,
       "total": 786432,
       "maxDelta": 248,
       "bounds": [
@@ -1328,7 +1328,7 @@
       "state": "changed",
       "width": 1024,
       "height": 768,
-      "changed": 488251,
+      "changed": 488380,
       "total": 786432,
       "maxDelta": 255,
       "bounds": [
@@ -1343,7 +1343,7 @@
       "state": "changed",
       "width": 1363,
       "height": 936,
-      "changed": 749712,
+      "changed": 749816,
       "total": 1275768,
       "maxDelta": 255,
       "bounds": [
@@ -1358,7 +1358,7 @@
       "state": "changed",
       "width": 1366,
       "height": 768,
-      "changed": 584360,
+      "changed": 584463,
       "total": 1049088,
       "maxDelta": 255,
       "bounds": [
@@ -1373,7 +1373,7 @@
       "state": "changed",
       "width": 1440,
       "height": 900,
-      "changed": 747557,
+      "changed": 747699,
       "total": 1296000,
       "maxDelta": 255,
       "bounds": [
@@ -1388,12 +1388,12 @@
       "state": "changed",
       "width": 320,
       "height": 720,
-      "changed": 144844,
+      "changed": 145015,
       "total": 230400,
       "maxDelta": 239,
       "bounds": [
         0,
-        11,
+        0,
         319,
         715
       ]
@@ -1403,12 +1403,12 @@
       "state": "changed",
       "width": 360,
       "height": 800,
-      "changed": 191027,
+      "changed": 191197,
       "total": 288000,
       "maxDelta": 239,
       "bounds": [
         0,
-        11,
+        0,
         359,
         795
       ]
@@ -1418,12 +1418,12 @@
       "state": "changed",
       "width": 390,
       "height": 844,
-      "changed": 216208,
+      "changed": 216378,
       "total": 329160,
       "maxDelta": 239,
       "bounds": [
         0,
-        11,
+        0,
         389,
         839
       ]
@@ -1433,12 +1433,12 @@
       "state": "changed",
       "width": 393,
       "height": 852,
-      "changed": 220877,
+      "changed": 221047,
       "total": 334836,
       "maxDelta": 239,
       "bounds": [
         0,
-        11,
+        0,
         392,
         847
       ]
@@ -1448,7 +1448,7 @@
       "state": "changed",
       "width": 768,
       "height": 1024,
-      "changed": 507529,
+      "changed": 507647,
       "total": 786432,
       "maxDelta": 248,
       "bounds": [
@@ -1463,7 +1463,7 @@
       "state": "changed",
       "width": 1024,
       "height": 768,
-      "changed": 489826,
+      "changed": 489956,
       "total": 786432,
       "maxDelta": 255,
       "bounds": [
@@ -1478,7 +1478,7 @@
       "state": "changed",
       "width": 1363,
       "height": 936,
-      "changed": 730949,
+      "changed": 731079,
       "total": 1275768,
       "maxDelta": 255,
       "bounds": [
@@ -1493,7 +1493,7 @@
       "state": "changed",
       "width": 1366,
       "height": 768,
-      "changed": 569792,
+      "changed": 569921,
       "total": 1049088,
       "maxDelta": 255,
       "bounds": [
@@ -1508,7 +1508,7 @@
       "state": "changed",
       "width": 1440,
       "height": 900,
-      "changed": 728121,
+      "changed": 728253,
       "total": 1296000,
       "maxDelta": 255,
       "bounds": [
@@ -1523,12 +1523,12 @@
       "state": "changed",
       "width": 320,
       "height": 720,
-      "changed": 145604,
+      "changed": 145770,
       "total": 230400,
       "maxDelta": 239,
       "bounds": [
         0,
-        11,
+        0,
         319,
         715
       ]
@@ -1538,12 +1538,12 @@
       "state": "changed",
       "width": 360,
       "height": 800,
-      "changed": 191553,
+      "changed": 191719,
       "total": 288000,
       "maxDelta": 239,
       "bounds": [
         0,
-        11,
+        0,
         359,
         795
       ]
@@ -1553,12 +1553,12 @@
       "state": "changed",
       "width": 390,
       "height": 844,
-      "changed": 216996,
+      "changed": 217162,
       "total": 329160,
       "maxDelta": 239,
       "bounds": [
         0,
-        11,
+        0,
         389,
         839
       ]
@@ -1568,12 +1568,12 @@
       "state": "changed",
       "width": 393,
       "height": 852,
-      "changed": 221674,
+      "changed": 221840,
       "total": 334836,
       "maxDelta": 239,
       "bounds": [
         0,
-        11,
+        0,
         392,
         847
       ]
@@ -1583,7 +1583,7 @@
       "state": "changed",
       "width": 768,
       "height": 1024,
-      "changed": 521370,
+      "changed": 521532,
       "total": 786432,
       "maxDelta": 248,
       "bounds": [
@@ -1598,7 +1598,7 @@
       "state": "changed",
       "width": 1024,
       "height": 768,
-      "changed": 609213,
+      "changed": 610725,
       "total": 786432,
       "maxDelta": 243,
       "bounds": [
@@ -1613,7 +1613,7 @@
       "state": "changed",
       "width": 1363,
       "height": 936,
-      "changed": 854746,
+      "changed": 853748,
       "total": 1275768,
       "maxDelta": 246,
       "bounds": [
@@ -1628,7 +1628,7 @@
       "state": "changed",
       "width": 1366,
       "height": 768,
-      "changed": 727400,
+      "changed": 727716,
       "total": 1049088,
       "maxDelta": 243,
       "bounds": [
@@ -1643,7 +1643,7 @@
       "state": "changed",
       "width": 1440,
       "height": 900,
-      "changed": 873258,
+      "changed": 872764,
       "total": 1296000,
       "maxDelta": 240,
       "bounds": [
@@ -1658,12 +1658,12 @@
       "state": "changed",
       "width": 320,
       "height": 720,
-      "changed": 117892,
+      "changed": 118060,
       "total": 230400,
       "maxDelta": 239,
       "bounds": [
         0,
-        11,
+        0,
         319,
         703
       ]
@@ -1673,12 +1673,12 @@
       "state": "changed",
       "width": 360,
       "height": 800,
-      "changed": 149179,
+      "changed": 150723,
       "total": 288000,
       "maxDelta": 239,
       "bounds": [
         0,
-        11,
+        0,
         359,
         783
       ]
@@ -1688,12 +1688,12 @@
       "state": "changed",
       "width": 390,
       "height": 844,
-      "changed": 167832,
+      "changed": 167743,
       "total": 329160,
       "maxDelta": 239,
       "bounds": [
         0,
-        11,
+        0,
         389,
         827
       ]
@@ -1703,12 +1703,12 @@
       "state": "changed",
       "width": 393,
       "height": 852,
-      "changed": 171577,
+      "changed": 170234,
       "total": 334836,
       "maxDelta": 239,
       "bounds": [
         0,
-        11,
+        0,
         392,
         835
       ]
@@ -1718,7 +1718,7 @@
       "state": "changed",
       "width": 768,
       "height": 1024,
-      "changed": 585289,
+      "changed": 577510,
       "total": 786432,
       "maxDelta": 245,
       "bounds": [
@@ -1733,7 +1733,7 @@
       "state": "changed",
       "width": 1024,
       "height": 768,
-      "changed": 606594,
+      "changed": 608169,
       "total": 786432,
       "maxDelta": 245,
       "bounds": [
@@ -1748,7 +1748,7 @@
       "state": "changed",
       "width": 1363,
       "height": 936,
-      "changed": 844879,
+      "changed": 843917,
       "total": 1275768,
       "maxDelta": 251,
       "bounds": [
@@ -1763,7 +1763,7 @@
       "state": "changed",
       "width": 1366,
       "height": 768,
-      "changed": 718113,
+      "changed": 718228,
       "total": 1049088,
       "maxDelta": 239,
       "bounds": [
@@ -1778,7 +1778,7 @@
       "state": "changed",
       "width": 1440,
       "height": 900,
-      "changed": 863909,
+      "changed": 863346,
       "total": 1296000,
       "maxDelta": 239,
       "bounds": [
@@ -1793,12 +1793,12 @@
       "state": "changed",
       "width": 320,
       "height": 720,
-      "changed": 129575,
+      "changed": 129739,
       "total": 230400,
       "maxDelta": 239,
       "bounds": [
         0,
-        11,
+        0,
         319,
         703
       ]
@@ -1808,12 +1808,12 @@
       "state": "changed",
       "width": 360,
       "height": 800,
-      "changed": 145417,
+      "changed": 145619,
       "total": 288000,
       "maxDelta": 239,
       "bounds": [
         0,
-        11,
+        0,
         359,
         783
       ]
@@ -1823,12 +1823,12 @@
       "state": "changed",
       "width": 390,
       "height": 844,
-      "changed": 167670,
+      "changed": 168559,
       "total": 329160,
       "maxDelta": 239,
       "bounds": [
         0,
-        11,
+        0,
         389,
         827
       ]
@@ -1838,12 +1838,12 @@
       "state": "changed",
       "width": 393,
       "height": 852,
-      "changed": 171368,
+      "changed": 170998,
       "total": 334836,
       "maxDelta": 239,
       "bounds": [
         0,
-        11,
+        0,
         392,
         835
       ]
@@ -1853,7 +1853,7 @@
       "state": "changed",
       "width": 768,
       "height": 1024,
-      "changed": 609282,
+      "changed": 616092,
       "total": 786432,
       "maxDelta": 244,
       "bounds": [
@@ -1868,7 +1868,7 @@
       "state": "changed",
       "width": 1024,
       "height": 768,
-      "changed": 537284,
+      "changed": 537113,
       "total": 786432,
       "maxDelta": 255,
       "bounds": [
@@ -1883,7 +1883,7 @@
       "state": "changed",
       "width": 1363,
       "height": 936,
-      "changed": 781738,
+      "changed": 781637,
       "total": 1275768,
       "maxDelta": 255,
       "bounds": [
@@ -1898,7 +1898,7 @@
       "state": "changed",
       "width": 1366,
       "height": 768,
-      "changed": 629339,
+      "changed": 629236,
       "total": 1049088,
       "maxDelta": 255,
       "bounds": [
@@ -1913,7 +1913,7 @@
       "state": "changed",
       "width": 1440,
       "height": 900,
-      "changed": 809012,
+      "changed": 808911,
       "total": 1296000,
       "maxDelta": 255,
       "bounds": [
@@ -1928,12 +1928,12 @@
       "state": "changed",
       "width": 320,
       "height": 720,
-      "changed": 150340,
+      "changed": 150499,
       "total": 230400,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         319,
         715
       ]
@@ -1943,12 +1943,12 @@
       "state": "changed",
       "width": 360,
       "height": 800,
-      "changed": 177396,
+      "changed": 177257,
       "total": 288000,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         359,
         795
       ]
@@ -1958,12 +1958,12 @@
       "state": "changed",
       "width": 390,
       "height": 844,
-      "changed": 200608,
+      "changed": 200537,
       "total": 329160,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         389,
         839
       ]
@@ -1973,12 +1973,12 @@
       "state": "changed",
       "width": 393,
       "height": 852,
-      "changed": 203608,
+      "changed": 203537,
       "total": 334836,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         392,
         847
       ]
@@ -1988,7 +1988,7 @@
       "state": "changed",
       "width": 768,
       "height": 1024,
-      "changed": 541725,
+      "changed": 541581,
       "total": 786432,
       "maxDelta": 255,
       "bounds": [
@@ -2003,7 +2003,7 @@
       "state": "changed",
       "width": 1024,
       "height": 768,
-      "changed": 558801,
+      "changed": 558643,
       "total": 786432,
       "maxDelta": 255,
       "bounds": [
@@ -2018,7 +2018,7 @@
       "state": "changed",
       "width": 1363,
       "height": 936,
-      "changed": 786134,
+      "changed": 786024,
       "total": 1275768,
       "maxDelta": 255,
       "bounds": [
@@ -2033,7 +2033,7 @@
       "state": "changed",
       "width": 1366,
       "height": 768,
-      "changed": 633631,
+      "changed": 633520,
       "total": 1049088,
       "maxDelta": 255,
       "bounds": [
@@ -2048,7 +2048,7 @@
       "state": "changed",
       "width": 1440,
       "height": 900,
-      "changed": 810933,
+      "changed": 810818,
       "total": 1296000,
       "maxDelta": 255,
       "bounds": [
@@ -2063,12 +2063,12 @@
       "state": "changed",
       "width": 320,
       "height": 720,
-      "changed": 152004,
+      "changed": 152088,
       "total": 230400,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         319,
         715
       ]
@@ -2078,12 +2078,12 @@
       "state": "changed",
       "width": 360,
       "height": 800,
-      "changed": 189575,
+      "changed": 189739,
       "total": 288000,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         359,
         795
       ]
@@ -2093,12 +2093,12 @@
       "state": "changed",
       "width": 390,
       "height": 844,
-      "changed": 203185,
+      "changed": 203120,
       "total": 329160,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         389,
         839
       ]
@@ -2108,12 +2108,12 @@
       "state": "changed",
       "width": 393,
       "height": 852,
-      "changed": 206440,
+      "changed": 206375,
       "total": 334836,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         392,
         847
       ]
@@ -2123,7 +2123,7 @@
       "state": "changed",
       "width": 768,
       "height": 1024,
-      "changed": 542867,
+      "changed": 542691,
       "total": 786432,
       "maxDelta": 255,
       "bounds": [
@@ -2138,7 +2138,7 @@
       "state": "changed",
       "width": 1024,
       "height": 768,
-      "changed": 533648,
+      "changed": 533774,
       "total": 786432,
       "maxDelta": 248,
       "bounds": [
@@ -2153,7 +2153,7 @@
       "state": "changed",
       "width": 1363,
       "height": 936,
-      "changed": 826369,
+      "changed": 826510,
       "total": 1275768,
       "maxDelta": 255,
       "bounds": [
@@ -2168,7 +2168,7 @@
       "state": "changed",
       "width": 1366,
       "height": 768,
-      "changed": 643029,
+      "changed": 643167,
       "total": 1049088,
       "maxDelta": 255,
       "bounds": [
@@ -2183,7 +2183,7 @@
       "state": "changed",
       "width": 1440,
       "height": 900,
-      "changed": 834181,
+      "changed": 834321,
       "total": 1296000,
       "maxDelta": 255,
       "bounds": [
@@ -2198,12 +2198,12 @@
       "state": "changed",
       "width": 320,
       "height": 720,
-      "changed": 127401,
+      "changed": 127569,
       "total": 230400,
       "maxDelta": 244,
       "bounds": [
         0,
-        11,
+        0,
         319,
         715
       ]
@@ -2213,12 +2213,12 @@
       "state": "changed",
       "width": 360,
       "height": 800,
-      "changed": 167989,
+      "changed": 168157,
       "total": 288000,
       "maxDelta": 244,
       "bounds": [
         0,
-        11,
+        0,
         359,
         795
       ]
@@ -2228,12 +2228,12 @@
       "state": "changed",
       "width": 390,
       "height": 844,
-      "changed": 185538,
+      "changed": 185706,
       "total": 329160,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         389,
         839
       ]
@@ -2243,12 +2243,12 @@
       "state": "changed",
       "width": 393,
       "height": 852,
-      "changed": 189603,
+      "changed": 189771,
       "total": 334836,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         392,
         847
       ]
@@ -2258,7 +2258,7 @@
       "state": "changed",
       "width": 768,
       "height": 1024,
-      "changed": 555973,
+      "changed": 556099,
       "total": 786432,
       "maxDelta": 255,
       "bounds": [
@@ -2273,7 +2273,7 @@
       "state": "changed",
       "width": 1024,
       "height": 768,
-      "changed": 540077,
+      "changed": 540215,
       "total": 786432,
       "maxDelta": 255,
       "bounds": [
@@ -2288,7 +2288,7 @@
       "state": "changed",
       "width": 1363,
       "height": 936,
-      "changed": 810200,
+      "changed": 810331,
       "total": 1275768,
       "maxDelta": 255,
       "bounds": [
@@ -2303,7 +2303,7 @@
       "state": "changed",
       "width": 1366,
       "height": 768,
-      "changed": 631234,
+      "changed": 631365,
       "total": 1049088,
       "maxDelta": 255,
       "bounds": [
@@ -2318,7 +2318,7 @@
       "state": "changed",
       "width": 1440,
       "height": 900,
-      "changed": 818237,
+      "changed": 818367,
       "total": 1296000,
       "maxDelta": 255,
       "bounds": [
@@ -2333,12 +2333,12 @@
       "state": "changed",
       "width": 320,
       "height": 720,
-      "changed": 118424,
+      "changed": 118588,
       "total": 230400,
       "maxDelta": 239,
       "bounds": [
         0,
-        11,
+        0,
         319,
         715
       ]
@@ -2348,12 +2348,12 @@
       "state": "changed",
       "width": 360,
       "height": 800,
-      "changed": 169303,
+      "changed": 169467,
       "total": 288000,
       "maxDelta": 244,
       "bounds": [
         0,
-        11,
+        0,
         359,
         795
       ]
@@ -2363,12 +2363,12 @@
       "state": "changed",
       "width": 390,
       "height": 844,
-      "changed": 190651,
+      "changed": 190815,
       "total": 329160,
       "maxDelta": 244,
       "bounds": [
         0,
-        11,
+        0,
         389,
         839
       ]
@@ -2378,12 +2378,12 @@
       "state": "changed",
       "width": 393,
       "height": 852,
-      "changed": 183212,
+      "changed": 183376,
       "total": 334836,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         392,
         847
       ]
@@ -2393,7 +2393,7 @@
       "state": "changed",
       "width": 768,
       "height": 1024,
-      "changed": 557461,
+      "changed": 557597,
       "total": 786432,
       "maxDelta": 248,
       "bounds": [
@@ -2408,7 +2408,7 @@
       "state": "changed",
       "width": 1024,
       "height": 768,
-      "changed": 509110,
+      "changed": 509321,
       "total": 786432,
       "maxDelta": 249,
       "bounds": [
@@ -2423,7 +2423,7 @@
       "state": "changed",
       "width": 1363,
       "height": 936,
-      "changed": 643353,
+      "changed": 643566,
       "total": 1275768,
       "maxDelta": 249,
       "bounds": [
@@ -2438,7 +2438,7 @@
       "state": "changed",
       "width": 1366,
       "height": 768,
-      "changed": 596415,
+      "changed": 596616,
       "total": 1049088,
       "maxDelta": 249,
       "bounds": [
@@ -2453,7 +2453,7 @@
       "state": "changed",
       "width": 1440,
       "height": 900,
-      "changed": 665698,
+      "changed": 665900,
       "total": 1296000,
       "maxDelta": 249,
       "bounds": [
@@ -2468,12 +2468,12 @@
       "state": "changed",
       "width": 320,
       "height": 720,
-      "changed": 153199,
+      "changed": 153455,
       "total": 230400,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         319,
         719
       ]
@@ -2483,12 +2483,12 @@
       "state": "changed",
       "width": 360,
       "height": 800,
-      "changed": 218327,
+      "changed": 218309,
       "total": 288000,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         359,
         799
       ]
@@ -2498,12 +2498,12 @@
       "state": "changed",
       "width": 390,
       "height": 844,
-      "changed": 245563,
+      "changed": 245888,
       "total": 329160,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         389,
         843
       ]
@@ -2513,12 +2513,12 @@
       "state": "changed",
       "width": 393,
       "height": 852,
-      "changed": 247220,
+      "changed": 247567,
       "total": 334836,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         392,
         851
       ]
@@ -2528,7 +2528,7 @@
       "state": "changed",
       "width": 768,
       "height": 1024,
-      "changed": 580173,
+      "changed": 580358,
       "total": 786432,
       "maxDelta": 249,
       "bounds": [
@@ -2543,7 +2543,7 @@
       "state": "changed",
       "width": 1024,
       "height": 768,
-      "changed": 513058,
+      "changed": 513265,
       "total": 786432,
       "maxDelta": 255,
       "bounds": [
@@ -2558,7 +2558,7 @@
       "state": "changed",
       "width": 1363,
       "height": 936,
-      "changed": 639215,
+      "changed": 639435,
       "total": 1275768,
       "maxDelta": 255,
       "bounds": [
@@ -2573,7 +2573,7 @@
       "state": "changed",
       "width": 1366,
       "height": 768,
-      "changed": 592931,
+      "changed": 593128,
       "total": 1049088,
       "maxDelta": 255,
       "bounds": [
@@ -2588,7 +2588,7 @@
       "state": "changed",
       "width": 1440,
       "height": 900,
-      "changed": 661019,
+      "changed": 661215,
       "total": 1296000,
       "maxDelta": 255,
       "bounds": [
@@ -2603,12 +2603,12 @@
       "state": "changed",
       "width": 320,
       "height": 720,
-      "changed": 148783,
+      "changed": 149035,
       "total": 230400,
       "maxDelta": 239,
       "bounds": [
         0,
-        11,
+        0,
         319,
         719
       ]
@@ -2618,12 +2618,12 @@
       "state": "changed",
       "width": 360,
       "height": 800,
-      "changed": 217186,
+      "changed": 217159,
       "total": 288000,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         359,
         799
       ]
@@ -2633,12 +2633,12 @@
       "state": "changed",
       "width": 390,
       "height": 844,
-      "changed": 245850,
+      "changed": 245815,
       "total": 329160,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         389,
         843
       ]
@@ -2648,12 +2648,12 @@
       "state": "changed",
       "width": 393,
       "height": 852,
-      "changed": 251438,
+      "changed": 251367,
       "total": 334836,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         392,
         851
       ]
@@ -2663,7 +2663,7 @@
       "state": "changed",
       "width": 768,
       "height": 1024,
-      "changed": 597645,
+      "changed": 597869,
       "total": 786432,
       "maxDelta": 255,
       "bounds": [
@@ -2678,7 +2678,7 @@
       "state": "changed",
       "width": 1024,
       "height": 768,
-      "changed": 530487,
+      "changed": 530699,
       "total": 786432,
       "maxDelta": 249,
       "bounds": [
@@ -2693,7 +2693,7 @@
       "state": "changed",
       "width": 1363,
       "height": 936,
-      "changed": 653231,
+      "changed": 653434,
       "total": 1275768,
       "maxDelta": 249,
       "bounds": [
@@ -2708,7 +2708,7 @@
       "state": "changed",
       "width": 1366,
       "height": 768,
-      "changed": 619830,
+      "changed": 620030,
       "total": 1049088,
       "maxDelta": 249,
       "bounds": [
@@ -2723,7 +2723,7 @@
       "state": "changed",
       "width": 1440,
       "height": 900,
-      "changed": 675492,
+      "changed": 675693,
       "total": 1296000,
       "maxDelta": 249,
       "bounds": [
@@ -2738,12 +2738,12 @@
       "state": "changed",
       "width": 320,
       "height": 720,
-      "changed": 179260,
+      "changed": 179493,
       "total": 230400,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         319,
         719
       ]
@@ -2753,12 +2753,12 @@
       "state": "changed",
       "width": 360,
       "height": 800,
-      "changed": 218746,
+      "changed": 219039,
       "total": 288000,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         359,
         799
       ]
@@ -2768,12 +2768,12 @@
       "state": "changed",
       "width": 390,
       "height": 844,
-      "changed": 245197,
+      "changed": 245448,
       "total": 329160,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         389,
         843
       ]
@@ -2783,12 +2783,12 @@
       "state": "changed",
       "width": 393,
       "height": 852,
-      "changed": 251212,
+      "changed": 251564,
       "total": 334836,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         392,
         851
       ]
@@ -2798,7 +2798,7 @@
       "state": "changed",
       "width": 768,
       "height": 1024,
-      "changed": 601400,
+      "changed": 601594,
       "total": 786432,
       "maxDelta": 248,
       "bounds": [
@@ -2813,7 +2813,7 @@
       "state": "changed",
       "width": 1024,
       "height": 768,
-      "changed": 532257,
+      "changed": 532496,
       "total": 786432,
       "maxDelta": 248,
       "bounds": [
@@ -2828,7 +2828,7 @@
       "state": "changed",
       "width": 1363,
       "height": 936,
-      "changed": 646414,
+      "changed": 646644,
       "total": 1275768,
       "maxDelta": 248,
       "bounds": [
@@ -2843,7 +2843,7 @@
       "state": "changed",
       "width": 1366,
       "height": 768,
-      "changed": 614171,
+      "changed": 614402,
       "total": 1049088,
       "maxDelta": 248,
       "bounds": [
@@ -2858,7 +2858,7 @@
       "state": "changed",
       "width": 1440,
       "height": 900,
-      "changed": 668247,
+      "changed": 668477,
       "total": 1296000,
       "maxDelta": 248,
       "bounds": [
@@ -2873,12 +2873,12 @@
       "state": "changed",
       "width": 320,
       "height": 720,
-      "changed": 180293,
+      "changed": 180488,
       "total": 230400,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         319,
         719
       ]
@@ -2888,12 +2888,12 @@
       "state": "changed",
       "width": 360,
       "height": 800,
-      "changed": 228096,
+      "changed": 228068,
       "total": 288000,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         359,
         799
       ]
@@ -2903,12 +2903,12 @@
       "state": "changed",
       "width": 390,
       "height": 844,
-      "changed": 249227,
+      "changed": 249193,
       "total": 329160,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         389,
         843
       ]
@@ -2918,12 +2918,12 @@
       "state": "changed",
       "width": 393,
       "height": 852,
-      "changed": 254394,
+      "changed": 254328,
       "total": 334836,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         392,
         851
       ]
@@ -2933,7 +2933,7 @@
       "state": "changed",
       "width": 768,
       "height": 1024,
-      "changed": 618277,
+      "changed": 618484,
       "total": 786432,
       "maxDelta": 248,
       "bounds": [
@@ -2948,7 +2948,7 @@
       "state": "changed",
       "width": 1024,
       "height": 768,
-      "changed": 473207,
+      "changed": 473333,
       "total": 786432,
       "maxDelta": 255,
       "bounds": [
@@ -2963,7 +2963,7 @@
       "state": "changed",
       "width": 1363,
       "height": 936,
-      "changed": 700082,
+      "changed": 699972,
       "total": 1275768,
       "maxDelta": 255,
       "bounds": [
@@ -2978,7 +2978,7 @@
       "state": "changed",
       "width": 1366,
       "height": 768,
-      "changed": 572240,
+      "changed": 572370,
       "total": 1049088,
       "maxDelta": 255,
       "bounds": [
@@ -2993,7 +2993,7 @@
       "state": "changed",
       "width": 1440,
       "height": 900,
-      "changed": 725655,
+      "changed": 725549,
       "total": 1296000,
       "maxDelta": 255,
       "bounds": [
@@ -3008,12 +3008,12 @@
       "state": "changed",
       "width": 320,
       "height": 720,
-      "changed": 141712,
+      "changed": 141880,
       "total": 230400,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         319,
         698
       ]
@@ -3023,12 +3023,12 @@
       "state": "changed",
       "width": 360,
       "height": 800,
-      "changed": 186483,
+      "changed": 186330,
       "total": 288000,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         359,
         778
       ]
@@ -3038,12 +3038,12 @@
       "state": "changed",
       "width": 390,
       "height": 844,
-      "changed": 215223,
+      "changed": 215142,
       "total": 329160,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         389,
         822
       ]
@@ -3053,12 +3053,12 @@
       "state": "changed",
       "width": 393,
       "height": 852,
-      "changed": 219805,
+      "changed": 219724,
       "total": 334836,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         392,
         830
       ]
@@ -3068,7 +3068,7 @@
       "state": "changed",
       "width": 768,
       "height": 1024,
-      "changed": 515063,
+      "changed": 514906,
       "total": 786432,
       "maxDelta": 255,
       "bounds": [
@@ -3083,7 +3083,7 @@
       "state": "changed",
       "width": 1024,
       "height": 768,
-      "changed": 492115,
+      "changed": 492253,
       "total": 786432,
       "maxDelta": 255,
       "bounds": [
@@ -3098,7 +3098,7 @@
       "state": "changed",
       "width": 1363,
       "height": 936,
-      "changed": 710133,
+      "changed": 710021,
       "total": 1275768,
       "maxDelta": 255,
       "bounds": [
@@ -3113,7 +3113,7 @@
       "state": "changed",
       "width": 1366,
       "height": 768,
-      "changed": 580705,
+      "changed": 580833,
       "total": 1049088,
       "maxDelta": 255,
       "bounds": [
@@ -3128,7 +3128,7 @@
       "state": "changed",
       "width": 1440,
       "height": 900,
-      "changed": 736817,
+      "changed": 736704,
       "total": 1296000,
       "maxDelta": 255,
       "bounds": [
@@ -3143,12 +3143,12 @@
       "state": "changed",
       "width": 320,
       "height": 720,
-      "changed": 143956,
+      "changed": 144120,
       "total": 230400,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         319,
         698
       ]
@@ -3158,12 +3158,12 @@
       "state": "changed",
       "width": 360,
       "height": 800,
-      "changed": 181713,
+      "changed": 181875,
       "total": 288000,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         359,
         778
       ]
@@ -3173,12 +3173,12 @@
       "state": "changed",
       "width": 390,
       "height": 844,
-      "changed": 217120,
+      "changed": 217048,
       "total": 329160,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         389,
         822
       ]
@@ -3188,12 +3188,12 @@
       "state": "changed",
       "width": 393,
       "height": 852,
-      "changed": 221709,
+      "changed": 221637,
       "total": 334836,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         392,
         830
       ]
@@ -3203,7 +3203,7 @@
       "state": "changed",
       "width": 768,
       "height": 1024,
-      "changed": 519545,
+      "changed": 519361,
       "total": 786432,
       "maxDelta": 255,
       "bounds": [
@@ -3218,7 +3218,7 @@
       "state": "changed",
       "width": 1024,
       "height": 768,
-      "changed": 269123,
+      "changed": 221182,
       "total": 786432,
       "maxDelta": 255,
       "bounds": [
@@ -3233,7 +3233,7 @@
       "state": "changed",
       "width": 1363,
       "height": 936,
-      "changed": 541794,
+      "changed": 487900,
       "total": 1275768,
       "maxDelta": 255,
       "bounds": [
@@ -3248,7 +3248,7 @@
       "state": "changed",
       "width": 1366,
       "height": 768,
-      "changed": 348467,
+      "changed": 311770,
       "total": 1049088,
       "maxDelta": 255,
       "bounds": [
@@ -3263,7 +3263,7 @@
       "state": "changed",
       "width": 1440,
       "height": 900,
-      "changed": 528614,
+      "changed": 470738,
       "total": 1296000,
       "maxDelta": 255,
       "bounds": [
@@ -3278,12 +3278,12 @@
       "state": "changed",
       "width": 320,
       "height": 720,
-      "changed": 91850,
+      "changed": 92018,
       "total": 230400,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         319,
         705
       ]
@@ -3293,12 +3293,12 @@
       "state": "changed",
       "width": 360,
       "height": 800,
-      "changed": 104074,
+      "changed": 104242,
       "total": 288000,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         359,
         784
       ]
@@ -3308,12 +3308,12 @@
       "state": "changed",
       "width": 390,
       "height": 844,
-      "changed": 113985,
+      "changed": 114153,
       "total": 329160,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         389,
         828
       ]
@@ -3323,12 +3323,12 @@
       "state": "changed",
       "width": 393,
       "height": 852,
-      "changed": 115138,
+      "changed": 115306,
       "total": 334836,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         392,
         836
       ]
@@ -3338,7 +3338,7 @@
       "state": "changed",
       "width": 768,
       "height": 1024,
-      "changed": 314975,
+      "changed": 314767,
       "total": 786432,
       "maxDelta": 255,
       "bounds": [
@@ -3353,7 +3353,7 @@
       "state": "changed",
       "width": 1024,
       "height": 768,
-      "changed": 271775,
+      "changed": 224498,
       "total": 786432,
       "maxDelta": 255,
       "bounds": [
@@ -3368,7 +3368,7 @@
       "state": "changed",
       "width": 1363,
       "height": 936,
-      "changed": 523311,
+      "changed": 470008,
       "total": 1275768,
       "maxDelta": 255,
       "bounds": [
@@ -3383,7 +3383,7 @@
       "state": "changed",
       "width": 1366,
       "height": 768,
-      "changed": 334522,
+      "changed": 298399,
       "total": 1049088,
       "maxDelta": 255,
       "bounds": [
@@ -3398,7 +3398,7 @@
       "state": "changed",
       "width": 1440,
       "height": 900,
-      "changed": 510123,
+      "changed": 452827,
       "total": 1296000,
       "maxDelta": 255,
       "bounds": [
@@ -3413,12 +3413,12 @@
       "state": "changed",
       "width": 320,
       "height": 720,
-      "changed": 91209,
+      "changed": 91373,
       "total": 230400,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         319,
         702
       ]
@@ -3428,12 +3428,12 @@
       "state": "changed",
       "width": 360,
       "height": 800,
-      "changed": 108112,
+      "changed": 108276,
       "total": 288000,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         359,
         782
       ]
@@ -3443,12 +3443,12 @@
       "state": "changed",
       "width": 390,
       "height": 844,
-      "changed": 119126,
+      "changed": 119290,
       "total": 329160,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         389,
         826
       ]
@@ -3458,12 +3458,12 @@
       "state": "changed",
       "width": 393,
       "height": 852,
-      "changed": 120506,
+      "changed": 120670,
       "total": 334836,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         392,
         834
       ]
@@ -3473,7 +3473,7 @@
       "state": "changed",
       "width": 768,
       "height": 1024,
-      "changed": 348959,
+      "changed": 348761,
       "total": 786432,
       "maxDelta": 255,
       "bounds": [
@@ -3488,7 +3488,7 @@
       "state": "changed",
       "width": 1024,
       "height": 768,
-      "changed": 500026,
+      "changed": 500161,
       "total": 786432,
       "maxDelta": 255,
       "bounds": [
@@ -3503,7 +3503,7 @@
       "state": "changed",
       "width": 1363,
       "height": 936,
-      "changed": 716841,
+      "changed": 716994,
       "total": 1275768,
       "maxDelta": 255,
       "bounds": [
@@ -3518,7 +3518,7 @@
       "state": "changed",
       "width": 1366,
       "height": 768,
-      "changed": 609642,
+      "changed": 609793,
       "total": 1049088,
       "maxDelta": 255,
       "bounds": [
@@ -3533,7 +3533,7 @@
       "state": "changed",
       "width": 1440,
       "height": 900,
-      "changed": 759852,
+      "changed": 760002,
       "total": 1296000,
       "maxDelta": 255,
       "bounds": [
@@ -3548,12 +3548,12 @@
       "state": "changed",
       "width": 320,
       "height": 720,
-      "changed": 125951,
+      "changed": 126119,
       "total": 230400,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         319,
         705
       ]
@@ -3563,12 +3563,12 @@
       "state": "changed",
       "width": 360,
       "height": 800,
-      "changed": 148733,
+      "changed": 148901,
       "total": 288000,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         359,
         784
       ]
@@ -3578,12 +3578,12 @@
       "state": "changed",
       "width": 390,
       "height": 844,
-      "changed": 167539,
+      "changed": 167707,
       "total": 329160,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         389,
         828
       ]
@@ -3593,12 +3593,12 @@
       "state": "changed",
       "width": 393,
       "height": 852,
-      "changed": 171564,
+      "changed": 171732,
       "total": 334836,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         392,
         836
       ]
@@ -3608,7 +3608,7 @@
       "state": "changed",
       "width": 768,
       "height": 1024,
-      "changed": 521896,
+      "changed": 522033,
       "total": 786432,
       "maxDelta": 255,
       "bounds": [
@@ -3623,7 +3623,7 @@
       "state": "changed",
       "width": 1024,
       "height": 768,
-      "changed": 499905,
+      "changed": 500052,
       "total": 786432,
       "maxDelta": 255,
       "bounds": [
@@ -3638,7 +3638,7 @@
       "state": "changed",
       "width": 1363,
       "height": 936,
-      "changed": 690101,
+      "changed": 690244,
       "total": 1275768,
       "maxDelta": 255,
       "bounds": [
@@ -3653,7 +3653,7 @@
       "state": "changed",
       "width": 1366,
       "height": 768,
-      "changed": 592481,
+      "changed": 592624,
       "total": 1049088,
       "maxDelta": 255,
       "bounds": [
@@ -3668,7 +3668,7 @@
       "state": "changed",
       "width": 1440,
       "height": 900,
-      "changed": 732429,
+      "changed": 732571,
       "total": 1296000,
       "maxDelta": 255,
       "bounds": [
@@ -3683,12 +3683,12 @@
       "state": "changed",
       "width": 320,
       "height": 720,
-      "changed": 127573,
+      "changed": 127741,
       "total": 230400,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         319,
         702
       ]
@@ -3698,12 +3698,12 @@
       "state": "changed",
       "width": 360,
       "height": 800,
-      "changed": 147527,
+      "changed": 147692,
       "total": 288000,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         359,
         782
       ]
@@ -3713,12 +3713,12 @@
       "state": "changed",
       "width": 390,
       "height": 844,
-      "changed": 164172,
+      "changed": 164336,
       "total": 329160,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         389,
         826
       ]
@@ -3728,12 +3728,12 @@
       "state": "changed",
       "width": 393,
       "height": 852,
-      "changed": 167870,
+      "changed": 168034,
       "total": 334836,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         392,
         834
       ]
@@ -3743,7 +3743,7 @@
       "state": "changed",
       "width": 768,
       "height": 1024,
-      "changed": 540108,
+      "changed": 540256,
       "total": 786432,
       "maxDelta": 255,
       "bounds": [
@@ -3758,7 +3758,7 @@
       "state": "changed",
       "width": 1024,
       "height": 768,
-      "changed": 568092,
+      "changed": 571009,
       "total": 786432,
       "maxDelta": 255,
       "bounds": [
@@ -3773,7 +3773,7 @@
       "state": "changed",
       "width": 1363,
       "height": 936,
-      "changed": 778493,
+      "changed": 781075,
       "total": 1275768,
       "maxDelta": 255,
       "bounds": [
@@ -3788,7 +3788,7 @@
       "state": "changed",
       "width": 1366,
       "height": 768,
-      "changed": 665421,
+      "changed": 663428,
       "total": 1049088,
       "maxDelta": 255,
       "bounds": [
@@ -3803,7 +3803,7 @@
       "state": "changed",
       "width": 1440,
       "height": 900,
-      "changed": 807069,
+      "changed": 805430,
       "total": 1296000,
       "maxDelta": 255,
       "bounds": [
@@ -3818,12 +3818,12 @@
       "state": "changed",
       "width": 320,
       "height": 720,
-      "changed": 165412,
+      "changed": 160866,
       "total": 230400,
       "maxDelta": 239,
       "bounds": [
         0,
-        11,
+        0,
         319,
         719
       ]
@@ -3833,12 +3833,12 @@
       "state": "changed",
       "width": 360,
       "height": 800,
-      "changed": 209805,
+      "changed": 193463,
       "total": 288000,
       "maxDelta": 248,
       "bounds": [
         0,
-        11,
+        0,
         359,
         799
       ]
@@ -3848,12 +3848,12 @@
       "state": "changed",
       "width": 390,
       "height": 844,
-      "changed": 206403,
+      "changed": 193350,
       "total": 329160,
       "maxDelta": 248,
       "bounds": [
         0,
-        11,
+        0,
         389,
         843
       ]
@@ -3863,12 +3863,12 @@
       "state": "changed",
       "width": 393,
       "height": 852,
-      "changed": 210824,
+      "changed": 197618,
       "total": 334836,
       "maxDelta": 248,
       "bounds": [
         0,
-        11,
+        0,
         392,
         851
       ]
@@ -3878,7 +3878,7 @@
       "state": "changed",
       "width": 768,
       "height": 1024,
-      "changed": 561137,
+      "changed": 555801,
       "total": 786432,
       "maxDelta": 255,
       "bounds": [
@@ -3893,7 +3893,7 @@
       "state": "changed",
       "width": 1024,
       "height": 768,
-      "changed": 507585,
+      "changed": 509367,
       "total": 786432,
       "maxDelta": 255,
       "bounds": [
@@ -3908,7 +3908,7 @@
       "state": "changed",
       "width": 1363,
       "height": 936,
-      "changed": 794764,
+      "changed": 791667,
       "total": 1275768,
       "maxDelta": 255,
       "bounds": [
@@ -3923,7 +3923,7 @@
       "state": "changed",
       "width": 1366,
       "height": 768,
-      "changed": 625839,
+      "changed": 629648,
       "total": 1049088,
       "maxDelta": 255,
       "bounds": [
@@ -3938,7 +3938,7 @@
       "state": "changed",
       "width": 1440,
       "height": 900,
-      "changed": 801588,
+      "changed": 800310,
       "total": 1296000,
       "maxDelta": 255,
       "bounds": [
@@ -3953,12 +3953,12 @@
       "state": "changed",
       "width": 320,
       "height": 720,
-      "changed": 168688,
+      "changed": 161626,
       "total": 230400,
       "maxDelta": 239,
       "bounds": [
         0,
-        11,
+        0,
         319,
         719
       ]
@@ -3968,12 +3968,12 @@
       "state": "changed",
       "width": 360,
       "height": 800,
-      "changed": 212162,
+      "changed": 195438,
       "total": 288000,
       "maxDelta": 248,
       "bounds": [
         0,
-        11,
+        0,
         359,
         799
       ]
@@ -3983,12 +3983,12 @@
       "state": "changed",
       "width": 390,
       "height": 844,
-      "changed": 209618,
+      "changed": 196242,
       "total": 329160,
       "maxDelta": 248,
       "bounds": [
         0,
-        11,
+        0,
         389,
         843
       ]
@@ -3998,12 +3998,12 @@
       "state": "changed",
       "width": 393,
       "height": 852,
-      "changed": 214071,
+      "changed": 200504,
       "total": 334836,
       "maxDelta": 249,
       "bounds": [
         0,
-        11,
+        0,
         392,
         851
       ]
@@ -4013,7 +4013,7 @@
       "state": "changed",
       "width": 768,
       "height": 1024,
-      "changed": 588579,
+      "changed": 598728,
       "total": 786432,
       "maxDelta": 255,
       "bounds": [
@@ -4028,7 +4028,7 @@
       "state": "changed",
       "width": 1024,
       "height": 768,
-      "changed": 231072,
+      "changed": 230894,
       "total": 786432,
       "maxDelta": 255,
       "bounds": [
@@ -4043,7 +4043,7 @@
       "state": "changed",
       "width": 1363,
       "height": 936,
-      "changed": 336029,
+      "changed": 335856,
       "total": 1275768,
       "maxDelta": 255,
       "bounds": [
@@ -4058,7 +4058,7 @@
       "state": "changed",
       "width": 1366,
       "height": 768,
-      "changed": 328723,
+      "changed": 328547,
       "total": 1049088,
       "maxDelta": 255,
       "bounds": [
@@ -4073,7 +4073,7 @@
       "state": "changed",
       "width": 1440,
       "height": 900,
-      "changed": 348125,
+      "changed": 347951,
       "total": 1296000,
       "maxDelta": 255,
       "bounds": [
@@ -4088,12 +4088,12 @@
       "state": "changed",
       "width": 320,
       "height": 720,
-      "changed": 121798,
+      "changed": 121986,
       "total": 230400,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         319,
         705
       ]
@@ -4103,12 +4103,12 @@
       "state": "changed",
       "width": 360,
       "height": 800,
-      "changed": 161393,
+      "changed": 161561,
       "total": 288000,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         359,
         784
       ]
@@ -4118,12 +4118,12 @@
       "state": "changed",
       "width": 390,
       "height": 844,
-      "changed": 189400,
+      "changed": 189568,
       "total": 329160,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         389,
         828
       ]
@@ -4133,12 +4133,12 @@
       "state": "changed",
       "width": 393,
       "height": 852,
-      "changed": 193545,
+      "changed": 193713,
       "total": 334836,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         392,
         836
       ]
@@ -4148,7 +4148,7 @@
       "state": "changed",
       "width": 768,
       "height": 1024,
-      "changed": 389835,
+      "changed": 389960,
       "total": 786432,
       "maxDelta": 255,
       "bounds": [
@@ -4163,7 +4163,7 @@
       "state": "changed",
       "width": 1024,
       "height": 768,
-      "changed": 233480,
+      "changed": 233306,
       "total": 786432,
       "maxDelta": 255,
       "bounds": [
@@ -4178,7 +4178,7 @@
       "state": "changed",
       "width": 1363,
       "height": 936,
-      "changed": 317108,
+      "changed": 316975,
       "total": 1275768,
       "maxDelta": 255,
       "bounds": [
@@ -4193,7 +4193,7 @@
       "state": "changed",
       "width": 1366,
       "height": 768,
-      "changed": 313950,
+      "changed": 313825,
       "total": 1049088,
       "maxDelta": 255,
       "bounds": [
@@ -4208,7 +4208,7 @@
       "state": "changed",
       "width": 1440,
       "height": 900,
-      "changed": 329566,
+      "changed": 329384,
       "total": 1296000,
       "maxDelta": 255,
       "bounds": [
@@ -4223,12 +4223,12 @@
       "state": "changed",
       "width": 320,
       "height": 720,
-      "changed": 125335,
+      "changed": 125499,
       "total": 230400,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         319,
         702
       ]
@@ -4238,12 +4238,12 @@
       "state": "changed",
       "width": 360,
       "height": 800,
-      "changed": 163318,
+      "changed": 163482,
       "total": 288000,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         359,
         782
       ]
@@ -4253,12 +4253,12 @@
       "state": "changed",
       "width": 390,
       "height": 844,
-      "changed": 184339,
+      "changed": 184503,
       "total": 329160,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         389,
         826
       ]
@@ -4268,12 +4268,12 @@
       "state": "changed",
       "width": 393,
       "height": 852,
-      "changed": 188442,
+      "changed": 188606,
       "total": 334836,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         392,
         834
       ]
@@ -4283,7 +4283,7 @@
       "state": "changed",
       "width": 768,
       "height": 1024,
-      "changed": 424026,
+      "changed": 424173,
       "total": 786432,
       "maxDelta": 255,
       "bounds": [
@@ -4298,7 +4298,7 @@
       "state": "changed",
       "width": 1024,
       "height": 768,
-      "changed": 334823,
+      "changed": 334949,
       "total": 786432,
       "maxDelta": 255,
       "bounds": [
@@ -4313,7 +4313,7 @@
       "state": "changed",
       "width": 1363,
       "height": 936,
-      "changed": 595281,
+      "changed": 595420,
       "total": 1275768,
       "maxDelta": 255,
       "bounds": [
@@ -4328,7 +4328,7 @@
       "state": "changed",
       "width": 1366,
       "height": 768,
-      "changed": 508589,
+      "changed": 508725,
       "total": 1049088,
       "maxDelta": 255,
       "bounds": [
@@ -4343,7 +4343,7 @@
       "state": "changed",
       "width": 1440,
       "height": 900,
-      "changed": 616949,
+      "changed": 617087,
       "total": 1296000,
       "maxDelta": 255,
       "bounds": [
@@ -4358,12 +4358,12 @@
       "state": "changed",
       "width": 320,
       "height": 720,
-      "changed": 107903,
+      "changed": 108071,
       "total": 230400,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         319,
         705
       ]
@@ -4373,12 +4373,12 @@
       "state": "changed",
       "width": 360,
       "height": 800,
-      "changed": 138559,
+      "changed": 138726,
       "total": 288000,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         359,
         784
       ]
@@ -4388,12 +4388,12 @@
       "state": "changed",
       "width": 390,
       "height": 844,
-      "changed": 153120,
+      "changed": 153287,
       "total": 329160,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         389,
         828
       ]
@@ -4403,12 +4403,12 @@
       "state": "changed",
       "width": 393,
       "height": 852,
-      "changed": 154218,
+      "changed": 154385,
       "total": 334836,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         392,
         836
       ]
@@ -4418,7 +4418,7 @@
       "state": "changed",
       "width": 768,
       "height": 1024,
-      "changed": 414861,
+      "changed": 414987,
       "total": 786432,
       "maxDelta": 255,
       "bounds": [
@@ -4433,7 +4433,7 @@
       "state": "changed",
       "width": 1024,
       "height": 768,
-      "changed": 348217,
+      "changed": 348355,
       "total": 786432,
       "maxDelta": 255,
       "bounds": [
@@ -4448,7 +4448,7 @@
       "state": "changed",
       "width": 1363,
       "height": 936,
-      "changed": 585562,
+      "changed": 585693,
       "total": 1275768,
       "maxDelta": 255,
       "bounds": [
@@ -4463,7 +4463,7 @@
       "state": "changed",
       "width": 1366,
       "height": 768,
-      "changed": 502584,
+      "changed": 502715,
       "total": 1049088,
       "maxDelta": 255,
       "bounds": [
@@ -4478,7 +4478,7 @@
       "state": "changed",
       "width": 1440,
       "height": 900,
-      "changed": 612636,
+      "changed": 612764,
       "total": 1296000,
       "maxDelta": 255,
       "bounds": [
@@ -4493,12 +4493,12 @@
       "state": "changed",
       "width": 320,
       "height": 720,
-      "changed": 109091,
+      "changed": 109255,
       "total": 230400,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         319,
         702
       ]
@@ -4508,12 +4508,12 @@
       "state": "changed",
       "width": 360,
       "height": 800,
-      "changed": 144198,
+      "changed": 144361,
       "total": 288000,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         359,
         782
       ]
@@ -4523,12 +4523,12 @@
       "state": "changed",
       "width": 390,
       "height": 844,
-      "changed": 159077,
+      "changed": 159240,
       "total": 329160,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         389,
         826
       ]
@@ -4538,12 +4538,12 @@
       "state": "changed",
       "width": 393,
       "height": 852,
-      "changed": 160263,
+      "changed": 160426,
       "total": 334836,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         392,
         834
       ]
@@ -4553,7 +4553,7 @@
       "state": "changed",
       "width": 768,
       "height": 1024,
-      "changed": 434081,
+      "changed": 434212,
       "total": 786432,
       "maxDelta": 255,
       "bounds": [
@@ -4568,7 +4568,7 @@
       "state": "changed",
       "width": 1024,
       "height": 768,
-      "changed": 585327,
+      "changed": 587193,
       "total": 786432,
       "maxDelta": 243,
       "bounds": [
@@ -4583,7 +4583,7 @@
       "state": "changed",
       "width": 1363,
       "height": 936,
-      "changed": 730646,
+      "changed": 727546,
       "total": 1275768,
       "maxDelta": 245,
       "bounds": [
@@ -4598,7 +4598,7 @@
       "state": "changed",
       "width": 1366,
       "height": 768,
-      "changed": 700863,
+      "changed": 700344,
       "total": 1049088,
       "maxDelta": 240,
       "bounds": [
@@ -4613,7 +4613,7 @@
       "state": "changed",
       "width": 1440,
       "height": 900,
-      "changed": 784219,
+      "changed": 784596,
       "total": 1296000,
       "maxDelta": 239,
       "bounds": [
@@ -4628,12 +4628,12 @@
       "state": "changed",
       "width": 320,
       "height": 720,
-      "changed": 147593,
+      "changed": 140946,
       "total": 230400,
       "maxDelta": 244,
       "bounds": [
         0,
-        11,
+        0,
         319,
         703
       ]
@@ -4643,12 +4643,12 @@
       "state": "changed",
       "width": 360,
       "height": 800,
-      "changed": 188917,
+      "changed": 178418,
       "total": 288000,
       "maxDelta": 244,
       "bounds": [
         0,
-        11,
+        0,
         359,
         783
       ]
@@ -4658,12 +4658,12 @@
       "state": "changed",
       "width": 390,
       "height": 844,
-      "changed": 220263,
+      "changed": 210698,
       "total": 329160,
       "maxDelta": 249,
       "bounds": [
         0,
-        11,
+        0,
         389,
         827
       ]
@@ -4673,12 +4673,12 @@
       "state": "changed",
       "width": 393,
       "height": 852,
-      "changed": 224971,
+      "changed": 215170,
       "total": 334836,
       "maxDelta": 249,
       "bounds": [
         0,
-        11,
+        0,
         392,
         835
       ]
@@ -4688,7 +4688,7 @@
       "state": "changed",
       "width": 768,
       "height": 1024,
-      "changed": 614093,
+      "changed": 596256,
       "total": 786432,
       "maxDelta": 239,
       "bounds": [
@@ -4703,7 +4703,7 @@
       "state": "changed",
       "width": 1024,
       "height": 768,
-      "changed": 580132,
+      "changed": 582422,
       "total": 786432,
       "maxDelta": 245,
       "bounds": [
@@ -4718,7 +4718,7 @@
       "state": "changed",
       "width": 1363,
       "height": 936,
-      "changed": 718354,
+      "changed": 715743,
       "total": 1275768,
       "maxDelta": 238,
       "bounds": [
@@ -4733,7 +4733,7 @@
       "state": "changed",
       "width": 1366,
       "height": 768,
-      "changed": 690115,
+      "changed": 689470,
       "total": 1049088,
       "maxDelta": 238,
       "bounds": [
@@ -4748,7 +4748,7 @@
       "state": "changed",
       "width": 1440,
       "height": 900,
-      "changed": 772748,
+      "changed": 773951,
       "total": 1296000,
       "maxDelta": 238,
       "bounds": [
@@ -4763,12 +4763,12 @@
       "state": "changed",
       "width": 320,
       "height": 720,
-      "changed": 148567,
+      "changed": 141984,
       "total": 230400,
       "maxDelta": 244,
       "bounds": [
         0,
-        11,
+        0,
         319,
         703
       ]
@@ -4778,12 +4778,12 @@
       "state": "changed",
       "width": 360,
       "height": 800,
-      "changed": 188539,
+      "changed": 177989,
       "total": 288000,
       "maxDelta": 244,
       "bounds": [
         0,
-        11,
+        0,
         359,
         783
       ]
@@ -4793,12 +4793,12 @@
       "state": "changed",
       "width": 390,
       "height": 844,
-      "changed": 219924,
+      "changed": 210839,
       "total": 329160,
       "maxDelta": 249,
       "bounds": [
         0,
-        11,
+        0,
         389,
         827
       ]
@@ -4808,12 +4808,12 @@
       "state": "changed",
       "width": 393,
       "height": 852,
-      "changed": 224606,
+      "changed": 215284,
       "total": 334836,
       "maxDelta": 249,
       "bounds": [
         0,
-        11,
+        0,
         392,
         835
       ]
@@ -4823,7 +4823,7 @@
       "state": "changed",
       "width": 768,
       "height": 1024,
-      "changed": 624339,
+      "changed": 632078,
       "total": 786432,
       "maxDelta": 245,
       "bounds": [
@@ -4838,7 +4838,7 @@
       "state": "changed",
       "width": 1024,
       "height": 768,
-      "changed": 492667,
+      "changed": 492802,
       "total": 786432,
       "maxDelta": 255,
       "bounds": [
@@ -4853,7 +4853,7 @@
       "state": "changed",
       "width": 1363,
       "height": 936,
-      "changed": 764207,
+      "changed": 764360,
       "total": 1275768,
       "maxDelta": 255,
       "bounds": [
@@ -4868,7 +4868,7 @@
       "state": "changed",
       "width": 1366,
       "height": 768,
-      "changed": 606318,
+      "changed": 606470,
       "total": 1049088,
       "maxDelta": 255,
       "bounds": [
@@ -4883,7 +4883,7 @@
       "state": "changed",
       "width": 1440,
       "height": 900,
-      "changed": 769010,
+      "changed": 769160,
       "total": 1296000,
       "maxDelta": 255,
       "bounds": [
@@ -4898,12 +4898,12 @@
       "state": "changed",
       "width": 320,
       "height": 720,
-      "changed": 96970,
+      "changed": 97148,
       "total": 230400,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         319,
         715
       ]
@@ -4913,12 +4913,12 @@
       "state": "changed",
       "width": 360,
       "height": 800,
-      "changed": 135009,
+      "changed": 135187,
       "total": 288000,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         359,
         795
       ]
@@ -4928,12 +4928,12 @@
       "state": "changed",
       "width": 390,
       "height": 844,
-      "changed": 157156,
+      "changed": 157334,
       "total": 329160,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         389,
         839
       ]
@@ -4943,12 +4943,12 @@
       "state": "changed",
       "width": 393,
       "height": 852,
-      "changed": 161027,
+      "changed": 161205,
       "total": 334836,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         392,
         847
       ]
@@ -4958,7 +4958,7 @@
       "state": "changed",
       "width": 768,
       "height": 1024,
-      "changed": 483657,
+      "changed": 483795,
       "total": 786432,
       "maxDelta": 255,
       "bounds": [
@@ -4973,7 +4973,7 @@
       "state": "changed",
       "width": 1024,
       "height": 768,
-      "changed": 493669,
+      "changed": 493816,
       "total": 786432,
       "maxDelta": 255,
       "bounds": [
@@ -4988,7 +4988,7 @@
       "state": "changed",
       "width": 1363,
       "height": 936,
-      "changed": 745340,
+      "changed": 745482,
       "total": 1275768,
       "maxDelta": 255,
       "bounds": [
@@ -5003,7 +5003,7 @@
       "state": "changed",
       "width": 1366,
       "height": 768,
-      "changed": 591697,
+      "changed": 591839,
       "total": 1049088,
       "maxDelta": 255,
       "bounds": [
@@ -5018,7 +5018,7 @@
       "state": "changed",
       "width": 1440,
       "height": 900,
-      "changed": 750117,
+      "changed": 750258,
       "total": 1296000,
       "maxDelta": 255,
       "bounds": [
@@ -5033,12 +5033,12 @@
       "state": "changed",
       "width": 320,
       "height": 720,
-      "changed": 98585,
+      "changed": 98749,
       "total": 230400,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         319,
         715
       ]
@@ -5048,12 +5048,12 @@
       "state": "changed",
       "width": 360,
       "height": 800,
-      "changed": 141640,
+      "changed": 141814,
       "total": 288000,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         359,
         795
       ]
@@ -5063,12 +5063,12 @@
       "state": "changed",
       "width": 390,
       "height": 844,
-      "changed": 157498,
+      "changed": 157672,
       "total": 329160,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         389,
         839
       ]
@@ -5078,12 +5078,12 @@
       "state": "changed",
       "width": 393,
       "height": 852,
-      "changed": 161423,
+      "changed": 161597,
       "total": 334836,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         392,
         847
       ]
@@ -5093,7 +5093,7 @@
       "state": "changed",
       "width": 768,
       "height": 1024,
-      "changed": 510431,
+      "changed": 510568,
       "total": 786432,
       "maxDelta": 255,
       "bounds": [
@@ -5108,7 +5108,7 @@
       "state": "changed",
       "width": 1024,
       "height": 768,
-      "changed": 520028,
+      "changed": 523892,
       "total": 786432,
       "maxDelta": 243,
       "bounds": [
@@ -5123,7 +5123,7 @@
       "state": "changed",
       "width": 1363,
       "height": 936,
-      "changed": 695482,
+      "changed": 693618,
       "total": 1275768,
       "maxDelta": 239,
       "bounds": [
@@ -5138,7 +5138,7 @@
       "state": "changed",
       "width": 1366,
       "height": 768,
-      "changed": 615030,
+      "changed": 614981,
       "total": 1049088,
       "maxDelta": 240,
       "bounds": [
@@ -5153,7 +5153,7 @@
       "state": "changed",
       "width": 1440,
       "height": 900,
-      "changed": 761234,
+      "changed": 763890,
       "total": 1296000,
       "maxDelta": 239,
       "bounds": [
@@ -5168,12 +5168,12 @@
       "state": "changed",
       "width": 320,
       "height": 720,
-      "changed": 125881,
+      "changed": 111558,
       "total": 230400,
       "maxDelta": 239,
       "bounds": [
         0,
-        11,
+        0,
         319,
         707
       ]
@@ -5183,12 +5183,12 @@
       "state": "changed",
       "width": 360,
       "height": 800,
-      "changed": 144086,
+      "changed": 127647,
       "total": 288000,
       "maxDelta": 239,
       "bounds": [
         0,
-        11,
+        0,
         359,
         787
       ]
@@ -5198,12 +5198,12 @@
       "state": "changed",
       "width": 390,
       "height": 844,
-      "changed": 166330,
+      "changed": 152395,
       "total": 329160,
       "maxDelta": 239,
       "bounds": [
         0,
-        11,
+        0,
         389,
         831
       ]
@@ -5213,12 +5213,12 @@
       "state": "changed",
       "width": 393,
       "height": 852,
-      "changed": 170360,
+      "changed": 156275,
       "total": 334836,
       "maxDelta": 239,
       "bounds": [
         0,
-        11,
+        0,
         392,
         839
       ]
@@ -5228,7 +5228,7 @@
       "state": "changed",
       "width": 768,
       "height": 1024,
-      "changed": 533161,
+      "changed": 527129,
       "total": 786432,
       "maxDelta": 243,
       "bounds": [
@@ -5243,7 +5243,7 @@
       "state": "changed",
       "width": 1024,
       "height": 768,
-      "changed": 469647,
+      "changed": 476224,
       "total": 786432,
       "maxDelta": 245,
       "bounds": [
@@ -5258,7 +5258,7 @@
       "state": "changed",
       "width": 1363,
       "height": 936,
-      "changed": 699446,
+      "changed": 699451,
       "total": 1275768,
       "maxDelta": 238,
       "bounds": [
@@ -5273,7 +5273,7 @@
       "state": "changed",
       "width": 1366,
       "height": 768,
-      "changed": 613203,
+      "changed": 614052,
       "total": 1049088,
       "maxDelta": 238,
       "bounds": [
@@ -5288,7 +5288,7 @@
       "state": "changed",
       "width": 1440,
       "height": 900,
-      "changed": 754221,
+      "changed": 757720,
       "total": 1296000,
       "maxDelta": 238,
       "bounds": [
@@ -5303,12 +5303,12 @@
       "state": "changed",
       "width": 320,
       "height": 720,
-      "changed": 108040,
+      "changed": 97863,
       "total": 230400,
       "maxDelta": 238,
       "bounds": [
         0,
-        11,
+        0,
         319,
         703
       ]
@@ -5318,12 +5318,12 @@
       "state": "changed",
       "width": 360,
       "height": 800,
-      "changed": 146197,
+      "changed": 130547,
       "total": 288000,
       "maxDelta": 238,
       "bounds": [
         0,
-        11,
+        0,
         359,
         787
       ]
@@ -5333,12 +5333,12 @@
       "state": "changed",
       "width": 390,
       "height": 844,
-      "changed": 167469,
+      "changed": 154847,
       "total": 329160,
       "maxDelta": 238,
       "bounds": [
         0,
-        11,
+        0,
         389,
         831
       ]
@@ -5348,12 +5348,12 @@
       "state": "changed",
       "width": 393,
       "height": 852,
-      "changed": 171615,
+      "changed": 158839,
       "total": 334836,
       "maxDelta": 238,
       "bounds": [
         0,
-        11,
+        0,
         392,
         839
       ]
@@ -5363,7 +5363,7 @@
       "state": "changed",
       "width": 768,
       "height": 1024,
-      "changed": 543487,
+      "changed": 558297,
       "total": 786432,
       "maxDelta": 243,
       "bounds": [
@@ -5378,7 +5378,7 @@
       "state": "changed",
       "width": 1024,
       "height": 768,
-      "changed": 420404,
+      "changed": 423091,
       "total": 786432,
       "maxDelta": 255,
       "bounds": [
@@ -5393,7 +5393,7 @@
       "state": "changed",
       "width": 1363,
       "height": 936,
-      "changed": 536861,
+      "changed": 541169,
       "total": 1275768,
       "maxDelta": 255,
       "bounds": [
@@ -5408,7 +5408,7 @@
       "state": "changed",
       "width": 1366,
       "height": 768,
-      "changed": 520478,
+      "changed": 523159,
       "total": 1049088,
       "maxDelta": 255,
       "bounds": [
@@ -5423,7 +5423,7 @@
       "state": "changed",
       "width": 1440,
       "height": 900,
-      "changed": 555034,
+      "changed": 557807,
       "total": 1296000,
       "maxDelta": 255,
       "bounds": [
@@ -5438,12 +5438,12 @@
       "state": "changed",
       "width": 320,
       "height": 720,
-      "changed": 120799,
+      "changed": 111932,
       "total": 230400,
       "maxDelta": 247,
       "bounds": [
         0,
-        11,
+        0,
         319,
         719
       ]
@@ -5453,12 +5453,12 @@
       "state": "changed",
       "width": 360,
       "height": 800,
-      "changed": 148489,
+      "changed": 139106,
       "total": 288000,
       "maxDelta": 247,
       "bounds": [
         0,
-        11,
+        0,
         359,
         799
       ]
@@ -5468,12 +5468,12 @@
       "state": "changed",
       "width": 390,
       "height": 844,
-      "changed": 174951,
+      "changed": 165578,
       "total": 329160,
       "maxDelta": 247,
       "bounds": [
         0,
-        11,
+        0,
         389,
         843
       ]
@@ -5483,12 +5483,12 @@
       "state": "changed",
       "width": 393,
       "height": 852,
-      "changed": 178303,
+      "changed": 169383,
       "total": 334836,
       "maxDelta": 247,
       "bounds": [
         0,
-        11,
+        0,
         392,
         851
       ]
@@ -5498,7 +5498,7 @@
       "state": "changed",
       "width": 768,
       "height": 1024,
-      "changed": 480869,
+      "changed": 460144,
       "total": 786432,
       "maxDelta": 255,
       "bounds": [
@@ -5513,7 +5513,7 @@
       "state": "changed",
       "width": 1024,
       "height": 768,
-      "changed": 413735,
+      "changed": 416957,
       "total": 786432,
       "maxDelta": 255,
       "bounds": [
@@ -5528,7 +5528,7 @@
       "state": "changed",
       "width": 1363,
       "height": 936,
-      "changed": 519531,
+      "changed": 524846,
       "total": 1275768,
       "maxDelta": 255,
       "bounds": [
@@ -5543,7 +5543,7 @@
       "state": "changed",
       "width": 1366,
       "height": 768,
-      "changed": 506907,
+      "changed": 510183,
       "total": 1049088,
       "maxDelta": 255,
       "bounds": [
@@ -5558,7 +5558,7 @@
       "state": "changed",
       "width": 1440,
       "height": 900,
-      "changed": 537217,
+      "changed": 540558,
       "total": 1296000,
       "maxDelta": 255,
       "bounds": [
@@ -5573,12 +5573,12 @@
       "state": "changed",
       "width": 320,
       "height": 720,
-      "changed": 127443,
+      "changed": 122631,
       "total": 230400,
       "maxDelta": 239,
       "bounds": [
         0,
-        11,
+        0,
         319,
         719
       ]
@@ -5588,12 +5588,12 @@
       "state": "changed",
       "width": 360,
       "height": 800,
-      "changed": 150109,
+      "changed": 142552,
       "total": 288000,
       "maxDelta": 246,
       "bounds": [
         0,
-        11,
+        0,
         359,
         799
       ]
@@ -5603,12 +5603,12 @@
       "state": "changed",
       "width": 390,
       "height": 844,
-      "changed": 176722,
+      "changed": 169076,
       "total": 329160,
       "maxDelta": 246,
       "bounds": [
         0,
-        11,
+        0,
         389,
         843
       ]
@@ -5618,12 +5618,12 @@
       "state": "changed",
       "width": 393,
       "height": 852,
-      "changed": 180242,
+      "changed": 173064,
       "total": 334836,
       "maxDelta": 246,
       "bounds": [
         0,
-        11,
+        0,
         392,
         851
       ]
@@ -5633,7 +5633,7 @@
       "state": "changed",
       "width": 768,
       "height": 1024,
-      "changed": 506948,
+      "changed": 503722,
       "total": 786432,
       "maxDelta": 255,
       "bounds": [
@@ -5648,7 +5648,7 @@
       "state": "changed",
       "width": 1024,
       "height": 768,
-      "changed": 609027,
+      "changed": 609577,
       "total": 786432,
       "maxDelta": 251,
       "bounds": [
@@ -5663,7 +5663,7 @@
       "state": "changed",
       "width": 1363,
       "height": 936,
-      "changed": 737723,
+      "changed": 730742,
       "total": 1275768,
       "maxDelta": 255,
       "bounds": [
@@ -5678,7 +5678,7 @@
       "state": "changed",
       "width": 1366,
       "height": 768,
-      "changed": 705348,
+      "changed": 707068,
       "total": 1049088,
       "maxDelta": 253,
       "bounds": [
@@ -5693,7 +5693,7 @@
       "state": "changed",
       "width": 1440,
       "height": 900,
-      "changed": 826421,
+      "changed": 831371,
       "total": 1296000,
       "maxDelta": 255,
       "bounds": [
@@ -5708,7 +5708,7 @@
       "state": "changed",
       "width": 320,
       "height": 720,
-      "changed": 195031,
+      "changed": 195212,
       "total": 230400,
       "maxDelta": 253,
       "bounds": [
@@ -5723,9 +5723,9 @@
       "state": "changed",
       "width": 360,
       "height": 800,
-      "changed": 210950,
+      "changed": 210370,
       "total": 288000,
-      "maxDelta": 253,
+      "maxDelta": 247,
       "bounds": [
         0,
         0,
@@ -5738,7 +5738,7 @@
       "state": "changed",
       "width": 390,
       "height": 844,
-      "changed": 221363,
+      "changed": 222861,
       "total": 329160,
       "maxDelta": 253,
       "bounds": [
@@ -5753,7 +5753,7 @@
       "state": "changed",
       "width": 393,
       "height": 852,
-      "changed": 228275,
+      "changed": 229578,
       "total": 334836,
       "maxDelta": 253,
       "bounds": [
@@ -5768,7 +5768,7 @@
       "state": "changed",
       "width": 768,
       "height": 1024,
-      "changed": 527874,
+      "changed": 529038,
       "total": 786432,
       "maxDelta": 253,
       "bounds": [
@@ -5783,7 +5783,7 @@
       "state": "changed",
       "width": 1024,
       "height": 768,
-      "changed": 622124,
+      "changed": 620504,
       "total": 786432,
       "maxDelta": 253,
       "bounds": [
@@ -5798,7 +5798,7 @@
       "state": "changed",
       "width": 1363,
       "height": 936,
-      "changed": 823672,
+      "changed": 834273,
       "total": 1275768,
       "maxDelta": 255,
       "bounds": [
@@ -5813,7 +5813,7 @@
       "state": "changed",
       "width": 1366,
       "height": 768,
-      "changed": 721567,
+      "changed": 724417,
       "total": 1049088,
       "maxDelta": 255,
       "bounds": [
@@ -5828,7 +5828,7 @@
       "state": "changed",
       "width": 1440,
       "height": 900,
-      "changed": 813116,
+      "changed": 818760,
       "total": 1296000,
       "maxDelta": 255,
       "bounds": [
@@ -5843,7 +5843,7 @@
       "state": "changed",
       "width": 320,
       "height": 720,
-      "changed": 195073,
+      "changed": 195322,
       "total": 230400,
       "maxDelta": 253,
       "bounds": [
@@ -5858,7 +5858,7 @@
       "state": "changed",
       "width": 360,
       "height": 800,
-      "changed": 211562,
+      "changed": 210997,
       "total": 288000,
       "maxDelta": 246,
       "bounds": [
@@ -5873,7 +5873,7 @@
       "state": "changed",
       "width": 390,
       "height": 844,
-      "changed": 233426,
+      "changed": 234175,
       "total": 329160,
       "maxDelta": 253,
       "bounds": [
@@ -5888,7 +5888,7 @@
       "state": "changed",
       "width": 393,
       "height": 852,
-      "changed": 238953,
+      "changed": 239688,
       "total": 334836,
       "maxDelta": 253,
       "bounds": [
@@ -5903,7 +5903,7 @@
       "state": "changed",
       "width": 768,
       "height": 1024,
-      "changed": 532589,
+      "changed": 529885,
       "total": 786432,
       "maxDelta": 253,
       "bounds": [
@@ -5918,7 +5918,7 @@
       "state": "changed",
       "width": 1024,
       "height": 768,
-      "changed": 545974,
+      "changed": 546945,
       "total": 786432,
       "maxDelta": 255,
       "bounds": [
@@ -5933,7 +5933,7 @@
       "state": "changed",
       "width": 1363,
       "height": 936,
-      "changed": 695147,
+      "changed": 689292,
       "total": 1275768,
       "maxDelta": 255,
       "bounds": [
@@ -5948,7 +5948,7 @@
       "state": "changed",
       "width": 1366,
       "height": 768,
-      "changed": 645040,
+      "changed": 645235,
       "total": 1049088,
       "maxDelta": 255,
       "bounds": [
@@ -5963,7 +5963,7 @@
       "state": "changed",
       "width": 1440,
       "height": 900,
-      "changed": 786238,
+      "changed": 786372,
       "total": 1296000,
       "maxDelta": 255,
       "bounds": [
@@ -5978,12 +5978,12 @@
       "state": "changed",
       "width": 320,
       "height": 720,
-      "changed": 172908,
+      "changed": 173139,
       "total": 230400,
       "maxDelta": 248,
       "bounds": [
         0,
-        11,
+        0,
         319,
         719
       ]
@@ -5993,12 +5993,12 @@
       "state": "changed",
       "width": 360,
       "height": 800,
-      "changed": 158975,
+      "changed": 143665,
       "total": 288000,
       "maxDelta": 247,
       "bounds": [
         0,
-        11,
+        0,
         359,
         799
       ]
@@ -6008,12 +6008,12 @@
       "state": "changed",
       "width": 390,
       "height": 844,
-      "changed": 187452,
+      "changed": 173694,
       "total": 329160,
       "maxDelta": 247,
       "bounds": [
         0,
-        11,
+        0,
         389,
         843
       ]
@@ -6023,12 +6023,12 @@
       "state": "changed",
       "width": 393,
       "height": 852,
-      "changed": 189127,
+      "changed": 177816,
       "total": 334836,
-      "maxDelta": 247,
+      "maxDelta": 249,
       "bounds": [
         0,
-        11,
+        0,
         392,
         851
       ]
@@ -6038,7 +6038,7 @@
       "state": "changed",
       "width": 768,
       "height": 1024,
-      "changed": 517281,
+      "changed": 491719,
       "total": 786432,
       "maxDelta": 255,
       "bounds": [
@@ -6053,7 +6053,7 @@
       "state": "changed",
       "width": 1024,
       "height": 768,
-      "changed": 540118,
+      "changed": 542171,
       "total": 786432,
       "maxDelta": 255,
       "bounds": [
@@ -6068,7 +6068,7 @@
       "state": "changed",
       "width": 1363,
       "height": 936,
-      "changed": 677899,
+      "changed": 672772,
       "total": 1275768,
       "maxDelta": 255,
       "bounds": [
@@ -6083,7 +6083,7 @@
       "state": "changed",
       "width": 1366,
       "height": 768,
-      "changed": 630646,
+      "changed": 631710,
       "total": 1049088,
       "maxDelta": 255,
       "bounds": [
@@ -6098,7 +6098,7 @@
       "state": "changed",
       "width": 1440,
       "height": 900,
-      "changed": 767367,
+      "changed": 768304,
       "total": 1296000,
       "maxDelta": 255,
       "bounds": [
@@ -6113,12 +6113,12 @@
       "state": "changed",
       "width": 320,
       "height": 720,
-      "changed": 138217,
+      "changed": 130300,
       "total": 230400,
       "maxDelta": 241,
       "bounds": [
         0,
-        11,
+        0,
         319,
         719
       ]
@@ -6128,12 +6128,12 @@
       "state": "changed",
       "width": 360,
       "height": 800,
-      "changed": 162728,
+      "changed": 147100,
       "total": 288000,
       "maxDelta": 247,
       "bounds": [
         0,
-        11,
+        0,
         359,
         799
       ]
@@ -6143,12 +6143,12 @@
       "state": "changed",
       "width": 390,
       "height": 844,
-      "changed": 190053,
+      "changed": 177454,
       "total": 329160,
       "maxDelta": 247,
       "bounds": [
         0,
-        11,
+        0,
         389,
         843
       ]
@@ -6158,12 +6158,12 @@
       "state": "changed",
       "width": 393,
       "height": 852,
-      "changed": 191823,
+      "changed": 181670,
       "total": 334836,
       "maxDelta": 249,
       "bounds": [
         0,
-        11,
+        0,
         392,
         851
       ]
@@ -6173,7 +6173,7 @@
       "state": "changed",
       "width": 768,
       "height": 1024,
-      "changed": 522199,
+      "changed": 536922,
       "total": 786432,
       "maxDelta": 255,
       "bounds": [
@@ -6188,7 +6188,7 @@
       "state": "changed",
       "width": 1024,
       "height": 768,
-      "changed": 730952,
+      "changed": 730554,
       "total": 786432,
       "maxDelta": 249,
       "bounds": [
@@ -6203,7 +6203,7 @@
       "state": "changed",
       "width": 1363,
       "height": 936,
-      "changed": 1206098,
+      "changed": 1205987,
       "total": 1275768,
       "maxDelta": 249,
       "bounds": [
@@ -6218,7 +6218,7 @@
       "state": "changed",
       "width": 1366,
       "height": 768,
-      "changed": 1003740,
+      "changed": 1004209,
       "total": 1049088,
       "maxDelta": 249,
       "bounds": [
@@ -6233,7 +6233,7 @@
       "state": "changed",
       "width": 1440,
       "height": 900,
-      "changed": 1221208,
+      "changed": 1222035,
       "total": 1296000,
       "maxDelta": 249,
       "bounds": [
@@ -6248,7 +6248,7 @@
       "state": "changed",
       "width": 320,
       "height": 720,
-      "changed": 214171,
+      "changed": 213929,
       "total": 230400,
       "maxDelta": 249,
       "bounds": [
@@ -6263,7 +6263,7 @@
       "state": "changed",
       "width": 360,
       "height": 800,
-      "changed": 261694,
+      "changed": 261693,
       "total": 288000,
       "maxDelta": 243,
       "bounds": [
@@ -6278,7 +6278,7 @@
       "state": "changed",
       "width": 390,
       "height": 844,
-      "changed": 309900,
+      "changed": 309881,
       "total": 329160,
       "maxDelta": 248,
       "bounds": [
@@ -6293,7 +6293,7 @@
       "state": "changed",
       "width": 393,
       "height": 852,
-      "changed": 312386,
+      "changed": 312637,
       "total": 334836,
       "maxDelta": 248,
       "bounds": [
@@ -6308,7 +6308,7 @@
       "state": "changed",
       "width": 768,
       "height": 1024,
-      "changed": 708695,
+      "changed": 709933,
       "total": 786432,
       "maxDelta": 249,
       "bounds": [
@@ -6323,7 +6323,7 @@
       "state": "changed",
       "width": 1024,
       "height": 768,
-      "changed": 729693,
+      "changed": 729696,
       "total": 786432,
       "maxDelta": 249,
       "bounds": [
@@ -6338,7 +6338,7 @@
       "state": "changed",
       "width": 1363,
       "height": 936,
-      "changed": 1193883,
+      "changed": 1193537,
       "total": 1275768,
       "maxDelta": 248,
       "bounds": [
@@ -6353,7 +6353,7 @@
       "state": "changed",
       "width": 1366,
       "height": 768,
-      "changed": 993154,
+      "changed": 992774,
       "total": 1049088,
       "maxDelta": 248,
       "bounds": [
@@ -6368,7 +6368,7 @@
       "state": "changed",
       "width": 1440,
       "height": 900,
-      "changed": 1209171,
+      "changed": 1209930,
       "total": 1296000,
       "maxDelta": 248,
       "bounds": [
@@ -6383,7 +6383,7 @@
       "state": "changed",
       "width": 320,
       "height": 720,
-      "changed": 215457,
+      "changed": 215466,
       "total": 230400,
       "maxDelta": 248,
       "bounds": [
@@ -6398,7 +6398,7 @@
       "state": "changed",
       "width": 360,
       "height": 800,
-      "changed": 262836,
+      "changed": 262830,
       "total": 288000,
       "maxDelta": 248,
       "bounds": [
@@ -6443,7 +6443,7 @@
       "state": "changed",
       "width": 768,
       "height": 1024,
-      "changed": 709390,
+      "changed": 708656,
       "total": 786432,
       "maxDelta": 248,
       "bounds": [
@@ -6458,7 +6458,7 @@
       "state": "changed",
       "width": 1024,
       "height": 768,
-      "changed": 567751,
+      "changed": 570910,
       "total": 786432,
       "maxDelta": 255,
       "bounds": [
@@ -6473,7 +6473,7 @@
       "state": "changed",
       "width": 1363,
       "height": 936,
-      "changed": 727815,
+      "changed": 720828,
       "total": 1275768,
       "maxDelta": 255,
       "bounds": [
@@ -6488,7 +6488,7 @@
       "state": "changed",
       "width": 1366,
       "height": 768,
-      "changed": 666487,
+      "changed": 669783,
       "total": 1049088,
       "maxDelta": 255,
       "bounds": [
@@ -6503,7 +6503,7 @@
       "state": "changed",
       "width": 1440,
       "height": 900,
-      "changed": 815230,
+      "changed": 820180,
       "total": 1296000,
       "maxDelta": 255,
       "bounds": [
@@ -6518,12 +6518,12 @@
       "state": "changed",
       "width": 320,
       "height": 720,
-      "changed": 160749,
+      "changed": 142701,
       "total": 230400,
-      "maxDelta": 248,
+      "maxDelta": 239,
       "bounds": [
         0,
-        11,
+        0,
         319,
         719
       ]
@@ -6533,12 +6533,12 @@
       "state": "changed",
       "width": 360,
       "height": 800,
-      "changed": 202052,
+      "changed": 186424,
       "total": 288000,
-      "maxDelta": 247,
+      "maxDelta": 248,
       "bounds": [
         0,
-        11,
+        0,
         359,
         799
       ]
@@ -6548,12 +6548,12 @@
       "state": "changed",
       "width": 390,
       "height": 844,
-      "changed": 211739,
+      "changed": 201374,
       "total": 329160,
-      "maxDelta": 247,
+      "maxDelta": 248,
       "bounds": [
         0,
-        11,
+        0,
         389,
         843
       ]
@@ -6563,12 +6563,12 @@
       "state": "changed",
       "width": 393,
       "height": 852,
-      "changed": 216277,
+      "changed": 205813,
       "total": 334836,
-      "maxDelta": 247,
+      "maxDelta": 248,
       "bounds": [
         0,
-        11,
+        0,
         392,
         851
       ]
@@ -6578,7 +6578,7 @@
       "state": "changed",
       "width": 768,
       "height": 1024,
-      "changed": 537432,
+      "changed": 533735,
       "total": 786432,
       "maxDelta": 255,
       "bounds": [
@@ -6593,7 +6593,7 @@
       "state": "changed",
       "width": 1024,
       "height": 768,
-      "changed": 507323,
+      "changed": 513342,
       "total": 786432,
       "maxDelta": 255,
       "bounds": [
@@ -6608,7 +6608,7 @@
       "state": "changed",
       "width": 1363,
       "height": 936,
-      "changed": 719819,
+      "changed": 718920,
       "total": 1275768,
       "maxDelta": 255,
       "bounds": [
@@ -6623,7 +6623,7 @@
       "state": "changed",
       "width": 1366,
       "height": 768,
-      "changed": 664244,
+      "changed": 668146,
       "total": 1049088,
       "maxDelta": 255,
       "bounds": [
@@ -6638,7 +6638,7 @@
       "state": "changed",
       "width": 1440,
       "height": 900,
-      "changed": 802340,
+      "changed": 807984,
       "total": 1296000,
       "maxDelta": 255,
       "bounds": [
@@ -6653,12 +6653,12 @@
       "state": "changed",
       "width": 320,
       "height": 720,
-      "changed": 159185,
+      "changed": 147962,
       "total": 230400,
       "maxDelta": 248,
       "bounds": [
         0,
-        11,
+        0,
         319,
         719
       ]
@@ -6668,12 +6668,12 @@
       "state": "changed",
       "width": 360,
       "height": 800,
-      "changed": 198653,
+      "changed": 187759,
       "total": 288000,
-      "maxDelta": 246,
+      "maxDelta": 248,
       "bounds": [
         0,
-        11,
+        0,
         359,
         799
       ]
@@ -6683,12 +6683,12 @@
       "state": "changed",
       "width": 390,
       "height": 844,
-      "changed": 209684,
+      "changed": 198743,
       "total": 329160,
-      "maxDelta": 246,
+      "maxDelta": 248,
       "bounds": [
         0,
-        11,
+        0,
         389,
         843
       ]
@@ -6698,12 +6698,12 @@
       "state": "changed",
       "width": 393,
       "height": 852,
-      "changed": 214178,
+      "changed": 203087,
       "total": 334836,
-      "maxDelta": 246,
+      "maxDelta": 248,
       "bounds": [
         0,
-        11,
+        0,
         392,
         851
       ]
@@ -6713,7 +6713,7 @@
       "state": "changed",
       "width": 768,
       "height": 1024,
-      "changed": 550736,
+      "changed": 577596,
       "total": 786432,
       "maxDelta": 255,
       "bounds": [
@@ -6728,7 +6728,7 @@
       "state": "changed",
       "width": 1024,
       "height": 768,
-      "changed": 503453,
+      "changed": 503377,
       "total": 786432,
       "maxDelta": 255,
       "bounds": [
@@ -6743,7 +6743,7 @@
       "state": "changed",
       "width": 1363,
       "height": 936,
-      "changed": 793720,
+      "changed": 793620,
       "total": 1275768,
       "maxDelta": 255,
       "bounds": [
@@ -6758,7 +6758,7 @@
       "state": "changed",
       "width": 1366,
       "height": 768,
-      "changed": 610200,
+      "changed": 610097,
       "total": 1049088,
       "maxDelta": 255,
       "bounds": [
@@ -6773,7 +6773,7 @@
       "state": "changed",
       "width": 1440,
       "height": 900,
-      "changed": 797796,
+      "changed": 797699,
       "total": 1296000,
       "maxDelta": 255,
       "bounds": [
@@ -6788,12 +6788,12 @@
       "state": "changed",
       "width": 320,
       "height": 720,
-      "changed": 119660,
+      "changed": 119828,
       "total": 230400,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         319,
         715
       ]
@@ -6803,12 +6803,12 @@
       "state": "changed",
       "width": 360,
       "height": 800,
-      "changed": 155794,
+      "changed": 155894,
       "total": 288000,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         359,
         795
       ]
@@ -6818,12 +6818,12 @@
       "state": "changed",
       "width": 390,
       "height": 844,
-      "changed": 198991,
+      "changed": 199118,
       "total": 329160,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         389,
         839
       ]
@@ -6833,12 +6833,12 @@
       "state": "changed",
       "width": 393,
       "height": 852,
-      "changed": 203259,
+      "changed": 203386,
       "total": 334836,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         392,
         847
       ]
@@ -6848,7 +6848,7 @@
       "state": "changed",
       "width": 768,
       "height": 1024,
-      "changed": 577529,
+      "changed": 577621,
       "total": 786432,
       "maxDelta": 255,
       "bounds": [
@@ -6863,7 +6863,7 @@
       "state": "changed",
       "width": 1024,
       "height": 768,
-      "changed": 509275,
+      "changed": 509202,
       "total": 786432,
       "maxDelta": 255,
       "bounds": [
@@ -6878,7 +6878,7 @@
       "state": "changed",
       "width": 1363,
       "height": 936,
-      "changed": 778265,
+      "changed": 778191,
       "total": 1275768,
       "maxDelta": 255,
       "bounds": [
@@ -6893,7 +6893,7 @@
       "state": "changed",
       "width": 1366,
       "height": 768,
-      "changed": 598855,
+      "changed": 598781,
       "total": 1049088,
       "maxDelta": 255,
       "bounds": [
@@ -6908,7 +6908,7 @@
       "state": "changed",
       "width": 1440,
       "height": 900,
-      "changed": 782373,
+      "changed": 782260,
       "total": 1296000,
       "maxDelta": 255,
       "bounds": [
@@ -6923,12 +6923,12 @@
       "state": "changed",
       "width": 320,
       "height": 720,
-      "changed": 123329,
+      "changed": 123493,
       "total": 230400,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         319,
         715
       ]
@@ -6938,12 +6938,12 @@
       "state": "changed",
       "width": 360,
       "height": 800,
-      "changed": 153624,
+      "changed": 153577,
       "total": 288000,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         359,
         795
       ]
@@ -6953,12 +6953,12 @@
       "state": "changed",
       "width": 390,
       "height": 844,
-      "changed": 180914,
+      "changed": 181030,
       "total": 329160,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         389,
         839
       ]
@@ -6968,12 +6968,12 @@
       "state": "changed",
       "width": 393,
       "height": 852,
-      "changed": 184988,
+      "changed": 185104,
       "total": 334836,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         392,
         847
       ]
@@ -6983,7 +6983,7 @@
       "state": "changed",
       "width": 768,
       "height": 1024,
-      "changed": 599601,
+      "changed": 599560,
       "total": 786432,
       "maxDelta": 255,
       "bounds": [
@@ -6998,7 +6998,7 @@
       "state": "changed",
       "width": 1024,
       "height": 768,
-      "changed": 551484,
+      "changed": 551610,
       "total": 786432,
       "maxDelta": 251,
       "bounds": [
@@ -7013,7 +7013,7 @@
       "state": "changed",
       "width": 1363,
       "height": 936,
-      "changed": 846315,
+      "changed": 846448,
       "total": 1275768,
       "maxDelta": 251,
       "bounds": [
@@ -7028,7 +7028,7 @@
       "state": "changed",
       "width": 1366,
       "height": 768,
-      "changed": 653114,
+      "changed": 653244,
       "total": 1049088,
       "maxDelta": 251,
       "bounds": [
@@ -7043,7 +7043,7 @@
       "state": "changed",
       "width": 1440,
       "height": 900,
-      "changed": 870175,
+      "changed": 870311,
       "total": 1296000,
       "maxDelta": 251,
       "bounds": [
@@ -7058,12 +7058,12 @@
       "state": "changed",
       "width": 320,
       "height": 720,
-      "changed": 133072,
+      "changed": 133240,
       "total": 230400,
       "maxDelta": 243,
       "bounds": [
         0,
-        11,
+        0,
         319,
         702
       ]
@@ -7073,12 +7073,12 @@
       "state": "changed",
       "width": 360,
       "height": 800,
-      "changed": 173368,
+      "changed": 173217,
       "total": 288000,
       "maxDelta": 250,
       "bounds": [
         0,
-        11,
+        0,
         359,
         782
       ]
@@ -7088,12 +7088,12 @@
       "state": "changed",
       "width": 390,
       "height": 844,
-      "changed": 201569,
+      "changed": 201488,
       "total": 329160,
       "maxDelta": 250,
       "bounds": [
         0,
-        11,
+        0,
         389,
         826
       ]
@@ -7103,12 +7103,12 @@
       "state": "changed",
       "width": 393,
       "height": 852,
-      "changed": 206009,
+      "changed": 205928,
       "total": 334836,
       "maxDelta": 250,
       "bounds": [
         0,
-        11,
+        0,
         392,
         834
       ]
@@ -7118,7 +7118,7 @@
       "state": "changed",
       "width": 768,
       "height": 1024,
-      "changed": 641682,
+      "changed": 641808,
       "total": 786432,
       "maxDelta": 251,
       "bounds": [
@@ -7133,7 +7133,7 @@
       "state": "changed",
       "width": 1024,
       "height": 768,
-      "changed": 569901,
+      "changed": 569493,
       "total": 786432,
       "maxDelta": 251,
       "bounds": [
@@ -7148,7 +7148,7 @@
       "state": "changed",
       "width": 1363,
       "height": 936,
-      "changed": 852484,
+      "changed": 852613,
       "total": 1275768,
       "maxDelta": 251,
       "bounds": [
@@ -7163,7 +7163,7 @@
       "state": "changed",
       "width": 1366,
       "height": 768,
-      "changed": 661026,
+      "changed": 660609,
       "total": 1049088,
       "maxDelta": 251,
       "bounds": [
@@ -7178,7 +7178,7 @@
       "state": "changed",
       "width": 1440,
       "height": 900,
-      "changed": 879056,
+      "changed": 879184,
       "total": 1296000,
       "maxDelta": 251,
       "bounds": [
@@ -7193,12 +7193,12 @@
       "state": "changed",
       "width": 320,
       "height": 720,
-      "changed": 130917,
+      "changed": 131081,
       "total": 230400,
       "maxDelta": 243,
       "bounds": [
         0,
-        11,
+        0,
         319,
         700
       ]
@@ -7208,12 +7208,12 @@
       "state": "changed",
       "width": 360,
       "height": 800,
-      "changed": 170217,
+      "changed": 170381,
       "total": 288000,
       "maxDelta": 250,
       "bounds": [
         0,
-        11,
+        0,
         359,
         782
       ]
@@ -7223,12 +7223,12 @@
       "state": "changed",
       "width": 390,
       "height": 844,
-      "changed": 205066,
+      "changed": 204994,
       "total": 329160,
       "maxDelta": 250,
       "bounds": [
         0,
-        11,
+        0,
         389,
         826
       ]
@@ -7238,12 +7238,12 @@
       "state": "changed",
       "width": 393,
       "height": 852,
-      "changed": 209570,
+      "changed": 209498,
       "total": 334836,
       "maxDelta": 250,
       "bounds": [
         0,
-        11,
+        0,
         392,
         834
       ]
@@ -7253,7 +7253,7 @@
       "state": "changed",
       "width": 768,
       "height": 1024,
-      "changed": 659993,
+      "changed": 660129,
       "total": 786432,
       "maxDelta": 251,
       "bounds": [
@@ -7268,7 +7268,7 @@
       "state": "changed",
       "width": 1024,
       "height": 768,
-      "changed": 495140,
+      "changed": 495312,
       "total": 786432,
       "maxDelta": 248,
       "bounds": [
@@ -7283,7 +7283,7 @@
       "state": "changed",
       "width": 1363,
       "height": 936,
-      "changed": 736834,
+      "changed": 737021,
       "total": 1275768,
       "maxDelta": 248,
       "bounds": [
@@ -7298,7 +7298,7 @@
       "state": "changed",
       "width": 1366,
       "height": 768,
-      "changed": 593757,
+      "changed": 593941,
       "total": 1049088,
       "maxDelta": 248,
       "bounds": [
@@ -7313,7 +7313,7 @@
       "state": "changed",
       "width": 1440,
       "height": 900,
-      "changed": 750896,
+      "changed": 751082,
       "total": 1296000,
       "maxDelta": 248,
       "bounds": [
@@ -7328,12 +7328,12 @@
       "state": "changed",
       "width": 320,
       "height": 720,
-      "changed": 123239,
+      "changed": 123453,
       "total": 230400,
       "maxDelta": 239,
       "bounds": [
         0,
-        11,
+        0,
         319,
         705
       ]
@@ -7343,12 +7343,12 @@
       "state": "changed",
       "width": 360,
       "height": 800,
-      "changed": 164656,
+      "changed": 164870,
       "total": 288000,
       "maxDelta": 239,
       "bounds": [
         0,
-        11,
+        0,
         359,
         784
       ]
@@ -7358,12 +7358,12 @@
       "state": "changed",
       "width": 390,
       "height": 844,
-      "changed": 198006,
+      "changed": 198220,
       "total": 329160,
       "maxDelta": 239,
       "bounds": [
         0,
-        11,
+        0,
         389,
         828
       ]
@@ -7373,12 +7373,12 @@
       "state": "changed",
       "width": 393,
       "height": 852,
-      "changed": 202261,
+      "changed": 202475,
       "total": 334836,
       "maxDelta": 239,
       "bounds": [
         0,
-        11,
+        0,
         392,
         836
       ]
@@ -7388,7 +7388,7 @@
       "state": "changed",
       "width": 768,
       "height": 1024,
-      "changed": 505506,
+      "changed": 505678,
       "total": 786432,
       "maxDelta": 248,
       "bounds": [
@@ -7403,7 +7403,7 @@
       "state": "changed",
       "width": 1024,
       "height": 768,
-      "changed": 505987,
+      "changed": 506195,
       "total": 786432,
       "maxDelta": 248,
       "bounds": [
@@ -7418,7 +7418,7 @@
       "state": "changed",
       "width": 1363,
       "height": 936,
-      "changed": 726969,
+      "changed": 727170,
       "total": 1275768,
       "maxDelta": 248,
       "bounds": [
@@ -7433,7 +7433,7 @@
       "state": "changed",
       "width": 1366,
       "height": 768,
-      "changed": 587854,
+      "changed": 588055,
       "total": 1049088,
       "maxDelta": 248,
       "bounds": [
@@ -7448,7 +7448,7 @@
       "state": "changed",
       "width": 1440,
       "height": 900,
-      "changed": 741321,
+      "changed": 741521,
       "total": 1296000,
       "maxDelta": 248,
       "bounds": [
@@ -7463,12 +7463,12 @@
       "state": "changed",
       "width": 320,
       "height": 720,
-      "changed": 123864,
+      "changed": 124098,
       "total": 230400,
       "maxDelta": 239,
       "bounds": [
         0,
-        11,
+        0,
         319,
         702
       ]
@@ -7478,12 +7478,12 @@
       "state": "changed",
       "width": 360,
       "height": 800,
-      "changed": 167642,
+      "changed": 167876,
       "total": 288000,
       "maxDelta": 239,
       "bounds": [
         0,
-        11,
+        0,
         359,
         782
       ]
@@ -7493,12 +7493,12 @@
       "state": "changed",
       "width": 390,
       "height": 844,
-      "changed": 191084,
+      "changed": 191318,
       "total": 329160,
       "maxDelta": 239,
       "bounds": [
         0,
-        11,
+        0,
         389,
         826
       ]
@@ -7508,12 +7508,12 @@
       "state": "changed",
       "width": 393,
       "height": 852,
-      "changed": 195284,
+      "changed": 195518,
       "total": 334836,
       "maxDelta": 239,
       "bounds": [
         0,
-        11,
+        0,
         392,
         834
       ]
@@ -7523,7 +7523,7 @@
       "state": "changed",
       "width": 768,
       "height": 1024,
-      "changed": 527581,
+      "changed": 527787,
       "total": 786432,
       "maxDelta": 248,
       "bounds": [
@@ -7538,7 +7538,7 @@
       "state": "changed",
       "width": 1024,
       "height": 768,
-      "changed": 530939,
+      "changed": 531144,
       "total": 786432,
       "maxDelta": 249,
       "bounds": [
@@ -7553,7 +7553,7 @@
       "state": "changed",
       "width": 1363,
       "height": 936,
-      "changed": 659959,
+      "changed": 660162,
       "total": 1275768,
       "maxDelta": 249,
       "bounds": [
@@ -7568,7 +7568,7 @@
       "state": "changed",
       "width": 1366,
       "height": 768,
-      "changed": 626666,
+      "changed": 626866,
       "total": 1049088,
       "maxDelta": 249,
       "bounds": [
@@ -7583,7 +7583,7 @@
       "state": "changed",
       "width": 1440,
       "height": 900,
-      "changed": 683792,
+      "changed": 683993,
       "total": 1296000,
       "maxDelta": 249,
       "bounds": [
@@ -7598,12 +7598,12 @@
       "state": "changed",
       "width": 320,
       "height": 720,
-      "changed": 179450,
+      "changed": 179624,
       "total": 230400,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         319,
         719
       ]
@@ -7613,12 +7613,12 @@
       "state": "changed",
       "width": 360,
       "height": 800,
-      "changed": 218988,
+      "changed": 219217,
       "total": 288000,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         359,
         799
       ]
@@ -7628,12 +7628,12 @@
       "state": "changed",
       "width": 390,
       "height": 844,
-      "changed": 245431,
+      "changed": 245617,
       "total": 329160,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         389,
         843
       ]
@@ -7643,12 +7643,12 @@
       "state": "changed",
       "width": 393,
       "height": 852,
-      "changed": 251430,
+      "changed": 251737,
       "total": 334836,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         392,
         851
       ]
@@ -7658,7 +7658,7 @@
       "state": "changed",
       "width": 768,
       "height": 1024,
-      "changed": 565504,
+      "changed": 565698,
       "total": 786432,
       "maxDelta": 248,
       "bounds": [
@@ -7673,7 +7673,7 @@
       "state": "changed",
       "width": 1024,
       "height": 768,
-      "changed": 530029,
+      "changed": 530265,
       "total": 786432,
       "maxDelta": 248,
       "bounds": [
@@ -7688,7 +7688,7 @@
       "state": "changed",
       "width": 1363,
       "height": 936,
-      "changed": 651654,
+      "changed": 651882,
       "total": 1275768,
       "maxDelta": 248,
       "bounds": [
@@ -7703,7 +7703,7 @@
       "state": "changed",
       "width": 1366,
       "height": 768,
-      "changed": 619509,
+      "changed": 619738,
       "total": 1049088,
       "maxDelta": 248,
       "bounds": [
@@ -7718,7 +7718,7 @@
       "state": "changed",
       "width": 1440,
       "height": 900,
-      "changed": 675147,
+      "changed": 675375,
       "total": 1296000,
       "maxDelta": 248,
       "bounds": [
@@ -7733,12 +7733,12 @@
       "state": "changed",
       "width": 320,
       "height": 720,
-      "changed": 179561,
+      "changed": 179458,
       "total": 230400,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         319,
         719
       ]
@@ -7748,12 +7748,12 @@
       "state": "changed",
       "width": 360,
       "height": 800,
-      "changed": 228350,
+      "changed": 228156,
       "total": 288000,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         359,
         799
       ]
@@ -7763,12 +7763,12 @@
       "state": "changed",
       "width": 390,
       "height": 844,
-      "changed": 249448,
+      "changed": 249255,
       "total": 329160,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         389,
         843
       ]
@@ -7778,12 +7778,12 @@
       "state": "changed",
       "width": 393,
       "height": 852,
-      "changed": 254638,
+      "changed": 254522,
       "total": 334836,
       "maxDelta": 255,
       "bounds": [
         0,
-        11,
+        0,
         392,
         851
       ]
@@ -7793,7 +7793,7 @@
       "state": "changed",
       "width": 768,
       "height": 1024,
-      "changed": 583858,
+      "changed": 584065,
       "total": 786432,
       "maxDelta": 248,
       "bounds": [
@@ -7808,7 +7808,7 @@
       "state": "changed",
       "width": 1024,
       "height": 768,
-      "changed": 500399,
+      "changed": 500858,
       "total": 786432,
       "maxDelta": 248,
       "bounds": [
@@ -7823,7 +7823,7 @@
       "state": "changed",
       "width": 1363,
       "height": 936,
-      "changed": 793615,
+      "changed": 794072,
       "total": 1275768,
       "maxDelta": 248,
       "bounds": [
@@ -7838,7 +7838,7 @@
       "state": "changed",
       "width": 1366,
       "height": 768,
-      "changed": 602028,
+      "changed": 602470,
       "total": 1049088,
       "maxDelta": 248,
       "bounds": [
@@ -7853,7 +7853,7 @@
       "state": "changed",
       "width": 1440,
       "height": 900,
-      "changed": 798944,
+      "changed": 799400,
       "total": 1296000,
       "maxDelta": 248,
       "bounds": [
@@ -7868,12 +7868,12 @@
       "state": "changed",
       "width": 320,
       "height": 720,
-      "changed": 109780,
+      "changed": 110134,
       "total": 230400,
       "maxDelta": 248,
       "bounds": [
         0,
-        11,
+        0,
         319,
         705
       ]
@@ -7883,12 +7883,12 @@
       "state": "changed",
       "width": 360,
       "height": 800,
-      "changed": 135855,
+      "changed": 136177,
       "total": 288000,
       "maxDelta": 248,
       "bounds": [
         0,
-        11,
+        0,
         359,
         784
       ]
@@ -7898,12 +7898,12 @@
       "state": "changed",
       "width": 390,
       "height": 844,
-      "changed": 161649,
+      "changed": 161961,
       "total": 329160,
       "maxDelta": 248,
       "bounds": [
         0,
-        11,
+        0,
         389,
         828
       ]
@@ -7913,12 +7913,12 @@
       "state": "changed",
       "width": 393,
       "height": 852,
-      "changed": 165495,
+      "changed": 165807,
       "total": 334836,
       "maxDelta": 248,
       "bounds": [
         0,
-        11,
+        0,
         392,
         836
       ]
@@ -7928,7 +7928,7 @@
       "state": "changed",
       "width": 768,
       "height": 1024,
-      "changed": 560961,
+      "changed": 561211,
       "total": 786432,
       "maxDelta": 248,
       "bounds": [
@@ -7943,7 +7943,7 @@
       "state": "changed",
       "width": 1024,
       "height": 768,
-      "changed": 508115,
+      "changed": 508253,
       "total": 786432,
       "maxDelta": 248,
       "bounds": [
@@ -7958,7 +7958,7 @@
       "state": "changed",
       "width": 1363,
       "height": 936,
-      "changed": 779670,
+      "changed": 779801,
       "total": 1275768,
       "maxDelta": 248,
       "bounds": [
@@ -7973,7 +7973,7 @@
       "state": "changed",
       "width": 1366,
       "height": 768,
-      "changed": 592457,
+      "changed": 592588,
       "total": 1049088,
       "maxDelta": 248,
       "bounds": [
@@ -7988,7 +7988,7 @@
       "state": "changed",
       "width": 1440,
       "height": 900,
-      "changed": 784983,
+      "changed": 785113,
       "total": 1296000,
       "maxDelta": 248,
       "bounds": [
@@ -8003,12 +8003,12 @@
       "state": "changed",
       "width": 320,
       "height": 720,
-      "changed": 119832,
+      "changed": 119996,
       "total": 230400,
       "maxDelta": 248,
       "bounds": [
         0,
-        11,
+        0,
         319,
         702
       ]
@@ -8018,12 +8018,12 @@
       "state": "changed",
       "width": 360,
       "height": 800,
-      "changed": 134725,
+      "changed": 134889,
       "total": 288000,
       "maxDelta": 248,
       "bounds": [
         0,
-        11,
+        0,
         359,
         782
       ]
@@ -8033,12 +8033,12 @@
       "state": "changed",
       "width": 390,
       "height": 844,
-      "changed": 167008,
+      "changed": 167172,
       "total": 329160,
       "maxDelta": 248,
       "bounds": [
         0,
-        11,
+        0,
         389,
         826
       ]
@@ -8048,12 +8048,12 @@
       "state": "changed",
       "width": 393,
       "height": 852,
-      "changed": 170897,
+      "changed": 171061,
       "total": 334836,
       "maxDelta": 248,
       "bounds": [
         0,
-        11,
+        0,
         392,
         834
       ]
@@ -8063,7 +8063,7 @@
       "state": "changed",
       "width": 768,
       "height": 1024,
-      "changed": 595882,
+      "changed": 596018,
       "total": 786432,
       "maxDelta": 248,
       "bounds": [
@@ -8078,7 +8078,7 @@
       "state": "changed",
       "width": 1024,
       "height": 768,
-      "changed": 289003,
+      "changed": 289129,
       "total": 786432,
       "maxDelta": 248,
       "bounds": [
@@ -8093,7 +8093,7 @@
       "state": "changed",
       "width": 1363,
       "height": 936,
-      "changed": 401445,
+      "changed": 401586,
       "total": 1275768,
       "maxDelta": 248,
       "bounds": [
@@ -8108,7 +8108,7 @@
       "state": "changed",
       "width": 1366,
       "height": 768,
-      "changed": 386160,
+      "changed": 386298,
       "total": 1049088,
       "maxDelta": 248,
       "bounds": [
@@ -8123,7 +8123,7 @@
       "state": "changed",
       "width": 1440,
       "height": 900,
-      "changed": 420911,
+      "changed": 421051,
       "total": 1296000,
       "maxDelta": 248,
       "bounds": [
@@ -8138,12 +8138,12 @@
       "state": "changed",
       "width": 320,
       "height": 720,
-      "changed": 97235,
+      "changed": 97149,
       "total": 230400,
       "maxDelta": 248,
       "bounds": [
         0,
-        11,
+        0,
         319,
         705
       ]
@@ -8153,12 +8153,12 @@
       "state": "changed",
       "width": 360,
       "height": 800,
-      "changed": 106366,
+      "changed": 106242,
       "total": 288000,
       "maxDelta": 248,
       "bounds": [
         0,
-        11,
+        0,
         359,
         784
       ]
@@ -8168,12 +8168,12 @@
       "state": "changed",
       "width": 390,
       "height": 844,
-      "changed": 111235,
+      "changed": 111063,
       "total": 329160,
       "maxDelta": 248,
       "bounds": [
         0,
-        11,
+        0,
         389,
         828
       ]
@@ -8183,12 +8183,12 @@
       "state": "changed",
       "width": 393,
       "height": 852,
-      "changed": 111784,
+      "changed": 111612,
       "total": 334836,
       "maxDelta": 248,
       "bounds": [
         0,
-        11,
+        0,
         392,
         836
       ]
@@ -8198,7 +8198,7 @@
       "state": "changed",
       "width": 768,
       "height": 1024,
-      "changed": 248448,
+      "changed": 248574,
       "total": 786432,
       "maxDelta": 248,
       "bounds": [
@@ -8213,7 +8213,7 @@
       "state": "changed",
       "width": 1024,
       "height": 768,
-      "changed": 293865,
+      "changed": 294003,
       "total": 786432,
       "maxDelta": 248,
       "bounds": [
@@ -8228,7 +8228,7 @@
       "state": "changed",
       "width": 1363,
       "height": 936,
-      "changed": 384951,
+      "changed": 385082,
       "total": 1275768,
       "maxDelta": 248,
       "bounds": [
@@ -8243,7 +8243,7 @@
       "state": "changed",
       "width": 1366,
       "height": 768,
-      "changed": 374042,
+      "changed": 374173,
       "total": 1049088,
       "maxDelta": 248,
       "bounds": [
@@ -8258,7 +8258,7 @@
       "state": "changed",
       "width": 1440,
       "height": 900,
-      "changed": 404441,
+      "changed": 404571,
       "total": 1296000,
       "maxDelta": 248,
       "bounds": [
@@ -8273,12 +8273,12 @@
       "state": "changed",
       "width": 320,
       "height": 720,
-      "changed": 100815,
+      "changed": 100683,
       "total": 230400,
       "maxDelta": 248,
       "bounds": [
         0,
-        11,
+        0,
         319,
         702
       ]
@@ -8288,12 +8288,12 @@
       "state": "changed",
       "width": 360,
       "height": 800,
-      "changed": 109816,
+      "changed": 109640,
       "total": 288000,
       "maxDelta": 248,
       "bounds": [
         0,
-        11,
+        0,
         359,
         782
       ]
@@ -8303,12 +8303,12 @@
       "state": "changed",
       "width": 390,
       "height": 844,
-      "changed": 114871,
+      "changed": 114695,
       "total": 329160,
       "maxDelta": 248,
       "bounds": [
         0,
-        11,
+        0,
         389,
         826
       ]
@@ -8318,12 +8318,12 @@
       "state": "changed",
       "width": 393,
       "height": 852,
-      "changed": 115478,
+      "changed": 115302,
       "total": 334836,
       "maxDelta": 248,
       "bounds": [
         0,
-        11,
+        0,
         392,
         834
       ]
@@ -8333,7 +8333,7 @@
       "state": "changed",
       "width": 768,
       "height": 1024,
-      "changed": 286831,
+      "changed": 286967,
       "total": 786432,
       "maxDelta": 248,
       "bounds": [

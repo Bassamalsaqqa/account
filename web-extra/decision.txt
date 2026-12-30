@@ -54,6 +54,7 @@ sale-quantity-150__ar__320x720 0 0
 currency sale ar 200 [{"text":"49,380.68","lines":1,"clipped":false},{"text":"36.00","lines":1,"clipped":false},{"text":"36.00","lines":1,"clipped":false},{"text":"49,452.68 ILS","lines":1,"clipped":false}]
 quantity ar 200 [ [ 48, 96 ], [ 48, 96 ], [ 48, 96 ] ]
 sale-quantity-200__ar__320x720 0 0
+sale-total-200__ar__320x720 0 0
 sale-focus__ar__320x720 0 0
 sale-focus__ar__360x800 0 0
 sale-focus__ar__390x844 0 0
@@ -84,7 +85,7 @@ sale-posted__ar__1024x768 0 0
 sale-posted__ar__1363x936 0 0
 sale-posted__ar__1366x768 0 0
 sale-posted__ar__1440x900 0 0
-PDF ar sale 200 46311 true
+PDF ar sale 200 46705 true
 PRINT ar sale {"printed":{"afterDiscount":true,"subtotal":true,"discount":true,"total":true,"line":true,"share":true},"paidPresent":false,"duePresent":false}
 purchase-party__ar__1363x936 0 0
 purchase-item-0__ar__1363x936 0 0
@@ -150,6 +151,7 @@ purchase-quantity-150__ar__320x720 0 0
 currency purchase ar 200 [{"text":"49,380.68","lines":1,"clipped":false},{"text":"25.50","lines":1,"clipped":false},{"text":"25.00","lines":1,"clipped":false},{"text":"49,431.18 ILS","lines":1,"clipped":false}]
 quantity ar 200 [ [ 48, 96 ], [ 48, 96 ], [ 48, 96 ] ]
 purchase-quantity-200__ar__320x720 0 0
+purchase-total-200__ar__320x720 0 0
 purchase-focus__ar__320x720 0 0
 purchase-focus__ar__360x800 0 0
 purchase-focus__ar__390x844 0 0
@@ -169,7 +171,7 @@ purchase-posted__ar__1024x768 0 0
 purchase-posted__ar__1363x936 0 0
 purchase-posted__ar__1366x768 0 0
 purchase-posted__ar__1440x900 0 0
-PDF ar purchase 200 45907 true
+PDF ar purchase 200 45830 true
 PRINT ar purchase {"printed":{"afterDiscount":true,"subtotal":true,"discount":true,"total":true,"line":true,"share":true},"paidPresent":false,"duePresent":false}
 sale-party__en__1363x936 0 0
 sale-item-0__en__1363x936 0 0
@@ -226,6 +228,7 @@ sale-quantity-150__en__320x720 0 0
 currency sale en 200 [{"text":"49,380.68","lines":1,"clipped":false},{"text":"36.00","lines":1,"clipped":false},{"text":"36.00","lines":1,"clipped":false},{"text":"49,452.68 ILS","lines":1,"clipped":false}]
 quantity en 200 [ [ 48, 96 ], [ 48, 96 ], [ 48, 96 ] ]
 sale-quantity-200__en__320x720 0 0
+sale-total-200__en__320x720 0 0
 sale-focus__en__320x720 0 0
 sale-focus__en__360x800 0 0
 sale-focus__en__390x844 0 0
@@ -256,7 +259,7 @@ sale-posted__en__1024x768 0 0
 sale-posted__en__1363x936 0 0
 sale-posted__en__1366x768 0 0
 sale-posted__en__1440x900 0 0
-PDF en sale 200 44564 true
+PDF en sale 200 44574 true
 PRINT en sale {"printed":{"afterDiscount":true,"subtotal":true,"discount":true,"total":true,"line":true,"share":true},"paidPresent":false,"duePresent":false}
 purchase-party__en__1363x936 0 0
 purchase-item-0__en__1363x936 0 0
@@ -319,9 +322,10 @@ purchase-quantity-100__en__320x720 0 0
 currency purchase en 150 [{"text":"49,380.68","lines":1,"clipped":false},{"text":"25.50","lines":1,"clipped":false},{"text":"25.00","lines":1,"clipped":false},{"text":"49,431.18 ILS","lines":1,"clipped":false}]
 quantity en 150 [ [ 48, 72 ], [ 48, 72 ], [ 48, 72 ] ]
 purchase-quantity-150__en__320x720 0 0
-currency purchase en 200 [{"text":"49,380.68","lines":1,"clipped":false},{"text":"25.50","lines":1,"clipped":false},{"text":"25.00","lines":1,"clipped":false},{"text":"49,431.18 ILS","lines":1,"clipped":false}]
+currency purchase en 200 [{"text":"49,380.68","lines":1,"clipped":false},{"text":"25.50","lines":1,"clipped":false},{"text":"25.00","lines":1,"clipped":false},{"text":"49,431.18 ILS","lines":2,"clipped":false}]
 quantity en 200 [ [ 48, 96 ], [ 48, 96 ], [ 48, 96 ] ]
 purchase-quantity-200__en__320x720 0 0
+purchase-total-200__en__320x720 0 0
 purchase-focus__en__320x720 0 0
 purchase-focus__en__360x800 0 0
 purchase-focus__en__390x844 0 0
@@ -341,5 +345,5 @@ purchase-posted__en__1024x768 0 0
 purchase-posted__en__1363x936 0 0
 purchase-posted__en__1366x768 0 0
 purchase-posted__en__1440x900 0 0
-PDF en purchase 200 45431 true
+PDF en purchase 200 45443 true
 PRINT en purchase {"printed":{"afterDiscount":true,"subtotal":true,"discount":true,"total":true,"line":true,"share":true},"paidPresent":false,"duePresent":false}

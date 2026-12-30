@@ -10,10 +10,10 @@ The hosted runner compared the main baseline and the review candidate in alterna
 
 | Locale | Width | Baseline median | Candidate median | Baseline p95 | Candidate p95 | Median paired change | Slower pairs of 20 |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| AR | 390 | 195.5 | 196 | 213 | 213 | 1 | 12 |
-| AR | 1363 | 196 | 213 | 246 | 230 | 16 | 12 |
-| EN | 390 | 196 | 196.5 | 197 | 213 | 9 | 11 |
-| EN | 1363 | 183.5 | 196 | 213 | 229 | 16 | 16 |
+| AR | 390 | 195 | 195.5 | 196 | 212 | 16 | 14 |
+| AR | 1363 | 195 | 211 | 227 | 228 | 16 | 14 |
+| EN | 390 | 195 | 195 | 203 | 212 | 6 | 12 |
+| EN | 1363 | 179 | 195 | 196 | 212 | 16.5 | 19 |
 
 ## Warm navigation
 
@@ -21,10 +21,10 @@ The hosted runner compared the main baseline and the review candidate in alterna
 
 | Locale | Width | Baseline median | Candidate median | Baseline p95 | Candidate p95 | Median paired change | Slower pairs of 20 |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| AR | 390 | 185 | 196 | 201 | 214 | 9 | 15 |
-| AR | 1363 | 179 | 196 | 196 | 228 | 16.5 | 15 |
-| EN | 390 | 179.5 | 179.5 | 196 | 196 | 0 | 8 |
-| EN | 1363 | 189.5 | 197 | 210 | 210 | 4 | 13 |
+| AR | 390 | 173 | 169.5 | 191 | 202 | 4 | 11 |
+| AR | 1363 | 172 | 172 | 189 | 204 | 1 | 11 |
+| EN | 390 | 173 | 172 | 173 | 173 | 0 | 6 |
+| EN | 1363 | 177 | 185 | 180 | 188 | 7.5 | 17 |
 
 ## Product search
 
@@ -32,8 +32,8 @@ The hosted runner compared the main baseline and the review candidate in alterna
 
 | Locale | Width | Baseline median | Candidate median | Baseline p95 | Candidate p95 | Median paired change | Slower pairs of 20 |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| AR | 390 | 291 | 295 | 294 | 299 | 4 | 16 |
-| EN | 1363 | 287 | 294 | 293 | 297 | 6.5 | 19 |
+| AR | 390 | 292 | 294 | 294 | 296 | 2 | 16 |
+| EN | 1363 | 289 | 294 | 290 | 297 | 5 | 19 |
 
 ## Transfer in bytes
 
@@ -41,15 +41,15 @@ The browser recorded transfer sizes on loopback. The app served uncompressed JS 
 
 | Locale | Width | Baseline | Candidate | Change |
 |---|---:|---:|---:|---:|
-| AR | 390 | 892,331 | 936,803 | +44,472 |
-| AR | 1363 | 968,567 | 1,013,039 | +44,472 |
-| EN | 390 | 887,342 | 931,785 | +44,443 |
-| EN | 1363 | 963,578 | 1,008,021 | +44,443 |
+| AR | 390 | 892,331 | 944,997 | +52,666 |
+| AR | 1363 | 968,567 | 1,021,233 | +52,666 |
+| EN | 390 | 887,342 | 939,947 | +52,605 |
+| EN | 1363 | 963,578 | 1,016,183 | +52,605 |
 
 | App asset | Raw change | Gzip change |
 |---|---:|---:|
-| .css | +32,984 | +6,412 |
-| .js | +1,422 | +518 |
+| .css | +39,901 | +7,642 |
+| .js | +2,287 | +758 |
 
 The largest transfer increase is in shared CSS. Checkout layout, field styling, financial states and narrow-screen rules are included in this bundle. The change retains the current loading model. A timing or payload increase is recorded as remaining overhead.
 
@@ -61,9 +61,13 @@ Each cell is a median across 20 cold visits. Values include the resource timing 
 
 | Language and width | HTML change | CSS change | JS change | Font change | Other | Requests before and after | HTML duration before and after, ms |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| AR 390 | +10,066 | +32,984 | +1,422 | +0 | +0 | 8 → 8 | 133.5 → 138.0 |
-| AR 1363 | +10,066 | +32,984 | +1,422 | +0 | +0 | 9 → 9 | 140.0 → 154.0 |
-| EN 390 | +10,037 | +32,984 | +1,422 | +0 | +0 | 8 → 8 | 135.0 → 137.5 |
-| EN 1363 | +10,037 | +32,984 | +1,422 | +0 | +0 | 9 → 9 | 139.5 → 141.0 |
+| AR 390 | +10,478 | +39,901 | +2,287 | +0 | +0 | 8 → 8 | 131.5 → 134.0 |
+| AR 1363 | +10,478 | +39,901 | +2,287 | +0 | +0 | 9 → 9 | 134.0 → 138.5 |
+| EN 390 | +10,417 | +39,901 | +2,287 | +0 | +0 | 8 → 8 | 133.5 → 133.5 |
+| EN 1363 | +10,417 | +39,901 | +2,287 | +0 | +0 | 9 → 9 | 130.5 → 136.0 |
 
 Resource durations overlap. Median changes may not add up exactly to the difference between total medians. Font readiness and animation frames are part of the page-ready test. These observations do not attribute the timing difference to one resource.
+
+## Per-request measurements
+
+[Search calls, CPU time, fonts, warm cache and trial order](SEARCH.md) · [Date contrast and enlarged navigation](../measurements/README.md)

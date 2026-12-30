@@ -1,7 +1,7 @@
 {
-  "candidate": "bd5433dfba6b5625fcebe9fa4beaedd1afa8dfca",
+  "candidate": "105e0d29eff4311727d5a18cd9a112a053272b7f",
   "executedWithoutErrors": true,
-  "scope": "Synthetic web saved drafts and stale purchase review only",
+  "scope": "Synthetic saved drafts, stale purchase review and create form access only",
   "desktop": {
     "width": 1363,
     "height": 936
@@ -46,6 +46,14 @@
         }
       ],
       "frames": {
+        "W060-saved-viewport__ar__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "original viewport",
+          "overflow": 0,
+          "fieldCount": 6,
+          "fieldProblems": 0
+        },
         "W060-saved__ar__1363x936.png": {
           "width": 1363,
           "height": 936,
@@ -86,6 +94,14 @@
           "fieldCount": 6,
           "fieldProblems": 0
         },
+        "W076-saved-viewport__ar__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "original viewport",
+          "overflow": 0,
+          "fieldCount": 17,
+          "fieldProblems": 0
+        },
         "W076-saved__ar__1363x936.png": {
           "width": 1363,
           "height": 936,
@@ -99,7 +115,7 @@
           "height": 844,
           "region": "original viewport",
           "overflow": 0,
-          "fieldCount": 15,
+          "fieldCount": 19,
           "fieldProblems": 0
         },
         "W076-saved__ar__390x844.png": {
@@ -107,7 +123,7 @@
           "height": 844,
           "region": "main#app-main",
           "overflow": 0,
-          "fieldCount": 15,
+          "fieldCount": 19,
           "fieldProblems": 0
         },
         "W076-validation-viewport__ar__390x844.png": {
@@ -115,7 +131,7 @@
           "height": 844,
           "region": "original viewport",
           "overflow": 0,
-          "fieldCount": 15,
+          "fieldCount": 19,
           "fieldProblems": 0
         },
         "W076-validation__ar__390x844.png": {
@@ -123,13 +139,29 @@
           "height": 844,
           "region": "main#app-main",
           "overflow": 0,
-          "fieldCount": 15,
+          "fieldCount": 19,
+          "fieldProblems": 0
+        },
+        "J13-before-viewport__ar__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "original viewport",
+          "overflow": 0,
+          "fieldCount": 0,
           "fieldProblems": 0
         },
         "J13-before__ar__1363x936.png": {
           "width": 1363,
           "height": 936,
           "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 0,
+          "fieldProblems": 0
+        },
+        "J13-refused-viewport__ar__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "original viewport",
           "overflow": 0,
           "fieldCount": 0,
           "fieldProblems": 0
@@ -142,12 +174,28 @@
           "fieldCount": 0,
           "fieldProblems": 0
         },
+        "J13-reopened-viewport__ar__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "original viewport",
+          "overflow": 0,
+          "fieldCount": 17,
+          "fieldProblems": 0
+        },
         "J13-reopened__ar__1363x936.png": {
           "width": 1363,
           "height": 936,
           "region": "main#app-main",
           "overflow": 0,
           "fieldCount": 17,
+          "fieldProblems": 0
+        },
+        "W081-saved-viewport__ar__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "original viewport",
+          "overflow": 0,
+          "fieldCount": 6,
           "fieldProblems": 0
         },
         "W081-saved__ar__1363x936.png": {
@@ -188,6 +236,70 @@
           "region": "main#app-main",
           "overflow": 0,
           "fieldCount": 6,
+          "fieldProblems": 0
+        },
+        "W056-saved-viewport__ar__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "original viewport",
+          "overflow": 0,
+          "fieldCount": 17,
+          "fieldProblems": 0
+        },
+        "W056-saved__ar__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 17,
+          "fieldProblems": 0
+        },
+        "W056-saved-viewport__ar__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "original viewport",
+          "overflow": 0,
+          "fieldCount": 15,
+          "fieldProblems": 0
+        },
+        "W056-saved__ar__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 15,
+          "fieldProblems": 0
+        },
+        "W056-validation-viewport__ar__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "original viewport",
+          "overflow": 0,
+          "fieldCount": 15,
+          "fieldProblems": 0
+        },
+        "W056-validation__ar__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 15,
+          "fieldProblems": 0
+        },
+        "W056-reopened-viewport__ar__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "original viewport",
+          "overflow": 0,
+          "fieldCount": 17,
+          "fieldProblems": 0
+        },
+        "W056-reopened__ar__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 17,
           "fieldProblems": 0
         }
       },
@@ -293,7 +405,7 @@
           },
           {
             "stage": "Saved values and keyboard",
-            "check": "Labelled LTR quantity focused in a 48px field",
+            "check": "Labelled LTR quantity focused at desktop size",
             "ok": true
           },
           {
@@ -530,6 +642,7 @@
           }
         ],
         "screenshots": [
+          "W060-saved-viewport__ar__1363x936.png",
           "W060-saved__ar__1363x936.png",
           "W060-saved-viewport__ar__390x844.png",
           "W060-saved__ar__390x844.png",
@@ -574,7 +687,30 @@
           {
             "stage": "Saved values and keyboard",
             "check": "Saved supplier, reference, dates, warehouse, notes, currency and opposite document language",
-            "ok": true
+            "ok": true,
+            "atRender": {
+              "vendor": true,
+              "reference": true,
+              "date": true,
+              "due": true,
+              "warehouse": true,
+              "currency": true,
+              "language": true,
+              "notes": true,
+              "visible": true
+            },
+            "actual": {
+              "vendor": true,
+              "reference": true,
+              "date": true,
+              "due": true,
+              "warehouse": true,
+              "currency": true,
+              "language": true,
+              "notes": true,
+              "visible": true
+            },
+            "waitMs": 2
           },
           {
             "stage": "Saved values and keyboard",
@@ -590,7 +726,7 @@
           },
           {
             "stage": "Saved values and keyboard",
-            "check": "Labelled LTR quantity focused in a 48px field",
+            "check": "Labelled LTR quantity focused at desktop size",
             "ok": true
           },
           {
@@ -742,7 +878,30 @@
           {
             "stage": "Back without saving",
             "check": "Saved supplier, reference, dates, warehouse, notes, currency and opposite document language",
-            "ok": true
+            "ok": true,
+            "atRender": {
+              "vendor": true,
+              "reference": true,
+              "date": true,
+              "due": true,
+              "warehouse": true,
+              "currency": true,
+              "language": true,
+              "notes": true,
+              "visible": true
+            },
+            "actual": {
+              "vendor": true,
+              "reference": true,
+              "date": true,
+              "due": true,
+              "warehouse": true,
+              "currency": true,
+              "language": true,
+              "notes": true,
+              "visible": true
+            },
+            "waitMs": 2
           },
           {
             "stage": "Back without saving",
@@ -800,6 +959,7 @@
           }
         ],
         "screenshots": [
+          "W076-saved-viewport__ar__1363x936.png",
           "W076-saved__ar__1363x936.png",
           "W076-saved-viewport__ar__390x844.png",
           "W076-saved__ar__390x844.png",
@@ -865,7 +1025,7 @@
           },
           {
             "stage": "Saved values and keyboard",
-            "check": "Labelled LTR quantity focused in a 48px field",
+            "check": "Labelled LTR quantity focused at desktop size",
             "ok": true
           },
           {
@@ -1102,6 +1262,7 @@
           }
         ],
         "screenshots": [
+          "W081-saved-viewport__ar__1363x936.png",
           "W081-saved__ar__1363x936.png",
           "W081-saved-viewport__ar__390x844.png",
           "W081-saved__ar__390x844.png",
@@ -1109,6 +1270,487 @@
           "W081-validation__ar__390x844.png"
         ],
         "exceptions": []
+      },
+      "W056": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "Register to saved draft",
+            "check": "Register returned HTTP 200",
+            "ok": true
+          },
+          {
+            "stage": "Register to saved draft",
+            "check": "Language and computed direction",
+            "ok": true
+          },
+          {
+            "stage": "Register to saved draft",
+            "check": "Register row is a draft",
+            "ok": true
+          },
+          {
+            "stage": "Register to saved draft",
+            "check": "Language and computed direction",
+            "ok": true
+          },
+          {
+            "stage": "Register to saved draft",
+            "check": "Language and computed direction",
+            "ok": true
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Mounted saved invoice editor",
+            "ok": true
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Selected customer remains readable and unit disclosure is inset at the correct end",
+            "ok": true,
+            "available": 235,
+            "measured": 111.1279296875,
+            "customer": true,
+            "unit": true
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Saved customer, dates, warehouse, currency and expanded notes",
+            "ok": true
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "One saved product, unit, quantity, price and exact unposted invoice totals",
+            "ok": true,
+            "qty": "3",
+            "amount": "240.75"
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Labelled LTR quantity focused at desktop size",
+            "ok": true
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Tab reaches the increment button",
+            "ok": true
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Shift+Tab restores quantity focus and selects the existing value",
+            "ok": true
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Localized save and confirm buttons",
+            "ok": true
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Save is reachable",
+            "ok": true,
+            "width": 1363
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Confirm is reachable without activation",
+            "ok": true,
+            "width": 1363
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Saved quantity fits in the visible field",
+            "ok": true,
+            "width": 1363
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Unfocused skip link remains outside the viewport",
+            "ok": true,
+            "width": 1363
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "No horizontal page overflow",
+            "ok": true,
+            "width": 1363
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Localized save and confirm buttons",
+            "ok": true
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Save is reachable",
+            "ok": true,
+            "width": 390
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Confirm is reachable without activation",
+            "ok": true,
+            "width": 390
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Mobile action bar anchored",
+            "ok": true
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Saved quantity fits in the visible field",
+            "ok": true,
+            "width": 390
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Unfocused skip link remains outside the viewport",
+            "ok": true,
+            "width": 390
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "No horizontal page overflow",
+            "ok": true,
+            "width": 390
+          },
+          {
+            "stage": "Invalid draft save",
+            "check": "Blank quantity shows the localized completion hint",
+            "ok": true
+          },
+          {
+            "stage": "Invalid draft save",
+            "check": "Localized focusable summary plus one detailed field instruction",
+            "ok": true
+          },
+          {
+            "stage": "Invalid draft save",
+            "check": "First invalid field focused with visible linked error clear of sticky actions",
+            "ok": true
+          },
+          {
+            "stage": "Invalid draft save",
+            "check": "Unsaved inputs retained",
+            "ok": true
+          },
+          {
+            "stage": "Invalid draft save",
+            "check": "Draft headers, lines, allocations, stock, sequences and posting counts unchanged",
+            "ok": true
+          },
+          {
+            "stage": "Invalid draft save",
+            "check": "No horizontal page overflow",
+            "ok": true,
+            "width": 390
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Discard applies to edits only",
+            "ok": true
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Cancel keeps draft edits",
+            "ok": true
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Cancel preserves the corrected quantity",
+            "ok": true
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Draft headers, lines, allocations, stock, sequences and posting counts unchanged",
+            "ok": true
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Language and computed direction",
+            "ok": true
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Back returns to same draft with Edit reachable",
+            "ok": true
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Draft headers, lines, allocations, stock, sequences and posting counts unchanged",
+            "ok": true
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Language and computed direction",
+            "ok": true
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Mounted saved invoice editor",
+            "ok": true
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Selected customer remains readable and unit disclosure is inset at the correct end",
+            "ok": true,
+            "available": 235,
+            "measured": 111.1279296875,
+            "customer": true,
+            "unit": true
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Saved customer, dates, warehouse, currency and expanded notes",
+            "ok": true
+          },
+          {
+            "stage": "Back without saving",
+            "check": "One saved product, unit, quantity, price and exact unposted invoice totals",
+            "ok": true,
+            "qty": "3",
+            "amount": "240.75"
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Draft headers, lines, allocations, stock, sequences and posting counts unchanged",
+            "ok": true
+          },
+          {
+            "stage": "Save and reopen revised invoice",
+            "check": "Draft headers, lines, allocations, stock, sequences and posting counts unchanged",
+            "ok": true
+          },
+          {
+            "stage": "Interrupted saved invoice update",
+            "check": "Failed save leaves the revised quantity and one review action",
+            "ok": true
+          },
+          {
+            "stage": "Interrupted saved invoice update",
+            "check": "Draft headers, lines, allocations, stock, sequences and posting counts unchanged",
+            "ok": true
+          },
+          {
+            "stage": "Interrupted saved invoice update",
+            "check": "Review retains the revised total and enables explicit retry without replay",
+            "ok": true
+          },
+          {
+            "stage": "Interrupted saved invoice update",
+            "check": "Draft headers, lines, allocations, stock, sequences and posting counts unchanged",
+            "ok": true
+          },
+          {
+            "stage": "Retry and reopen revised invoice",
+            "check": "Language and computed direction",
+            "ok": true
+          },
+          {
+            "stage": "Retry and reopen revised invoice",
+            "check": "One update receipt for the same unnumbered draft without posting, stock, payment or other document changes",
+            "ok": true
+          },
+          {
+            "stage": "Retry and reopen revised invoice",
+            "check": "Language and computed direction",
+            "ok": true
+          },
+          {
+            "stage": "Retry and reopen revised invoice",
+            "check": "Mounted saved invoice editor",
+            "ok": true
+          },
+          {
+            "stage": "Retry and reopen revised invoice",
+            "check": "Selected customer remains readable and unit disclosure is inset at the correct end",
+            "ok": true,
+            "available": 235,
+            "measured": 111.1279296875,
+            "customer": true,
+            "unit": true
+          },
+          {
+            "stage": "Retry and reopen revised invoice",
+            "check": "Saved customer, dates, warehouse, currency and expanded notes",
+            "ok": true
+          },
+          {
+            "stage": "Retry and reopen revised invoice",
+            "check": "One saved product, unit, quantity, price and exact unposted invoice totals",
+            "ok": true,
+            "qty": "4",
+            "amount": "321.00"
+          },
+          {
+            "stage": "Retry and reopen revised invoice",
+            "check": "No horizontal page overflow",
+            "ok": true,
+            "width": 1363
+          },
+          {
+            "stage": "Retry and reopen revised invoice",
+            "check": "Draft headers, lines, allocations, stock, sequences and posting counts unchanged",
+            "ok": true
+          },
+          {
+            "stage": "Retry and reopen revised invoice",
+            "check": "No blocked requests or page errors",
+            "ok": true
+          },
+          {
+            "stage": "Stock-only member",
+            "check": "Authenticated access denied",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Stock-only member",
+            "check": "Denied response contains no draft markers or editor",
+            "ok": true
+          },
+          {
+            "stage": "Stock-only member",
+            "check": "Draft headers, lines, allocations, stock, sequences and posting counts unchanged",
+            "ok": true
+          },
+          {
+            "stage": "Stock-only member",
+            "check": "No blocked requests or page errors",
+            "ok": true
+          },
+          {
+            "stage": "Different company owner",
+            "check": "Authenticated access denied",
+            "ok": true,
+            "http": 404
+          },
+          {
+            "stage": "Different company owner",
+            "check": "Denied response contains no draft markers or editor",
+            "ok": true
+          },
+          {
+            "stage": "Different company owner",
+            "check": "Draft headers, lines, allocations, stock, sequences and posting counts unchanged",
+            "ok": true
+          },
+          {
+            "stage": "Different company owner",
+            "check": "No blocked requests or page errors",
+            "ok": true
+          }
+        ],
+        "screenshots": [
+          "W056-saved-viewport__ar__1363x936.png",
+          "W056-saved__ar__1363x936.png",
+          "W056-saved-viewport__ar__390x844.png",
+          "W056-saved__ar__390x844.png",
+          "W056-validation-viewport__ar__390x844.png",
+          "W056-validation__ar__390x844.png",
+          "W056-reopened-viewport__ar__1363x936.png",
+          "W056-reopened__ar__1363x936.png"
+        ],
+        "exceptions": []
+      },
+      "W055": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "Authorized create form mount",
+            "check": "Language and computed direction",
+            "ok": true
+          },
+          {
+            "stage": "Authorized create form mount",
+            "check": "Authorized create form mounted in the selected language",
+            "ok": true
+          },
+          {
+            "stage": "Authorized create form mount",
+            "check": "Draft headers, lines, allocations, stock, sequences and posting counts unchanged",
+            "ok": true
+          },
+          {
+            "stage": "Authorized create form mount",
+            "check": "No blocked requests or page errors",
+            "ok": true
+          },
+          {
+            "stage": "Stock-only member",
+            "check": "Authenticated access denied",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Stock-only member",
+            "check": "Denied response contains no draft markers or editor",
+            "ok": true
+          },
+          {
+            "stage": "Stock-only member",
+            "check": "Draft headers, lines, allocations, stock, sequences and posting counts unchanged",
+            "ok": true
+          },
+          {
+            "stage": "Stock-only member",
+            "check": "No blocked requests or page errors",
+            "ok": true
+          }
+        ],
+        "screenshots": [],
+        "exceptions": [],
+        "scope": "Authorized mount and stock-only denial only"
+      },
+      "W075": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "Authorized create form mount",
+            "check": "Language and computed direction",
+            "ok": true
+          },
+          {
+            "stage": "Authorized create form mount",
+            "check": "Authorized create form mounted in the selected language",
+            "ok": true
+          },
+          {
+            "stage": "Authorized create form mount",
+            "check": "Draft headers, lines, allocations, stock, sequences and posting counts unchanged",
+            "ok": true
+          },
+          {
+            "stage": "Authorized create form mount",
+            "check": "No blocked requests or page errors",
+            "ok": true
+          },
+          {
+            "stage": "Stock-only member",
+            "check": "Authenticated access denied",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Stock-only member",
+            "check": "Denied response contains no draft markers or editor",
+            "ok": true
+          },
+          {
+            "stage": "Stock-only member",
+            "check": "Draft headers, lines, allocations, stock, sequences and posting counts unchanged",
+            "ok": true
+          },
+          {
+            "stage": "Stock-only member",
+            "check": "No blocked requests or page errors",
+            "ok": true
+          }
+        ],
+        "screenshots": [],
+        "exceptions": [],
+        "scope": "Authorized mount and stock-only denial only"
       },
       "J13": {
         "status": "PASS",
@@ -1183,7 +1825,30 @@
           {
             "stage": "Refresh and review revised inputs",
             "check": "Saved supplier, reference, dates, warehouse, notes, currency and opposite document language",
-            "ok": true
+            "ok": true,
+            "atRender": {
+              "vendor": true,
+              "reference": true,
+              "date": true,
+              "due": true,
+              "warehouse": true,
+              "currency": true,
+              "language": true,
+              "notes": true,
+              "visible": true
+            },
+            "actual": {
+              "vendor": true,
+              "reference": true,
+              "date": true,
+              "due": true,
+              "warehouse": true,
+              "currency": true,
+              "language": true,
+              "notes": true,
+              "visible": true
+            },
+            "waitMs": 1
           },
           {
             "stage": "Refresh and review revised inputs",
@@ -1210,8 +1875,11 @@
           }
         ],
         "screenshots": [
+          "J13-before-viewport__ar__1363x936.png",
           "J13-before__ar__1363x936.png",
+          "J13-refused-viewport__ar__1363x936.png",
           "J13-refused__ar__1363x936.png",
+          "J13-reopened-viewport__ar__1363x936.png",
           "J13-reopened__ar__1363x936.png"
         ],
         "exceptions": []
@@ -1237,6 +1905,14 @@
         }
       ],
       "frames": {
+        "W060-saved-viewport__en__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "original viewport",
+          "overflow": 0,
+          "fieldCount": 6,
+          "fieldProblems": 0
+        },
         "W060-saved__en__1363x936.png": {
           "width": 1363,
           "height": 936,
@@ -1277,6 +1953,14 @@
           "fieldCount": 6,
           "fieldProblems": 0
         },
+        "W076-saved-viewport__en__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "original viewport",
+          "overflow": 0,
+          "fieldCount": 17,
+          "fieldProblems": 0
+        },
         "W076-saved__en__1363x936.png": {
           "width": 1363,
           "height": 936,
@@ -1290,7 +1974,7 @@
           "height": 844,
           "region": "original viewport",
           "overflow": 0,
-          "fieldCount": 15,
+          "fieldCount": 19,
           "fieldProblems": 0
         },
         "W076-saved__en__390x844.png": {
@@ -1298,7 +1982,7 @@
           "height": 844,
           "region": "main#app-main",
           "overflow": 0,
-          "fieldCount": 15,
+          "fieldCount": 19,
           "fieldProblems": 0
         },
         "W076-validation-viewport__en__390x844.png": {
@@ -1306,7 +1990,7 @@
           "height": 844,
           "region": "original viewport",
           "overflow": 0,
-          "fieldCount": 15,
+          "fieldCount": 19,
           "fieldProblems": 0
         },
         "W076-validation__en__390x844.png": {
@@ -1314,13 +1998,29 @@
           "height": 844,
           "region": "main#app-main",
           "overflow": 0,
-          "fieldCount": 15,
+          "fieldCount": 19,
+          "fieldProblems": 0
+        },
+        "J13-before-viewport__en__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "original viewport",
+          "overflow": 0,
+          "fieldCount": 0,
           "fieldProblems": 0
         },
         "J13-before__en__1363x936.png": {
           "width": 1363,
           "height": 936,
           "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 0,
+          "fieldProblems": 0
+        },
+        "J13-refused-viewport__en__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "original viewport",
           "overflow": 0,
           "fieldCount": 0,
           "fieldProblems": 0
@@ -1333,12 +2033,28 @@
           "fieldCount": 0,
           "fieldProblems": 0
         },
+        "J13-reopened-viewport__en__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "original viewport",
+          "overflow": 0,
+          "fieldCount": 17,
+          "fieldProblems": 0
+        },
         "J13-reopened__en__1363x936.png": {
           "width": 1363,
           "height": 936,
           "region": "main#app-main",
           "overflow": 0,
           "fieldCount": 17,
+          "fieldProblems": 0
+        },
+        "W081-saved-viewport__en__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "original viewport",
+          "overflow": 0,
+          "fieldCount": 6,
           "fieldProblems": 0
         },
         "W081-saved__en__1363x936.png": {
@@ -1379,6 +2095,70 @@
           "region": "main#app-main",
           "overflow": 0,
           "fieldCount": 6,
+          "fieldProblems": 0
+        },
+        "W056-saved-viewport__en__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "original viewport",
+          "overflow": 0,
+          "fieldCount": 17,
+          "fieldProblems": 0
+        },
+        "W056-saved__en__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 17,
+          "fieldProblems": 0
+        },
+        "W056-saved-viewport__en__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "original viewport",
+          "overflow": 0,
+          "fieldCount": 15,
+          "fieldProblems": 0
+        },
+        "W056-saved__en__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 15,
+          "fieldProblems": 0
+        },
+        "W056-validation-viewport__en__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "original viewport",
+          "overflow": 0,
+          "fieldCount": 15,
+          "fieldProblems": 0
+        },
+        "W056-validation__en__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 15,
+          "fieldProblems": 0
+        },
+        "W056-reopened-viewport__en__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "original viewport",
+          "overflow": 0,
+          "fieldCount": 17,
+          "fieldProblems": 0
+        },
+        "W056-reopened__en__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 17,
           "fieldProblems": 0
         }
       },
@@ -1484,7 +2264,7 @@
           },
           {
             "stage": "Saved values and keyboard",
-            "check": "Labelled LTR quantity focused in a 48px field",
+            "check": "Labelled LTR quantity focused at desktop size",
             "ok": true
           },
           {
@@ -1721,6 +2501,7 @@
           }
         ],
         "screenshots": [
+          "W060-saved-viewport__en__1363x936.png",
           "W060-saved__en__1363x936.png",
           "W060-saved-viewport__en__390x844.png",
           "W060-saved__en__390x844.png",
@@ -1765,7 +2546,30 @@
           {
             "stage": "Saved values and keyboard",
             "check": "Saved supplier, reference, dates, warehouse, notes, currency and opposite document language",
-            "ok": true
+            "ok": true,
+            "atRender": {
+              "vendor": true,
+              "reference": true,
+              "date": true,
+              "due": true,
+              "warehouse": true,
+              "currency": true,
+              "language": true,
+              "notes": true,
+              "visible": true
+            },
+            "actual": {
+              "vendor": true,
+              "reference": true,
+              "date": true,
+              "due": true,
+              "warehouse": true,
+              "currency": true,
+              "language": true,
+              "notes": true,
+              "visible": true
+            },
+            "waitMs": 2
           },
           {
             "stage": "Saved values and keyboard",
@@ -1781,7 +2585,7 @@
           },
           {
             "stage": "Saved values and keyboard",
-            "check": "Labelled LTR quantity focused in a 48px field",
+            "check": "Labelled LTR quantity focused at desktop size",
             "ok": true
           },
           {
@@ -1933,7 +2737,30 @@
           {
             "stage": "Back without saving",
             "check": "Saved supplier, reference, dates, warehouse, notes, currency and opposite document language",
-            "ok": true
+            "ok": true,
+            "atRender": {
+              "vendor": true,
+              "reference": true,
+              "date": true,
+              "due": true,
+              "warehouse": true,
+              "currency": true,
+              "language": true,
+              "notes": true,
+              "visible": true
+            },
+            "actual": {
+              "vendor": true,
+              "reference": true,
+              "date": true,
+              "due": true,
+              "warehouse": true,
+              "currency": true,
+              "language": true,
+              "notes": true,
+              "visible": true
+            },
+            "waitMs": 2
           },
           {
             "stage": "Back without saving",
@@ -1991,6 +2818,7 @@
           }
         ],
         "screenshots": [
+          "W076-saved-viewport__en__1363x936.png",
           "W076-saved__en__1363x936.png",
           "W076-saved-viewport__en__390x844.png",
           "W076-saved__en__390x844.png",
@@ -2056,7 +2884,7 @@
           },
           {
             "stage": "Saved values and keyboard",
-            "check": "Labelled LTR quantity focused in a 48px field",
+            "check": "Labelled LTR quantity focused at desktop size",
             "ok": true
           },
           {
@@ -2293,6 +3121,7 @@
           }
         ],
         "screenshots": [
+          "W081-saved-viewport__en__1363x936.png",
           "W081-saved__en__1363x936.png",
           "W081-saved-viewport__en__390x844.png",
           "W081-saved__en__390x844.png",
@@ -2300,6 +3129,487 @@
           "W081-validation__en__390x844.png"
         ],
         "exceptions": []
+      },
+      "W056": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "Register to saved draft",
+            "check": "Register returned HTTP 200",
+            "ok": true
+          },
+          {
+            "stage": "Register to saved draft",
+            "check": "Language and computed direction",
+            "ok": true
+          },
+          {
+            "stage": "Register to saved draft",
+            "check": "Register row is a draft",
+            "ok": true
+          },
+          {
+            "stage": "Register to saved draft",
+            "check": "Language and computed direction",
+            "ok": true
+          },
+          {
+            "stage": "Register to saved draft",
+            "check": "Language and computed direction",
+            "ok": true
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Mounted saved invoice editor",
+            "ok": true
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Selected customer remains readable and unit disclosure is inset at the correct end",
+            "ok": true,
+            "available": 235,
+            "measured": 133.0078125,
+            "customer": true,
+            "unit": true
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Saved customer, dates, warehouse, currency and expanded notes",
+            "ok": true
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "One saved product, unit, quantity, price and exact unposted invoice totals",
+            "ok": true,
+            "qty": "3",
+            "amount": "240.75"
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Labelled LTR quantity focused at desktop size",
+            "ok": true
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Tab reaches the increment button",
+            "ok": true
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Shift+Tab restores quantity focus and selects the existing value",
+            "ok": true
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Localized save and confirm buttons",
+            "ok": true
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Save is reachable",
+            "ok": true,
+            "width": 1363
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Confirm is reachable without activation",
+            "ok": true,
+            "width": 1363
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Saved quantity fits in the visible field",
+            "ok": true,
+            "width": 1363
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Unfocused skip link remains outside the viewport",
+            "ok": true,
+            "width": 1363
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "No horizontal page overflow",
+            "ok": true,
+            "width": 1363
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Localized save and confirm buttons",
+            "ok": true
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Save is reachable",
+            "ok": true,
+            "width": 390
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Confirm is reachable without activation",
+            "ok": true,
+            "width": 390
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Mobile action bar anchored",
+            "ok": true
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Saved quantity fits in the visible field",
+            "ok": true,
+            "width": 390
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Unfocused skip link remains outside the viewport",
+            "ok": true,
+            "width": 390
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "No horizontal page overflow",
+            "ok": true,
+            "width": 390
+          },
+          {
+            "stage": "Invalid draft save",
+            "check": "Blank quantity shows the localized completion hint",
+            "ok": true
+          },
+          {
+            "stage": "Invalid draft save",
+            "check": "Localized focusable summary plus one detailed field instruction",
+            "ok": true
+          },
+          {
+            "stage": "Invalid draft save",
+            "check": "First invalid field focused with visible linked error clear of sticky actions",
+            "ok": true
+          },
+          {
+            "stage": "Invalid draft save",
+            "check": "Unsaved inputs retained",
+            "ok": true
+          },
+          {
+            "stage": "Invalid draft save",
+            "check": "Draft headers, lines, allocations, stock, sequences and posting counts unchanged",
+            "ok": true
+          },
+          {
+            "stage": "Invalid draft save",
+            "check": "No horizontal page overflow",
+            "ok": true,
+            "width": 390
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Discard applies to edits only",
+            "ok": true
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Cancel keeps draft edits",
+            "ok": true
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Cancel preserves the corrected quantity",
+            "ok": true
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Draft headers, lines, allocations, stock, sequences and posting counts unchanged",
+            "ok": true
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Language and computed direction",
+            "ok": true
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Back returns to same draft with Edit reachable",
+            "ok": true
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Draft headers, lines, allocations, stock, sequences and posting counts unchanged",
+            "ok": true
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Language and computed direction",
+            "ok": true
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Mounted saved invoice editor",
+            "ok": true
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Selected customer remains readable and unit disclosure is inset at the correct end",
+            "ok": true,
+            "available": 235,
+            "measured": 133.0078125,
+            "customer": true,
+            "unit": true
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Saved customer, dates, warehouse, currency and expanded notes",
+            "ok": true
+          },
+          {
+            "stage": "Back without saving",
+            "check": "One saved product, unit, quantity, price and exact unposted invoice totals",
+            "ok": true,
+            "qty": "3",
+            "amount": "240.75"
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Draft headers, lines, allocations, stock, sequences and posting counts unchanged",
+            "ok": true
+          },
+          {
+            "stage": "Save and reopen revised invoice",
+            "check": "Draft headers, lines, allocations, stock, sequences and posting counts unchanged",
+            "ok": true
+          },
+          {
+            "stage": "Interrupted saved invoice update",
+            "check": "Failed save leaves the revised quantity and one review action",
+            "ok": true
+          },
+          {
+            "stage": "Interrupted saved invoice update",
+            "check": "Draft headers, lines, allocations, stock, sequences and posting counts unchanged",
+            "ok": true
+          },
+          {
+            "stage": "Interrupted saved invoice update",
+            "check": "Review retains the revised total and enables explicit retry without replay",
+            "ok": true
+          },
+          {
+            "stage": "Interrupted saved invoice update",
+            "check": "Draft headers, lines, allocations, stock, sequences and posting counts unchanged",
+            "ok": true
+          },
+          {
+            "stage": "Retry and reopen revised invoice",
+            "check": "Language and computed direction",
+            "ok": true
+          },
+          {
+            "stage": "Retry and reopen revised invoice",
+            "check": "One update receipt for the same unnumbered draft without posting, stock, payment or other document changes",
+            "ok": true
+          },
+          {
+            "stage": "Retry and reopen revised invoice",
+            "check": "Language and computed direction",
+            "ok": true
+          },
+          {
+            "stage": "Retry and reopen revised invoice",
+            "check": "Mounted saved invoice editor",
+            "ok": true
+          },
+          {
+            "stage": "Retry and reopen revised invoice",
+            "check": "Selected customer remains readable and unit disclosure is inset at the correct end",
+            "ok": true,
+            "available": 235,
+            "measured": 133.0078125,
+            "customer": true,
+            "unit": true
+          },
+          {
+            "stage": "Retry and reopen revised invoice",
+            "check": "Saved customer, dates, warehouse, currency and expanded notes",
+            "ok": true
+          },
+          {
+            "stage": "Retry and reopen revised invoice",
+            "check": "One saved product, unit, quantity, price and exact unposted invoice totals",
+            "ok": true,
+            "qty": "4",
+            "amount": "321.00"
+          },
+          {
+            "stage": "Retry and reopen revised invoice",
+            "check": "No horizontal page overflow",
+            "ok": true,
+            "width": 1363
+          },
+          {
+            "stage": "Retry and reopen revised invoice",
+            "check": "Draft headers, lines, allocations, stock, sequences and posting counts unchanged",
+            "ok": true
+          },
+          {
+            "stage": "Retry and reopen revised invoice",
+            "check": "No blocked requests or page errors",
+            "ok": true
+          },
+          {
+            "stage": "Stock-only member",
+            "check": "Authenticated access denied",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Stock-only member",
+            "check": "Denied response contains no draft markers or editor",
+            "ok": true
+          },
+          {
+            "stage": "Stock-only member",
+            "check": "Draft headers, lines, allocations, stock, sequences and posting counts unchanged",
+            "ok": true
+          },
+          {
+            "stage": "Stock-only member",
+            "check": "No blocked requests or page errors",
+            "ok": true
+          },
+          {
+            "stage": "Different company owner",
+            "check": "Authenticated access denied",
+            "ok": true,
+            "http": 404
+          },
+          {
+            "stage": "Different company owner",
+            "check": "Denied response contains no draft markers or editor",
+            "ok": true
+          },
+          {
+            "stage": "Different company owner",
+            "check": "Draft headers, lines, allocations, stock, sequences and posting counts unchanged",
+            "ok": true
+          },
+          {
+            "stage": "Different company owner",
+            "check": "No blocked requests or page errors",
+            "ok": true
+          }
+        ],
+        "screenshots": [
+          "W056-saved-viewport__en__1363x936.png",
+          "W056-saved__en__1363x936.png",
+          "W056-saved-viewport__en__390x844.png",
+          "W056-saved__en__390x844.png",
+          "W056-validation-viewport__en__390x844.png",
+          "W056-validation__en__390x844.png",
+          "W056-reopened-viewport__en__1363x936.png",
+          "W056-reopened__en__1363x936.png"
+        ],
+        "exceptions": []
+      },
+      "W055": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "Authorized create form mount",
+            "check": "Language and computed direction",
+            "ok": true
+          },
+          {
+            "stage": "Authorized create form mount",
+            "check": "Authorized create form mounted in the selected language",
+            "ok": true
+          },
+          {
+            "stage": "Authorized create form mount",
+            "check": "Draft headers, lines, allocations, stock, sequences and posting counts unchanged",
+            "ok": true
+          },
+          {
+            "stage": "Authorized create form mount",
+            "check": "No blocked requests or page errors",
+            "ok": true
+          },
+          {
+            "stage": "Stock-only member",
+            "check": "Authenticated access denied",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Stock-only member",
+            "check": "Denied response contains no draft markers or editor",
+            "ok": true
+          },
+          {
+            "stage": "Stock-only member",
+            "check": "Draft headers, lines, allocations, stock, sequences and posting counts unchanged",
+            "ok": true
+          },
+          {
+            "stage": "Stock-only member",
+            "check": "No blocked requests or page errors",
+            "ok": true
+          }
+        ],
+        "screenshots": [],
+        "exceptions": [],
+        "scope": "Authorized mount and stock-only denial only"
+      },
+      "W075": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "Authorized create form mount",
+            "check": "Language and computed direction",
+            "ok": true
+          },
+          {
+            "stage": "Authorized create form mount",
+            "check": "Authorized create form mounted in the selected language",
+            "ok": true
+          },
+          {
+            "stage": "Authorized create form mount",
+            "check": "Draft headers, lines, allocations, stock, sequences and posting counts unchanged",
+            "ok": true
+          },
+          {
+            "stage": "Authorized create form mount",
+            "check": "No blocked requests or page errors",
+            "ok": true
+          },
+          {
+            "stage": "Stock-only member",
+            "check": "Authenticated access denied",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Stock-only member",
+            "check": "Denied response contains no draft markers or editor",
+            "ok": true
+          },
+          {
+            "stage": "Stock-only member",
+            "check": "Draft headers, lines, allocations, stock, sequences and posting counts unchanged",
+            "ok": true
+          },
+          {
+            "stage": "Stock-only member",
+            "check": "No blocked requests or page errors",
+            "ok": true
+          }
+        ],
+        "screenshots": [],
+        "exceptions": [],
+        "scope": "Authorized mount and stock-only denial only"
       },
       "J13": {
         "status": "PASS",
@@ -2374,7 +3684,30 @@
           {
             "stage": "Refresh and review revised inputs",
             "check": "Saved supplier, reference, dates, warehouse, notes, currency and opposite document language",
-            "ok": true
+            "ok": true,
+            "atRender": {
+              "vendor": true,
+              "reference": true,
+              "date": true,
+              "due": true,
+              "warehouse": true,
+              "currency": true,
+              "language": true,
+              "notes": true,
+              "visible": true
+            },
+            "actual": {
+              "vendor": true,
+              "reference": true,
+              "date": true,
+              "due": true,
+              "warehouse": true,
+              "currency": true,
+              "language": true,
+              "notes": true,
+              "visible": true
+            },
+            "waitMs": 2
           },
           {
             "stage": "Refresh and review revised inputs",
@@ -2401,8 +3734,11 @@
           }
         ],
         "screenshots": [
+          "J13-before-viewport__en__1363x936.png",
           "J13-before__en__1363x936.png",
+          "J13-refused-viewport__en__1363x936.png",
           "J13-refused__en__1363x936.png",
+          "J13-reopened-viewport__en__1363x936.png",
           "J13-reopened__en__1363x936.png"
         ],
         "exceptions": []
@@ -2410,7 +3746,7 @@
     }
   },
   "totals": {
-    "assertions": 366,
+    "assertions": 532,
     "failures": 0,
     "unrun": 0,
     "partial": 0

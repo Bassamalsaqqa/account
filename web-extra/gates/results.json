@@ -1,5 +1,5 @@
 {
-  "sha": "bd5433dfba6b5625fcebe9fa4beaedd1afa8dfca",
+  "sha": "105e0d29eff4311727d5a18cd9a112a053272b7f",
   "checks": [
     {
       "lang": "ar",
@@ -7,6 +7,12 @@
       "frames": [
         "W120-expired__ar__1250x900.png"
       ],
+      "state": "expired",
+      "formats": {
+        "json": 404,
+        "pdf": 404,
+        "print": 404
+      },
       "pass": true
     },
     {
@@ -15,6 +21,121 @@
       "frames": [
         "W120-revoked__ar__1250x900.png"
       ],
+      "state": "revoked",
+      "formats": {
+        "json": 404,
+        "pdf": 404,
+        "print": 404
+      },
+      "pass": true
+    },
+    {
+      "lang": "ar",
+      "id": "W120",
+      "frames": [
+        "W120-unavailable__ar__1250x900.png"
+      ],
+      "state": "unavailable",
+      "formats": {
+        "json": 404,
+        "pdf": 404,
+        "print": 404
+      },
+      "pass": true
+    },
+    {
+      "lang": "ar",
+      "id": "W120",
+      "frames": [
+        "W120-malformed__ar__1250x900.png"
+      ],
+      "state": "malformed",
+      "formats": {},
+      "pass": true
+    },
+    {
+      "lang": "ar",
+      "id": "W120",
+      "frames": [
+        "W120-allowed_entry__ar__1250x900.png",
+        "W120-allowed_opened__ar__1250x900.png"
+      ],
+      "state": "allowed",
+      "pass": true
+    },
+    {
+      "lang": "ar",
+      "id": "W123",
+      "frames": [
+        "W123-expired__ar__1250x900.png"
+      ],
+      "state": "expired",
+      "formats": {
+        "json": 404,
+        "pdf": 404,
+        "print": 404
+      },
+      "pass": true
+    },
+    {
+      "lang": "ar",
+      "id": "W123",
+      "frames": [
+        "W123-revoked__ar__1250x900.png"
+      ],
+      "state": "revoked",
+      "formats": {
+        "json": 404,
+        "pdf": 404,
+        "print": 404
+      },
+      "pass": true
+    },
+    {
+      "lang": "ar",
+      "id": "W123",
+      "frames": [
+        "W123-paused__ar__1250x900.png"
+      ],
+      "state": "paused",
+      "formats": {
+        "json": 404,
+        "pdf": 404,
+        "print": 404
+      },
+      "pass": true
+    },
+    {
+      "lang": "ar",
+      "id": "W123",
+      "frames": [
+        "W123-unavailable__ar__1250x900.png"
+      ],
+      "state": "unavailable",
+      "formats": {
+        "json": 404,
+        "pdf": 404,
+        "print": 404
+      },
+      "pass": true
+    },
+    {
+      "lang": "ar",
+      "id": "W123",
+      "frames": [
+        "W123-malformed__ar__1250x900.png"
+      ],
+      "state": "malformed",
+      "formats": {},
+      "pass": true
+    },
+    {
+      "lang": "ar",
+      "id": "W123",
+      "frames": [
+        "W123-allowed_desktop__ar__1250x900.png"
+      ],
+      "state": "allowed",
       "pass": true
     },
     {
@@ -23,9 +144,13 @@
       "frames": [
         "W121-entry__ar__1250x900.png",
         "W121-focus__ar__320x720.png",
+        "W121-required__ar__1250x900.png",
+        "W121-wrong__ar__1250x900.png",
+        "W121-back__ar__1250x900.png",
         "W121-opened__ar__320x720.png",
         "W121-desktop__ar__1250x900.png"
       ],
+      "state": "protected_flow",
       "rest": {
         "borders": [
           "0px",
@@ -52,6 +177,44 @@
         "label": 1,
         "focus": true
       },
+      "preUnlockFormats": {
+        "json": 200,
+        "pdf": 200,
+        "print": 200
+      },
+      "requiredCheck": {
+        "required": true,
+        "maxLength": 128,
+        "minLength": -1,
+        "valueMissing": true,
+        "checkValidity": false,
+        "hasValidationMessage": true,
+        "matchesInvalid": true,
+        "focused": true,
+        "localizedInlineError": true,
+        "postRequestsSent": 0
+      },
+      "wrongAttempt": {
+        "status": 404,
+        "formCount": 0,
+        "alertCount": 1
+      },
+      "safeReturn": {
+        "navigation": "browser Back",
+        "status": 200,
+        "inputEmpty": true,
+        "enabled": true
+      },
+      "pendingObserved": {
+        "inFlightObserved": true,
+        "buttonDisabled": true,
+        "formAriaBusy": "true",
+        "statusRendered": true,
+        "indicator": true
+      },
+      "postUnlockPdfBytes": 44603,
+      "unsupportedFormatStatus": 404,
+      "sessionReset": true,
       "pass": true
     },
     {
@@ -60,9 +223,14 @@
       "frames": [
         "W123-entry__ar__1250x900.png",
         "W123-focus__ar__320x720.png",
+        "W123-required__ar__1250x900.png",
+        "W123-short__ar__1250x900.png",
+        "W123-wrong__ar__1250x900.png",
+        "W123-back__ar__1250x900.png",
         "W123-opened__ar__320x720.png",
         "W123-desktop__ar__1250x900.png"
       ],
+      "state": "protected_flow",
       "rest": {
         "borders": [
           "0px",
@@ -89,6 +257,52 @@
         "label": 1,
         "focus": true
       },
+      "preUnlockFormats": {
+        "json": 200,
+        "pdf": 200,
+        "print": 200
+      },
+      "requiredCheck": {
+        "required": true,
+        "maxLength": 128,
+        "minLength": 8,
+        "valueMissing": true,
+        "checkValidity": false,
+        "hasValidationMessage": true,
+        "matchesInvalid": true,
+        "focused": true,
+        "localizedInlineError": true,
+        "postRequestsSent": 0
+      },
+      "shortCheck": {
+        "minLength": 8,
+        "tooShort": true,
+        "checkValidity": false,
+        "hasValidationMessage": true,
+        "matchesInvalid": true,
+        "focused": true,
+        "localizedInlineError": true,
+        "postRequestsSent": 0
+      },
+      "wrongAttempt": {
+        "status": 404,
+        "formCount": 0,
+        "alertCount": 1
+      },
+      "safeReturn": {
+        "navigation": "browser Back",
+        "status": 200,
+        "inputEmpty": true,
+        "enabled": true
+      },
+      "pendingObserved": {
+        "inFlightObserved": true,
+        "buttonDisabled": true,
+        "formAriaBusy": "true",
+        "statusRendered": true,
+        "indicator": true
+      },
+      "sessionReset": true,
       "pass": true
     },
     {
@@ -140,7 +354,7 @@
       "lang": "ar",
       "id": "W115",
       "frames": [],
-      "bytes": 42899,
+      "bytes": 42868,
       "pass": true
     },
     {
@@ -149,6 +363,12 @@
       "frames": [
         "W120-expired__en__1250x900.png"
       ],
+      "state": "expired",
+      "formats": {
+        "json": 404,
+        "pdf": 404,
+        "print": 404
+      },
       "pass": true
     },
     {
@@ -157,6 +377,121 @@
       "frames": [
         "W120-revoked__en__1250x900.png"
       ],
+      "state": "revoked",
+      "formats": {
+        "json": 404,
+        "pdf": 404,
+        "print": 404
+      },
+      "pass": true
+    },
+    {
+      "lang": "en",
+      "id": "W120",
+      "frames": [
+        "W120-unavailable__en__1250x900.png"
+      ],
+      "state": "unavailable",
+      "formats": {
+        "json": 404,
+        "pdf": 404,
+        "print": 404
+      },
+      "pass": true
+    },
+    {
+      "lang": "en",
+      "id": "W120",
+      "frames": [
+        "W120-malformed__en__1250x900.png"
+      ],
+      "state": "malformed",
+      "formats": {},
+      "pass": true
+    },
+    {
+      "lang": "en",
+      "id": "W120",
+      "frames": [
+        "W120-allowed_entry__en__1250x900.png",
+        "W120-allowed_opened__en__1250x900.png"
+      ],
+      "state": "allowed",
+      "pass": true
+    },
+    {
+      "lang": "en",
+      "id": "W123",
+      "frames": [
+        "W123-expired__en__1250x900.png"
+      ],
+      "state": "expired",
+      "formats": {
+        "json": 404,
+        "pdf": 404,
+        "print": 404
+      },
+      "pass": true
+    },
+    {
+      "lang": "en",
+      "id": "W123",
+      "frames": [
+        "W123-revoked__en__1250x900.png"
+      ],
+      "state": "revoked",
+      "formats": {
+        "json": 404,
+        "pdf": 404,
+        "print": 404
+      },
+      "pass": true
+    },
+    {
+      "lang": "en",
+      "id": "W123",
+      "frames": [
+        "W123-paused__en__1250x900.png"
+      ],
+      "state": "paused",
+      "formats": {
+        "json": 404,
+        "pdf": 404,
+        "print": 404
+      },
+      "pass": true
+    },
+    {
+      "lang": "en",
+      "id": "W123",
+      "frames": [
+        "W123-unavailable__en__1250x900.png"
+      ],
+      "state": "unavailable",
+      "formats": {
+        "json": 404,
+        "pdf": 404,
+        "print": 404
+      },
+      "pass": true
+    },
+    {
+      "lang": "en",
+      "id": "W123",
+      "frames": [
+        "W123-malformed__en__1250x900.png"
+      ],
+      "state": "malformed",
+      "formats": {},
+      "pass": true
+    },
+    {
+      "lang": "en",
+      "id": "W123",
+      "frames": [
+        "W123-allowed_desktop__en__1250x900.png"
+      ],
+      "state": "allowed",
       "pass": true
     },
     {
@@ -165,9 +500,13 @@
       "frames": [
         "W121-entry__en__1250x900.png",
         "W121-focus__en__320x720.png",
+        "W121-required__en__1250x900.png",
+        "W121-wrong__en__1250x900.png",
+        "W121-back__en__1250x900.png",
         "W121-opened__en__320x720.png",
         "W121-desktop__en__1250x900.png"
       ],
+      "state": "protected_flow",
       "rest": {
         "borders": [
           "0px",
@@ -194,6 +533,44 @@
         "label": 1,
         "focus": true
       },
+      "preUnlockFormats": {
+        "json": 200,
+        "pdf": 200,
+        "print": 200
+      },
+      "requiredCheck": {
+        "required": true,
+        "maxLength": 128,
+        "minLength": -1,
+        "valueMissing": true,
+        "checkValidity": false,
+        "hasValidationMessage": true,
+        "matchesInvalid": true,
+        "focused": true,
+        "localizedInlineError": true,
+        "postRequestsSent": 0
+      },
+      "wrongAttempt": {
+        "status": 404,
+        "formCount": 0,
+        "alertCount": 1
+      },
+      "safeReturn": {
+        "navigation": "browser Back",
+        "status": 200,
+        "inputEmpty": true,
+        "enabled": true
+      },
+      "pendingObserved": {
+        "inFlightObserved": true,
+        "buttonDisabled": true,
+        "formAriaBusy": "true",
+        "statusRendered": true,
+        "indicator": true
+      },
+      "postUnlockPdfBytes": 44257,
+      "unsupportedFormatStatus": 404,
+      "sessionReset": true,
       "pass": true
     },
     {
@@ -202,9 +579,14 @@
       "frames": [
         "W123-entry__en__1250x900.png",
         "W123-focus__en__320x720.png",
+        "W123-required__en__1250x900.png",
+        "W123-short__en__1250x900.png",
+        "W123-wrong__en__1250x900.png",
+        "W123-back__en__1250x900.png",
         "W123-opened__en__320x720.png",
         "W123-desktop__en__1250x900.png"
       ],
+      "state": "protected_flow",
       "rest": {
         "borders": [
           "0px",
@@ -231,6 +613,52 @@
         "label": 1,
         "focus": true
       },
+      "preUnlockFormats": {
+        "json": 200,
+        "pdf": 200,
+        "print": 200
+      },
+      "requiredCheck": {
+        "required": true,
+        "maxLength": 128,
+        "minLength": 8,
+        "valueMissing": true,
+        "checkValidity": false,
+        "hasValidationMessage": true,
+        "matchesInvalid": true,
+        "focused": true,
+        "localizedInlineError": true,
+        "postRequestsSent": 0
+      },
+      "shortCheck": {
+        "minLength": 8,
+        "tooShort": true,
+        "checkValidity": false,
+        "hasValidationMessage": true,
+        "matchesInvalid": true,
+        "focused": true,
+        "localizedInlineError": true,
+        "postRequestsSent": 0
+      },
+      "wrongAttempt": {
+        "status": 404,
+        "formCount": 0,
+        "alertCount": 1
+      },
+      "safeReturn": {
+        "navigation": "browser Back",
+        "status": 200,
+        "inputEmpty": true,
+        "enabled": true
+      },
+      "pendingObserved": {
+        "inFlightObserved": true,
+        "buttonDisabled": true,
+        "formAriaBusy": "true",
+        "statusRendered": true,
+        "indicator": true
+      },
+      "sessionReset": true,
       "pass": true
     },
     {
@@ -282,7 +710,7 @@
       "lang": "en",
       "id": "W115",
       "frames": [],
-      "bytes": 42948,
+      "bytes": 42868,
       "pass": true
     }
   ]

@@ -14,9 +14,9 @@
     "lang": "ar",
     "status": "observed",
     "before": {
-      "recent": false,
+      "recent": true,
       "balances": true,
-      "before": false,
+      "before": true,
       "amounts": [
         "2026-12-30",
         "بنك الأفق التجاري",
@@ -39,7 +39,9 @@
     },
     "initial": "اختيار تواريخ\n2026-12-30",
     "updated": "اختيار تواريخ\n2026-12-01 – 2026-12-30",
-    "restored": true
+    "restored": true,
+    "sign": 1,
+    "buttonRestored": true
   },
   {
     "id": "J39-1363",
@@ -65,9 +67,9 @@
     "lang": "ar",
     "status": "observed",
     "before": {
-      "recent": false,
+      "recent": true,
       "balances": true,
-      "before": false,
+      "before": true,
       "amounts": [
         "2026-12-30",
         "بنك الأفق التجاري",
@@ -90,7 +92,9 @@
     },
     "initial": "اختيار تواريخ\n2026-12-30",
     "updated": "اختيار تواريخ\n2026-12-01 – 2026-12-30",
-    "restored": true
+    "restored": true,
+    "sign": 1,
+    "buttonRestored": true
   },
   {
     "id": "J39-390",

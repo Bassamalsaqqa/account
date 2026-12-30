@@ -1,0 +1,6 @@
+105e0d29eff4311727d5a18cd9a112a053272b7f
+readability
+v24.22.3
+PHP 8.4.29 (cli) (built: Dec 15 2026 22:21:37) (NTS)
+Google Chrome 158.0.8127.88 
+bf6fb13a99a9205aa28b1a7854da5cf3600adeac95c2bb58573bc52374dc0050

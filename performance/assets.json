@@ -50,13 +50,6 @@
   },
   {
     "build": "candidate",
-    "name": "app-CKtQcB38.css",
-    "raw": 172326,
-    "gzip_6": 30422,
-    "sha256": "c7f42c8e656703bf27e72695156d2c7a533fc6197b05e65f429ef042fe332a8c"
-  },
-  {
-    "build": "candidate",
     "name": "IBMPlexSansArabic-Medium-CRRMh-dh.woff2",
     "raw": 75936,
     "gzip_6": 75968,
@@ -71,16 +64,23 @@
   },
   {
     "build": "candidate",
-    "name": "app-DaAr3hra.js",
-    "raw": 107514,
-    "gzip_6": 31015,
-    "sha256": "62a80faed1988d74b6ebc57910075c6dade6928a0f9f3b9932635e7252627f14"
-  },
-  {
-    "build": "candidate",
     "name": "IBMPlexSansArabic-Regular-B2a76lLF.woff2",
     "raw": 71904,
     "gzip_6": 71947,
     "sha256": "74112e1b7bf2e2c547989a4e947a60cba6cd1f9156e0065670134636e717199d"
+  },
+  {
+    "build": "candidate",
+    "name": "app-CKYHQff2.js",
+    "raw": 108379,
+    "gzip_6": 31255,
+    "sha256": "af19956f8773b7552a1eb44e88db13d074f611c390ff7bc48f596681598ea5f3"
+  },
+  {
+    "build": "candidate",
+    "name": "app-i8BfDpQ9.css",
+    "raw": 179243,
+    "gzip_6": 31652,
+    "sha256": "136fc649fd5c8da7bf2257a756749baacd893aef0ca763cae1ece2ba60f30a21"
   }
 ]

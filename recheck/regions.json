@@ -1,0 +1,4165 @@
+{
+  "before": "3b490950dbd0e22e4e5acdfe9d9299daff65bd76",
+  "after": "5552fd33ad5afb7c4dd13cbbcdc33fbe5bec3a6d",
+  "definition": "Changed RGBA pixels vs the preceding candidate, zero tolerance. Left and top inclusive, right and bottom exclusive.",
+  "frames": {
+    "01_home_screen_ar_light_393dp.png": {
+      "beforeSha256": "033dbb1e9841490e33db34f269a90ee328217f1bb0d485e9c189b390999858d3",
+      "afterSha256": "c068ce885e0fc8bbf239b48ca227fe48e5bc97d4e7fa2041fccc8dc6818d2095",
+      "rgbaBounds": [
+        667,
+        1634,
+        793,
+        2032
+      ],
+      "dimensions": [
+        1179,
+        2556
+      ]
+    },
+    "04_people_customer_flow_ar_light_393dp.png": {
+      "beforeSha256": "9f41ca8287aad1ee20511938d4db035b4f1cc4995a3e6e75f17a84c8f41e1c88",
+      "afterSha256": "bf98843ba13d49eeb4f09a1bb01aae9145e43fb990806f5128fdb219220439cc",
+      "rgbaBounds": [
+        303,
+        566,
+        1081,
+        616
+      ],
+      "dimensions": [
+        1179,
+        2556
+      ]
+    },
+    "05_compact_catalog_360dp_font1_5_stress.png": {
+      "beforeSha256": "bc1cec2e9e9855bcafdefc72ae4f22097293d28fb03e996afae643106e45eee6",
+      "afterSha256": "b7a5dd251ce3c2f0115257e14d27396b2ad96dbbc5ac26b76c626f8ba6447bf9",
+      "rgbaBounds": [
+        0,
+        16,
+        720,
+        1284
+      ],
+      "dimensions": [
+        720,
+        1560
+      ]
+    },
+    "06_home_screen_en_dark_393dp.png": {
+      "beforeSha256": "a1dbcd74864a53ba7422a6a2423e298ce732466cda0aae9d49874f903309a6f9",
+      "afterSha256": "708d5e2635234885dcb4a3904aa310395344f0d8a7e304f6dbddcd10495cc174",
+      "rgbaBounds": [
+        667,
+        1888,
+        793,
+        2286
+      ],
+      "dimensions": [
+        1179,
+        2556
+      ]
+    },
+    "07_compact_catalog_360dp_font2_stress.png": {
+      "beforeSha256": "65fce25e8fac143952f91bbf4f641b3be4f94a536f0ae5b32ba0bee4e8826090",
+      "afterSha256": "0a28432d9c4f7fc83fab74233ca75d13e8cb0d349f6458738c78c5b410eb5a4c",
+      "rgbaBounds": [
+        0,
+        16,
+        720,
+        1343
+      ],
+      "dimensions": [
+        720,
+        1560
+      ]
+    },
+    "08_app_shell_ar_light_393dp.png": {
+      "beforeSha256": "049719514ff7838954b9de8a9f00419341cd2ee858e7a7a23031e7a1d20b4550",
+      "afterSha256": "c2e71a9d3a6af5a276614bd4a8738c5f6e81c5334671386beb850ce97b5f7007",
+      "rgbaBounds": [
+        667,
+        1814,
+        793,
+        2212
+      ],
+      "dimensions": [
+        1179,
+        2556
+      ]
+    },
+    "09_full_app_360dp_font2_stress.png": {
+      "beforeSha256": "7cf9f6e5f4f05096cc5bc972dbc94dbd8beb7152e46ee6a1ca16b02368a4eeea",
+      "afterSha256": "8e7285c7fb77d5324ebc51ebb3fdd127be1cadc0823ca558cefaa45576ddc6da",
+      "rgbaBounds": [
+        0,
+        112,
+        720,
+        1343
+      ],
+      "dimensions": [
+        720,
+        1560
+      ]
+    },
+    "10_invoices_history_ar_light_393dp.png": {
+      "beforeSha256": "9e094a4967038f994bb2d456cde8aefcae7cf73138feb440c293ba573400a411",
+      "afterSha256": "45317107ef7d28b3e518b67af71f65ee98dc95632d08f4244330dce5f671a46b",
+      "rgbaBounds": [
+        291,
+        726,
+        1085,
+        2297
+      ],
+      "dimensions": [
+        1179,
+        2556
+      ]
+    },
+    "11_inventory_catalog_ar_light_393dp.png": {
+      "beforeSha256": "ead3a0db59028c5610ef317aebbdaa0d750b5d5fd29c0d8ad26485337c5883bd",
+      "afterSha256": "58d1965a30833c655a0117bb096258e5a691d8b86bbb76876df0923cfe86ad12",
+      "rgbaBounds": [
+        114,
+        790,
+        1022,
+        1019
+      ],
+      "dimensions": [
+        1179,
+        2556
+      ]
+    },
+    "12_product_detail_ar_light_393dp.png": {
+      "beforeSha256": "e8a9418c0b096e3492a1a5565d24229e5c0e84c98c2360b00aa880a97c7e8c7d",
+      "afterSha256": "bc03a3820aee899033fc500cbeff82b56df9bad3cc03ff7a9a4dec7d7532e2cd",
+      "rgbaBounds": [
+        140,
+        729,
+        1076,
+        2478
+      ],
+      "dimensions": [
+        1179,
+        2556
+      ]
+    },
+    "13_people_hub_pager_ar_light_393dp.png": {
+      "beforeSha256": "82207a5529281c123cbf5f58cb5dc8fd020c6783203e769e1749ac22a1e7c83e",
+      "afterSha256": "658a3e295ee2b5fbe3017f6f33aa6d85818784aff03dba1379fbdfa85b843fe7",
+      "rgbaBounds": [
+        303,
+        746,
+        1081,
+        796
+      ],
+      "dimensions": [
+        1179,
+        2556
+      ]
+    },
+    "basket-ar-dark-320dp-200-resized.png": {
+      "beforeSha256": "7361da375167602cb44ebc0b23dce25c35833926cf6c67f033e0748908f94207",
+      "afterSha256": "e1ffe0a6daac689f94b9ca00f9e151171fe8245547aa93ed026b9d58141b9ba9",
+      "rgbaBounds": [
+        0,
+        0,
+        320,
+        271
+      ],
+      "dimensions": [
+        320,
+        470
+      ]
+    },
+    "basket-ar-dark-320dp-200-rest.png": {
+      "beforeSha256": "ebbb2040390527c9a964ddf44d1affe2f518ce91079201b75ba565bfb3447ec9",
+      "afterSha256": "a65ac3b2d00995931536ec72246d6e7a189d8321a5e73c59248197a9eb9c9ec8",
+      "rgbaBounds": [
+        0,
+        0,
+        320,
+        319
+      ],
+      "dimensions": [
+        320,
+        470
+      ]
+    },
+    "basket-ar-dark-640dp-200-resized.png": {
+      "beforeSha256": "9e00561271485c0c1a48dce078025bb9b87852ae27136528375a31e17c81885f",
+      "afterSha256": "7dbcdb202fd8d1c753d9adcc2f27f19195ad609b83ba383bb732c31540f38efe",
+      "rgbaBounds": [
+        0,
+        0,
+        640,
+        148
+      ],
+      "dimensions": [
+        640,
+        320
+      ]
+    },
+    "basket-ar-dark-640dp-200-rest.png": {
+      "beforeSha256": "dbe54b1fe64167c12a4a6d198fb8d240144cbaf199cefc0b81503d4ca44ea388",
+      "afterSha256": "39d8470474fb8f582aa7a94d94282b79fbc22dc62743f6879cbaa795b0bba107",
+      "rgbaBounds": [
+        0,
+        0,
+        640,
+        196
+      ],
+      "dimensions": [
+        640,
+        320
+      ]
+    },
+    "basket-ar-light-320dp-200-resized.png": {
+      "beforeSha256": "d3103c4ab8ffe599211b526f0ac6a4e9e549e2fd413309d2d3f8a49e6818e8f8",
+      "afterSha256": "047f64571cb98be305e66ef870b423eb43ba0c7825fd25ad6497302bb274a24c",
+      "rgbaBounds": [
+        0,
+        0,
+        320,
+        271
+      ],
+      "dimensions": [
+        320,
+        470
+      ]
+    },
+    "basket-ar-light-320dp-200-rest.png": {
+      "beforeSha256": "6af53793a239d45e8fe40b41f02026d692d5fe0a3805870be92ba39f898745e7",
+      "afterSha256": "1061136ace9ebd3f53b6d8447ec5a2101c19fa91c6a200ec1d03d9c051b4a3f1",
+      "rgbaBounds": [
+        0,
+        0,
+        320,
+        319
+      ],
+      "dimensions": [
+        320,
+        470
+      ]
+    },
+    "basket-ar-light-640dp-200-resized.png": {
+      "beforeSha256": "9fd94025c2c2ad3b4abd6d975fb28964ca1fed18c608c655a1dec6c8bd52a688",
+      "afterSha256": "843602170ac79e68c9de20144be4ccb99fa832b8c9709b5403b85a40c45e4552",
+      "rgbaBounds": [
+        0,
+        0,
+        640,
+        148
+      ],
+      "dimensions": [
+        640,
+        320
+      ]
+    },
+    "basket-ar-light-640dp-200-rest.png": {
+      "beforeSha256": "b156b031a4218ba353e234521c275e8ada6e95f6efa170fea9ca7d6dde48d742",
+      "afterSha256": "404fae86d40e4cf638d4ddf81e28e4e1898377bb763d100549c07fe869d9165a",
+      "rgbaBounds": [
+        0,
+        0,
+        640,
+        196
+      ],
+      "dimensions": [
+        640,
+        320
+      ]
+    },
+    "basket-en-dark-320dp-200-resized.png": {
+      "beforeSha256": "68df1ee3bf7461bc71b6905f096f4c09476cf241d34b366f3c02044545543a0e",
+      "afterSha256": "07cdca9e1cabedd9176abaa23b7a4bba942dc3d952b40f1e36ea63e2b523d018",
+      "rgbaBounds": [
+        0,
+        0,
+        320,
+        221
+      ],
+      "dimensions": [
+        320,
+        470
+      ]
+    },
+    "basket-en-dark-320dp-200-rest.png": {
+      "beforeSha256": "683f2441bbd8e8058f4a91429d49667f5e5d67b91f8f4093b6a47eea51d8c95d",
+      "afterSha256": "30562ec4c12a76b34fd4d981324ac8c4f85bbed684dd2e3fe55b3b4773659c66",
+      "rgbaBounds": [
+        0,
+        0,
+        320,
+        269
+      ],
+      "dimensions": [
+        320,
+        470
+      ]
+    },
+    "basket-en-dark-640dp-200-resized.png": {
+      "beforeSha256": "a882014aa9a6773654befce07c9a5ea730995fe173a3757b06951145678789bc",
+      "afterSha256": "a3056d9e2e61f6075bc8adc94f8a3b3f871d796038a01e6224585af980657512",
+      "rgbaBounds": [
+        0,
+        0,
+        640,
+        148
+      ],
+      "dimensions": [
+        640,
+        320
+      ]
+    },
+    "basket-en-dark-640dp-200-rest.png": {
+      "beforeSha256": "6b90e9c4d8ab09abdf7872d6956cbfe080f65c70e04c970831ecc49b6bae0cf9",
+      "afterSha256": "6f4e9789a218b9f18f969deaed188da4b09e8ff75b19cdb8bfe5684353aad7ce",
+      "rgbaBounds": [
+        0,
+        0,
+        640,
+        196
+      ],
+      "dimensions": [
+        640,
+        320
+      ]
+    },
+    "basket-en-light-320dp-200-resized.png": {
+      "beforeSha256": "af2ad3f405def5b43b246f1a81ac69838bba59b50cd474a0c2dc9fad63eff61a",
+      "afterSha256": "f9815c84b867cb756969c7005db842b239cc33b609af0f6d80a1e63837a51102",
+      "rgbaBounds": [
+        0,
+        0,
+        320,
+        221
+      ],
+      "dimensions": [
+        320,
+        470
+      ]
+    },
+    "basket-en-light-320dp-200-rest.png": {
+      "beforeSha256": "557deb274572567647e0a5150b41806e7d4e8f14a21b96cc4d65b572ae49bb28",
+      "afterSha256": "1ab371883101c188c4a13e5da4d71736904f9ecfeb359517a3c56351a323029f",
+      "rgbaBounds": [
+        0,
+        0,
+        320,
+        269
+      ],
+      "dimensions": [
+        320,
+        470
+      ]
+    },
+    "basket-en-light-640dp-200-resized.png": {
+      "beforeSha256": "4128f01f5bbfc4b7a8242fecbedfd08242a7a2072c30cd615796eb36d5d79f0f",
+      "afterSha256": "eb167e19082f2ef41c3647fca7cffe99f0cf19d333ff07fb244c2971e746e9bb",
+      "rgbaBounds": [
+        0,
+        0,
+        640,
+        148
+      ],
+      "dimensions": [
+        640,
+        320
+      ]
+    },
+    "basket-en-light-640dp-200-rest.png": {
+      "beforeSha256": "0ab22dbfabb5a37b98331fd5441009259e994cae669d2cf0382501a99f9c8a55",
+      "afterSha256": "c76205f89aa1e39bc5cb1bf426b2d1e2aca072e4755186ca669c89b166f1a433",
+      "rgbaBounds": [
+        0,
+        0,
+        640,
+        196
+      ],
+      "dimensions": [
+        640,
+        320
+      ]
+    },
+    "directory-ar-catalog-320dp-200.png": {
+      "beforeSha256": "4a0a8d377bf43739f0399b6680fefb0782c240e53bb3433d2dcd864e1fbadde0",
+      "afterSha256": "0d82e26ae88b59c17dbb9fc238e39f93fc3d80a1006646b4e365c2ec256eeac2",
+      "rgbaBounds": [
+        12,
+        159,
+        308,
+        520
+      ],
+      "dimensions": [
+        320,
+        720
+      ]
+    },
+    "directory-ar-expenses-320dp-200.png": {
+      "beforeSha256": "db61a7ec65cafe134185272d70ae8cc460d0f084328518a67c233ec4c1e0b70c",
+      "afterSha256": "e3597760d67512a4c0b87f0e5ae8e86a43324ec08bdbe0da7a490fbec38cde12",
+      "rgbaBounds": [
+        12,
+        45,
+        308,
+        520
+      ],
+      "dimensions": [
+        320,
+        720
+      ]
+    },
+    "directory-ar-purchases-320dp-200.png": {
+      "beforeSha256": "410a41f370b949b2333005861727d3cf051f12ea779d5e4a4b0883025262ed53",
+      "afterSha256": "a658ba337c98259354696f1760998e44cc23f38a7941f66b1ace3c1539404377",
+      "rgbaBounds": [
+        153,
+        0,
+        158,
+        2
+      ],
+      "dimensions": [
+        320,
+        720
+      ]
+    },
+    "directory-ar-purchases-summary-320dp-200.png": {
+      "beforeSha256": "5f026f7d1790dede21b407b47aaf297a4d4d03623dc7601e9184307be9cf37aa",
+      "afterSha256": "8ee98aad16a5f9e65d13caa33993eb08d747571eb6fa2c1016c2336c9873650a",
+      "rgbaBounds": [
+        136,
+        295,
+        286,
+        319
+      ],
+      "dimensions": [
+        320,
+        720
+      ]
+    },
+    "directory-en-catalog-320dp-200.png": {
+      "beforeSha256": "2fda7f1b73faff5d2c1abce806dcf61a0506f9f56d7d0263b0312104630c7130",
+      "afterSha256": "478c042b2d4acbdea8b95fd421cdde489b135fb68a45c98c229a66f30a2d5e08",
+      "rgbaBounds": [
+        12,
+        159,
+        308,
+        520
+      ],
+      "dimensions": [
+        320,
+        720
+      ]
+    },
+    "directory-en-expenses-320dp-200.png": {
+      "beforeSha256": "b38c8657ea66e8e9ef4833ae2c97318bd8d51592b8093be69ce1b1da12a19915",
+      "afterSha256": "01f9e9acf5b49c0facd23a4fc03651a93ff25519f904b1189c14618cd33fdd1d",
+      "rgbaBounds": [
+        12,
+        45,
+        308,
+        520
+      ],
+      "dimensions": [
+        320,
+        720
+      ]
+    },
+    "directory-en-purchases-320dp-200.png": {
+      "beforeSha256": "ff9aa357e50733d02e4bcf663bf2da809b6bc49c66a98911e6959b055745421f",
+      "afterSha256": "322da3b707cd2e75a7911c0597170c623aaf43727c298564a8b8f4a9af06aaeb",
+      "rgbaBounds": [
+        50,
+        0,
+        55,
+        2
+      ],
+      "dimensions": [
+        320,
+        720
+      ]
+    },
+    "directory-en-purchases-summary-320dp-200.png": {
+      "beforeSha256": "467e1a98b9a2bc44a9674e1fd5dca7030811ef1698abe49f74735f635001b166",
+      "afterSha256": "923bcedb903938c065a2d9e3ed066adb455bfcf72790cf736c063ad2d7e3a979",
+      "rgbaBounds": [
+        33,
+        295,
+        183,
+        319
+      ],
+      "dimensions": [
+        320,
+        720
+      ]
+    },
+    "pos-ar-320dp-200-240-details.png": {
+      "beforeSha256": "1dec8c131528cff2415cb2915d624456069a1cf1134421464dc6143c0baaacfa",
+      "afterSha256": "da2c4d3130ba87c1e1eb20b1e5222d4bacd9e6c4780042f8635f5d63b0548a1e",
+      "rgbaBounds": [
+        0,
+        48,
+        320,
+        470
+      ],
+      "dimensions": [
+        320,
+        470
+      ]
+    },
+    "pos-ar-320dp-200-240-empty.png": {
+      "beforeSha256": "3bdac53f0ba97e750e27a65907834f5d9b9e673d1d949ee0e27874088b645548",
+      "afterSha256": "65ad05439fc333d434d95bf2d29b36b7cab937ff7a40732cabeeeb110573d2a1",
+      "rgbaBounds": [
+        0,
+        48,
+        320,
+        152
+      ],
+      "dimensions": [
+        320,
+        470
+      ]
+    },
+    "pos-ar-320dp-200-240-header.png": {
+      "beforeSha256": "3bdac53f0ba97e750e27a65907834f5d9b9e673d1d949ee0e27874088b645548",
+      "afterSha256": "65ad05439fc333d434d95bf2d29b36b7cab937ff7a40732cabeeeb110573d2a1",
+      "rgbaBounds": [
+        0,
+        48,
+        320,
+        152
+      ],
+      "dimensions": [
+        320,
+        470
+      ]
+    },
+    "pos-ar-320dp-200-240-line-total.png": {
+      "beforeSha256": "f4e24dea7f01415b25b2d38b4eee39f974a88bd2441b6f454a0900360baaea40",
+      "afterSha256": "e538af7763fa8060856fddef222f88b64bc63d2e518a3b2a4a9e5cc15dc3566e",
+      "rgbaBounds": [
+        0,
+        48,
+        320,
+        109
+      ],
+      "dimensions": [
+        320,
+        470
+      ]
+    },
+    "pos-ar-320dp-200-240-name.png": {
+      "beforeSha256": "0e42ee88a7ff8e3e3b3c9f4de8fa8f69ee2a2dc585eca7cd03dbef9f0bc29868",
+      "afterSha256": "da2c4d3130ba87c1e1eb20b1e5222d4bacd9e6c4780042f8635f5d63b0548a1e",
+      "rgbaBounds": [
+        0,
+        48,
+        320,
+        467
+      ],
+      "dimensions": [
+        320,
+        470
+      ]
+    },
+    "pos-ar-320dp-200-240-pack.png": {
+      "beforeSha256": "f105462fc91177f41a72e8834e1186c535b15a01df119903d26a0e6a18bc78af",
+      "afterSha256": "da2c4d3130ba87c1e1eb20b1e5222d4bacd9e6c4780042f8635f5d63b0548a1e",
+      "rgbaBounds": [
+        0,
+        48,
+        320,
+        470
+      ],
+      "dimensions": [
+        320,
+        470
+      ]
+    },
+    "pos-ar-320dp-200-240-price.png": {
+      "beforeSha256": "7b0cfc4d91ca46a93293b94a4c22ee6990d899480823bdf5b2030242549ec839",
+      "afterSha256": "052cea5afacf3aef8b90570b0b456fb24b624cf06dd0216f1caf59a7ed65cb6e",
+      "rgbaBounds": [
+        0,
+        48,
+        320,
+        182
+      ],
+      "dimensions": [
+        320,
+        470
+      ]
+    },
+    "pos-ar-320dp-200-240-restored.png": {
+      "beforeSha256": "c7683b93aef9c49dd81729b0bdf5ed03a84ecfdfb9d48d34a4bbba64e782e8ff",
+      "afterSha256": "a12911c36f39381af3aac0d3670d7f559c952322fab3bff48e9cda1cb7feb65a",
+      "rgbaBounds": [
+        0,
+        48,
+        320,
+        319
+      ],
+      "dimensions": [
+        320,
+        470
+      ]
+    },
+    "pos-ar-320dp-200-240-review.png": {
+      "beforeSha256": "f1ae4ac2bbe657a06ef79bb2f882a6e5e1060be3bfc2b97121ae38ceeec182c5",
+      "afterSha256": "75d59009ec889f64d5eedc2fdcb8ca86d26979a1ff280064dbaab5a946cc41d8",
+      "rgbaBounds": [
+        0,
+        48,
+        320,
+        319
+      ],
+      "dimensions": [
+        320,
+        470
+      ]
+    },
+    "pos-ar-320dp-200-240-selected.png": {
+      "beforeSha256": "33b2a201af9338076b489544db474595a179130719ff50a015c0bc7e12c7b5da",
+      "afterSha256": "fc1e88fa7388426fad752dfb02d2c3cea51f90e26effe717fed45dde2e9b9397",
+      "rgbaBounds": [
+        0,
+        48,
+        320,
+        182
+      ],
+      "dimensions": [
+        320,
+        470
+      ]
+    },
+    "pos-ar-320dp-200-240-stepper.png": {
+      "beforeSha256": "a0e2020b2cb525104d1d87af249e741402f903bb1e370a70b8dd0350d444c0e8",
+      "afterSha256": "a0a053daa7f877a8cf849d0090b2adf872f6bd0575cc18c3fa65648f73a74e87",
+      "rgbaBounds": [
+        0,
+        48,
+        320,
+        470
+      ],
+      "dimensions": [
+        320,
+        470
+      ]
+    },
+    "pos-ar-320dp-200-270-details.png": {
+      "beforeSha256": "1dec8c131528cff2415cb2915d624456069a1cf1134421464dc6143c0baaacfa",
+      "afterSha256": "da2c4d3130ba87c1e1eb20b1e5222d4bacd9e6c4780042f8635f5d63b0548a1e",
+      "rgbaBounds": [
+        0,
+        48,
+        320,
+        470
+      ],
+      "dimensions": [
+        320,
+        470
+      ]
+    },
+    "pos-ar-320dp-200-270-empty.png": {
+      "beforeSha256": "2e06c222c64f8f17737a6595c90417f02b1a14b24c56a88c2201d463c529f0e4",
+      "afterSha256": "9292be9e9395d5a7ac779a3f2439d9e8e13bbd06d26015fa9c8a84f373e0b5cf",
+      "rgbaBounds": [
+        0,
+        48,
+        320,
+        152
+      ],
+      "dimensions": [
+        320,
+        470
+      ]
+    },
+    "pos-ar-320dp-200-270-header.png": {
+      "beforeSha256": "2e06c222c64f8f17737a6595c90417f02b1a14b24c56a88c2201d463c529f0e4",
+      "afterSha256": "9292be9e9395d5a7ac779a3f2439d9e8e13bbd06d26015fa9c8a84f373e0b5cf",
+      "rgbaBounds": [
+        0,
+        48,
+        320,
+        152
+      ],
+      "dimensions": [
+        320,
+        470
+      ]
+    },
+    "pos-ar-320dp-200-270-line-total.png": {
+      "beforeSha256": "b9b91f349de229cd637f51dfe3c97a9e3dda933724e38ede71a593745645d50f",
+      "afterSha256": "c2a9b370f6832d9d4c768f496d703c12823f8f6ed787cf4d99a3cd1df5ebb397",
+      "rgbaBounds": [
+        0,
+        48,
+        320,
+        96
+      ],
+      "dimensions": [
+        320,
+        470
+      ]
+    },
+    "pos-ar-320dp-200-270-name.png": {
+      "beforeSha256": "0e42ee88a7ff8e3e3b3c9f4de8fa8f69ee2a2dc585eca7cd03dbef9f0bc29868",
+      "afterSha256": "da2c4d3130ba87c1e1eb20b1e5222d4bacd9e6c4780042f8635f5d63b0548a1e",
+      "rgbaBounds": [
+        0,
+        48,
+        320,
+        467
+      ],
+      "dimensions": [
+        320,
+        470
+      ]
+    },
+    "pos-ar-320dp-200-270-pack.png": {
+      "beforeSha256": "f105462fc91177f41a72e8834e1186c535b15a01df119903d26a0e6a18bc78af",
+      "afterSha256": "da2c4d3130ba87c1e1eb20b1e5222d4bacd9e6c4780042f8635f5d63b0548a1e",
+      "rgbaBounds": [
+        0,
+        48,
+        320,
+        470
+      ],
+      "dimensions": [
+        320,
+        470
+      ]
+    },
+    "pos-ar-320dp-200-270-price.png": {
+      "beforeSha256": "7d3eb9722e11f48536504bdee2ea4b8fb1b6abe5628235bf5c52e75f2ba6e1b9",
+      "afterSha256": "e4d195bcf0b86f55f348a5734b396d715e95064165c05aeb6522674fd209f66b",
+      "rgbaBounds": [
+        0,
+        48,
+        320,
+        96
+      ],
+      "dimensions": [
+        320,
+        470
+      ]
+    },
+    "pos-ar-320dp-200-270-restored.png": {
+      "beforeSha256": "c7683b93aef9c49dd81729b0bdf5ed03a84ecfdfb9d48d34a4bbba64e782e8ff",
+      "afterSha256": "a12911c36f39381af3aac0d3670d7f559c952322fab3bff48e9cda1cb7feb65a",
+      "rgbaBounds": [
+        0,
+        48,
+        320,
+        319
+      ],
+      "dimensions": [
+        320,
+        470
+      ]
+    },
+    "pos-ar-320dp-200-270-review.png": {
+      "beforeSha256": "f1ae4ac2bbe657a06ef79bb2f882a6e5e1060be3bfc2b97121ae38ceeec182c5",
+      "afterSha256": "75d59009ec889f64d5eedc2fdcb8ca86d26979a1ff280064dbaab5a946cc41d8",
+      "rgbaBounds": [
+        0,
+        48,
+        320,
+        319
+      ],
+      "dimensions": [
+        320,
+        470
+      ]
+    },
+    "pos-ar-320dp-200-270-selected.png": {
+      "beforeSha256": "afad13aefc54318d0168ae6403e01dd598f5876d7cf97825922c0b734487e6d2",
+      "afterSha256": "6369a562ac05a71da90c48cd9304489678e7f16be033de77f8ff281feb9764f3",
+      "rgbaBounds": [
+        0,
+        48,
+        320,
+        136
+      ],
+      "dimensions": [
+        320,
+        470
+      ]
+    },
+    "pos-ar-320dp-200-270-stepper.png": {
+      "beforeSha256": "a0e2020b2cb525104d1d87af249e741402f903bb1e370a70b8dd0350d444c0e8",
+      "afterSha256": "a0a053daa7f877a8cf849d0090b2adf872f6bd0575cc18c3fa65648f73a74e87",
+      "rgbaBounds": [
+        0,
+        48,
+        320,
+        470
+      ],
+      "dimensions": [
+        320,
+        470
+      ]
+    },
+    "pos-ar-320dp-200-96-details.png": {
+      "beforeSha256": "8ae95c3cc70bf9a47cc43a9a3fac1c6695a943e9100217cbf1ee3ec928349afe",
+      "afterSha256": "da2c4d3130ba87c1e1eb20b1e5222d4bacd9e6c4780042f8635f5d63b0548a1e",
+      "rgbaBounds": [
+        0,
+        48,
+        320,
+        470
+      ],
+      "dimensions": [
+        320,
+        470
+      ]
+    },
+    "pos-ar-320dp-200-96-empty.png": {
+      "beforeSha256": "174c5b524450108c9374e1fb1d3980b67dadca6df9052dfdfad914d25a9deedf",
+      "afterSha256": "03e94628d5d3306351949507ce75e4d3df58b3db8065af1bfedd890e16d3063e",
+      "rgbaBounds": [
+        0,
+        48,
+        320,
+        271
+      ],
+      "dimensions": [
+        320,
+        470
+      ]
+    },
+    "pos-ar-320dp-200-96-header.png": {
+      "beforeSha256": "174c5b524450108c9374e1fb1d3980b67dadca6df9052dfdfad914d25a9deedf",
+      "afterSha256": "03e94628d5d3306351949507ce75e4d3df58b3db8065af1bfedd890e16d3063e",
+      "rgbaBounds": [
+        0,
+        48,
+        320,
+        271
+      ],
+      "dimensions": [
+        320,
+        470
+      ]
+    },
+    "pos-ar-320dp-200-96-line-total.png": {
+      "beforeSha256": "fd9dfae85a1b20934a732514e550dad0e3be881f12ee30665c3ad839f667580e",
+      "afterSha256": "3f86d80395b6d9b661000723eb8ea6e7d31600d46bdc6b5f379d0998b9960b24",
+      "rgbaBounds": [
+        0,
+        48,
+        320,
+        170
+      ],
+      "dimensions": [
+        320,
+        470
+      ]
+    },
+    "pos-ar-320dp-200-96-name.png": {
+      "beforeSha256": "c1b870094bab56f69b142278bc6f58b550f4e1312447b433f43f2d78302a4c62",
+      "afterSha256": "da2c4d3130ba87c1e1eb20b1e5222d4bacd9e6c4780042f8635f5d63b0548a1e",
+      "rgbaBounds": [
+        0,
+        48,
+        320,
+        467
+      ],
+      "dimensions": [
+        320,
+        470
+      ]
+    },
+    "pos-ar-320dp-200-96-pack.png": {
+      "beforeSha256": "777a3d9a643b3ea376f571d437104ec30162674cddfe7a4fa390cafe3c79c80e",
+      "afterSha256": "da2c4d3130ba87c1e1eb20b1e5222d4bacd9e6c4780042f8635f5d63b0548a1e",
+      "rgbaBounds": [
+        0,
+        48,
+        320,
+        470
+      ],
+      "dimensions": [
+        320,
+        470
+      ]
+    },
+    "pos-ar-320dp-200-96-price.png": {
+      "beforeSha256": "0a163174e59c5d98477aba3ed4a81f036a1fde2f186554a3659f50111b6a7de8",
+      "afterSha256": "81dab47f6fe520c780f87ae240dae1faf04902bcce3b8ac618219ac2f0b5356b",
+      "rgbaBounds": [
+        0,
+        48,
+        320,
+        250
+      ],
+      "dimensions": [
+        320,
+        470
+      ]
+    },
+    "pos-ar-320dp-200-96-restored.png": {
+      "beforeSha256": "208bafc080caba35a6ea3cdc725953290d5bbddc3cc37573b16032a602b06bde",
+      "afterSha256": "a12911c36f39381af3aac0d3670d7f559c952322fab3bff48e9cda1cb7feb65a",
+      "rgbaBounds": [
+        0,
+        48,
+        320,
+        319
+      ],
+      "dimensions": [
+        320,
+        470
+      ]
+    },
+    "pos-ar-320dp-200-96-review.png": {
+      "beforeSha256": "2564be86ace8cc2e417e81a5ae8d1d664954e0d0ecc437ec2d569b11b9c01ad6",
+      "afterSha256": "75d59009ec889f64d5eedc2fdcb8ca86d26979a1ff280064dbaab5a946cc41d8",
+      "rgbaBounds": [
+        0,
+        48,
+        320,
+        319
+      ],
+      "dimensions": [
+        320,
+        470
+      ]
+    },
+    "pos-ar-320dp-200-96-selected.png": {
+      "beforeSha256": "0a163174e59c5d98477aba3ed4a81f036a1fde2f186554a3659f50111b6a7de8",
+      "afterSha256": "ac603274bb7a377717f572d7e027a096485aed6536f765e1e86cc073388d01ec",
+      "rgbaBounds": [
+        0,
+        48,
+        320,
+        250
+      ],
+      "dimensions": [
+        320,
+        470
+      ]
+    },
+    "pos-ar-320dp-200-96-stepper.png": {
+      "beforeSha256": "a8ec236a815c79d024424084105b03dac8eb16fa2f0f91796aa951f2a19c1e28",
+      "afterSha256": "a0a053daa7f877a8cf849d0090b2adf872f6bd0575cc18c3fa65648f73a74e87",
+      "rgbaBounds": [
+        0,
+        48,
+        320,
+        470
+      ],
+      "dimensions": [
+        320,
+        470
+      ]
+    },
+    "pos-ar-640dp-200-96-details.png": {
+      "beforeSha256": "393a307f39d4816c40cb2cb690490d7dad571876fd675bee939e56365ad71a72",
+      "afterSha256": "54ab62fadf1a2405dc01c5c90ba15199c79d2044cb3da1484f12512b170450fe",
+      "rgbaBounds": [
+        0,
+        48,
+        640,
+        320
+      ],
+      "dimensions": [
+        640,
+        320
+      ]
+    },
+    "pos-ar-640dp-200-96-empty.png": {
+      "beforeSha256": "1088c408c5b20f8a01430d15319529166387a13061ec6f1c5a82c4a4c0b01227",
+      "afterSha256": "6a7c55f18366b26061afc598257ef4f17e2f765451438bd78825475652842b13",
+      "rgbaBounds": [
+        0,
+        48,
+        640,
+        96
+      ],
+      "dimensions": [
+        640,
+        320
+      ]
+    },
+    "pos-ar-640dp-200-96-header.png": {
+      "beforeSha256": "1088c408c5b20f8a01430d15319529166387a13061ec6f1c5a82c4a4c0b01227",
+      "afterSha256": "6a7c55f18366b26061afc598257ef4f17e2f765451438bd78825475652842b13",
+      "rgbaBounds": [
+        0,
+        48,
+        640,
+        96
+      ],
+      "dimensions": [
+        640,
+        320
+      ]
+    },
+    "pos-ar-640dp-200-96-line-total.png": {
+      "beforeSha256": "76554fd8e0d5a8b983f69f01ea702040d5d71232d1e98ddc5d92cdcb234745c9",
+      "afterSha256": "7df56691fa82a4eef4d952ced168bdb4fc6e35ffa7a07e17af41d5fdb5e707c4",
+      "rgbaBounds": [
+        0,
+        48,
+        640,
+        176
+      ],
+      "dimensions": [
+        640,
+        320
+      ]
+    },
+    "pos-ar-640dp-200-96-name.png": {
+      "beforeSha256": "8fb5cc2f0d20543d398ce925de84551b84592ae9919b8179c701c19bf547b371",
+      "afterSha256": "54ab62fadf1a2405dc01c5c90ba15199c79d2044cb3da1484f12512b170450fe",
+      "rgbaBounds": [
+        0,
+        48,
+        640,
+        320
+      ],
+      "dimensions": [
+        640,
+        320
+      ]
+    },
+    "pos-ar-640dp-200-96-pack.png": {
+      "beforeSha256": "8fb5cc2f0d20543d398ce925de84551b84592ae9919b8179c701c19bf547b371",
+      "afterSha256": "54ab62fadf1a2405dc01c5c90ba15199c79d2044cb3da1484f12512b170450fe",
+      "rgbaBounds": [
+        0,
+        48,
+        640,
+        320
+      ],
+      "dimensions": [
+        640,
+        320
+      ]
+    },
+    "pos-ar-640dp-200-96-price.png": {
+      "beforeSha256": "5e9c21153b750c664492f1f56d4d55292d54fa413b7446db550cc10caa290eba",
+      "afterSha256": "12cbe488e3d367809e7dac2c047574cb2b3ec9ba229348605b6ed7a45e05bf06",
+      "rgbaBounds": [
+        0,
+        48,
+        640,
+        176
+      ],
+      "dimensions": [
+        640,
+        320
+      ]
+    },
+    "pos-ar-640dp-200-96-restored.png": {
+      "beforeSha256": "9b1a492bca064ac30cffac37ae305d835a5176b35d496ee78b683cd63c18ac85",
+      "afterSha256": "3fca81bbe0863949ca53a358c2706247074ad19c4015cde925b3f17d10eed584",
+      "rgbaBounds": [
+        0,
+        48,
+        640,
+        196
+      ],
+      "dimensions": [
+        640,
+        320
+      ]
+    },
+    "pos-ar-640dp-200-96-review.png": {
+      "beforeSha256": "87b111b1883c7397a7e4821268362b3ea190af2a26d6ab811e117ccb613e70ef",
+      "afterSha256": "d6aea4dc31711873931974e5734902059cf5547b73d334d8f77c6e71bf0496db",
+      "rgbaBounds": [
+        0,
+        48,
+        640,
+        320
+      ],
+      "dimensions": [
+        640,
+        320
+      ]
+    },
+    "pos-ar-640dp-200-96-selected.png": {
+      "beforeSha256": "83c44a938b3669cf00c7ce1105f0a7af2668cc227ab1144c627c097aac798ef8",
+      "afterSha256": "8cc9988c44596399e70729c14c64fa6e2818f660be1e3d8160d953b06e7ef61f",
+      "rgbaBounds": [
+        0,
+        48,
+        640,
+        176
+      ],
+      "dimensions": [
+        640,
+        320
+      ]
+    },
+    "pos-ar-640dp-200-96-stepper.png": {
+      "beforeSha256": "dc349053d6a277b79f3dbcbe9f6fa3344426c8c749caf6fcde6c70bead408437",
+      "afterSha256": "5c2fae02fa0560404a92a5768bd321b2cb5dfe7413bbbf069e961608655fff4a",
+      "rgbaBounds": [
+        0,
+        48,
+        640,
+        320
+      ],
+      "dimensions": [
+        640,
+        320
+      ]
+    },
+    "pos-en-320dp-200-240-details.png": {
+      "beforeSha256": "cc56809a4d9eb06c3f7f0e01d94187b9733d5ec903f73bd634753ee5c94929b6",
+      "afterSha256": "24920611c8c636a752f9033d75f4120ce61017a76b34a99b27f421c910203de6",
+      "rgbaBounds": [
+        0,
+        48,
+        320,
+        470
+      ],
+      "dimensions": [
+        320,
+        470
+      ]
+    },
+    "pos-en-320dp-200-240-empty.png": {
+      "beforeSha256": "52fef7b40824a064715cae64b07c0d1bfbedfe19e3cce5b5eafcb1ef56f6c18f",
+      "afterSha256": "e055c5e9c9f26fd6157751b9bf0e9273e2664e549ae937eb44e4666126a6afe9",
+      "rgbaBounds": [
+        0,
+        48,
+        320,
+        152
+      ],
+      "dimensions": [
+        320,
+        470
+      ]
+    },
+    "pos-en-320dp-200-240-header.png": {
+      "beforeSha256": "52fef7b40824a064715cae64b07c0d1bfbedfe19e3cce5b5eafcb1ef56f6c18f",
+      "afterSha256": "e055c5e9c9f26fd6157751b9bf0e9273e2664e549ae937eb44e4666126a6afe9",
+      "rgbaBounds": [
+        0,
+        48,
+        320,
+        152
+      ],
+      "dimensions": [
+        320,
+        470
+      ]
+    },
+    "pos-en-320dp-200-240-line-total.png": {
+      "beforeSha256": "cbb2074d6e6eea20aec4f1a96b2189b3b7fb752c47e111f2294e1f7130ee2cfd",
+      "afterSha256": "adbd0817479bebc8aa94fbf4fd8f1892e81b6f0a9133837544adb0e27d2eb9b6",
+      "rgbaBounds": [
+        0,
+        48,
+        320,
+        109
+      ],
+      "dimensions": [
+        320,
+        470
+      ]
+    },
+    "pos-en-320dp-200-240-name.png": {
+      "beforeSha256": "7e80b67049376f27ee190348ba972b3055361f10f52dc4558e9be0678f71a9ce",
+      "afterSha256": "24920611c8c636a752f9033d75f4120ce61017a76b34a99b27f421c910203de6",
+      "rgbaBounds": [
+        0,
+        48,
+        320,
+        461
+      ],
+      "dimensions": [
+        320,
+        470
+      ]
+    },
+    "pos-en-320dp-200-240-pack.png": {
+      "beforeSha256": "25f61eb3d4d44dc5c0a48462fa451478313b679e56304086d67e2554ef75eb6e",
+      "afterSha256": "24920611c8c636a752f9033d75f4120ce61017a76b34a99b27f421c910203de6",
+      "rgbaBounds": [
+        0,
+        48,
+        320,
+        470
+      ],
+      "dimensions": [
+        320,
+        470
+      ]
+    },
+    "pos-en-320dp-200-240-price.png": {
+      "beforeSha256": "94c126a4df5efb3242be032700a263cfd3d336c99e1e3f3712f35c5498f968b3",
+      "afterSha256": "c26b43975dd76bf419689ecbd2087f191bf094012a4e499c8dedfa8ef6b3d51e",
+      "rgbaBounds": [
+        0,
+        48,
+        320,
+        182
+      ],
+      "dimensions": [
+        320,
+        470
+      ]
+    },
+    "pos-en-320dp-200-240-restored.png": {
+      "beforeSha256": "87d83241a6bda8bf8a6a3f8a24bfa3809007a8cf1eb2511667f20da57b22cda2",
+      "afterSha256": "eb7d19441e156113c6fba8b63c24ad61faf3239cb28090e876cb13a6ae3ea180",
+      "rgbaBounds": [
+        0,
+        48,
+        320,
+        269
+      ],
+      "dimensions": [
+        320,
+        470
+      ]
+    },
+    "pos-en-320dp-200-240-review.png": {
+      "beforeSha256": "adb27daec74d73e79188e54ed1bfeeb80e2592536bea73cbc98ecb35ce301e97",
+      "afterSha256": "525b0f6605ab7dc7b7ee12350a3250b5b1864d0f5e5351d73a1659f662713327",
+      "rgbaBounds": [
+        0,
+        48,
+        320,
+        196
+      ],
+      "dimensions": [
+        320,
+        470
+      ]
+    },
+    "pos-en-320dp-200-240-selected.png": {
+      "beforeSha256": "be56eb4048d95bb3763655d5b1882e73358e1362b2834ab0029e04706434efc3",
+      "afterSha256": "c654b744f3aae6c0311ad9899ebe61a1030e232af1d90ecdf4dec7c1b695ec89",
+      "rgbaBounds": [
+        0,
+        48,
+        320,
+        182
+      ],
+      "dimensions": [
+        320,
+        470
+      ]
+    },
+    "pos-en-320dp-200-240-stepper.png": {
+      "beforeSha256": "f507f9b8d53bb4d0c6cae8eb9d8d2eea84f95caec43300511a6f5ad5991753cf",
+      "afterSha256": "e0010569a96701ffee09800dd1b3035c0720f243f5ddb596364a5c38c5fd1027",
+      "rgbaBounds": [
+        0,
+        48,
+        320,
+        470
+      ],
+      "dimensions": [
+        320,
+        470
+      ]
+    },
+    "pos-en-320dp-200-270-details.png": {
+      "beforeSha256": "cc56809a4d9eb06c3f7f0e01d94187b9733d5ec903f73bd634753ee5c94929b6",
+      "afterSha256": "24920611c8c636a752f9033d75f4120ce61017a76b34a99b27f421c910203de6",
+      "rgbaBounds": [
+        0,
+        48,
+        320,
+        470
+      ],
+      "dimensions": [
+        320,
+        470
+      ]
+    },
+    "pos-en-320dp-200-270-empty.png": {
+      "beforeSha256": "0734c3ee069dc41d94bfc021fabe520d6a72d6bd6ad350b1662edc67ac0db5f4",
+      "afterSha256": "72510fa03f51095f5863f14716177ca4709cea991ccf9a5cb0667670c9fcbaec",
+      "rgbaBounds": [
+        0,
+        48,
+        320,
+        152
+      ],
+      "dimensions": [
+        320,
+        470
+      ]
+    },
+    "pos-en-320dp-200-270-header.png": {
+      "beforeSha256": "0734c3ee069dc41d94bfc021fabe520d6a72d6bd6ad350b1662edc67ac0db5f4",
+      "afterSha256": "72510fa03f51095f5863f14716177ca4709cea991ccf9a5cb0667670c9fcbaec",
+      "rgbaBounds": [
+        0,
+        48,
+        320,
+        152
+      ],
+      "dimensions": [
+        320,
+        470
+      ]
+    },
+    "pos-en-320dp-200-270-line-total.png": {
+      "beforeSha256": "41d3983005e9b49abedb3ca5087b7bff48b321d257da6c311311bc4f81176f7d",
+      "afterSha256": "0404fe9b89e5782d3dc2ee35ce0911df8efc57ac73248fd8c25e3cf5a8458c55",
+      "rgbaBounds": [
+        0,
+        48,
+        320,
+        96
+      ],
+      "dimensions": [
+        320,
+        470
+      ]
+    },
+    "pos-en-320dp-200-270-name.png": {
+      "beforeSha256": "7e80b67049376f27ee190348ba972b3055361f10f52dc4558e9be0678f71a9ce",
+      "afterSha256": "24920611c8c636a752f9033d75f4120ce61017a76b34a99b27f421c910203de6",
+      "rgbaBounds": [
+        0,
+        48,
+        320,
+        461
+      ],
+      "dimensions": [
+        320,
+        470
+      ]
+    },
+    "pos-en-320dp-200-270-pack.png": {
+      "beforeSha256": "25f61eb3d4d44dc5c0a48462fa451478313b679e56304086d67e2554ef75eb6e",
+      "afterSha256": "24920611c8c636a752f9033d75f4120ce61017a76b34a99b27f421c910203de6",
+      "rgbaBounds": [
+        0,
+        48,
+        320,
+        470
+      ],
+      "dimensions": [
+        320,
+        470
+      ]
+    },
+    "pos-en-320dp-200-270-price.png": {
+      "beforeSha256": "3a18c477aa534a25d6d0dcd77e6d00aef911fdf9bb1358c27d546570fdda11ae",
+      "afterSha256": "50da94f7bedc3c06d692d1ab40131919e78bbd9b0268f35f84a2d06aca74a795",
+      "rgbaBounds": [
+        0,
+        48,
+        320,
+        96
+      ],
+      "dimensions": [
+        320,
+        470
+      ]
+    },
+    "pos-en-320dp-200-270-restored.png": {
+      "beforeSha256": "87d83241a6bda8bf8a6a3f8a24bfa3809007a8cf1eb2511667f20da57b22cda2",
+      "afterSha256": "eb7d19441e156113c6fba8b63c24ad61faf3239cb28090e876cb13a6ae3ea180",
+      "rgbaBounds": [
+        0,
+        48,
+        320,
+        269
+      ],
+      "dimensions": [
+        320,
+        470
+      ]
+    },
+    "pos-en-320dp-200-270-review.png": {
+      "beforeSha256": "adb27daec74d73e79188e54ed1bfeeb80e2592536bea73cbc98ecb35ce301e97",
+      "afterSha256": "525b0f6605ab7dc7b7ee12350a3250b5b1864d0f5e5351d73a1659f662713327",
+      "rgbaBounds": [
+        0,
+        48,
+        320,
+        196
+      ],
+      "dimensions": [
+        320,
+        470
+      ]
+    },
+    "pos-en-320dp-200-270-selected.png": {
+      "beforeSha256": "5994cb19056a73bbc3cc2b6e632d2224abaafe0d28c8bcf839962bbd9bbe9415",
+      "afterSha256": "1d7ec38f93f00b2597f50dca02c66a64d138b2355af65c2ceab27099a34183c9",
+      "rgbaBounds": [
+        0,
+        48,
+        320,
+        129
+      ],
+      "dimensions": [
+        320,
+        470
+      ]
+    },
+    "pos-en-320dp-200-270-stepper.png": {
+      "beforeSha256": "f507f9b8d53bb4d0c6cae8eb9d8d2eea84f95caec43300511a6f5ad5991753cf",
+      "afterSha256": "e0010569a96701ffee09800dd1b3035c0720f243f5ddb596364a5c38c5fd1027",
+      "rgbaBounds": [
+        0,
+        48,
+        320,
+        470
+      ],
+      "dimensions": [
+        320,
+        470
+      ]
+    },
+    "pos-en-320dp-200-96-details.png": {
+      "beforeSha256": "a550725b62f86085e13e0c72ab63c5e999d2d2ab86849f0de5bab56098396021",
+      "afterSha256": "24920611c8c636a752f9033d75f4120ce61017a76b34a99b27f421c910203de6",
+      "rgbaBounds": [
+        0,
+        48,
+        320,
+        470
+      ],
+      "dimensions": [
+        320,
+        470
+      ]
+    },
+    "pos-en-320dp-200-96-empty.png": {
+      "beforeSha256": "2d35906a56d5df2e8fac31143f648facce76625f2fb0b023a25db398d9d35feb",
+      "afterSha256": "193f1f81cbcaa28373d3eb83c0c8f71e21c657207ed409b8465d5d129928ec6a",
+      "rgbaBounds": [
+        0,
+        48,
+        320,
+        271
+      ],
+      "dimensions": [
+        320,
+        470
+      ]
+    },
+    "pos-en-320dp-200-96-header.png": {
+      "beforeSha256": "2d35906a56d5df2e8fac31143f648facce76625f2fb0b023a25db398d9d35feb",
+      "afterSha256": "193f1f81cbcaa28373d3eb83c0c8f71e21c657207ed409b8465d5d129928ec6a",
+      "rgbaBounds": [
+        0,
+        48,
+        320,
+        271
+      ],
+      "dimensions": [
+        320,
+        470
+      ]
+    },
+    "pos-en-320dp-200-96-line-total.png": {
+      "beforeSha256": "e08963ef9815649980f55d2edada808d7fe626d4284128441e31394b0b2373c4",
+      "afterSha256": "5ddfe7798f26e2163b9c2321769e02e268c4af9bc3d8376359fab0950ee49694",
+      "rgbaBounds": [
+        0,
+        48,
+        320,
+        170
+      ],
+      "dimensions": [
+        320,
+        470
+      ]
+    },
+    "pos-en-320dp-200-96-name.png": {
+      "beforeSha256": "be565c1183973cd740f40920c86c1cc38b26ab51969a083ef0cee46e1ec6ad03",
+      "afterSha256": "24920611c8c636a752f9033d75f4120ce61017a76b34a99b27f421c910203de6",
+      "rgbaBounds": [
+        0,
+        48,
+        320,
+        461
+      ],
+      "dimensions": [
+        320,
+        470
+      ]
+    },
+    "pos-en-320dp-200-96-pack.png": {
+      "beforeSha256": "e874f1f5d1478b80f6d87ed125a8a47cc86a436dc7203ff6c2ac896fe76f257e",
+      "afterSha256": "24920611c8c636a752f9033d75f4120ce61017a76b34a99b27f421c910203de6",
+      "rgbaBounds": [
+        0,
+        48,
+        320,
+        470
+      ],
+      "dimensions": [
+        320,
+        470
+      ]
+    },
+    "pos-en-320dp-200-96-price.png": {
+      "beforeSha256": "72b6df3dcde88615e1a2e7eddef640d0f4bc6888f0cf46421304e9e781ea0ed4",
+      "afterSha256": "f75ac541cdd221d42f9d018ca9c213035e693bebf73b20793633343778781001",
+      "rgbaBounds": [
+        0,
+        48,
+        320,
+        250
+      ],
+      "dimensions": [
+        320,
+        470
+      ]
+    },
+    "pos-en-320dp-200-96-restored.png": {
+      "beforeSha256": "8e007381089752840e74a28a76ea97e34063c6d0d08b4397c7271f2b19696365",
+      "afterSha256": "eb7d19441e156113c6fba8b63c24ad61faf3239cb28090e876cb13a6ae3ea180",
+      "rgbaBounds": [
+        0,
+        48,
+        320,
+        269
+      ],
+      "dimensions": [
+        320,
+        470
+      ]
+    },
+    "pos-en-320dp-200-96-review.png": {
+      "beforeSha256": "38319e59c5d5a980bc3786f177cda2b026d09ed756e6728b530adf1ebe0735e9",
+      "afterSha256": "525b0f6605ab7dc7b7ee12350a3250b5b1864d0f5e5351d73a1659f662713327",
+      "rgbaBounds": [
+        0,
+        48,
+        320,
+        196
+      ],
+      "dimensions": [
+        320,
+        470
+      ]
+    },
+    "pos-en-320dp-200-96-selected.png": {
+      "beforeSha256": "72b6df3dcde88615e1a2e7eddef640d0f4bc6888f0cf46421304e9e781ea0ed4",
+      "afterSha256": "53a39b66e7421e58a73bf713c86cb8440ca07554634eb8fdfc14e3901f76b991",
+      "rgbaBounds": [
+        0,
+        48,
+        320,
+        250
+      ],
+      "dimensions": [
+        320,
+        470
+      ]
+    },
+    "pos-en-320dp-200-96-stepper.png": {
+      "beforeSha256": "8a9199c564cd7398125d56cb49740fa5b75a67eaadc633df07e07cb1952bcfc6",
+      "afterSha256": "e0010569a96701ffee09800dd1b3035c0720f243f5ddb596364a5c38c5fd1027",
+      "rgbaBounds": [
+        0,
+        48,
+        320,
+        470
+      ],
+      "dimensions": [
+        320,
+        470
+      ]
+    },
+    "pos-en-640dp-200-96-details.png": {
+      "beforeSha256": "21d1b35dd21edb3784123cc242757585e66ffa9b781438223adc4a4c84a69df5",
+      "afterSha256": "cf16927144287a3dd1c6a82aa1cb74b5cd5b103be6e82541d8c231cd2b55ba85",
+      "rgbaBounds": [
+        0,
+        48,
+        640,
+        320
+      ],
+      "dimensions": [
+        640,
+        320
+      ]
+    },
+    "pos-en-640dp-200-96-empty.png": {
+      "beforeSha256": "1e1dada15b6082b09585479bd35a22aec3a260f7a223972c2cd96c2528cbaaf4",
+      "afterSha256": "448993a3a5af647735817f233ff94c7bb39c6a754c997c134e92fa06f6308949",
+      "rgbaBounds": [
+        0,
+        48,
+        640,
+        152
+      ],
+      "dimensions": [
+        640,
+        320
+      ]
+    },
+    "pos-en-640dp-200-96-header.png": {
+      "beforeSha256": "02317cf15182eac122bee7f96f5bbbdab01d1476fcdc9867270cc8549a17aa71",
+      "afterSha256": "448993a3a5af647735817f233ff94c7bb39c6a754c997c134e92fa06f6308949",
+      "rgbaBounds": [
+        0,
+        48,
+        640,
+        152
+      ],
+      "dimensions": [
+        640,
+        320
+      ]
+    },
+    "pos-en-640dp-200-96-line-total.png": {
+      "beforeSha256": "3115cb4d2db94b95eca84a6f78b27e134b3edff7c3cb63d34315f21f9c5887c7",
+      "afterSha256": "af5f7fb9fbb5c60bc57da3386fc3fbd93e0964779a7cb408f83685ae99d83566",
+      "rgbaBounds": [
+        0,
+        48,
+        640,
+        176
+      ],
+      "dimensions": [
+        640,
+        320
+      ]
+    },
+    "pos-en-640dp-200-96-name.png": {
+      "beforeSha256": "763bcad870c648228ba4d9440504d95a5edde8a171b8a10b7052d4bbd36ef637",
+      "afterSha256": "cf16927144287a3dd1c6a82aa1cb74b5cd5b103be6e82541d8c231cd2b55ba85",
+      "rgbaBounds": [
+        0,
+        48,
+        640,
+        320
+      ],
+      "dimensions": [
+        640,
+        320
+      ]
+    },
+    "pos-en-640dp-200-96-pack.png": {
+      "beforeSha256": "763bcad870c648228ba4d9440504d95a5edde8a171b8a10b7052d4bbd36ef637",
+      "afterSha256": "cf16927144287a3dd1c6a82aa1cb74b5cd5b103be6e82541d8c231cd2b55ba85",
+      "rgbaBounds": [
+        0,
+        48,
+        640,
+        320
+      ],
+      "dimensions": [
+        640,
+        320
+      ]
+    },
+    "pos-en-640dp-200-96-price.png": {
+      "beforeSha256": "f50101bb50ae039494239c2fbc24897722fd983e8e8d9b6e43c89e1ae7a58bff",
+      "afterSha256": "d82cef23797ce6b171bdf7f1d767bf3b04fc632c2c5179113d53369bc853432b",
+      "rgbaBounds": [
+        0,
+        48,
+        640,
+        176
+      ],
+      "dimensions": [
+        640,
+        320
+      ]
+    },
+    "pos-en-640dp-200-96-restored.png": {
+      "beforeSha256": "e114a6b4ec51b8cfb315cddb40e715823de2a9f05defd416a8686cfceed02bb6",
+      "afterSha256": "74431788138d99ae294efbcf6fe5aee93eba30db802c6f71fe2e95a40a24fc8d",
+      "rgbaBounds": [
+        0,
+        48,
+        640,
+        196
+      ],
+      "dimensions": [
+        640,
+        320
+      ]
+    },
+    "pos-en-640dp-200-96-review.png": {
+      "beforeSha256": "d8128bc936be81bb4f0fcb22b8859020ef33f7ed22e3bcf02d773d9471fc0425",
+      "afterSha256": "bee09a044bd029a29958271dd11d3dbeb898f75acc4ea9f920261c03d4d55811",
+      "rgbaBounds": [
+        0,
+        48,
+        640,
+        320
+      ],
+      "dimensions": [
+        640,
+        320
+      ]
+    },
+    "pos-en-640dp-200-96-selected.png": {
+      "beforeSha256": "18f41b67dd490fa38c2a8f2e2fb077eab031ab1134ef753bcde6d1bef21aaa50",
+      "afterSha256": "d19d81d443e2f8b346ddda4280b9d6d32fde426d89d4fd8bbcef76fe532c25e1",
+      "rgbaBounds": [
+        0,
+        48,
+        640,
+        176
+      ],
+      "dimensions": [
+        640,
+        320
+      ]
+    },
+    "pos-en-640dp-200-96-stepper.png": {
+      "beforeSha256": "25f001bfac98c1da03e9296a5e3f19b887c31eec92957a71ee71d8dc94408657",
+      "afterSha256": "5899d5c3bff6a73180973f0fe7377b08bef02dca1a407a032b5c956781c71661",
+      "rgbaBounds": [
+        0,
+        48,
+        640,
+        320
+      ],
+      "dimensions": [
+        640,
+        320
+      ]
+    },
+    "sale-shell-empty-inset-270.png": {
+      "beforeSha256": "e677766089d70f31e99c5d9f580e7eee78429411643f502cddebe925cc6410ca",
+      "afterSha256": "a68e9d9e7ed007314b0d365d8725c90918a53d25816db7abaa4c436bc0a164b3",
+      "rgbaBounds": [
+        0,
+        48,
+        320,
+        144
+      ],
+      "dimensions": [
+        320,
+        470
+      ]
+    },
+    "sale-shell-empty-inset-96.png": {
+      "beforeSha256": "46f44f1907f6209640e11c6546a81024737f380b820a93d1619fec885d4fe8d9",
+      "afterSha256": "8d7e9ee109f43c8c0908e8ae0c4573a1abfb59c4ecede5398d4cb6ae46b16660",
+      "rgbaBounds": [
+        0,
+        48,
+        640,
+        96
+      ],
+      "dimensions": [
+        640,
+        320
+      ]
+    },
+    "sale-shell-inset-240.png": {
+      "beforeSha256": "1cc52c262213c6229f7f672df1773ad8b3a693a729f3e59c494e1ba4aae41f77",
+      "afterSha256": "d6cb7fb723125016fd74ee0240d877d8ddbc718352349ec53b07a0ed5bc4aa2a",
+      "rgbaBounds": [
+        175,
+        71,
+        301,
+        88
+      ],
+      "dimensions": [
+        960,
+        600
+      ]
+    },
+    "sale-shell-inset-270.png": {
+      "beforeSha256": "f0a37538f1ed15d26668155093182474ef608997873390a601bbb3bc6b2b38e8",
+      "afterSha256": "32d06d7caa2edf1281f6ffb16d68a6e6d67c78c2b429558d44dab851f019f9aa",
+      "rgbaBounds": [
+        0,
+        48,
+        320,
+        152
+      ],
+      "dimensions": [
+        320,
+        470
+      ]
+    },
+    "sale-shell-inset-96.png": {
+      "beforeSha256": "92ec152ab33d5579380d3a45b7473a83550b8c7f9f8e5d7a93250268d0702b6d",
+      "afterSha256": "5049f9d5aadea3f0b2e17102155522833169051b28777157362e7e1013b368d9",
+      "rgbaBounds": [
+        0,
+        48,
+        640,
+        176
+      ],
+      "dimensions": [
+        640,
+        320
+      ]
+    },
+    "shell-ar-dark-320dp-CUSTOMERS.png": {
+      "beforeSha256": "893d5bdcd82866b1f436d6cf6258f4c11204a776cbfca1718e06b087c0ff0dee",
+      "afterSha256": "fa0ded2722bda3a834f60d7c1ed0f6979566938ec972aea03d6c61d2544f4f45",
+      "rgbaBounds": [
+        100,
+        177,
+        288,
+        239
+      ],
+      "dimensions": [
+        320,
+        720
+      ]
+    },
+    "shell-ar-dark-320dp-CUSTOMER_DETAIL.png": {
+      "beforeSha256": "6c37d99a2e4fb6f97b63ac73211eb7ce79fc7db95eefdcc6bd1e3f624113214c",
+      "afterSha256": "dcbceafce712c76c005af1e0f9c045ac9041f877cb1c1c1eb1bee75e244528dd",
+      "rgbaBounds": [
+        251,
+        548,
+        289,
+        559
+      ],
+      "dimensions": [
+        320,
+        720
+      ]
+    },
+    "shell-ar-dark-320dp-EXPENSES.png": {
+      "beforeSha256": "33922398647cc3deb02c90db88481d19cd4b7d7f354ce2e127b7be601bb3509b",
+      "afterSha256": "67bedfb2e7ad60075bfdaa12b7c7c6bb18198647e77db170345211317a5b5c2f",
+      "rgbaBounds": [
+        38,
+        446,
+        266,
+        463
+      ],
+      "dimensions": [
+        320,
+        720
+      ]
+    },
+    "shell-ar-dark-320dp-FINANCIAL_REPORTS.png": {
+      "beforeSha256": "26ced7e73f1a08a0f054684eb411775068abafd20105abd42a19a69451e6426f",
+      "afterSha256": "bf765dddc3e7fe9abde7102f4460c8e0f84786b2742778be9e9a2434cacacade",
+      "rgbaBounds": [
+        116,
+        565,
+        271,
+        631
+      ],
+      "dimensions": [
+        320,
+        720
+      ]
+    },
+    "shell-ar-dark-320dp-HOME.png": {
+      "beforeSha256": "e6fdfe01c7314749c7ba109091e16f19b2dc06275a9ad118902e59d2c4bf4784",
+      "afterSha256": "6829d3e8305511719948ef7f4cb84485cb7cbcbdf9cd191f12cb53152249d06f",
+      "rgbaBounds": [
+        147,
+        628,
+        190,
+        639
+      ],
+      "dimensions": [
+        320,
+        720
+      ]
+    },
+    "shell-ar-dark-320dp-INVOICES_HISTORY.png": {
+      "beforeSha256": "cf402ed7d1a7005444675d090496f88760154677104dbbce0363754f4ad3f6a4",
+      "afterSha256": "b5eedf5357b74fa4e6ce2f02889c41eab6e482ffce16b5d71611ef0268902c8e",
+      "rgbaBounds": [
+        129,
+        279,
+        288,
+        568
+      ],
+      "dimensions": [
+        320,
+        720
+      ]
+    },
+    "shell-ar-dark-320dp-INVOICE_REVIEW.png": {
+      "beforeSha256": "875d540aaefa4ea6c4c5c7a94c705e677cb6bdb9e2847987f815997d5fb84b1d",
+      "afterSha256": "612d5b1e4604e06250448a6dcbcf262c0c7d8c8efc39e0dc68ebd873bf83deec",
+      "rgbaBounds": [
+        44,
+        252,
+        279,
+        592
+      ],
+      "dimensions": [
+        320,
+        720
+      ]
+    },
+    "shell-ar-dark-320dp-NEW_SALE.png": {
+      "beforeSha256": "55928ab67da4b29ae9a1b2ecf1b80d421c9c8f637e58709f03a205efc3c973d0",
+      "afterSha256": "ff7c763348a57f8394147bcc57ee3f9fc7a5964445ad6eb95d5f3f70e7e64831",
+      "rgbaBounds": [
+        111,
+        603,
+        237,
+        620
+      ],
+      "dimensions": [
+        320,
+        720
+      ]
+    },
+    "shell-ar-dark-320dp-PEOPLE.png": {
+      "beforeSha256": "87079d8bd731c7547477bdf558963656440514d9867d0b00531137d5e797c18a",
+      "afterSha256": "c32a377cd00f9bb5ef7c59810361c45dc480c9af75a6d4c4a76c0eff3488c2e8",
+      "rgbaBounds": [
+        100,
+        249,
+        288,
+        311
+      ],
+      "dimensions": [
+        320,
+        720
+      ]
+    },
+    "shell-ar-dark-320dp-PRODUCTS_CATALOG.png": {
+      "beforeSha256": "2766ee239958d987c963d55a1e8b532f06d0e6293e67c9b6a689bdabce31a636",
+      "afterSha256": "208f61e35bbdca2ffd48331b7ce2e08a78044d5dc291db588ca332449d6f4767",
+      "rgbaBounds": [
+        38,
+        228,
+        268,
+        300
+      ],
+      "dimensions": [
+        320,
+        720
+      ]
+    },
+    "shell-ar-dark-320dp-PRODUCT_DETAIL.png": {
+      "beforeSha256": "66be830d922ef16429f4eb28941311356f7646e60f373d0f52f59ece582347ab",
+      "afterSha256": "3a18784a993b484e233ed9f54944e001b70ce236b0f2e8603b07e180f1225356",
+      "rgbaBounds": [
+        52,
+        265,
+        286,
+        694
+      ],
+      "dimensions": [
+        320,
+        720
+      ]
+    },
+    "shell-ar-dark-320dp-RECEIPT.png": {
+      "beforeSha256": "cd53bc1abdaa6ecc08b2daf4d03b8c3e2a4d4c05fc77cd59dfa80357c4155c19",
+      "afterSha256": "6553d149d5296389d126eacec9c0308717e86bfa99ded89782bea51dd668a71c",
+      "rgbaBounds": [
+        147,
+        109,
+        190,
+        120
+      ],
+      "dimensions": [
+        320,
+        720
+      ]
+    },
+    "shell-ar-dark-320dp-SUPPLIERS.png": {
+      "beforeSha256": "7024201df4378cd7fca0c18800b82d64949b51b67ad2569251bb03dc521b1698",
+      "afterSha256": "e726dae16124b6f8c842221d6520ae8da8fac341d81f0991203e4fec3c6ed4f1",
+      "rgbaBounds": [
+        43,
+        177,
+        288,
+        192
+      ],
+      "dimensions": [
+        320,
+        720
+      ]
+    },
+    "shell-ar-dark-390dp-CUSTOMERS.png": {
+      "beforeSha256": "ef8e5cf11d3071e8251c1c0cdf4d841f22c699622f9ca711117d22b150b47eb7",
+      "afterSha256": "5d273146f491768c904317baa3bec006ba53840b9b57f93983e30d3e119c93f0",
+      "rgbaBounds": [
+        97,
+        177,
+        358,
+        193
+      ],
+      "dimensions": [
+        390,
+        844
+      ]
+    },
+    "shell-ar-dark-390dp-CUSTOMER_DETAIL.png": {
+      "beforeSha256": "280613921fe9e44923775b29c63f67100ae37e04cfe0e0de1b589ef3b08ee61b",
+      "afterSha256": "d22c968e5f5fdd760a10445d78778057d4758d3222b813030cba6ba700a871aa",
+      "rgbaBounds": [
+        321,
+        548,
+        359,
+        559
+      ],
+      "dimensions": [
+        390,
+        844
+      ]
+    },
+    "shell-ar-dark-390dp-EXPENSES.png": {
+      "beforeSha256": "ce1653ec504eff7139272edf30bba1e0002a8bae23e4ab650914cac2bb878876",
+      "afterSha256": "858a7dbf976a673bf8dd10541991c240fce868685d7fa346175c1f2401c66a7b",
+      "rgbaBounds": [
+        38,
+        384,
+        336,
+        401
+      ],
+      "dimensions": [
+        390,
+        844
+      ]
+    },
+    "shell-ar-dark-390dp-FINANCIAL_REPORTS.png": {
+      "beforeSha256": "fd08d770e0ca49f840ae34790348a152282883e939507fa09b1a2512f432f4e6",
+      "afterSha256": "c074fe27507f7691c695d25e3ce86a078a58c8fa479b332e77d0b499c0cbbd6e",
+      "rgbaBounds": [
+        81,
+        543,
+        342,
+        755
+      ],
+      "dimensions": [
+        390,
+        844
+      ]
+    },
+    "shell-ar-dark-390dp-HOME.png": {
+      "beforeSha256": "8b987cdfdeea8a8b58af72296c7d8b47f9a0835a739b53ede83dfa6a63bed0be",
+      "afterSha256": "ea45c9c1bc27bf8573ff5177f135c687881e607a24aba7ffc8cb1e597413ccae",
+      "rgbaBounds": [
+        217,
+        605,
+        260,
+        737
+      ],
+      "dimensions": [
+        390,
+        844
+      ]
+    },
+    "shell-ar-dark-390dp-INVOICES_HISTORY.png": {
+      "beforeSha256": "7018c5880148c6c953437f28d725535e259d2b5e0c1827dcb756af1d56136251",
+      "afterSha256": "bd4f9e687966ae442309e3a616fbfd1be24be21809983b14a4a7d9a5dcc5df4b",
+      "rgbaBounds": [
+        92,
+        242,
+        359,
+        764
+      ],
+      "dimensions": [
+        390,
+        844
+      ]
+    },
+    "shell-ar-dark-390dp-INVOICE_REVIEW.png": {
+      "beforeSha256": "24d9a79b384bed41cc57b79490b09a7165b356c1870ab838389003b9f4bcf82a",
+      "afterSha256": "79acdb7dfc65ac5ff3c857c3c599d023b2f634b96fc08d0c613e28f876dc038a",
+      "rgbaBounds": [
+        146,
+        252,
+        349,
+        739
+      ],
+      "dimensions": [
+        390,
+        844
+      ]
+    },
+    "shell-ar-dark-390dp-NEW_SALE.png": {
+      "beforeSha256": "6e89be0226f122953b0150441d8371e976e709a14f838a331e5e1df6e4280bb1",
+      "afterSha256": "7dd0bc719184b802f386a5e20eda96042ded3d294f98f3d40a0d654615988e21",
+      "rgbaBounds": [
+        181,
+        727,
+        307,
+        744
+      ],
+      "dimensions": [
+        390,
+        844
+      ]
+    },
+    "shell-ar-dark-390dp-PEOPLE.png": {
+      "beforeSha256": "c3e37c6a97376d4cdf461f90ef3e6e248980d8f8a20dfb49ecf948bd043d8ba6",
+      "afterSha256": "cb246a038f9aa98bf8f6811be99158fe1f8d9358dd05eea1d8faa14bafa6c7e9",
+      "rgbaBounds": [
+        97,
+        249,
+        358,
+        265
+      ],
+      "dimensions": [
+        390,
+        844
+      ]
+    },
+    "shell-ar-dark-390dp-PRODUCTS_CATALOG.png": {
+      "beforeSha256": "cf666f8cbf39f1c1ad19c391150b28eca3646ea92dd716b6afeb15dafe80102d",
+      "afterSha256": "8aef0ec9bf225dd9d6709ed52d2126d51eb0d55647bcd808ca8ef10105174753",
+      "rgbaBounds": [
+        38,
+        263,
+        338,
+        339
+      ],
+      "dimensions": [
+        390,
+        844
+      ]
+    },
+    "shell-ar-dark-390dp-PRODUCT_DETAIL.png": {
+      "beforeSha256": "037803e7a4da6b078bff4666f114d310b3bb363b03ff4b11cd9fb57fdf311ddb",
+      "afterSha256": "f22910761801164e682ec1f8b8b345a5b14651ae828f5009ed5204ae29280309",
+      "rgbaBounds": [
+        43,
+        241,
+        356,
+        818
+      ],
+      "dimensions": [
+        390,
+        844
+      ]
+    },
+    "shell-ar-dark-390dp-PURCHASES.png": {
+      "beforeSha256": "efbd71688af42cd547202f135cb309d7d189a587294972075edcfb28ef9ae0e5",
+      "afterSha256": "87e8df8c697e19a7fa729390002e7c251bec3bd8c5f5a4764aec91f9ccd06dc1",
+      "rgbaBounds": [
+        46,
+        175,
+        354,
+        439
+      ],
+      "dimensions": [
+        390,
+        844
+      ]
+    },
+    "shell-ar-dark-390dp-RECEIPT-expanded.png": {
+      "beforeSha256": "931ef3578eff7ae403528d0de2b468653f0499eca933e6937daf00580ccddd93",
+      "afterSha256": "e8eb9cdf8352ae65ad69b2428a69f2cc5deee66e7967d77000cc791e855c4697",
+      "rgbaBounds": [
+        316,
+        254,
+        359,
+        265
+      ],
+      "dimensions": [
+        390,
+        844
+      ]
+    },
+    "shell-ar-dark-390dp-SUPPLIERS.png": {
+      "beforeSha256": "654da61f6e3b0db1313eb68dc51fc4bb45e29dd9664a572623afd4fece833b5b",
+      "afterSha256": "a5157a927865f59d3ec5e96010a5e1737fc0885ab0c500cdb91775a4ecde3ea1",
+      "rgbaBounds": [
+        113,
+        177,
+        358,
+        192
+      ],
+      "dimensions": [
+        390,
+        844
+      ]
+    },
+    "shell-ar-dark-390dp-SUPPLIER_DETAIL.png": {
+      "beforeSha256": "877cbfe82e82d136ca11e62e617cac6808c83533526051592c8b5e4eaa147ac9",
+      "afterSha256": "08c5288927633fcbb53d3e1afac73d1fa58a8fd11bd80638524dbdc84b20fe36",
+      "rgbaBounds": [
+        30,
+        678,
+        117,
+        691
+      ],
+      "dimensions": [
+        390,
+        844
+      ]
+    },
+    "shell-ar-dark-960dp-CUSTOMERS.png": {
+      "beforeSha256": "68a084d191525911bebeef153d2c93fc5a2ba923e881967596db8ab98b65fd20",
+      "afterSha256": "a1c746f436f5c71b8a48cd1685180654f7d1f584a9967f950d9e8a78ef951df4",
+      "rgbaBounds": [
+        667,
+        177,
+        928,
+        193
+      ],
+      "dimensions": [
+        960,
+        600
+      ]
+    },
+    "shell-ar-dark-960dp-CUSTOMER_DETAIL.png": {
+      "beforeSha256": "f6769105d547a94efd6f0647195e6b1a0e4864d068d002ae210dedf3d87a48d1",
+      "afterSha256": "643ceebca0fbc7ba5afd45112d6c45a4f9021d6b2b520802688663cd5f5ceb7a",
+      "rgbaBounds": [
+        891,
+        509,
+        929,
+        520
+      ],
+      "dimensions": [
+        960,
+        600
+      ]
+    },
+    "shell-ar-dark-960dp-EXPENSES.png": {
+      "beforeSha256": "fb4d487f36d80ef67cba6b39d0055bd90c58254931da75b0e2712c982f9da3fd",
+      "afterSha256": "986ea47dae498cd38390b44d30c6c51f6d3ceee629b9ac7eb478a624c75a8cbf",
+      "rgbaBounds": [
+        163,
+        364,
+        906,
+        383
+      ],
+      "dimensions": [
+        960,
+        600
+      ]
+    },
+    "shell-ar-dark-960dp-FINANCIAL_REPORTS.png": {
+      "beforeSha256": "7ee3ea312283fc9edb9736e90ff49bc19decab90cebd662a9e7d9e2b3e7e671a",
+      "afterSha256": "72e3c9e90d8155fd85cf9deb419ae46094639d8a787baddceb3410ee3cdee5e8",
+      "rgbaBounds": [
+        659,
+        521,
+        911,
+        533
+      ],
+      "dimensions": [
+        960,
+        600
+      ]
+    },
+    "shell-ar-dark-960dp-INVOICES_HISTORY.png": {
+      "beforeSha256": "b03c0b10bb28c6601a42bbe8cc5874b1300915272ea60e2114597dc35c447c15",
+      "afterSha256": "c780af66a76e736b01d00a5cb7790dc78fc802f556c64ff8024f4e5e5b1c7370",
+      "rgbaBounds": [
+        575,
+        241,
+        928,
+        479
+      ],
+      "dimensions": [
+        960,
+        600
+      ]
+    },
+    "shell-ar-dark-960dp-INVOICE_REVIEW.png": {
+      "beforeSha256": "a29afebc30768600989cb7237aef4cad9c9114083ae138770d8735e16aabc374",
+      "afterSha256": "c3ac7ef2736f6754c06e6551509b1a57e6969bb0cd06991b281a073e7043f1b3",
+      "rgbaBounds": [
+        684,
+        201,
+        919,
+        495
+      ],
+      "dimensions": [
+        960,
+        600
+      ]
+    },
+    "shell-ar-dark-960dp-NEW_SALE.png": {
+      "beforeSha256": "19ef363a701927cf57c22c881515b3f87dc5b5a0d3a1bc6386aec63d706ba5d2",
+      "afterSha256": "f3634aaab28b5f4362521fef3ceb981d52cd5bddc4315bfeebae03a2d75ca23e",
+      "rgbaBounds": [
+        196,
+        81,
+        287,
+        96
+      ],
+      "dimensions": [
+        960,
+        600
+      ]
+    },
+    "shell-ar-dark-960dp-PEOPLE.png": {
+      "beforeSha256": "8a2ec1919b01226a97682201e2a3b974c50304f2af96f8c6924e10053e89c083",
+      "afterSha256": "1e709ac78708d4fe379add94de4b29d5aba189ffdfc37acb1d0b49999502110b",
+      "rgbaBounds": [
+        667,
+        255,
+        928,
+        271
+      ],
+      "dimensions": [
+        960,
+        600
+      ]
+    },
+    "shell-ar-dark-960dp-PRODUCTS_CATALOG.png": {
+      "beforeSha256": "238a6abdb577db6b72bb2c9f488a693dfbf5e6b3b108e6b20c6d927fba4118a1",
+      "afterSha256": "7dc8583a40eb3946e946ef734430622a90b16974a9f6199443aed8ae69bf1c0b",
+      "rgbaBounds": [
+        326,
+        242,
+        908,
+        318
+      ],
+      "dimensions": [
+        960,
+        600
+      ]
+    },
+    "shell-ar-dark-960dp-PRODUCT_DETAIL.png": {
+      "beforeSha256": "e98af859c4dca71b2b82bc69bea5525ccb4d605aabc52b3f44deeb6585513cd1",
+      "afterSha256": "ec3a7afa49cd29855d957e9f9e5d3516936b2725b2e9cfe235b9db3a3b5c18a5",
+      "rgbaBounds": [
+        328,
+        241,
+        926,
+        574
+      ],
+      "dimensions": [
+        960,
+        600
+      ]
+    },
+    "shell-ar-dark-960dp-PURCHASES.png": {
+      "beforeSha256": "5b37a724e61bbb640a723da4a5013c6f621786cdcc2191b9bb5a561e0358255d",
+      "afterSha256": "ab860fb2afde27aeef93654e559a01d3391423c7d7f022f8f8db65240f4357b1",
+      "rgbaBounds": [
+        225,
+        175,
+        924,
+        334
+      ],
+      "dimensions": [
+        960,
+        600
+      ]
+    },
+    "shell-ar-dark-960dp-RECEIPT.png": {
+      "beforeSha256": "97cf8425754ce22b2c92761fe22a92cd6968253d8a68542e45a936fc2f345c69",
+      "afterSha256": "42ac49143db9208be052fa01809e9312ab870ee7b63ddeff6f355ecd13710196",
+      "rgbaBounds": [
+        603,
+        121,
+        646,
+        132
+      ],
+      "dimensions": [
+        960,
+        600
+      ]
+    },
+    "shell-ar-dark-960dp-SUPPLIERS.png": {
+      "beforeSha256": "b3e9939e56db220d7952de8c8a04b23f80449dcb2767cf6404e7cd36633d13fd",
+      "afterSha256": "d8c0bcfffad6697e113ba333221d14c63645836b350b1be9a9ec6fb8309f3875",
+      "rgbaBounds": [
+        683,
+        177,
+        928,
+        192
+      ],
+      "dimensions": [
+        960,
+        600
+      ]
+    },
+    "shell-ar-light-320dp-CUSTOMERS.png": {
+      "beforeSha256": "cdd7b2850c0690bd9555b497586cf327c17e0ceb03cc0e2c5d693504a683f468",
+      "afterSha256": "8c0f70b805f8fce52d038dc9f375663cb2513cfc661b8d40f6eded4faf6673e8",
+      "rgbaBounds": [
+        100,
+        177,
+        288,
+        239
+      ],
+      "dimensions": [
+        320,
+        720
+      ]
+    },
+    "shell-ar-light-320dp-CUSTOMER_DETAIL.png": {
+      "beforeSha256": "cc3d230679cb048f727754e2003ff1c6e00e0c28807a49df80a3d46f9986d1de",
+      "afterSha256": "1b86e49b7ae7d7b0ca7f8d5c05e7ad73eeb63b2c83a2b7584a98ba45519d484c",
+      "rgbaBounds": [
+        251,
+        548,
+        289,
+        559
+      ],
+      "dimensions": [
+        320,
+        720
+      ]
+    },
+    "shell-ar-light-320dp-EXPENSES.png": {
+      "beforeSha256": "81048b5a6be107f334a045baab923bf3cb1b99471442009b375d5221a2e72fb0",
+      "afterSha256": "81ce1189b2e97f367bf2f6822e09743d653a39e7bbd72071b825f0511a524e3f",
+      "rgbaBounds": [
+        38,
+        446,
+        266,
+        463
+      ],
+      "dimensions": [
+        320,
+        720
+      ]
+    },
+    "shell-ar-light-320dp-FINANCIAL_REPORTS.png": {
+      "beforeSha256": "67628ae1a71d70981312460ea1afaaeae42c690859ff4dc8670732ec8f158141",
+      "afterSha256": "682a3874bdda9c62a881a717cece1746b88dc503fb78b3cc346078f9e63a004e",
+      "rgbaBounds": [
+        116,
+        565,
+        271,
+        631
+      ],
+      "dimensions": [
+        320,
+        720
+      ]
+    },
+    "shell-ar-light-320dp-HOME.png": {
+      "beforeSha256": "5d68d3b2fca7b7e98281ced78a8a1d8946db601dafe784901d689f9a360c0ce6",
+      "afterSha256": "216ce4dfdc53c9c3944d8e64552ed3b2edd719cc00506b3cbc697fcda0c88c99",
+      "rgbaBounds": [
+        147,
+        628,
+        190,
+        639
+      ],
+      "dimensions": [
+        320,
+        720
+      ]
+    },
+    "shell-ar-light-320dp-INVOICES_HISTORY.png": {
+      "beforeSha256": "6d7fe4d52a0e1038a47e1bf32897eb53a6a31d700b05c7c5348bef16f9addc54",
+      "afterSha256": "488b59093fa66b0570bdb8e36812682f1204850a27415e7a9185433b8e29f1bc",
+      "rgbaBounds": [
+        129,
+        279,
+        288,
+        568
+      ],
+      "dimensions": [
+        320,
+        720
+      ]
+    },
+    "shell-ar-light-320dp-INVOICE_REVIEW.png": {
+      "beforeSha256": "0fd00ebd5c648989dfef8bad7cacda512237b85b46e24248113083f7c0a21386",
+      "afterSha256": "6df3b8ce24152862e5c6813f6178c23b7ffb4e95bf28bb0715d525a3fdbaa6b4",
+      "rgbaBounds": [
+        44,
+        252,
+        279,
+        592
+      ],
+      "dimensions": [
+        320,
+        720
+      ]
+    },
+    "shell-ar-light-320dp-NEW_SALE.png": {
+      "beforeSha256": "8373902884060b49977cbe51e26e7cea81aa29c3f9dba6b00fdae59fb595b696",
+      "afterSha256": "e6ed3a16ceb6ff55afe757bd8fb3cb4e4cc4021d458b02839b86900f62a550f8",
+      "rgbaBounds": [
+        111,
+        603,
+        237,
+        620
+      ],
+      "dimensions": [
+        320,
+        720
+      ]
+    },
+    "shell-ar-light-320dp-PEOPLE.png": {
+      "beforeSha256": "27580521f116142a53c98a9b42c36366973746ca2847aa7664e4a56b35afbeb7",
+      "afterSha256": "b6192f4a0502404a4ae2af38a8694e3463ce5f1cfac2d83c2370cab341cbbc1b",
+      "rgbaBounds": [
+        100,
+        249,
+        288,
+        311
+      ],
+      "dimensions": [
+        320,
+        720
+      ]
+    },
+    "shell-ar-light-320dp-PRODUCTS_CATALOG.png": {
+      "beforeSha256": "4d94cf1d9c7b3efd36f641c4330084964b9f1e15fc69f59bc91e6b79ea3fbbed",
+      "afterSha256": "ca7c9081a033389cf6dade13d94666a3c3fe86f728f5e945d9f1f2cfcd401b87",
+      "rgbaBounds": [
+        38,
+        228,
+        268,
+        300
+      ],
+      "dimensions": [
+        320,
+        720
+      ]
+    },
+    "shell-ar-light-320dp-PRODUCT_DETAIL.png": {
+      "beforeSha256": "4a9ebdb99a385e3821ceb5130af8c9a3b9824180b3ad3606a8e49c69d644cb24",
+      "afterSha256": "b71c2a76fb0296fc0fb5664d809e066ca56e6b95a3084a34d587dc1e3ea7423f",
+      "rgbaBounds": [
+        52,
+        265,
+        286,
+        694
+      ],
+      "dimensions": [
+        320,
+        720
+      ]
+    },
+    "shell-ar-light-320dp-RECEIPT.png": {
+      "beforeSha256": "130ccdabffa3f7d06b74b056a82a9a3edd10102cd65a6ade285348fc91bdc251",
+      "afterSha256": "96e13a25b8ac8fa2e06ab0d17b98a10a0819d9c1051b71d1589c6b3cf6d1df61",
+      "rgbaBounds": [
+        147,
+        109,
+        190,
+        120
+      ],
+      "dimensions": [
+        320,
+        720
+      ]
+    },
+    "shell-ar-light-320dp-SUPPLIERS.png": {
+      "beforeSha256": "f8fa3b46a1930ddda1a815c53584c628fc1109f9969269e15b119e995dad8c2e",
+      "afterSha256": "0999f5fd36fc218b0235cc89c5b96be75a7af843184825b32ba306959c0c640b",
+      "rgbaBounds": [
+        43,
+        177,
+        288,
+        192
+      ],
+      "dimensions": [
+        320,
+        720
+      ]
+    },
+    "shell-ar-light-390dp-CUSTOMERS.png": {
+      "beforeSha256": "74a1352f9696277c245bc610ee4d061c9e00b3fa0368e15fd02384bf76d0611d",
+      "afterSha256": "a300432d411813767c1a0cb1e8178c919533d1016b4a471fa168d7d774328917",
+      "rgbaBounds": [
+        97,
+        177,
+        358,
+        193
+      ],
+      "dimensions": [
+        390,
+        844
+      ]
+    },
+    "shell-ar-light-390dp-CUSTOMER_DETAIL.png": {
+      "beforeSha256": "a72e28d87c13a715bef27b29fb2fbdc65a06e27f2b6bf0c2c2038b8317edd9b0",
+      "afterSha256": "dfbb3dc587fa36c54611a5325e6d355ad67aa64c26f815004a3e60789c1ad425",
+      "rgbaBounds": [
+        321,
+        548,
+        359,
+        559
+      ],
+      "dimensions": [
+        390,
+        844
+      ]
+    },
+    "shell-ar-light-390dp-EXPENSES.png": {
+      "beforeSha256": "e640944aaa0b2519defac3962181eb5fa53117e02fd3b5f043b0bf54a7db0265",
+      "afterSha256": "eb4f95ad406848f88fddc512e18f3ae4efaa5d8d0d59ebafc4a101069ab3f702",
+      "rgbaBounds": [
+        38,
+        384,
+        336,
+        401
+      ],
+      "dimensions": [
+        390,
+        844
+      ]
+    },
+    "shell-ar-light-390dp-FINANCIAL_REPORTS.png": {
+      "beforeSha256": "bc83d7f9ce7d4cdee84b905e232c3e72cabec2eca851c723777e81e9e5162f23",
+      "afterSha256": "8c4d63361f920888d6d207b8b6d10cd18d00f144e83d951a0aa81a5a3a52cf9d",
+      "rgbaBounds": [
+        81,
+        543,
+        342,
+        755
+      ],
+      "dimensions": [
+        390,
+        844
+      ]
+    },
+    "shell-ar-light-390dp-HOME.png": {
+      "beforeSha256": "bbf766fac989c7a11f946584016d2ebe1ba389c5b84cfcd8f73b44fbe42dacdb",
+      "afterSha256": "5420c2a0c9ffe377893085854b85d6c8a533c761ed72e9fc0cd4fb6a2b6833e4",
+      "rgbaBounds": [
+        217,
+        605,
+        260,
+        737
+      ],
+      "dimensions": [
+        390,
+        844
+      ]
+    },
+    "shell-ar-light-390dp-INVOICES_HISTORY.png": {
+      "beforeSha256": "aac6c99f748396f0db2270be652599bc9fbcfc721c4dd9e67de30b93be75f2b7",
+      "afterSha256": "4d5d2b56e53ff867d417f1673f6caf9e93a75e695c19ad45d62c72a01e785154",
+      "rgbaBounds": [
+        92,
+        242,
+        359,
+        764
+      ],
+      "dimensions": [
+        390,
+        844
+      ]
+    },
+    "shell-ar-light-390dp-INVOICE_REVIEW.png": {
+      "beforeSha256": "5cc9e5550678bbf6c70a73fc73ae45dc4a74b1622de9ba37b18c5fd0ab9e8d04",
+      "afterSha256": "869287bbc9cc281e2f373fe253b56f5f8c2acf786ad55d5ef5f47c0d6a7319ef",
+      "rgbaBounds": [
+        146,
+        252,
+        349,
+        739
+      ],
+      "dimensions": [
+        390,
+        844
+      ]
+    },
+    "shell-ar-light-390dp-NEW_SALE.png": {
+      "beforeSha256": "e08f9da575b2f150bfeae7431a9232e8b5099e9c3261651f8354917f0f16b41a",
+      "afterSha256": "3fe924b21cd68dccf48c14611a38b0578c282f492ae06222d552310be6d4a01b",
+      "rgbaBounds": [
+        181,
+        727,
+        307,
+        744
+      ],
+      "dimensions": [
+        390,
+        844
+      ]
+    },
+    "shell-ar-light-390dp-PEOPLE.png": {
+      "beforeSha256": "ee0e1a4448c47947c2fd7c71d747db0a5504a086d959f5608432f7e42c3bd68c",
+      "afterSha256": "527f40d05dd43462242c067405c6863e34769b08d7269f3bd886d2e728d614da",
+      "rgbaBounds": [
+        97,
+        249,
+        358,
+        265
+      ],
+      "dimensions": [
+        390,
+        844
+      ]
+    },
+    "shell-ar-light-390dp-PRODUCTS_CATALOG.png": {
+      "beforeSha256": "ba2e9296f4c43a7048063c91b74fed06ee52faec9c5185da93704850553d5ed3",
+      "afterSha256": "c02f71a4e7838eb0be80b9798c8e3bd9fd7f469bfe267bf7e2f287d42b4956c9",
+      "rgbaBounds": [
+        38,
+        263,
+        338,
+        339
+      ],
+      "dimensions": [
+        390,
+        844
+      ]
+    },
+    "shell-ar-light-390dp-PRODUCT_DETAIL.png": {
+      "beforeSha256": "904ee0292533a98fccc2074c86fbb2b6c74d27f4373e7d55aad4672f318d33fc",
+      "afterSha256": "16555ecf54279bf7ec87801b7445dcb44f521e383972971e3a59b798b73b2eba",
+      "rgbaBounds": [
+        43,
+        241,
+        356,
+        818
+      ],
+      "dimensions": [
+        390,
+        844
+      ]
+    },
+    "shell-ar-light-390dp-PURCHASES.png": {
+      "beforeSha256": "770a274f224ea07f3d305c05bae4948bd40ec5fd4f84dd53f08c1e5cd8d5e0ad",
+      "afterSha256": "c28ef4c1b9408a768f735b7f56d10fd17bc2bbc4a7f8879d4e9f8c84734511cb",
+      "rgbaBounds": [
+        46,
+        175,
+        354,
+        439
+      ],
+      "dimensions": [
+        390,
+        844
+      ]
+    },
+    "shell-ar-light-390dp-RECEIPT-expanded.png": {
+      "beforeSha256": "3ac1bde9666677bbfc255f28e7ed33bd8f4a8b7e9dbb629dd4ae486fdac74d43",
+      "afterSha256": "c987a4067b6503b03efca4864147dc026cc9f299965338fd87eae6b43abab5c8",
+      "rgbaBounds": [
+        316,
+        254,
+        359,
+        265
+      ],
+      "dimensions": [
+        390,
+        844
+      ]
+    },
+    "shell-ar-light-390dp-RECEIPT.png": {
+      "beforeSha256": "b7e1b68c18c9396b8eea2970d44da4f26e5789b771f364cfb609fbd4b1b0990a",
+      "afterSha256": "0926ac735d32f5e67c537f94c11197dabd61be5c751686904bc463a2f762a056",
+      "rgbaBounds": [
+        217,
+        121,
+        260,
+        132
+      ],
+      "dimensions": [
+        390,
+        844
+      ]
+    },
+    "shell-ar-light-390dp-SUPPLIERS.png": {
+      "beforeSha256": "ed20508b06c1446c302434fbc8679773df91757df9edc57a58ef59878d889f41",
+      "afterSha256": "ad0b0e0a6db093751eaee59196b2beb9b7958eeb01f0f1e16afac93a84b14bf5",
+      "rgbaBounds": [
+        113,
+        177,
+        358,
+        192
+      ],
+      "dimensions": [
+        390,
+        844
+      ]
+    },
+    "shell-ar-light-390dp-SUPPLIER_DETAIL.png": {
+      "beforeSha256": "08c98de74911c1a05a64975947be243c4310e377977d45e83c1756979bf827f2",
+      "afterSha256": "d33d603b6e0b9b912ad0b1311e74a995ba9d2492abcc1d8d1012c1349f54a01c",
+      "rgbaBounds": [
+        30,
+        678,
+        117,
+        691
+      ],
+      "dimensions": [
+        390,
+        844
+      ]
+    },
+    "shell-ar-light-960dp-CUSTOMERS.png": {
+      "beforeSha256": "66f1fb803fdc1346dfc5c42a5ddc40ed45ec3f7aa6a85b261bc5527e2f0e1ad9",
+      "afterSha256": "0e37d9e5e15b9fc2ed6639b7b24f63aee3bffeef82c6fcf4d142ae02164be721",
+      "rgbaBounds": [
+        667,
+        177,
+        928,
+        193
+      ],
+      "dimensions": [
+        960,
+        600
+      ]
+    },
+    "shell-ar-light-960dp-CUSTOMER_DETAIL.png": {
+      "beforeSha256": "cf840339f5c121907afabdae1fd7832932df563b6cc8e31becef0991fdbbcc82",
+      "afterSha256": "336718023ab44f91f42fac8dfcabcde60833e9a4ce419c54106dce69db0d9cc3",
+      "rgbaBounds": [
+        891,
+        509,
+        929,
+        520
+      ],
+      "dimensions": [
+        960,
+        600
+      ]
+    },
+    "shell-ar-light-960dp-EXPENSES.png": {
+      "beforeSha256": "615c68a969ce87599f0af3d53d07b44b978e4ecd515a86dccd56b6d08d39f666",
+      "afterSha256": "93e5f6985e918fb0da406acf4d670c19062dc7af845bf51fe4c12b7722167a47",
+      "rgbaBounds": [
+        163,
+        364,
+        906,
+        383
+      ],
+      "dimensions": [
+        960,
+        600
+      ]
+    },
+    "shell-ar-light-960dp-FINANCIAL_REPORTS.png": {
+      "beforeSha256": "dec65e79b5c21227ff515b4cee082adef23fbde9241519dd4197db863cef72a5",
+      "afterSha256": "9d39a0fb8e8ab90e92c8201440a817c244378f38cae24a41caeae89d7119a713",
+      "rgbaBounds": [
+        659,
+        521,
+        911,
+        533
+      ],
+      "dimensions": [
+        960,
+        600
+      ]
+    },
+    "shell-ar-light-960dp-INVOICES_HISTORY.png": {
+      "beforeSha256": "6dfa498a71d86db18a094ab1423d0fc3385cde6ed083b8f2797999fa6494ed85",
+      "afterSha256": "ed1878ba6cb6491145f8d8bd2dae057dc78f2349f6dac8d189ceab62b7b3eaf7",
+      "rgbaBounds": [
+        575,
+        241,
+        928,
+        479
+      ],
+      "dimensions": [
+        960,
+        600
+      ]
+    },
+    "shell-ar-light-960dp-INVOICE_REVIEW.png": {
+      "beforeSha256": "f3d82fd66c06b9d9129e83b88d9d26e96d7bf826604b4533f0f9bec05e12dee6",
+      "afterSha256": "f189b47106d1f3eefeab0b7b908e0baff6b505e4d910fe53bc0c19ac612c9cd0",
+      "rgbaBounds": [
+        684,
+        201,
+        919,
+        495
+      ],
+      "dimensions": [
+        960,
+        600
+      ]
+    },
+    "shell-ar-light-960dp-NEW_SALE.png": {
+      "beforeSha256": "e49dd9829bc976d4134fb2bda3c15935b083384a45c5d12603c61fb72a0cf043",
+      "afterSha256": "e61c8f298d4324651afb1275d20f5c9dccb7390bea968cc777d7624607988bff",
+      "rgbaBounds": [
+        196,
+        81,
+        287,
+        96
+      ],
+      "dimensions": [
+        960,
+        600
+      ]
+    },
+    "shell-ar-light-960dp-PEOPLE.png": {
+      "beforeSha256": "2ce44309fe4098fe02e4778cc88dfd5e8d61b6ba3a8a48d84040d38d34d85fdb",
+      "afterSha256": "54d62f19f849a321e30b3f0652c8bd3de47175983c5028d8dcf1038697503cad",
+      "rgbaBounds": [
+        667,
+        255,
+        928,
+        271
+      ],
+      "dimensions": [
+        960,
+        600
+      ]
+    },
+    "shell-ar-light-960dp-PRODUCTS_CATALOG.png": {
+      "beforeSha256": "9ca7f94431822b13fba9649afe0632ff7a25457e0a23182bc39f9412ca5f5537",
+      "afterSha256": "00f3b59e75b527c6720c76672abb6912d7c3dd15f405f6e62dee379cf29f6f77",
+      "rgbaBounds": [
+        326,
+        242,
+        908,
+        318
+      ],
+      "dimensions": [
+        960,
+        600
+      ]
+    },
+    "shell-ar-light-960dp-PRODUCT_DETAIL.png": {
+      "beforeSha256": "6cc83e5bb614d01d07e2b5839aa88f21330fc7a09c0c5c77149cc56498b58a59",
+      "afterSha256": "b42803a7ec8720438181260a8d3f1aac06f171cc1e616d7881b3269cdd38a256",
+      "rgbaBounds": [
+        328,
+        241,
+        926,
+        574
+      ],
+      "dimensions": [
+        960,
+        600
+      ]
+    },
+    "shell-ar-light-960dp-PURCHASES.png": {
+      "beforeSha256": "09579c68b040043eab2c271406f8576ca5c29cea80c44dd7daf8691d601ce6c2",
+      "afterSha256": "9d5793ef4e32ca8b8de254074fd3b5a5ab6d41d84f663a382772ed87768bc729",
+      "rgbaBounds": [
+        225,
+        175,
+        924,
+        334
+      ],
+      "dimensions": [
+        960,
+        600
+      ]
+    },
+    "shell-ar-light-960dp-RECEIPT.png": {
+      "beforeSha256": "c07780cd21b99b7ce84c653dcd3c120bb1f9aa431834a8be5b420341f0146fb3",
+      "afterSha256": "cbba1b0471f06b057e00332e41fa0e9a0e3b6da2596994180fdf468594355e5f",
+      "rgbaBounds": [
+        603,
+        121,
+        646,
+        132
+      ],
+      "dimensions": [
+        960,
+        600
+      ]
+    },
+    "shell-ar-light-960dp-SUPPLIERS.png": {
+      "beforeSha256": "895d23e375193ae9380ffc136983fb7ad5feb7a6495f2f70356d68a21db36e1e",
+      "afterSha256": "ab7256f958df903d755bba8a5fe70f026fb2b408a66c818648de8846c931b322",
+      "rgbaBounds": [
+        683,
+        177,
+        928,
+        192
+      ],
+      "dimensions": [
+        960,
+        600
+      ]
+    },
+    "shell-en-dark-320dp-CUSTOMERS.png": {
+      "beforeSha256": "d3155ee20d4451930a74af154289697e08785a2d999c80f3879709e1a9d90cb8",
+      "afterSha256": "ae07e4f522653004849d3c7877ee1135f928594e5fee2cb8718dcbff639365a5",
+      "rgbaBounds": [
+        32,
+        177,
+        227,
+        237
+      ],
+      "dimensions": [
+        320,
+        720
+      ]
+    },
+    "shell-en-dark-320dp-CUSTOMER_DETAIL.png": {
+      "beforeSha256": "c9d76da23d318f013c3336d2144a8a81f807e699df0d1363afbbc58cedbfaed3",
+      "afterSha256": "fecc47796f0f95dcc3e4bb42ac4206c043e35410fb567ca9e91aee49bb1b52ba",
+      "rgbaBounds": [
+        119,
+        586,
+        157,
+        597
+      ],
+      "dimensions": [
+        320,
+        720
+      ]
+    },
+    "shell-en-dark-320dp-EXPENSES.png": {
+      "beforeSha256": "bb67670cc6d5468e760b5b9cced429e397f67ed89bb125df0894d9aca0d71ed2",
+      "afterSha256": "79394ccaf106ed564f8c165955e64f6347aefb6eae12dda04472c729930a8525",
+      "rgbaBounds": [
+        54,
+        446,
+        282,
+        461
+      ],
+      "dimensions": [
+        320,
+        720
+      ]
+    },
+    "shell-en-dark-320dp-FINANCIAL_REPORTS.png": {
+      "beforeSha256": "78a8a68fc63b3ef23fcca6e93e8ae6283ad2cf2fa43a889e945c8a4e24adaf58",
+      "afterSha256": "069b491e33d985814e19567aa2800129f67b3fbb0153df8a5ceb91dc4a35a580",
+      "rgbaBounds": [
+        48,
+        614,
+        203,
+        680
+      ],
+      "dimensions": [
+        320,
+        720
+      ]
+    },
+    "shell-en-dark-320dp-HOME.png": {
+      "beforeSha256": "0b73d0dda0d34bab40bf1dbd86f655bd3b92d403de29f30162762a426a847e1c",
+      "afterSha256": "4f684d886d325e64b45d6370e8943030a42c55566d994043eb3811a39f9cd605",
+      "rgbaBounds": [
+        226,
+        628,
+        269,
+        639
+      ],
+      "dimensions": [
+        320,
+        720
+      ]
+    },
+    "shell-en-dark-320dp-INVOICES_HISTORY.png": {
+      "beforeSha256": "82799070e05de87322471d618ada1ce60c113fd5750bcfb48aa83b5d404cb91b",
+      "afterSha256": "6becf05065fee87d76fd7ad81cb9f72c1a2ef9741414e43ea5e2af2d84663936",
+      "rgbaBounds": [
+        32,
+        279,
+        269,
+        568
+      ],
+      "dimensions": [
+        320,
+        720
+      ]
+    },
+    "shell-en-dark-320dp-PEOPLE.png": {
+      "beforeSha256": "0c359bdc5aac2454b2fe15dfa6e0cc8a665bb3d6eef60541c9c2ce2c2db95388",
+      "afterSha256": "bef27e51870edabe248459ccc37f1fc2f9cd978b99960ebb75bc92106f148a99",
+      "rgbaBounds": [
+        32,
+        249,
+        227,
+        309
+      ],
+      "dimensions": [
+        320,
+        720
+      ]
+    },
+    "shell-en-dark-320dp-PRODUCTS_CATALOG.png": {
+      "beforeSha256": "4655b4e8a3d1389082a498e44e021b196f1becef9e31d23b552067c7520380c8",
+      "afterSha256": "9f10f06250dc819948af1799794d0e2d331cf28b777484c81b22e3829a32ede8",
+      "rgbaBounds": [
+        54,
+        231,
+        282,
+        299
+      ],
+      "dimensions": [
+        320,
+        720
+      ]
+    },
+    "shell-en-dark-320dp-PRODUCT_DETAIL.png": {
+      "beforeSha256": "2d14b5c24de385eab338c238fa1b813be857828c5ba58af25a008735868d9021",
+      "afterSha256": "2c1a4179be6b1700d2d11d126a42639d7da77674353e5762ac3b147212466c1d",
+      "rgbaBounds": [
+        32,
+        265,
+        255,
+        694
+      ],
+      "dimensions": [
+        320,
+        720
+      ]
+    },
+    "shell-en-dark-320dp-RECEIPT.png": {
+      "beforeSha256": "a7102727901280eb4e4714490582d225c5576a516328214352ab97e8a2f7ac36",
+      "afterSha256": "87942e4c8ee938c2d4b248dabf1d09d84cfd7aa9696e3adf6827a2492b6c99c1",
+      "rgbaBounds": [
+        226,
+        109,
+        269,
+        120
+      ],
+      "dimensions": [
+        320,
+        720
+      ]
+    },
+    "shell-en-dark-320dp-SUPPLIERS.png": {
+      "beforeSha256": "25fa49481c0d6a1f611c4f6421f290ddf0a2cb6aa0a20963cf5db7e8f3629b34",
+      "afterSha256": "b66f827ee99f80a566978fbb29d5687815055a44e8992fd94f0305436f6f8089",
+      "rgbaBounds": [
+        32,
+        177,
+        227,
+        237
+      ],
+      "dimensions": [
+        320,
+        720
+      ]
+    },
+    "shell-en-dark-390dp-CUSTOMERS.png": {
+      "beforeSha256": "3d603fe3e488ded9706affe682f8256939222ec38310ec2692ffb6c42449e132",
+      "afterSha256": "b2961cdce084777bc68ad0323128d4575195962efce2fa655e5ddd5bf2899a5f",
+      "rgbaBounds": [
+        32,
+        177,
+        312,
+        189
+      ],
+      "dimensions": [
+        390,
+        844
+      ]
+    },
+    "shell-en-dark-390dp-CUSTOMER_DETAIL.png": {
+      "beforeSha256": "fb4a8163fac7c13203bc9866b56b58b93cf2c6a651c31ac36761cab0c36518a1",
+      "afterSha256": "d274246b9d33900099822640627976bbaa16ebdc57e16ae5b761916cd365236a",
+      "rgbaBounds": [
+        119,
+        543,
+        157,
+        554
+      ],
+      "dimensions": [
+        390,
+        844
+      ]
+    },
+    "shell-en-dark-390dp-EXPENSES.png": {
+      "beforeSha256": "698907949e09abb2dc5d700fd9553e7ff30a0caf5ed24081365ae7a62eabb865",
+      "afterSha256": "db292189c16be32f49f3c05e8344361b566ef88095ba4a17491c80489c16ff62",
+      "rgbaBounds": [
+        54,
+        398,
+        352,
+        414
+      ],
+      "dimensions": [
+        390,
+        844
+      ]
+    },
+    "shell-en-dark-390dp-FINANCIAL_REPORTS.png": {
+      "beforeSha256": "e5b8b612d14a73a432239fca36c8b5037f22e5069c33918995d64abf7902f151",
+      "afterSha256": "297334d80ff9e16ec65861235552b7af52a7892b183ed8f9892d0841d298bf0e",
+      "rgbaBounds": [
+        48,
+        565,
+        308,
+        777
+      ],
+      "dimensions": [
+        390,
+        844
+      ]
+    },
+    "shell-en-dark-390dp-HOME.png": {
+      "beforeSha256": "4c13404f609cacf5ac9809a7cb45b94449ed50cbf909a33ba6adab19b9fd1f81",
+      "afterSha256": "26026a74cf84b9a1648748ff1d2196843a3864e157905436fa408b5fbfa202f6",
+      "rgbaBounds": [
+        226,
+        605,
+        269,
+        737
+      ],
+      "dimensions": [
+        390,
+        844
+      ]
+    },
+    "shell-en-dark-390dp-INVOICES_HISTORY.png": {
+      "beforeSha256": "d2822c7df75c12ff6d32f162c74aebe2320b55d9e9610f78d599d7ae7cba291a",
+      "afterSha256": "3e3ce73185c66cce6df868b5dbbf5c3844cc59ce4368ee72922f7a8b48313039",
+      "rgbaBounds": [
+        32,
+        242,
+        269,
+        764
+      ],
+      "dimensions": [
+        390,
+        844
+      ]
+    },
+    "shell-en-dark-390dp-PEOPLE.png": {
+      "beforeSha256": "3b5c9b0c93ab150128db84c7f5dbeec2fe402975c756aba4bd48efd8e35803f8",
+      "afterSha256": "5ac32e4d088cf407996f02bb1ab9ac83ba0a0d932018613064112eb7b299ca62",
+      "rgbaBounds": [
+        32,
+        249,
+        312,
+        261
+      ],
+      "dimensions": [
+        390,
+        844
+      ]
+    },
+    "shell-en-dark-390dp-PRODUCTS_CATALOG.png": {
+      "beforeSha256": "a80d30c2ded7c5b51a4a7886851987131a37894179bc783ca483ac310d3df72c",
+      "afterSha256": "6a79cc9f959f7e75492f3d833b5a42d3332f560edc07409ffa30f6e2530bc816",
+      "rgbaBounds": [
+        54,
+        266,
+        352,
+        338
+      ],
+      "dimensions": [
+        390,
+        844
+      ]
+    },
+    "shell-en-dark-390dp-PRODUCT_DETAIL.png": {
+      "beforeSha256": "9c75f0a30ad386aae4749d525483fe0fd23a8092e6584850c15301e5c103b27f",
+      "afterSha256": "87583df345df484e4c4ee60d24f0ed999dd58e6fe32812bd744e4326b159f88f",
+      "rgbaBounds": [
+        32,
+        265,
+        349,
+        818
+      ],
+      "dimensions": [
+        390,
+        844
+      ]
+    },
+    "shell-en-dark-390dp-PURCHASES.png": {
+      "beforeSha256": "b9f63a4b4f887b95bd58f08303cd9e63b4b6be99913435164509392ffa8bcd26",
+      "afterSha256": "bf07987e3bbac6e2d5687fc624f9c79c55595c53cc78dd787c396714d7c8ef3d",
+      "rgbaBounds": [
+        36,
+        175,
+        299,
+        439
+      ],
+      "dimensions": [
+        390,
+        844
+      ]
+    },
+    "shell-en-dark-390dp-RECEIPT-expanded.png": {
+      "beforeSha256": "ab4c93a47c7b8998817a1f4419fd9d95a31c8a314f76f39ba80393154d5589f8",
+      "afterSha256": "dca9957af3e2b5a53fe67a46d116165042daf67745d223fce2da2b5fd62be892",
+      "rgbaBounds": [
+        127,
+        242,
+        170,
+        253
+      ],
+      "dimensions": [
+        390,
+        844
+      ]
+    },
+    "shell-en-dark-390dp-SUPPLIERS.png": {
+      "beforeSha256": "ec806f12bf813c89a596390e752708bcd1d0e4146fcf923a972136e23089f1ff",
+      "afterSha256": "0cea6346a30b23773ea5cc677b07541b3245a6f1b7e2ec482938117e158087d1",
+      "rgbaBounds": [
+        32,
+        177,
+        312,
+        192
+      ],
+      "dimensions": [
+        390,
+        844
+      ]
+    },
+    "shell-en-dark-390dp-SUPPLIER_DETAIL.png": {
+      "beforeSha256": "7c2221ec193ec17a7429edc75a4403b5265c0ebe6474a3ae68c443a0bf9a1021",
+      "afterSha256": "5f21ecd2a50dde2b73a29200560fd689814bf19617d73a345df352670ca61e3b",
+      "rgbaBounds": [
+        272,
+        703,
+        359,
+        716
+      ],
+      "dimensions": [
+        390,
+        844
+      ]
+    },
+    "shell-en-dark-960dp-CUSTOMERS.png": {
+      "beforeSha256": "8b0ebfbd16fde3929ed87cfc91452bd64d92ecc67422956022390f8db2d6bf11",
+      "afterSha256": "9164514db6435e8ac9514da51a115562284edf6df06d7f242b10037ea12e04b8",
+      "rgbaBounds": [
+        32,
+        177,
+        312,
+        189
+      ],
+      "dimensions": [
+        960,
+        600
+      ]
+    },
+    "shell-en-dark-960dp-CUSTOMER_DETAIL.png": {
+      "beforeSha256": "f0d155bfb7e4a2db581dda19615e339a6d0dc9291f066241dbc826a5fae00e48",
+      "afterSha256": "a46298982e0a01eccb19cfbe446f3c4c7b90eade80e7f338304574d903d59fb5",
+      "rgbaBounds": [
+        119,
+        509,
+        157,
+        520
+      ],
+      "dimensions": [
+        960,
+        600
+      ]
+    },
+    "shell-en-dark-960dp-EXPENSES.png": {
+      "beforeSha256": "1e5f2391861bc43395375c387f1f4b04ea399c9529e6fe0aeb119522177137ce",
+      "afterSha256": "fae4f1cf8b1f8d802527c4b61dc6c2c2ccbed1ebdcbfe1f2e67f0c9d67c465aa",
+      "rgbaBounds": [
+        54,
+        366,
+        891,
+        382
+      ],
+      "dimensions": [
+        960,
+        600
+      ]
+    },
+    "shell-en-dark-960dp-FINANCIAL_REPORTS.png": {
+      "beforeSha256": "755c08c7af723c9327433dd22586d7ec14c8de88250a6682d0716cbf77c40798",
+      "afterSha256": "58855bfd1e56402217c5b93449972cef10e258a56ab1f7bf06ba913fde07b203",
+      "rgbaBounds": [
+        48,
+        521,
+        300,
+        533
+      ],
+      "dimensions": [
+        960,
+        600
+      ]
+    },
+    "shell-en-dark-960dp-INVOICES_HISTORY.png": {
+      "beforeSha256": "68f03445de8518c97546d0dbe18115efafed99d786e43ee84b7e1882cb32d94f",
+      "afterSha256": "03fbcc4edc67c1096fb24c4839b3dc4793a576e4fa9e4342010148196dba29e9",
+      "rgbaBounds": [
+        32,
+        242,
+        391,
+        479
+      ],
+      "dimensions": [
+        960,
+        600
+      ]
+    },
+    "shell-en-dark-960dp-PEOPLE.png": {
+      "beforeSha256": "1d0a5daff7affa817d623370e3a107f3c0a81a38922a39f7ec177186edf612e6",
+      "afterSha256": "179a0328cabf70e1e9ff0cb1782563fde9befb284556c817e002591ee0336611",
+      "rgbaBounds": [
+        32,
+        255,
+        312,
+        267
+      ],
+      "dimensions": [
+        960,
+        600
+      ]
+    },
+    "shell-en-dark-960dp-PRODUCTS_CATALOG.png": {
+      "beforeSha256": "acab067f5b7cedd09bebd5e44e9d3dd5b074d295261fd6aad52e44bb7bfd22ec",
+      "afterSha256": "8c5df4c2c8013e8ab4d6f34470bd5f02db16a521d5a14c506c4da31a2ec1cd6e",
+      "rgbaBounds": [
+        54,
+        245,
+        669,
+        317
+      ],
+      "dimensions": [
+        960,
+        600
+      ]
+    },
+    "shell-en-dark-960dp-PRODUCT_DETAIL.png": {
+      "beforeSha256": "8cf80dcf09eb02025d48771b1fbbd12079a87c807240f7829b12e33a665535fe",
+      "afterSha256": "b61955a099847ecd809efce68533f4b5f14d73c20e055ea58909344952b43494",
+      "rgbaBounds": [
+        32,
+        241,
+        634,
+        574
+      ],
+      "dimensions": [
+        960,
+        600
+      ]
+    },
+    "shell-en-dark-960dp-PURCHASES.png": {
+      "beforeSha256": "a764f55635a34675480c2aeb268009b59b2615d0b0ad7735c40d62dee94589a3",
+      "afterSha256": "136975a4df5ecc8fced7e33507a152558cbec5efe12175eb2b57fa18e8109e85",
+      "rgbaBounds": [
+        36,
+        175,
+        776,
+        331
+      ],
+      "dimensions": [
+        960,
+        600
+      ]
+    },
+    "shell-en-dark-960dp-RECEIPT.png": {
+      "beforeSha256": "564809b49942a212a68db03d69ca8dafd03fac6b24d57f64ca8cb265dd6da785",
+      "afterSha256": "ec49c42e58bd29dbbca2afb314c1762c08bb19acd2f36ab95079bef41478d155",
+      "rgbaBounds": [
+        410,
+        121,
+        453,
+        132
+      ],
+      "dimensions": [
+        960,
+        600
+      ]
+    },
+    "shell-en-dark-960dp-SUPPLIERS.png": {
+      "beforeSha256": "4ba56d26ce8f97b3e31dfd2f5cde851604682d02943387e058565d252f94e40c",
+      "afterSha256": "9bed57b931d86f4d4d1138ead95dba74024cb5aa4e503b2fc18d58ad92cd1df8",
+      "rgbaBounds": [
+        32,
+        177,
+        312,
+        192
+      ],
+      "dimensions": [
+        960,
+        600
+      ]
+    },
+    "shell-en-light-320dp-CUSTOMERS.png": {
+      "beforeSha256": "053ca0f30b73dd1df070f8c92586bd7e32318ad4fcbfb22a533c95f81c5a7d5c",
+      "afterSha256": "31c17ede4a83fc0e942ced2bbb4317d3d9d4c1b248c7ec12aeb861867b1c00bc",
+      "rgbaBounds": [
+        32,
+        177,
+        227,
+        237
+      ],
+      "dimensions": [
+        320,
+        720
+      ]
+    },
+    "shell-en-light-320dp-CUSTOMER_DETAIL.png": {
+      "beforeSha256": "80282662d6197c0f2cda2963c4f6e9c96f7fe6514f23b86b4535bc7dcb3d578e",
+      "afterSha256": "64945234a4771a31fc483a6767e1807f44412b42ecc796f81a1c1b867d24fa13",
+      "rgbaBounds": [
+        119,
+        586,
+        157,
+        597
+      ],
+      "dimensions": [
+        320,
+        720
+      ]
+    },
+    "shell-en-light-320dp-EXPENSES.png": {
+      "beforeSha256": "73ac195ca9975b7c58c270dddc659ba892ed05384c15574292d88c8217d16012",
+      "afterSha256": "ea542331384fefaf6cee440c17fd9bedecbb1095f5240dd39c33017ffbdcd49e",
+      "rgbaBounds": [
+        54,
+        446,
+        282,
+        461
+      ],
+      "dimensions": [
+        320,
+        720
+      ]
+    },
+    "shell-en-light-320dp-FINANCIAL_REPORTS.png": {
+      "beforeSha256": "1c34882c8cc2a0f79f74e5a2f36b47ea681601ef6f41603b9a7883ea28ba61be",
+      "afterSha256": "67d74383ce40f1f8d3bebdaa3052cc724a6cf532d79f2942ec09de5b44415ca6",
+      "rgbaBounds": [
+        48,
+        614,
+        203,
+        680
+      ],
+      "dimensions": [
+        320,
+        720
+      ]
+    },
+    "shell-en-light-320dp-HOME.png": {
+      "beforeSha256": "2afe6b60891855d392deb5bc7e970eebcc6f11e87b49b65ab03427ea79b1865c",
+      "afterSha256": "b2575e7295194ba25a223912548a2018fb991e9f5cdbee89c0db63dcc0395ea0",
+      "rgbaBounds": [
+        226,
+        628,
+        269,
+        639
+      ],
+      "dimensions": [
+        320,
+        720
+      ]
+    },
+    "shell-en-light-320dp-INVOICES_HISTORY.png": {
+      "beforeSha256": "d1e7f23a6911641e99b4403834ae7edce4350ad847546e974fda6d0549e0d1a7",
+      "afterSha256": "ab46bbf4f34ba8a2cbcce38b7c9a134fbd5f1641d9ae323177677f84db906dd7",
+      "rgbaBounds": [
+        32,
+        279,
+        269,
+        568
+      ],
+      "dimensions": [
+        320,
+        720
+      ]
+    },
+    "shell-en-light-320dp-PEOPLE.png": {
+      "beforeSha256": "85d5e65f5ecbb22e28ec2a0f2d5c18686f0f65676aa6f2f685a1b920fb2456cc",
+      "afterSha256": "554f96ddeed95161ba6dc1a65444ec7f8c2cb3671f995c0ac502ec95134d74d4",
+      "rgbaBounds": [
+        32,
+        249,
+        227,
+        309
+      ],
+      "dimensions": [
+        320,
+        720
+      ]
+    },
+    "shell-en-light-320dp-PRODUCTS_CATALOG.png": {
+      "beforeSha256": "ab96977536585eb83e65c75045721a66dd7fb1db259ea24f1407987de0867a71",
+      "afterSha256": "39ae22556efe0185d868de70fa1a450309d0d52cfef9b8a3bdde98cdf3ab67c5",
+      "rgbaBounds": [
+        54,
+        231,
+        282,
+        299
+      ],
+      "dimensions": [
+        320,
+        720
+      ]
+    },
+    "shell-en-light-320dp-PRODUCT_DETAIL.png": {
+      "beforeSha256": "bcd144f6c14cd086a3c4d72425083b3505957cc4934115e63d4860adcad31ec9",
+      "afterSha256": "ce1ec854870c6dadc5b13a33c592fd78ca0d838acf41e83c3ea49632eb63614c",
+      "rgbaBounds": [
+        32,
+        265,
+        255,
+        694
+      ],
+      "dimensions": [
+        320,
+        720
+      ]
+    },
+    "shell-en-light-320dp-RECEIPT.png": {
+      "beforeSha256": "82c1fae516eb63199cbf5f5ac2a717d26b1bed9758f22390b9dbda44c8fe4adf",
+      "afterSha256": "c1d99e461d2c48627da91b65181d768c3f8d405bfdd16d3c75485154ed43f6c5",
+      "rgbaBounds": [
+        226,
+        109,
+        269,
+        120
+      ],
+      "dimensions": [
+        320,
+        720
+      ]
+    },
+    "shell-en-light-320dp-SUPPLIERS.png": {
+      "beforeSha256": "d5ac99ae0cabd3dd0e9628c55a7e3f8b0641acc985fef0a29c70e2fa70a1089a",
+      "afterSha256": "18063d77753a08b72bf4db59ae36185dd1cc91d6b5caf9ee0a3120a8278e971f",
+      "rgbaBounds": [
+        32,
+        177,
+        227,
+        237
+      ],
+      "dimensions": [
+        320,
+        720
+      ]
+    },
+    "shell-en-light-390dp-CUSTOMERS.png": {
+      "beforeSha256": "1d2d18be09f8b902cd65e605cd138752cebf478b99304f7756048cc1af5e175f",
+      "afterSha256": "bdc523b2416abb778463858ef4e8c6e922eb88ba42b44abf94fb6b7a3d4c33cf",
+      "rgbaBounds": [
+        32,
+        177,
+        312,
+        189
+      ],
+      "dimensions": [
+        390,
+        844
+      ]
+    },
+    "shell-en-light-390dp-CUSTOMER_DETAIL.png": {
+      "beforeSha256": "56955482d52d4e6d1e6c49716a0e0d0ca39bf31b9c842a53353284c30bc903af",
+      "afterSha256": "84f35abe2546e84242a569fbe53a2f291eb909239f4d6c0ae12b1ff9828e630b",
+      "rgbaBounds": [
+        119,
+        543,
+        157,
+        554
+      ],
+      "dimensions": [
+        390,
+        844
+      ]
+    },
+    "shell-en-light-390dp-EXPENSES.png": {
+      "beforeSha256": "cdd4812537aa3eb61a9fa86439173a5de4e57c7270400120ea8bb320f73225b4",
+      "afterSha256": "8766dcfe56910c6866a03021ba73deb588177550fb2d8062868b8a4ed17aa344",
+      "rgbaBounds": [
+        54,
+        398,
+        352,
+        414
+      ],
+      "dimensions": [
+        390,
+        844
+      ]
+    },
+    "shell-en-light-390dp-FINANCIAL_REPORTS.png": {
+      "beforeSha256": "bb72e69b046e83bf5800ac40b6e10e017ec9fc0fdc2c230770595849e18b8bc1",
+      "afterSha256": "2d56f2d3ecfab306389c92d4bc81b41bf418831856cefa71444aa7a738338f8d",
+      "rgbaBounds": [
+        48,
+        565,
+        308,
+        777
+      ],
+      "dimensions": [
+        390,
+        844
+      ]
+    },
+    "shell-en-light-390dp-HOME.png": {
+      "beforeSha256": "a893a6748d33cff6f82fc473a1ca6cfb03ff25920e24191f1a5744158080ba56",
+      "afterSha256": "5bff1dc104b7b99fc28c79454f671f33af714bf2b51a939307a1c10ebd9b218c",
+      "rgbaBounds": [
+        226,
+        605,
+        269,
+        737
+      ],
+      "dimensions": [
+        390,
+        844
+      ]
+    },
+    "shell-en-light-390dp-INVOICES_HISTORY.png": {
+      "beforeSha256": "58b8219925e644ce5c29c5cea81b035ed90f80a7a5afeab7a0c918411e2b155a",
+      "afterSha256": "c8edf98b48336cc2dc74583baa6a5ec4c66c0a7824d995eb3356b405f95611ab",
+      "rgbaBounds": [
+        32,
+        242,
+        269,
+        764
+      ],
+      "dimensions": [
+        390,
+        844
+      ]
+    },
+    "shell-en-light-390dp-PEOPLE.png": {
+      "beforeSha256": "cbcdfef295b7039f96b428ca65758e50e383de4f63444ced07631c3b6562f0a3",
+      "afterSha256": "c7d0e6021abe5ec3f7486d487ab4162d85778808dd0119ddc921a49df019549c",
+      "rgbaBounds": [
+        32,
+        249,
+        312,
+        261
+      ],
+      "dimensions": [
+        390,
+        844
+      ]
+    },
+    "shell-en-light-390dp-PRODUCTS_CATALOG.png": {
+      "beforeSha256": "7d721f9c3726c601ccf2539b268713fa8998f9fff97b141b5c20c21277b5b5ba",
+      "afterSha256": "f3333f7a3857eb7037c72845ce3722b04ce75967ce4335e38aeae77212addb3a",
+      "rgbaBounds": [
+        54,
+        266,
+        352,
+        338
+      ],
+      "dimensions": [
+        390,
+        844
+      ]
+    },
+    "shell-en-light-390dp-PRODUCT_DETAIL.png": {
+      "beforeSha256": "8e7bc9e649194199274767d015acf87701454f362bc3ca391d731d49094b1ff4",
+      "afterSha256": "d6c79fe4d3e77dcded6e7699fa686212333e23ef3bc45882a58ea90cd8d22aa2",
+      "rgbaBounds": [
+        32,
+        265,
+        349,
+        818
+      ],
+      "dimensions": [
+        390,
+        844
+      ]
+    },
+    "shell-en-light-390dp-PURCHASES.png": {
+      "beforeSha256": "a63301ab15bc77a9bab7d24934614a1032f618de8379ca2ead4caac5049d7d23",
+      "afterSha256": "9ebaeddba5a5ba378c10fb1c8b4344ad5efb4190bf1cc108bbb9f917ef6f5954",
+      "rgbaBounds": [
+        36,
+        175,
+        299,
+        439
+      ],
+      "dimensions": [
+        390,
+        844
+      ]
+    },
+    "shell-en-light-390dp-RECEIPT-expanded.png": {
+      "beforeSha256": "d143a94f4ba806ea720f0d3224117c649648f5bf31c3ca36ded9602c4a484b4d",
+      "afterSha256": "6b7875d22f659ab0210b13659fea0597dd79f818cb8d5fd963cffb81a25f0d50",
+      "rgbaBounds": [
+        127,
+        242,
+        170,
+        253
+      ],
+      "dimensions": [
+        390,
+        844
+      ]
+    },
+    "shell-en-light-390dp-SUPPLIERS.png": {
+      "beforeSha256": "c47c3ea39f778ce291224211bf5dbf8f8763b7527490c091efe33a74575658e0",
+      "afterSha256": "3ec7edec79f7374044fc5533041baf26d01d9722f64f866667dd31d9f53733c5",
+      "rgbaBounds": [
+        32,
+        177,
+        312,
+        192
+      ],
+      "dimensions": [
+        390,
+        844
+      ]
+    },
+    "shell-en-light-390dp-SUPPLIER_DETAIL.png": {
+      "beforeSha256": "ba7507dc784a4c62d5ac94b9987b668dc1bc7c34d44e8b428facbc7ec267beae",
+      "afterSha256": "92cbea3851dd243b14c8824ef7fe78fef3916c7c6964d8047960bce976dece2e",
+      "rgbaBounds": [
+        272,
+        703,
+        359,
+        716
+      ],
+      "dimensions": [
+        390,
+        844
+      ]
+    },
+    "shell-en-light-960dp-CUSTOMERS.png": {
+      "beforeSha256": "43225952ac4acc06a9c503ae12610b7a050cbfb81b4d5287343479557e6753f8",
+      "afterSha256": "a4725f6be4f6787327d18273ee2208f3ca00d1b9251b4446d4042f9158ea4ace",
+      "rgbaBounds": [
+        32,
+        177,
+        312,
+        189
+      ],
+      "dimensions": [
+        960,
+        600
+      ]
+    },
+    "shell-en-light-960dp-CUSTOMER_DETAIL.png": {
+      "beforeSha256": "e81d0f470ff6ae6b12c2edb46875433de001e73c36de2d846d4e1f5b5dde4685",
+      "afterSha256": "e1c6781534b5361e2234ef70197ed6ac86c953556eb9e1d99b2030a6b6d15e03",
+      "rgbaBounds": [
+        119,
+        509,
+        157,
+        520
+      ],
+      "dimensions": [
+        960,
+        600
+      ]
+    },
+    "shell-en-light-960dp-EXPENSES.png": {
+      "beforeSha256": "62e15847a32dbdb4cc09ab0c38be10347a4324982d99b293298d05a846e77389",
+      "afterSha256": "0a203cb3fcafe4ae407a583f3861bf6accf811d84c894328134fbf0c18ee346e",
+      "rgbaBounds": [
+        54,
+        366,
+        891,
+        382
+      ],
+      "dimensions": [
+        960,
+        600
+      ]
+    },
+    "shell-en-light-960dp-FINANCIAL_REPORTS.png": {
+      "beforeSha256": "2204891c6b2bf9149a747bff5005addde7e35a1c744797d18df1e21a726a687a",
+      "afterSha256": "e35128b41d6cbefab1a79c15c67c821dca46f5541be95f638059deb5a2e9c622",
+      "rgbaBounds": [
+        48,
+        521,
+        300,
+        533
+      ],
+      "dimensions": [
+        960,
+        600
+      ]
+    },
+    "shell-en-light-960dp-INVOICES_HISTORY.png": {
+      "beforeSha256": "fd06eee563dbfbf95bf6c3343b638a4864cd5302e4800c7194852e8998013fbd",
+      "afterSha256": "9cf6e3779ab2c256e4d666ffbae0475a187e4db70c9efd63626b80f6d8f030ed",
+      "rgbaBounds": [
+        32,
+        242,
+        391,
+        479
+      ],
+      "dimensions": [
+        960,
+        600
+      ]
+    },
+    "shell-en-light-960dp-PEOPLE.png": {
+      "beforeSha256": "ff2968aff12fef658622798f0896cacf454e0123454e90ed683c8cc2dc7d7b23",
+      "afterSha256": "8302d6c1c8dfb242ba9b88fa7ee14a0479ec7e5e51aa4a8144f5706e57b4da64",
+      "rgbaBounds": [
+        32,
+        255,
+        312,
+        267
+      ],
+      "dimensions": [
+        960,
+        600
+      ]
+    },
+    "shell-en-light-960dp-PRODUCTS_CATALOG.png": {
+      "beforeSha256": "34e79b60a36c190a6f99a7c00a75f536f994c2e49742e848da63a64375dee97b",
+      "afterSha256": "b01fdc2704c95f12143fc1269a38bea26dd4ace2a9cf564eb82f2efa44420126",
+      "rgbaBounds": [
+        54,
+        245,
+        669,
+        317
+      ],
+      "dimensions": [
+        960,
+        600
+      ]
+    },
+    "shell-en-light-960dp-PRODUCT_DETAIL.png": {
+      "beforeSha256": "4258486e6c40e9820af4fea4c4519e02a648ab0be2af5bbb17bede755bc9524f",
+      "afterSha256": "31cbf55e3a840f62bfe240d55e2a9aaeac7f84cf199d330189a8588f81ef3615",
+      "rgbaBounds": [
+        32,
+        241,
+        634,
+        574
+      ],
+      "dimensions": [
+        960,
+        600
+      ]
+    },
+    "shell-en-light-960dp-PURCHASES.png": {
+      "beforeSha256": "685a089dcd80d151da13cca6741bc0d86b699b96d12dba2d5d35d56ceb57ae7b",
+      "afterSha256": "e50b91c5e2478f7512824997a558d9a9999757a72b89685f163ede9ef5073764",
+      "rgbaBounds": [
+        36,
+        175,
+        776,
+        331
+      ],
+      "dimensions": [
+        960,
+        600
+      ]
+    },
+    "shell-en-light-960dp-RECEIPT.png": {
+      "beforeSha256": "c5849f87a3398c98dab28efcad9c31a5d7bcfc19bc7f092dd821c4afeb3cdca4",
+      "afterSha256": "76c3bf16f1e604fbf1327867019cb55682895bee32f7eb65edbbdb0ed65c6eda",
+      "rgbaBounds": [
+        410,
+        121,
+        453,
+        132
+      ],
+      "dimensions": [
+        960,
+        600
+      ]
+    },
+    "shell-en-light-960dp-SUPPLIERS.png": {
+      "beforeSha256": "f7592f96146026ce82efa2caaf9d51271d89eef0d170600bad7c52febcca12eb",
+      "afterSha256": "d8b4ab83df19a52f56a7f8691bab16566466214e33a44d9ba399c9beff6a053c",
+      "rgbaBounds": [
+        32,
+        177,
+        312,
+        192
+      ],
+      "dimensions": [
+        960,
+        600
+      ]
+    },
+    "statement-ar-dark-320dp-100.png": {
+      "beforeSha256": "1142eb8b534899c13bf0860f9345444de9fa26acbb3017b55dc297fdf293428a",
+      "afterSha256": "0a7147b1b1eeea3c3f1641975c2bc6d2a9c6eeabdd40b6277480aed6a955e173",
+      "rgbaBounds": [
+        251,
+        360,
+        289,
+        371
+      ],
+      "dimensions": [
+        320,
+        720
+      ]
+    },
+    "statement-ar-dark-320dp-150.png": {
+      "beforeSha256": "de927050bc754b949e573ac524d62dbd63b5822a413bf0bcd693f9de9e397a0d",
+      "afterSha256": "1eb03c6871cc5c70d30e452b173ab2d628969d07c6219945503c12eab67b2238",
+      "rgbaBounds": [
+        231,
+        192,
+        289,
+        208
+      ],
+      "dimensions": [
+        320,
+        720
+      ]
+    },
+    "statement-ar-dark-320dp-200.png": {
+      "beforeSha256": "f3428392c00e56a9fb89e7215b154b93f747ea3e928ea89524789f0835a36afd",
+      "afterSha256": "294720ce421887de3a45c20408576f42e9068ce6b6605e866ccb847a6c8cf5d1",
+      "rgbaBounds": [
+        217,
+        209,
+        288,
+        229
+      ],
+      "dimensions": [
+        320,
+        720
+      ]
+    },
+    "statement-ar-light-320dp-100.png": {
+      "beforeSha256": "cf2a7b26c6914320b255477caa489f47bf1e915133d268e14ddb7ba725960ff9",
+      "afterSha256": "0358b56b9f568abf85c876f307a8892368f4bdff8d09a94dbac85d72b81679a3",
+      "rgbaBounds": [
+        251,
+        360,
+        289,
+        371
+      ],
+      "dimensions": [
+        320,
+        720
+      ]
+    },
+    "statement-ar-light-320dp-150.png": {
+      "beforeSha256": "3aec15f23dbdedfbb0922661ba9b613bac8d85d0a1b8614883631c95e6f757b7",
+      "afterSha256": "62956d3d9ea5a75e0d809c197a44bbf69028539d8d643900b2031f8f424f3cf2",
+      "rgbaBounds": [
+        231,
+        192,
+        289,
+        208
+      ],
+      "dimensions": [
+        320,
+        720
+      ]
+    },
+    "statement-ar-light-320dp-200.png": {
+      "beforeSha256": "e2266a12e2bc88ac932502cb2ec0a668406bba7e7a5438164ce6ff04a7bd9213",
+      "afterSha256": "c06b2f40f9e3e103b949b190d44493577d90fbcfbd3ba16fd07589b6fc1384c2",
+      "rgbaBounds": [
+        217,
+        209,
+        288,
+        229
+      ],
+      "dimensions": [
+        320,
+        720
+      ]
+    },
+    "statement-en-dark-320dp-100.png": {
+      "beforeSha256": "b44ed0fef16972a6765a72becf359148ece285326d82a65b5662632097efa986",
+      "afterSha256": "6e3ff053f65dd0806790397cb3bda0adf3291abf7af151a829a0209352fd0084",
+      "rgbaBounds": [
+        119,
+        411,
+        157,
+        422
+      ],
+      "dimensions": [
+        320,
+        720
+      ]
+    },
+    "statement-en-dark-320dp-150.png": {
+      "beforeSha256": "f1807e56009dff40bcbbb166fa5d7843bae0266fa1f4c05f4b59ea2eaf620490",
+      "afterSha256": "62dd87fdd87fba027f3b6bd4c754b0895783c0a1804b85b506ae34a051dac7e8",
+      "rgbaBounds": [
+        163,
+        144,
+        221,
+        160
+      ],
+      "dimensions": [
+        320,
+        720
+      ]
+    },
+    "statement-en-dark-320dp-200.png": {
+      "beforeSha256": "ee7fbfd5505194bf5038b99b76474a62d8a27bac5e2fc4cc2f11d8beb67ce120",
+      "afterSha256": "fd93913fbd2bc072a2972f88d029cb3d3c021ef198025acdc5cea8d83b4ee8d5",
+      "rgbaBounds": [
+        197,
+        209,
+        268,
+        229
+      ],
+      "dimensions": [
+        320,
+        720
+      ]
+    },
+    "statement-en-light-320dp-100.png": {
+      "beforeSha256": "8303e8c184dadf8710aa9a37f35360bc43542b936c63e47422de23e8dc9cf5dd",
+      "afterSha256": "192b62aa3f87fd5fd2e0b05d3f5382f5ff52b76fbc8f8683b48db3f02c677792",
+      "rgbaBounds": [
+        119,
+        411,
+        157,
+        422
+      ],
+      "dimensions": [
+        320,
+        720
+      ]
+    },
+    "statement-en-light-320dp-150.png": {
+      "beforeSha256": "06b1dd2a6fde5a34b38a544fb6c3edb97e85c02bff7a83b9013f46843eea37f9",
+      "afterSha256": "878f076d1cacd0f5759b349ca42daeba241e4e3548205ef198ec2da81976d652",
+      "rgbaBounds": [
+        163,
+        144,
+        221,
+        160
+      ],
+      "dimensions": [
+        320,
+        720
+      ]
+    },
+    "statement-en-light-320dp-200.png": {
+      "beforeSha256": "08fff13fe8548c0d12f0602c18d9286177190549b61642c21905eb02cb173a19",
+      "afterSha256": "b91f5e310337e622304a7a7a02cbb238e419783f80bcdfb22e142ccff4bafa53",
+      "rgbaBounds": [
+        197,
+        209,
+        268,
+        229
+      ],
+      "dimensions": [
+        320,
+        720
+      ]
+    },
+    "tools-ar-320dp-open.png": {
+      "beforeSha256": "b24e89abd2a1901367bae3c5ce684a53d6f6d0c3c0484f22f970dd0c3bf7f620",
+      "afterSha256": "b9c27d0aa0cf34b7f17b2c322edc5051005db0725e2046f5faeea2ceb67cae09",
+      "rgbaBounds": [
+        38,
+        346,
+        268,
+        418
+      ],
+      "dimensions": [
+        320,
+        470
+      ]
+    },
+    "tools-ar-320dp-results.png": {
+      "beforeSha256": "715f474b4ca7e47ba5da183d81b3cd0a9cb24e9d4349de2423bc35ae644eff45",
+      "afterSha256": "b1b71c14d9df7a0de08363e316f51daeb1b25c2f1479aeafb038cd8f3b95c7d8",
+      "rgbaBounds": [
+        38,
+        168,
+        268,
+        240
+      ],
+      "dimensions": [
+        320,
+        470
+      ]
+    },
+    "tools-en-320dp-open.png": {
+      "beforeSha256": "02f91fb6a5a8be3f0605f9c4b6c9a15c84be2089eb291ed95f2fbc335e7dacc4",
+      "afterSha256": "096acf736fb9c5506b0af0ad25cc39274c71e19d49dab6fd074c283f25e22459",
+      "rgbaBounds": [
+        54,
+        349,
+        282,
+        417
+      ],
+      "dimensions": [
+        320,
+        470
+      ]
+    },
+    "tools-en-320dp-results.png": {
+      "beforeSha256": "10a5e7cf6c618531c4eceadbf4d08b1549bb4e4c8878d0315cc4029d7522e4f1",
+      "afterSha256": "1e6d7e1fa5954262c440f9bb2ac36ab8357cd4e78ed678fc1e6f7b213c6f948c",
+      "rgbaBounds": [
+        54,
+        171,
+        282,
+        239
+      ],
+      "dimensions": [
+        320,
+        470
+      ]
+    }
+  }
+}

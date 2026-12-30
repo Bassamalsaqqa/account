@@ -1,5 +1,5 @@
 {
-  "candidate": "bd5433dfba6b5625fcebe9fa4beaedd1afa8dfca",
+  "candidate": "105e0d29eff4311727d5a18cd9a112a053272b7f",
   "scope": "Web only — J27 expense correction & routes W099-W103",
   "desktop": {
     "width": 1363,
@@ -123,7 +123,7 @@
           "overflow": 0,
           "fieldCount": 3,
           "fieldProblems": 0,
-          "minActionHeight": 20,
+          "minActionHeight": 36,
           "dir": "rtl"
         },
         "expense-index__ar__390x844.png": {
@@ -1489,7 +1489,7 @@
           "overflow": 0,
           "fieldCount": 3,
           "fieldProblems": 0,
-          "minActionHeight": 20,
+          "minActionHeight": 36,
           "dir": "ltr"
         },
         "expense-index__en__390x844.png": {

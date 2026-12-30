@@ -1,0 +1,214 @@
+{
+  "commit": "105e0d29eff4311727d5a18cd9a112a053272b7f",
+  "scope": "Three-item sale and purchase. One A4 page each. Both languages. All words inside page bounds. Amount boxes do not overlap. No links, form widgets or annotations. Browser print uses backgrounds off. No physical printer, thermal or multi-page claim.",
+  "files": [
+    {
+      "file": "web-extra/decision/purchase-ar.pdf",
+      "sha256": "5612a47db31210ec3aff6db1b5b872e23d7ae06e56d876f7a3b36d0ae9332299",
+      "words": 127,
+      "pages": 1,
+      "wordMarginsPt": [
+        37.016,
+        24.999,
+        34.016,
+        24.999
+      ],
+      "amounts": [
+        "75.59",
+        "1.21",
+        "19.20",
+        "25.10",
+        "0.40",
+        "8.50",
+        "24.61",
+        "0.39",
+        "12.50",
+        "127.30",
+        "2.00",
+        "125.30"
+      ]
+    },
+    {
+      "file": "web-extra/decision/purchase-en.pdf",
+      "sha256": "f7d0d1218768400d89b0f15df4198aaf43685bb6734a2be76bb187b5d797dff2",
+      "words": 82,
+      "pages": 1,
+      "wordMarginsPt": [
+        34.016,
+        26.574,
+        36.266,
+        26.574
+      ],
+      "amounts": [
+        "19.20",
+        "1.21",
+        "75.59",
+        "8.50",
+        "0.40",
+        "25.10",
+        "12.50",
+        "0.39",
+        "24.61",
+        "127.30",
+        "2.00",
+        "125.30"
+      ]
+    },
+    {
+      "file": "web-extra/decision/purchase-print-ar.pdf",
+      "sha256": "20937d1c4b9db4265fc3916be9d835926a5d0174451eb9bc77d8eb2768fa62b4",
+      "words": 85,
+      "pages": 1,
+      "wordMarginsPt": [
+        2.754,
+        1.557,
+        2.938,
+        474.763
+      ],
+      "amounts": [
+        "19.20",
+        "1.21",
+        "75.59",
+        "8.50",
+        "0.40",
+        "25.10",
+        "12.50",
+        "0.39",
+        "24.61",
+        "127.30",
+        "2.00",
+        "125.30"
+      ]
+    },
+    {
+      "file": "web-extra/decision/purchase-print-en.pdf",
+      "sha256": "f56736de720024f38e7cd5f7bcd08fadc310b6e2971039d5e09b4f51d397ae84",
+      "words": 76,
+      "pages": 1,
+      "wordMarginsPt": [
+        3.0,
+        3.081,
+        2.672,
+        475.3
+      ],
+      "amounts": [
+        "19.20",
+        "1.21",
+        "75.59",
+        "8.50",
+        "0.40",
+        "25.10",
+        "12.50",
+        "0.39",
+        "24.61",
+        "127.30",
+        "2.00",
+        "125.30"
+      ]
+    },
+    {
+      "file": "web-extra/decision/sale-ar.pdf",
+      "sha256": "423fe142616738c9c36c4cd9646e0821577706289109b8b5d913b7d0d56478bd",
+      "words": 132,
+      "pages": 1,
+      "wordMarginsPt": [
+        37.016,
+        24.999,
+        34.016,
+        24.999
+      ],
+      "amounts": [
+        "98.84",
+        "25.00",
+        "1.16",
+        "35.58",
+        "12.00",
+        "0.42",
+        "35.58",
+        "18.00",
+        "0.42",
+        "172.00",
+        "2.00",
+        "170.00"
+      ]
+    },
+    {
+      "file": "web-extra/decision/sale-en.pdf",
+      "sha256": "5c9281b10200c05a69030f6a9d7e45201cabd5a80c17ca90ac9b1df9f5ce7566",
+      "words": 79,
+      "pages": 1,
+      "wordMarginsPt": [
+        34.016,
+        26.574,
+        36.266,
+        26.574
+      ],
+      "amounts": [
+        "1.16",
+        "25.00",
+        "98.84",
+        "0.42",
+        "12.00",
+        "35.58",
+        "0.42",
+        "18.00",
+        "35.58",
+        "172.00",
+        "2.00",
+        "170.00"
+      ]
+    },
+    {
+      "file": "web-extra/decision/sale-print-ar.pdf",
+      "sha256": "3ddd394d9e8283bed27646012cbafb659c04d4a114026b749035549b25773218",
+      "words": 83,
+      "pages": 1,
+      "wordMarginsPt": [
+        2.754,
+        1.557,
+        2.938,
+        423.013
+      ],
+      "amounts": [
+        "1.16",
+        "25.00",
+        "98.84",
+        "0.42",
+        "12.00",
+        "35.58",
+        "0.42",
+        "18.00",
+        "35.58",
+        "172.00",
+        "2.00",
+        "170.00"
+      ]
+    },
+    {
+      "file": "web-extra/decision/sale-print-en.pdf",
+      "sha256": "22b135c058b7d4974fa2059cc4994f780703cf574bf318642a0cce729fba7a26",
+      "words": 73,
+      "pages": 1,
+      "wordMarginsPt": [
+        3.0,
+        3.081,
+        2.674,
+        423.55
+      ],
+      "amounts": [
+        "1.16",
+        "25.00",
+        "98.84",
+        "0.42",
+        "12.00",
+        "35.58",
+        "0.42",
+        "18.00",
+        "35.58",
+        "172.00",
+        "2.00",
+        "170.00"
+      ]
+    }
+  ]
+}

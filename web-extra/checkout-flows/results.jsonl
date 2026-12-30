@@ -37,7 +37,7 @@
 {"journey":"J06","lang":"ar","stage":"click verified scrim above a real control","status":"PASS","check":"J42 backdrop closes only the upper layer without click-through","attempt":3,"overButton":true,"beforeScrim":0,"outside":0,"pressPrevented":true,"active":"BUTTON","trigger":true,"disabled":false,"dialog":false,"afterScrim":0,"unchanged":true,"stillFocused":true}
 {"journey":"J06","lang":"ar","stage":"click verified scrim above a real control","status":"PASS","check":"J42 backdrop closes only the upper layer without click-through","attempt":4,"overButton":true,"beforeScrim":0,"outside":0,"pressPrevented":true,"active":"BUTTON","trigger":true,"disabled":false,"dialog":false,"afterScrim":0,"unchanged":true,"stillFocused":true}
 {"journey":"J06","lang":"ar","stage":"click verified scrim above a real control","status":"PASS","check":"J42 backdrop closes only the upper layer without click-through","attempt":5,"overButton":true,"beforeScrim":0,"outside":0,"pressPrevented":true,"active":"BUTTON","trigger":true,"disabled":false,"dialog":false,"afterScrim":0,"unchanged":true,"stillFocused":true}
-{"journey":"J06","lang":"ar","stage":"explicit cancel via dialog footer","status":"PASS","check":"J42 cancel keeps original scroll, caller and draft","beforeCancel":92,"afterCancel":92}
+{"journey":"J06","lang":"ar","stage":"explicit cancel via dialog footer","status":"PASS","check":"J42 cancel keeps original scroll, caller and draft","beforeCancel":61,"afterCancel":61}
 {"journey":"J07","lang":"ar","stage":"alternate sale unit","status":"PASS","check":"editor language and direction"}
 {"journey":"J07","lang":"ar","stage":"piece to pack conversion","status":"PASS","check":"stock shown in product disclosure","available":"84","initiallyVisible":true}
 {"journey":"J07","lang":"ar","stage":"piece to pack conversion","status":"PASS","check":"stock shown in product disclosure","available":"16.8","initiallyVisible":true}
@@ -48,7 +48,7 @@
 {"journey":"J07","lang":"ar","stage":"phone unit, price and stepper at 390","status":"PASS","check":"stepper synchronized without recovery"}
 {"journey":"J07","lang":"ar","stage":"phone unit, price and stepper at 390","status":"PASS","check":"unit, exact quantity, price and totals","qty":"3","price":"19.25","extended":"57.75","expected":["3","19.25","57.75"]}
 {"journey":"J07","lang":"ar","stage":"phone unit, price and stepper at 390","status":"PASS","check":"render and field audit","key":"J07-pack-plus__ar__390x844","overflow":0,"fieldIssues":0}
-{"journey":"J07","lang":"ar","stage":"phone unit, price and stepper at 390","status":"PASS","check":"phone controls reachable and numeric direction preserved","geometry":[{"width":86,"height":48,"fits":true,"ltr":true},{"width":44,"height":48,"fits":true,"ltr":true},{"width":48,"height":48,"fits":true,"ltr":true},{"width":44,"height":48,"fits":true,"ltr":true},{"width":95,"height":48,"fits":true,"ltr":true}]}
+{"journey":"J07","lang":"ar","stage":"phone unit, price and stepper at 390","status":"PASS","check":"phone controls reachable and numeric direction preserved","geometry":[{"width":92,"height":48,"fits":true,"ltr":true},{"width":44,"height":48,"fits":true,"ltr":true},{"width":48,"height":48,"fits":true,"ltr":true},{"width":44,"height":48,"fits":true,"ltr":true},{"width":102,"height":48,"fits":true,"ltr":true}]}
 {"journey":"J07","lang":"ar","stage":"phone unit, price and stepper at 390","status":"PASS","check":"stepper synchronized without recovery"}
 {"journey":"J07","lang":"ar","stage":"phone unit, price and stepper at 390","status":"PASS","check":"unit, exact quantity, price and totals","qty":"2","price":"19.25","extended":"38.50","expected":["2","19.25","38.50"]}
 {"journey":"J07","lang":"ar","stage":"phone unit, price and stepper at 320","status":"PASS","check":"stepper synchronized without recovery"}
@@ -66,7 +66,7 @@
 {"journey":"J07","lang":"ar","stage":"eligible fractional stepper","status":"PASS","check":"unit, exact quantity, price and totals","qty":"2.375","price":"10.00","extended":"23.75","expected":["2.375","10.00","23.75"]}
 {"journey":"J07","lang":"ar","stage":"eligible fractional stepper","status":"PASS","check":"stepper synchronized without recovery"}
 {"journey":"J07","lang":"ar","stage":"eligible fractional stepper","status":"PASS","check":"unit, exact quantity, price and totals","qty":"2.376","price":"10.00","extended":"23.76","expected":["2.376","10.00","23.76"]}
-{"journey":"J07","lang":"ar","stage":"eligible fractional stepper","status":"PASS","check":"fractional unit label fits the closed selector","textWidth":66,"available":93}
+{"journey":"J07","lang":"ar","stage":"eligible fractional stepper","status":"PASS","check":"fractional unit label fits the closed selector","textWidth":66,"available":84,"paddingEnd":28,"width":136,"inset":true}
 {"journey":"J07","lang":"ar","stage":"eligible fractional stepper","status":"PASS","check":"render and field audit","key":"J07-fraction-plus__ar__390x844","overflow":0,"fieldIssues":0}
 {"journey":"J07","lang":"ar","stage":"eligible fractional stepper","status":"PASS","check":"stepper synchronized without recovery"}
 {"journey":"J07","lang":"ar","stage":"eligible fractional stepper","status":"PASS","check":"unit, exact quantity, price and totals","qty":"2.375","price":"10.00","extended":"23.75","expected":["2.375","10.00","23.75"]}
@@ -95,8 +95,8 @@
 {"journey":"J10","lang":"ar","stage":"switch to bank_transfer","status":"PASS","check":"date, amount and same-currency fields"}
 {"journey":"J10","lang":"ar","stage":"switch to bank_transfer","status":"PASS","check":"bank transfer leaves cash account"}
 {"journey":"J10","lang":"ar","stage":"switch to bank_transfer","status":"PASS","check":"partial balance only","expected":"32.65 ILS"}
-{"journey":"J10","lang":"ar","stage":"switch to bank_transfer","status":"PASS","check":"transfer method fits the closed selector","textWidth":67,"available":282}
-{"journey":"J10","lang":"ar","stage":"switch to bank_transfer","status":"PASS","check":"bank name and currency fit the closed selector","textWidth":150,"available":282}
+{"journey":"J10","lang":"ar","stage":"switch to bank_transfer","status":"PASS","check":"transfer method fits the closed selector","textWidth":67,"available":260,"paddingEnd":28,"width":314,"inset":true}
+{"journey":"J10","lang":"ar","stage":"switch to bank_transfer","status":"PASS","check":"bank name and currency fit the closed selector","textWidth":150,"available":260,"paddingEnd":28,"width":314,"inset":true}
 {"journey":"J10","lang":"ar","stage":"switch to bank_transfer","status":"PASS","check":"render and field audit","key":"J10-bank-partial__ar__1363x936","overflow":0,"fieldIssues":0}
 {"journey":"J10","lang":"ar","stage":"switch to unpaid","status":"PASS","check":"one active payment mode"}
 {"journey":"J10","lang":"ar","stage":"switch to unpaid","status":"PASS","check":"unpaid hides receipt controls and balance"}
@@ -190,7 +190,7 @@
 {"journey":"J06","lang":"en","stage":"click verified scrim above a real control","status":"PASS","check":"J42 backdrop closes only the upper layer without click-through","attempt":3,"overButton":true,"beforeScrim":0,"outside":0,"pressPrevented":true,"active":"BUTTON","trigger":true,"disabled":false,"dialog":false,"afterScrim":0,"unchanged":true,"stillFocused":true}
 {"journey":"J06","lang":"en","stage":"click verified scrim above a real control","status":"PASS","check":"J42 backdrop closes only the upper layer without click-through","attempt":4,"overButton":true,"beforeScrim":0,"outside":0,"pressPrevented":true,"active":"BUTTON","trigger":true,"disabled":false,"dialog":false,"afterScrim":0,"unchanged":true,"stillFocused":true}
 {"journey":"J06","lang":"en","stage":"click verified scrim above a real control","status":"PASS","check":"J42 backdrop closes only the upper layer without click-through","attempt":5,"overButton":true,"beforeScrim":0,"outside":0,"pressPrevented":true,"active":"BUTTON","trigger":true,"disabled":false,"dialog":false,"afterScrim":0,"unchanged":true,"stillFocused":true}
-{"journey":"J06","lang":"en","stage":"explicit cancel via dialog footer","status":"PASS","check":"J42 cancel keeps original scroll, caller and draft","beforeCancel":92,"afterCancel":92}
+{"journey":"J06","lang":"en","stage":"explicit cancel via dialog footer","status":"PASS","check":"J42 cancel keeps original scroll, caller and draft","beforeCancel":61,"afterCancel":61}
 {"journey":"J07","lang":"en","stage":"alternate sale unit","status":"PASS","check":"editor language and direction"}
 {"journey":"J07","lang":"en","stage":"piece to pack conversion","status":"PASS","check":"stock shown in product disclosure","available":"84","initiallyVisible":true}
 {"journey":"J07","lang":"en","stage":"piece to pack conversion","status":"PASS","check":"stock shown in product disclosure","available":"16.8","initiallyVisible":true}
@@ -201,7 +201,7 @@
 {"journey":"J07","lang":"en","stage":"phone unit, price and stepper at 390","status":"PASS","check":"stepper synchronized without recovery"}
 {"journey":"J07","lang":"en","stage":"phone unit, price and stepper at 390","status":"PASS","check":"unit, exact quantity, price and totals","qty":"3","price":"19.25","extended":"57.75","expected":["3","19.25","57.75"]}
 {"journey":"J07","lang":"en","stage":"phone unit, price and stepper at 390","status":"PASS","check":"render and field audit","key":"J07-pack-plus__en__390x844","overflow":0,"fieldIssues":0}
-{"journey":"J07","lang":"en","stage":"phone unit, price and stepper at 390","status":"PASS","check":"phone controls reachable and numeric direction preserved","geometry":[{"width":96,"height":48,"fits":true,"ltr":true},{"width":44,"height":48,"fits":true,"ltr":true},{"width":48,"height":48,"fits":true,"ltr":true},{"width":44,"height":48,"fits":true,"ltr":true},{"width":95,"height":48,"fits":true,"ltr":true}]}
+{"journey":"J07","lang":"en","stage":"phone unit, price and stepper at 390","status":"PASS","check":"phone controls reachable and numeric direction preserved","geometry":[{"width":92,"height":48,"fits":true,"ltr":true},{"width":44,"height":48,"fits":true,"ltr":true},{"width":48,"height":48,"fits":true,"ltr":true},{"width":44,"height":48,"fits":true,"ltr":true},{"width":102,"height":48,"fits":true,"ltr":true}]}
 {"journey":"J07","lang":"en","stage":"phone unit, price and stepper at 390","status":"PASS","check":"stepper synchronized without recovery"}
 {"journey":"J07","lang":"en","stage":"phone unit, price and stepper at 390","status":"PASS","check":"unit, exact quantity, price and totals","qty":"2","price":"19.25","extended":"38.50","expected":["2","19.25","38.50"]}
 {"journey":"J07","lang":"en","stage":"phone unit, price and stepper at 320","status":"PASS","check":"stepper synchronized without recovery"}
@@ -219,7 +219,7 @@
 {"journey":"J07","lang":"en","stage":"eligible fractional stepper","status":"PASS","check":"unit, exact quantity, price and totals","qty":"2.375","price":"10.00","extended":"23.75","expected":["2.375","10.00","23.75"]}
 {"journey":"J07","lang":"en","stage":"eligible fractional stepper","status":"PASS","check":"stepper synchronized without recovery"}
 {"journey":"J07","lang":"en","stage":"eligible fractional stepper","status":"PASS","check":"unit, exact quantity, price and totals","qty":"2.376","price":"10.00","extended":"23.76","expected":["2.376","10.00","23.76"]}
-{"journey":"J07","lang":"en","stage":"eligible fractional stepper","status":"PASS","check":"fractional unit label fits the closed selector","textWidth":83,"available":93}
+{"journey":"J07","lang":"en","stage":"eligible fractional stepper","status":"PASS","check":"fractional unit label fits the closed selector","textWidth":83,"available":84,"paddingEnd":28,"width":136,"inset":true}
 {"journey":"J07","lang":"en","stage":"eligible fractional stepper","status":"PASS","check":"render and field audit","key":"J07-fraction-plus__en__390x844","overflow":0,"fieldIssues":0}
 {"journey":"J07","lang":"en","stage":"eligible fractional stepper","status":"PASS","check":"stepper synchronized without recovery"}
 {"journey":"J07","lang":"en","stage":"eligible fractional stepper","status":"PASS","check":"unit, exact quantity, price and totals","qty":"2.375","price":"10.00","extended":"23.75","expected":["2.375","10.00","23.75"]}
@@ -248,8 +248,8 @@
 {"journey":"J10","lang":"en","stage":"switch to bank_transfer","status":"PASS","check":"date, amount and same-currency fields"}
 {"journey":"J10","lang":"en","stage":"switch to bank_transfer","status":"PASS","check":"bank transfer leaves cash account"}
 {"journey":"J10","lang":"en","stage":"switch to bank_transfer","status":"PASS","check":"partial balance only","expected":"32.65 ILS"}
-{"journey":"J10","lang":"en","stage":"switch to bank_transfer","status":"PASS","check":"transfer method fits the closed selector","textWidth":97,"available":282}
-{"journey":"J10","lang":"en","stage":"switch to bank_transfer","status":"PASS","check":"bank name and currency fit the closed selector","textWidth":230,"available":282}
+{"journey":"J10","lang":"en","stage":"switch to bank_transfer","status":"PASS","check":"transfer method fits the closed selector","textWidth":97,"available":260,"paddingEnd":28,"width":314,"inset":true}
+{"journey":"J10","lang":"en","stage":"switch to bank_transfer","status":"PASS","check":"bank name and currency fit the closed selector","textWidth":230,"available":260,"paddingEnd":28,"width":314,"inset":true}
 {"journey":"J10","lang":"en","stage":"switch to bank_transfer","status":"PASS","check":"render and field audit","key":"J10-bank-partial__en__1363x936","overflow":0,"fieldIssues":0}
 {"journey":"J10","lang":"en","stage":"switch to unpaid","status":"PASS","check":"one active payment mode"}
 {"journey":"J10","lang":"en","stage":"switch to unpaid","status":"PASS","check":"unpaid hides receipt controls and balance"}

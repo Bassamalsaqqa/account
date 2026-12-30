@@ -1,5 +1,5 @@
 {
-  "commit": "bd5433dfba6b5625fcebe9fa4beaedd1afa8dfca",
+  "commit": "105e0d29eff4311727d5a18cd9a112a053272b7f",
   "observations": {
     "ar-J05": [
       "editor language and direction",
@@ -334,9 +334,9 @@
       "lang": "ar",
       "status": "observed",
       "before": {
-        "recent": false,
+        "recent": true,
         "balances": true,
-        "before": false,
+        "before": true,
         "amounts": [
           "2026-12-30",
           "بنك الأفق التجاري",
@@ -359,7 +359,9 @@
       },
       "initial": "اختيار تواريخ\n2026-12-30",
       "updated": "اختيار تواريخ\n2026-12-01 – 2026-12-30",
-      "restored": true
+      "restored": true,
+      "sign": 1,
+      "buttonRestored": true
     },
     "ar-J39-1363": {
       "id": "J39-1363",
@@ -385,9 +387,9 @@
       "lang": "ar",
       "status": "observed",
       "before": {
-        "recent": false,
+        "recent": true,
         "balances": true,
-        "before": false,
+        "before": true,
         "amounts": [
           "2026-12-30",
           "بنك الأفق التجاري",
@@ -410,7 +412,9 @@
       },
       "initial": "اختيار تواريخ\n2026-12-30",
       "updated": "اختيار تواريخ\n2026-12-01 – 2026-12-30",
-      "restored": true
+      "restored": true,
+      "sign": 1,
+      "buttonRestored": true
     },
     "ar-J39-390": {
       "id": "J39-390",
@@ -436,9 +440,9 @@
       "lang": "en",
       "status": "observed",
       "before": {
-        "recent": false,
+        "recent": true,
         "balances": true,
-        "before": false,
+        "before": true,
         "amounts": [
           "2026-12-30",
           "Horizon Commercial Bank",
@@ -461,7 +465,9 @@
       },
       "initial": "Choose dates\n2026-12-30",
       "updated": "Choose dates\n2026-12-01 – 2026-12-30",
-      "restored": true
+      "restored": true,
+      "sign": -1,
+      "buttonRestored": true
     },
     "en-J39-1363": {
       "id": "J39-1363",
@@ -487,9 +493,9 @@
       "lang": "en",
       "status": "observed",
       "before": {
-        "recent": false,
+        "recent": true,
         "balances": true,
-        "before": false,
+        "before": true,
         "amounts": [
           "2026-12-30",
           "Horizon Commercial Bank",
@@ -512,7 +518,9 @@
       },
       "initial": "Choose dates\n2026-12-30",
       "updated": "Choose dates\n2026-12-01 – 2026-12-30",
-      "restored": true
+      "restored": true,
+      "sign": -1,
+      "buttonRestored": true
     },
     "en-J39-390": {
       "id": "J39-390",

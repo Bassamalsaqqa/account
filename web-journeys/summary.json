@@ -1,5 +1,5 @@
 {
-  "sha": "bd5433dfba6b5625fcebe9fa4beaedd1afa8dfca",
+  "sha": "105e0d29eff4311727d5a18cd9a112a053272b7f",
   "viewports": {
     "ar": "390x844 touch",
     "en": "1363x936 keyboard"
@@ -27,25 +27,25 @@
       "dates": 1,
       "before": {
         "page": "2",
-        "date": "2026-12-29",
+        "date": "2026-12-30",
         "query": "INV",
         "customer": "2",
         "status": "مدفوع جزئياً",
         "focus": true,
         "scroll": 1163,
-        "row": "مكتبة الندى\nINV-1048\n2026-12-29",
-        "url": "?q=INV&customer=2&date=2026-12-29&status=partial&page=2"
+        "row": "مكتبة الندى\nINV-1048\n2026-12-30",
+        "url": "?q=INV&customer=2&date=2026-12-30&status=partial&page=2"
       },
       "back": {
         "page": "2",
-        "date": "2026-12-29",
+        "date": "2026-12-30",
         "query": "INV",
         "customer": "2",
         "status": "مدفوع جزئياً",
         "focus": true,
         "scroll": 1163,
-        "row": "مكتبة الندى\nINV-1048\n2026-12-29",
-        "url": "?q=INV&customer=2&date=2026-12-29&status=partial&page=2"
+        "row": "مكتبة الندى\nINV-1048\n2026-12-30",
+        "url": "?q=INV&customer=2&date=2026-12-30&status=partial&page=2"
       },
       "forward": true
     },
@@ -73,7 +73,7 @@
         "messages": [
           "المبلغ المخصّص أكبر من الرصيد المستحق."
         ],
-        "described": "sales-payment-AkBRHYaoJspvDAiEvDFg-allocations-0-allocated_amount-error"
+        "described": "sales-payment-BYhx6CoBkIMKio6vi7Jd-allocations-0-allocated_amount-error"
       }
     },
     "evidence-ar-manual-correction": {
@@ -138,25 +138,25 @@
       "dates": 1,
       "before": {
         "page": "2",
-        "date": "2026-12-29",
+        "date": "2026-12-30",
         "query": "INV",
         "customer": "2",
         "status": "Partially Paid",
         "focus": true,
         "scroll": 155,
-        "row": "INV-1048\n2026-12-29",
-        "url": "?q=INV&customer=2&date=2026-12-29&status=partial&page=2"
+        "row": "INV-1048\n2026-12-30",
+        "url": "?q=INV&customer=2&date=2026-12-30&status=partial&page=2"
       },
       "back": {
         "page": "2",
-        "date": "2026-12-29",
+        "date": "2026-12-30",
         "query": "INV",
         "customer": "2",
         "status": "Partially Paid",
         "focus": true,
         "scroll": 155,
-        "row": "INV-1048\n2026-12-29",
-        "url": "?q=INV&customer=2&date=2026-12-29&status=partial&page=2"
+        "row": "INV-1048\n2026-12-30",
+        "url": "?q=INV&customer=2&date=2026-12-30&status=partial&page=2"
       },
       "forward": true
     },
@@ -184,7 +184,7 @@
         "messages": [
           "The amount applied exceeds the outstanding balance."
         ],
-        "described": "sales-payment-NPaXaL6Dld4cgdXmpDV8-allocations-1-allocated_amount-error"
+        "described": "sales-payment-1vX5Y3ZedtfO39P90Rs1-allocations-1-allocated_amount-error"
       }
     },
     "evidence-en-manual-correction": {
@@ -252,7 +252,7 @@
         "messages": [
           "المبلغ المخصّص أكبر من الرصيد المستحق."
         ],
-        "described": "sales-payment-bVmSLnn00oWyjO1Ozc2B-allocations-4-allocated_amount-error"
+        "described": "sales-payment-oUiTMDwhFMTqshgipFFx-allocations-4-allocated_amount-error"
       }
     },
     "manual-ar-manual-correction": {
@@ -329,7 +329,7 @@
         "messages": [
           "The amount applied exceeds the outstanding balance."
         ],
-        "described": "sales-payment-VmJvfxT6hFsNn0egHUjS-allocations-5-allocated_amount-error"
+        "described": "sales-payment-Axou6uPVLRkXzX8Op98q-allocations-5-allocated_amount-error"
       }
     },
     "manual-en-manual-correction": {

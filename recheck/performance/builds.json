@@ -1,0 +1,24 @@
+{
+  "sharedTestSourceSha256": "b94e112347f72fcab49863acdf4ccd33c42ff5e4eb8117bf8adbab9b621731b0",
+  "classDigests": "SHA-256 of the first matching compiled class in the arm-specific app build path",
+  "arms": {
+    "base": {
+      "commit": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "tree": "552d666b35867d90ee2c77a2e3782d2eef363ca6",
+      "classes": {
+        "ProductSearchPerformanceTest": "11e92bd31667a455e23683f47fb0a37c10f4f5bab73b451e1fa93580a2b7b3ce",
+        "data/ProductSearch": "c706ce6b19fb596d50528b36abda6af5eaad92dbf378c4389b912d5d636268c8",
+        "ui/screens/InvoicesHistoryScreenKt": "33db0533717c300995509d2216b23e017ede5a8c42c0a5eb74359e9d37222c69"
+      }
+    },
+    "android": {
+      "commit": "5552fd33ad5afb7c4dd13cbbcdc33fbe5bec3a6d",
+      "tree": "7fffe138f0c3f666e9715a697049ccec31b7cb29",
+      "classes": {
+        "ProductSearchPerformanceTest": "11e92bd31667a455e23683f47fb0a37c10f4f5bab73b451e1fa93580a2b7b3ce",
+        "data/ProductSearch": "c706ce6b19fb596d50528b36abda6af5eaad92dbf378c4389b912d5d636268c8",
+        "ui/screens/InvoicesHistoryScreenKt": "474a74c8850ced5ef17f6412befc071673716c1805a5b48bc2814a3f2faa2266"
+      }
+    }
+  }
+}

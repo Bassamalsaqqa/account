@@ -6,14 +6,22 @@ Use **Code → Download ZIP** on this evidence branch. Extract it and open `inde
 
 | Revision | Baseline | Candidate | Evidence |
 |---|---|---|---|
-| Web | [6a5656ec](https://github.com/Bassamalsaqqa/account/tree/6a5656ecc33d4a7855edc20b84f5c6808099fd7d) | [bd5433df](https://github.com/Bassamalsaqqa/account/tree/bd5433dfba6b5625fcebe9fa4beaedd1afa8dfca) | [Environment](web152/environment.json) · [Hosted workflows](https://github.com/Bassamalsaqqa/account/actions/runs/52639529039) · [Build check](web152/asset-compare.log) |
-| Android | [3b961573](https://github.com/Bassamalsaqqa/small-trader-android/tree/3b96157333094630d7f5952a7dee68aae56852f1) | [06763a1e](https://github.com/Bassamalsaqqa/small-trader-android/tree/06763a1e478b99c6a712f92d17f9e59a3832c4b5) | [Native capture notes](recheck/README.md) · [Test inventory](recheck/checks.json) · [Frame hashes](recheck/frames.json) |
+| Web | [6a5656ec](https://github.com/Bassamalsaqqa/account/tree/6a5656ecc33d4a7855edc20b84f5c6808099fd7d) | [105e0d29](https://github.com/Bassamalsaqqa/account/tree/105e0d29eff4311727d5a18cd9a112a053272b7f) | [Environment](web152/environment.json) · [Hosted workflows](https://github.com/Bassamalsaqqa/account/actions/runs/52713284440) · [Build check](web152/asset-compare.log) |
+| Android | [3b961573](https://github.com/Bassamalsaqqa/small-trader-android/tree/3b96157333094630d7f5952a7dee68aae56852f1) | [5552fd33](https://github.com/Bassamalsaqqa/small-trader-android/tree/5552fd33ad5afb7c4dd13cbbcdc33fbe5bec3a6d) | [Native capture notes](recheck/README.md) · [Test inventory](recheck/checks.json) · [Frame hashes](recheck/frames.json) |
 
-The [draft editor rerun](https://github.com/Bassamalsaqqa/account/actions/runs/52639881017) checks the same application commit. The original probe expected a copy of the detailed field error in the summary. The updated probe requires a localized summary, exactly one detailed instruction and a focused field linked to that instruction.
+The [funds and payroll run](https://github.com/Bassamalsaqqa/account/actions/runs/52713416861) replaces the failed funds group in the combined run. The first capture used an invalid account-title selector after a mask change. The separate run corrected that selector, retained the same permission check and passed all 6,574 assertions on the same application revision. The [compressed comparison](performance/compressed/README.md) covers 160 cold and 160 warm navigations in the two locales. The candidate added about 8.2 KB per cold invoice load. Median cold readiness increased by 16–17 ms.
 
-[Targeted regression tests](web152/reversal-summary.json) passed 473 tests and 9,099 assertions under disposable MariaDB. The [test job](https://github.com/Bassamalsaqqa/account/actions/runs/52639529039/job/162897576028) includes reversal and cheque lifecycles. This is separate from the repository-wide verification job.
+The draft editor checks require a localized summary, exactly one detailed instruction and a focused field linked to that instruction. The linked payroll review checks that each source appears once and distinct allocations remain visible.
+
+[Targeted regression tests](web152/reversal-summary.json) passed 37 focused tests with 487 assertions plus 581 regression tests and 14,666 assertions under disposable MariaDB. The [test job](https://github.com/Bassamalsaqqa/account/actions/runs/52713284440/job/163140543733) includes reversal and cheque lifecycles. This is separate from the repository-wide verification job.
 
 The current hosted checks include both the synthetic stock clerk in the expanded movement history and deliberate lost responses when changing return sources. The browser receives the server headers and then loses the body. The test denies a second attempt without recovery and verifies where cancellation leaves the merchant.
+
+[Keyboard confirmation](web-extra/funds/j45-keyboard-confirm__en__1363x936.png) · [Arabic date correction](web-extra/funds/j26-clear-recovery__ar__390x844.png) · [Viewer permissions](web-extra/funds/j45-viewer-transfer__ar__390x844.png) · [Contrast and enlarged navigation](measurements/README.md) · [Invoice timing and product search](performance/SEARCH.md)
+
+These browser checks used synthetic shops. Additional workflow screenshots obscure the account menu where it contains test identities. The 556 primary web comparisons use the full original frames. The two sets serve different review purposes.
+
+**Print verification at 105e0d29.** The [document audit](web-extra/print-audit.json) found all nine direct PDF route pairs used the saved Arabic language in both browser sessions. The suffixes on those route files identify the session language. Only the separate discounted sale and purchase examples verified English output here. The return contains a blank lot label. The vendor statement places same-day entries before their source bill. Its closing balance reconciles. All nine route entries remain open.
 
 ## Review a sale
 
@@ -33,9 +41,11 @@ The web sale starts at 172.00. The discount of 2.00 is allocated once. The first
 
 The Android example has no invoice discount. Paying 100.00 on 172.00 leaves 72.00. These are native Canvas renders under Robolectric. The included test inventory records 67 passes, 0 skips, 0 failures and 0 errors.
 
-[The independent review](recheck/SUPPLEMENT-REVIEW.md) flags presentation issues. The [Android supplement](recheck/supplement/README.md) adds 214 English and Arabic frames from 84 focused tests. [Mappings](recheck/supplement/MAPPINGS.csv) connect it to 180 register entries. The gallery includes repeat captures, component examples and restricted states. These links document what the tests displayed. They leave each review decision unchanged. The original checks.json records the inventory before scoped reviews.
+The [Android supplement](recheck/supplement/README.md) adds 214 English and Arabic frames from 84 focused tests. [Mappings](recheck/supplement/MAPPINGS.csv) connect it to 180 register entries. The gallery includes repeat captures, component examples and restricted states. These links document what the tests displayed. They leave each review decision unchanged. The original checks.json records the inventory before scoped reviews.
 
-Review the [invalid bill allocation](recheck/supplement/frames/allocation-error-en.png), [corrected amount](recheck/supplement/frames/allocation-corrected-ar.png), [inventory preset](recheck/supplement/frames/stock-ar.png) and [invoice status filters](recheck/supplement/frames/invoice-partial-en.png) together with the test notes. This Android revision still shows a projected credit for a rejected allocation. It also retains an English preset on a language change, and the final filter is partly outside the initial viewport.
+Review the [invalid bill allocation](recheck/supplement/frames/allocation-error-en.png), [corrected amount](recheck/supplement/frames/allocation-corrected-ar.png), [inventory preset](recheck/supplement/frames/stock-ar.png) and [invoice status filters](recheck/supplement/frames/invoice-partial-en.png) together with the test notes. The [selection checks](recheck/filters.json) include 20 additional 320 dp renders at twice the normal text size. The [independent review](recheck/SUPPLEMENT-REVIEW.md) records what remains open.
+
+The [eight PDF text checks](web-extra/verified-headings.json) verify invoice and purchase headings, product codes and line names. The [A4 page checks](web-extra/a4.json) measure the position and value of amounts in the supplied PDF and browser outputs, including prints with backgrounds disabled. [Cold and warm search](performance/SEARCH.md) records request counts and timings by revision, language and viewport. Physical printing, assistive technology and hardware remain separate checks.
 
 ## How to interpret the numbers
 
@@ -46,7 +56,7 @@ Review the [invalid bill allocation](recheck/supplement/frames/allocation-error-
 
 ## Acceptance register
 
-- [Web routes](assessed-web/coverage/WEB.csv) and [journeys](assessed-web/coverage/JOURNEYS.csv) cover 188 checks, 51 passed within their recorded scope, 0 excluded and 137 open.
-- [Android surfaces](recheck/coverage/ANDROID.csv) and [journeys](recheck/coverage/JOURNEYS.csv) cover 268 checks, 35 passed within their recorded scope, 0 excluded and 233 open.
+- [Web routes](assessed-web/coverage/WEB.csv) and [journeys](assessed-web/coverage/JOURNEYS.csv) cover 188 checks, 89 passed within their recorded scope, 0 excluded and 99 open.
+- [Android surfaces](recheck/coverage/ANDROID.csv) and [journeys](recheck/coverage/JOURNEYS.csv) cover 268 checks, 38 passed within their recorded scope, 0 excluded and 230 open.
 
 An open entry means remaining verification. It may reflect missing screens, partial assertions or a required human judgment. A screenshot alone cannot prove a completed transaction. The source registers, findings and limitations remain available. [Physical-device qualification](https://github.com/Bassamalsaqqa/small-trader-android/issues/26), merchant observation, screen readers, hardware input and independent design acceptance remain open.

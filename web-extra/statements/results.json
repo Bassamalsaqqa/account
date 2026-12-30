@@ -1,6 +1,6 @@
 {
-  "candidate": "bd5433dfba6b5625fcebe9fa4beaedd1afa8dfca",
-  "scope": "Web only — J22 historical opening debt & J23 multicurrency statements/settlements",
+  "candidate": "105e0d29eff4311727d5a18cd9a112a053272b7f",
+  "scope": "Web only — J22 opening debt, J23 multicurrency statements/settlements, W054/W057/W062/W064/W074/W077/W086/W088 registers and details",
   "desktop": {
     "width": 1250,
     "height": 900
@@ -27,6 +27,8 @@
     "Synthetic disposable loopback MariaDB ReleaseUi session only; no hosted/live data or provider calls.",
     "J22 covers customer ILS overdue opening debt and vendor USD opening debt at FX 3.70, guest/restricted 403 gates, invalid empty date rejection, statement inspection, and zero sales/expense/stock side effects.",
     "J23 covers ILS and USD statements separately with partial allocation + unallocated credit/advance (distinct from invoice/purchase remainder and net account balance) and zero stock effects from payments.",
+    "Read-only follow-up extends W054 (invoices), W062/W064 (receipts), W074/W077 (purchases), and W086/W088 (vendor payments) with filters, empty/busy states, reset, Back focus restore, authorized print preview, and restricted 403 checks.",
+    "Invoice return checks verify q, customer, and status=posted; dateFilter and status=partial are not preserved by TradeRegisterReturn::sales and are checked before navigation.",
     "Does not cover Android native flows, cross-currency settlement FX gains/losses from paying an ILS invoice with a USD account, payment reversals, public share unlock, or PDF binary print layout."
   ],
   "locales": {
@@ -732,6 +734,472 @@
             "ok": true,
             "blockedDelta": 0,
             "pageErrorsDelta": 0
+          },
+          {
+            "stage": "W062 receipt filters and recovery",
+            "check": "Customer filter isolates both posted receipts",
+            "ok": true
+          },
+          {
+            "stage": "W062 receipt filters and recovery",
+            "check": "Cash account filter excludes USD and keeps exact ILS amount",
+            "ok": true
+          },
+          {
+            "stage": "W062 delayed real search",
+            "check": "Visible busy or status indication while receipt search is pending",
+            "ok": true
+          },
+          {
+            "stage": "W062 delayed real search",
+            "check": "Localized empty result replaces all rows",
+            "ok": true
+          },
+          {
+            "stage": "W062 delayed real search",
+            "check": "Clear recovers filtered receipt and search focus",
+            "ok": true
+          },
+          {
+            "stage": "W064 receipt detail and Back",
+            "check": "Opened register number and allocated invoice agree",
+            "ok": true
+          },
+          {
+            "stage": "W064 receipt detail and Back",
+            "check": "Receipt Back restores search, customer, cash account and selected row",
+            "ok": true
+          },
+          {
+            "stage": "W064 receipt detail and Back",
+            "check": "Zero blocked requests and page errors",
+            "ok": true,
+            "blockedDelta": 0,
+            "pageErrorsDelta": 0
+          },
+          {
+            "stage": "W064 authorized receipt preview",
+            "check": "Localized print action targets this document in a new tab",
+            "ok": true
+          },
+          {
+            "stage": "W064 authorized receipt preview",
+            "check": "Print response is successful, private and non-cacheable",
+            "ok": true
+          },
+          {
+            "stage": "W064 authorized receipt preview",
+            "check": "Authorized preview has localized print control, matching number, amount and currency",
+            "ok": true
+          },
+          {
+            "stage": "W064 authorized receipt preview",
+            "check": "Zero blocked requests and page errors",
+            "ok": true,
+            "blockedDelta": 0,
+            "pageErrorsDelta": 0
+          },
+          {
+            "stage": "W054 invoice filters, empty, busy and reset",
+            "check": "Invoice customer and posted status filters keep posted invoice visible",
+            "ok": true
+          },
+          {
+            "stage": "W054 change issue date without a second action",
+            "check": "Invoice date filter produces localized empty result with zero rows",
+            "ok": true
+          },
+          {
+            "stage": "W054 change issue date without a second action",
+            "check": "Clearing invoice date filter restores matching posted invoice",
+            "ok": true
+          },
+          {
+            "stage": "W054 change issue date without a second action",
+            "check": "Visible busy or status indication while invoice search is pending",
+            "ok": true
+          },
+          {
+            "stage": "W054 change issue date without a second action",
+            "check": "Localized invoice empty result replaces all rows",
+            "ok": true
+          },
+          {
+            "stage": "W054 change issue date without a second action",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "W054-invoices-empty",
+            "width": 1250
+          },
+          {
+            "stage": "W054 change issue date without a second action",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "W054-invoices-empty",
+            "width": 390
+          },
+          {
+            "stage": "W054 change issue date without a second action",
+            "check": "Clearing invoice search restores focus and keeps customer and status filters",
+            "ok": true
+          },
+          {
+            "stage": "W054 change issue date without a second action",
+            "check": "Resetting invoice status and customer clears active filter count badge",
+            "ok": true
+          },
+          {
+            "stage": "W054 verify route query",
+            "check": "Exact invoice search isolates the posted invoice",
+            "ok": true
+          },
+          {
+            "stage": "W054 W057 dated invoice search and Back (posted)",
+            "check": "Exact invoice search with issue date isolates the posted invoice",
+            "ok": true
+          },
+          {
+            "stage": "W054 W057 dated invoice search and Back (posted)",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "W054-invoices-populated",
+            "width": 1250
+          },
+          {
+            "stage": "W054 W057 dated invoice search and Back (posted)",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "W054-invoices-populated",
+            "width": 390
+          },
+          {
+            "stage": "W054 W057 dated invoice search and Back (posted)",
+            "check": "Detail matches invoice number",
+            "ok": true
+          },
+          {
+            "stage": "W054 W057 dated invoice search and Back (posted)",
+            "check": "Invoice Back restores query, customer, issue date, posted status, visible row and keyboard focus",
+            "ok": true
+          },
+          {
+            "stage": "W054 W057 dated invoice search and Back (partial)",
+            "check": "Exact invoice search with issue date isolates the partial invoice",
+            "ok": true
+          },
+          {
+            "stage": "W054 W057 dated invoice search and Back (partial)",
+            "check": "Detail matches invoice number",
+            "ok": true
+          },
+          {
+            "stage": "W054 W057 dated invoice search and Back (partial)",
+            "check": "Invoice Back restores query, customer, issue date, partial status, visible row and keyboard focus",
+            "ok": true
+          },
+          {
+            "stage": "W054 W057 dated invoice search and Back (partial)",
+            "check": "Zero blocked requests and page errors",
+            "ok": true,
+            "blockedDelta": 0,
+            "pageErrorsDelta": 0
+          },
+          {
+            "stage": "W057 authorized invoice preview",
+            "check": "Localized print action targets this document in a new tab",
+            "ok": true
+          },
+          {
+            "stage": "W057 authorized invoice preview",
+            "check": "Print response is successful, private and non-cacheable",
+            "ok": true
+          },
+          {
+            "stage": "W057 authorized invoice preview",
+            "check": "Authorized preview has localized print control, matching number, amount and currency",
+            "ok": true
+          },
+          {
+            "stage": "W057 authorized invoice preview",
+            "check": "Zero blocked requests and page errors",
+            "ok": true,
+            "blockedDelta": 0,
+            "pageErrorsDelta": 0
+          },
+          {
+            "stage": "W086 vendor payment filters and recovery",
+            "check": "Vendor filter isolates both posted vendor payments",
+            "ok": true
+          },
+          {
+            "stage": "W086 vendor payment filters and recovery",
+            "check": "Cash account filter excludes USD and keeps exact ILS vendor payment amount",
+            "ok": true
+          },
+          {
+            "stage": "W086 delayed real search",
+            "check": "Visible busy or status indication while vendor payment search is pending",
+            "ok": true
+          },
+          {
+            "stage": "W086 delayed real search",
+            "check": "Localized vendor payment empty result replaces all rows",
+            "ok": true
+          },
+          {
+            "stage": "W086 delayed real search",
+            "check": "Clear recovers filtered vendor payment and search focus",
+            "ok": true
+          },
+          {
+            "stage": "W088 vendor payment detail and Back",
+            "check": "Opened vendor payment number, amounts and allocated purchase agree",
+            "ok": true
+          },
+          {
+            "stage": "W088 vendor payment detail and Back",
+            "check": "Vendor payment Back restores search, vendor, cash account, visible row and focus",
+            "ok": true
+          },
+          {
+            "stage": "W088 vendor payment detail and Back",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "W086-vendor-payments-return",
+            "width": 1250
+          },
+          {
+            "stage": "W088 vendor payment detail and Back",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "W086-vendor-payments-return",
+            "width": 390
+          },
+          {
+            "stage": "W088 vendor payment detail and Back",
+            "check": "Zero blocked requests and page errors",
+            "ok": true,
+            "blockedDelta": 0,
+            "pageErrorsDelta": 0
+          },
+          {
+            "stage": "W088 authorized vendor payment preview",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "W088-vendor-payment-detail",
+            "width": 1250
+          },
+          {
+            "stage": "W088 authorized vendor payment preview",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "W088-vendor-payment-detail",
+            "width": 390
+          },
+          {
+            "stage": "W088 authorized vendor payment preview",
+            "check": "Localized print action targets this document in a new tab",
+            "ok": true
+          },
+          {
+            "stage": "W088 authorized vendor payment preview",
+            "check": "Print response is successful, private and non-cacheable",
+            "ok": true
+          },
+          {
+            "stage": "W088 authorized vendor payment preview",
+            "check": "Authorized preview has localized print control, matching number, amount and currency",
+            "ok": true
+          },
+          {
+            "stage": "W088 authorized vendor payment preview",
+            "check": "Zero blocked requests and page errors",
+            "ok": true,
+            "blockedDelta": 0,
+            "pageErrorsDelta": 0
+          },
+          {
+            "stage": "W074 purchase filters, empty, busy and reset",
+            "check": "Purchase vendor selector has a visible, associated localized label",
+            "ok": true
+          },
+          {
+            "stage": "W074 purchase filters, empty, busy and reset",
+            "check": "Purchase vendor and posted status filters keep posted purchase visible",
+            "ok": true
+          },
+          {
+            "stage": "W074 purchase filters, empty, busy and reset",
+            "check": "Visible busy or status indication while purchase search is pending",
+            "ok": true
+          },
+          {
+            "stage": "W074 purchase filters, empty, busy and reset",
+            "check": "Localized purchase empty result replaces all rows",
+            "ok": true
+          },
+          {
+            "stage": "W074 purchase filters, empty, busy and reset",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "W074-purchases-empty",
+            "width": 1250
+          },
+          {
+            "stage": "W074 purchase filters, empty, busy and reset",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "W074-purchases-empty",
+            "width": 390
+          },
+          {
+            "stage": "W074 purchase filters, empty, busy and reset",
+            "check": "Clearing purchase search restores focus and keeps vendor filter",
+            "ok": true
+          },
+          {
+            "stage": "W074 purchase filters, empty, busy and reset",
+            "check": "Resetting purchase status and vendor clears active filter count badge",
+            "ok": true
+          },
+          {
+            "stage": "W074 verify route query",
+            "check": "Exact purchase search isolates the posted purchase",
+            "ok": true
+          },
+          {
+            "stage": "W074 verify route query",
+            "check": "Purchase detail matches number, total, paid and remaining amounts",
+            "ok": true
+          },
+          {
+            "stage": "W074 verify route query",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "W077-purchase-detail",
+            "width": 1250
+          },
+          {
+            "stage": "W074 verify route query",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "W077-purchase-detail",
+            "width": 390
+          },
+          {
+            "stage": "W074 verify route query",
+            "check": "Purchase Back restores query, vendor, status, visible row and keyboard focus",
+            "ok": true
+          },
+          {
+            "stage": "W074 verify route query",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "W074-purchases-return",
+            "width": 1250
+          },
+          {
+            "stage": "W074 verify route query",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "W074-purchases-return",
+            "width": 390
+          },
+          {
+            "stage": "W074 verify route query",
+            "check": "Zero blocked requests and page errors",
+            "ok": true,
+            "blockedDelta": 0,
+            "pageErrorsDelta": 0
+          },
+          {
+            "stage": "W077 authorized purchase preview",
+            "check": "Localized print action targets this document in a new tab",
+            "ok": true
+          },
+          {
+            "stage": "W077 authorized purchase preview",
+            "check": "Print response is successful, private and non-cacheable",
+            "ok": true
+          },
+          {
+            "stage": "W077 authorized purchase preview",
+            "check": "Authorized preview has localized print control, matching number, amount and currency",
+            "ok": true
+          },
+          {
+            "stage": "W077 authorized purchase preview",
+            "check": "Zero blocked requests and page errors",
+            "ok": true,
+            "blockedDelta": 0,
+            "pageErrorsDelta": 0
+          },
+          {
+            "stage": "Restricted payments register",
+            "check": "Direct access denied without document content",
+            "ok": true
+          },
+          {
+            "stage": "Restricted invoices detail",
+            "check": "Direct access denied without document content",
+            "ok": true
+          },
+          {
+            "stage": "Restricted print invoice",
+            "check": "Direct access denied without document content",
+            "ok": true
+          },
+          {
+            "stage": "Restricted vendor-payments register",
+            "check": "Direct access denied without document content",
+            "ok": true
+          },
+          {
+            "stage": "Restricted purchases register",
+            "check": "Direct access denied without document content",
+            "ok": true
+          },
+          {
+            "stage": "Restricted purchases detail",
+            "check": "Direct access denied without document content",
+            "ok": true
+          },
+          {
+            "stage": "Restricted print purchase",
+            "check": "Direct access denied without document content",
+            "ok": true
+          },
+          {
+            "stage": "Restricted payments detail",
+            "check": "Direct access denied without document content",
+            "ok": true
+          },
+          {
+            "stage": "Restricted print payment",
+            "check": "Direct access denied without document content",
+            "ok": true
+          },
+          {
+            "stage": "Restricted vendor-payments detail",
+            "check": "Direct access denied without document content",
+            "ok": true
+          },
+          {
+            "stage": "Restricted print vendor-payment",
+            "check": "Direct access denied without document content",
+            "ok": true
+          },
+          {
+            "stage": "Restricted print vendor-payment",
+            "check": "Zero blocked requests and page errors",
+            "ok": true,
+            "blockedDelta": 0,
+            "pageErrorsDelta": 0
+          },
+          {
+            "stage": "J23 register read effects",
+            "check": "Register and preview visits leave tracked business counts unchanged",
+            "ok": true
           }
         ],
         "screenshots": [
@@ -750,7 +1218,21 @@
           "J23-vendor-payment-credit__ar__1250x900.png",
           "J23-vendor-payment-credit__ar__390x844.png",
           "J23-vendor-statement-after__ar__1250x900.png",
-          "J23-vendor-statement-after__ar__390x844.png"
+          "J23-vendor-statement-after__ar__390x844.png",
+          "W054-invoices-empty__ar__1250x900.png",
+          "W054-invoices-empty__ar__390x844.png",
+          "W054-invoices-populated__ar__1250x900.png",
+          "W054-invoices-populated__ar__390x844.png",
+          "W086-vendor-payments-return__ar__1250x900.png",
+          "W086-vendor-payments-return__ar__390x844.png",
+          "W088-vendor-payment-detail__ar__1250x900.png",
+          "W088-vendor-payment-detail__ar__390x844.png",
+          "W074-purchases-empty__ar__1250x900.png",
+          "W074-purchases-empty__ar__390x844.png",
+          "W077-purchase-detail__ar__1250x900.png",
+          "W077-purchase-detail__ar__390x844.png",
+          "W074-purchases-return__ar__1250x900.png",
+          "W074-purchases-return__ar__390x844.png"
         ],
         "exceptions": [],
         "cPayCounts": {
@@ -1030,6 +1512,132 @@
           "height": 844,
           "overflow": 0,
           "fieldCount": 2,
+          "fieldProblems": 0,
+          "dir": "rtl"
+        },
+        "W054-invoices-empty__ar__1250x900.png": {
+          "region": "main#app-main",
+          "width": 1250,
+          "height": 900,
+          "overflow": 0,
+          "fieldCount": 4,
+          "fieldProblems": 0,
+          "dir": "rtl"
+        },
+        "W054-invoices-empty__ar__390x844.png": {
+          "region": "main#app-main",
+          "width": 390,
+          "height": 844,
+          "overflow": 0,
+          "fieldCount": 4,
+          "fieldProblems": 0,
+          "dir": "rtl"
+        },
+        "W054-invoices-populated__ar__1250x900.png": {
+          "region": "main#app-main",
+          "width": 1250,
+          "height": 900,
+          "overflow": 0,
+          "fieldCount": 5,
+          "fieldProblems": 0,
+          "dir": "rtl"
+        },
+        "W054-invoices-populated__ar__390x844.png": {
+          "region": "main#app-main",
+          "width": 390,
+          "height": 844,
+          "overflow": 0,
+          "fieldCount": 5,
+          "fieldProblems": 0,
+          "dir": "rtl"
+        },
+        "W086-vendor-payments-return__ar__1250x900.png": {
+          "region": "main#app-main",
+          "width": 1250,
+          "height": 900,
+          "overflow": 0,
+          "fieldCount": 5,
+          "fieldProblems": 0,
+          "dir": "rtl"
+        },
+        "W086-vendor-payments-return__ar__390x844.png": {
+          "region": "main#app-main",
+          "width": 390,
+          "height": 844,
+          "overflow": 0,
+          "fieldCount": 5,
+          "fieldProblems": 0,
+          "dir": "rtl"
+        },
+        "W088-vendor-payment-detail__ar__1250x900.png": {
+          "region": "main#app-main",
+          "width": 1250,
+          "height": 900,
+          "overflow": 0,
+          "fieldCount": 0,
+          "fieldProblems": 0,
+          "dir": "rtl"
+        },
+        "W088-vendor-payment-detail__ar__390x844.png": {
+          "region": "main#app-main",
+          "width": 390,
+          "height": 844,
+          "overflow": 0,
+          "fieldCount": 0,
+          "fieldProblems": 0,
+          "dir": "rtl"
+        },
+        "W074-purchases-empty__ar__1250x900.png": {
+          "region": "main#app-main",
+          "width": 1250,
+          "height": 900,
+          "overflow": 0,
+          "fieldCount": 3,
+          "fieldProblems": 0,
+          "dir": "rtl"
+        },
+        "W074-purchases-empty__ar__390x844.png": {
+          "region": "main#app-main",
+          "width": 390,
+          "height": 844,
+          "overflow": 0,
+          "fieldCount": 3,
+          "fieldProblems": 0,
+          "dir": "rtl"
+        },
+        "W077-purchase-detail__ar__1250x900.png": {
+          "region": "main#app-main",
+          "width": 1250,
+          "height": 900,
+          "overflow": 0,
+          "fieldCount": 0,
+          "fieldProblems": 0,
+          "dir": "rtl"
+        },
+        "W077-purchase-detail__ar__390x844.png": {
+          "region": "main#app-main",
+          "width": 390,
+          "height": 844,
+          "overflow": 0,
+          "fieldCount": 0,
+          "fieldProblems": 0,
+          "dir": "rtl"
+        },
+        "W074-purchases-return__ar__1250x900.png": {
+          "region": "main#app-main",
+          "width": 1250,
+          "height": 900,
+          "overflow": 0,
+          "fieldCount": 4,
+          "fieldProblems": 0,
+          "dir": "rtl"
+        },
+        "W074-purchases-return__ar__390x844.png": {
+          "region": "main#app-main",
+          "width": 390,
+          "height": 844,
+          "overflow": 0,
+          "fieldCount": 4,
           "fieldProblems": 0,
           "dir": "rtl"
         }
@@ -1738,6 +2346,472 @@
             "ok": true,
             "blockedDelta": 0,
             "pageErrorsDelta": 0
+          },
+          {
+            "stage": "W062 receipt filters and recovery",
+            "check": "Customer filter isolates both posted receipts",
+            "ok": true
+          },
+          {
+            "stage": "W062 receipt filters and recovery",
+            "check": "Cash account filter excludes USD and keeps exact ILS amount",
+            "ok": true
+          },
+          {
+            "stage": "W062 delayed real search",
+            "check": "Visible busy or status indication while receipt search is pending",
+            "ok": true
+          },
+          {
+            "stage": "W062 delayed real search",
+            "check": "Localized empty result replaces all rows",
+            "ok": true
+          },
+          {
+            "stage": "W062 delayed real search",
+            "check": "Clear recovers filtered receipt and search focus",
+            "ok": true
+          },
+          {
+            "stage": "W064 receipt detail and Back",
+            "check": "Opened register number and allocated invoice agree",
+            "ok": true
+          },
+          {
+            "stage": "W064 receipt detail and Back",
+            "check": "Receipt Back restores search, customer, cash account and selected row",
+            "ok": true
+          },
+          {
+            "stage": "W064 receipt detail and Back",
+            "check": "Zero blocked requests and page errors",
+            "ok": true,
+            "blockedDelta": 0,
+            "pageErrorsDelta": 0
+          },
+          {
+            "stage": "W064 authorized receipt preview",
+            "check": "Localized print action targets this document in a new tab",
+            "ok": true
+          },
+          {
+            "stage": "W064 authorized receipt preview",
+            "check": "Print response is successful, private and non-cacheable",
+            "ok": true
+          },
+          {
+            "stage": "W064 authorized receipt preview",
+            "check": "Authorized preview has localized print control, matching number, amount and currency",
+            "ok": true
+          },
+          {
+            "stage": "W064 authorized receipt preview",
+            "check": "Zero blocked requests and page errors",
+            "ok": true,
+            "blockedDelta": 0,
+            "pageErrorsDelta": 0
+          },
+          {
+            "stage": "W054 invoice filters, empty, busy and reset",
+            "check": "Invoice customer and posted status filters keep posted invoice visible",
+            "ok": true
+          },
+          {
+            "stage": "W054 change issue date without a second action",
+            "check": "Invoice date filter produces localized empty result with zero rows",
+            "ok": true
+          },
+          {
+            "stage": "W054 change issue date without a second action",
+            "check": "Clearing invoice date filter restores matching posted invoice",
+            "ok": true
+          },
+          {
+            "stage": "W054 change issue date without a second action",
+            "check": "Visible busy or status indication while invoice search is pending",
+            "ok": true
+          },
+          {
+            "stage": "W054 change issue date without a second action",
+            "check": "Localized invoice empty result replaces all rows",
+            "ok": true
+          },
+          {
+            "stage": "W054 change issue date without a second action",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "W054-invoices-empty",
+            "width": 1250
+          },
+          {
+            "stage": "W054 change issue date without a second action",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "W054-invoices-empty",
+            "width": 390
+          },
+          {
+            "stage": "W054 change issue date without a second action",
+            "check": "Clearing invoice search restores focus and keeps customer and status filters",
+            "ok": true
+          },
+          {
+            "stage": "W054 change issue date without a second action",
+            "check": "Resetting invoice status and customer clears active filter count badge",
+            "ok": true
+          },
+          {
+            "stage": "W054 verify route query",
+            "check": "Exact invoice search isolates the posted invoice",
+            "ok": true
+          },
+          {
+            "stage": "W054 W057 dated invoice search and Back (posted)",
+            "check": "Exact invoice search with issue date isolates the posted invoice",
+            "ok": true
+          },
+          {
+            "stage": "W054 W057 dated invoice search and Back (posted)",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "W054-invoices-populated",
+            "width": 1250
+          },
+          {
+            "stage": "W054 W057 dated invoice search and Back (posted)",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "W054-invoices-populated",
+            "width": 390
+          },
+          {
+            "stage": "W054 W057 dated invoice search and Back (posted)",
+            "check": "Detail matches invoice number",
+            "ok": true
+          },
+          {
+            "stage": "W054 W057 dated invoice search and Back (posted)",
+            "check": "Invoice Back restores query, customer, issue date, posted status, visible row and keyboard focus",
+            "ok": true
+          },
+          {
+            "stage": "W054 W057 dated invoice search and Back (partial)",
+            "check": "Exact invoice search with issue date isolates the partial invoice",
+            "ok": true
+          },
+          {
+            "stage": "W054 W057 dated invoice search and Back (partial)",
+            "check": "Detail matches invoice number",
+            "ok": true
+          },
+          {
+            "stage": "W054 W057 dated invoice search and Back (partial)",
+            "check": "Invoice Back restores query, customer, issue date, partial status, visible row and keyboard focus",
+            "ok": true
+          },
+          {
+            "stage": "W054 W057 dated invoice search and Back (partial)",
+            "check": "Zero blocked requests and page errors",
+            "ok": true,
+            "blockedDelta": 0,
+            "pageErrorsDelta": 0
+          },
+          {
+            "stage": "W057 authorized invoice preview",
+            "check": "Localized print action targets this document in a new tab",
+            "ok": true
+          },
+          {
+            "stage": "W057 authorized invoice preview",
+            "check": "Print response is successful, private and non-cacheable",
+            "ok": true
+          },
+          {
+            "stage": "W057 authorized invoice preview",
+            "check": "Authorized preview has localized print control, matching number, amount and currency",
+            "ok": true
+          },
+          {
+            "stage": "W057 authorized invoice preview",
+            "check": "Zero blocked requests and page errors",
+            "ok": true,
+            "blockedDelta": 0,
+            "pageErrorsDelta": 0
+          },
+          {
+            "stage": "W086 vendor payment filters and recovery",
+            "check": "Vendor filter isolates both posted vendor payments",
+            "ok": true
+          },
+          {
+            "stage": "W086 vendor payment filters and recovery",
+            "check": "Cash account filter excludes USD and keeps exact ILS vendor payment amount",
+            "ok": true
+          },
+          {
+            "stage": "W086 delayed real search",
+            "check": "Visible busy or status indication while vendor payment search is pending",
+            "ok": true
+          },
+          {
+            "stage": "W086 delayed real search",
+            "check": "Localized vendor payment empty result replaces all rows",
+            "ok": true
+          },
+          {
+            "stage": "W086 delayed real search",
+            "check": "Clear recovers filtered vendor payment and search focus",
+            "ok": true
+          },
+          {
+            "stage": "W088 vendor payment detail and Back",
+            "check": "Opened vendor payment number, amounts and allocated purchase agree",
+            "ok": true
+          },
+          {
+            "stage": "W088 vendor payment detail and Back",
+            "check": "Vendor payment Back restores search, vendor, cash account, visible row and focus",
+            "ok": true
+          },
+          {
+            "stage": "W088 vendor payment detail and Back",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "W086-vendor-payments-return",
+            "width": 1250
+          },
+          {
+            "stage": "W088 vendor payment detail and Back",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "W086-vendor-payments-return",
+            "width": 390
+          },
+          {
+            "stage": "W088 vendor payment detail and Back",
+            "check": "Zero blocked requests and page errors",
+            "ok": true,
+            "blockedDelta": 0,
+            "pageErrorsDelta": 0
+          },
+          {
+            "stage": "W088 authorized vendor payment preview",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "W088-vendor-payment-detail",
+            "width": 1250
+          },
+          {
+            "stage": "W088 authorized vendor payment preview",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "W088-vendor-payment-detail",
+            "width": 390
+          },
+          {
+            "stage": "W088 authorized vendor payment preview",
+            "check": "Localized print action targets this document in a new tab",
+            "ok": true
+          },
+          {
+            "stage": "W088 authorized vendor payment preview",
+            "check": "Print response is successful, private and non-cacheable",
+            "ok": true
+          },
+          {
+            "stage": "W088 authorized vendor payment preview",
+            "check": "Authorized preview has localized print control, matching number, amount and currency",
+            "ok": true
+          },
+          {
+            "stage": "W088 authorized vendor payment preview",
+            "check": "Zero blocked requests and page errors",
+            "ok": true,
+            "blockedDelta": 0,
+            "pageErrorsDelta": 0
+          },
+          {
+            "stage": "W074 purchase filters, empty, busy and reset",
+            "check": "Purchase vendor selector has a visible, associated localized label",
+            "ok": true
+          },
+          {
+            "stage": "W074 purchase filters, empty, busy and reset",
+            "check": "Purchase vendor and posted status filters keep posted purchase visible",
+            "ok": true
+          },
+          {
+            "stage": "W074 purchase filters, empty, busy and reset",
+            "check": "Visible busy or status indication while purchase search is pending",
+            "ok": true
+          },
+          {
+            "stage": "W074 purchase filters, empty, busy and reset",
+            "check": "Localized purchase empty result replaces all rows",
+            "ok": true
+          },
+          {
+            "stage": "W074 purchase filters, empty, busy and reset",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "W074-purchases-empty",
+            "width": 1250
+          },
+          {
+            "stage": "W074 purchase filters, empty, busy and reset",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "W074-purchases-empty",
+            "width": 390
+          },
+          {
+            "stage": "W074 purchase filters, empty, busy and reset",
+            "check": "Clearing purchase search restores focus and keeps vendor filter",
+            "ok": true
+          },
+          {
+            "stage": "W074 purchase filters, empty, busy and reset",
+            "check": "Resetting purchase status and vendor clears active filter count badge",
+            "ok": true
+          },
+          {
+            "stage": "W074 verify route query",
+            "check": "Exact purchase search isolates the posted purchase",
+            "ok": true
+          },
+          {
+            "stage": "W074 verify route query",
+            "check": "Purchase detail matches number, total, paid and remaining amounts",
+            "ok": true
+          },
+          {
+            "stage": "W074 verify route query",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "W077-purchase-detail",
+            "width": 1250
+          },
+          {
+            "stage": "W074 verify route query",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "W077-purchase-detail",
+            "width": 390
+          },
+          {
+            "stage": "W074 verify route query",
+            "check": "Purchase Back restores query, vendor, status, visible row and keyboard focus",
+            "ok": true
+          },
+          {
+            "stage": "W074 verify route query",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "W074-purchases-return",
+            "width": 1250
+          },
+          {
+            "stage": "W074 verify route query",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "W074-purchases-return",
+            "width": 390
+          },
+          {
+            "stage": "W074 verify route query",
+            "check": "Zero blocked requests and page errors",
+            "ok": true,
+            "blockedDelta": 0,
+            "pageErrorsDelta": 0
+          },
+          {
+            "stage": "W077 authorized purchase preview",
+            "check": "Localized print action targets this document in a new tab",
+            "ok": true
+          },
+          {
+            "stage": "W077 authorized purchase preview",
+            "check": "Print response is successful, private and non-cacheable",
+            "ok": true
+          },
+          {
+            "stage": "W077 authorized purchase preview",
+            "check": "Authorized preview has localized print control, matching number, amount and currency",
+            "ok": true
+          },
+          {
+            "stage": "W077 authorized purchase preview",
+            "check": "Zero blocked requests and page errors",
+            "ok": true,
+            "blockedDelta": 0,
+            "pageErrorsDelta": 0
+          },
+          {
+            "stage": "Restricted payments register",
+            "check": "Direct access denied without document content",
+            "ok": true
+          },
+          {
+            "stage": "Restricted invoices detail",
+            "check": "Direct access denied without document content",
+            "ok": true
+          },
+          {
+            "stage": "Restricted print invoice",
+            "check": "Direct access denied without document content",
+            "ok": true
+          },
+          {
+            "stage": "Restricted vendor-payments register",
+            "check": "Direct access denied without document content",
+            "ok": true
+          },
+          {
+            "stage": "Restricted purchases register",
+            "check": "Direct access denied without document content",
+            "ok": true
+          },
+          {
+            "stage": "Restricted purchases detail",
+            "check": "Direct access denied without document content",
+            "ok": true
+          },
+          {
+            "stage": "Restricted print purchase",
+            "check": "Direct access denied without document content",
+            "ok": true
+          },
+          {
+            "stage": "Restricted payments detail",
+            "check": "Direct access denied without document content",
+            "ok": true
+          },
+          {
+            "stage": "Restricted print payment",
+            "check": "Direct access denied without document content",
+            "ok": true
+          },
+          {
+            "stage": "Restricted vendor-payments detail",
+            "check": "Direct access denied without document content",
+            "ok": true
+          },
+          {
+            "stage": "Restricted print vendor-payment",
+            "check": "Direct access denied without document content",
+            "ok": true
+          },
+          {
+            "stage": "Restricted print vendor-payment",
+            "check": "Zero blocked requests and page errors",
+            "ok": true,
+            "blockedDelta": 0,
+            "pageErrorsDelta": 0
+          },
+          {
+            "stage": "J23 register read effects",
+            "check": "Register and preview visits leave tracked business counts unchanged",
+            "ok": true
           }
         ],
         "screenshots": [
@@ -1756,7 +2830,21 @@
           "J23-vendor-payment-credit__en__1250x900.png",
           "J23-vendor-payment-credit__en__390x844.png",
           "J23-vendor-statement-after__en__1250x900.png",
-          "J23-vendor-statement-after__en__390x844.png"
+          "J23-vendor-statement-after__en__390x844.png",
+          "W054-invoices-empty__en__1250x900.png",
+          "W054-invoices-empty__en__390x844.png",
+          "W054-invoices-populated__en__1250x900.png",
+          "W054-invoices-populated__en__390x844.png",
+          "W086-vendor-payments-return__en__1250x900.png",
+          "W086-vendor-payments-return__en__390x844.png",
+          "W088-vendor-payment-detail__en__1250x900.png",
+          "W088-vendor-payment-detail__en__390x844.png",
+          "W074-purchases-empty__en__1250x900.png",
+          "W074-purchases-empty__en__390x844.png",
+          "W077-purchase-detail__en__1250x900.png",
+          "W077-purchase-detail__en__390x844.png",
+          "W074-purchases-return__en__1250x900.png",
+          "W074-purchases-return__en__390x844.png"
         ],
         "exceptions": [],
         "cPayCounts": {
@@ -2036,6 +3124,132 @@
           "height": 844,
           "overflow": 0,
           "fieldCount": 2,
+          "fieldProblems": 0,
+          "dir": "ltr"
+        },
+        "W054-invoices-empty__en__1250x900.png": {
+          "region": "main#app-main",
+          "width": 1250,
+          "height": 900,
+          "overflow": 0,
+          "fieldCount": 4,
+          "fieldProblems": 0,
+          "dir": "ltr"
+        },
+        "W054-invoices-empty__en__390x844.png": {
+          "region": "main#app-main",
+          "width": 390,
+          "height": 844,
+          "overflow": 0,
+          "fieldCount": 4,
+          "fieldProblems": 0,
+          "dir": "ltr"
+        },
+        "W054-invoices-populated__en__1250x900.png": {
+          "region": "main#app-main",
+          "width": 1250,
+          "height": 900,
+          "overflow": 0,
+          "fieldCount": 5,
+          "fieldProblems": 0,
+          "dir": "ltr"
+        },
+        "W054-invoices-populated__en__390x844.png": {
+          "region": "main#app-main",
+          "width": 390,
+          "height": 844,
+          "overflow": 0,
+          "fieldCount": 5,
+          "fieldProblems": 0,
+          "dir": "ltr"
+        },
+        "W086-vendor-payments-return__en__1250x900.png": {
+          "region": "main#app-main",
+          "width": 1250,
+          "height": 900,
+          "overflow": 0,
+          "fieldCount": 5,
+          "fieldProblems": 0,
+          "dir": "ltr"
+        },
+        "W086-vendor-payments-return__en__390x844.png": {
+          "region": "main#app-main",
+          "width": 390,
+          "height": 844,
+          "overflow": 0,
+          "fieldCount": 5,
+          "fieldProblems": 0,
+          "dir": "ltr"
+        },
+        "W088-vendor-payment-detail__en__1250x900.png": {
+          "region": "main#app-main",
+          "width": 1250,
+          "height": 900,
+          "overflow": 0,
+          "fieldCount": 0,
+          "fieldProblems": 0,
+          "dir": "ltr"
+        },
+        "W088-vendor-payment-detail__en__390x844.png": {
+          "region": "main#app-main",
+          "width": 390,
+          "height": 844,
+          "overflow": 0,
+          "fieldCount": 0,
+          "fieldProblems": 0,
+          "dir": "ltr"
+        },
+        "W074-purchases-empty__en__1250x900.png": {
+          "region": "main#app-main",
+          "width": 1250,
+          "height": 900,
+          "overflow": 0,
+          "fieldCount": 3,
+          "fieldProblems": 0,
+          "dir": "ltr"
+        },
+        "W074-purchases-empty__en__390x844.png": {
+          "region": "main#app-main",
+          "width": 390,
+          "height": 844,
+          "overflow": 0,
+          "fieldCount": 3,
+          "fieldProblems": 0,
+          "dir": "ltr"
+        },
+        "W077-purchase-detail__en__1250x900.png": {
+          "region": "main#app-main",
+          "width": 1250,
+          "height": 900,
+          "overflow": 0,
+          "fieldCount": 0,
+          "fieldProblems": 0,
+          "dir": "ltr"
+        },
+        "W077-purchase-detail__en__390x844.png": {
+          "region": "main#app-main",
+          "width": 390,
+          "height": 844,
+          "overflow": 0,
+          "fieldCount": 0,
+          "fieldProblems": 0,
+          "dir": "ltr"
+        },
+        "W074-purchases-return__en__1250x900.png": {
+          "region": "main#app-main",
+          "width": 1250,
+          "height": 900,
+          "overflow": 0,
+          "fieldCount": 4,
+          "fieldProblems": 0,
+          "dir": "ltr"
+        },
+        "W074-purchases-return__en__390x844.png": {
+          "region": "main#app-main",
+          "width": 390,
+          "height": 844,
+          "overflow": 0,
+          "fieldCount": 4,
           "fieldProblems": 0,
           "dir": "ltr"
         }

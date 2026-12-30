@@ -1,0 +1,384 @@
+{
+  "commit": "5552fd33ad5afb7c4dd13cbbcdc33fbe5bec3a6d",
+  "tree": "7fffe138f0c3f666e9715a697049ccec31b7cb29",
+  "same": 94,
+  "different": [],
+  "frames": {
+    "pos-ar-640dp-200-96-line-total.png": {
+      "focused": "7df56691fa82a4eef4d952ced168bdb4fc6e35ffa7a07e17af41d5fdb5e707c4",
+      "visual": "7df56691fa82a4eef4d952ced168bdb4fc6e35ffa7a07e17af41d5fdb5e707c4"
+    },
+    "pos-en-320dp-200-240-restored.png": {
+      "focused": "eb7d19441e156113c6fba8b63c24ad61faf3239cb28090e876cb13a6ae3ea180",
+      "visual": "eb7d19441e156113c6fba8b63c24ad61faf3239cb28090e876cb13a6ae3ea180"
+    },
+    "pos-en-320dp-200-270-name.png": {
+      "focused": "24920611c8c636a752f9033d75f4120ce61017a76b34a99b27f421c910203de6",
+      "visual": "24920611c8c636a752f9033d75f4120ce61017a76b34a99b27f421c910203de6"
+    },
+    "pos-ar-320dp-200-240-selected.png": {
+      "focused": "fc1e88fa7388426fad752dfb02d2c3cea51f90e26effe717fed45dde2e9b9397",
+      "visual": "fc1e88fa7388426fad752dfb02d2c3cea51f90e26effe717fed45dde2e9b9397"
+    },
+    "pos-ar-320dp-200-270-details.png": {
+      "focused": "da2c4d3130ba87c1e1eb20b1e5222d4bacd9e6c4780042f8635f5d63b0548a1e",
+      "visual": "da2c4d3130ba87c1e1eb20b1e5222d4bacd9e6c4780042f8635f5d63b0548a1e"
+    },
+    "pos-ar-320dp-200-96-details.png": {
+      "focused": "da2c4d3130ba87c1e1eb20b1e5222d4bacd9e6c4780042f8635f5d63b0548a1e",
+      "visual": "da2c4d3130ba87c1e1eb20b1e5222d4bacd9e6c4780042f8635f5d63b0548a1e"
+    },
+    "pos-en-640dp-200-96-review.png": {
+      "focused": "bee09a044bd029a29958271dd11d3dbeb898f75acc4ea9f920261c03d4d55811",
+      "visual": "bee09a044bd029a29958271dd11d3dbeb898f75acc4ea9f920261c03d4d55811"
+    },
+    "pos-en-320dp-200-240-line-total.png": {
+      "focused": "adbd0817479bebc8aa94fbf4fd8f1892e81b6f0a9133837544adb0e27d2eb9b6",
+      "visual": "adbd0817479bebc8aa94fbf4fd8f1892e81b6f0a9133837544adb0e27d2eb9b6"
+    },
+    "pos-en-640dp-200-96-empty.png": {
+      "focused": "448993a3a5af647735817f233ff94c7bb39c6a754c997c134e92fa06f6308949",
+      "visual": "448993a3a5af647735817f233ff94c7bb39c6a754c997c134e92fa06f6308949"
+    },
+    "pos-en-320dp-200-96-line-total.png": {
+      "focused": "5ddfe7798f26e2163b9c2321769e02e268c4af9bc3d8376359fab0950ee49694",
+      "visual": "5ddfe7798f26e2163b9c2321769e02e268c4af9bc3d8376359fab0950ee49694"
+    },
+    "pos-en-640dp-200-96-header.png": {
+      "focused": "448993a3a5af647735817f233ff94c7bb39c6a754c997c134e92fa06f6308949",
+      "visual": "448993a3a5af647735817f233ff94c7bb39c6a754c997c134e92fa06f6308949"
+    },
+    "pos-ar-320dp-200-240-pack.png": {
+      "focused": "da2c4d3130ba87c1e1eb20b1e5222d4bacd9e6c4780042f8635f5d63b0548a1e",
+      "visual": "da2c4d3130ba87c1e1eb20b1e5222d4bacd9e6c4780042f8635f5d63b0548a1e"
+    },
+    "pos-en-320dp-200-270-price.png": {
+      "focused": "50da94f7bedc3c06d692d1ab40131919e78bbd9b0268f35f84a2d06aca74a795",
+      "visual": "50da94f7bedc3c06d692d1ab40131919e78bbd9b0268f35f84a2d06aca74a795"
+    },
+    "pos-en-320dp-200-270-selected.png": {
+      "focused": "1d7ec38f93f00b2597f50dca02c66a64d138b2355af65c2ceab27099a34183c9",
+      "visual": "1d7ec38f93f00b2597f50dca02c66a64d138b2355af65c2ceab27099a34183c9"
+    },
+    "pos-en-320dp-200-270-review.png": {
+      "focused": "525b0f6605ab7dc7b7ee12350a3250b5b1864d0f5e5351d73a1659f662713327",
+      "visual": "525b0f6605ab7dc7b7ee12350a3250b5b1864d0f5e5351d73a1659f662713327"
+    },
+    "pos-ar-320dp-200-240-name.png": {
+      "focused": "da2c4d3130ba87c1e1eb20b1e5222d4bacd9e6c4780042f8635f5d63b0548a1e",
+      "visual": "da2c4d3130ba87c1e1eb20b1e5222d4bacd9e6c4780042f8635f5d63b0548a1e"
+    },
+    "pos-en-320dp-200-240-name.png": {
+      "focused": "24920611c8c636a752f9033d75f4120ce61017a76b34a99b27f421c910203de6",
+      "visual": "24920611c8c636a752f9033d75f4120ce61017a76b34a99b27f421c910203de6"
+    },
+    "pos-ar-320dp-200-96-restored.png": {
+      "focused": "a12911c36f39381af3aac0d3670d7f559c952322fab3bff48e9cda1cb7feb65a",
+      "visual": "a12911c36f39381af3aac0d3670d7f559c952322fab3bff48e9cda1cb7feb65a"
+    },
+    "pos-en-320dp-200-270-details.png": {
+      "focused": "24920611c8c636a752f9033d75f4120ce61017a76b34a99b27f421c910203de6",
+      "visual": "24920611c8c636a752f9033d75f4120ce61017a76b34a99b27f421c910203de6"
+    },
+    "pos-ar-320dp-200-96-empty.png": {
+      "focused": "03e94628d5d3306351949507ce75e4d3df58b3db8065af1bfedd890e16d3063e",
+      "visual": "03e94628d5d3306351949507ce75e4d3df58b3db8065af1bfedd890e16d3063e"
+    },
+    "pos-ar-320dp-200-270-price.png": {
+      "focused": "e4d195bcf0b86f55f348a5734b396d715e95064165c05aeb6522674fd209f66b",
+      "visual": "e4d195bcf0b86f55f348a5734b396d715e95064165c05aeb6522674fd209f66b"
+    },
+    "pos-en-640dp-200-96-selected.png": {
+      "focused": "d19d81d443e2f8b346ddda4280b9d6d32fde426d89d4fd8bbcef76fe532c25e1",
+      "visual": "d19d81d443e2f8b346ddda4280b9d6d32fde426d89d4fd8bbcef76fe532c25e1"
+    },
+    "pos-en-320dp-200-270-restored.png": {
+      "focused": "eb7d19441e156113c6fba8b63c24ad61faf3239cb28090e876cb13a6ae3ea180",
+      "visual": "eb7d19441e156113c6fba8b63c24ad61faf3239cb28090e876cb13a6ae3ea180"
+    },
+    "pos-ar-320dp-200-240-empty.png": {
+      "focused": "65ad05439fc333d434d95bf2d29b36b7cab937ff7a40732cabeeeb110573d2a1",
+      "visual": "65ad05439fc333d434d95bf2d29b36b7cab937ff7a40732cabeeeb110573d2a1"
+    },
+    "pos-ar-320dp-200-240-price.png": {
+      "focused": "052cea5afacf3aef8b90570b0b456fb24b624cf06dd0216f1caf59a7ed65cb6e",
+      "visual": "052cea5afacf3aef8b90570b0b456fb24b624cf06dd0216f1caf59a7ed65cb6e"
+    },
+    "pos-ar-320dp-200-270-selected.png": {
+      "focused": "6369a562ac05a71da90c48cd9304489678e7f16be033de77f8ff281feb9764f3",
+      "visual": "6369a562ac05a71da90c48cd9304489678e7f16be033de77f8ff281feb9764f3"
+    },
+    "pos-en-320dp-200-240-header.png": {
+      "focused": "e055c5e9c9f26fd6157751b9bf0e9273e2664e549ae937eb44e4666126a6afe9",
+      "visual": "e055c5e9c9f26fd6157751b9bf0e9273e2664e549ae937eb44e4666126a6afe9"
+    },
+    "pos-en-320dp-200-96-review.png": {
+      "focused": "525b0f6605ab7dc7b7ee12350a3250b5b1864d0f5e5351d73a1659f662713327",
+      "visual": "525b0f6605ab7dc7b7ee12350a3250b5b1864d0f5e5351d73a1659f662713327"
+    },
+    "pos-en-320dp-200-96-empty.png": {
+      "focused": "193f1f81cbcaa28373d3eb83c0c8f71e21c657207ed409b8465d5d129928ec6a",
+      "visual": "193f1f81cbcaa28373d3eb83c0c8f71e21c657207ed409b8465d5d129928ec6a"
+    },
+    "pos-en-320dp-200-270-header.png": {
+      "focused": "72510fa03f51095f5863f14716177ca4709cea991ccf9a5cb0667670c9fcbaec",
+      "visual": "72510fa03f51095f5863f14716177ca4709cea991ccf9a5cb0667670c9fcbaec"
+    },
+    "pos-en-640dp-200-96-price.png": {
+      "focused": "d82cef23797ce6b171bdf7f1d767bf3b04fc632c2c5179113d53369bc853432b",
+      "visual": "d82cef23797ce6b171bdf7f1d767bf3b04fc632c2c5179113d53369bc853432b"
+    },
+    "pos-ar-640dp-200-96-review.png": {
+      "focused": "d6aea4dc31711873931974e5734902059cf5547b73d334d8f77c6e71bf0496db",
+      "visual": "d6aea4dc31711873931974e5734902059cf5547b73d334d8f77c6e71bf0496db"
+    },
+    "pos-ar-320dp-200-270-header.png": {
+      "focused": "9292be9e9395d5a7ac779a3f2439d9e8e13bbd06d26015fa9c8a84f373e0b5cf",
+      "visual": "9292be9e9395d5a7ac779a3f2439d9e8e13bbd06d26015fa9c8a84f373e0b5cf"
+    },
+    "pos-ar-640dp-200-96-name.png": {
+      "focused": "54ab62fadf1a2405dc01c5c90ba15199c79d2044cb3da1484f12512b170450fe",
+      "visual": "54ab62fadf1a2405dc01c5c90ba15199c79d2044cb3da1484f12512b170450fe"
+    },
+    "pos-en-320dp-200-240-empty.png": {
+      "focused": "e055c5e9c9f26fd6157751b9bf0e9273e2664e549ae937eb44e4666126a6afe9",
+      "visual": "e055c5e9c9f26fd6157751b9bf0e9273e2664e549ae937eb44e4666126a6afe9"
+    },
+    "pos-en-320dp-200-96-pack.png": {
+      "focused": "24920611c8c636a752f9033d75f4120ce61017a76b34a99b27f421c910203de6",
+      "visual": "24920611c8c636a752f9033d75f4120ce61017a76b34a99b27f421c910203de6"
+    },
+    "pos-en-320dp-200-96-restored.png": {
+      "focused": "eb7d19441e156113c6fba8b63c24ad61faf3239cb28090e876cb13a6ae3ea180",
+      "visual": "eb7d19441e156113c6fba8b63c24ad61faf3239cb28090e876cb13a6ae3ea180"
+    },
+    "sale-shell-empty-inset-270.png": {
+      "focused": "a68e9d9e7ed007314b0d365d8725c90918a53d25816db7abaa4c436bc0a164b3",
+      "visual": "a68e9d9e7ed007314b0d365d8725c90918a53d25816db7abaa4c436bc0a164b3"
+    },
+    "sale-shell-inset-96.png": {
+      "focused": "5049f9d5aadea3f0b2e17102155522833169051b28777157362e7e1013b368d9",
+      "visual": "5049f9d5aadea3f0b2e17102155522833169051b28777157362e7e1013b368d9"
+    },
+    "pos-en-320dp-200-96-price.png": {
+      "focused": "f75ac541cdd221d42f9d018ca9c213035e693bebf73b20793633343778781001",
+      "visual": "f75ac541cdd221d42f9d018ca9c213035e693bebf73b20793633343778781001"
+    },
+    "pos-en-320dp-200-240-selected.png": {
+      "focused": "c654b744f3aae6c0311ad9899ebe61a1030e232af1d90ecdf4dec7c1b695ec89",
+      "visual": "c654b744f3aae6c0311ad9899ebe61a1030e232af1d90ecdf4dec7c1b695ec89"
+    },
+    "pos-en-320dp-200-270-empty.png": {
+      "focused": "72510fa03f51095f5863f14716177ca4709cea991ccf9a5cb0667670c9fcbaec",
+      "visual": "72510fa03f51095f5863f14716177ca4709cea991ccf9a5cb0667670c9fcbaec"
+    },
+    "pos-ar-320dp-200-270-name.png": {
+      "focused": "da2c4d3130ba87c1e1eb20b1e5222d4bacd9e6c4780042f8635f5d63b0548a1e",
+      "visual": "da2c4d3130ba87c1e1eb20b1e5222d4bacd9e6c4780042f8635f5d63b0548a1e"
+    },
+    "pos-en-640dp-200-96-pack.png": {
+      "focused": "cf16927144287a3dd1c6a82aa1cb74b5cd5b103be6e82541d8c231cd2b55ba85",
+      "visual": "cf16927144287a3dd1c6a82aa1cb74b5cd5b103be6e82541d8c231cd2b55ba85"
+    },
+    "pos-ar-320dp-200-96-review.png": {
+      "focused": "75d59009ec889f64d5eedc2fdcb8ca86d26979a1ff280064dbaab5a946cc41d8",
+      "visual": "75d59009ec889f64d5eedc2fdcb8ca86d26979a1ff280064dbaab5a946cc41d8"
+    },
+    "pos-ar-320dp-200-96-selected.png": {
+      "focused": "ac603274bb7a377717f572d7e027a096485aed6536f765e1e86cc073388d01ec",
+      "visual": "ac603274bb7a377717f572d7e027a096485aed6536f765e1e86cc073388d01ec"
+    },
+    "sale-shell-inset-240.png": {
+      "focused": "d6cb7fb723125016fd74ee0240d877d8ddbc718352349ec53b07a0ed5bc4aa2a",
+      "visual": "d6cb7fb723125016fd74ee0240d877d8ddbc718352349ec53b07a0ed5bc4aa2a"
+    },
+    "pos-en-640dp-200-96-restored.png": {
+      "focused": "74431788138d99ae294efbcf6fe5aee93eba30db802c6f71fe2e95a40a24fc8d",
+      "visual": "74431788138d99ae294efbcf6fe5aee93eba30db802c6f71fe2e95a40a24fc8d"
+    },
+    "pos-en-320dp-200-240-stepper.png": {
+      "focused": "e0010569a96701ffee09800dd1b3035c0720f243f5ddb596364a5c38c5fd1027",
+      "visual": "e0010569a96701ffee09800dd1b3035c0720f243f5ddb596364a5c38c5fd1027"
+    },
+    "pos-ar-640dp-200-96-details.png": {
+      "focused": "54ab62fadf1a2405dc01c5c90ba15199c79d2044cb3da1484f12512b170450fe",
+      "visual": "54ab62fadf1a2405dc01c5c90ba15199c79d2044cb3da1484f12512b170450fe"
+    },
+    "pos-en-320dp-200-240-review.png": {
+      "focused": "525b0f6605ab7dc7b7ee12350a3250b5b1864d0f5e5351d73a1659f662713327",
+      "visual": "525b0f6605ab7dc7b7ee12350a3250b5b1864d0f5e5351d73a1659f662713327"
+    },
+    "pos-ar-640dp-200-96-empty.png": {
+      "focused": "6a7c55f18366b26061afc598257ef4f17e2f765451438bd78825475652842b13",
+      "visual": "6a7c55f18366b26061afc598257ef4f17e2f765451438bd78825475652842b13"
+    },
+    "pos-en-320dp-200-240-price.png": {
+      "focused": "c26b43975dd76bf419689ecbd2087f191bf094012a4e499c8dedfa8ef6b3d51e",
+      "visual": "c26b43975dd76bf419689ecbd2087f191bf094012a4e499c8dedfa8ef6b3d51e"
+    },
+    "pos-en-640dp-200-96-details.png": {
+      "focused": "cf16927144287a3dd1c6a82aa1cb74b5cd5b103be6e82541d8c231cd2b55ba85",
+      "visual": "cf16927144287a3dd1c6a82aa1cb74b5cd5b103be6e82541d8c231cd2b55ba85"
+    },
+    "pos-ar-640dp-200-96-price.png": {
+      "focused": "12cbe488e3d367809e7dac2c047574cb2b3ec9ba229348605b6ed7a45e05bf06",
+      "visual": "12cbe488e3d367809e7dac2c047574cb2b3ec9ba229348605b6ed7a45e05bf06"
+    },
+    "sale-shell-inset-270.png": {
+      "focused": "32d06d7caa2edf1281f6ffb16d68a6e6d67c78c2b429558d44dab851f019f9aa",
+      "visual": "32d06d7caa2edf1281f6ffb16d68a6e6d67c78c2b429558d44dab851f019f9aa"
+    },
+    "sale-shell-empty-inset-96.png": {
+      "focused": "8d7e9ee109f43c8c0908e8ae0c4573a1abfb59c4ecede5398d4cb6ae46b16660",
+      "visual": "8d7e9ee109f43c8c0908e8ae0c4573a1abfb59c4ecede5398d4cb6ae46b16660"
+    },
+    "pos-en-320dp-200-96-stepper.png": {
+      "focused": "e0010569a96701ffee09800dd1b3035c0720f243f5ddb596364a5c38c5fd1027",
+      "visual": "e0010569a96701ffee09800dd1b3035c0720f243f5ddb596364a5c38c5fd1027"
+    },
+    "pos-ar-320dp-200-96-name.png": {
+      "focused": "da2c4d3130ba87c1e1eb20b1e5222d4bacd9e6c4780042f8635f5d63b0548a1e",
+      "visual": "da2c4d3130ba87c1e1eb20b1e5222d4bacd9e6c4780042f8635f5d63b0548a1e"
+    },
+    "pos-ar-320dp-200-270-line-total.png": {
+      "focused": "c2a9b370f6832d9d4c768f496d703c12823f8f6ed787cf4d99a3cd1df5ebb397",
+      "visual": "c2a9b370f6832d9d4c768f496d703c12823f8f6ed787cf4d99a3cd1df5ebb397"
+    },
+    "pos-ar-640dp-200-96-restored.png": {
+      "focused": "3fca81bbe0863949ca53a358c2706247074ad19c4015cde925b3f17d10eed584",
+      "visual": "3fca81bbe0863949ca53a358c2706247074ad19c4015cde925b3f17d10eed584"
+    },
+    "pos-ar-640dp-200-96-header.png": {
+      "focused": "6a7c55f18366b26061afc598257ef4f17e2f765451438bd78825475652842b13",
+      "visual": "6a7c55f18366b26061afc598257ef4f17e2f765451438bd78825475652842b13"
+    },
+    "pos-en-320dp-200-270-pack.png": {
+      "focused": "24920611c8c636a752f9033d75f4120ce61017a76b34a99b27f421c910203de6",
+      "visual": "24920611c8c636a752f9033d75f4120ce61017a76b34a99b27f421c910203de6"
+    },
+    "pos-ar-320dp-200-240-details.png": {
+      "focused": "da2c4d3130ba87c1e1eb20b1e5222d4bacd9e6c4780042f8635f5d63b0548a1e",
+      "visual": "da2c4d3130ba87c1e1eb20b1e5222d4bacd9e6c4780042f8635f5d63b0548a1e"
+    },
+    "pos-ar-320dp-200-96-pack.png": {
+      "focused": "da2c4d3130ba87c1e1eb20b1e5222d4bacd9e6c4780042f8635f5d63b0548a1e",
+      "visual": "da2c4d3130ba87c1e1eb20b1e5222d4bacd9e6c4780042f8635f5d63b0548a1e"
+    },
+    "sale-shell-empty-inset-240.png": {
+      "focused": "a44ee2d317ab53db98110b27ce50e558d606cb869b42984036c6769ae8b8c72e",
+      "visual": "a44ee2d317ab53db98110b27ce50e558d606cb869b42984036c6769ae8b8c72e"
+    },
+    "pos-en-640dp-200-96-line-total.png": {
+      "focused": "af5f7fb9fbb5c60bc57da3386fc3fbd93e0964779a7cb408f83685ae99d83566",
+      "visual": "af5f7fb9fbb5c60bc57da3386fc3fbd93e0964779a7cb408f83685ae99d83566"
+    },
+    "pos-en-640dp-200-96-name.png": {
+      "focused": "cf16927144287a3dd1c6a82aa1cb74b5cd5b103be6e82541d8c231cd2b55ba85",
+      "visual": "cf16927144287a3dd1c6a82aa1cb74b5cd5b103be6e82541d8c231cd2b55ba85"
+    },
+    "pos-en-320dp-200-240-details.png": {
+      "focused": "24920611c8c636a752f9033d75f4120ce61017a76b34a99b27f421c910203de6",
+      "visual": "24920611c8c636a752f9033d75f4120ce61017a76b34a99b27f421c910203de6"
+    },
+    "pos-ar-640dp-200-96-pack.png": {
+      "focused": "54ab62fadf1a2405dc01c5c90ba15199c79d2044cb3da1484f12512b170450fe",
+      "visual": "54ab62fadf1a2405dc01c5c90ba15199c79d2044cb3da1484f12512b170450fe"
+    },
+    "pos-en-320dp-200-96-selected.png": {
+      "focused": "53a39b66e7421e58a73bf713c86cb8440ca07554634eb8fdfc14e3901f76b991",
+      "visual": "53a39b66e7421e58a73bf713c86cb8440ca07554634eb8fdfc14e3901f76b991"
+    },
+    "pos-en-320dp-200-270-stepper.png": {
+      "focused": "e0010569a96701ffee09800dd1b3035c0720f243f5ddb596364a5c38c5fd1027",
+      "visual": "e0010569a96701ffee09800dd1b3035c0720f243f5ddb596364a5c38c5fd1027"
+    },
+    "pos-en-640dp-200-96-stepper.png": {
+      "focused": "5899d5c3bff6a73180973f0fe7377b08bef02dca1a407a032b5c956781c71661",
+      "visual": "5899d5c3bff6a73180973f0fe7377b08bef02dca1a407a032b5c956781c71661"
+    },
+    "pos-ar-320dp-200-96-header.png": {
+      "focused": "03e94628d5d3306351949507ce75e4d3df58b3db8065af1bfedd890e16d3063e",
+      "visual": "03e94628d5d3306351949507ce75e4d3df58b3db8065af1bfedd890e16d3063e"
+    },
+    "pos-ar-320dp-200-240-header.png": {
+      "focused": "65ad05439fc333d434d95bf2d29b36b7cab937ff7a40732cabeeeb110573d2a1",
+      "visual": "65ad05439fc333d434d95bf2d29b36b7cab937ff7a40732cabeeeb110573d2a1"
+    },
+    "pos-ar-320dp-200-270-stepper.png": {
+      "focused": "a0a053daa7f877a8cf849d0090b2adf872f6bd0575cc18c3fa65648f73a74e87",
+      "visual": "a0a053daa7f877a8cf849d0090b2adf872f6bd0575cc18c3fa65648f73a74e87"
+    },
+    "pos-ar-320dp-200-240-line-total.png": {
+      "focused": "e538af7763fa8060856fddef222f88b64bc63d2e518a3b2a4a9e5cc15dc3566e",
+      "visual": "e538af7763fa8060856fddef222f88b64bc63d2e518a3b2a4a9e5cc15dc3566e"
+    },
+    "pos-ar-320dp-200-96-price.png": {
+      "focused": "81dab47f6fe520c780f87ae240dae1faf04902bcce3b8ac618219ac2f0b5356b",
+      "visual": "81dab47f6fe520c780f87ae240dae1faf04902bcce3b8ac618219ac2f0b5356b"
+    },
+    "pos-ar-640dp-200-96-selected.png": {
+      "focused": "8cc9988c44596399e70729c14c64fa6e2818f660be1e3d8160d953b06e7ef61f",
+      "visual": "8cc9988c44596399e70729c14c64fa6e2818f660be1e3d8160d953b06e7ef61f"
+    },
+    "pos-ar-320dp-200-240-stepper.png": {
+      "focused": "a0a053daa7f877a8cf849d0090b2adf872f6bd0575cc18c3fa65648f73a74e87",
+      "visual": "a0a053daa7f877a8cf849d0090b2adf872f6bd0575cc18c3fa65648f73a74e87"
+    },
+    "pos-ar-320dp-200-270-review.png": {
+      "focused": "75d59009ec889f64d5eedc2fdcb8ca86d26979a1ff280064dbaab5a946cc41d8",
+      "visual": "75d59009ec889f64d5eedc2fdcb8ca86d26979a1ff280064dbaab5a946cc41d8"
+    },
+    "pos-en-320dp-200-96-name.png": {
+      "focused": "24920611c8c636a752f9033d75f4120ce61017a76b34a99b27f421c910203de6",
+      "visual": "24920611c8c636a752f9033d75f4120ce61017a76b34a99b27f421c910203de6"
+    },
+    "pos-ar-320dp-200-96-stepper.png": {
+      "focused": "a0a053daa7f877a8cf849d0090b2adf872f6bd0575cc18c3fa65648f73a74e87",
+      "visual": "a0a053daa7f877a8cf849d0090b2adf872f6bd0575cc18c3fa65648f73a74e87"
+    },
+    "pos-en-320dp-200-96-header.png": {
+      "focused": "193f1f81cbcaa28373d3eb83c0c8f71e21c657207ed409b8465d5d129928ec6a",
+      "visual": "193f1f81cbcaa28373d3eb83c0c8f71e21c657207ed409b8465d5d129928ec6a"
+    },
+    "pos-ar-320dp-200-240-review.png": {
+      "focused": "75d59009ec889f64d5eedc2fdcb8ca86d26979a1ff280064dbaab5a946cc41d8",
+      "visual": "75d59009ec889f64d5eedc2fdcb8ca86d26979a1ff280064dbaab5a946cc41d8"
+    },
+    "pos-ar-320dp-200-270-restored.png": {
+      "focused": "a12911c36f39381af3aac0d3670d7f559c952322fab3bff48e9cda1cb7feb65a",
+      "visual": "a12911c36f39381af3aac0d3670d7f559c952322fab3bff48e9cda1cb7feb65a"
+    },
+    "pos-ar-320dp-200-240-restored.png": {
+      "focused": "a12911c36f39381af3aac0d3670d7f559c952322fab3bff48e9cda1cb7feb65a",
+      "visual": "a12911c36f39381af3aac0d3670d7f559c952322fab3bff48e9cda1cb7feb65a"
+    },
+    "pos-ar-320dp-200-96-line-total.png": {
+      "focused": "3f86d80395b6d9b661000723eb8ea6e7d31600d46bdc6b5f379d0998b9960b24",
+      "visual": "3f86d80395b6d9b661000723eb8ea6e7d31600d46bdc6b5f379d0998b9960b24"
+    },
+    "pos-en-320dp-200-96-details.png": {
+      "focused": "24920611c8c636a752f9033d75f4120ce61017a76b34a99b27f421c910203de6",
+      "visual": "24920611c8c636a752f9033d75f4120ce61017a76b34a99b27f421c910203de6"
+    },
+    "pos-ar-640dp-200-96-stepper.png": {
+      "focused": "5c2fae02fa0560404a92a5768bd321b2cb5dfe7413bbbf069e961608655fff4a",
+      "visual": "5c2fae02fa0560404a92a5768bd321b2cb5dfe7413bbbf069e961608655fff4a"
+    },
+    "pos-en-320dp-200-270-line-total.png": {
+      "focused": "0404fe9b89e5782d3dc2ee35ce0911df8efc57ac73248fd8c25e3cf5a8458c55",
+      "visual": "0404fe9b89e5782d3dc2ee35ce0911df8efc57ac73248fd8c25e3cf5a8458c55"
+    },
+    "pos-en-320dp-200-240-pack.png": {
+      "focused": "24920611c8c636a752f9033d75f4120ce61017a76b34a99b27f421c910203de6",
+      "visual": "24920611c8c636a752f9033d75f4120ce61017a76b34a99b27f421c910203de6"
+    },
+    "pos-ar-320dp-200-270-pack.png": {
+      "focused": "da2c4d3130ba87c1e1eb20b1e5222d4bacd9e6c4780042f8635f5d63b0548a1e",
+      "visual": "da2c4d3130ba87c1e1eb20b1e5222d4bacd9e6c4780042f8635f5d63b0548a1e"
+    },
+    "pos-ar-320dp-200-270-empty.png": {
+      "focused": "9292be9e9395d5a7ac779a3f2439d9e8e13bbd06d26015fa9c8a84f373e0b5cf",
+      "visual": "9292be9e9395d5a7ac779a3f2439d9e8e13bbd06d26015fa9c8a84f373e0b5cf"
+    }
+  }
+}

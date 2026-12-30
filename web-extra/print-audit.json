@@ -1,0 +1,692 @@
+[
+  {
+    "file": "W111-ar.pdf",
+    "raster72": "0dc7f584be631347ed0650770c83261152eea6a374a5ba3f369aca28293e09ed",
+    "sha256": "52c401f22537d5a684643d0a06e3e95d33e72fcfc12d93ad3ad99e952434646c",
+    "pages": [
+      [
+        595.28,
+        841.89
+      ]
+    ],
+    "title": "فاتورة شراء PUR-2026-0002",
+    "amounts": [
+      "50.00",
+      "0.00",
+      "1000.00",
+      "1000.00",
+      "1000.00"
+    ],
+    "issues": [],
+    "textHash": "0ef5ce4f0678779c6deff9b879218cc3496a8b4769fd16b78f0be71e4b401790"
+  },
+  {
+    "file": "W111-en.pdf",
+    "raster72": "0dc7f584be631347ed0650770c83261152eea6a374a5ba3f369aca28293e09ed",
+    "sha256": "3c4ad598582e0a24d4dcf5d9befb5271ed645f66644453fe548e64e41069d92f",
+    "pages": [
+      [
+        595.28,
+        841.89
+      ]
+    ],
+    "title": "فاتورة شراء PUR-2026-0002",
+    "amounts": [
+      "50.00",
+      "0.00",
+      "1000.00",
+      "1000.00",
+      "1000.00"
+    ],
+    "issues": [
+      "requested title/locale",
+      "identical extracted Arabic/English text"
+    ],
+    "textHash": "0ef5ce4f0678779c6deff9b879218cc3496a8b4769fd16b78f0be71e4b401790"
+  },
+  {
+    "file": "W112-ar.pdf",
+    "raster72": "e9491ea43e66ff3b7d67425316564d24472b447d26d20dd15577fc525dd57bbc",
+    "sha256": "cb3ee6ae568705a6a618a3f45fd85c93eb4bdbce959c4ca98265fa7f8cc12f5e",
+    "pages": [
+      [
+        595.28,
+        841.89
+      ]
+    ],
+    "title": "مردود مشتريات PRT-2026-0001",
+    "amounts": [
+      "50.00",
+      "0.00",
+      "100.00",
+      "100.00",
+      "100.00"
+    ],
+    "issues": [
+      "empty lot"
+    ],
+    "textHash": "52000486d47e035f7a7cc3c4a4671aca28efc2aca2a1cb687207f746e9a9e8a0"
+  },
+  {
+    "file": "W112-en.pdf",
+    "raster72": "e9491ea43e66ff3b7d67425316564d24472b447d26d20dd15577fc525dd57bbc",
+    "sha256": "442ec3c08e15fe42f8d99363b5e9759ecec21215d8bbeaa5f4240cccd6d6c575",
+    "pages": [
+      [
+        595.28,
+        841.89
+      ]
+    ],
+    "title": "مردود مشتريات PRT-2026-0001",
+    "amounts": [
+      "50.00",
+      "0.00",
+      "100.00",
+      "100.00",
+      "100.00"
+    ],
+    "issues": [
+      "requested title/locale",
+      "empty lot",
+      "identical extracted Arabic/English text"
+    ],
+    "textHash": "52000486d47e035f7a7cc3c4a4671aca28efc2aca2a1cb687207f746e9a9e8a0"
+  },
+  {
+    "file": "W113-ar.pdf",
+    "raster72": "a8548f524eb379ceecb571a385aa732c2cf16feb9dc758122c231e0e0a426dbd",
+    "sha256": "1f143eceb422a52cf5d94382c946e4ca81e607c187a60df6c7fb65b2639436c6",
+    "pages": [
+      [
+        595.28,
+        841.89
+      ]
+    ],
+    "title": "سند صرف VPM-2026-0001",
+    "amounts": [
+      "200.00",
+      "200.00",
+      "200.00",
+      "200.00"
+    ],
+    "issues": [],
+    "textHash": "c5fd9b08c5a9336837c3ed2a65a08eaf6c2f31385218ef36db9501a2d4de7c7f"
+  },
+  {
+    "file": "W113-en.pdf",
+    "raster72": "a8548f524eb379ceecb571a385aa732c2cf16feb9dc758122c231e0e0a426dbd",
+    "sha256": "d3ea899df48766fe4d839cb45823dbcce35c955ce6595538fbce86ab307b654b",
+    "pages": [
+      [
+        595.28,
+        841.89
+      ]
+    ],
+    "title": "سند صرف VPM-2026-0001",
+    "amounts": [
+      "200.00",
+      "200.00",
+      "200.00",
+      "200.00"
+    ],
+    "issues": [
+      "requested title/locale",
+      "identical extracted Arabic/English text"
+    ],
+    "textHash": "c5fd9b08c5a9336837c3ed2a65a08eaf6c2f31385218ef36db9501a2d4de7c7f"
+  },
+  {
+    "file": "W114-ar.pdf",
+    "raster72": "e6c198d87cfd47b97b6bb9e54275ce5438303296474590e710df43feab8eff1f",
+    "sha256": "1b01e4003c2bd7f2b143ef4a8e9625f7945499bb82169bb897f9be74db5d0bde",
+    "pages": [
+      [
+        595.28,
+        841.89
+      ]
+    ],
+    "title": "كشف حساب مورد",
+    "amounts": [
+      "0.00",
+      "100.00",
+      "0.00",
+      "-100.00",
+      "200.00",
+      "0.00",
+      "-300.00",
+      "0.00",
+      "1000.00",
+      "700.00",
+      "300.00",
+      "1000.00",
+      "700.00",
+      "700.00",
+      "0.00",
+      "0.00",
+      "0.00",
+      "0.00",
+      "0.00",
+      "700.00",
+      "700.00",
+      "0.00",
+      "700.00",
+      "0.00"
+    ],
+    "issues": [],
+    "textHash": "6faaf497d1331e93594a649e198da6e137c4bc551d74436fa85111be8e0cf6ea"
+  },
+  {
+    "file": "W114-en.pdf",
+    "raster72": "e6c198d87cfd47b97b6bb9e54275ce5438303296474590e710df43feab8eff1f",
+    "sha256": "b8af8e18659cdb0c96d6435ab05cd8ff67954568af6c1b4494b28fc9177da131",
+    "pages": [
+      [
+        595.28,
+        841.89
+      ]
+    ],
+    "title": "كشف حساب مورد",
+    "amounts": [
+      "0.00",
+      "100.00",
+      "0.00",
+      "-100.00",
+      "200.00",
+      "0.00",
+      "-300.00",
+      "0.00",
+      "1000.00",
+      "700.00",
+      "300.00",
+      "1000.00",
+      "700.00",
+      "700.00",
+      "0.00",
+      "0.00",
+      "0.00",
+      "0.00",
+      "0.00",
+      "700.00",
+      "700.00",
+      "0.00",
+      "700.00",
+      "0.00"
+    ],
+    "issues": [
+      "requested title/locale",
+      "identical extracted Arabic/English text"
+    ],
+    "textHash": "6faaf497d1331e93594a649e198da6e137c4bc551d74436fa85111be8e0cf6ea"
+  },
+  {
+    "file": "W115-ar.pdf",
+    "raster72": "18b82d7e0654c3dbb8d2f36972fcfe0549febacc476ff8a775a5abc6306cc4e4",
+    "sha256": "eb5760379ecf875d64d3c624b6ffe9d1ee228173ece3d432d4ae9c6391773928",
+    "pages": [
+      [
+        595.28,
+        841.89
+      ]
+    ],
+    "title": "عرض سعر QTN-2026-0001",
+    "amounts": [
+      "68.00",
+      "68.00",
+      "68.00",
+      "68.00"
+    ],
+    "issues": [],
+    "textHash": "36391153a43cd944c7b3844b49477ba9e6c628ab2bb2f6fa58367493e32e87db"
+  },
+  {
+    "file": "W115-en.pdf",
+    "raster72": "18b82d7e0654c3dbb8d2f36972fcfe0549febacc476ff8a775a5abc6306cc4e4",
+    "sha256": "f3acfa4ff64de5a88bf605b9d9f50e913aa00d1f01c3aba2074b1b511ccb67d5",
+    "pages": [
+      [
+        595.28,
+        841.89
+      ]
+    ],
+    "title": "عرض سعر QTN-2026-0001",
+    "amounts": [
+      "68.00",
+      "68.00",
+      "68.00",
+      "68.00"
+    ],
+    "issues": [
+      "requested title/locale",
+      "identical extracted Arabic/English text"
+    ],
+    "textHash": "36391153a43cd944c7b3844b49477ba9e6c628ab2bb2f6fa58367493e32e87db"
+  },
+  {
+    "file": "W116-ar.pdf",
+    "raster72": "785c9796564ecca42470f7467866f01e288edef64bbf17065a8945f1aded9915",
+    "sha256": "643f79fbac5362f986f29b2281a7f53aa25a60dea0159286590baff3ad255ce7",
+    "pages": [
+      [
+        595.28,
+        841.89
+      ]
+    ],
+    "title": "فاتورة مبيعات INV-2026-0001",
+    "amounts": [
+      "80.00",
+      "400.00",
+      "400.00",
+      "400.00"
+    ],
+    "issues": [],
+    "textHash": "e8b740de19445765a4bc3c99534512434812b237d263be9d545f5e24b98153b2"
+  },
+  {
+    "file": "W116-en.pdf",
+    "raster72": "785c9796564ecca42470f7467866f01e288edef64bbf17065a8945f1aded9915",
+    "sha256": "fbbd71196999d13cba0fedb79f507f933b27d6a0ee847249b44be61388711caf",
+    "pages": [
+      [
+        595.28,
+        841.89
+      ]
+    ],
+    "title": "فاتورة مبيعات INV-2026-0001",
+    "amounts": [
+      "80.00",
+      "400.00",
+      "400.00",
+      "400.00"
+    ],
+    "issues": [
+      "requested title/locale",
+      "identical extracted Arabic/English text"
+    ],
+    "textHash": "e8b740de19445765a4bc3c99534512434812b237d263be9d545f5e24b98153b2"
+  },
+  {
+    "file": "W117-ar.pdf",
+    "raster72": "252e5ce1868ae9ec4be754072e348f7105a0b1dc1e6776551f36be4359fded72",
+    "sha256": "e54f4af594356fb22ab0eec0fe16d559cc9d81831896208bb6d23fd3dd5f3beb",
+    "pages": [
+      [
+        595.28,
+        841.89
+      ]
+    ],
+    "title": "مردود مبيعات RET-2026-0001",
+    "amounts": [
+      "80.00",
+      "80.00",
+      "80.00",
+      "80.00"
+    ],
+    "issues": [],
+    "textHash": "1982dd721b7b1e279ced0397e0d3ada419da054c33437bea4463141c1f7a7133"
+  },
+  {
+    "file": "W117-en.pdf",
+    "raster72": "252e5ce1868ae9ec4be754072e348f7105a0b1dc1e6776551f36be4359fded72",
+    "sha256": "884e4df65035c78f3b9ae24fe86e762413c0a37f286f253798d1911c01f99bac",
+    "pages": [
+      [
+        595.28,
+        841.89
+      ]
+    ],
+    "title": "مردود مبيعات RET-2026-0001",
+    "amounts": [
+      "80.00",
+      "80.00",
+      "80.00",
+      "80.00"
+    ],
+    "issues": [
+      "requested title/locale",
+      "identical extracted Arabic/English text"
+    ],
+    "textHash": "1982dd721b7b1e279ced0397e0d3ada419da054c33437bea4463141c1f7a7133"
+  },
+  {
+    "file": "W118-ar.pdf",
+    "raster72": "445f71892f19b41d1a9c35b5ee72d4259e2184a14e8f050ef1b014cdd6c4ac0b",
+    "sha256": "c524455d3303f1947833087a6c37daa78b95bb4f27b69547a4e71a328fce3604",
+    "pages": [
+      [
+        595.28,
+        841.89
+      ]
+    ],
+    "title": "سند قبض RCT-2026-0001",
+    "amounts": [
+      "150.00",
+      "150.00",
+      "150.00",
+      "150.00"
+    ],
+    "issues": [],
+    "textHash": "9d3611322d697401414771a529204d34a5d4588045e589623e4e9f812874b157"
+  },
+  {
+    "file": "W118-en.pdf",
+    "raster72": "445f71892f19b41d1a9c35b5ee72d4259e2184a14e8f050ef1b014cdd6c4ac0b",
+    "sha256": "1edc1503186e5fb04475d2526e6f1fe016fbfcff30424897eec926ca038e8a14",
+    "pages": [
+      [
+        595.28,
+        841.89
+      ]
+    ],
+    "title": "سند قبض RCT-2026-0001",
+    "amounts": [
+      "150.00",
+      "150.00",
+      "150.00",
+      "150.00"
+    ],
+    "issues": [
+      "requested title/locale",
+      "identical extracted Arabic/English text"
+    ],
+    "textHash": "9d3611322d697401414771a529204d34a5d4588045e589623e4e9f812874b157"
+  },
+  {
+    "file": "W119-ar.pdf",
+    "raster72": "076c00ddd32519bb384609bc84008c36b0e9e7b8ffe20356fcb852d22e37e078",
+    "sha256": "0d065e9fdfd82aaab64affadfc0d295f97bee81921525d6e189f1edf55fab08d",
+    "pages": [
+      [
+        595.28,
+        841.89
+      ]
+    ],
+    "title": "كشف حساب عميل CUST-BASE",
+    "amounts": [
+      "0.00",
+      "400.00",
+      "0.00",
+      "400.00",
+      "0.00",
+      "80.00",
+      "320.00",
+      "0.00",
+      "150.00",
+      "170.00",
+      "400.00",
+      "230.00",
+      "170.00",
+      "170.00",
+      "170.00",
+      "0.00",
+      "0.00",
+      "0.00",
+      "0.00",
+      "0.00"
+    ],
+    "issues": [],
+    "textHash": "addcd436b27cdbf31f26984f9dfa9518df1c5ef784b6c4d018f2440617820848"
+  },
+  {
+    "file": "W119-en.pdf",
+    "raster72": "076c00ddd32519bb384609bc84008c36b0e9e7b8ffe20356fcb852d22e37e078",
+    "sha256": "4c6fdd853b18c70a8fd14bef65678fcb4c9a7dbfb43709feb69f57c99f5323da",
+    "pages": [
+      [
+        595.28,
+        841.89
+      ]
+    ],
+    "title": "كشف حساب عميل CUST-BASE",
+    "amounts": [
+      "0.00",
+      "400.00",
+      "0.00",
+      "400.00",
+      "0.00",
+      "80.00",
+      "320.00",
+      "0.00",
+      "150.00",
+      "170.00",
+      "400.00",
+      "230.00",
+      "170.00",
+      "170.00",
+      "170.00",
+      "0.00",
+      "0.00",
+      "0.00",
+      "0.00",
+      "0.00"
+    ],
+    "issues": [
+      "requested title/locale",
+      "identical extracted Arabic/English text"
+    ],
+    "textHash": "addcd436b27cdbf31f26984f9dfa9518df1c5ef784b6c4d018f2440617820848"
+  },
+  {
+    "file": "sale-ar.pdf",
+    "raster72": "c3cbf7afe2c1e950fdffd9076fb803b18baea056c051969ff13d472459ab8335",
+    "sha256": "423fe142616738c9c36c4cd9646e0821577706289109b8b5d913b7d0d56478bd",
+    "pages": [
+      [
+        595.28,
+        841.89
+      ]
+    ],
+    "title": "فاتورة مبيعات INV-2026-0002",
+    "amounts": [
+      "25.00",
+      "98.84",
+      "1.16",
+      "12.00",
+      "35.58",
+      "0.42",
+      "18.00",
+      "35.58",
+      "0.42",
+      "172.00",
+      "2.00",
+      "170.00"
+    ],
+    "issues": [],
+    "textHash": "9e3d2dc101e92715c8ac51b380393b2403ca0c6a3e826a1f0d70515a38902964"
+  },
+  {
+    "file": "sale-print-ar.pdf",
+    "raster72": "577a78d00ba288596486fc85a9e9f1dd345be1e5d117cd329247189ebf61d78a",
+    "sha256": "3ddd394d9e8283bed27646012cbafb659c04d4a114026b749035549b25773218",
+    "pages": [
+      [
+        595.92,
+        842.88
+      ]
+    ],
+    "title": "فاتورة مبيعات INV-2026-0002 شركة األفق لالختبار",
+    "amounts": [
+      "25.00",
+      "98.84",
+      "1.16",
+      "12.00",
+      "35.58",
+      "0.42",
+      "18.00",
+      "35.58",
+      "0.42",
+      "172.00",
+      "2.00",
+      "170.00"
+    ],
+    "issues": [],
+    "textHash": "0c77a147d1ec342b90da85f191a2cef0a43493098c9bfe29ef5e48bb45a3e1b3"
+  },
+  {
+    "file": "purchase-ar.pdf",
+    "raster72": "254c975c82ed51cbe6d0ecb74d52007bfe7ce67917a75bc62d083dcb9aa6fbea",
+    "sha256": "5612a47db31210ec3aff6db1b5b872e23d7ae06e56d876f7a3b36d0ae9332299",
+    "pages": [
+      [
+        595.28,
+        841.89
+      ]
+    ],
+    "title": "فاتورة شراء PUR-2026-0003",
+    "amounts": [
+      "19.20",
+      "1.21",
+      "75.59",
+      "8.50",
+      "0.40",
+      "25.10",
+      "12.50",
+      "0.39",
+      "24.61",
+      "127.30",
+      "2.00",
+      "125.30"
+    ],
+    "issues": [],
+    "textHash": "f285c45a54709d4bc76e6212e101fce7e78e573e5c98fa5e23322b02fae7aa9e"
+  },
+  {
+    "file": "purchase-print-ar.pdf",
+    "raster72": "97313535222bd20ed1ec59ec791a1e610b491084c8e359a30596b67d2eb423d2",
+    "sha256": "20937d1c4b9db4265fc3916be9d835926a5d0174451eb9bc77d8eb2768fa62b4",
+    "pages": [
+      [
+        595.92,
+        842.88
+      ]
+    ],
+    "title": "فاتورة شراء PUR-2026-0003 شركة األفق لالختبار",
+    "amounts": [
+      "19.20",
+      "1.21",
+      "75.59",
+      "8.50",
+      "0.40",
+      "25.10",
+      "12.50",
+      "0.39",
+      "24.61",
+      "127.30",
+      "2.00",
+      "125.30"
+    ],
+    "issues": [],
+    "textHash": "3a9afb5e2ba404a2c47af9160a2e714bb963a8863045d72ce97570f3014b0813"
+  },
+  {
+    "file": "sale-en.pdf",
+    "raster72": "06469e8e3a2c67bb40ed76b510610c8f0e23a33fc7dbeefdbc11e5499c81c0bb",
+    "sha256": "5c9281b10200c05a69030f6a9d7e45201cabd5a80c17ca90ac9b1df9f5ce7566",
+    "pages": [
+      [
+        595.28,
+        841.89
+      ]
+    ],
+    "title": "Sales Invoice INV-2026-0003",
+    "amounts": [
+      "25.00",
+      "98.84",
+      "1.16",
+      "12.00",
+      "35.58",
+      "0.42",
+      "18.00",
+      "35.58",
+      "0.42",
+      "172.00",
+      "2.00",
+      "170.00"
+    ],
+    "issues": [],
+    "textHash": "1e08456ca91d8668541a12e27d71d9cfc5d28a0a6139c7ad83b109404f18bf41"
+  },
+  {
+    "file": "sale-print-en.pdf",
+    "raster72": "04483377dc0112fadcf2735dcefe06fea07d8c412a8a4b609a700cc0f431d922",
+    "sha256": "22b135c058b7d4974fa2059cc4994f780703cf574bf318642a0cce729fba7a26",
+    "pages": [
+      [
+        595.92,
+        842.88
+      ]
+    ],
+    "title": "Horizon Test Trading Sales Invoice INV-2026-0003",
+    "amounts": [
+      "25.00",
+      "98.84",
+      "1.16",
+      "12.00",
+      "35.58",
+      "0.42",
+      "18.00",
+      "35.58",
+      "0.42",
+      "172.00",
+      "2.00",
+      "170.00"
+    ],
+    "issues": [],
+    "textHash": "adbe2f6f5e2421379f9c49a25dc2b494f0996973a83b7ddd2b1dc6126e2ef30c"
+  },
+  {
+    "file": "purchase-en.pdf",
+    "raster72": "2af7baf6acbf44d99bc81f6b66220271a71738fe9ffff0b4ef8a2b1619abb9c2",
+    "sha256": "f7d0d1218768400d89b0f15df4198aaf43685bb6734a2be76bb187b5d797dff2",
+    "pages": [
+      [
+        595.28,
+        841.89
+      ]
+    ],
+    "title": "Purchase Bill PUR-2026-0004",
+    "amounts": [
+      "19.20",
+      "1.21",
+      "75.59",
+      "8.50",
+      "0.40",
+      "25.10",
+      "12.50",
+      "0.39",
+      "24.61",
+      "127.30",
+      "2.00",
+      "125.30"
+    ],
+    "issues": [],
+    "textHash": "4adad39d2a8249f8614e45d3746fda9cef41f5dbbac579dba26de9c8ad10282a"
+  },
+  {
+    "file": "purchase-print-en.pdf",
+    "raster72": "dec3fe20aa830b0938400b55509ab0c171ade6c9f83f25772bfb5ffb1d5fef80",
+    "sha256": "f56736de720024f38e7cd5f7bcd08fadc310b6e2971039d5e09b4f51d397ae84",
+    "pages": [
+      [
+        595.92,
+        842.88
+      ]
+    ],
+    "title": "Horizon Test Trading Purchase Bill PUR-2026-0004",
+    "amounts": [
+      "19.20",
+      "1.21",
+      "75.59",
+      "8.50",
+      "0.40",
+      "25.10",
+      "12.50",
+      "0.39",
+      "24.61",
+      "127.30",
+      "2.00",
+      "125.30"
+    ],
+    "issues": [],
+    "textHash": "f125d3a4610bce9b4eb558ccf38e08503e9064d63d76f70a06ba3741d4f42e64"
+  }
+]

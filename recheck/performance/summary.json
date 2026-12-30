@@ -3,12 +3,16 @@
   "trialsPerArm": 20,
   "results": {
     "base": {
-      "medianMs": 1.185,
-      "p95Ms": 1.8755
+      "medianMs": 1.045,
+      "p95Ms": 1.8445
     },
     "android": {
-      "medianMs": 1.2805,
-      "p95Ms": 1.7085
+      "medianMs": 1.0154999999999998,
+      "p95Ms": 1.9729999999999999
     }
+  },
+  "revisions": {
+    "base": "3b96157333094630d7f5952a7dee68aae56852f1",
+    "android": "5552fd33ad5afb7c4dd13cbbcdc33fbe5bec3a6d"
   }
 }

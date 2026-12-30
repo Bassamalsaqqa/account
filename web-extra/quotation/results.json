@@ -1,5 +1,5 @@
 {
-  "candidate": "bd5433dfba6b5625fcebe9fa4beaedd1afa8dfca",
+  "candidate": "105e0d29eff4311727d5a18cd9a112a053272b7f",
   "scope": "Web only — J21 quotation",
   "desktop": {
     "width": 1363,
@@ -228,7 +228,30 @@
             "ok": true
           },
           {
-            "stage": "Quotation owner",
+            "stage": "Empty create keyboard validation and clean exit",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Empty create keyboard validation and clean exit",
+            "check": "Empty Ctrl+s shows alert summary, links customer error, focuses first invalid field and creates nothing",
+            "ok": true,
+            "focusId": "quotation-line-df4a71d9-c8ec-4928-852e-5d860a851120-description"
+          },
+          {
+            "stage": "Empty create keyboard validation and clean exit",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Empty create keyboard validation and clean exit",
+            "check": "Leaving untouched form with validation errors created no record",
+            "ok": true
+          },
+          {
+            "stage": "Empty create keyboard validation and clean exit",
             "check": "Page language and computed direction",
             "ok": true,
             "locale": "ar"
@@ -255,7 +278,7 @@
           },
           {
             "stage": "Invalid expiry on create",
-            "check": "Invalid expiry rejected with a field error and no creation",
+            "check": "Invalid expiry rejected with a linked alert field error and no creation",
             "ok": true
           },
           {
@@ -265,18 +288,23 @@
             "locale": "ar"
           },
           {
-            "stage": "Save corrected quotation twice",
+            "stage": "Cancel unsaved create exit and save corrected quotation twice",
+            "check": "Dismissing leave prompt on edited create keeps form state and creates no record",
+            "ok": true
+          },
+          {
+            "stage": "Cancel unsaved create exit and save corrected quotation twice",
             "check": "Mobile save target at least 44 pixels high",
             "ok": true
           },
           {
-            "stage": "Save corrected quotation twice",
+            "stage": "Cancel unsaved create exit and save corrected quotation twice",
             "check": "Page language and computed direction",
             "ok": true,
             "locale": "ar"
           },
           {
-            "stage": "Save corrected quotation twice",
+            "stage": "Cancel unsaved create exit and save corrected quotation twice",
             "check": "One quotation, exact amounts, dates, document language and party and tax snapshots",
             "ok": true,
             "status": "draft",
@@ -299,53 +327,135 @@
             "locale": "ar"
           },
           {
-            "stage": "Empty search, exact match and back to filtered row",
-            "check": "No rows for missing number",
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
+            "check": "Search shows localized visible busy indicator while request is pending",
+            "ok": true,
+            "busyText": "جاري البحث..."
+          },
+          {
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
+            "check": "Search busy indicator clears after response settles",
             "ok": true
           },
           {
-            "stage": "Empty search, exact match and back to filtered row",
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
+            "check": "No rows and localized empty message for missing number",
+            "ok": true
+          },
+          {
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
             "check": "Page language and computed direction",
             "ok": true,
             "locale": "ar"
           },
           {
-            "stage": "Empty search, exact match and back to filtered row",
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
+            "check": "Clear search recovers list and returns focus to search input",
+            "ok": true
+          },
+          {
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
+            "check": "Status filter shows empty state with no rows",
+            "ok": true
+          },
+          {
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
+            "check": "Status filter recovers matching draft row",
+            "ok": true
+          },
+          {
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
+            "check": "Secondary filter panel opens",
+            "ok": true
+          },
+          {
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
+            "check": "Customer filter retains matching row",
+            "ok": true
+          },
+          {
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
+            "check": "Secondary filter panel closes cleanly",
+            "ok": true
+          },
+          {
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
+            "check": "Filtered row exposes localized PDF action in a new tab",
+            "ok": true
+          },
+          {
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
             "check": "Page language and computed direction",
             "ok": true,
             "locale": "ar"
           },
           {
-            "stage": "Empty search, exact match and back to filtered row",
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
             "check": "Page language and computed direction",
             "ok": true,
             "locale": "ar"
           },
           {
-            "stage": "Empty search, exact match and back to filtered row",
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
             "check": "Page language and computed direction",
             "ok": true,
             "locale": "ar"
           },
           {
-            "stage": "Empty search, exact match and back to filtered row",
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
             "check": "Back restores search and row anchor",
             "ok": true
           },
           {
-            "stage": "Empty search, exact match and back to filtered row",
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
             "check": "Page language and computed direction",
             "ok": true,
             "locale": "ar"
           },
           {
-            "stage": "Empty search, exact match and back to filtered row",
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
             "check": "Page language and computed direction",
             "ok": true,
             "locale": "ar"
           },
           {
-            "stage": "Empty search, exact match and back to filtered row",
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
+            "check": "Browser Back from detail restores search, row visibility and keyboard focus",
+            "ok": true,
+            "focusId": "return-quotation-01MB31YH5ECVKCZRCXCQ2E3R8K"
+          },
+          {
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
+            "check": "Browser Back from edit restores search, edit action visibility and keyboard focus",
+            "ok": true,
+            "focusId": "edit-quotation-01MB31YH5ECVKCZRCXCQ2E3R8K"
+          },
+          {
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
             "check": "One quotation, exact amounts, dates, document language and party and tax snapshots",
             "ok": true,
             "status": "draft",
@@ -357,7 +467,36 @@
             "documentLocale": "en"
           },
           {
-            "stage": "Empty search, exact match and back to filtered row",
+            "stage": "Discard unsaved edit via leave prompt",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Discard unsaved edit via leave prompt",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Discard unsaved edit via leave prompt",
+            "check": "Accepting leave prompt discards unsaved edit and returns to list",
+            "ok": true
+          },
+          {
+            "stage": "Discard unsaved edit via leave prompt",
+            "check": "One quotation, exact amounts, dates, document language and party and tax snapshots",
+            "ok": true,
+            "status": "draft",
+            "subtotal": "40",
+            "vat": "4",
+            "total": "44",
+            "base": "154",
+            "currency": "USD",
+            "documentLocale": "en"
+          },
+          {
+            "stage": "Discard unsaved edit via leave prompt",
             "check": "Page language and computed direction",
             "ok": true,
             "locale": "ar"
@@ -374,7 +513,7 @@
           },
           {
             "stage": "Edit persisted quotation",
-            "check": "Invalid expiry rejected with a field error and no creation",
+            "check": "Invalid expiry rejected with a linked alert field error and no creation",
             "ok": true
           },
           {
@@ -394,6 +533,23 @@
             "check": "Page language and computed direction",
             "ok": true,
             "locale": "ar"
+          },
+          {
+            "stage": "Edit persisted quotation",
+            "check": "Dismissing leave prompt on edited draft keeps form values intact",
+            "ok": true
+          },
+          {
+            "stage": "Edit persisted quotation",
+            "check": "One quotation, exact amounts, dates, document language and party and tax snapshots",
+            "ok": true,
+            "status": "draft",
+            "subtotal": "40",
+            "vat": "4",
+            "total": "44",
+            "base": "154",
+            "currency": "USD",
+            "documentLocale": "en"
           },
           {
             "stage": "Edit persisted quotation",
@@ -420,18 +576,44 @@
             "documentLocale": "en"
           },
           {
-            "stage": "Verify detail, send, accept and convert once",
+            "stage": "Verify detail, print/PDF output, share visibility, send, accept and convert once",
             "check": "Detail displays the saved number, line, dates, currency and total",
             "ok": true
           },
           {
-            "stage": "Verify detail, send, accept and convert once",
+            "stage": "Verify detail, print/PDF output, share visibility, send, accept and convert once",
+            "check": "Localized print and PDF actions target this quotation in a new tab",
+            "ok": true
+          },
+          {
+            "stage": "Verify detail, print/PDF output, share visibility, send, accept and convert once",
+            "check": "Share manager is hidden while quotation is draft",
+            "ok": true
+          },
+          {
+            "stage": "Verify detail, print/PDF output, share visibility, send, accept and convert once",
+            "check": "Authorized print preview is successful, private, non-cacheable and non-indexed",
+            "ok": true
+          },
+          {
+            "stage": "Verify detail, print/PDF output, share visibility, send, accept and convert once",
+            "check": "Authorized print preview shows localized control, quotation identity, amount and no leaks",
+            "ok": true
+          },
+          {
+            "stage": "Verify detail, print/PDF output, share visibility, send, accept and convert once",
+            "check": "Authorized PDF response is private inline PDF with valid magic header",
+            "ok": true,
+            "bytes": 43639
+          },
+          {
+            "stage": "Verify detail, print/PDF output, share visibility, send, accept and convert once",
             "check": "Page language and computed direction",
             "ok": true,
             "locale": "ar"
           },
           {
-            "stage": "Verify detail, send, accept and convert once",
+            "stage": "Verify detail, print/PDF output, share visibility, send, accept and convert once",
             "check": "Draft cannot convert",
             "ok": true
           },
@@ -460,13 +642,48 @@
             "documentLocale": "en"
           },
           {
-            "stage": "Transition to accepted",
+            "stage": "Read-only share visibility and preview without creating a link",
+            "check": "Accepted quotation shows share controls with no external messaging links",
+            "ok": true
+          },
+          {
+            "stage": "Read-only share visibility and preview without creating a link",
+            "check": "Read-only share preview renders sandboxed iframe with matching quotation data and no leaks",
+            "ok": true
+          },
+          {
+            "stage": "Read-only share visibility and preview without creating a link",
+            "check": "Closing share preview removes sandboxed iframe",
+            "ok": true
+          },
+          {
+            "stage": "Read-only share visibility and preview without creating a link",
+            "check": "Share history toggle matches locale",
+            "ok": true
+          },
+          {
+            "stage": "Read-only share visibility and preview without creating a link",
+            "check": "Share history opens read-only with no prior links",
+            "ok": true
+          },
+          {
+            "stage": "Read-only share visibility and preview without creating a link",
+            "check": "Share history closes cleanly",
+            "ok": true
+          },
+          {
+            "stage": "Read-only share visibility and preview without creating a link",
+            "check": "Read-only share checks created no public share record",
+            "ok": true
+          },
+          {
+            "stage": "Read-only share visibility and preview without creating a link",
             "check": "Page language and computed direction",
             "ok": true,
             "locale": "ar"
           },
           {
-            "stage": "Transition to accepted",
+            "stage": "Read-only share visibility and preview without creating a link",
             "check": "Cancelled confirmation created no invoice",
             "ok": true
           },
@@ -497,6 +714,16 @@
           {
             "stage": "Transition to converted",
             "check": "Single linked unnumbered invoice draft with accepted snapshots and exact economics",
+            "ok": true
+          },
+          {
+            "stage": "Transition to converted",
+            "check": "Localized print and PDF actions target this quotation in a new tab",
+            "ok": true
+          },
+          {
+            "stage": "Transition to converted",
+            "check": "Converted quotation retains print, PDF and share controls with zero new shares",
             "ok": true
           },
           {
@@ -576,6 +803,22 @@
           {
             "stage": "Restricted role W053",
             "check": "No quotation content or form returned",
+            "ok": true
+          },
+          {
+            "stage": "Restricted role print denial",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Restricted role print denial",
+            "check": "Restricted role print preview denied with no quotation content",
+            "ok": true
+          },
+          {
+            "stage": "Restricted role PDF denial",
+            "check": "Restricted role PDF denied with no document bytes or quotation content",
             "ok": true
           }
         ],
@@ -657,59 +900,135 @@
             "ok": true
           },
           {
-            "stage": "Quotation owner",
-            "check": "Page language and computed direction",
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
+            "check": "Search shows localized visible busy indicator while request is pending",
             "ok": true,
-            "locale": "ar"
+            "busyText": "جاري البحث..."
           },
           {
-            "stage": "Empty search, exact match and back to filtered row",
-            "check": "No rows for missing number",
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
+            "check": "Search busy indicator clears after response settles",
             "ok": true
           },
           {
-            "stage": "Empty search, exact match and back to filtered row",
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
+            "check": "No rows and localized empty message for missing number",
+            "ok": true
+          },
+          {
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
             "check": "Page language and computed direction",
             "ok": true,
             "locale": "ar"
           },
           {
-            "stage": "Empty search, exact match and back to filtered row",
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
+            "check": "Clear search recovers list and returns focus to search input",
+            "ok": true
+          },
+          {
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
+            "check": "Status filter shows empty state with no rows",
+            "ok": true
+          },
+          {
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
+            "check": "Status filter recovers matching draft row",
+            "ok": true
+          },
+          {
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
+            "check": "Secondary filter panel opens",
+            "ok": true
+          },
+          {
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
+            "check": "Customer filter retains matching row",
+            "ok": true
+          },
+          {
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
+            "check": "Secondary filter panel closes cleanly",
+            "ok": true
+          },
+          {
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
+            "check": "Filtered row exposes localized PDF action in a new tab",
+            "ok": true
+          },
+          {
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
             "check": "Page language and computed direction",
             "ok": true,
             "locale": "ar"
           },
           {
-            "stage": "Empty search, exact match and back to filtered row",
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
             "check": "Page language and computed direction",
             "ok": true,
             "locale": "ar"
           },
           {
-            "stage": "Empty search, exact match and back to filtered row",
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
             "check": "Page language and computed direction",
             "ok": true,
             "locale": "ar"
           },
           {
-            "stage": "Empty search, exact match and back to filtered row",
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
             "check": "Back restores search and row anchor",
             "ok": true
           },
           {
-            "stage": "Empty search, exact match and back to filtered row",
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
             "check": "Page language and computed direction",
             "ok": true,
             "locale": "ar"
           },
           {
-            "stage": "Empty search, exact match and back to filtered row",
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
             "check": "Page language and computed direction",
             "ok": true,
             "locale": "ar"
           },
           {
-            "stage": "Empty search, exact match and back to filtered row",
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
+            "check": "Browser Back from detail restores search, row visibility and keyboard focus",
+            "ok": true,
+            "focusId": "return-quotation-01MB31YH5ECVKCZRCXCQ2E3R8K"
+          },
+          {
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
+            "check": "Browser Back from edit restores search, edit action visibility and keyboard focus",
+            "ok": true,
+            "focusId": "edit-quotation-01MB31YH5ECVKCZRCXCQ2E3R8K"
+          },
+          {
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
             "check": "One quotation, exact amounts, dates, document language and party and tax snapshots",
             "ok": true,
             "status": "draft",
@@ -719,12 +1038,6 @@
             "base": "154",
             "currency": "USD",
             "documentLocale": "en"
-          },
-          {
-            "stage": "Empty search, exact match and back to filtered row",
-            "check": "Page language and computed direction",
-            "ok": true,
-            "locale": "ar"
           },
           {
             "stage": "Stock-only user",
@@ -769,12 +1082,41 @@
           "W050-filtered__ar__390x844.png"
         ],
         "exceptions": [
-          "Focused quotation workflow. No full busy-state, unsaved exit, print or sharing qualification."
+          "Search busy indicator, empty recovery via Clear search and status/customer filters, row PDF link, in-app Back anchor/search and browser Back focus restoration checked. statusFilter/customerFilter have no dedicated busy indicator and the list has no reset button or dedicated empty-state CTA. Pagination, return scroll offset under tall lists, and partial-permission access remain outside this fixture."
         ]
       },
       "W051": {
         "status": "PARTIAL",
         "assertions": [
+          {
+            "stage": "Empty create keyboard validation and clean exit",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Empty create keyboard validation and clean exit",
+            "check": "Empty Ctrl+s shows alert summary, links customer error, focuses first invalid field and creates nothing",
+            "ok": true,
+            "focusId": "quotation-line-df4a71d9-c8ec-4928-852e-5d860a851120-description"
+          },
+          {
+            "stage": "Empty create keyboard validation and clean exit",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Empty create keyboard validation and clean exit",
+            "check": "Leaving untouched form with validation errors created no record",
+            "ok": true
+          },
+          {
+            "stage": "Empty create keyboard validation and clean exit",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
           {
             "stage": "Create from keyboard and recover from invalid expiry",
             "check": "Product shortcut focuses search",
@@ -797,7 +1139,7 @@
           },
           {
             "stage": "Invalid expiry on create",
-            "check": "Invalid expiry rejected with a field error and no creation",
+            "check": "Invalid expiry rejected with a linked alert field error and no creation",
             "ok": true
           },
           {
@@ -807,18 +1149,23 @@
             "locale": "ar"
           },
           {
-            "stage": "Save corrected quotation twice",
+            "stage": "Cancel unsaved create exit and save corrected quotation twice",
+            "check": "Dismissing leave prompt on edited create keeps form state and creates no record",
+            "ok": true
+          },
+          {
+            "stage": "Cancel unsaved create exit and save corrected quotation twice",
             "check": "Mobile save target at least 44 pixels high",
             "ok": true
           },
           {
-            "stage": "Save corrected quotation twice",
+            "stage": "Cancel unsaved create exit and save corrected quotation twice",
             "check": "Page language and computed direction",
             "ok": true,
             "locale": "ar"
           },
           {
-            "stage": "Save corrected quotation twice",
+            "stage": "Cancel unsaved create exit and save corrected quotation twice",
             "check": "One quotation, exact amounts, dates, document language and party and tax snapshots",
             "ok": true,
             "status": "draft",
@@ -870,12 +1217,47 @@
           "W051-invalid__ar__390x844.png"
         ],
         "exceptions": [
-          "Focused quotation workflow. No full busy-state, unsaved exit, print or sharing qualification."
+          "Empty Ctrl+s keyboard error summary/focus, Alt+n shortcut, invalid expiry Ctrl+s error/aria-describedby/focus, cancel unsaved beforeunload (dismiss) and double-click mobile save checked. Discard-after-edit on create, sticky action scroll overlap, quick-create modals, line-discount validation and partial-permission denial remain outside this probe."
         ]
       },
       "W052": {
         "status": "PARTIAL",
         "assertions": [
+          {
+            "stage": "Discard unsaved edit via leave prompt",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Discard unsaved edit via leave prompt",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Discard unsaved edit via leave prompt",
+            "check": "Accepting leave prompt discards unsaved edit and returns to list",
+            "ok": true
+          },
+          {
+            "stage": "Discard unsaved edit via leave prompt",
+            "check": "One quotation, exact amounts, dates, document language and party and tax snapshots",
+            "ok": true,
+            "status": "draft",
+            "subtotal": "40",
+            "vat": "4",
+            "total": "44",
+            "base": "154",
+            "currency": "USD",
+            "documentLocale": "en"
+          },
+          {
+            "stage": "Discard unsaved edit via leave prompt",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
           {
             "stage": "Edit persisted quotation",
             "check": "Draft fields reloaded",
@@ -888,7 +1270,7 @@
           },
           {
             "stage": "Edit persisted quotation",
-            "check": "Invalid expiry rejected with a field error and no creation",
+            "check": "Invalid expiry rejected with a linked alert field error and no creation",
             "ok": true
           },
           {
@@ -908,6 +1290,23 @@
             "check": "Page language and computed direction",
             "ok": true,
             "locale": "ar"
+          },
+          {
+            "stage": "Edit persisted quotation",
+            "check": "Dismissing leave prompt on edited draft keeps form values intact",
+            "ok": true
+          },
+          {
+            "stage": "Edit persisted quotation",
+            "check": "One quotation, exact amounts, dates, document language and party and tax snapshots",
+            "ok": true,
+            "status": "draft",
+            "subtotal": "40",
+            "vat": "4",
+            "total": "44",
+            "base": "154",
+            "currency": "USD",
+            "documentLocale": "en"
           },
           {
             "stage": "Edit persisted quotation",
@@ -976,7 +1375,7 @@
           "W052-edited__ar__390x844.png"
         ],
         "exceptions": [
-          "Focused quotation workflow. No full busy-state, unsaved exit, print or sharing qualification."
+          "Untouched exit, discard unsaved beforeunload (accept) with reload proof, cancel unsaved beforeunload (dismiss), reloaded draft fields, invalid expiry Ctrl+s error/aria-describedby/focus and valid edit save checked. Non-draft edit denial (400), sticky action scroll overlap, quick-create modals and partial-permission denial remain outside this probe."
         ]
       },
       "W053": {
@@ -994,18 +1393,44 @@
             "locale": "ar"
           },
           {
-            "stage": "Verify detail, send, accept and convert once",
+            "stage": "Verify detail, print/PDF output, share visibility, send, accept and convert once",
             "check": "Detail displays the saved number, line, dates, currency and total",
             "ok": true
           },
           {
-            "stage": "Verify detail, send, accept and convert once",
+            "stage": "Verify detail, print/PDF output, share visibility, send, accept and convert once",
+            "check": "Localized print and PDF actions target this quotation in a new tab",
+            "ok": true
+          },
+          {
+            "stage": "Verify detail, print/PDF output, share visibility, send, accept and convert once",
+            "check": "Share manager is hidden while quotation is draft",
+            "ok": true
+          },
+          {
+            "stage": "Verify detail, print/PDF output, share visibility, send, accept and convert once",
+            "check": "Authorized print preview is successful, private, non-cacheable and non-indexed",
+            "ok": true
+          },
+          {
+            "stage": "Verify detail, print/PDF output, share visibility, send, accept and convert once",
+            "check": "Authorized print preview shows localized control, quotation identity, amount and no leaks",
+            "ok": true
+          },
+          {
+            "stage": "Verify detail, print/PDF output, share visibility, send, accept and convert once",
+            "check": "Authorized PDF response is private inline PDF with valid magic header",
+            "ok": true,
+            "bytes": 43639
+          },
+          {
+            "stage": "Verify detail, print/PDF output, share visibility, send, accept and convert once",
             "check": "Page language and computed direction",
             "ok": true,
             "locale": "ar"
           },
           {
-            "stage": "Verify detail, send, accept and convert once",
+            "stage": "Verify detail, print/PDF output, share visibility, send, accept and convert once",
             "check": "Draft cannot convert",
             "ok": true
           },
@@ -1034,13 +1459,48 @@
             "documentLocale": "en"
           },
           {
-            "stage": "Transition to accepted",
+            "stage": "Read-only share visibility and preview without creating a link",
+            "check": "Accepted quotation shows share controls with no external messaging links",
+            "ok": true
+          },
+          {
+            "stage": "Read-only share visibility and preview without creating a link",
+            "check": "Read-only share preview renders sandboxed iframe with matching quotation data and no leaks",
+            "ok": true
+          },
+          {
+            "stage": "Read-only share visibility and preview without creating a link",
+            "check": "Closing share preview removes sandboxed iframe",
+            "ok": true
+          },
+          {
+            "stage": "Read-only share visibility and preview without creating a link",
+            "check": "Share history toggle matches locale",
+            "ok": true
+          },
+          {
+            "stage": "Read-only share visibility and preview without creating a link",
+            "check": "Share history opens read-only with no prior links",
+            "ok": true
+          },
+          {
+            "stage": "Read-only share visibility and preview without creating a link",
+            "check": "Share history closes cleanly",
+            "ok": true
+          },
+          {
+            "stage": "Read-only share visibility and preview without creating a link",
+            "check": "Read-only share checks created no public share record",
+            "ok": true
+          },
+          {
+            "stage": "Read-only share visibility and preview without creating a link",
             "check": "Page language and computed direction",
             "ok": true,
             "locale": "ar"
           },
           {
-            "stage": "Transition to accepted",
+            "stage": "Read-only share visibility and preview without creating a link",
             "check": "Cancelled confirmation created no invoice",
             "ok": true
           },
@@ -1071,6 +1531,16 @@
           {
             "stage": "Transition to converted",
             "check": "Single linked unnumbered invoice draft with accepted snapshots and exact economics",
+            "ok": true
+          },
+          {
+            "stage": "Transition to converted",
+            "check": "Localized print and PDF actions target this quotation in a new tab",
+            "ok": true
+          },
+          {
+            "stage": "Transition to converted",
+            "check": "Converted quotation retains print, PDF and share controls with zero new shares",
             "ok": true
           },
           {
@@ -1118,6 +1588,22 @@
             "stage": "Restricted role W053",
             "check": "No quotation content or form returned",
             "ok": true
+          },
+          {
+            "stage": "Restricted role print denial",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Restricted role print denial",
+            "check": "Restricted role print preview denied with no quotation content",
+            "ok": true
+          },
+          {
+            "stage": "Restricted role PDF denial",
+            "check": "Restricted role PDF denied with no document bytes or quotation content",
+            "ok": true
           }
         ],
         "screenshots": [
@@ -1129,7 +1615,7 @@
           "W053-converted__ar__390x844.png"
         ],
         "exceptions": [
-          "Focused quotation workflow. No full busy-state, unsaved exit, print or sharing qualification."
+          "Draft/accepted/converted detail identity and transitions, authorized print preview and inline PDF headers/magic, draft share hiding, accepted read-only share review iframe and empty history (no link created), and stock-only 403 denial on detail, print and PDF checked. Actual share creation/QR/copy/revoke, external messaging sends, print dialog invocation, and partial-permission denial (sales.quote.view without sales.document.pdf or sales.document.share) remain outside this probe."
         ]
       }
     },
@@ -1341,7 +1827,30 @@
             "ok": true
           },
           {
-            "stage": "Quotation owner",
+            "stage": "Empty create keyboard validation and clean exit",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Empty create keyboard validation and clean exit",
+            "check": "Empty Ctrl+s shows alert summary, links customer error, focuses first invalid field and creates nothing",
+            "ok": true,
+            "focusId": "quotation-line-bc0e6ec3-01c6-4412-aad3-aefd796ac198-description"
+          },
+          {
+            "stage": "Empty create keyboard validation and clean exit",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Empty create keyboard validation and clean exit",
+            "check": "Leaving untouched form with validation errors created no record",
+            "ok": true
+          },
+          {
+            "stage": "Empty create keyboard validation and clean exit",
             "check": "Page language and computed direction",
             "ok": true,
             "locale": "en"
@@ -1368,7 +1877,7 @@
           },
           {
             "stage": "Invalid expiry on create",
-            "check": "Invalid expiry rejected with a field error and no creation",
+            "check": "Invalid expiry rejected with a linked alert field error and no creation",
             "ok": true
           },
           {
@@ -1378,18 +1887,23 @@
             "locale": "en"
           },
           {
-            "stage": "Save corrected quotation twice",
+            "stage": "Cancel unsaved create exit and save corrected quotation twice",
+            "check": "Dismissing leave prompt on edited create keeps form state and creates no record",
+            "ok": true
+          },
+          {
+            "stage": "Cancel unsaved create exit and save corrected quotation twice",
             "check": "Mobile save target at least 44 pixels high",
             "ok": true
           },
           {
-            "stage": "Save corrected quotation twice",
+            "stage": "Cancel unsaved create exit and save corrected quotation twice",
             "check": "Page language and computed direction",
             "ok": true,
             "locale": "en"
           },
           {
-            "stage": "Save corrected quotation twice",
+            "stage": "Cancel unsaved create exit and save corrected quotation twice",
             "check": "One quotation, exact amounts, dates, document language and party and tax snapshots",
             "ok": true,
             "status": "draft",
@@ -1412,53 +1926,135 @@
             "locale": "en"
           },
           {
-            "stage": "Empty search, exact match and back to filtered row",
-            "check": "No rows for missing number",
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
+            "check": "Search shows localized visible busy indicator while request is pending",
+            "ok": true,
+            "busyText": "Searching..."
+          },
+          {
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
+            "check": "Search busy indicator clears after response settles",
             "ok": true
           },
           {
-            "stage": "Empty search, exact match and back to filtered row",
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
+            "check": "No rows and localized empty message for missing number",
+            "ok": true
+          },
+          {
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
             "check": "Page language and computed direction",
             "ok": true,
             "locale": "en"
           },
           {
-            "stage": "Empty search, exact match and back to filtered row",
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
+            "check": "Clear search recovers list and returns focus to search input",
+            "ok": true
+          },
+          {
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
+            "check": "Status filter shows empty state with no rows",
+            "ok": true
+          },
+          {
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
+            "check": "Status filter recovers matching draft row",
+            "ok": true
+          },
+          {
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
+            "check": "Secondary filter panel opens",
+            "ok": true
+          },
+          {
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
+            "check": "Customer filter retains matching row",
+            "ok": true
+          },
+          {
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
+            "check": "Secondary filter panel closes cleanly",
+            "ok": true
+          },
+          {
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
+            "check": "Filtered row exposes localized PDF action in a new tab",
+            "ok": true
+          },
+          {
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
             "check": "Page language and computed direction",
             "ok": true,
             "locale": "en"
           },
           {
-            "stage": "Empty search, exact match and back to filtered row",
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
             "check": "Page language and computed direction",
             "ok": true,
             "locale": "en"
           },
           {
-            "stage": "Empty search, exact match and back to filtered row",
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
             "check": "Page language and computed direction",
             "ok": true,
             "locale": "en"
           },
           {
-            "stage": "Empty search, exact match and back to filtered row",
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
             "check": "Back restores search and row anchor",
             "ok": true
           },
           {
-            "stage": "Empty search, exact match and back to filtered row",
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
             "check": "Page language and computed direction",
             "ok": true,
             "locale": "en"
           },
           {
-            "stage": "Empty search, exact match and back to filtered row",
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
             "check": "Page language and computed direction",
             "ok": true,
             "locale": "en"
           },
           {
-            "stage": "Empty search, exact match and back to filtered row",
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
+            "check": "Browser Back from detail restores search, row visibility and keyboard focus",
+            "ok": true,
+            "focusId": "return-quotation-01MB31Z0DNSNNFP00DZH65F2NR"
+          },
+          {
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
+            "check": "Browser Back from edit restores search, edit action visibility and keyboard focus",
+            "ok": true,
+            "focusId": "edit-quotation-01MB31Z0DNSNNFP00DZH65F2NR"
+          },
+          {
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
             "check": "One quotation, exact amounts, dates, document language and party and tax snapshots",
             "ok": true,
             "status": "draft",
@@ -1470,7 +2066,36 @@
             "documentLocale": "ar"
           },
           {
-            "stage": "Empty search, exact match and back to filtered row",
+            "stage": "Discard unsaved edit via leave prompt",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Discard unsaved edit via leave prompt",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Discard unsaved edit via leave prompt",
+            "check": "Accepting leave prompt discards unsaved edit and returns to list",
+            "ok": true
+          },
+          {
+            "stage": "Discard unsaved edit via leave prompt",
+            "check": "One quotation, exact amounts, dates, document language and party and tax snapshots",
+            "ok": true,
+            "status": "draft",
+            "subtotal": "40",
+            "vat": "4",
+            "total": "44",
+            "base": "154",
+            "currency": "USD",
+            "documentLocale": "ar"
+          },
+          {
+            "stage": "Discard unsaved edit via leave prompt",
             "check": "Page language and computed direction",
             "ok": true,
             "locale": "en"
@@ -1487,7 +2112,7 @@
           },
           {
             "stage": "Edit persisted quotation",
-            "check": "Invalid expiry rejected with a field error and no creation",
+            "check": "Invalid expiry rejected with a linked alert field error and no creation",
             "ok": true
           },
           {
@@ -1507,6 +2132,23 @@
             "check": "Page language and computed direction",
             "ok": true,
             "locale": "en"
+          },
+          {
+            "stage": "Edit persisted quotation",
+            "check": "Dismissing leave prompt on edited draft keeps form values intact",
+            "ok": true
+          },
+          {
+            "stage": "Edit persisted quotation",
+            "check": "One quotation, exact amounts, dates, document language and party and tax snapshots",
+            "ok": true,
+            "status": "draft",
+            "subtotal": "40",
+            "vat": "4",
+            "total": "44",
+            "base": "154",
+            "currency": "USD",
+            "documentLocale": "ar"
           },
           {
             "stage": "Edit persisted quotation",
@@ -1533,18 +2175,44 @@
             "documentLocale": "ar"
           },
           {
-            "stage": "Verify detail, send, accept and convert once",
+            "stage": "Verify detail, print/PDF output, share visibility, send, accept and convert once",
             "check": "Detail displays the saved number, line, dates, currency and total",
             "ok": true
           },
           {
-            "stage": "Verify detail, send, accept and convert once",
+            "stage": "Verify detail, print/PDF output, share visibility, send, accept and convert once",
+            "check": "Localized print and PDF actions target this quotation in a new tab",
+            "ok": true
+          },
+          {
+            "stage": "Verify detail, print/PDF output, share visibility, send, accept and convert once",
+            "check": "Share manager is hidden while quotation is draft",
+            "ok": true
+          },
+          {
+            "stage": "Verify detail, print/PDF output, share visibility, send, accept and convert once",
+            "check": "Authorized print preview is successful, private, non-cacheable and non-indexed",
+            "ok": true
+          },
+          {
+            "stage": "Verify detail, print/PDF output, share visibility, send, accept and convert once",
+            "check": "Authorized print preview shows localized control, quotation identity, amount and no leaks",
+            "ok": true
+          },
+          {
+            "stage": "Verify detail, print/PDF output, share visibility, send, accept and convert once",
+            "check": "Authorized PDF response is private inline PDF with valid magic header",
+            "ok": true,
+            "bytes": 44210
+          },
+          {
+            "stage": "Verify detail, print/PDF output, share visibility, send, accept and convert once",
             "check": "Page language and computed direction",
             "ok": true,
             "locale": "en"
           },
           {
-            "stage": "Verify detail, send, accept and convert once",
+            "stage": "Verify detail, print/PDF output, share visibility, send, accept and convert once",
             "check": "Draft cannot convert",
             "ok": true
           },
@@ -1573,13 +2241,48 @@
             "documentLocale": "ar"
           },
           {
-            "stage": "Transition to accepted",
+            "stage": "Read-only share visibility and preview without creating a link",
+            "check": "Accepted quotation shows share controls with no external messaging links",
+            "ok": true
+          },
+          {
+            "stage": "Read-only share visibility and preview without creating a link",
+            "check": "Read-only share preview renders sandboxed iframe with matching quotation data and no leaks",
+            "ok": true
+          },
+          {
+            "stage": "Read-only share visibility and preview without creating a link",
+            "check": "Closing share preview removes sandboxed iframe",
+            "ok": true
+          },
+          {
+            "stage": "Read-only share visibility and preview without creating a link",
+            "check": "Share history toggle matches locale",
+            "ok": true
+          },
+          {
+            "stage": "Read-only share visibility and preview without creating a link",
+            "check": "Share history opens read-only with no prior links",
+            "ok": true
+          },
+          {
+            "stage": "Read-only share visibility and preview without creating a link",
+            "check": "Share history closes cleanly",
+            "ok": true
+          },
+          {
+            "stage": "Read-only share visibility and preview without creating a link",
+            "check": "Read-only share checks created no public share record",
+            "ok": true
+          },
+          {
+            "stage": "Read-only share visibility and preview without creating a link",
             "check": "Page language and computed direction",
             "ok": true,
             "locale": "en"
           },
           {
-            "stage": "Transition to accepted",
+            "stage": "Read-only share visibility and preview without creating a link",
             "check": "Cancelled confirmation created no invoice",
             "ok": true
           },
@@ -1610,6 +2313,16 @@
           {
             "stage": "Transition to converted",
             "check": "Single linked unnumbered invoice draft with accepted snapshots and exact economics",
+            "ok": true
+          },
+          {
+            "stage": "Transition to converted",
+            "check": "Localized print and PDF actions target this quotation in a new tab",
+            "ok": true
+          },
+          {
+            "stage": "Transition to converted",
+            "check": "Converted quotation retains print, PDF and share controls with zero new shares",
             "ok": true
           },
           {
@@ -1695,6 +2408,22 @@
           {
             "stage": "Restricted role W053",
             "check": "No quotation content or form returned",
+            "ok": true
+          },
+          {
+            "stage": "Restricted role print denial",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Restricted role print denial",
+            "check": "Restricted role print preview denied with no quotation content",
+            "ok": true
+          },
+          {
+            "stage": "Restricted role PDF denial",
+            "check": "Restricted role PDF denied with no document bytes or quotation content",
             "ok": true
           }
         ],
@@ -1782,59 +2511,135 @@
             "ok": true
           },
           {
-            "stage": "Quotation owner",
-            "check": "Page language and computed direction",
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
+            "check": "Search shows localized visible busy indicator while request is pending",
             "ok": true,
-            "locale": "en"
+            "busyText": "Searching..."
           },
           {
-            "stage": "Empty search, exact match and back to filtered row",
-            "check": "No rows for missing number",
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
+            "check": "Search busy indicator clears after response settles",
             "ok": true
           },
           {
-            "stage": "Empty search, exact match and back to filtered row",
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
+            "check": "No rows and localized empty message for missing number",
+            "ok": true
+          },
+          {
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
             "check": "Page language and computed direction",
             "ok": true,
             "locale": "en"
           },
           {
-            "stage": "Empty search, exact match and back to filtered row",
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
+            "check": "Clear search recovers list and returns focus to search input",
+            "ok": true
+          },
+          {
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
+            "check": "Status filter shows empty state with no rows",
+            "ok": true
+          },
+          {
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
+            "check": "Status filter recovers matching draft row",
+            "ok": true
+          },
+          {
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
+            "check": "Secondary filter panel opens",
+            "ok": true
+          },
+          {
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
+            "check": "Customer filter retains matching row",
+            "ok": true
+          },
+          {
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
+            "check": "Secondary filter panel closes cleanly",
+            "ok": true
+          },
+          {
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
+            "check": "Filtered row exposes localized PDF action in a new tab",
+            "ok": true
+          },
+          {
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
             "check": "Page language and computed direction",
             "ok": true,
             "locale": "en"
           },
           {
-            "stage": "Empty search, exact match and back to filtered row",
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
             "check": "Page language and computed direction",
             "ok": true,
             "locale": "en"
           },
           {
-            "stage": "Empty search, exact match and back to filtered row",
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
             "check": "Page language and computed direction",
             "ok": true,
             "locale": "en"
           },
           {
-            "stage": "Empty search, exact match and back to filtered row",
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
             "check": "Back restores search and row anchor",
             "ok": true
           },
           {
-            "stage": "Empty search, exact match and back to filtered row",
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
             "check": "Page language and computed direction",
             "ok": true,
             "locale": "en"
           },
           {
-            "stage": "Empty search, exact match and back to filtered row",
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
             "check": "Page language and computed direction",
             "ok": true,
             "locale": "en"
           },
           {
-            "stage": "Empty search, exact match and back to filtered row",
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
+            "check": "Browser Back from detail restores search, row visibility and keyboard focus",
+            "ok": true,
+            "focusId": "return-quotation-01MB31Z0DNSNNFP00DZH65F2NR"
+          },
+          {
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
+            "check": "Browser Back from edit restores search, edit action visibility and keyboard focus",
+            "ok": true,
+            "focusId": "edit-quotation-01MB31Z0DNSNNFP00DZH65F2NR"
+          },
+          {
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Visible busy search, empty recovery, filters, row PDF action and Back/focus",
             "check": "One quotation, exact amounts, dates, document language and party and tax snapshots",
             "ok": true,
             "status": "draft",
@@ -1844,12 +2649,6 @@
             "base": "154",
             "currency": "USD",
             "documentLocale": "ar"
-          },
-          {
-            "stage": "Empty search, exact match and back to filtered row",
-            "check": "Page language and computed direction",
-            "ok": true,
-            "locale": "en"
           },
           {
             "stage": "Stock-only user",
@@ -1900,12 +2699,41 @@
           "W050-filtered__en__390x844.png"
         ],
         "exceptions": [
-          "Focused quotation workflow. No full busy-state, unsaved exit, print or sharing qualification."
+          "Search busy indicator, empty recovery via Clear search and status/customer filters, row PDF link, in-app Back anchor/search and browser Back focus restoration checked. statusFilter/customerFilter have no dedicated busy indicator and the list has no reset button or dedicated empty-state CTA. Pagination, return scroll offset under tall lists, and partial-permission access remain outside this fixture."
         ]
       },
       "W051": {
         "status": "PARTIAL",
         "assertions": [
+          {
+            "stage": "Empty create keyboard validation and clean exit",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Empty create keyboard validation and clean exit",
+            "check": "Empty Ctrl+s shows alert summary, links customer error, focuses first invalid field and creates nothing",
+            "ok": true,
+            "focusId": "quotation-line-bc0e6ec3-01c6-4412-aad3-aefd796ac198-description"
+          },
+          {
+            "stage": "Empty create keyboard validation and clean exit",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Empty create keyboard validation and clean exit",
+            "check": "Leaving untouched form with validation errors created no record",
+            "ok": true
+          },
+          {
+            "stage": "Empty create keyboard validation and clean exit",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
           {
             "stage": "Create from keyboard and recover from invalid expiry",
             "check": "Product shortcut focuses search",
@@ -1928,7 +2756,7 @@
           },
           {
             "stage": "Invalid expiry on create",
-            "check": "Invalid expiry rejected with a field error and no creation",
+            "check": "Invalid expiry rejected with a linked alert field error and no creation",
             "ok": true
           },
           {
@@ -1938,18 +2766,23 @@
             "locale": "en"
           },
           {
-            "stage": "Save corrected quotation twice",
+            "stage": "Cancel unsaved create exit and save corrected quotation twice",
+            "check": "Dismissing leave prompt on edited create keeps form state and creates no record",
+            "ok": true
+          },
+          {
+            "stage": "Cancel unsaved create exit and save corrected quotation twice",
             "check": "Mobile save target at least 44 pixels high",
             "ok": true
           },
           {
-            "stage": "Save corrected quotation twice",
+            "stage": "Cancel unsaved create exit and save corrected quotation twice",
             "check": "Page language and computed direction",
             "ok": true,
             "locale": "en"
           },
           {
-            "stage": "Save corrected quotation twice",
+            "stage": "Cancel unsaved create exit and save corrected quotation twice",
             "check": "One quotation, exact amounts, dates, document language and party and tax snapshots",
             "ok": true,
             "status": "draft",
@@ -2007,12 +2840,47 @@
           "W051-invalid__en__390x844.png"
         ],
         "exceptions": [
-          "Focused quotation workflow. No full busy-state, unsaved exit, print or sharing qualification."
+          "Empty Ctrl+s keyboard error summary/focus, Alt+n shortcut, invalid expiry Ctrl+s error/aria-describedby/focus, cancel unsaved beforeunload (dismiss) and double-click mobile save checked. Discard-after-edit on create, sticky action scroll overlap, quick-create modals, line-discount validation and partial-permission denial remain outside this probe."
         ]
       },
       "W052": {
         "status": "PARTIAL",
         "assertions": [
+          {
+            "stage": "Discard unsaved edit via leave prompt",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Discard unsaved edit via leave prompt",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Discard unsaved edit via leave prompt",
+            "check": "Accepting leave prompt discards unsaved edit and returns to list",
+            "ok": true
+          },
+          {
+            "stage": "Discard unsaved edit via leave prompt",
+            "check": "One quotation, exact amounts, dates, document language and party and tax snapshots",
+            "ok": true,
+            "status": "draft",
+            "subtotal": "40",
+            "vat": "4",
+            "total": "44",
+            "base": "154",
+            "currency": "USD",
+            "documentLocale": "ar"
+          },
+          {
+            "stage": "Discard unsaved edit via leave prompt",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
           {
             "stage": "Edit persisted quotation",
             "check": "Draft fields reloaded",
@@ -2025,7 +2893,7 @@
           },
           {
             "stage": "Edit persisted quotation",
-            "check": "Invalid expiry rejected with a field error and no creation",
+            "check": "Invalid expiry rejected with a linked alert field error and no creation",
             "ok": true
           },
           {
@@ -2045,6 +2913,23 @@
             "check": "Page language and computed direction",
             "ok": true,
             "locale": "en"
+          },
+          {
+            "stage": "Edit persisted quotation",
+            "check": "Dismissing leave prompt on edited draft keeps form values intact",
+            "ok": true
+          },
+          {
+            "stage": "Edit persisted quotation",
+            "check": "One quotation, exact amounts, dates, document language and party and tax snapshots",
+            "ok": true,
+            "status": "draft",
+            "subtotal": "40",
+            "vat": "4",
+            "total": "44",
+            "base": "154",
+            "currency": "USD",
+            "documentLocale": "ar"
           },
           {
             "stage": "Edit persisted quotation",
@@ -2119,7 +3004,7 @@
           "W052-edited__en__390x844.png"
         ],
         "exceptions": [
-          "Focused quotation workflow. No full busy-state, unsaved exit, print or sharing qualification."
+          "Untouched exit, discard unsaved beforeunload (accept) with reload proof, cancel unsaved beforeunload (dismiss), reloaded draft fields, invalid expiry Ctrl+s error/aria-describedby/focus and valid edit save checked. Non-draft edit denial (400), sticky action scroll overlap, quick-create modals and partial-permission denial remain outside this probe."
         ]
       },
       "W053": {
@@ -2137,18 +3022,44 @@
             "locale": "en"
           },
           {
-            "stage": "Verify detail, send, accept and convert once",
+            "stage": "Verify detail, print/PDF output, share visibility, send, accept and convert once",
             "check": "Detail displays the saved number, line, dates, currency and total",
             "ok": true
           },
           {
-            "stage": "Verify detail, send, accept and convert once",
+            "stage": "Verify detail, print/PDF output, share visibility, send, accept and convert once",
+            "check": "Localized print and PDF actions target this quotation in a new tab",
+            "ok": true
+          },
+          {
+            "stage": "Verify detail, print/PDF output, share visibility, send, accept and convert once",
+            "check": "Share manager is hidden while quotation is draft",
+            "ok": true
+          },
+          {
+            "stage": "Verify detail, print/PDF output, share visibility, send, accept and convert once",
+            "check": "Authorized print preview is successful, private, non-cacheable and non-indexed",
+            "ok": true
+          },
+          {
+            "stage": "Verify detail, print/PDF output, share visibility, send, accept and convert once",
+            "check": "Authorized print preview shows localized control, quotation identity, amount and no leaks",
+            "ok": true
+          },
+          {
+            "stage": "Verify detail, print/PDF output, share visibility, send, accept and convert once",
+            "check": "Authorized PDF response is private inline PDF with valid magic header",
+            "ok": true,
+            "bytes": 44210
+          },
+          {
+            "stage": "Verify detail, print/PDF output, share visibility, send, accept and convert once",
             "check": "Page language and computed direction",
             "ok": true,
             "locale": "en"
           },
           {
-            "stage": "Verify detail, send, accept and convert once",
+            "stage": "Verify detail, print/PDF output, share visibility, send, accept and convert once",
             "check": "Draft cannot convert",
             "ok": true
           },
@@ -2177,13 +3088,48 @@
             "documentLocale": "ar"
           },
           {
-            "stage": "Transition to accepted",
+            "stage": "Read-only share visibility and preview without creating a link",
+            "check": "Accepted quotation shows share controls with no external messaging links",
+            "ok": true
+          },
+          {
+            "stage": "Read-only share visibility and preview without creating a link",
+            "check": "Read-only share preview renders sandboxed iframe with matching quotation data and no leaks",
+            "ok": true
+          },
+          {
+            "stage": "Read-only share visibility and preview without creating a link",
+            "check": "Closing share preview removes sandboxed iframe",
+            "ok": true
+          },
+          {
+            "stage": "Read-only share visibility and preview without creating a link",
+            "check": "Share history toggle matches locale",
+            "ok": true
+          },
+          {
+            "stage": "Read-only share visibility and preview without creating a link",
+            "check": "Share history opens read-only with no prior links",
+            "ok": true
+          },
+          {
+            "stage": "Read-only share visibility and preview without creating a link",
+            "check": "Share history closes cleanly",
+            "ok": true
+          },
+          {
+            "stage": "Read-only share visibility and preview without creating a link",
+            "check": "Read-only share checks created no public share record",
+            "ok": true
+          },
+          {
+            "stage": "Read-only share visibility and preview without creating a link",
             "check": "Page language and computed direction",
             "ok": true,
             "locale": "en"
           },
           {
-            "stage": "Transition to accepted",
+            "stage": "Read-only share visibility and preview without creating a link",
             "check": "Cancelled confirmation created no invoice",
             "ok": true
           },
@@ -2214,6 +3160,16 @@
           {
             "stage": "Transition to converted",
             "check": "Single linked unnumbered invoice draft with accepted snapshots and exact economics",
+            "ok": true
+          },
+          {
+            "stage": "Transition to converted",
+            "check": "Localized print and PDF actions target this quotation in a new tab",
+            "ok": true
+          },
+          {
+            "stage": "Transition to converted",
+            "check": "Converted quotation retains print, PDF and share controls with zero new shares",
             "ok": true
           },
           {
@@ -2267,6 +3223,22 @@
             "stage": "Restricted role W053",
             "check": "No quotation content or form returned",
             "ok": true
+          },
+          {
+            "stage": "Restricted role print denial",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Restricted role print denial",
+            "check": "Restricted role print preview denied with no quotation content",
+            "ok": true
+          },
+          {
+            "stage": "Restricted role PDF denial",
+            "check": "Restricted role PDF denied with no document bytes or quotation content",
+            "ok": true
           }
         ],
         "screenshots": [
@@ -2278,14 +3250,14 @@
           "W053-converted__en__390x844.png"
         ],
         "exceptions": [
-          "Focused quotation workflow. No full busy-state, unsaved exit, print or sharing qualification."
+          "Draft/accepted/converted detail identity and transitions, authorized print preview and inline PDF headers/magic, draft share hiding, accepted read-only share review iframe and empty history (no link created), and stock-only 403 denial on detail, print and PDF checked. Actual share creation/QR/copy/revoke, external messaging sends, print dialog invocation, and partial-permission denial (sales.quote.view without sales.document.pdf or sales.document.share) remain outside this probe."
         ]
       }
     }
   },
   "executedWithoutErrors": true,
   "totals": {
-    "assertions": 287,
+    "assertions": 459,
     "failures": 0,
     "unrun": 0,
     "partial": 8

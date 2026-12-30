@@ -13,6 +13,8 @@ payment-invalid__ar__1024x768 0 0
 payment-invalid__ar__1363x936 0 0
 payment-invalid__ar__1366x768 0 0
 payment-invalid__ar__1440x900 0 0
+payment-corrected__ar__390x844 0 0
+payment-dismissed__ar__390x844 0 0
 en filter retains focus true
 en back INV true
 list-back__en__1363x936 0 0
@@ -27,3 +29,5 @@ payment-invalid__en__1024x768 0 0
 payment-invalid__en__1363x936 0 0
 payment-invalid__en__1366x768 0 0
 payment-invalid__en__1440x900 0 0
+payment-corrected__en__390x844 0 0
+payment-dismissed__en__390x844 0 0

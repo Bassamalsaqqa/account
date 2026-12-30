@@ -1,0 +1,22 @@
+{
+  "count": 119,
+  "distinct": 115,
+  "duplicateGroups": [
+    [
+      "journeys/sale-home-ar.png",
+      "journeys/sale-history-ar.png"
+    ],
+    [
+      "journeys/sale-home-en.png",
+      "journeys/sale-history-en.png"
+    ],
+    [
+      "journeys/sale-home-line-ar.png",
+      "journeys/sale-history-line-ar.png"
+    ],
+    [
+      "journeys/sale-home-line-en.png",
+      "journeys/sale-history-line-en.png"
+    ]
+  ]
+}

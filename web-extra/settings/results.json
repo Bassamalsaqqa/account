@@ -1,6 +1,6 @@
 {
-  "candidate": "bd5433dfba6b5625fcebe9fa4beaedd1afa8dfca",
-  "scope": "Web only — J32 settings, mixed grants, holds, and J33 disabled AI states",
+  "candidate": "105e0d29eff4311727d5a18cd9a112a053272b7f",
+  "scope": "Web only — J32 settings, mixed grants, holds, and J33 deterministic Assistant, W018 memory disposal",
   "desktop": {
     "width": 1363,
     "height": 936
@@ -46,6 +46,21 @@
         },
         {
           "name": "Docs and non-owner AI staff boundary",
+          "blocked": 0,
+          "runtimeErrors": 0
+        },
+        {
+          "name": "Global hold with configured policy",
+          "blocked": 0,
+          "runtimeErrors": 0
+        },
+        {
+          "name": "Enabled tenant without Assistant grants",
+          "blocked": 0,
+          "runtimeErrors": 0
+        },
+        {
+          "name": "Enabled deterministic Assistant",
           "blocked": 0,
           "runtimeErrors": 0
         }
@@ -305,6 +320,70 @@
           "region": "main#app-main",
           "overflow": 0,
           "fieldCount": 0,
+          "fieldProblems": 0
+        },
+        "W023-enabled-open__ar__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": ".ai-shell .ai-sheet",
+          "overflow": 0,
+          "fieldCount": 4,
+          "fieldProblems": 0
+        },
+        "W023-enabled-open__ar__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": ".ai-shell .ai-sheet",
+          "overflow": 0,
+          "fieldCount": 4,
+          "fieldProblems": 0
+        },
+        "J33-sales-report__ar__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": ".ai-shell .ai-sheet",
+          "overflow": 0,
+          "fieldCount": 2,
+          "fieldProblems": 0
+        },
+        "J33-sales-report__ar__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": ".ai-shell .ai-sheet",
+          "overflow": 0,
+          "fieldCount": 2,
+          "fieldProblems": 0
+        },
+        "J33-unsaved-invoice__ar__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 18,
+          "fieldProblems": 0
+        },
+        "J33-unsaved-invoice__ar__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 16,
+          "fieldProblems": 0
+        },
+        "W018-return__ar__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 2,
+          "fieldProblems": 0
+        },
+        "W018-return__ar__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 2,
           "fieldProblems": 0
         }
       },
@@ -1500,7 +1579,7 @@
         ]
       },
       "J33": {
-        "status": "PARTIAL",
+        "status": "PASS",
         "assertions": [
           {
             "stage": "Baseline invariants",
@@ -2140,6 +2219,304 @@
             "http": 403
           },
           {
+            "stage": "Global hold with configured policy",
+            "check": "HTTP status and destination",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Global hold with configured policy",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Global hold with configured policy",
+            "check": "Native submit and redirect",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Global hold with configured policy",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Global hold with configured policy",
+            "check": "Authorized owner and active tenant policy",
+            "ok": true
+          },
+          {
+            "stage": "Global hold with configured policy",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Global hold with configured policy",
+            "check": "Dashboard omits launcher, dialog and Assistant component state",
+            "ok": true
+          },
+          {
+            "stage": "Global hold with configured policy",
+            "check": "HTTP status and destination",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Global hold with configured policy",
+            "check": "Expected section query param",
+            "ok": true
+          },
+          {
+            "stage": "Global hold with configured policy",
+            "check": "Redirect chain captured",
+            "ok": true
+          },
+          {
+            "stage": "Global hold with configured policy",
+            "check": "Permanent 301 redirect preserves target and query",
+            "ok": true,
+            "http": 301
+          },
+          {
+            "stage": "Global hold with configured policy",
+            "check": "Global hold prevents opening even with active policy and explicit link",
+            "ok": true
+          },
+          {
+            "stage": "Global hold with configured policy",
+            "check": "No Assistant request under hold",
+            "ok": true
+          },
+          {
+            "stage": "Enabled tenant without Assistant grants",
+            "check": "HTTP status and destination",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Enabled tenant without Assistant grants",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Enabled tenant without Assistant grants",
+            "check": "Native submit and redirect",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Enabled tenant without Assistant grants",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Enabled tenant without Assistant grants",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Enabled tenant without Assistant grants",
+            "check": "Dashboard omits launcher, dialog and Assistant component state",
+            "ok": true
+          },
+          {
+            "stage": "Enabled tenant without Assistant grants",
+            "check": "HTTP status and destination",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Enabled tenant without Assistant grants",
+            "check": "Expected section query param",
+            "ok": true
+          },
+          {
+            "stage": "Enabled tenant without Assistant grants",
+            "check": "Redirect chain captured",
+            "ok": true
+          },
+          {
+            "stage": "Enabled tenant without Assistant grants",
+            "check": "Permanent 301 redirect preserves target and query",
+            "ok": true,
+            "http": 301
+          },
+          {
+            "stage": "Enabled tenant without Assistant grants",
+            "check": "No settings, Assistant, tenant records or requests through restricted link",
+            "ok": true
+          },
+          {
+            "stage": "Enabled tenant without Assistant grants",
+            "check": "Assistant tenant business and provider counts unchanged, original tenant invariants intact",
+            "ok": true
+          },
+          {
+            "stage": "Enabled deterministic Assistant",
+            "check": "HTTP status and destination",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Enabled deterministic Assistant",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Enabled deterministic Assistant",
+            "check": "Native submit and redirect",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Enabled deterministic Assistant",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Enabled owner redirect",
+            "check": "HTTP status and destination",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Enabled owner redirect",
+            "check": "Expected section query param",
+            "ok": true
+          },
+          {
+            "stage": "Enabled owner redirect",
+            "check": "Redirect chain captured",
+            "ok": true
+          },
+          {
+            "stage": "Enabled owner redirect",
+            "check": "Permanent 301 redirect preserves target and query",
+            "ok": true,
+            "http": 301
+          },
+          {
+            "stage": "Enabled owner redirect",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Enabled owner redirect",
+            "check": "Redirect preserved query and opened authorized composer",
+            "ok": true
+          },
+          {
+            "stage": "Enabled owner redirect",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Authorized read-only sales report",
+            "check": "HTTP status and destination",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Authorized read-only sales report",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Authorized read-only sales report",
+            "check": "Only expected composer submission observed",
+            "ok": true
+          },
+          {
+            "stage": "Authorized read-only sales report",
+            "check": "Localized sales summary shows zero sales for the empty tenant in ILS",
+            "ok": true
+          },
+          {
+            "stage": "Authorized read-only sales report",
+            "check": "Today appears once with a localized label and an isolated date",
+            "ok": true
+          },
+          {
+            "stage": "Authorized read-only sales report",
+            "check": "Empty fixture and no inference for the report",
+            "ok": true
+          },
+          {
+            "stage": "Authorized read-only sales report",
+            "check": "Assistant tenant business and provider counts unchanged, original tenant invariants intact",
+            "ok": true
+          },
+          {
+            "stage": "Authorized read-only sales report",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Editable unsaved sales handoff",
+            "check": "HTTP status and destination",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Editable unsaved sales handoff",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Editable unsaved sales handoff",
+            "check": "Only expected composer submission observed",
+            "ok": true
+          },
+          {
+            "stage": "Editable unsaved sales handoff",
+            "check": "Temporary draft reference issued",
+            "ok": true
+          },
+          {
+            "stage": "Editable unsaved sales handoff",
+            "check": "Tab reference and finite server memory present",
+            "ok": true
+          },
+          {
+            "stage": "Editable unsaved sales handoff",
+            "check": "Customer, product, quantity and unit price match the request",
+            "ok": true
+          },
+          {
+            "stage": "Editable unsaved sales handoff",
+            "check": "One deterministic sales handoff with no provider or reservation",
+            "ok": true
+          },
+          {
+            "stage": "Editable unsaved sales handoff",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Editable unsaved sales handoff",
+            "check": "Cancel exit preserves the manual edit and temporary memory without a discard",
+            "ok": true
+          },
+          {
+            "stage": "Editable unsaved sales handoff",
+            "check": "Assistant tenant business and provider counts unchanged, original tenant invariants intact",
+            "ok": true
+          },
+          {
             "stage": "Final economic and AI invariants",
             "check": "Zero posting, stock, or AI rows created during settings checks",
             "ok": true
@@ -2153,14 +2530,246 @@
           "J32-mixed-taxes__ar__1363x936.png",
           "J32-mixed-taxes__ar__390x844.png",
           "J33-ai-disabled-staff__ar__1363x936.png",
-          "J33-ai-disabled-staff__ar__390x844.png"
+          "J33-ai-disabled-staff__ar__390x844.png",
+          "W023-enabled-open__ar__1363x936.png",
+          "W023-enabled-open__ar__390x844.png",
+          "J33-sales-report__ar__1363x936.png",
+          "J33-sales-report__ar__390x844.png",
+          "J33-unsaved-invoice__ar__1363x936.png",
+          "J33-unsaved-invoice__ar__390x844.png"
+        ],
+        "exceptions": []
+      },
+      "W018": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "Enabled deterministic Assistant",
+            "check": "HTTP status and destination",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Enabled deterministic Assistant",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Enabled deterministic Assistant",
+            "check": "Native submit and redirect",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Enabled deterministic Assistant",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Editable unsaved sales handoff",
+            "check": "HTTP status and destination",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Editable unsaved sales handoff",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Editable unsaved sales handoff",
+            "check": "Only expected composer submission observed",
+            "ok": true
+          },
+          {
+            "stage": "Editable unsaved sales handoff",
+            "check": "Temporary draft reference issued",
+            "ok": true
+          },
+          {
+            "stage": "Editable unsaved sales handoff",
+            "check": "Tab reference and finite server memory present",
+            "ok": true
+          },
+          {
+            "stage": "Editable unsaved sales handoff",
+            "check": "Customer, product, quantity and unit price match the request",
+            "ok": true
+          },
+          {
+            "stage": "Editable unsaved sales handoff",
+            "check": "One deterministic sales handoff with no provider or reservation",
+            "ok": true
+          },
+          {
+            "stage": "Editable unsaved sales handoff",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Editable unsaved sales handoff",
+            "check": "Cancel exit preserves the manual edit and temporary memory without a discard",
+            "ok": true
+          },
+          {
+            "stage": "Editable unsaved sales handoff",
+            "check": "Assistant tenant business and provider counts unchanged, original tenant invariants intact",
+            "ok": true
+          },
+          {
+            "stage": "Discard on interrupted delivery",
+            "check": "Bounded memory pending before departure",
+            "ok": true,
+            "ttl": 599
+          },
+          {
+            "stage": "Discard on interrupted delivery",
+            "check": "Trusted pagehide cleared the tab reference before the invoice list started",
+            "ok": true
+          },
+          {
+            "stage": "Discard on interrupted delivery",
+            "check": "Exactly one owned multipart discard reached the disposable server",
+            "ok": true,
+            "routed": false
+          },
+          {
+            "stage": "Discard on interrupted delivery",
+            "check": "Server confirmed pending memory before handling discard",
+            "ok": true
+          },
+          {
+            "stage": "Discard on interrupted delivery",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Discard on interrupted delivery",
+            "check": "Confirmed exit clears tab memory and returns to invoice list",
+            "ok": true
+          },
+          {
+            "stage": "Discard on interrupted delivery",
+            "check": "Simulated delivery failure leaves only time-limited server state",
+            "ok": true,
+            "http": 503,
+            "private": true,
+            "noStore": true,
+            "ttl": 599
+          },
+          {
+            "stage": "Discard on interrupted delivery",
+            "check": "Assistant tenant business and provider counts unchanged, original tenant invariants intact",
+            "ok": true
+          },
+          {
+            "stage": "Discard on interrupted delivery",
+            "check": "HTTP status and destination",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Discard on interrupted delivery",
+            "check": "Same session can reopen the still-valid unsaved handoff",
+            "ok": true
+          },
+          {
+            "stage": "Discard on recovery",
+            "check": "Bounded memory pending before departure",
+            "ok": true,
+            "ttl": 599
+          },
+          {
+            "stage": "Discard on recovery",
+            "check": "Trusted pagehide cleared the tab reference before the invoice list started",
+            "ok": true
+          },
+          {
+            "stage": "Discard on recovery",
+            "check": "Exactly one owned multipart discard reached the disposable server",
+            "ok": true,
+            "routed": false
+          },
+          {
+            "stage": "Discard on recovery",
+            "check": "Server confirmed pending memory before handling discard",
+            "ok": true
+          },
+          {
+            "stage": "Discard on recovery",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Discard on recovery",
+            "check": "Confirmed exit clears tab memory and returns to invoice list",
+            "ok": true
+          },
+          {
+            "stage": "Discard on recovery",
+            "check": "Real discard returns private 204 and removes server memory",
+            "ok": true,
+            "http": 204,
+            "private": true,
+            "noStore": true,
+            "ttl": 0
+          },
+          {
+            "stage": "Discard on recovery",
+            "check": "Assistant tenant business and provider counts unchanged, original tenant invariants intact",
+            "ok": true
+          },
+          {
+            "stage": "Discard on recovery",
+            "check": "Recovery and disposal did not issue another Assistant request",
+            "ok": true
+          },
+          {
+            "stage": "Discard on recovery",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Discard on recovery",
+            "check": "HTTP status and destination",
+            "ok": true,
+            "http": 409
+          },
+          {
+            "stage": "Discard on recovery",
+            "check": "Discarded draft cannot be reopened or disclose form data",
+            "ok": true
+          },
+          {
+            "stage": "Discard on recovery",
+            "check": "Assistant tenant business and provider counts unchanged, original tenant invariants intact",
+            "ok": true
+          },
+          {
+            "stage": "Discard on recovery",
+            "check": "No extra discard deliveries",
+            "ok": true
+          }
+        ],
+        "screenshots": [
+          "J33-unsaved-invoice__ar__1363x936.png",
+          "J33-unsaved-invoice__ar__390x844.png",
+          "W018-return__ar__1363x936.png",
+          "W018-return__ar__390x844.png"
         ],
         "exceptions": [
-          "Disabled states, server global hold, non-owner boundary, and 403 denials only. Enabled AI report and unsaved-draft workflows are not exercised."
+          "Automatic departure beacon. Verified memory pending before each delivery. Delivery failure simulated with 503. No separate submit or pending screen exists."
         ]
       },
       "W023": {
-        "status": "PARTIAL",
+        "status": "PASS",
         "assertions": [
           {
             "stage": "Owner settings workflows",
@@ -2861,6 +3470,208 @@
             "check": "HTTP status and destination",
             "ok": true,
             "http": 403
+          },
+          {
+            "stage": "Global hold with configured policy",
+            "check": "HTTP status and destination",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Global hold with configured policy",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Global hold with configured policy",
+            "check": "Native submit and redirect",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Global hold with configured policy",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Global hold with configured policy",
+            "check": "Authorized owner and active tenant policy",
+            "ok": true
+          },
+          {
+            "stage": "Global hold with configured policy",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Global hold with configured policy",
+            "check": "Dashboard omits launcher, dialog and Assistant component state",
+            "ok": true
+          },
+          {
+            "stage": "Global hold with configured policy",
+            "check": "HTTP status and destination",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Global hold with configured policy",
+            "check": "Expected section query param",
+            "ok": true
+          },
+          {
+            "stage": "Global hold with configured policy",
+            "check": "Redirect chain captured",
+            "ok": true
+          },
+          {
+            "stage": "Global hold with configured policy",
+            "check": "Permanent 301 redirect preserves target and query",
+            "ok": true,
+            "http": 301
+          },
+          {
+            "stage": "Global hold with configured policy",
+            "check": "Global hold prevents opening even with active policy and explicit link",
+            "ok": true
+          },
+          {
+            "stage": "Global hold with configured policy",
+            "check": "No Assistant request under hold",
+            "ok": true
+          },
+          {
+            "stage": "Enabled tenant without Assistant grants",
+            "check": "HTTP status and destination",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Enabled tenant without Assistant grants",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Enabled tenant without Assistant grants",
+            "check": "Native submit and redirect",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Enabled tenant without Assistant grants",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Enabled tenant without Assistant grants",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Enabled tenant without Assistant grants",
+            "check": "Dashboard omits launcher, dialog and Assistant component state",
+            "ok": true
+          },
+          {
+            "stage": "Enabled tenant without Assistant grants",
+            "check": "HTTP status and destination",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Enabled tenant without Assistant grants",
+            "check": "Expected section query param",
+            "ok": true
+          },
+          {
+            "stage": "Enabled tenant without Assistant grants",
+            "check": "Redirect chain captured",
+            "ok": true
+          },
+          {
+            "stage": "Enabled tenant without Assistant grants",
+            "check": "Permanent 301 redirect preserves target and query",
+            "ok": true,
+            "http": 301
+          },
+          {
+            "stage": "Enabled tenant without Assistant grants",
+            "check": "No settings, Assistant, tenant records or requests through restricted link",
+            "ok": true
+          },
+          {
+            "stage": "Enabled tenant without Assistant grants",
+            "check": "Assistant tenant business and provider counts unchanged, original tenant invariants intact",
+            "ok": true
+          },
+          {
+            "stage": "Enabled deterministic Assistant",
+            "check": "HTTP status and destination",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Enabled deterministic Assistant",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Enabled deterministic Assistant",
+            "check": "Native submit and redirect",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Enabled deterministic Assistant",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Enabled owner redirect",
+            "check": "HTTP status and destination",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Enabled owner redirect",
+            "check": "Expected section query param",
+            "ok": true
+          },
+          {
+            "stage": "Enabled owner redirect",
+            "check": "Redirect chain captured",
+            "ok": true
+          },
+          {
+            "stage": "Enabled owner redirect",
+            "check": "Permanent 301 redirect preserves target and query",
+            "ok": true,
+            "http": 301
+          },
+          {
+            "stage": "Enabled owner redirect",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Enabled owner redirect",
+            "check": "Redirect preserved query and opened authorized composer",
+            "ok": true
+          },
+          {
+            "stage": "Enabled owner redirect",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
           }
         ],
         "screenshots": [
@@ -2871,11 +3682,11 @@
           "J32-mixed-taxes__ar__1363x936.png",
           "J32-mixed-taxes__ar__390x844.png",
           "J33-ai-disabled-staff__ar__1363x936.png",
-          "J33-ai-disabled-staff__ar__390x844.png"
+          "J33-ai-disabled-staff__ar__390x844.png",
+          "W023-enabled-open__ar__1363x936.png",
+          "W023-enabled-open__ar__390x844.png"
         ],
-        "exceptions": [
-          "301 redirect query preservation, global hold display, non-owner boundary, and 403 denial only."
-        ]
+        "exceptions": []
       },
       "W028": {
         "status": "PARTIAL",
@@ -7071,6 +7882,21 @@
           "name": "Docs and non-owner AI staff boundary",
           "blocked": 0,
           "runtimeErrors": 0
+        },
+        {
+          "name": "Global hold with configured policy",
+          "blocked": 0,
+          "runtimeErrors": 0
+        },
+        {
+          "name": "Enabled tenant without Assistant grants",
+          "blocked": 0,
+          "runtimeErrors": 0
+        },
+        {
+          "name": "Enabled deterministic Assistant",
+          "blocked": 0,
+          "runtimeErrors": 0
         }
       ],
       "frames": {
@@ -7328,6 +8154,70 @@
           "region": "main#app-main",
           "overflow": 0,
           "fieldCount": 0,
+          "fieldProblems": 0
+        },
+        "W023-enabled-open__en__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": ".ai-shell .ai-sheet",
+          "overflow": 0,
+          "fieldCount": 4,
+          "fieldProblems": 0
+        },
+        "W023-enabled-open__en__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": ".ai-shell .ai-sheet",
+          "overflow": 0,
+          "fieldCount": 4,
+          "fieldProblems": 0
+        },
+        "J33-sales-report__en__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": ".ai-shell .ai-sheet",
+          "overflow": 0,
+          "fieldCount": 2,
+          "fieldProblems": 0
+        },
+        "J33-sales-report__en__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": ".ai-shell .ai-sheet",
+          "overflow": 0,
+          "fieldCount": 2,
+          "fieldProblems": 0
+        },
+        "J33-unsaved-invoice__en__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 18,
+          "fieldProblems": 0
+        },
+        "J33-unsaved-invoice__en__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 16,
+          "fieldProblems": 0
+        },
+        "W018-return__en__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 2,
+          "fieldProblems": 0
+        },
+        "W018-return__en__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 2,
           "fieldProblems": 0
         }
       },
@@ -8547,7 +9437,7 @@
         ]
       },
       "J33": {
-        "status": "PARTIAL",
+        "status": "PASS",
         "assertions": [
           {
             "stage": "Baseline invariants",
@@ -9211,6 +10101,322 @@
             "http": 403
           },
           {
+            "stage": "Global hold with configured policy",
+            "check": "HTTP status and destination",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Global hold with configured policy",
+            "check": "Native submit and redirect",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Global hold with configured policy",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Global hold with configured policy",
+            "check": "Native submit and redirect",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Global hold with configured policy",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Global hold with configured policy",
+            "check": "Authorized owner and active tenant policy",
+            "ok": true
+          },
+          {
+            "stage": "Global hold with configured policy",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Global hold with configured policy",
+            "check": "Dashboard omits launcher, dialog and Assistant component state",
+            "ok": true
+          },
+          {
+            "stage": "Global hold with configured policy",
+            "check": "HTTP status and destination",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Global hold with configured policy",
+            "check": "Expected section query param",
+            "ok": true
+          },
+          {
+            "stage": "Global hold with configured policy",
+            "check": "Redirect chain captured",
+            "ok": true
+          },
+          {
+            "stage": "Global hold with configured policy",
+            "check": "Permanent 301 redirect preserves target and query",
+            "ok": true,
+            "http": 301
+          },
+          {
+            "stage": "Global hold with configured policy",
+            "check": "Global hold prevents opening even with active policy and explicit link",
+            "ok": true
+          },
+          {
+            "stage": "Global hold with configured policy",
+            "check": "No Assistant request under hold",
+            "ok": true
+          },
+          {
+            "stage": "Enabled tenant without Assistant grants",
+            "check": "HTTP status and destination",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Enabled tenant without Assistant grants",
+            "check": "Native submit and redirect",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Enabled tenant without Assistant grants",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Enabled tenant without Assistant grants",
+            "check": "Native submit and redirect",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Enabled tenant without Assistant grants",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Enabled tenant without Assistant grants",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Enabled tenant without Assistant grants",
+            "check": "Dashboard omits launcher, dialog and Assistant component state",
+            "ok": true
+          },
+          {
+            "stage": "Enabled tenant without Assistant grants",
+            "check": "HTTP status and destination",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Enabled tenant without Assistant grants",
+            "check": "Expected section query param",
+            "ok": true
+          },
+          {
+            "stage": "Enabled tenant without Assistant grants",
+            "check": "Redirect chain captured",
+            "ok": true
+          },
+          {
+            "stage": "Enabled tenant without Assistant grants",
+            "check": "Permanent 301 redirect preserves target and query",
+            "ok": true,
+            "http": 301
+          },
+          {
+            "stage": "Enabled tenant without Assistant grants",
+            "check": "No settings, Assistant, tenant records or requests through restricted link",
+            "ok": true
+          },
+          {
+            "stage": "Enabled tenant without Assistant grants",
+            "check": "Assistant tenant business and provider counts unchanged, original tenant invariants intact",
+            "ok": true
+          },
+          {
+            "stage": "Enabled deterministic Assistant",
+            "check": "HTTP status and destination",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Enabled deterministic Assistant",
+            "check": "Native submit and redirect",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Enabled deterministic Assistant",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Enabled deterministic Assistant",
+            "check": "Native submit and redirect",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Enabled deterministic Assistant",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Enabled owner redirect",
+            "check": "HTTP status and destination",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Enabled owner redirect",
+            "check": "Expected section query param",
+            "ok": true
+          },
+          {
+            "stage": "Enabled owner redirect",
+            "check": "Redirect chain captured",
+            "ok": true
+          },
+          {
+            "stage": "Enabled owner redirect",
+            "check": "Permanent 301 redirect preserves target and query",
+            "ok": true,
+            "http": 301
+          },
+          {
+            "stage": "Enabled owner redirect",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Enabled owner redirect",
+            "check": "Redirect preserved query and opened authorized composer",
+            "ok": true
+          },
+          {
+            "stage": "Enabled owner redirect",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Authorized read-only sales report",
+            "check": "HTTP status and destination",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Authorized read-only sales report",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Authorized read-only sales report",
+            "check": "Only expected composer submission observed",
+            "ok": true
+          },
+          {
+            "stage": "Authorized read-only sales report",
+            "check": "Localized sales summary shows zero sales for the empty tenant in ILS",
+            "ok": true
+          },
+          {
+            "stage": "Authorized read-only sales report",
+            "check": "Today appears once with a localized label and an isolated date",
+            "ok": true
+          },
+          {
+            "stage": "Authorized read-only sales report",
+            "check": "Empty fixture and no inference for the report",
+            "ok": true
+          },
+          {
+            "stage": "Authorized read-only sales report",
+            "check": "Assistant tenant business and provider counts unchanged, original tenant invariants intact",
+            "ok": true
+          },
+          {
+            "stage": "Authorized read-only sales report",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Editable unsaved sales handoff",
+            "check": "HTTP status and destination",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Editable unsaved sales handoff",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Editable unsaved sales handoff",
+            "check": "Only expected composer submission observed",
+            "ok": true
+          },
+          {
+            "stage": "Editable unsaved sales handoff",
+            "check": "Temporary draft reference issued",
+            "ok": true
+          },
+          {
+            "stage": "Editable unsaved sales handoff",
+            "check": "Tab reference and finite server memory present",
+            "ok": true
+          },
+          {
+            "stage": "Editable unsaved sales handoff",
+            "check": "Customer, product, quantity and unit price match the request",
+            "ok": true
+          },
+          {
+            "stage": "Editable unsaved sales handoff",
+            "check": "One deterministic sales handoff with no provider or reservation",
+            "ok": true
+          },
+          {
+            "stage": "Editable unsaved sales handoff",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Editable unsaved sales handoff",
+            "check": "Cancel exit preserves the manual edit and temporary memory without a discard",
+            "ok": true
+          },
+          {
+            "stage": "Editable unsaved sales handoff",
+            "check": "Assistant tenant business and provider counts unchanged, original tenant invariants intact",
+            "ok": true
+          },
+          {
             "stage": "Final economic and AI invariants",
             "check": "Zero posting, stock, or AI rows created during settings checks",
             "ok": true
@@ -9224,14 +10430,252 @@
           "J32-mixed-taxes__en__1363x936.png",
           "J32-mixed-taxes__en__390x844.png",
           "J33-ai-disabled-staff__en__1363x936.png",
-          "J33-ai-disabled-staff__en__390x844.png"
+          "J33-ai-disabled-staff__en__390x844.png",
+          "W023-enabled-open__en__1363x936.png",
+          "W023-enabled-open__en__390x844.png",
+          "J33-sales-report__en__1363x936.png",
+          "J33-sales-report__en__390x844.png",
+          "J33-unsaved-invoice__en__1363x936.png",
+          "J33-unsaved-invoice__en__390x844.png"
+        ],
+        "exceptions": []
+      },
+      "W018": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "Enabled deterministic Assistant",
+            "check": "HTTP status and destination",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Enabled deterministic Assistant",
+            "check": "Native submit and redirect",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Enabled deterministic Assistant",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Enabled deterministic Assistant",
+            "check": "Native submit and redirect",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Enabled deterministic Assistant",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Editable unsaved sales handoff",
+            "check": "HTTP status and destination",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Editable unsaved sales handoff",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Editable unsaved sales handoff",
+            "check": "Only expected composer submission observed",
+            "ok": true
+          },
+          {
+            "stage": "Editable unsaved sales handoff",
+            "check": "Temporary draft reference issued",
+            "ok": true
+          },
+          {
+            "stage": "Editable unsaved sales handoff",
+            "check": "Tab reference and finite server memory present",
+            "ok": true
+          },
+          {
+            "stage": "Editable unsaved sales handoff",
+            "check": "Customer, product, quantity and unit price match the request",
+            "ok": true
+          },
+          {
+            "stage": "Editable unsaved sales handoff",
+            "check": "One deterministic sales handoff with no provider or reservation",
+            "ok": true
+          },
+          {
+            "stage": "Editable unsaved sales handoff",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Editable unsaved sales handoff",
+            "check": "Cancel exit preserves the manual edit and temporary memory without a discard",
+            "ok": true
+          },
+          {
+            "stage": "Editable unsaved sales handoff",
+            "check": "Assistant tenant business and provider counts unchanged, original tenant invariants intact",
+            "ok": true
+          },
+          {
+            "stage": "Discard on interrupted delivery",
+            "check": "Bounded memory pending before departure",
+            "ok": true,
+            "ttl": 599
+          },
+          {
+            "stage": "Discard on interrupted delivery",
+            "check": "Trusted pagehide cleared the tab reference before the invoice list started",
+            "ok": true
+          },
+          {
+            "stage": "Discard on interrupted delivery",
+            "check": "Exactly one owned multipart discard reached the disposable server",
+            "ok": true,
+            "routed": false
+          },
+          {
+            "stage": "Discard on interrupted delivery",
+            "check": "Server confirmed pending memory before handling discard",
+            "ok": true
+          },
+          {
+            "stage": "Discard on interrupted delivery",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Discard on interrupted delivery",
+            "check": "Confirmed exit clears tab memory and returns to invoice list",
+            "ok": true
+          },
+          {
+            "stage": "Discard on interrupted delivery",
+            "check": "Simulated delivery failure leaves only time-limited server state",
+            "ok": true,
+            "http": 503,
+            "private": true,
+            "noStore": true,
+            "ttl": 599
+          },
+          {
+            "stage": "Discard on interrupted delivery",
+            "check": "Assistant tenant business and provider counts unchanged, original tenant invariants intact",
+            "ok": true
+          },
+          {
+            "stage": "Discard on interrupted delivery",
+            "check": "HTTP status and destination",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Discard on interrupted delivery",
+            "check": "Same session can reopen the still-valid unsaved handoff",
+            "ok": true
+          },
+          {
+            "stage": "Discard on recovery",
+            "check": "Bounded memory pending before departure",
+            "ok": true,
+            "ttl": 598
+          },
+          {
+            "stage": "Discard on recovery",
+            "check": "Trusted pagehide cleared the tab reference before the invoice list started",
+            "ok": true
+          },
+          {
+            "stage": "Discard on recovery",
+            "check": "Exactly one owned multipart discard reached the disposable server",
+            "ok": true,
+            "routed": false
+          },
+          {
+            "stage": "Discard on recovery",
+            "check": "Server confirmed pending memory before handling discard",
+            "ok": true
+          },
+          {
+            "stage": "Discard on recovery",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Discard on recovery",
+            "check": "Confirmed exit clears tab memory and returns to invoice list",
+            "ok": true
+          },
+          {
+            "stage": "Discard on recovery",
+            "check": "Real discard returns private 204 and removes server memory",
+            "ok": true,
+            "http": 204,
+            "private": true,
+            "noStore": true,
+            "ttl": 0
+          },
+          {
+            "stage": "Discard on recovery",
+            "check": "Assistant tenant business and provider counts unchanged, original tenant invariants intact",
+            "ok": true
+          },
+          {
+            "stage": "Discard on recovery",
+            "check": "Recovery and disposal did not issue another Assistant request",
+            "ok": true
+          },
+          {
+            "stage": "Discard on recovery",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Discard on recovery",
+            "check": "HTTP status and destination",
+            "ok": true,
+            "http": 409
+          },
+          {
+            "stage": "Discard on recovery",
+            "check": "Discarded draft cannot be reopened or disclose form data",
+            "ok": true
+          },
+          {
+            "stage": "Discard on recovery",
+            "check": "Assistant tenant business and provider counts unchanged, original tenant invariants intact",
+            "ok": true
+          },
+          {
+            "stage": "Discard on recovery",
+            "check": "No extra discard deliveries",
+            "ok": true
+          }
+        ],
+        "screenshots": [
+          "J33-unsaved-invoice__en__1363x936.png",
+          "J33-unsaved-invoice__en__390x844.png",
+          "W018-return__en__1363x936.png",
+          "W018-return__en__390x844.png"
         ],
         "exceptions": [
-          "Disabled states, server global hold, non-owner boundary, and 403 denials only. Enabled AI report and unsaved-draft workflows are not exercised."
+          "Automatic departure beacon. Verified memory pending before each delivery. Delivery failure simulated with 503. No separate submit or pending screen exists."
         ]
       },
       "W023": {
-        "status": "PARTIAL",
+        "status": "PASS",
         "assertions": [
           {
             "stage": "Owner settings workflows",
@@ -9956,6 +11400,226 @@
             "check": "HTTP status and destination",
             "ok": true,
             "http": 403
+          },
+          {
+            "stage": "Global hold with configured policy",
+            "check": "HTTP status and destination",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Global hold with configured policy",
+            "check": "Native submit and redirect",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Global hold with configured policy",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Global hold with configured policy",
+            "check": "Native submit and redirect",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Global hold with configured policy",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Global hold with configured policy",
+            "check": "Authorized owner and active tenant policy",
+            "ok": true
+          },
+          {
+            "stage": "Global hold with configured policy",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Global hold with configured policy",
+            "check": "Dashboard omits launcher, dialog and Assistant component state",
+            "ok": true
+          },
+          {
+            "stage": "Global hold with configured policy",
+            "check": "HTTP status and destination",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Global hold with configured policy",
+            "check": "Expected section query param",
+            "ok": true
+          },
+          {
+            "stage": "Global hold with configured policy",
+            "check": "Redirect chain captured",
+            "ok": true
+          },
+          {
+            "stage": "Global hold with configured policy",
+            "check": "Permanent 301 redirect preserves target and query",
+            "ok": true,
+            "http": 301
+          },
+          {
+            "stage": "Global hold with configured policy",
+            "check": "Global hold prevents opening even with active policy and explicit link",
+            "ok": true
+          },
+          {
+            "stage": "Global hold with configured policy",
+            "check": "No Assistant request under hold",
+            "ok": true
+          },
+          {
+            "stage": "Enabled tenant without Assistant grants",
+            "check": "HTTP status and destination",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Enabled tenant without Assistant grants",
+            "check": "Native submit and redirect",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Enabled tenant without Assistant grants",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Enabled tenant without Assistant grants",
+            "check": "Native submit and redirect",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Enabled tenant without Assistant grants",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Enabled tenant without Assistant grants",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Enabled tenant without Assistant grants",
+            "check": "Dashboard omits launcher, dialog and Assistant component state",
+            "ok": true
+          },
+          {
+            "stage": "Enabled tenant without Assistant grants",
+            "check": "HTTP status and destination",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Enabled tenant without Assistant grants",
+            "check": "Expected section query param",
+            "ok": true
+          },
+          {
+            "stage": "Enabled tenant without Assistant grants",
+            "check": "Redirect chain captured",
+            "ok": true
+          },
+          {
+            "stage": "Enabled tenant without Assistant grants",
+            "check": "Permanent 301 redirect preserves target and query",
+            "ok": true,
+            "http": 301
+          },
+          {
+            "stage": "Enabled tenant without Assistant grants",
+            "check": "No settings, Assistant, tenant records or requests through restricted link",
+            "ok": true
+          },
+          {
+            "stage": "Enabled tenant without Assistant grants",
+            "check": "Assistant tenant business and provider counts unchanged, original tenant invariants intact",
+            "ok": true
+          },
+          {
+            "stage": "Enabled deterministic Assistant",
+            "check": "HTTP status and destination",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Enabled deterministic Assistant",
+            "check": "Native submit and redirect",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Enabled deterministic Assistant",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Enabled deterministic Assistant",
+            "check": "Native submit and redirect",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Enabled deterministic Assistant",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Enabled owner redirect",
+            "check": "HTTP status and destination",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Enabled owner redirect",
+            "check": "Expected section query param",
+            "ok": true
+          },
+          {
+            "stage": "Enabled owner redirect",
+            "check": "Redirect chain captured",
+            "ok": true
+          },
+          {
+            "stage": "Enabled owner redirect",
+            "check": "Permanent 301 redirect preserves target and query",
+            "ok": true,
+            "http": 301
+          },
+          {
+            "stage": "Enabled owner redirect",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Enabled owner redirect",
+            "check": "Redirect preserved query and opened authorized composer",
+            "ok": true
+          },
+          {
+            "stage": "Enabled owner redirect",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
           }
         ],
         "screenshots": [
@@ -9966,11 +11630,11 @@
           "J32-mixed-taxes__en__1363x936.png",
           "J32-mixed-taxes__en__390x844.png",
           "J33-ai-disabled-staff__en__1363x936.png",
-          "J33-ai-disabled-staff__en__390x844.png"
+          "J33-ai-disabled-staff__en__390x844.png",
+          "W023-enabled-open__en__1363x936.png",
+          "W023-enabled-open__en__390x844.png"
         ],
-        "exceptions": [
-          "301 redirect query preservation, global hold display, non-owner boundary, and 403 denial only."
-        ]
+        "exceptions": []
       },
       "W028": {
         "status": "PARTIAL",
@@ -14291,9 +15955,9 @@
   },
   "executedWithoutErrors": true,
   "totals": {
-    "assertions": 2400,
+    "assertions": 2663,
     "failures": 0,
     "unrun": 0,
-    "partial": 16
+    "partial": 12
   }
 }

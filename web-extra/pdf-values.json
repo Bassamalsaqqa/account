@@ -1,5 +1,5 @@
 {
-  "commit": "bd5433dfba6b5625fcebe9fa4beaedd1afa8dfca",
+  "commit": "105e0d29eff4311727d5a18cd9a112a053272b7f",
   "files": {
     "purchase-ar.pdf": {
       "pages": 1,
@@ -17,7 +17,7 @@
         "2.00",
         "125.30"
       ],
-      "sha256": "e30d6a0d4a55a1fd9aeb1529b4b2a28596dd668622b4294ac0959ff1849eec60",
+      "sha256": "5612a47db31210ec3aff6db1b5b872e23d7ae06e56d876f7a3b36d0ae9332299",
       "separateTenderInDocument": false
     },
     "purchase-en.pdf": {
@@ -36,7 +36,7 @@
         "2.00",
         "125.30"
       ],
-      "sha256": "76162de646fb9ebf07a14cc379b3348224b5531e51d4a73254ed93ef36236d96",
+      "sha256": "f7d0d1218768400d89b0f15df4198aaf43685bb6734a2be76bb187b5d797dff2",
       "separateTenderInDocument": false
     },
     "purchase-print-ar.pdf": {
@@ -55,7 +55,7 @@
         "2.00",
         "125.30"
       ],
-      "sha256": "342bbf7d96f2b0ef7a4e8312518b8b2ae555b3e5ee701c2d9b13b29f12bb298d",
+      "sha256": "20937d1c4b9db4265fc3916be9d835926a5d0174451eb9bc77d8eb2768fa62b4",
       "separateTenderInDocument": false
     },
     "purchase-print-en.pdf": {
@@ -74,7 +74,7 @@
         "2.00",
         "125.30"
       ],
-      "sha256": "1fadacd21fa2d2e95124f3b7cb5114f54ccbf04d4c77016c82ea16845dece892",
+      "sha256": "f56736de720024f38e7cd5f7bcd08fadc310b6e2971039d5e09b4f51d397ae84",
       "separateTenderInDocument": false
     },
     "sale-ar.pdf": {
@@ -93,7 +93,7 @@
         "2.00",
         "170.00"
       ],
-      "sha256": "568abf9b3ae7e1cb2b3b97d16ad44566eb35d649d9841e50a83a3cee10e4ef64",
+      "sha256": "423fe142616738c9c36c4cd9646e0821577706289109b8b5d913b7d0d56478bd",
       "separateTenderInDocument": false
     },
     "sale-en.pdf": {
@@ -112,7 +112,7 @@
         "2.00",
         "170.00"
       ],
-      "sha256": "172dfbef6192babbd43b244dc6e719e3a9b5bff853dffe828200f18ddc99873f",
+      "sha256": "5c9281b10200c05a69030f6a9d7e45201cabd5a80c17ca90ac9b1df9f5ce7566",
       "separateTenderInDocument": false
     },
     "sale-print-ar.pdf": {
@@ -131,7 +131,7 @@
         "2.00",
         "170.00"
       ],
-      "sha256": "25c1316fe5b35415ed8f71e1c32abb604fdaf8706e55d54f6c113d78929f6e3f",
+      "sha256": "3ddd394d9e8283bed27646012cbafb659c04d4a114026b749035549b25773218",
       "separateTenderInDocument": false
     },
     "sale-print-en.pdf": {
@@ -150,7 +150,7 @@
         "2.00",
         "170.00"
       ],
-      "sha256": "aafbc1519a8702e8654ecf31478abb350943d29a919555003d1c988af0917360",
+      "sha256": "22b135c058b7d4974fa2059cc4994f780703cf574bf318642a0cce729fba7a26",
       "separateTenderInDocument": false
     }
   },

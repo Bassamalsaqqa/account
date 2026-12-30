@@ -8,7 +8,7 @@ if [[ $# != 2 ]]; then
 fi
 bundle=$(cd "$(dirname "$0")" && pwd -P)
 source_repo=$(cd "$1" && pwd -P)
-commit=06763a1e478b99c6a712f92d17f9e59a3832c4b5
+commit=5552fd33ad5afb7c4dd13cbbcdc33fbe5bec3a6d
 export GIT_OPTIONAL_LOCKS=0 GIT_NO_LAZY_FETCH=1
 [[ "$(git -C "$source_repo" rev-parse --verify "$commit^{commit}")" == "$commit" ]]
 (cd "$bundle" && sha256sum -c --quiet SHA256SUMS)
@@ -32,9 +32,9 @@ cd "$work/src"
 sha256sum --check --quiet "$bundle/FONTS.sha256"
 git apply --no-index --check "$bundle/test-only.patch"
 git apply --no-index "$bundle/test-only.patch"
-export JAVA_TOOL_OPTIONS="-XX:ActiveProcessorCount=2 -Duser.timezone=UTC -Drobolectric.offline=true -Drobolectric.dependency.dir=\"$work/cache-jars\""
+export JAVA_TOOL_OPTIONS="-XX:ActiveProcessorCount=2 -XX:+UseSerialGC -Duser.timezone=UTC -Drobolectric.offline=true -Drobolectric.dependency.dir=\"$work/cache-jars\""
 export TRADER_VISUAL_OUTPUT_DIR="$work/frames"
-taskset -c "$cpus" "$gradle_bin" --offline --no-daemon --no-parallel --no-configuration-cache --max-workers=1 \
-    --no-build-cache -Dorg.gradle.jvmargs="-Xmx3g -XX:ActiveProcessorCount=2" \
+taskset -c "$cpus" "$gradle_bin" --offline --no-daemon --no-watch-fs --no-parallel --no-configuration-cache --max-workers=1 \
+    --no-build-cache -Psmalltrader.lowThreadTests=true -Psmalltrader.testIoParallelism=2 -Psmalltrader.testForkEvery=8 -Dorg.gradle.jvmargs="-Xmx2304m -XX:ActiveProcessorCount=2 -XX:+UseSerialGC -Dfile.encoding=UTF-8" \
     :app:testDebugUnitTest --tests com.example.ExpandedNativeTest
 python3 "$bundle/verify.py" "$work"

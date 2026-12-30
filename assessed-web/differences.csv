@@ -1,557 +1,557 @@
 scene,comparison,geometry_review,pixels,difference_context,record
-actions__ar__320x720.png,changed,OPEN,89445,"Action wording and availability depend on grants. Confirm sheet height, text contrast and background context.",web-extra/sheets.txt
-actions__ar__360x800.png,changed,OPEN,131063,"Action wording and availability depend on grants. Confirm sheet height, text contrast and background context.",web-extra/sheets.txt
-actions__ar__390x844.png,changed,OPEN,147500,"Action wording and availability depend on grants. Confirm sheet height, text contrast and background context.",web-extra/sheets.txt
-actions__ar__393x852.png,changed,OPEN,151469,"Action wording and availability depend on grants. Confirm sheet height, text contrast and background context.",web-extra/sheets.txt
-actions__en__320x720.png,changed,OPEN,91411,"Action wording and availability depend on grants. Confirm sheet height, text contrast and background context.",web-extra/sheets.txt
-actions__en__360x800.png,changed,OPEN,128379,"Action wording and availability depend on grants. Confirm sheet height, text contrast and background context.",web-extra/sheets.txt
-actions__en__390x844.png,changed,OPEN,154350,"Action wording and availability depend on grants. Confirm sheet height, text contrast and background context.",web-extra/sheets.txt
-actions__en__393x852.png,changed,OPEN,158401,"Action wording and availability depend on grants. Confirm sheet height, text contrast and background context.",web-extra/sheets.txt
-customer__ar__1024x768.png,changed,OPEN,447719,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-customer__ar__1363x936.png,changed,OPEN,579821,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-customer__ar__1366x768.png,changed,OPEN,573314,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-customer__ar__1440x900.png,changed,OPEN,612255,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-customer__ar__320x720.png,changed,OPEN,132365,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-customer__ar__360x800.png,changed,OPEN,169654,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-customer__ar__390x844.png,changed,OPEN,215700,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-customer__ar__393x852.png,changed,OPEN,220102,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-customer__ar__768x1024.png,changed,OPEN,395713,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-customer__en__1024x768.png,changed,OPEN,442137,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-customer__en__1363x936.png,changed,OPEN,543069,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-customer__en__1366x768.png,changed,OPEN,540759,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-customer__en__1440x900.png,changed,OPEN,574224,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-customer__en__320x720.png,changed,OPEN,136059,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-customer__en__360x800.png,changed,OPEN,167965,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-customer__en__390x844.png,changed,OPEN,196487,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-customer__en__393x852.png,changed,OPEN,200793,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-customer__en__768x1024.png,changed,OPEN,383173,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-customers__ar__1024x768.png,changed,OPEN,433677,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-customers__ar__1363x936.png,changed,OPEN,721998,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-customers__ar__1366x768.png,changed,OPEN,538394,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-customers__ar__1440x900.png,changed,OPEN,722786,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-customers__ar__320x720.png,changed,OPEN,94079,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-customers__ar__360x800.png,changed,OPEN,129850,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-customers__ar__390x844.png,changed,OPEN,161545,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-customers__ar__393x852.png,changed,OPEN,165502,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-customers__ar__768x1024.png,changed,OPEN,476927,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-customers__en__1024x768.png,changed,OPEN,440851,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-customers__en__1363x936.png,changed,OPEN,707216,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-customers__en__1366x768.png,changed,OPEN,527757,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-customers__en__1440x900.png,changed,OPEN,707906,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-customers__en__320x720.png,changed,OPEN,90820,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-customers__en__360x800.png,changed,OPEN,116704,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-customers__en__390x844.png,changed,OPEN,144051,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-customers__en__393x852.png,changed,OPEN,147914,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-customers__en__768x1024.png,changed,OPEN,507460,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-drawer__ar__320x720.png,changed,OPEN,93450,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-drawer__ar__360x800.png,changed,OPEN,110140,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-drawer__ar__390x844.png,changed,OPEN,135939,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-drawer__ar__393x852.png,changed,OPEN,139511,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-drawer__en__320x720.png,changed,OPEN,97778,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-drawer__en__360x800.png,changed,OPEN,115145,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-drawer__en__390x844.png,changed,OPEN,140883,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-drawer__en__393x852.png,changed,OPEN,144745,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+actions__ar__320x720.png,changed,OPEN,89598,"Action wording and availability depend on grants. Confirm sheet height, text contrast and background context.",web-extra/sheets.txt
+actions__ar__360x800.png,changed,OPEN,130912,"Action wording and availability depend on grants. Confirm sheet height, text contrast and background context.",web-extra/sheets.txt
+actions__ar__390x844.png,changed,OPEN,147409,"Action wording and availability depend on grants. Confirm sheet height, text contrast and background context.",web-extra/sheets.txt
+actions__ar__393x852.png,changed,OPEN,151373,"Action wording and availability depend on grants. Confirm sheet height, text contrast and background context.",web-extra/sheets.txt
+actions__en__320x720.png,changed,OPEN,91503,"Action wording and availability depend on grants. Confirm sheet height, text contrast and background context.",web-extra/sheets.txt
+actions__en__360x800.png,changed,OPEN,128543,"Action wording and availability depend on grants. Confirm sheet height, text contrast and background context.",web-extra/sheets.txt
+actions__en__390x844.png,changed,OPEN,154278,"Action wording and availability depend on grants. Confirm sheet height, text contrast and background context.",web-extra/sheets.txt
+actions__en__393x852.png,changed,OPEN,158329,"Action wording and availability depend on grants. Confirm sheet height, text contrast and background context.",web-extra/sheets.txt
+customer__ar__1024x768.png,changed,OPEN,447845,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+customer__ar__1363x936.png,changed,OPEN,579962,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+customer__ar__1366x768.png,changed,OPEN,573452,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+customer__ar__1440x900.png,changed,OPEN,612395,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+customer__ar__320x720.png,changed,OPEN,132533,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+customer__ar__360x800.png,changed,OPEN,169822,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+customer__ar__390x844.png,changed,OPEN,215868,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+customer__ar__393x852.png,changed,OPEN,220270,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+customer__ar__768x1024.png,changed,OPEN,395839,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+customer__en__1024x768.png,changed,OPEN,442275,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+customer__en__1363x936.png,changed,OPEN,543200,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+customer__en__1366x768.png,changed,OPEN,540890,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+customer__en__1440x900.png,changed,OPEN,574354,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+customer__en__320x720.png,changed,OPEN,136223,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+customer__en__360x800.png,changed,OPEN,168129,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+customer__en__390x844.png,changed,OPEN,196651,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+customer__en__393x852.png,changed,OPEN,200957,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+customer__en__768x1024.png,changed,OPEN,383309,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+customers__ar__1024x768.png,changed,OPEN,433469,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+customers__ar__1363x936.png,changed,OPEN,721805,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+customers__ar__1366x768.png,changed,OPEN,538198,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+customers__ar__1440x900.png,changed,OPEN,722592,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+customers__ar__320x720.png,changed,OPEN,93993,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+customers__ar__360x800.png,changed,OPEN,129732,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+customers__ar__390x844.png,changed,OPEN,161379,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+customers__ar__393x852.png,changed,OPEN,165336,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+customers__ar__768x1024.png,changed,OPEN,476719,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+customers__en__1024x768.png,changed,OPEN,440655,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+customers__en__1363x936.png,changed,OPEN,707061,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+customers__en__1366x768.png,changed,OPEN,527602,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+customers__en__1440x900.png,changed,OPEN,707702,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+customers__en__320x720.png,changed,OPEN,90804,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+customers__en__360x800.png,changed,OPEN,116534,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+customers__en__390x844.png,changed,OPEN,143881,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+customers__en__393x852.png,changed,OPEN,147744,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+customers__en__768x1024.png,changed,OPEN,507262,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+drawer__ar__320x720.png,changed,OPEN,93618,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+drawer__ar__360x800.png,changed,OPEN,110308,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+drawer__ar__390x844.png,changed,OPEN,136107,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+drawer__ar__393x852.png,changed,OPEN,139679,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+drawer__en__320x720.png,changed,OPEN,97942,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+drawer__en__360x800.png,changed,OPEN,115309,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+drawer__en__390x844.png,changed,OPEN,141047,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+drawer__en__393x852.png,changed,OPEN,144909,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
 expense-form__ar__1024x768.png,changed,OPEN,667006,"Full expense route retains required payment method, category, date, currency, attachment and recovery controls. Prototype shows a short sheet.",web-extra/register.txt
 expense-form__ar__1363x936.png,changed,OPEN,1215399,"Full expense route retains required payment method, category, date, currency, attachment and recovery controls. Prototype shows a short sheet.",web-extra/register.txt
-expense-form__ar__1366x768.png,changed,OPEN,971669,"Full expense route retains required payment method, category, date, currency, attachment and recovery controls. Prototype shows a short sheet.",web-extra/register.txt
-expense-form__ar__1440x900.png,changed,OPEN,1254737,"Full expense route retains required payment method, category, date, currency, attachment and recovery controls. Prototype shows a short sheet.",web-extra/register.txt
-expense-form__ar__320x720.png,changed,OPEN,203513,"Full expense route retains required payment method, category, date, currency, attachment and recovery controls. Prototype shows a short sheet.",web-extra/register.txt
-expense-form__ar__360x800.png,changed,OPEN,226044,"Full expense route retains required payment method, category, date, currency, attachment and recovery controls. Prototype shows a short sheet.",web-extra/register.txt
+expense-form__ar__1366x768.png,changed,OPEN,971627,"Full expense route retains required payment method, category, date, currency, attachment and recovery controls. Prototype shows a short sheet.",web-extra/register.txt
+expense-form__ar__1440x900.png,changed,OPEN,1254739,"Full expense route retains required payment method, category, date, currency, attachment and recovery controls. Prototype shows a short sheet.",web-extra/register.txt
+expense-form__ar__320x720.png,changed,OPEN,203515,"Full expense route retains required payment method, category, date, currency, attachment and recovery controls. Prototype shows a short sheet.",web-extra/register.txt
+expense-form__ar__360x800.png,changed,OPEN,226297,"Full expense route retains required payment method, category, date, currency, attachment and recovery controls. Prototype shows a short sheet.",web-extra/register.txt
 expense-form__ar__390x844.png,changed,OPEN,296479,"Full expense route retains required payment method, category, date, currency, attachment and recovery controls. Prototype shows a short sheet.",web-extra/register.txt
 expense-form__ar__393x852.png,changed,OPEN,292676,"Full expense route retains required payment method, category, date, currency, attachment and recovery controls. Prototype shows a short sheet.",web-extra/register.txt
-expense-form__ar__768x1024.png,changed,OPEN,696408,"Full expense route retains required payment method, category, date, currency, attachment and recovery controls. Prototype shows a short sheet.",web-extra/register.txt
+expense-form__ar__768x1024.png,changed,OPEN,696457,"Full expense route retains required payment method, category, date, currency, attachment and recovery controls. Prototype shows a short sheet.",web-extra/register.txt
 expense-form__en__1024x768.png,changed,OPEN,666634,"Full expense route retains required payment method, category, date, currency, attachment and recovery controls. Prototype shows a short sheet.",web-extra/register.txt
 expense-form__en__1363x936.png,changed,OPEN,1202485,"Full expense route retains required payment method, category, date, currency, attachment and recovery controls. Prototype shows a short sheet.",web-extra/register.txt
 expense-form__en__1366x768.png,changed,OPEN,960954,"Full expense route retains required payment method, category, date, currency, attachment and recovery controls. Prototype shows a short sheet.",web-extra/register.txt
-expense-form__en__1440x900.png,changed,OPEN,1242056,"Full expense route retains required payment method, category, date, currency, attachment and recovery controls. Prototype shows a short sheet.",web-extra/register.txt
-expense-form__en__320x720.png,changed,OPEN,202770,"Full expense route retains required payment method, category, date, currency, attachment and recovery controls. Prototype shows a short sheet.",web-extra/register.txt
-expense-form__en__360x800.png,changed,OPEN,255439,"Full expense route retains required payment method, category, date, currency, attachment and recovery controls. Prototype shows a short sheet.",web-extra/register.txt
-expense-form__en__390x844.png,changed,OPEN,285100,"Full expense route retains required payment method, category, date, currency, attachment and recovery controls. Prototype shows a short sheet.",web-extra/register.txt
-expense-form__en__393x852.png,changed,OPEN,298963,"Full expense route retains required payment method, category, date, currency, attachment and recovery controls. Prototype shows a short sheet.",web-extra/register.txt
+expense-form__en__1440x900.png,changed,OPEN,1242058,"Full expense route retains required payment method, category, date, currency, attachment and recovery controls. Prototype shows a short sheet.",web-extra/register.txt
+expense-form__en__320x720.png,changed,OPEN,202772,"Full expense route retains required payment method, category, date, currency, attachment and recovery controls. Prototype shows a short sheet.",web-extra/register.txt
+expense-form__en__360x800.png,changed,OPEN,255747,"Full expense route retains required payment method, category, date, currency, attachment and recovery controls. Prototype shows a short sheet.",web-extra/register.txt
+expense-form__en__390x844.png,changed,OPEN,285356,"Full expense route retains required payment method, category, date, currency, attachment and recovery controls. Prototype shows a short sheet.",web-extra/register.txt
+expense-form__en__393x852.png,changed,OPEN,299291,"Full expense route retains required payment method, category, date, currency, attachment and recovery controls. Prototype shows a short sheet.",web-extra/register.txt
 expense-form__en__768x1024.png,changed,OPEN,687554,"Full expense route retains required payment method, category, date, currency, attachment and recovery controls. Prototype shows a short sheet.",web-extra/register.txt
-expenses__ar__1024x768.png,changed,OPEN,264441,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-expenses__ar__1363x936.png,changed,OPEN,368268,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-expenses__ar__1366x768.png,changed,OPEN,361177,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-expenses__ar__1440x900.png,changed,OPEN,386621,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-expenses__ar__320x720.png,changed,OPEN,127803,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-expenses__ar__360x800.png,changed,OPEN,128344,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-expenses__ar__390x844.png,changed,OPEN,131598,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-expenses__ar__393x852.png,changed,OPEN,132391,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-expenses__ar__768x1024.png,changed,OPEN,264779,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-expenses__en__1024x768.png,changed,OPEN,266786,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-expenses__en__1363x936.png,changed,OPEN,350620,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-expenses__en__1366x768.png,changed,OPEN,347795,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-expenses__en__1440x900.png,changed,OPEN,369005,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-expenses__en__320x720.png,changed,OPEN,140364,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-expenses__en__360x800.png,changed,OPEN,137622,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-expenses__en__390x844.png,changed,OPEN,134403,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-expenses__en__393x852.png,changed,OPEN,135241,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-expenses__en__768x1024.png,changed,OPEN,284099,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-fields__ar__1024x768.png,changed,OPEN,488251,Actual shared Blade components mounted in a disposable test harness. Prototype is a stand-alone demonstration.,web-extra/controls.txt
-fields__ar__1363x936.png,changed,OPEN,749712,Actual shared Blade components mounted in a disposable test harness. Prototype is a stand-alone demonstration.,web-extra/controls.txt
-fields__ar__1366x768.png,changed,OPEN,584360,Actual shared Blade components mounted in a disposable test harness. Prototype is a stand-alone demonstration.,web-extra/controls.txt
-fields__ar__1440x900.png,changed,OPEN,747557,Actual shared Blade components mounted in a disposable test harness. Prototype is a stand-alone demonstration.,web-extra/controls.txt
-fields__ar__320x720.png,changed,OPEN,144844,Actual shared Blade components mounted in a disposable test harness. Prototype is a stand-alone demonstration.,web-extra/controls.txt
-fields__ar__360x800.png,changed,OPEN,191027,Actual shared Blade components mounted in a disposable test harness. Prototype is a stand-alone demonstration.,web-extra/controls.txt
-fields__ar__390x844.png,changed,OPEN,216208,Actual shared Blade components mounted in a disposable test harness. Prototype is a stand-alone demonstration.,web-extra/controls.txt
-fields__ar__393x852.png,changed,OPEN,220877,Actual shared Blade components mounted in a disposable test harness. Prototype is a stand-alone demonstration.,web-extra/controls.txt
-fields__ar__768x1024.png,changed,OPEN,507529,Actual shared Blade components mounted in a disposable test harness. Prototype is a stand-alone demonstration.,web-extra/controls.txt
-fields__en__1024x768.png,changed,OPEN,489826,Actual shared Blade components mounted in a disposable test harness. Prototype is a stand-alone demonstration.,web-extra/controls.txt
-fields__en__1363x936.png,changed,OPEN,730949,Actual shared Blade components mounted in a disposable test harness. Prototype is a stand-alone demonstration.,web-extra/controls.txt
-fields__en__1366x768.png,changed,OPEN,569792,Actual shared Blade components mounted in a disposable test harness. Prototype is a stand-alone demonstration.,web-extra/controls.txt
-fields__en__1440x900.png,changed,OPEN,728121,Actual shared Blade components mounted in a disposable test harness. Prototype is a stand-alone demonstration.,web-extra/controls.txt
-fields__en__320x720.png,changed,OPEN,145604,Actual shared Blade components mounted in a disposable test harness. Prototype is a stand-alone demonstration.,web-extra/controls.txt
-fields__en__360x800.png,changed,OPEN,191553,Actual shared Blade components mounted in a disposable test harness. Prototype is a stand-alone demonstration.,web-extra/controls.txt
-fields__en__390x844.png,changed,OPEN,216996,Actual shared Blade components mounted in a disposable test harness. Prototype is a stand-alone demonstration.,web-extra/controls.txt
-fields__en__393x852.png,changed,OPEN,221674,Actual shared Blade components mounted in a disposable test harness. Prototype is a stand-alone demonstration.,web-extra/controls.txt
-fields__en__768x1024.png,changed,OPEN,521370,Actual shared Blade components mounted in a disposable test harness. Prototype is a stand-alone demonstration.,web-extra/controls.txt
-form-error__ar__1024x768.png,changed,OPEN,609213,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-form-error__ar__1363x936.png,changed,OPEN,854746,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-form-error__ar__1366x768.png,changed,OPEN,727400,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-form-error__ar__1440x900.png,changed,OPEN,873258,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-form-error__ar__320x720.png,changed,OPEN,117892,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-form-error__ar__360x800.png,changed,OPEN,149179,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-form-error__ar__390x844.png,changed,OPEN,167832,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-form-error__ar__393x852.png,changed,OPEN,171577,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-form-error__ar__768x1024.png,changed,OPEN,585289,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-form-error__en__1024x768.png,changed,OPEN,606594,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-form-error__en__1363x936.png,changed,OPEN,844879,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-form-error__en__1366x768.png,changed,OPEN,718113,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-form-error__en__1440x900.png,changed,OPEN,863909,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-form-error__en__320x720.png,changed,OPEN,129575,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-form-error__en__360x800.png,changed,OPEN,145417,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-form-error__en__390x844.png,changed,OPEN,167670,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-form-error__en__393x852.png,changed,OPEN,171368,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-form-error__en__768x1024.png,changed,OPEN,609282,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-home__ar__1024x768.png,changed,OPEN,537284,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-home__ar__1363x936.png,changed,OPEN,781738,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-home__ar__1366x768.png,changed,OPEN,629339,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-home__ar__1440x900.png,changed,OPEN,809012,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-home__ar__320x720.png,changed,OPEN,150340,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-home__ar__360x800.png,changed,OPEN,177396,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-home__ar__390x844.png,changed,OPEN,200608,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-home__ar__393x852.png,changed,OPEN,203608,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-home__ar__768x1024.png,changed,OPEN,541725,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-home__en__1024x768.png,changed,OPEN,558801,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-home__en__1363x936.png,changed,OPEN,786134,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-home__en__1366x768.png,changed,OPEN,633631,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-home__en__1440x900.png,changed,OPEN,810933,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-home__en__320x720.png,changed,OPEN,152004,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-home__en__360x800.png,changed,OPEN,189575,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-home__en__390x844.png,changed,OPEN,203185,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-home__en__393x852.png,changed,OPEN,206440,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-home__en__768x1024.png,changed,OPEN,542867,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-money__ar__1024x768.png,changed,OPEN,533648,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-money__ar__1363x936.png,changed,OPEN,826369,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-money__ar__1366x768.png,changed,OPEN,643029,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-money__ar__1440x900.png,changed,OPEN,834181,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-money__ar__320x720.png,changed,OPEN,127401,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-money__ar__360x800.png,changed,OPEN,167989,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-money__ar__390x844.png,changed,OPEN,185538,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-money__ar__393x852.png,changed,OPEN,189603,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-money__ar__768x1024.png,changed,OPEN,555973,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-money__en__1024x768.png,changed,OPEN,540077,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-money__en__1363x936.png,changed,OPEN,810200,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-money__en__1366x768.png,changed,OPEN,631234,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-money__en__1440x900.png,changed,OPEN,818237,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-money__en__320x720.png,changed,OPEN,118424,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-money__en__360x800.png,changed,OPEN,169303,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-money__en__390x844.png,changed,OPEN,190651,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-money__en__393x852.png,changed,OPEN,183212,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-money__en__768x1024.png,changed,OPEN,557461,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-payment-invalid__ar__1024x768.png,changed,OPEN,509110,Genuine zero-tender rejection with inline correction.,web-extra/payments.txt
-payment-invalid__ar__1363x936.png,changed,OPEN,643353,Genuine zero-tender rejection with inline correction.,web-extra/payments.txt
-payment-invalid__ar__1366x768.png,changed,OPEN,596415,Genuine zero-tender rejection with inline correction.,web-extra/payments.txt
-payment-invalid__ar__1440x900.png,changed,OPEN,665698,Genuine zero-tender rejection with inline correction.,web-extra/payments.txt
-payment-invalid__ar__320x720.png,changed,OPEN,153199,Genuine zero-tender rejection with inline correction.,web-extra/payments.txt
-payment-invalid__ar__360x800.png,changed,OPEN,218327,Genuine zero-tender rejection with inline correction.,web-extra/payments.txt
-payment-invalid__ar__390x844.png,changed,OPEN,245563,Genuine zero-tender rejection with inline correction.,web-extra/payments.txt
-payment-invalid__ar__393x852.png,changed,OPEN,247220,Genuine zero-tender rejection with inline correction.,web-extra/payments.txt
-payment-invalid__ar__768x1024.png,changed,OPEN,580173,Genuine zero-tender rejection with inline correction.,web-extra/payments.txt
-payment-invalid__en__1024x768.png,changed,OPEN,513058,Genuine zero-tender rejection with inline correction.,web-extra/payments.txt
-payment-invalid__en__1363x936.png,changed,OPEN,639215,Genuine zero-tender rejection with inline correction.,web-extra/payments.txt
-payment-invalid__en__1366x768.png,changed,OPEN,592931,Genuine zero-tender rejection with inline correction.,web-extra/payments.txt
-payment-invalid__en__1440x900.png,changed,OPEN,661019,Genuine zero-tender rejection with inline correction.,web-extra/payments.txt
-payment-invalid__en__320x720.png,changed,OPEN,148783,Genuine zero-tender rejection with inline correction.,web-extra/payments.txt
-payment-invalid__en__360x800.png,changed,OPEN,217186,Genuine zero-tender rejection with inline correction.,web-extra/payments.txt
-payment-invalid__en__390x844.png,changed,OPEN,245850,Genuine zero-tender rejection with inline correction.,web-extra/payments.txt
-payment-invalid__en__393x852.png,changed,OPEN,251438,Genuine zero-tender rejection with inline correction.,web-extra/payments.txt
-payment-invalid__en__768x1024.png,changed,OPEN,597645,Genuine zero-tender rejection with inline correction.,web-extra/payments.txt
-payment__ar__1024x768.png,changed,OPEN,530487,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-payment__ar__1363x936.png,changed,OPEN,653231,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-payment__ar__1366x768.png,changed,OPEN,619830,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-payment__ar__1440x900.png,changed,OPEN,675492,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-payment__ar__320x720.png,changed,OPEN,179260,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-payment__ar__360x800.png,changed,OPEN,218746,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-payment__ar__390x844.png,changed,OPEN,245197,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-payment__ar__393x852.png,changed,OPEN,251212,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-payment__ar__768x1024.png,changed,OPEN,601400,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-payment__en__1024x768.png,changed,OPEN,532257,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-payment__en__1363x936.png,changed,OPEN,646414,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-payment__en__1366x768.png,changed,OPEN,614171,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-payment__en__1440x900.png,changed,OPEN,668247,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-payment__en__320x720.png,changed,OPEN,180293,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-payment__en__360x800.png,changed,OPEN,228096,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-payment__en__390x844.png,changed,OPEN,249227,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-payment__en__393x852.png,changed,OPEN,254394,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-payment__en__768x1024.png,changed,OPEN,618277,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-period__ar__1024x768.png,changed,OPEN,473207,Preserve reporting presets and custom dates. Reference shows fewer shortcuts and a different reporting range.,web-extra/sheets.txt
-period__ar__1363x936.png,changed,OPEN,700082,Preserve reporting presets and custom dates. Reference shows fewer shortcuts and a different reporting range.,web-extra/sheets.txt
-period__ar__1366x768.png,changed,OPEN,572240,Preserve reporting presets and custom dates. Reference shows fewer shortcuts and a different reporting range.,web-extra/sheets.txt
-period__ar__1440x900.png,changed,OPEN,725655,Preserve reporting presets and custom dates. Reference shows fewer shortcuts and a different reporting range.,web-extra/sheets.txt
-period__ar__320x720.png,changed,OPEN,141712,Preserve reporting presets and custom dates. Reference shows fewer shortcuts and a different reporting range.,web-extra/sheets.txt
-period__ar__360x800.png,changed,OPEN,186483,Preserve reporting presets and custom dates. Reference shows fewer shortcuts and a different reporting range.,web-extra/sheets.txt
-period__ar__390x844.png,changed,OPEN,215223,Preserve reporting presets and custom dates. Reference shows fewer shortcuts and a different reporting range.,web-extra/sheets.txt
-period__ar__393x852.png,changed,OPEN,219805,Preserve reporting presets and custom dates. Reference shows fewer shortcuts and a different reporting range.,web-extra/sheets.txt
-period__ar__768x1024.png,changed,OPEN,515063,Preserve reporting presets and custom dates. Reference shows fewer shortcuts and a different reporting range.,web-extra/sheets.txt
-period__en__1024x768.png,changed,OPEN,492115,Preserve reporting presets and custom dates. Reference shows fewer shortcuts and a different reporting range.,web-extra/sheets.txt
-period__en__1363x936.png,changed,OPEN,710133,Preserve reporting presets and custom dates. Reference shows fewer shortcuts and a different reporting range.,web-extra/sheets.txt
-period__en__1366x768.png,changed,OPEN,580705,Preserve reporting presets and custom dates. Reference shows fewer shortcuts and a different reporting range.,web-extra/sheets.txt
-period__en__1440x900.png,changed,OPEN,736817,Preserve reporting presets and custom dates. Reference shows fewer shortcuts and a different reporting range.,web-extra/sheets.txt
-period__en__320x720.png,changed,OPEN,143956,Preserve reporting presets and custom dates. Reference shows fewer shortcuts and a different reporting range.,web-extra/sheets.txt
-period__en__360x800.png,changed,OPEN,181713,Preserve reporting presets and custom dates. Reference shows fewer shortcuts and a different reporting range.,web-extra/sheets.txt
-period__en__390x844.png,changed,OPEN,217120,Preserve reporting presets and custom dates. Reference shows fewer shortcuts and a different reporting range.,web-extra/sheets.txt
-period__en__393x852.png,changed,OPEN,221709,Preserve reporting presets and custom dates. Reference shows fewer shortcuts and a different reporting range.,web-extra/sheets.txt
-period__en__768x1024.png,changed,OPEN,519545,Preserve reporting presets and custom dates. Reference shows fewer shortcuts and a different reporting range.,web-extra/sheets.txt
-products__ar__1024x768.png,changed,OPEN,269123,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-products__ar__1363x936.png,changed,OPEN,541794,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-products__ar__1366x768.png,changed,OPEN,348467,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-products__ar__1440x900.png,changed,OPEN,528614,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-products__ar__320x720.png,changed,OPEN,91850,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-products__ar__360x800.png,changed,OPEN,104074,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-products__ar__390x844.png,changed,OPEN,113985,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-products__ar__393x852.png,changed,OPEN,115138,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-products__ar__768x1024.png,changed,OPEN,314975,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-products__en__1024x768.png,changed,OPEN,271775,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-products__en__1363x936.png,changed,OPEN,523311,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-products__en__1366x768.png,changed,OPEN,334522,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-products__en__1440x900.png,changed,OPEN,510123,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-products__en__320x720.png,changed,OPEN,91209,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-products__en__360x800.png,changed,OPEN,108112,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-products__en__390x844.png,changed,OPEN,119126,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-products__en__393x852.png,changed,OPEN,120506,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-products__en__768x1024.png,changed,OPEN,348959,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-purchase-detail__ar__1024x768.png,changed,OPEN,500026,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-purchase-detail__ar__1363x936.png,changed,OPEN,716841,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-purchase-detail__ar__1366x768.png,changed,OPEN,609642,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-purchase-detail__ar__1440x900.png,changed,OPEN,759852,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-purchase-detail__ar__320x720.png,changed,OPEN,125951,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-purchase-detail__ar__360x800.png,changed,OPEN,148733,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-purchase-detail__ar__390x844.png,changed,OPEN,167539,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-purchase-detail__ar__393x852.png,changed,OPEN,171564,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-purchase-detail__ar__768x1024.png,changed,OPEN,521896,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-purchase-detail__en__1024x768.png,changed,OPEN,499905,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-purchase-detail__en__1363x936.png,changed,OPEN,690101,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-purchase-detail__en__1366x768.png,changed,OPEN,592481,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-purchase-detail__en__1440x900.png,changed,OPEN,732429,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-purchase-detail__en__320x720.png,changed,OPEN,127573,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-purchase-detail__en__360x800.png,changed,OPEN,147527,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-purchase-detail__en__390x844.png,changed,OPEN,164172,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-purchase-detail__en__393x852.png,changed,OPEN,167870,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-purchase-detail__en__768x1024.png,changed,OPEN,540108,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-purchase__ar__1024x768.png,changed,OPEN,568092,Per-line discount allocations and supplier settlement. Includes supported product and unit controls.,web-extra/decision.txt
-purchase__ar__1363x936.png,changed,OPEN,778493,Per-line discount allocations and supplier settlement. Includes supported product and unit controls.,web-extra/decision.txt
-purchase__ar__1366x768.png,changed,OPEN,665421,Per-line discount allocations and supplier settlement. Includes supported product and unit controls.,web-extra/decision.txt
-purchase__ar__1440x900.png,changed,OPEN,807069,Per-line discount allocations and supplier settlement. Includes supported product and unit controls.,web-extra/decision.txt
-purchase__ar__320x720.png,changed,OPEN,165412,Per-line discount allocations and supplier settlement. Includes supported product and unit controls.,web-extra/decision.txt
-purchase__ar__360x800.png,changed,OPEN,209805,Per-line discount allocations and supplier settlement. Includes supported product and unit controls.,web-extra/decision.txt
-purchase__ar__390x844.png,changed,OPEN,206403,Per-line discount allocations and supplier settlement. Includes supported product and unit controls.,web-extra/decision.txt
-purchase__ar__393x852.png,changed,OPEN,210824,Per-line discount allocations and supplier settlement. Includes supported product and unit controls.,web-extra/decision.txt
-purchase__ar__768x1024.png,changed,OPEN,561137,Per-line discount allocations and supplier settlement. Includes supported product and unit controls.,web-extra/decision.txt
-purchase__en__1024x768.png,changed,OPEN,507585,Per-line discount allocations and supplier settlement. Includes supported product and unit controls.,web-extra/decision.txt
-purchase__en__1363x936.png,changed,OPEN,794764,Per-line discount allocations and supplier settlement. Includes supported product and unit controls.,web-extra/decision.txt
-purchase__en__1366x768.png,changed,OPEN,625839,Per-line discount allocations and supplier settlement. Includes supported product and unit controls.,web-extra/decision.txt
-purchase__en__1440x900.png,changed,OPEN,801588,Per-line discount allocations and supplier settlement. Includes supported product and unit controls.,web-extra/decision.txt
-purchase__en__320x720.png,changed,OPEN,168688,Per-line discount allocations and supplier settlement. Includes supported product and unit controls.,web-extra/decision.txt
-purchase__en__360x800.png,changed,OPEN,212162,Per-line discount allocations and supplier settlement. Includes supported product and unit controls.,web-extra/decision.txt
-purchase__en__390x844.png,changed,OPEN,209618,Per-line discount allocations and supplier settlement. Includes supported product and unit controls.,web-extra/decision.txt
-purchase__en__393x852.png,changed,OPEN,214071,Per-line discount allocations and supplier settlement. Includes supported product and unit controls.,web-extra/decision.txt
-purchase__en__768x1024.png,changed,OPEN,588579,Per-line discount allocations and supplier settlement. Includes supported product and unit controls.,web-extra/decision.txt
-purchases__ar__1024x768.png,changed,OPEN,231072,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-purchases__ar__1363x936.png,changed,OPEN,336029,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-purchases__ar__1366x768.png,changed,OPEN,328723,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-purchases__ar__1440x900.png,changed,OPEN,348125,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-purchases__ar__320x720.png,changed,OPEN,121798,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-purchases__ar__360x800.png,changed,OPEN,161393,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-purchases__ar__390x844.png,changed,OPEN,189400,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-purchases__ar__393x852.png,changed,OPEN,193545,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-purchases__ar__768x1024.png,changed,OPEN,389835,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-purchases__en__1024x768.png,changed,OPEN,233480,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-purchases__en__1363x936.png,changed,OPEN,317108,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-purchases__en__1366x768.png,changed,OPEN,313950,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-purchases__en__1440x900.png,changed,OPEN,329566,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-purchases__en__320x720.png,changed,OPEN,125335,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-purchases__en__360x800.png,changed,OPEN,163318,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-purchases__en__390x844.png,changed,OPEN,184339,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-purchases__en__393x852.png,changed,OPEN,188442,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-purchases__en__768x1024.png,changed,OPEN,424026,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-reports__ar__1024x768.png,changed,OPEN,334823,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-reports__ar__1363x936.png,changed,OPEN,595281,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-reports__ar__1366x768.png,changed,OPEN,508589,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-reports__ar__1440x900.png,changed,OPEN,616949,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-reports__ar__320x720.png,changed,OPEN,107903,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-reports__ar__360x800.png,changed,OPEN,138559,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-reports__ar__390x844.png,changed,OPEN,153120,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-reports__ar__393x852.png,changed,OPEN,154218,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-reports__ar__768x1024.png,changed,OPEN,414861,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-reports__en__1024x768.png,changed,OPEN,348217,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-reports__en__1363x936.png,changed,OPEN,585562,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-reports__en__1366x768.png,changed,OPEN,502584,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-reports__en__1440x900.png,changed,OPEN,612636,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-reports__en__320x720.png,changed,OPEN,109091,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-reports__en__360x800.png,changed,OPEN,144198,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-reports__en__390x844.png,changed,OPEN,159077,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-reports__en__393x852.png,changed,OPEN,160263,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-reports__en__768x1024.png,changed,OPEN,434081,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sale-customer__ar__1024x768.png,changed,OPEN,585327,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sale-customer__ar__1363x936.png,changed,OPEN,730646,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sale-customer__ar__1366x768.png,changed,OPEN,700863,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sale-customer__ar__1440x900.png,changed,OPEN,784219,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sale-customer__ar__320x720.png,changed,OPEN,147593,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sale-customer__ar__360x800.png,changed,OPEN,188917,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sale-customer__ar__390x844.png,changed,OPEN,220263,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sale-customer__ar__393x852.png,changed,OPEN,224971,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sale-customer__ar__768x1024.png,changed,OPEN,614093,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sale-customer__en__1024x768.png,changed,OPEN,580132,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sale-customer__en__1363x936.png,changed,OPEN,718354,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sale-customer__en__1366x768.png,changed,OPEN,690115,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sale-customer__en__1440x900.png,changed,OPEN,772748,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sale-customer__en__320x720.png,changed,OPEN,148567,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sale-customer__en__360x800.png,changed,OPEN,188539,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sale-customer__en__390x844.png,changed,OPEN,219924,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sale-customer__en__393x852.png,changed,OPEN,224606,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sale-customer__en__768x1024.png,changed,OPEN,624339,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sale-detail__ar__1024x768.png,changed,OPEN,492667,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sale-detail__ar__1363x936.png,changed,OPEN,764207,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sale-detail__ar__1366x768.png,changed,OPEN,606318,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sale-detail__ar__1440x900.png,changed,OPEN,769010,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sale-detail__ar__320x720.png,changed,OPEN,96970,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sale-detail__ar__360x800.png,changed,OPEN,135009,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sale-detail__ar__390x844.png,changed,OPEN,157156,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sale-detail__ar__393x852.png,changed,OPEN,161027,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sale-detail__ar__768x1024.png,changed,OPEN,483657,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sale-detail__en__1024x768.png,changed,OPEN,493669,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sale-detail__en__1363x936.png,changed,OPEN,745340,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sale-detail__en__1366x768.png,changed,OPEN,591697,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sale-detail__en__1440x900.png,changed,OPEN,750117,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sale-detail__en__320x720.png,changed,OPEN,98585,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sale-detail__en__360x800.png,changed,OPEN,141640,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sale-detail__en__390x844.png,changed,OPEN,157498,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sale-detail__en__393x852.png,changed,OPEN,161423,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sale-detail__en__768x1024.png,changed,OPEN,510431,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sale-discard__ar__1024x768.png,changed,OPEN,520028,"The Back action in the edited invoice opens the discard dialog. Dismissal retains lines, amount and focus. Browser reload, saved draft resume and confirmed deletion have separate coverage.",web-extra/decision.txt
-sale-discard__ar__1363x936.png,changed,OPEN,695482,"The Back action in the edited invoice opens the discard dialog. Dismissal retains lines, amount and focus. Browser reload, saved draft resume and confirmed deletion have separate coverage.",web-extra/decision.txt
-sale-discard__ar__1366x768.png,changed,OPEN,615030,"The Back action in the edited invoice opens the discard dialog. Dismissal retains lines, amount and focus. Browser reload, saved draft resume and confirmed deletion have separate coverage.",web-extra/decision.txt
-sale-discard__ar__1440x900.png,changed,OPEN,761234,"The Back action in the edited invoice opens the discard dialog. Dismissal retains lines, amount and focus. Browser reload, saved draft resume and confirmed deletion have separate coverage.",web-extra/decision.txt
-sale-discard__ar__320x720.png,changed,OPEN,125881,"The Back action in the edited invoice opens the discard dialog. Dismissal retains lines, amount and focus. Browser reload, saved draft resume and confirmed deletion have separate coverage.",web-extra/decision.txt
-sale-discard__ar__360x800.png,changed,OPEN,144086,"The Back action in the edited invoice opens the discard dialog. Dismissal retains lines, amount and focus. Browser reload, saved draft resume and confirmed deletion have separate coverage.",web-extra/decision.txt
-sale-discard__ar__390x844.png,changed,OPEN,166330,"The Back action in the edited invoice opens the discard dialog. Dismissal retains lines, amount and focus. Browser reload, saved draft resume and confirmed deletion have separate coverage.",web-extra/decision.txt
-sale-discard__ar__393x852.png,changed,OPEN,170360,"The Back action in the edited invoice opens the discard dialog. Dismissal retains lines, amount and focus. Browser reload, saved draft resume and confirmed deletion have separate coverage.",web-extra/decision.txt
-sale-discard__ar__768x1024.png,changed,OPEN,533161,"The Back action in the edited invoice opens the discard dialog. Dismissal retains lines, amount and focus. Browser reload, saved draft resume and confirmed deletion have separate coverage.",web-extra/decision.txt
-sale-discard__en__1024x768.png,changed,OPEN,469647,"The Back action in the edited invoice opens the discard dialog. Dismissal retains lines, amount and focus. Browser reload, saved draft resume and confirmed deletion have separate coverage.",web-extra/decision.txt
-sale-discard__en__1363x936.png,changed,OPEN,699446,"The Back action in the edited invoice opens the discard dialog. Dismissal retains lines, amount and focus. Browser reload, saved draft resume and confirmed deletion have separate coverage.",web-extra/decision.txt
-sale-discard__en__1366x768.png,changed,OPEN,613203,"The Back action in the edited invoice opens the discard dialog. Dismissal retains lines, amount and focus. Browser reload, saved draft resume and confirmed deletion have separate coverage.",web-extra/decision.txt
-sale-discard__en__1440x900.png,changed,OPEN,754221,"The Back action in the edited invoice opens the discard dialog. Dismissal retains lines, amount and focus. Browser reload, saved draft resume and confirmed deletion have separate coverage.",web-extra/decision.txt
-sale-discard__en__320x720.png,changed,OPEN,108040,"The Back action in the edited invoice opens the discard dialog. Dismissal retains lines, amount and focus. Browser reload, saved draft resume and confirmed deletion have separate coverage.",web-extra/decision.txt
-sale-discard__en__360x800.png,changed,OPEN,146197,"The Back action in the edited invoice opens the discard dialog. Dismissal retains lines, amount and focus. Browser reload, saved draft resume and confirmed deletion have separate coverage.",web-extra/decision.txt
-sale-discard__en__390x844.png,changed,OPEN,167469,"The Back action in the edited invoice opens the discard dialog. Dismissal retains lines, amount and focus. Browser reload, saved draft resume and confirmed deletion have separate coverage.",web-extra/decision.txt
-sale-discard__en__393x852.png,changed,OPEN,171615,"The Back action in the edited invoice opens the discard dialog. Dismissal retains lines, amount and focus. Browser reload, saved draft resume and confirmed deletion have separate coverage.",web-extra/decision.txt
-sale-discard__en__768x1024.png,changed,OPEN,543487,"The Back action in the edited invoice opens the discard dialog. Dismissal retains lines, amount and focus. Browser reload, saved draft resume and confirmed deletion have separate coverage.",web-extra/decision.txt
-sale-empty__ar__1024x768.png,changed,OPEN,420404,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sale-empty__ar__1363x936.png,changed,OPEN,536861,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sale-empty__ar__1366x768.png,changed,OPEN,520478,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sale-empty__ar__1440x900.png,changed,OPEN,555034,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sale-empty__ar__320x720.png,changed,OPEN,120799,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sale-empty__ar__360x800.png,changed,OPEN,148489,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sale-empty__ar__390x844.png,changed,OPEN,174951,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sale-empty__ar__393x852.png,changed,OPEN,178303,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sale-empty__ar__768x1024.png,changed,OPEN,480869,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sale-empty__en__1024x768.png,changed,OPEN,413735,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sale-empty__en__1363x936.png,changed,OPEN,519531,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sale-empty__en__1366x768.png,changed,OPEN,506907,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sale-empty__en__1440x900.png,changed,OPEN,537217,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sale-empty__en__320x720.png,changed,OPEN,127443,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sale-empty__en__360x800.png,changed,OPEN,150109,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sale-empty__en__390x844.png,changed,OPEN,176722,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sale-empty__en__393x852.png,changed,OPEN,180242,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sale-empty__en__768x1024.png,changed,OPEN,506948,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sale-focus__ar__1024x768.png,changed,OPEN,609027,Real tender control in partial settlement. Check full fill and caret.,web-extra/decision.txt
-sale-focus__ar__1363x936.png,changed,OPEN,737723,Real tender control in partial settlement. Check full fill and caret.,web-extra/decision.txt
-sale-focus__ar__1366x768.png,changed,OPEN,705348,Real tender control in partial settlement. Check full fill and caret.,web-extra/decision.txt
-sale-focus__ar__1440x900.png,changed,OPEN,826421,Real tender control in partial settlement. Check full fill and caret.,web-extra/decision.txt
-sale-focus__ar__320x720.png,changed,OPEN,195031,Real tender control in partial settlement. Check full fill and caret.,web-extra/decision.txt
-sale-focus__ar__360x800.png,changed,OPEN,210950,Real tender control in partial settlement. Check full fill and caret.,web-extra/decision.txt
-sale-focus__ar__390x844.png,changed,OPEN,221363,Real tender control in partial settlement. Check full fill and caret.,web-extra/decision.txt
-sale-focus__ar__393x852.png,changed,OPEN,228275,Real tender control in partial settlement. Check full fill and caret.,web-extra/decision.txt
-sale-focus__ar__768x1024.png,changed,OPEN,527874,Real tender control in partial settlement. Check full fill and caret.,web-extra/decision.txt
-sale-focus__en__1024x768.png,changed,OPEN,622124,Real tender control in partial settlement. Check full fill and caret.,web-extra/decision.txt
-sale-focus__en__1363x936.png,changed,OPEN,823672,Real tender control in partial settlement. Check full fill and caret.,web-extra/decision.txt
-sale-focus__en__1366x768.png,changed,OPEN,721567,Real tender control in partial settlement. Check full fill and caret.,web-extra/decision.txt
-sale-focus__en__1440x900.png,changed,OPEN,813116,Real tender control in partial settlement. Check full fill and caret.,web-extra/decision.txt
-sale-focus__en__320x720.png,changed,OPEN,195073,Real tender control in partial settlement. Check full fill and caret.,web-extra/decision.txt
-sale-focus__en__360x800.png,changed,OPEN,211562,Real tender control in partial settlement. Check full fill and caret.,web-extra/decision.txt
-sale-focus__en__390x844.png,changed,OPEN,233426,Real tender control in partial settlement. Check full fill and caret.,web-extra/decision.txt
-sale-focus__en__393x852.png,changed,OPEN,238953,Real tender control in partial settlement. Check full fill and caret.,web-extra/decision.txt
-sale-focus__en__768x1024.png,changed,OPEN,532589,Real tender control in partial settlement. Check full fill and caret.,web-extra/decision.txt
-sale-lookup__ar__1024x768.png,changed,OPEN,545974,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sale-lookup__ar__1363x936.png,changed,OPEN,695147,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sale-lookup__ar__1366x768.png,changed,OPEN,645040,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sale-lookup__ar__1440x900.png,changed,OPEN,786238,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sale-lookup__ar__320x720.png,changed,OPEN,172908,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sale-lookup__ar__360x800.png,changed,OPEN,158975,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sale-lookup__ar__390x844.png,changed,OPEN,187452,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sale-lookup__ar__393x852.png,changed,OPEN,189127,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sale-lookup__ar__768x1024.png,changed,OPEN,517281,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sale-lookup__en__1024x768.png,changed,OPEN,540118,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sale-lookup__en__1363x936.png,changed,OPEN,677899,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sale-lookup__en__1366x768.png,changed,OPEN,630646,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sale-lookup__en__1440x900.png,changed,OPEN,767367,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sale-lookup__en__320x720.png,changed,OPEN,138217,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sale-lookup__en__360x800.png,changed,OPEN,162728,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sale-lookup__en__390x844.png,changed,OPEN,190053,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sale-lookup__en__393x852.png,changed,OPEN,191823,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sale-lookup__en__768x1024.png,changed,OPEN,522199,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sale-review__ar__1024x768.png,changed,OPEN,730952,Real excess-credit preview and cancel. Normal permitted posting goes directly to the posted document.,web-extra/decision.txt
-sale-review__ar__1363x936.png,changed,OPEN,1206098,Real excess-credit preview and cancel. Normal permitted posting goes directly to the posted document.,web-extra/decision.txt
-sale-review__ar__1366x768.png,changed,OPEN,1003740,Real excess-credit preview and cancel. Normal permitted posting goes directly to the posted document.,web-extra/decision.txt
-sale-review__ar__1440x900.png,changed,OPEN,1221208,Real excess-credit preview and cancel. Normal permitted posting goes directly to the posted document.,web-extra/decision.txt
-sale-review__ar__320x720.png,changed,OPEN,214171,Real excess-credit preview and cancel. Normal permitted posting goes directly to the posted document.,web-extra/decision.txt
-sale-review__ar__360x800.png,changed,OPEN,261694,Real excess-credit preview and cancel. Normal permitted posting goes directly to the posted document.,web-extra/decision.txt
-sale-review__ar__390x844.png,changed,OPEN,309900,Real excess-credit preview and cancel. Normal permitted posting goes directly to the posted document.,web-extra/decision.txt
-sale-review__ar__393x852.png,changed,OPEN,312386,Real excess-credit preview and cancel. Normal permitted posting goes directly to the posted document.,web-extra/decision.txt
-sale-review__ar__768x1024.png,changed,OPEN,708695,Real excess-credit preview and cancel. Normal permitted posting goes directly to the posted document.,web-extra/decision.txt
-sale-review__en__1024x768.png,changed,OPEN,729693,Real excess-credit preview and cancel. Normal permitted posting goes directly to the posted document.,web-extra/decision.txt
-sale-review__en__1363x936.png,changed,OPEN,1193883,Real excess-credit preview and cancel. Normal permitted posting goes directly to the posted document.,web-extra/decision.txt
-sale-review__en__1366x768.png,changed,OPEN,993154,Real excess-credit preview and cancel. Normal permitted posting goes directly to the posted document.,web-extra/decision.txt
-sale-review__en__1440x900.png,changed,OPEN,1209171,Real excess-credit preview and cancel. Normal permitted posting goes directly to the posted document.,web-extra/decision.txt
-sale-review__en__320x720.png,changed,OPEN,215457,Real excess-credit preview and cancel. Normal permitted posting goes directly to the posted document.,web-extra/decision.txt
-sale-review__en__360x800.png,changed,OPEN,262836,Real excess-credit preview and cancel. Normal permitted posting goes directly to the posted document.,web-extra/decision.txt
+expenses__ar__1024x768.png,changed,OPEN,276414,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+expenses__ar__1363x936.png,changed,OPEN,380240,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+expenses__ar__1366x768.png,changed,OPEN,373198,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+expenses__ar__1440x900.png,changed,OPEN,399501,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+expenses__ar__320x720.png,changed,OPEN,127971,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+expenses__ar__360x800.png,changed,OPEN,128512,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+expenses__ar__390x844.png,changed,OPEN,131766,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+expenses__ar__393x852.png,changed,OPEN,132559,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+expenses__ar__768x1024.png,changed,OPEN,264915,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+expenses__en__1024x768.png,changed,OPEN,278783,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+expenses__en__1363x936.png,changed,OPEN,362570,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+expenses__en__1366x768.png,changed,OPEN,359787,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+expenses__en__1440x900.png,changed,OPEN,381794,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+expenses__en__320x720.png,changed,OPEN,140528,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+expenses__en__360x800.png,changed,OPEN,137786,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+expenses__en__390x844.png,changed,OPEN,134567,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+expenses__en__393x852.png,changed,OPEN,135405,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+expenses__en__768x1024.png,changed,OPEN,284244,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+fields__ar__1024x768.png,changed,OPEN,488380,Actual shared Blade components mounted in a disposable test harness. Prototype is a stand-alone demonstration.,web-extra/controls.txt
+fields__ar__1363x936.png,changed,OPEN,749816,Actual shared Blade components mounted in a disposable test harness. Prototype is a stand-alone demonstration.,web-extra/controls.txt
+fields__ar__1366x768.png,changed,OPEN,584463,Actual shared Blade components mounted in a disposable test harness. Prototype is a stand-alone demonstration.,web-extra/controls.txt
+fields__ar__1440x900.png,changed,OPEN,747699,Actual shared Blade components mounted in a disposable test harness. Prototype is a stand-alone demonstration.,web-extra/controls.txt
+fields__ar__320x720.png,changed,OPEN,145015,Actual shared Blade components mounted in a disposable test harness. Prototype is a stand-alone demonstration.,web-extra/controls.txt
+fields__ar__360x800.png,changed,OPEN,191197,Actual shared Blade components mounted in a disposable test harness. Prototype is a stand-alone demonstration.,web-extra/controls.txt
+fields__ar__390x844.png,changed,OPEN,216378,Actual shared Blade components mounted in a disposable test harness. Prototype is a stand-alone demonstration.,web-extra/controls.txt
+fields__ar__393x852.png,changed,OPEN,221047,Actual shared Blade components mounted in a disposable test harness. Prototype is a stand-alone demonstration.,web-extra/controls.txt
+fields__ar__768x1024.png,changed,OPEN,507647,Actual shared Blade components mounted in a disposable test harness. Prototype is a stand-alone demonstration.,web-extra/controls.txt
+fields__en__1024x768.png,changed,OPEN,489956,Actual shared Blade components mounted in a disposable test harness. Prototype is a stand-alone demonstration.,web-extra/controls.txt
+fields__en__1363x936.png,changed,OPEN,731079,Actual shared Blade components mounted in a disposable test harness. Prototype is a stand-alone demonstration.,web-extra/controls.txt
+fields__en__1366x768.png,changed,OPEN,569921,Actual shared Blade components mounted in a disposable test harness. Prototype is a stand-alone demonstration.,web-extra/controls.txt
+fields__en__1440x900.png,changed,OPEN,728253,Actual shared Blade components mounted in a disposable test harness. Prototype is a stand-alone demonstration.,web-extra/controls.txt
+fields__en__320x720.png,changed,OPEN,145770,Actual shared Blade components mounted in a disposable test harness. Prototype is a stand-alone demonstration.,web-extra/controls.txt
+fields__en__360x800.png,changed,OPEN,191719,Actual shared Blade components mounted in a disposable test harness. Prototype is a stand-alone demonstration.,web-extra/controls.txt
+fields__en__390x844.png,changed,OPEN,217162,Actual shared Blade components mounted in a disposable test harness. Prototype is a stand-alone demonstration.,web-extra/controls.txt
+fields__en__393x852.png,changed,OPEN,221840,Actual shared Blade components mounted in a disposable test harness. Prototype is a stand-alone demonstration.,web-extra/controls.txt
+fields__en__768x1024.png,changed,OPEN,521532,Actual shared Blade components mounted in a disposable test harness. Prototype is a stand-alone demonstration.,web-extra/controls.txt
+form-error__ar__1024x768.png,changed,OPEN,610725,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+form-error__ar__1363x936.png,changed,OPEN,853748,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+form-error__ar__1366x768.png,changed,OPEN,727716,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+form-error__ar__1440x900.png,changed,OPEN,872764,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+form-error__ar__320x720.png,changed,OPEN,118060,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+form-error__ar__360x800.png,changed,OPEN,150723,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+form-error__ar__390x844.png,changed,OPEN,167743,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+form-error__ar__393x852.png,changed,OPEN,170234,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+form-error__ar__768x1024.png,changed,OPEN,577510,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+form-error__en__1024x768.png,changed,OPEN,608169,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+form-error__en__1363x936.png,changed,OPEN,843917,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+form-error__en__1366x768.png,changed,OPEN,718228,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+form-error__en__1440x900.png,changed,OPEN,863346,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+form-error__en__320x720.png,changed,OPEN,129739,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+form-error__en__360x800.png,changed,OPEN,145619,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+form-error__en__390x844.png,changed,OPEN,168559,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+form-error__en__393x852.png,changed,OPEN,170998,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+form-error__en__768x1024.png,changed,OPEN,616092,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+home__ar__1024x768.png,changed,OPEN,537113,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+home__ar__1363x936.png,changed,OPEN,781637,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+home__ar__1366x768.png,changed,OPEN,629236,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+home__ar__1440x900.png,changed,OPEN,808911,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+home__ar__320x720.png,changed,OPEN,150499,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+home__ar__360x800.png,changed,OPEN,177257,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+home__ar__390x844.png,changed,OPEN,200537,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+home__ar__393x852.png,changed,OPEN,203537,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+home__ar__768x1024.png,changed,OPEN,541581,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+home__en__1024x768.png,changed,OPEN,558643,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+home__en__1363x936.png,changed,OPEN,786024,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+home__en__1366x768.png,changed,OPEN,633520,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+home__en__1440x900.png,changed,OPEN,810818,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+home__en__320x720.png,changed,OPEN,152088,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+home__en__360x800.png,changed,OPEN,189739,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+home__en__390x844.png,changed,OPEN,203120,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+home__en__393x852.png,changed,OPEN,206375,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+home__en__768x1024.png,changed,OPEN,542691,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+money__ar__1024x768.png,changed,OPEN,533774,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+money__ar__1363x936.png,changed,OPEN,826510,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+money__ar__1366x768.png,changed,OPEN,643167,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+money__ar__1440x900.png,changed,OPEN,834321,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+money__ar__320x720.png,changed,OPEN,127569,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+money__ar__360x800.png,changed,OPEN,168157,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+money__ar__390x844.png,changed,OPEN,185706,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+money__ar__393x852.png,changed,OPEN,189771,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+money__ar__768x1024.png,changed,OPEN,556099,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+money__en__1024x768.png,changed,OPEN,540215,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+money__en__1363x936.png,changed,OPEN,810331,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+money__en__1366x768.png,changed,OPEN,631365,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+money__en__1440x900.png,changed,OPEN,818367,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+money__en__320x720.png,changed,OPEN,118588,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+money__en__360x800.png,changed,OPEN,169467,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+money__en__390x844.png,changed,OPEN,190815,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+money__en__393x852.png,changed,OPEN,183376,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+money__en__768x1024.png,changed,OPEN,557597,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+payment-invalid__ar__1024x768.png,changed,OPEN,509321,Genuine zero-tender rejection with inline correction.,web-extra/payments.txt
+payment-invalid__ar__1363x936.png,changed,OPEN,643566,Genuine zero-tender rejection with inline correction.,web-extra/payments.txt
+payment-invalid__ar__1366x768.png,changed,OPEN,596616,Genuine zero-tender rejection with inline correction.,web-extra/payments.txt
+payment-invalid__ar__1440x900.png,changed,OPEN,665900,Genuine zero-tender rejection with inline correction.,web-extra/payments.txt
+payment-invalid__ar__320x720.png,changed,OPEN,153455,Genuine zero-tender rejection with inline correction.,web-extra/payments.txt
+payment-invalid__ar__360x800.png,changed,OPEN,218309,Genuine zero-tender rejection with inline correction.,web-extra/payments.txt
+payment-invalid__ar__390x844.png,changed,OPEN,245888,Genuine zero-tender rejection with inline correction.,web-extra/payments.txt
+payment-invalid__ar__393x852.png,changed,OPEN,247567,Genuine zero-tender rejection with inline correction.,web-extra/payments.txt
+payment-invalid__ar__768x1024.png,changed,OPEN,580358,Genuine zero-tender rejection with inline correction.,web-extra/payments.txt
+payment-invalid__en__1024x768.png,changed,OPEN,513265,Genuine zero-tender rejection with inline correction.,web-extra/payments.txt
+payment-invalid__en__1363x936.png,changed,OPEN,639435,Genuine zero-tender rejection with inline correction.,web-extra/payments.txt
+payment-invalid__en__1366x768.png,changed,OPEN,593128,Genuine zero-tender rejection with inline correction.,web-extra/payments.txt
+payment-invalid__en__1440x900.png,changed,OPEN,661215,Genuine zero-tender rejection with inline correction.,web-extra/payments.txt
+payment-invalid__en__320x720.png,changed,OPEN,149035,Genuine zero-tender rejection with inline correction.,web-extra/payments.txt
+payment-invalid__en__360x800.png,changed,OPEN,217159,Genuine zero-tender rejection with inline correction.,web-extra/payments.txt
+payment-invalid__en__390x844.png,changed,OPEN,245815,Genuine zero-tender rejection with inline correction.,web-extra/payments.txt
+payment-invalid__en__393x852.png,changed,OPEN,251367,Genuine zero-tender rejection with inline correction.,web-extra/payments.txt
+payment-invalid__en__768x1024.png,changed,OPEN,597869,Genuine zero-tender rejection with inline correction.,web-extra/payments.txt
+payment__ar__1024x768.png,changed,OPEN,530699,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+payment__ar__1363x936.png,changed,OPEN,653434,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+payment__ar__1366x768.png,changed,OPEN,620030,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+payment__ar__1440x900.png,changed,OPEN,675693,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+payment__ar__320x720.png,changed,OPEN,179493,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+payment__ar__360x800.png,changed,OPEN,219039,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+payment__ar__390x844.png,changed,OPEN,245448,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+payment__ar__393x852.png,changed,OPEN,251564,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+payment__ar__768x1024.png,changed,OPEN,601594,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+payment__en__1024x768.png,changed,OPEN,532496,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+payment__en__1363x936.png,changed,OPEN,646644,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+payment__en__1366x768.png,changed,OPEN,614402,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+payment__en__1440x900.png,changed,OPEN,668477,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+payment__en__320x720.png,changed,OPEN,180488,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+payment__en__360x800.png,changed,OPEN,228068,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+payment__en__390x844.png,changed,OPEN,249193,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+payment__en__393x852.png,changed,OPEN,254328,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+payment__en__768x1024.png,changed,OPEN,618484,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+period__ar__1024x768.png,changed,OPEN,473333,Preserve reporting presets and custom dates. Reference shows fewer shortcuts and a different reporting range.,web-extra/sheets.txt
+period__ar__1363x936.png,changed,OPEN,699972,Preserve reporting presets and custom dates. Reference shows fewer shortcuts and a different reporting range.,web-extra/sheets.txt
+period__ar__1366x768.png,changed,OPEN,572370,Preserve reporting presets and custom dates. Reference shows fewer shortcuts and a different reporting range.,web-extra/sheets.txt
+period__ar__1440x900.png,changed,OPEN,725549,Preserve reporting presets and custom dates. Reference shows fewer shortcuts and a different reporting range.,web-extra/sheets.txt
+period__ar__320x720.png,changed,OPEN,141880,Preserve reporting presets and custom dates. Reference shows fewer shortcuts and a different reporting range.,web-extra/sheets.txt
+period__ar__360x800.png,changed,OPEN,186330,Preserve reporting presets and custom dates. Reference shows fewer shortcuts and a different reporting range.,web-extra/sheets.txt
+period__ar__390x844.png,changed,OPEN,215142,Preserve reporting presets and custom dates. Reference shows fewer shortcuts and a different reporting range.,web-extra/sheets.txt
+period__ar__393x852.png,changed,OPEN,219724,Preserve reporting presets and custom dates. Reference shows fewer shortcuts and a different reporting range.,web-extra/sheets.txt
+period__ar__768x1024.png,changed,OPEN,514906,Preserve reporting presets and custom dates. Reference shows fewer shortcuts and a different reporting range.,web-extra/sheets.txt
+period__en__1024x768.png,changed,OPEN,492253,Preserve reporting presets and custom dates. Reference shows fewer shortcuts and a different reporting range.,web-extra/sheets.txt
+period__en__1363x936.png,changed,OPEN,710021,Preserve reporting presets and custom dates. Reference shows fewer shortcuts and a different reporting range.,web-extra/sheets.txt
+period__en__1366x768.png,changed,OPEN,580833,Preserve reporting presets and custom dates. Reference shows fewer shortcuts and a different reporting range.,web-extra/sheets.txt
+period__en__1440x900.png,changed,OPEN,736704,Preserve reporting presets and custom dates. Reference shows fewer shortcuts and a different reporting range.,web-extra/sheets.txt
+period__en__320x720.png,changed,OPEN,144120,Preserve reporting presets and custom dates. Reference shows fewer shortcuts and a different reporting range.,web-extra/sheets.txt
+period__en__360x800.png,changed,OPEN,181875,Preserve reporting presets and custom dates. Reference shows fewer shortcuts and a different reporting range.,web-extra/sheets.txt
+period__en__390x844.png,changed,OPEN,217048,Preserve reporting presets and custom dates. Reference shows fewer shortcuts and a different reporting range.,web-extra/sheets.txt
+period__en__393x852.png,changed,OPEN,221637,Preserve reporting presets and custom dates. Reference shows fewer shortcuts and a different reporting range.,web-extra/sheets.txt
+period__en__768x1024.png,changed,OPEN,519361,Preserve reporting presets and custom dates. Reference shows fewer shortcuts and a different reporting range.,web-extra/sheets.txt
+products__ar__1024x768.png,changed,OPEN,221182,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+products__ar__1363x936.png,changed,OPEN,487900,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+products__ar__1366x768.png,changed,OPEN,311770,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+products__ar__1440x900.png,changed,OPEN,470738,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+products__ar__320x720.png,changed,OPEN,92018,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+products__ar__360x800.png,changed,OPEN,104242,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+products__ar__390x844.png,changed,OPEN,114153,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+products__ar__393x852.png,changed,OPEN,115306,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+products__ar__768x1024.png,changed,OPEN,314767,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+products__en__1024x768.png,changed,OPEN,224498,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+products__en__1363x936.png,changed,OPEN,470008,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+products__en__1366x768.png,changed,OPEN,298399,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+products__en__1440x900.png,changed,OPEN,452827,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+products__en__320x720.png,changed,OPEN,91373,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+products__en__360x800.png,changed,OPEN,108276,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+products__en__390x844.png,changed,OPEN,119290,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+products__en__393x852.png,changed,OPEN,120670,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+products__en__768x1024.png,changed,OPEN,348761,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+purchase-detail__ar__1024x768.png,changed,OPEN,500161,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+purchase-detail__ar__1363x936.png,changed,OPEN,716994,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+purchase-detail__ar__1366x768.png,changed,OPEN,609793,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+purchase-detail__ar__1440x900.png,changed,OPEN,760002,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+purchase-detail__ar__320x720.png,changed,OPEN,126119,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+purchase-detail__ar__360x800.png,changed,OPEN,148901,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+purchase-detail__ar__390x844.png,changed,OPEN,167707,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+purchase-detail__ar__393x852.png,changed,OPEN,171732,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+purchase-detail__ar__768x1024.png,changed,OPEN,522033,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+purchase-detail__en__1024x768.png,changed,OPEN,500052,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+purchase-detail__en__1363x936.png,changed,OPEN,690244,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+purchase-detail__en__1366x768.png,changed,OPEN,592624,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+purchase-detail__en__1440x900.png,changed,OPEN,732571,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+purchase-detail__en__320x720.png,changed,OPEN,127741,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+purchase-detail__en__360x800.png,changed,OPEN,147692,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+purchase-detail__en__390x844.png,changed,OPEN,164336,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+purchase-detail__en__393x852.png,changed,OPEN,168034,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+purchase-detail__en__768x1024.png,changed,OPEN,540256,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+purchase__ar__1024x768.png,changed,OPEN,571009,Per-line discount allocations and supplier settlement. Includes supported product and unit controls.,web-extra/decision.txt
+purchase__ar__1363x936.png,changed,OPEN,781075,Per-line discount allocations and supplier settlement. Includes supported product and unit controls.,web-extra/decision.txt
+purchase__ar__1366x768.png,changed,OPEN,663428,Per-line discount allocations and supplier settlement. Includes supported product and unit controls.,web-extra/decision.txt
+purchase__ar__1440x900.png,changed,OPEN,805430,Per-line discount allocations and supplier settlement. Includes supported product and unit controls.,web-extra/decision.txt
+purchase__ar__320x720.png,changed,OPEN,160866,Per-line discount allocations and supplier settlement. Includes supported product and unit controls.,web-extra/decision.txt
+purchase__ar__360x800.png,changed,OPEN,193463,Per-line discount allocations and supplier settlement. Includes supported product and unit controls.,web-extra/decision.txt
+purchase__ar__390x844.png,changed,OPEN,193350,Per-line discount allocations and supplier settlement. Includes supported product and unit controls.,web-extra/decision.txt
+purchase__ar__393x852.png,changed,OPEN,197618,Per-line discount allocations and supplier settlement. Includes supported product and unit controls.,web-extra/decision.txt
+purchase__ar__768x1024.png,changed,OPEN,555801,Per-line discount allocations and supplier settlement. Includes supported product and unit controls.,web-extra/decision.txt
+purchase__en__1024x768.png,changed,OPEN,509367,Per-line discount allocations and supplier settlement. Includes supported product and unit controls.,web-extra/decision.txt
+purchase__en__1363x936.png,changed,OPEN,791667,Per-line discount allocations and supplier settlement. Includes supported product and unit controls.,web-extra/decision.txt
+purchase__en__1366x768.png,changed,OPEN,629648,Per-line discount allocations and supplier settlement. Includes supported product and unit controls.,web-extra/decision.txt
+purchase__en__1440x900.png,changed,OPEN,800310,Per-line discount allocations and supplier settlement. Includes supported product and unit controls.,web-extra/decision.txt
+purchase__en__320x720.png,changed,OPEN,161626,Per-line discount allocations and supplier settlement. Includes supported product and unit controls.,web-extra/decision.txt
+purchase__en__360x800.png,changed,OPEN,195438,Per-line discount allocations and supplier settlement. Includes supported product and unit controls.,web-extra/decision.txt
+purchase__en__390x844.png,changed,OPEN,196242,Per-line discount allocations and supplier settlement. Includes supported product and unit controls.,web-extra/decision.txt
+purchase__en__393x852.png,changed,OPEN,200504,Per-line discount allocations and supplier settlement. Includes supported product and unit controls.,web-extra/decision.txt
+purchase__en__768x1024.png,changed,OPEN,598728,Per-line discount allocations and supplier settlement. Includes supported product and unit controls.,web-extra/decision.txt
+purchases__ar__1024x768.png,changed,OPEN,230894,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+purchases__ar__1363x936.png,changed,OPEN,335856,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+purchases__ar__1366x768.png,changed,OPEN,328547,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+purchases__ar__1440x900.png,changed,OPEN,347951,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+purchases__ar__320x720.png,changed,OPEN,121986,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+purchases__ar__360x800.png,changed,OPEN,161561,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+purchases__ar__390x844.png,changed,OPEN,189568,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+purchases__ar__393x852.png,changed,OPEN,193713,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+purchases__ar__768x1024.png,changed,OPEN,389960,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+purchases__en__1024x768.png,changed,OPEN,233306,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+purchases__en__1363x936.png,changed,OPEN,316975,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+purchases__en__1366x768.png,changed,OPEN,313825,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+purchases__en__1440x900.png,changed,OPEN,329384,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+purchases__en__320x720.png,changed,OPEN,125499,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+purchases__en__360x800.png,changed,OPEN,163482,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+purchases__en__390x844.png,changed,OPEN,184503,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+purchases__en__393x852.png,changed,OPEN,188606,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+purchases__en__768x1024.png,changed,OPEN,424173,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+reports__ar__1024x768.png,changed,OPEN,334949,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+reports__ar__1363x936.png,changed,OPEN,595420,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+reports__ar__1366x768.png,changed,OPEN,508725,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+reports__ar__1440x900.png,changed,OPEN,617087,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+reports__ar__320x720.png,changed,OPEN,108071,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+reports__ar__360x800.png,changed,OPEN,138726,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+reports__ar__390x844.png,changed,OPEN,153287,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+reports__ar__393x852.png,changed,OPEN,154385,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+reports__ar__768x1024.png,changed,OPEN,414987,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+reports__en__1024x768.png,changed,OPEN,348355,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+reports__en__1363x936.png,changed,OPEN,585693,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+reports__en__1366x768.png,changed,OPEN,502715,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+reports__en__1440x900.png,changed,OPEN,612764,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+reports__en__320x720.png,changed,OPEN,109255,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+reports__en__360x800.png,changed,OPEN,144361,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+reports__en__390x844.png,changed,OPEN,159240,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+reports__en__393x852.png,changed,OPEN,160426,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+reports__en__768x1024.png,changed,OPEN,434212,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sale-customer__ar__1024x768.png,changed,OPEN,587193,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sale-customer__ar__1363x936.png,changed,OPEN,727546,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sale-customer__ar__1366x768.png,changed,OPEN,700344,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sale-customer__ar__1440x900.png,changed,OPEN,784596,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sale-customer__ar__320x720.png,changed,OPEN,140946,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sale-customer__ar__360x800.png,changed,OPEN,178418,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sale-customer__ar__390x844.png,changed,OPEN,210698,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sale-customer__ar__393x852.png,changed,OPEN,215170,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sale-customer__ar__768x1024.png,changed,OPEN,596256,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sale-customer__en__1024x768.png,changed,OPEN,582422,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sale-customer__en__1363x936.png,changed,OPEN,715743,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sale-customer__en__1366x768.png,changed,OPEN,689470,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sale-customer__en__1440x900.png,changed,OPEN,773951,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sale-customer__en__320x720.png,changed,OPEN,141984,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sale-customer__en__360x800.png,changed,OPEN,177989,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sale-customer__en__390x844.png,changed,OPEN,210839,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sale-customer__en__393x852.png,changed,OPEN,215284,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sale-customer__en__768x1024.png,changed,OPEN,632078,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sale-detail__ar__1024x768.png,changed,OPEN,492802,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sale-detail__ar__1363x936.png,changed,OPEN,764360,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sale-detail__ar__1366x768.png,changed,OPEN,606470,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sale-detail__ar__1440x900.png,changed,OPEN,769160,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sale-detail__ar__320x720.png,changed,OPEN,97148,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sale-detail__ar__360x800.png,changed,OPEN,135187,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sale-detail__ar__390x844.png,changed,OPEN,157334,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sale-detail__ar__393x852.png,changed,OPEN,161205,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sale-detail__ar__768x1024.png,changed,OPEN,483795,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sale-detail__en__1024x768.png,changed,OPEN,493816,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sale-detail__en__1363x936.png,changed,OPEN,745482,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sale-detail__en__1366x768.png,changed,OPEN,591839,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sale-detail__en__1440x900.png,changed,OPEN,750258,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sale-detail__en__320x720.png,changed,OPEN,98749,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sale-detail__en__360x800.png,changed,OPEN,141814,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sale-detail__en__390x844.png,changed,OPEN,157672,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sale-detail__en__393x852.png,changed,OPEN,161597,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sale-detail__en__768x1024.png,changed,OPEN,510568,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sale-discard__ar__1024x768.png,changed,OPEN,523892,"The Back action in the edited invoice opens the discard dialog. Dismissal retains lines, amount and focus. Browser reload, saved draft resume and confirmed deletion have separate coverage.",web-extra/decision.txt
+sale-discard__ar__1363x936.png,changed,OPEN,693618,"The Back action in the edited invoice opens the discard dialog. Dismissal retains lines, amount and focus. Browser reload, saved draft resume and confirmed deletion have separate coverage.",web-extra/decision.txt
+sale-discard__ar__1366x768.png,changed,OPEN,614981,"The Back action in the edited invoice opens the discard dialog. Dismissal retains lines, amount and focus. Browser reload, saved draft resume and confirmed deletion have separate coverage.",web-extra/decision.txt
+sale-discard__ar__1440x900.png,changed,OPEN,763890,"The Back action in the edited invoice opens the discard dialog. Dismissal retains lines, amount and focus. Browser reload, saved draft resume and confirmed deletion have separate coverage.",web-extra/decision.txt
+sale-discard__ar__320x720.png,changed,OPEN,111558,"The Back action in the edited invoice opens the discard dialog. Dismissal retains lines, amount and focus. Browser reload, saved draft resume and confirmed deletion have separate coverage.",web-extra/decision.txt
+sale-discard__ar__360x800.png,changed,OPEN,127647,"The Back action in the edited invoice opens the discard dialog. Dismissal retains lines, amount and focus. Browser reload, saved draft resume and confirmed deletion have separate coverage.",web-extra/decision.txt
+sale-discard__ar__390x844.png,changed,OPEN,152395,"The Back action in the edited invoice opens the discard dialog. Dismissal retains lines, amount and focus. Browser reload, saved draft resume and confirmed deletion have separate coverage.",web-extra/decision.txt
+sale-discard__ar__393x852.png,changed,OPEN,156275,"The Back action in the edited invoice opens the discard dialog. Dismissal retains lines, amount and focus. Browser reload, saved draft resume and confirmed deletion have separate coverage.",web-extra/decision.txt
+sale-discard__ar__768x1024.png,changed,OPEN,527129,"The Back action in the edited invoice opens the discard dialog. Dismissal retains lines, amount and focus. Browser reload, saved draft resume and confirmed deletion have separate coverage.",web-extra/decision.txt
+sale-discard__en__1024x768.png,changed,OPEN,476224,"The Back action in the edited invoice opens the discard dialog. Dismissal retains lines, amount and focus. Browser reload, saved draft resume and confirmed deletion have separate coverage.",web-extra/decision.txt
+sale-discard__en__1363x936.png,changed,OPEN,699451,"The Back action in the edited invoice opens the discard dialog. Dismissal retains lines, amount and focus. Browser reload, saved draft resume and confirmed deletion have separate coverage.",web-extra/decision.txt
+sale-discard__en__1366x768.png,changed,OPEN,614052,"The Back action in the edited invoice opens the discard dialog. Dismissal retains lines, amount and focus. Browser reload, saved draft resume and confirmed deletion have separate coverage.",web-extra/decision.txt
+sale-discard__en__1440x900.png,changed,OPEN,757720,"The Back action in the edited invoice opens the discard dialog. Dismissal retains lines, amount and focus. Browser reload, saved draft resume and confirmed deletion have separate coverage.",web-extra/decision.txt
+sale-discard__en__320x720.png,changed,OPEN,97863,"The Back action in the edited invoice opens the discard dialog. Dismissal retains lines, amount and focus. Browser reload, saved draft resume and confirmed deletion have separate coverage.",web-extra/decision.txt
+sale-discard__en__360x800.png,changed,OPEN,130547,"The Back action in the edited invoice opens the discard dialog. Dismissal retains lines, amount and focus. Browser reload, saved draft resume and confirmed deletion have separate coverage.",web-extra/decision.txt
+sale-discard__en__390x844.png,changed,OPEN,154847,"The Back action in the edited invoice opens the discard dialog. Dismissal retains lines, amount and focus. Browser reload, saved draft resume and confirmed deletion have separate coverage.",web-extra/decision.txt
+sale-discard__en__393x852.png,changed,OPEN,158839,"The Back action in the edited invoice opens the discard dialog. Dismissal retains lines, amount and focus. Browser reload, saved draft resume and confirmed deletion have separate coverage.",web-extra/decision.txt
+sale-discard__en__768x1024.png,changed,OPEN,558297,"The Back action in the edited invoice opens the discard dialog. Dismissal retains lines, amount and focus. Browser reload, saved draft resume and confirmed deletion have separate coverage.",web-extra/decision.txt
+sale-empty__ar__1024x768.png,changed,OPEN,423091,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sale-empty__ar__1363x936.png,changed,OPEN,541169,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sale-empty__ar__1366x768.png,changed,OPEN,523159,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sale-empty__ar__1440x900.png,changed,OPEN,557807,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sale-empty__ar__320x720.png,changed,OPEN,111932,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sale-empty__ar__360x800.png,changed,OPEN,139106,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sale-empty__ar__390x844.png,changed,OPEN,165578,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sale-empty__ar__393x852.png,changed,OPEN,169383,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sale-empty__ar__768x1024.png,changed,OPEN,460144,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sale-empty__en__1024x768.png,changed,OPEN,416957,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sale-empty__en__1363x936.png,changed,OPEN,524846,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sale-empty__en__1366x768.png,changed,OPEN,510183,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sale-empty__en__1440x900.png,changed,OPEN,540558,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sale-empty__en__320x720.png,changed,OPEN,122631,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sale-empty__en__360x800.png,changed,OPEN,142552,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sale-empty__en__390x844.png,changed,OPEN,169076,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sale-empty__en__393x852.png,changed,OPEN,173064,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sale-empty__en__768x1024.png,changed,OPEN,503722,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sale-focus__ar__1024x768.png,changed,OPEN,609577,Real tender control in partial settlement. Check full fill and caret.,web-extra/decision.txt
+sale-focus__ar__1363x936.png,changed,OPEN,730742,Real tender control in partial settlement. Check full fill and caret.,web-extra/decision.txt
+sale-focus__ar__1366x768.png,changed,OPEN,707068,Real tender control in partial settlement. Check full fill and caret.,web-extra/decision.txt
+sale-focus__ar__1440x900.png,changed,OPEN,831371,Real tender control in partial settlement. Check full fill and caret.,web-extra/decision.txt
+sale-focus__ar__320x720.png,changed,OPEN,195212,Real tender control in partial settlement. Check full fill and caret.,web-extra/decision.txt
+sale-focus__ar__360x800.png,changed,OPEN,210370,Real tender control in partial settlement. Check full fill and caret.,web-extra/decision.txt
+sale-focus__ar__390x844.png,changed,OPEN,222861,Real tender control in partial settlement. Check full fill and caret.,web-extra/decision.txt
+sale-focus__ar__393x852.png,changed,OPEN,229578,Real tender control in partial settlement. Check full fill and caret.,web-extra/decision.txt
+sale-focus__ar__768x1024.png,changed,OPEN,529038,Real tender control in partial settlement. Check full fill and caret.,web-extra/decision.txt
+sale-focus__en__1024x768.png,changed,OPEN,620504,Real tender control in partial settlement. Check full fill and caret.,web-extra/decision.txt
+sale-focus__en__1363x936.png,changed,OPEN,834273,Real tender control in partial settlement. Check full fill and caret.,web-extra/decision.txt
+sale-focus__en__1366x768.png,changed,OPEN,724417,Real tender control in partial settlement. Check full fill and caret.,web-extra/decision.txt
+sale-focus__en__1440x900.png,changed,OPEN,818760,Real tender control in partial settlement. Check full fill and caret.,web-extra/decision.txt
+sale-focus__en__320x720.png,changed,OPEN,195322,Real tender control in partial settlement. Check full fill and caret.,web-extra/decision.txt
+sale-focus__en__360x800.png,changed,OPEN,210997,Real tender control in partial settlement. Check full fill and caret.,web-extra/decision.txt
+sale-focus__en__390x844.png,changed,OPEN,234175,Real tender control in partial settlement. Check full fill and caret.,web-extra/decision.txt
+sale-focus__en__393x852.png,changed,OPEN,239688,Real tender control in partial settlement. Check full fill and caret.,web-extra/decision.txt
+sale-focus__en__768x1024.png,changed,OPEN,529885,Real tender control in partial settlement. Check full fill and caret.,web-extra/decision.txt
+sale-lookup__ar__1024x768.png,changed,OPEN,546945,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sale-lookup__ar__1363x936.png,changed,OPEN,689292,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sale-lookup__ar__1366x768.png,changed,OPEN,645235,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sale-lookup__ar__1440x900.png,changed,OPEN,786372,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sale-lookup__ar__320x720.png,changed,OPEN,173139,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sale-lookup__ar__360x800.png,changed,OPEN,143665,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sale-lookup__ar__390x844.png,changed,OPEN,173694,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sale-lookup__ar__393x852.png,changed,OPEN,177816,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sale-lookup__ar__768x1024.png,changed,OPEN,491719,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sale-lookup__en__1024x768.png,changed,OPEN,542171,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sale-lookup__en__1363x936.png,changed,OPEN,672772,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sale-lookup__en__1366x768.png,changed,OPEN,631710,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sale-lookup__en__1440x900.png,changed,OPEN,768304,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sale-lookup__en__320x720.png,changed,OPEN,130300,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sale-lookup__en__360x800.png,changed,OPEN,147100,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sale-lookup__en__390x844.png,changed,OPEN,177454,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sale-lookup__en__393x852.png,changed,OPEN,181670,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sale-lookup__en__768x1024.png,changed,OPEN,536922,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sale-review__ar__1024x768.png,changed,OPEN,730554,Real excess-credit preview and cancel. Normal permitted posting goes directly to the posted document.,web-extra/decision.txt
+sale-review__ar__1363x936.png,changed,OPEN,1205987,Real excess-credit preview and cancel. Normal permitted posting goes directly to the posted document.,web-extra/decision.txt
+sale-review__ar__1366x768.png,changed,OPEN,1004209,Real excess-credit preview and cancel. Normal permitted posting goes directly to the posted document.,web-extra/decision.txt
+sale-review__ar__1440x900.png,changed,OPEN,1222035,Real excess-credit preview and cancel. Normal permitted posting goes directly to the posted document.,web-extra/decision.txt
+sale-review__ar__320x720.png,changed,OPEN,213929,Real excess-credit preview and cancel. Normal permitted posting goes directly to the posted document.,web-extra/decision.txt
+sale-review__ar__360x800.png,changed,OPEN,261693,Real excess-credit preview and cancel. Normal permitted posting goes directly to the posted document.,web-extra/decision.txt
+sale-review__ar__390x844.png,changed,OPEN,309881,Real excess-credit preview and cancel. Normal permitted posting goes directly to the posted document.,web-extra/decision.txt
+sale-review__ar__393x852.png,changed,OPEN,312637,Real excess-credit preview and cancel. Normal permitted posting goes directly to the posted document.,web-extra/decision.txt
+sale-review__ar__768x1024.png,changed,OPEN,709933,Real excess-credit preview and cancel. Normal permitted posting goes directly to the posted document.,web-extra/decision.txt
+sale-review__en__1024x768.png,changed,OPEN,729696,Real excess-credit preview and cancel. Normal permitted posting goes directly to the posted document.,web-extra/decision.txt
+sale-review__en__1363x936.png,changed,OPEN,1193537,Real excess-credit preview and cancel. Normal permitted posting goes directly to the posted document.,web-extra/decision.txt
+sale-review__en__1366x768.png,changed,OPEN,992774,Real excess-credit preview and cancel. Normal permitted posting goes directly to the posted document.,web-extra/decision.txt
+sale-review__en__1440x900.png,changed,OPEN,1209930,Real excess-credit preview and cancel. Normal permitted posting goes directly to the posted document.,web-extra/decision.txt
+sale-review__en__320x720.png,changed,OPEN,215466,Real excess-credit preview and cancel. Normal permitted posting goes directly to the posted document.,web-extra/decision.txt
+sale-review__en__360x800.png,changed,OPEN,262830,Real excess-credit preview and cancel. Normal permitted posting goes directly to the posted document.,web-extra/decision.txt
 sale-review__en__390x844.png,changed,OPEN,309416,Real excess-credit preview and cancel. Normal permitted posting goes directly to the posted document.,web-extra/decision.txt
 sale-review__en__393x852.png,changed,OPEN,313150,Real excess-credit preview and cancel. Normal permitted posting goes directly to the posted document.,web-extra/decision.txt
-sale-review__en__768x1024.png,changed,OPEN,709390,Real excess-credit preview and cancel. Normal permitted posting goes directly to the posted document.,web-extra/decision.txt
-sale__ar__1024x768.png,changed,OPEN,567751,"Post-discount values, editable unit and price, due date, separate account, method, and save draft follow product semantics.",web-extra/decision.txt
-sale__ar__1363x936.png,changed,OPEN,727815,"Post-discount values, editable unit and price, due date, separate account, method, and save draft follow product semantics.",web-extra/decision.txt
-sale__ar__1366x768.png,changed,OPEN,666487,"Post-discount values, editable unit and price, due date, separate account, method, and save draft follow product semantics.",web-extra/decision.txt
-sale__ar__1440x900.png,changed,OPEN,815230,"Post-discount values, editable unit and price, due date, separate account, method, and save draft follow product semantics.",web-extra/decision.txt
-sale__ar__320x720.png,changed,OPEN,160749,"Post-discount values, editable unit and price, due date, separate account, method, and save draft follow product semantics.",web-extra/decision.txt
-sale__ar__360x800.png,changed,OPEN,202052,"Post-discount values, editable unit and price, due date, separate account, method, and save draft follow product semantics.",web-extra/decision.txt
-sale__ar__390x844.png,changed,OPEN,211739,"Post-discount values, editable unit and price, due date, separate account, method, and save draft follow product semantics.",web-extra/decision.txt
-sale__ar__393x852.png,changed,OPEN,216277,"Post-discount values, editable unit and price, due date, separate account, method, and save draft follow product semantics.",web-extra/decision.txt
-sale__ar__768x1024.png,changed,OPEN,537432,"Post-discount values, editable unit and price, due date, separate account, method, and save draft follow product semantics.",web-extra/decision.txt
-sale__en__1024x768.png,changed,OPEN,507323,"Post-discount values, editable unit and price, due date, separate account, method, and save draft follow product semantics.",web-extra/decision.txt
-sale__en__1363x936.png,changed,OPEN,719819,"Post-discount values, editable unit and price, due date, separate account, method, and save draft follow product semantics.",web-extra/decision.txt
-sale__en__1366x768.png,changed,OPEN,664244,"Post-discount values, editable unit and price, due date, separate account, method, and save draft follow product semantics.",web-extra/decision.txt
-sale__en__1440x900.png,changed,OPEN,802340,"Post-discount values, editable unit and price, due date, separate account, method, and save draft follow product semantics.",web-extra/decision.txt
-sale__en__320x720.png,changed,OPEN,159185,"Post-discount values, editable unit and price, due date, separate account, method, and save draft follow product semantics.",web-extra/decision.txt
-sale__en__360x800.png,changed,OPEN,198653,"Post-discount values, editable unit and price, due date, separate account, method, and save draft follow product semantics.",web-extra/decision.txt
-sale__en__390x844.png,changed,OPEN,209684,"Post-discount values, editable unit and price, due date, separate account, method, and save draft follow product semantics.",web-extra/decision.txt
-sale__en__393x852.png,changed,OPEN,214178,"Post-discount values, editable unit and price, due date, separate account, method, and save draft follow product semantics.",web-extra/decision.txt
-sale__en__768x1024.png,changed,OPEN,550736,"Post-discount values, editable unit and price, due date, separate account, method, and save draft follow product semantics.",web-extra/decision.txt
-sales__ar__1024x768.png,changed,OPEN,503453,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sales__ar__1363x936.png,changed,OPEN,793720,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sales__ar__1366x768.png,changed,OPEN,610200,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sales__ar__1440x900.png,changed,OPEN,797796,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sales__ar__320x720.png,changed,OPEN,119660,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sales__ar__360x800.png,changed,OPEN,155794,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sales__ar__390x844.png,changed,OPEN,198991,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sales__ar__393x852.png,changed,OPEN,203259,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sales__ar__768x1024.png,changed,OPEN,577529,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sales__en__1024x768.png,changed,OPEN,509275,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sales__en__1363x936.png,changed,OPEN,778265,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sales__en__1366x768.png,changed,OPEN,598855,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sales__en__1440x900.png,changed,OPEN,782373,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sales__en__320x720.png,changed,OPEN,123329,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sales__en__360x800.png,changed,OPEN,153624,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sales__en__390x844.png,changed,OPEN,180914,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sales__en__393x852.png,changed,OPEN,184988,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-sales__en__768x1024.png,changed,OPEN,599601,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-search__ar__1024x768.png,changed,OPEN,551484,"Source requires at least two typed characters before scoped lookup. Fixtures show initial empty search. Compare dialog placement, input and keyboard navigation.",web-extra/sheets.txt
-search__ar__1363x936.png,changed,OPEN,846315,"Source requires at least two typed characters before scoped lookup. Fixtures show initial empty search. Compare dialog placement, input and keyboard navigation.",web-extra/sheets.txt
-search__ar__1366x768.png,changed,OPEN,653114,"Source requires at least two typed characters before scoped lookup. Fixtures show initial empty search. Compare dialog placement, input and keyboard navigation.",web-extra/sheets.txt
-search__ar__1440x900.png,changed,OPEN,870175,"Source requires at least two typed characters before scoped lookup. Fixtures show initial empty search. Compare dialog placement, input and keyboard navigation.",web-extra/sheets.txt
-search__ar__320x720.png,changed,OPEN,133072,"Source requires at least two typed characters before scoped lookup. Fixtures show initial empty search. Compare dialog placement, input and keyboard navigation.",web-extra/sheets.txt
-search__ar__360x800.png,changed,OPEN,173368,"Source requires at least two typed characters before scoped lookup. Fixtures show initial empty search. Compare dialog placement, input and keyboard navigation.",web-extra/sheets.txt
-search__ar__390x844.png,changed,OPEN,201569,"Source requires at least two typed characters before scoped lookup. Fixtures show initial empty search. Compare dialog placement, input and keyboard navigation.",web-extra/sheets.txt
-search__ar__393x852.png,changed,OPEN,206009,"Source requires at least two typed characters before scoped lookup. Fixtures show initial empty search. Compare dialog placement, input and keyboard navigation.",web-extra/sheets.txt
-search__ar__768x1024.png,changed,OPEN,641682,"Source requires at least two typed characters before scoped lookup. Fixtures show initial empty search. Compare dialog placement, input and keyboard navigation.",web-extra/sheets.txt
-search__en__1024x768.png,changed,OPEN,569901,"Source requires at least two typed characters before scoped lookup. Fixtures show initial empty search. Compare dialog placement, input and keyboard navigation.",web-extra/sheets.txt
-search__en__1363x936.png,changed,OPEN,852484,"Source requires at least two typed characters before scoped lookup. Fixtures show initial empty search. Compare dialog placement, input and keyboard navigation.",web-extra/sheets.txt
-search__en__1366x768.png,changed,OPEN,661026,"Source requires at least two typed characters before scoped lookup. Fixtures show initial empty search. Compare dialog placement, input and keyboard navigation.",web-extra/sheets.txt
-search__en__1440x900.png,changed,OPEN,879056,"Source requires at least two typed characters before scoped lookup. Fixtures show initial empty search. Compare dialog placement, input and keyboard navigation.",web-extra/sheets.txt
-search__en__320x720.png,changed,OPEN,130917,"Source requires at least two typed characters before scoped lookup. Fixtures show initial empty search. Compare dialog placement, input and keyboard navigation.",web-extra/sheets.txt
-search__en__360x800.png,changed,OPEN,170217,"Source requires at least two typed characters before scoped lookup. Fixtures show initial empty search. Compare dialog placement, input and keyboard navigation.",web-extra/sheets.txt
-search__en__390x844.png,changed,OPEN,205066,"Source requires at least two typed characters before scoped lookup. Fixtures show initial empty search. Compare dialog placement, input and keyboard navigation.",web-extra/sheets.txt
-search__en__393x852.png,changed,OPEN,209570,"Source requires at least two typed characters before scoped lookup. Fixtures show initial empty search. Compare dialog placement, input and keyboard navigation.",web-extra/sheets.txt
-search__en__768x1024.png,changed,OPEN,659993,"Source requires at least two typed characters before scoped lookup. Fixtures show initial empty search. Compare dialog placement, input and keyboard navigation.",web-extra/sheets.txt
-settings__ar__1024x768.png,changed,OPEN,495140,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-settings__ar__1363x936.png,changed,OPEN,736834,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-settings__ar__1366x768.png,changed,OPEN,593757,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-settings__ar__1440x900.png,changed,OPEN,750896,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-settings__ar__320x720.png,changed,OPEN,123239,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-settings__ar__360x800.png,changed,OPEN,164656,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-settings__ar__390x844.png,changed,OPEN,198006,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-settings__ar__393x852.png,changed,OPEN,202261,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-settings__ar__768x1024.png,changed,OPEN,505506,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-settings__en__1024x768.png,changed,OPEN,505987,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-settings__en__1363x936.png,changed,OPEN,726969,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-settings__en__1366x768.png,changed,OPEN,587854,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-settings__en__1440x900.png,changed,OPEN,741321,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-settings__en__320x720.png,changed,OPEN,123864,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-settings__en__360x800.png,changed,OPEN,167642,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-settings__en__390x844.png,changed,OPEN,191084,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-settings__en__393x852.png,changed,OPEN,195284,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-settings__en__768x1024.png,changed,OPEN,527581,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-supplier-payment__ar__1024x768.png,changed,OPEN,530939,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-supplier-payment__ar__1363x936.png,changed,OPEN,659959,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-supplier-payment__ar__1366x768.png,changed,OPEN,626666,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-supplier-payment__ar__1440x900.png,changed,OPEN,683792,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-supplier-payment__ar__320x720.png,changed,OPEN,179450,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-supplier-payment__ar__360x800.png,changed,OPEN,218988,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-supplier-payment__ar__390x844.png,changed,OPEN,245431,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-supplier-payment__ar__393x852.png,changed,OPEN,251430,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-supplier-payment__ar__768x1024.png,changed,OPEN,565504,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-supplier-payment__en__1024x768.png,changed,OPEN,530029,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-supplier-payment__en__1363x936.png,changed,OPEN,651654,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-supplier-payment__en__1366x768.png,changed,OPEN,619509,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-supplier-payment__en__1440x900.png,changed,OPEN,675147,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-supplier-payment__en__320x720.png,changed,OPEN,179561,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-supplier-payment__en__360x800.png,changed,OPEN,228350,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-supplier-payment__en__390x844.png,changed,OPEN,249448,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-supplier-payment__en__393x852.png,changed,OPEN,254638,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-supplier-payment__en__768x1024.png,changed,OPEN,583858,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-supplier__ar__1024x768.png,changed,OPEN,500399,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-supplier__ar__1363x936.png,changed,OPEN,793615,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-supplier__ar__1366x768.png,changed,OPEN,602028,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-supplier__ar__1440x900.png,changed,OPEN,798944,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-supplier__ar__320x720.png,changed,OPEN,109780,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-supplier__ar__360x800.png,changed,OPEN,135855,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-supplier__ar__390x844.png,changed,OPEN,161649,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-supplier__ar__393x852.png,changed,OPEN,165495,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-supplier__ar__768x1024.png,changed,OPEN,560961,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-supplier__en__1024x768.png,changed,OPEN,508115,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-supplier__en__1363x936.png,changed,OPEN,779670,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-supplier__en__1366x768.png,changed,OPEN,592457,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-supplier__en__1440x900.png,changed,OPEN,784983,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-supplier__en__320x720.png,changed,OPEN,119832,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-supplier__en__360x800.png,changed,OPEN,134725,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-supplier__en__390x844.png,changed,OPEN,167008,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-supplier__en__393x852.png,changed,OPEN,170897,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-supplier__en__768x1024.png,changed,OPEN,595882,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-suppliers__ar__1024x768.png,changed,OPEN,289003,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-suppliers__ar__1363x936.png,changed,OPEN,401445,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-suppliers__ar__1366x768.png,changed,OPEN,386160,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-suppliers__ar__1440x900.png,changed,OPEN,420911,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-suppliers__ar__320x720.png,changed,OPEN,97235,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-suppliers__ar__360x800.png,changed,OPEN,106366,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-suppliers__ar__390x844.png,changed,OPEN,111235,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-suppliers__ar__393x852.png,changed,OPEN,111784,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-suppliers__ar__768x1024.png,changed,OPEN,248448,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-suppliers__en__1024x768.png,changed,OPEN,293865,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-suppliers__en__1363x936.png,changed,OPEN,384951,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-suppliers__en__1366x768.png,changed,OPEN,374042,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-suppliers__en__1440x900.png,changed,OPEN,404441,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-suppliers__en__320x720.png,changed,OPEN,100815,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-suppliers__en__360x800.png,changed,OPEN,109816,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-suppliers__en__390x844.png,changed,OPEN,114871,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-suppliers__en__393x852.png,changed,OPEN,115478,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
-suppliers__en__768x1024.png,changed,OPEN,286831,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sale-review__en__768x1024.png,changed,OPEN,708656,Real excess-credit preview and cancel. Normal permitted posting goes directly to the posted document.,web-extra/decision.txt
+sale__ar__1024x768.png,changed,OPEN,570910,"Post-discount values, editable unit and price, due date, separate account, method, and save draft follow product semantics.",web-extra/decision.txt
+sale__ar__1363x936.png,changed,OPEN,720828,"Post-discount values, editable unit and price, due date, separate account, method, and save draft follow product semantics.",web-extra/decision.txt
+sale__ar__1366x768.png,changed,OPEN,669783,"Post-discount values, editable unit and price, due date, separate account, method, and save draft follow product semantics.",web-extra/decision.txt
+sale__ar__1440x900.png,changed,OPEN,820180,"Post-discount values, editable unit and price, due date, separate account, method, and save draft follow product semantics.",web-extra/decision.txt
+sale__ar__320x720.png,changed,OPEN,142701,"Post-discount values, editable unit and price, due date, separate account, method, and save draft follow product semantics.",web-extra/decision.txt
+sale__ar__360x800.png,changed,OPEN,186424,"Post-discount values, editable unit and price, due date, separate account, method, and save draft follow product semantics.",web-extra/decision.txt
+sale__ar__390x844.png,changed,OPEN,201374,"Post-discount values, editable unit and price, due date, separate account, method, and save draft follow product semantics.",web-extra/decision.txt
+sale__ar__393x852.png,changed,OPEN,205813,"Post-discount values, editable unit and price, due date, separate account, method, and save draft follow product semantics.",web-extra/decision.txt
+sale__ar__768x1024.png,changed,OPEN,533735,"Post-discount values, editable unit and price, due date, separate account, method, and save draft follow product semantics.",web-extra/decision.txt
+sale__en__1024x768.png,changed,OPEN,513342,"Post-discount values, editable unit and price, due date, separate account, method, and save draft follow product semantics.",web-extra/decision.txt
+sale__en__1363x936.png,changed,OPEN,718920,"Post-discount values, editable unit and price, due date, separate account, method, and save draft follow product semantics.",web-extra/decision.txt
+sale__en__1366x768.png,changed,OPEN,668146,"Post-discount values, editable unit and price, due date, separate account, method, and save draft follow product semantics.",web-extra/decision.txt
+sale__en__1440x900.png,changed,OPEN,807984,"Post-discount values, editable unit and price, due date, separate account, method, and save draft follow product semantics.",web-extra/decision.txt
+sale__en__320x720.png,changed,OPEN,147962,"Post-discount values, editable unit and price, due date, separate account, method, and save draft follow product semantics.",web-extra/decision.txt
+sale__en__360x800.png,changed,OPEN,187759,"Post-discount values, editable unit and price, due date, separate account, method, and save draft follow product semantics.",web-extra/decision.txt
+sale__en__390x844.png,changed,OPEN,198743,"Post-discount values, editable unit and price, due date, separate account, method, and save draft follow product semantics.",web-extra/decision.txt
+sale__en__393x852.png,changed,OPEN,203087,"Post-discount values, editable unit and price, due date, separate account, method, and save draft follow product semantics.",web-extra/decision.txt
+sale__en__768x1024.png,changed,OPEN,577596,"Post-discount values, editable unit and price, due date, separate account, method, and save draft follow product semantics.",web-extra/decision.txt
+sales__ar__1024x768.png,changed,OPEN,503377,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sales__ar__1363x936.png,changed,OPEN,793620,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sales__ar__1366x768.png,changed,OPEN,610097,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sales__ar__1440x900.png,changed,OPEN,797699,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sales__ar__320x720.png,changed,OPEN,119828,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sales__ar__360x800.png,changed,OPEN,155894,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sales__ar__390x844.png,changed,OPEN,199118,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sales__ar__393x852.png,changed,OPEN,203386,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sales__ar__768x1024.png,changed,OPEN,577621,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sales__en__1024x768.png,changed,OPEN,509202,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sales__en__1363x936.png,changed,OPEN,778191,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sales__en__1366x768.png,changed,OPEN,598781,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sales__en__1440x900.png,changed,OPEN,782260,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sales__en__320x720.png,changed,OPEN,123493,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sales__en__360x800.png,changed,OPEN,153577,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sales__en__390x844.png,changed,OPEN,181030,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sales__en__393x852.png,changed,OPEN,185104,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+sales__en__768x1024.png,changed,OPEN,599560,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+search__ar__1024x768.png,changed,OPEN,551610,"Source requires at least two typed characters before scoped lookup. Fixtures show initial empty search. Compare dialog placement, input and keyboard navigation.",web-extra/sheets.txt
+search__ar__1363x936.png,changed,OPEN,846448,"Source requires at least two typed characters before scoped lookup. Fixtures show initial empty search. Compare dialog placement, input and keyboard navigation.",web-extra/sheets.txt
+search__ar__1366x768.png,changed,OPEN,653244,"Source requires at least two typed characters before scoped lookup. Fixtures show initial empty search. Compare dialog placement, input and keyboard navigation.",web-extra/sheets.txt
+search__ar__1440x900.png,changed,OPEN,870311,"Source requires at least two typed characters before scoped lookup. Fixtures show initial empty search. Compare dialog placement, input and keyboard navigation.",web-extra/sheets.txt
+search__ar__320x720.png,changed,OPEN,133240,"Source requires at least two typed characters before scoped lookup. Fixtures show initial empty search. Compare dialog placement, input and keyboard navigation.",web-extra/sheets.txt
+search__ar__360x800.png,changed,OPEN,173217,"Source requires at least two typed characters before scoped lookup. Fixtures show initial empty search. Compare dialog placement, input and keyboard navigation.",web-extra/sheets.txt
+search__ar__390x844.png,changed,OPEN,201488,"Source requires at least two typed characters before scoped lookup. Fixtures show initial empty search. Compare dialog placement, input and keyboard navigation.",web-extra/sheets.txt
+search__ar__393x852.png,changed,OPEN,205928,"Source requires at least two typed characters before scoped lookup. Fixtures show initial empty search. Compare dialog placement, input and keyboard navigation.",web-extra/sheets.txt
+search__ar__768x1024.png,changed,OPEN,641808,"Source requires at least two typed characters before scoped lookup. Fixtures show initial empty search. Compare dialog placement, input and keyboard navigation.",web-extra/sheets.txt
+search__en__1024x768.png,changed,OPEN,569493,"Source requires at least two typed characters before scoped lookup. Fixtures show initial empty search. Compare dialog placement, input and keyboard navigation.",web-extra/sheets.txt
+search__en__1363x936.png,changed,OPEN,852613,"Source requires at least two typed characters before scoped lookup. Fixtures show initial empty search. Compare dialog placement, input and keyboard navigation.",web-extra/sheets.txt
+search__en__1366x768.png,changed,OPEN,660609,"Source requires at least two typed characters before scoped lookup. Fixtures show initial empty search. Compare dialog placement, input and keyboard navigation.",web-extra/sheets.txt
+search__en__1440x900.png,changed,OPEN,879184,"Source requires at least two typed characters before scoped lookup. Fixtures show initial empty search. Compare dialog placement, input and keyboard navigation.",web-extra/sheets.txt
+search__en__320x720.png,changed,OPEN,131081,"Source requires at least two typed characters before scoped lookup. Fixtures show initial empty search. Compare dialog placement, input and keyboard navigation.",web-extra/sheets.txt
+search__en__360x800.png,changed,OPEN,170381,"Source requires at least two typed characters before scoped lookup. Fixtures show initial empty search. Compare dialog placement, input and keyboard navigation.",web-extra/sheets.txt
+search__en__390x844.png,changed,OPEN,204994,"Source requires at least two typed characters before scoped lookup. Fixtures show initial empty search. Compare dialog placement, input and keyboard navigation.",web-extra/sheets.txt
+search__en__393x852.png,changed,OPEN,209498,"Source requires at least two typed characters before scoped lookup. Fixtures show initial empty search. Compare dialog placement, input and keyboard navigation.",web-extra/sheets.txt
+search__en__768x1024.png,changed,OPEN,660129,"Source requires at least two typed characters before scoped lookup. Fixtures show initial empty search. Compare dialog placement, input and keyboard navigation.",web-extra/sheets.txt
+settings__ar__1024x768.png,changed,OPEN,495312,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+settings__ar__1363x936.png,changed,OPEN,737021,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+settings__ar__1366x768.png,changed,OPEN,593941,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+settings__ar__1440x900.png,changed,OPEN,751082,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+settings__ar__320x720.png,changed,OPEN,123453,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+settings__ar__360x800.png,changed,OPEN,164870,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+settings__ar__390x844.png,changed,OPEN,198220,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+settings__ar__393x852.png,changed,OPEN,202475,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+settings__ar__768x1024.png,changed,OPEN,505678,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+settings__en__1024x768.png,changed,OPEN,506195,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+settings__en__1363x936.png,changed,OPEN,727170,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+settings__en__1366x768.png,changed,OPEN,588055,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+settings__en__1440x900.png,changed,OPEN,741521,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+settings__en__320x720.png,changed,OPEN,124098,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+settings__en__360x800.png,changed,OPEN,167876,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+settings__en__390x844.png,changed,OPEN,191318,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+settings__en__393x852.png,changed,OPEN,195518,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+settings__en__768x1024.png,changed,OPEN,527787,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+supplier-payment__ar__1024x768.png,changed,OPEN,531144,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+supplier-payment__ar__1363x936.png,changed,OPEN,660162,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+supplier-payment__ar__1366x768.png,changed,OPEN,626866,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+supplier-payment__ar__1440x900.png,changed,OPEN,683993,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+supplier-payment__ar__320x720.png,changed,OPEN,179624,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+supplier-payment__ar__360x800.png,changed,OPEN,219217,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+supplier-payment__ar__390x844.png,changed,OPEN,245617,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+supplier-payment__ar__393x852.png,changed,OPEN,251737,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+supplier-payment__ar__768x1024.png,changed,OPEN,565698,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+supplier-payment__en__1024x768.png,changed,OPEN,530265,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+supplier-payment__en__1363x936.png,changed,OPEN,651882,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+supplier-payment__en__1366x768.png,changed,OPEN,619738,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+supplier-payment__en__1440x900.png,changed,OPEN,675375,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+supplier-payment__en__320x720.png,changed,OPEN,179458,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+supplier-payment__en__360x800.png,changed,OPEN,228156,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+supplier-payment__en__390x844.png,changed,OPEN,249255,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+supplier-payment__en__393x852.png,changed,OPEN,254522,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+supplier-payment__en__768x1024.png,changed,OPEN,584065,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+supplier__ar__1024x768.png,changed,OPEN,500858,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+supplier__ar__1363x936.png,changed,OPEN,794072,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+supplier__ar__1366x768.png,changed,OPEN,602470,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+supplier__ar__1440x900.png,changed,OPEN,799400,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+supplier__ar__320x720.png,changed,OPEN,110134,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+supplier__ar__360x800.png,changed,OPEN,136177,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+supplier__ar__390x844.png,changed,OPEN,161961,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+supplier__ar__393x852.png,changed,OPEN,165807,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+supplier__ar__768x1024.png,changed,OPEN,561211,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+supplier__en__1024x768.png,changed,OPEN,508253,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+supplier__en__1363x936.png,changed,OPEN,779801,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+supplier__en__1366x768.png,changed,OPEN,592588,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+supplier__en__1440x900.png,changed,OPEN,785113,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+supplier__en__320x720.png,changed,OPEN,119996,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+supplier__en__360x800.png,changed,OPEN,134889,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+supplier__en__390x844.png,changed,OPEN,167172,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+supplier__en__393x852.png,changed,OPEN,171061,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+supplier__en__768x1024.png,changed,OPEN,596018,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+suppliers__ar__1024x768.png,changed,OPEN,289129,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+suppliers__ar__1363x936.png,changed,OPEN,401586,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+suppliers__ar__1366x768.png,changed,OPEN,386298,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+suppliers__ar__1440x900.png,changed,OPEN,421051,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+suppliers__ar__320x720.png,changed,OPEN,97149,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+suppliers__ar__360x800.png,changed,OPEN,106242,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+suppliers__ar__390x844.png,changed,OPEN,111063,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+suppliers__ar__393x852.png,changed,OPEN,111612,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+suppliers__ar__768x1024.png,changed,OPEN,248574,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+suppliers__en__1024x768.png,changed,OPEN,294003,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+suppliers__en__1363x936.png,changed,OPEN,385082,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+suppliers__en__1366x768.png,changed,OPEN,374173,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+suppliers__en__1440x900.png,changed,OPEN,404571,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+suppliers__en__320x720.png,changed,OPEN,100683,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+suppliers__en__360x800.png,changed,OPEN,109640,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+suppliers__en__390x844.png,changed,OPEN,114695,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+suppliers__en__393x852.png,changed,OPEN,115302,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
+suppliers__en__768x1024.png,changed,OPEN,286967,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",web-extra/register.txt
