@@ -86,6 +86,7 @@ case "$GROUP" in
       router="$entry/tests/Support/ReleaseUi/router.php"
       sed -i "/^declare(strict_types=1);/r immutable.inc" "$router"
       php -l "$router"
+      gzip -6k "$entry"/public/build/assets/*.css "$entry"/public/build/assets/*.js
     done
     sed -i 's/3342/3393/g' base/start-local
     sed -i 's/3342/3393/g;s/8088/8096/g;s/8099/8096/g' base/app/tests/Support/ReleaseUi/serve.php
