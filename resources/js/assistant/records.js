@@ -4,7 +4,8 @@ import { references } from './sale.js';
 import {
     actionDigest, blankLine, catalogVersion, checkClock, checkDraftSource, checkRecordReview, checkScope,
     directoryAction, directoryVersion, draftEdit, draftVersion, emptyForm, event,
-    endpoint, matches, mutation, profile, recordRequest, targetProof, updateVersion, verifyResult, version,
+    endpoint, matches, mutation, profile, quoteAction, quoteCurrent, quoteVersion, recordRequest, targetProof,
+    updateVersion, verifyResult, version,
 } from './record-terms.js';
 
 export function recordControls(config, services, call, active, now) {
@@ -28,6 +29,11 @@ export function recordControls(config, services, call, active, now) {
         target.focus({ preventScroll: true });
         target.scrollIntoView({ block: 'nearest' });
     });
+    function staleOn(date) {
+        if (review?.quote_version) return !quoteCurrent(review, date);
+        const document = review?.terms?.after?.lines ? review.terms.after : review?.terms;
+        return document?.lines && document.issue_date !== date;
+    }
     function expire(ui) {
         clearTimeout(timer);
         if (!review || ui.phase !== 'recordReview') return;
@@ -65,8 +71,7 @@ export function recordControls(config, services, call, active, now) {
             ? { ...request.form, changes: { ...emptyForm(request.action).changes, ...request.form.changes } }
             : request.form.proposed ?? request.form;
         review = ui.recordCard = Object.freeze(result.card);
-        const document = review.terms.after?.lines ? review.terms.after : review.terms;
-        ui.phase = document.lines && document.issue_date !== result.shopDate ? 'recordStale' : 'recordReview';
+        ui.phase = staleOn(result.shopDate) ? 'recordStale' : 'recordReview';
         expire(ui);
         focus(ui);
     }
@@ -248,6 +253,7 @@ export function recordControls(config, services, call, active, now) {
             if (config.drafts === true) types.push(draftVersion);
             if (config.catalog === true) types.push(catalogVersion);
             if (config.directories === true) types.push(directoryVersion);
+            if (config.records === true && config.quotes === true) types.push(quoteVersion);
             let found = false;
             for (const type of types) {
                 try {
@@ -266,13 +272,13 @@ export function recordControls(config, services, call, active, now) {
                     if (error.message === 'DENIED_WITHOUT_DATA' && error.status !== 403) throw error;
                 }
             }
-            const document = review?.terms?.after?.lines ? review.terms.after : review?.terms;
-            if (this.phase === 'recordReview' && document?.lines && document.issue_date !== this.recordDate) {
+            if (this.phase === 'recordReview' && staleOn(this.recordDate)) {
                 clearTimeout(timer);
                 this.phase = 'recordStale';
             }
             if (found) return 'verified';
         },
+        isQuoteStatus() { return quoteAction(this.recordAction); },
         isDirectory() { return directoryAction(this.recordAction); },
         isDraftEdit() { return draftEdit(this.recordAction); },
         newRecordActions() { return this.recordActions.filter(action => !draftEdit(action)); },
@@ -302,6 +308,7 @@ export function recordControls(config, services, call, active, now) {
             clearTimeout(timer);
             this.phase = 'recordEdit';
             this.error = '';
+            if (review.quote_version) return this.prepareRecord();
             focus(this);
         },
         retryRecord() {

@@ -1,15 +1,18 @@
 <form class="aw-record-form" x-ref="recordFields" x-id="['record-error']" autocomplete="off" @invalid.capture.prevent="invalidRecordField($event.target)" @submit.prevent="prepareRecord()" :aria-busy="!!busy">
     <fieldset :disabled="!!busy">
-        <template x-if="recordAction === 'quotation.convert'">
+        <template x-if="isQuoteStatus() || recordAction === 'quotation.convert'">
             <div>
-                <p>{{ $r['accepted_quote'] }}</p>
+                <p x-show="!isQuoteStatus()">{{ $r['accepted_quote'] }}</p>
+                <p x-show="isQuoteStatus()">{{ $r['quote_effect'] }}</p>
                 <div class="aw-fields">
                     <label>{{ $r['quotation_number'] }}
-                        <x-assistant.record-input field="quotation_number" required maxlength="64" dir="ltr" x-bind:readonly="recordParent" />
+                        <x-assistant.record-input field="quotation_number" required x-bind:maxlength="isQuoteStatus() ? null : 64" dir="ltr" autocapitalize="off" spellcheck="false" x-bind:readonly="recordParent" />
                     </label>
-                    <label>{{ $r['warehouse'] }} <small>({{ $r['optional'] }})</small>
-                        <x-assistant.record-input field="warehouse" maxlength="200" dir="auto" />
-                    </label>
+                    <template x-if="!isQuoteStatus()">
+                        <label>{{ $r['warehouse'] }} <small>({{ $r['optional'] }})</small>
+                            <x-assistant.record-input field="warehouse" maxlength="200" dir="auto" />
+                        </label>
+                    </template>
                 </div>
             </div>
         </template>
