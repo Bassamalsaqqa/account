@@ -101,6 +101,29 @@ final class AssistantRecordMenuTest extends TestCase
         $this->api('openings/capabilities', RecordProfile::Openings->version())->assertNotFound();
     }
 
+    public function test_credit_and_receiving_require_their_own_grants_and_draft_workflows(): void
+    {
+        $request = self::VERSION + ['profiles' => ['records', 'posting', 'receiving']];
+        $this->api('records/menu', $request)->assertOk()->assertJsonPath('cards.1.actions', ['sale.post_credit'])
+            ->assertJsonPath('cards.2.actions', ['purchase.receive_unpaid']);
+        $this->actingAs($this->owner);
+        app(CompanyContext::class)->setCompany($this->company, $this->owner);
+        $this->owner->roles()->firstOrFail()->revokePermissionTo('sales.invoice.post');
+        $this->api('records/menu', $request)->assertOk()->assertJsonPath('cards.1.actions', [])
+            ->assertJsonPath('cards.2.actions', ['purchase.receive_unpaid']);
+        $this->actingAs($this->owner);
+        app(CompanyContext::class)->setCompany($this->company, $this->owner);
+        $this->owner->roles()->firstOrFail()->revokePermissionTo('purchasing.cost.view');
+        $this->api('records/menu', $request)->assertOk()->assertJsonPath('cards.2.actions', []);
+
+        config(['assistant_platform.drafts_enabled' => false, 'assistant_platform.amendments_enabled' => false]);
+        foreach ([RecordProfile::Posting, RecordProfile::Receiving] as $profile) {
+            $this->api($profile->value.'/capabilities', $profile->version())->assertNotFound();
+            self::assertSame(['capabilities', 'prepare', 'confirm', 'cancel', 'status'], $profile->verbs());
+        }
+        $this->assertDatabaseCount('assistant_operations', 0);
+    }
+
     public function test_menu_is_closed_and_requires_distinct_known_profiles_starting_with_records(): void
     {
         foreach ([[], ['updates'], ['records', 'records'], ['records', 'unknown'], ['records', 1],

@@ -31,7 +31,7 @@ test('all pinned web exchanges use the receiving profile and closed wire shapes'
     await assert.rejects(post('receiving/prepare', { ...request, request_key: request.form.source }, 'csrf', assert.fail), /INVALID_REQUEST/);
 });
 
-async function fixture(index = 0, { credit, legacy, denied, status = 'draft' } = {}) {
+async function fixture(index = 0, { credit, legacy, denied, reopen, status = 'draft' } = {}) {
     const edit = index % 2 === 1;
     const contracts = credit ? posting : examples;
     const { response: review, request } = contracts.prepare[index];
@@ -60,6 +60,12 @@ async function fixture(index = 0, { credit, legacy, denied, status = 'draft' } =
             calls.push([path, body]);
             if (path === (credit ? 'records/status' : edit ? 'amendments/status' : 'purchases/status')) return reply(receipt, status);
             if (path === 'amendments/capabilities') return reply(amendments.capabilities[0].response);
+            if (path === 'amendments/open') {
+                const card = { ...amendments.open[0].response, company_id: company.id, source, terms: structuredClone(invoice) };
+                reopen?.(card);
+                return reply(card);
+            }
+            if (path === 'receiving/prepare' && services.reject) throw services.reject;
             const family = credit ? 'posting/' : 'receiving/';
             if (path === family + 'capabilities') return reply(contracts.capabilities[denied ? 1 : 0].response);
             if (path === family + 'prepare' && services.losePrepare) {
@@ -88,6 +94,12 @@ for (const [i, { response }] of examples.prepare.entries()) {
     test('explicit receipt then separate approval or withdrawal ' + response.terms.invoice.form.document_locale + ' ' + i, async () => {
         const { ui, calls, review, receipt } = await fixture(i);
         assert.ok(ui.canReceive());
+        assert.equal(ui.receiptWarehouse, review.terms.invoice.warehouse.label);
+        assert.equal(calls.find(([name]) => name === 'amendments/open')[1].source, receipt.operation_ref);
+        assert.ok(!calls.some(([name]) => name === 'receiving/prepare'));
+        ui.receiptWarehouse = 'Another warehouse';
+        assert.equal(ui.canReceive(), false);
+        ui.receiptWarehouse = review.terms.invoice.warehouse.label;
         assert.ok(!ui.newRecordActions().includes(review.action));
         const count = calls.length;
         await ui.receiveGoods();
@@ -156,6 +168,30 @@ test('legacy edits, changed drafts and missing capability give no receiving auth
         assert.equal(ui.canReceive(), false);
         if (options.legacy) assert.equal(ui.reopenAction(), 'purchase.edit');
     }
+});
+
+test('a changed or inaccessible purchase never invites a delivery acknowledgement after recovery', async () => {
+    for (const reopen of [
+        card => { card.terms.warehouse.label = 'Another warehouse'; },
+        card => { card.source = { ...card.source, operation_ref: crypto.randomUUID() }; },
+        () => { throw Object.assign(Error('DENIED_WITHOUT_DATA'), { status: 403 }); },
+        () => { throw Error('UNAVAILABLE'); },
+    ]) {
+        const { ui, calls } = await fixture(1, { reopen });
+        assert.equal(ui.recordStatus, 'draft');
+        assert.equal(ui.receiptWarehouse, '');
+        assert.equal(ui.canReceive(), false);
+        await ui.receiveGoods(click());
+        assert.ok(!calls.some(([name]) => name === 'receiving/prepare'));
+    }
+});
+
+test('a refused delivery review preserves the saved draft and explains eligibility', async () => {
+    const { ui, services } = await fixture();
+    services.reject = Object.assign(Error('CANNOT_PREPARE'), { status: 422 });
+    await ui.receiveGoods(click());
+    assert.equal(ui.error, 'receiving_unavailable');
+    assert.equal(ui.recordStatus, 'draft');
 });
 
 test('closed terms and saved invoice must agree even with a new digest', async () => {

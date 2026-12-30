@@ -94,7 +94,7 @@ return [
     'records' => [
         'warehouse_code' => 'Warehouse code',
         'party_code' => 'Customer or supplier code',
-        'receive_prompt' => 'Confirm full delivery to review the purchase. Use the warehouse on this draft.',
+        'receive_prompt' => 'Confirm that you received every item in this warehouse.',
         'receive_ack' => 'I received all goods at this warehouse',
         'receive_stock' => 'Stock to add to',
         'receive_due' => 'Amount owed to',
@@ -518,7 +518,8 @@ return [
             'cash_received' => 'Change cash received',
         ],
         'error' => [
-            'credit_unavailable' => 'This draft can’t be issued on credit right now. Check the customer and available stock before trying again.',
+            'credit_unavailable' => 'Check today’s draft for a named customer, a positive balance and enough stock. Open Sales to check other options.',
+            'receiving_unavailable' => 'Check today’s draft and the stock items. For expiry dates, partial deliveries or payments, open Purchases.',
             'record_draft_unavailable' => 'This draft may have changed or belong to an earlier shop day. Open the saved document to check its current status.',
             'record_manual_price' => 'Cannot open this draft. Drafts with manual prices require permission to change prices.',
             'record_product_change' => 'Enter a new name or sale price.',

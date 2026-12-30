@@ -129,9 +129,10 @@ export function recordControls(config, services, call, active, now, workspace) {
             try {
                 await submitReview(ui, token, request, replay);
             } catch (error) {
+                if (active(token) && error.message === 'CONFLICT' && error.status === 409) replacement = null;
                 if (active(token) && error.message === 'CANNOT_PREPARE') {
                     replacement = null;
-                    throw Error(action === receivingAction ? 'record_draft_unavailable' : 'credit_unavailable');
+                    throw Error(action === receivingAction ? 'receiving_unavailable' : 'credit_unavailable');
                 }
                 if (active(token) && error.message === 'STALE_REVIEW') {
                     ui.recordStatus = 'unverified';
@@ -160,8 +161,9 @@ export function recordControls(config, services, call, active, now, workspace) {
             focus(ui);
             return;
         }
+        const warehouse = saved && saved === receivingSource?.attempt ? receivingSource.label : null;
         receivingSource = acknowledgement = null;
-        if (status !== 'draft' || !purchaseAction(result.card.action)) ui.receiptWarehouse = '';
+        ui.receiptWarehouse = '';
         ui.recordCard = result?.card ?? null;
         verified = result ? structuredClone(result.card) : null;
         invoiceDigest = status !== 'draft' ? null : ['sale.draft', 'purchase.draft'].includes(verified.action) ? verified.review_digest
@@ -199,7 +201,23 @@ export function recordControls(config, services, call, active, now, workspace) {
                     const result = await discover(token, type);
                     if (!active(token)) return;
                     if (type === receivingVersion && result.card.actions.includes(receivingAction)) {
-                        receivingSource = verified.operation_ref;
+                        let label = warehouse;
+                        if (!label) {
+                            // Recovery stores only proof. Reopen the exact saved invoice before inviting attestation.
+                            if (!ui.recordActions.includes(edit) || !amendmentsEnabled()) continue;
+                            const request = { ...amendmentVersion, action: edit, source: verified.operation_ref };
+                            const opened = await call(token, endpoint(request, 'open'), request);
+                            if (!active(token)) return;
+                            checkDraftSource(opened, config, request, verified);
+                            const { terms } = opened.card;
+                            if (config.recordLocales && !config.recordLocales.includes(terms.form.document_locale)) continue;
+                            if (await digest({ action: 'purchase.draft', terms }) !== invoiceDigest) continue;
+                            if (!active(token)) return;
+                            label = terms.warehouse.label;
+                        }
+                        if (!label.trim()) continue;
+                        ui.receiptWarehouse = label;
+                        receivingSource = { ref: verified.operation_ref, label };
                     }
                     ui.recordActions = [...ui.recordActions, ...result.card.actions];
                 } catch (error) {
@@ -262,7 +280,8 @@ export function recordControls(config, services, call, active, now, workspace) {
         },
         canReceive() {
             return receivingEnabled(config) && purchaseAction(verified?.action)
-                && receivingSource === verified.operation_ref && canPost(this, receivingAction);
+                && receivingSource?.ref === verified.operation_ref && this.receiptWarehouse === receivingSource.label
+                && canPost(this, receivingAction);
         },
         receiveGoods(click) {
             if (this.busy || !trustedClick(click) || !this.canReceive()) return;
@@ -653,9 +672,10 @@ export function recordControls(config, services, call, active, now, workspace) {
                 this.postingAttempt = proof.posting_version === 1;
                 this.openingAttempt = proof.opening_version === 1;
                 // Keep the warehouse name only in this workspace, never in recovery storage.
-                this.receiptWarehouse = purchaseAction(action) && receivingEnabled(config)
-                    ? (terms.after ?? terms).warehouse.label : '';
-                receivingSource = acknowledgement = verified = invoiceDigest = opened = review = this.recordCard = this.recordForm = null;
+                receivingSource = purchaseAction(action) && receivingEnabled(config)
+                    ? { attempt: proof, label: (terms.after ?? terms).warehouse.label } : null;
+                this.receiptWarehouse = '';
+                acknowledgement = verified = invoiceDigest = opened = review = this.recordCard = this.recordForm = null;
                 this.recordAction = '';
                 this.phase = 'recordPending';
                 const result = await call(token, endpoint(command, 'confirm'), command);

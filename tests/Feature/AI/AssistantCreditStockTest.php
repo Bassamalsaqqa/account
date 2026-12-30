@@ -35,6 +35,8 @@ final class AssistantCreditStockTest extends TestCase
     /** @return array<string,mixed> */
     private function trackedDraft(): array
     {
+        $this->actingAs($this->owner);
+        app(CompanyContext::class)->setCompany($this->company, $this->owner);
         $unit = $this->products[2]->base_unit_id;
         $product = Product::create(['company_id' => $this->company->id, 'sku' => 'INK-4', 'name_ar' => 'حبر ملون',
             'name_en' => 'Colour ink', 'product_type' => 'stock', 'base_unit_id' => $unit, 'track_stock' => true,
