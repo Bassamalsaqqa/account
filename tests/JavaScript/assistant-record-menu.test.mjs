@@ -40,8 +40,8 @@ test('grouped discovery replaces two calls with one and preserves legacy and sin
     assert.deepEqual(ui.recordActions, base.actions);
 });
 
-test('all eight enabled profiles retain the same ordered grants in one request', async () => {
-    const profiles = ['records', 'updates', 'drafts', 'catalog', 'directories', 'quotes', 'purchases', 'inventory'];
+test('all nine enabled profiles retain the same ordered grants in one request', async () => {
+    const profiles = ['records', 'updates', 'drafts', 'catalog', 'directories', 'quotes', 'purchases', 'inventory', 'amendments'];
     const cards = [], individual = {};
     for (const name of profiles) {
         const { default: examples } = await import(`../../contracts/assistant/${name}/v1/examples.json`, { with: { type: 'json' } });
@@ -54,7 +54,7 @@ test('all eight enabled profiles retain the same ordered grants in one request',
     const grouped = fixture(options, () => result({ ...menu, cards }));
     await legacy.ui.loadRecords(1);
     await grouped.ui.loadRecords(1);
-    assert.equal(legacy.calls.length, 8);
+    assert.equal(legacy.calls.length, 9);
     assert.deepEqual(grouped.calls, [{ path: 'records/menu', body: { ...versions, profiles } }]);
     assert.deepEqual(grouped.ui.recordActions, legacy.ui.recordActions);
 });

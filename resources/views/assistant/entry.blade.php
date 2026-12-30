@@ -14,6 +14,7 @@
         'quotation.draft' => route('quotations.show', 'RECORD_ID', false),
         'quotation.edit' => route('quotations.show', 'RECORD_ID', false),
         'purchase.draft' => route('purchases.show', 'RECORD_ID', false),
+        'purchase.edit' => route('purchases.show', 'RECORD_ID', false),
         'sale.draft' => route('invoices.show', 'RECORD_ID', false),
         'sale.edit' => route('invoices.show', 'RECORD_ID', false),
     ];

@@ -160,25 +160,25 @@
         </template>
         <template x-if="recordForm.lines">
             <div>
-                <p><span x-text="labels.recordValues[recordAction === 'purchase.draft' ? 'purchase_date' : 'issue_date']"></span> <bdi dir="ltr" x-text="recordDate"></bdi></p>
+                <p><span x-text="labels.recordValues[isPurchase() ? 'purchase_date' : 'issue_date']"></span> <bdi dir="ltr" class="tabular-nums" x-text="recordDate"></bdi></p>
                 <div class="aw-fields">
                     <template x-if="'customer' in recordForm">
                         <label>{{ $r['customer'] }}
                             <x-assistant.record-input field="customer" x-bind:readonly="isDraftEdit()" required maxlength="200" dir="auto" />
                         </label>
                     </template>
-                    <template x-if="recordAction === 'purchase.draft'">
+                    <template x-if="isPurchase()">
                         <label>{{ $r['vendor'] }}
-                            <x-assistant.record-input field="vendor" required maxlength="200" dir="auto" />
+                            <x-assistant.record-input field="vendor" x-bind:readonly="isDraftEdit()" required maxlength="200" dir="auto" />
                         </label>
                     </template>
-                    <template x-if="recordAction === 'purchase.draft'">
+                    <template x-if="isPurchase()">
                         <label>{{ $r['vendor_invoice_number'] }}
                             <x-assistant.record-input field="vendor_invoice_number" required maxlength="128" dir="auto" />
                         </label>
                     </template>
                     <label>{{ $r['document_locale'] }}
-                        <x-select-input x-model="recordForm.document_locale" x-bind:disabled="recordAction === 'sale.edit'">
+                        <x-select-input x-model="recordForm.document_locale" x-bind:disabled="recordAction === 'sale.edit' || recordAction === 'purchase.edit'">
                             @foreach ($workspace['recordLocales'] as $locale)
                                 <option value="{{ $locale }}">{{ $r[$locale] }}</option>
                             @endforeach
@@ -197,8 +197,9 @@
                         </template>
                     @endforeach
                 </div>
-                <p x-show="recordAction === 'purchase.draft'">{{ $r['purchase_defaults'] }}</p>
-                <p x-show="recordAction !== 'purchase.draft'">{{ $r[$workspace['canChangePrice'] ? 'defaults' : 'restricted_defaults'] }}</p>
+                <p x-show="isPurchase() && !isDraftEdit()">{{ $r['purchase_defaults'] }}</p>
+                <p x-show="recordAction === 'purchase.edit'">{{ $r['amendment_hint'] }}</p>
+                <p x-show="!isPurchase()">{{ $r[$workspace['canChangePrice'] ? 'defaults' : 'restricted_defaults'] }}</p>
                 <template x-for="(line, i) in recordForm.lines" :key="i">
                     <fieldset class="aw-row">
                         <legend>{{ $r['line'] }} <bdi dir="ltr" x-text="i + 1"></bdi></legend>
@@ -207,18 +208,18 @@
                                 <x-assistant.record-input field="product" :line="true" required maxlength="200" dir="auto" />
                             </label>
                             <label>{{ $r['quantity'] }}
-                                <x-assistant.record-input field="quantity" :line="true" required inputmode="decimal" dir="ltr" maxlength="21" />
+                                <x-assistant.record-input field="quantity" class="tabular-nums" :line="true" required inputmode="decimal" dir="ltr" maxlength="21" />
                             </label>
                             <label>{{ $r['unit_code'] }}
                                 <x-assistant.record-input field="unit_code" :line="true" maxlength="32" dir="auto" placeholder="{{ $r['automatic'] }}" />
                             </label>
-                            <template x-if="recordAction === 'purchase.draft'">
+                            <template x-if="isPurchase()">
                                 <label>{{ $r['unit_cost'] }}
-                                    <x-assistant.record-input field="unit_cost" :line="true" required inputmode="decimal" dir="ltr" maxlength="17" />
+                                    <x-assistant.record-input field="unit_cost" class="tabular-nums" :line="true" required inputmode="decimal" dir="ltr" maxlength="17" />
                                 </label>
                             </template>
                             @if ($workspace['canChangePrice'])
-                                <template x-if="recordAction !== 'purchase.draft'">
+                                <template x-if="!isPurchase()">
                                     <label>{{ $r['unit_price'] }}
                                         <x-assistant.record-input field="unit_price" :line="true" inputmode="decimal" dir="ltr" maxlength="17" placeholder="{{ $r['catalogue'] }}" />
                                     </label>

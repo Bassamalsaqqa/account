@@ -8,6 +8,8 @@ export const partyEdit = action => ['customer.edit', 'vendor.edit'].includes(act
 const update = action => action === 'quotation.convert' || partyEdit(action);
 export const draftVersion = { protocol_version: 1, draft_version: 1 };
 export const purchaseVersion = { protocol_version: 1, purchase_version: 1 };
+export const amendmentVersion = { protocol_version: 1, amendment_version: 1 };
+export const purchaseAction = action => action === 'purchase.draft' || action === 'purchase.edit';
 export const quoteVersion = { protocol_version: 1, quote_version: 1 };
 export const quoteAction = action => validQuoteField(action, 'Action');
 export function quoteCurrent({ action, terms }, date) {
@@ -18,8 +20,9 @@ export function quoteCurrent({ action, terms }, date) {
 export const directoryVersion = { protocol_version: 1, directory_version: 1 };
 export const directoryAction = action => validDirectoryField(action, 'Action');
 export const catalogVersion = { protocol_version: 1, catalog_version: 1 };
-export const draftEdit = action => ['sale.edit', 'quotation.edit'].includes(action);
+export const draftEdit = action => ['sale.edit', 'quotation.edit', 'purchase.edit'].includes(action);
 export function profile(parent) {
+    if (parent.amendment_version === 1 || parent.action === 'purchase.edit') return amendmentVersion;
     if (parent.inventory_version === 1 || parent.action === transferAction) return inventoryVersion;
     if (parent.purchase_version === 1 || parent.action === 'purchase.draft') return purchaseVersion;
     if (parent.quote_version === 1 || quoteAction(parent.action)) return quoteVersion;
@@ -30,6 +33,7 @@ export function profile(parent) {
 }
 export function endpoint(parent, verb) {
     const type = profile(parent);
+    if (type === amendmentVersion) return 'amendments/' + verb;
     if (type === inventoryVersion) return 'inventory/' + verb;
     if (type === purchaseVersion) return 'purchases/' + verb;
     if (type === quoteVersion) return 'quotes/' + verb;
@@ -39,7 +43,7 @@ export function endpoint(parent, verb) {
 }
 export const mutation = parent => ({ ...profile(parent), request_key: crypto.randomUUID() });
 export const blankLine = action => ({
-    product: '', quantity: '', unit_code: '', [action === 'purchase.draft' ? 'unit_cost' : 'unit_price']: '', tax_code: '',
+    product: '', quantity: '', unit_code: '', [purchaseAction(action) ? 'unit_cost' : 'unit_price']: '', tax_code: '',
 });
 
 export function emptyForm(action, locale) {
@@ -53,7 +57,7 @@ export function emptyForm(action, locale) {
     if (action === 'quotation.convert') return { quotation_number: '', warehouse: '' };
     if (action === 'product.edit') return { sku: '', changes: { name_ar: '', name_en: '', sale_price: '' } };
     if (partyEdit(action)) return { party: '', changes: { name_ar: '', name_en: '', phone: '', preferred_locale: '' } };
-    if (action === 'purchase.draft') {
+    if (purchaseAction(action)) {
         return { vendor: '', vendor_invoice_number: '', warehouse: '', document_locale: locale, due_date: '', lines: [blankLine(action)] };
     }
     if (action.endsWith('.draft')) {
@@ -175,7 +179,8 @@ export function checkScope(card, config) {
 
 // A revised amount or date must not silently select another account or item.
 // Compare by the entered selector so removing or reordering lines is safe.
-async function checkSelections(before, after) {
+async function checkSelections(before, after, amendment = false) {
+    if (amendment && after.form.warehouse === null) check(before.warehouse.id === after.warehouse.id);
     if (before.product) {
         for (const key of ['product', 'before', 'currency', 'sku', 'unit_code']) check(await digest(before[key]) === await digest(after[key]));
         return;
@@ -196,6 +201,7 @@ async function checkSelections(before, after) {
     if (!before.lines) return;
     for (const key of ['customer', 'vendor', 'warehouse']) {
         if (before[key] && before.form[key] === after.form[key]) check(before[key].id === after[key]?.id);
+        if (amendment && before[key] && before[key].id === after[key]?.id) check(matches(before[key], after[key]));
     }
     for (const [i, line] of after.form.lines.entries()) {
         for (const [j, prior] of before.form.lines.entries()) {
@@ -203,17 +209,34 @@ async function checkSelections(before, after) {
                 check(matches(before.lines[j].tax, after.lines[i].tax));
             }
             if (prior.product === line.product) check(before.lines[j].product.id === after.lines[i].product.id);
-            if (prior.unit_code === line.unit_code && (line.unit_code || prior.product === line.product)) {
+            if (amendment) {
+                for (const key of ['product', 'unit']) {
+                    const old = before.lines[j][key], next = after.lines[i][key];
+                    if (old.id === next.id) check(old.label === next.label);
+                }
+            }
+            if (prior.unit_code === line.unit_code && (line.unit_code || prior.product === line.product
+                || (amendment && before.lines[j].product.id === after.lines[i].product.id))) {
                 check(before.lines[j].unit.id === after.lines[i].unit.id);
             }
         }
     }
 }
 
+// Compare resolved values, ignoring selector aliases and decimal padding.
+function purchaseIntent({ form, warehouse, lines }) {
+    return {
+        reference: form.vendor_invoice_number, due: form.due_date, warehouse: warehouse.id,
+        lines: lines.map(line => [line.product.id, line.unit.id, millionths(line.quantity).toString(),
+            line.unit_cost, line.tax?.code ?? null]),
+    };
+}
+
 export function checkDraftSource(result, config, request, receipt) {
     checkClock(result, receipt.saved_at);
     const { card, shopDate } = result;
     check(validRecord(card, 'OpenResponse') && card.company_id === config.company && card.action === request.action
+        && matches(card, profile(request)) && request.source === receipt.operation_ref
         && card.source.operation_ref === request.source && card.source.id === receipt.record.id
         && card.source.number === receipt.record.number);
     checkAmounts(card.terms, shopDate);
@@ -245,7 +268,7 @@ export async function checkRecordReview(result, config, request, previous, repla
         if (card.quote_version) {
             check(matches(request, references(previous)) && previous.review_digest === card.review_digest
                 && matches(card.company, previous.company) && matches(card.actor, previous.actor));
-        } else if (draftEdit(action)) await checkSelections(previous.terms.after, terms.after);
+        } else if (draftEdit(action)) await checkSelections(previous.terms.after, terms.after, !!card.amendment_version);
         else if (!card.inventory_version) await checkSelections(previous.terms, terms);
     } else check(card.revision === 1);
     if (draftEdit(action)) {
@@ -254,13 +277,20 @@ export async function checkRecordReview(result, config, request, previous, repla
             && (!config.recordLocales || config.recordLocales.includes(after.form.document_locale))
             && await digest(source) === await digest(opened.source)
             && await digest(before) === await digest(opened.terms)
-            && await digest(before) !== await digest(after)
-            && before.customer.id === after.customer.id
+            && await digest(before) !== await digest(after));
+        if (card.amendment_version) {
+            check(opened.action === action && opened.company_id === config.company
+                && (!previous || matches(request, references(previous)))
+                && before.vendor.id === after.vendor.id && before.form.vendor === after.form.vendor
+                && before.form.document_locale === after.form.document_locale
+                && await digest(purchaseIntent(before)) !== await digest(purchaseIntent(after)));
+        } else check(before.customer.id === after.customer.id
             && (action !== 'sale.edit' || before.form.document_locale === after.form.document_locale));
-        const date = previous && replay && before.issue_date < shopDate ? before.issue_date : shopDate;
+        const originalDate = before.purchase_date ?? before.issue_date;
+        const date = previous && replay && originalDate < shopDate ? originalDate : shopDate;
         checkAmounts(before, date);
         checkAmounts(after, date);
-        await checkSelections(before, after);
+        await checkSelections(before, after, !!card.amendment_version);
     }
     const echoed = draftEdit(action) ? { source: terms.source.operation_ref, proposed: terms.after.form } : terms.form ?? terms;
     const submitted = card.directory_version || card.quote_version ? echoed : Object.fromEntries(Object.keys(request.form).map(key => [key, echoed[key]]));
@@ -311,12 +341,15 @@ export const actionDigest = ({ action, review_digest }) => digest({ action, revi
 
 // A saved operation may change a party in place or create a distinct draft.
 // Store only the target digest so a later lookup can check that distinction.
-export async function targetProof({ terms, directory_version, quote_version, inventory_version }) {
+export async function targetProof({ terms, directory_version, quote_version, inventory_version, amendment_version }) {
     if (inventory_version) return {};
     if (quote_version) return { target_digest: await digest({ id: terms.source.id, number: terms.form.quotation_number }) };
     if (directory_version) return { target_digest: await digest({ id: terms.before?.id ?? null, number: terms.code }) };
     if (terms.product) return { target_digest: await digest({ id: terms.product.id, number: terms.sku }) };
-    if (terms.after?.lines) return { target_digest: await digest({ id: terms.source.id, number: terms.source.number }) };
+    if (terms.after?.lines) return {
+        target_digest: await digest({ id: terms.source.id, number: terms.source.number }),
+        ...(amendment_version ? { source_ref: terms.source.operation_ref } : {}),
+    };
     if (terms.party) return { target_digest: await digest({ id: terms.party.id, number: terms.code }) };
     if (terms.source) return { target_digest: await digest({ id: terms.source.id }) };
     return {};
@@ -330,7 +363,7 @@ export async function verifyResult(result, parent) {
     if (card.directory_version) {
         const target = parent.target_digest ?? (await targetProof(parent)).target_digest;
         check(target === await digest({ id: card.action.endsWith('.edit') ? card.record.id : null, number: card.record.number }));
-    } else if (card.quote_version || card.update_version || card.draft_version || card.catalog_version) {
+    } else if (card.quote_version || card.update_version || card.draft_version || card.amendment_version || card.catalog_version) {
         const target = parent.target_digest ?? (await targetProof(parent)).target_digest;
         check(target && (card.action !== 'quotation.convert' ? target === await digest(card.record)
             : card.record.number === null && target !== await digest({ id: card.record.id })));
@@ -349,7 +382,11 @@ export async function verifyResult(result, parent) {
         return recordStatus;
     }
     if (card.quote_version) return validQuoteField(recordStatus, 'CurrentStatus') ? recordStatus : 'unverified';
-    if (card.purchase_version || card.action === 'quotation.convert') {
+    if (card.purchase_version || card.amendment_version || card.action === 'quotation.convert') {
+        if (card.amendment_version) {
+            const source = parent.source_ref ?? parent.terms.source.operation_ref;
+            check(![card.operation_ref, card.review_ref, card.request_key, card.client_event_id].includes(source));
+        }
         return ['draft', 'posted', 'cancelled', 'changed'].includes(recordStatus) ? recordStatus : 'unverified';
     }
     const statuses = draftEdit(card.action) || card.action.endsWith('.draft')
