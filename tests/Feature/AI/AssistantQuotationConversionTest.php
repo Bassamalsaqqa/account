@@ -375,6 +375,25 @@ final class AssistantQuotationConversionTest extends TestCase
         self::assertSame('cancelled', $status());
     }
 
+    public function test_recovery_uses_the_reviewed_customer_and_company_even_if_both_copies_change(): void
+    {
+        $this->identity();
+        $quote = $this->acceptedQuote();
+        $event = $this->approval($quote);
+        $record = $this->updateRequest('confirm', $event)->assertOk()->json('record');
+        $invoice = SalesInvoice::where('public_id', $record['id'])->firstOrFail();
+        foreach (['company_snapshot', 'customer_snapshot'] as $field) {
+            $original = $quote->getAttribute($field);
+            $changed = ['name_ar' => 'تعديل', 'name_en' => 'Changed'] + $original;
+            foreach ([[$changed, 'changed'], [$original, 'draft']] as [$value, $status]) {
+                $encoded = json_encode($value, JSON_THROW_ON_ERROR);
+                DB::table('quotations')->where('id', $quote->id)->update([$field => $encoded]);
+                DB::table('sales_invoices')->where('id', $invoice->id)->update([$field => $encoded]);
+                $this->assertRecovered($event, $status);
+            }
+        }
+    }
+
     public function test_recovery_checks_both_lines_against_sealed_evidence_and_survives_tax_rename(): void
     {
         $this->identity();

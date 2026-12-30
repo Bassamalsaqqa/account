@@ -148,7 +148,7 @@ final class AssistantEditWorkflowTest extends TestCase
         $this->openDraft($family, $c['operation_ref'])->assertOk()->assertJsonPath('terms', $opened['terms']);
         $this->openDraft($family, $a['operation_ref'])->assertConflict()->assertJsonPath('code', 'STALE_REVIEW');
         $this->propose($opened, '6')->assertConflict()->assertJsonPath('code', 'STALE_REVIEW');
-        $this->statusOf('records', $original)->assertOk()->assertExactJson($a);
+        $this->statusOf('records', $original)->assertOk()->assertHeader(self::STATUS, 'changed')->assertExactJson($a);
         $this->statusOf('drafts', $event)->assertOk()->assertHeader(self::STATUS, 'changed')->assertExactJson($b);
         $row = $document->sole();
         self::assertSame('draft', $row->status);
