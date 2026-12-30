@@ -1,0 +1,1052 @@
+{
+  "capabilities": [
+    {
+      "request": {
+        "protocol_version": 1,
+        "quote_version": 1
+      },
+      "response": {
+        "protocol_version": 1,
+        "quote_version": 1,
+        "kind": "record_capabilities",
+        "company": {
+          "id": "01JSZX6QRP3T8X14AA00000001",
+          "label": "Test shop"
+        },
+        "actor": {
+          "id": "01JSZX6QRP3T8X14AA00000002",
+          "label": "Nada"
+        },
+        "actions": [
+          "quotation.mark_sent",
+          "quotation.reopen",
+          "quotation.accept",
+          "quotation.reject"
+        ]
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "quote_version": 1
+      },
+      "response": {
+        "protocol_version": 1,
+        "quote_version": 1,
+        "kind": "record_capabilities",
+        "company": {
+          "id": "01JSZX6QRP3T8X14AA00000001",
+          "label": "دكان الاختبار"
+        },
+        "actor": {
+          "id": "01JSZX6QRP3T8X14AA00000002",
+          "label": "ندى"
+        },
+        "actions": [
+          "quotation.mark_sent",
+          "quotation.reopen",
+          "quotation.accept",
+          "quotation.reject"
+        ]
+      }
+    }
+  ],
+  "prepare": [
+    {
+      "request": {
+        "protocol_version": 1,
+        "quote_version": 1,
+        "request_key": "c3d0e480-5a2f-4b18-8c20-000000001003",
+        "action": "quotation.mark_sent",
+        "form": {
+          "quotation_number": "Qt-00105"
+        }
+      },
+      "response": {
+        "protocol_version": 1,
+        "quote_version": 1,
+        "kind": "record_review",
+        "state": "awaiting_confirmation",
+        "company": {
+          "id": "01JSZX6QRP3T8X14AA00000001",
+          "label": "Test shop"
+        },
+        "actor": {
+          "id": "01JSZX6QRP3T8X14AA00000002",
+          "label": "Nada"
+        },
+        "operation_ref": "c3d0e480-5a2f-4b18-8c20-000000001000",
+        "review_ref": "c3d0e480-5a2f-4b18-8c20-000000001001",
+        "revision": 1,
+        "expires_at": "2026-12-30T09:05:00Z",
+        "action_ref": "kMmkiYYVYz_pgv_J2wIUyPEBaucIUSM2YRBrWYNnTuk",
+        "review_digest": "sha256:fd3f8e677e536ccd9167a83bc7543d7f179038e8411d4541066473573c681286",
+        "action": "quotation.mark_sent",
+        "terms": {
+          "form": {
+            "quotation_number": "Qt-00105"
+          },
+          "source": {
+            "id": "01JSZX6QRP3T8X14AA00070100",
+            "issue_date": "2026-12-29",
+            "expiry_date": "2027-01-15"
+          },
+          "customer": {
+            "label": "Rose Books"
+          },
+          "currency": "ILS",
+          "total": "125.50",
+          "before_status": "draft",
+          "after_status": "sent",
+          "effect": "status_only_no_contact"
+        }
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "quote_version": 1,
+        "request_key": "c3d0e480-5a2f-4b18-8c20-000000002003",
+        "action": "quotation.reopen",
+        "form": {
+          "quotation_number": "00209-عرض"
+        }
+      },
+      "response": {
+        "protocol_version": 1,
+        "quote_version": 1,
+        "kind": "record_review",
+        "state": "awaiting_confirmation",
+        "company": {
+          "id": "01JSZX6QRP3T8X14AA00000001",
+          "label": "دكان الاختبار"
+        },
+        "actor": {
+          "id": "01JSZX6QRP3T8X14AA00000002",
+          "label": "ندى"
+        },
+        "operation_ref": "c3d0e480-5a2f-4b18-8c20-000000002000",
+        "review_ref": "c3d0e480-5a2f-4b18-8c20-000000002001",
+        "revision": 1,
+        "expires_at": "2026-12-30T09:05:00Z",
+        "action_ref": "6nlmSCRCBlSvrWuU_AhQiMtmYuiQpyty5g7S15aLYzA",
+        "review_digest": "sha256:02d8695789f5f61e157985a282ba9c1e7d63fcdf2681a3ce123302bd16263b9d",
+        "action": "quotation.reopen",
+        "terms": {
+          "form": {
+            "quotation_number": "00209-عرض"
+          },
+          "source": {
+            "id": "01JSZX6QRP3T8X14AA00070200",
+            "issue_date": "2026-12-28",
+            "expiry_date": null
+          },
+          "customer": {
+            "label": "مكتبة الأمل"
+          },
+          "currency": "ILS",
+          "total": "42.00",
+          "before_status": "sent",
+          "after_status": "draft",
+          "effect": "status_only_no_contact"
+        }
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "quote_version": 1,
+        "request_key": "c3d0e480-5a2f-4b18-8c20-000000003003",
+        "action": "quotation.accept",
+        "form": {
+          "quotation_number": "00314"
+        }
+      },
+      "response": {
+        "protocol_version": 1,
+        "quote_version": 1,
+        "kind": "record_review",
+        "state": "awaiting_confirmation",
+        "company": {
+          "id": "01JSZX6QRP3T8X14AA00000001",
+          "label": "دكان الاختبار"
+        },
+        "actor": {
+          "id": "01JSZX6QRP3T8X14AA00000002",
+          "label": "ندى"
+        },
+        "operation_ref": "c3d0e480-5a2f-4b18-8c20-000000003000",
+        "review_ref": "c3d0e480-5a2f-4b18-8c20-000000003001",
+        "revision": 1,
+        "expires_at": "2026-12-30T09:05:00Z",
+        "action_ref": "9Q0yMs7INynIA1hRIawDw1VinGOmzmsZR_Xc0djL4fw",
+        "review_digest": "sha256:182755caa48300a7a0a1ba3065ffa2f15c8d5896d4824ca739cadbad0aac12fd",
+        "action": "quotation.accept",
+        "terms": {
+          "form": {
+            "quotation_number": "00314"
+          },
+          "source": {
+            "id": "01JSZX6QRP3T8X14AA00070300",
+            "issue_date": "2026-12-30",
+            "expiry_date": "2026-12-30"
+          },
+          "customer": {
+            "label": "متجر النور للقرطاسية"
+          },
+          "currency": "ILS",
+          "total": "99.75",
+          "before_status": "sent",
+          "after_status": "accepted",
+          "effect": "status_only_no_contact"
+        }
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "quote_version": 1,
+        "request_key": "c3d0e480-5a2f-4b18-8c20-000000004003",
+        "action": "quotation.reject",
+        "form": {
+          "quotation_number": "qt-00420a"
+        }
+      },
+      "response": {
+        "protocol_version": 1,
+        "quote_version": 1,
+        "kind": "record_review",
+        "state": "awaiting_confirmation",
+        "company": {
+          "id": "01JSZX6QRP3T8X14AA00000001",
+          "label": "Test shop"
+        },
+        "actor": {
+          "id": "01JSZX6QRP3T8X14AA00000002",
+          "label": "Nada"
+        },
+        "operation_ref": "c3d0e480-5a2f-4b18-8c20-000000004000",
+        "review_ref": "c3d0e480-5a2f-4b18-8c20-000000004001",
+        "revision": 1,
+        "expires_at": "2026-12-30T09:05:00Z",
+        "action_ref": "iPs5igWDXZNBRDfaZTzS0HXoYDqlw8NSR1OhvMbkgPU",
+        "review_digest": "sha256:9c3659a2f2c27e691674d0d0894f67411af34c55dfc762a89890442e49ba484e",
+        "action": "quotation.reject",
+        "terms": {
+          "form": {
+            "quotation_number": "qt-00420a"
+          },
+          "source": {
+            "id": "01JSZX6QRP3T8X14AA00070400",
+            "issue_date": "2026-12-10",
+            "expiry_date": "2026-12-20"
+          },
+          "customer": {
+            "label": "Cedar Trading"
+          },
+          "currency": "ILS",
+          "total": "0.00",
+          "before_status": "sent",
+          "after_status": "rejected",
+          "effect": "status_only_no_contact"
+        }
+      }
+    }
+  ],
+  "revise": [
+    {
+      "request": {
+        "protocol_version": 1,
+        "quote_version": 1,
+        "request_key": "c3d0e480-5a2f-4b18-8c20-000000001004",
+        "operation_ref": "c3d0e480-5a2f-4b18-8c20-000000001000",
+        "review_ref": "c3d0e480-5a2f-4b18-8c20-000000001001",
+        "revision": 1,
+        "action": "quotation.mark_sent",
+        "form": {
+          "quotation_number": "Qt-00105"
+        }
+      },
+      "response": {
+        "protocol_version": 1,
+        "quote_version": 1,
+        "kind": "record_review",
+        "state": "awaiting_confirmation",
+        "company": {
+          "id": "01JSZX6QRP3T8X14AA00000001",
+          "label": "Test shop"
+        },
+        "actor": {
+          "id": "01JSZX6QRP3T8X14AA00000002",
+          "label": "Nada"
+        },
+        "operation_ref": "c3d0e480-5a2f-4b18-8c20-000000001000",
+        "review_ref": "c3d0e480-5a2f-4b18-8c20-000000001002",
+        "revision": 2,
+        "expires_at": "2026-12-30T09:10:00Z",
+        "action_ref": "lBn7u1AvGOkRnyT7PXYtlzTYG-8_vzdm6E284FQYPn8",
+        "review_digest": "sha256:fd3f8e677e536ccd9167a83bc7543d7f179038e8411d4541066473573c681286",
+        "action": "quotation.mark_sent",
+        "terms": {
+          "form": {
+            "quotation_number": "Qt-00105"
+          },
+          "source": {
+            "id": "01JSZX6QRP3T8X14AA00070100",
+            "issue_date": "2026-12-29",
+            "expiry_date": "2027-01-15"
+          },
+          "customer": {
+            "label": "Rose Books"
+          },
+          "currency": "ILS",
+          "total": "125.50",
+          "before_status": "draft",
+          "after_status": "sent",
+          "effect": "status_only_no_contact"
+        }
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "quote_version": 1,
+        "request_key": "c3d0e480-5a2f-4b18-8c20-000000002004",
+        "operation_ref": "c3d0e480-5a2f-4b18-8c20-000000002000",
+        "review_ref": "c3d0e480-5a2f-4b18-8c20-000000002001",
+        "revision": 1,
+        "action": "quotation.reopen",
+        "form": {
+          "quotation_number": "00209-عرض"
+        }
+      },
+      "response": {
+        "protocol_version": 1,
+        "quote_version": 1,
+        "kind": "record_review",
+        "state": "awaiting_confirmation",
+        "company": {
+          "id": "01JSZX6QRP3T8X14AA00000001",
+          "label": "دكان الاختبار"
+        },
+        "actor": {
+          "id": "01JSZX6QRP3T8X14AA00000002",
+          "label": "ندى"
+        },
+        "operation_ref": "c3d0e480-5a2f-4b18-8c20-000000002000",
+        "review_ref": "c3d0e480-5a2f-4b18-8c20-000000002002",
+        "revision": 2,
+        "expires_at": "2026-12-30T09:10:00Z",
+        "action_ref": "EsYhGfWz-Lz49nL80MGIqTETmo6GaKwIDgOy0qdG93I",
+        "review_digest": "sha256:02d8695789f5f61e157985a282ba9c1e7d63fcdf2681a3ce123302bd16263b9d",
+        "action": "quotation.reopen",
+        "terms": {
+          "form": {
+            "quotation_number": "00209-عرض"
+          },
+          "source": {
+            "id": "01JSZX6QRP3T8X14AA00070200",
+            "issue_date": "2026-12-28",
+            "expiry_date": null
+          },
+          "customer": {
+            "label": "مكتبة الأمل"
+          },
+          "currency": "ILS",
+          "total": "42.00",
+          "before_status": "sent",
+          "after_status": "draft",
+          "effect": "status_only_no_contact"
+        }
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "quote_version": 1,
+        "request_key": "c3d0e480-5a2f-4b18-8c20-000000003004",
+        "operation_ref": "c3d0e480-5a2f-4b18-8c20-000000003000",
+        "review_ref": "c3d0e480-5a2f-4b18-8c20-000000003001",
+        "revision": 1,
+        "action": "quotation.accept",
+        "form": {
+          "quotation_number": "00314"
+        }
+      },
+      "response": {
+        "protocol_version": 1,
+        "quote_version": 1,
+        "kind": "record_review",
+        "state": "awaiting_confirmation",
+        "company": {
+          "id": "01JSZX6QRP3T8X14AA00000001",
+          "label": "دكان الاختبار"
+        },
+        "actor": {
+          "id": "01JSZX6QRP3T8X14AA00000002",
+          "label": "ندى"
+        },
+        "operation_ref": "c3d0e480-5a2f-4b18-8c20-000000003000",
+        "review_ref": "c3d0e480-5a2f-4b18-8c20-000000003002",
+        "revision": 2,
+        "expires_at": "2026-12-30T09:10:00Z",
+        "action_ref": "-sWP_cD0QHKtLPHrIWO3OILbM0mfOVAZzARrb-37u2A",
+        "review_digest": "sha256:182755caa48300a7a0a1ba3065ffa2f15c8d5896d4824ca739cadbad0aac12fd",
+        "action": "quotation.accept",
+        "terms": {
+          "form": {
+            "quotation_number": "00314"
+          },
+          "source": {
+            "id": "01JSZX6QRP3T8X14AA00070300",
+            "issue_date": "2026-12-30",
+            "expiry_date": "2026-12-30"
+          },
+          "customer": {
+            "label": "متجر النور للقرطاسية"
+          },
+          "currency": "ILS",
+          "total": "99.75",
+          "before_status": "sent",
+          "after_status": "accepted",
+          "effect": "status_only_no_contact"
+        }
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "quote_version": 1,
+        "request_key": "c3d0e480-5a2f-4b18-8c20-000000004004",
+        "operation_ref": "c3d0e480-5a2f-4b18-8c20-000000004000",
+        "review_ref": "c3d0e480-5a2f-4b18-8c20-000000004001",
+        "revision": 1,
+        "action": "quotation.reject",
+        "form": {
+          "quotation_number": "qt-00420a"
+        }
+      },
+      "response": {
+        "protocol_version": 1,
+        "quote_version": 1,
+        "kind": "record_review",
+        "state": "awaiting_confirmation",
+        "company": {
+          "id": "01JSZX6QRP3T8X14AA00000001",
+          "label": "Test shop"
+        },
+        "actor": {
+          "id": "01JSZX6QRP3T8X14AA00000002",
+          "label": "Nada"
+        },
+        "operation_ref": "c3d0e480-5a2f-4b18-8c20-000000004000",
+        "review_ref": "c3d0e480-5a2f-4b18-8c20-000000004002",
+        "revision": 2,
+        "expires_at": "2026-12-30T09:10:00Z",
+        "action_ref": "Wz7XyQfq1xK2LK2NBuEvRzTzG6XydxonrNKQv6Ehw5Y",
+        "review_digest": "sha256:9c3659a2f2c27e691674d0d0894f67411af34c55dfc762a89890442e49ba484e",
+        "action": "quotation.reject",
+        "terms": {
+          "form": {
+            "quotation_number": "qt-00420a"
+          },
+          "source": {
+            "id": "01JSZX6QRP3T8X14AA00070400",
+            "issue_date": "2026-12-10",
+            "expiry_date": "2026-12-20"
+          },
+          "customer": {
+            "label": "Cedar Trading"
+          },
+          "currency": "ILS",
+          "total": "0.00",
+          "before_status": "sent",
+          "after_status": "rejected",
+          "effect": "status_only_no_contact"
+        }
+      }
+    }
+  ],
+  "confirm": [
+    {
+      "request": {
+        "protocol_version": 1,
+        "quote_version": 1,
+        "request_key": "c3d0e480-5a2f-4b18-8c20-000000001006",
+        "operation_ref": "c3d0e480-5a2f-4b18-8c20-000000001000",
+        "client_event_id": "c3d0e480-5a2f-4b18-8c20-000000001007",
+        "review_ref": "c3d0e480-5a2f-4b18-8c20-000000001002",
+        "revision": 2,
+        "review_digest": "sha256:fd3f8e677e536ccd9167a83bc7543d7f179038e8411d4541066473573c681286",
+        "action_ref": "lBn7u1AvGOkRnyT7PXYtlzTYG-8_vzdm6E284FQYPn8",
+        "payload_digest": "sha256:91137174e43f21684e020d80f7a56de04ce22cf508ec8364146826ba896ca558"
+      },
+      "response": {
+        "protocol_version": 1,
+        "quote_version": 1,
+        "kind": "record_result",
+        "state": "saved",
+        "action": "quotation.mark_sent",
+        "operation_ref": "c3d0e480-5a2f-4b18-8c20-000000001000",
+        "review_ref": "c3d0e480-5a2f-4b18-8c20-000000001002",
+        "revision": 2,
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "request_key": "c3d0e480-5a2f-4b18-8c20-000000001006",
+        "client_event_id": "c3d0e480-5a2f-4b18-8c20-000000001007",
+        "payload_digest": "sha256:91137174e43f21684e020d80f7a56de04ce22cf508ec8364146826ba896ca558",
+        "review_digest": "sha256:fd3f8e677e536ccd9167a83bc7543d7f179038e8411d4541066473573c681286",
+        "record": {
+          "id": "01JSZX6QRP3T8X14AA00070100",
+          "number": "Qt-00105"
+        },
+        "saved_at": "2026-12-30T09:02:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "quote_version": 1,
+        "request_key": "c3d0e480-5a2f-4b18-8c20-000000002006",
+        "operation_ref": "c3d0e480-5a2f-4b18-8c20-000000002000",
+        "client_event_id": "c3d0e480-5a2f-4b18-8c20-000000002007",
+        "review_ref": "c3d0e480-5a2f-4b18-8c20-000000002002",
+        "revision": 2,
+        "review_digest": "sha256:02d8695789f5f61e157985a282ba9c1e7d63fcdf2681a3ce123302bd16263b9d",
+        "action_ref": "EsYhGfWz-Lz49nL80MGIqTETmo6GaKwIDgOy0qdG93I",
+        "payload_digest": "sha256:c313c244a29261a827147d71ebc0cee2c6a8b1b099eba39c5d93c22c2b57abfc"
+      },
+      "response": {
+        "protocol_version": 1,
+        "quote_version": 1,
+        "kind": "record_result",
+        "state": "saved",
+        "action": "quotation.reopen",
+        "operation_ref": "c3d0e480-5a2f-4b18-8c20-000000002000",
+        "review_ref": "c3d0e480-5a2f-4b18-8c20-000000002002",
+        "revision": 2,
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "request_key": "c3d0e480-5a2f-4b18-8c20-000000002006",
+        "client_event_id": "c3d0e480-5a2f-4b18-8c20-000000002007",
+        "payload_digest": "sha256:c313c244a29261a827147d71ebc0cee2c6a8b1b099eba39c5d93c22c2b57abfc",
+        "review_digest": "sha256:02d8695789f5f61e157985a282ba9c1e7d63fcdf2681a3ce123302bd16263b9d",
+        "record": {
+          "id": "01JSZX6QRP3T8X14AA00070200",
+          "number": "00209-عرض"
+        },
+        "saved_at": "2026-12-30T09:02:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "quote_version": 1,
+        "request_key": "c3d0e480-5a2f-4b18-8c20-000000003006",
+        "operation_ref": "c3d0e480-5a2f-4b18-8c20-000000003000",
+        "client_event_id": "c3d0e480-5a2f-4b18-8c20-000000003007",
+        "review_ref": "c3d0e480-5a2f-4b18-8c20-000000003002",
+        "revision": 2,
+        "review_digest": "sha256:182755caa48300a7a0a1ba3065ffa2f15c8d5896d4824ca739cadbad0aac12fd",
+        "action_ref": "-sWP_cD0QHKtLPHrIWO3OILbM0mfOVAZzARrb-37u2A",
+        "payload_digest": "sha256:5c24c6b79c09e667e8893228f2a47610c43875485289781c114286936e00705b"
+      },
+      "response": {
+        "protocol_version": 1,
+        "quote_version": 1,
+        "kind": "record_result",
+        "state": "saved",
+        "action": "quotation.accept",
+        "operation_ref": "c3d0e480-5a2f-4b18-8c20-000000003000",
+        "review_ref": "c3d0e480-5a2f-4b18-8c20-000000003002",
+        "revision": 2,
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "request_key": "c3d0e480-5a2f-4b18-8c20-000000003006",
+        "client_event_id": "c3d0e480-5a2f-4b18-8c20-000000003007",
+        "payload_digest": "sha256:5c24c6b79c09e667e8893228f2a47610c43875485289781c114286936e00705b",
+        "review_digest": "sha256:182755caa48300a7a0a1ba3065ffa2f15c8d5896d4824ca739cadbad0aac12fd",
+        "record": {
+          "id": "01JSZX6QRP3T8X14AA00070300",
+          "number": "00314"
+        },
+        "saved_at": "2026-12-30T09:02:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "quote_version": 1,
+        "request_key": "c3d0e480-5a2f-4b18-8c20-000000004006",
+        "operation_ref": "c3d0e480-5a2f-4b18-8c20-000000004000",
+        "client_event_id": "c3d0e480-5a2f-4b18-8c20-000000004007",
+        "review_ref": "c3d0e480-5a2f-4b18-8c20-000000004002",
+        "revision": 2,
+        "review_digest": "sha256:9c3659a2f2c27e691674d0d0894f67411af34c55dfc762a89890442e49ba484e",
+        "action_ref": "Wz7XyQfq1xK2LK2NBuEvRzTzG6XydxonrNKQv6Ehw5Y",
+        "payload_digest": "sha256:e085c8d2f74c0f550e01dff6880f8683e62f000eba3b4ef4427ff5d828a94041"
+      },
+      "response": {
+        "protocol_version": 1,
+        "quote_version": 1,
+        "kind": "record_result",
+        "state": "saved",
+        "action": "quotation.reject",
+        "operation_ref": "c3d0e480-5a2f-4b18-8c20-000000004000",
+        "review_ref": "c3d0e480-5a2f-4b18-8c20-000000004002",
+        "revision": 2,
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "request_key": "c3d0e480-5a2f-4b18-8c20-000000004006",
+        "client_event_id": "c3d0e480-5a2f-4b18-8c20-000000004007",
+        "payload_digest": "sha256:e085c8d2f74c0f550e01dff6880f8683e62f000eba3b4ef4427ff5d828a94041",
+        "review_digest": "sha256:9c3659a2f2c27e691674d0d0894f67411af34c55dfc762a89890442e49ba484e",
+        "record": {
+          "id": "01JSZX6QRP3T8X14AA00070400",
+          "number": "qt-00420a"
+        },
+        "saved_at": "2026-12-30T09:02:00Z"
+      }
+    }
+  ],
+  "status": [
+    {
+      "request": {
+        "protocol_version": 1,
+        "quote_version": 1,
+        "request_key": "c3d0e480-5a2f-4b18-8c20-000000001006",
+        "operation_ref": "c3d0e480-5a2f-4b18-8c20-000000001000",
+        "client_event_id": "c3d0e480-5a2f-4b18-8c20-000000001007",
+        "payload_digest": "sha256:91137174e43f21684e020d80f7a56de04ce22cf508ec8364146826ba896ca558",
+        "lookup_id": "c3d0e480-5a2f-4b18-8c20-000000001008"
+      },
+      "response": {
+        "protocol_version": 1,
+        "quote_version": 1,
+        "kind": "record_result",
+        "state": "saved",
+        "action": "quotation.mark_sent",
+        "operation_ref": "c3d0e480-5a2f-4b18-8c20-000000001000",
+        "review_ref": "c3d0e480-5a2f-4b18-8c20-000000001002",
+        "revision": 2,
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "request_key": "c3d0e480-5a2f-4b18-8c20-000000001006",
+        "client_event_id": "c3d0e480-5a2f-4b18-8c20-000000001007",
+        "payload_digest": "sha256:91137174e43f21684e020d80f7a56de04ce22cf508ec8364146826ba896ca558",
+        "review_digest": "sha256:fd3f8e677e536ccd9167a83bc7543d7f179038e8411d4541066473573c681286",
+        "record": {
+          "id": "01JSZX6QRP3T8X14AA00070100",
+          "number": "Qt-00105"
+        },
+        "saved_at": "2026-12-30T09:02:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "quote_version": 1,
+        "request_key": "c3d0e480-5a2f-4b18-8c20-000000001006",
+        "operation_ref": "c3d0e480-5a2f-4b18-8c20-000000001000",
+        "client_event_id": "c3d0e480-5a2f-4b18-8c20-000000001007",
+        "payload_digest": "sha256:91137174e43f21684e020d80f7a56de04ce22cf508ec8364146826ba896ca558",
+        "lookup_id": "c3d0e480-5a2f-4b18-8c20-00000000100a"
+      },
+      "response": {
+        "protocol_version": 1,
+        "quote_version": 1,
+        "kind": "record_status",
+        "request_key": "c3d0e480-5a2f-4b18-8c20-000000001006",
+        "operation_ref": "c3d0e480-5a2f-4b18-8c20-000000001000",
+        "client_event_id": "c3d0e480-5a2f-4b18-8c20-000000001007",
+        "payload_digest": "sha256:91137174e43f21684e020d80f7a56de04ce22cf508ec8364146826ba896ca558",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "state": "in_progress",
+        "checked_at": "2026-12-30T09:03:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "quote_version": 1,
+        "request_key": "c3d0e480-5a2f-4b18-8c20-000000001006",
+        "operation_ref": "c3d0e480-5a2f-4b18-8c20-000000001000",
+        "client_event_id": "c3d0e480-5a2f-4b18-8c20-000000001007",
+        "payload_digest": "sha256:91137174e43f21684e020d80f7a56de04ce22cf508ec8364146826ba896ca558",
+        "lookup_id": "c3d0e480-5a2f-4b18-8c20-00000000100b"
+      },
+      "response": {
+        "protocol_version": 1,
+        "quote_version": 1,
+        "kind": "record_status",
+        "request_key": "c3d0e480-5a2f-4b18-8c20-000000001006",
+        "operation_ref": "c3d0e480-5a2f-4b18-8c20-000000001000",
+        "client_event_id": "c3d0e480-5a2f-4b18-8c20-000000001007",
+        "payload_digest": "sha256:91137174e43f21684e020d80f7a56de04ce22cf508ec8364146826ba896ca558",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "state": "unknown",
+        "checked_at": "2026-12-30T09:03:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "quote_version": 1,
+        "request_key": "c3d0e480-5a2f-4b18-8c20-000000001006",
+        "operation_ref": "c3d0e480-5a2f-4b18-8c20-000000001000",
+        "client_event_id": "c3d0e480-5a2f-4b18-8c20-000000001007",
+        "payload_digest": "sha256:91137174e43f21684e020d80f7a56de04ce22cf508ec8364146826ba896ca558",
+        "lookup_id": "c3d0e480-5a2f-4b18-8c20-00000000100c"
+      },
+      "response": {
+        "protocol_version": 1,
+        "quote_version": 1,
+        "kind": "record_status",
+        "request_key": "c3d0e480-5a2f-4b18-8c20-000000001006",
+        "operation_ref": "c3d0e480-5a2f-4b18-8c20-000000001000",
+        "client_event_id": "c3d0e480-5a2f-4b18-8c20-000000001007",
+        "payload_digest": "sha256:91137174e43f21684e020d80f7a56de04ce22cf508ec8364146826ba896ca558",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "state": "rejected",
+        "checked_at": "2026-12-30T09:03:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "quote_version": 1,
+        "request_key": "c3d0e480-5a2f-4b18-8c20-000000001006",
+        "operation_ref": "c3d0e480-5a2f-4b18-8c20-000000001000",
+        "client_event_id": "c3d0e480-5a2f-4b18-8c20-000000001007",
+        "payload_digest": "sha256:91137174e43f21684e020d80f7a56de04ce22cf508ec8364146826ba896ca558",
+        "lookup_id": "c3d0e480-5a2f-4b18-8c20-00000000100d"
+      },
+      "response": {
+        "protocol_version": 1,
+        "quote_version": 1,
+        "kind": "record_status",
+        "request_key": "c3d0e480-5a2f-4b18-8c20-000000001006",
+        "operation_ref": "c3d0e480-5a2f-4b18-8c20-000000001000",
+        "client_event_id": "c3d0e480-5a2f-4b18-8c20-000000001007",
+        "payload_digest": "sha256:91137174e43f21684e020d80f7a56de04ce22cf508ec8364146826ba896ca558",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "state": "cancelled",
+        "checked_at": "2026-12-30T09:03:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "quote_version": 1,
+        "request_key": "c3d0e480-5a2f-4b18-8c20-000000001006",
+        "operation_ref": "c3d0e480-5a2f-4b18-8c20-000000001000",
+        "client_event_id": "c3d0e480-5a2f-4b18-8c20-000000001007",
+        "payload_digest": "sha256:91137174e43f21684e020d80f7a56de04ce22cf508ec8364146826ba896ca558",
+        "lookup_id": "c3d0e480-5a2f-4b18-8c20-00000000100e"
+      },
+      "response": {
+        "protocol_version": 1,
+        "quote_version": 1,
+        "kind": "record_status",
+        "request_key": "c3d0e480-5a2f-4b18-8c20-000000001006",
+        "operation_ref": "c3d0e480-5a2f-4b18-8c20-000000001000",
+        "client_event_id": "c3d0e480-5a2f-4b18-8c20-000000001007",
+        "payload_digest": "sha256:91137174e43f21684e020d80f7a56de04ce22cf508ec8364146826ba896ca558",
+        "review_ref": "c3d0e480-5a2f-4b18-8c20-000000001002",
+        "revision": 2,
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "state": "known_absent",
+        "checked_at": "2026-12-30T09:03:00Z",
+        "expires_at": "2026-12-30T09:10:00Z",
+        "review_digest": "sha256:fd3f8e677e536ccd9167a83bc7543d7f179038e8411d4541066473573c681286",
+        "lookup_id": "c3d0e480-5a2f-4b18-8c20-00000000100e"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "quote_version": 1,
+        "request_key": "c3d0e480-5a2f-4b18-8c20-000000002006",
+        "operation_ref": "c3d0e480-5a2f-4b18-8c20-000000002000",
+        "client_event_id": "c3d0e480-5a2f-4b18-8c20-000000002007",
+        "payload_digest": "sha256:c313c244a29261a827147d71ebc0cee2c6a8b1b099eba39c5d93c22c2b57abfc",
+        "lookup_id": "c3d0e480-5a2f-4b18-8c20-000000002008"
+      },
+      "response": {
+        "protocol_version": 1,
+        "quote_version": 1,
+        "kind": "record_result",
+        "state": "saved",
+        "action": "quotation.reopen",
+        "operation_ref": "c3d0e480-5a2f-4b18-8c20-000000002000",
+        "review_ref": "c3d0e480-5a2f-4b18-8c20-000000002002",
+        "revision": 2,
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "request_key": "c3d0e480-5a2f-4b18-8c20-000000002006",
+        "client_event_id": "c3d0e480-5a2f-4b18-8c20-000000002007",
+        "payload_digest": "sha256:c313c244a29261a827147d71ebc0cee2c6a8b1b099eba39c5d93c22c2b57abfc",
+        "review_digest": "sha256:02d8695789f5f61e157985a282ba9c1e7d63fcdf2681a3ce123302bd16263b9d",
+        "record": {
+          "id": "01JSZX6QRP3T8X14AA00070200",
+          "number": "00209-عرض"
+        },
+        "saved_at": "2026-12-30T09:02:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "quote_version": 1,
+        "request_key": "c3d0e480-5a2f-4b18-8c20-000000003006",
+        "operation_ref": "c3d0e480-5a2f-4b18-8c20-000000003000",
+        "client_event_id": "c3d0e480-5a2f-4b18-8c20-000000003007",
+        "payload_digest": "sha256:5c24c6b79c09e667e8893228f2a47610c43875485289781c114286936e00705b",
+        "lookup_id": "c3d0e480-5a2f-4b18-8c20-000000003008"
+      },
+      "response": {
+        "protocol_version": 1,
+        "quote_version": 1,
+        "kind": "record_result",
+        "state": "saved",
+        "action": "quotation.accept",
+        "operation_ref": "c3d0e480-5a2f-4b18-8c20-000000003000",
+        "review_ref": "c3d0e480-5a2f-4b18-8c20-000000003002",
+        "revision": 2,
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "request_key": "c3d0e480-5a2f-4b18-8c20-000000003006",
+        "client_event_id": "c3d0e480-5a2f-4b18-8c20-000000003007",
+        "payload_digest": "sha256:5c24c6b79c09e667e8893228f2a47610c43875485289781c114286936e00705b",
+        "review_digest": "sha256:182755caa48300a7a0a1ba3065ffa2f15c8d5896d4824ca739cadbad0aac12fd",
+        "record": {
+          "id": "01JSZX6QRP3T8X14AA00070300",
+          "number": "00314"
+        },
+        "saved_at": "2026-12-30T09:02:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "quote_version": 1,
+        "request_key": "c3d0e480-5a2f-4b18-8c20-000000004006",
+        "operation_ref": "c3d0e480-5a2f-4b18-8c20-000000004000",
+        "client_event_id": "c3d0e480-5a2f-4b18-8c20-000000004007",
+        "payload_digest": "sha256:e085c8d2f74c0f550e01dff6880f8683e62f000eba3b4ef4427ff5d828a94041",
+        "lookup_id": "c3d0e480-5a2f-4b18-8c20-000000004008"
+      },
+      "response": {
+        "protocol_version": 1,
+        "quote_version": 1,
+        "kind": "record_result",
+        "state": "saved",
+        "action": "quotation.reject",
+        "operation_ref": "c3d0e480-5a2f-4b18-8c20-000000004000",
+        "review_ref": "c3d0e480-5a2f-4b18-8c20-000000004002",
+        "revision": 2,
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "request_key": "c3d0e480-5a2f-4b18-8c20-000000004006",
+        "client_event_id": "c3d0e480-5a2f-4b18-8c20-000000004007",
+        "payload_digest": "sha256:e085c8d2f74c0f550e01dff6880f8683e62f000eba3b4ef4427ff5d828a94041",
+        "review_digest": "sha256:9c3659a2f2c27e691674d0d0894f67411af34c55dfc762a89890442e49ba484e",
+        "record": {
+          "id": "01JSZX6QRP3T8X14AA00070400",
+          "number": "qt-00420a"
+        },
+        "saved_at": "2026-12-30T09:02:00Z"
+      }
+    }
+  ],
+  "cancel": [
+    {
+      "request": {
+        "protocol_version": 1,
+        "quote_version": 1,
+        "request_key": "c3d0e480-5a2f-4b18-8c20-000000001005",
+        "operation_ref": "c3d0e480-5a2f-4b18-8c20-000000001000",
+        "review_ref": "c3d0e480-5a2f-4b18-8c20-000000001001",
+        "revision": 1
+      },
+      "response": {
+        "protocol_version": 1,
+        "quote_version": 1,
+        "kind": "record_status",
+        "operation_ref": "c3d0e480-5a2f-4b18-8c20-000000001000",
+        "review_ref": "c3d0e480-5a2f-4b18-8c20-000000001001",
+        "revision": 1,
+        "state": "cancelled"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "quote_version": 1,
+        "request_key": "c3d0e480-5a2f-4b18-8c20-000000001009",
+        "operation_ref": "c3d0e480-5a2f-4b18-8c20-000000001000",
+        "review_ref": "c3d0e480-5a2f-4b18-8c20-000000001002",
+        "revision": 2
+      },
+      "response": {
+        "protocol_version": 1,
+        "quote_version": 1,
+        "kind": "record_result",
+        "state": "saved",
+        "action": "quotation.mark_sent",
+        "operation_ref": "c3d0e480-5a2f-4b18-8c20-000000001000",
+        "review_ref": "c3d0e480-5a2f-4b18-8c20-000000001002",
+        "revision": 2,
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "request_key": "c3d0e480-5a2f-4b18-8c20-000000001006",
+        "client_event_id": "c3d0e480-5a2f-4b18-8c20-000000001007",
+        "payload_digest": "sha256:91137174e43f21684e020d80f7a56de04ce22cf508ec8364146826ba896ca558",
+        "review_digest": "sha256:fd3f8e677e536ccd9167a83bc7543d7f179038e8411d4541066473573c681286",
+        "record": {
+          "id": "01JSZX6QRP3T8X14AA00070100",
+          "number": "Qt-00105"
+        },
+        "saved_at": "2026-12-30T09:02:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "quote_version": 1,
+        "request_key": "c3d0e480-5a2f-4b18-8c20-000000002005",
+        "operation_ref": "c3d0e480-5a2f-4b18-8c20-000000002000",
+        "review_ref": "c3d0e480-5a2f-4b18-8c20-000000002001",
+        "revision": 1
+      },
+      "response": {
+        "protocol_version": 1,
+        "quote_version": 1,
+        "kind": "record_status",
+        "operation_ref": "c3d0e480-5a2f-4b18-8c20-000000002000",
+        "review_ref": "c3d0e480-5a2f-4b18-8c20-000000002001",
+        "revision": 1,
+        "state": "cancelled"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "quote_version": 1,
+        "request_key": "c3d0e480-5a2f-4b18-8c20-000000002009",
+        "operation_ref": "c3d0e480-5a2f-4b18-8c20-000000002000",
+        "review_ref": "c3d0e480-5a2f-4b18-8c20-000000002002",
+        "revision": 2
+      },
+      "response": {
+        "protocol_version": 1,
+        "quote_version": 1,
+        "kind": "record_result",
+        "state": "saved",
+        "action": "quotation.reopen",
+        "operation_ref": "c3d0e480-5a2f-4b18-8c20-000000002000",
+        "review_ref": "c3d0e480-5a2f-4b18-8c20-000000002002",
+        "revision": 2,
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "request_key": "c3d0e480-5a2f-4b18-8c20-000000002006",
+        "client_event_id": "c3d0e480-5a2f-4b18-8c20-000000002007",
+        "payload_digest": "sha256:c313c244a29261a827147d71ebc0cee2c6a8b1b099eba39c5d93c22c2b57abfc",
+        "review_digest": "sha256:02d8695789f5f61e157985a282ba9c1e7d63fcdf2681a3ce123302bd16263b9d",
+        "record": {
+          "id": "01JSZX6QRP3T8X14AA00070200",
+          "number": "00209-عرض"
+        },
+        "saved_at": "2026-12-30T09:02:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "quote_version": 1,
+        "request_key": "c3d0e480-5a2f-4b18-8c20-000000003005",
+        "operation_ref": "c3d0e480-5a2f-4b18-8c20-000000003000",
+        "review_ref": "c3d0e480-5a2f-4b18-8c20-000000003001",
+        "revision": 1
+      },
+      "response": {
+        "protocol_version": 1,
+        "quote_version": 1,
+        "kind": "record_status",
+        "operation_ref": "c3d0e480-5a2f-4b18-8c20-000000003000",
+        "review_ref": "c3d0e480-5a2f-4b18-8c20-000000003001",
+        "revision": 1,
+        "state": "cancelled"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "quote_version": 1,
+        "request_key": "c3d0e480-5a2f-4b18-8c20-000000003009",
+        "operation_ref": "c3d0e480-5a2f-4b18-8c20-000000003000",
+        "review_ref": "c3d0e480-5a2f-4b18-8c20-000000003002",
+        "revision": 2
+      },
+      "response": {
+        "protocol_version": 1,
+        "quote_version": 1,
+        "kind": "record_result",
+        "state": "saved",
+        "action": "quotation.accept",
+        "operation_ref": "c3d0e480-5a2f-4b18-8c20-000000003000",
+        "review_ref": "c3d0e480-5a2f-4b18-8c20-000000003002",
+        "revision": 2,
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "request_key": "c3d0e480-5a2f-4b18-8c20-000000003006",
+        "client_event_id": "c3d0e480-5a2f-4b18-8c20-000000003007",
+        "payload_digest": "sha256:5c24c6b79c09e667e8893228f2a47610c43875485289781c114286936e00705b",
+        "review_digest": "sha256:182755caa48300a7a0a1ba3065ffa2f15c8d5896d4824ca739cadbad0aac12fd",
+        "record": {
+          "id": "01JSZX6QRP3T8X14AA00070300",
+          "number": "00314"
+        },
+        "saved_at": "2026-12-30T09:02:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "quote_version": 1,
+        "request_key": "c3d0e480-5a2f-4b18-8c20-000000004005",
+        "operation_ref": "c3d0e480-5a2f-4b18-8c20-000000004000",
+        "review_ref": "c3d0e480-5a2f-4b18-8c20-000000004001",
+        "revision": 1
+      },
+      "response": {
+        "protocol_version": 1,
+        "quote_version": 1,
+        "kind": "record_status",
+        "operation_ref": "c3d0e480-5a2f-4b18-8c20-000000004000",
+        "review_ref": "c3d0e480-5a2f-4b18-8c20-000000004001",
+        "revision": 1,
+        "state": "cancelled"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "quote_version": 1,
+        "request_key": "c3d0e480-5a2f-4b18-8c20-000000004009",
+        "operation_ref": "c3d0e480-5a2f-4b18-8c20-000000004000",
+        "review_ref": "c3d0e480-5a2f-4b18-8c20-000000004002",
+        "revision": 2
+      },
+      "response": {
+        "protocol_version": 1,
+        "quote_version": 1,
+        "kind": "record_result",
+        "state": "saved",
+        "action": "quotation.reject",
+        "operation_ref": "c3d0e480-5a2f-4b18-8c20-000000004000",
+        "review_ref": "c3d0e480-5a2f-4b18-8c20-000000004002",
+        "revision": 2,
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "request_key": "c3d0e480-5a2f-4b18-8c20-000000004006",
+        "client_event_id": "c3d0e480-5a2f-4b18-8c20-000000004007",
+        "payload_digest": "sha256:e085c8d2f74c0f550e01dff6880f8683e62f000eba3b4ef4427ff5d828a94041",
+        "review_digest": "sha256:9c3659a2f2c27e691674d0d0894f67411af34c55dfc762a89890442e49ba484e",
+        "record": {
+          "id": "01JSZX6QRP3T8X14AA00070400",
+          "number": "qt-00420a"
+        },
+        "saved_at": "2026-12-30T09:02:00Z"
+      }
+    }
+  ]
+}
