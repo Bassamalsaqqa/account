@@ -980,6 +980,30 @@ test('shop time keeps expiry seconds and applies language and shop offset instea
     assert.match(create().shopTime(instant), /23:05:04.*UTC/);
 });
 
+test('terminal feedback scrolls the mounted result clear of the bottom bar after the review disappears', () => {
+    for (const phase of ['cancelled', 'committed']) {
+        const { ui } = fixture();
+        const visits = [];
+        let frame;
+        const target = { isConnected: true, focus: options => visits.push(options), scrollIntoView: options => visits.push(options) };
+        const doc = { defaultView: { requestAnimationFrame: callback => { frame = callback; } } };
+        let live;
+        ui.$el = { ownerDocument: doc, querySelector: selector => selector === '.aw-feedback' && live };
+        ui.init();
+        ui.$nextTick = callback => callback();
+        ui.phase = phase;
+        ui.focusResult();
+        assert.deepEqual(visits, []);
+        live = target;
+        frame();
+        assert.deepEqual(visits, [{ preventScroll: true }, { block: 'center', behavior: 'instant' }]);
+        ui.focusResult();
+        ui.invalidate();
+        frame();
+        assert.equal(visits.length, 2);
+    }
+});
+
 test('record focus stays in the mounted workspace after form and review controls are removed', async () => {
     const { ui, revise } = fixture();
     const visits = [];

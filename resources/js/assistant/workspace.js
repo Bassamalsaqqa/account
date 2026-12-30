@@ -202,10 +202,20 @@ export function workspace(config, services = {}) {
             this.phase = 'blocked';
         },
         focusResult() {
+            const token = epoch;
             this.$nextTick?.(() => {
-                const target = root ? root.querySelector('.aw-feedback') : this.$refs.result;
-                target?.focus({ preventScroll: true });
-                target?.scrollIntoView({ block: 'nearest' });
+                const reveal = () => {
+                    if (!active(token)) return;
+                    const target = root ? root.querySelector('.aw-feedback') : this.$refs.result;
+                    if (!target || target.isConnected === false) return;
+                    target.focus({ preventScroll: true });
+                    target.scrollIntoView({ block: this.terminal ? 'center' : 'nearest', behavior: 'instant' });
+                };
+                // Let the review unmount and the live result replace the progress
+                // label before measuring it above the fixed phone navigation.
+                const view = root?.ownerDocument?.defaultView;
+                if (this.terminal && view?.requestAnimationFrame) view.requestAnimationFrame(reveal);
+                else reveal();
             });
         },
         async run(name, work) {
