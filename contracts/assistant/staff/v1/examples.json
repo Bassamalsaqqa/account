@@ -1,0 +1,1456 @@
+{
+  "capabilities": [
+    {
+      "request": {
+        "protocol_version": 1,
+        "staff_version": 1
+      },
+      "response": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "kind": "record_capabilities",
+        "company": {
+          "id": "01JSZX6QRP3T8X14AA00000001",
+          "label": "Test shop"
+        },
+        "actor": {
+          "id": "01JSZX6QRP3T8X14AA00000002",
+          "label": "Nada"
+        },
+        "actions": [
+          "employee.create",
+          "employee.edit"
+        ]
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "staff_version": 1
+      },
+      "response": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "kind": "record_capabilities",
+        "company": {
+          "id": "01JSZX6QRP3T8X14AA00000001",
+          "label": "دكان الاختبار"
+        },
+        "actor": {
+          "id": "01JSZX6QRP3T8X14AA00000002",
+          "label": "ندى"
+        },
+        "actions": [
+          "employee.create",
+          "employee.edit"
+        ]
+      }
+    }
+  ],
+  "prepare": [
+    {
+      "request": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "request_key": "5faff170-4d3e-4f12-9a10-000100000003",
+        "action": "employee.create",
+        "form": {
+          "code": "001",
+          "name": "Sam Lee",
+          "phone": null,
+          "job_title": null,
+          "hire_date": null
+        }
+      },
+      "response": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "kind": "record_review",
+        "state": "awaiting_confirmation",
+        "company": {
+          "id": "01JSZX6QRP3T8X14AA00000001",
+          "label": "Test shop"
+        },
+        "actor": {
+          "id": "01JSZX6QRP3T8X14AA00000002",
+          "label": "Nada"
+        },
+        "operation_ref": "5faff170-4d3e-4f12-9a10-000100000000",
+        "review_ref": "5faff170-4d3e-4f12-9a10-000100000001",
+        "revision": 1,
+        "expires_at": "2026-12-30T09:05:00Z",
+        "action_ref": "Zg_hMjvc4gxT2wDM1xqaVBWmNB3AgMhC1OyrgVnwXYU",
+        "review_digest": "sha256:cf3af7d5e2b4ad22f64023f25e184cac74d61c0cac594b3c3252b93e248624ee",
+        "action": "employee.create",
+        "terms": {
+          "form": {
+            "code": "001",
+            "name": "Sam Lee",
+            "phone": null,
+            "job_title": null,
+            "hire_date": null
+          },
+          "code": "001",
+          "before": null,
+          "after": {
+            "name": "Sam Lee",
+            "phone": null,
+            "job_title": null,
+            "hire_date": null
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "request_key": "5faff170-4d3e-4f12-9a10-000200000003",
+        "action": "employee.edit",
+        "form": {
+          "code": "002",
+          "changes": {
+            "phone": null
+          }
+        }
+      },
+      "response": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "kind": "record_review",
+        "state": "awaiting_confirmation",
+        "company": {
+          "id": "01JSZX6QRP3T8X14AA00000001",
+          "label": "دكان الاختبار"
+        },
+        "actor": {
+          "id": "01JSZX6QRP3T8X14AA00000002",
+          "label": "ندى"
+        },
+        "operation_ref": "5faff170-4d3e-4f12-9a10-000200000000",
+        "review_ref": "5faff170-4d3e-4f12-9a10-000200000001",
+        "revision": 1,
+        "expires_at": "2026-12-30T09:05:00Z",
+        "action_ref": "IpQbxCDZIKZfWUM682Q09j9S9TBp-X69hsC9OJx4ruQ",
+        "review_digest": "sha256:3231c59842b6b9a625903cfb528319d72f59f6f6ea073724efb7e0860ae27773",
+        "action": "employee.edit",
+        "terms": {
+          "form": {
+            "code": "002",
+            "changes": {
+              "phone": null
+            }
+          },
+          "code": "002",
+          "before": {
+            "id": "01JSZX6QRP3T8X14AA00070200",
+            "name": "سلمى علي",
+            "phone": "0001234",
+            "job_title": "محاسبة",
+            "hire_date": "2024-02-29"
+          },
+          "after": {
+            "name": "سلمى علي",
+            "phone": null,
+            "job_title": "محاسبة",
+            "hire_date": "2024-02-29"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "request_key": "5faff170-4d3e-4f12-9a10-000300000003",
+        "action": "employee.create",
+        "form": {
+          "code": "010",
+          "name": "سلمى علي",
+          "phone": null,
+          "job_title": null,
+          "hire_date": null
+        }
+      },
+      "response": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "kind": "record_review",
+        "state": "awaiting_confirmation",
+        "company": {
+          "id": "01JSZX6QRP3T8X14AA00000001",
+          "label": "دكان الاختبار"
+        },
+        "actor": {
+          "id": "01JSZX6QRP3T8X14AA00000002",
+          "label": "ندى"
+        },
+        "operation_ref": "5faff170-4d3e-4f12-9a10-000300000000",
+        "review_ref": "5faff170-4d3e-4f12-9a10-000300000001",
+        "revision": 1,
+        "expires_at": "2026-12-30T09:05:00Z",
+        "action_ref": "XPdZDM8WRW8EC9sx3X1g4ekcq7Ttl4X-j0BHYTMNpEw",
+        "review_digest": "sha256:2e9b4e5e046940c4c202a50bccdf32a8e16eeaf1e36ff51f2595c1250832d65c",
+        "action": "employee.create",
+        "terms": {
+          "form": {
+            "code": "010",
+            "name": "سلمى علي",
+            "phone": null,
+            "job_title": null,
+            "hire_date": null
+          },
+          "code": "010",
+          "before": null,
+          "after": {
+            "name": "سلمى علي",
+            "phone": null,
+            "job_title": null,
+            "hire_date": null
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "request_key": "5faff170-4d3e-4f12-9a10-000400000003",
+        "action": "employee.edit",
+        "form": {
+          "code": "020",
+          "changes": {
+            "phone": null
+          }
+        }
+      },
+      "response": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "kind": "record_review",
+        "state": "awaiting_confirmation",
+        "company": {
+          "id": "01JSZX6QRP3T8X14AA00000001",
+          "label": "Test shop"
+        },
+        "actor": {
+          "id": "01JSZX6QRP3T8X14AA00000002",
+          "label": "Nada"
+        },
+        "operation_ref": "5faff170-4d3e-4f12-9a10-000400000000",
+        "review_ref": "5faff170-4d3e-4f12-9a10-000400000001",
+        "revision": 1,
+        "expires_at": "2026-12-30T09:05:00Z",
+        "action_ref": "h5lgLFao2RphW35gi0y7eGl5hP_q6H82fjuKL0kiL2c",
+        "review_digest": "sha256:09d43e98ec1fe79ce5b6678a6b16080f2393c67920ccb6c289b824f33e9d21c1",
+        "action": "employee.edit",
+        "terms": {
+          "form": {
+            "code": "020",
+            "changes": {
+              "phone": null
+            }
+          },
+          "code": "020",
+          "before": {
+            "id": "01JSZX6QRP3T8X14AA00080200",
+            "name": "Sam Lee",
+            "phone": "0001234",
+            "job_title": "Clerk",
+            "hire_date": "2024-02-29"
+          },
+          "after": {
+            "name": "Sam Lee",
+            "phone": null,
+            "job_title": "Clerk",
+            "hire_date": "2024-02-29"
+          }
+        }
+      }
+    }
+  ],
+  "revise": [
+    {
+      "request": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "request_key": "5faff170-4d3e-4f12-9a10-000100000004",
+        "operation_ref": "5faff170-4d3e-4f12-9a10-000100000000",
+        "review_ref": "5faff170-4d3e-4f12-9a10-000100000001",
+        "revision": 1,
+        "action": "employee.create",
+        "form": {
+          "code": "001",
+          "name": "Sam Lee",
+          "phone": "0001234",
+          "job_title": "Clerk",
+          "hire_date": "2024-02-29"
+        }
+      },
+      "response": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "kind": "record_review",
+        "state": "awaiting_confirmation",
+        "company": {
+          "id": "01JSZX6QRP3T8X14AA00000001",
+          "label": "Test shop"
+        },
+        "actor": {
+          "id": "01JSZX6QRP3T8X14AA00000002",
+          "label": "Nada"
+        },
+        "operation_ref": "5faff170-4d3e-4f12-9a10-000100000000",
+        "review_ref": "5faff170-4d3e-4f12-9a10-000100000002",
+        "revision": 2,
+        "expires_at": "2026-12-30T09:05:00Z",
+        "action_ref": "KaZBeQPmWxGIlKFWWaOT0JDQ61fUY2Sh1-51KzqRogI",
+        "review_digest": "sha256:96be5c692e9ef7fa881b0ecd565cf6ab885b358f1f952421c7d0205899a3b081",
+        "action": "employee.create",
+        "terms": {
+          "form": {
+            "code": "001",
+            "name": "Sam Lee",
+            "phone": "0001234",
+            "job_title": "Clerk",
+            "hire_date": "2024-02-29"
+          },
+          "code": "001",
+          "before": null,
+          "after": {
+            "name": "Sam Lee",
+            "phone": "0001234",
+            "job_title": "Clerk",
+            "hire_date": "2024-02-29"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "request_key": "5faff170-4d3e-4f12-9a10-000200000004",
+        "operation_ref": "5faff170-4d3e-4f12-9a10-000200000000",
+        "review_ref": "5faff170-4d3e-4f12-9a10-000200000001",
+        "revision": 1,
+        "action": "employee.edit",
+        "form": {
+          "code": "002",
+          "changes": {
+            "phone": null,
+            "job_title": null,
+            "hire_date": null
+          }
+        }
+      },
+      "response": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "kind": "record_review",
+        "state": "awaiting_confirmation",
+        "company": {
+          "id": "01JSZX6QRP3T8X14AA00000001",
+          "label": "دكان الاختبار"
+        },
+        "actor": {
+          "id": "01JSZX6QRP3T8X14AA00000002",
+          "label": "ندى"
+        },
+        "operation_ref": "5faff170-4d3e-4f12-9a10-000200000000",
+        "review_ref": "5faff170-4d3e-4f12-9a10-000200000002",
+        "revision": 2,
+        "expires_at": "2026-12-30T09:05:00Z",
+        "action_ref": "1WlKdkdoZuaec4AnHK8YQ0HTAidk2g8Z59hFQ7G_nCw",
+        "review_digest": "sha256:dcb5258e0ba294476f787a1878902b83e010754e92691561b9e2d4fbdba20195",
+        "action": "employee.edit",
+        "terms": {
+          "form": {
+            "code": "002",
+            "changes": {
+              "phone": null,
+              "job_title": null,
+              "hire_date": null
+            }
+          },
+          "code": "002",
+          "before": {
+            "id": "01JSZX6QRP3T8X14AA00070200",
+            "name": "سلمى علي",
+            "phone": "0001234",
+            "job_title": "محاسبة",
+            "hire_date": "2024-02-29"
+          },
+          "after": {
+            "name": "سلمى علي",
+            "phone": null,
+            "job_title": null,
+            "hire_date": null
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "request_key": "5faff170-4d3e-4f12-9a10-000300000004",
+        "operation_ref": "5faff170-4d3e-4f12-9a10-000300000000",
+        "review_ref": "5faff170-4d3e-4f12-9a10-000300000001",
+        "revision": 1,
+        "action": "employee.create",
+        "form": {
+          "code": "010",
+          "name": "سلمى علي",
+          "phone": "0001234",
+          "job_title": "محاسبة",
+          "hire_date": "2024-02-29"
+        }
+      },
+      "response": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "kind": "record_review",
+        "state": "awaiting_confirmation",
+        "company": {
+          "id": "01JSZX6QRP3T8X14AA00000001",
+          "label": "دكان الاختبار"
+        },
+        "actor": {
+          "id": "01JSZX6QRP3T8X14AA00000002",
+          "label": "ندى"
+        },
+        "operation_ref": "5faff170-4d3e-4f12-9a10-000300000000",
+        "review_ref": "5faff170-4d3e-4f12-9a10-000300000002",
+        "revision": 2,
+        "expires_at": "2026-12-30T09:05:00Z",
+        "action_ref": "7T7F_tufa41BN9EOr_rOnppHFIiAjnidTrUV92R3tiY",
+        "review_digest": "sha256:b599724272b2583cb3b5a53c97241e4f605f3464a709244a1f95ca19421b85be",
+        "action": "employee.create",
+        "terms": {
+          "form": {
+            "code": "010",
+            "name": "سلمى علي",
+            "phone": "0001234",
+            "job_title": "محاسبة",
+            "hire_date": "2024-02-29"
+          },
+          "code": "010",
+          "before": null,
+          "after": {
+            "name": "سلمى علي",
+            "phone": "0001234",
+            "job_title": "محاسبة",
+            "hire_date": "2024-02-29"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "request_key": "5faff170-4d3e-4f12-9a10-000400000004",
+        "operation_ref": "5faff170-4d3e-4f12-9a10-000400000000",
+        "review_ref": "5faff170-4d3e-4f12-9a10-000400000001",
+        "revision": 1,
+        "action": "employee.edit",
+        "form": {
+          "code": "020",
+          "changes": {
+            "phone": null,
+            "job_title": null,
+            "hire_date": null
+          }
+        }
+      },
+      "response": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "kind": "record_review",
+        "state": "awaiting_confirmation",
+        "company": {
+          "id": "01JSZX6QRP3T8X14AA00000001",
+          "label": "Test shop"
+        },
+        "actor": {
+          "id": "01JSZX6QRP3T8X14AA00000002",
+          "label": "Nada"
+        },
+        "operation_ref": "5faff170-4d3e-4f12-9a10-000400000000",
+        "review_ref": "5faff170-4d3e-4f12-9a10-000400000002",
+        "revision": 2,
+        "expires_at": "2026-12-30T09:05:00Z",
+        "action_ref": "xAo3nt-lV-Po9uijfCC4kovq5Ph5WHeCokddpK7bqnA",
+        "review_digest": "sha256:c1a8d718a8854b961e4acb6c74ae6187547ab5c999ede063391fac78bfe88593",
+        "action": "employee.edit",
+        "terms": {
+          "form": {
+            "code": "020",
+            "changes": {
+              "phone": null,
+              "job_title": null,
+              "hire_date": null
+            }
+          },
+          "code": "020",
+          "before": {
+            "id": "01JSZX6QRP3T8X14AA00080200",
+            "name": "Sam Lee",
+            "phone": "0001234",
+            "job_title": "Clerk",
+            "hire_date": "2024-02-29"
+          },
+          "after": {
+            "name": "Sam Lee",
+            "phone": null,
+            "job_title": null,
+            "hire_date": null
+          }
+        }
+      }
+    }
+  ],
+  "confirm": [
+    {
+      "request": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "request_key": "5faff170-4d3e-4f12-9a10-000100000006",
+        "operation_ref": "5faff170-4d3e-4f12-9a10-000100000000",
+        "client_event_id": "5faff170-4d3e-4f12-9a10-000100000007",
+        "review_ref": "5faff170-4d3e-4f12-9a10-000100000002",
+        "revision": 2,
+        "review_digest": "sha256:96be5c692e9ef7fa881b0ecd565cf6ab885b358f1f952421c7d0205899a3b081",
+        "action_ref": "KaZBeQPmWxGIlKFWWaOT0JDQ61fUY2Sh1-51KzqRogI",
+        "payload_digest": "sha256:f69480983bbd378e320e93a8fe2b8eeadcd82a670c365f3ff77967aa908cf817"
+      },
+      "response": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "kind": "record_result",
+        "state": "saved",
+        "action": "employee.create",
+        "operation_ref": "5faff170-4d3e-4f12-9a10-000100000000",
+        "review_ref": "5faff170-4d3e-4f12-9a10-000100000002",
+        "revision": 2,
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "request_key": "5faff170-4d3e-4f12-9a10-000100000006",
+        "client_event_id": "5faff170-4d3e-4f12-9a10-000100000007",
+        "payload_digest": "sha256:f69480983bbd378e320e93a8fe2b8eeadcd82a670c365f3ff77967aa908cf817",
+        "review_digest": "sha256:96be5c692e9ef7fa881b0ecd565cf6ab885b358f1f952421c7d0205899a3b081",
+        "record": {
+          "id": "01JSZX6QRP3T8X14AA00070100",
+          "number": "001"
+        },
+        "saved_at": "2026-12-30T09:02:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "request_key": "5faff170-4d3e-4f12-9a10-000200000006",
+        "operation_ref": "5faff170-4d3e-4f12-9a10-000200000000",
+        "client_event_id": "5faff170-4d3e-4f12-9a10-000200000007",
+        "review_ref": "5faff170-4d3e-4f12-9a10-000200000002",
+        "revision": 2,
+        "review_digest": "sha256:dcb5258e0ba294476f787a1878902b83e010754e92691561b9e2d4fbdba20195",
+        "action_ref": "1WlKdkdoZuaec4AnHK8YQ0HTAidk2g8Z59hFQ7G_nCw",
+        "payload_digest": "sha256:28cc6e112c06922785fb6f3e1965cb534762fef46915f079f0806a954cebf6fe"
+      },
+      "response": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "kind": "record_result",
+        "state": "saved",
+        "action": "employee.edit",
+        "operation_ref": "5faff170-4d3e-4f12-9a10-000200000000",
+        "review_ref": "5faff170-4d3e-4f12-9a10-000200000002",
+        "revision": 2,
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "request_key": "5faff170-4d3e-4f12-9a10-000200000006",
+        "client_event_id": "5faff170-4d3e-4f12-9a10-000200000007",
+        "payload_digest": "sha256:28cc6e112c06922785fb6f3e1965cb534762fef46915f079f0806a954cebf6fe",
+        "review_digest": "sha256:dcb5258e0ba294476f787a1878902b83e010754e92691561b9e2d4fbdba20195",
+        "record": {
+          "id": "01JSZX6QRP3T8X14AA00070200",
+          "number": "002"
+        },
+        "saved_at": "2026-12-30T09:02:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "request_key": "5faff170-4d3e-4f12-9a10-000300000006",
+        "operation_ref": "5faff170-4d3e-4f12-9a10-000300000000",
+        "client_event_id": "5faff170-4d3e-4f12-9a10-000300000007",
+        "review_ref": "5faff170-4d3e-4f12-9a10-000300000002",
+        "revision": 2,
+        "review_digest": "sha256:b599724272b2583cb3b5a53c97241e4f605f3464a709244a1f95ca19421b85be",
+        "action_ref": "7T7F_tufa41BN9EOr_rOnppHFIiAjnidTrUV92R3tiY",
+        "payload_digest": "sha256:b4aa0c914ca69a90d1035681ec33d6a54895078f1a4b58f9269eddf25e56e18d"
+      },
+      "response": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "kind": "record_result",
+        "state": "saved",
+        "action": "employee.create",
+        "operation_ref": "5faff170-4d3e-4f12-9a10-000300000000",
+        "review_ref": "5faff170-4d3e-4f12-9a10-000300000002",
+        "revision": 2,
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "request_key": "5faff170-4d3e-4f12-9a10-000300000006",
+        "client_event_id": "5faff170-4d3e-4f12-9a10-000300000007",
+        "payload_digest": "sha256:b4aa0c914ca69a90d1035681ec33d6a54895078f1a4b58f9269eddf25e56e18d",
+        "review_digest": "sha256:b599724272b2583cb3b5a53c97241e4f605f3464a709244a1f95ca19421b85be",
+        "record": {
+          "id": "01JSZX6QRP3T8X14AA00080100",
+          "number": "010"
+        },
+        "saved_at": "2026-12-30T09:02:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "request_key": "5faff170-4d3e-4f12-9a10-000400000006",
+        "operation_ref": "5faff170-4d3e-4f12-9a10-000400000000",
+        "client_event_id": "5faff170-4d3e-4f12-9a10-000400000007",
+        "review_ref": "5faff170-4d3e-4f12-9a10-000400000002",
+        "revision": 2,
+        "review_digest": "sha256:c1a8d718a8854b961e4acb6c74ae6187547ab5c999ede063391fac78bfe88593",
+        "action_ref": "xAo3nt-lV-Po9uijfCC4kovq5Ph5WHeCokddpK7bqnA",
+        "payload_digest": "sha256:950968315a3748ccab15b862b54a102079d09d7f5f5f882c8f5ab7c6ec924dde"
+      },
+      "response": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "kind": "record_result",
+        "state": "saved",
+        "action": "employee.edit",
+        "operation_ref": "5faff170-4d3e-4f12-9a10-000400000000",
+        "review_ref": "5faff170-4d3e-4f12-9a10-000400000002",
+        "revision": 2,
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "request_key": "5faff170-4d3e-4f12-9a10-000400000006",
+        "client_event_id": "5faff170-4d3e-4f12-9a10-000400000007",
+        "payload_digest": "sha256:950968315a3748ccab15b862b54a102079d09d7f5f5f882c8f5ab7c6ec924dde",
+        "review_digest": "sha256:c1a8d718a8854b961e4acb6c74ae6187547ab5c999ede063391fac78bfe88593",
+        "record": {
+          "id": "01JSZX6QRP3T8X14AA00080200",
+          "number": "020"
+        },
+        "saved_at": "2026-12-30T09:02:00Z"
+      }
+    }
+  ],
+  "status": [
+    {
+      "request": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "request_key": "5faff170-4d3e-4f12-9a10-000100000006",
+        "operation_ref": "5faff170-4d3e-4f12-9a10-000100000000",
+        "client_event_id": "5faff170-4d3e-4f12-9a10-000100000007",
+        "payload_digest": "sha256:f69480983bbd378e320e93a8fe2b8eeadcd82a670c365f3ff77967aa908cf817",
+        "lookup_id": "5faff170-4d3e-4f12-9a10-000100000008"
+      },
+      "response": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "kind": "record_result",
+        "state": "saved",
+        "action": "employee.create",
+        "operation_ref": "5faff170-4d3e-4f12-9a10-000100000000",
+        "review_ref": "5faff170-4d3e-4f12-9a10-000100000002",
+        "revision": 2,
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "request_key": "5faff170-4d3e-4f12-9a10-000100000006",
+        "client_event_id": "5faff170-4d3e-4f12-9a10-000100000007",
+        "payload_digest": "sha256:f69480983bbd378e320e93a8fe2b8eeadcd82a670c365f3ff77967aa908cf817",
+        "review_digest": "sha256:96be5c692e9ef7fa881b0ecd565cf6ab885b358f1f952421c7d0205899a3b081",
+        "record": {
+          "id": "01JSZX6QRP3T8X14AA00070100",
+          "number": "001"
+        },
+        "saved_at": "2026-12-30T09:02:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "request_key": "5faff170-4d3e-4f12-9a10-000100000006",
+        "operation_ref": "5faff170-4d3e-4f12-9a10-000100000000",
+        "client_event_id": "5faff170-4d3e-4f12-9a10-000100000007",
+        "payload_digest": "sha256:f69480983bbd378e320e93a8fe2b8eeadcd82a670c365f3ff77967aa908cf817",
+        "lookup_id": "5faff170-4d3e-4f12-9a10-00010000000a"
+      },
+      "response": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "request_key": "5faff170-4d3e-4f12-9a10-000100000006",
+        "operation_ref": "5faff170-4d3e-4f12-9a10-000100000000",
+        "client_event_id": "5faff170-4d3e-4f12-9a10-000100000007",
+        "payload_digest": "sha256:f69480983bbd378e320e93a8fe2b8eeadcd82a670c365f3ff77967aa908cf817",
+        "kind": "record_status",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "state": "in_progress",
+        "checked_at": "2026-12-30T09:03:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "request_key": "5faff170-4d3e-4f12-9a10-000100000006",
+        "operation_ref": "5faff170-4d3e-4f12-9a10-000100000000",
+        "client_event_id": "5faff170-4d3e-4f12-9a10-000100000007",
+        "payload_digest": "sha256:f69480983bbd378e320e93a8fe2b8eeadcd82a670c365f3ff77967aa908cf817",
+        "lookup_id": "5faff170-4d3e-4f12-9a10-00010000000b"
+      },
+      "response": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "request_key": "5faff170-4d3e-4f12-9a10-000100000006",
+        "operation_ref": "5faff170-4d3e-4f12-9a10-000100000000",
+        "client_event_id": "5faff170-4d3e-4f12-9a10-000100000007",
+        "payload_digest": "sha256:f69480983bbd378e320e93a8fe2b8eeadcd82a670c365f3ff77967aa908cf817",
+        "kind": "record_status",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "state": "unknown",
+        "checked_at": "2026-12-30T09:03:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "request_key": "5faff170-4d3e-4f12-9a10-000100000006",
+        "operation_ref": "5faff170-4d3e-4f12-9a10-000100000000",
+        "client_event_id": "5faff170-4d3e-4f12-9a10-000100000007",
+        "payload_digest": "sha256:f69480983bbd378e320e93a8fe2b8eeadcd82a670c365f3ff77967aa908cf817",
+        "lookup_id": "5faff170-4d3e-4f12-9a10-00010000000c"
+      },
+      "response": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "request_key": "5faff170-4d3e-4f12-9a10-000100000006",
+        "operation_ref": "5faff170-4d3e-4f12-9a10-000100000000",
+        "client_event_id": "5faff170-4d3e-4f12-9a10-000100000007",
+        "payload_digest": "sha256:f69480983bbd378e320e93a8fe2b8eeadcd82a670c365f3ff77967aa908cf817",
+        "kind": "record_status",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "state": "rejected",
+        "checked_at": "2026-12-30T09:03:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "request_key": "5faff170-4d3e-4f12-9a10-000100000006",
+        "operation_ref": "5faff170-4d3e-4f12-9a10-000100000000",
+        "client_event_id": "5faff170-4d3e-4f12-9a10-000100000007",
+        "payload_digest": "sha256:f69480983bbd378e320e93a8fe2b8eeadcd82a670c365f3ff77967aa908cf817",
+        "lookup_id": "5faff170-4d3e-4f12-9a10-00010000000d"
+      },
+      "response": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "request_key": "5faff170-4d3e-4f12-9a10-000100000006",
+        "operation_ref": "5faff170-4d3e-4f12-9a10-000100000000",
+        "client_event_id": "5faff170-4d3e-4f12-9a10-000100000007",
+        "payload_digest": "sha256:f69480983bbd378e320e93a8fe2b8eeadcd82a670c365f3ff77967aa908cf817",
+        "kind": "record_status",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "state": "cancelled",
+        "checked_at": "2026-12-30T09:03:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "request_key": "5faff170-4d3e-4f12-9a10-000100000006",
+        "operation_ref": "5faff170-4d3e-4f12-9a10-000100000000",
+        "client_event_id": "5faff170-4d3e-4f12-9a10-000100000007",
+        "payload_digest": "sha256:f69480983bbd378e320e93a8fe2b8eeadcd82a670c365f3ff77967aa908cf817",
+        "lookup_id": "5faff170-4d3e-4f12-9a10-00010000000e"
+      },
+      "response": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "request_key": "5faff170-4d3e-4f12-9a10-000100000006",
+        "operation_ref": "5faff170-4d3e-4f12-9a10-000100000000",
+        "client_event_id": "5faff170-4d3e-4f12-9a10-000100000007",
+        "payload_digest": "sha256:f69480983bbd378e320e93a8fe2b8eeadcd82a670c365f3ff77967aa908cf817",
+        "kind": "record_status",
+        "review_ref": "5faff170-4d3e-4f12-9a10-000100000002",
+        "revision": 2,
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "state": "known_absent",
+        "checked_at": "2026-12-30T09:03:00Z",
+        "expires_at": "2026-12-30T09:05:00Z",
+        "review_digest": "sha256:c51231ee1799ad5bb9dd6bf044973344696cee4e9590cc684a6131eef1f01a23",
+        "lookup_id": "5faff170-4d3e-4f12-9a10-00010000000e"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "request_key": "5faff170-4d3e-4f12-9a10-000200000006",
+        "operation_ref": "5faff170-4d3e-4f12-9a10-000200000000",
+        "client_event_id": "5faff170-4d3e-4f12-9a10-000200000007",
+        "payload_digest": "sha256:28cc6e112c06922785fb6f3e1965cb534762fef46915f079f0806a954cebf6fe",
+        "lookup_id": "5faff170-4d3e-4f12-9a10-000200000008"
+      },
+      "response": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "kind": "record_result",
+        "state": "saved",
+        "action": "employee.edit",
+        "operation_ref": "5faff170-4d3e-4f12-9a10-000200000000",
+        "review_ref": "5faff170-4d3e-4f12-9a10-000200000002",
+        "revision": 2,
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "request_key": "5faff170-4d3e-4f12-9a10-000200000006",
+        "client_event_id": "5faff170-4d3e-4f12-9a10-000200000007",
+        "payload_digest": "sha256:28cc6e112c06922785fb6f3e1965cb534762fef46915f079f0806a954cebf6fe",
+        "review_digest": "sha256:dcb5258e0ba294476f787a1878902b83e010754e92691561b9e2d4fbdba20195",
+        "record": {
+          "id": "01JSZX6QRP3T8X14AA00070200",
+          "number": "002"
+        },
+        "saved_at": "2026-12-30T09:02:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "request_key": "5faff170-4d3e-4f12-9a10-000200000006",
+        "operation_ref": "5faff170-4d3e-4f12-9a10-000200000000",
+        "client_event_id": "5faff170-4d3e-4f12-9a10-000200000007",
+        "payload_digest": "sha256:28cc6e112c06922785fb6f3e1965cb534762fef46915f079f0806a954cebf6fe",
+        "lookup_id": "5faff170-4d3e-4f12-9a10-00020000000a"
+      },
+      "response": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "request_key": "5faff170-4d3e-4f12-9a10-000200000006",
+        "operation_ref": "5faff170-4d3e-4f12-9a10-000200000000",
+        "client_event_id": "5faff170-4d3e-4f12-9a10-000200000007",
+        "payload_digest": "sha256:28cc6e112c06922785fb6f3e1965cb534762fef46915f079f0806a954cebf6fe",
+        "kind": "record_status",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "state": "in_progress",
+        "checked_at": "2026-12-30T09:03:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "request_key": "5faff170-4d3e-4f12-9a10-000200000006",
+        "operation_ref": "5faff170-4d3e-4f12-9a10-000200000000",
+        "client_event_id": "5faff170-4d3e-4f12-9a10-000200000007",
+        "payload_digest": "sha256:28cc6e112c06922785fb6f3e1965cb534762fef46915f079f0806a954cebf6fe",
+        "lookup_id": "5faff170-4d3e-4f12-9a10-00020000000b"
+      },
+      "response": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "request_key": "5faff170-4d3e-4f12-9a10-000200000006",
+        "operation_ref": "5faff170-4d3e-4f12-9a10-000200000000",
+        "client_event_id": "5faff170-4d3e-4f12-9a10-000200000007",
+        "payload_digest": "sha256:28cc6e112c06922785fb6f3e1965cb534762fef46915f079f0806a954cebf6fe",
+        "kind": "record_status",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "state": "unknown",
+        "checked_at": "2026-12-30T09:03:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "request_key": "5faff170-4d3e-4f12-9a10-000200000006",
+        "operation_ref": "5faff170-4d3e-4f12-9a10-000200000000",
+        "client_event_id": "5faff170-4d3e-4f12-9a10-000200000007",
+        "payload_digest": "sha256:28cc6e112c06922785fb6f3e1965cb534762fef46915f079f0806a954cebf6fe",
+        "lookup_id": "5faff170-4d3e-4f12-9a10-00020000000c"
+      },
+      "response": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "request_key": "5faff170-4d3e-4f12-9a10-000200000006",
+        "operation_ref": "5faff170-4d3e-4f12-9a10-000200000000",
+        "client_event_id": "5faff170-4d3e-4f12-9a10-000200000007",
+        "payload_digest": "sha256:28cc6e112c06922785fb6f3e1965cb534762fef46915f079f0806a954cebf6fe",
+        "kind": "record_status",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "state": "rejected",
+        "checked_at": "2026-12-30T09:03:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "request_key": "5faff170-4d3e-4f12-9a10-000200000006",
+        "operation_ref": "5faff170-4d3e-4f12-9a10-000200000000",
+        "client_event_id": "5faff170-4d3e-4f12-9a10-000200000007",
+        "payload_digest": "sha256:28cc6e112c06922785fb6f3e1965cb534762fef46915f079f0806a954cebf6fe",
+        "lookup_id": "5faff170-4d3e-4f12-9a10-00020000000d"
+      },
+      "response": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "request_key": "5faff170-4d3e-4f12-9a10-000200000006",
+        "operation_ref": "5faff170-4d3e-4f12-9a10-000200000000",
+        "client_event_id": "5faff170-4d3e-4f12-9a10-000200000007",
+        "payload_digest": "sha256:28cc6e112c06922785fb6f3e1965cb534762fef46915f079f0806a954cebf6fe",
+        "kind": "record_status",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "state": "cancelled",
+        "checked_at": "2026-12-30T09:03:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "request_key": "5faff170-4d3e-4f12-9a10-000200000006",
+        "operation_ref": "5faff170-4d3e-4f12-9a10-000200000000",
+        "client_event_id": "5faff170-4d3e-4f12-9a10-000200000007",
+        "payload_digest": "sha256:28cc6e112c06922785fb6f3e1965cb534762fef46915f079f0806a954cebf6fe",
+        "lookup_id": "5faff170-4d3e-4f12-9a10-00020000000e"
+      },
+      "response": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "request_key": "5faff170-4d3e-4f12-9a10-000200000006",
+        "operation_ref": "5faff170-4d3e-4f12-9a10-000200000000",
+        "client_event_id": "5faff170-4d3e-4f12-9a10-000200000007",
+        "payload_digest": "sha256:28cc6e112c06922785fb6f3e1965cb534762fef46915f079f0806a954cebf6fe",
+        "kind": "record_status",
+        "review_ref": "5faff170-4d3e-4f12-9a10-000200000002",
+        "revision": 2,
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "state": "known_absent",
+        "checked_at": "2026-12-30T09:03:00Z",
+        "expires_at": "2026-12-30T09:05:00Z",
+        "review_digest": "sha256:7ce30ed4d20d724d38ff4d9e20973810abed8623d32e38e572f1b7dea06bf3a3",
+        "lookup_id": "5faff170-4d3e-4f12-9a10-00020000000e"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "request_key": "5faff170-4d3e-4f12-9a10-000300000006",
+        "operation_ref": "5faff170-4d3e-4f12-9a10-000300000000",
+        "client_event_id": "5faff170-4d3e-4f12-9a10-000300000007",
+        "payload_digest": "sha256:b4aa0c914ca69a90d1035681ec33d6a54895078f1a4b58f9269eddf25e56e18d",
+        "lookup_id": "5faff170-4d3e-4f12-9a10-000300000008"
+      },
+      "response": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "kind": "record_result",
+        "state": "saved",
+        "action": "employee.create",
+        "operation_ref": "5faff170-4d3e-4f12-9a10-000300000000",
+        "review_ref": "5faff170-4d3e-4f12-9a10-000300000002",
+        "revision": 2,
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "request_key": "5faff170-4d3e-4f12-9a10-000300000006",
+        "client_event_id": "5faff170-4d3e-4f12-9a10-000300000007",
+        "payload_digest": "sha256:b4aa0c914ca69a90d1035681ec33d6a54895078f1a4b58f9269eddf25e56e18d",
+        "review_digest": "sha256:b599724272b2583cb3b5a53c97241e4f605f3464a709244a1f95ca19421b85be",
+        "record": {
+          "id": "01JSZX6QRP3T8X14AA00080100",
+          "number": "010"
+        },
+        "saved_at": "2026-12-30T09:02:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "request_key": "5faff170-4d3e-4f12-9a10-000300000006",
+        "operation_ref": "5faff170-4d3e-4f12-9a10-000300000000",
+        "client_event_id": "5faff170-4d3e-4f12-9a10-000300000007",
+        "payload_digest": "sha256:b4aa0c914ca69a90d1035681ec33d6a54895078f1a4b58f9269eddf25e56e18d",
+        "lookup_id": "5faff170-4d3e-4f12-9a10-00030000000a"
+      },
+      "response": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "request_key": "5faff170-4d3e-4f12-9a10-000300000006",
+        "operation_ref": "5faff170-4d3e-4f12-9a10-000300000000",
+        "client_event_id": "5faff170-4d3e-4f12-9a10-000300000007",
+        "payload_digest": "sha256:b4aa0c914ca69a90d1035681ec33d6a54895078f1a4b58f9269eddf25e56e18d",
+        "kind": "record_status",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "state": "in_progress",
+        "checked_at": "2026-12-30T09:03:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "request_key": "5faff170-4d3e-4f12-9a10-000300000006",
+        "operation_ref": "5faff170-4d3e-4f12-9a10-000300000000",
+        "client_event_id": "5faff170-4d3e-4f12-9a10-000300000007",
+        "payload_digest": "sha256:b4aa0c914ca69a90d1035681ec33d6a54895078f1a4b58f9269eddf25e56e18d",
+        "lookup_id": "5faff170-4d3e-4f12-9a10-00030000000b"
+      },
+      "response": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "request_key": "5faff170-4d3e-4f12-9a10-000300000006",
+        "operation_ref": "5faff170-4d3e-4f12-9a10-000300000000",
+        "client_event_id": "5faff170-4d3e-4f12-9a10-000300000007",
+        "payload_digest": "sha256:b4aa0c914ca69a90d1035681ec33d6a54895078f1a4b58f9269eddf25e56e18d",
+        "kind": "record_status",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "state": "unknown",
+        "checked_at": "2026-12-30T09:03:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "request_key": "5faff170-4d3e-4f12-9a10-000300000006",
+        "operation_ref": "5faff170-4d3e-4f12-9a10-000300000000",
+        "client_event_id": "5faff170-4d3e-4f12-9a10-000300000007",
+        "payload_digest": "sha256:b4aa0c914ca69a90d1035681ec33d6a54895078f1a4b58f9269eddf25e56e18d",
+        "lookup_id": "5faff170-4d3e-4f12-9a10-00030000000c"
+      },
+      "response": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "request_key": "5faff170-4d3e-4f12-9a10-000300000006",
+        "operation_ref": "5faff170-4d3e-4f12-9a10-000300000000",
+        "client_event_id": "5faff170-4d3e-4f12-9a10-000300000007",
+        "payload_digest": "sha256:b4aa0c914ca69a90d1035681ec33d6a54895078f1a4b58f9269eddf25e56e18d",
+        "kind": "record_status",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "state": "rejected",
+        "checked_at": "2026-12-30T09:03:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "request_key": "5faff170-4d3e-4f12-9a10-000300000006",
+        "operation_ref": "5faff170-4d3e-4f12-9a10-000300000000",
+        "client_event_id": "5faff170-4d3e-4f12-9a10-000300000007",
+        "payload_digest": "sha256:b4aa0c914ca69a90d1035681ec33d6a54895078f1a4b58f9269eddf25e56e18d",
+        "lookup_id": "5faff170-4d3e-4f12-9a10-00030000000d"
+      },
+      "response": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "request_key": "5faff170-4d3e-4f12-9a10-000300000006",
+        "operation_ref": "5faff170-4d3e-4f12-9a10-000300000000",
+        "client_event_id": "5faff170-4d3e-4f12-9a10-000300000007",
+        "payload_digest": "sha256:b4aa0c914ca69a90d1035681ec33d6a54895078f1a4b58f9269eddf25e56e18d",
+        "kind": "record_status",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "state": "cancelled",
+        "checked_at": "2026-12-30T09:03:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "request_key": "5faff170-4d3e-4f12-9a10-000300000006",
+        "operation_ref": "5faff170-4d3e-4f12-9a10-000300000000",
+        "client_event_id": "5faff170-4d3e-4f12-9a10-000300000007",
+        "payload_digest": "sha256:b4aa0c914ca69a90d1035681ec33d6a54895078f1a4b58f9269eddf25e56e18d",
+        "lookup_id": "5faff170-4d3e-4f12-9a10-00030000000e"
+      },
+      "response": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "request_key": "5faff170-4d3e-4f12-9a10-000300000006",
+        "operation_ref": "5faff170-4d3e-4f12-9a10-000300000000",
+        "client_event_id": "5faff170-4d3e-4f12-9a10-000300000007",
+        "payload_digest": "sha256:b4aa0c914ca69a90d1035681ec33d6a54895078f1a4b58f9269eddf25e56e18d",
+        "kind": "record_status",
+        "review_ref": "5faff170-4d3e-4f12-9a10-000300000002",
+        "revision": 2,
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "state": "known_absent",
+        "checked_at": "2026-12-30T09:03:00Z",
+        "expires_at": "2026-12-30T09:05:00Z",
+        "review_digest": "sha256:a796b47049d2c5a1f7446a31b493abb817a7c50128ed5c47707edcadc4bdb43f",
+        "lookup_id": "5faff170-4d3e-4f12-9a10-00030000000e"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "request_key": "5faff170-4d3e-4f12-9a10-000400000006",
+        "operation_ref": "5faff170-4d3e-4f12-9a10-000400000000",
+        "client_event_id": "5faff170-4d3e-4f12-9a10-000400000007",
+        "payload_digest": "sha256:950968315a3748ccab15b862b54a102079d09d7f5f5f882c8f5ab7c6ec924dde",
+        "lookup_id": "5faff170-4d3e-4f12-9a10-000400000008"
+      },
+      "response": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "kind": "record_result",
+        "state": "saved",
+        "action": "employee.edit",
+        "operation_ref": "5faff170-4d3e-4f12-9a10-000400000000",
+        "review_ref": "5faff170-4d3e-4f12-9a10-000400000002",
+        "revision": 2,
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "request_key": "5faff170-4d3e-4f12-9a10-000400000006",
+        "client_event_id": "5faff170-4d3e-4f12-9a10-000400000007",
+        "payload_digest": "sha256:950968315a3748ccab15b862b54a102079d09d7f5f5f882c8f5ab7c6ec924dde",
+        "review_digest": "sha256:c1a8d718a8854b961e4acb6c74ae6187547ab5c999ede063391fac78bfe88593",
+        "record": {
+          "id": "01JSZX6QRP3T8X14AA00080200",
+          "number": "020"
+        },
+        "saved_at": "2026-12-30T09:02:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "request_key": "5faff170-4d3e-4f12-9a10-000400000006",
+        "operation_ref": "5faff170-4d3e-4f12-9a10-000400000000",
+        "client_event_id": "5faff170-4d3e-4f12-9a10-000400000007",
+        "payload_digest": "sha256:950968315a3748ccab15b862b54a102079d09d7f5f5f882c8f5ab7c6ec924dde",
+        "lookup_id": "5faff170-4d3e-4f12-9a10-00040000000a"
+      },
+      "response": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "request_key": "5faff170-4d3e-4f12-9a10-000400000006",
+        "operation_ref": "5faff170-4d3e-4f12-9a10-000400000000",
+        "client_event_id": "5faff170-4d3e-4f12-9a10-000400000007",
+        "payload_digest": "sha256:950968315a3748ccab15b862b54a102079d09d7f5f5f882c8f5ab7c6ec924dde",
+        "kind": "record_status",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "state": "in_progress",
+        "checked_at": "2026-12-30T09:03:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "request_key": "5faff170-4d3e-4f12-9a10-000400000006",
+        "operation_ref": "5faff170-4d3e-4f12-9a10-000400000000",
+        "client_event_id": "5faff170-4d3e-4f12-9a10-000400000007",
+        "payload_digest": "sha256:950968315a3748ccab15b862b54a102079d09d7f5f5f882c8f5ab7c6ec924dde",
+        "lookup_id": "5faff170-4d3e-4f12-9a10-00040000000b"
+      },
+      "response": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "request_key": "5faff170-4d3e-4f12-9a10-000400000006",
+        "operation_ref": "5faff170-4d3e-4f12-9a10-000400000000",
+        "client_event_id": "5faff170-4d3e-4f12-9a10-000400000007",
+        "payload_digest": "sha256:950968315a3748ccab15b862b54a102079d09d7f5f5f882c8f5ab7c6ec924dde",
+        "kind": "record_status",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "state": "unknown",
+        "checked_at": "2026-12-30T09:03:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "request_key": "5faff170-4d3e-4f12-9a10-000400000006",
+        "operation_ref": "5faff170-4d3e-4f12-9a10-000400000000",
+        "client_event_id": "5faff170-4d3e-4f12-9a10-000400000007",
+        "payload_digest": "sha256:950968315a3748ccab15b862b54a102079d09d7f5f5f882c8f5ab7c6ec924dde",
+        "lookup_id": "5faff170-4d3e-4f12-9a10-00040000000c"
+      },
+      "response": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "request_key": "5faff170-4d3e-4f12-9a10-000400000006",
+        "operation_ref": "5faff170-4d3e-4f12-9a10-000400000000",
+        "client_event_id": "5faff170-4d3e-4f12-9a10-000400000007",
+        "payload_digest": "sha256:950968315a3748ccab15b862b54a102079d09d7f5f5f882c8f5ab7c6ec924dde",
+        "kind": "record_status",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "state": "rejected",
+        "checked_at": "2026-12-30T09:03:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "request_key": "5faff170-4d3e-4f12-9a10-000400000006",
+        "operation_ref": "5faff170-4d3e-4f12-9a10-000400000000",
+        "client_event_id": "5faff170-4d3e-4f12-9a10-000400000007",
+        "payload_digest": "sha256:950968315a3748ccab15b862b54a102079d09d7f5f5f882c8f5ab7c6ec924dde",
+        "lookup_id": "5faff170-4d3e-4f12-9a10-00040000000d"
+      },
+      "response": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "request_key": "5faff170-4d3e-4f12-9a10-000400000006",
+        "operation_ref": "5faff170-4d3e-4f12-9a10-000400000000",
+        "client_event_id": "5faff170-4d3e-4f12-9a10-000400000007",
+        "payload_digest": "sha256:950968315a3748ccab15b862b54a102079d09d7f5f5f882c8f5ab7c6ec924dde",
+        "kind": "record_status",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "state": "cancelled",
+        "checked_at": "2026-12-30T09:03:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "request_key": "5faff170-4d3e-4f12-9a10-000400000006",
+        "operation_ref": "5faff170-4d3e-4f12-9a10-000400000000",
+        "client_event_id": "5faff170-4d3e-4f12-9a10-000400000007",
+        "payload_digest": "sha256:950968315a3748ccab15b862b54a102079d09d7f5f5f882c8f5ab7c6ec924dde",
+        "lookup_id": "5faff170-4d3e-4f12-9a10-00040000000e"
+      },
+      "response": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "request_key": "5faff170-4d3e-4f12-9a10-000400000006",
+        "operation_ref": "5faff170-4d3e-4f12-9a10-000400000000",
+        "client_event_id": "5faff170-4d3e-4f12-9a10-000400000007",
+        "payload_digest": "sha256:950968315a3748ccab15b862b54a102079d09d7f5f5f882c8f5ab7c6ec924dde",
+        "kind": "record_status",
+        "review_ref": "5faff170-4d3e-4f12-9a10-000400000002",
+        "revision": 2,
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "state": "known_absent",
+        "checked_at": "2026-12-30T09:03:00Z",
+        "expires_at": "2026-12-30T09:05:00Z",
+        "review_digest": "sha256:ef88a12c6793e72e93c2a40cf5077baf1f42a3b1b39bd904d0a4bc68da5a5f5e",
+        "lookup_id": "5faff170-4d3e-4f12-9a10-00040000000e"
+      }
+    }
+  ],
+  "cancel": [
+    {
+      "request": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "request_key": "5faff170-4d3e-4f12-9a10-000100000005",
+        "operation_ref": "5faff170-4d3e-4f12-9a10-000100000000",
+        "review_ref": "5faff170-4d3e-4f12-9a10-000100000001",
+        "revision": 1
+      },
+      "response": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "kind": "record_status",
+        "operation_ref": "5faff170-4d3e-4f12-9a10-000100000000",
+        "review_ref": "5faff170-4d3e-4f12-9a10-000100000001",
+        "revision": 1,
+        "state": "cancelled"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "request_key": "5faff170-4d3e-4f12-9a10-000100000009",
+        "operation_ref": "5faff170-4d3e-4f12-9a10-000100000000",
+        "review_ref": "5faff170-4d3e-4f12-9a10-000100000002",
+        "revision": 2
+      },
+      "response": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "kind": "record_result",
+        "state": "saved",
+        "action": "employee.create",
+        "operation_ref": "5faff170-4d3e-4f12-9a10-000100000000",
+        "review_ref": "5faff170-4d3e-4f12-9a10-000100000002",
+        "revision": 2,
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "request_key": "5faff170-4d3e-4f12-9a10-000100000006",
+        "client_event_id": "5faff170-4d3e-4f12-9a10-000100000007",
+        "payload_digest": "sha256:f69480983bbd378e320e93a8fe2b8eeadcd82a670c365f3ff77967aa908cf817",
+        "review_digest": "sha256:96be5c692e9ef7fa881b0ecd565cf6ab885b358f1f952421c7d0205899a3b081",
+        "record": {
+          "id": "01JSZX6QRP3T8X14AA00070100",
+          "number": "001"
+        },
+        "saved_at": "2026-12-30T09:02:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "request_key": "5faff170-4d3e-4f12-9a10-000200000005",
+        "operation_ref": "5faff170-4d3e-4f12-9a10-000200000000",
+        "review_ref": "5faff170-4d3e-4f12-9a10-000200000001",
+        "revision": 1
+      },
+      "response": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "kind": "record_status",
+        "operation_ref": "5faff170-4d3e-4f12-9a10-000200000000",
+        "review_ref": "5faff170-4d3e-4f12-9a10-000200000001",
+        "revision": 1,
+        "state": "cancelled"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "request_key": "5faff170-4d3e-4f12-9a10-000200000009",
+        "operation_ref": "5faff170-4d3e-4f12-9a10-000200000000",
+        "review_ref": "5faff170-4d3e-4f12-9a10-000200000002",
+        "revision": 2
+      },
+      "response": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "kind": "record_result",
+        "state": "saved",
+        "action": "employee.edit",
+        "operation_ref": "5faff170-4d3e-4f12-9a10-000200000000",
+        "review_ref": "5faff170-4d3e-4f12-9a10-000200000002",
+        "revision": 2,
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "request_key": "5faff170-4d3e-4f12-9a10-000200000006",
+        "client_event_id": "5faff170-4d3e-4f12-9a10-000200000007",
+        "payload_digest": "sha256:28cc6e112c06922785fb6f3e1965cb534762fef46915f079f0806a954cebf6fe",
+        "review_digest": "sha256:dcb5258e0ba294476f787a1878902b83e010754e92691561b9e2d4fbdba20195",
+        "record": {
+          "id": "01JSZX6QRP3T8X14AA00070200",
+          "number": "002"
+        },
+        "saved_at": "2026-12-30T09:02:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "request_key": "5faff170-4d3e-4f12-9a10-000300000005",
+        "operation_ref": "5faff170-4d3e-4f12-9a10-000300000000",
+        "review_ref": "5faff170-4d3e-4f12-9a10-000300000001",
+        "revision": 1
+      },
+      "response": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "kind": "record_status",
+        "operation_ref": "5faff170-4d3e-4f12-9a10-000300000000",
+        "review_ref": "5faff170-4d3e-4f12-9a10-000300000001",
+        "revision": 1,
+        "state": "cancelled"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "request_key": "5faff170-4d3e-4f12-9a10-000300000009",
+        "operation_ref": "5faff170-4d3e-4f12-9a10-000300000000",
+        "review_ref": "5faff170-4d3e-4f12-9a10-000300000002",
+        "revision": 2
+      },
+      "response": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "kind": "record_result",
+        "state": "saved",
+        "action": "employee.create",
+        "operation_ref": "5faff170-4d3e-4f12-9a10-000300000000",
+        "review_ref": "5faff170-4d3e-4f12-9a10-000300000002",
+        "revision": 2,
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "request_key": "5faff170-4d3e-4f12-9a10-000300000006",
+        "client_event_id": "5faff170-4d3e-4f12-9a10-000300000007",
+        "payload_digest": "sha256:b4aa0c914ca69a90d1035681ec33d6a54895078f1a4b58f9269eddf25e56e18d",
+        "review_digest": "sha256:b599724272b2583cb3b5a53c97241e4f605f3464a709244a1f95ca19421b85be",
+        "record": {
+          "id": "01JSZX6QRP3T8X14AA00080100",
+          "number": "010"
+        },
+        "saved_at": "2026-12-30T09:02:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "request_key": "5faff170-4d3e-4f12-9a10-000400000005",
+        "operation_ref": "5faff170-4d3e-4f12-9a10-000400000000",
+        "review_ref": "5faff170-4d3e-4f12-9a10-000400000001",
+        "revision": 1
+      },
+      "response": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "kind": "record_status",
+        "operation_ref": "5faff170-4d3e-4f12-9a10-000400000000",
+        "review_ref": "5faff170-4d3e-4f12-9a10-000400000001",
+        "revision": 1,
+        "state": "cancelled"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "request_key": "5faff170-4d3e-4f12-9a10-000400000009",
+        "operation_ref": "5faff170-4d3e-4f12-9a10-000400000000",
+        "review_ref": "5faff170-4d3e-4f12-9a10-000400000002",
+        "revision": 2
+      },
+      "response": {
+        "protocol_version": 1,
+        "staff_version": 1,
+        "kind": "record_result",
+        "state": "saved",
+        "action": "employee.edit",
+        "operation_ref": "5faff170-4d3e-4f12-9a10-000400000000",
+        "review_ref": "5faff170-4d3e-4f12-9a10-000400000002",
+        "revision": 2,
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "request_key": "5faff170-4d3e-4f12-9a10-000400000006",
+        "client_event_id": "5faff170-4d3e-4f12-9a10-000400000007",
+        "payload_digest": "sha256:950968315a3748ccab15b862b54a102079d09d7f5f5f882c8f5ab7c6ec924dde",
+        "review_digest": "sha256:c1a8d718a8854b961e4acb6c74ae6187547ab5c999ede063391fac78bfe88593",
+        "record": {
+          "id": "01JSZX6QRP3T8X14AA00080200",
+          "number": "020"
+        },
+        "saved_at": "2026-12-30T09:02:00Z"
+      }
+    }
+  ]
+}
