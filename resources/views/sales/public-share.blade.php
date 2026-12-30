@@ -28,15 +28,17 @@
                     </div>
                 @endif
 
+                <x-native-submit-status />
                 <form method="POST" action="{{ url('/share/' . $token) }}" class="space-y-3">
                     @csrf
-                    <input type="password" id="share-password" autocomplete="current-password"
-                           @if (!empty($result['error'])) aria-invalid="true" aria-describedby="share-password-error" @endif
-                           name="password"
-                           required
-                           autofocus
-                           placeholder="••••••••"
-                           class="w-full min-h-11 px-3 rounded-control text-base text-center tracking-widest" />
+                    <x-text-input type="password" id="share-password" autocomplete="current-password"
+                                  :aria-invalid="! empty($result['error']) ? 'true' : null"
+                                  :aria-describedby="! empty($result['error']) ? 'share-password-error' : null"
+                                  name="password"
+                                  required
+                                  autofocus
+                                  placeholder="••••••••"
+                                  class="w-full text-center tracking-widest" />
                     <button type="submit"
                             class="w-full min-h-11 rounded-control bg-primary text-white text-sm font-bold hover:bg-primary-hover transition-colors">
                         {{ __('sales.submit_password') }}
