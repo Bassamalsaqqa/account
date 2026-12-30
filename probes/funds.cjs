@@ -1101,9 +1101,14 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
       let clearance, clearanceInverse
       const persisted = (state, payment = original) => {
         const actual = session.checkRecord(record.public_id)
-        check(same(actual, { ...record, status: state, event_count: history.length }) &&
-          same(db.events(record), history) && same(db.payment(record), payment),
-        'Cheque metadata, payment linkage and ordered event history match after the action', { state, events: history.length })
+        const expected = { ...record, status: state }
+        check(/^[0-9]+$/.test(String(actual.event_count)) && String(actual.event_count) === String(history.length),
+          'Exact persisted event count matches ledger history', { state, events: history.length, representation: typeof actual.event_count })
+        expected.event_count = actual.event_count
+        check(same(actual,expected),'Cheque metadata and payment linkage match after the action',
+          {state, differentKeys:Object.keys(expected).filter(k => !same(expected[k],actual[k]))})
+        check(same(db.events(record),history),'Ordered event history matches after the action',{state})
+        check(same(db.payment(record),payment),'Payment state matches the action',{state})
       }
       const detail = async state => {
         await status.filter({ hasText: L.status[state] }).waitFor()

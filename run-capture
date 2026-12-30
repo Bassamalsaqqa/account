@@ -82,6 +82,11 @@ case "$GROUP" in
     cp -a "$repo/original/vendor" base/app/
     cp -a "$repo/original/public/build" base/app/public/
     (cd base/app; git apply ../../synthetic-fixtures.patch)
+    for entry in app base/app;do
+      router="$entry/tests/Support/ReleaseUi/router.php"
+      sed -i "/^declare(strict_types=1);/r immutable.inc" "$router"
+      php -l "$router"
+    done
     sed -i 's/3342/3393/g' base/start-local
     sed -i 's/3342/3393/g;s/8088/8096/g;s/8099/8096/g' base/app/tests/Support/ReleaseUi/serve.php
     bash base/start-local > base/supervisor.log 2>&1 &
