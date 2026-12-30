@@ -5,7 +5,7 @@ on:
 permissions:
   contents: read
 env:
-  CANDIDATE: a61b152f20ad121a2f1681009341f3a4e2a89a2a
+  CANDIDATE: d782dba0104fbdd94beb827f56ff6731c9995211
   BASE: 6a5656ecc33d4a7855edc20b84f5c6808099fd7d
 jobs:
   capture:
@@ -15,7 +15,7 @@ jobs:
       fail-fast: false
       max-parallel: 8
       matrix:
-        group: [supplier, lookup, decision, zoom]
+        group: [funds]
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
@@ -49,7 +49,6 @@ jobs:
           sudo systemctl stop mariadb
           cd candidate
           test "$(git rev-parse HEAD)" = "$CANDIDATE"
-          git apply --index ../measure.patch
           composer install --no-interaction --prefer-dist --no-progress --no-scripts --no-plugins
           php artisan package:discover
           npm ci --ignore-scripts --no-audit --no-fund
@@ -72,7 +71,7 @@ jobs:
         if: always() && matrix.group != 'reversal'
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
-          name: jade-a61b152f-${{ matrix.group }}
+          name: jade-d782dba0-${{ matrix.group }}
           path: out/
           if-no-files-found: error
           retention-days: 5
