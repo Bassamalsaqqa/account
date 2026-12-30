@@ -96,7 +96,7 @@
           "invoice_number": "INV-2026-00412",
           "sku": "00412",
           "quantity": "2",
-          "reason": "Damaged seal on delivery"
+          "reason": "Unopened bottles ordered in excess"
         }
       },
       "response": {
@@ -117,14 +117,14 @@
         "revision": 1,
         "expires_at": "2026-12-30T09:05:00Z",
         "action_ref": "R1aB2cD3eF4gH5iJ6kL7mN8oP9qR0sT1uV2wX3yZ4aA",
-        "review_digest": "sha256:70a873de70ef5a99b3e76d73325eaeb920852f3dbfa246e2dce7a268bf8c73c6",
+        "review_digest": "sha256:6c1dd4250763b3aff6c9cf8cdbb9fe5bce50ada999455b3b72db4f590675bd39",
         "action": "sale.return",
         "terms": {
           "form": {
             "invoice_number": "INV-2026-00412",
             "sku": "00412",
             "quantity": "2",
-            "reason": "Damaged seal on delivery"
+            "reason": "Unopened bottles ordered in excess"
           },
           "invoice": {
             "id": "01JSZX6QRP3T8X14AA00093101",
@@ -401,7 +401,7 @@
           "invoice_number": "INV-2026-00412",
           "sku": "00412",
           "quantity": "3",
-          "reason": "Damaged seal on delivery"
+          "reason": "Unopened bottles ordered in excess"
         }
       },
       "response": {
@@ -422,14 +422,14 @@
         "revision": 2,
         "expires_at": "2026-12-30T09:05:00Z",
         "action_ref": "R1aB2cD3eF4gH5iJ6kL7mN8oP9qR0sT1uV2wX3yZ4bB",
-        "review_digest": "sha256:dbf675dfa9b3b391768b7838952a45b5a603f70d0e17b00dc18425b8f7f1f350",
+        "review_digest": "sha256:2c82fcc1d8bade9785c560c6db172a255af1d96c1d810db1216be3093e419fca",
         "action": "sale.return",
         "terms": {
           "form": {
             "invoice_number": "INV-2026-00412",
             "sku": "00412",
             "quantity": "3",
-            "reason": "Damaged seal on delivery"
+            "reason": "Unopened bottles ordered in excess"
           },
           "invoice": {
             "id": "01JSZX6QRP3T8X14AA00093101",
@@ -711,9 +711,9 @@
         "client_event_id": "e7c4b6a1-9d5f-4c28-8e31-000100000006",
         "review_ref": "e7c4b6a1-9d5f-4c28-8e31-000100000002",
         "revision": 2,
-        "review_digest": "sha256:dbf675dfa9b3b391768b7838952a45b5a603f70d0e17b00dc18425b8f7f1f350",
+        "review_digest": "sha256:2c82fcc1d8bade9785c560c6db172a255af1d96c1d810db1216be3093e419fca",
         "action_ref": "R1aB2cD3eF4gH5iJ6kL7mN8oP9qR0sT1uV2wX3yZ4bB",
-        "payload_digest": "sha256:1243b4ade4ebe3c17b2db815a55e460d16ce73d65287695c902a24a132d56277"
+        "payload_digest": "sha256:314172d44f16bfbf84b3a3cc939196d4017f4f98ac7cae3223211d11ec692985"
       },
       "response": {
         "protocol_version": 1,
@@ -727,8 +727,8 @@
         "company_id": "01JSZX6QRP3T8X14AA00000001",
         "request_key": "e7c4b6a1-9d5f-4c28-8e31-000100000005",
         "client_event_id": "e7c4b6a1-9d5f-4c28-8e31-000100000006",
-        "payload_digest": "sha256:1243b4ade4ebe3c17b2db815a55e460d16ce73d65287695c902a24a132d56277",
-        "review_digest": "sha256:dbf675dfa9b3b391768b7838952a45b5a603f70d0e17b00dc18425b8f7f1f350",
+        "payload_digest": "sha256:314172d44f16bfbf84b3a3cc939196d4017f4f98ac7cae3223211d11ec692985",
+        "review_digest": "sha256:2c82fcc1d8bade9785c560c6db172a255af1d96c1d810db1216be3093e419fca",
         "record": {
           "id": "01JSZX6QRP3T8X14AA00093601",
           "number": "SR-2026-0001"
@@ -847,7 +847,7 @@
         "request_key": "e7c4b6a1-9d5f-4c28-8e31-000100000005",
         "operation_ref": "e7c4b6a1-9d5f-4c28-8e31-000100000000",
         "client_event_id": "e7c4b6a1-9d5f-4c28-8e31-000100000006",
-        "payload_digest": "sha256:1243b4ade4ebe3c17b2db815a55e460d16ce73d65287695c902a24a132d56277",
+        "payload_digest": "sha256:314172d44f16bfbf84b3a3cc939196d4017f4f98ac7cae3223211d11ec692985",
         "lookup_id": "e7c4b6a1-9d5f-4c28-8e31-000100000007"
       },
       "response": {
@@ -862,8 +862,8 @@
         "company_id": "01JSZX6QRP3T8X14AA00000001",
         "request_key": "e7c4b6a1-9d5f-4c28-8e31-000100000005",
         "client_event_id": "e7c4b6a1-9d5f-4c28-8e31-000100000006",
-        "payload_digest": "sha256:1243b4ade4ebe3c17b2db815a55e460d16ce73d65287695c902a24a132d56277",
-        "review_digest": "sha256:dbf675dfa9b3b391768b7838952a45b5a603f70d0e17b00dc18425b8f7f1f350",
+        "payload_digest": "sha256:314172d44f16bfbf84b3a3cc939196d4017f4f98ac7cae3223211d11ec692985",
+        "review_digest": "sha256:2c82fcc1d8bade9785c560c6db172a255af1d96c1d810db1216be3093e419fca",
         "record": {
           "id": "01JSZX6QRP3T8X14AA00093601",
           "number": "SR-2026-0001"

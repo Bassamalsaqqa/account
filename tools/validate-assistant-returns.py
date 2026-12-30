@@ -25,7 +25,7 @@ from assistant_stock_wire import (
 
 ACTION = "sale.return"
 VERBS = {"capabilities", "prepare", "revise", "confirm", "status", "cancel"}
-EXPECTED_MANIFEST = "9ddfbefef60261674d2a5be6977f06eb56d5ec2e10caaaf258912d10371dcf92"
+EXPECTED_MANIFEST = "dee3f4cd5668a0aa87135c2c0e56adcf28dcf3a849d264f76cabe6754ea43288"
 MANIFEST_FILES = ["README.md", "examples.json", "returns.json"]
 FORBIDDEN_DISCRIMINATORS = (
     "record_version",
@@ -296,6 +296,8 @@ def has_return_grants(facts):
     return (
         facts.get("sales_return_create", True)
         and facts.get("sales_return_post", True)
+        and facts.get("customers_view", True)
+        and facts.get("inventory_stock_view", True)
         and facts.get("sales_invoice_view", True)
         and facts.get("sales_return_view", True)
     )
@@ -349,6 +351,9 @@ def recovery_decision(review, lookup_req, body, validator, facts):
             or not facts.get("membership_active", True)
             or not facts.get("binding_current", True)
             or not facts.get("scope_current", True)
+            or not facts.get("sales_invoice_view", True)
+            or not facts.get("customers_view", True)
+            or not facts.get("inventory_stock_view", True)
             or not facts.get("sales_return_view", True)
             or facts.get("admin_override", False)
             or facts.get("impersonating", False)
@@ -643,6 +648,8 @@ def main():
         ("DENIED_WITHOUT_DATA", s0["request"], {"sales_return_create": False}),
         ("DENIED_WITHOUT_DATA", s0["request"], {"sales_return_post": False}),
         ("DENIED_WITHOUT_DATA", s0["request"], {"sales_invoice_view": False}),
+        ("DENIED_WITHOUT_DATA", s0["request"], {"customers_view": False}),
+        ("DENIED_WITHOUT_DATA", s0["request"], {"inventory_stock_view": False}),
         ("DENIED_WITHOUT_DATA", s0["request"], {"sales_return_view": False}),
         ("DENIED_WITHOUT_DATA", s0["request"], {"assistant_use": False}),
         ("DENIED_WITHOUT_DATA", s0["request"], {"channel": "messaging"}),
@@ -688,6 +695,9 @@ def main():
         ("clear_scope", "saved", {"http": 401}),
         ("clear_scope", "saved", {"http": 403}),
         ("clear_scope", "saved", {"sales_return_view": False}),
+        ("clear_scope", "saved", {"sales_invoice_view": False}),
+        ("clear_scope", "saved", {"customers_view": False}),
+        ("clear_scope", "saved", {"inventory_stock_view": False}),
         ("clear_scope", "saved", {"channel": "messaging"}),
         ("clear_scope", "saved", {"impersonating": True}),
         ("clear_scope", "saved", {"support_view": True}),
