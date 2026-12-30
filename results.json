@@ -1,0 +1,1605 @@
+{
+  "candidate": "3b68a1eeba1791d962e03fc6c35564522cbd7e3b",
+  "runs": [
+    {
+      "lang": "en",
+      "width": 1363,
+      "height": 936,
+      "large": false,
+      "checks": [
+        {
+          "name": "dashboard launcher",
+          "pass": true
+        },
+        {
+          "name": "dashboard-dialog direction and page width",
+          "pass": true
+        },
+        {
+          "name": "escape restores trigger",
+          "pass": true
+        },
+        {
+          "name": "workspace direction and page width",
+          "pass": true
+        },
+        {
+          "name": "visible keyboard skip target is not clipped into dashboard",
+          "pass": true
+        },
+        {
+          "name": "readable phone navigation",
+          "pass": true
+        },
+        {
+          "name": "customer action",
+          "pass": true
+        },
+        {
+          "name": "blank submission marked and focused",
+          "pass": true
+        },
+        {
+          "name": "required direction and page width",
+          "pass": true
+        },
+        {
+          "name": "filled direction and page width",
+          "pass": true
+        },
+        {
+          "name": "code in review",
+          "pass": true
+        },
+        {
+          "name": "review direction and page width",
+          "pass": true
+        },
+        {
+          "name": "editing retains data",
+          "pass": true
+        },
+        {
+          "name": "correction in review",
+          "pass": true
+        },
+        {
+          "name": "revised direction and page width",
+          "pass": true
+        },
+        {
+          "name": "saved direction and page width",
+          "pass": true
+        },
+        {
+          "name": "revised code persists on real customer page",
+          "pass": true
+        }
+      ],
+      "captures": [
+        {
+          "file": "dashboard-dialog__en__1363x936.png",
+          "dir": "ltr",
+          "pageOverflow": 0,
+          "rootOverflow": 0,
+          "large": 16,
+          "focused": true,
+          "focusVisible": true,
+          "controls": 14,
+          "small": [
+            [
+              10,
+              "INPUT",
+              20,
+              20
+            ]
+          ],
+          "forms": [
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            }
+          ],
+          "clipped": 0
+        },
+        {
+          "file": "workspace__en__1363x936.png",
+          "dir": "ltr",
+          "pageOverflow": 0,
+          "rootOverflow": 0,
+          "large": 16,
+          "focused": false,
+          "focusVisible": true,
+          "controls": 14,
+          "small": [
+            [
+              10,
+              "INPUT",
+              20,
+              20
+            ]
+          ],
+          "forms": [
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            }
+          ],
+          "clipped": 0
+        },
+        {
+          "file": "required__en__1363x936.png",
+          "dir": "ltr",
+          "pageOverflow": 0,
+          "rootOverflow": 0,
+          "large": 16,
+          "focused": true,
+          "focusVisible": true,
+          "controls": 8,
+          "small": [],
+          "forms": [
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            }
+          ],
+          "clipped": 0
+        },
+        {
+          "file": "filled__en__1363x936.png",
+          "dir": "ltr",
+          "pageOverflow": 0,
+          "rootOverflow": 0,
+          "large": 16,
+          "focused": true,
+          "focusVisible": true,
+          "controls": 8,
+          "small": [],
+          "forms": [
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            }
+          ],
+          "clipped": 0
+        },
+        {
+          "file": "review__en__1363x936.png",
+          "dir": "ltr",
+          "pageOverflow": 0,
+          "rootOverflow": 0,
+          "large": 16,
+          "focused": true,
+          "focusVisible": true,
+          "controls": 4,
+          "small": [],
+          "forms": [],
+          "clipped": 0
+        },
+        {
+          "file": "revised__en__1363x936.png",
+          "dir": "ltr",
+          "pageOverflow": 0,
+          "rootOverflow": 0,
+          "large": 16,
+          "focused": false,
+          "focusVisible": true,
+          "controls": 4,
+          "small": [],
+          "forms": [],
+          "clipped": 0
+        },
+        {
+          "file": "saved__en__1363x936.png",
+          "dir": "ltr",
+          "pageOverflow": 0,
+          "rootOverflow": 0,
+          "large": 16,
+          "focused": false,
+          "focusVisible": true,
+          "controls": 3,
+          "small": [],
+          "forms": [],
+          "clipped": 0
+        }
+      ],
+      "errors": 0,
+      "blocked": 0,
+      "http": [],
+      "stage": "done",
+      "nav": [],
+      "blank": {
+        "focus": true,
+        "field": "name_ar",
+        "described": true,
+        "linked": true,
+        "inline": true
+      }
+    },
+    {
+      "lang": "en",
+      "width": 390,
+      "height": 844,
+      "large": false,
+      "checks": [
+        {
+          "name": "dashboard launcher",
+          "pass": true
+        },
+        {
+          "name": "dashboard-dialog direction and page width",
+          "pass": true
+        },
+        {
+          "name": "escape restores trigger",
+          "pass": true
+        },
+        {
+          "name": "workspace direction and page width",
+          "pass": true
+        },
+        {
+          "name": "visible keyboard skip target is not clipped into dashboard",
+          "pass": true
+        },
+        {
+          "name": "readable phone navigation",
+          "pass": true
+        },
+        {
+          "name": "customer action",
+          "pass": true
+        },
+        {
+          "name": "blank submission marked and focused",
+          "pass": true
+        },
+        {
+          "name": "required direction and page width",
+          "pass": true
+        },
+        {
+          "name": "filled direction and page width",
+          "pass": true
+        },
+        {
+          "name": "code in review",
+          "pass": true
+        },
+        {
+          "name": "review direction and page width",
+          "pass": true
+        },
+        {
+          "name": "editing retains data",
+          "pass": true
+        },
+        {
+          "name": "correction in review",
+          "pass": true
+        },
+        {
+          "name": "revised direction and page width",
+          "pass": true
+        },
+        {
+          "name": "saved direction and page width",
+          "pass": true
+        },
+        {
+          "name": "revised code persists on real customer page",
+          "pass": true
+        }
+      ],
+      "captures": [
+        {
+          "file": "dashboard-dialog__en__390x844.png",
+          "dir": "ltr",
+          "pageOverflow": 0,
+          "rootOverflow": 0,
+          "large": 16,
+          "focused": true,
+          "focusVisible": true,
+          "controls": 14,
+          "small": [
+            [
+              10,
+              "INPUT",
+              20,
+              20
+            ]
+          ],
+          "forms": [
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            }
+          ],
+          "clipped": 0
+        },
+        {
+          "file": "workspace__en__390x844.png",
+          "dir": "ltr",
+          "pageOverflow": 0,
+          "rootOverflow": 0,
+          "large": 16,
+          "focused": false,
+          "focusVisible": true,
+          "controls": 14,
+          "small": [
+            [
+              10,
+              "INPUT",
+              20,
+              20
+            ]
+          ],
+          "forms": [
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            }
+          ],
+          "clipped": 0
+        },
+        {
+          "file": "required__en__390x844.png",
+          "dir": "ltr",
+          "pageOverflow": 0,
+          "rootOverflow": 0,
+          "large": 16,
+          "focused": true,
+          "focusVisible": true,
+          "controls": 8,
+          "small": [],
+          "forms": [
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            }
+          ],
+          "clipped": 0
+        },
+        {
+          "file": "filled__en__390x844.png",
+          "dir": "ltr",
+          "pageOverflow": 0,
+          "rootOverflow": 0,
+          "large": 16,
+          "focused": true,
+          "focusVisible": true,
+          "controls": 8,
+          "small": [],
+          "forms": [
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            }
+          ],
+          "clipped": 0
+        },
+        {
+          "file": "review__en__390x844.png",
+          "dir": "ltr",
+          "pageOverflow": 0,
+          "rootOverflow": 0,
+          "large": 16,
+          "focused": true,
+          "focusVisible": true,
+          "controls": 4,
+          "small": [],
+          "forms": [],
+          "clipped": 0
+        },
+        {
+          "file": "revised__en__390x844.png",
+          "dir": "ltr",
+          "pageOverflow": 0,
+          "rootOverflow": 0,
+          "large": 16,
+          "focused": false,
+          "focusVisible": true,
+          "controls": 4,
+          "small": [],
+          "forms": [],
+          "clipped": 0
+        },
+        {
+          "file": "saved__en__390x844.png",
+          "dir": "ltr",
+          "pageOverflow": 0,
+          "rootOverflow": 0,
+          "large": 16,
+          "focused": false,
+          "focusVisible": true,
+          "controls": 3,
+          "small": [],
+          "forms": [],
+          "clipped": 0
+        }
+      ],
+      "errors": 0,
+      "blocked": 0,
+      "http": [],
+      "stage": "done",
+      "nav": [
+        {
+          "width": 76,
+          "height": 64,
+          "lines": 1
+        },
+        {
+          "width": 76,
+          "height": 64,
+          "lines": 1
+        },
+        {
+          "width": 76,
+          "height": 64,
+          "lines": 1
+        },
+        {
+          "width": 76,
+          "height": 64,
+          "lines": 1
+        },
+        {
+          "width": 76,
+          "height": 64,
+          "lines": 1
+        }
+      ],
+      "blank": {
+        "focus": true,
+        "field": "name_ar",
+        "described": true,
+        "linked": true,
+        "inline": true
+      }
+    },
+    {
+      "lang": "en",
+      "width": 320,
+      "height": 740,
+      "large": true,
+      "checks": [
+        {
+          "name": "dashboard launcher",
+          "pass": true
+        },
+        {
+          "name": "dashboard-dialog direction and page width",
+          "pass": true
+        },
+        {
+          "name": "escape restores trigger",
+          "pass": true
+        },
+        {
+          "name": "workspace direction and page width",
+          "pass": true
+        },
+        {
+          "name": "visible keyboard skip target is not clipped into dashboard",
+          "pass": true
+        },
+        {
+          "name": "readable phone navigation",
+          "pass": true
+        },
+        {
+          "name": "customer action",
+          "pass": true
+        },
+        {
+          "name": "blank submission marked and focused",
+          "pass": true
+        },
+        {
+          "name": "required direction and page width",
+          "pass": true
+        },
+        {
+          "name": "filled direction and page width",
+          "pass": true
+        },
+        {
+          "name": "code in review",
+          "pass": true
+        },
+        {
+          "name": "review direction and page width",
+          "pass": true
+        },
+        {
+          "name": "editing retains data",
+          "pass": true
+        },
+        {
+          "name": "correction in review",
+          "pass": true
+        },
+        {
+          "name": "revised direction and page width",
+          "pass": true
+        },
+        {
+          "name": "review dismissed",
+          "pass": true
+        }
+      ],
+      "captures": [
+        {
+          "file": "dashboard-dialog__en__320x740.png",
+          "dir": "ltr",
+          "pageOverflow": 0,
+          "rootOverflow": 0,
+          "large": 16,
+          "focused": true,
+          "focusVisible": true,
+          "controls": 14,
+          "small": [
+            [
+              10,
+              "INPUT",
+              20,
+              20
+            ]
+          ],
+          "forms": [
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            }
+          ],
+          "clipped": 0
+        },
+        {
+          "file": "workspace__en__320x740.png",
+          "dir": "ltr",
+          "pageOverflow": 0,
+          "rootOverflow": 0,
+          "large": 32,
+          "focused": false,
+          "focusVisible": true,
+          "controls": 14,
+          "small": [
+            [
+              10,
+              "INPUT",
+              40,
+              40
+            ]
+          ],
+          "forms": [
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            }
+          ],
+          "clipped": 0
+        },
+        {
+          "file": "required__en__320x740.png",
+          "dir": "ltr",
+          "pageOverflow": 0,
+          "rootOverflow": 0,
+          "large": 32,
+          "focused": true,
+          "focusVisible": true,
+          "controls": 8,
+          "small": [],
+          "forms": [
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            }
+          ],
+          "clipped": 0
+        },
+        {
+          "file": "filled__en__320x740.png",
+          "dir": "ltr",
+          "pageOverflow": 0,
+          "rootOverflow": 0,
+          "large": 32,
+          "focused": true,
+          "focusVisible": true,
+          "controls": 8,
+          "small": [],
+          "forms": [
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            }
+          ],
+          "clipped": 0
+        },
+        {
+          "file": "review__en__320x740.png",
+          "dir": "ltr",
+          "pageOverflow": 0,
+          "rootOverflow": 0,
+          "large": 32,
+          "focused": true,
+          "focusVisible": true,
+          "controls": 4,
+          "small": [],
+          "forms": [],
+          "clipped": 0
+        },
+        {
+          "file": "revised__en__320x740.png",
+          "dir": "ltr",
+          "pageOverflow": 0,
+          "rootOverflow": 0,
+          "large": 32,
+          "focused": false,
+          "focusVisible": true,
+          "controls": 4,
+          "small": [],
+          "forms": [],
+          "clipped": 0
+        }
+      ],
+      "errors": 0,
+      "blocked": 0,
+      "http": [],
+      "stage": "done",
+      "nav": [
+        {
+          "width": 104,
+          "height": 68,
+          "lines": 1
+        },
+        {
+          "width": 104,
+          "height": 68,
+          "lines": 1
+        },
+        {
+          "width": 104,
+          "height": 68,
+          "lines": 1
+        },
+        {
+          "width": 156,
+          "height": 68,
+          "lines": 1
+        },
+        {
+          "width": 156,
+          "height": 68,
+          "lines": 1
+        }
+      ],
+      "blank": {
+        "focus": true,
+        "field": "name_ar",
+        "described": true,
+        "linked": true,
+        "inline": true
+      }
+    },
+    {
+      "lang": "ar",
+      "width": 1363,
+      "height": 936,
+      "large": false,
+      "checks": [
+        {
+          "name": "dashboard launcher",
+          "pass": true
+        },
+        {
+          "name": "dashboard-dialog direction and page width",
+          "pass": true
+        },
+        {
+          "name": "escape restores trigger",
+          "pass": true
+        },
+        {
+          "name": "workspace direction and page width",
+          "pass": true
+        },
+        {
+          "name": "visible keyboard skip target is not clipped into dashboard",
+          "pass": true
+        },
+        {
+          "name": "readable phone navigation",
+          "pass": true
+        },
+        {
+          "name": "customer action",
+          "pass": true
+        },
+        {
+          "name": "blank submission marked and focused",
+          "pass": true
+        },
+        {
+          "name": "required direction and page width",
+          "pass": true
+        },
+        {
+          "name": "filled direction and page width",
+          "pass": true
+        },
+        {
+          "name": "code in review",
+          "pass": true
+        },
+        {
+          "name": "review direction and page width",
+          "pass": true
+        },
+        {
+          "name": "editing retains data",
+          "pass": true
+        },
+        {
+          "name": "correction in review",
+          "pass": true
+        },
+        {
+          "name": "revised direction and page width",
+          "pass": true
+        },
+        {
+          "name": "saved direction and page width",
+          "pass": true
+        },
+        {
+          "name": "revised code persists on real customer page",
+          "pass": true
+        }
+      ],
+      "captures": [
+        {
+          "file": "dashboard-dialog__ar__1363x936.png",
+          "dir": "rtl",
+          "pageOverflow": 0,
+          "rootOverflow": 0,
+          "large": 16,
+          "focused": true,
+          "focusVisible": true,
+          "controls": 14,
+          "small": [
+            [
+              10,
+              "INPUT",
+              20,
+              20
+            ]
+          ],
+          "forms": [
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            }
+          ],
+          "clipped": 0
+        },
+        {
+          "file": "workspace__ar__1363x936.png",
+          "dir": "rtl",
+          "pageOverflow": 0,
+          "rootOverflow": 0,
+          "large": 16,
+          "focused": false,
+          "focusVisible": true,
+          "controls": 14,
+          "small": [
+            [
+              10,
+              "INPUT",
+              20,
+              20
+            ]
+          ],
+          "forms": [
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            }
+          ],
+          "clipped": 0
+        },
+        {
+          "file": "required__ar__1363x936.png",
+          "dir": "rtl",
+          "pageOverflow": 0,
+          "rootOverflow": 0,
+          "large": 16,
+          "focused": true,
+          "focusVisible": true,
+          "controls": 8,
+          "small": [],
+          "forms": [
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            }
+          ],
+          "clipped": 0
+        },
+        {
+          "file": "filled__ar__1363x936.png",
+          "dir": "rtl",
+          "pageOverflow": 0,
+          "rootOverflow": 0,
+          "large": 16,
+          "focused": true,
+          "focusVisible": true,
+          "controls": 8,
+          "small": [],
+          "forms": [
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            }
+          ],
+          "clipped": 0
+        },
+        {
+          "file": "review__ar__1363x936.png",
+          "dir": "rtl",
+          "pageOverflow": 0,
+          "rootOverflow": 0,
+          "large": 16,
+          "focused": true,
+          "focusVisible": true,
+          "controls": 4,
+          "small": [],
+          "forms": [],
+          "clipped": 0
+        },
+        {
+          "file": "revised__ar__1363x936.png",
+          "dir": "rtl",
+          "pageOverflow": 0,
+          "rootOverflow": 0,
+          "large": 16,
+          "focused": false,
+          "focusVisible": true,
+          "controls": 4,
+          "small": [],
+          "forms": [],
+          "clipped": 0
+        },
+        {
+          "file": "saved__ar__1363x936.png",
+          "dir": "rtl",
+          "pageOverflow": 0,
+          "rootOverflow": 0,
+          "large": 16,
+          "focused": false,
+          "focusVisible": true,
+          "controls": 3,
+          "small": [],
+          "forms": [],
+          "clipped": 0
+        }
+      ],
+      "errors": 0,
+      "blocked": 0,
+      "http": [],
+      "stage": "done",
+      "nav": [],
+      "blank": {
+        "focus": true,
+        "field": "name_ar",
+        "described": true,
+        "linked": true,
+        "inline": true
+      }
+    },
+    {
+      "lang": "ar",
+      "width": 390,
+      "height": 844,
+      "large": false,
+      "checks": [
+        {
+          "name": "dashboard launcher",
+          "pass": true
+        },
+        {
+          "name": "dashboard-dialog direction and page width",
+          "pass": true
+        },
+        {
+          "name": "escape restores trigger",
+          "pass": true
+        },
+        {
+          "name": "workspace direction and page width",
+          "pass": true
+        },
+        {
+          "name": "visible keyboard skip target is not clipped into dashboard",
+          "pass": true
+        },
+        {
+          "name": "readable phone navigation",
+          "pass": true
+        },
+        {
+          "name": "customer action",
+          "pass": true
+        },
+        {
+          "name": "blank submission marked and focused",
+          "pass": true
+        },
+        {
+          "name": "required direction and page width",
+          "pass": true
+        },
+        {
+          "name": "filled direction and page width",
+          "pass": true
+        },
+        {
+          "name": "code in review",
+          "pass": true
+        },
+        {
+          "name": "review direction and page width",
+          "pass": true
+        },
+        {
+          "name": "editing retains data",
+          "pass": true
+        },
+        {
+          "name": "correction in review",
+          "pass": true
+        },
+        {
+          "name": "revised direction and page width",
+          "pass": true
+        },
+        {
+          "name": "saved direction and page width",
+          "pass": true
+        },
+        {
+          "name": "revised code persists on real customer page",
+          "pass": true
+        }
+      ],
+      "captures": [
+        {
+          "file": "dashboard-dialog__ar__390x844.png",
+          "dir": "rtl",
+          "pageOverflow": 0,
+          "rootOverflow": 0,
+          "large": 16,
+          "focused": true,
+          "focusVisible": true,
+          "controls": 14,
+          "small": [
+            [
+              10,
+              "INPUT",
+              20,
+              20
+            ]
+          ],
+          "forms": [
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            }
+          ],
+          "clipped": 0
+        },
+        {
+          "file": "workspace__ar__390x844.png",
+          "dir": "rtl",
+          "pageOverflow": 0,
+          "rootOverflow": 0,
+          "large": 16,
+          "focused": false,
+          "focusVisible": true,
+          "controls": 14,
+          "small": [
+            [
+              10,
+              "INPUT",
+              20,
+              20
+            ]
+          ],
+          "forms": [
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            }
+          ],
+          "clipped": 0
+        },
+        {
+          "file": "required__ar__390x844.png",
+          "dir": "rtl",
+          "pageOverflow": 0,
+          "rootOverflow": 0,
+          "large": 16,
+          "focused": true,
+          "focusVisible": true,
+          "controls": 8,
+          "small": [],
+          "forms": [
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            }
+          ],
+          "clipped": 0
+        },
+        {
+          "file": "filled__ar__390x844.png",
+          "dir": "rtl",
+          "pageOverflow": 0,
+          "rootOverflow": 0,
+          "large": 16,
+          "focused": true,
+          "focusVisible": true,
+          "controls": 8,
+          "small": [],
+          "forms": [
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            }
+          ],
+          "clipped": 0
+        },
+        {
+          "file": "review__ar__390x844.png",
+          "dir": "rtl",
+          "pageOverflow": 0,
+          "rootOverflow": 0,
+          "large": 16,
+          "focused": true,
+          "focusVisible": true,
+          "controls": 4,
+          "small": [],
+          "forms": [],
+          "clipped": 0
+        },
+        {
+          "file": "revised__ar__390x844.png",
+          "dir": "rtl",
+          "pageOverflow": 0,
+          "rootOverflow": 0,
+          "large": 16,
+          "focused": false,
+          "focusVisible": true,
+          "controls": 4,
+          "small": [],
+          "forms": [],
+          "clipped": 0
+        },
+        {
+          "file": "saved__ar__390x844.png",
+          "dir": "rtl",
+          "pageOverflow": 0,
+          "rootOverflow": 0,
+          "large": 16,
+          "focused": false,
+          "focusVisible": true,
+          "controls": 3,
+          "small": [],
+          "forms": [],
+          "clipped": 0
+        }
+      ],
+      "errors": 0,
+      "blocked": 0,
+      "http": [],
+      "stage": "done",
+      "nav": [
+        {
+          "width": 76,
+          "height": 64,
+          "lines": 1
+        },
+        {
+          "width": 76,
+          "height": 64,
+          "lines": 1
+        },
+        {
+          "width": 76,
+          "height": 64,
+          "lines": 1
+        },
+        {
+          "width": 76,
+          "height": 64,
+          "lines": 1
+        },
+        {
+          "width": 76,
+          "height": 64,
+          "lines": 1
+        }
+      ],
+      "blank": {
+        "focus": true,
+        "field": "name_ar",
+        "described": true,
+        "linked": true,
+        "inline": true
+      }
+    },
+    {
+      "lang": "ar",
+      "width": 320,
+      "height": 740,
+      "large": true,
+      "checks": [
+        {
+          "name": "dashboard launcher",
+          "pass": true
+        },
+        {
+          "name": "dashboard-dialog direction and page width",
+          "pass": true
+        },
+        {
+          "name": "escape restores trigger",
+          "pass": true
+        },
+        {
+          "name": "workspace direction and page width",
+          "pass": true
+        },
+        {
+          "name": "visible keyboard skip target is not clipped into dashboard",
+          "pass": true
+        },
+        {
+          "name": "readable phone navigation",
+          "pass": true
+        },
+        {
+          "name": "customer action",
+          "pass": true
+        },
+        {
+          "name": "blank submission marked and focused",
+          "pass": true
+        },
+        {
+          "name": "required direction and page width",
+          "pass": true
+        },
+        {
+          "name": "filled direction and page width",
+          "pass": true
+        },
+        {
+          "name": "code in review",
+          "pass": true
+        },
+        {
+          "name": "review direction and page width",
+          "pass": true
+        },
+        {
+          "name": "editing retains data",
+          "pass": true
+        },
+        {
+          "name": "correction in review",
+          "pass": true
+        },
+        {
+          "name": "revised direction and page width",
+          "pass": true
+        },
+        {
+          "name": "review dismissed",
+          "pass": true
+        }
+      ],
+      "captures": [
+        {
+          "file": "dashboard-dialog__ar__320x740.png",
+          "dir": "rtl",
+          "pageOverflow": 0,
+          "rootOverflow": 0,
+          "large": 16,
+          "focused": true,
+          "focusVisible": true,
+          "controls": 14,
+          "small": [
+            [
+              10,
+              "INPUT",
+              20,
+              20
+            ]
+          ],
+          "forms": [
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            }
+          ],
+          "clipped": 0
+        },
+        {
+          "file": "workspace__ar__320x740.png",
+          "dir": "rtl",
+          "pageOverflow": 0,
+          "rootOverflow": 0,
+          "large": 32,
+          "focused": false,
+          "focusVisible": true,
+          "controls": 14,
+          "small": [
+            [
+              10,
+              "INPUT",
+              40,
+              40
+            ]
+          ],
+          "forms": [
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            }
+          ],
+          "clipped": 0
+        },
+        {
+          "file": "required__ar__320x740.png",
+          "dir": "rtl",
+          "pageOverflow": 0,
+          "rootOverflow": 0,
+          "large": 32,
+          "focused": true,
+          "focusVisible": true,
+          "controls": 8,
+          "small": [],
+          "forms": [
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            }
+          ],
+          "clipped": 0
+        },
+        {
+          "file": "filled__ar__320x740.png",
+          "dir": "rtl",
+          "pageOverflow": 0,
+          "rootOverflow": 0,
+          "large": 32,
+          "focused": true,
+          "focusVisible": true,
+          "controls": 8,
+          "small": [],
+          "forms": [
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            }
+          ],
+          "clipped": 0
+        },
+        {
+          "file": "review__ar__320x740.png",
+          "dir": "rtl",
+          "pageOverflow": 0,
+          "rootOverflow": 0,
+          "large": 32,
+          "focused": true,
+          "focusVisible": true,
+          "controls": 4,
+          "small": [],
+          "forms": [],
+          "clipped": 0
+        },
+        {
+          "file": "revised__ar__320x740.png",
+          "dir": "rtl",
+          "pageOverflow": 0,
+          "rootOverflow": 0,
+          "large": 32,
+          "focused": false,
+          "focusVisible": true,
+          "controls": 4,
+          "small": [],
+          "forms": [],
+          "clipped": 0
+        }
+      ],
+      "errors": 0,
+      "blocked": 0,
+      "http": [],
+      "stage": "done",
+      "nav": [
+        {
+          "width": 104,
+          "height": 68,
+          "lines": 1
+        },
+        {
+          "width": 104,
+          "height": 68,
+          "lines": 1
+        },
+        {
+          "width": 104,
+          "height": 68,
+          "lines": 1
+        },
+        {
+          "width": 156,
+          "height": 68,
+          "lines": 1
+        },
+        {
+          "width": 156,
+          "height": 68,
+          "lines": 1
+        }
+      ],
+      "blank": {
+        "focus": true,
+        "field": "name_ar",
+        "described": true,
+        "linked": true,
+        "inline": true
+      }
+    }
+  ]
+}
