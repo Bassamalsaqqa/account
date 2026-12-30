@@ -1,8 +1,9 @@
 @php($st = __('assistant_workspace.statements'))
 <template x-if="phase === 'statement' && statementForm">
-    <section class="aw-history aw-records" :aria-busy="!!busy">
+    <section class="aw-history aw-records" :aria-busy="!!busy"
+             x-id="['statement-title']" :aria-labelledby="$id('statement-title')">
         <div class="aw-between">
-            <h2 x-text="labels.statementTitle[statementForm.metric]"></h2>
+            <h2 :id="$id('statement-title')" x-text="labels.statementTitle[statementForm.metric]"></h2>
             <button type="button" class="aw-link" @click="leaveStatement()" :disabled="!!busy">{{ __('assistant_workspace.back') }}</button>
         </div>
         <form class="aw-record-form" autocomplete="off" novalidate x-id="['statement-error']"

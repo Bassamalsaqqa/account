@@ -57,6 +57,10 @@ test('closed statement transport enforces the pinned conditional schemas, CSRF a
     for (const patch of [{ page: 2 }, { page: 10001 }, { party_code: ' 001' }, { currency: 'usd' }, { extra: true }]) {
         assert.equal(validStatement({ ...read[0].request, ...patch }, 'ReadRequest'), false);
     }
+    const empty = read.find(({ response }) => response.summary === null).response;
+    assert.equal(validStatement(empty, 'Statement'), true);
+    assert.equal(validStatement({ ...empty, total: 1 }, 'Statement'), false);
+    assert.equal(validStatement({ ...empty, rows: read[0].response.rows }, 'Statement'), false);
     for (const index of [0, 2]) {
         const bad = structuredClone(read[index].response);
         bad.rows[0].type = index ? 'invoice' : 'purchase';
@@ -178,6 +182,22 @@ test('reassigned codes, revocation and late responses cannot restore a previous 
             assert.equal(ui.statementForm, null);
             assert.deepEqual(ui.statementMetrics, []);
         }
+    }
+});
+
+test('going offline clears the statement without disabling unrelated controls on late completion', async () => {
+    for (const rejected of [false, true]) {
+        let release;
+        const { ui } = await setup(0, { respond: result => new Promise((resolve, reject) => {
+            release = () => rejected ? reject(Error('UNAVAILABLE')) : resolve(result);
+        }) });
+        const pending = ui.readStatement();
+        ui.resetStatements();
+        release();
+        await pending;
+        assert.equal(ui.statementPage, null);
+        assert.equal(ui.phase, 'idle');
+        assert.equal(ui.error, '');
     }
 });
 

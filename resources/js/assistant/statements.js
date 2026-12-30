@@ -142,6 +142,7 @@ export function statementControls(config, call, active) {
                 try {
                     const result = await call(token, 'statements/read', request);
                     if (!active(token)) return;
+                    if (this.phase !== 'statement' || !this.statementForm) return;
                     check(enabled() && inScope() && this.statementMetrics.includes(request.metric), 'DENIED_WITHOUT_DATA');
                     checkPage(result, request, config);
                     if (this.phase !== 'statement' || Object.keys(form).some(key => this.statementForm[key] !== request[key])) return;
@@ -149,7 +150,7 @@ export function statementControls(config, call, active) {
                     this.statementPage = result.card;
                     this.$nextTick?.(() => this.$refs.statementResult?.focus());
                 } catch (error) {
-                    if (!active(token)) return;
+                    if (!active(token) || this.phase !== 'statement') return;
                     if (['NOT_FOUND', 'UNSUPPORTED_VERSION'].includes(error.message)) this.resetStatements();
                     this.focusResult();
                     if (['INVALID_REQUEST', 'CANNOT_PREPARE'].includes(error.message)) throw Error('statement_unavailable');

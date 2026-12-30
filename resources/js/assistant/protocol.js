@@ -44,6 +44,9 @@ export function valid(value, rule, definitions = extension.$defs) {
         if (branch && !valid(value, branch, definitions)) return false;
         if (!rule.type) return true;
     }
+    // Statement conditions refine a page number or row list already typed by the parent.
+    if (!rule.type && rule.minimum !== undefined) return Number.isSafeInteger(value) && value >= rule.minimum;
+    if (!rule.type && rule.maxItems !== undefined) return Array.isArray(value) && value.length <= rule.maxItems;
     if (!rule.type && rule.items) return Array.isArray(value) && value.every(item => valid(item, rule.items, definitions));
     if (rule.allOf) {
         if (!rule.allOf.every(branch => valid(value, branch, definitions))) return false;
