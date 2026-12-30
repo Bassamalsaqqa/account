@@ -19,7 +19,7 @@ records_mod = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(records_mod)
 
 REUSED_DEFS = ("InputLine", "Quotation", "Sale", "ReviewLine", "QuotationTerms", "SaleTerms")
-EXPECTED_MANIFEST = "def634de2e68b3eb2f7d65a84546ed106a3ffe4d4154bfc20bf4a54ad9f3dd30"
+EXPECTED_MANIFEST = "d9b4c173698267625f5667c196155ca12031814a2c536a1aeef25f3256ffe900"
 ACTIONS = {"sale.edit", "quotation.edit"}
 OPERATIONS = {"capabilities", "open", "prepare", "revise", "confirm", "status", "cancel"}
 ID_KEYS = ("operation_ref", "review_ref", "lookup_id", "request_key", "client_event_id")

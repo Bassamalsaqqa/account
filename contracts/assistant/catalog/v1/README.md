@@ -19,3 +19,7 @@ The target must be an active, stock-tracked product in an ILS shop with a health
 ## Recovery
 
 Use the [records confirmation, status and cancellation rules](../../records/v1/README.md) with catalog_version as the sole companion discriminator throughout. review_digest covers the canonical object `{action, terms}`. payload_digest covers the complete confirmation except payload_digest itself. Never mix routes, discriminators or approvals across profiles. Persist only encrypted, actor-, shop- and channel-bound attempt metadata, including catalog_version and target digest. Never store an approval reference, form, labels, names or prices on the client. Status during a pause requires current view grants and the exact original evidence. Preserve unknown outcomes. A missing response never permits another save. X-Assistant-Record-Status describes current state separately from the immutable result. Treat unsupported or absent values as unverified.
+
+## Recovery examples
+
+The status fixtures describe mutually exclusive outcomes for the same hypothetical dispatch. They are independent examples. A verified saved result always wins. Only verified cancellation or a matching saved result ends recovery. Preserve a rejected, unknown or pending result for read-only lookup. For known absence, explicitly cancel the matching parent before starting a new review.

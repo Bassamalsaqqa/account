@@ -1,6 +1,6 @@
 # Reviewed edits to existing Assistant drafts v1
 
-Use this optional profile to reopen and edit an unchanged, same-day ILS sales invoice draft or quotation draft originally created through the Assistant. It uses [Assistant v1](../../v1/README.md) authentication, private responses, errors, canonical JSON and time headers. Send JSON POST under `/api/assistant/v1/drafts/` on web or `/api/mobile/assistant/v1/companies/{companyId}/drafts/` on native. Both `protocol_version` and `draft_version` are integer `1`. `draft_version` is the sole companion discriminator; do not send `record_version` or `update_version`. Existing [records](../../records/v1/README.md) and [updates](../../updates/v1/README.md) profiles remain unchanged.
+Use this optional profile to reopen and edit an unchanged, same-day ILS sales invoice draft or quotation draft originally created through the Assistant. It uses [Assistant v1](../../v1/README.md) authentication, private responses, errors, canonical JSON and time headers. Send JSON POST under `/api/assistant/v1/drafts/` on web or `/api/mobile/assistant/v1/companies/{companyId}/drafts/` on native. Both `protocol_version` and `draft_version` are integer `1`. `draft_version` is the sole companion discriminator. Omit `record_version` or `update_version`. Existing [records](../../records/v1/README.md) and [updates](../../updates/v1/README.md) profiles remain unchanged.
 
 ## Scope and authorization
 
@@ -44,5 +44,11 @@ Use the [records v1](../../records/v1/README.md) `confirm`, `status` and `cancel
 - `confirm` binds `source` revision and draft revision, consumes the exact unexpired `action_ref` once, and commits the document update and sealed receipt atomically.
 - `record_result` must return `record.id === terms.source.id` and `record.number === terms.source.number` (`null` for `sale.edit`, the original quotation number for `quotation.edit`).
 - Persist only encrypted, actor-, shop- and channel-bound recovery metadata in a separate `drafts` v1 namespace before dispatch. Never store `action_ref`, forms, labels or document terms on the client.
-- Preserve `unknown` outcomes; a missing response never authorizes another save. `known_absent` must match the exact review and `lookup_id`. A late `cancel` racing a committed save may recover the exact `record_result`.
+- Preserve `unknown` outcomes. A missing response never authorizes another save. `known_absent` must match the exact review and `lookup_id`. A late `cancel` racing a committed save may recover the exact `record_result`.
 - `X-Assistant-Record-Status` reports current authorized lifecycle separately from the immutable `record_result`. Treat absent or unsupported values as unverified.
+
+## Recovery examples
+
+The status fixtures describe mutually exclusive outcomes for the same hypothetical dispatch. They are independent examples. A verified saved result always wins. Only verified cancellation or a matching saved result ends recovery. Preserve a rejected, unknown or pending result for read-only lookup. For known absence, explicitly cancel the matching parent before starting a new review.
+
+Only a current draft may be reopened. Require the original receipt or latest edit, and use the server shop date returned in X-Assistant-Shop-Date. Editing A creates the new receipt B for the same document. Editing B creates C. A and B remain valid for receipt lookup. Attempting to reopen an earlier link returns HTTP 409 STALE_REVIEW even if C restores the original amounts. A manual price in the original or proposed form requires the price change grant. If the grant was withdrawn, refuse with HTTP 403 DENIED_WITHOUT_DATA. Never replace a reviewed manual price with a catalogue suggestion.

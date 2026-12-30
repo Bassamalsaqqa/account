@@ -11,7 +11,7 @@ from assistant_wire import digest, parse, require
 ACTION = "product.edit"
 VERBS = {"capabilities", "prepare", "revise", "confirm", "status", "cancel"}
 ID_KEYS = ("operation_ref", "review_ref", "lookup_id", "request_key", "client_event_id")
-EXPECTED_MANIFEST = "80b42b8ce1609cdc1004605685722668a20600de82f119af23323073442afe63"
+EXPECTED_MANIFEST = "73c089a8a403f0c75605aa73916525c730ea280ba2db7ba5854f9adad1d5dc91"
 MANIFEST_FILES = ["README.md", "catalog.json", "examples.json"]
 
 
