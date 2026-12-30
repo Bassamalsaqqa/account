@@ -16,6 +16,7 @@ use App\Application\AI\Records\RecordWorkflows;
 use App\Application\AI\Records\SalesDraftForm;
 use App\Application\AI\Records\StockCorrectionForm;
 use App\Application\AI\Records\StockTransferForm;
+use App\Application\AI\Records\TradeOpeningForm;
 use App\Application\AI\Workflows\CashWorkflows;
 use App\Support\Mobile\Contract\CanonicalJsonSerializer as Json;
 use App\Support\Mobile\Contract\Exceptions\CanonicalSerializationException;
@@ -110,6 +111,7 @@ final class AssistantWire
                         'quotation.mark_sent', 'quotation.reopen', 'quotation.accept', 'quotation.reject' => QuotationStatus::normalize($message['form']),
                         'purchase.draft' => PurchaseDraftForm::normalize($message['form']),
                         'stock.increase', 'stock.increase_priced', 'stock.decrease', 'stock.damage', 'stock.dispose' => StockCorrectionForm::normalize($message['action'], $message['form']),
+                        'customer.opening', 'vendor.opening' => TradeOpeningForm::normalize($message['action'], $message['form']),
                         'stock.transfer' => StockTransferForm::normalize($message['form']),
                         'product.edit' => ProductEdits::normalize($message['action'], $message['form']),
                         'customer.edit', 'vendor.edit' => PartyEdits::normalize($message['action'], $message['form']),
@@ -209,7 +211,7 @@ final class AssistantWire
         self::check(count($fields) === count($data) && array_diff($fields, array_keys($data)) === []);
         foreach ($data as $key => $value) {
             $valid = match ($key) {
-                'kind', 'protocol_version', 'profile_version','workflow_version', 'card_versions', 'menu_version', 'profiles', 'record_version', 'update_version', 'draft_version', 'catalog_version', 'directory_version', 'quote_version', 'purchase_version', 'inventory_version', 'amendment_version', 'correction_version', 'action', 'form' => true,
+                'kind', 'protocol_version', 'profile_version','workflow_version', 'card_versions', 'menu_version', 'profiles', 'record_version', 'update_version', 'draft_version', 'catalog_version', 'directory_version', 'quote_version', 'purchase_version', 'inventory_version', 'amendment_version', 'correction_version', 'opening_version', 'action', 'form' => true,
                 'allowed' => is_bool($value),
                 'purpose' => in_array($value, ['memory', 'audio', 'vision', 'alerts'], true),
                 'destination' => in_array($value, ['web', 'native', 'messaging'], true),

@@ -25,7 +25,7 @@ use InvalidArgumentException;
 
 final class TradeOpenings implements PostedRecord
 {
-    use ResolvesStock;
+    use ResolvesRecord;
 
     public const ACTIONS = ['customer.opening', 'vendor.opening'];
 
@@ -106,7 +106,9 @@ final class TradeOpenings implements PostedRecord
         $matches = (clone $prior)->where(function ($query) use ($form, $reference) {
             $query->where(['opening_date' => $form['opening_date'], 'currency_code' => 'ILS', 'amount_currency' => $form['amount']]);
             if ($reference !== null) {
-                $query->orWhere('original_reference', $reference);
+                // A different explicit source can legitimately have the same value.
+                // A missing reference on either side cannot establish that distinction.
+                $query->whereNull('original_reference')->orWhere('original_reference', $reference);
             }
         })->lockForUpdate()->get();
         foreach ($matches as $item) {
@@ -150,7 +152,7 @@ final class TradeOpenings implements PostedRecord
     public static function hasEvidence(int $company, string $key): bool
     {
         return TradeOpeningMatch::items($company, $key)->lockForUpdate()->first() !== null
-            || StockCorrections::hasEvidence($company, $key);
+            || StockEvidence::exists($company, $key);
     }
 
     /**

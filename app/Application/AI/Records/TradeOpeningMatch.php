@@ -37,7 +37,7 @@ final class TradeOpeningMatch
         $item = $items->first();
         if (! $item || $items->count() !== 1 || $item->public_id !== $id || $item->idempotency_key !== $key
             || $item->source_identity !== self::source($who->channel, $key) || $item->created_by !== $who->actor->id
-            || StockCorrections::hasEvidence($company, $key) || ! is_array($terms['form'] ?? null)) {
+            || StockEvidence::exists($company, $key) || ! is_array($terms['form'] ?? null)) {
             throw AssistantFault::unavailable();
         }
         $form = TradeOpeningForm::normalize($action, $terms['form']);

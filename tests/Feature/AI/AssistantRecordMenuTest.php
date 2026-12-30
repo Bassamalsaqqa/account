@@ -85,6 +85,22 @@ final class AssistantRecordMenuTest extends TestCase
             ->assertJsonPath('cards.2.actions', []);
     }
 
+    public function test_openings_require_separate_current_party_and_accounting_authority(): void
+    {
+        $request = self::VERSION + ['profiles' => ['records', 'openings']];
+        $this->api('records/menu', $request)->assertOk()->assertJsonPath('cards.1.actions', ['customer.opening', 'vendor.opening']);
+        $this->actingAs($this->owner);
+        app(CompanyContext::class)->setCompany($this->company, $this->owner);
+        $this->owner->roles()->firstOrFail()->revokePermissionTo('purchasing.cost.view');
+        $this->api('records/menu', $request)->assertOk()->assertJsonPath('cards.1.actions', ['customer.opening']);
+        $this->actingAs($this->owner);
+        app(CompanyContext::class)->setCompany($this->company, $this->owner);
+        $this->owner->roles()->firstOrFail()->revokePermissionTo('settings.accounting.manage');
+        $this->api('records/menu', $request)->assertOk()->assertJsonPath('cards.1.actions', []);
+        config(['assistant_platform.openings_enabled' => false]);
+        $this->api('openings/capabilities', RecordProfile::Openings->version())->assertNotFound();
+    }
+
     public function test_menu_is_closed_and_requires_distinct_known_profiles_starting_with_records(): void
     {
         foreach ([[], ['updates'], ['records', 'records'], ['records', 'unknown'], ['records', 1],

@@ -3,6 +3,7 @@ import test from 'node:test';
 import records from '../../contracts/assistant/records/v1/examples.json' with { type: 'json' };
 import sale from '../../contracts/assistant/v1/examples/sale.json' with { type: 'json' };
 import { digest, post } from '../../resources/js/assistant/protocol.js';
+import { openingInput } from '../../resources/js/assistant/record-openings.js';
 import { recordRecovery } from '../../resources/js/assistant/record-recovery.js';
 import { recordControls } from '../../resources/js/assistant/records.js';
 import { checkRecordReview, recordRequest } from '../../resources/js/assistant/record-terms.js';
@@ -31,6 +32,16 @@ async function review(action, changes = {}, previous) {
         review_digest: await digest({ action, terms }) };
 }
 
+test('normalize the typed amount only, preserving Arabic references and leading zeros', () => {
+    for (const value of ['١٢٥٫٥', '125.50', '۱۲۵٫۵']) {
+        const draft = { ...form, party_code: '٠٠١', amount: value, due_date: '' };
+        const wire = openingInput(draft);
+        assert.deepEqual(wire, { ...draft, due_date: null, amount: '125.50' });
+        assert.equal(draft.amount, value);
+    }
+    assert.throws(() => openingInput({ ...form, amount: '١٫٢٣٤' }), error => error.field === 'amount');
+});
+
 test('exact opening fields and closed transport preserve codes, dates and decimal strings', async () => {
     for (const party_code of ['0012', 'س-٠١', 'A'.repeat(64)]) {
         const fields = { ...form, party_code, amount: '0.01', due_date: null, original_reference: null };
@@ -38,9 +49,9 @@ test('exact opening fields and closed transport preserve codes, dates and decima
     }
     for (const [key, values] of Object.entries({
         party_code: [12, '', ' A', 'A ', 'A'.repeat(65), 'A\u202eB', 'A\u200bB', '<A>'],
-        opening_date: ['2026-12-31', '2025-02-29', '2024-2-9'], due_date: ['2025-04-31', ''],
+        opening_date: ['2026-12-31', '2025-02-29', '2024-2-9', '0099-02-28'], due_date: ['2025-04-31', '', '0001-01-01'],
         amount: [1, '0.00', '00.01', '12', '12.0', '1.001', '1000000000000.00', '-1.00', '1e1', ' 1.00'],
-        original_reference: ['e\u0301', 'a\nb', 'a\u2066', 'a'.repeat(101), '<a>'], extra: [null],
+        original_reference: ['e\u0301', 'a\nb', 'a\u2066', 'a'.repeat(101), '<a>', ' 01', '01 ', '\u2800'], extra: [null],
     })) {
         for (const value of values) assert.throws(() => recordRequest(customer, { ...form, [key]: value }, null, shopDate));
     }

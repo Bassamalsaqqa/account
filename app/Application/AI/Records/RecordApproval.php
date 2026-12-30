@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
-/** A single human decision. Only inventory commands can consume a stock approval. */
+/** A single human decision. Posting requires an approval for the same command profile. */
 final class RecordApproval
 {
     private bool $used = false;
@@ -39,19 +39,23 @@ final class RecordApproval
     /** @param array<string,mixed> $quote */
     public function consume(AssistantIdentity $who, array $quote, string $key): void
     {
-        $this->consumeFor($who, $quote, $key, false);
+        $this->consumeFor($who, $quote, $key, null);
     }
 
     /** @param array<string,mixed> $quote */
-    public function consumeStock(AssistantIdentity $who, array $quote, string $key): void
+    public function consumePost(AssistantIdentity $who, array $quote, string $key, RecordProfile $profile): void
     {
-        $this->consumeFor($who, $quote, $key, true);
+        if (! $profile->posts()) {
+            throw AssistantFault::denied();
+        }
+        $this->consumeFor($who, $quote, $key, $profile);
     }
 
     /** @param array<string,mixed> $quote */
-    private function consumeFor(AssistantIdentity $who, array $quote, string $key, bool $stock): void
+    private function consumeFor(AssistantIdentity $who, array $quote, string $key, ?RecordProfile $post): void
     {
-        if (in_array(RecordProfile::forAction($this->quote['action']), [RecordProfile::Inventory, RecordProfile::Corrections], true) !== $stock
+        $profile = RecordProfile::forAction($this->quote['action']);
+        if (($profile->posts() ? $profile : null) !== $post
             || $this->used || ! DB::transactionLevel() || $who !== $this->who || $quote !== $this->quote || $key !== $this->key) {
             throw AssistantFault::denied();
         }
@@ -99,7 +103,7 @@ final class RecordApproval
             $ops->checkParent($row, $input);
             $key = RecordWorkflows::key($input['request_key']);
             $approval = new self($who, $quote, $key);
-            $record = $service instanceof StockRecord
+            $record = $service instanceof PostedRecord
                 ? $service->post($who, $quote, $key, $approval)
                 : $service->save($who, $quote, $key, $approval);
             if (! $approval->used || ! preg_match('/^[0-7][0-9A-HJKMNP-TV-Z]{25}$/D', $record['id'])
@@ -111,7 +115,7 @@ final class RecordApproval
             $recordStatus = RecordWorkflows::lifecycle($service, $who, $row->action_family, $quote['terms'], $record, $input['request_key'], $evidence);
             $expected = match (true) {
                 $service instanceof QuotationStatus => QuotationStatus::target($row->action_family),
-                $service instanceof StockRecord => 'posted',
+                $service instanceof PostedRecord => 'posted',
                 $isDocument => 'draft',
                 default => 'active',
             };

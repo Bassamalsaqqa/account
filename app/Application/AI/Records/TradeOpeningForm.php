@@ -49,7 +49,7 @@ final class TradeOpeningForm
     public static function text(mixed $value, int $limit): string
     {
         $value = StockTransferForm::text($value, $limit);
-        if (! Normalizer::isNormalized($value) || preg_match('/[<>\p{C}\p{Zl}\p{Zp}\x{034f}\x{fe00}-\x{fe0f}\x{e0100}-\x{e01ef}]/u', $value)) {
+        if (! Normalizer::isNormalized($value) || preg_match('/[<>\p{C}\p{Zl}\p{Zp}\x{034f}\x{115f}\x{1160}\x{17b4}\x{17b5}\x{180b}-\x{180d}\x{180f}\x{2800}\x{3164}\x{ffa0}\x{fe00}-\x{fe0f}\x{e0100}-\x{e01ef}]/u', $value)) {
             throw new InvalidArgumentException;
         }
 

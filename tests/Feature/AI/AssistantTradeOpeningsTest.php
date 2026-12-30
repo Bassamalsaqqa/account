@@ -254,6 +254,18 @@ final class AssistantTradeOpeningsTest extends TestCase
         $this->opening('confirm', $first)->assertStatus(503)->assertJsonMissingPath('record');
     }
 
+    public function test_separate_prior_documents_with_identical_dates_and_values_remain_distinguishable(): void
+    {
+        $first = $this->event($this->reviewOpening()->assertOk()->json());
+        $this->opening('confirm', $first)->assertOk();
+        $second = $this->event($this->reviewOpening(['original_reference' => '00043'])->assertOk()->json());
+        $this->opening('confirm', $second)->assertOk();
+        $this->assertDatabaseCount('opening_trade_items', 2);
+        $this->reviewOpening(['original_reference' => null])->assertUnprocessable();
+        $this->reviewOpening(['original_reference' => '00043', 'amount' => '2.00'])->assertUnprocessable();
+        $this->lookup($first)->assertOk()->assertJsonPath('state', 'saved');
+    }
+
     public function test_failed_delivery_rolls_back_item_journal_and_claim_before_retry(): void
     {
         $event = $this->event($this->reviewOpening()->assertOk()->json());

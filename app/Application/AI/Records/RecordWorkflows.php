@@ -36,6 +36,7 @@ final readonly class RecordWorkflows
         private StockTransfers $transfers,
         private PurchaseEdits $amendments,
         private StockCorrections $corrections,
+        private TradeOpenings $openings,
     ) {}
 
     public function requireEnabled(AssistantIdentity $who, RecordProfile $profile): void
@@ -48,7 +49,7 @@ final readonly class RecordWorkflows
     }
 
     /** @param list<string> $permissions */
-    public function service(AssistantIdentity $who, string $action, array $permissions, bool $view = false): MasterRecords|PartyEdits|ProductEdits|InventoryDirectories|DocumentRecord|StockRecord
+    public function service(AssistantIdentity $who, string $action, array $permissions, bool $view = false): MasterRecords|PartyEdits|ProductEdits|InventoryDirectories|DocumentRecord|PostedRecord
     {
         $service = match ($action) {
             'customer.create', 'vendor.create', 'product.create' => $this->masters,
@@ -59,6 +60,7 @@ final readonly class RecordWorkflows
             'product.edit' => $this->products,
             'purchase.draft' => $this->purchases,
             'stock.transfer' => $this->transfers,
+            'customer.opening', 'vendor.opening' => $this->openings,
             'stock.increase', 'stock.increase_priced', 'stock.decrease', 'stock.damage', 'stock.dispose' => $this->corrections,
             'purchase.edit' => $this->amendments,
             'unit.create', 'unit.edit', 'warehouse.create', 'warehouse.edit' => $this->directories,
@@ -108,6 +110,7 @@ final readonly class RecordWorkflows
             RecordProfile::Directories => $this->directories->available($who, $permissions),
             RecordProfile::Quotes => $this->quotations->available($who, $permissions),
             RecordProfile::Purchases => $this->purchases->available($who, $permissions),
+            RecordProfile::Openings => $this->openings->available($who, $permissions),
             RecordProfile::Corrections => $this->corrections->available($who, $permissions),
             RecordProfile::Inventory => $this->transfers->available($who, $permissions),
             RecordProfile::Amendments => $this->amendments->available($who, $permissions),
@@ -217,6 +220,11 @@ final readonly class RecordWorkflows
     {
         $before = $oldQuote['terms'];
         $after = $newQuote['terms'];
+        if (in_array($newQuote['action'], TradeOpenings::ACTIONS, true)) {
+            TradeOpenings::checkSelections($oldQuote, $newQuote);
+
+            return;
+        }
         if (in_array($newQuote['action'], StockCorrections::ACTIONS, true)) {
             StockCorrections::checkSelections($oldQuote, $newQuote);
 
@@ -421,15 +429,16 @@ final readonly class RecordWorkflows
      * @param array<mixed> $evidence
      */
     public static function lifecycle(
-        MasterRecords|PartyEdits|ProductEdits|InventoryDirectories|DocumentRecord|StockRecord $service,
+        MasterRecords|PartyEdits|ProductEdits|InventoryDirectories|DocumentRecord|PostedRecord $service,
         AssistantIdentity $who, string $action, array $terms, array $record, string $requestKey, array $evidence,
     ): string {
-        if ($service instanceof StockRecord) {
-            if ($service->lifecycle($who, $action, $terms, $record, self::key($requestKey)) !== 'posted') {
+        if ($service instanceof PostedRecord) {
+            $status = $service->lifecycle($who, $action, $terms, $record, self::key($requestKey));
+            if ($status !== 'posted' && ! ($service instanceof TradeOpenings && $status === 'reversed')) {
                 throw AssistantFault::unavailable();
             }
 
-            return 'posted';
+            return $status;
         }
 
         return $service instanceof DocumentRecord
@@ -441,6 +450,7 @@ final readonly class RecordWorkflows
     public function otherEvidence(AssistantIdentity $who, array $input): bool
     {
         return $this->operations->otherEvidence($who, $input)
+            || (isset($input['opening_version']) && TradeOpenings::hasEvidence($who->company->id, self::key($input['request_key'])))
             || ((isset($input['correction_version']) || isset($input['inventory_version']))
                 && StockEvidence::exists($who->company->id, self::key($input['request_key'])));
     }

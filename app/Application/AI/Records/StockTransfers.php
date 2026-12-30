@@ -33,7 +33,7 @@ use Brick\Math\Exception\MathException;
 use Illuminate\Auth\Access\AuthorizationException;
 use InvalidArgumentException;
 
-final class StockTransfers implements StockRecord
+final class StockTransfers implements PostedRecord
 {
     use ResolvesStock;
 
@@ -227,7 +227,7 @@ final class StockTransfers implements StockRecord
         if (($quote['action'] ?? null) !== 'stock.transfer') {
             throw AssistantFault::denied();
         }
-        $approval->consumeStock($who, $quote, $key);
+        $approval->consumePost($who, $quote, $key, RecordProfile::Inventory);
         $company = $who->company->id;
         $terms = $quote['terms'];
         $ids = $quote['private']['ids'];

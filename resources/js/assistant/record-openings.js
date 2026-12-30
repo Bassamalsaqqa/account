@@ -1,3 +1,4 @@
+import { decimalInput } from './sale.js';
 import { check, openingActions, valid } from './protocol.js';
 
 export const openingVersion = { protocol_version: 1, opening_version: 1 };
@@ -10,13 +11,19 @@ export function checkOpeningActions(actions) {
 }
 
 function printable(value, limit) {
-    return typeof value === 'string' && value.trim().length > 0 && [...value].length <= limit
-        && value.normalize('NFC') === value && !/[<>\p{C}\p{Zl}\p{Zp}\p{Default_Ignorable_Code_Point}]/u.test(value);
+    return typeof value === 'string' && value.length > 0 && value.trim() === value && [...value].length <= limit
+        && value.normalize('NFC') === value && !/[<>\u2800\p{C}\p{Zl}\p{Zp}\p{Default_Ignorable_Code_Point}]/u.test(value);
 }
 
 // A cleared optional control yields an empty string. Keep wire validation strict.
 export function openingInput(fields) {
-    return { ...fields,
+    let amount;
+    try {
+        amount = decimalInput(fields.amount, 'amount');
+    } catch {
+        throw Object.assign(Error('opening_amount'), { field: 'amount' });
+    }
+    return { ...fields, amount,
         due_date: fields.due_date === '' ? null : fields.due_date,
         original_reference: fields.original_reference === '' ? null : fields.original_reference,
     };
@@ -27,11 +34,11 @@ export function openingForm(fields, date, previous) {
     function requireField(ok, field, message = 'record_fields') {
         if (!ok) throw Object.assign(Error(message), { field });
     }
-    requireField(printable(party_code, 64) && party_code === party_code.trim()
+    requireField(printable(party_code, 64)
         && /^[\x20-\x7E\p{Script_Extensions=Arabic}]+$/u.test(party_code)
         && (!previous || previous.party.code === party_code), 'party_code');
-    requireField(valid(opening_date, 'BusinessDate') && opening_date <= date, 'opening_date', 'opening_date');
-    requireField(due_date === null || valid(due_date, 'BusinessDate'), 'due_date', 'opening_due');
+    requireField(valid(opening_date, 'BusinessDate') && opening_date >= '1000-01-01' && opening_date <= date, 'opening_date', 'opening_date');
+    requireField(due_date === null || (valid(due_date, 'BusinessDate') && due_date >= '1000-01-01'), 'due_date', 'opening_due');
     requireField(typeof amount === 'string' && /^(?:0|[1-9][0-9]{0,11})\.[0-9]{2}$/.test(amount)
         && amount !== '0.00', 'amount', 'opening_amount');
     requireField(original_reference === null || printable(original_reference, 100), 'original_reference');

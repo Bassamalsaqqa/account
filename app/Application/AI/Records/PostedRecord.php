@@ -6,8 +6,8 @@ namespace App\Application\AI\Records;
 
 use App\Application\AI\Operations\AssistantIdentity;
 
-/** Inventory operations must verify their immutable effects before issuing a receipt. */
-interface StockRecord
+/** Posted operations must verify their immutable effects before issuing a receipt. */
+interface PostedRecord
 {
     /**
      * @param  list<string>  $permissions

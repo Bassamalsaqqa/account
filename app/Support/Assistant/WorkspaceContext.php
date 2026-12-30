@@ -21,7 +21,7 @@ final class WorkspaceContext
 {
     private const RECORDS = 'assistant_workspace_records';
 
-    /** @return array{enabled:bool, profiles:bool, privacy:bool, workflows:bool, records:bool, recordMenu:bool, updates:bool, drafts:bool, catalog:bool, directories:bool, quotes:bool, purchases:bool, inventory:bool, corrections:bool, amendments:bool, messaging:bool, linkedReview:?string, full:bool, company:string, actor:string, key:string, proof:string, canChangePrice:bool, context:?array{ref:string,type:string}}|null */
+    /** @return array{enabled:bool, profiles:bool, privacy:bool, workflows:bool, records:bool, recordMenu:bool, updates:bool, drafts:bool, catalog:bool, directories:bool, quotes:bool, purchases:bool, inventory:bool, corrections:bool, openings:bool, amendments:bool, messaging:bool, linkedReview:?string, full:bool, company:string, actor:string, key:string, proof:string, canChangePrice:bool, context:?array{ref:string,type:string}}|null */
     public static function forRequest(Request $request, bool $full = false): ?array
     {
         $tenant = app(CompanyContext::class);
@@ -64,6 +64,7 @@ final class WorkspaceContext
             'inventory' => RecordProfile::Inventory->enabled(),
             'amendments' => RecordProfile::Amendments->enabled(),
             'corrections' => RecordProfile::Corrections->enabled(),
+            'openings' => RecordProfile::Openings->enabled(),
             'profiles' => config('assistant_platform.profiles_enabled') === true,
             'full' => $full,
             'company' => $company->public_id,
@@ -105,6 +106,9 @@ final class WorkspaceContext
         if ($actor->can('customers.view')) {
             $actions[] = 'customer.create';
             $actions[] = 'customer.edit';
+            if ($actor->can('settings.accounting.manage') && $actor->can('customers.manage')) {
+                $actions[] = 'customer.opening';
+            }
             if ($actor->can('sales.invoice.view')) {
                 $actions[] = 'sale.draft';
                 $actions[] = 'sale.edit';
@@ -121,6 +125,9 @@ final class WorkspaceContext
         if ($actor->can('vendors.view')) {
             $actions[] = 'vendor.create';
             $actions[] = 'vendor.edit';
+            if ($actor->can('settings.accounting.manage') && $actor->can('vendors.manage') && $actor->can('purchasing.cost.view')) {
+                $actions[] = 'vendor.opening';
+            }
             if ($actor->can('purchasing.purchase.view') && $actor->can('purchasing.cost.view')) {
                 $actions[] = 'purchase.draft';
                 $actions[] = 'purchase.edit';

@@ -18,6 +18,7 @@ enum RecordProfile: string
     case Inventory = 'inventory';
     case Amendments = 'amendments';
     case Corrections = 'corrections';
+    case Openings = 'openings';
 
     public function field(): string
     {
@@ -32,6 +33,7 @@ enum RecordProfile: string
             self::Inventory => 'inventory_version',
             self::Amendments => 'amendment_version',
             self::Corrections => 'correction_version',
+            self::Openings => 'opening_version',
         };
     }
 
@@ -48,8 +50,14 @@ enum RecordProfile: string
             self::Purchases => ['purchase.draft'],
             self::Inventory => StockTransfers::ACTIONS,
             self::Corrections => StockCorrections::ACTIONS,
+            self::Openings => TradeOpenings::ACTIONS,
             self::Amendments => ['purchase.edit'],
         };
+    }
+
+    public function posts(): bool
+    {
+        return in_array($this, [self::Inventory, self::Corrections, self::Openings], true);
     }
 
     public function editsDraft(): bool

@@ -34,7 +34,7 @@ use Brick\Math\Exception\MathException;
 use Illuminate\Auth\Access\AuthorizationException;
 use InvalidArgumentException;
 
-final class StockCorrections implements StockRecord
+final class StockCorrections implements PostedRecord
 {
     use ResolvesStock;
 
@@ -229,7 +229,7 @@ final class StockCorrections implements StockRecord
      */
     public function post(AssistantIdentity $who, array $quote, string $key, RecordApproval $approval): array
     {
-        $approval->consumeStock($who, $quote, $key);
+        $approval->consumePost($who, $quote, $key, RecordProfile::Corrections);
         $company = $who->company;
         $terms = $quote['terms'];
         $ids = $quote['private']['ids'];
