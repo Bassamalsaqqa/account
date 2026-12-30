@@ -1,43 +1,39 @@
---- a/resources/views/livewire/pages/money/transfer-form.blade.php
-+++ b/resources/views/livewire/pages/money/transfer-form.blade.php
-@@ -62,7 +62,7 @@
-                 @include('livewire.pages.money.check-transfer-input', ['field' => 'date', 'label' => __('money.date'), 'type' => 'date'])
-                 @include('livewire.pages.money.check-transfer-input', ['field' => 'notes', 'label' => __('money.notes'), 'limit' => 2000, 'required' => false])
-             </div>
--            <div class="flex flex-wrap items-center justify-end gap-3 border-t border-border pt-4">
-+            <div data-mobile-actions class="mobile-form-actions sticky z-20 flex flex-wrap items-center justify-end gap-3 border-t border-border bg-surface py-3 lg:static">
-                 <span wire:loading role="status" class="text-sm font-semibold text-primary">{{ __('refinement.working') }}</span>
-                 <x-primary-button type="submit" wire:loading.attr="disabled" class="w-full sm:w-auto">{{ __('check_transfer.record_transfer') }}</x-primary-button>
-             </div>
---- a/resources/views/livewire/pages/money/check-form.blade.php
-+++ b/resources/views/livewire/pages/money/check-form.blade.php
-@@ -108,7 +108,7 @@
-                     @include('livewire.pages.money.check-transfer-input', ['field' => 'notes', 'label' => __('money.notes'), 'limit' => 2000, 'required' => false])
-                 </div>
-             </details>
--            <div class="flex flex-wrap items-center justify-end gap-3 border-t border-border pt-4">
-+            <div data-mobile-actions class="mobile-form-actions sticky z-20 flex flex-wrap items-center justify-end gap-3 border-t border-border bg-surface py-3 lg:static">
-                 <span wire:loading role="status" class="text-sm font-semibold text-primary">{{ __('refinement.working') }}</span>
-                 <x-primary-button type="submit" wire:loading.attr="disabled" class="w-full sm:w-auto">{{ $action }}</x-primary-button>
-             </div>
---- a/resources/views/livewire/pages/payroll/partials/notes-and-save.blade.php
-+++ b/resources/views/livewire/pages/payroll/partials/notes-and-save.blade.php
-@@ -5,7 +5,7 @@
-         :aria-describedby="$errors->has('notes') ? $prefix.'-notes-error' : null" />
-     @error('notes') <span id="{{ $prefix }}-notes-error" role="alert" class="text-sm text-danger">{{ $message }}</span> @enderror
- </div>
--<div class="flex justify-end border-t border-border pt-3">
-+<div data-mobile-actions class="mobile-form-actions sticky z-20 flex justify-end border-t border-border bg-surface py-3 lg:static">
-     <x-primary-button x-bind:disabled="calculation !== 'ready'" wire:loading.attr="disabled" wire:target="save" class="min-h-11 w-full sm:w-auto">
-         <span wire:loading.remove wire:target="save">{{ $submitLabel }}</span>
-         <span wire:loading wire:target="save" role="status">{{ __('payroll.saving') }}</span>
---- a/resources/views/livewire/partials/payment-entry-actions.blade.php
-+++ b/resources/views/livewire/partials/payment-entry-actions.blade.php
-@@ -1,5 +1,6 @@
- <p wire:loading role="status" class="text-sm font-semibold text-primary">{{ __('refinement.working') }}</p>
--<div class="flex flex-wrap items-center justify-end gap-2 bg-surface {{ $isModal ? 'payment-dialog-actions' : '' }}">
-+<div @unless ($isModal) data-mobile-actions @endunless
-+     class="flex flex-wrap items-center justify-end gap-2 bg-surface {{ $isModal ? 'payment-dialog-actions' : 'mobile-form-actions sticky z-20 py-3 lg:static' }}">
-     @if (! $invalidPaymentSource && $money_account_id && $sourceOpen && ! $errors->hasAny(['amount', 'allocations', 'allocations.*', 'exchange_rate']))
-         <div role="status" aria-atomic="true"
-              @if ($fromDocument) x-cloak x-show="previewCurrent"
+diff --git a/resources/views/livewire/pages/purchasing/payment-index.blade.php b/resources/views/livewire/pages/purchasing/payment-index.blade.php
+index 09e56d02352e458eb416649af354456dc6fd51cf..2f8ec2fe4091a8df1cd4a22dbe12aa24744328ed 100644
+--- a/resources/views/livewire/pages/purchasing/payment-index.blade.php
++++ b/resources/views/livewire/pages/purchasing/payment-index.blade.php
+@@ -11,7 +11,7 @@
+ 
+         <div class="grid min-w-0 gap-1">
+             <label for="supplier-payments-vendor" class="text-sm font-semibold">{{ __('purchasing.vendor') }}</label>
+-            <select id="supplier-payments-vendor" wire:model.live="vendorFilter" class="w-full min-w-0 min-h-11 lg:min-h-9.5 px-3 rounded-control bg-surface text-sm text-text-primary">
++            <select id="supplier-payments-vendor" aria-label="{{ __('purchasing.select_vendor') }}" wire:model.live="vendorFilter" class="w-full min-w-0 min-h-11 lg:min-h-9.5 px-3 rounded-control bg-surface text-sm text-text-primary">
+                 <option value="">{{ __('purchasing.select_vendor') }}</option>
+                 @foreach ($vendors as $v)
+                     <option value="{{ $v->id }}">{{ $v->displayName() }}</option>
+diff --git a/resources/views/livewire/pages/sales/payment-index.blade.php b/resources/views/livewire/pages/sales/payment-index.blade.php
+index 22b0c1cbf31fc392849f6adbbf4aa5339721c107..95dff99c2f076725ceaf9bd4996b006e42f06f7f 100644
+--- a/resources/views/livewire/pages/sales/payment-index.blade.php
++++ b/resources/views/livewire/pages/sales/payment-index.blade.php
+@@ -11,7 +11,7 @@
+ 
+         <div class="grid min-w-0 gap-1">
+             <label for="receipts-customer" class="text-sm font-semibold">{{ __('sales.invoice_customer') }}</label>
+-            <select id="receipts-customer" wire:model.live="customerFilter" class="w-full min-w-0 min-h-11 lg:min-h-9.5 px-3 rounded-control bg-surface text-sm text-text-primary">
++            <select id="receipts-customer" aria-label="{{ __('sales.select_customer') }}" wire:model.live="customerFilter" class="w-full min-w-0 min-h-11 lg:min-h-9.5 px-3 rounded-control bg-surface text-sm text-text-primary">
+                 <option value="">{{ __('sales.select_customer') }}</option>
+                 @foreach ($customers as $c)
+                     <option value="{{ $c->id }}">{{ $c->displayName() }}</option>
+diff --git a/tests/Feature/Ux0/ReturnsAndPaymentsDisclosureTest.php b/tests/Feature/Ux0/ReturnsAndPaymentsDisclosureTest.php
+index 52f75ac350c3af94ba8e94529647bbc18e248a13..4276a3d11d911505bdf18102b6ba3d01d5074a19 100644
+--- a/tests/Feature/Ux0/ReturnsAndPaymentsDisclosureTest.php
++++ b/tests/Feature/Ux0/ReturnsAndPaymentsDisclosureTest.php
+@@ -316,6 +316,8 @@ public function test_payment_search_hints_match_receipt_and_supplier_payment_fie
+             $xpath = $this->xpath(Livewire::test($index)->html(false));
+             $this->assertSame(1, $xpath->query("//input[@placeholder='$hint' and @aria-label='$hint']")->length);
+             $this->assertSame(1, $xpath->query("//select[@aria-label='$filter']/option[@value='' and normalize-space(.)='$filter']")->length);
++            $this->assertSame(1, $xpath->query("//label[@for=//select[@aria-label='$filter']/@id and normalize-space(.)!='']")->length);
++            $this->assertSame(1, $xpath->query("//label[@for=//select[contains(@id,'-account')]/@id and normalize-space(.)!='']")->length);
+         }
+     }
+ 

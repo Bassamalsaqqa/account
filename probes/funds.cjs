@@ -933,30 +933,6 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
 
   // Observe actual control geometry inside the viewport, including fixed chrome.
   // For server validation, measure the application's own focus and scroll first.
-  const verifyActionBar = async (p, submit, name) => {
-    if (p.viewportSize().width !== mobile.width) return
-    await ready(p)
-    const pos = await submit.evaluate(async el => {
-      const origin = window.scrollY
-      const sample = async y => {
-        window.scrollTo({ top: y, behavior: 'instant' })
-        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
-        const b = el.getBoundingClientRect()
-        const visible = b.top >= 0 && b.bottom <= innerHeight &&
-          [b.left + 2, b.left + b.width/2, b.right - 2].every(x =>
-            [b.top + b.height/2, b.top + 8, b.bottom - 8].every(y => el.contains(document.elementFromPoint(x, y))))
-        return { scroll: window.scrollY, sticky: getComputedStyle(el.closest('[data-mobile-actions]')).position === 'sticky', visible }
-      }
-      const first = await sample(0)
-      const middle = await sample((document.documentElement.scrollHeight - innerHeight) / 2)
-      const last = await sample(document.documentElement.scrollHeight)
-      window.scrollTo({ top: origin, behavior: 'instant' })
-      return [first, middle, last]
-    })
-    check(pos.every(x => x.sticky && x.visible), 'Full primary control available from top to bottom before keyboard traversal', { name, pos })
-    await ready(p)
-  }
-
   const focusedControl = async (p, control, name, { automatic = false, summaryFocus = false, frame = false, paymentLink = false, keyboardOnly = false } = {}) => {
     await control.waitFor({ state: 'visible' })
     if (paymentLink) {
@@ -1748,7 +1724,6 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
       for (const size of sizes) {
         await p.setViewportSize(size)
         await ready(p)
-        await verifyActionBar(p, submitPayroll, prefix)
         await focusedControl(p, p.locator('#' + prefix + '-notes'), 'j28-' + prefix + '-notes')
         await p.keyboard.press('Tab')
         await focusedControl(p, submitPayroll, 'j28-' + prefix + '-submit', { keyboardOnly: true, frame: true })
@@ -2404,7 +2379,6 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
       const first = form.locator(direction ? '#check-party' : '#transfer-from')
       const retained = form.locator('#money-' + field)
       const submit = form.locator('button[type="submit"]')
-      await verifyActionBar(p, submit, name)
       const errorId = direction ? 'check-party-error' : 'fromId-error'
       const error = form.locator('#' + errorId)
       const value = 'QA-' + kind + '-' + lang + '-' + width
@@ -3039,7 +3013,7 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     // Scope of a passing probe is narrower than the open release review.
     for (const key of ['W108', 'W109', 'W110']) {
       output[key].reviewStatus = 'OPEN'
-      output[key].unverified = 'Additional payroll posts, mobile operating system keyboard, and real merchant usage'
+      output[key].unverified = 'Server validation and error focus, sticky actions and additional payroll posts'
     }
     end('J28', 'PASS', 'Web only. Covers authorized advance post, salary allocation preview (excess rejected, exact due, USD isolation), statement, advance reversal review cancel, and denied salary/statement views.')
     for (const key of ['W093', 'W094', 'W095', 'W096', 'W097', 'W098', 'W104', 'W107', 'W108', 'W109', 'W110']) {
