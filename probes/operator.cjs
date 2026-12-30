@@ -317,7 +317,7 @@ async function localeRun(browser, s, lang, results, flush) {
   async function submitObserved(id, selector, method, endpoint, fail = false) {
     must(!planned, 'one pending observation')
     const operation = endpoint.split('/').pop()
-    const item = planned = { handle: await $(selector).elementHandle(), method, endpoint, fail }
+    const item = planned = { selector, method, endpoint, fail }
     try {
       await $(selector).click()
       check(item.seen, 'Expected native navigation intercepted once')
@@ -437,16 +437,28 @@ async function localeRun(browser, s, lang, results, flush) {
           item.seen = true
           if (item.fail) return route.fulfill({status:503, contentType:'text/plain', body:'Synthetic service unavailable'})
           await new Promise(resolve => setTimeout(resolve, 350))
-          item.state = await item.handle.evaluate(button => ({
-            disabled: button.matches(':disabled,[aria-disabled=true]'),
-            busy: !!button.closest('[aria-busy=true]'),
-            status: Array.from(button.form.querySelectorAll('[role=status]')).some(el =>
-              el.getClientRects().length && el.innerText.trim().length > 0),
-          })).catch(() => ({ unavailable:true }))
+
         }
         await (ok ? route.continue() : route.abort()).catch(() => {})
       })
       await ctx.routeWebSocket('**/*', socket => { blocked++; socket.close() })
+      await ctx.exposeFunction('observeOnSubmit', state => {
+        if (planned && planned.endpoint === state.endpoint) planned.state = state
+      })
+      await ctx.addInitScript(() => {
+        window.addEventListener('submit', event => {
+          const button = event.submitter
+          const form = event.target
+          if (!button) return
+          setTimeout(() => window.observeOnSubmit({
+            endpoint: new URL(form.action).pathname,
+            disabled: button.matches(':disabled,[aria-disabled=true]'),
+            busy: !!button.closest('[aria-busy=true]'),
+            status: Array.from(form.querySelectorAll('[role=status]')).some(el =>
+              el.getClientRects().length && el.innerText.trim().length > 0),
+          }), 75)
+        }, true)
+      })
       p = await ctx.newPage()
       p.setDefaultTimeout(10000)
       p.setDefaultNavigationTimeout(18000)
